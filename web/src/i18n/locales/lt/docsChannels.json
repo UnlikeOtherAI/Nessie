@@ -80,8 +80,8 @@
     "title": "Pasirinkite, kas atsako",
     "text": [
       "Kanalo puslapyje <strong>Kas gali atsakyti</strong> išvardija žmones: <strong>Atsakovas</strong> skaito ir atsako, o <strong>Vadovas</strong> taip pat nusprendžia, kas turi prieigą ir kaip kanalas nustatytas. Paspauskite <strong>Pridėti asmenį</strong>, pasirinkite <strong>Vaidmenį</strong> ir paspauskite <strong>Pridėti prieigą</strong>.",
-      "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong>, pasirinkite jo vaidmenį ir paspauskite <strong>Pridėti agentą</strong>. Vienas agentas kanale rengia juodraščius arba atsako. Bet kas komandoje bet kuriuo metu gali perimti iš jo pokalbį.",
-      "Kiekvienas kanalo agentas gali jį skaityti: kanalo pokalbius, jo žinutes kiekviename Siuntimo dėžutės sąraše, įskaitant išsiųstas, ir jo siuntimo partijas. Jis juos skaito, kai kas nors paprašo, ir savo suplanuotame darbe.",
+      "Skiltyje <strong>Agentai</strong> paspauskite <strong>Pasirinkti agentą</strong>, pasirinkite jo vaidmenį ir paspauskite <strong>Pridėti agentą</strong>. Vienas agentas kanale rengia juodraščius arba atsako; kiti jame padeda paprašius arba tik skaito. Bet kas komandoje bet kuriuo metu gali perimti iš jo pokalbį.",
+      "Kiekvienas kanalo agentas gali jį skaityti: kanalo pokalbius, jo žinutes kiekviename Siuntimo dėžutės sąraše, įskaitant išsiųstas, ir jo siuntimo partijas. Jis juos skaito, kai kas nors paprašo, ir savo suplanuotame darbe. Agentas su vaidmeniu <strong>Tik skaito</strong> tuo ir apsiriboja. Kiti vaidmenys taip pat padeda, rengia juodraščius arba atsako.",
       "Kai kanale niekas nerengia juodraščių ir neatsako, agento parinkiklis siūlo <strong>Arba pasamdykite Nessie teikiamą Pardavimų direktorių</strong>. Žr. <hire>Pasamdykite Nessie teikiamą agentą</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Reikia prijungti iš naujo",
         "meaning": "Paslauga nebepriima „Nessie“ prieigos. Paspauskite <strong>Prijungti iš naujo</strong>."
+      },
+      {
+        "term": "Tik skaito",
+        "meaning": "Agentas skaito kanalo pokalbius, jo Siuntimo dėžutės žinutes ir jo siuntimo partijas. Jis niekada neatsako, nerengia juodraščių ir neruošia žinučių."
       }
     ]
   },

@@ -162,7 +162,7 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/team', async (request, reply) => {
+  app.get('/api/hosts/team', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -228,7 +228,7 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/address', async (request, reply) => {
+  app.get('/api/hosts/address', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

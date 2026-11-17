@@ -108,7 +108,7 @@ export const runClientsOutboxReadTool = async (
     sentOutcomes(context, rows),
   ])
   const items = rows.map((row) => {
-    // An agent never sends or answers from the Outbox, so every item reads `canSend` false and carries no `canChange`.
+    // An agent never sends or answers from the Outbox, so every item reads `canSend` and `canChange` false.
     const item = outboxItemView(row, { answerable: new Set(), names, sendable: new Set() })
     const message = row.messageId ? outcomes.messages.get(row.messageId) : undefined
     const after = row.conversationId ? outcomes.latestInbound.get(row.conversationId) : null

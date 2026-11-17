@@ -80,8 +80,8 @@
     "title": "Kies wie antwoordt",
     "text": [
       "Op de pagina van een kanaal toont <strong>Wie kan antwoorden</strong> de personen: een <strong>Reageerder</strong> leest en antwoordt, een <strong>Beheerder</strong> beslist ook wie toegang heeft en hoe het kanaal is ingesteld. Druk op <strong>Een persoon toevoegen</strong>, kies een <strong>Rol</strong> en druk op <strong>Toegang toevoegen</strong>.",
-      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt concepten op of antwoordt. Iedereen in het team kan een gesprek op elk moment van de agent overnemen.",
-      "Elke agent op een kanaal kan het lezen: de gesprekken van het kanaal, zijn berichten in elke lijst van de Outbox, ook de verzonden, en zijn outreachbatches. Hij leest ze wanneer iemand erom vraagt en in zijn geplande werk.",
+      "Druk onder <strong>Agents</strong> op <strong>Kies een agent</strong>, kies zijn rol en druk op <strong>Agent toevoegen</strong>. Eén agent per kanaal stelt concepten op of antwoordt; andere agents op het kanaal helpen wanneer erom wordt gevraagd of lezen alleen. Iedereen in het team kan een gesprek op elk moment van de agent overnemen.",
+      "Elke agent op een kanaal kan het lezen: de gesprekken van het kanaal, zijn berichten in elke lijst van de Outbox, ook de verzonden, en zijn outreachbatches. Hij leest ze wanneer iemand erom vraagt en in zijn geplande werk. Een agent met <strong>Alleen lezen</strong> blijft daar. De andere rollen helpen ook, stellen concepten op of antwoorden.",
       "Als niemand op het kanaal concepten opstelt of antwoordt, biedt de agentkiezer <strong>Of huur de Verkoopdirecteur in die Nessie aanbiedt</strong> aan. Zie <hire>Een agent inhuren die Nessie aanbiedt</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Opnieuw verbinden nodig",
         "meaning": "De dienst accepteert de toegang van Nessie niet meer. Druk op <strong>Opnieuw verbinden</strong>."
+      },
+      {
+        "term": "Alleen lezen",
+        "meaning": "De agent leest de gesprekken van het kanaal, zijn Outbox-berichten en zijn outreach. Hij antwoordt, stelt concepten op of bereidt berichten nooit voor."
       }
     ]
   },

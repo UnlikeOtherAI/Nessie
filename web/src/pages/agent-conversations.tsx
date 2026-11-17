@@ -7,7 +7,9 @@ import { DocFigure } from './doc-media'
 // /docs/agent-conversations: working with an agent day to day — where its
 // conversations are, agents in channels and reply threads, watching a run,
 // steering it at its next step (docs/standards/working-run-messages.md),
-// stopping it, approval cards (docs/approval-gating-spec.md), cards and
+// stopping it, a person's own conversation with a shared agent
+// (docs/standards/disclosure-boundaries/private-conversation-lineage.md),
+// approval cards (docs/approval-gating-spec.md), cards and
 // secure entry, the Files tab, and failed runs.
 
 const tags = linkTags({

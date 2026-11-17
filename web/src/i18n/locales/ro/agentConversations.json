@@ -46,6 +46,22 @@
       "Într-un canal privat sau într-o conversație de grup, în rulare pot fi cuvinte private ale altcuiva. Atunci agentul le păstrează unde au fost scrise, iar cele de mai sus nu se aplică."
     ]
   },
+  "direct": {
+    "title": "Vorbiți singur cu un agent partajat",
+    "intro": "Conversația dvs. cu un agent partajat, deschisă cu <strong>Deschideți conversația</strong> pe pagina lui, este privată pentru dvs. Acolo agentul poate folosi ce ați putea folosi dvs. înșivă, atât timp cât tot ce citește privat acolo vine de la dvs.",
+    "items": [
+      "<strong>Cercetare.</strong> Poate porni o cercetare din ce ați scris, dacă are voie să facă cercetări. Raportul îl pot citi doar persoanele care pot citi ce a stat la baza cercetării.",
+      "<strong>Fișe de client.</strong> Dacă poate folosi fișele de client, le citește ca dvs. și poate salva pentru dvs. o urmărire pe o fișă. Modifică o fișă doar când ați cerut exact acea modificare.",
+      "<strong>Documente, tichete și pașii următori.</strong> Când cereți exact asta, poate comenta un document, crea sau actualiza un tichet, adăuga un pas următor pentru un client sau pregăti mesaje în Cutia de ieșire."
+    ],
+    "notes": [
+      "Ce scrie agentul acolo este al dvs. până îl partajați. O ciornă sau un raport făcute din conversația dvs. pot fi citite de dvs., nu de restul echipei.",
+      "De acolo nu trimite e-mail. Trimiteți-l dvs. sau cereți-i agentului în conversația unui proiect.",
+      "De acolo nu folosește browserul echipei.",
+      "O programare pe care o face acolo raportează în acea conversație.",
+      "Într-un canal privat sau într-o conversație de grup, în rulare pot fi cuvinte private ale altcuiva. Atunci agentul le păstrează unde au fost scrise, iar cele de mai sus nu se aplică."
+    ]
+  },
   "watch": {
     "title": "Urmăriți-l cum lucrează",
     "text": "Cât timp lucrează un agent, un balon de la capătul conversației arată numele lui și ultimul său gând. Selectați-l ca să deschideți procesul de gândire: fiecare pas, instrument și rezultat de până acum. Pagina agentului arată același lucru sub <strong>Activitate</strong> → <strong>Chiar acum</strong>.",

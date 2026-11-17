@@ -31,6 +31,7 @@ production settings:
 | DB URL | `DATABASE_URL` / `NESSIE_DB_URL` | `postgresql://nessie:***@nessie-postgres:5432/nessie` |
 | DB pool size | `NESSIE_DB_POOL_MAX`, `NESSIE_DB_POOL_MIN` | optional; per-process Postgres pool bounds, default `10` / `2`; production sets `10` explicitly on the API and worker. One API replica opens `poolMax` Prisma connections + `poolMax` on the shared `pg.Pool` (realtime fan-out, memory capture and thought search all use that one pool) + 2 dedicated LISTEN clients (realtime, local inference) — `poolMax * 2 + 2`, i.e. 22 by default; the worker `poolMax * 2 + 1`. Multiply by replica count, count the blue-green swap's second API replica, and keep the total under Postgres `max_connections`; lower `poolMax` before adding replicas rather than after exhausting connections. Production's sum: [request timing](request-timing.md#connection-pool-size). |
 | Slow-query log | `NESSIE_DB_SLOW_QUERY_MS` | optional; default `250`, `0` turns it off. API and worker log each Prisma operation at or over it as `[db.slow-query]` with model, operation, duration and route pattern — never arguments. See [request timing](request-timing.md#slow-query-log), which also documents the `Server-Timing` header. |
+| Slow-request log | `NESSIE_SLOW_REQUEST_MS` | optional; default `500`, `0` turns it off. The API logs each request at or over it as `[request.slow]` with its route pattern, each UOA call (path shape, offset, duration, status and UOA's own queue and total time) and the database operations that took the most time: never a URL, argument or identifier. See [request timing](request-timing.md#slow-request-log). |
 | API bind port | `NESSIE_API_PORT`, `PORT` | `NESSIE_API_PORT` wins and is what production pins (the API container's internal `5554`). `PORT` is a lower-precedence fallback for runtimes that choose the port for you (Cloud Run, Heroku, Fly) and inject nothing else; unset, both fall back to `5454`. |
 | Shutdown deadline | `NESSIE_SHUTDOWN_TIMEOUT_MS` | optional; default `25000`. Hard ceiling on the API's and gateway's graceful drain — see "Graceful shutdown and health probes" below. Keep it under the orchestrator's own grace period (`terminationGracePeriodSeconds`, `docker stop -t`) or the runtime SIGKILLs first and the drain buys nothing. |
 | Worker run concurrency | `NESSIE_WORKER_RUN_CONCURRENCY` | optional, worker only; default `4`. How many agent runs (`run.execute`) and engagement decisions (`orchestrate.decide`) one worker process holds at once; every other queue topic runs one job at a time per subscription. Each held run keeps its own queue lease, drain signal and settle, and they share the worker's pool, so raise `NESSIE_DB_POOL_MAX` with it. A value that is not a positive integer stops the worker at startup. The worker's queue claims are woken by Postgres notifications on one extra dedicated `LISTEN` connection (`nessie_queue`, `nessie_local_inference`), not by polling — see [work durability](../standards/horizontal-scaling/work-durability.md#a-queue-consumer-claims-because-it-was-told-never-on-a-clock). |
@@ -218,22 +219,6 @@ management remain reachable. Nessie does not calculate customer prices, choose
 an ad hoc FX policy or introduce tariff/subscription administration. See the
 [production provider ledger](../testing/clients-sms-production-provider.md) for
 official sources, recovery semantics and verification limits.
-
-### Rollout switches
-
-`NESSIE_CLIENTS_WRITERS` is a temporary rollout switch read by the API and the
-worker through `@nessie/config` (`rollout.clientsWriters`). Exactly `on`
-enables it; any other value, and an unset variable, leaves it off. Production
-leaves it off.
-
-With it off, nothing writes a Clients value that the previous build rejects
-([readers ship before writers](../standards/horizontal-scaling/overview.md)):
-no agent can be given the Reads only role on a channel, Outbox items do not
-carry `canChange`, a customer's run is not offered `clients_record`, a flagged
-message raises no alert, and a schedule does not store a carried-authority
-digest, so unattended reads that need one ask to be authorised again. Tests
-turn it on for the behaviour they test. The next release removes the switch
-and turns these writers on for good.
 
 ### At-rest encryption rotation
 

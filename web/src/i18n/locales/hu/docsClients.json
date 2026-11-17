@@ -52,6 +52,47 @@
       "Nyomja meg az <strong>Átvétel</strong> gombot, ha maga szeretne válaszolni; az ügynök ebben a beszélgetésben nem válaszol tovább. Az <strong>Automatikus válaszok folytatása</strong> gombbal adja vissza, e-mailnél pedig a <strong>Piszkozatok folytatása</strong> gombbal. A Önre váró piszkozat mellett a <strong>Felülvizsgálat</strong> áll. Az <strong>Ügynök tevékenysége</strong> mutatja mindent, amit az ügynök a csatornán tett."
     ]
   },
+  "records": {
+    "title": "Mit rögzít az ügynök, miután beszélt egy ügyféllel",
+    "text": [
+      "Amikor egy ügynök válaszol egy ügyfélnek, rögzítheti, hol tart a beszélgetés. Minden bejegyzés egy sor az ügyfél üzenete alatt, az ügynök nevével, és a csapata látja a beszélgetésben."
+    ],
+    "items": [
+      "<strong>Az eredmény</strong> — érdeklődik, most nem, nem megfelelő, hívást kér, nyert, panasz, spam vagy egyéb.",
+      "<strong>Megjegyzés</strong> — rövid belső megjegyzés, legfeljebb 500 karakter, amelyet csak a csapata lát.",
+      "<strong>Mikor jöjjön vissza</strong> — legfeljebb 30 nappal előre, az ügynök újra megnézi a beszélgetést. Ha az ügyfél előbb ír, az ügynök arra az üzenetre válaszol. Facebookon és Instagramon nem jön vissza, ha a válaszadásra szóló 24 óra már letelt.",
+      "<strong>Riasztás</strong> — forró érdeklődő, panasz vagy olyan beszélgetés, amelyre rá kell nézni. Annak a személynek a <strong>Riasztások</strong> közé kerül, akihez a beszélgetés hozzá van rendelve, vagy ha nincs ilyen, a csatorna kezelőihez. Az automatikus válaszok folytatódnak."
+    ]
+  },
+  "approval": {
+    "title": "Szakaszváltás vagy következő lépés jóváhagyása",
+    "text": [
+      "Az ügynök nem módosít ügyfélrekordot egy ügyfélüzenet alapján. Javaslatot tesz a módosításra, és a csatornán válaszoló személy dönt. Két dolgot javasolhat: az ügyfél áthelyezését egy másik életciklus-szakaszba, vagy egy következő lépést címmel, a személlyel, akinek szól, és határidővel."
+    ],
+    "steps": [
+      "A javaslat egy sor az ügyfél üzenete alatt, ezzel a jelzéssel: <strong>Agent suggestion based on the customer’s message.</strong> Megnevezi az ügyfelet és a teljes módosítást: a jelenlegi és a javasolt szakaszt, vagy a következő lépést, kinek szól és mikor esedékes. Ugyanezzel a javaslattal egy kártya a csatorna <strong>Ügynöktevékenység</strong> részében is megjelenik.",
+      "Ha előbb meg szeretné nézni a rekordot, nyomja meg az <strong>Open the client record</strong> gombot.",
+      "Nyomja meg a <strong>Jóváhagyás</strong> gombot, hogy saját nevében végrehajtsa a módosítást, vagy a <strong>Mégse</strong> gombot."
+    ],
+    "after": [
+      "Csak a csatornán válaszoló személy dönthet. Mindenki más ezt látja: <strong>Waiting for a person who answers this channel</strong>. Ha dönthet, de nem nyithatja meg a csatorna tevékenységét, a kártya a Személyi asszisztens beszélgetésébe is megérkezik.",
+      "Az a javaslat, amelyről egy napon belül senki sem dönt, lejár, és ezt mutatja: <strong>Nobody decided in time</strong>. Semmi sem változik, és a beszélgetés folytatódik.",
+      "Ha a beszélgetés időközben másik ügyfélrekordra mutat, vagy a CRM elutasítja a módosítást, a sor ezt mutatja: <strong>Could not be applied</strong>, az okkal együtt, és semmi sem változik.",
+      "A weboldali csevegés látogatójának nincs ügyfélrekordja, ezért ott az ügynök csak eredményeket, megjegyzéseket, visszatérési időket és riasztásokat rögzít."
+    ]
+  },
+  "flagged": {
+    "title": "Üzenetek, amelyek utasítani próbálják az ügynököt",
+    "text": [
+      "Azon a csatornán, ahol az ügynök automatikusan válaszol, a Nessie minden új ügyfélüzenetet ellenőriz, mielőtt az ügynök válasza kimegy. Az az üzenet, amely az ügynöknek szóló utasításnak tűnik, vagy privát információt, jelszót vagy egy kétes hivatkozásra kattintást próbál kicsalni, egy sort kap alatta: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Az ügynök válasza abban a beszélgetésben ilyenkor nem megy ki, hanem piszkozatként vár egy személyre. Az a személy, akihez a beszélgetés hozzá van rendelve, vagy ha nincs ilyen, a csatorna kezelői riasztást kapnak: <strong>A message from … did not read as an ordinary customer message</strong>. Az ügynök ebből az üzenetből nem javasolhat szakaszváltást vagy következő lépést."
+    ],
+    "after": [
+      "Az automatikus válasz csak akkor megy ki, ha minden üzenetet, amelyre válaszol, ellenőriztek, és közönséges ügyfélüzenetnek ítéltek. Ha az ellenőrzés nem fut le, vagy túl sokáig tart, a válasz szintén piszkozatként vár.",
+      "Az az automatikus válasz is piszkozatként vár, amelyben a szervezete ellenőrzött e-mail-tartományain és a weboldali csevegései <strong>Engedélyezett weboldalak</strong> listáján kívüli weboldalra mutató hivatkozás van.",
+      "Egy csatorna naponta legfeljebb 300 üzenetet ellenőriz. Ezután az ügynök válaszai a következő napig egy személyre várnak, és egy riasztás ezt jelzi."
+    ]
+  },
   "email": {
     "title": "E-mail írása",
     "text": [

@@ -78,7 +78,7 @@
     "after": [
       "Doğru değil mi? <strong>Ajana geri gönder…</strong>, notunuzla birlikte yeniden yazılmasını ister; bu, aynı istekten gelen her ileti için uygulanabilir. <strong>Atla</strong> bir iletiyi bir kenara koyar; <strong>Yeniden incele</strong> onu geri getirir.",
       "Bir şirket listesini araştırıp her biri için bir ileti hazırlayan bir ajan kurmak için bkz. <salesAgent>Bir satış araştırma ajanı kurun</salesAgent>.",
-      "Ekipteki herkes Outbox’ı okuyabilir. Bir ileti göndermek için kanalında yanıt veren bir kişi gerekir.",
+      "Ekipteki herkes Outbox’ı okuyabilir. Bir ileti göndermek için kanalında yanıt veren bir kişi gerekir. Düzenlemek, atlamak ve geri göndermek için de aynısı ya da iletileri ajandan isteyen kişi olmak gerekir. Diğer herkes her iletiyi şu satırla görür: <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
       "Kanaldaki bir ajan da Outbox’ı her listede okur: incelemeyi bekleyenleri, zamanlananları, gönderilenleri ve atlananları. Gönderilmiş bir ileti için teslim edilip edilmediğini ve okunup okunmadığını ve müşterinin o zamandan beri yazıp yazmadığını görür."
     ],
     "figure": {
