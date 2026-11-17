@@ -48,7 +48,6 @@ export const registerPersonalAssistantRoutes = (
         config: deps.config.model,
         fileService: deps.fileService,
         ledgerIdentity: deps.ledgerIdentity,
-        modelClient: deps.sharedModelClient,
         organizationId: actorContext.tenant.organizationId,
         prisma,
       })

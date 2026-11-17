@@ -232,7 +232,7 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
   // tile with the agent that built it unable to explain why. The reason is
   // data here; "quote it word for word" is the Designer prompt's rule, because
   // written into this output it was relayed to the person as it stood.
-  assert.match(result.outputPreview, /^portrait: none \(reason: "The model service is not configured\."\)$/m)
+  assert.match(result.outputPreview, /^portrait: none \(reason: "Image generation is not configured on this deployment: .+\."\)$/m)
   assert.doesNotMatch(result.outputPreview, /word for word|Tell them/)
   // A person is handed links, not the UUIDs the tool used to print.
   assert.match(result.outputPreview, new RegExp(`\\[Researcher\\]\\(/admin/agents/${AGENT_ID}\\)`))
@@ -242,5 +242,5 @@ test('agent_create runs the shared avatar seam and survives it failing', async (
   // `POST /api/agents` already logs it.
   assert.equal(logged.length, 1)
   assert.match(String(logged[0]?.[0]), /\[worker\.agent-avatar\] generation failed for "Researcher"/)
-  assert.match(String(logged[0]?.[1]), /model service is not configured/)
+  assert.match(String(logged[0]?.[1]), /Image generation is not configured/)
 })

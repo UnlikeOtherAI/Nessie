@@ -119,7 +119,6 @@ export const registerAgentCreationRoutes = (
         existingAvatarAttachmentId: body.avatarAttachmentId,
         fileService: deps.fileService,
         ledgerIdentity: deps.ledgerIdentity,
-        modelClient: deps.sharedModelClient,
         onFailure: (error) => {
           request.log.warn(
             { err: error },
