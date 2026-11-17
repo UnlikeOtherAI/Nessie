@@ -16,7 +16,7 @@ export const FamilyNavButton = ({ active, item, onSelect }: {
       type="button"
     >
       <Icon className="family-nav-icon" />
-      <span>{item.label}</span>
+      <span className="family-nav-label">{item.label}</span>
     </button>
   )
 }

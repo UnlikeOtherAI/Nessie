@@ -29,7 +29,7 @@ export const FamilyTabBar = () => {
           type="button"
         >
           <NavigationIcon className="family-nav-icon" name="ellipsis" />
-          <span>{t('navigation.more')}</span>
+          <span className="family-nav-label">{t('navigation.more')}</span>
         </button>
       ) : null}
       <FamilyMoreSheet

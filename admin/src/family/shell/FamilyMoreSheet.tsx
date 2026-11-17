@@ -29,7 +29,7 @@ export const FamilyMoreSheet = ({ items, onClose, onSelect, open, pathname }: {
               type="button"
             >
               {item.id === 'family-me' ? <FamilyPicture size={30} /> : <Icon className="family-nav-icon" />}
-              <span>{item.label}</span>
+              <span className="family-nav-label">{item.label}</span>
             </button>
           )
         })}
