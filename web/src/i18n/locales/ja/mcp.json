@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram の手順を説明します。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -183,6 +183,42 @@
         "Nessie は Discord へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
       ],
       "goodToKnow": "エージェントはメッセージを投稿する前に会話であなたに確認し、承認された後にのみ投稿します。これはエージェント自身の承認設定に関係なく適用されます。 キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk アカウントを接続すると、エージェントがチケット、その会話、連絡先を読み、顧客に返信し、非公開メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Freshdesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Freshdesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.freshdesk.com の yourcompany です。API キーは Freshdesk のプロフィール設定からコピーします。エージェントは、使うキーの持ち主である Freshdesk ユーザーの権限で動きます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Freshdesk subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Freshdesk へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは顧客への返信やメモの追加の前に会話であなたに確認し、承認するまで何も送信されません。Freshdesk のキーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。キーはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk アカウントを接続すると、エージェントがチケット、そのコメント、ユーザーを読んで検索し、チケットに公開返信または社内メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Zendesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Zendesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.zendesk.com の yourcompany です。Zendesk には OAuth でサインインします。Nessie が自分の OAuth クライアントを求めたら、Zendesk の管理者が Admin Center の Apps and integrations → APIs → OAuth clients で、Nessie が表示するリダイレクトアドレスを指定して作成します。",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> を入力し、<strong>Connect Zendesk</strong> を選びます。",
+        "開いたウィンドウで Zendesk にサインインし、アクセスを許可します。Zendesk から戻ると接続は完了です。",
+        "Nessie が自分の OAuth クライアントを必要とする場合は、会話から接続します。エージェントが Zendesk を提案したら <strong>Connect Zendesk</strong> を選び、サブドメインを入力し、<strong>Continue to Zendesk sign-in</strong> を選んでから、クライアントの識別子とシークレットを入力します。"
+      ],
+      "goodToKnow": "エージェントはコメントを追加する前に会話であなたに確認し、承認するまで何も送信されません。エージェントはサインインした Zendesk ユーザーの権限で動きます。<strong>Accounts</strong> で、アカウントの再接続や切断ができます。"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram ボットを接続すると、エージェントがボットに送られたメッセージを読み、チャットを調べ、ボットとしてメッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Telegram を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Telegram で @BotFather を開き、/newbot でボットを作成して、受け取ったトークンをコピーします。ボットが動くグループやチャンネルにボットを追加します。Nessie はボット宛ての未処理の更新を読むため、ボットに webhook を設定しないでください。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Telegram へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送信されません。Telegram はボットの更新を 24 時間保持し、読んでも処理済みにはなりません。ボットのトークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。トークンはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
     }
   }
 }

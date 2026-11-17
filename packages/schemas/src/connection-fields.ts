@@ -75,8 +75,10 @@ export const ConnectionFieldSchema = z.object({
   example: z.string().min(1).max(200),
   required: z.boolean(),
 }).strict().superRefine((field, ctx) => {
-  const normalised = KIND_RULES[field.kind].normalise(field.example)
-  if (normalised === null || !new RegExp(field.pattern).test(normalised)) {
+  const normalised = KIND_RULES[field.kind]?.normalise(field.example) ?? null
+  let matches = false
+  try { matches = normalised !== null && new RegExp(field.pattern).test(normalised) } catch { /* refused above */ }
+  if (!matches) {
     ctx.addIssue({ code: 'custom', path: ['example'], message: 'The example is not a valid value for this field' })
   }
 })

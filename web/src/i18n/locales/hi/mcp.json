@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "आधिकारिक कनेक्टर",
-    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search और Discord के लिए हैं।",
+    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk और Telegram के लिए हैं।",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo खाते को जोड़ें ताकि एजेंट संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सके। कनेक्शन केवल-पठन है और पहुँच Odoo खाते की अनुमतियों के अनुसार मिलती है।",
@@ -183,6 +183,42 @@
         "Nessie Discord को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
       ],
       "goodToKnow": "संदेश पोस्ट करने से पहले एजेंट बातचीत में आपसे पूछता है, और संदेश आपकी स्वीकृति के बाद ही पोस्ट होता है। यह एजेंट की अपनी स्वीकृति सेटिंग्स चाहे जो हों, लागू होता है। कुंजी केवल छिपे हुए फ़ॉर्म में दर्ज करें, कभी बातचीत में नहीं। निजी कनेक्शन का उपयोग वे एजेंट आपकी बातचीत में कर सकते हैं जिनसे आप बात करते हैं, जब तक उन्हें पहुँच से मना न किया गया हो। प्रोजेक्ट या चैनल कनेक्शन का उपयोग केवल वहाँ काम करने वाले एजेंट कर सकते हैं, और वह भी <strong>Agents with access</strong> में पहुँच मिलने के बाद। <strong>Accounts</strong> में आप खाते को फिर से जोड़, रीफ़्रेश या डिस्कनेक्ट कर सकते हैं।"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk खाता कनेक्ट करें, ताकि एजेंट टिकट, उनकी बातचीत और संपर्क पढ़ सके, ग्राहकों को जवाब दे सके और निजी नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Freshdesk खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपना Freshdesk सबडोमेन तैयार रखें: आपके पते का पहला हिस्सा, जैसे yourcompany.freshdesk.com में yourcompany। अपनी API कुंजी Freshdesk प्रोफ़ाइल सेटिंग से कॉपी करें। एजेंट उस Freshdesk उपयोगकर्ता की अनुमतियों से काम करता है जिसकी कुंजी आप इस्तेमाल करते हैं।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>Freshdesk subdomain</strong> दर्ज करें। कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Freshdesk को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "ग्राहक को जवाब देने या नोट जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। Freshdesk कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है। कुंजी सिर्फ़ छिपे हुए फ़ॉर्म में डालें, कभी बातचीत में नहीं।"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk खाता कनेक्ट करें, ताकि एजेंट टिकट, उनकी टिप्पणियाँ और उपयोगकर्ता पढ़ और खोज सके, और किसी टिकट में सार्वजनिक जवाब या आंतरिक नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Zendesk खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपना Zendesk सबडोमेन तैयार रखें: आपके पते का पहला हिस्सा, जैसे yourcompany.zendesk.com में yourcompany। Zendesk आपको OAuth से साइन इन कराता है। अगर Nessie आपका अपना OAuth क्लाइंट माँगे, तो Zendesk व्यवस्थापक उसे Admin Center में Apps and integrations → APIs → OAuth clients के तहत Nessie का दिखाया रीडायरेक्ट पता देकर बनाता है।",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> दर्ज करें और <strong>Connect Zendesk</strong> चुनें।",
+        "खुलने वाली विंडो में Zendesk में साइन इन करें और पहुँच की अनुमति दें। Zendesk के वापस भेजते ही कनेक्शन तैयार हो जाता है।",
+        "अगर Nessie को आपका अपना OAuth क्लाइंट चाहिए, तो बातचीत से कनेक्ट करें: जब एजेंट Zendesk पेश करे, <strong>Connect Zendesk</strong> चुनें, सबडोमेन दर्ज करें, <strong>Continue to Zendesk sign-in</strong> चुनें, फिर क्लाइंट की पहचान और सीक्रेट दर्ज करें।"
+      ],
+      "goodToKnow": "टिप्पणी जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। एजेंट साइन इन करने वाले Zendesk उपयोगकर्ता की अनुमतियों से काम करता है। <strong>Accounts</strong> में आप खाते को फिर से कनेक्ट या डिस्कनेक्ट कर सकते हैं।"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram बॉट कनेक्ट करें, ताकि एजेंट लोगों के बॉट को भेजे संदेश पढ़ सके, कोई चैट देख सके और बॉट के रूप में संदेश भेज सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Telegram खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Telegram में @BotFather खोलें, /newbot से बॉट बनाएँ और मिला टोकन कॉपी करें। बॉट को उन समूहों या चैनलों में जोड़ें जहाँ उसे काम करना है। Nessie बॉट के लिए प्रतीक्षारत अपडेट पढ़ता है, इसलिए बॉट पर webhook सेट नहीं होना चाहिए।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Telegram को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संदेश भेजने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। Telegram बॉट के अपडेट 24 घंटे रखता है, और उन्हें पढ़ने से वे निपटाए गए के रूप में चिह्नित नहीं होते। बॉट टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है। टोकन सिर्फ़ छिपे हुए फ़ॉर्म में डालें, कभी बातचीत में नहीं।"
     }
   }
 }

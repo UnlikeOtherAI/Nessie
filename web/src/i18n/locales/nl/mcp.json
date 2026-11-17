@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officiële connectors",
-    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Odoo, Google Analytics, Brave Search en Discord.",
+    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk en Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
@@ -183,6 +183,42 @@
         "Nessie controleert de sleutel met één verzoek aan Discord. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
       ],
       "goodToKnow": "Voordat een agent een bericht plaatst, vraagt hij het je in het gesprek, en het bericht wordt pas geplaatst nadat je het hebt goedgekeurd. Dat geldt ongeacht de eigen goedkeuringsinstellingen van de agent. Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Verbind een Freshdesk-account zodat een agent tickets, hun gesprekken en contacten kan lezen, klanten kan antwoorden en privénotities kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Freshdesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Freshdesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.freshdesk.com. Kopieer je API-sleutel uit je Freshdesk-profielinstellingen. De agent werkt met de rechten van de Freshdesk-gebruiker van wie je de sleutel gebruikt.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul je <strong>Freshdesk subdomain</strong> in. Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Freshdesk. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een klant antwoordt of een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Een Freshdesk-sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe. Vul de sleutel alleen in het afgeschermde formulier in, nooit in een gesprek."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Verbind een Zendesk-account zodat een agent tickets, hun opmerkingen en gebruikers kan lezen en doorzoeken, en een openbaar antwoord of interne notitie aan een ticket kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Zendesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Zendesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.zendesk.com. Zendesk meldt je aan met OAuth. Vraagt Nessie om je eigen OAuth-client, dan maakt een Zendesk-beheerder er een in Admin Center onder Apps and integrations → APIs → OAuth clients, met het doorstuuradres dat Nessie toont.",
+      "steps": [
+        "Vul je <strong>Zendesk subdomain</strong> in en kies <strong>Connect Zendesk</strong>.",
+        "Meld je aan bij Zendesk in het venster dat opent en sta toegang toe. Als Zendesk je terugstuurt, is de verbinding klaar.",
+        "Heeft Nessie je eigen OAuth-client nodig, verbind dan vanuit een gesprek: als een agent Zendesk aanbiedt, kies <strong>Connect Zendesk</strong>, vul het subdomein in, kies <strong>Continue to Zendesk sign-in</strong> en vul daarna de id en het geheim van je client in."
+      ],
+      "goodToKnow": "Voordat een agent een opmerking toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. De agent werkt met de rechten van de aangemelde Zendesk-gebruiker. In <strong>Accounts</strong> kun je het account opnieuw verbinden of loskoppelen."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Verbind een Telegram-bot zodat een agent de berichten kan lezen die mensen naar de bot sturen, een chat kan opzoeken en berichten kan sturen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Telegram. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in Telegram @BotFather, maak een bot met /newbot en kopieer het token dat je krijgt. Voeg de bot toe aan de groepen of kanalen waarin hij moet werken. Nessie leest de updates die op de bot wachten, dus de bot mag geen webhook hebben.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Telegram. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Telegram bewaart de updates van een bot 24 uur, en lezen markeert ze niet als afgehandeld. Een bot-token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe. Vul het token alleen in het afgeschermde formulier in, nooit in een gesprek."
     }
   }
 }

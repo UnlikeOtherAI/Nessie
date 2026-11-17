@@ -133,6 +133,9 @@ export const McpPage = () => {
       <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
       <ConnectorGuide copy={copy.officialConnectors.braveSearch} id="brave-search" />
       <ConnectorGuide copy={copy.officialConnectors.discord} id="discord" />
+      <ConnectorGuide copy={copy.officialConnectors.freshdesk} id="freshdesk" />
+      <ConnectorGuide copy={copy.officialConnectors.zendesk} id="zendesk" />
+      <ConnectorGuide copy={copy.officialConnectors.telegram} id="telegram" />
 
       <hr />
 

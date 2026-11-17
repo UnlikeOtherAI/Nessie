@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Opinber tengi",
-    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search og Discord.",
+    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk og Telegram.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
@@ -183,6 +183,42 @@
         "Nessie athugar lykilinn með einni beiðni til Discord. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
       ],
       "goodToKnow": "Áður en fulltrúi birtir skilaboð spyr hann þig í samtalinu og skilaboðin eru aðeins birt eftir að þú samþykkir þau. Þetta gildir óháð eigin samþykktarstillingum fulltrúans. Sláðu lykilinn aðeins inn í falda eyðublaðið, aldrei í samtal. Fulltrúar sem þú talar við geta notað persónulega tengingu í samtölum þínum nema þeim sé neitað um aðgang. Tengingu verkefnis eða rásar geta aðeins fulltrúar sem starfa þar notað, eftir að þeir fá aðgang í <strong>Agents with access</strong>. Í <strong>Accounts</strong> geturðu tengt reikninginn aftur, endurnýjað hann eða aftengt."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Tengdu Freshdesk-aðgang svo fulltrúi geti lesið beiðnir, samtöl þeirra og tengiliði, svarað viðskiptavinum og bætt við einkaathugasemdum.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Freshdesk. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Hafðu Freshdesk-undirlénið þitt tilbúið: fyrsta hluta vistfangsins, til dæmis yourcompany í yourcompany.freshdesk.com. Afritaðu API-lykilinn úr prófílstillingunum þínum í Freshdesk. Fulltrúinn vinnur með heimildum þess Freshdesk-notanda sem á lykilinn.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Sláðu inn <strong>Freshdesk subdomain</strong>. Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Freshdesk. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi svarar viðskiptavini eða bætir við athugasemd spyr hann þig í samtalinu og ekkert er sent fyrr en þú samþykkir. Freshdesk-lykill er persónulegur: á tengingu fyrir verkefni eða rás bætir hver og einn við sínum eigin. Sláðu lykilinn aðeins inn í falda eyðublaðið, aldrei í samtali."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Tengdu Zendesk-aðgang svo fulltrúi geti lesið og leitað í beiðnum, athugasemdum þeirra og notendum, og bætt opinberu svari eða innri athugasemd við beiðni.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Zendesk. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Hafðu Zendesk-undirlénið þitt tilbúið: fyrsta hluta vistfangsins, til dæmis yourcompany í yourcompany.zendesk.com. Zendesk skráir þig inn með OAuth. Ef Nessie biður um þinn eigin OAuth-biðlara býr Zendesk-stjórnandi hann til í Admin Center undir Apps and integrations → APIs → OAuth clients, með framsendingarvistfanginu sem Nessie sýnir.",
+      "steps": [
+        "Sláðu inn <strong>Zendesk subdomain</strong> og veldu <strong>Connect Zendesk</strong>.",
+        "Skráðu þig inn í Zendesk í glugganum sem opnast og leyfðu aðgang. Þegar Zendesk sendir þig til baka er tengingin tilbúin.",
+        "Ef Nessie þarf þinn eigin OAuth-biðlara skaltu tengjast úr samtali í staðinn: þegar fulltrúi býður Zendesk, veldu <strong>Connect Zendesk</strong>, sláðu inn undirlénið, veldu <strong>Continue to Zendesk sign-in</strong> og sláðu svo inn auðkenni og leyndarmál biðlarans."
+      ],
+      "goodToKnow": "Áður en fulltrúi bætir við athugasemd spyr hann þig í samtalinu og ekkert er sent fyrr en þú samþykkir. Fulltrúinn vinnur með heimildum þess Zendesk-notanda sem skráði sig inn. Í <strong>Accounts</strong> geturðu tengt aðganginn aftur eða aftengt hann."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Tengdu Telegram-vélmenni svo fulltrúi geti lesið skilaboð sem fólk sendir vélmenninu, flett upp spjalli og sent skilaboð sem vélmennið.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Telegram. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Opnaðu @BotFather í Telegram, búðu til vélmenni með /newbot og afritaðu táknið sem þú færð. Bættu vélmenninu við hópana eða rásirnar sem það á að vinna í. Nessie les uppfærslurnar sem bíða vélmennisins, svo vélmennið má ekki hafa vefkrók.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Límdu lykilinn í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Telegram. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi sendir skilaboð spyr hann þig í samtalinu og ekkert er sent fyrr en þú samþykkir. Telegram geymir uppfærslur vélmennis í 24 klukkustundir og lestur merkir þær ekki sem afgreiddar. Tákn vélmennis er persónulegt: á tengingu fyrir verkefni eða rás bætir hver og einn við sínu eigin. Sláðu táknið aðeins inn í falda eyðublaðið, aldrei í samtali."
     }
   }
 }
