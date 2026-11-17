@@ -90,11 +90,8 @@ export const ModelConfigSchema = z.object({
   maxTokens: z.number().int().positive().default(2048),
   modelName: z.string().min(1).optional(),
   temperature: z.number().min(0).max(2).default(0.2),
-  // When set, agent-avatar image generation routes through this Ledger Purpose
-  // API (`/v1/purpose/:id/images/generations`) instead of the direct
-  // `/v1/openai/images/generations` service route, so Ledger owns the image
-  // provider fallback chain (e.g. Gemini primary, OpenAI fallback). Unset keeps
-  // the direct OpenAI route.
+  // Legacy deployment setting. Agent portraits always use Ledger's OpenAI
+  // service route, regardless of a previously configured image purpose.
   imagePurposeApiId: z.string().min(1).optional(),
   backends: z.array(
     z.string().url(),

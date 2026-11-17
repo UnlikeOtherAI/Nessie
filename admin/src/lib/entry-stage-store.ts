@@ -9,6 +9,13 @@ export type EntryHoldOptions<Actions> = {
   /** The team being opened, when this wait knows it. Never a guess. */
   identity?: EntryIdentity | null
   /**
+   * `identity` is the organisation whose address this is, shown until the
+   * team is known: a sign-in finishing on a team's address knows the
+   * organisation from the address and the team only once it has signed in.
+   * A team named by any wait takes its place; nothing else replaces a name.
+   */
+  provisional?: boolean
+  /**
    * This wait has no words for the person yet: nobody is signed in or
    * arriving, or their language is not settled. The card keeps the message's
    * place unfilled, as the first paint does.
@@ -48,7 +55,9 @@ const sameIdentity = (left: EntryIdentity | null, right: EntryIdentity | null): 
  * Each gate that is not ready holds the stage; the stage is up while any hold
  * remains. What the card says only ever grows while it is up. The first wait
  * to name a team names it for all of them: the row somebody picked is not
- * replaced by the address they are leaving. Once a wait has put the status
+ * replaced by the address they are leaving. An organisation named while its
+ * team is not known yet (`provisional`) gives way to that team, once. Once a
+ * wait has put the status
  * into words they stay. A wait with nothing to add takes nothing away. Both
  * are forgotten once the stage starts to come down, so a wait that begins
  * while the card is still fading is a new one.
@@ -60,6 +69,7 @@ export const createEntryStageStore = <Actions>() => {
   let retryGeneration = 0
   let nextHold = 1
   let named: EntryIdentity | null = null
+  let namedProvisionally = false
   let worded = false
   let departing = false
   let departure: ((isCurrent: () => boolean) => void | Promise<void>) | null = null
@@ -70,7 +80,10 @@ export const createEntryStageStore = <Actions>() => {
   const publish = (): void => {
     let actions: Actions | null = null
     for (const hold of holds.values()) {
-      if (!named && hold.identity) named = hold.identity
+      if (hold.identity && (!named || (namedProvisionally && !hold.provisional))) {
+        named = hold.identity
+        namedProvisionally = Boolean(hold.provisional)
+      }
       if (!hold.wordless) worded = true
       if (hold.actions !== undefined && hold.actions !== null) actions = hold.actions
     }
@@ -90,6 +103,7 @@ export const createEntryStageStore = <Actions>() => {
       retired = true
       holds.clear()
       named = null
+      namedProvisionally = false
       worded = false
       departing = false
       departure = null
@@ -154,6 +168,7 @@ export const createEntryStageStore = <Actions>() => {
     settle: (): void => {
       if (holds.size > 0 || departing) return
       named = null
+      namedProvisionally = false
       worded = false
     },
   }

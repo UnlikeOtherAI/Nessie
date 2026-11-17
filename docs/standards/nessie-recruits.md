@@ -63,6 +63,10 @@ do when the skill cannot be read. Do not restate the skill there.
   `always` ("Read it at the start of every task")
   ([platform skills](platform-skills.md)). The page skills are not selected:
   the agent reads a page from one when the index sends it there.
+- **Portrait**: a new hire copies the recruit's stock portrait in the team's
+  portrait style, at no charge; in the Custom style one is drawn and billed to
+  the team. The shelf shows the portrait a hire would receive
+  ([agent portraits](agent-portraits.md)).
 - **Tools**: the hire writes no tool policy, so the agent starts on the
   ordinary defaults. It never sets an explicit-grant tool. Research, client
   records and the rest are granted by a person, where they always are, and

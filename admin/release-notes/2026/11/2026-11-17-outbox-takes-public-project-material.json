@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "An agent that read its project's documents can prepare Outbox messages",
+  "changes": [
+    "An agent can prepare Outbox messages and propose an outreach batch after reading documents of a public project of the same team. Every member of the team may read a public project, and the same people read the Outbox. Before, any project document the agent had read made the Outbox refuse.",
+    "Material of a protected project, of another team's project, of one person or of a restricted conversation still stops it, and the refusal now says the project is not open to the whole team."
+  ]
+}

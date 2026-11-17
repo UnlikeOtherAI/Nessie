@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Odaberite olovku na portretu agenta da prenesete sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu za taj jedan portret. Pregledajte ga prije spremanja. Novi crtež se naplaćuje timu.",
     "title": "Stranica agenta",
     "intro": "Sve o jednom agentu nalazi se na njegovoj stranici, u šest kartica. Osoba koja upravlja agentom uređuje na licu mjesta, a svaka promjena se čuva čim se napravi; svi ostali vide iste kartice samo za čitanje.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Stranica agenta. Svaka kartica je jedan dio njegovog podešavanja.",
     "assistantTitle": "Zatražite pomoć za izmjenu agenta",
     "assistant": "Kod agenta kojim upravljate, otvorite <strong>Asistent</strong> na krajnjoj desnoj strani naslovne trake, ili iz <strong>Više radnji na stranici</strong> na manjem ekranu. Odaberite <strong>Asistent za dizajn</strong>. Zamolite ga da promijeni uputstva, ime, ulogu, model ili alate agenta. Možete preći na <strong>Pomoć</strong> za pisana uputstva ili na <strong>Asistent</strong> za opštu pomoć oko stranice. Panel na ovom uređaju pamti je li otvoren ili zatvoren i izbor Pomoći ili Asistenta na svim stranicama. Kad napustite dizajner, prikazuje se opšti Asistent. Razgovor i nedovršena poruka ostaju sačuvani. Asistent za dizajn dostupan je kad se uputstva učitaju, osim na karticama Vještine i Sjećanja."
+  },
+  "portraits": {
+    "title": "Odaberite kako vaši agenti izgledaju",
+    "intro": "Svaki agent dobija simpatičan portret, nacrtan u stilu koji izabere vaš tim. Lik nagovještava agentov posao, ljudi dobijaju raznolika lica, frizure i tonove kože, a svaki agent zadržava svoju boju pozadine.",
+    "steps": [
+      "Otvorite <strong>Vaše postavke</strong>, izaberite <strong>Izgled</strong>, zatim karticu <strong>Portreti agenata</strong>.",
+      "Izaberite stil. Sačuva se čim ga pritisnete i primjenjuje se na svaki portret nacrtan od tada. Za <strong>Potpuno prilagođeno</strong> opišite stil vlastitim riječima.",
+      "Da postojeće agente prebacite u novi stil, izaberite <strong>Ponovo nacrtaj</strong> pod <strong>Postojeći portreti</strong>."
+    ],
+    "styles": [
+      "<strong>Prijateljski profesionalci</strong> — ilustrovani ljudski kolege.",
+      "<strong>Fotorealistični profesionalci</strong> — kolege koji izgledaju kao pravi ljudi.",
+      "<strong>Šumski vodiči</strong> — šumske životinje od izrezanog papira.",
+      "<strong>Retro pomoćnici</strong> — roboti štampani sitotiskom.",
+      "<strong>Začarani stol</strong> — predmeti sa stola koji oživljavaju.",
+      "<strong>Mali Nessie</strong> — mala jezerska bića.",
+      "<strong>Potpuno prilagođeno</strong> — bilo koji stil koji opišete."
+    ],
+    "notes": [
+      "Vlasnici i administratori biraju stil tima i mogu postaviti jedan stil za svaki tim u organizaciji. Svi ostali vide stil koji se koristi i kome da se obrate.",
+      "Agenti iz Agent Store i Direktor prodaje dolaze s portretom koji je već nacrtan u svakom stilu osim u Potpuno prilagođeno, pa im portret ne košta ništa. Svaki drugi crtež naplaćuje se vašem timu.",
+      "Ponovno crtanje čuva slike koje su ljudi učitali i portrete koji su već u tom stilu."
+    ]
   },
   "instructions": {
     "title": "Recite mu šta da radi",

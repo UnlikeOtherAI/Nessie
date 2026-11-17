@@ -13,7 +13,7 @@ import {
 import {
   UOA_SIGN_IN_THEMES,
   clientHash,
-  ensureAllowedRedirectUrl,
+  ensureExchangeRedirectUrl,
   loadUoaSettings,
   themedConfigUrl,
   type UoaSettings,
@@ -299,7 +299,7 @@ export const exchangeUoaSession = async (
   options?: UoaSessionHttpDeps,
 ): Promise<UoaSessionExchange> => {
   const settings = loadUoaSettings()
-  ensureAllowedRedirectUrl(settings, input.redirectUri)
+  ensureExchangeRedirectUrl(settings, input.redirectUri)
 
   if (!settings.clientSecret) {
     throw new Error('[uoa] UOA_CLIENT_SECRET is not set — approve the integration and configure the secret')

@@ -82,6 +82,7 @@
     ]
   },
   "page": {
+    "portrait": "Spustelėkite pieštuką ant agento portreto, kad įkeltumėte nuotrauką arba nupieštumėte naują pagal komandos portretų stilių ar kitą stilių tik tam portretui. Prieš išsaugodami peržiūrėkite. Naujas piešinys apmokestinamas komandai.",
     "title": "Agento puslapis",
     "intro": "Viskas apie vieną agentą yra jo puslapyje, šešiuose skirtukuose. Asmuo, kuris valdo agentą, redaguoja vietoje, o kiekvienas pakeitimas išsaugomas iš karto; kiti mato tuos pačius skirtukus tik skaitymui.",
     "items": [
@@ -97,6 +98,29 @@
     "figureCaption": "Agento puslapis. Kiekvienas skirtukas — viena jo nustatymų dalis.",
     "assistantTitle": "Gaukite pagalbos keičiant agentą",
     "assistant": "Agente, kuriuo valdote, atidarykite <strong>Asistentas</strong> pavadinimo juostos dešinėje pusėje arba iš <strong>Daugiau puslapio veiksmų</strong> mažame ekrane. Pasirinkite <strong>Projektavimo asistentas</strong>. Paprašykite jo pakeisti agento instrukcijas, vardą, vaidmenį, modelį ar įrankius. Galite perjungti į <strong>Pagalba</strong> rašytinėms gairėms arba į <strong>Asistentas</strong> bendrai pagalbai su puslapiu. Šiame įrenginyje skydelis visuose puslapiuose prisimena, ar yra atidarytas, ar uždarytas, ir Pagalbos arba Asistento pasirinkimą. Išėjus iš dizainerio rodomas bendrasis Asistentas. Pokalbis ir nebaigta žinutė išlieka. Projektavimo asistentas pasiekiamas, kai instrukcijos įkeltos, išskyrus Įgūdžių ir Atminties skirtukus."
+  },
+  "portraits": {
+    "title": "Pasirinkite, kaip atrodys jūsų agentai",
+    "intro": "Kiekvienas agentas gauna gražų portretą, nupieštą stiliumi, kurį pasirenka jūsų komanda. Personažas užsimena apie agento darbą, žmonės turi įvairius veidus, plaukus ir odos tonus, o kiekvienas agentas išlaiko savo fono spalvą.",
+    "steps": [
+      "Atidarykite <strong>Jūsų nustatymai</strong>, pasirinkite <strong>Išvaizda</strong>, tada skirtuką <strong>Agentų portretai</strong>.",
+      "Pasirinkite stilių. Jis išsaugomas, kai jį paspaudžiate, ir taikomas kiekvienam nuo tos akimirkos nupieštam portretui. Pasirinkus <strong>Visiškai pritaikytas</strong>, stilių aprašykite savais žodžiais.",
+      "Kad jau turimi agentai pereitų į naują stilių, skiltyje <strong>Esami portretai</strong> pasirinkite <strong>Perpiešti</strong>."
+    ],
+    "styles": [
+      "<strong>Draugiški profesionalai</strong> — iliustruoti žmonės kolegos.",
+      "<strong>Fotorealistiški profesionalai</strong> — kolegos, panašūs į tikrus žmones.",
+      "<strong>Miško vedliai</strong> — iškirpti miško gyvūnai.",
+      "<strong>Retro pagalbininkai</strong> — šilkografija atspausti robotai.",
+      "<strong>Užburtas stalas</strong> — stalo daiktai, kurie atgyja.",
+      "<strong>Mažieji Nessie</strong> — maži ežero padarėliai.",
+      "<strong>Visiškai pritaikytas</strong> — bet koks jūsų aprašytas stilius."
+    ],
+    "notes": [
+      "Savininkai ir administratoriai pasirenka komandos stilių ir gali nustatyti vieną stilių visoms organizacijos komandoms. Visi kiti mato naudojamą stilių ir tai, ko klausti.",
+      "Agentai iš Agentų parduotuvės ir Pardavimų direktorius ateina su jau nupieštu portretu kiekviename stiliuje, išskyrus Visiškai pritaikytą, todėl jų portretas nieko nekainuoja. Visi kiti piešiniai apmokestinami jūsų komandai.",
+      "Perpiešiant išlieka žmonių įkelti paveikslėliai ir portretai, jau atitinkantys stilių."
+    ]
   },
   "instructions": {
     "title": "Pasakykite jam, ką daryti",
