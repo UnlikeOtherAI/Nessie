@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Choisissez un fichier image pour cet avatar.",
-    "saveStyleFailed": "Impossible d’enregistrer le style",
     "editNamed": "Modifier l’avatar de {{name}}",
     "change": "Changer d’avatar",
     "namedTitle": "Avatar de {{name}}",
@@ -109,8 +108,6 @@
     "saving": "Enregistrement…",
     "useThis": "Utiliser",
     "style": "Style du portrait",
-    "stylePlaceholder": "Dessin animé, photo, illustration à plat…",
-    "styleHelp": "Enregistré lors de la génération, ce style sera ensuite utilisé pour tous les portraits d’agents, ici et dans le concepteur d’agents.",
     "describe": "Décrivez l’avatar",
     "promptPlaceholder": "Un détail à ajouter à cette image (facultatif)",
     "generating": "Génération…",
@@ -133,7 +130,12 @@
     "saveFailed": "Impossible d’enregistrer l’avatar",
     "generateFailed": "Impossible de générer le portrait",
     "replaceFailed": "Impossible de remplacer l’avatar",
-    "removeFailed": "Impossible de supprimer l’avatar"
+    "removeFailed": "Impossible de supprimer l’avatar",
+    "teamStyleOption": "Style de l’équipe : {{style}}",
+    "ownStyleOption": "Votre style enregistré : {{style}}",
+    "oneOffHelp": "Un autre style ne s’applique qu’à ce portrait.",
+    "openTeamStyle": "Voir le style de l’équipe",
+    "costNote": "Chaque dessin est facturé à votre équipe. Importer une image est gratuit."
   },
   "documents": {
     "projectedReadOnly": "Les fichiers requis de cet agent fourni par l’application sont gérés dans le code et en lecture seule.",

@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Colours",
       "sections": "Sections",
-      "styles": "Styles"
+      "styles": "Styles",
+      "portraits": "Agent portraits"
     },
     "sections": {
       "description": "Arrange your navigation for this team. Your order and project shortcuts follow you across devices.",
@@ -501,7 +502,10 @@
       "checkingPolicy": "Checking who may see this policy…",
       "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
       "ownerKeys": "Only the organisation owner or admin manages keys.",
-      "adminsConnections": "Only organisation owners and admins manage company connections."
+      "adminsConnections": "Only organisation owners and admins manage company connections.",
+      "agentsGroup": "Agents",
+      "portraitTitle": "Agent portrait style",
+      "portraitCustom": "Custom: {{description}}"
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -1278,5 +1282,92 @@
   "adminContact": {
     "askNamed": "Ask {{names}}.",
     "askAnyone": "Ask an owner or admin of your organisation."
+  },
+  "portraits": {
+    "title": "Agent portraits",
+    "description": "Every agent’s portrait is drawn in one style. Each agent keeps its own background colour and holds a small prop that hints at its job.",
+    "teamTitle": "Style for {{team}}",
+    "teamDescription": "Portraits drawn for {{team}}’s agents use this style.",
+    "teamInherits": "{{team}} uses the organisation’s style until it chooses its own.",
+    "organisationOnlyTitle": "Style for the organisation",
+    "organisationDescription": "Portraits drawn for the organisation’s agents use this style.",
+    "choose": "Portrait style",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Friendly Professionals",
+        "hint": "Illustrated human colleagues"
+      },
+      "woodland-guides": {
+        "name": "Woodland Guides",
+        "hint": "Cut-paper woodland animals"
+      },
+      "retro-helpers": {
+        "name": "Retro Helpers",
+        "hint": "Screen-printed robots"
+      },
+      "enchanted-desk": {
+        "name": "Enchanted Desk",
+        "hint": "Desk objects come to life"
+      },
+      "little-nessies": {
+        "name": "Little Nessies",
+        "hint": "Little lake creatures"
+      },
+      "custom": {
+        "name": "Completely Custom",
+        "hint": "Any style you describe"
+      }
+    },
+    "customLabel": "Describe your style",
+    "customPlaceholder": "Watercolour sea creatures in knitted jumpers",
+    "customHelp": "Up to 200 characters. Portraits stay friendly, and each agent still holds its prop.",
+    "customHeld": "Describe a style to switch to it. Until then, portraits stay in {{style}}.",
+    "followOrganisation": "Use the organisation’s style ({{style}}) instead",
+    "readerOnly": "Only organisation owners and admins choose the portrait style.",
+    "loadFailed": "The portrait style could not be loaded.",
+    "saveFailed": "The portrait style could not be saved.",
+    "organisation": {
+      "title": "For the whole organisation",
+      "description": "The style every team starts with. A team’s own choice wins unless you lock this one.",
+      "style": "Organisation style",
+      "none": "None chosen",
+      "lock": "Same style for every team",
+      "lockDescription": "While this is on, teams cannot choose their own style."
+    },
+    "redraw": {
+      "title": "Existing portraits",
+      "outdated": "{{count}} portraits are not in this style yet.",
+      "outdated_one": "{{count}} portrait is not in this style yet.",
+      "outdated_few": "{{count}} portraits are not in this style yet.",
+      "outdated_many": "{{count}} portraits are not in this style yet.",
+      "outdated_other": "{{count}} portraits are not in this style yet.",
+      "free": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_one": "{{count}} agent has a ready-made portrait in this style. Switching to it is free.",
+      "free_few": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_many": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "free_other": "{{count}} agents have a ready-made portrait in this style. Switching to them is free.",
+      "billed": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_one": "{{count}} portrait is drawn new and charged to your team.",
+      "billed_few": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_many": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "billed_other": "{{count}} portraits are drawn new, and each drawing is charged to your team.",
+      "uploaded": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_one": "{{count}} uploaded picture stays as it is.",
+      "uploaded_few": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_many": "{{count}} uploaded pictures stay as they are.",
+      "uploaded_other": "{{count}} uploaded pictures stay as they are.",
+      "action": "Redraw {{count}} portraits",
+      "action_one": "Redraw {{count}} portrait",
+      "action_few": "Redraw {{count}} portraits",
+      "action_many": "Redraw {{count}} portraits",
+      "action_other": "Redraw {{count}} portraits",
+      "started": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
+      "started_one": "Redrawing {{count}} portrait. It changes when the drawing is finished.",
+      "started_few": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
+      "started_many": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
+      "started_other": "Redrawing {{count}} portraits. Each one changes when its drawing is finished.",
+      "starting": "Starting…",
+      "failed": "The redraw could not be started. Try again."
+    }
   }
 }

@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Scegli un file immagine da usare come avatar.",
-    "saveStyleFailed": "Impossibile salvare lo stile",
     "editNamed": "Modifica l’avatar di {{name}}",
     "change": "Cambia avatar",
     "namedTitle": "Avatar di {{name}}",
@@ -109,8 +108,6 @@
     "saving": "Salvataggio…",
     "useThis": "Usa questo",
     "style": "Stile del ritratto",
-    "stylePlaceholder": "Cartoon, fotografico, illustrazione piatta…",
-    "styleHelp": "Salvato al momento della generazione, verrà usato per tutti i ritratti degli agenti, qui e nel Designer degli agenti.",
     "describe": "Descrivi l’avatar",
     "promptPlaceholder": "Un dettaglio specifico per questa immagine (facoltativo)",
     "generating": "Generazione…",
@@ -133,7 +130,12 @@
     "saveFailed": "Impossibile salvare l’avatar",
     "generateFailed": "Impossibile generare il ritratto",
     "replaceFailed": "Impossibile sostituire l’avatar",
-    "removeFailed": "Impossibile rimuovere l’avatar"
+    "removeFailed": "Impossibile rimuovere l’avatar",
+    "teamStyleOption": "Stile del team: {{style}}",
+    "ownStyleOption": "Il tuo stile salvato: {{style}}",
+    "oneOffHelp": "Un altro stile vale solo per questo ritratto.",
+    "openTeamStyle": "Vedi lo stile del team",
+    "costNote": "Ogni disegno è addebitato al tuo team. Caricare un’immagine è gratuito."
   },
   "documents": {
     "projectedReadOnly": "I file richiesti di questo agente fornito dall’app sono gestiti dal codice e in sola lettura.",

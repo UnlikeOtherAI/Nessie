@@ -298,7 +298,8 @@
     "tabs": {
       "colours": "Colori",
       "sections": "Sezioni",
-      "styles": "Stili"
+      "styles": "Stili",
+      "portraits": "Ritratti degli agenti"
     },
     "sections": {
       "description": "Organizza la navigazione per questo team. L’ordine e i collegamenti ai progetti ti seguono su tutti i dispositivi.",
@@ -501,7 +502,10 @@
       "checkingPolicy": "Verifica di chi può vedere questa regola…",
       "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
       "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
-      "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali."
+      "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
+      "agentsGroup": "Agenti",
+      "portraitTitle": "Stile dei ritratti degli agenti",
+      "portraitCustom": "Personalizzato: {{description}}"
     },
     "inOrganization": "un team di {{organization}}",
     "inOrganizationTitle": "Un team di {{organization}}",
@@ -1278,5 +1282,92 @@
   "adminContact": {
     "askNamed": "Chiedi a {{names}}.",
     "askAnyone": "Chiedi a un proprietario o a un amministratore della tua organizzazione."
+  },
+  "portraits": {
+    "title": "Ritratti degli agenti",
+    "description": "Il ritratto di ogni agente è disegnato in un unico stile. Ogni agente mantiene il proprio colore di sfondo e tiene un piccolo oggetto che suggerisce il suo lavoro.",
+    "teamTitle": "Stile per {{team}}",
+    "teamDescription": "I ritratti degli agenti di {{team}} sono disegnati in questo stile.",
+    "teamInherits": "{{team}} usa lo stile dell’organizzazione finché non sceglie il proprio.",
+    "organisationOnlyTitle": "Stile per l’organizzazione",
+    "organisationDescription": "I ritratti degli agenti dell’organizzazione sono disegnati in questo stile.",
+    "choose": "Stile dei ritratti",
+    "styles": {
+      "friendly-professionals": {
+        "name": "Professionisti amichevoli",
+        "hint": "Colleghi umani illustrati"
+      },
+      "woodland-guides": {
+        "name": "Guide del bosco",
+        "hint": "Animali del bosco in carta ritagliata"
+      },
+      "retro-helpers": {
+        "name": "Aiutanti rétro",
+        "hint": "Robot in stile serigrafia"
+      },
+      "enchanted-desk": {
+        "name": "Scrivania incantata",
+        "hint": "Oggetti da scrivania che prendono vita"
+      },
+      "little-nessies": {
+        "name": "Piccoli Nessie",
+        "hint": "Piccole creature del lago"
+      },
+      "custom": {
+        "name": "Del tutto personalizzato",
+        "hint": "Qualsiasi stile tu descriva"
+      }
+    },
+    "customLabel": "Descrivi il tuo stile",
+    "customPlaceholder": "Creature marine ad acquerello con maglioni di lana",
+    "customHelp": "Fino a 200 caratteri. I ritratti restano simpatici e ogni agente tiene ancora il suo oggetto.",
+    "customHeld": "Descrivi uno stile per passarci. Fino ad allora i ritratti restano in {{style}}.",
+    "followOrganisation": "Usa invece lo stile dell’organizzazione ({{style}})",
+    "readerOnly": "Solo i proprietari e gli amministratori dell’organizzazione scelgono lo stile dei ritratti.",
+    "loadFailed": "Non è stato possibile caricare lo stile dei ritratti.",
+    "saveFailed": "Non è stato possibile salvare lo stile dei ritratti.",
+    "organisation": {
+      "title": "Per tutta l’organizzazione",
+      "description": "Lo stile da cui parte ogni team. La scelta di un team prevale, a meno che tu non blocchi questo.",
+      "style": "Stile dell’organizzazione",
+      "none": "Nessuno scelto",
+      "lock": "Lo stesso stile per tutti i team",
+      "lockDescription": "Finché è attivo, i team non possono scegliere un proprio stile."
+    },
+    "redraw": {
+      "title": "Ritratti esistenti",
+      "outdated": "{{count}} ritratti non sono ancora in questo stile.",
+      "outdated_one": "{{count}} ritratto non è ancora in questo stile.",
+      "outdated_few": "{{count}} ritratti non sono ancora in questo stile.",
+      "outdated_many": "{{count}} ritratti non sono ancora in questo stile.",
+      "outdated_other": "{{count}} ritratti non sono ancora in questo stile.",
+      "free": "{{count}} agenti hanno un ritratto già pronto in questo stile. Passarci è gratuito.",
+      "free_one": "{{count}} agente ha un ritratto già pronto in questo stile. Passarci è gratuito.",
+      "free_few": "{{count}} agenti hanno un ritratto già pronto in questo stile. Passarci è gratuito.",
+      "free_many": "{{count}} agenti hanno un ritratto già pronto in questo stile. Passarci è gratuito.",
+      "free_other": "{{count}} agenti hanno un ritratto già pronto in questo stile. Passarci è gratuito.",
+      "billed": "{{count}} ritratti vengono ridisegnati e ogni disegno è addebitato al tuo team.",
+      "billed_one": "{{count}} ritratto viene ridisegnato e addebitato al tuo team.",
+      "billed_few": "{{count}} ritratti vengono ridisegnati e ogni disegno è addebitato al tuo team.",
+      "billed_many": "{{count}} ritratti vengono ridisegnati e ogni disegno è addebitato al tuo team.",
+      "billed_other": "{{count}} ritratti vengono ridisegnati e ogni disegno è addebitato al tuo team.",
+      "uploaded": "{{count}} immagini caricate restano come sono.",
+      "uploaded_one": "{{count}} immagine caricata resta com’è.",
+      "uploaded_few": "{{count}} immagini caricate restano come sono.",
+      "uploaded_many": "{{count}} immagini caricate restano come sono.",
+      "uploaded_other": "{{count}} immagini caricate restano come sono.",
+      "action": "Ridisegna {{count}} ritratti",
+      "action_one": "Ridisegna {{count}} ritratto",
+      "action_few": "Ridisegna {{count}} ritratti",
+      "action_many": "Ridisegna {{count}} ritratti",
+      "action_other": "Ridisegna {{count}} ritratti",
+      "started": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
+      "started_one": "Ridisegno di {{count}} ritratto in corso. Cambierà quando il disegno sarà finito.",
+      "started_few": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
+      "started_many": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
+      "started_other": "Ridisegno di {{count}} ritratti in corso. Ognuno cambierà quando il suo disegno sarà finito.",
+      "starting": "Avvio…",
+      "failed": "Non è stato possibile avviare il ridisegno. Riprova."
+    }
   }
 }

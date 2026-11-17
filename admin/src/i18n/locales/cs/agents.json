@@ -101,7 +101,6 @@
   },
   "avatar": {
     "chooseImage": "Vyberte soubor obrázku, který chcete použít jako avatar.",
-    "saveStyleFailed": "Nepodařilo se uložit styl",
     "editNamed": "Upravit avatar agenta {{name}}",
     "change": "Změnit avatar",
     "namedTitle": "Avatar agenta {{name}}",
@@ -109,8 +108,6 @@
     "saving": "Ukládání…",
     "useThis": "Použít",
     "style": "Styl portrétu",
-    "stylePlaceholder": "Kreslený, fotografický, plochá ilustrace…",
-    "styleHelp": "Uloží se při generování a poté se použije pro portréty všech agentů — zde i v návrháři agentů.",
     "describe": "Popište avatar",
     "promptPlaceholder": "Něco konkrétního pro tento obrázek (volitelné)",
     "generating": "Generování…",
@@ -133,7 +130,12 @@
     "saveFailed": "Avatar se nepodařilo uložit",
     "generateFailed": "Nepodařilo se vygenerovat portrét",
     "replaceFailed": "Avatar se nepodařilo nahradit",
-    "removeFailed": "Avatar se nepodařilo odebrat"
+    "removeFailed": "Avatar se nepodařilo odebrat",
+    "teamStyleOption": "Styl týmu: {{style}}",
+    "ownStyleOption": "Váš uložený styl: {{style}}",
+    "oneOffHelp": "Jiný styl se použije jen pro tento portrét.",
+    "openTeamStyle": "Zobrazit styl týmu",
+    "costNote": "Každou kresbu zaplatí váš tým. Nahrání obrázku je zdarma."
   },
   "documents": {
     "projectedReadOnly": "Požadované soubory tohoto agenta dodaného aplikací spravuje kód a jsou pouze pro čtení.",
