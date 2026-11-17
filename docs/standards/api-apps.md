@@ -226,8 +226,10 @@ sign-in: Google Ads fixes `access_type=offline` and `prompt=consent`, without
 which Google issues no refresh token and the connection would lapse with its
 one-hour access token. `startOAuth` reads them from the reviewed definition,
 never from the stored row (`fixedAuthorizationParams`,
-`oauth-connection-destination.ts`), and sets them after its own parameters, so
-a query left on a stored address cannot drop or change them. The schema
+`oauth-connection-destination.ts`), and sets them after its own parameters. A
+query left on a stored address cannot drop or change them: an app with
+connection fields refuses a filled sign-in address that carries any query, and
+otherwise the definition's values replace a stored one. The schema
 refuses a fixed parameter named like one the flow sets (`OAUTH_FLOW_PARAMETERS`:
 `response_type`, `client_id`, `redirect_uri`, `state`, `scope`,
 `code_challenge`, `code_challenge_method`, `resource`, `nonce`), so neither can

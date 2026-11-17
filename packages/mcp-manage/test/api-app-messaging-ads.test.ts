@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   callFirstPartyTool,
+  ConnectionFieldsError,
   createInMemoryStateStore,
   sealConnectionCredential,
   type McpCatalogEntryRow,
@@ -149,13 +150,15 @@ test('Google Ads asks for offline access and consent on every sign-in', async ()
   assert.equal(url.searchParams.get('scope'), 'https://www.googleapis.com/auth/adwords')
 })
 
-test('a stored address cannot drop or replace the fixed parameters, nor the flow\'s own', async () => {
-  const url = await startAds('https://accounts.google.com/o/oauth2/v2/auth?access_type=online&prompt=none'
-    + '&client_id=attacker&state=forged')
-  assert.deepEqual(url.searchParams.getAll('access_type'), ['offline'])
-  assert.deepEqual(url.searchParams.getAll('prompt'), ['consent'])
-  assert.deepEqual(url.searchParams.getAll('client_id'), ['nessie-google'])
-  assert.notEqual(url.searchParams.get('state'), 'forged')
+test('a stored address that carries a query is refused before any sign-in starts', async () => {
+  // The filled sign-in address of an app with connection fields may carry no query, so a stored row cannot
+  // smuggle in access_type=online, prompt=none or a client of its own; nothing reaches Google.
+  const { prisma } = makePrismaStub({ instance: personal,
+    catalogEntry: adsEntry('https://accounts.google.com/o/oauth2/v2/auth?access_type=online&prompt=none&client_id=x') })
+  const store = createInMemoryStateStore()
+  await assert.rejects(startOAuth({ prisma, store, instanceId: personal.id, actorContext,
+    callbackUrl: 'https://api.nessie.example/api/mcp/oauth/callback', resolveHost: publicResolver,
+    clientResolution: operator }), (error: unknown) => error instanceof ConnectionFieldsError)
 })
 
 test('an app whose definition fixes nothing gets no extra parameters', async () => {
