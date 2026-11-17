@@ -78,6 +78,14 @@ const SCREENS = [
     query: 'viewer=reader&contacts=0&style=enchanted-desk&setat=organization' },
   { headline: 'Style for the organisation', name: 'picker-no-team', query: 'noteam=1&style=little-nessies' },
   { headline: 'The portrait style could not be loaded.', name: 'picker-failed', query: 'state=failed' },
+  { headline: '107', name: 'operations-redraw', query: 'page=operations' },
+  {
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Redraw all' }).click()
+      await page.getByRole('dialog').getByText('This draws 107 agent portraits').waitFor()
+    },
+    dialog: true, headline: '107', name: 'operations-redraw-confirm', query: 'page=operations',
+  },
   {
     act: async (page) => {
       await page.getByRole('button', { name: 'Edit Fin avatar' }).click()
