@@ -167,7 +167,7 @@ export const ownComputersSentence = (policy: OwnComputersPolicy, t: Translate): 
  * lock from the organisation needs no words here.
  */
 export const teamOwnComputersSentence = (policy: OwnComputersPolicy, team: ModelsTeam, t: Translate): string => {
-  if (policy.standing !== 'allowed') return ''
+  if (policy.standing !== 'allowed') return ownComputersSentence(policy, t)
   if (policy.setAt !== 'team') return t('rows.ownComputers.sameAsOrganisation')
   return t(policy.enabled ? 'rows.ownComputers.onTeam' : 'rows.ownComputers.offTeam', { team: team.name })
 }

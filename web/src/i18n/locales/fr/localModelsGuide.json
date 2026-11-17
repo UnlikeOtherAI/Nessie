@@ -54,7 +54,8 @@
       "Pour empêcher chaque équipe de le modifier pour elle-même, activez aussi <strong>Verrouiller l’IA sur les ordinateurs des personnes pour chaque équipe</strong>."
     ],
     "after": [
-      "La ligne en dessous, qui porte le nom de l’équipe dans laquelle vous travaillez, le règle pour cette équipe seulement. Pour le régler pour une autre équipe, passez d’abord à cette équipe. Une équipe ne peut pas activer ce que l’organisation a désactivé, et lorsque l’organisation verrouille le réglage, la ligne de l’équipe n’est pas affichée."
+      "La ligne en dessous, qui porte le nom de l’équipe dans laquelle vous travaillez, le règle pour cette équipe seulement. Pour le régler pour une autre équipe, passez d’abord à cette équipe. Une équipe ne peut pas activer ce que l’organisation a désactivé, et lorsque l’organisation verrouille le réglage, la ligne de l’équipe n’est pas affichée.",
+      "Si Nessie ne parvient pas à vérifier le réglage, le bouton bascule est masqué. Réessayez depuis la même ligne."
     ]
   },
   "plan": {
