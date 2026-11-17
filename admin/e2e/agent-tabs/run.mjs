@@ -21,7 +21,7 @@ try {
     const { state } = await installTransport(context)
     await context.addInitScript(() => localStorage.setItem('nessie.language', 'en-GB'))
     state.agent.todosEnabled = true
-    const agentId = state.agent.id, calls = [], allCalls = [], errors = []
+    const agentId = state.agent.id, calls = [], allCalls = [], pageCalls = [], errors = []
     const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
     const graph = { rootAgentId: agentId, revision: agentId, nodes: [{ agentId, name: state.agent.name,
       role: state.agent.role, model: null, provider: null, status: 'idle', canEdit: true }],
@@ -49,11 +49,11 @@ try {
       const path = new URL(request.url()).pathname
       if (path.startsWith('/api/')) allCalls.push(path)
       if (request.method() === 'GET' && path.startsWith(`/api/agents/${agentId}/`)
+        && !path.endsWith('/page/live')) pageCalls.push(path)
+      if (request.method() === 'GET' && path.startsWith(`/api/agents/${agentId}/`)
+        && path !== `/api/agents/${agentId}/page` && path !== `/api/agents/${agentId}/page/live`
         && /\/(page|skills|triggers|specialists|trigger-sources|todo-items)(\/|$)/.test(path)) calls.push(path)
     })
-    await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=skills`, { waitUntil: 'domcontentloaded', timeout: 180000 })
-    await page.getByRole('switch', { name: 'Research assistant can use this: Browser automation', exact: true }).first().waitFor()
-    await waitForStackSettled(page)
     const choose = async name => {
       const tab = page.getByRole('tab', { name, exact: true }).filter({ visible: true })
       if (await tab.count()) await tab.click()
@@ -63,6 +63,15 @@ try {
       }
       await waitForStackSettled(page)
     }
+    await page.goto(`${ADMIN_URL}/admin/agents/${agentId}`, { waitUntil: 'domcontentloaded', timeout: 180000 })
+    await page.getByTestId('agent-tab-about').waitFor()
+    await waitForStackSettled(page)
+    assert.equal(pageCalls.filter(path => path === `/api/agents/${agentId}/page`).length, 1,
+      'the parent page bootstraps once')
+    calls.length = 0
+    await choose('Skills')
+    await page.getByRole('switch', { name: 'Research assistant can use this: Browser automation', exact: true }).first().waitFor()
+    await waitForStackSettled(page)
     const screenshot = name => page.screenshot({ path: resolve(output, `${phase}-${name}-${width}.png`), fullPage: true })
     const row = { width, skills: calls.length }
     await screenshot('skills')
@@ -77,6 +86,10 @@ try {
       await choose(tab)
       row[`return-${tab}`] = calls.length
     }
+    pageCalls.length = 0
+    await choose('About')
+    row['return-About'] = pageCalls.length
+    assert.equal(row['return-About'], 0, `${width}: returning to About uses parent-seeded keys`)
     assert.deepEqual(errors, [])
     assert.equal(allCalls.some(path => path.startsWith('/api/outcome-jobs')
       || path.endsWith('/candidates') || /\/skills\/catalogue\/[^/]+$/.test(path)), false,
