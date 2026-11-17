@@ -7,16 +7,18 @@ export const WEB_GATHERING_BRIEF = 'Gather public-web information or make HTTP A
  * change it with an evaluation, not in passing.
  */
 export const PRIVATE_SOURCE_GUIDE = 'A page that answers 401, 403 or 404 may be private rather than missing. '
-  + 'When it sits on a service the person may have an account with, do not stop at the error: find that '
-  + 'service’s app and offer the connection.'
+  + 'When it sits on a service where people keep work behind an account, do not stop at the error: read it '
+  + 'through that service’s connected app, or find the app and offer the connection. A public page that is '
+  + 'simply gone needs no connection.'
 
 /** Appended to a failed web_fetch result when the run can offer a connection. */
 export const PRIVATE_SOURCE_NOTE = 'This address may be private or need sign-in rather than be missing. '
-  + 'If it belongs to a service the person could have an account with, find that service’s app with '
-  + 'app_search and offer the connection with app_connect_request (wait:true), then read it through the '
-  + 'connected app. Do not only report this error.'
+  + 'If it sits on a service where people keep work behind an account (a repository, design file, document, '
+  + 'dashboard, inbox), read it through that service’s connected app when the person has one; otherwise find '
+  + 'the app with app_search and offer the connection with app_connect_request (wait:true). A public page '
+  + 'that is simply gone needs no connection: say it could not be opened.'
 
-export const webOperationGroup =(name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
+export const webOperationGroup = (name: string): Pick<CatalogOperation, 'groupId' | 'groupLabel'> => {
   if (name === 'web_search' || name === 'web_fetch') {
     return { groupId: 'gathering', groupLabel: 'Public web gathering' }
   }

@@ -47,24 +47,27 @@ export type AppSearchNoteFacts =
 export const appSearchNote = (facts: AppSearchNoteFacts): string => {
   if (facts.kind === 'supported') {
     return 'These apps are already connected for this person, made or reviewed by Nessie, or their '
-      + 'organisation’s own. If one fits the need, offer it with app_connect_request. If none fits, '
-      + 'search again with includeUnreviewed:true.'
+      + 'organisation’s own. An app marked connected is already usable: read through its operations instead '
+      + 'of offering it. If one of the others fits the need, offer it with app_connect_request. If none '
+      + 'fits, search again with includeUnreviewed:true.'
   }
   const lead = facts.supported > 0 ? '' : 'No app that Nessie supports matches. '
   if (facts.kind === 'unavailable') {
-    return `${lead}The wider catalogue could not be checked right now, so nothing unreviewed is offered. `
-      + 'Try again later, or tell the person they can look through Apps themselves.'
+    return `${lead}The wider public catalogue could not be checked right now, so nothing unreviewed is `
+      + 'offered. Tell the person they can look through Apps themselves, or try once more later.'
   }
+  const checked = 'The wider public catalogue was checked in this search, so do not search it again. '
   if (facts.checked === 0) {
-    return `${lead}Nothing else in the Apps catalogue matches. Try the service’s plain name once; if that `
-      + 'finds nothing either, tell the person there is no app for it yet. Do not suggest one from memory.'
+    return `${lead}${checked}Nothing else there matches. If you searched by capability, try the service’s `
+      + 'plain name once; otherwise tell the person there is no app for it yet. Do not suggest one from memory.'
   }
   if (facts.kept === 0) {
-    return `${lead}${facts.checked} unreviewed catalogue matches were checked and none is published by the `
+    return `${lead}${checked}${facts.checked} unreviewed matches were found and none is published by the `
       + 'maker of the service itself, so none is offered. Tell the person there is no app Nessie can vouch '
-      + 'for; they can look through Apps themselves. Do not suggest one from memory.'
+      + 'for; they can look through Apps themselves, or give you the content another way. Do not suggest '
+      + 'one from memory.'
   }
-  return `${lead}Nessie has not reviewed the apps marked not_reviewed. They are listed because the maker of `
-    + `the service publishes them; ${facts.checked - facts.kept} other unreviewed matches were left out. When `
-    + 'you offer one, tell the person Nessie has not reviewed it.'
+  return `${lead}${checked}Nessie has not reviewed the apps marked not_reviewed. They are listed because `
+    + `the maker of the service publishes them; ${facts.checked - facts.kept} other unreviewed matches were `
+    + 'left out. When you offer one, say in the reason that Nessie has not reviewed it.'
 }

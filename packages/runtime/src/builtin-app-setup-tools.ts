@@ -19,12 +19,13 @@ export const APP_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
     'Find an app that connects a service the person needs, such as the account behind a private '
     + 'page, file, repository, inbox or record you could not open. '
     + 'It returns apps this person already has connected, apps Nessie made or reviewed, and their '
-    + 'organisation’s own apps; "support" says which. Offer the one that fits with '
-    + 'app_connect_request, using its catalogEntryId exactly. '
-    + 'If none of them fits, search again with includeUnreviewed:true. That checks the wider public '
-    + 'catalogue, which Nessie has not reviewed, and returns only apps published by the maker of the '
-    + 'service itself. When it returns none, tell the person no supported app exists; do not offer '
-    + 'something else. Never invent an app, connection link, account or credential.',
+    + 'organisation’s own apps; "support" says which and "note" says what to do next. Offer the one '
+    + 'that fits with app_connect_request, using its catalogEntryId exactly. An app marked connected '
+    + 'is already usable, so read through it instead of offering it. '
+    + 'If apps come back and none fits, search again with includeUnreviewed:true: that checks the '
+    + 'wider public catalogue, which Nessie has not reviewed, and returns only apps published by the '
+    + 'maker of the service itself. When nothing fits after that, tell the person no supported app '
+    + 'exists; do not offer something else. Never invent an app, connection link, account or credential.',
   parameters: {
     type: 'object',
     properties: {
@@ -41,7 +42,8 @@ export const APP_SEARCH_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       includeUnreviewed: {
         type: 'boolean',
-        description: 'Set true only after a search without it returned no app that fits. Slower.',
+        description: 'Set true only when a search without it returned apps and none fits. A search that '
+          + 'returned none has already checked. Slower.',
       },
     },
     required: ['query'],
@@ -67,7 +69,8 @@ export const APP_CONNECT_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'returned by app_search. Only they can use it. The card installs nothing and proves '
     + 'nothing by itself: the person signs in or enters a key inside it, so never paste a link or '
     + 'ask for a credential. Set wait:true when their request cannot continue without the '
-    + 'connection; the run then picks up by itself and you finish what they asked through the '
+    + 'connection: the run pauses on the card, so the reason is the last thing they read from you '
+    + 'until they connect, then it picks up by itself and you finish what they asked through the '
     + 'connected app.',
   parameters: {
     type: 'object',
@@ -85,7 +88,8 @@ export const APP_CONNECT_REQUEST_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       reason: {
         type: 'string',
-        description: 'A short explanation of the capability the Apps would enable.',
+        description: 'One short line to the person, in their language, saying what you need the '
+          + 'connection for. It is posted above the card, so write it as you would say it to them.',
       },
       wait: {
         type: 'boolean',
