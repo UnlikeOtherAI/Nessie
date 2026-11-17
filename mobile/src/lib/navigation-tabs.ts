@@ -18,6 +18,14 @@ const familyTabs: TabDef[] = [
   { key: 'family-me', title: '', path: '/family/me', sfSymbol: 'person', materialIcon: 'person-outline' },
 ]
 
+/**
+ * Every section a `nessie:screen` message may name: the work sections and the
+ * family's, from the same closed lists the tab parser accepts. Published to
+ * the admin as `screenSections` (native-shell.ts) and enforced by
+ * `isScreenMessage` (native-shell-message.ts).
+ */
+export const SCREEN_SECTIONS: readonly TabDef['key'][] = [...builtinTabs, ...familyTabs].map(tab => tab.key)
+
 /** The hosted admin supplies authorized destinations, never arbitrary URLs or native icons. */
 export const parseNavigationTabs = (value: unknown): TabDef[] | null => {
   if (!Array.isArray(value) || value.length < 1 || value.length > 80) return null

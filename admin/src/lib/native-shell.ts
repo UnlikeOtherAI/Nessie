@@ -25,6 +25,8 @@ export type NativeShellInfo = {
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
   linkShare?: boolean
+  /** This installed app's own sign-in return; absent on shells older than Nessie Family's sign-in. */
+  authCallbackUrl?: string
 }
 
 type NativeShellWindow = Window & {
