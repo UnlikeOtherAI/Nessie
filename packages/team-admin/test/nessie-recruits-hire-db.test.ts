@@ -234,7 +234,7 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
 
       const listed = await listNessieRecruits(prisma, asOwner)
       assert.deepEqual(listed.recruits, [{
-        available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY,
+        available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY, minimumAge: null, offeredTo: 'adults',
         // The team chose no style, so the shelf shows the default style's stock.
         portrait: {
           backgroundColor: '#D5E8FA',

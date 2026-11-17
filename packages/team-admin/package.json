@@ -63,6 +63,7 @@
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:team-interface": "node --test --test-concurrency=1 --import tsx test/team-interface-db.test.ts",
+    "test:family-helpers": "node --test --test-concurrency=1 --import tsx test/nessie-recruits-registry.test.ts test/agent-store-visibility.test.ts test/agent-store-visibility-db.test.ts test/family-helpers-db.test.ts test/nessie-recruits-hire-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
     "test:billing-mode": "node --test --test-concurrency=1 --import tsx test/uoa-billing-protocol-headers.test.ts",
     "test:sms-inbox": "node --test --test-concurrency=1 --import tsx test/sms-inbox-db.test.ts test/sms-personal-admission.test.ts test/sms-inbound-recovery-db.test.ts test/sms-allocation-db.test.ts test/sms-provider-region.test.ts test/sms-provider.test.ts test/sms-personal-dispatch-db.test.ts",
