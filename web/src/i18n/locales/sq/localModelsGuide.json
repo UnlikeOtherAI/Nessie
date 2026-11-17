@@ -54,7 +54,8 @@
       "Për të mos e lejuar çdo ekip ta ndryshojë vetë, ndizni edhe <strong>Kyç IA te kompjuterat e vetë njerëzve për çdo ekip</strong>."
     ],
     "after": [
-      "Rreshti poshtë tij, i emërtuar sipas ekipit ku po punoni, e vendos vetëm për atë ekip. Për ta vendosur për një ekip tjetër, kaloni së pari te ai ekip. Një ekip nuk mund të ndezë atë që organizata e fiku, dhe kur organizata e kyç cilësimin, rreshti i ekipit nuk shfaqet."
+      "Rreshti poshtë tij, i emërtuar sipas ekipit ku po punoni, e vendos vetëm për atë ekip. Për ta vendosur për një ekip tjetër, kaloni së pari te ai ekip. Një ekip nuk mund të ndezë atë që organizata e fiku, dhe kur organizata e kyç cilësimin, rreshti i ekipit nuk shfaqet.",
+      "Nëse Nessie nuk mund ta kontrollojë cilësimin, çelësi fshihet. Provoni përsëri nga i njëjti rresht."
     ]
   },
   "plan": {

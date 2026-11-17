@@ -54,7 +54,8 @@
       "Aby to žádný tým nemohl změnit sám za sebe, zapněte také <strong>Zamknout AI na vlastních počítačích lidí pro každý tým</strong>."
     ],
     "after": [
-      "Řádek pod ním, pojmenovaný podle týmu, ve kterém právě pracujete, to nastavuje jen pro tento tým. Chcete-li to nastavit pro jiný tým, nejprve se na něj přepněte. Tým nemůže zapnout to, co organizace vypnula, a když organizace nastavení zamkne, řádek týmu se nezobrazí."
+      "Řádek pod ním, pojmenovaný podle týmu, ve kterém právě pracujete, to nastavuje jen pro tento tým. Chcete-li to nastavit pro jiný tým, nejprve se na něj přepněte. Tým nemůže zapnout to, co organizace vypnula, a když organizace nastavení zamkne, řádek týmu se nezobrazí.",
+      "Pokud se Nessie nepodaří nastavení ověřit, přepínač se skryje. Kontrolu můžete zopakovat na stejném řádku."
     ]
   },
   "plan": {

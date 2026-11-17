@@ -54,7 +54,8 @@
       "Aby to žiadny tím nemohol zmeniť sám za seba, zapnite aj <strong>Zamknúť AI na vlastných počítačoch ľudí pre všetky tímy</strong>."
     ],
     "after": [
-      "Riadok pod ním, pomenovaný podľa tímu, v ktorom pracujete, to nastaví iba pre ten tím. Ak to chcete nastaviť pre iný tím, najprv sa prepnite na ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a keď organizácia nastavenie zamkne, riadok tímu sa nezobrazí."
+      "Riadok pod ním, pomenovaný podľa tímu, v ktorom pracujete, to nastaví iba pre ten tím. Ak to chcete nastaviť pre iný tím, najprv sa prepnite na ten tím. Tím nemôže zapnúť to, čo organizácia vypla, a keď organizácia nastavenie zamkne, riadok tímu sa nezobrazí.",
+      "Ak sa Nessie nepodarí overiť nastavenie, prepínač sa skryje. Skúste to znova v tom istom riadku."
     ]
   },
   "plan": {

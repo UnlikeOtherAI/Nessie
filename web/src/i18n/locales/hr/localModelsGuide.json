@@ -54,7 +54,8 @@
       "Da svaki tim ne bi to mijenjao za sebe, uključite i <strong>Zaključaj AI na vlastitim računalima osoba za svaki tim</strong>."
     ],
     "after": [
-      "Redak ispod njega, imenovan prema timu u kojem radite, postavlja to samo za taj tim. Da biste to postavili za drugi tim, najprije prijeđite na taj tim. Tim ne može uključiti ono što je organizacija isključila, a kada organizacija zaključa postavku, redak tima se ne prikazuje."
+      "Redak ispod njega, imenovan prema timu u kojem radite, postavlja to samo za taj tim. Da biste to postavili za drugi tim, najprije prijeđite na taj tim. Tim ne može uključiti ono što je organizacija isključila, a kada organizacija zaključa postavku, redak tima se ne prikazuje.",
+      "Ako Nessie ne može provjeriti postavku, prekidač se skriva. Pokušajte ponovno u istom retku."
     ]
   },
   "plan": {
