@@ -446,6 +446,12 @@ export const createSidebarMenuFixtures = ({
     if (oneProject) return projects.find((item) => item.id === oneProject[1]) ?? null
 
     if (path === '/api/knowledge-base/root') return knowledgeRoot
+    // Opening a project's Docs resolves its canonical documents folder (a record, or null when it has none).
+    const projectDocuments = /^\/api\/knowledge-base\/projects\/([^/]+)\/documents$/u.exec(path)
+    if (projectDocuments) {
+      const found = knowledgeRoot.projects.find((item) => item.projectId === projectDocuments[1])
+      return found ? spaceRecord(found.space) : null
+    }
     if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
     const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/(?:pages|page-summaries)$/u.exec(path)
     if (spacePages) return pages[spacePages[1]] ?? []
