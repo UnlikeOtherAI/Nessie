@@ -625,6 +625,7 @@
       "manageAccess": "Gérer les accès aux applications",
       "connectionDetails": "Détails de connexion",
       "readyToConnect": "Prête à connecter",
+      "otherApps": "Applications tierces qui pourraient nous aider à y arriver",
       "recoveryTitle": "Rétablir l’accès à l’application",
       "reconnect": "Reconnecter {{name}}",
       "resume": "Reprendre et rattraper",
