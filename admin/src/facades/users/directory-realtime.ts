@@ -15,13 +15,25 @@ const pending = new WeakMap<QueryClient, Map<string, PersonRead>>()
 export const cachePersonRecord = (
   cache: QueryClient, subject: string, row: UserRecord | null, teamId?: string,
 ): void => {
-  const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) =>
+  const previous = (cache.getQueryData<UserRecord[]>(userKeys.all)
+    ?? cache.getQueryData<UserRecord[]>(userKeys.display))?.find((person) =>
     person.uoaSub === subject || person.id === subject)
   const id = row?.id ?? previous?.id
   cache.setQueryData<UserRecord[]>(userKeys.all, (rows) => {
     if (!rows) return rows
     const remaining = rows.filter((person) => person.uoaSub !== subject && person.id !== id)
     return row ? [...remaining, row] : remaining
+  })
+  cache.setQueryData<UserRecord[]>(userKeys.display, rows => {
+    if (!rows) return rows
+    const prior = rows.find(person => person.id === id || person.uoaSub === subject)
+    const remaining = rows.filter(person => person.id !== id && person.uoaSub !== subject)
+    if (!row || row.deactivatedAt) return remaining
+    // A current admin read may contain management fields/private channel ids.
+    // Repair identities without copying those into the display projection.
+    return [...remaining, { id: row.id, uoaSub: row.uoaSub, email: row.email, displayName: row.displayName,
+      role: row.role, channelIds: prior?.channelIds ?? [], activeStatus: row.activeStatus, avatarUrl: row.avatarUrl,
+      avatarAttachmentId: row.avatarAttachmentId, createdAt: row.createdAt, updatedAt: row.updatedAt }]
   })
   for (const key of [subject, ...(id ? [id] : [])]) {
     cache.setQueryData<number>(userKeys.avatarRevision(key), (revision) => (revision ?? 0) + 1)
@@ -58,7 +70,8 @@ export const refreshPersonDirectory = (
     do {
       entry.dirty = false
       await settleDirectoryReads(cache, [...personReferenceReadFilters(teamId),
-        { queryKey: userKeys.all, exact: true }, { queryKey: peopleKeys.all }, {
+        { queryKey: userKeys.all, exact: true }, { queryKey: userKeys.display, exact: true },
+        { queryKey: peopleKeys.all }, {
         predicate: (query) => query.queryKey[0] === 'threads'
           && ['messages', 'replies', 'message'].includes(String(query.queryKey[2])),
       }])

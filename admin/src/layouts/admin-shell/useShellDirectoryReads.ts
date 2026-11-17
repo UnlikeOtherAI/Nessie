@@ -4,7 +4,7 @@ import { useChannels } from '../../facades/channels/hooks'
 import { useChannelNavigation } from '../../facades/channels/menu-navigation'
 import { useFavorites } from '../../facades/favorites/hooks'
 import { useProjects, useTeams } from '../../facades/projects/hooks'
-import { useUsers } from '../../facades/users/hooks'
+import { useDisplayUsers } from '../../facades/users/display'
 import { useUserNavigation } from '../../facades/users/menu-navigation'
 import type { AgentNavigationRecord } from '../../lib/navigation-read-projections'
 
@@ -19,7 +19,7 @@ export const useShellDirectoryReads = () => {
     () => (allScopeAgents ?? []).filter((agent) => agent.systemManaged === true), [allScopeAgents],
   )
   const { data: favorites = [] } = useFavorites()
-  const usersQuery = useUsers()
+  const usersQuery = useDisplayUsers()
   const navigationAgents = useAgentMenu('all')
   const navigationChannels = useChannelNavigation(channelQuery)
   const navigationUsers = useUserNavigation(usersQuery)

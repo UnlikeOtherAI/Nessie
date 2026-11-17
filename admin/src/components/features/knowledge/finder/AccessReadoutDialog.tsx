@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import { useProjectMembers, useProjects } from '../../../../facades/projects/hooks'
-import { useUsers } from '../../../../facades/users/hooks'
+import { useDisplayUsers } from '../../../../facades/users/display'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Dialog } from '../../../shared/Dialog'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -146,7 +146,7 @@ export const AccessReadoutDialog = ({
   // who can see something, and the menu builds its summary from the space
   // before the click — this is where the real name arrives.
   const projectsQuery = useProjects(open && access.mode === 'project')
-  const usersQuery = useUsers(open && access.mode === 'shared_to_me')
+  const usersQuery = useDisplayUsers(open && access.mode === 'shared_to_me')
   const sharerName = access.mode === 'shared_to_me'
     ? (usersQuery.data ?? []).find((user) => user.id === access.sharedByUserId)?.displayName
       ?? 'The person who shared it'

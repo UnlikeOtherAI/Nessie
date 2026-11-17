@@ -86,9 +86,11 @@ try {
   const count = path => requests.filter(value => value === path).length
   assert.equal(count('/api/shell/directory'), 1)
   for (const path of ['/api/channels', '/api/projects', '/api/teams', '/api/favorites',
-    '/api/personal-assistant', '/api/agents/identities', '/api/agents/retired-identities', '/api/users', '/api/integrations/products']) {
+    '/api/personal-assistant', '/api/agents/identities', '/api/agents/retired-identities', '/api/integrations/products']) {
     assert.equal(count(path), 0, `${path} must resolve from the composite seed`)
   }
+  assert.equal(count('/api/users/display'), 0, 'display people resolve from the composite')
+  assert.equal(count('/api/users'), 0, 'cold shell does not fetch an addressing roster')
   assert.equal(count('/api/shell/attention'), 1)
   for (const path of ['/api/alerts/summary', '/api/direct-messages/unread', '/api/threads/activity',
     '/api/presence', '/api/news/summary', '/api/announcements/banner', '/api/workflow-runs']) {
@@ -115,6 +117,19 @@ try {
   assert.deepEqual(errors, [])
   console.log(JSON.stringify({ directoryRequests: 1, duplicateDirectoryReads: 0,
     idleRequests, hiddenRecurringRequests: 0, closedBellReads: 0, heartbeatRequests: count('/api/shell/heartbeat'), firstStream: streams[0] }))
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  assert.equal(count('/api/users'), 0, 'an idle shell never loads the recipient roster')
+  const recipientRead = page.waitForResponse(response => new URL(response.url()).pathname === '/api/users')
+  await page.getByRole('button', { name: 'Create new', exact: true }).click()
+  await page.getByRole('menu', { name: 'Create', exact: true })
+    .getByRole('button', { name: 'Message Start a new direct message', exact: true }).click()
+  await page.waitForURL('**/channels/new')
+  await recipientRead
+  await page.waitForTimeout(200)
+  assert.equal(count('/api/users'), 1, 'opening the DM recipient picker makes one current-roster read')
   await context.close()
 } finally {
   await browser?.close()

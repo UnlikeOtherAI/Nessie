@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentIdentityLookup } from '../../providers/AgentIdentityProvider'
-import { useUsers } from '../../facades/users/hooks'
+import { useDisplayUsers } from '../../facades/users/display'
 
 /**
  * Who did this, in words.
@@ -81,7 +81,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  */
 export const useActorNames = ({ people = true }: { people?: boolean } = {}): ResolveActor => {
   const lookupAgent = useAgentIdentityLookup()
-  const { data: users } = useUsers(people)
+  const { data: users } = useDisplayUsers(people)
 
   return useMemo(() => {
     const peopleById = new Map((users ?? []).map((user) => [user.id, userDisplayLabel(user.displayName)]))

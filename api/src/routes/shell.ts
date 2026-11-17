@@ -6,7 +6,6 @@ import { registerShellHeartbeatRoutes } from './shell-heartbeat.js'
 import type { RouteDeps } from './types.js'
 
 export type ShellReads = {
-  readUsers: ShellRead
   readProducts: ShellRead
   readRetiredAgentIds: ShellRead
   readSummary: ShellRead
