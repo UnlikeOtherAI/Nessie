@@ -155,7 +155,9 @@ file is the rule**.
   an entry the requester can no longer see reads `notReviewed`. The card
   shows that state with the Apps page's own chip, and an unreviewed app also
   shows the chip's sentence, because the card is where the decision to connect
-  is made. The tool's `reason` is the card message's text, written through
+  is made. The card leads with one app — the one already chosen, else the one
+  Nessie made, else the agent's first pick — and folds the rest behind a
+  "Third-party apps that might help us get there" link that opens them in place. The tool's `reason` is the card message's text, written through
   `createAgentMessage` like any other reply, so it carries the run's basis; a
   waiting run posts nothing else until the person connects.
 - **`app_search` offers only what Nessie can stand behind.** It runs the store's
