@@ -235,3 +235,56 @@ management and its server resource permissions are unchanged. These are UI
 rollout flags, not new API authorization rules.
 
 Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).
+
+## Family shell
+
+A team whose interface is `family` (`useTeamInterface()`, `data-shell="family"`;
+see the [family build contract](../plans/2026-11-17-family-teams/build.md#as-built))
+gets the family frame and none of the work chrome. It is the same framework,
+given a different section list and frame:
+
+- **Sections.** Home, Chat, Lists, Calendar, Notes, Helpers, Safe and Parents,
+  then Me (reached from the person's picture) and Setup (no entry). They are
+  declared once, in order, in `admin/src/navigation/family-sections.json` and
+  `family-sections.ts`, with who may open each. Every address starts with
+  `/family` (Home is `/family`, the others `/family/<section>`), which no work
+  route uses. Their surface sections are `family-<section>`, each a tab root.
+- **One folder per section.** `admin/src/family/<section>/` holds the section's
+  `routes.tsx` (its route factory, its pages declared with `lazy()` from the
+  folder's own `index`), `surfaces.ts` (its registry rows) and its pages.
+  `family/shell/routes.tsx` composes the route factories and
+  `navigation/family-surfaces.ts` gathers the rows; the totality, code-splitting
+  and layer gates find each section's files from the JSON list. A section adds
+  a screen by adding a route and a row in its own folder, nothing else.
+- **The frame.** `AdminShellLayout` keeps its session gate, section gate and
+  navigation providers, and for a family renders only the pathless
+  `FamilyShellLayout` route (`family/shell`): the rail beside the screen wider
+  than a phone, the bottom tab bar (four sections and More) on a phone, and the
+  shared `PhoneNavigationViewport` for the screens, so push, Back and cold-start
+  seeding behave as in the work shell. Tabs, rail entries, More rows and the
+  picture select their section through the tab ledger (`selectTab`), falling
+  back to `useOpenRoute`. Screens draw the one `ScreenHeader` (through the
+  family `FamilyPage`); its `PhoneNavigationButton` shows Back wherever the
+  resolver has one, and the section-menu button only in a shell with a drawer,
+  so a family's nested screens get Back and its roots no menu button. The
+  family frame has no Help rail.
+- **The gate.** `SectionFeatureGate` asks `useSectionFeatures()`, which answers
+  for the selected team's interface: in a family only the family sections the
+  person may open (Safe and Parents are for the team's admins), with family Home
+  as `home`; in a work team every work section and no family one, with
+  `/channels` as `home`. A route outside the list is replaced by `home` before
+  any of its pages mounts, so a work address in a family lands on family Home
+  and a family address in a work team on the work home. A supervised member
+  will be hidden from a section by setting `supervised` in `familyViewer`; each
+  section already declares whether a supervised member sees it.
+- **Native tabs.** `NativeNavigationTabsBridge` publishes the same items, so a
+  family's message is `{ type: 'nessie:navigation-tabs', tabs: [{ id:
+  'family-home', path: '/family', title: 'Home' }, …] }`, in order and in the
+  reader's language, ending with Me. The mobile shell's `parseNavigationTabs`
+  accepts only its built-in work ids and requires `channels`, so current native
+  apps refuse the family list and keep their work tabs until that parser
+  learns the family ids and icons. Their More button opens the family's More
+  sheet through `__nessieToggleTabMenu`.
+
+The headless journey is `pnpm --filter @nessie/admin test:e2e:family-shell`;
+the focused checks are in [the family shell gates](../testing/focused-gates/family-shell.md).

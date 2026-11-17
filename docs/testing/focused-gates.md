@@ -120,6 +120,7 @@ Find each changed component's gate here before verifying. Follow
 and run UI suites locally with headless Playwright, never in CI.
 Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
 A team's interface (`work` or `family`): [focused checks](focused-gates/team-interface.md).
+The family shell, its section registration and the scoped family translations: [focused checks](focused-gates/family-shell.md).
 
 ## Worker receipts
 
