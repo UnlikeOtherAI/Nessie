@@ -517,3 +517,43 @@ sign-in steps are translated into all seven admin languages.
 local UI test `test/create-team-dialog-scope.test.ts` (repaired: it had lacked
 a `ThemeProvider` since 2 November) and the local journey
 `@nessie/admin test:e2e:family-address`.
+
+### Wave 2: Helpers
+
+Branch `family/w2-helpers`, built on Maxis. Detail in
+[Nessie recruits](../../standards/nessie-recruits.md#audience),
+[Agent Store](../../standards/agent-store.md#interfaces) and
+[personal-assistant tools](../../standards/personal-assistant-tools.md#in-a-household);
+gates in [family helpers](../../testing/focused-gates/family-helpers.md).
+
+**Recruit audience.** `NessieRecruit` (`recruits/types.ts`) gains `interface`,
+`offeredTo` (`everyone`, `adults`, `supervised`), `minimumAge`, `setupSteps`
+and optional `toolCategories`. `GET /api/recruits` lists the selected team's
+interface only and its summaries carry `offeredTo` and `minimumAge`; a hire of
+another interface's recruit is `404 RECRUIT_NOT_FOUND`. The eight keys are in
+`NESSIE_RECRUIT_KEYS`; the entries in `recruits/family/registry.ts` use the
+instruction files as written. Portraits: `assets/recruit-portraits/<key>/portrait.webp`,
+copies of `admin/public/family/helpers/<key>-512.webp`, one for every style.
+
+**Listings.** `agentListingVisibleWhere` and its SQL twin take an
+`AgentStoreReader` (`readAgentStoreReader`): a family reads only its own
+team's listings; a work team never reads a family's.
+
+**Household assistant.** `personalAssistantInstructionsFor(interface)`;
+`loadRunContext` reads the interface only for a Personal Assistant run and the
+prompt says "You are Nessie." plus the household addendum. The stored row keeps
+its name. The child addendum waits for `familyViewer.supervised`.
+
+**Helpers page.** `admin/src/family/helpers`, namespace `family-helpers`.
+`?tab=mine|add` on the shared `TabBar`. Data: `useAgents`, `useNessieRecruits`
+(its `hiredAgentId` names which agent is which helper), `usePersonalAssistant`.
+Add uses `useHireNessieRecruit`, Rename `useUpdateAgent`, Remove
+`useDeleteAgent` in a `ConfirmDialog`. Chat uses the work `useAgentDmDoorway`,
+whose destination is now an option; the family's address is
+`familyConversationPath` in `useHelperChat.ts`, `/family/chat?conversation=<channel id>`
+until the Chat tranche settles its own: change that one function then. Nessie
+opens the assistant's home channel, bootstrapping it when missing. The work
+shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
+
+**Bent.** Add, Rename and Remove are parents-only in the family screen; the
+server still lets any member hire, as in a work team.

@@ -39,9 +39,10 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
   const [error, setError] = useState<string | null>(null)
   const nessieName = shellT('helpers.nessie')
 
-  // The assistant's conversation is its home, which the bootstrap makes when it is missing.
+  // The assistant's conversation is its home; only an assistant read that found none bootstraps one.
   const openNessie = () => {
     setError(null)
+    if (!assistant.isSuccess) return
     const channelId = assistant.data?.channel?.id
     if (channelId) return void navigate(familyConversationPath(channelId))
     bootstrap.mutate(undefined, {
@@ -54,9 +55,9 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
     chat.open(agent.id, () => setError(t('card.chatFailed', { name: agent.name })))
   }
 
-  const chatButton = (name: string, onClick: () => void, testId: string) => (
+  const chatButton = (name: string, onClick: () => void, testId: string, ready = true) => (
     <FamilyButton aria-label={t('card.chatWith', { name })} data-testid={testId}
-      disabled={chat.isPending || bootstrap.isPending} onClick={onClick}>
+      disabled={!ready || chat.isPending || bootstrap.isPending} onClick={onClick}>
       {t('card.chat')}
     </FamilyButton>
   )
@@ -66,7 +67,7 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
       {error ? <p className="family-helpers-error" role="alert">{error}</p> : null}
       <ul className="family-helper-grid" aria-label={t('tabs.mine')}>
         <HelperCard
-          actions={chatButton(nessieName, openNessie, 'family-helper-chat-nessie')}
+          actions={chatButton(nessieName, openNessie, 'family-helper-chat-nessie', !assistant.isPending)}
           job={t('nessie.job')}
           name={nessieName}
           portrait={<HelperPortrait helper="nessie" label={nessieName} size={72} />}

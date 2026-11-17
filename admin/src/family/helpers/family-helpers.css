@@ -3,7 +3,7 @@
 
 .family-helper-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -66,11 +66,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-left: auto;
 }
 
+/* Beside a chip the button sits at the far end; on its own, actions start where the text does. */
+.family-helper-chip + .family-helper-card-actions { margin-left: auto; }
+
 /* The card's buttons are the family's chunky ones, one size down. */
-.family-helper-card-actions .family-button { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+.family-helper-card-actions .family-button { min-height: 40px; padding: 0 14px; font-size: 14.5px; }
 
 .family-helper-chip {
   padding: 4px 10px;
@@ -131,5 +133,3 @@
   gap: 12px;
 }
 
-.family-frame[data-navigation='single'] .family-helper-card-actions { margin-left: 0; }
-.family-frame[data-navigation='single'] .family-helper-chip + .family-helper-card-actions { margin-left: auto; }
