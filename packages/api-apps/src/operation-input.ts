@@ -29,10 +29,14 @@ const scalarSchema = (property: Scalar): z.ZodTypeAny => {
 
 /** A listed object's strict schema: only its declared fields, each required or optional as declared. */
 const fieldsSchema = (fields: Record<string, ApiAppObjectField>) => z.object(Object.fromEntries(
-  Object.entries(fields).map(([key, field]) => [key, field.required ? scalarSchema(field) : scalarSchema(field).optional()]),
+  Object.entries(fields).map(([key, field]) => {
+    const schema = scalarSchema(field)
+    return [key, field.required ? schema : schema.optional()]
+  }),
 )).strict()
 
-const itemSchema = (item: ApiAppItem): z.ZodTypeAny => item.type === 'object' ? fieldsSchema(item.properties) : scalarSchema(item)
+const itemSchema = (item: ApiAppItem): z.ZodTypeAny =>
+  item.type === 'object' ? fieldsSchema(item.properties) : scalarSchema(item)
 
 const propertySchema = (property: ApiAppProperty): z.ZodTypeAny => {
   if (property.type !== 'array') return scalarSchema(property)
@@ -71,7 +75,8 @@ const describedJsonSchema = (property: Scalar & { description: string }): Record
 
 const itemJsonSchema = (item: ApiAppItem): Record<string, unknown> => item.type !== 'object' ? scalarJsonSchema(item) : {
   type: 'object',
-  properties: Object.fromEntries(Object.entries(item.properties).map(([key, field]) => [key, describedJsonSchema(field)])),
+  properties: Object.fromEntries(Object.entries(item.properties)
+    .map(([key, field]) => [key, describedJsonSchema(field)])),
   required: Object.entries(item.properties).filter(([, field]) => field.required).map(([key]) => key),
   additionalProperties: false,
 }
