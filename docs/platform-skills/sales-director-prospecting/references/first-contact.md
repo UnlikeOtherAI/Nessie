@@ -18,6 +18,18 @@ Do not start from "email first" or "text first". Look at:
 - **What you can reach.** The share of the pool with a phone, an email, a
   named person. A channel that reaches a third of the pool is a third of a
   plan.
+- **What each number can receive.** A phone column mixes mobiles, landlines
+  and switchboards, and only some of them can take a text. Before you choose
+  how to reach anyone, find the numbering rules of the country you are
+  working in, from its telecoms regulator or its published numbering plan:
+  which ranges are mobile, which are fixed lines, which are premium or
+  shared-cost. Write the rule in the Sales brief in two lines with its
+  source, then mark every number in the pool as mobile, landline or unknown.
+  A text goes only to a number marked mobile. A landline gets a call sheet or
+  another channel. An unknown number is checked, never guessed. Where numbers
+  can move between ranges, say so and treat the mark as probable. Do this
+  before the first message: the first approach is the one the person
+  remembers, and it has to arrive where they can read it.
 - **Where this kind of buyer answers.** How did existing customers first
   reply? The CRM and the owners know. Research may say how the trade talks.
   The answer differs by country, region and trade: read What we have
