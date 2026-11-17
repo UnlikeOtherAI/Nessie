@@ -8,6 +8,11 @@ new family gate to this file, never to the catalogue.
 
 A team's interface (`work` or `family`): [focused checks](team-interface.md).
 
+## The family shell
+
+The family shell, its section registration and the scoped family
+translations: [focused checks](family-shell.md).
+
 ## Native app-name copy
 
 Changes to the native catalogue app-name placeholder use the mobile Turbo

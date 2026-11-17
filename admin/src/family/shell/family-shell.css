@@ -156,20 +156,35 @@
   display: flex;
   min-height: 100%;
   flex-direction: column;
-  gap: 20px;
-  padding: 24px 32px 32px;
   background: var(--family-paper);
   color: var(--family-ink);
   font-family: var(--family-font);
+  /* The shared ScreenHeader's own sizes, at the family's scale. */
+  --page-gutter: 32px;
+  --page-header-height: 76px;
+  --page-header-title-font-size: 30px;
 }
 
-.family-page-header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-.family-page-title { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-.family-page-subtitle { margin: 2px 0 0; color: var(--family-muted); font-size: 15px; }
-.family-page-actions { display: flex; gap: 10px; margin-left: auto; }
+/* The header block closes with no rule: the paper is the edge. */
+.family-page > header { border-bottom-color: transparent; }
+.family-page > header h1 { font-weight: 800; letter-spacing: -0.02em; }
+/* A root has no Back, so the empty leading lane takes no room beside the title. */
+.family-page > header .page-header-leading:empty { display: none; }
 
-.family-frame[data-navigation='single'] .family-page { gap: 14px; padding: 18px 18px 24px; }
-.family-frame[data-navigation='single'] .family-page-title { font-size: 26px; }
+.family-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px var(--page-gutter) 32px;
+}
+
+.family-frame[data-navigation='single'] .family-page {
+  --page-gutter: 18px;
+  --page-header-height: 60px;
+  --page-header-title-font-size: 26px;
+}
+
+.family-frame[data-navigation='single'] .family-page-body { gap: 14px; padding-bottom: 24px; }
 
 .family-card {
   padding: 16px 20px;
