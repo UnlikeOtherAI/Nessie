@@ -16,6 +16,8 @@ import { createAppConnectAuthorizationLauncher } from '../../../facades/apps/con
 import { AppConnectionGuide } from '../apps/AppConnectionGuide'
 import { appText } from '../../../i18n/apps'
 import { AppIcon } from '../apps/AppIcon'
+import { AppTrustBadge } from '../apps/AppTrustBadge'
+import { appTrustBadge } from '../apps/app-trust'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
@@ -209,6 +211,19 @@ export const AppSetupCardView = ({
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[color:var(--tx)]">{candidate.displayName}</p>
               <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-[color:var(--tx3)]">{candidate.shortDescription}</p>
+              {/* This card is where the decision to connect is made, so it says how far
+                  Nessie vouches for the app; an unreviewed one says what that means. An
+                  API older than this bundle sends no trust, and then nothing is claimed. */}
+              {candidate.trust ? (
+                <div className="mt-1.5" data-testid="app-setup-trust">
+                  <AppTrustBadge describe={candidate.trust !== 'notReviewed'} state={candidate.trust} />
+                  {candidate.trust === 'notReviewed' ? (
+                    <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
+                      {appTrustBadge('notReviewed').description}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
               <p className="mt-1 text-[11px] text-[color:var(--tx3)]">
                 {candidate.authMethod === 'oauth2' ? t('child.appSetup.oauth') : candidate.authMethod === 'none' ? t('child.appSetup.noAuth') : t('child.appSetup.apiKey')}
                 {candidate.capabilityCount === null ? '' : ` · ${t('child.appSetup.capabilities', { count: candidate.capabilityCount })}`}
