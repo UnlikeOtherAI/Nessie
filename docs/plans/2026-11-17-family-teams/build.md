@@ -677,3 +677,46 @@ shell's `onSelectAgent` is read null-safely ("Open activity" hides without it).
 this chat" notice shows directly below the chat's header, from the shared
 surface (`FamilyConversation.tsx`). Member rules: what a child may add is
 narrowed in `newChatChoices` (`new-chat.ts`) and nowhere else.
+
+### Wave 2: Lists
+
+Branch `family/w2-lists`, on Maxis. Gates: [family lists](../../testing/focused-gates/family-lists.md).
+
+**Routes.** `/family/lists` (every list; wider than a phone it opens the first,
+Shopping) and `/family/lists/:boardId` (one list; `splitInline` beside the
+lists at 1280, its own screen at 390). New list, the item sheet, Rename,
+Remove and Clear ticked are dialogs over the page.
+
+**What a list is.** A board of the family project (`findTeamMainChat(...).projectId`),
+read with `useProjectBoards`; `orderFamilyLists` (`lists/list-model.ts`) puts
+`findTeamLists`'s Shopping and To do first. An item is a ticket from
+`useBoardTasks`; it is ticked when it sits in a done-category column. Add is
+`useCreateTask` onto the board; a tick is `useMoveTask` into the board's first
+done column and an untick back to its first other column, drawn at once
+(`PendingTicks`) and put back with one line on a refusal; the sheet uses
+`useUpdateTask`, `useAssignTask` and `useStartTaskUpload`; Remove item archives
+it (`archivedAt`); Clear ticked is `useArchiveDoneTasks` for the board; New list
+is `useCreateBoard` copying To do's two columns; Rename and Remove list are
+`useUpdateBoard` and `useRemoveBoard` (`delete`), parents only in the family
+screen, and Shopping and To do are never removed there. People and colours:
+`useTaskAssignees`, the reader first, `personColours` from the Calendar.
+
+**Dated items.** The Calendar's Add now creates on To do (`useFamilyLists().toDo`),
+which closes the Calendar's open item. Every list shows an item's day.
+
+**From a photo.** The camera on Shopping uploads the picture, opens the hired
+`basil` helper's conversation (`useStartChannelConversation`) or the person's
+own assistant's home, sends it with one prepared line
+(`useSendMessageToThread`) and opens `familyConversationPath`. Nothing new on
+the server.
+
+**Live.** The family frame mounts no work shell, so the page joins the tab's
+activity socket itself (`useAgentRealtime({})`), as the work board does.
+
+**Server changes, universal.** Three writes published nothing, so even a work
+board missed them: `POST /api/tasks` now publishes `task.updated`, and board
+create, rename and remove and a non-empty `POST /api/tasks/archive-done`
+publish `board.updated` (`publishProjectBoardUpdated`). `BoardRecord` gains
+optional `createdAt` (set by `mapBoard`): `findTeamLists` needs it and the
+boards read had dropped it, so no screen could apply it. No endpoint, table or
+column.

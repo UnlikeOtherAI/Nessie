@@ -6,6 +6,7 @@ import { useTeamCalendarWeek } from '../../facades/team-calendar/hooks'
 import { teamCalendarKeys } from '../../facades/team-calendar/keys'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useFamilyLists } from '../lists/useFamilyLists'
 import { FamilyButton, FamilyCard, FamilyPage } from '../shell'
 import { AddToCalendarDialog } from './AddToCalendarDialog'
 import type { EntryPerson } from './CalendarEntry'
@@ -31,6 +32,7 @@ export const FamilyCalendarPage = () => {
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()))
   const [selectedIndex, setSelectedIndex] = useState(() => (new Date().getDay() + 6) % 7)
   const [adding, setAdding] = useState(false)
+  const { toDo } = useFamilyLists()
 
   const days = useMemo(() => weekDays(weekStart), [weekStart])
   const from = weekStart.toISOString()
@@ -129,6 +131,7 @@ export const FamilyCalendarPage = () => {
           onClose={() => setAdding(false)}
           open
           people={people}
+          toDo={toDo}
         />
       ) : null}
     </FamilyPage>
