@@ -112,3 +112,22 @@ dbTest('another team\'s table id is not found, because it is not in this databas
   await createTable(g.deps, g.viewer, { name: 'Theirs' })
   await assert.rejects(getTable(g.deps, g.viewer, table.id), (error: unknown) => isTeamDataRefusal(error, 'not_available'))
 })
+
+dbTest('a public project\'s table is every team member\'s, with nothing granted', async (t) => {
+  const f = await tablesFixture(t)
+  const project = await f.prisma.project.create({ data: { organizationId: f.organization.id, name: 'Open',
+    teamId: f.team.id, visibility: 'public' } })
+  const [creator, newcomer] = [await f.user(), await f.user()]
+  for (const user of [creator, newcomer]) {
+    await f.prisma.organizationMember.create({ data: { organizationId: f.organization.id, userId: user.id } })
+  }
+  const viewerOf = (userId: string) => resolveTableViewerForUser(f.prisma,
+    { organizationId: f.organization.id, teamId: f.team.id, userId }, { canModifyProject })
+  const { table } = await createTable(f.deps, await viewerOf(creator.id), { name: 'Open list', projectId: project.id })
+  // Neither person is a member of the project, and nobody was given anything.
+  const viewer = await viewerOf(newcomer.id)
+  assert.deepEqual((await listTables(f.deps, viewer)).tables.map((item) => item.key), ['open_list'])
+  const detail = await getTable(f.deps, viewer, table.id)
+  assert.equal(detail.access.canRead, true)
+  assert.equal(detail.access.canEdit, true)
+})
