@@ -23,10 +23,8 @@ export {
   runCallStartTool,
   runMeetingLinkCreateTool,
 } from './pa-tools/calls.js'
-export {
-  runAppConnectRequestTool,
-  runAppSearchTool,
-} from './pa-tools/app-setup.js'
+export { runAppConnectRequestTool } from './pa-tools/app-setup.js'
+export { runAppSearchTool } from './pa-tools/app-search.js'
 export {
   runCommsConnectCardTool,
   runEmailAccountConnectTool,

@@ -5,8 +5,6 @@ import {
   AppConnectionRequestConsentSnapshotSchema,
   AppConnectRequestToolInputSchema,
   AppConnectRequestToolOutputSchema,
-  AppSearchToolInputSchema,
-  AppSearchToolOutputSchema,
   AppSetupCardSchema,
   type AuthorizedActionContext,
   type AppStoreSafePresentation,
@@ -14,7 +12,6 @@ import {
 } from '@nessie/schemas'
 import {
   catalogOpenForOrganizationWhere,
-  listStoreApps,
   presentAppSummary,
   STORE_CATALOG_SELECT,
   storeCatalogWhere,
@@ -40,7 +37,7 @@ export const SUPERSEDABLE_APP_CONNECTION_REQUEST_STATUSES = [
   'awaiting_scope_upgrade',
 ] as const
 
-type LiveMember = {
+export type LiveMember = {
   actorContext: AuthorizedActionContext
   role: string
   userId: string
@@ -138,11 +135,15 @@ export const resolveLiveOfferContext = async (
   return { ...prepared, role: membership.role }
 }
 
-const loadVisibleCandidates = async (
-  tx: Prisma.TransactionClient,
+/**
+ * The catalogue entries a connection card may offer this member: visible in
+ * the store, not locked for the organisation, not deprecated. `app_search`
+ * reads the same condition, so it never returns an app the card would refuse.
+ */
+export const offerableCatalogWhere = (
   member: LiveMember,
-  candidateCatalogEntryIds: readonly string[],
-): Promise<AppStoreSafePresentation[]> => {
+  catalogEntryIds: readonly string[],
+): Prisma.McpCatalogEntryWhereInput => {
   const actorContext = {
     ...member.actorContext,
     actor: {
@@ -152,18 +153,26 @@ const loadVisibleCandidates = async (
       roles: [member.role],
     },
   }
+  return {
+    AND: [
+      storeCatalogWhere(actorContext),
+      // Not locked for this organisation: no flag, and no lock of its own.
+      catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
+      {
+        id: { in: [...catalogEntryIds] },
+        status: { not: 'deprecated' },
+      },
+    ],
+  }
+}
+
+const loadVisibleCandidates = async (
+  tx: Prisma.TransactionClient,
+  member: LiveMember,
+  candidateCatalogEntryIds: readonly string[],
+): Promise<AppStoreSafePresentation[]> => {
   const rows = await tx.mcpCatalogEntry.findMany({
-    where: {
-      AND: [
-        storeCatalogWhere(actorContext),
-        // Not locked for this organisation: no flag, and no lock of its own.
-        catalogOpenForOrganizationWhere(actorContext.tenant.organizationId),
-        {
-          id: { in: [...candidateCatalogEntryIds] },
-          status: { not: 'deprecated' },
-        },
-      ],
-    },
+    where: offerableCatalogWhere(member, candidateCatalogEntryIds),
     select: STORE_CATALOG_SELECT,
   })
   const byId = new Map(rows.map((row) => [row.id, presentCandidate(row)]))
@@ -175,23 +184,6 @@ const loadVisibleCandidates = async (
     throw new Error('One or more selected Apps are no longer available to you.')
   }
   return candidates
-}
-
-export const runAppSearchTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const args = AppSearchToolInputSchema.parse(input)
-  const member = await resolveActingMember(context)
-  const result = await listStoreApps(context.prisma, member.actorContext, { query: args.query })
-  const output = AppSearchToolOutputSchema.parse({
-    apps: result.apps.slice(0, args.limit ?? 5).map(toSafePresentation),
-  })
-  return {
-    inputSummary: `query=${JSON.stringify(args.query)} limit=${args.limit ?? 5}`,
-    outputPreview: JSON.stringify(output),
-    toolName: 'app_search',
-  }
 }
 
 export const runAppConnectRequestTool = async (
