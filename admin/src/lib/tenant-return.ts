@@ -1,12 +1,14 @@
 /**
  * Getting somebody back to the tenant address they started from.
  *
- * Sign-in cannot happen on a tenant hostname: UOA matches OAuth redirect URLs
+ * Sign-in cannot start on a tenant hostname: UOA matches OAuth redirect URLs
  * byte-for-byte and tenant hostnames are created at runtime, so they can never
  * be registered targets. A visitor on `design.acme.nessie.works` is therefore
  * handed to the product's canonical origin — and without this, that is where
  * they stayed. They signed in and landed on someone's generic `/channels`,
- * having asked for a specific tenant address.
+ * having asked for a specific tenant address. (An ordinary sign-in now ends
+ * on the team's own address, where UOA delivers its code; the return then
+ * travels with the pending sign-in, lib/portable-sign-in.ts.)
  *
  * The return address travels as a query parameter (it has to: sessionStorage is
  * per origin, so nothing written on the tenant host is readable on the
