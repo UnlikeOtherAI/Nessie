@@ -191,7 +191,8 @@ const curatedFacts = (lifecycle = 'active'): Partial<AppListingFacts> => ({
 test('an app Nessie curated is supported: it comes straight back and the helper is not asked', async () => {
   const calls: HelperCall[] = []
   const curated = fixture(40, { appSource: 'nessie_catalog' }, curatedFacts())
-  const output = await search([curated, official], 'nástroj na faktury', { lowCostHelper: helper('{"suitable":[]}', calls) })
+  const output = await search([curated, official], 'nástroj na faktury',
+    { lowCostHelper: helper('{"suitable":[]}', calls) })
   assert.equal(calls.length, 0)
   assert.deepEqual(output.apps.map((app) => [app.catalogEntryId, app.support]), [[curated.app.id, 'nessie_curated']])
   assert.equal(output.note, appSearchNote({ kind: 'supported' }))

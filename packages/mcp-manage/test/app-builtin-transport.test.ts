@@ -76,13 +76,16 @@ const installPrisma = (entry: Record<string, unknown>) => {
     },
     organizationMember: { findUnique: async () => ({ id: 'member-1', role: 'member', deactivatedAt: null }) },
     mcpServerInstance: {
-      create: async (args: { data: Record<string, unknown> }) => { created.push(args.data); return { id: 'new', ...args.data } },
+      create: async (args: { data: Record<string, unknown> }) => {
+        created.push(args.data)
+        return { id: 'new', ...args.data }
+      },
     },
   }
   return { prisma: prisma as unknown as PrismaClient, created }
 }
 
-test('only Nessie\'s seed writes the built-in transport: no person authors it on an entry or a connection', async () => {
+test('only Nessie\'s seed writes the built-in transport, on no entry or connection a person writes', async () => {
   await assert.rejects(assertUserAuthoredMcpTransportSafe(BUILTIN), (error: unknown) =>
     error instanceof McpSecurityError && error.code === MCP_SECURITY_ERROR_CODES.BUILTIN_RESERVED)
 

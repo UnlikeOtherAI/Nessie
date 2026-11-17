@@ -59,7 +59,8 @@ databaseTest('a built-in app reads connected only for the caller with the accoun
       actor: { actorType: 'user', actorId, roles: ['member'] }, actionContext: {},
     } as unknown as AuthorizedActionContext)
     const listed = async (actorId: string, teamId: string) =>
-      (await listStoreApps(p, actor(actorId, teamId), { installed: true })).apps.find((app) => app.id === catalogEntryId)
+      (await listStoreApps(p, actor(actorId, teamId), { installed: true })).apps
+        .find((app) => app.id === catalogEntryId)
 
     const own = await listed(userId, first)
     assert.equal(own?.connectionCount, 1)
@@ -87,6 +88,7 @@ databaseTest('a built-in app reads connected only for the caller with the accoun
     const elsewhere = await getStoreApp(p, actor(userId, second), catalogEntryId)
     assert.equal(elsewhere?.connectionCount, 0)
     assert.equal(elsewhere?.state, 'available')
+    assert.equal(elsewhere?.integrationPath, '/admin/apps/integrations/google-workspace')
 
     // A sign-in that lapsed still names the account, with its own state; a disconnected one is gone.
     await p.commsConnection.update({ where: { id: account.id }, data: { status: 'needs_reauthorization' } })
