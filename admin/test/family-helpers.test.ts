@@ -56,7 +56,7 @@ test('a helper\'s chip names its age when it has one, else who it is for', () =>
   assert.equal(helperAudienceLabel({ minimumAge: 10, offeredTo: 'supervised' }, translator(catalog('cs'))), 'Od 10 let')
 })
 
-test('a helper\'s chat opens in the family\'s Chat, naming the conversation', () => {
+test('a helper\'s chat opens as its own chat in the family\'s Chat', () => {
   assert.equal(familyConversationPath('7d4e2b1c-0000-4000-8000-000000000001'),
-    '/family/chat?conversation=7d4e2b1c-0000-4000-8000-000000000001')
+    '/family/chat/7d4e2b1c-0000-4000-8000-000000000001')
 })

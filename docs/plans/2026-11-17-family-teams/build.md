@@ -211,12 +211,15 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   a Personal Assistant), and Tick's calendar tools and the browser for Basil
   and Clip need a grant nobody is offered. Helper tools makes the grant part
   of adding the helper.
-- Helpers: Chat opens `/family/chat?conversation=<id>`
-  (`familyConversationPath` in `useHelperChat.ts`). Starting set and Chat
-  points it at the real route.
+- Chat: links built elsewhere (alerts, push, search) still name work
+  addresses such as `/channels/…`, which a family sends to Home. Home maps
+  each work address a family can meet to its family screen, in the
+  navigation gate.
+- Chat: a helper's reply, a hired helper in a group chat and a reply thread
+  were not exercised in a browser. The orchestrator's final journey does.
 - Helpers: the stored assistant is still named "Personal Assistant"; only the
-  prompt and the Helpers page say Nessie. Starting set and Chat shows the
-  same name wherever a family sees it.
+  prompt and the Helpers page say Nessie. Home shows the same name wherever
+  a family sees it.
 - Helpers: the child version of the assistant's instructions is unused until
   a member can be supervised. Member rules applies it.
 - Native: the native shell's screen tracking (`nessie:screen`,
