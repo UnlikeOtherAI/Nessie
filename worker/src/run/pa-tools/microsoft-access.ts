@@ -1,7 +1,8 @@
-import { MicrosoftApiError } from '@nessie/comms-microsoft'
+import { MicrosoftApiError, type FetchLike } from '@nessie/comms-microsoft'
 import type { GoogleScopeRequestRemedy, MicrosoftCapabilityId } from '@nessie/schemas'
 import {
   CommsCredentialCoordinatorError,
+  graphFetch,
   GraphBodyTooLargeError,
   loadUserMicrosoftCommsCredential,
   markCommsConnectionNeedsReauthorization,
@@ -19,6 +20,11 @@ import { requestProviderCapability } from './provider-scope-request.js'
  * person's mail, chats or files into a shared room, and how a Graph refusal
  * becomes words. The same rules as Google (docs/standards/microsoft-365.md).
  */
+
+/** A test passes its own Graph stand-in; production uses the pinned transport. */
+export type GraphDependencies = { fetch?: FetchLike }
+
+export const graphTransport = (dependencies: GraphDependencies): FetchLike => dependencies.fetch ?? graphFetch
 
 /** Where a person connects Microsoft and grants or blocks its permissions. */
 export const MICROSOFT_365_PAGE = '/admin/apps/integrations/microsoft-365'

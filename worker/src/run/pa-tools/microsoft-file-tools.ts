@@ -6,15 +6,17 @@ import {
   searchOneDrive,
   searchSharePointSites,
   type DriveItemRef,
+  type FetchLike,
 } from '@nessie/comms-microsoft'
 import { DIRECT_DOCUMENT_READ_MAX_BYTES, type MicrosoftCapabilityId } from '@nessie/schemas'
-import { graphFetch } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { parseAttachmentTextRange } from './attachment-text.js'
 import { documentReadKind, readDocumentBytesAsText } from './document-bytes-text.js'
-import { microsoftCredentialFor, recordMicrosoftRead, withGraph } from './microsoft-access.js'
+import {
+  graphTransport, microsoftCredentialFor, recordMicrosoftRead, withGraph, type GraphDependencies,
+} from './microsoft-access.js'
 
 /**
  * OneDrive and SharePoint files on the requesting person's Microsoft
@@ -39,23 +41,27 @@ const LibraryReadSchema = z.object({ driveId: id, itemId: id, offset, limit }).s
 export const runOneDriveSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = SearchSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'onedrive.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const items = await withGraph(context, credential, () =>
-    searchOneDrive(graphFetch, credential.accessToken, { query: args.query, top: args.maxResults ?? 20 }))
+    searchOneDrive(graph, credential.accessToken, { query: args.query, top: args.maxResults ?? 20 }))
   return { inputSummary: args.query, outputPreview: JSON.stringify(items), toolName: 'onedrive_search' }
 }
 
 export const runOneDriveListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = OneDriveListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'onedrive.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const items = await withGraph(context, credential, () => listDriveFolder(graphFetch, credential.accessToken,
+  const items = await withGraph(context, credential, () => listDriveFolder(graph, credential.accessToken,
     { ...(args.folderId ? { folderId: args.folderId } : {}), top: args.maxResults ?? 50 }))
   return { inputSummary: args.folderId ?? 'root', outputPreview: JSON.stringify(items), toolName: 'onedrive_list' }
 }
@@ -63,6 +69,7 @@ export const runOneDriveListTool = async (
 /** Metadata first: a folder, an oversized file or one with no download address is refused before any bytes move. */
 const readDriveFileText = async (
   context: BuiltinToolRuntimeContext,
+  graph: FetchLike,
   capabilityId: MicrosoftCapabilityId,
   ref: DriveItemRef,
   range: { offset?: number; limit?: number },
@@ -71,7 +78,7 @@ const readDriveFileText = async (
   const textRange = parseAttachmentTextRange(range)
   const credential = await microsoftCredentialFor(context, capabilityId)
   recordMicrosoftRead(context, credential.ownerUserId)
-  const item = await withGraph(context, credential, () => readDriveItem(graphFetch, credential.accessToken, ref))
+  const item = await withGraph(context, credential, () => readDriveItem(graph, credential.accessToken, ref))
   const metadata = [`itemId=${item.id}`, `name=${item.name}`, `mime=${item.mimeType ?? 'unknown'}`,
     `sizeBytes=${item.sizeBytes ?? 'unknown'}`]
   const answer = (lines: string[]): ToolExecutionResult => ({
@@ -86,7 +93,7 @@ const readDriveFileText = async (
   const downloadUrl = item.downloadUrl
   if (!downloadUrl) return answer(['content=(Microsoft offered no download for this file)'])
   const bytes = await withGraph(context, credential, () =>
-    downloadDriveItem(graphFetch, downloadUrl, DIRECT_DOCUMENT_READ_MAX_BYTES))
+    downloadDriveItem(graph, downloadUrl, DIRECT_DOCUMENT_READ_MAX_BYTES))
   return answer(await readDocumentBytesAsText(context, { bytes: Buffer.from(bytes), filename: item.name, mime },
     textRange))
 }
@@ -94,32 +101,38 @@ const readDriveFileText = async (
 export const runOneDriveFileReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = OneDriveReadSchema.parse(input)
-  return readDriveFileText(context, 'onedrive.read', { itemId: args.itemId }, args, 'onedrive_file_read')
+  return readDriveFileText(context, graph, 'onedrive.read', { itemId: args.itemId }, args, 'onedrive_file_read')
 }
 
 export const runSharePointSitesSearchTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = SearchSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'sharepoint.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const sites = await withGraph(context, credential, () =>
-    searchSharePointSites(graphFetch, credential.accessToken, { query: args.query, top: args.maxResults ?? 20 }))
+    searchSharePointSites(graph, credential.accessToken, { query: args.query, top: args.maxResults ?? 20 }))
   return { inputSummary: args.query, outputPreview: JSON.stringify(sites), toolName: 'sharepoint_sites_search' }
 }
 
 export const runSharePointLibrariesListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = SiteLibrariesSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'sharepoint.read')
   recordMicrosoftRead(context, credential.ownerUserId)
   const libraries = await withGraph(context, credential, () =>
-    listSiteLibraries(graphFetch, credential.accessToken, args.siteId))
+    listSiteLibraries(graph, credential.accessToken, args.siteId))
   return { inputSummary: `siteId=${args.siteId}`, outputPreview: JSON.stringify(libraries),
     toolName: 'sharepoint_libraries_list' }
 }
@@ -127,11 +140,13 @@ export const runSharePointLibrariesListTool = async (
 export const runSharePointLibraryListTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = LibraryListSchema.parse(input)
   const credential = await microsoftCredentialFor(context, 'sharepoint.read')
   recordMicrosoftRead(context, credential.ownerUserId)
-  const items = await withGraph(context, credential, () => listDriveFolder(graphFetch, credential.accessToken, {
+  const items = await withGraph(context, credential, () => listDriveFolder(graph, credential.accessToken, {
     driveId: args.driveId, ...(args.folderId ? { folderId: args.folderId } : {}), top: args.maxResults ?? 50,
   }))
   return { inputSummary: `driveId=${args.driveId}`, outputPreview: JSON.stringify(items),
@@ -141,8 +156,10 @@ export const runSharePointLibraryListTool = async (
 export const runSharePointFileReadTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  dependencies: GraphDependencies = {},
 ): Promise<ToolExecutionResult> => {
+  const graph = graphTransport(dependencies)
   const args = LibraryReadSchema.parse(input)
-  return readDriveFileText(context, 'sharepoint.read', { driveId: args.driveId, itemId: args.itemId }, args,
+  return readDriveFileText(context, graph, 'sharepoint.read', { driveId: args.driveId, itemId: args.itemId }, args,
     'sharepoint_file_read')
 }
