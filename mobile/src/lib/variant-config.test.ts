@@ -10,7 +10,8 @@ import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '.
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
 import {
-  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity, resolveAdminUrl,
+  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
+  resolveAdminUrl,
 } from './variant-identity'
 
 type Plugin = string | [string, Record<string, unknown>]
