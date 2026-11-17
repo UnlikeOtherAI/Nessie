@@ -295,7 +295,7 @@ const apiClient = {
     // The server's refusal of an address other than the one an existing connection holds.
     if (params.get('failConnect') === 'different' && (path.endsWith('/connect') || path.endsWith('/begin'))) {
       throw new ApiClientError('This app is already connected here at a different address.',
-        'CONNECTION_FIELDS_INVALID', 400, { connectionFields: connectorApp.connectionFields
+        'CONNECTION_FIELDS_INVALID', 400, { connectionFields: fixtureConnectors[connector].connectionFields
           .map((field) => ({ key: field.key, code: 'different' })) })
     }
     if (path.startsWith('/api/apps/') && path.endsWith('/connect')
