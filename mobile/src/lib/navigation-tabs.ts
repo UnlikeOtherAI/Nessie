@@ -3,6 +3,7 @@ import { TABS, type TabDef } from './tabs'
 const builtinTabs: TabDef[] = [...TABS,
   { key: 'finance', title: 'Finance', path: '/finance', sfSymbol: 'dollarsign.circle', materialIcon: 'payments' },
   { key: 'dev', title: 'Computers', path: '/dev', sfSymbol: 'terminal', materialIcon: 'terminal' },
+  { key: 'tables', title: 'Tables', path: '/tables', sfSymbol: 'tablecells', materialIcon: 'table-chart' },
 ]
 
 /** The hosted admin supplies authorized destinations, never arbitrary URLs or native icons. */
