@@ -30,7 +30,8 @@ test('every refused route is a route the API really registers', () => {
   const source = sourceOf(ROUTES_DIR)
   for (const entry of Object.values(SUPERVISED_MEMBER_REFUSED_ROUTES).flat()) {
     const [method, path] = entry.split(' ') as [string, string]
-    const declared = new RegExp(`app\\.${method.toLowerCase()}\\(\\s*['"\`]${escape(path)}['"\`]`)
+    // `app.post('/path'`, or with a type argument: `app.delete<{ … }>(\n  '/path'`.
+    const declared = new RegExp(`app\\.${method.toLowerCase()}(?:<[^(]*?>)?\\(\\s*['"\`]${escape(path)}['"\`]`)
     assert.ok(declared.test(source), `${entry} is not declared in api/src/routes`)
   }
 })

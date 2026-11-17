@@ -11,10 +11,10 @@ import { useSupervisionCopy } from './supervision-copy'
  */
 export const SupervisionNotice = ({ channelId }: { channelId: string | null | undefined }) => {
   const supervision = useChannelSupervision(channelId)
-  const { copy, family, language } = useSupervisionCopy()
+  const { copy, family, language, ready } = useSupervisionCopy()
   const readable = supervision.data?.readableBySupervisors === true
   const parents = useAdministratorContacts(family && readable)
-  if (!readable) return null
+  if (!readable || !ready) return null
   const text = !family ? copy('notice')
     : parents.length > 0
       ? copy('notice', {

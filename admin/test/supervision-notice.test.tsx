@@ -47,17 +47,22 @@ test('the notice names who can read the conversation, in the interface’s words
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
+  let shown = 0
   const show = async (teamInterface: 'work' | 'family', language: string): Promise<string> => {
-    await act(async () => { await i18n.changeLanguage(language) })
+    // The family shell has loaded its own words before any family screen renders.
+    await act(async () => { await i18n.changeLanguage(language); await i18n.loadNamespaces(['family-shell', 'settings']) })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-    await act(async () => root.render(h(QueryClientProvider, { client: queryClient },
+    shown += 1
+    // A key per case: each case mounts afresh on its own query client.
+    await act(async () => root.render(h(QueryClientProvider, { client: queryClient, key: shown },
       h(AuthSessionContext.Provider, { value: { me: meFor(teamInterface), sessionState: 'authenticated',
         startupSettled: true, applyMeResponse: async () => undefined } as unknown as AuthSessionContextValue },
       h(ApiClientProvider, { client: api }, h(SupervisionNotice, { channelId: 'channel-1' }))))))
     for (let turn = 0; turn < 200; turn += 1) {
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
       const text = container.querySelector('[data-testid="supervision-notice"]')?.textContent ?? ''
-      if (!readable || (text && (teamInterface === 'work' || parents.length === 0 || text.includes(parents[0]!.displayName)))) break
+      if (!readable && turn > 20) break
+      if (text && (teamInterface === 'work' || parents.length === 0 || text.includes(parents[0]!.displayName))) break
     }
     queryClient.clear()
     return container.querySelector('[data-testid="supervision-notice"]')?.textContent?.trim() ?? ''
@@ -72,7 +77,9 @@ test('the notice names who can read the conversation, in the interface’s words
       { id: 'gran', displayName: 'Gran', email: 'gran@example.test', role: 'member' },
     ]
     assert.equal(await show('family', 'en-GB'), 'Mum and Dad can read this chat')
-    assert.equal(await show('family', 'cs'), 'Tento chat mohou číst Mum a Dad')
+    // Czech joins the names with "a" and a non-breaking space, as its list format does.
+    const czechNames = new Intl.ListFormat('cs', { style: 'long', type: 'conjunction' }).format(['Mum', 'Dad'])
+    assert.equal(await show('family', 'cs'), `Tento chat mohou číst ${czechNames}`)
     parents = [{ id: 'mum', displayName: 'Máma', email: 'mum@example.test', role: 'owner' }]
     assert.equal(await show('family', 'cs'), 'Tento chat může číst Máma')
     readable = false
