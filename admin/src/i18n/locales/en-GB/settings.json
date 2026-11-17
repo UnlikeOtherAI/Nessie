@@ -501,7 +501,12 @@
       "checkingPolicy": "Checking who may see this policy…",
       "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
       "ownerKeys": "Only the organisation owner or admin manages keys.",
-      "adminsConnections": "Only organisation owners and admins manage company connections."
+      "adminsConnections": "Only organisation owners and admins manage company connections.",
+      "residency": {
+        "follows": "{{residency}} · Follows the organisation",
+        "chosen": "{{residency}} · Chosen for this team",
+        "required": "{{residency}} · Required by the organisation"
+      }
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
