@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Odoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn وSlack وTwilio وWhatsApp Business وGoogle Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -323,6 +323,52 @@
         "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
       ],
       "goodToKnow": "قبل أن ينشر الوكيل منشورًا، يسألك في المحادثة، ولا يُنشر شيء حتى توافق. لا يحتوي LinkedIn على مسودات، لذا يصبح المنشور الموافق عليه عامًا فورًا."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "اربط حسابك في Slack حتى يتمكن الوكلاء الذين تتحدث معهم من البحث في رسائل Slack التي يستوردها Nessie لك وقراءة السلاسل كاملة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong>، وابحث عن Slack. يفتح زر Connect الخاص به صفحة Slack، حيث تسجّل الدخول.",
+      "before": "يربط كل شخص حسابه في Slack بنفسه. قد يحتاج مسؤول مساحة عمل Slack أولًا إلى السماح بتطبيق Nessie في Slack.",
+      "steps": [
+        "اختر <strong>Connect Slack</strong>، ثم سجّل الدخول إلى Slack في النافذة التي تُفتح واسمح بالوصول.",
+        "في <strong>Accounts</strong>، افتح حساب Slack وشغّل كل قناة أو رسالة مباشرة يجب أن يستوردها Nessie. تبدأ القنوات مفعّلة والرسائل المباشرة معطّلة."
+      ],
+      "goodToKnow": "يقرأ الوكلاء ما استورده Nessie فقط، وفقط عندما تطلب أو وفق جدول أعددته بنفسك. يمكن لمساعدك الشخصي استخدامه فورًا؛ أما أي وكيل آخر فيحتاج إلى تشغيل أدوات Slack لديه. لا يستطيع الوكلاء النشر أو التفاعل أو تغيير أي شيء في Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "اربط حسابك في Twilio حتى يتمكن الوكيل من قراءة رسائله ومكالماته وأرقام هواتفه، وإرسال رسالة SMS، وإجراء مكالمة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Twilio. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Twilio Console، انسخ Account SID وAuth Token من لوحة حسابك. يصل هذا الرمز إلى حسابك في Twilio بالكامل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل Account SID، الذي يبدأ بـ AC، في <strong>Twilio account ID</strong>. الصق Auth Token في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Twilio. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة SMS أو يجري مكالمة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يحاسب Twilio حسابك على كل واحدة. تتبع المكالمة تعليمات TwiML على العنوان الذي يحدده الوكيل. لا تستخدم أرقام هواتف وكلاء Nessie الخاصة هذا الحساب. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "اربط رقم WhatsApp Business عبر Cloud API من Meta حتى يتمكن الوكيل من قراءة بيانات الرقم وقوالب رسائلك، وإرسال رسائل WhatsApp.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WhatsApp Business. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Meta Business Settings، أنشئ مستخدم نظام لحسابك في WhatsApp Business وأنشئ رمزه بالأذونات whatsapp_business_messaging وwhatsapp_business_management. انسخ معرّف رقم الهاتف ومعرّف حساب WhatsApp Business من صفحة WhatsApp API Setup لتطبيقك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل المعرّفين في <strong>WhatsApp Business phone number ID</strong> و<strong>WhatsApp Business account ID</strong>. الصق الرمز في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Meta. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يمكن إرسال قالب معتمد في أي وقت؛ أما النص الحر فلا يصل إلى الشخص إلا خلال 24 ساعة من آخر رسالة أرسلها إليك. تحاسب Meta حسابك على الرسائل. لا يضيف هذا WhatsApp إلى <strong>Clients</strong>، حيث لا يزال غير متاح. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "اربط Google Ads حتى يتمكن الوكيل من عرض الحسابات الإعلانية التي يمكنك الوصول إليها وإعداد تقارير عن الحملات والكلمات المفتاحية والميزانيات ونتائجها. هذا الاتصال للقراءة فقط.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Google Ads. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب Google الذي يدير إعلاناتك. إذا كنت تصل إلى الحساب عبر حساب مدير، فأدخل أولًا معرّفه المكوّن من 10 أرقام في <strong>Google Ads manager account ID</strong>. لا تجيب Google عن الحسابات الإعلانية الحقيقية إلا إذا كان لمشروع Google الذي يقف خلف تسجيل الدخول إلى Nessie وصول Explorer أو أعلى إلى Google Ads API.",
+      "steps": [
+        "اختر <strong>Connect Google Ads</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يستطيع الوكلاء تغيير حملة أو عرض سعر أو ميزانية، وتطبّق Google أذونات الحساب الذي سجّل الدخول. اذكر التواريخ والحملات التي تقصدها، مثل النقرات والتكلفة لكل حملة خلال آخر 30 يومًا."
     }
   }
 }

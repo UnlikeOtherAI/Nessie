@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connectors oficials",
-    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR i LinkedIn.",
+    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -323,6 +323,52 @@
         "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
       ],
       "goodToKnow": "Abans de publicar, l’agent t’ho pregunta a la conversa, i no es publica res fins que ho aprovis. LinkedIn no té esborranys, així que una publicació aprovada és pública a l’instant."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu i llegir fils sencers.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Slack. El seu botó Connect obre la pàgina de Slack, on inicies la sessió.",
+      "before": "Cada persona connecta el seu propi compte de Slack. Potser cal que un administrador de l’espai de treball de Slack permeti primer l’app de Slack de Nessie.",
+      "steps": [
+        "Tria <strong>Connect Slack</strong>, inicia la sessió a Slack a la finestra que s’obre i permet l’accés.",
+        "A <strong>Accounts</strong>, obre el compte de Slack i activa cada canal o missatge directe que Nessie hagi d’importar. Els canals comencen activats i els missatges directes, desactivats."
+      ],
+      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Els agents no poden publicar, reaccionar ni canviar res a Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connecta el teu compte de Twilio perquè un agent pugui llegir-ne els missatges, les trucades i els números de telèfon, enviar un SMS i fer una trucada.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Twilio. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A la Twilio Console, copia l’Account SID i l’Auth Token del tauler del teu compte. El testimoni dona accés a tot el teu compte de Twilio.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu l’Account SID, que comença per AC, a <strong>Twilio account ID</strong>. Enganxa l’Auth Token a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Twilio. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un SMS o fer una trucada, l’agent t’ho pregunta a la conversa, i no surt res fins que ho aproves. Twilio cobra cada un al teu compte. Una trucada segueix les instruccions TwiML de l’adreça que indica l’agent. Els números de telèfon propis dels agents de Nessie no fan servir aquest compte. El testimoni és personal: en una connexió de projecte o canal, cada persona afegeix el seu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connecta un número de WhatsApp Business mitjançant la Cloud API de Meta perquè un agent pugui llegir les dades del número i les teves plantilles de missatges, i enviar missatges de WhatsApp.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WhatsApp Business. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A Meta Business Settings, crea un usuari del sistema per al teu compte de WhatsApp Business i genera’n el testimoni amb els permisos whatsapp_business_messaging i whatsapp_business_management. Copia l’ID del número de telèfon i l’ID del compte de WhatsApp Business de la pàgina WhatsApp API Setup de la teva app.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu els dos ID a <strong>WhatsApp Business phone number ID</strong> i <strong>WhatsApp Business account ID</strong>. Enganxa el testimoni a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Meta. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un missatge, l’agent t’ho pregunta a la conversa, i no surt res fins que ho aproves. Una plantilla aprovada es pot enviar en qualsevol moment; un text lliure només arriba a algú dins de les 24 hores següents al seu darrer missatge. Meta cobra els missatges al teu compte. Això no afegeix WhatsApp a <strong>Clients</strong>, on encara no està disponible. El testimoni és personal: en una connexió de projecte o canal, cada persona afegeix el seu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connecta Google Ads perquè un agent pugui llistar els comptes publicitaris als quals tens accés i informar sobre campanyes, paraules clau, pressupostos i els seus resultats. La connexió només llegeix.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Google Ads. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de Google que gestiona els teus anuncis. Si accedeixes al compte a través d’un compte d’administrador, escriu primer el seu ID de 10 xifres a <strong>Google Ads manager account ID</strong>. Google respon per a comptes publicitaris reals només si el projecte de Google darrere l’inici de sessió de Nessie té accés Explorer o superior a la Google Ads API.",
+      "steps": [
+        "Tria <strong>Connect Google Ads</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Els agents no poden canviar una campanya, una licitació ni un pressupost, i Google aplica els permisos del compte que ha iniciat la sessió. Indica les dates i campanyes que vols, per exemple clics i cost per campanya dels darrers 30 dies."
     }
   }
 }

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business、Google Ads の手順を説明します。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -323,6 +323,52 @@
         "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
       ],
       "goodToKnow": "エージェントは投稿を公開する前に会話であなたに確認し、承認するまで何も投稿されません。LinkedIn には下書きがないため、承認した投稿はすぐに公開されます。"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "自分の Slack アカウントを接続すると、あなたが話しているエージェントが、Nessie があなたのために取り込んだ Slack メッセージを検索し、スレッド全体を読めます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Slack を検索します。その Connect から Slack のページが開き、そこでサインインします。",
+      "before": "各自が自分の Slack アカウントを接続します。先に Slack ワークスペースの管理者が Nessie の Slack アプリを許可する必要がある場合があります。",
+      "steps": [
+        "<strong>Connect Slack</strong> を選び、開いたウィンドウで Slack にサインインしてアクセスを許可します。",
+        "<strong>Accounts</strong> で Slack アカウントを開き、Nessie に取り込ませるチャンネルや DM をそれぞれオンにします。最初はチャンネルがオン、DM がオフです。"
+      ],
+      "goodToKnow": "エージェントが読むのは Nessie が取り込んだものだけで、あなたが頼んだときか、自分で設定したスケジュールのときだけです。パーソナルアシスタントはすぐに使えます。ほかのエージェントでは Slack ツールをオンにする必要があります。エージェントは Slack で投稿、リアクション、変更を一切できません。"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "自分の Twilio アカウントを接続すると、エージェントがそのメッセージ、通話、電話番号を読み、SMS を送り、電話をかけられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Twilio を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Twilio Console のアカウントのダッシュボードから Account SID と Auth Token をコピーします。このトークンは Twilio アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "AC で始まる Account SID を <strong>Twilio account ID</strong> に入力します。Auth Token を <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Twilio へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは SMS を送る前や電話をかける前に会話であなたに確認し、承認するまで何も送られません。Twilio はそれぞれの料金をあなたのアカウントに請求します。通話はエージェントが指定したアドレスの TwiML 指示に従います。Nessie 自身のエージェント用電話番号はこのアカウントを使いません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta の Cloud API 経由で WhatsApp Business の番号を接続すると、エージェントが番号の詳細とメッセージテンプレートを読み、WhatsApp メッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WhatsApp Business を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Meta Business Settings で WhatsApp Business アカウント用のシステムユーザーを作成し、whatsapp_business_messaging と whatsapp_business_management の権限付きでトークンを生成します。アプリの WhatsApp API Setup ページから電話番号 ID と WhatsApp Business アカウント ID をコピーします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "2 つの ID を <strong>WhatsApp Business phone number ID</strong> と <strong>WhatsApp Business account ID</strong> に入力します。トークンを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Meta へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送られません。承認済みのテンプレートはいつでも送れます。自由形式のテキストは、相手からあなたへの最後のメッセージから 24 時間以内にしか届きません。Meta はメッセージ料金をあなたのアカウントに請求します。これで <strong>Clients</strong> に WhatsApp が加わるわけではなく、そこではまだ利用できません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads を接続すると、エージェントがアクセスできる広告アカウントを一覧にし、キャンペーン、キーワード、予算とその成果を報告できます。この接続は読み取りのみです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Google Ads を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "広告を管理している Google アカウントでサインインします。マネージャーアカウント経由でアクセスしている場合は、先にその 10 桁の ID を <strong>Google Ads manager account ID</strong> に入力します。Nessie のサインインの背後にある Google プロジェクトに Google Ads API の Explorer 以上のアクセス権がある場合にのみ、Google は実際の広告アカウントについて応答します。",
+      "steps": [
+        "<strong>Connect Google Ads</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントはキャンペーン、入札、予算を変更できず、Google はサインインしたアカウントの権限を適用します。対象の期間とキャンペーンを伝えてください。例: 過去 30 日間のキャンペーン別のクリック数と費用。"
     }
   }
 }

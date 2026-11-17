@@ -59,9 +59,9 @@ try {
     await moreApps.waitFor()
     await page.getByRole('heading', { name: 'More apps Nessie made or reviewed', exact: true }).waitFor()
     assert.deepEqual(await moreApps.getByTestId('app-card-open').allInnerTexts(),
-      ['Brave Search', 'DeepCRM', 'Discord', 'Xero'])
+      ['Brave Search', 'DeepCRM', 'Discord', 'Xero', 'Twilio', 'WhatsApp Business', 'Google Ads'])
     assert.equal(await moreApps.getByTestId('app-card-open').nth(3).getAttribute('href'), '/admin/apps/xero')
-    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 4)
+    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 7)
     assert.equal(await moreApps.getByRole('button', { name: /^Built into Nessie/ }).count(), 0)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path).join()), '/api/apps?vouched=true')
@@ -115,6 +115,16 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await openIntegration.click()
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/google-workspace')
+    // Slack is built in too: its card opens the Slack page, where the person signs in.
+    await page.goto(`${fixture}?view=builtin&connector=odoo&builtin=slack`)
+    await openIntegration.waitFor()
+    assert.equal((await openIntegration.innerText()).trim(), 'Connect Slack')
+    await page.getByText('They cannot post.', { exact: false }).waitFor()
+    await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
+    await capture(page, `slack-builtin-card-${width}`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await openIntegration.click()
+    await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/slack')
     // A store card on the shelf opens that app's own page.
     await page.goto(`${fixture}?view=shelf`)
     await page.getByTestId('integrations-more-apps').getByRole('link', { name: 'Xero', exact: true }).click()
@@ -267,6 +277,73 @@ try {
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: { companyId: '123145' } })
 
+    // Twilio: the Account SID is the sign-in name and the address, so it is checked before anything is sent.
+    await openKeyForm(page, '', 'twilio', 'Twilio account ID')
+    const accountSid = page.getByLabel(labelled('Twilio account ID'))
+    assert.equal(await accountSid.getAttribute('placeholder'), 'AC0123456789abcdef0123456789abcdef')
+    await accountSid.fill('AC12:34')
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-twilio-token')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText('Enter only the account ID, such as AC0123456789abcdef0123456789abcdef.', { exact: true })
+      .waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await accountSid.fill('AC0123456789abcdef0123456789abcdef')
+    await capture(page, `twilio-key-${width}`)
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-twilio-token', shared: false,
+        connectionFields: { accountSid: 'AC0123456789abcdef0123456789abcdef' } })
+
+    // WhatsApp Business: the sending number's id and the account's id, both above the token.
+    await openKeyForm(page, '', 'whatsapp-business', 'WhatsApp Business phone number ID')
+    await page.getByText('The ID WhatsApp Business shows for the phone number, not the number itself, such as '
+      + '106540352242922.', { exact: true }).waitFor()
+    await page.getByLabel(labelled('WhatsApp Business phone number ID')).fill('+420 601 234 567')
+    await page.getByLabel(labelled('WhatsApp Business account ID')).fill('102290129340398')
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-system-user-token')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText('Enter only the phone number ID, such as 106540352242922.', { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await page.getByLabel(labelled('WhatsApp Business phone number ID')).fill('106540352242922')
+    await capture(page, `whatsapp-key-${width}`)
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-system-user-token', shared: false,
+        connectionFields: { phoneNumberId: '106540352242922', businessAccountId: '102290129340398' } })
+    // The same fields on the conversation card.
+    await page.goto(`${fixture}?view=request&connector=whatsapp-business`)
+    const whatsappCard = page.getByTestId('app-setup-key-form')
+    await whatsappCard.getByLabel(labelled('WhatsApp Business phone number ID')).fill('106540352242922')
+    await whatsappCard.getByLabel(labelled('WhatsApp Business account ID')).fill('102290129340398')
+    await capture(page, `whatsapp-card-${width}`)
+    await whatsappCard.getByLabel(labelled('API key or token')).fill('synthetic-card-token')
+    await whatsappCard.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/secret')))
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-card-token',
+        connectionFields: { phoneNumberId: '106540352242922', businessAccountId: '102290129340398' } })
+
+    // Google Ads: the manager account is optional, written with or without Google's hyphens.
+    await page.goto(`${fixture}?view=connect&connector=google-ads`)
+    const manager = page.getByLabel(labelled('Google Ads manager account ID (optional)'))
+    await manager.waitFor()
+    assert.equal(await manager.getAttribute('placeholder'), '1234567890')
+    await manager.fill('123-456-7890')
+    await capture(page, `google-ads-connect-${width}`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { loginCustomerId: '1234567890' } })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth\?access_type=offline&prompt=consent/)
+    await page.goto(`${fixture}?view=connect&connector=google-ads`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: {} })
+
     await page.goto(`${fixture}?view=connect&connector=google-analytics`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
@@ -274,8 +351,9 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log('Verified connector shelf and its store group, built-in trust wording, Odoo, Freshdesk, Zendesk, '
-    + `WooCommerce and QuickBooks Online connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
+  console.log('Verified connector shelf and its store group, built-in trust wording, the Slack card, Odoo, Freshdesk, '
+    + 'Zendesk, WooCommerce, QuickBooks Online, Twilio, WhatsApp Business and Google Ads connection fields, and the '
+    + `Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)
