@@ -39,9 +39,8 @@ const signInArrivalPath = (teamPath: string, returnUrl: string | undefined, orig
  * one is not an entry (`discardOrphanTeamArrival`).
  */
 const readTeamSignIn = (href: string): IncomingTenantSession | null => {
-  if (isNativeShell()) return null
   const arrival = parseTeamArrivalCallbackUrl(href)
-  if (!arrival) return null
+  if (!arrival || isNativeShell()) return null
   const signIn = readPortableSignIn(arrival.state)
   if (!signIn) return null
   return { kind: 'sign-in', code: arrival.code, redirectUri: arrival.redirectUri, signIn,

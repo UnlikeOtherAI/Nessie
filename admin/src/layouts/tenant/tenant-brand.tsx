@@ -14,7 +14,7 @@ import { TEAM_CHOOSER_INTENT, TENANT_RETURN_PARAM } from '../../lib/tenant-retur
 /**
  * Send somebody to sign in, and bring them back to the address they opened.
  *
- * Sign-in cannot happen on the tenant hostname itself: UOA matches OAuth
+ * Sign-in cannot start on the tenant hostname itself: UOA matches OAuth
  * redirect URLs byte-for-byte and tenant hostnames are created at runtime, so
  * they can never be registered targets. The visitor goes to the product's
  * canonical origin and returns here afterwards, which is why `return` carries
