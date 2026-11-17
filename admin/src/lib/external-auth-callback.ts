@@ -1,3 +1,5 @@
+import { currentAppFolder } from './team-path'
+
 export type ExternalAuthCallback =
   | { code: string; kind: 'code'; state: string | null }
   | { kind: 'cancelled'; state: string | null }
@@ -94,9 +96,11 @@ export const parseWebAuthCallbackUrl = (
   } catch {
     return null
   }
+  // The family address's sign-in is under the app's folder (`/app/login`).
+  const landingPath = `${currentAppFolder()}${WEB_EXTERNAL_AUTH_LANDING_PATH}`
   if (
     url.origin !== expectedOrigin
-    || url.pathname !== WEB_EXTERNAL_AUTH_LANDING_PATH
+    || url.pathname !== landingPath
     || url.hash !== ''
   ) return null
   const callback = parseCallbackParams(url)
@@ -104,7 +108,7 @@ export const parseWebAuthCallbackUrl = (
   // A code is exchanged with the registered URL it arrived on. A sign-in that
   // asked to finish on a team's address and resolved no team comes back on
   // that request's own URL, which is this page with its marker.
-  const landing = `${expectedOrigin}${WEB_EXTERNAL_AUTH_LANDING_PATH}`
+  const landing = `${expectedOrigin}${landingPath}`
   return { callback, redirectUri: isTeamArrivalRedirect(url) ? teamArrivalRedirectUri(expectedOrigin) : landing }
 }
 
