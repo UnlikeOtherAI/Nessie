@@ -22,8 +22,9 @@ have been merged there.
 - The repository-rule lints are plain Node scripts that need no install and
   run in seconds, so run them here before you push: the `node scripts/…mjs`
   steps of the root `lint` script in `package.json` (release notes, markdown
-  structure, translations, layers, test globs, local state, migrations,
-  navigation surfaces). CI's Lint job stops at the first one that fails.
+  structure, breakpoints, translations, layers, test globs, local state,
+  migrations). The navigation-surfaces lint needs installed packages, so CI
+  runs that one. CI's Lint job stops at the first script that fails.
 - 500 lines a file, strict lint, no fallback that hides a failure, one
   shared function behind a route, a worker tool and an MCP tool.
 - Every identifier in SQL sent to a team database comes from the
@@ -102,6 +103,21 @@ afterwards and belong to the tranche named, which adds them to
 `packages/schemas/src/team-data.ts` with their tests: `search` on both query
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
+
+### What E2 handed on
+
+Merged. Three things it left for the tranches that follow:
+
+- `writeRows` (E1) takes a predicate compiler as a parameter and expects SQL
+  over unqualified physical columns; `compilePredicate` (E2) writes SQL over
+  an alias, `r` by default, and leaves out the live-row condition. The API
+  tranche joins them inside `@nessie/team-data`, so `updateWhere` and
+  `deleteWhere` use the one real compiler, with a database test that
+  includes `inTable`.
+- A saved view served after one of its columns was removed comes back as
+  `{ view, dropped }`. The API tranche adds `dropped` to the wire shape.
+- Saving and deleting a view write no history entry. That is accepted: a
+  view is a way of looking, not data.
 
 ### E1. Tables, columns, rows, history (after F)
 
