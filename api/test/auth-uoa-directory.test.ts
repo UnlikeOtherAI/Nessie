@@ -19,7 +19,9 @@ const user = {id:userId,uoaSub:identity.subject,email:'stale@example.com',displa
   pronouns:'copied',avatarAttachmentId:null,preferences:null,superAdmin:false} as User
 const forbidden = () => {throw new Error('Local mirrored identity must not be read')}
 const prisma = {organizationMember:{findMany:forbidden},projectMember:{findMany:forbidden},
-  teamMember:{findMany:forbidden},team:{findMany:forbidden}} as unknown as PrismaClient
+  teamMember:{findMany:forbidden},team:{findMany:forbidden},
+  // The team interface is Nessie's own setting, not identity: it may be read.
+  scopedSetting:{findMany:async () => []}} as unknown as PrismaClient
 const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},mode:'hosted'} as
   Parameters<typeof buildMeResponse>[3]
 const privateKeyPem = generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({
@@ -71,4 +73,19 @@ databaseTest('wrong self subject, missing profile and later authority outage fai
     UoaOrgRequestUnavailableError)
   await buildMeResponse(prisma,user,claims,config,depsFor(payload))
   await assert.rejects(buildMeResponse(prisma,user,claims,config,depsFor({},503)),UoaOrgRequestUnavailableError)
+})
+
+databaseTest('a UOA team mirrored by a family team lists as family; another organisation\'s namesake does not',async () => {
+  const queries: unknown[] = []
+  const familyPrisma = {...prisma, scopedSetting:{findMany:async (query: unknown) => {
+    queries.push(query)
+    return [{value:'family',team:{externalOrgId:identity.organizationId,externalTeamId:identity.teamId}},
+      {value:'family',team:{externalOrgId:'another-org',externalTeamId:'other-team'}}]
+  }}} as unknown as PrismaClient
+  const me = MeResponseSchema.parse(await buildMeResponse(familyPrisma,user,claims,config,depsFor({...payload,
+    org:{...payload.org,team_directory:[...payload.org.team_directory,
+      {orgId:'third-org',teamId:identity.teamId,name:'Namesake',orgName:'Third org'}]}})))
+  assert.deepEqual(me.uoaTeams?.map((team) => [team.organizationId,team.interface]),
+    [[identity.organizationId,'family'],['third-org','work']])
+  assert.ok(queries.some((query) => JSON.stringify(query).includes('"externalTeamId"')))
 })

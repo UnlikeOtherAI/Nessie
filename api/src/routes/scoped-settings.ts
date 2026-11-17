@@ -20,6 +20,7 @@ import {
   MODEL_RESIDENCY_SETTING_KEY,
   MODEL_TIERS_SETTING_KEY,
   ModelHostingRegionsSettingValueSchema,
+  TEAM_INTERFACE_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -292,6 +293,11 @@ export const registerScopedSettingsRoutes = (
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { key } = request.params as { key: string }
+    if (key === TEAM_INTERFACE_SETTING_KEY) {
+      // Fixed when the team is created; no route changes it afterwards.
+      sendApiError(reply, 400, 'SETTING_KEY_RESERVED', "A team's interface is set when the team is created.")
+      return reply
+    }
     const reservedRoute = RESERVED_SETTING_WRITES.get(key)
     if (reservedRoute) {
       sendApiError(reply, 400, 'SETTING_KEY_RESERVED',
