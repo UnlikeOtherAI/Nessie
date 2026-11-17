@@ -40,7 +40,7 @@ test('publishable agents pass that same proof through the document-home reader t
     user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findFirst: async () => ({ id }), findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     agent: { findFirst: async () => ({ id, organizationId: id, teamId: id, ownerUserId: id,
-      visibility: 'team', systemManaged: false, executionMode: 'managed', parentAgentId: null,
+      visibility: 'team', systemManaged: false, executionMode: 'inference', parentAgentId: null,
       provider: 'openai', localInferenceBindingId: null, toolPolicy: {}, role: 'assistant', name: 'Source' }) },
     agentListing: { findUnique: async () => null }, agentListingInstall: { findUnique: async () => null },
   } as unknown as PrismaClient

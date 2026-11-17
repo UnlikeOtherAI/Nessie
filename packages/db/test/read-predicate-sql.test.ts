@@ -9,7 +9,7 @@ const count = (text: string, part: string) => text.split(part).length - 1
 test('every holds when no related row fails the filter', () => {
   const sql = agentReadSqlWhere('Channel', 'c', { agentBindings: { every: { agentId: AGENT } } })
   // No binding of this channel may be another agent's: the failing rows are the ones excluded.
-  assert.match(sql.text, /^\(NOT \("c"\."id" IN \(SELECT /)
+  assert.match(sql.text, /^\(+NOT \("c"\."id" IN \(SELECT /)
   assert.match(sql.text, /IS NOT NULL AND NOT \(/)
   assert.deepEqual(sql.values, [AGENT])
 })
