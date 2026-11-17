@@ -209,12 +209,15 @@ const AddAgent = ({ endpointId, hasResponder, provider }: {
     return <p className="text-xs text-[color:var(--danger-text)]" role="alert">{t('agents.candidatesError')}</p>
   }
   if (options.length === 0) {
+    // The doorway is its own line, as under the picker: inline, two links read as one.
     return (
-      <p className="text-sm text-[color:var(--tx3)]">
-        {t('agents.noCandidates')}{' '}
-        <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents/new">{t('agents.createAgent')}</Link>
-        {doorway ? <>{' '}{doorway}</> : null}
-      </p>
+      <div className="space-y-1">
+        <p className="text-sm text-[color:var(--tx3)]">
+          {t('agents.noCandidates')}{' '}
+          <Link className="text-[color:var(--lnk)] hover:underline" to="/admin/agents/new">{t('agents.createAgent')}</Link>
+        </p>
+        {doorway ? <p className="text-sm">{doorway}</p> : null}
+      </div>
     )
   }
   return (

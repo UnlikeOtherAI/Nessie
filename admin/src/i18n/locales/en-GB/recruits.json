@@ -9,6 +9,7 @@
     "hireError": "The agent could not be hired. Try again.",
     "nameTaken": "This team already has an agent called {{name}}. Rename that agent, then hire again.",
     "beforeHire": "After hiring, you choose where it works and what it may use. It answers customers only on channels you add it to.",
+    "cannotHire": "Only people who can create agents in this team can hire it.",
     "openSkill": "Open the skill",
     "loading": "Loading the agents Nessie provides…",
     "error": "The agents Nessie provides couldn’t be loaded."

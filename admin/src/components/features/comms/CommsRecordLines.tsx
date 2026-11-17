@@ -128,8 +128,9 @@ export const CommsRecordLines = ({ conversationId, flagged, records }: {
             ) : null}
             {record.status !== 'applied' && record.status !== 'scheduled' && record.status !== 'woke' && !trouble ? (
               <>
-                <span aria-hidden="true" className="text-[color:var(--tx3)]">·</span>
-                <span className="text-[color:var(--tx3)]">
+                {/* After the suggestion line the status starts a line of its own, so it needs no separator. */}
+                {waiting ? null : <span aria-hidden="true" className="text-[color:var(--tx3)]">·</span>}
+                <span className={waiting ? 'pl-5 text-[color:var(--tx3)]' : 'text-[color:var(--tx3)]'}>
                   {waiting && !record.canDecide ? t('records.waitingForResponder')
                     : t(`records.status.${record.status}`)}
                 </span>

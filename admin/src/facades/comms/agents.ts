@@ -100,7 +100,7 @@ export const useAgentClientsChannels = (agentId: string) => {
   })
 }
 
-export const useCommsAccountActivity =(id: string | undefined, threadId: string | null) => {
+export const useCommsAccountActivity = (id: string | undefined, threadId: string | null) => {
   const api = useApiClient()
   return useQuery({
     enabled: Boolean(id),
