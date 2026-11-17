@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import * as schemas from '@nessie/schemas'
+import ts from 'typescript'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -22,12 +23,35 @@ const browser = await launchBrowser()
 const errors = []
 const VIEWPORTS = [['desktop', { width: 1440, height: 1000 }], ['phone', { width: 390, height: 844 }]]
 
+// The revision's own built-in listing: the file holds plain data and type-only
+// imports, so transpiling it is enough to read it without the API's types.
+const listingSource = await readFile(resolve(REPO_ROOT, 'api/src/db/builtin-apps.ts'), 'utf8')
+const listingModule = ts.transpileModule(listingSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
+const { BUILTIN_APP_LISTINGS } = await import(`data:text/javascript;base64,${Buffer.from(listingModule).toString('base64')}`)
+
+// A Microsoft account that granted mail, calendar reading, chats and OneDrive,
+// asked for SharePoint too, and blocked chats here. The base server returns no
+// capability rows for Microsoft (its serializer knew only Google's catalog);
+// the branch's rows are the Microsoft catalog read against the same grant.
+const GRANTED = ['Mail.Read', 'User.Read', 'openid', 'profile', 'email', 'offline_access', 'Calendars.Read',
+  'Chat.Read', 'Files.Read']
+const REQUESTED = new Set(['outlook.mail.read', 'outlook.calendar.read', 'teams.chats.read', 'onedrive.read',
+  'sharepoint.read'])
+const capabilities = mode === 'before' ? [] : schemas.MICROSOFT_CAPABILITIES.map((capability) => {
+  const granted = schemas.microsoftCapabilityIsGranted(capability.id, GRANTED)
+  return { id: capability.id, label: capability.label, explains: capability.explains, risk: capability.risk,
+    granted, declined: !granted && REQUESTED.has(capability.id), blocked: false, adminConsent: capability.adminConsent }
+})
+const fixtureData = JSON.stringify({ listings: BUILTIN_APP_LISTINGS, grantedScopes: GRANTED, capabilities })
+
 const contextFor = async (viewport) => {
   const context = await browser.newContext({ viewport, locale: 'en-GB', colorScheme: 'light' })
   for (const pattern of ['**/settings/**', '**/admin/**']) {
     await context.route(pattern, (route) => route.request().isNavigationRequest()
       ? route.fulfill({ body: html, contentType: 'text/html' }) : route.continue())
   }
+  await context.route('**/__ms-fixture/data.json', (route) =>
+    route.fulfill({ body: fixtureData, contentType: 'application/json' }))
   await context.route('**/microsoft-consent-fixture', (route) =>
     route.fulfill({ body: '<p>Microsoft consent</p>', contentType: 'text/html' }))
   const page = await context.newPage()

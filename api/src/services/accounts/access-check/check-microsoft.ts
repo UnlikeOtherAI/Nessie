@@ -64,8 +64,9 @@ export const checkMicrosoft = async (
     return parsed.success ? [parsed.data] : []
   })
   // Mail import is not an agent's reach; what agents may use is everything else.
-  const usable = usableMicrosoftCapabilities({ disabledCapabilities: disabled, grantedScopes: strings(row.grantedScopes) })
-    .filter((id) => id !== 'outlook.mail.read')
+  const usable: MicrosoftCapabilityId[] = usableMicrosoftCapabilities({
+    disabledCapabilities: disabled, grantedScopes: strings(row.grantedScopes),
+  }).filter((id) => id !== 'outlook.mail.read')
   const steps: AccessCheckStep[] = [accountStep(account, true)]
 
   const labels = MICROSOFT_CAPABILITIES.filter((capability) => usable.includes(capability.id))
