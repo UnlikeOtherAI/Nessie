@@ -207,6 +207,37 @@ databaseTest('Verified by Nessie pages and searches every Nessie app, each readi
   })
 })
 
+databaseTest('a synced Google product reads not available yet until the operator approves its permissions', async () => {
+  await withPrisma(async (prisma) => {
+    const person = await member(prisma)
+    const configured = process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+    const idOf = (slug: string) => SHIPPED.entries.find((entry) => entry.slug === slug)!.catalogId
+    try {
+      await syncNessieApps(prisma, manifestWith(), CONTEXT)
+      const drive = await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: idOf('google-drive') } })
+      assert.deepEqual(drive.defaultTransportConfig,
+        { transport: 'builtin', integration: 'google-workspace', googleCapabilities: ['drive.read'] })
+      const flags = async () => {
+        const listed = await listStoreApps(prisma, person.actor, { query: 'Google Drive' })
+        return {
+          drive: (await getStoreApp(prisma, person.actor, idOf('google-drive')))?.operatorNotEnabled,
+          gmail: (await getStoreApp(prisma, person.actor, idOf('gmail')))?.operatorNotEnabled,
+          listed: listed.apps.find((app) => app.id === idOf('google-drive'))?.operatorNotEnabled,
+        }
+      }
+      // The row's copy never changes; the setting is read on each request.
+      delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+      assert.deepEqual(await flags(), { drive: true, gmail: undefined, listed: true })
+      process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = 'gmail.read,drive.read'
+      assert.deepEqual(await flags(), { drive: undefined, gmail: undefined, listed: undefined })
+    } finally {
+      if (configured === undefined) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+      else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = configured
+      await person.remove()
+    }
+  })
+})
+
 databaseTest('a row the public catalogue owns under a manifest id is left to it and reported, never written', async () => {
   await withPrisma(async (prisma, cleanup) => {
     const adopted = fixtureConnector('adopted')
