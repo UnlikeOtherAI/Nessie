@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "One sign-in page on a team's address, and none if you are already signed in",
+  "changes": [
+    "Signed out on a team's or an organisation's own address, pressing Sign in now opens the sign-in provider directly. It used to open nessie.works/login first, which showed a second, almost identical page with a Get in button.",
+    "If this browser is already signed in to that organisation, the address no longer asks you to sign in again. It shows \"Signed in on this device\" with your account, and Continue opens the team you asked for straight away.",
+    "The provider is told which team the address names, so a member of that team is taken into it without being asked to choose, and comes back to the screen they opened.",
+    "Signing in again no longer signs you out of other tabs. Each sign-in stays until it ends or you sign out, and signing out ends all of your sign-ins on that device."
+  ]
+}

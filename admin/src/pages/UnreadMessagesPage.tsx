@@ -9,7 +9,7 @@ import { Row, RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { Pill } from '../components/primitives/Pill'
 import { formatRelativeTime } from '../i18n/formatters'
-import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages'
+import { useUnreadMessages } from '../facades/threads/unread-messages'
 
 const MessageIcon = () => (
   <span
@@ -26,7 +26,7 @@ const MessageIcon = () => (
 export const UnreadMessagesPage = () => {
   const { t, i18n } = useTranslation('inbox')
   const navigate = useOpenRoute()
-  const unreadMessages = useUnreadDirectMessages()
+  const unreadMessages = useUnreadMessages()
   const items = unreadMessages.data ?? []
   const previewFor = (item: {
     latestMessage: { content: string; deleted?: true; restricted?: true }
@@ -56,7 +56,7 @@ export const UnreadMessagesPage = () => {
                   <Row
                     key={item.channelId}
                     leading={<MessageIcon />}
-                    onClick={() => void navigate(`/channels/${item.channelId}`)}
+                    onClick={() => void navigate(item.href)}
                     subtitle={previewFor(item)}
                     title={item.channelLabel}
                     trailing={

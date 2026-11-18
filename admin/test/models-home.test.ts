@@ -33,7 +33,7 @@ import {
   requireConfirm,
   teamPlaceConfirm,
 } from '../src/components/features/inference-models/home/residency-confirm.js'
-import { ownComputersOf } from '../src/components/features/inference-models/home/models-home-read.js'
+import { ownComputersOf, policyReadStatus } from '../src/components/features/inference-models/home/models-home-read.js'
 import { administratorContactNames } from '../src/facades/users/administrator-contacts.js'
 
 // The English catalogue, read as the screens read it, so a sentence is asserted
@@ -72,7 +72,7 @@ test('the working team’s row says whether it follows the organisation or answe
   assert.equal(teamOwnComputersSentence({ ...follows, setAt: null }, PRODUCT, t), 'Same as the organisation')
   assert.equal(teamOwnComputersSentence({ ...follows, setAt: 'team' }, PRODUCT, t), 'On for Product')
   assert.equal(teamOwnComputersSentence({ ...follows, enabled: false, setAt: 'team' }, PRODUCT, t), 'Off for Product')
-  assert.equal(teamOwnComputersSentence({ standing: 'forbidden' }, PRODUCT, t), '')
+  assert.equal(teamOwnComputersSentence({ standing: 'forbidden' }, PRODUCT, t), 'Only an organisation administrator sees or sets this.')
 })
 
 test('who to ask is the owners and admins the reader can see, never themselves', () => {
@@ -101,11 +101,20 @@ test('the own-computers policy is shown to the standing the server grants and no
     ownComputersOf('allowed', { canEdit: true, key: 'k', lockedAtScope: null, lockedHere: true, setAtScope: 'organization', value: true }),
     { canEdit: true, enabled: true, lockedForTeams: true, setAt: 'organisation', standing: 'allowed' },
   )
-  // Absent means off: the UI never turns a missing setting into a reassuring green switch.
+  // A successful response without the requested row still cannot authorize a write.
   assert.deepEqual(
     ownComputersOf('allowed', undefined),
-    { canEdit: false, enabled: false, lockedForTeams: false, setAt: null, standing: 'allowed' },
+    { standing: 'unavailable' },
   )
+})
+
+test('a pending refresh or previous team placeholder cannot authorize policy writes', () => {
+  const success = { error: null, fetchStatus: 'idle', isPlaceholderData: false, status: 'success' } as const
+  assert.equal(policyReadStatus(success), 'allowed')
+  assert.equal(policyReadStatus({ ...success, fetchStatus: 'fetching' }), undefined)
+  assert.equal(policyReadStatus({ ...success, fetchStatus: 'paused' }), undefined)
+  assert.equal(policyReadStatus({ ...success, isPlaceholderData: true }), undefined)
+  assert.equal(policyReadStatus({ ...success, status: 'error', error: new Error('read failed') }), 'unavailable')
 })
 
 // The words for a place and a level come from the levels' catalogue, read the same way.

@@ -23,6 +23,7 @@ const RowSentence = ({ children }: { children: string }) => (
 )
 
 type OwnComputersRowsProps = {
+  onRetry?: ((level: ModelsLevel) => void) | undefined
   onChange: (level: ModelsLevel, enabled: boolean) => void
   /** The organisation's: teams may not set their own. */
   onLockChange: (locked: boolean) => void
@@ -35,13 +36,19 @@ type OwnComputersRowsProps = {
  * where it stands and carries its own switch. Somebody who neither sees nor
  * sets the policy is not shown a row about it.
  */
-export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }: OwnComputersRowsProps) => {
+export const OwnComputersRows = ({ onRetry, onChange, onLockChange, ownComputers, team }: OwnComputersRowsProps) => {
   const { t } = useTranslation('aiModels')
+  const { t: commonT } = useTranslation('common')
   const { organisation } = ownComputers
+  const teamPolicy = organisation.standing === 'allowed' && !organisation.lockedForTeams ? ownComputers.team : null
+  const retry = (level: ModelsLevel) => onRetry && (
+    <button className="admin-button admin-button-secondary" onClick={() => onRetry(level)} type="button">
+      {commonT('retry')}
+    </button>
+  )
   return (
     <RowList label={t('rows.label')}>
       <Row
-        className={organisation.standing === 'allowed' ? undefined : 'opacity-60'}
         leading={<RowIcon name="computer" />}
         title={t('rows.ownComputers.title')}
         wrapTitle
@@ -52,7 +59,7 @@ export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }:
             label={t(organisation.enabled ? 'rows.ownComputers.turnOff' : 'rows.ownComputers.turnOn')}
             onChange={(enabled) => onChange('organisation', enabled)}
           />
-        ) : null}
+        ) : organisation.standing === 'unavailable' ? retry('organisation') : null}
       >
         <RowSentence>{ownComputersSentence(organisation, t)}</RowSentence>
       </Row>
@@ -62,28 +69,28 @@ export const OwnComputersRows = ({ onChange, onLockChange, ownComputers, team }:
           title={t('rows.ownComputers.lock')}
           wrapTitle
           trailing={(
-            <Switch checked={organisation.lockedForTeams} label={t('rows.ownComputers.lock')} onChange={onLockChange} />
+            <Switch checked={organisation.lockedForTeams} disabled={!organisation.canEdit} label={t('rows.ownComputers.lock')} onChange={onLockChange} />
           )}
         />
       ) : null}
       {/* A team that may answer for itself; under the lock it has no answer of its own to show. */}
-      {team && ownComputers.team?.standing === 'allowed' && ownComputers.team.canEdit ? (
+      {team && teamPolicy && (teamPolicy.standing !== 'allowed' || teamPolicy.canEdit) ? (
         <Row
           data={{ 'data-testid': 'models-team-own-computers' }}
           title={t('rows.ownComputers.teamTitle', { team: team.name })}
           wrapTitle
-          trailing={(
+          trailing={teamPolicy.standing === 'allowed' ? (
             <Switch
-              checked={ownComputers.team.enabled}
+              checked={teamPolicy.enabled}
               label={t(
-                ownComputers.team.enabled ? 'rows.ownComputers.teamTurnOff' : 'rows.ownComputers.teamTurnOn',
+                teamPolicy.enabled ? 'rows.ownComputers.teamTurnOff' : 'rows.ownComputers.teamTurnOn',
                 { team: team.name },
               )}
               onChange={(enabled) => onChange('team', enabled)}
             />
-          )}
+          ) : teamPolicy.standing === 'unavailable' ? retry('team') : null}
         >
-          <RowSentence>{teamOwnComputersSentence(ownComputers.team, team, t)}</RowSentence>
+          <RowSentence>{teamOwnComputersSentence(teamPolicy, team, t)}</RowSentence>
         </Row>
       ) : null}
     </RowList>

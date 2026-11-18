@@ -39,13 +39,11 @@ const fixture = (consume: (path: string) => void | Promise<void> = () => undefin
     refresh: async () => { ambientCalls += 1; return null },
   })
   const exchanges: unknown[] = []
-  const signedIn: SessionPayload[] = []
   return {
     host: { ambientRefreshGate: gate, clearSession, onConsumed: consume, queryClient, sessionMutations: coordinator,
       // No landing entry or handoff exchanges a code; a sign-in arriving on a team address does.
-      signIn: async (input: unknown): Promise<SessionPayload> => { exchanges.push(input); return payload },
-      afterSignIn: (next: SessionPayload) => { signedIn.push(next) } },
-    applied, seeded, exchanges, signedIn, get clears() { return clears }, get ambientCalls() { return ambientCalls },
+      signIn: async (input: unknown): Promise<SessionPayload> => { exchanges.push(input); return payload } },
+    applied, seeded, exchanges, get clears() { return clears }, get ambientCalls() { return ambientCalls },
   }
 }
 
@@ -87,7 +85,6 @@ test('a sign-in arriving on a team address cleans the address, exchanges its cod
     value: { team: { externalOrgId: 'org-1', externalTeamId: 'team-1' } },
     appliedBefore: 0,
   }])
-  assert.deepEqual(state.signedIn, state.applied, 'the applied session is reported once')
   assert.equal(restore.isPending(), false)
   assert.equal(state.host.ambientRefreshGate.isBlocked(), false)
   await restore.restore(state.host)
@@ -103,7 +100,6 @@ test('a refused code ends the entry signed out, without waking a saved account',
     await restore.restore(state.host)
     assert.equal(state.clears, 1)
     assert.equal(state.applied.length, 0)
-    assert.equal(state.signedIn.length, 0)
     assert.equal(restore.isPending(), false)
     assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
     assert.equal(state.ambientCalls, 0)

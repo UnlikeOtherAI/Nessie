@@ -54,7 +54,8 @@
       "Lai katra komanda to nemainītu savā labā, ieslēdziet arī <strong>Bloķēt MI cilvēku paša datoros visām komandām</strong>."
     ],
     "after": [
-      "Rinda zem tās, nosaukta pēc komandas, kurā strādājat, iestata to tikai šai komandai. Lai to iestatītu citai komandai, vispirms pārslēdzieties uz šo komandu. Komanda nevar ieslēgt to, ko organizācija izslēdza, un, kad organizācija bloķē iestatījumu, komandas rinda netiek rādīta."
+      "Rinda zem tās, nosaukta pēc komandas, kurā strādājat, iestata to tikai šai komandai. Lai to iestatītu citai komandai, vispirms pārslēdzieties uz šo komandu. Komanda nevar ieslēgt to, ko organizācija izslēdza, un, kad organizācija bloķē iestatījumu, komandas rinda netiek rādīta.",
+      "Ja Nessie nevar pārbaudīt iestatījumu, slēdzis tiek paslēpts. Mēģiniet vēlreiz tajā pašā rindā."
     ]
   },
   "plan": {

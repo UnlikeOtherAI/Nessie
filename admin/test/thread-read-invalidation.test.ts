@@ -10,7 +10,7 @@ test('acknowledgements refresh every unread doorway without invalidating unrelat
   const client = new QueryClient()
   const keys = [
     channelKeys.all,
-    threadKeys.unreadDirectMessages,
+    threadKeys.unreadMessages,
     threadKeys.conversation('thread'),
     threadKeys.messages('thread'),
     threadKeys.message('thread', 'root'),

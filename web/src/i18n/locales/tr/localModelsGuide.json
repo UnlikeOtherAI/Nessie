@@ -54,7 +54,8 @@
       "Her ekibin bunu kendisi için değiştirmesini önlemek için <strong>İnsanların kendi bilgisayarlarındaki yapay zekâyı tüm ekipler için kilitle</strong>’yi de açın."
     ],
     "after": [
-      "Altındaki, çalıştığınız ekibin adını taşıyan satır, bunu yalnızca o ekip için ayarlar. Başka bir ekip için ayarlamak üzere önce o ekibe geçin. Bir ekip, kuruluşun kapattığını açamaz; kuruluş ayarı kilitlediğinde ekibin satırı gösterilmez."
+      "Altındaki, çalıştığınız ekibin adını taşıyan satır, bunu yalnızca o ekip için ayarlar. Başka bir ekip için ayarlamak üzere önce o ekibe geçin. Bir ekip, kuruluşun kapattığını açamaz; kuruluş ayarı kilitlediğinde ekibin satırı gösterilmez.",
+      "Nessie ayarı kontrol edemezse anahtar gizlenir. Aynı satırdan tekrar deneyin."
     ]
   },
   "plan": {

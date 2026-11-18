@@ -9,7 +9,9 @@ import {
 } from '../src/lib/teams.js'
 import {
   canAddSignedInAccount,
+  distinctSignedInAccounts,
   otherSignedInAccounts,
+  signedInAccountsOf,
 } from '../src/lib/signed-in-accounts.js'
 
 // One device, several sign-ins (docs/deployment-modes-and-auth-spec/
@@ -133,4 +135,26 @@ test('the other accounts are each person once, and the device has a ceiling', ()
     account({ user: { id: `user-${index}`, email: `p${index}@example.test` } as SignedInAccount['user'] }))
   assert.equal(canAddSignedInAccount(people.slice(0, 4), me), true)
   assert.equal(canAddSignedInAccount(people, me), false)
+})
+
+test('a person signed in twice is listed once, and a tenant address offers only the sign-ins that reach it', () => {
+  // A second sign-in never ends the first, so the list can hold a person twice.
+  const again = account({ slot: 'fedcba9876543210', user: work.user, uoaTeams: work.uoaTeams })
+  const personal = account({
+    slot: '00112233445566aa',
+    user: { id: 'user-personal', email: 'ada@personal.example', displayName: 'Ada' } as SignedInAccount['user'],
+    uoaTeams: [{ organizationId: 'org-personal', teamId: 'team-home', label: 'Home', active: true }],
+  })
+  assert.deepEqual(distinctSignedInAccounts([work, again, personal]).map(({ slot }) => slot),
+    [work.slot, personal.slot], 'the first listed sign-in stands for the person')
+  assert.deepEqual(distinctSignedInAccounts(undefined), [])
+  assert.deepEqual(otherSignedInAccounts([work, again, personal], me).map(({ slot }) => slot), [work.slot])
+
+  assert.deepEqual(signedInAccountsOf([work, again, personal], 'org-work').map(({ slot }) => slot), [work.slot])
+  assert.deepEqual(signedInAccountsOf([work, again, personal], 'org-personal').map(({ slot }) => slot),
+    [personal.slot])
+  // An organisation none of them belongs to, and a sign-in with no UOA directory, offer nothing.
+  assert.deepEqual(signedInAccountsOf([work, personal], 'org-elsewhere'), [])
+  assert.deepEqual(signedInAccountsOf([account({ slot: null, user: work.user })], 'org-work'), [])
+  assert.deepEqual(signedInAccountsOf(undefined, 'org-work'), [])
 })

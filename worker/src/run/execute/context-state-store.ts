@@ -7,6 +7,7 @@ import type { ContextManifest, ContextSource } from '@deep/agent'
 import { hashJsonValue, validateContextManifest } from '@deep/agent'
 import type { AdmittedSourceVersion, BasisScope, PrivateConversationSource } from './disclosure-basis.js'
 import { currentExecutorToken } from './lifecycle.js'
+import { ContextEvidenceRetiredError, retireOldestContextEvidence } from './context-evidence-retirement.js'
 
 const compress = promisify(gzip)
 const decompress = promisify(gunzip)
@@ -36,6 +37,14 @@ export type StoredContextView = {
 export class ContextDurabilityError extends Error {
   override readonly name = 'ContextDurabilityError'
   readonly fatalToolExecution = true
+}
+/**
+ * One original larger than the whole allowance, or a working set that the
+ * run's current views still reference beyond it. A queue retry would archive
+ * the same bytes and fail the same way, so the run ends with a named notice.
+ */
+export class ContextEvidenceCapacityError extends ContextDurabilityError {
+  readonly repeatsOnRetry = true
 }
 export const holdContextExecutor = async (tx: Prisma.TransactionClient, runId: string): Promise<void> => {
   const token = currentExecutorToken(runId)
@@ -126,16 +135,21 @@ export const commitContextView = async (
 /** Whole original result/group commits before its working representation can be shortened. */
 export const retainContextEvidence = async (input: {
   prisma: PrismaClient; runId: string; payload: object; sourceReceipts: ContextSourceReceipt[]; contextKey?: string
+  /** Tests scale the allowance down (`ExecutionDependencies.contextEvidenceAllowanceBytes`); production omits it. */
+  allowanceBytes?: number | undefined
 }): Promise<string> => {
+  const allowance = input.allowanceBytes ?? MAX_RUN_EVIDENCE_BYTES
   const encoded = Buffer.from(JSON.stringify(input.payload), 'utf8')
-  if (encoded.byteLength > MAX_RUN_EVIDENCE_BYTES) throw new ContextDurabilityError('Evidence exceeds run byte allowance')
+  if (encoded.byteLength > allowance) {
+    throw new ContextEvidenceCapacityError('Evidence exceeds run byte allowance')
+  }
   const contentHash = createHash('sha256').update(encoded).digest('hex')
   const payload = await compress(encoded)
   return withContextTransaction(input.prisma, async tx => {
     await holdContextExecutor(tx, input.runId)
     const prior = await tx.runContextEvidence.findUnique({
       where: { runId_contextKey_contentHash: { runId: input.runId, contextKey: input.contextKey ?? 'root',
-        contentHash } }, select: { id: true, sources: true, metadataBytes: true } })
+        contentHash } }, select: { id: true, sources: true, metadataBytes: true, retiredAt: true } })
     const receipts = new Map<string, ContextSourceReceipt>()
     for (const receipt of [...(prior ? prior.sources as unknown as ContextSourceReceipt[] : []),
       ...input.sourceReceipts]) {
@@ -143,15 +157,24 @@ export const retainContextEvidence = async (input: {
     }
     const sources = [...receipts.values()]
     const metadataBytes = Buffer.byteLength(JSON.stringify(sources), 'utf8')
-    const used = await tx.runContextEvidence.aggregate({ where: { runId: input.runId },
+    // Only retained originals count: a retired row is its receipts, which the
+    // run's disclosure needs whatever the run's length.
+    const used = await tx.runContextEvidence.aggregate({ where: { runId: input.runId, retiredAt: null },
       _sum: { bytes: true, metadataBytes: true } })
-    const additionalBytes = prior ? metadataBytes - prior.metadataBytes : encoded.byteLength + metadataBytes
-    if ((used._sum.bytes ?? 0) + (used._sum.metadataBytes ?? 0) + additionalBytes > MAX_RUN_EVIDENCE_BYTES) {
-      throw new ContextDurabilityError('Retained evidence exhausted the run byte allowance')
+    const additionalBytes = prior && !prior.retiredAt ? metadataBytes - prior.metadataBytes
+      : encoded.byteLength + metadataBytes
+    const over = (used._sum.bytes ?? 0) + (used._sum.metadataBytes ?? 0) + additionalBytes - allowance
+    // A long run keeps going: its oldest originals make room, and their
+    // shortened spans already in the conversation say what remains.
+    if (over > 0 && await retireOldestContextEvidence(tx, { runId: input.runId, needed: over,
+      keep: prior?.id }) < over) {
+      throw new ContextEvidenceCapacityError('Retained evidence exhausted the run byte allowance')
     }
     if (prior) {
+      // The same original arriving again after its retirement is retained again, as new.
       await tx.runContextEvidence.update({ where: { id: prior.id }, data: {
-        sources: sources as unknown as Prisma.InputJsonValue, metadataBytes } })
+        sources: sources as unknown as Prisma.InputJsonValue, metadataBytes,
+        ...(prior.retiredAt ? { payload, bytes: encoded.byteLength, retiredAt: null, createdAt: new Date() } : {}) } })
       return prior.id
     }
     const row = await tx.runContextEvidence.create({ data: { runId: input.runId,
@@ -169,6 +192,7 @@ export const readContextEvidence = async (input: {
     where: { id: input.evidenceId, runId: input.runId, contextKey: input.contextKey ?? 'root' } })
   if (!row) throw new ContextDurabilityError('Evidence is absent from this assignment')
   await input.authorize(row.sources as unknown as ContextSourceReceipt[])
+  if (row.retiredAt) throw new ContextEvidenceRetiredError()
   const bytes = await decompress(row.payload, { maxOutputLength: MAX_RUN_EVIDENCE_BYTES })
   if (bytes.byteLength !== row.bytes || createHash('sha256').update(bytes).digest('hex') !== row.contentHash) {
     throw new ContextDurabilityError('Retained evidence hash changed')
