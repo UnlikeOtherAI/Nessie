@@ -84,10 +84,10 @@ export const sendTeamInvitation = async (
   body: CreateTeamInvitationBody,
   actorContext: AuthorizedActionContext,
   deps: UoaRosterDeps,
-): Promise<{ ok: true; supervised: boolean }> => {
+): Promise<{ ok: true }> => {
   if (!body.supervision) {
     await createTeamInvitation(team, upstreamBody(body), deps)
-    return { ok: true, supervised: false }
+    return { ok: true }
   }
   const refusal = supervisedInvitationRefusal(actorContext, body)
   if (refusal) throw new SupervisedInvitationRefusedError(refusal)
@@ -116,7 +116,7 @@ export const sendTeamInvitation = async (
     await revokeTeamInvitation(team, inviteId, deps).catch(() => undefined)
     throw error
   }
-  return { ok: true, supervised: true }
+  return { ok: true }
 }
 
 /** The team's invitations, each sent as supervised carrying its age band, for the team's admins. */

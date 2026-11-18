@@ -133,7 +133,7 @@ databaseTest('a supervised invitation marks its person when they join, once', as
         : json({ status: 'ok' }))
       const sent = await sendTeamInvitation(prisma, { ...uoaTeam, ...scope },
         { email: 'kid@acme.test', name: 'Tom', supervision: { ageBand: '10-12' } }, parentActor, deps)
-      assert.deepEqual(sent, { ok: true, supervised: true })
+      assert.deepEqual(sent, { ok: true })
       // UOA was sent its own invitation, without the part Nessie keeps.
       assert.doesNotMatch(calls[0]?.body ?? '', /supervision|ageBand/)
       const markers = await readSupervisedInvitations(prisma, team.id)
