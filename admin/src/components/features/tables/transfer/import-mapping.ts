@@ -30,7 +30,7 @@ export type ImportColumnDraft = {
 
 export const draftsFromProposal = (proposal: TableImportProposal): ImportColumnDraft[] =>
   proposal.columns.map((column) => {
-    const type = columnType({ kind: column.kind, options: column.options } as TableColumn)
+    const type = columnType({ kind: column.kind, options: column.options })
     return { source: column.source, heading: column.heading, include: true, name: column.name, type,
       suggested: type, reason: column.reason, samples: column.samples, key: column.key, proposedName: column.name,
       options: column.options }
