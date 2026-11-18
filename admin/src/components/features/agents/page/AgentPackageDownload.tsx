@@ -38,7 +38,7 @@ const AgentPackageDialog = ({ agentId, name, onClose }: { agentId: string; name:
               {summary.data.agents.map((agent) => (
                 <li className="grid gap-0.5" key={agent.id}>
                   <span className="flex items-center gap-2 font-medium text-[color:var(--tx)]">
-                    {agent.name}
+                    <span>{agent.name}</span>
                     {agent.lead && summary.data.agents.length > 1
                       ? <Pill tone="muted" uppercase={false}>{t('package.lead')}</Pill> : null}
                   </span>
