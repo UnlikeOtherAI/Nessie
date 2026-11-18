@@ -960,4 +960,6 @@ strings, `useCreateFamily`'s `interface`, the `choose-use` question, the
 shared entry's cross-app forwarding, Me's work team switch (now "Your
 families", `familiesOf`). `intent=family` acts only in the family app.
 
-**Docs.** Website People guide (41 languages) and family Help (`apps`).
+**Also.** `ExternalAuthProvider` builds its sign-in hub once (rebuilt
+mid-exchange, it exchanged a code twice; the team appearance wait had hidden
+it). Docs: the website People guide (41 languages), family Help (`apps`).
