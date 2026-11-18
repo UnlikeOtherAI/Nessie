@@ -86,7 +86,7 @@ const builtinRows = (): AppSummaryRecord[] => data.listings.map((listing) => ({
 /** The store's search, as its server answers it for these rows: a name, a vendor or an alias. */
 const answerApps = (query: string): AppListResponse => {
   const needle = query.trim().toLowerCase()
-  const apps = builtinRows().filter((app) => !needle || [app.displayName, app.vendor, ...app.aliases]
+  const apps = builtinRows().filter((app) => !needle || [app.displayName, app.vendor ?? '', ...app.aliases]
     .some((value) => value.toLowerCase().includes(needle)))
   const categories = [...new Set(apps.map((app) => app.primaryCategory))].map((category) => ({
     category, count: apps.filter((app) => app.primaryCategory === category).length,
