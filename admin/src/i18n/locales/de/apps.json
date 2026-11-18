@@ -651,5 +651,16 @@
       "help": "Nur wenn Sie über ein Verwaltungskonto auf das Konto zugreifen: die ID des Verwaltungskontos, etwa {{example}}.",
       "invalid": "Geben Sie die ID des Verwaltungskontos ein, etwa {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Erstelle eine Web-App im Entwicklerportal von {{app}} mit der Weiterleitungs-URI unten und füge hier ihre Client-ID und ihr Geheimnis ein.",
+    "serviceAccountDetail": "Lege in {{app}} ein Dienstkonto für Nessie an und füge hier seine Client-ID und sein Geheimnis ein. Nessie meldet sich damit selbst an; es öffnet sich kein Anmeldefenster.",
+    "redirectUri": "Weiterleitungs-URI",
+    "clientId": "Client-ID",
+    "clientSecret": "Client-Geheimnis",
+    "secretNote": "Nessie speichert das Geheimnis verschlüsselt und zeigt es nie wieder an.",
+    "secretNoteAgent": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
+    "save": "Speichern und verbinden",
+    "saving": "Wird gespeichert…"
   }
 }

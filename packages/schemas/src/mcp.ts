@@ -169,6 +169,12 @@ export const McpOAuth2AuthConfigSchema = z.object({
    * issuer, else the connection asks for one (`needs_client`).
    */
   clientSource: z.enum(['entry', 'operator_or_instance']).optional(),
+  /**
+   * `client_credentials`: a service account signs in server-side at
+   * `tokenUrl` (RFC 6749 §4.4) with the person's own client, and no browser
+   * sign-in happens. Absent means the authorization-code flow.
+   */
+  grant: z.enum(['authorization_code', 'client_credentials']).optional(),
 })
 export type McpOAuth2AuthConfig = z.infer<typeof McpOAuth2AuthConfigSchema>
 

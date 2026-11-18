@@ -36,6 +36,7 @@ const app: AppSummaryRecord = {
 }
 
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
+const OWN_CLIENT_REDIRECT_URI = 'https://api.nessie.works/api/mcp/oauth/callback'
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
   nessieApproved: false, madeByNessie: false, nessieApproval: null,
@@ -89,12 +90,12 @@ const recoveryApp: AppDetailRecord = {
 
 const params = new URLSearchParams(window.location.search)
 type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-  | 'servicenow' | 'n8n' | 'twilio' | 'whatsapp-business' | 'google-ads'
+  | 'servicenow' | 'n8n' | 'mongodb-atlas' | 'twilio' | 'whatsapp-business' | 'google-ads'
 const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
-  'servicenow', 'n8n', 'twilio', 'whatsapp-business', 'google-ads'] as const)
+  'servicenow', 'n8n', 'mongodb-atlas', 'twilio', 'whatsapp-business', 'google-ads'] as const)
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
-const remoteAddress = connector === 'servicenow' || connector === 'n8n'
+const remoteAddress = connector === 'servicenow' || connector === 'n8n' || connector === 'mongodb-atlas'
 // The API app definitions' own declarations (`packages/nessie-apps/apps/`).
 const subdomainField: ConnectionField = {
   key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'yourcompany',
@@ -128,6 +129,8 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
       { key: 'serverName', kind: 'server_name', pattern: '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$',
         example: 'now-assist-mcp', required: true },
     ] },
+  'mongodb-atlas': { authMethod: 'oauth2', displayName: 'MongoDB Atlas', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a3',
+    primaryCategory: 'development', connectionFields: [] },
   n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
     primaryCategory: 'productivity', fieldsBeforeConnect: true, connectionFields: [
       { key: 'instanceHost', kind: 'host', pattern: '^.+$', example: 'automation.example.com', required: true },
@@ -281,7 +284,10 @@ const apiClient = {
       return connectorView === 'offer' ? privateSourceCard
         : connectorView === 'builtin' ? builtinCard
           : connectorView === 'sign-in' ? { ...connectorCard, action: 'begin', status: 'offered', selectedCatalogEntryId: null }
-            : connectorCard
+            // A vendor that registers no client: the card asks for the person's own app.
+            : params.get('ownClient') === '1'
+              ? { ...connectorCard, status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI }
+              : connectorCard
     }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
@@ -349,6 +355,15 @@ const apiClient = {
     if (connectorView && connector === 'zendesk') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://acme.zendesk.com/oauth/authorizations/new?fixture=1',
+    }
+    // A service account: connect asks for its id and secret, then Nessie signs in by itself.
+    if (connectorView && connector === 'mongodb-atlas') return path.endsWith('/client')
+      ? { connectionId: '33333333-3333-3333-3333-333333333333', status: 'connected' }
+      : { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_client', serviceAccount: true }
+    // A vendor that registers no client: connect asks for the person's own, which then signs in.
+    if (connectorView && connector === 'servicenow' && params.get('ownClient') === '1'
+      && !path.endsWith('/client')) return {
+      connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_client', redirectUri: OWN_CLIENT_REDIRECT_URI,
     }
     if (connectorView && connector === 'servicenow') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
