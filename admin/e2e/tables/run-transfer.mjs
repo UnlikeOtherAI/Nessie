@@ -200,7 +200,8 @@ const offJourney = async (page) => {
   assert.equal(await page.getByTestId('table-card').count(), 0)
 }
 
-export const transferJourneys = async (browser, { fixturePage, output }) => {
+/** Each journey at each width; `attempt` records a failure with a picture and goes on to the next. */
+export const transferJourneys = async (browser, { attempt, fixturePage, output }) => {
   fixture = fixturePage
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ acceptDownloads: true, hasTouch: width === 390, locale: 'en-GB',
@@ -208,13 +209,15 @@ export const transferJourneys = async (browser, { fixturePage, output }) => {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    await importJourney(page, output, width)
-    await headinglessJourney(page)
-    await importChoices(page)
-    await exportJourney(page, output, width)
-    await historyJourney(page, output, width)
-    await offJourney(page)
-    assert.deepEqual(errors, [], `page errors in the transfer journeys at ${width}px`)
+    await attempt(`journey-import-${width}`, page, () => importJourney(page, output, width))
+    await attempt(`journey-headingless-${width}`, page, () => headinglessJourney(page))
+    await attempt(`journey-import-choices-${width}`, page, () => importChoices(page))
+    await attempt(`journey-export-${width}`, page, () => exportJourney(page, output, width))
+    await attempt(`journey-history-${width}`, page, () => historyJourney(page, output, width))
+    await attempt(`journey-off-${width}`, page, () => offJourney(page))
+    await attempt(`page-errors-transfer-${width}`, null, async () => {
+      assert.deepEqual(errors, [], `page errors in the transfer journeys at ${width}px`)
+    })
     await context.close()
   }
 }
