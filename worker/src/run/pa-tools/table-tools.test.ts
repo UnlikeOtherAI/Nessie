@@ -7,7 +7,9 @@ import type { TableAudience } from '@nessie/team-data/tools'
 import { clientsReplyRunHolds, websiteChatRunHolds } from '../execute/clients-reply-setup.js'
 import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { conversationTurnLineage } from '../execute/private-conversation-lineage.js'
 import { withheldForInternalEvent } from '../execute/internal-event-run-setup.js'
+import { resolveWithheldRunToolIds } from '../execute/run-tool-admission.js'
 import { blocksPrivateConversationWrite, ownWordsExportTool } from '../execute/private-conversation-write-gate.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTableWriteShareable, stampTableReads } from './table-disclosure.js'
@@ -37,7 +39,9 @@ type ProjectQuery = { where: { id: { in: string[] } } }
 
 /** A run in the team's DM with a shared agent; the store knows one protected and one public project. */
 const runContext = (input: { live?: boolean; toolId?: string; sources?: (sink: ConsumedSourceSink) => void
-  roomProjectId?: string | null } = {}): Context => {
+  roomProjectId?: string | null
+  /** Ids of the team's public channels and of the agents every member can read, as the store answers. */
+  publicChannels?: string[]; teamReadableAgents?: string[] } = {}): Context => {
   const sources = createConsumedSourceSink()
   input.sources?.(sources)
   const live = input.live ?? false
@@ -47,8 +51,10 @@ const runContext = (input: { live?: boolean; toolId?: string; sources?: (sink: C
       project: {
         findMany: async (query: ProjectQuery) => projects.filter((row) => query.where.id.in.includes(row.id)),
       },
-      channel: { findMany: async () => [] },
-      agent: { findMany: async () => [] },
+      channel: { findMany: async (query: ProjectQuery) => (input.publicChannels ?? [])
+        .filter((id) => query.where.id.in.includes(id)).map((id) => ({ id })) },
+      agent: { findMany: async (query: { where: { AND: [unknown, { id: { in: string[] } }] } }) =>
+        (input.teamReadableAgents ?? []).filter((id) => query.where.AND[1].id.in.includes(id)).map((id) => ({ id })) },
     },
     actorContext: {
       actor: live ? { actorType: 'user', actorId: ALICE } : { actorType: 'agent', actorId: AGENT },
@@ -69,7 +75,7 @@ const TEAM_TABLE: TableAudience = { scopeType: 'team', scopeId: TEAM }
 const BIDS_TABLE: TableAudience = { scopeType: 'project', scopeId: BIDS }
 const ROW = { table: 'venues', mode: 'insert', rows: [{ values: { name: 'Hospoda U Kocoura' } }] }
 const write = (context: Context, audience = TEAM_TABLE) =>
-  assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience, [])
+  assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience)
 
 test('a run that read only the team’s or public material writes the team’s table', async () => {
   await write(runContext({ sources: (sink) => {
@@ -96,7 +102,7 @@ test('a protected project’s document refuses the team’s table and is allowed
 
 test('a call whose filter looks into a protected project’s table cannot write the team’s table', async () => {
   await assert.rejects(assertTableWriteShareable(runContext(), { toolName: 'table_rows_write', args: ROW },
-    TEAM_TABLE, [BIDS_TABLE]), /not open to the whole team/u)
+    TEAM_TABLE, { scopes: [BIDS_TABLE] }), /not open to the whole team/u)
 })
 
 const dictation = (authors: string[]) => {
@@ -123,14 +129,14 @@ test('a person alone with a shared agent who dictates a row writes it, on their 
   const own = dictation([ALICE])
   assert.equal(blocksPrivateConversationWrite({ context: asRun(own.context), isExternal: false,
     requesterUserId: ALICE, toolName: 'table_rows_write', args: ROW }), false, 'the gate lets their own words through')
-  await assert.rejects(write(own.context), /exact request from the person who wrote all of them/u,
+  await assert.rejects(write(own.context), /A person in that conversation can add the rows themselves\./u,
     'without the permit their own words stay out')
   const admission = await own.mint()
   assert.equal(admission.status, 'authorized')
   if (admission.status !== 'authorized') return
   const permitted = { ...own.context, crmWriteDisclosurePermit: admission.permit } as Context
   await write(permitted)
-  await assert.rejects(write(permitted), /exact request/u, 'the permit is spent')
+  await assert.rejects(write(permitted), /can add the rows themselves/u, 'the permit is spent')
 
   const shared = dictation([ALICE, BOB])
   assert.equal((await shared.mint()).status, 'denied', 'another author’s words get no permit')
@@ -141,7 +147,7 @@ test('an unattended run carrying a private conversation is refused', async () =>
     sink.addPrivateConversationSource({ sourceAuthorUserId: ALICE, sourceChannelId: DM }) })
   assert.equal(blocksPrivateConversationWrite({ context: asRun(unattended), isExternal: false,
     requesterUserId: null, toolName: 'table_create', args: {} }), true)
-  await assert.rejects(write(unattended), /exact request/u)
+  await assert.rejects(write(unattended), /can add the rows themselves/u)
   await assert.rejects(write({ ...unattended, consumedSources: undefined } as unknown as Context),
     /keeps no record of what it read/u)
 })
@@ -185,5 +191,46 @@ test('a customer’s, a website visitor’s and an untrusted event’s wake hold
     assert.equal(clientsReplyRunHolds(tool), false, `a customer's wake holds ${tool}`)
     assert.equal(websiteChatRunHolds(tool), false, `a visitor's wake holds ${tool}`)
     for (const entry of untrusted) assert.ok(withheldForInternalEvent(entry).has(tool), `${entry.name} holds ${tool}`)
+  }
+})
+
+const PUBLIC_ROOM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+const PRIVATE_ROOM = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+
+/** What a run's window records for one person's turn in its room, as `admitConversationTurns` adds it. */
+const roomWindow = (room: { id: string; visibility: 'public' | 'private' }) => (sink: ConsumedSourceSink) => {
+  const lineage = conversationTurnLineage({ role: 'user', userId: ALICE, agentId: null, onBehalfOfUserId: null,
+    metadata: null, content: 'Zapiš, že U Kocoura má 40 míst.', basisScopes: [], disclosureSources: [] } as never,
+  room)
+  sink.addAll(lineage.basisScopes)
+  for (const source of lineage.disclosureSources) sink.addPrivateConversationSource(source)
+  // What every run in a room carries before it reads anything: its room and its own agent.
+  sink.add({ scopeType: 'channel', scopeId: room.id })
+  sink.add({ scopeType: 'agent', scopeId: AGENT })
+}
+
+test('a run in a public room of a protected project writes that project’s table', async () => {
+  await write(runContext({ roomProjectId: BIDS, sources: roomWindow({ id: PUBLIC_ROOM, visibility: 'public' }),
+    publicChannels: [PUBLIC_ROOM], teamReadableAgents: [AGENT] }), BIDS_TABLE)
+})
+
+test('a run in a private room of a protected project is refused with the plain reason', async () => {
+  await assert.rejects(write(runContext({ roomProjectId: BIDS,
+    sources: roomWindow({ id: PRIVATE_ROOM, visibility: 'private' }), publicChannels: [PUBLIC_ROOM],
+    teamReadableAgents: [AGENT] }), BIDS_TABLE), (error: Error) => {
+    assert.match(error.message, /This run read a conversation not every member of the team may read\./u)
+    assert.match(error.message, /Everyone who reads this table’s project reads this table, so nothing was written\./u)
+    assert.match(error.message, /A person in that conversation can add the rows themselves\./u)
+    return true
+  })
+})
+
+test('with Tables off, a run is offered none of the table tools', () => {
+  const withheld = (tablesEnabled?: boolean) => resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true,
+    clientsChannels: false, ...(tablesEnabled === undefined ? {} : { tablesEnabled }) })
+  for (const tool of TABLE_TOOL_IDS) {
+    assert.equal(withheld(true).has(tool), false, `${tool} is offered when Tables are on`)
+    assert.equal(withheld(false).has(tool), true, `${tool} is withheld when Tables are off`)
+    assert.equal(withheld().has(tool), true, `${tool} is withheld from a run that does not say Tables are on`)
   }
 })

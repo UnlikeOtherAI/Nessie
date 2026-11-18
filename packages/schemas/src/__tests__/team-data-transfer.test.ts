@@ -67,9 +67,14 @@ describe('import and export shapes', () => {
   })
 
   it('queues the job with ids only, and exports a table or a query', () => {
-    assert.ok(TeamDataImportJobPayloadSchema.parse({ organizationId: ID, teamId: ID, importId: ID, userId: 'u1' }))
+    assert.ok(TeamDataImportJobPayloadSchema.parse({ organizationId: ID, teamId: ID, importId: ID,
+      actor: { kind: 'user', userId: 'u1' } }))
+    assert.ok(TeamDataImportJobPayloadSchema.parse({ organizationId: ID, teamId: ID, importId: ID,
+      actor: { kind: 'agent', agentId: 'a1', runId: ID, roomProjectId: null } }))
     assert.equal(TeamDataImportJobPayloadSchema.safeParse({ organizationId: ID, teamId: ID, importId: ID })
       .success, false)
+    assert.equal(TeamDataImportJobPayloadSchema.safeParse({ organizationId: ID, teamId: ID, importId: ID,
+      actor: { kind: 'system' } }).success, false, 'an import is a person\'s or an agent\'s')
     assert.ok(TableExportRequestSchema.parse({ format: 'csv' }))
     assert.equal(TableExportRequestSchema.safeParse({ format: 'pdf' }).success, false)
   })

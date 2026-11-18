@@ -6,8 +6,9 @@ import { TableQueryRefusedError, TeamDataRefusalError } from '@nessie/team-data'
 import { sendApiError } from '../../lib/api.js'
 
 // Every `/api/tables` refusal in the one shape: `error.code` is the refusal's
-// code, `error.message` its sentence, `error.field` its JSON pointer, and
-// `error.details.refusals` every refusal the call earned. The interface maps
+// code, `error.message` its sentence, `error.field` its JSON pointer,
+// `error.details` the first refusal's other parts and `error.details.refusals`
+// every refusal the call earned. The interface maps
 // the code to its own sentence. docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
 /** Seconds a caller waits before asking again while the database is being created or is busy. */
@@ -37,8 +38,11 @@ export const sendTableRefusals = (reply: FastifyReply, refusals: readonly TableR
   const first = refusals[0]
   if (!first) throw new Error('[tables] a refusal reply needs a refusal')
   if (first.code === 'database_being_created' || first.code === 'busy') reply.header('Retry-After', RETRY_AFTER_SECONDS)
-  return sendApiError(reply, tableRefusalStatus(first.code), first.code, first.message, first.path || undefined,
-    { refusals })
+  // The first refusal's own parts (`path`, `count`, `examples`, `alternatives`, `rowIds`) ride beside
+  // `refusals`, where the interface's refusal reader looks for them.
+  const { code, message, ...parts } = first
+  return sendApiError(reply, tableRefusalStatus(code), code, message, first.path || undefined,
+    { ...parts, refusals })
 }
 
 /** A team-data refusal becomes its reply; anything else is not a refusal and is thrown on. */

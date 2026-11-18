@@ -10,10 +10,9 @@ import type { TableImportSourceReference } from './source.js'
 // the job's whole state, so whichever worker picks the job up reads where it
 // stands from here. docs/plans/2026-11-17-team-databases/storage.md
 
-/** Which file column fills which table column, and why a failed import stopped. */
+/** Which file column fills which table column. */
 export type ImportMapping = {
   columns: { source: number; columnId: string }[]
-  failure: TableRefusal | null
 }
 
 export type ImportSource = TableImportSourceReference & { sheet: string | null }
@@ -24,6 +23,8 @@ export type ImportRecord = {
   state: TableImportState
   source: ImportSource
   mapping: ImportMapping
+  /** Why a failed import stopped: `td.imports.failure` since format 2. */
+  failure: TableRefusal | null
   rowsTotal: number
   rowsDone: number
   rowsSkipped: number
@@ -34,12 +35,13 @@ export type ImportRecord = {
 }
 
 type ImportDbRow = {
-  id: string; table_id: string; state: string; source: unknown; mapping: unknown; rows_total: number | null
+  id: string; table_id: string; state: string; source: unknown; mapping: unknown; failure: unknown
+  rows_total: number | null
   rows_done: number; rows_skipped: number; skipped: unknown; created_by: string; created_at: Date; updated_at: Date
 }
 
-const COLUMNS = `id, table_id, state, source, mapping, rows_total, rows_done, rows_skipped, skipped, created_by,
-  created_at, updated_at`
+const COLUMNS = `id, table_id, state, source, mapping, failure, rows_total, rows_done, rows_skipped, skipped,
+  created_by, created_at, updated_at`
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -65,7 +67,7 @@ const readSource = (value: unknown): ImportSource => {
 
 const readMapping = (value: unknown): ImportMapping => {
   if (typeof value !== 'object' || value === null) throw corrupt('mapping')
-  const raw = value as { columns?: unknown; failure?: unknown }
+  const raw = value as { columns?: unknown }
   if (!Array.isArray(raw.columns)) throw corrupt('mapping')
   const columns = raw.columns.map((entry: unknown) => {
     const { source, columnId } = (entry ?? {}) as { source?: unknown; columnId?: unknown }
@@ -74,9 +76,18 @@ const readMapping = (value: unknown): ImportMapping => {
     }
     return { source, columnId }
   })
-  return { columns, failure: raw.failure === null || raw.failure === undefined ? null
-    : TableRefusalSchema.parse(raw.failure) }
+  return { columns }
 }
+
+const refusalOrNull = (value: unknown): TableRefusal | null =>
+  value === null || value === undefined ? null : TableRefusalSchema.parse(value)
+
+/**
+ * The failure column, or for an import that failed while its database was at
+ * format 1, the reason it kept inside `mapping` then.
+ */
+const readFailure = (row: ImportDbRow): TableRefusal | null =>
+  refusalOrNull(row.failure) ?? refusalOrNull((row.mapping as { failure?: unknown } | null)?.failure)
 
 const toRecord = (row: ImportDbRow): ImportRecord => ({
   id: row.id,
@@ -84,6 +95,7 @@ const toRecord = (row: ImportDbRow): ImportRecord => ({
   state: TableImportStateSchema.parse(row.state),
   source: readSource(row.source),
   mapping: readMapping(row.mapping),
+  failure: readFailure(row),
   rowsTotal: row.rows_total ?? 0,
   rowsDone: row.rows_done,
   rowsSkipped: row.rows_skipped,
@@ -117,10 +129,10 @@ export const insertImport = async (client: TeamDbClient, record: Omit<ImportReco
 /** After a batch: how far the import is, and the rows it skipped so far. */
 export const recordProgress = async (client: TeamDbClient, record: ImportRecord, at: Date): Promise<void> => {
   await client.query(
-    `UPDATE td.imports SET state = $2, rows_done = $3, rows_skipped = $4, skipped = $5::jsonb, mapping = $6::jsonb,
+    `UPDATE td.imports SET state = $2, rows_done = $3, rows_skipped = $4, skipped = $5::jsonb, failure = $6::jsonb,
       updated_at = $7 WHERE id = $1`,
     [record.id, record.state, record.rowsDone, record.rowsSkipped, JSON.stringify(record.skipped),
-      JSON.stringify(record.mapping), at])
+      record.failure === null ? null : JSON.stringify(record.failure), at])
 }
 
 /** An import as the wire serves it. */
@@ -134,7 +146,7 @@ export const importView = (record: ImportRecord): TableImport => TableImportSche
   rowsDone: record.rowsDone,
   rowsSkipped: record.rowsSkipped,
   skipped: record.skipped,
-  failure: record.mapping.failure,
+  failure: record.failure,
   createdAt: record.createdAt.toISOString(),
   updatedAt: record.updatedAt.toISOString(),
 })

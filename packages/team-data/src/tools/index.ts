@@ -9,3 +9,5 @@ export {
   runTableTool, TABLE_TOOL_TIME_ZONE, type TableQueryAnswerLimit, type TableToolOptions, type TableToolOutcome,
 } from './run.js'
 export { alterTable, type TableAlterOutcome } from './alter.js'
+export { runExportTool, runImportTool, type TableToolTransfer } from './transfer.js'
+export { unattendedAgentTableViewer } from './viewer.js'
