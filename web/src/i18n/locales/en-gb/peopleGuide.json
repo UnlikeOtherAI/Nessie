@@ -61,7 +61,7 @@
       "title": "Supervised members",
       "text": [
         "A team’s admins can mark an ordinary member as supervised. The team’s admins can then read that member’s conversations with agents, word for word, without taking part. The member is told: each of those conversations shows <strong>Admins of this team can read this conversation.</strong>",
-        "Only conversations with an agent in them can be read: the member’s own conversations with agents, and groups an agent is in. Conversations between people only stay private. In a group that gained an agent later, only what was said after the agent joined can be read."
+        "Only conversations with an agent in them can be read: the member’s own conversations with agents, and groups an agent is in. Conversations between people only stay private. In a group that gained an agent later, only what was said after the agent joined can be read. Conversations with their own Personal Assistant are not included."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Alerts about a supervised member",
       "text": [
-        "After each reply to a supervised member, Nessie judges whether the conversation has turned to something the team’s admins should know. If it has, each admin gets an entry in their bell: <strong>Something to know about</strong> the member, with one line saying why. It opens the conversation. The member is never alerted."
+        "After each reply to a supervised member, Nessie judges whether the conversation has turned to something the team’s admins should know. If it has, each admin gets an entry in their bell: <strong>Something to know about</strong> the member, with one line saying why. It opens the conversation. The member is never alerted. Alerts come only from conversations the admins can read."
       ],
       "steps": [
         "Open your account menu → <strong>Your settings</strong> → <strong>Notifications</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Show inactive</strong> — lists the deactivated people in place of the active ones.",
         "<strong>Deactivated</strong> — the person cannot use any team in the organisation until they are reactivated.",
         "<strong>Owner</strong>, <strong>Admin</strong>, <strong>Member</strong>, <strong>Viewer</strong> — a person’s role, in the team or in the organisation.",
-        "<strong>Supervised</strong> — the team’s admins can read this member’s conversations with agents, and the member is told.",
+        "<strong>Supervised</strong> — the team’s admins can read this member’s conversations with agents, and the member is told. Conversations with their own Personal Assistant are not included.",
         "<strong>Not checked</strong> — Nessie could not check a conversation’s latest replies for anything an admin should know."
       ]
     },

@@ -61,7 +61,7 @@
       "title": "Membros supervisionados",
       "text": [
         "Os administradores de uma equipa podem marcar um membro comum como supervisionado. A partir daí, podem ler as conversas desse membro com agentes, palavra a palavra, sem participar. O membro é informado: cada uma dessas conversas mostra <strong>Os administradores desta equipa podem ler esta conversa.</strong>",
-        "Só se podem ler as conversas em que há um agente: as conversas do próprio membro com agentes e os grupos em que está um agente. As conversas apenas entre pessoas continuam privadas. Num grupo a que um agente se juntou mais tarde, só se pode ler o que foi dito depois de ele chegar."
+        "Só se podem ler as conversas em que há um agente: as conversas do próprio membro com agentes e os grupos em que está um agente. As conversas apenas entre pessoas continuam privadas. Num grupo a que um agente se juntou mais tarde, só se pode ler o que foi dito depois de ele chegar. As conversas com o seu próprio assistente pessoal não estão incluídas."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Alertas sobre um membro supervisionado",
       "text": [
-        "Depois de cada resposta a um membro supervisionado, o Nessie avalia se a conversa passou para algo que os administradores da equipa deviam saber. Se sim, cada administrador recebe uma entrada no sino: <strong>Algo a saber</strong> sobre o membro, com uma linha a explicar porquê. A entrada abre a conversa. O membro nunca recebe o alerta."
+        "Depois de cada resposta a um membro supervisionado, o Nessie avalia se a conversa passou para algo que os administradores da equipa deviam saber. Se sim, cada administrador recebe uma entrada no sino: <strong>Algo a saber</strong> sobre o membro, com uma linha a explicar porquê. A entrada abre a conversa. O membro nunca recebe o alerta. Os alertas só vêm de conversas que os administradores podem ler."
       ],
       "steps": [
         "Abra o menu da sua conta → <strong>As suas definições</strong> → <strong>Notificações</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Mostrar inativos</strong> — mostra as pessoas desativadas em vez das ativas.",
         "<strong>Desativado</strong> — a pessoa não pode usar nenhuma equipa da organização até ser reativada.",
         "<strong>Proprietário</strong>, <strong>Administrador</strong>, <strong>Membro</strong>, <strong>Visualizador</strong> — a função de uma pessoa, na equipa ou na organização.",
-        "<strong>Supervisionado</strong> — os administradores da equipa podem ler as conversas deste membro com agentes, e o membro sabe.",
+        "<strong>Supervisionado</strong> — os administradores da equipa podem ler as conversas deste membro com agentes, e o membro sabe. As conversas com o seu próprio assistente pessoal não estão incluídas.",
         "<strong>Não verificada</strong> — o Nessie não conseguiu verificar as últimas respostas de uma conversa para ver se um administrador devia saber algo."
       ]
     },

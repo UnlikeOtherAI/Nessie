@@ -61,7 +61,7 @@
       "title": "Baill faoi mhaoirseacht",
       "text": [
         "Is féidir le riarthóirí foirne ball gnáth a mharcáil mar bhall faoi mhaoirseacht. Ina dhiaidh sin is féidir leo comhráite an bhaill sin le gníomhairí a léamh, focal ar fhocal, gan páirt a ghlacadh iontu. Bíonn a fhios ag an mball: taispeánann gach comhrá díobh <strong>Is féidir le riarthóirí na foirne seo an comhrá seo a léamh.</strong>",
-        "Ní féidir ach comhráite a bhfuil gníomhaire iontu a léamh: comhráite an bhaill féin le gníomhairí, agus grúpaí a bhfuil gníomhaire iontu. Fanann comhráite idir daoine amháin príobháideach. I ngrúpa ar tháinig gníomhaire isteach ann níos déanaí, ní féidir ach an méid a dúradh tar éis a theachta a léamh."
+        "Ní féidir ach comhráite a bhfuil gníomhaire iontu a léamh: comhráite an bhaill féin le gníomhairí, agus grúpaí a bhfuil gníomhaire iontu. Fanann comhráite idir daoine amháin príobháideach. I ngrúpa ar tháinig gníomhaire isteach ann níos déanaí, ní féidir ach an méid a dúradh tar éis a theachta a léamh. Ní áirítear comhráite lena chúntóir pearsanta féin."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Foláirimh faoi bhall faoi mhaoirseacht",
       "text": [
-        "Tar éis gach freagra do bhall faoi mhaoirseacht, measann Nessie ar chas an comhrá i dtreo ruda ar cheart do riarthóirí na foirne a bheith ar an eolas faoi. Má chas, faigheann gach riarthóir iontráil ina chloigín: <strong>Rud ar cheart duit a bheith ar an eolas faoi</strong> faoin mball, le líne amháin ag míniú cén fáth. Osclaíonn an iontráil an comhrá. Ní fhaigheann an ball féin foláireamh riamh."
+        "Tar éis gach freagra do bhall faoi mhaoirseacht, measann Nessie ar chas an comhrá i dtreo ruda ar cheart do riarthóirí na foirne a bheith ar an eolas faoi. Má chas, faigheann gach riarthóir iontráil ina chloigín: <strong>Rud ar cheart duit a bheith ar an eolas faoi</strong> faoin mball, le líne amháin ag míniú cén fáth. Osclaíonn an iontráil an comhrá. Ní fhaigheann an ball féin foláireamh riamh. Ní thagann foláirimh ach ó chomhráite ar féidir leis na riarthóirí a léamh."
       ],
       "steps": [
         "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong> → <strong>Fógraí</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Taispeáin neamhghníomhacha</strong> — taispeánann daoine díghníomhachtaithe in ionad na ngníomhach.",
         "<strong>Díghníomhachtaithe</strong> — ní féidir leis an duine aon fhoireann san eagraíocht a úsáid go dtí go n-athghníomhachtaítear é.",
         "<strong>Úinéir</strong>, <strong>Riarthóir</strong>, <strong>Ball</strong>, <strong>Féachadóir</strong> — ról duine, sa fhoireann nó san eagraíocht.",
-        "<strong>Faoi mhaoirseacht</strong> — is féidir le riarthóirí na foirne comhráite an bhaill seo le gníomhairí a léamh, agus tá a fhios ag an mball é.",
+        "<strong>Faoi mhaoirseacht</strong> — is féidir le riarthóirí na foirne comhráite an bhaill seo le gníomhairí a léamh, agus tá a fhios ag an mball é. Ní áirítear comhráite lena chúntóir pearsanta féin.",
         "<strong>Gan seiceáil</strong> — ní raibh Nessie in ann na freagraí is déanaí i gcomhrá a sheiceáil le haghaidh ruda ar cheart do riarthóir a bheith ar an eolas faoi."
       ]
     },

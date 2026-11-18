@@ -61,7 +61,7 @@
       "title": "Mitglieder unter Aufsicht",
       "text": [
         "Die Admins eines Teams können ein normales Mitglied unter Aufsicht stellen. Danach können sie seine Unterhaltungen mit Agenten Wort für Wort lesen, ohne daran teilzunehmen. Das Mitglied erfährt es: Jede dieser Unterhaltungen zeigt <strong>Die Admins dieses Teams können diese Unterhaltung lesen.</strong>",
-        "Lesbar sind nur Unterhaltungen, in denen ein Agent ist: die eigenen Unterhaltungen des Mitglieds mit Agenten und Gruppen, in denen ein Agent ist. Unterhaltungen nur zwischen Menschen bleiben privat. In einer Gruppe, die erst später einen Agenten bekam, ist nur lesbar, was nach seinem Beitritt geschrieben wurde."
+        "Lesbar sind nur Unterhaltungen, in denen ein Agent ist: die eigenen Unterhaltungen des Mitglieds mit Agenten und Gruppen, in denen ein Agent ist. Unterhaltungen nur zwischen Menschen bleiben privat. In einer Gruppe, die erst später einen Agenten bekam, ist nur lesbar, was nach seinem Beitritt geschrieben wurde. Unterhaltungen mit seinem eigenen Persönlichen Assistenten gehören nicht dazu."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Benachrichtigungen zu einem Mitglied unter Aufsicht",
       "text": [
-        "Nach jeder Antwort an ein Mitglied unter Aufsicht beurteilt Nessie, ob die Unterhaltung sich etwas zugewandt hat, das die Admins des Teams wissen sollten. Wenn ja, bekommt jeder Admin einen Eintrag in seiner Glocke: <strong>Etwas, das Sie wissen sollten</strong> über das Mitglied, mit einer Zeile zur Begründung. Er öffnet die Unterhaltung. Das Mitglied selbst wird nie benachrichtigt."
+        "Nach jeder Antwort an ein Mitglied unter Aufsicht beurteilt Nessie, ob die Unterhaltung sich etwas zugewandt hat, das die Admins des Teams wissen sollten. Wenn ja, bekommt jeder Admin einen Eintrag in seiner Glocke: <strong>Etwas, das Sie wissen sollten</strong> über das Mitglied, mit einer Zeile zur Begründung. Er öffnet die Unterhaltung. Das Mitglied selbst wird nie benachrichtigt. Benachrichtigungen kommen nur aus Unterhaltungen, die die Admins lesen können."
       ],
       "steps": [
         "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong> → <strong>Benachrichtigungen</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Inaktive anzeigen</strong> — zeigt die deaktivierten Personen anstelle der aktiven.",
         "<strong>Deaktiviert</strong> — die Person kann kein Team der Organisation nutzen, bis sie reaktiviert wird.",
         "<strong>Eigentümer</strong>, <strong>Admin</strong>, <strong>Mitglied</strong>, <strong>Betrachter</strong> — die Rolle einer Person, im Team oder in der Organisation.",
-        "<strong>Unter Aufsicht</strong> — die Admins des Teams können die Unterhaltungen dieses Mitglieds mit Agenten lesen, und das Mitglied weiß es.",
+        "<strong>Unter Aufsicht</strong> — die Admins des Teams können die Unterhaltungen dieses Mitglieds mit Agenten lesen, und das Mitglied weiß es. Unterhaltungen mit seinem eigenen Persönlichen Assistenten gehören nicht dazu.",
         "<strong>Nicht geprüft</strong> — Nessie konnte die letzten Antworten einer Unterhaltung nicht darauf prüfen, ob ein Admin etwas wissen sollte."
       ]
     },
