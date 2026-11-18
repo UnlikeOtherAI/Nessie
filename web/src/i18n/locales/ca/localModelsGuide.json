@@ -54,7 +54,8 @@
       "Per evitar que cada equip ho canviï per si mateix, activa també <strong>Bloqueja la IA als ordinadors de les persones per a tots els equips</strong>."
     ],
     "after": [
-      "La fila de sota, amb el nom de l’equip en què treballes, ho configura només per a aquest equip. Per configurar-ho per a un altre equip, canvia primer a aquest equip. Un equip no pot activar el que l’organització ha desactivat, i quan l’organització bloqueja el paràmetre, la fila de l’equip no es mostra."
+      "La fila de sota, amb el nom de l’equip en què treballes, ho configura només per a aquest equip. Per configurar-ho per a un altre equip, canvia primer a aquest equip. Un equip no pot activar el que l’organització ha desactivat, i quan l’organització bloqueja el paràmetre, la fila de l’equip no es mostra.",
+      "Si Nessie no pot comprovar la configuració, l’interruptor s’amaga. Torneu-ho a provar des de la mateixa fila."
     ]
   },
   "plan": {

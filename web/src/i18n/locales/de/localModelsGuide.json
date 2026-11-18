@@ -54,7 +54,8 @@
       "Damit kein Team es für sich selbst ändert, schalten Sie außerdem <strong>KI auf den eigenen Computern der Personen für jedes Team sperren</strong> ein."
     ],
     "after": [
-      "Die Zeile darunter, benannt nach dem Team, in dem Sie arbeiten, legt es nur für dieses Team fest. Um es für ein anderes Team festzulegen, wechseln Sie zuerst zu diesem Team. Ein Team kann nicht einschalten, was die Organisation ausgeschaltet hat, und wenn die Organisation die Einstellung sperrt, wird die Zeile des Teams nicht angezeigt."
+      "Die Zeile darunter, benannt nach dem Team, in dem Sie arbeiten, legt es nur für dieses Team fest. Um es für ein anderes Team festzulegen, wechseln Sie zuerst zu diesem Team. Ein Team kann nicht einschalten, was die Organisation ausgeschaltet hat, und wenn die Organisation die Einstellung sperrt, wird die Zeile des Teams nicht angezeigt.",
+      "Wenn Nessie die Einstellung nicht prüfen kann, wird der Schalter ausgeblendet. Versuchen Sie es in derselben Zeile erneut."
     ]
   },
   "plan": {

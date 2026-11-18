@@ -54,7 +54,8 @@
       "Kad kiekviena komanda to nekeistų pati, įjunkite ir <strong>Užrakinti DI žmonių kompiuteriuose visoms komandoms</strong>."
     ],
     "after": [
-      "Eilutė po ja, pavadinta pagal komandą, kurioje dirbate, nustato tai tik tai komandai. Norėdami nustatyti kitai komandai, pirmiausia perjunkite į tą komandą. Komanda negali įjungti to, ką organizacija išjungė, o kai organizacija užrakina nustatymą, komandos eilutė nerodoma."
+      "Eilutė po ja, pavadinta pagal komandą, kurioje dirbate, nustato tai tik tai komandai. Norėdami nustatyti kitai komandai, pirmiausia perjunkite į tą komandą. Komanda negali įjungti to, ką organizacija išjungė, o kai organizacija užrakina nustatymą, komandos eilutė nerodoma.",
+      "Jei „Nessie“ nepavyksta patikrinti nuostatos, jungiklis paslepiamas. Bandykite dar kartą toje pačioje eilutėje."
     ]
   },
   "plan": {

@@ -54,7 +54,8 @@
       "Hogy minden csapat ne változtassa meg magának, kapcsolja be a <strong>MI az emberek saját számítógépein zárolása minden csapatra</strong> lehetőséget is."
     ],
     "after": [
-      "Az alatta lévő sor, amely annak a csapatnak a nevét viseli, amelyben éppen dolgozik, csak arra a csapatra állítja be. Ha másik csapatra szeretné beállítani, először váltson arra a csapatra. Egy csapat nem kapcsolhat be olyat, amit a szervezet kikapcsolt, és ha a szervezet zárolja a beállítást, a csapat sora nem jelenik meg."
+      "Az alatta lévő sor, amely annak a csapatnak a nevét viseli, amelyben éppen dolgozik, csak arra a csapatra állítja be. Ha másik csapatra szeretné beállítani, először váltson arra a csapatra. Egy csapat nem kapcsolhat be olyat, amit a szervezet kikapcsolt, és ha a szervezet zárolja a beállítást, a csapat sora nem jelenik meg.",
+      "Ha a Nessie nem tudja ellenőrizni a beállítást, a kapcsoló eltűnik. Ugyanabban a sorban újra megpróbálhatja az ellenőrzést."
     ]
   },
   "plan": {
