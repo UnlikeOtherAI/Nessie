@@ -107,6 +107,18 @@ afterwards and belong to the tranche named, which adds them to
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
 
+### What the docs tranche handed on
+
+Merged: `docs/standards/team-tables.md`, the `AGENTS.md` signpost (still
+950 lines), `docs/testing/focused-gates/tables.md`, the deployment notes,
+the known limits and the website page `/docs/tables` in all 41 languages.
+It was written before the tools' second half and the fix tranche, so the
+fix tranche brings three statements up to date in the standard and the
+website page: the off switch removes the tools too; the two room cases are
+pinned by tests; and the import has its heading-row switch. The website
+page has no pictures yet; four places for them are named in its report and
+the fixture behind `test:e2e:tables` can produce them.
+
 ### What the last interface tranche left
 
 UI3b is merged: the import screens, the export dialog, the history drawer,
