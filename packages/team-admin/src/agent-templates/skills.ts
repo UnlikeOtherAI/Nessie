@@ -4,15 +4,15 @@ import {
   ensureInitialPlatformSkills,
   publishedPlatformSkillSnapshot,
 } from '@nessie/knowledge'
+import { detectSecrets } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_MAX_SKILLS,
   AgentPackageSkillSchema,
   agentPackageLead,
-  detectSecrets,
   type AgentPackage,
   type AgentPackageImportReport,
   type AgentPackageSkill,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { AgentPackageError } from './package-files.js'
 

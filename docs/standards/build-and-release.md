@@ -126,6 +126,9 @@ the first render, so the entry carries only what every screen needs:
   (`@nessie/schemas/google-capabilities`, `@nessie/schemas/microsoft-capabilities`)
   are subpath exports outside the index the entry reads; the index keeps only
   the capability ids (`google-capability-ids.ts`, `microsoft-capability-ids.ts`).
+  The agent package and template shapes are `@nessie/schemas/agent-packages` for
+  the same reason: only the Agent templates pages and an agent's download
+  dialog read them, and the index keeps only a package's key.
   Rollup keeps a module in one chunk, so a catalog reachable from the index
   would sit in the entry even when only a lazy page uses it.
   Production-size checks must enable `VITE_SENTRY_DSN`

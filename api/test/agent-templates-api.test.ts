@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import AdmZip from 'adm-zip'
-import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 import { AgentPackageError, findBuiltInAgentPackage } from '@nessie/team-admin'
 
 import { agentStoreTestDeps, withPublisher } from '../../packages/team-admin/test/agent-store-db-fixture.js'

@@ -1,4 +1,8 @@
-import { AGENT_PACKAGE_NOTE_MAX_CHARS, type AgentPackage, type AgentTemplateDetail } from '@nessie/schemas'
+import {
+  AGENT_PACKAGE_NOTE_MAX_CHARS,
+  type AgentPackage,
+  type AgentTemplateDetail,
+} from '@nessie/schemas/agent-packages'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 

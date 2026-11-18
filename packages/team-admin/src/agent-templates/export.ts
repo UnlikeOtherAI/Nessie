@@ -8,24 +8,26 @@ import {
   type FileService,
 } from '@nessie/runtime'
 import {
+  AgentAvatarBackgroundColorSchema,
+  AgentAvatarPresetSchema,
+  AgentRunLimitsSchema,
+  parseStoredAgentAvatarStyle,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
+import {
   AGENT_PACKAGE_FORMAT,
   AGENT_PACKAGE_MAX_AGENTS,
   AGENT_PACKAGE_MAX_DEPTH,
   AGENT_PACKAGE_MAX_DOCUMENTS,
   AGENT_PACKAGE_PORTRAIT_MAX_BYTES,
   AGENT_PACKAGE_PORTRAIT_TYPES,
-  AgentAvatarBackgroundColorSchema,
-  AgentAvatarPresetSchema,
   AgentPackageSchema,
-  AgentRunLimitsSchema,
-  parseStoredAgentAvatarStyle,
   type AgentPackage,
   type AgentPackageAgent,
   type AgentPackageExportLeftOut,
   type AgentPackageExportSummary,
   type AgentPackagePortraitStyle,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import {
   resolveAgentPublishAuthority,

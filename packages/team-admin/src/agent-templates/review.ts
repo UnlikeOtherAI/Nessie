@@ -1,5 +1,6 @@
 import { catalogContentDigest, catalogContentFitsOneCheck } from '@nessie/runtime'
-import { AgentPackageSchema, type AgentPackage, type CatalogContentSnapshot } from '@nessie/schemas'
+import { type CatalogContentSnapshot } from '@nessie/schemas'
+import { AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { formatChecklistItemText } from '../agent-store/checks/item-text.js'
 import {

@@ -1,11 +1,11 @@
 import AdmZip from 'adm-zip'
+import { PackagePathSchema } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_PORTRAIT_MAX_BYTES,
   AGENT_PACKAGE_SKILL_DOCUMENT_MAX_CHARS,
   AGENT_PACKAGE_TEXT_MAX_CHARS,
   AGENT_PACKAGE_ZIP_MAX_BYTES,
-  PackagePathSchema,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import {
   AGENT_PACKAGE_MANIFEST,
   AgentPackageError,

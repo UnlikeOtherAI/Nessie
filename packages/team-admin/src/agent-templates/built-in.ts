@@ -1,4 +1,4 @@
-import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { NESSIE_RECRUITS, type NessieRecruit } from '../recruits/registry.js'
 import { SUB_AGENT_TEMPLATES, type SubAgentTemplate } from '../sub-agent-templates/registry.js'

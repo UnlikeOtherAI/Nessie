@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CatalogContentReviewError, type FileService } from '@nessie/runtime'
+import { type AuthorizedActionContext } from '@nessie/schemas'
 import {
   AgentPackageSchema,
   agentPackageLead,
@@ -9,9 +10,8 @@ import {
   type AgentTemplateDetail,
   type AgentTemplateSummary,
   type AgentTemplatesResponse,
-  type AuthorizedActionContext,
   type SaveAgentTemplateBody,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { enqueuePortraitDraws, portraitBillingOf } from '../agent-portrait-redraw.js'
 import { isAgentStoreReviewer } from '../agent-store/authority.js'

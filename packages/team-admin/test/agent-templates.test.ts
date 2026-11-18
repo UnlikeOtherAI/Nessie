@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { NESSIE_RECRUIT_KEYS, SUB_AGENT_TEMPLATE_KEYS } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_FORMAT,
   AgentPackageSchema,
-  NESSIE_RECRUIT_KEYS,
-  SUB_AGENT_TEMPLATE_KEYS,
   agentPackageProblems,
   type AgentPackage,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import {
   AgentPackageError,

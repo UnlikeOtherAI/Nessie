@@ -37,7 +37,6 @@ export const AGENT_PACKAGE_MAX_AGENTS = 12
 /** Levels below the lead. A coordinator's own depth is added when it is used as a sub-agent. */
 export const AGENT_PACKAGE_MAX_DEPTH = 2
 
-export { AgentPackageKeySchema } from './agent-package-key.js'
 /** One agent's name inside its package; also its folder in the ZIP. */
 export const AgentPackageMemberIdSchema = z.string().min(1).max(30)
   .regex(SLUG, 'Use lower-case letters, digits and hyphens')

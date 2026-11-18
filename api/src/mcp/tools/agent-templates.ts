@@ -1,4 +1,5 @@
-import { AgentPackageKeySchema, AgentPackageSchema, type AgentTemplateDetail } from '@nessie/schemas'
+import { AgentPackageKeySchema } from '@nessie/schemas'
+import { AgentPackageSchema, type AgentTemplateDetail } from '@nessie/schemas/agent-packages'
 import {
   AgentPackageError,
   AgentStoreError,

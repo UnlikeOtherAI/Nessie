@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { type CatalogContentReviewRecord } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_FORMAT,
   AgentPackageSchema,
@@ -6,8 +7,7 @@ import {
   type AgentPackage,
   type AgentTemplateDetail,
   type AgentTemplateSummary,
-  type CatalogContentReviewRecord,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from 'i18next'
 import type { ReactNode } from 'react'

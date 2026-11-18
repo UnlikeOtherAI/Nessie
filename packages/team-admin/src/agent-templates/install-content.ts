@@ -5,13 +5,8 @@ import {
   stripProtectedExplicitToolPolicy,
   type FileService,
 } from '@nessie/runtime'
-import {
-  isAdminActor,
-  type AgentModelTier,
-  type AgentPackage,
-  type AgentPackageAgent,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
+import { isAdminActor, type AgentModelTier, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AgentPackage, type AgentPackageAgent } from '@nessie/schemas/agent-packages'
 
 import { generateAvatarForNewAgent, generatedAvatarFields } from '../agent-avatar-generation.js'
 import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'

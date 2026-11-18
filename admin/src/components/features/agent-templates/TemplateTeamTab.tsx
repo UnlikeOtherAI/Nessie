@@ -1,4 +1,4 @@
-import type { AgentPackage, AgentPackageAgent } from '@nessie/schemas'
+import type { AgentPackage, AgentPackageAgent } from '@nessie/schemas/agent-packages'
 import { useTranslation } from 'react-i18next'
 
 import { useOpenRoute } from '../../../navigation/useOpenRoute'

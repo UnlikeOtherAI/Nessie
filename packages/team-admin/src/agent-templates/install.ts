@@ -4,12 +4,14 @@ import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
   modelTierRank,
   type AgentModelTier,
-  type AgentPackage,
-  type AgentPackageAgent,
-  type AgentPackageLevel,
   type AuthorizedActionContext,
   type ModelLevelAccess,
 } from '@nessie/schemas'
+import {
+  type AgentPackage,
+  type AgentPackageAgent,
+  type AgentPackageLevel,
+} from '@nessie/schemas/agent-packages'
 
 import type { generateAvatarForNewAgent } from '../agent-avatar-generation.js'
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError, createAgentRecord } from '../agent-create.js'

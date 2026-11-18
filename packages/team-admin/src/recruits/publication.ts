@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AgentPackage } from '@nessie/schemas'
+import type { AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { packageLeadSkillSlug, packageSkillSlugs } from '../agent-templates/skills.js'
 import type { NessieRecruit } from './registry.js'

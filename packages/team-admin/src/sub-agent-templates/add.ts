@@ -1,17 +1,15 @@
 import type { Agent, PrismaClient } from '@prisma/client'
 import {
-  AGENT_PACKAGE_FORMAT,
   AddCustomSubAgentBodySchema,
   AddSubAgentTemplateBodySchema,
-  agentPackageLead,
   type AddCustomSubAgentBody,
   type AddSubAgentTemplateBody,
-  type AgentPackage,
   type AgentSpecialistGraph,
   type AuthorizedActionContext,
   type SubAgentTemplateAdded,
   type SubAgentTemplates,
 } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, agentPackageLead, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { AgentSpecialistError, requireSpecialistAgent, resolveSpecialistViewer } from '../agent-specialist-access.js'
 import { loadAgentSpecialistGraph } from '../agent-specialist-graph.js'

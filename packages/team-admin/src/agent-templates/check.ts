@@ -4,10 +4,10 @@ import {
   CATALOG_CONTENT_RUBRIC_VERSION,
   CATALOG_CONTENT_SCANNER_VERSION,
   CatalogContentReviewSchema,
-  type AgentPackage,
   type AuthorizedActionContext,
   type CatalogContentReviewRecord,
 } from '@nessie/schemas'
+import { type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { agentPackageDigest, agentPackageParts, checkedTextPath, type AgentPackagePart } from './review.js'
 
