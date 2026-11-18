@@ -969,6 +969,8 @@
       "teamFailure": "Non è stato possibile inviare l’invito a questo team. Riprova.",
       "accessProblem": "Questo invito non è stato inviato",
       "contactAdministrator": "Chiedi aiuto all’amministratore della tua organizzazione, poi riprova.",
+      "billingReviewRequired": "Controlla la fatturazione",
+      "billingReviewRecovery": "Apri Crediti e fatturazione per verificare cosa occorre risolvere, poi torna e invia nuovamente l’invito.",
       "paymentRequired": "Completa il pagamento dei posti",
       "paymentRecovery": "Completa il pagamento dei posti in Crediti e fatturazione, poi invia di nuovo l’invito. Durante la prova gratuita, il pagamento copre tutti i posti attuali e quello nuovo.",
       "seatsFull": "Tutti i posti sono occupati",

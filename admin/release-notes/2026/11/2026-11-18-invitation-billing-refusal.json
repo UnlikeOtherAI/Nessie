@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Explain invitation billing refusals without a detailed reason",
+  "changes": [
+    "Invitations refused by billing now offer a recovery step even when the billing service does not provide a detailed reason.",
+    "Billing managers can open Credits and billing from the pending invitation; other members are directed to their administrator."
+  ]
+}

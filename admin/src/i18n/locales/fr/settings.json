@@ -969,6 +969,8 @@
       "teamFailure": "L’invitation à cette équipe n’a pas pu être envoyée. Réessayez.",
       "accessProblem": "Cette invitation n’a pas été envoyée",
       "contactAdministrator": "Demandez de l’aide à l’administrateur de votre organisation, puis réessayez.",
+      "billingReviewRequired": "Vérifier la facturation",
+      "billingReviewRecovery": "Ouvrez Crédits et facturation pour vérifier les points à régler, puis revenez et envoyez à nouveau l’invitation.",
       "paymentRequired": "Régler le paiement des places",
       "paymentRecovery": "Effectuez le paiement des places dans Crédits et facturation, puis renvoyez l’invitation. Pendant la période d’essai, le paiement couvre toutes les places existantes ainsi que la nouvelle.",
       "seatsFull": "Toutes les places sont occupées",

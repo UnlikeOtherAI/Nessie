@@ -32,6 +32,12 @@ export const sendMemberManagementError = (
       sendApiError(reply, error.statusCode, 'SEAT_PAYMENT_REQUIRED', 'Open Billing to complete the seat payment before inviting another member.')
       return true
     }
+    // UOA deliberately omits some billing codes from production org responses.
+    // HTTP 402 still identifies billing recovery, without proving a particular debt or setup problem.
+    if (error.statusCode === 402) {
+      sendApiError(reply, 402, 'MEMBER_BILLING_REQUIRED', 'Review Credits and billing before trying again.')
+      return true
+    }
     if (error.statusCode === 409 && error.upstreamCode === 'SEAT_CAPACITY_EXCEEDED') {
       sendApiError(reply, 409, 'SEAT_CAPACITY_EXCEEDED', 'All seats are in use. Review seat capacity before adding another member.')
       return true

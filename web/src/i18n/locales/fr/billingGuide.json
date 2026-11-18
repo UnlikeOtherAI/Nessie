@@ -9,7 +9,7 @@
     "title": "Places et invitations",
     "text": [
       "Les nouvelles organisations et celles qui passent du gratuit au payant bénéficient de 7 jours de places gratuites pour leurs membres actuels. Inviter une nouvelle personne met fin à cette période : toutes les places, y compris la nouvelle, doivent être payées avant l’envoi. Avec un abonnement payant, la nouvelle place est facturée à l’envoi de l’invitation. Après avoir payé une invitation retenue, renvoyez-la. Son acceptation n’entraîne aucun nouveau paiement.",
-      "Si le renvoi d’une invitation nécessite un paiement, la fenêtre reste ouverte et indique la prochaine étape. Un propriétaire ou administrateur de l’organisation peut y ouvrir Crédits et facturation, effectuer le paiement, puis revenir et renvoyer l’invitation."
+      "Si le renvoi d’une invitation nécessite un paiement, la fenêtre reste ouverte et indique la prochaine étape. Un propriétaire ou administrateur de l’organisation peut y ouvrir Crédits et facturation, effectuer le paiement, puis revenir et renvoyer l’invitation. Si aucun motif précis n’est indiqué, vérifiez la configuration de la facturation et les actions nécessaires dans Crédits et facturation avant de renvoyer l’invitation."
     ]
   },
   "credits": {
