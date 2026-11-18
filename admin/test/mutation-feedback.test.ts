@@ -87,6 +87,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'CalendarVisibilityChoice, which shows it under the control.',
   'family/setup/useSetupProgress.ts':
     'Returns the save itself: FamilySetupPage awaits it and says under the step that it was not saved.',
+  'family/chat/useAssistantChat.ts':
+    'open() rejects to the screen that asked: AskNessie, ChildHelpersCard, YourHelpers and usePhotoToList each '
+    + 'catch it and say beside the action that the chat could not be opened.',
   'family/chat/useFamilyChatActions.ts':
     'Every action returns its promise to the screen that asked: FamilyNewChatPage and FamilyChatManage read the '
     + 'rejection in the second argument of `.then` and show "could not" beside the action.',
