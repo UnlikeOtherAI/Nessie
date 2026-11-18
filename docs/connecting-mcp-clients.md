@@ -120,6 +120,15 @@ are named `nessie_<surface>_<verb>`:
   Nessie) and contact form submissions. **Message customers** — replying, or a
   first email or text — is its own permission and starts unticked; a program
   can only reply on a conversation assigned to you, so claim it first.
+- **Agents:** `nessie_agent_list` and `nessie_agent_get` read the agents you
+  can see, and `nessie_agent_team_get` reads which sub-agents an agent hands
+  work to. With **Create and change agents**, which starts unticked,
+  `nessie_agent_create` and `nessie_agent_update` shape an agent (name, job,
+  instructions, personality, model level), `nessie_agent_sub_agent_hire` gives
+  one a ready-made sub-agent such as the low-cost web Researcher, and
+  `nessie_agent_sub_agent_set` / `nessie_agent_sub_agent_remove` connect and
+  disconnect agents you may edit. An agent it creates is yours. Tools, grants,
+  channels, triggers and deletion stay in Nessie.
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval

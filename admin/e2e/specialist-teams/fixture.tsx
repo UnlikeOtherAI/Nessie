@@ -147,8 +147,11 @@ const client = {
       const forLone = hired[1] === id(100)
       const added = researcher(forLone ? 101 : 8)
       const relation = edge(forLone ? 121 : 28, forLone ? 100 : 1, forLone ? 101 : 8, RESEARCHER_PURPOSE)
-      if (forLone) lone = { ...lone, revision: id(111), nodes: [...lone.nodes, added], edges: [...lone.edges, relation] }
-      else current = { ...current, revision: id(12), nodes: [...current.nodes, added], edges: [...current.edges, relation] }
+      const grown = (graph: AgentSpecialistGraph, revision: string): AgentSpecialistGraph => ({
+        ...graph, revision, nodes: [...graph.nodes, added], edges: [...graph.edges, relation],
+      })
+      if (forLone) lone = grown(lone, id(111))
+      else current = grown(current, id(12))
       return { agentId: added.agentId, name: added.name, created: true, graph: forLone ? lone : project(current) }
     }
     if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {

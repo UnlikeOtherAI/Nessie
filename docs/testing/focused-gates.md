@@ -466,6 +466,8 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 
 - Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md).
 
+- Ready-made and custom sub-agents, the Designer's and an agent's own hire tools, the chat path through the real executor, and the MCP agent tools run with `DATABASE_URL=… pnpm exec turbo run test:sub-agent-templates --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker --concurrency=1` against a migrated database the worker may use exclusively. The tab's first-time view, the Add sub-agent dialog and the chart are in the local-only `test:e2e:specialist-teams` browser suite. See [specialist team delegation](specialist-team-delegation.md).
+
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.

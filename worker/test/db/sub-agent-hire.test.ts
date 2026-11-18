@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { assertAgentSpecialistInvocation } from '@nessie/team-admin'
 
+import { runAgentSpecialistStatusTool } from '../../src/run/delegation/tools.js'
 import { runAgentSpecialistHireTool, runAgentSpecialistsHireTool } from '../../src/run/pa-tools/sub-agent-hire.js'
 import { authorizeToolCall } from '../../src/run/tool-policy.js'
 import { buildContext, cleanup, seed } from './agent-handoff-fixture.js'
@@ -83,6 +84,30 @@ dbTest('an agent gives itself a ready-made researcher as the person asking, once
       { owner: team.ownerId, template: null, policy: null })
     // Neither a template nor a whole definition is refused before anything is made.
     await assert.rejects(runAgentSpecialistHireTool(context, { name: 'Half a definition' }))
+
+    // An agent that already exists is offered only when asked for, and joins as it is.
+    const lead = await prisma.agent.create({ data: {
+      name: 'Dev lead', organizationId: team.organizationId, ownerUserId: team.ownerId, role: 'leads development',
+      teamId: team.teamId, visibility: 'private',
+    } })
+    const candidatesOf = async () => (await runAgentSpecialistStatusTool(buildContext(prisma, team), { candidates: true }))
+      .outputPreview.split('Existing agents')[1] ?? ''
+    assert.equal((await runAgentSpecialistStatusTool(buildContext(prisma, team), {})).outputPreview
+      .includes('Existing agents'), false)
+    assert.ok((await candidatesOf()).includes(`Dev lead (${lead.id}): leads development`))
+    const joined = await runAgentSpecialistHireTool(buildContext(prisma, team), {
+      agentId: lead.id, purpose: 'Hand it engineering work.',
+    })
+    assert.match(joined.outputPreview, /^Added \[Dev lead\]/)
+    assert.equal(await prisma.agentSpecialist.count({
+      where: { coordinatorAgentId: team.agentId, enabled: true, specialistAgentId: lead.id },
+    }), 1)
+    assert.equal((await candidatesOf()).includes(`Dev lead (${lead.id})`), false, 'one already on the roster is not offered')
+    // Somebody who may not edit the agent is told so, and sees nobody's agents.
+    const stranger = await runAgentSpecialistStatusTool(
+      buildContext(prisma, team, { actorUserId: team.memberId }), { candidates: true },
+    ).then((result) => result.outputPreview, () => 'refused')
+    assert.equal(stranger.includes('Dev lead'), false)
 
     // The Designer's verb does the same for any agent the person may edit.
     const other = await prisma.agent.create({ data: {

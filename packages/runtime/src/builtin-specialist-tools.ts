@@ -124,14 +124,16 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'agent_specialist_hire',
     category: 'agents',
-    label: 'Add Ready-Made Specialist to Yourself',
-    summary: 'Add a ready-made specialist to your own roster when the person asks for one.',
+    label: 'Add Specialist to Yourself',
+    summary: 'Add a specialist to your own roster when the person asks for one.',
     description: 'Add a specialist to your own roster, acting as the person you are talking to. '
-      + 'Use it when they ask you to use a sub-agent or a cheaper helper and agent_specialist_status shows '
-      + 'none that fits. Give `template` for a ready-made one. For a job no template covers give `name`, '
-      + '`role`, `instructions` and `purpose` instead: it gets the ordinary tools and the lowest-cost model '
-      + 'level the person may choose. It stays on your roster for later work. The result gives its agent ID '
-      + 'for agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you.',
+      + 'Use it when they ask you to use a sub-agent, a cheaper helper or a team and agent_specialist_status '
+      + 'shows none that fits. One of three: `template` for a ready-made one; `agentId` and `purpose` for an '
+      + 'agent that already exists, which keeps its own specialists and runs them for you; or `name`, `role`, '
+      + '`instructions` and `purpose` for a new one, which gets the ordinary tools and the lowest-cost model '
+      + 'level the person may choose. It stays on your roster. The result gives its agent ID for '
+      + 'agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you. '
+      + 'When your skills list has a guide to designing your team, read it first.',
     sharedAgentOnly: true,
     requiresLiveRequester: true,
     safe: false,
@@ -140,7 +142,11 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       properties: {
         template,
         purpose,
-        name: { type: 'string', maxLength: 80, description: 'A custom specialist’s name, unique in the team.' },
+        agentId: {
+          type: 'string', format: 'uuid',
+          description: 'An existing agent to take on, from agent_specialist_status with candidates.',
+        },
+        name: { type: 'string', maxLength: 80, description: 'A new specialist’s name, unique in the team.' },
         role: { type: 'string', maxLength: 200, description: 'Its job in a few words.' },
         instructions: {
           type: 'string', maxLength: 20000,
@@ -156,12 +162,16 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Read your configured specialist roster and jobs in the current task.',
     description: 'Read your available specialists with their purpose and model, plus current invocation '
       + 'states and results for this task, optionally one invocation ID. '
-      + 'Use to resolve a specific status question; completion resumes the coordinator automatically.',
+      + 'Use to resolve a specific status question; completion resumes the coordinator automatically. '
+      + 'Set `candidates` to also list the existing agents the person could add to your roster.',
     sharedAgentOnly: true,
     safe: true,
     parameters: {
       type: 'object',
-      properties: { invocationId: { type: 'string', format: 'uuid' } },
+      properties: {
+        invocationId: { type: 'string', format: 'uuid' },
+        candidates: { type: 'boolean', description: 'Also list existing agents the person may add to your roster.' },
+      },
     },
   },
 ]
