@@ -36,6 +36,16 @@ export const hasIntrinsicPrivateTodoSources = (
   && privateSources.every((source) =>
     source.sourceChannelId === scope.homeChannelId && source.sourceAuthorUserId === scope.principalUserId)
 
+/**
+ * Whether the checklist facts a prompt carries show anything of the person's.
+ * An empty inventory reads nothing private, so it stamps nothing: otherwise
+ * every Personal Assistant turn carried its person's scope and could write
+ * nowhere the team reads, such as the team's table.
+ */
+export const todoFactsShowItems = (facts: {
+  activeTemplateCount: number; openInstanceCount: number; proposalDraftCount: number
+}): boolean => facts.activeTemplateCount + facts.openInstanceCount + facts.proposalDraftCount > 0
+
 /** Private facts and receipts keep their owner's scope through later writes. */
 export const stampAgentTodoRead = (sink: ConsumedSourceSink | undefined, scope: AgentTodoScope): void => {
   if (scope.principalUserId) sink?.add({ scopeType: 'user', scopeId: scope.principalUserId })

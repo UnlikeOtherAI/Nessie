@@ -2,7 +2,7 @@ import { loadSentryTriageScope, sentryTriageMcpToolset, sentryTriageToolIds,
   sentryTriageWithheldTools, SENTRY_TRIAGE_REFUSAL } from './sentry-triage-scope.js'
 import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
 import { BOARD_RESEARCH_BUILTIN_TOOL_IDS } from './board-research-confinement.js'
-import { stampAgentTodoRead } from './agent-todo-disclosure.js'
+import { stampAgentTodoRead, todoFactsShowItems } from './agent-todo-disclosure.js'
 import { resolveRunAgentTodoScope, resolveRunIdentityToolIds } from './delegated-run-scopes.js'
 import {
   isProjectDelegatedRun, resolveProjectDelegatedToolIds, resolveWithheldRunToolIds,
@@ -309,7 +309,7 @@ export const admitRunToolset = async (
       : Promise.resolve(null),
     loadOutcomeJobPromptFacts(deps.prisma, context.run.outcomeJobId, resolvedToolIds),
   )
-  if (todoFacts && todoScope) stampAgentTodoRead(context.consumedSources, todoScope)
+  if (todoFacts && todoScope && todoFactsShowItems(todoFacts)) stampAgentTodoRead(context.consumedSources, todoScope)
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
