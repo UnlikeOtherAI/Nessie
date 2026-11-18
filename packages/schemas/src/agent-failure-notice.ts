@@ -54,6 +54,8 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'local_cli_changed',
   // A call or a model that showed no sign of life for the whole idle limit.
   'work_idle',
+  // The run's retained tool originals could not fit its evidence allowance even after retiring old ones.
+  'context_evidence_capacity',
 ])
 export type AgentFailureNoticeKey = z.infer<typeof AgentFailureNoticeKeySchema>
 export const AgentFailureNoticeSchema = z.object({

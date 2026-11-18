@@ -26,7 +26,8 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
     if (workerEvidence && (!workerEvidence.success || !workerKey)) {
       throw new ContextDurabilityError('Inline worker evidence belongs to another outer call')
     }
-    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id,
+    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
+      allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id,
       payload: { toolName: name, toolCallId: callId, success: result.success,
         output, originalOutputs: result.originalOutputs ?? [], imageRefs: result.imageRefs ?? [],
         workerEvidence: workerEvidence?.success ? workerEvidence.data : undefined,
