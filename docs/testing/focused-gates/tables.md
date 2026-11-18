@@ -63,7 +63,9 @@ the conversation card (`admin/e2e/tables/run-transfer.mjs`).
   `NESSIE_TABLES_E2E_FIXTURE=1` at build time; ordinary bundles leave the
   fixture out.
 - Pictures go to `TABLES_SHOTS_DIR`, by default `~/.nessie/testing/tables`,
-  outside the checkout.
+  outside the checkout. `TABLES_THEME=midnight` takes every picture in that
+  theme (the dark one a dark system setting picks), to check the sheet stays
+  white while the page, menus and dialogs go dark.
 - Every screen and journey runs even when an earlier one fails; the run
   ends with the list of failures, and each failure leaves
   `<name>-failed.png` beside the pictures.
@@ -94,6 +96,19 @@ from History; exports the table as CSV (301 lines); and reads the history.
   is done; never by pattern.
 
 It does not run in CI.
+
+## Real model (local only)
+
+`admin/e2e/tables/run-agent-real.mjs` runs the Personal Assistant with the
+table tools against a real OpenAI-compatible model (`TABLES_MODEL_BASE_URL`,
+`TABLES_MODEL`), through this checkout's API and embedded worker, on a fresh
+migrated `DATABASE_URL` as above. In one conversation the assistant makes a
+table of five stalls and counts the paid ones with `table_query`; the person
+then asks the table "Which stalls have not paid yet?" and runs the model's
+draft; then the assistant exports the table and deletes it. It checks what the
+tools did (the tool calls, the rows, Recently deleted), never the reply's
+words, and writes the tool calls and the databases it made to
+`agent-real.json`. Drop those databases by name afterwards.
 
 This journey does not run in CI, like every browser suite
 ([testing standard](../../standards/testing.md)). Run it locally when the

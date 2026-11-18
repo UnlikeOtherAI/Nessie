@@ -454,6 +454,19 @@ every team database. A logical dump of the main database alone does not. What
 a logical backup must include, and how one team is restored, is in
 [operations](../deployment/operations.md#team-databases).
 
+## The sheet
+
+A table's grid and its summary are drawn as a spreadsheet's sheet: white, thin
+grey gridlines, a light grey header row and row-number column, the cursor's
+column and row lit in the headers, and a square editor over the cell. It stays
+white in every theme, dark ones included, as a spreadsheet's sheet does under
+a dark office theme; the page around it keeps the theme. The sheet element
+carries `data-theme="daylight"`, as the Documents workbook does, so a pill, a
+link or an editor on it reads on white, and the colours only a sheet draws are
+the `--sheet-*` tokens on `.table-sheet` in `admin/src/styles.css`. Menus,
+popovers and dialogs open in a portal and keep the selected theme. The phone's
+row list and row page follow the theme like any other page.
+
 ## Verification
 
 The focused checks are in [the Tables gates](../testing/focused-gates/tables.md).
