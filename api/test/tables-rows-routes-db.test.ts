@@ -55,6 +55,32 @@ dbTest('a write publishes table.changed on the team scope with no content', asyn
   assert.equal((unknown.json() as { error: { field: string } }).error.field, '/where/field')
 })
 
+dbTest('a refused version names who changed the row first, and a filter write carries the search', async (t) => {
+  const w = await tablesWorld(t)
+  const table = await venues(w)
+  const path = `${ROOT}/${table.table.id}/rows`
+  await w.send('POST', path, { table: 'venues', mode: 'insert', rows: [{ id: 'crown', values: { city: 'Brno' } },
+    { id: 'bell', values: { city: 'Praha' } }] })
+  w.as(w.admin)
+  await w.send('POST', path, { table: 'venues', mode: 'update', rows: [{ id: 'crown', values: { seats: 9 },
+    ifVersion: 1 }] })
+  w.as(w.member)
+  const stale = await w.send('POST', path, { table: 'venues', mode: 'update', rows: [{ id: 'crown',
+    values: { seats: 3 }, ifVersion: 1 }] })
+  assert.equal(stale.statusCode, 200, stale.body)
+  const outcome = TableWriteRowsResultSchema.parse(w.data(stale)).outcomes[0]!
+  assert.equal(outcome.error?.code, 'version_conflict')
+  assert.equal(outcome.currentBy?.kind, 'user')
+  assert.equal(outcome.currentBy?.id, w.admin.id)
+
+  const counted = await w.send('POST', path, { table: 'venues', mode: 'deleteWhere',
+    where: { kind: 'predicate', field: 'id', op: 'isNotNull' }, search: 'BRNO', expectedCount: 2 })
+  assert.equal(w.errorCode(counted), 'count_mismatch', 'the search narrows what the filter matches')
+  const removed = await w.send('POST', path, { table: 'venues', mode: 'deleteWhere',
+    where: { kind: 'predicate', field: 'id', op: 'isNotNull' }, search: 'BRNO', expectedCount: 1 })
+  assert.equal(TableWriteRowsResultSchema.parse(w.data(removed)).accepted, 1)
+})
+
 dbTest('a mutation needs a permitted browser origin', async (t) => {
   const w = await tablesWorld(t)
   const table = await venues(w)

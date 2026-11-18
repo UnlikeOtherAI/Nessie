@@ -5,7 +5,7 @@ import {
 import { TeamDataRefusalError } from '../errors.js'
 import { pointer, refuse } from '../catalog/refusal.js'
 import { quoteIdent } from '../identifiers.js'
-import { compilePredicate } from '../query/compile-predicate.js'
+import { compileFilter } from '../query/compile-predicate.js'
 import { TableQueryRefusedError } from '../query/refusals.js'
 import { validatePredicate } from '../query/validate.js'
 import type { TableCatalog } from '../types.js'
@@ -47,14 +47,16 @@ const LIVE = `"${ALIAS}"."_deleted_at" IS NULL`
 type CompiledWhere = { text: string; values: unknown[] }
 
 /**
- * The filter as SQL. An unknown field, an operator that does not suit the
- * column, or a lookup into a table the caller may not read is refused at its
- * pointer under `/where`, before any SQL exists.
+ * The filter and its search as SQL. An unknown field, an operator that does
+ * not suit the column, or a lookup into a table the caller may not read is
+ * refused at its pointer under `/where`, before any SQL exists.
  */
-const compileWhere = (context: WriteContext, where: TablePredicate, scope: FilterScope): CompiledWhere => {
-  const refusals = validatePredicate(where, context.catalog, scope.otherTables)
+const compileWhere = (
+  context: WriteContext, filter: { where: TablePredicate; search?: string }, scope: FilterScope,
+): CompiledWhere => {
+  const refusals = validatePredicate(filter.where, context.catalog, scope.otherTables)
   if (refusals.length > 0) throw new TableQueryRefusedError(refusals)
-  return compilePredicate(where, context.catalog, {
+  return compileFilter(filter, context.catalog, {
     anchor: context.at, timeZone: scope.timeZone, otherTables: scope.otherTables, alias: ALIAS, firstParameter: 1,
   })
 }
@@ -101,7 +103,7 @@ export const updateWhere = async (
 ): Promise<FilterResult> => {
   const checked = checkValues(context.catalog, request.set, pointer('set'), 'update')
   if (!checked.ok) throw new TeamDataRefusalError(checked.refusal)
-  const where = compileWhere(context, request.where, scope)
+  const where = compileWhere(context, request, scope)
   const count = await assertCount(context, where, request.expectedCount)
   const before = await smallMatch(context, where, count)
   if (count === 0 || checked.cells.length === 0) return { changed: 0, liveDelta: 0, rowIds: [], cells: [] }
@@ -132,7 +134,7 @@ export const updateWhere = async (
 export const deleteWhere = async (
   context: WriteContext, request: Request<'deleteWhere'>, scope: FilterScope,
 ): Promise<FilterResult> => {
-  const where = compileWhere(context, request.where, scope)
+  const where = compileWhere(context, request, scope)
   const count = await assertCount(context, where, request.expectedCount)
   const before = await smallMatch(context, where, count)
   if (count === 0) return { changed: 0, liveDelta: 0, rowIds: [], cells: [] }

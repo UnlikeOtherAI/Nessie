@@ -6,6 +6,7 @@ import {
   type TableHistoryEntry,
   type TableListItem,
   type TableSummary,
+  type TableWriteRowsResult,
 } from '@nessie/schemas'
 import { parseTableActorRef, type TableAccessDecision, type TableHistoryRecord } from '@nessie/team-data'
 
@@ -85,6 +86,30 @@ export const presentHistory = async (
 ): Promise<TableHistoryEntry[]> => {
   const names = await namesFor(deps, actor, teamId, entries.map((entry) => entry.actor), [])
   return entries.map((entry) => ({ ...entry, actor: display(names, entry.actor) }))
+}
+
+/**
+ * A write's answer with who changed each refused row first named: a
+ * `version_conflict` serves the row as it is now, with its `updated_by`, and
+ * `currentBy` says who that is, so the grid's toast names them.
+ */
+export const presentWriteResult = async (
+  deps: PresentDeps, actor: AuthorizedActionContext, teamId: string, result: TableWriteRowsResult,
+): Promise<TableWriteRowsResult> => {
+  const refOf = (value: unknown): string | null => typeof value === 'string' && value.length > 0 ? value : null
+  const refs = result.outcomes.flatMap((outcome) => {
+    const ref = refOf(outcome.current?.values.updated_by)
+    return ref ? [ref] : []
+  })
+  if (refs.length === 0) return result
+  const names = await namesFor(deps, actor, teamId, refs, [])
+  return {
+    ...result,
+    outcomes: result.outcomes.map((outcome) => {
+      const ref = refOf(outcome.current?.values.updated_by)
+      return ref ? { ...outcome, currentBy: display(names, ref) } : outcome
+    }),
+  }
 }
 
 /** What the viewer may do, as the wire says it: reading is implied by being served the table at all. */

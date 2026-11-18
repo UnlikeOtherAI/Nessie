@@ -19,21 +19,12 @@ import {
   TeamDatabaseStateSchema,
 } from './limits.js'
 import { TablePredicateSchema, TableQuerySchema, TableResultColumnSchema } from './query.js'
-import { TableRowSchema } from './rows.js'
+import { TableActorDisplaySchema, TableRowSchema } from './rows.js'
 
 // The shapes `/api/tables` answers with, shared by the admin and the tools.
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "API"
 
 const InstantSchema = z.string().datetime({ offset: true })
-
-/** Who did something: `user:<id>`, `agent:<id>` or `system`, with the name resolved when read. */
-export const TableActorDisplaySchema = z.object({
-  actor: z.string().min(1).max(200),
-  kind: z.enum(['user', 'agent', 'system']),
-  id: z.string().min(1).max(200).nullable(),
-  name: z.string().max(200).nullable(),
-}).strict()
-export type TableActorDisplay = z.infer<typeof TableActorDisplaySchema>
 
 /** Who can see a table: the whole team (`null`), or one project, named for the viewer. */
 export const TableProjectRefSchema = z.object({
@@ -187,8 +178,9 @@ export const TableChangeDetailSchema = z.object({
   cells: z.array(TableCellChangeSchema).max(TABLE_FIXED_LIMITS.historyCellDetailRows * 300).optional(),
   /** The rows a call named (at most 500); a change by filter keeps `where` instead. */
   rowIds: z.array(z.string().min(1).max(200)).max(TABLE_FIXED_LIMITS.maxRowsPerWrite).optional(),
-  /** A change by filter keeps its filter. */
+  /** A change by filter keeps its filter, and the search it carried. */
   where: TablePredicateSchema.optional(),
+  search: z.string().min(1).max(200).optional(),
   columnId: z.string().uuid().optional(),
   /** The fields a table or column update changed, with their before and after. */
   fields: z.record(z.string().max(64), z.object({ before: z.unknown(), after: z.unknown() }).strict()).optional(),
