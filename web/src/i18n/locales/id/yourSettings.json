@@ -1,0 +1,115 @@
+{
+  "intro": "Pengaturan Anda berisi hal yang hanya milik Anda: cara Anda tampil, apa yang dilihat tim dari kalender Anda, akun yang Anda hubungkan, dan kunci yang Anda simpan. Tidak ada orang lain yang dapat mengubahnya untuk Anda.",
+  "sections": {
+    "where": {
+      "title": "Di mana menemukannya",
+      "text": [
+        "Buka menu akun → <strong>Pengaturan Anda</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — cara Anda tampil.",
+        "<strong>Akun terhubung</strong> → <strong>Email</strong> — akun email dan kalender Anda, serta apa yang dilihat tim dari kalender Anda.",
+        "<strong>Notifikasi</strong> — apa yang sampai ke lonceng dan perangkat Anda.",
+        "<strong>Keamanan</strong> → <strong>Kunci akses</strong> — kunci dan login yang disimpan untuk integrasi."
+      ]
+    },
+    "appear": {
+      "title": "Cara Anda tampil",
+      "text": [
+        "Di <strong>Profil</strong> → <strong>Cara Anda tampil</strong>, pilih dua hal untuk organisasi ini:"
+      ],
+      "items": [
+        "<strong>Warna Anda</strong> — mewakili Anda di mana pun tim ditampilkan berdampingan, misalnya di kalender tim. Tersimpan saat Anda menekannya.",
+        "<strong>Panggilan dari agen</strong> — nama atau sapaan, misalnya Tom atau Ibu Carter, dalam satu baris hingga 60 karakter. Tekan <strong>Simpan</strong>. Setiap agen yang bekerja untuk Anda memakainya."
+      ]
+    },
+    "calendar": {
+      "title": "Yang dilihat tim dari kalender Anda",
+      "text": [
+        "Di <strong>Akun terhubung</strong> → <strong>Email</strong>, <strong>Yang dilihat tim dari kalender Anda</strong> menentukan seberapa banyak kalender terhubung Anda yang dapat dilihat rekan tim. Tersimpan saat Anda menekannya dan berlaku untuk setiap tim di organisasi."
+      ],
+      "items": [
+        "<strong>Semuanya</strong> — judul, waktu, dan tempat setiap acara. Acara yang Anda tandai pribadi hanya tampil sebagai sibuk.",
+        "<strong>Hanya sibuk</strong> — kapan Anda sibuk, tanpa keterangan apa pun. Semua orang mulai dari sini.",
+        "<strong>Tidak ada</strong> — tidak ada apa pun dari kalender Anda."
+      ],
+      "after": [
+        "Anda selalu melihat kalender Anda sendiri secara utuh. Tidak ada orang lain yang dapat memperluasnya untuk Anda, termasuk pemilik atau admin."
+      ]
+    },
+    "microsoft": {
+      "title": "Hubungkan kalender Microsoft",
+      "text": [
+        "Kalender Anda bisa dari Google atau Microsoft. Kalender Google dihubungkan di <strong>Kalender & Meet</strong>. Untuk Microsoft:"
+      ],
+      "steps": [
+        "Di <strong>Email</strong>, tekan <strong>Hubungkan kotak surat</strong>, pilih <strong>Microsoft</strong>, lalu masuk. Akun terhubung untuk email.",
+        "Di bawah <strong>Yang dilihat tim dari kalender Anda</strong>, tekan <strong>Izinkan kalender</strong> di samping akun dan setujui di Microsoft.",
+        "Agar agen juga dapat mengubah entri, tekan <strong>Izinkan perubahan</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Yang dibaca agen dengan akses kalender",
+      "text": [
+        "Agen yang boleh membaca kalender membaca kalender Anda sendiri dan minggu tim. Ia tidak pernah melihat lebih dari yang akan dilihat orang yang ia layani."
+      ],
+      "items": [
+        "Ia melihat kalender rekan tim hanya sebagaimana masing-masing memilih di bawah <strong>Yang dilihat tim dari kalender Anda</strong>.",
+        "Saat ia menjawab di percakapan bersama, apa yang ia baca dari kalender hanya sampai kepada orang yang dapat melihatnya sendiri.",
+        "Ia hanya mengubah entri di kalender orang yang meminta, dan hanya jika ia boleh mengubah entri kalender.",
+        "Asisten pribadi Anda dapat membaca kalender. Untuk agen lain, pemilik atau admin organisasi yang mengaktifkannya."
+      ]
+    },
+    "health": {
+      "title": "Saat akun terhubung berhenti berfungsi",
+      "text": [
+        "Saat akun Google atau Microsoft Anda, atau kotak surat yang Anda hubungkan dengan kata sandinya, berhenti berfungsi, Anda mendapat satu entri di lonceng. Tidak ada orang lain yang diberi tahu. Entri itu menyebutkan apa yang harus dilakukan:"
+      ],
+      "items": [
+        "<strong>Masuk lagi</strong> — penyedia menolak login yang tersimpan, atau kotak surat menolak kata sandinya. Hubungkan akun lagi; untuk kotak surat, dengan kata sandi saat ini.",
+        "<strong>Izinkan kalender lagi</strong> — akun masih bisa masuk, tetapi penyedia tidak lagi mengizinkan Nessie membaca kalendernya. Tekan <strong>Izinkan kalender</strong> di sampingnya."
+      ],
+      "after": [
+        "Entri membuka <strong>Akun terhubung</strong> → <strong>Email</strong>, tempat Anda memperbaikinya. Entri hilang setelah akun berfungsi lagi. Penyedia yang lambat atau sebentar tidak tersedia bukan kegagalan dan tidak mengirim apa pun."
+      ]
+    },
+    "keys": {
+      "title": "Kunci akses",
+      "text": [
+        "<strong>Keamanan</strong> → <strong>Kunci akses</strong> menampilkan kunci dan login yang disimpan untuk integrasi: milik Anda, serta milik organisasi, tim tempat Anda bekerja, dan proyek-proyeknya. Nilainya tetap di brankas."
+      ]
+    },
+    "showKey": {
+      "title": "Tampilkan atau salin kunci",
+      "text": [
+        "Anda dapat menampilkan atau menyalin nilai kunci yang boleh Anda ubah: kunci Anda sendiri, semua kunci di halaman jika Anda pemilik atau admin organisasi, dan kunci proyek jika proyek itu dilindungi (hanya anggotanya yang dapat membukanya) dan Anda salah satu anggotanya."
+      ],
+      "steps": [
+        "Tekan <strong>Tampilkan</strong> atau <strong>Salin</strong> di baris kunci.",
+        "Saat <strong>Masuk lagi</strong> terbuka, buktikan bahwa ini Anda. Dengan akun Nessie, masukkan kode yang dikirim Nessie lewat email dan, jika memakainya, kode dari aplikasi autentikator. Di Nessie yang dihosting organisasi Anda tanpa layanan masuk, masukkan kata sandi Anda.",
+        "Nilainya tampil. Nilai tersembunyi lagi setelah 30 detik, atau begitu Anda meninggalkan jendela."
+      ],
+      "after": [
+        "Setelah masuk lagi, Anda dapat menampilkan nilai di browser itu selama lima menit tanpa ditanya lagi. Salin tidak mengosongkan papan klip sesudahnya. Anda dapat menampilkan 30 nilai dalam sepuluh menit. Setiap Tampilkan dan Salin dicatat di log audit. Anggota dalam pengawasan tidak dapat melihat nilai."
+      ]
+    },
+    "editKey": {
+      "title": "Edit kunci",
+      "steps": [
+        "Tekan <strong>Edit</strong> pada kunci yang boleh Anda ubah.",
+        "Ubah namanya, <strong>Deskripsi</strong>, <strong>Nama pengguna</strong>, <strong>Alamat web</strong>, atau <strong>Catatan</strong>. Untuk mengganti nilai, ketik di <strong>Nilai baru</strong>; jika dibiarkan kosong, nilai tetap seperti semula.",
+        "Tekan <strong>Simpan perubahan</strong>."
+      ],
+      "after": [
+        "Integrasi mencari kunci berdasarkan namanya. Mengganti nama kunci mengubah nama itu, jadi perbarui semua yang memakai nama lama."
+      ]
+    },
+    "good": {
+      "title": "Perlu diketahui",
+      "items": [
+        "Warna Anda, panggilan dari agen, dan apa yang dilihat tim dari kalender Anda berlaku dalam satu organisasi. Di organisasi lain, Anda memilih lagi.",
+        "Akun Google atau Microsoft milik tim tempat Anda menghubungkannya."
+      ]
+    }
+  }
+}

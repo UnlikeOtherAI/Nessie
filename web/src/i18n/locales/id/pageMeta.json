@@ -231,6 +231,11 @@
       "navLabel": "Orang",
       "title": "Orang di tim Anda",
       "summary": "Lihat siapa saja di tim Anda, undang orang baru, dan kelola semua orang di organisasi."
+    },
+    "yourSettings": {
+      "navLabel": "Pengaturan Anda",
+      "title": "Pengaturan Anda",
+      "summary": "Pilih cara Anda tampil dan apa yang dilihat tim dari kalender Anda, serta urus akun terhubung dan kunci akses Anda."
     }
   }
 }
