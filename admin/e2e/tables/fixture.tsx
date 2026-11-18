@@ -74,7 +74,8 @@ import '../../src/providers/notifications.css'
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
  *                          screen is drawn (a dialog: "New table", "Table settings"…)
- *   theme=<id>             a built-in theme; the product default when absent
+ *   theme=<id>             a built-in theme; else the journey's TABLES_THEME (window.__tablesFixtureTheme),
+ *                          else the product default
  */
 
 const params = new URLSearchParams(window.location.search)
@@ -203,7 +204,8 @@ const client = createApiClient({ baseUrl: '', token: 'tables-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Tables fixture root is missing.')
-document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'
+const journeyTheme = (window as { __tablesFixtureTheme?: string }).__tablesFixtureTheme
+document.documentElement.dataset.theme = params.get('theme') ?? journeyTheme ?? 'nessie'
 void initializeLocalization().then(() => {
   createRoot(root).render(
     <QueryClientProvider client={queries}>

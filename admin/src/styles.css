@@ -39,6 +39,40 @@
     linear-gradient(to bottom, var(--team-diagram-grid) 1px, transparent 1px);
   background-size: 15px 15px;
 }
+/* A Tables sheet (docs/standards/team-tables.md → "The sheet"): a white sheet
+   ruled with thin grey gridlines, a light grey header row and row-number
+   column, in every theme — as a spreadsheet's sheet stays white under a dark
+   office theme while the window around it goes dark. The element also carries
+   `data-theme="daylight"`, as the Documents workbook does, so a pill, a link, a
+   checkbox or a cell editor on the sheet reads on white; menus, popovers and
+   dialogs open in a portal and keep the selected theme. These name the parts
+   only a sheet draws; `var(--accent)` resolves inside that Daylight scope. */
+.table-sheet {
+  color-scheme: light;
+  --sheet-bg: #ffffff;
+  --sheet-ink: #1d2126;
+  --sheet-ink-muted: #6a7079;
+  --sheet-gridline: #e2e4e8;
+  --sheet-header-bg: #f3f4f6;
+  --sheet-header-hover: #e8eaee;
+  --sheet-header-ink: #3b4049;
+  --sheet-header-edge: #cfd3d9;
+  --sheet-header-active: #dde6f7;
+  --sheet-header-active-ink: #1e3f8a;
+  --sheet-cursor: var(--accent);
+  --sheet-range: color-mix(in srgb, var(--accent) 10%, transparent);
+  --sheet-checked: color-mix(in srgb, var(--accent) 6%, #ffffff);
+  --sheet-row-hover: #f7f8fa;
+  --sheet-flash: #fdf1c4;
+  --sheet-editor-shadow: rgba(15, 23, 42, 0.18);
+  background-color: var(--sheet-bg);
+  color: var(--sheet-ink);
+}
+.table-sheet-frame {
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-md);
+  box-shadow: 0 1px 2px var(--scrim-weak);
+}
 .team-diagram-controls {
   position: absolute; top: 0.625rem; right: 0.625rem; z-index: 1;
   display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end;

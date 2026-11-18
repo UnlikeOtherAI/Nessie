@@ -19,7 +19,8 @@ type CellEditorProps = {
   label: string
 }
 
-const FIELD = 'h-full w-full min-w-0 border-0 bg-[color:var(--panel)] px-2 text-sm text-[color:var(--tx)] outline-none'
+const FIELD = 'h-full w-full min-w-0 border-0 bg-[color:var(--sheet-bg)] px-2 text-[13px] text-[color:var(--sheet-ink)]'
+  + ' outline-none'
 
 /**
  * The editor a cell opens: a text field, a long-text box, a number field, a
@@ -98,14 +99,15 @@ export const CellEditor = ({ column, error, initialText, label, onCancel, onComm
   return (
     <div className={`absolute left-0 top-0 flex w-full min-w-48 flex-col ${tall ? '' : 'h-full'}`}
       data-testid="cell-editor" onClick={(event) => event.stopPropagation()} style={{ zIndex: GRID_LAYERS.editing }}>
-      <div className={`flex w-full ${tall ? '' : 'h-full'} rounded-[var(--radius-sm)] border-2
-        ${error ? 'border-[color:var(--danger)]' : 'border-[color:var(--accent)]'} bg-[color:var(--panel)]
-        shadow-[0_8px_24px_var(--scrim)]`}>
+      <div className={`flex w-full ${tall ? '' : 'h-full'} overflow-hidden border-2
+        ${error ? 'border-[color:var(--danger)]' : 'border-[color:var(--sheet-cursor)]'} bg-[color:var(--sheet-bg)]
+        shadow-[0_6px_20px_var(--sheet-editor-shadow)]`}>
         {control}
       </div>
       {error ? (
-        <p className="mt-1 rounded-[var(--radius-sm)] bg-[color:var(--panel)] px-2 py-1 text-xs
-          text-[color:var(--danger-text)] shadow-[0_8px_24px_var(--scrim)]" id={describedBy} role="alert">
+        <p className="mt-1 rounded-[var(--radius-sm)] border border-[color:var(--danger-border)]
+          bg-[color:var(--sheet-bg)] px-2 py-1 text-xs font-medium text-[color:var(--danger-text)]
+          shadow-[0_6px_20px_var(--sheet-editor-shadow)]" id={describedBy} role="alert">
           {error}
         </p>
       ) : null}

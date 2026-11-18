@@ -294,6 +294,16 @@ const listJourneys = async (page) => {
 
 const admin = await startAdmin({ reuseExisting: true })
 const browser = await launchBrowser()
+// TABLES_THEME=midnight takes every picture in that theme: each context the journeys open draws it.
+const THEME = process.env.TABLES_THEME
+if (THEME) {
+  const newContext = browser.newContext.bind(browser)
+  browser.newContext = async (options) => {
+    const context = await newContext(options)
+    await context.addInitScript((theme) => { window.__tablesFixtureTheme = theme }, THEME)
+    return context
+  }
+}
 // Dialogs, sheets and toasts are drawn in a portal outside `main`, so the whole page is read.
 const see = (page, text) => page.locator('body').getByText(text, { exact: false }).locator('visible=true').first()
   .waitFor({ timeout: 60_000 })

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { TableRow } from '@nessie/schemas'
 import { useViewport } from '../../../../hooks/useViewport'
 import { useToasts } from '../../../../providers/ToastProvider'
+import { Icon } from '../../../primitives/icons'
 import { tableRefusalMessage, useReorderColumns, useUpdateColumn } from '../api'
 import type { TableGridSlotProps } from '../page/slot-props'
 import { isTableFull } from '../page-state'
@@ -142,14 +143,15 @@ export const TableGrid = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="table-grid">
       <GridFullLine detail={detail} />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--surface-radius)] border
-        border-[color:var(--sep)] bg-[color:var(--panel)]">
+      <div className="table-sheet-frame flex min-h-0 flex-1 flex-col overflow-hidden bg-[color:var(--panel)]">
         <div aria-label={t('grid.label', { name: detail.table.name })} aria-multiselectable aria-rowcount={total ?? -1}
-          className="relative isolate min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2
-            focus-visible:ring-[color:var(--accent)]"
+          className="table-sheet relative isolate min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2
+            focus-visible:ring-inset focus-visible:ring-[color:var(--sheet-cursor)]"
+          data-theme="daylight"
           onCopy={controller.onCopy} onKeyDown={controller.onKeyDown} onPaste={controller.onPaste} ref={scrollRef}
           role="grid" tabIndex={0}>
-          <GridHeader allSelected={allSelected} canEdit={canEdit} columns={columns}
+          <GridHeader activeCol={controller.range?.anchor.col ?? null} allSelected={allSelected} canEdit={canEdit}
+            columns={columns}
             onAddColumn={() => setDialog({ kind: 'add' })} onMenu={(column, anchor) => setMenu({ column, anchor })}
             onRename={(column, name) => rename.mutate({ columnId: column.id, update: { name } }, {
               onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) })}
@@ -187,13 +189,15 @@ export const TableGrid = ({
             </div>
           ) : null}
           {canEdit && !data.loading && !data.error && !empty ? (
-            <button className="flex w-max min-w-full items-center border-b border-[color:var(--sep)] text-left text-sm
-              text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] disabled:cursor-default
-              disabled:opacity-60 disabled:hover:bg-transparent" data-testid="grid-add-line"
+            <button className="group/add flex w-max min-w-full items-center border-b border-[color:var(--sheet-gridline)]
+              text-left text-[13px] text-[color:var(--sheet-ink-muted)] hover:bg-[color:var(--sheet-row-hover)]
+              hover:text-[color:var(--sheet-ink)] disabled:cursor-default disabled:opacity-60
+              disabled:hover:bg-transparent" data-testid="grid-add-line"
               disabled={isTableFull(detail)} onClick={() => void addRow()} style={{ height: ROW }} type="button">
-              <span className="flex h-full shrink-0 items-center justify-center bg-[color:var(--panel)]"
-                style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}>+</span>
-              <span className="px-2" style={stickyStyle(GUTTER_WIDTH, 'body')}>
+              <span className="flex h-full shrink-0 items-center justify-center border-r
+                border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-header-bg)]"
+                style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}><Icon name="plus" size="xs" /></span>
+              <span className="px-2.5" style={stickyStyle(GUTTER_WIDTH, 'body')}>
                 {data.loadingMore ? t('grid.loadingMore') : t('grid.addRow')}
               </span>
             </button>

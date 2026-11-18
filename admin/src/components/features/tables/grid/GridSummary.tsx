@@ -63,16 +63,17 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="grid-summary">
       <SummaryLine onShowRows={() => state.setSummary(null)} truncated={Boolean(result?.truncated)} />
-      <div className="min-h-0 flex-1 overflow-auto rounded-[var(--surface-radius)] border border-[color:var(--sep)]
-        bg-[color:var(--panel)]">
+      <div className="table-sheet table-sheet-frame min-h-0 flex-1 overflow-auto" data-theme="daylight">
         {summary.isError && !result ? (
           <GridLoadFailed error={summary.error} narrowed={state.narrowed} onRetry={() => void summary.refetch()} />
         ) : (
           <table className="w-full border-collapse text-sm">
-            <thead className="sticky top-0 bg-[color:var(--panel)]">
+            <thead className="sticky top-0 bg-[color:var(--sheet-header-bg)]">
               <tr>
                 {(result?.columns ?? []).map((output) => (
-                  <th className={`border-b border-[color:var(--sep)] px-3 py-2 font-medium text-[color:var(--tx)]
+                  <th className={`h-[34px] border-b border-r border-b-[color:var(--sheet-header-edge)]
+                    border-r-[color:var(--sheet-gridline)] px-2.5 text-[13px] font-semibold
+                    text-[color:var(--sheet-header-ink)]
                     ${output.source === 'metric' ? 'text-right' : 'text-left'}`} key={output.key} scope="col">
                     {heading(output)}
                   </th>
@@ -81,19 +82,20 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
             </thead>
             <tbody>
               {result ? result.groups.map((group, index) => (
-                <tr className="cursor-pointer hover:bg-[color:var(--overlay-weak)]" key={index}
+                <tr className="cursor-pointer hover:bg-[color:var(--sheet-row-hover)]" key={index}
                   onClick={() => openGroup(group)}
                   onKeyDown={(event) => { if (event.key === 'Enter') openGroup(group) }}
                   tabIndex={0} title={t('summary.openGroup')}>
                   {result.columns.map((output) => (
-                    <td className={`h-11 border-b border-[color:var(--sep)] px-3 text-[color:var(--tx)]
+                    <td className={`h-8 border-b border-r border-[color:var(--sheet-gridline)] px-2.5 text-[13px]
+                      text-[color:var(--sheet-ink)]
                       ${output.source === 'metric' ? 'text-right tabular-nums' : ''}`} key={output.key}>
                       {summaryText(output, group[output.key], columns, locale, yesNo)}
                     </td>
                   ))}
                 </tr>
               )) : Array.from({ length: 8 }, (_, index) => (
-                <tr key={index}><td className="h-11 border-b border-[color:var(--sep)] px-3">
+                <tr key={index}><td className="h-8 border-b border-[color:var(--sheet-gridline)] px-2.5">
                   <SkeletonBlock as="span" className="block h-3 w-2/5" />
                 </td></tr>
               ))}

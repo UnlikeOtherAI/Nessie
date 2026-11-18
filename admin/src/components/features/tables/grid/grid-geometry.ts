@@ -4,11 +4,11 @@ import type { CSSProperties } from 'react'
 // so these layers order its sticky parts among themselves and nothing else.
 
 /** The row-number gutter on the left. */
-export const GUTTER_WIDTH = 64
-export const HEADER_HEIGHT = 40
-/** A row: 36 px under a mouse, 44 px under a finger. */
-export const rowHeight = (coarsePointer: boolean): number => coarsePointer ? 44 : 36
-export const FOOTER_HEIGHT = 40
+export const GUTTER_WIDTH = 56
+export const HEADER_HEIGHT = 34
+/** A row: 32 px under a mouse, as a spreadsheet's are; 44 px under a finger. */
+export const rowHeight = (coarsePointer: boolean): number => coarsePointer ? 44 : 32
+export const FOOTER_HEIGHT = 34
 /** Rows drawn beyond what is on screen, so a fast scroll is not blank. */
 export const OVERSCAN_ROWS = 10
 /** A further page is read when the last row drawn is this close to the end of what is loaded. */
