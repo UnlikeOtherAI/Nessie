@@ -151,7 +151,7 @@ export const startImport = async (
   const record = {
     id: randomUUID(), tableId: target.tableId, state: 'queued' as const,
     source: { ...input.source.reference, sheet: scan.sheet },
-    mapping: { columns: target.columns, failure: null },
+    mapping: { columns: target.columns }, failure: null,
     rowsTotal: scan.rowCount, rowsDone: 0, rowsSkipped: 0, skipped: [],
     createdBy: tableActorRef(viewer.actor), createdAt: at,
   }
