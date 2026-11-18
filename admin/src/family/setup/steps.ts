@@ -3,6 +3,7 @@ import type { FirstRunProgress, FirstRunStepState, MeResponse, NessieRecruitKey 
 import type { FamilyHelpTopic } from '../../lib/family-sign-up'
 import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 import { familyViewer } from '../../navigation/family-sections'
+import { accessStartsAllowed } from '../helpers/helper-access'
 
 /**
  * The family's first run, one screen per step
@@ -120,17 +121,11 @@ export const suggestedHelpers = (help: readonly FamilyHelpTopic[] | null): Sugge
     ? [...SUGGESTED_WITHOUT_ANSWERS]
     : [...new Set(help.flatMap((topic) => SUGGESTED_BY_TOPIC[topic]))]
 
-/**
- * What each access switch on a suggested helper starts as: on for everything
- * the parent may allow, except using the web, which starts off. Whether a
- * helper with the web may press a shop's own order button is a decision still
- * open (docs/plans/2026-11-17-family-teams/build.md → "Needs a person's
- * decision"); until it is made, a parent allows it later, on the helper's card.
- */
+/** What each access switch on a suggested helper starts as (`accessStartsAllowed`, the shelf's own rule). */
 export const initialAccessChoice = (
   offers: readonly { access: string; canGrant: boolean }[],
 ): Record<string, boolean> =>
-  Object.fromEntries(offers.map((offer) => [offer.access, offer.canGrant && offer.access !== 'browser']))
+  Object.fromEntries(offers.map((offer) => [offer.access, accessStartsAllowed(offer)]))
 
 /**
  * What Add grants: exactly the access the parent may allow and left switched

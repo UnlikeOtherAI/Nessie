@@ -94,6 +94,7 @@
     "title": "Přidat pomocníka {{name}}?",
     "willBeAble": "Pomocník {{name}} bude moct:",
     "parentLater": "Rodič to může povolit později.",
+    "offToStart": "Zpočátku vypnuto. Zapnete to později na kartě pomocníka.",
     "addWithoutRest": "Pomocníka {{name}} můžete přidat hned. Zbytek může rodič povolit na jeho kartě.",
     "confirm": "Přidat pomocníka {{name}}",
     "cancel": "Teď ne",

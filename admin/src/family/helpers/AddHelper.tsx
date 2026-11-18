@@ -8,7 +8,7 @@ import { useHireNessieRecruit, useNessieRecruits } from '../../facades/recruits/
 import { useToasts } from '../../providers/ToastProvider'
 import { FamilyButton, FamilyEmptyState, HelperPortrait } from '../shell'
 import { HelperCard } from './HelperCard'
-import { helperAccessLabel } from './helper-access'
+import { accessStartsAllowed, helperAccessLabel } from './helper-access'
 import { helperAudienceLabel, helperCopy, helperPortraitOf, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
 
 type Offer = { key: FamilyRecruitKey; name: string; recruit: NessieRecruitSummary }
@@ -50,8 +50,8 @@ export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () =>
   const add = ({ key, name, recruit }: Offer) => {
     setError(null)
     setAdding(key)
-    // What the list showed this person may allow, and nothing else.
-    const access = recruit.access.flatMap((offer) => (offer.canGrant ? [offer.access] : []))
+    // What the list showed as allowed from the start, and nothing else.
+    const access = recruit.access.flatMap((offer) => (accessStartsAllowed(offer) ? [offer.access] : []))
     hire.mutate({ access, key }, {
       onError: (cause) => {
         const code = cause instanceof ApiClientError ? cause.code : undefined
@@ -113,11 +113,14 @@ export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () =>
             <ul className="family-helper-access-list">
               {confirming.recruit.access.map((offer) => (
                 <li className="family-helper-access-row" data-access={offer.access}
-                  data-can-grant={String(offer.canGrant)} key={offer.access}>
+                  data-can-grant={String(offer.canGrant)} data-starts-allowed={String(accessStartsAllowed(offer))}
+                  key={offer.access}>
                   <span className="family-helper-access-words">
                     <span>{helperAccessLabel(offer.access, t)}</span>
                     {offer.canGrant ? null
                       : <span className="family-helper-access-state">{t('access.parentLater')}</span>}
+                    {offer.canGrant && !accessStartsAllowed(offer)
+                      ? <span className="family-helper-access-state">{t('access.offToStart')}</span> : null}
                   </span>
                 </li>
               ))}

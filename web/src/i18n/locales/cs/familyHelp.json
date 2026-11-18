@@ -63,7 +63,7 @@
       ],
       "after": [
         "Pomocníka může přidat kterýkoli dospělý. Některé věci ale smí povolit jen rodič, a když pomocníka přidá dospělý, který rodičem není, přidá se bez nich. Na kartě každého pomocníka je vidět, co smí dělat, třeba <strong>Co smí pomocník Basil dělat</strong>, a rodič tam může každou věc zapnout nebo vypnout.",
-        "Pomocníci, které vyberete v Prvních krocích, mají používání webu zpočátku vypnuté. Rodič ho může později zapnout na kartě pomocníka.",
+        "Každý pomocník, kterého přidáte, má používání webu zpočátku vypnuté. Rodič ho může později zapnout na kartě pomocníka.",
         "Přejmenovat nebo odebrat pomocníka mohou jen rodiče. Děti pomocníky přidávat nemohou."
       ]
     },
