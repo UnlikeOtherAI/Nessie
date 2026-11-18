@@ -100,6 +100,15 @@ any agent is renamed; the key still identifies it.
   are shared and team-visible like the recruit, owned by the hirer, each on
   the level and tools its template names. The shelf says how many come with
   it, and the answer carries `subAgentCount`.
+- **A hire brings what its template carries.** Each agent's settings, tools
+  as they were switched, documents and checklists, and its picture in the
+  team's portrait style. When the template has an `INSTALL.md` or an
+  `IMPORT.md`, both are written into the recruit's Documents, the answer
+  carries `afterImport: true`, and the shelf opens the person's direct
+  conversation with the recruit and sends the first message as theirs, so the
+  recruit goes through both with them
+  ([agent templates](agent-templates.md#the-two-notes)). A hire never creates
+  a schedule, connects an app or grants a tool.
 - **Documents on every hire.** A new hire's instruction documents are written
   as part of the hire. For the team's existing recruit the core provisioning
   still runs, and is idempotent: a complete core is left alone, so an agent
