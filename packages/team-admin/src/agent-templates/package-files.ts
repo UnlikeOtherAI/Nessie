@@ -49,7 +49,7 @@ const SKILL_MANIFEST = 'skill.json'
 /** A file of the ZIP that is a skill's: read by the skills' own reader, never as part of the package. */
 export const isSkillFile = (path: string): boolean => SKILL_FILE.test(path)
 
-/** A file in an agent's picture folder, whatever it is called: only `parsePortraitPath` says whether it is a picture. */
+/** A file in an agent's picture folder, whatever it is called. Whether it is a picture is `parsePortraitPath`'s. */
 export const isInPortraitFolder = (path: string): boolean => /^agents\/[^/]+\/portrait\//u.test(path)
 
 /** The agent, the style and the type a picture's path names; null when the path is not a picture's. */

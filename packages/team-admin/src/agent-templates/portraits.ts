@@ -160,7 +160,11 @@ export const readTemplatePortraits = async (
 }
 
 /** Every picture a template holds, for the page that reviews it. */
-export const listTemplatePortraits = async (db: Db, key: string, templateId: string): Promise<AgentTemplatePortrait[]> =>
+export const listTemplatePortraits = async (
+  db: Db,
+  key: string,
+  templateId: string,
+): Promise<AgentTemplatePortrait[]> =>
   (await db.agentTemplatePortrait.findMany({
     orderBy: [{ memberId: 'asc' }, { style: 'asc' }],
     select: { backgroundColor: true, id: true, memberId: true, origin: true, style: true },
@@ -233,7 +237,9 @@ export const missingTemplatePortraitTargets = async (
   templateId: string,
   pkg: AgentPackage,
 ): Promise<AgentPortraitDrawJobPayload['target'][]> => {
-  const rows = await db.agentTemplatePortrait.findMany({ select: { memberId: true, style: true }, where: { templateId } })
+  const rows = await db.agentTemplatePortrait.findMany({
+    select: { memberId: true, style: true }, where: { templateId },
+  })
   const have = new Set(rows.map((row) => `${row.memberId}:${row.style}`))
   return pkg.agents.flatMap((agent) => AgentAvatarPresetSchema.options.flatMap((preset) => {
     if (have.has(`${agent.id}:${preset}`)) return []
