@@ -33,7 +33,7 @@ test('the researcher keeps web search and page reading and nothing outside its j
   assert.equal(policy['web_search'], undefined)
   assert.equal(policy['web_fetch'], undefined)
   // A researcher hands nothing on and changes nothing.
-  for (const id of ['spawn_subtask', 'agent_specialist_delegate', 'agent_specialist_hire', 'send_message']) {
+  for (const id of ['spawn_subtask', 'delegate', 'agent_specialist_delegate', 'agent_specialist_hire']) {
     assert.equal(policy[id], false, `${id} is switched off`)
   }
   const explicit = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresExplicitGrant).map((tool) => tool.id)

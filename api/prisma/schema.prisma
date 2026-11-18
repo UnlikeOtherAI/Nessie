@@ -13762,6 +13762,11 @@ enum AgentAccessScope {
   coding_sessions_read
   /// Direct admitted coding work; does not grant unrestricted history reads.
   coding_sessions_execute
+  /// See the agents the person can see and the sub-agents each hands work to.
+  agents_read
+  /// Create and change agents and their sub-agents. Never granted unless the
+  /// person ticks it (docs/standards/paired-agents.md).
+  agents_write
 }
 
 enum AgentAuthorizationStatus {
