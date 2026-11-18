@@ -28,6 +28,12 @@ export const isClientCredentialsConfig = (authConfig: unknown): boolean => {
   return parsed.success && parsed.data.grant === 'client_credentials'
 }
 
+/**
+ * A token request's transport, as a seam: production uses the pinned MCP fetch
+ * (`mcpSafeFetch`, or the vault's pinned fetch on renewal); tests a stand-in.
+ */
+export type TokenRequest = (url: string, init: RequestInit) => Promise<Response>
+
 export type ClientCredentialsToken = { accessToken: string; expiresIn?: number; tokenType?: string }
 
 /**
@@ -40,7 +46,7 @@ export const requestClientCredentialsToken = async (input: {
   clientId: string
   clientSecret: string
   scope?: string
-  fetchImpl?: typeof fetch
+  fetchImpl?: TokenRequest
   urlSafety?: McpUrlSafetyOptions
 }): Promise<ClientCredentialsToken> => {
   const body = new URLSearchParams({ grant_type: 'client_credentials' })
@@ -97,7 +103,7 @@ export const connectWithClientCredentials = async (input: {
   connectionFields?: unknown
   secretStore?: SecretStore
   secretResolver?: SecretResolver
-  fetchImpl?: typeof fetch
+  fetchImpl?: TokenRequest
   urlSafety?: McpUrlSafetyOptions
 }): Promise<boolean> => {
   const parsed = McpOAuth2AuthConfigSchema.safeParse(input.catalogEntry.authConfig)
