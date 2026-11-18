@@ -7,22 +7,13 @@ import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
-import { readPdfContent } from './attachment-pdf.js'
-import { extractOfficeText } from '../../documents/office-text.js'
 import { readDocumentBytes } from '../../documents/source.js'
-import { toolDocumentOcr } from './document-ocr.js'
+import { isTextLikeMime, readDocumentBytesAsText } from './document-bytes-text.js'
 import { parseAttachmentTextRange, readAttachmentText, type AttachmentTextRange } from './attachment-text.js'
 import { admitAttachmentRead } from './attachment-read-access.js'
 import { recordMessageChannelRead } from './message-search-basis.js'
 import { clampLimit, formatSection } from './tool-output.js'
 import { readPreparedDocument, requestsDocumentSections } from './document-sections.js'
-
-const isTextLikeMime = (mime: string): boolean =>
-  mime.startsWith('text/') ||
-  mime === 'application/json' ||
-  mime === 'application/xml' ||
-  mime.endsWith('+json') ||
-  mime.endsWith('+xml')
 
 export const runAttachmentUploadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -235,15 +226,11 @@ export const runAttachmentReadTool = async (
   if (!opened) {
     return answer(['content=(stored bytes missing)'])
   }
-  if (isPdf) {
-    const bytes = await readDocumentBytes(opened.stream)
-    return answer(await readPdfContent(bytes, toolDocumentOcr(context)), bytes.byteLength)
-  }
   if (isDocument) {
     const bytes = await readDocumentBytes(opened.stream)
-    const extracted = await extractOfficeText(bytes, attachment.filename, attachment.mime)
-    const text = await readAttachmentText(Readable.from([extracted]), textRange)
-    return answer(text.lines, bytes.byteLength)
+    return answer(await readDocumentBytesAsText(context, {
+      bytes, filename: attachment.filename, mime: attachment.mime,
+    }, textRange), bytes.byteLength)
   }
   const text = await readAttachmentText(opened.stream, textRange)
   return answer(text.lines, text.downloadedBytes)

@@ -1,0 +1,30 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000107",
+  "slug": "onedrive",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-onedrive",
+    "displayName": "OneDrive",
+    "vendor": "Microsoft",
+    "integration": "microsoft-365",
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents search your OneDrive and read its documents, PDFs and spreadsheets.",
+    "longDescription": "Sign in with Microsoft on the Microsoft 365 page and allow reading your OneDrive files. The agents you talk to can search your OneDrive, list its folders and read a file as text. Nothing is copied into Nessie, and nothing in your OneDrive is changed.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://onedrive.live.com",
+    "primaryCategory": "productivity",
+    "secondaryCategories": [],
+    "tags": [
+      "files",
+      "documents",
+      "cloud storage",
+      "microsoft 365"
+    ],
+    "aliases": [
+      "onedrive",
+      "one drive",
+      "microsoft files",
+      "office 365",
+      "microsoft 365"
+    ]
+  }
+}

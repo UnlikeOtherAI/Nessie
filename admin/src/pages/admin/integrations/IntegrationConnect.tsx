@@ -12,6 +12,7 @@ import { useCommsProviders, useStartCommsConnection } from '../../../facades/con
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { LocalOllamaSection } from '../../../components/features/local-inference/LocalOllamaSection'
 import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
+import { MicrosoftIntegration } from './MicrosoftIntegration'
 
 /**
  * How each integration connects, on its page: the existing flow for that
@@ -20,15 +21,16 @@ import { GoogleWorkspaceIntegration } from './GoogleWorkspaceIntegration'
  * AI section Connected accounts already has, and memory's connection check.
  */
 
-const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
+const SlackSignIn = () => {
   const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
   const start = useStartCommsConnection()
   const [error, setError] = useState<string | null>(null)
-  const name = provider === 'slack' ? 'Slack' : 'Microsoft'
+  const provider = 'slack'
+  const name = 'Slack'
   const available = providers.data?.providers.some((entry) => entry.provider === provider && entry.available) ?? false
   return (
-    <Section title={t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}>
+    <Section title={t('integrations.connectSlack')}>
       {providers.isSuccess && !available ? (
         <p className="text-sm text-[color:var(--tx2)]">
           {t('integrations.notConfigured', { service: name })}
@@ -47,7 +49,7 @@ const CommsSignIn = ({ provider }: { provider: 'microsoft' | 'slack' }) => {
             }}
             type="button"
           >
-            {t(provider === 'slack' ? 'integrations.connectSlack' : 'integrations.signInMicrosoft')}
+            {t('integrations.connectSlack')}
           </button>
         </div>
       )}
@@ -109,9 +111,9 @@ export const IntegrationConnect = ({
     case 'google-workspace':
       return <GoogleWorkspaceIntegration />
     case 'microsoft-365':
-      return <CommsSignIn provider="microsoft" />
+      return <MicrosoftIntegration accounts={accounts} />
     case 'slack':
-      return <CommsSignIn provider="slack" />
+      return <SlackSignIn />
     case 'jira':
     case 'linear':
     case 'github':

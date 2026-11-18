@@ -82,6 +82,11 @@
       "title": "MCP ir prijungti įrankiai",
       "summary": "Prijunkite Nessie prie MCP serverių ir susiekite išorinį agentą, kad jis galėtų dirbti Nessie jūsų vardu."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Prijunkite Microsoft 365",
+      "summary": "Leiskite agentams jūsų vardu dirbti su Outlook, Teams, OneDrive, SharePoint ir Excel ir pasirinkite, ką jiems leidžiama daryti."
+    },
     "executors": {
       "navLabel": "Nessie kompiuteris",
       "title": "Nessie kompiuteris",

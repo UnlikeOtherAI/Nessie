@@ -10,10 +10,7 @@ import { MANIFEST } from './definitions.js'
  * are building through today's built-in rows and API definitions; those are
  * converted into manifest files when they land, and leave this list then.
  */
-const PENDING = new Set([
-  'google-drive', 'google-docs', 'google-sheets', 'google-slides', 'outlook-calendar', 'microsoft-teams', 'onedrive',
-  'sharepoint', 'microsoft-excel',
-])
+const PENDING = new Set(['google-drive', 'google-docs', 'google-sheets', 'google-slides'])
 
 const services = (JSON.parse(readFileSync(new URL('../../../docs/plans/2026-11-17-supported-apps/services.json',
   import.meta.url), 'utf8')) as { connectors: Array<{ slug: string }> }).connectors.map((service) => service.slug)
@@ -33,7 +30,8 @@ test('the manifest kinds match the plan: 67 connectors, 17 API apps and the list
   const listed = new Set(services)
   assert.equal(kinds('connector').filter((slug) => listed.has(slug)).length, 67)
   assert.equal(kinds('api').length, 17)
-  assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-meet', 'outlook-mail', 'slack'])
+  assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-meet', 'microsoft-excel',
+    'microsoft-teams', 'onedrive', 'outlook-calendar', 'outlook-mail', 'sharepoint', 'slack'])
   assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'xero'])
   assert.deepEqual(kinds('product').sort(), ['deep-crm', 'deep-water', 'deepsignal', 'deeptest'])
 })

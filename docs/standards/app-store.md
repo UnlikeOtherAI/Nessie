@@ -209,7 +209,8 @@ file is the rule**.
   the agent what the result is and what to do next. Nothing in the search reads
   the words of the query or a listing; the model judges them.
 - **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
-  Google Meet and Outlook Mail are catalogue rows with `distribution: 'builtin'`
+  Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams, OneDrive,
+  SharePoint and Microsoft Excel are catalogue rows with `distribution: 'builtin'`
   and the `builtin` transport (`{ transport: 'builtin', integration }`), each
   one file of kind `builtin` in Nessie's app manifest (below). Each
   is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
@@ -233,13 +234,13 @@ file is the rule**.
   `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
   the Gmail tools, each read stamping the person's own scope). They cannot
   post: the Slack app's user token is requested without `chat:write`
-  ([communications connector](comms-connector.md)). Not listed, and why:
-  Google Drive, Docs, Sheets and Slides (no Drive or document scope or tool);
-  Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft
-  is `Mail.Read` only, and a Teams meeting link reports not configured).
-  Twilio and WhatsApp Business are API apps on the person's own account
-  ([API apps](api-apps.md)), apart from Nessie's operator telephone stack and
-  from the Clients WhatsApp channel, which still shows as not available yet.
+  ([communications connector](comms-connector.md)). The five Microsoft 365
+  products' tools and permissions follow [Microsoft 365](microsoft-365.md).
+  Not listed, and why: Google Drive, Docs, Sheets and Slides (no Drive or
+  document scope or tool). Twilio and WhatsApp Business are API apps on the
+  person's own account ([API apps](api-apps.md)), apart from Nessie's operator
+  telephone stack and from the Clients WhatsApp channel, which still shows as
+  not available yet.
 - **A private source is a reason to connect.** A `web_fetch` that answers 401,
   403 or 404 carries a note pointing at `app_search` and `app_connect_request`
   when the run is the requesting person's live turn and both tools are

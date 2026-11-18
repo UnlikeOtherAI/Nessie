@@ -518,6 +518,10 @@
         "meetScopeMissing": "Verbinde Google erneut, damit Nessie Google-Meet-Links erstellen kann.",
         "googleReauthRequired": "Verbinde Google erneut, bevor du diesen Anruf startest.",
         "microsoftNotConnected": "Verbinde Microsoft, bevor du einen Teams-Anruf startest.",
+        "teamsScopeMissing": "Erlauben Sie Nessie auf der Microsoft-365-Seite, Teams-Besprechungslinks zu erstellen.",
+        "microsoftReauthRequired": "Melden Sie sich erneut bei Microsoft an, bevor Sie diesen Anruf starten.",
+        "microsoftAccountAmbiguous": "Es ist mehr als ein Microsoft-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll.",
+        "teamsLinkFailed": "Microsoft Teams konnte keinen Link erstellen. Teams-Besprechungen brauchen ein Geschäfts- oder Schulkonto.",
         "alreadyRunning": "In diesem Kanal läuft bereits ein Anruf.",
         "startFailed": "Anruf kann gerade nicht gestartet werden. Versuche es erneut."
       },
@@ -1004,6 +1008,9 @@
   "googleScope": {
     "needed": "Berechtigung erforderlich",
     "connectNeeded": "Google-Konto erforderlich"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Microsoft-Konto nötig"
   },
   "workflowRun": {
     "view": "Lauf anzeigen",

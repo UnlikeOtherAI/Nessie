@@ -8,6 +8,7 @@ import {
   presentStartCallFailure,
 } from '../../../facades/calls/call-presentation'
 import { Dialog } from '../../shared/Dialog'
+import { MICROSOFT_365_PAGE } from './ScopeRequestCard'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CallerCallDialogProps = {
@@ -224,8 +225,12 @@ export const StartCallFailureDialog = ({
     : code === 'MEET_SCOPE_MISSING' ? 'meetScopeMissing'
       : code === 'GOOGLE_REAUTH_REQUIRED' ? 'googleReauthRequired'
         : code === 'MICROSOFT_NOT_CONNECTED' ? 'microsoftNotConnected'
-          : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
-            : 'startFailed'
+          : code === 'TEAMS_SCOPE_MISSING' ? 'teamsScopeMissing'
+            : code === 'MICROSOFT_REAUTH_REQUIRED' ? 'microsoftReauthRequired'
+              : code === 'MICROSOFT_ACCOUNT_AMBIGUOUS' ? 'microsoftAccountAmbiguous'
+                : code === 'TEAMS_LINK_FAILED' ? 'teamsLinkFailed'
+                  : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
+                    : 'startFailed'
 
   return (
     <Dialog
@@ -247,7 +252,8 @@ export const StartCallFailureDialog = ({
             {t('child.call.joinExisting')}
           </ExternalMeetingAnchor>
         ) : failure.connection ? (
-          <Link className="admin-button admin-button-primary justify-self-start" to="/settings/accounts">
+          <Link className="admin-button admin-button-primary justify-self-start"
+            to={failure.connection === 'microsoft' ? MICROSOFT_365_PAGE : '/settings/accounts'}>
             {connectLabel}
           </Link>
         ) : null}
