@@ -11,7 +11,8 @@ import {
   AgentPackageError,
   agentPackageFiles,
   agentPackageFromFiles,
-  isBesideThePackage,
+  isInPortraitFolder,
+  isSkillFile,
   parsePortraitPath,
   portraitPath,
   skillFiles,
@@ -105,7 +106,11 @@ export const importAgentPackageZip = (bytes: Buffer): AgentPackageArchive => {
         portraits.push({ ...picture, bytes: readZipEntry(entry, AGENT_PACKAGE_PORTRAIT_MAX_BYTES) })
         continue
       }
-      const beside = isBesideThePackage(path)
+      if (isInPortraitFolder(path)) {
+        throw new AgentPackageError([`"${path}" is not a picture a package holds. Name it after a portrait style, `
+          + 'or "own", as a PNG, JPEG or WebP file.'])
+      }
+      const beside = isSkillFile(path)
       const limit = path === AGENT_PACKAGE_MANIFEST ? MANIFEST_MAX_BYTES
         : beside ? SKILL_FILE_MAX_BYTES : PACKAGE_FILE_MAX_BYTES
       const text = decoder.decode(readZipEntry(entry, limit))

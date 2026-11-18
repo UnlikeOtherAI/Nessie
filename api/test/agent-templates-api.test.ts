@@ -100,7 +100,7 @@ test('a full package carries its documents, checklists, notes, skill files and p
   // A picture in a style nobody has, or a skill without its SKILL.md, is refused by name.
   const strange = new AdmZip(bytes)
   strange.addFile('agents/desk/portrait/neon.png', Buffer.from([1]))
-  assert.match(problemsOf(strange.toBuffer()), /does not belong to anything/u)
+  assert.match(problemsOf(strange.toBuffer()), /is not a picture a package holds/u)
   const headless = new AdmZip(bytes)
   headless.deleteFile('skills/desk-method/SKILL.md')
   assert.match(problemsOf(headless.toBuffer()), /SKILL\.md/u)
