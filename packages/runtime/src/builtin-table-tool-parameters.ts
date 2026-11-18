@@ -129,7 +129,8 @@ export const rowsParameters = {
       + 'whatever the capitals.' },
   set: { ...values, description: 'updateWhere: the columns to set on every matching row.' },
   expectedCount: { type: 'integer', minimum: 0, maximum: TABLE_FIXED_LIMITS.maxRowsPerFilterWrite,
-    description: 'updateWhere, deleteWhere: the number of rows you counted with the same filter.' },
+    description: 'updateWhere, deleteWhere: the number of rows you counted with table_query, with the '
+      + 'same "where" and "search".' },
   idempotencyKey: { type: 'string', maxLength: 200 },
 } as const
 
