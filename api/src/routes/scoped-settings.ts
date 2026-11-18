@@ -23,8 +23,8 @@ import {
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
   AgentAvatarStyleSchema,
-  CALENDAR_VISIBILITY_SETTING_KEY,
-  CalendarVisibilitySchema,
+  isPersonalOnlySettingKey,
+  personalOnlySettingRefusal,
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
   MEMBER_SUPERVISION_SETTING_KEY,
@@ -355,17 +355,20 @@ export const registerScopedSettingsRoutes = (
       }
     }
 
-    // What teammates see of a person's calendar is theirs alone: written at the
-    // personal level, unlocked, as one of three values (docs/standards/team-calendar.md).
-    if (key === CALENDAR_VISIBILITY_SETTING_KEY) {
-      if (body.scope !== 'user' || body.locked) {
-        sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'What others see of your calendar is your own choice.')
-        return reply
-      }
-      if (body.value !== null && body.value !== undefined && !CalendarVisibilitySchema.safeParse(body.value).success) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose everything, only busy, or nothing.')
-        return reply
-      }
+    // A personal-only setting is the person's alone: written at the personal
+    // level, unlocked, as a value its schema accepts (docs/standards/person-settings.md).
+    const personalRefusal = personalOnlySettingRefusal({
+      key, scope: body.scope, locked: body.locked, value: body.value,
+    })
+    if (personalRefusal) {
+      sendApiError(reply, 400, personalRefusal.reason === 'scope' ? 'SETTING_PERSONAL_ONLY' : 'VALIDATION_ERROR',
+        personalRefusal.message)
+      return reply
+    }
+    // Nobody writes it for somebody else, an owner included.
+    if (isPersonalOnlySettingKey(key) && body.userId && body.userId !== actorContext.actor.actorId) {
+      sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'Only the person themselves can change this.')
+      return reply
     }
 
     const organizationId = actorContext.tenant.organizationId

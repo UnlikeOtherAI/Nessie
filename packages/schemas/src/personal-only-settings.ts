@@ -1,0 +1,58 @@
+import type { z } from 'zod'
+
+import {
+  FORM_OF_ADDRESS_MAX_LENGTH,
+  FORM_OF_ADDRESS_SETTING_KEY,
+  FormOfAddressSchema,
+  PERSON_COLOUR_SETTING_KEY,
+  PERSON_COLOURS,
+  PersonColourSchema,
+} from './person-settings.js'
+import { CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema } from './team-calendar.js'
+
+/**
+ * Settings that exist only at the person's own level: no organisation or team
+ * row, no lock, and only a value its schema accepts (or null, to clear it).
+ * The writer (`writeScopedSetting`) and the route (`PUT /api/settings/scoped/:key`)
+ * both refuse anything else; each reader reads the personal rows alone.
+ */
+const PERSONAL_ONLY_SETTINGS: Record<string, { schema: z.ZodType<unknown>; personal: string; invalid: string }> = {
+  [CALENDAR_VISIBILITY_SETTING_KEY]: {
+    schema: CalendarVisibilitySchema,
+    personal: 'What others see of your calendar is your own choice.',
+    invalid: 'Choose everything, only busy, or nothing.',
+  },
+  [PERSON_COLOUR_SETTING_KEY]: {
+    schema: PersonColourSchema,
+    personal: 'Your colour is your own choice.',
+    invalid: `Choose one of ${PERSON_COLOURS.join(', ')}.`,
+  },
+  [FORM_OF_ADDRESS_SETTING_KEY]: {
+    schema: FormOfAddressSchema,
+    personal: 'What agents call you is your own choice.',
+    invalid: `Use one line of up to ${FORM_OF_ADDRESS_MAX_LENGTH} characters.`,
+  },
+}
+
+export const isPersonalOnlySettingKey = (key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(PERSONAL_ONLY_SETTINGS, key)
+
+/**
+ * Why a write of a personal-only key is refused, or null when it may proceed.
+ * `scope` refuses an organisation or team row and a lock; `value` refuses
+ * anything the key's schema does not accept. Null for any other key.
+ */
+export const personalOnlySettingRefusal = (input: {
+  key: string
+  scope: 'organization' | 'team' | 'user'
+  locked: boolean
+  value: unknown
+}): { reason: 'scope' | 'value'; message: string } | null => {
+  const entry = isPersonalOnlySettingKey(input.key) ? PERSONAL_ONLY_SETTINGS[input.key] : undefined
+  if (!entry) return null
+  if (input.scope !== 'user' || input.locked) return { reason: 'scope', message: entry.personal }
+  if (input.value !== null && input.value !== undefined && !entry.schema.safeParse(input.value).success) {
+    return { reason: 'value', message: entry.invalid }
+  }
+  return null
+}

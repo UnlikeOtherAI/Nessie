@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "test:e2e:family-calendar": "node --max-old-space-size=2048 e2e/family-calendar/run.mjs",
+    "test:e2e:family-me": "node --max-old-space-size=2048 e2e/family-me/run.mjs",
     "test:family-calendar": "node scripts/run-tests.mjs unit test/family-calendar-week.test.ts",
+    "test:family-me": "node scripts/run-tests.mjs unit test/family-me.test.ts test/family-calendar-week.test.ts",
+    "test:ui:family-me": "node scripts/run-tests.mjs ui test/family-me-page.test.ts",
     "test:e2e:credit-notice": "node e2e/app-store-purchases/recovery.mjs",
     "test:e2e:app-release-agent": "node e2e/app-release-agent/run.mjs",
     "test:mailbox-onboarding": "node scripts/run-tests.mjs unit test/mailbox-onboarding.test.ts",

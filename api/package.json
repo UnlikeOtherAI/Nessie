@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/team-calendar-week-db.test.ts test/scoped-settings-calendar-visibility.test.ts test/comms-microsoft-calendar-start.test.ts test/comms-oauth-config.test.ts",
+    "test:family-me": "node --test --test-concurrency=1 --import tsx test/scoped-settings-person.test.ts test/scoped-settings-calendar-visibility.test.ts test/team-calendar-week-db.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-generation.test.ts test/agent-avatar.test.ts",
     "test:official-connectors": "node --test --test-concurrency=1 --import tsx test/seed-connectors.test.ts test/seed-apps.test.ts test/app-connection-external-form.test.ts test/apps-odoo-connect-route.test.ts test/app-connection-continuation.test.ts test/app-connection-request-actions.test.ts test/app-connection-recovery.test.ts",
     "test:credit-notice": "node --test --import tsx test/designer-error.test.ts",

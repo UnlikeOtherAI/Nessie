@@ -42,6 +42,7 @@ import { buildSpecialistRoutingBlock, type SpecialistRoutingFacts } from './spec
 import { buildDeepCrmRoutingBlock, type DeepCrmRoutingFacts } from './deepcrm-routing.js'
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { workerReportEvidenceInstruction } from '../worker-report-contract.js'
+import { formOfAddressInstruction } from './form-of-address.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -196,6 +197,12 @@ export const buildModelPrompt = (
     replyPlan?: string | null
     /** Server-captured human-turn status, including a restarted trigger run. */
     interactive?: boolean
+    /**
+     * What the person this run works for asked to be called
+     * (`loadFormOfAddress`). Theirs alone, so it rides behind the clock and
+     * never enters the anchor a shared agent's runs have in common.
+     */
+    formOfAddress?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -360,6 +367,11 @@ export const buildModelPrompt = (
       + 'timezone.',
     role: 'system',
   }, 'prompt_system'))
+
+  const formOfAddress = formOfAddressInstruction(options.formOfAddress)
+  if (formOfAddress) {
+    messages.push(coverProviderInputComponent({ content: formOfAddress, role: 'system' }, 'prompt_system'))
+  }
 
   // Machine reach rides behind the clock: a carried lease moves its window on
   // every run, so these facts are the most volatile system text there is and

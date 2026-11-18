@@ -1,8 +1,7 @@
 import { Prisma } from '@prisma/client'
 import {
-  CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema, MEMBER_AGENT_RULES_SETTING_KEY,
-  MEMBER_SUPERVISION_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY,
-  THEME_CATALOG_KEY,
+  MEMBER_AGENT_RULES_SETTING_KEY, MEMBER_SUPERVISION_SETTING_KEY, personalOnlySettingRefusal,
+  SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, TEAM_INTERFACE_SETTING_KEY, THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -259,15 +258,13 @@ export const writeScopedSetting = async (
     // (docs/standards/member-agent-rules.md).
     throw new ScopedSettingError('RESERVED_SETTING', "A member's agent rules are changed in People.")
   }
-  if (input.key === CALENDAR_VISIBILITY_SETTING_KEY) {
-    // What teammates see of a person's calendar is that person's alone: no
-    // organisation or team row may exist to widen it, and no lock binds it.
-    if (input.scope !== 'user' || input.locked) {
-      throw new ScopedSettingError('PERSONAL_SETTING', 'What others see of your calendar is your own choice.')
-    }
-    if (input.value !== null && !CalendarVisibilitySchema.safeParse(input.value).success) {
-      throw new ScopedSettingError('INVALID_SETTING_VALUE', 'Choose everything, only busy, or nothing.')
-    }
+  // A personal-only setting (what teammates see of a person's calendar, their
+  // colour, what agents call them) is that person's alone: no organisation or
+  // team row may exist to override it, and no lock binds it.
+  const personalRefusal = personalOnlySettingRefusal(input)
+  if (personalRefusal) {
+    throw new ScopedSettingError(
+      personalRefusal.reason === 'scope' ? 'PERSONAL_SETTING' : 'INVALID_SETTING_VALUE', personalRefusal.message)
   }
   const teamId = input.scope === 'team' ? input.teamId ?? null : null
   const userId = input.scope === 'user' ? input.userId ?? null : null
