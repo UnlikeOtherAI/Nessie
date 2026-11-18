@@ -67,17 +67,20 @@ export const SafeguardingPage = () => {
                 <RowList label={t('title')}>
                   {items.map((item) => (
                     <Row
-                      data={{ testid: 'safeguarding-case-row' }}
+                      data={{ 'data-testid': 'safeguarding-case-row' }}
                       href={safeguardingCasePath(item.id)}
                       key={item.id}
+                      // The pill stays one short word so a phone keeps the title; a
+                      // decided case says what was decided in its second line.
                       subtitle={[
+                        ...(item.decision ? [t(`decision.${item.decision}`)] : []),
                         t('row.opened', { when: caseDate(item.openedAt, i18n.language) }),
                         item.reason,
                       ].join(' · ')}
                       title={caseTitle(item, t)}
                       trailing={item.status === 'open'
                         ? <Pill size="sm" tone="warning">{t('row.waiting')}</Pill>
-                        : <Pill size="sm" tone="muted">{t(`decision.${item.decision ?? 'closed_no_action'}`)}</Pill>}
+                        : <Pill size="sm" tone="muted">{t('decided')}</Pill>}
                     />
                   ))}
                 </RowList>

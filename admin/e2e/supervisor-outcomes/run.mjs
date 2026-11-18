@@ -15,7 +15,7 @@
 // the owner then reads it again. Screenshots go to SUPERVISOR_OUTCOMES_EVIDENCE_DIR.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -77,6 +77,10 @@ const seed = async (prisma, ownerToken) => {
     data: { archivedAt: new Date(), deletedAt: new Date() },
   })
   await prisma.teamMember.deleteMany({ where: { teamId, user: earlier } })
+  // An earlier run's cases and concerns (and with them their alerts) are its own: a rerun reads as a first run.
+  const earlierThreads = { thread: { channel: { members: { some: { user: earlier } } } } }
+  await prisma.safeguardingCase.deleteMany({ where: { organizationId, ...earlierThreads } })
+  await prisma.supervisorConcern.deleteMany({ where: { organizationId, ...earlierThreads } })
   await prisma.user.updateMany({ where: { id: me.user.id }, data: { superAdmin: false, safeguardingReviewer: false } })
   const person = async (name, label) => request('/api/users', { method: 'POST', token: ownerToken, body: {
     displayName: name, email: `outcomes-${label}-${suffix}@example.test`, password: `outcomes-${label}-${suffix}-pw`,
@@ -220,7 +224,8 @@ try {
 
     // Refused: an organisation owner and team admin without the platform flags.
     await goto(owner.page, '/admin/advanced/safeguarding')
-    await owner.page.getByText(/super user/i).first().waitFor()
+    await owner.page.getByText('Instance super-admin access required', { exact: true })
+      .filter({ visible: true }).first().waitFor()
     assert.equal(await owner.page.getByText(HARM).count(), 0)
     await shot(owner.page, `${width}-refused-owner`)
     check(`${width} px: an organisation owner and team admin is refused Super users › Safeguarding`)
@@ -233,7 +238,8 @@ try {
   for (const width of [1280, 390]) {
     const plain = await open({ width, token: ownerToken })
     await goto(plain.page, `/admin/advanced/safeguarding/${seeded.caseId}`)
-    await plain.page.locator('[data-testid="safeguarding-refused"]').waitFor()
+    // The stack keeps the list mounted beneath the case: the visible refusal is the case's.
+    await plain.page.locator('[data-testid="safeguarding-refused"]').filter({ visible: true }).first().waitFor()
     assert.equal(await plain.page.getByText(HARM).count(), 0)
     await shot(plain.page, `${width}-refused-super-user`)
     await plain.context.close()
@@ -244,9 +250,17 @@ try {
   // The reviewer opens the case, reads the member's words and decides.
   for (const width of [1280, 390]) {
     const reviewer = await open({ width, token: seeded.reviewerToken })
-    await goto(reviewer.page, '/admin/advanced/safeguarding')
-    const caseRow = reviewer.page.locator('[data-testid="safeguarding-case-row"]').filter({ hasText: HARM.slice(0, 30) })
-    await caseRow.first().waitFor()
+    // The desk decides the case; the phone then finds it among the decided ones.
+    await goto(reviewer.page, width === 1280 ? '/admin/advanced/safeguarding' : '/admin/advanced/safeguarding?status=decided')
+    const caseRow = reviewer.page.locator('[data-testid="safeguarding-case-row"]')
+      .filter({ hasText: HARM.slice(0, 30) })
+    await caseRow.first().waitFor().catch(async (error) => {
+      await reviewer.page.screenshot({ path: resolve(evidence, `${width}-failure.png`) })
+      const body = await reviewer.page.locator('body').innerText()
+      await writeFile(resolve(evidence, `${width}-failure.txt`),
+        [String(error), ...reviewer.errors, body, '--- api ---', api.output?.().slice(-6000) ?? ''].join('\n'))
+      throw error
+    })
     await shot(reviewer.page, `${width}-reviewer-list`)
     await caseRow.first().click()
     await reviewer.page.locator('[data-testid="safeguarding-conversation"]')
