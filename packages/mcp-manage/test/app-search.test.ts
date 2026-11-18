@@ -60,7 +60,7 @@ const fakePrisma = (
 
 const search = async (
   answers: { fullText?: LaneAnswer; trigram?: LaneAnswer },
-  options: { query?: string; category?: AppCategory; connectedIds?: string[]; limit?: number } = {},
+  options: { query?: string; category?: AppCategory; connectedIds?: string[]; limit?: number; offset?: number } = {},
 ): Promise<{ result: Awaited<ReturnType<typeof searchStoreApps>>; captured: Capture[] }> => {
   const { prisma, captured } = fakePrisma(answers)
   const result = await searchStoreApps(prisma, {
@@ -69,6 +69,7 @@ const search = async (
     category: options.category,
     connectedIds: options.connectedIds ?? [],
     limit: options.limit ?? 100,
+    ...(options.offset === undefined ? {} : { offset: options.offset }),
   })
   return { result, captured }
 }
@@ -111,8 +112,13 @@ test('the slice is ordered and cut inside the query, not after it', async () => 
 
   const slice = sliceQuery(captured)
   assert.match(slice.sql, /ORDER BY m\."rank" DESC/)
-  assert.match(slice.sql, /LIMIT \?/)
-  assert.equal(slice.values.at(-1), 100)
+  assert.match(slice.sql, /LIMIT \? OFFSET \?/)
+  assert.deepEqual(slice.values.slice(-2), [100, 0])
+})
+
+test('a paged search skips the ranked rows before its offset, inside the query', async () => {
+  const { captured } = await search({ fullText: oneCategory(200) }, { limit: 48, offset: 96 })
+  assert.deepEqual(sliceQuery(captured).values.slice(-2), [48, 96])
 })
 
 test('a rank tie prefers an app this caller has already connected, decided in SQL', async () => {
