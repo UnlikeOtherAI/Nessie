@@ -162,6 +162,8 @@ try {
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/slack')
     // A store card on the shelf opens that app's own page.
     await page.goto(`${fixture}?view=shelf`)
+    // Past the first page alphabetically, so it is found the way a person finds it: by search.
+    await page.getByTestId('integrations-more-apps-search-input').fill('xero')
     await page.getByTestId('integrations-more-apps').getByRole('link', { name: 'Xero', exact: true }).click()
     await page.waitForURL((url) => url.pathname === '/admin/apps/xero')
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
