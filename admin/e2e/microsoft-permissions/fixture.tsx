@@ -38,7 +38,9 @@ const raw = await (await fetch('/__ms-fixture/data.json')).json() as {
 }
 const data: FixtureData = {
   listings: raw.listings,
-  capabilities: (blocked) => raw.capabilities.map((capability) => ({ ...capability, blocked: blocked.includes(capability.id) })),
+  capabilities: (blocked) => raw.capabilities.map((capability) => ({
+    ...capability, blocked: blocked.includes(capability.id),
+  })),
 }
 
 const connected = () => sessionStorage.getItem('ms-fixture-connected') === '1'

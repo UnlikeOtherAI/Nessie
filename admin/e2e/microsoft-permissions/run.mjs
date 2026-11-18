@@ -26,7 +26,9 @@ const VIEWPORTS = [['desktop', { width: 1440, height: 1000 }], ['phone', { width
 // The revision's own built-in listing: the file holds plain data and type-only
 // imports, so transpiling it is enough to read it without the API's types.
 const listingSource = await readFile(resolve(REPO_ROOT, 'api/src/db/builtin-apps.ts'), 'utf8')
-const listingModule = ts.transpileModule(listingSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
+const listingModule = ts.transpileModule(listingSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext },
+}).outputText
 const { BUILTIN_APP_LISTINGS } = await import(`data:text/javascript;base64,${Buffer.from(listingModule).toString('base64')}`)
 
 // A Microsoft account that granted mail, calendar reading, chats and OneDrive,
