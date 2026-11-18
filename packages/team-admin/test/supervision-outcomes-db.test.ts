@@ -243,8 +243,11 @@ databaseTest('supervisor outcomes: tell a supervisor, the safeguarding review an
     assert.equal(opened.ageBand, '10-12')
     assert.equal(opened.teamId, fixture.teamId)
     assert.deepEqual(opened.events.map((event) => event.action).sort(), ['concern_withheld', 'concern_withheld', 'opened'])
-    // The reviewer's row is in the reviewer's own organisation, never the member's.
-    assert.deepEqual(opened.alerts.map((alert) => [alert.userId, alert.organizationId]), [[reviewer.id, reviewerOrg.id]])
+    // The reviewer's row is in the reviewer's own organisation, and no row is in
+    // the member's. Other reviewers in the shared database are alerted too.
+    assert.deepEqual(opened.alerts.filter((alert) => alert.userId === reviewer.id)
+      .map((alert) => alert.organizationId), [reviewerOrg.id])
+    assert.equal(opened.alerts.some((alert) => alert.organizationId === fixture.organizationId), false)
   })
 
   await t.test('two runs finishing at once open one case', async () => {

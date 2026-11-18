@@ -309,6 +309,10 @@ try {
     // The member leaves the team so another journey's roster is its own.
     await prisma.teamMember.deleteMany({ where: { userId: seeded.childId } }).catch(() => {})
     await prisma.user.update({ where: { id: seeded.ownerId }, data: { superAdmin: false } }).catch(() => {})
+    // The journey's reviewer stops being one, so it is alerted for no later case.
+    await prisma.user.update({
+      where: { id: seeded.reviewerId }, data: { superAdmin: false, safeguardingReviewer: false },
+    }).catch(() => {})
   }
   await prisma.$disconnect()
   await browser.close()
