@@ -9,7 +9,7 @@ import { loadUoaSettings, type UoaSettings } from '@nessie/team-admin'
 
 import type { SsoTheme } from '../contracts/auth.js'
 import { readTeamHostBaseDomain } from '../lib/team-host-base-domain.js'
-import { familySignInRedirectUrl } from '../lib/family-origin.js'
+import { familyNativeSignInRedirectUrl, familySignInRedirectUrl } from '../lib/family-origin.js'
 
 /**
  * UnlikeOtherAuthenticator (UOA) integration — the config-JWT auto-onboarding
@@ -314,13 +314,19 @@ export const isTeamSignInAddress = (settings: UoaSettings, redirectUri: string):
  * a sign-in of its own at `/app/login`, because the answers the family
  * website collected wait in that origin's own storage until the person is
  * back (docs/standards/team-hosts.md, "A family has no address of its own").
+ * The Nessie Family app returns to its own scheme, which only it owns.
  */
 const allowedRedirectUrls = (settings: UoaSettings): string[] => {
   const teamSignIn = uoaTeamSignIn(settings)
   const familySignIn = familySignInRedirectUrl()
+  const familyNative = familyNativeSignInRedirectUrl()
   return [settings.redirectUrl, DESKTOP_REDIRECT_URL, ...(teamSignIn ? [teamSignIn.redirectUrl] : []),
-    ...(familySignIn ? [familySignIn] : [])]
+    ...(familySignIn ? [familySignIn] : []), ...(familyNative ? [familyNative] : [])]
 }
+
+/** A redirect that returns to an installed app instead of a browser page. */
+const isNativeAppRedirectUrl = (redirectUri: string): boolean =>
+  redirectUri === DESKTOP_REDIRECT_URL || redirectUri === familyNativeSignInRedirectUrl()
 
 /** A sign-in may only ask for a registered redirect URL. */
 export const ensureAllowedRedirectUrl = (settings: UoaSettings, redirectUri: string): void => {
@@ -429,7 +435,7 @@ export const buildUoaAuthorizeUrl = (input: {
 }): string => {
   const settings = loadUoaSettings()
   ensureAllowedRedirectUrl(settings, input.redirectUri)
-  if (input.ssoIntent && input.redirectUri === DESKTOP_REDIRECT_URL) {
+  if (input.ssoIntent && isNativeAppRedirectUrl(input.redirectUri)) {
     throw new Error('Open enterprise sign-in in your browser.')
   }
   if (input.ssoIntent && !input.state) throw new Error('Enterprise sign-in requires browser state.')

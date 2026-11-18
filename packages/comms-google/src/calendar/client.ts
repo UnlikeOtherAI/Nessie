@@ -61,6 +61,10 @@ export type CalendarEvent = {
   meetingUri?: string
   organizerEmail?: string
   status: string
+  /** Marked "show as free" (`transparency: transparent`): nobody is busy. */
+  free?: boolean
+  /** Private or confidential: its details stay its owner's. */
+  private?: boolean
 }
 
 type RawEvent = {
@@ -69,6 +73,8 @@ type RawEvent = {
   location?: unknown
   description?: unknown
   status?: unknown
+  transparency?: unknown
+  visibility?: unknown
   hangoutLink?: unknown
   start?: { dateTime?: unknown; date?: unknown }
   end?: { dateTime?: unknown; date?: unknown }
@@ -134,6 +140,8 @@ const toEvent = (raw: unknown): CalendarEvent[] => {
       ? { organizerEmail: event.organizer.email }
       : {}),
     status: typeof event.status === 'string' ? event.status : 'confirmed',
+    ...(event.transparency === 'transparent' ? { free: true } : {}),
+    ...(event.visibility === 'private' || event.visibility === 'confidential' ? { private: true } : {}),
   }]
 }
 

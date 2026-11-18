@@ -1,6 +1,9 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { withEntitlementsPlist, withInfoPlist, withXcodeProject } = require('expo/config-plugins')
+const { AndroidConfig, withAndroidManifest, withEntitlementsPlist, withInfoPlist, withXcodeProject } = require('expo/config-plugins')
+
+// The Android keyboard opens its own app on this app's scheme, read from the manifest.
+const ANDROID_SCHEME_KEY = 'works.nessie.app-scheme'
 
 /** Both app variants compile the same keyboard and delivery envelope. Only identities differ. */
 module.exports = config => {
@@ -11,6 +14,11 @@ module.exports = config => {
     result.modResults['com.apple.security.application-groups'] = [
       ...new Set([...(result.modResults['com.apple.security.application-groups'] || []), group]),
     ]
+    return result
+  })
+  config = withAndroidManifest(config, result => {
+    const application = AndroidConfig.Manifest.getMainApplicationOrThrow(result.modResults)
+    AndroidConfig.Manifest.addMetaDataItemToMainApplication(application, ANDROID_SCHEME_KEY, scheme)
     return result
   })
   config = withInfoPlist(config, result => {

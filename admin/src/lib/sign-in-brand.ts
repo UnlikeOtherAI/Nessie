@@ -1,3 +1,5 @@
+import type { InterfaceApp } from '@nessie/schemas/team-interface'
+
 import type { TenantHost } from './tenant-host'
 
 /**
@@ -8,8 +10,13 @@ import type { TenantHost } from './tenant-host'
  */
 export type SignInBrand = 'work' | 'family'
 
-export const signInBrandOf = (host: TenantHost | undefined): SignInBrand =>
-  host?.kind === null && host.interfaceApp?.interface === 'family' ? 'family' : 'work'
+/**
+ * Nessie Family's own app (`nativeApp`, from its shell) is the family doorway
+ * whatever origin its WebView shows.
+ */
+export const signInBrandOf = (host: TenantHost | undefined, nativeApp: InterfaceApp | null = null): SignInBrand =>
+  nativeApp?.interface === 'family' || (host?.kind === null && host.interfaceApp?.interface === 'family')
+    ? 'family' : 'work'
 
 /** How many welcome lines the `family-sign-in` catalogue holds, numbered from 01. */
 export const FAMILY_SIGN_IN_HEADLINES = 20

@@ -5,7 +5,7 @@ export const makeMe = (role = 'owner', organizationWide = false): MeResponse => 
   user: { id: parseUserId(ID), email: 'reader@example.test', displayName: 'Fixture reader',
     roleIds: [role], superAdmin: false, preferences: {} },
   context: { organizationId: parseOrganizationId(ID), projectId: parseProjectId(ID),
-    teamId: parseTeamId(ID), teamInterface: 'work', bootstrapMode: false },
+    teamId: parseTeamId(ID), teamInterface: 'work', supervised: false, bootstrapMode: false },
   session: { sessionId: ID, issuedAt: '2026-10-15T12:00:00.000Z', expiresAt: '2050-01-01T00:00:00.000Z' },
   auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
   memberships: [{ organizationId: parseOrganizationId(ID), role, projects: [{ projectId: parseProjectId(ID),

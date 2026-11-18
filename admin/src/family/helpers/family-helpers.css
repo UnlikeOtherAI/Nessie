@@ -1,0 +1,135 @@
+/* Family Helpers (mockups/g-store.html). Colours, radii and the font come from
+   the `--family-*` tokens; nothing here names a colour of its own. */
+
+.family-helper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family-helper-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+}
+
+.family-helper-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.family-helper-card-names { min-width: 0; }
+
+.family-helper-card-name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.family-helper-card-job {
+  margin: 2px 0 0;
+  color: var(--family-blue-deep);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.family-helper-card-about {
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--family-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.family-helper-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.family-helper-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Beside a chip the button sits at the far end; on its own, actions start where the text does. */
+.family-helper-chip + .family-helper-card-actions { margin-left: auto; }
+
+/* The card's buttons are the family's chunky ones, one size down. */
+.family-helper-card-actions .family-button { min-height: 40px; padding: 0 14px; font-size: 14.5px; }
+
+.family-helper-chip {
+  padding: 4px 10px;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-soft);
+  color: var(--family-muted);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.family-helper-note {
+  margin: 0;
+  color: var(--family-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.family-helpers-store { display: flex; flex-direction: column; gap: 14px; }
+
+.family-helpers-status { margin: 8px 4px; color: var(--family-muted); font-size: 15px; }
+
+.family-helpers-error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--family-radius-item);
+  background: color-mix(in srgb, var(--family-pink) 12%, var(--family-card));
+  color: var(--family-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.family-helper-rename { display: flex; flex-direction: column; gap: 8px; }
+.family-helper-rename-label { font-size: 14px; font-weight: 700; }
+
+.family-helper-rename-input {
+  min-height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--family-rule);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+  color: var(--family-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.family-helper-rename-input:focus-visible { border-color: var(--family-blue); outline: none; }
+
+.family-helper-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; }
+
+/* On a phone a helper is a row: portrait beside its name, actions below. */
+.family-frame[data-navigation='single'] .family-helper-grid { grid-template-columns: 1fr; gap: 12px; }
+.family-frame[data-navigation='single'] .family-helper-card { padding: 14px 16px; gap: 8px; }
+
+.family-frame[data-navigation='single'] .family-helper-card-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
