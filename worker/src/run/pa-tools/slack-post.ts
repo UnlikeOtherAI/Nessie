@@ -73,7 +73,8 @@ export const runSlackMessagePostTool = async (
     throw new Error('That conversation is not one of your connected Slack conversations. Nothing was posted.')
   }
   const { connection } = resource
-  if (connection.status !== 'active') throw new Error(`Slack needs you to sign in again. ${RECONNECT}`)
+  // A sync error leaves the token usable; a rejected token does not.
+  if (connection.status === 'needs_reauthorization') throw new Error(`Slack needs you to sign in again. ${RECONNECT}`)
   if (!grantedScopes(connection.grantedScopes).includes(SLACK_POST_SCOPE)) {
     throw new Error(`Your Slack connection does not allow posting yet. ${RECONNECT}`)
   }
