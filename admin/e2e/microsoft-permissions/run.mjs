@@ -60,6 +60,7 @@ const contextFor = async (viewport) => {
   page.setDefaultTimeout(60000)
   page.setDefaultNavigationTimeout(180000)
   page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
+  page.on('console', (message) => { if (message.type() === 'warning') console.warn(message.text()) })
   return { context, page }
 }
 
@@ -134,7 +135,13 @@ try {
 
     // 4. Apps → All apps: the built-in rows.
     await page.goto(`${ADMIN_URL}/admin/apps?tier=all`)
-    await page.getByText('Outlook Mail', { exact: true }).first().waitFor()
+    try {
+      await page.getByText('Outlook Mail', { exact: true }).first().waitFor({ timeout: 20000 })
+    } catch (error) {
+      await page.screenshot({ path: resolve(shots, `apps-failure-${size}.png`), fullPage: true })
+      console.error((await page.locator('body').innerText()).slice(0, 2000))
+      throw error
+    }
     if (mode === 'after') {
       for (const name of ['Outlook Calendar', 'Microsoft Teams', 'OneDrive', 'SharePoint', 'Microsoft Excel']) {
         await page.getByText(name, { exact: true }).first().waitFor()
