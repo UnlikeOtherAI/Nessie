@@ -135,6 +135,8 @@ describe('row writes', () => {
       { table: 'venues', mode: 'restore', ids: ['r1'] },
       { table: 'venues', mode: 'updateWhere', where: leaf(), set: { done: true }, expectedCount: 12 },
       { table: 'venues', mode: 'deleteWhere', where: leaf(), expectedCount: 0 },
+      { table: 'venues', mode: 'deleteWhere', where: leaf(), search: 'york', expectedCount: 3 },
+      { table: 'venues', mode: 'updateWhere', where: leaf(), search: 'york', set: { done: true }, expectedCount: 3 },
     ]) assert.ok(TableWriteRowsRequestSchema.parse(request), request.mode)
   })
 
@@ -144,6 +146,10 @@ describe('row writes', () => {
     assert.equal(TableWriteRowsRequestSchema.safeParse({ table: 't', mode: 'insert',
       rows: [{ values: { id: 'x' } }] }).success, false)
     assert.equal(TableWriteRowsRequestSchema.safeParse({ table: 't', mode: 'deleteWhere', where: leaf() }).success, false)
+    assert.equal(TableWriteRowsRequestSchema.safeParse({ table: 't', mode: 'deleteWhere', where: leaf(), search: '',
+      expectedCount: 0 }).success, false, 'an empty search is no search; leave it out')
+    assert.equal(TableWriteRowsRequestSchema.safeParse({ table: 't', mode: 'deleteWhere', where: leaf(),
+      search: 'x'.repeat(201), expectedCount: 0 }).success, false)
   })
 })
 

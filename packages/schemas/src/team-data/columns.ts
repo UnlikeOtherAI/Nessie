@@ -180,6 +180,13 @@ export const TableTypeChangePreviewSchema = z.object({
 }).strict()
 export type TableTypeChangePreview = z.infer<typeof TableTypeChangePreviewSchema>
 
+/** `POST …/columns/:columnId/type-preview`: the type a person is about to pick, asked before saving. */
+export const TableTypeChangePreviewRequestSchema = z.object({
+  kind: TableColumnKindSchema,
+  options: TableAnyColumnOptionsSchema.optional(),
+}).strict()
+export type TableTypeChangePreviewRequest = z.infer<typeof TableTypeChangePreviewRequestSchema>
+
 /** A table, without its columns. `projectId` null means the whole team's. */
 export const TableSummarySchema = z.object({
   id: z.string().uuid(),

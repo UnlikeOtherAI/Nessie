@@ -89,7 +89,8 @@ const apply = async (
       return {
         outcomes: [], liveDelta: filter.liveDelta, changed: filter.changed,
         kind: request.mode === 'updateWhere' ? 'rows.update' : 'rows.delete',
-        detail: { where: request.where, ...(filter.rowIds.length > 0 ? { rowIds: filter.rowIds } : {}),
+        detail: { where: request.where, ...(request.search ? { search: request.search } : {}),
+          ...(filter.rowIds.length > 0 ? { rowIds: filter.rowIds } : {}),
           ...(filter.cells.length > 0 ? { cells: filter.cells } : {}) },
       }
     }
