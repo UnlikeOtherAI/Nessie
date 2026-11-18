@@ -62,6 +62,12 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/knowledge/PageAutosaveEditor.tsx':
+    'Saving moved to usePageAutosave, which catches a refused save and shows it on the editor. What remains here is '
+    + 'Publish, which has always relied on the app-wide MutationCache.onError toast, as the reader\'s Publish does.',
+  'family/notes/FamilyNotesPage.tsx':
+    'New note hands its create to NewNoteDialog, which awaits it, catches the rejection and shows "could not" in the '
+    + 'dialog.',
   'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
     'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
   'components/features/person-settings/FormOfAddressField.tsx':
