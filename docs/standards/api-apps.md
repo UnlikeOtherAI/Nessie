@@ -10,8 +10,9 @@ Shipped: Brave Search (`brave-search`), Discord (`discord`), Freshdesk
 (`freshdesk`), Zendesk (`zendesk`), Telegram (`telegram`), WordPress.com
 (`wordpress`), WooCommerce (`woocommerce`), Shopify (`shopify`), Square
 (`square`), QuickBooks Online (`quickbooks-online`), Mailchimp (`mailchimp`),
-Vercel (`vercel`), BambooHR (`bamboohr`) and LinkedIn (`linkedin`). None has
-been called with a real account; each was checked against a local stand-in
+Vercel (`vercel`), BambooHR (`bamboohr`), LinkedIn (`linkedin`), Twilio
+(`twilio`), WhatsApp Business (`whatsapp-business`) and Google Ads
+(`google-ads`). None has been called with a real account; each was checked against a local stand-in
 server and the vendor's documented requests. What each one reads and writes is
 in [services.md](../plans/2026-11-17-supported-apps/services.md#api-apps-as-built).
 
@@ -31,15 +32,16 @@ the manifest loader parses every file with it:
   - `basic`: `Authorization: Basic`, with exactly one half (`username` or
     `password`) the stored credential and the other either fixed by the
     definition, as Freshdesk's API key with the password `X`, or a required
-    `username` or `account_email` connection field, as WooCommerce's WordPress
-    user name. `removeSpaces: true` on the credential half drops spaces a
+    `username`, `account_email` or `account_id` connection field, as
+    WooCommerce's WordPress user name or Twilio's Account SID. `removeSpaces: true` on the credential half drops spaces a
     vendor prints only for reading (WordPress application passwords); a user
     name holding a colon is refused before anything is sent;
   - `path_token`: the credential is the first path segment after the base,
     written `/<segmentPrefix><credential>`, as Telegram's `/bot<token>/<method>`;
-  - `oauth2`: authorization and token addresses, scopes, and
-    `clientSource: 'operator_or_instance'`. A definition never holds a client
-    id or secret; the schema refuses both;
+  - `oauth2`: authorization and token addresses, scopes,
+    `clientSource: 'operator_or_instance'` and optional fixed
+    `authorizationParams` (see OAuth sign-in). A definition never holds a
+    client id or secret; the schema refuses both;
 - `connectionFields`: what a person enters besides the credential when the
   service lives at their own address (see Connection fields below);
 - `baseUrl`: an HTTPS origin and optional path prefix, with no credentials,
@@ -47,6 +49,10 @@ the manifest loader parses every file with it:
   `https://{subdomain}.freshdesk.com/api/v2`;
 - `headers`: fixed headers the vendor requires (Discord's `User-Agent`); none
   may replace the credential header or `Host`;
+- `fieldHeaders`: headers whose value is a connection field, sent only when
+  the person entered one (Google Ads' `login-customer-id`). The field's kind
+  must be a header kind, and no field header may replace the credential, the
+  host or a fixed header;
 - `operations`: name, title, description, effect, method, a path template and
   an input whose every property says where it goes (`path`, `query` or
   `body`). A `{placeholder}` is a whole path segment bound to a required path
@@ -60,7 +66,13 @@ the manifest loader parses every file with it:
   `number` (each with a range), `boolean` and, in the body only, `array` of
   strings, integers or numbers, or of flat objects (see Listed objects). The
   call schema is strict, so a caller cannot add a key the definition did not
-  declare;
+  declare. A placeholder that no input binds names a required connection
+  field whose kind fills a whole path segment (WhatsApp's
+  `/{phoneNumberId}/messages`), filled from the sealed values, so no caller
+  can name another number or account; a name that is both an input and a
+  field is refused. `bodyFormat: 'form'` sends the body as
+  `application/x-www-form-urlencoded` for a vendor that reads nothing else
+  (Twilio); a form body holds only top-level scalars;
 - `fixed` on an operation: values the definition always sends and no caller
   can change (see Fixed values);
 - `check`: the read operation and arguments the connection check calls.
@@ -93,22 +105,26 @@ after the inputs.
 
 ### Listed objects
 
-An `array` in the body may hold flat objects: `items: { type: 'object',
+An `array` in the body may hold objects: `items: { type: 'object',
 properties, fixed }`. Each field is a scalar or boolean with its own optional
 dot path inside the object, and `fixed` adds values to every element
 (QuickBooks' `DetailType: 'SalesItemLineDetail'`, Square's `request_type:
-'BALANCE'`). Fields and fixed values may not collide, nesting stops at one
-level, and the element schema is strict, so an element cannot carry an
-undeclared key.
+'BALANCE'`). A field may also be one more list, of scalars or of flat objects
+with their own fixed values: a WhatsApp template's components, each holding
+its parameters with `type: 'text'` fixed. Nesting stops there, two levels
+down. Fields and fixed values may not collide at either level, and every
+element schema is strict, so an element cannot carry an undeclared key.
 
 ## Transport and registry
 
 The transport stays `first_party`: `{ transport: 'first_party', provider:
-'api', definition: '<slug>' }`. Only Nessie's seed writes it; every existing
-refusal of the arm applies (`docs/standards/mcp-connectors.md`). The one
-reader is `firstPartySourceOf` (`packages/mcp-manage/src/first-party-providers.ts`):
-`api` names a definition that ships, and no other provider names one. A
-first-party row whose transport no shipped code serves is never exposed.
+'api', definition: '<slug>', app: <definition> }`. Only the deploy-time
+manifest sync writes it; every existing refusal of the arm applies
+(`docs/standards/mcp-connectors.md`). The one reader is `firstPartySourceOf`
+(`packages/mcp-manage/src/first-party-providers.ts`): `api` carries a
+definition of the slug it names that parses, and no other provider carries
+either. A first-party row whose transport carries no such definition is never
+exposed.
 
 The registry's `api` provider serves any definition: its descriptors are the
 operations, a call runs the executor, and the probe calls the definition's
@@ -155,13 +171,16 @@ A field is a key, a kind, a pattern and an example value
 (`ConnectionFieldSchema`, `packages/schemas/src/connection-fields.ts`). The
 kinds are a closed vocabulary: `subdomain`, `host`, `store_domain`,
 `server_url`, `account_email`, `database`, `username`, `company_id`,
-`mcp_url`, `server_name`, `database_name` and `schema_name`. The
-kind decides what a value may look like before the pattern applies, where it
-may stand in an address (a subdomain as the whole first host label before at
-least two literal labels, a host or store domain as the whole host, a server
-address as the whole origin, an MCP address as the whole address, a company
-id or a server, database or schema name as one whole segment of the path; an
-email, a database or a user name nowhere), and the words the admin shows: labels, help and refusals come from
+`mcp_url`, `server_name`, `database_name`, `schema_name`, `account_id`,
+`phone_number_id` and `manager_account_id`. The kind decides what a value may
+look like before the pattern applies, where it may stand (a subdomain as the
+whole first host label before at least two literal labels, a host or store
+domain as the whole host, a server address as the whole origin, an MCP address
+as the whole address, a company id, an account id, a phone number id or a
+server, database or schema name as one whole path segment of an address or of
+an operation's path, a manager account id only as a field header's value
+written without the hyphens a vendor shows; an email, a database or a user
+name nowhere), and the words the admin shows: labels, help and refusals come from
 `apps:fields.<kind>` in every admin language, never from a definition. An
 address may name only declared, required address fields, each where its kind
 belongs. A `company_id` is letters, digits, `_` and `-` only, so it never
@@ -207,6 +226,20 @@ else, on a reconnect, from the current credential's envelope
 the values in the state record and the callback seals them with the token
 bundle; the vault returns that bundle as the same envelope, and a refresh
 keeps the values.
+
+A definition may fix authorization parameters a vendor needs on every
+sign-in: Google Ads fixes `access_type=offline` and `prompt=consent`, without
+which Google issues no refresh token and the connection would lapse with its
+one-hour access token. `startOAuth` reads them from the reviewed definition,
+never from the stored row (`fixedAuthorizationParams`,
+`oauth-connection-destination.ts`), and sets them after its own parameters. A
+query left on a stored address cannot drop or change them: an app with
+connection fields refuses a filled sign-in address that carries any query, and
+otherwise the definition's values replace a stored one. The schema
+refuses a fixed parameter named like one the flow sets (`OAUTH_FLOW_PARAMETERS`:
+`response_type`, `client_id`, `redirect_uri`, `state`, `scope`,
+`code_challenge`, `code_challenge_method`, `resource`, `nonce`), so neither can
+replace the other, and an agent never supplies either.
 
 The operator client for a templated app is keyed by the token address's
 template origin, so one entry in `NESSIE_MCP_OAUTH_CLIENTS`, such as
@@ -262,8 +295,10 @@ connect with the generic key panel or, for Zendesk, the sign-in.
 - `@nessie/api-apps` `test`: the definition contract and the extensions and
   their refusals (`engine-extensions.test.ts`).
 - `@nessie/nessie-apps` `test`: every shipped definition's sign-in, fields,
-  fixed values and effects (`api-definitions.test.ts`), with the manifest's own
-  rules.
+  fixed values and effects (`api-definitions.test.ts`); Twilio, WhatsApp
+  Business and Google Ads with fixed authorization parameters, form bodies,
+  fields in paths and headers and two-level lists
+  (`messaging-ads-definitions.test.ts`); with the manifest's own rules.
 - `@nessie/schemas` `test`: `connection-fields.test.ts` (the field contract,
   address templates).
 - `@nessie/mcp-manage` `test:official-connectors`: the executor against a
@@ -275,9 +310,13 @@ connect with the generic key panel or, for Zendesk, the sign-in.
   credential never leaving the address (`api-app-credential-leak.test.ts`);
   field admission and one person's credential with another's destination
   (`connection-fields.test.ts`); OAuth start, callback and refresh against
-  stand-in servers (`api-app-oauth.test.ts`).
+  stand-in servers (`api-app-oauth.test.ts`); Twilio's form writes and Basic
+  sign-in, WhatsApp's field paths and template body, Google Ads' manager
+  header and the fixed authorization parameters a stored address cannot
+  replace (`api-app-messaging-ads.test.ts`).
 - `@nessie/worker` `test:unit`: `mcp-api-app.test.ts` (usage, disclosure,
-  fresh grant, the write marker on every new app, no token in a usage row) and
+  fresh grant, the write marker on every new app, Twilio's and WhatsApp's
+  writes included, no token in a usage row) and
   `execute/api-app-write-approval.test.ts` (the approval rule).
 - `@nessie/admin` headless `test:e2e:verified-connectors`: the connection
   fields in the Apps key dialog and the chat card, WooCommerce's user name and
@@ -285,20 +324,23 @@ connect with the generic key panel or, for Zendesk, the sign-in.
 - `@nessie/api` `test:official-connectors` with `DATABASE_URL`:
   `api-apps-store-postgres.test.ts` (the synced rows in `listStoreApps`).
 
+## Google Ads: no developer token
+
+Google sunset Google Ads developer tokens on 9 September 2026: a token "is
+optional and ignored by the API servers", and Google will reject one in a
+future major version
+(https://developers.google.com/google-ads/api/docs/api-policy/developer-token).
+So the app sends none and needs no operator secret beyond the Google OAuth
+client (a `NESSIE_MCP_OAUTH_CLIENTS` entry for `https://oauth2.googleapis.com`,
+or the person's own client from the chat card). API access now belongs to that
+client's Google Cloud project, which starts at Test access (test accounts
+only); reaching production accounts needs Explorer access or above, applied
+for on the project's Google Ads API page
+(https://developers.google.com/google-ads/api/docs/api-policy/access-levels).
+The project's OAuth consent screen must list the `adwords` scope.
+
 ## Not built yet
 
-Google Ads. Google retired developer tokens on 9 September 2026, so no
-operator secret is needed. Google issues a refresh token only when the
-authorization request asks for offline access (`access_type=offline`); the
-shared flow keeps a query on the stored authorization address (Google Analytics'
-manifest entry carries one), but an API app's authorization address is a template that may not
-carry a query, so a Google Ads connection would lapse when its one-hour token
-expires. Allowing a literal query there is a small schema change, left for the
-next tranche with the Google Ads definition itself. The operator's Google Cloud
-project also needs Google's Explorer access or above to reach production
-accounts.
-
-Also not built: choosing a resource after sign-in for an API app
-(as Xero chooses an organisation), an own-client form in the Apps connect
-dialog, and the removal of the unfinished tool-bundle HTTP path
+Choosing a resource after sign-in for an API app (as Xero chooses an
+organisation), an own-client form in the Apps connect dialog, and the removal of the unfinished tool-bundle HTTP path
 (`packages/connectors`, `worker/src/run/tool-http.ts`, `planToolDispatch`).

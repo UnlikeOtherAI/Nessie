@@ -5,14 +5,17 @@ export {
   type ApiAppDefinition,
   type ApiAppDefinitionInput,
   type ApiAppOperation,
+  pathPlaceholders,
 } from './definition.js'
-export { ApiAppAuthSchema, credentialHeaderName, type ApiAppAuth } from './auth.js'
+export { ApiAppAuthSchema, credentialHeaderName, OAUTH_FLOW_PARAMETERS, type ApiAppAuth } from './auth.js'
 export {
   ApiAppPropertySchema,
   bodyPathOf,
   queryNameOf,
   type ApiAppItem,
+  type ApiAppNestedItem,
   type ApiAppObjectField,
+  type ApiAppScalarField,
   type ApiAppProperty,
   type ApiAppPropertyInput,
   type ApiAppScalarItem,

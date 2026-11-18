@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "आधिकारिक कनेक्टर",
-    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR और LinkedIn के लिए हैं।",
+    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business और Google Ads के लिए हैं।",
     "supported": {
       "heading": "Nessie द्वारा समर्थित हर ऐप",
       "body": "<strong>Apps</strong> खोलें और <strong>Verified by Nessie</strong> चुनें। <strong>Every app Nessie supports</strong> में आप हर वह सेवा खोज सकते हैं जिससे Nessie जुड़ता है; <strong>Load more</strong> बाकी सूची दिखाता है। <strong>Made by Nessie</strong> उस ऐप को दर्शाता है जिसे Nessie खुद चलाता है, <strong>Built into Nessie</strong> Nessie के अपने कनेक्टरों में से एक को, और <strong>Reviewed by Nessie</strong> किसी विक्रेता के अपने कनेक्टर को: Nessie ने जाँचा है कि विक्रेता उसे प्रकाशित करता है और आप कैसे साइन इन करते हैं, लेकिन उसे किसी असली खाते से नहीं आज़माया है।"
@@ -327,6 +327,52 @@
         "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
       ],
       "goodToKnow": "पोस्ट प्रकाशित करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ पोस्ट नहीं होता। LinkedIn में ड्राफ़्ट नहीं होते, इसलिए मंज़ूर पोस्ट तुरंत सार्वजनिक हो जाती है।"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "अपना Slack खाता जोड़ें, ताकि जिन एजेंटों से आप बात करते हैं वे Nessie द्वारा आपके लिए आयात किए गए Slack संदेश खोज सकें और पूरे थ्रेड पढ़ सकें।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Slack खोजें। उसका Connect Slack पेज खोलता है, जहाँ आप साइन इन करते हैं।",
+      "before": "हर व्यक्ति अपना Slack खाता खुद जोड़ता है। हो सकता है कि Slack वर्कस्पेस के एडमिन को पहले Nessie के Slack ऐप की अनुमति देनी पड़े।",
+      "steps": [
+        "<strong>Connect Slack</strong> चुनें, खुलने वाली विंडो में Slack में साइन इन करें और पहुँच की अनुमति दें।",
+        "<strong>Accounts</strong> में Slack खाता खोलें और हर वह चैनल या सीधा संदेश चालू करें जिसे Nessie को आयात करना है। शुरुआत में चैनल चालू और सीधे संदेश बंद रहते हैं।"
+      ],
+      "goodToKnow": "एजेंट सिर्फ़ वही पढ़ते हैं जो Nessie ने आयात किया है, और सिर्फ़ तब जब आप पूछें या आपके बनाए शेड्यूल पर। आपका पर्सनल असिस्टेंट इसे तुरंत इस्तेमाल कर सकता है; किसी दूसरे एजेंट के Slack टूल चालू होने चाहिए। एजेंट Slack में कुछ पोस्ट, रिएक्ट या बदल नहीं सकते।"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "अपना Twilio खाता जोड़ें, ताकि एजेंट उसके संदेश, कॉल और फ़ोन नंबर पढ़ सके, SMS भेज सके और कॉल कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Twilio खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Twilio Console में अपने खाते के डैशबोर्ड से Account SID और Auth Token कॉपी करें। यह टोकन आपके पूरे Twilio खाते तक पहुँचता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "AC से शुरू होने वाला Account SID <strong>Twilio account ID</strong> में डालें। Auth Token को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Twilio को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "SMS भेजने या कॉल करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जाता। Twilio हर एक का शुल्क आपके खाते से लेता है। कॉल उस पते पर दिए TwiML निर्देशों का पालन करती है जो एजेंट देता है। Nessie के अपने एजेंट फ़ोन नंबर इस खाते का इस्तेमाल नहीं करते। टोकन निजी है: प्रोजेक्ट या चैनल कनेक्शन में हर व्यक्ति अपना जोड़ता है।"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta के Cloud API से WhatsApp Business नंबर जोड़ें, ताकि एजेंट नंबर का विवरण और आपके संदेश टेम्पलेट पढ़ सके और WhatsApp संदेश भेज सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WhatsApp Business खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Meta Business Settings में अपने WhatsApp Business खाते के लिए एक सिस्टम उपयोगकर्ता बनाएँ और whatsapp_business_messaging तथा whatsapp_business_management अनुमतियों के साथ उसका टोकन बनाएँ। अपने ऐप के WhatsApp API Setup पेज से फ़ोन नंबर ID और WhatsApp Business खाता ID कॉपी करें।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "दोनों ID <strong>WhatsApp Business phone number ID</strong> और <strong>WhatsApp Business account ID</strong> में डालें। टोकन को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Meta को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संदेश भेजने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जाता। मंज़ूर टेम्पलेट कभी भी भेजा जा सकता है; खुला टेक्स्ट किसी तक सिर्फ़ उसके आपको भेजे आख़िरी संदेश के 24 घंटे के भीतर पहुँचता है। Meta संदेशों का शुल्क आपके खाते से लेता है। इससे WhatsApp <strong>Clients</strong> में नहीं जुड़ता, जहाँ यह अभी उपलब्ध नहीं है। टोकन निजी है: प्रोजेक्ट या चैनल कनेक्शन में हर व्यक्ति अपना जोड़ता है।"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads जोड़ें, ताकि एजेंट उन विज्ञापन खातों की सूची दिखा सके जिन तक आपकी पहुँच है और अभियानों, कीवर्ड, बजट और उनके नतीजों पर रिपोर्ट दे सके। यह कनेक्शन सिर्फ़ पढ़ता है।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Google Ads खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस Google खाते से साइन इन करें जो आपके विज्ञापन संभालता है। अगर आप खाते तक किसी मैनेजर खाते से पहुँचते हैं, तो पहले उसका 10 अंकों का ID <strong>Google Ads manager account ID</strong> में डालें। Google असली विज्ञापन खातों के लिए तभी जवाब देता है जब Nessie के साइन-इन के पीछे वाले Google प्रोजेक्ट को Google Ads API पर Explorer या उससे ऊँची पहुँच मिली हो।",
+      "steps": [
+        "<strong>Connect Google Ads</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "एजेंट कोई अभियान, बोली या बजट नहीं बदल सकते, और Google साइन इन करने वाले खाते की अनुमतियाँ लागू करता है। बताएँ कि आप कौन-सी तारीख़ें और अभियान चाहते हैं, जैसे पिछले 30 दिनों में हर अभियान के क्लिक और लागत।"
     }
   }
 }

@@ -770,7 +770,7 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Zprávy ze Slacku se importují, aby s nimi mohly pracovat automatizace a váš Chief of Staff.",
+        "about": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Do Slacku nic neposílá.",
         "community": "Komunitní aplikace Slack je také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
         "project": "Není k dispozici: účet Slack patří jedné osobě.",

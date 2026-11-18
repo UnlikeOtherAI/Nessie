@@ -170,7 +170,7 @@ anything is sent. Named draft tools have no status or approval field: the builde
 | The sender and transport validation | `packages/xero-connect/src/xero-client.ts`, `xero-request-policy.ts` |
 | Provider table, projection, probe, tenant | `packages/mcp-manage/src/first-party-providers.ts`, `first-party-tenant.ts` |
 | In-process dispatch and the file loader | `worker/src/run/mcp-first-party.ts`, `mcp-toolset.ts`, `first-party-attachments.ts` |
-| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (transport and explicit draft contracts), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `api/test/seed-connectors.test.ts` |
+| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (transport and explicit draft contracts), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `packages/mcp-manage/test/nessie-apps-row-material.test.ts` |
 
 The connection ladder resolves fixed OAuth endpoints with the instance's own
 sealed client before the operator's issuer client. The instance stores only

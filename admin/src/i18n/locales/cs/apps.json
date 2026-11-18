@@ -403,7 +403,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku."
       },
       "jira": {
         "name": "Jira",
@@ -638,6 +638,21 @@
       "label": "Schéma v {{app}}",
       "help": "Schéma, ve kterém MCP server je, například {{example}}.",
       "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
+    },
+    "account_id": {
+      "label": "ID účtu v {{app}}",
+      "help": "ID, které {{app}} uvádí u vašeho účtu, například {{example}}.",
+      "invalid": "Zadejte jen ID účtu, například {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID telefonního čísla v {{app}}",
+      "help": "ID, které {{app}} uvádí u telefonního čísla, ne samotné číslo, například {{example}}.",
+      "invalid": "Zadejte jen ID telefonního čísla, například {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID manažerského účtu v {{app}}",
+      "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
+      "invalid": "Zadejte ID manažerského účtu, například {{example}}."
     }
   }
 }

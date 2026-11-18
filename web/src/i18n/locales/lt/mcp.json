@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
-    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR ir LinkedIn.",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ir Google Ads.",
     "supported": {
       "heading": "Visos programos, kurias palaiko Nessie",
       "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra."
@@ -327,6 +327,52 @@
         "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
       ],
       "goodToKnow": "Prieš skelbdamas įrašą, agentas paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate. „LinkedIn“ neturi juodraščių, todėl patvirtintas įrašas iš karto yra viešas."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Prijunkite savo „Slack“ paskyrą, kad agentai, su kuriais kalbatės, galėtų ieškoti „Slack“ žinutėse, kurias Nessie jums importuoja, ir skaityti visas gijas.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite „Slack“. Jo Connect atidaro „Slack“ puslapį, kuriame prisijungiate.",
+      "before": "Kiekvienas prijungia savo „Slack“ paskyrą. Gali būti, kad „Slack“ darbo srities administratorius pirmiausia turės leisti Nessie „Slack“ programėlę.",
+      "steps": [
+        "Pasirinkite <strong>Connect Slack</strong>, atsidariusiame lange prisijunkite prie „Slack“ ir suteikite prieigą.",
+        "Skiltyje <strong>Accounts</strong> atidarykite „Slack“ paskyrą ir įjunkite kiekvieną kanalą ar tiesioginę žinutę, kurią Nessie turi importuoti. Iš pradžių kanalai įjungti, tiesioginės žinutės išjungtos."
+      ],
+      "goodToKnow": "Agentai skaito tik tai, ką Nessie importavo, ir tik kai paklausiate arba pagal jūsų nustatytą tvarkaraštį. Jūsų asmeninis asistentas gali tuo naudotis iškart; kitam agentui reikia įjungti „Slack“ įrankius. Agentai negali nieko skelbti, reaguoti ar keisti „Slack“."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Prijunkite savo „Twilio“ paskyrą, kad agentas galėtų skaityti jos žinutes, skambučius ir telefono numerius, siųsti SMS ir skambinti.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Twilio. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Twilio Console“ paskyros suvestinėje nukopijuokite Account SID ir Auth Token. Prieigos raktas suteikia prieigą prie visos jūsų „Twilio“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite Account SID, prasidedantį AC, į <strong>Twilio account ID</strong>. Įklijuokite Auth Token į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Twilio. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas SMS ar skambindamas agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. „Twilio“ už kiekvieną apmokestina jūsų paskyrą. Skambutis vykdo TwiML nurodymus adresu, kurį nurodo agentas. Paties Nessie agentų telefono numeriai šios paskyros nenaudoja. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Prijunkite „WhatsApp Business“ numerį per „Meta“ Cloud API, kad agentas galėtų skaityti numerio duomenis ir jūsų žinučių šablonus bei siųsti „WhatsApp“ žinutes.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WhatsApp Business. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Meta Business Settings“ sukurkite sistemos naudotoją savo „WhatsApp Business“ paskyrai ir sugeneruokite jo raktą su leidimais whatsapp_business_messaging ir whatsapp_business_management. Nukopijuokite telefono numerio ID ir „WhatsApp Business“ paskyros ID iš savo programėlės puslapio WhatsApp API Setup.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite abu ID į <strong>WhatsApp Business phone number ID</strong> ir <strong>WhatsApp Business account ID</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Meta. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. Patvirtintą šabloną galima siųsti bet kada; laisvas tekstas pasiekia žmogų tik per 24 valandas nuo jo paskutinės žinutės jums. „Meta“ už žinutes apmokestina jūsų paskyrą. Tai neprideda „WhatsApp“ prie <strong>Clients</strong>, kur jo dar nėra. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Prijunkite „Google Ads“, kad agentas galėtų išvardyti jums pasiekiamas reklamos paskyras ir pateikti ataskaitas apie kampanijas, raktažodžius, biudžetus ir jų rezultatus. Ryšys tik skaito.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Google Ads. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „Google“ paskyra, kuri valdo jūsų reklamas. Jei paskyrą pasiekiate per valdytojo paskyrą, pirmiausia įveskite jos 10 skaitmenų ID į <strong>Google Ads manager account ID</strong>. „Google“ atsako dėl tikrų reklamos paskyrų tik tada, kai „Google“ projektas už Nessie prisijungimo turi bent Explorer lygio prieigą prie „Google Ads API“.",
+      "steps": [
+        "Pasirinkite <strong>Connect Google Ads</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentai negali pakeisti kampanijos, statymo ar biudžeto, o „Google“ taiko prisijungusios paskyros leidimus. Nurodykite, kokias datas ir kampanijas turite omenyje, pvz., paspaudimus ir išlaidas pagal kampaniją per paskutines 30 dienų."
     }
   }
 }

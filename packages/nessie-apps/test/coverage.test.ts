@@ -12,7 +12,7 @@ import { MANIFEST } from './definitions.js'
  */
 const PENDING = new Set([
   'google-drive', 'google-docs', 'google-sheets', 'google-slides', 'outlook-calendar', 'microsoft-teams', 'onedrive',
-  'sharepoint', 'microsoft-excel', 'slack', 'twilio', 'whatsapp-business', 'google-ads',
+  'sharepoint', 'microsoft-excel',
 ])
 
 const services = (JSON.parse(readFileSync(new URL('../../../docs/plans/2026-11-17-supported-apps/services.json',
@@ -28,12 +28,12 @@ test('every supported service has exactly one manifest file, except the pending 
   for (const slug of PENDING) assert.ok(services.includes(slug), `${slug} is pending but not a supported service`)
 })
 
-test('the manifest kinds match the plan: 67 connectors, 14 API apps and the listed built-ins', () => {
+test('the manifest kinds match the plan: 67 connectors, 17 API apps and the listed built-ins', () => {
   const kinds = (kind: string) => MANIFEST.entries.filter((entry) => entry.kind === kind).map((entry) => entry.slug)
   const listed = new Set(services)
   assert.equal(kinds('connector').filter((slug) => listed.has(slug)).length, 67)
-  assert.equal(kinds('api').length, 14)
-  assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-meet', 'outlook-mail'])
+  assert.equal(kinds('api').length, 17)
+  assert.deepEqual(kinds('builtin').sort(), ['gmail', 'google-calendar', 'google-meet', 'outlook-mail', 'slack'])
   assert.deepEqual(kinds('first_party').sort(), ['google-analytics', 'odoo', 'xero'])
   assert.deepEqual(kinds('product').sort(), ['deep-crm', 'deep-water', 'deepsignal', 'deeptest'])
 })

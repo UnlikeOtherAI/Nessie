@@ -70,6 +70,17 @@ Additional facts:
   message carries the owner's user disclosure scope, inherited by the run.
   Regression coverage starts with the real Gmail normalizer and exercises
   sync, replay, owner isolation and source revocation against Postgres.
+- Agents read a person's imported Slack messages through three explicit-grant
+  builtins (`packages/runtime/src/builtin-slack-tools.ts`,
+  `worker/src/run/pa-tools/slack-tools.ts`): `slack_conversations_list`,
+  `slack_messages_search` and `slack_thread_read`. They read the `CommsEvent`
+  store for the acting person's own Slack connections in the run's team (a
+  disconnected one excluded), each message at its latest version with deleted
+  messages left out, and stamp the owner's `user` scope in the run's
+  disclosure sink before returning anything. They are withheld from ticket
+  work (`TICKET_WORK_PERSON_TOOL_IDS`). Nothing posts to Slack: the user token
+  is requested without `chat:write`; posting needs that user scope added to the
+  Slack app registration and to `oauth-config.ts`, and a reconnect.
 - Chat-first: the `comms_connect_card` PA tool drives connect;
   `/settings/accounts` is the secondary UI, where each connection is a row of
   the one accounts list ([accounts](accounts.md)) and opens its account page
