@@ -68,7 +68,8 @@ text in the digest form and in the local lane's continuation form.
   still counts.
 - **Cost.** One utility-model review per answer of a supervised member's run,
   which an unsupervised run skips whenever Jev is sure; the question adds about
-  700 input tokens and a few dozen output tokens to it. No other call is made.
+  900 input tokens (3,300 characters with its facts) and a few dozen output
+  tokens to it. No other call is made.
 
 ### When the check fails
 
