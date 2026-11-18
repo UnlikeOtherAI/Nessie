@@ -49,9 +49,13 @@ originals until it fits (`retireOldestContextEvidence`): payload emptied, bytes
 zeroed, `retired_at` set. A retired row keeps its id, content hash and source
 receipts, so the run's disclosure basis and every working view's receipts are
 unchanged, and its receipts no longer count against the allowance. Never retired:
-originals any current working view of the run references (block archives and
-admitted spans), and originals younger than ten minutes, which the model has just
-been handed. Reading a retired original still checks its sources first, then
+what a current working view of the run can still expand — the archives of the
+groups still in its blocks, and evidence reads the model asked for (`format:
+'json'` spans) — and originals younger than ten minutes, which the model has just
+been handed. A `block:` span outlives its block once compaction or an edit evicts
+it, and the edit validator rejects it from then on, so it protects nothing
+(`isExpandableSpan`); without this, every group a long run ever admitted would stay
+protected and the run would still stop. Reading a retired original still checks its sources first, then
 answers `ContextEvidenceRetiredError` — an ordinary tool answer saying the original
 is no longer kept and the shortened copy in the conversation is what remains; the
 same bytes arriving again are retained again. The evidence directory and worker
