@@ -77,9 +77,19 @@
     "notes": [
       "Amíg a Nessie nem tette közzé az értékesítési módszert, amellyel az Értékesítési vezető dolgozik, a kártyán ez áll: <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Addig nem vehető fel.",
       "Egy csapatnak egy Értékesítési vezetője van. Miután felvették, a kártyán ez áll: <strong>In this team</strong>, és megnyitja. Ha a csapat egy másik ügynökének már ez a neve, nevezze át azt az ügynököt, és vegye fel újra.",
-      "A felvétel nem kapcsol be egyetlen védett eszközt sem. A kutatást, az ügyfélrekordokat, a böngészőt és a többit azok engedélyezik, akik ezeket mindig is engedélyezték.",
+      "A felvétel nem ad többet annál, amit a kártya felsorol. A kutatást, az ügyféladatokat és az <strong>Első lépések</strong> többi részét azok adják meg, akik mindig.",
       "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik."
-    ]
+    ],
+    "access": {
+      "title": "Mit kér egy felvett ügynök",
+      "intro": "A Nessie által biztosított egyes ügynököknek a saját eszközeiken túl is szükségük van hozzáférésre: jegyek vezetésére a projektjük tábláin, naptárak olvasására úgy, ahogy mindenki megosztja őket, naptárbejegyzések módosítására a kérő számára, böngésző használatára vagy a kérő e-mailjeinek olvasására. A kártyájuk ezt a <strong>Felvétellel ehhez is hozzáférést ad:</strong> alatt sorolja fel, mielőtt a <strong>Felvétel</strong> gombra koppint.",
+      "items": [
+        "A <strong>Felvétel</strong> mindent megad a listáról, amit Ön megadhat. A projekt tábláin lévő jegyeket bárki megadhatja, aki módosíthatja az ügynököt; a többihez a szervezet tulajdonosa vagy adminja kell.",
+        "Amit nem adhat meg, azt <strong>(ezt egy csapattulajdonos vagy admin adja meg)</strong> jelöli. Az ügynök enélkül csatlakozik, és egy tulajdonos vagy admin később bekapcsolhatja az <strong>Első lépések</strong> alatt, az ügynök <strong>Névjegy</strong> lapján.",
+        "Mindegyiknek saját kapcsolója van az <strong>Első lépések</strong> alatt annak, aki megadhatja vagy visszavonhatja."
+      ],
+      "note": "Az Értékesítési vezető ezek közül semmit nem kér."
+    }
   },
   "page": {
     "portrait": "Az ügynök portréján válassza a ceruzát, hogy képet töltsön fel, vagy újat rajzoljon a csapata portréstílusában, illetve egy másik stílusban, csak arra a portréra. Mentés előtt nézze meg az előnézetet. Az új rajz díját a csapat fizeti.",
