@@ -33,6 +33,8 @@
     "test:e2e:member-supervision": "node --max-old-space-size=2048 e2e/member-supervision/run.mjs",
     "test:e2e:supervisor-outcomes": "node --max-old-space-size=2048 e2e/supervisor-outcomes/run.mjs",
     "test:e2e:member-rules": "node --max-old-space-size=2048 e2e/member-rules/run.mjs",
+    "test:family-lists": "node scripts/run-tests.mjs unit test/family-lists.test.ts test/family-calendar-week.test.ts test/family-shell-navigation.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts",
+    "test:e2e:family-lists": "node --max-old-space-size=2048 e2e/family-lists/run.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",
     "test:channel-doc-cache": "node scripts/run-tests.mjs unit test/channel-cache-retirement.test.ts test/knowledge-navigation-cache.test.ts test/directory-recovery.test.ts test/finder-root-column.test.ts test/read-cache-events.test.ts test/read-query-cache.test.ts test/read-cache-policy.test.ts test/navigation-read-cache.test.ts",
