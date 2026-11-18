@@ -8,7 +8,7 @@ asks managers to review billing without claiming an unpaid seat or missing card.
 
 The current-team journey also submits an invitation against a fixed seat cap.
 On desktop and phone the refusal keeps the draft, explains the limit and lets a
-billing manager open Credits and billing. The same journey covers missing card setup and an outstanding seat payment, with separate wording. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden. Organisation billing authority also applies when inviting into another team in the same organisation; the selected team does not narrow that financial authority.
+billing manager open Credits and billing. The same journey covers a known outstanding seat payment and a billing refusal without a detailed reason. The latter does not claim that a card is missing. A member without billing access sees only a neutral request to contact their administrator. Card and payment details are hidden. Organisation billing authority also applies when inviting into another team in the same organisation; the selected team does not narrow that financial authority.
 
 `pnpm --filter @nessie/admin test:e2e:invite-current-team` is the focused
 desktop and phone check for the invitation dialog. It records the fixed team
