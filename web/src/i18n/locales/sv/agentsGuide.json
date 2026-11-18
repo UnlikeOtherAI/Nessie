@@ -300,6 +300,7 @@
     "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. <strong>Avancerat</strong> → <strong>Minnen</strong> visar vad en agent har lärt sig.",
     "items": [
       "<strong>Dina</strong> innehåller hur du vill bli bemött och vad agenten lärde sig med dig. <strong>Delat med teamet</strong> innehåller det den sparar åt alla.",
+      "Något du nämner om dig själv i förbifarten, till exempel en kost, de timmar du är borta eller en beloppsgräns, kommer agenten ihåg separat från uppgiften du frågade om. Agenten har det sedan i åtanke när du frågar om något annat, och bara när det är du som frågar.",
       "Välj ett minne för att se var det lärdes. <strong>Rätta</strong> sparar din rättelse som ett utkast, och versionen i bruk förblir i bruk tills dess. <strong>Glöm</strong> tar bort det för alla det sparades för.",
       "Reglaget <strong>Behåll minnen för den här agenten</strong> slutar låta den lära sig. Befintliga minnen går fortfarande att läsa, så att du kan glömma dem.",
       "När du säger till en agent att något den lärt sig har ändrats, till exempel en ny rutin eller ett nytt värde, behåller den den nya versionen och slutar använda den gamla. Vill du se hur något var förr, fråga agenten; den kan lista de tidigare versionerna med datum för när de ändrades."

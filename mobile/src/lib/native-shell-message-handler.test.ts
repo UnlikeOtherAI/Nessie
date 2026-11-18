@@ -278,3 +278,36 @@ test('ordered native destinations select project shortcuts and retire on sign ou
   assert.equal(tabs, TABS)
   assert.equal(state.index, 0)
 })
+
+test('a family screen is tracked and selects its tab in the family list', () => {
+  const { input, state } = buildInput()
+  let tabs: TabDef[] = TABS
+  const native = { ...input, get tabs() { return tabs }, setTabs: (next: TabDef[]) => { tabs = next } }
+  handleNativeShellMessage({ type: 'nessie:navigation-tabs', tabs: [
+    { id: 'family-home', path: '/family', title: 'Home' },
+    { id: 'family-chat', path: '/family/chat', title: 'Chat' },
+    { id: 'family-lists', path: '/family/lists', title: 'Lists' },
+    { id: 'family-me', path: '/family/me', title: 'Me' },
+  ] }, native)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'family-chat', path: '/family/chat/channel_1',
+    screenType: 'detail', title: 'Family', hasBack: true, depth: 1 }, native)
+  assert.equal(state.lastKnownScreen.section, 'family-chat')
+  assert.equal(state.lastKnownScreen.title, 'Family')
+  assert.equal(state.index, 1)
+  handleNativeShellMessage({ type: 'nessie:screen', section: 'family-me', path: '/family/me',
+    screenType: 'root', title: 'Me', hasBack: false, depth: 0 }, native)
+  assert.equal(state.index, 3)
+})
+
+test('nessie:external-auth passes the page\'s requested return to the auth session', () => {
+  const { input } = buildInput()
+  const calls: unknown[][] = []
+  const native = { ...input, runExternalAuth: async (...args: unknown[]) => { calls.push(args) } }
+  handleNativeShellMessage({ type: 'nessie:external-auth', url: 'https://sso.example/auth', state: 's1',
+    callbackUrl: 'nessie-family://auth/callback' }, native)
+  handleNativeShellMessage({ type: 'nessie:external-auth', url: 'https://sso.example/auth' }, native)
+  assert.deepEqual(calls, [
+    ['https://sso.example/auth', 's1', 'nessie-family://auth/callback'],
+    ['https://sso.example/auth', undefined, undefined],
+  ])
+})

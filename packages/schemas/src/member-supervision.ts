@@ -1,0 +1,127 @@
+import { z } from 'zod'
+
+import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+
+/**
+ * A supervised member: a member of a team whom one of the team's admins has
+ * marked as supervised, so that the team's admins can read, read-only, that
+ * member's conversations with agents (docs/standards/member-supervision.md).
+ * It is a capability of every team; a family calls a supervised member a
+ * child and the admins its parents.
+ */
+
+/**
+ * The person-scope `ScopedSetting` key that stores the mark. One row per
+ * person per organisation, written only by `writeMemberSupervision`; its value
+ * maps each team the person is supervised in to that team's entry, because
+ * supervision is a fact of one team and a person-scope row names no team.
+ * The generic settings route refuses every read and write of it.
+ */
+export const MEMBER_SUPERVISION_SETTING_KEY = 'member.supervision'
+
+/**
+ * How old a supervised member is, as a band rather than a birth date: enough
+ * for an agent to pitch its words and for a helper's minimum age, and no more
+ * than that about a child. Optional; an admin may leave it unset.
+ */
+export const SUPERVISION_AGE_BANDS = ['under-6', '6-7', '8-9', '10-12', '13-15', '16-17'] as const
+export const SupervisionAgeBandSchema = z.enum(SUPERVISION_AGE_BANDS)
+export type SupervisionAgeBand = z.infer<typeof SupervisionAgeBandSchema>
+
+/** One team's entry in the stored value. */
+export const MemberSupervisionEntrySchema = z.object({
+  ageBand: SupervisionAgeBandSchema.nullable(),
+})
+export type MemberSupervisionEntry = z.infer<typeof MemberSupervisionEntrySchema>
+
+/** The stored value: team id → that team's entry. A team that is absent does not supervise the person. */
+export const MemberSupervisionSettingValueSchema = z.record(z.string().uuid(), MemberSupervisionEntrySchema)
+
+/**
+ * The entry a stored value holds for one team, or null: a malformed value or a
+ * malformed entry reads as not supervised, never as a guess.
+ */
+export const parseMemberSupervisionEntry = (value: unknown, teamId: string): MemberSupervisionEntry | null => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const entry = MemberSupervisionEntrySchema.safeParse((value as Record<string, unknown>)[teamId])
+  return entry.success ? entry.data : null
+}
+
+/**
+ * Why the signed-in admin may not change this member's supervision. Absent
+ * when they may. `self`: nobody supervises themselves; `administrator`: an
+ * owner or admin is never supervised; `not_in_team`: the person is not an
+ * active member of the selected team; `not_signed_in`: they have never signed
+ * in, so there is no one to mark yet.
+ */
+export const SupervisionRefusalSchema = z.enum(['self', 'administrator', 'not_in_team', 'not_signed_in'])
+export type SupervisionRefusal = z.infer<typeof SupervisionRefusalSchema>
+
+/** `GET` and `PUT /api/people/:userId/supervision`. */
+export const MemberSupervisionSchema = z.object({
+  userId: z.string().uuid(),
+  supervised: z.boolean(),
+  ageBand: SupervisionAgeBandSchema.nullable(),
+  /** Present when the reader may not change it, saying why. */
+  refusal: SupervisionRefusalSchema.optional(),
+})
+export type MemberSupervision = z.infer<typeof MemberSupervisionSchema>
+
+export const UpdateMemberSupervisionBodySchema = z.object({
+  supervised: z.boolean(),
+  ageBand: SupervisionAgeBandSchema.nullable().optional(),
+}).strict()
+export type UpdateMemberSupervisionBody = z.infer<typeof UpdateMemberSupervisionBodySchema>
+
+export const SupervisedConversationAgentSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+})
+
+/**
+ * One conversation the supervisors' read reaches: a thread of a room that
+ * holds the member and at least one agent. `kind` is `agent` for the member's
+ * own conversation with an agent (nobody else in it) and `group` when other
+ * people are in the room too. `readableFrom` is when the room first held one
+ * of the agents it holds now: nothing said before it is readable.
+ */
+export const SupervisedConversationSchema = z.object({
+  threadId: z.string().uuid(),
+  channelId: z.string().uuid(),
+  title: z.string().nullable(),
+  roomLabel: z.string(),
+  kind: z.enum(['agent', 'group']),
+  agents: z.array(SupervisedConversationAgentSchema),
+  readableFrom: TimestampSchema,
+  lastMessageAt: TimestampSchema,
+})
+export type SupervisedConversation = z.infer<typeof SupervisedConversationSchema>
+
+export const SupervisedConversationListSchema = z.object({
+  items: z.array(SupervisedConversationSchema),
+  /** True when more conversations exist than the bounded list returns. */
+  truncated: z.boolean(),
+})
+export type SupervisedConversationList = z.infer<typeof SupervisedConversationListSchema>
+
+/** What an agent remembered about the member, from a conversation the supervisors' read reaches. */
+export const SupervisedMemorySchema = z.object({
+  id: z.string().uuid(),
+  text: z.string(),
+  agent: SupervisedConversationAgentSchema.nullable(),
+  channelId: z.string().uuid(),
+  createdAt: TimestampSchema,
+})
+export type SupervisedMemory = z.infer<typeof SupervisedMemorySchema>
+
+export const SupervisedMemoryListSchema = z.object({
+  items: z.array(SupervisedMemorySchema),
+  truncated: z.boolean(),
+})
+export type SupervisedMemoryList = z.infer<typeof SupervisedMemoryListSchema>
+
+/** `GET /api/channels/:channelId/supervision`: whether the supervisors' read reaches this room. */
+export const ChannelSupervisionSchema = z.object({
+  readableBySupervisors: z.boolean(),
+})
+export type ChannelSupervision = z.infer<typeof ChannelSupervisionSchema>

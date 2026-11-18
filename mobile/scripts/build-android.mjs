@@ -1,7 +1,12 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+
+// NESSIE_APP_VARIANT selects the app (mobile/variants); unset builds Nessie.
+const { resolveAppVariant } = createRequire(import.meta.url)('../variants')
+const variant = resolveAppVariant()
 
 const target = process.argv[2]
 if (!['apk', 'aab'].includes(target)) {
@@ -20,17 +25,18 @@ if (missing.length) {
 }
 
 const mobileRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const googleServicesPath = path.join(mobileRoot, 'google-services.json')
+const androidPackage = variant?.androidPackage ?? 'com.unlikeotherai.nessie'
+const googleServicesPath = path.resolve(mobileRoot, variant?.androidGoogleServicesFile ?? 'google-services.json')
 let googleServices
 try {
   googleServices = JSON.parse(readFileSync(googleServicesPath, 'utf8'))
 } catch {
-  throw new Error('Missing or invalid mobile/google-services.json for Android FCM')
+  throw new Error(`Missing or invalid ${googleServicesPath} for Android FCM`)
 }
 if (googleServices.project_info?.project_id !== 'nessie-509313'
   || !googleServices.client?.some((client) =>
-    client.client_info?.android_client_info?.package_name === 'com.unlikeotherai.nessie')) {
-  throw new Error('google-services.json must match Nessie Firebase project nessie-509313 and Android package com.unlikeotherai.nessie')
+    client.client_info?.android_client_info?.package_name === androidPackage)) {
+  throw new Error(`google-services.json must match Nessie Firebase project nessie-509313 and Android package ${androidPackage}`)
 }
 const run = (command, args, cwd) => {
   // Windows batch launchers require cmd.exe; these arguments are fixed above.

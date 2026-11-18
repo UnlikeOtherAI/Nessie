@@ -6,14 +6,14 @@ import pg from 'pg'
 import { buildCorpus, storeAt } from './corpus.js'
 import { EmbeddingCache, jinaSource, ollamaSource, type EmbeddingSource } from './embeddings.js'
 import { ThoughtsEngine } from './thoughts-engine.js'
-import type { BenchCorpus, BenchMemory, EngineResult, EngineRun } from './types.js'
+import { CLUE_TEXTS, type BenchCorpus, type BenchMemory, type ClueText, type EngineResult, type EngineRun } from './types.js'
 
 /**
  * The memory recall benchmark: does the memory a run needs come back, and how
  * much else comes with it, as the store grows
  * (docs/testing/memory-recall-benchmark.md). Request-only, never CI.
  *
- *   export   write the labelled corpus for both engines
+ *   export   write the labelled corpus for both engines (`--clue-text` picks the buried clues' wording)
  *   embed    embed every memory and question once, into a file beside it
  *   thoughts run Nessie's thought search at each store size
  *   report   score every engine run found and write the report
@@ -46,7 +46,9 @@ export const rememberPassage = (memory: BenchMemory): string =>
 
 const exportCorpus = (): void => {
   mkdirSync(out, { recursive: true })
-  const corpus = buildCorpus(Number(option('filler') ?? 20_000))
+  const clueText = (option('clue-text') ?? 'own') as ClueText
+  if (!CLUE_TEXTS.includes(clueText)) throw new Error(`--clue-text is one of ${CLUE_TEXTS.join(', ')}.`)
+  const corpus = buildCorpus(Number(option('filler') ?? 20_000), clueText)
   writeFileSync(resolve(out, 'corpus.json'), JSON.stringify(corpus))
   const near = corpus.filler.filter(memory => memory.near).length
   console.log(`corpus: ${corpus.core.length} labelled memories, ${corpus.filler.length} filler (${near} look-alike), `
@@ -96,6 +98,12 @@ const thoughts = async (): Promise<void> => {
       // `--same-age` is the control for the ranking's recency term: every memory filed on one day.
       await engine.seed(store.slice(seeded).map(memory => rest.includes('--same-age') ? { ...memory, ageDays: 30 } : memory))
       seeded = store.length
+      // The keyed read must find exactly the facts the corpus marks: the report packs those.
+      const standing = await engine.standing()
+      const expected = store.filter(memory => memory.standing).map(memory => memory.id)
+      if ([...standing.ids].sort().join() !== [...expected].sort().join()) {
+        throw new Error(`The keyed read returned ${standing.ids.length} standing facts, not the corpus's ${expected.length}.`)
+      }
       for (const state of ['raw', 'resolved'] as const) {
         if (state === 'resolved') await engine.setRetired(olderVersions, true)
         const started = Date.now()
@@ -103,7 +111,8 @@ const thoughts = async (): Promise<void> => {
         for (const query of corpus.queries) results.push(await engine.search(query))
         if (state === 'resolved') await engine.setRetired(olderVersions, false)
         const run: EngineRun = { engine: 'thoughts', store: state, size: seeded, results,
-          embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric' }
+          embeddingProfile: cache.asymmetric ? 'asymmetric' : 'symmetric',
+          standing: { count: standing.ids.length, elapsedMs: standing.elapsedMs } }
         writeFileSync(resolve(out, 'runs', `thoughts-${state}-${size}.json`), JSON.stringify(run))
         console.log(`thoughts ${state} at ${seeded}: ${results.length} queries in `
           + `${Math.round((Date.now() - started) / 1000)}s`)

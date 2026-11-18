@@ -23,8 +23,11 @@ import {
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
   AgentAvatarStyleSchema,
+  CALENDAR_VISIBILITY_SETTING_KEY,
+  CalendarVisibilitySchema,
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
+  MEMBER_SUPERVISION_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -52,6 +55,9 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A team may only make a level stricter, and one level must stay open.
   [MODEL_LEVEL_ACCESS_SETTING_KEY, 'PUT /api/inference/level-access'],
   [THEME_CATALOG_KEY, '/api/themes'],
+  // A team admin marks one member, never themselves or another admin, and the
+  // change is audited (docs/standards/member-supervision.md).
+  [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
 ])
 
 /**
@@ -219,6 +225,12 @@ export const registerScopedSettingsRoutes = (
       sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
       return reply
     }
+    if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY)) {
+      // Its value names every team that supervises the person; each team's
+      // answer is read through People, one team at a time.
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
+      return reply
+    }
     const scope = (query.scope ?? 'user') as SettingScope
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
@@ -327,6 +339,19 @@ export const registerScopedSettingsRoutes = (
       }
       if (body.value !== null && body.value !== undefined && !AgentAvatarStyleSchema.safeParse(body.value).success) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose a portrait style, or describe your own in at most 200 characters.')
+        return reply
+      }
+    }
+
+    // What teammates see of a person's calendar is theirs alone: written at the
+    // personal level, unlocked, as one of three values (docs/standards/team-calendar.md).
+    if (key === CALENDAR_VISIBILITY_SETTING_KEY) {
+      if (body.scope !== 'user' || body.locked) {
+        sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'What others see of your calendar is your own choice.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined && !CalendarVisibilitySchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose everything, only busy, or nothing.')
         return reply
       }
     }

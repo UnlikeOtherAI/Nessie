@@ -300,6 +300,7 @@
     "intro": "Agenti sa učia pri práci: ako chcete, aby ste boli oslovovaní, kroky úlohy, ktorú zvládli dobre, a fakty o vašej práci. <strong>Rozšírené</strong> → <strong>Spomienky</strong> ukazuje, čo sa agent naučil.",
     "items": [
       "<strong>Vaše</strong> obsahuje, ako chcete, aby sa s vami zaobchádzalo, a čo sa agent naučil s vami. <strong>Zdieľané s tímom</strong> obsahuje to, čo si uchováva pre všetkých.",
+      "Čo o sebe spomeniete mimochodom, napríklad stravovacie obmedzenie, hodiny, keď nie ste k dispozícii, alebo limit výdavkov, si agent zapamätá osobitne, oddelene od úlohy, na ktorú ste sa pýtali. Potom na to myslí, keď sa pýtate na niečo iné, a iba vtedy, keď sa pýtate vy.",
       "Vyberte spomienku a uvidíte, kde sa naučila. <strong>Opraviť</strong> uloží vašu opravu ako koncept a verzia v používaní zostane v platnosti, kým sa to nestane. <strong>Zabudnúť</strong> ju odstráni pre všetkých, pre ktorých bola uchovaná.",
       "Prepínač <strong>Uchovávať spomienky pre tohto agenta</strong> zastaví jeho učenie. Existujúce spomienky zostanú čitateľné, takže ich stále môžete zabudnúť.",
       "Keď agentovi poviete, že sa niečo, čo sa naučil, zmenilo, napríklad nový postup alebo nová hodnota, ponechá si novú verziu a prestane používať starú. Ak chcete vidieť, ako to bolo predtým, opýtajte sa agenta; môže vypísať predchádzajúce verzie s dátumami zmien."

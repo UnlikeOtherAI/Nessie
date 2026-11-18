@@ -300,6 +300,7 @@
     "intro": "Agen belajar selagi bekerja: cara Anda ingin disapa, langkah-langkah dari pekerjaan yang berhasil mereka lakukan, dan fakta tentang pekerjaan Anda. <strong>Lanjutan</strong> → <strong>Memori</strong> menampilkan apa yang telah dipelajari sebuah agen.",
     "items": [
       "<strong>Milik Anda</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Dibagikan dengan tim</strong> berisi apa yang disimpannya untuk semua orang.",
+      "Sesuatu yang Anda sebutkan sambil lalu tentang diri Anda, seperti pola makan, jam-jam ketika Anda tidak ada, atau batas pengeluaran, diingat terpisah dari tugas yang sedang Anda tanyakan. Agen kemudian mempertimbangkannya saat Anda bertanya tentang hal lain, dan hanya ketika Anda sendiri yang bertanya.",
       "Pilih sebuah memori untuk melihat di mana ia dipelajari. <strong>Koreksi</strong> menyimpan koreksi Anda sebagai draf, dan versi yang sedang dipakai tetap dipakai sampai saat itu. <strong>Lupakan</strong> menghapusnya untuk semua orang yang disimpan untuknya.",
       "Sakelar <strong>Simpan memori untuk agen ini</strong> menghentikannya dari belajar. Memori yang sudah ada tetap dapat dibaca, sehingga Anda tetap dapat melupakannya.",
       "Saat Anda memberi tahu agen bahwa sesuatu yang dipelajarinya telah berubah, seperti proses baru atau nilai baru, ia menyimpan versi baru dan berhenti menggunakan versi lama. Untuk melihat bagaimana sesuatu dahulu, tanyakan kepada agen; ia dapat mencantumkan versi sebelumnya beserta tanggal perubahannya."

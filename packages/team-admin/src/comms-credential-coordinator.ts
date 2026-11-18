@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   capabilityIsGranted,
   GoogleCapabilityIdSchema,
+  microsoftCapabilityIsGranted,
   type GoogleCapabilityId,
 } from '@nessie/schemas'
 import {
@@ -261,7 +262,7 @@ export const commsMailSyncEnabled = (connection: {
     if (connection.disabledCapabilities && toStringArray(connection.disabledCapabilities).includes('gmail.read')) return false
     return capabilityIsGranted('gmail.read', scopes) || capabilityIsGranted('gmail.modify', scopes)
   }
-  if (connection.provider === 'microsoft') return scopes.some((scope) => /^Mail\.Read(?:Write)?$/i.test(scope))
+  if (connection.provider === 'microsoft') return microsoftCapabilityIsGranted('mail.read', scopes)
   return true
 }
 
@@ -271,8 +272,11 @@ export const loadCommsSyncCredential = async (
   input: { connectionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
 ): Promise<ConnectorConnectionContext> => {
   const loaded = await readConnectionCredential(prisma, input)
+  const now = new Date()
+  // A live token needs no adapter: only a refresh resolves the provider's.
+  if (!isExpired(loaded.expiresAt, now)) return loaded.context
   return refreshSelectedConnection(prisma, {
-    ...input, connector: resolveConnector(loaded.context.provider), now: new Date(),
+    ...input, connector: resolveConnector(loaded.context.provider), now,
   })
 }
 

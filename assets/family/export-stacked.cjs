@@ -32,12 +32,16 @@ async function square(size, image, background = '#00000000') {
       top: Math.floor((size - meta.height) / 2) }]).png({ compressionLevel: 9 }).toBuffer()
 }
 
-async function save(relative, data) { await fs.writeFile(path.join(ROOT, relative), data) }
+async function save(relative, data) {
+  const bytes = relative.startsWith('assets/family/') && relative.endsWith('.webp')
+    ? await sharp(data).webp({ lossless: true, exact: true, effort: 6 }).toBuffer() : data
+  await fs.writeFile(path.join(ROOT, relative), bytes)
+}
 
 async function main() {
   await fs.mkdir(OUT, { recursive: true })
-  const mark = await cropAlpha(path.join(ROOT, 'assets/family/logo/mark.png'))
-  const lockup = path.join(ROOT, 'assets/family/logo/lockup-light.png')
+  const mark = await cropAlpha(path.join(ROOT, 'assets/family/logo/mark.webp'))
+  const lockup = path.join(ROOT, 'assets/family/logo/lockup-light.webp')
   // x=620 is the empty gap after Nessie, before the F; preserve Family's alpha.
   const wordCrop = await cropAlpha(await sharp(lockup)
     .extract({ left: 620, top: 0, width: 404, height: 341 }).png().toBuffer())
@@ -56,7 +60,7 @@ async function main() {
   const adaptivePair = await sharp(pair).resize({ height: 620 }).png().toBuffer()
   const adaptive = await square(1024, adaptivePair)
   const maskable = await square(1024, adaptivePair, PAPER)
-  await save('assets/family/logo/stacked.png', stacked)
+  await save('assets/family/logo/stacked.webp', stacked)
   await save('mobile/assets/family/icon.png', icon)
   await save('mobile/assets/family/adaptive-icon.png', adaptive)
   await save('mobile/assets/family/splash-mark.png', stacked)
@@ -64,7 +68,8 @@ async function main() {
     for (const [name, size] of [['icon-192.png', 192], ['icon-512.png', 512],
       ['icon-maskable-512.png', 512], ['apple-touch-icon-180.png', 180]]) {
       const source = name === 'icon-maskable-512.png' ? maskable : icon
-      await save(`${folder}/${name}`, await sharp(source).resize(size).png({ compressionLevel: 9 }).toBuffer())
+      const output = folder.startsWith('assets/') ? name.replace('.png', '.webp') : name
+      await save(`${folder}/${output}`, await sharp(source).resize(size).png({ compressionLevel: 9 }).toBuffer())
     }
   }
   // Actual-size samples next to the prior plain N, on both wallpapers.
@@ -102,7 +107,7 @@ async function main() {
   // Refresh existing inventory entries and add the stacked and mobile exports.
   const csv = path.join(ROOT, 'assets/family/files.csv')
   const paths = (await fs.readFile(csv, 'utf8')).trim().split(/\r?\n/).slice(1).map(line => line.split(',')[0])
-  paths.push('assets/family/logo/stacked.png', 'mobile/assets/family/icon.png',
+  paths.push('assets/family/logo/stacked.webp', 'mobile/assets/family/icon.png',
     'mobile/assets/family/adaptive-icon.png', 'mobile/assets/family/splash-mark.png')
   const rows = ['path,bytes,width,height,alpha_min,alpha_max,transparent_pixels,sha256']
   for (const relative of [...new Set(paths)].sort()) {

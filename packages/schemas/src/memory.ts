@@ -206,7 +206,7 @@ export const MemoryConsolidationCandidateSchema = z.object({
   kind: z.enum(MEMORY_KINDS).optional(),
   /** Who or what the memory is about, in a few words ("Sam", "release notes"). */
   about: z.string().trim().min(1).max(120).optional(),
-  /** For a preference: whether it is about the person or about how the agent works. */
+  /** Who it is about: the person who said it, how the agent works (a preference), or anything else. */
   subject: z.enum(['person', 'agent', 'other']).optional(),
   /** For a preference about the person: the card slot it fills, if any. */
   cardSlot: z.enum(MEMORY_CARD_SLOTS).nullable().optional(),

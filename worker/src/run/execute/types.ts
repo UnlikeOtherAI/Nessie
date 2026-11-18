@@ -144,6 +144,12 @@ export type RunContext = {
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
   emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
+  /**
+   * The person this run works for is supervised in the run's team, decided
+   * once by run setup (`supervised-run-confinement.ts`): what reaches outside
+   * the team is withheld from the catalogue and refused per call.
+   */
+  supervisedMember?: boolean
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
@@ -210,6 +216,12 @@ export type RunContext = {
      */
     systemSlug?: string | null
   }
+  /**
+   * A Personal Assistant's name and the text after its own instructions in the
+   * interface of the team the run is in (`personalAssistantInstructionsFor`):
+   * set in a family, absent in a work team and for every other agent.
+   */
+  interfaceInstructions?: { addendum: string; name: string } | null
   // Exact published core revisions pinned when this run starts. A later draft
   // or publication cannot alter an admitted run's instruction authority.
   coreDocuments?: Array<{

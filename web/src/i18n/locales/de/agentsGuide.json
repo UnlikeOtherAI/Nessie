@@ -300,6 +300,7 @@
     "intro": "Agenten lernen bei der Arbeit: wie Sie angesprochen werden möchten, die Schritte einer gut gelungenen Aufgabe, Fakten zu Ihrer Arbeit. <strong>Erweitert</strong> → <strong>Erinnerungen</strong> zeigt, was ein Agent gelernt hat.",
     "items": [
       "<strong>Ihre</strong> enthalten, wie Sie behandelt werden möchten und was der Agent mit Ihnen gelernt hat. <strong>Mit dem Team geteilt</strong> enthält, was er für alle aufbewahrt.",
+      "Was Sie nebenbei über sich erwähnen, etwa eine Ernährungsweise, die Stunden, in denen Sie nicht da sind, oder ein Ausgabenlimit, wird getrennt von der Aufgabe gemerkt, nach der Sie gefragt haben. Der Agent berücksichtigt es dann, wenn Sie nach etwas anderem fragen, und nur, wenn Sie selbst fragen.",
       "Wählen Sie eine Erinnerung aus, um zu sehen, wo sie entstanden ist. <strong>Korrigieren</strong> speichert Ihre Korrektur als Entwurf; bis dahin bleibt die verwendete Fassung in Gebrauch. <strong>Vergessen</strong> entfernt sie für alle, für die sie aufbewahrt wurde.",
       "Der Schalter <strong>Erinnerungen für diesen Agenten behalten</strong> beendet das Lernen. Vorhandene Erinnerungen bleiben lesbar, sodass Sie sie weiterhin vergessen lassen können.",
       "Wenn Sie einem Agenten sagen, dass sich etwas, das er gelernt hat, geändert hat, etwa ein neuer Ablauf oder ein neuer Wert, behält er die neue Fassung und hört auf, die alte zu verwenden. Um zu sehen, wie etwas früher war, fragen Sie den Agenten; er kann die früheren Fassungen mit den Daten ihrer Änderung auflisten."

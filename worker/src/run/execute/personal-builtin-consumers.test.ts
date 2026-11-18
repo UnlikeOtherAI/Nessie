@@ -37,7 +37,7 @@ test('automatic personal recall omits embeddings/service reads, requested recall
   const deps = new Proxy({}, { get: () => { throw new Error('Recall dependency must remain unread') } })
   const input = { actorContext: actor } as never
   assert.deepEqual(await recallMemories(deps as never, context(), input, 'Private query'), {
-    learned: null, lineages: [], memories: [],
+    learned: null, lineages: [], memories: [], standing: { facts: [], lineages: [] },
   })
   await assert.rejects(recallMemories(deps as never, context(), input, 'Private query', undefined,
     { requestedBy: { userId: 'owner' } as never }), /source-aware inference/)

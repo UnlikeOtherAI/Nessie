@@ -5,6 +5,8 @@ and it becomes an ordinary shared agent of their selected team, which the team
 then owns and edits like any agent it made itself. The first recruit is the
 Sales Director. The plan is
 [the sales agent in the app](../plans/2026-11-16-sales-agent-in-app.md), part 6.
+A family's helpers (Digit, Lingo, Atom, Sage, Coach, Basil, Tick and Clip) are
+recruits too, offered only in a family ([Audience](#audience)).
 
 ## Not a global agent, not a listing
 
@@ -17,11 +19,16 @@ Sales Director. The plan is
 
 ## The definition
 
-`packages/team-admin/src/recruits/registry.ts` holds `NESSIE_RECRUITS`; the
-wire's keys are `NESSIE_RECRUIT_KEYS` in `@nessie/schemas`, and a test holds
-the two lists equal. Each recruit names its display name, its role, its two
-instruction texts, the platform skill it works from (`skillSlug`) and the
-skills that hold that skill's pages (`pageSkillSlugs`). The Sales Director's
+`packages/team-admin/src/recruits/registry.ts` holds `NESSIE_RECRUITS` (the
+type is `recruits/types.ts`; the family's entries are
+`recruits/family/registry.ts`); the wire's keys are `NESSIE_RECRUIT_KEYS` in
+`@nessie/schemas`, and a test holds the two lists equal. Each recruit names its
+display name, its role, its two instruction texts, the platform skill it works
+from (`skillSlug`), the skills that hold that skill's pages (`pageSkillSlugs`),
+the interface it is offered in (`interface`), who it is for (`offeredTo`:
+`everyone`, `adults` or `supervised`) and from what age (`minimumAge`), the
+rows of its setup list (`setupSteps`) and, optionally, the tool categories it
+keeps (`toolCategories`). The Sales Director's
 texts are the exported strings of `recruits/sales-director-instructions.ts`,
 used as written. Its method lives in the `sales-director` platform skill,
 which is an index, and in ten `sales-director-…` skills that hold the pages
@@ -29,6 +36,26 @@ the index names: a skill has to
 [fit one content check](platform-skills.md#a-skill-fits-one-content-check).
 The instructions only say who the agent is, where the method is, and what to
 do when the skill cannot be read. Do not restate the skill there.
+
+## Audience
+
+A recruit names the interface it is offered in, `work` or `family` (the
+team's interface: [the family build contract](../plans/2026-11-17-family-teams/build.md#how-family-is-represented)).
+`GET /api/recruits` lists only the recruits of the selected team's interface
+(`nessieRecruitsOfferedIn`, the team read through `readTeamInterface`), and a
+hire of a recruit offered in another interface is `404 RECRUIT_NOT_FOUND`
+before anything else is checked, as for a key that does not exist. The Sales
+Director is the one work recruit, so a work team sees exactly what it saw
+before. Each summary carries `offeredTo` and `minimumAge` for the store to
+show; nothing enforces either yet (who a supervised member may talk to is the
+member-rules tranche's).
+
+The eight family helpers are defined by their files in
+`recruits/family/<name>-instructions.ts`, used as written: their `_FOR`
+values `children` and `grownUps` are `supervised` and `adults` here. Each
+reads one always-read skill with no page skills, has no setup rows besides the
+skill's, and keeps the tools of its job (below). A family renames a helper as
+any agent is renamed; the key still identifies it.
 
 ## Hiring
 
@@ -65,12 +92,21 @@ do when the skill cannot be read. Do not restate the skill there.
   the agent reads a page from one when the index sends it there.
 - **Portrait**: a new hire copies the recruit's stock portrait in the team's
   portrait style, at no charge; in the Custom style one is drawn and billed to
-  the team. The shelf shows the portrait a hire would receive
+  the team. A family helper has one portrait for every style, Custom included,
+  so none is drawn. The shelf shows the portrait a hire would receive
   ([agent portraits](agent-portraits.md)).
-- **Tools**: the hire writes no tool policy, so the agent starts on the
-  ordinary defaults. It never sets an explicit-grant tool. Research, client
-  records and the rest are granted by a person, where they always are, and
-  the setup list names each one.
+- **Tools**: a recruit without `toolCategories` (the Sales Director) gets no
+  tool policy and starts on the ordinary defaults. One with categories gets a
+  policy that switches off every ordinary builtin outside them, keeping the
+  skill readers (`recruitToolPolicy`, `recruits/tool-policy.ts`). Neither ever
+  sets an explicit-grant tool: research, client records, calendars, the
+  browser and the rest are granted by a person, where they always are. The
+  tutors keep `conversation` and `files` (reading a photo of homework); Basil
+  adds `projects`, `web` and `browser`; Tick `email-calendar`, `scheduling`
+  and `team`; Clip `knowledge`, `browser` and `scheduling`. Every board tool is
+  Personal-Assistant-only today, so Basil cannot write to a list until a
+  shared agent may hold them, and Tick's calendar and Basil's and Clip's
+  browser tools wait for a parent's explicit grant.
 - **Once per team, by its key.** `Agent.recruitKey` is the stored marker; the
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
@@ -121,7 +157,9 @@ do when the skill cannot be read. Do not restate the skill there.
 ## Setup
 
 `readNessieRecruitSetup` (`recruits/setup.ts`) reads every row from the
-store that decides it and stores nothing. The agent must be in the selected
+store that decides it and stores nothing. A recruit lists only the rows in its
+`setupSteps`, plus the superuser's skill row; a recruit with none (a family
+helper) reads none of the stores below. The agent must be in the selected
 team and reachable through `isAgentAccessibleToActor`; otherwise the answer is
 `404 AGENT_NOT_FOUND`. An agent without a known `recruitKey` answers
 `recruitKey: null` and no rows.
@@ -164,6 +202,11 @@ program add agents to the team. There is no `nessie_recruit_hire` tool.
   the refusals and each setup row with who may do it.
 - `admin/test/recruit-setup-view.test.ts` — each row's state, actionability
   and destination, the ready line, and the doorway's channel round trip.
+- `packages/team-admin/test/family-helpers-db.test.ts` (needs `DATABASE_URL`)
+  — each interface's shelf, the refused hire across interfaces, a family
+  helper's texts, undrawn portrait and tool policy, and the Sales Director
+  unchanged. The family gates are listed in
+  [family helpers](../testing/focused-gates/family-helpers.md).
 
 Run them through Turbo: `pnpm exec turbo run test --filter=@nessie/team-admin`
 and `--filter=@nessie/admin`.
