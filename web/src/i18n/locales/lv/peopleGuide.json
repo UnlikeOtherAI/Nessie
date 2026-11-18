@@ -61,7 +61,7 @@
       "title": "Uzraudzīti dalībnieki",
       "text": [
         "Komandas administratori var atzīmēt parastu dalībnieku kā uzraudzītu. Pēc tam viņi var lasīt šī dalībnieka sarunas ar aģentiem vārds vārdā, tajās nepiedaloties. Dalībnieks to zina: katrā šādā sarunā redzams <strong>Šīs komandas administratori var lasīt šo sarunu.</strong>",
-        "Lasīt var tikai sarunas, kurās ir aģents: dalībnieka paša sarunas ar aģentiem un grupas, kurās ir aģents. Sarunas tikai starp cilvēkiem paliek privātas. Grupā, kurai aģents pievienojās vēlāk, var lasīt tikai to, kas teikts pēc aģenta pievienošanās."
+        "Lasīt var tikai sarunas, kurās ir aģents: dalībnieka paša sarunas ar aģentiem un grupas, kurās ir aģents. Sarunas tikai starp cilvēkiem paliek privātas. Grupā, kurai aģents pievienojās vēlāk, var lasīt tikai to, kas teikts pēc aģenta pievienošanās. Sarunas ar viņa paša personīgo asistentu netiek iekļautas."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Brīdinājumi par uzraudzītu dalībnieku",
       "text": [
-        "Pēc katras atbildes uzraudzītam dalībniekam Nessie novērtē, vai saruna ir pievērsusies kaut kam, kas komandas administratoriem būtu jāzina. Ja tā, katrs administrators saņem ierakstu savā zvaniņā: <strong>Kaut kas, kas jāzina</strong> par dalībnieku, ar vienu rindu par iemeslu. Ieraksts atver sarunu. Pats dalībnieks brīdinājumu nekad nesaņem."
+        "Pēc katras atbildes uzraudzītam dalībniekam Nessie novērtē, vai saruna ir pievērsusies kaut kam, kas komandas administratoriem būtu jāzina. Ja tā, katrs administrators saņem ierakstu savā zvaniņā: <strong>Kaut kas, kas jāzina</strong> par dalībnieku, ar vienu rindu par iemeslu. Ieraksts atver sarunu. Pats dalībnieks brīdinājumu nekad nesaņem. Brīdinājumi nāk tikai no sarunām, kuras administratori var lasīt."
       ],
       "steps": [
         "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong> → <strong>Paziņojumi</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Rādīt neaktīvos</strong> — rāda deaktivizētos cilvēkus aktīvo vietā.",
         "<strong>Deaktivizēts</strong> — cilvēks nevar izmantot nevienu organizācijas komandu, kamēr viņš nav reaktivizēts.",
         "<strong>Īpašnieks</strong>, <strong>Administrators</strong>, <strong>Dalībnieks</strong>, <strong>Skatītājs</strong> — cilvēka loma komandā vai organizācijā.",
-        "<strong>Uzraudzīts</strong> — komandas administratori var lasīt šī dalībnieka sarunas ar aģentiem, un dalībnieks to zina.",
+        "<strong>Uzraudzīts</strong> — komandas administratori var lasīt šī dalībnieka sarunas ar aģentiem, un dalībnieks to zina. Sarunas ar viņa paša personīgo asistentu netiek iekļautas.",
         "<strong>Nav pārbaudīts</strong> — Nessie nevarēja pārbaudīt sarunas pēdējās atbildes, vai tajās nav kaut kas, kas administratoram būtu jāzina."
       ]
     },

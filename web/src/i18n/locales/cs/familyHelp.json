@@ -37,8 +37,8 @@
     "parents": {
       "title": "Co vidí rodiče",
       "text": [
-        "V části <strong>Rodiče</strong> má každé dítě svou kartu. Otevřete ji a pod <strong>Chaty</strong> si přečtete každý chat, který dítě vedlo s pomocníkem, slovo od slova. Jen čtete: nic, co uděláte, se v chatu neobjeví. Počítá se i rodinný chat, ve kterém je pomocník i dítě. <strong>Co si pomocníci zapamatovali</strong> ukazuje, co se pomocníci v těchto chatech dozvěděli.",
-        "Děti o tom vědí. Každý chat dítěte s pomocníkem nahoře ukazuje, kdo ho může číst, třeba „Tento chat mohou číst máma a táta“.",
+        "V části <strong>Rodiče</strong> má každé dítě svou kartu. Otevřete ji a pod <strong>Chaty</strong> si přečtete každý chat, který dítě vedlo s pomocníkem, slovo od slova. Chaty dítěte s jeho vlastní Nessie se v části Rodiče neukazují. Jen čtete: nic, co uděláte, se v chatu neobjeví. Počítá se i rodinný chat, ve kterém je pomocník i dítě. <strong>Co si pomocníci zapamatovali</strong> ukazuje, co se pomocníci v těchto chatech dozvěděli.",
+        "Děti o tom vědí. Každý chat, který rodiče mohou číst, to nahoře ukazuje, třeba „Tento chat mohou číst máma a táta“.",
         "Zprávy mezi lidmi rodiče číst nemohou, například chat dítěte s bratrem nebo s druhým rodičem.",
         "Rodiče pro každé dítě také nastavují:"
       ],
@@ -64,7 +64,8 @@
       "after": [
         "Pomocníka může přidat kterýkoli dospělý. Některé věci ale smí povolit jen rodič, a když pomocníka přidá dospělý, který rodičem není, přidá se bez nich. Na kartě každého pomocníka je vidět, co smí dělat, třeba <strong>Co smí pomocník Basil dělat</strong>, a rodič tam může každou věc zapnout nebo vypnout.",
         "Každý pomocník, kterého přidáte, má používání webu zpočátku vypnuté. Rodič ho může později zapnout na kartě pomocníka.",
-        "Přejmenovat nebo odebrat pomocníka mohou jen rodiče. Děti pomocníky přidávat nemohou."
+        "Přejmenovat nebo odebrat pomocníka mohou jen rodiče. Děti pomocníky přidávat nemohou.",
+        "Aby dítě mohlo pomocníka používat, chat založí rodič: v části <strong>Chat</strong> klikne na <strong>Nový chat</strong>, pod <strong>Kdo v něm bude?</strong> vybere dítě a pod <strong>Přidat pomocníka</strong> pomocníka. Samo může dítě začít chat jen se svou vlastní Nessie, ne s jiným pomocníkem."
       ]
     },
     "home": {
@@ -117,7 +118,7 @@
     "safety": {
       "title": "Jak chráníme děti",
       "text": [
-        "Po každé odpovědi pomocníka dítěti Nessie zkontroluje, jestli se chat nestočil k něčemu, o čem by rodiče měli vědět. Pokud ano, rodiče dostanou upozornění, které chat otevře. Jaká upozornění chtějí, si rodiče vyberou v části <strong>Rodiče</strong> → dítě → <strong>Dítě a upozornění</strong>: <strong>Bezpečí</strong>, <strong>Trápení</strong>, <strong>Vaše domácí pravidla</strong> a <strong>Obcházení pravidla</strong>. Bezpečí je zapnuté vždy.",
+        "Po každé odpovědi pomocníka v chatu, který rodiče mohou číst, Nessie zkontroluje, jestli se chat nestočil k něčemu, o čem by rodiče měli vědět. Pokud ano, rodiče dostanou upozornění, které chat otevře. Jaká upozornění chtějí, si rodiče vyberou v části <strong>Rodiče</strong> → dítě → <strong>Dítě a upozornění</strong>: <strong>Bezpečí</strong>, <strong>Trápení</strong>, <strong>Vaše domácí pravidla</strong> a <strong>Obcházení pravidla</strong>. Bezpečí je zapnuté vždy.",
         "Někdy dítě řekne, že mu možná ubližuje jeden z rodičů. Pak se to rodiče nedozví. Nikdo v rodině nedostane upozornění, chat zmizí z části Rodiče a dostane ho k posouzení pracovník Nessie pro ochranu dětí. Žádný rodič to nemůže vypnout.",
         "Nessie není tísňová služba. Pokud je dítě v nebezpečí, volejte místní tísňovou linku."
       ]

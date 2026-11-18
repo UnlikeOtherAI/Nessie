@@ -61,7 +61,7 @@
       "title": "Članovi pod nadzorom",
       "text": [
         "Administratori tima mogu običnog člana označiti kao člana pod nadzorom. Nakon toga mogu čitati njegove razgovore s agentima, reč po reč, bez učešća u njima. Član to zna: svaki takav razgovor prikazuje <strong>Administratori ovog tima mogu čitati ovaj razgovor.</strong>",
-        "Čitati se mogu samo razgovori u kojima je agent: članovi sopstveni razgovori s agentima i grupe u kojima je agent. Razgovori samo među ljudima ostaju privatni. U grupi kojoj se agent pridružio kasnije može se čitati samo ono što je rečeno nakon njegovog dolaska."
+        "Čitati se mogu samo razgovori u kojima je agent: članovi sopstveni razgovori s agentima i grupe u kojima je agent. Razgovori samo među ljudima ostaju privatni. U grupi kojoj se agent pridružio kasnije može se čitati samo ono što je rečeno nakon njegovog dolaska. Razgovori s njegovim sopstvenim ličnim asistentom nisu uključeni."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Upozorenja o članu pod nadzorom",
       "text": [
-        "Nakon svakog odgovora članu pod nadzorom Nessie procenjuje je li se razgovor okrenuo prema nečemu što bi administratori tima trebali znati. Ako jeste, svaki administrator dobija unos u svom zvonu: <strong>Nešto što trebate znati</strong> o članu, s jednim redom razloga. Unos otvara razgovor. Sam član nikada ne dobija upozorenje."
+        "Nakon svakog odgovora članu pod nadzorom Nessie procenjuje je li se razgovor okrenuo prema nečemu što bi administratori tima trebali znati. Ako jeste, svaki administrator dobija unos u svom zvonu: <strong>Nešto što trebate znati</strong> o članu, s jednim redom razloga. Unos otvara razgovor. Sam član nikada ne dobija upozorenje. Upozorenja dolaze samo iz razgovora koje administratori mogu da čitaju."
       ],
       "steps": [
         "Otvorite meni naloga → <strong>Vaša podešavanja</strong> → <strong>Obaveštenja</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Prikaži neaktivne</strong> — prikazuje deaktivirane osobe umesto aktivnih.",
         "<strong>Deaktiviran</strong> — osoba ne može da koristi nijedan tim u organizaciji dok se ponovo ne aktivira.",
         "<strong>Vlasnik</strong>, <strong>Administrator</strong>, <strong>Član</strong>, <strong>Posmatrač</strong> — uloga osobe, u timu ili u organizaciji.",
-        "<strong>Pod nadzorom</strong> — administratori tima mogu čitati razgovore ovog člana s agentima, a član to zna.",
+        "<strong>Pod nadzorom</strong> — administratori tima mogu čitati razgovore ovog člana s agentima, a član to zna. Razgovori s njegovim sopstvenim ličnim asistentom nisu uključeni.",
         "<strong>Nije provereno</strong> — Nessie nije mogla proveriti poslednje odgovore razgovora ima li u njima nešto što bi administrator trebao znati."
       ]
     },

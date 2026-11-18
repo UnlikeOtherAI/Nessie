@@ -61,7 +61,7 @@
       "title": "Valvotut jäsenet",
       "text": [
         "Tiimin ylläpitäjät voivat merkitä tavallisen jäsenen valvotuksi. Sen jälkeen he voivat lukea jäsenen keskustelut agenttien kanssa sanasta sanaan osallistumatta niihin. Jäsen tietää tämän: jokaisessa näistä keskusteluista näkyy <strong>Tämän tiimin ylläpitäjät voivat lukea tämän keskustelun.</strong>",
-        "Luettavissa ovat vain keskustelut, joissa on agentti: jäsenen omat keskustelut agenttien kanssa ja ryhmät, joissa on agentti. Pelkästään ihmisten väliset keskustelut pysyvät yksityisinä. Ryhmästä, johon agentti liittyi myöhemmin, voi lukea vain sen, mitä sanottiin agentin liittymisen jälkeen."
+        "Luettavissa ovat vain keskustelut, joissa on agentti: jäsenen omat keskustelut agenttien kanssa ja ryhmät, joissa on agentti. Pelkästään ihmisten väliset keskustelut pysyvät yksityisinä. Ryhmästä, johon agentti liittyi myöhemmin, voi lukea vain sen, mitä sanottiin agentin liittymisen jälkeen. Keskustelut hänen oman henkilökohtaisen avustajansa kanssa eivät kuulu näihin."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Hälytykset valvotusta jäsenestä",
       "text": [
-        "Jokaisen valvotulle jäsenelle annetun vastauksen jälkeen Nessie arvioi, onko keskustelu kääntynyt johonkin, mistä tiimin ylläpitäjien pitäisi tietää. Jos on, jokainen ylläpitäjä saa kelloonsa merkinnän: <strong>Jotain tiedettävää</strong> jäsenestä, ja yhden rivin syyn. Merkintä avaa keskustelun. Jäsen itse ei koskaan saa hälytystä."
+        "Jokaisen valvotulle jäsenelle annetun vastauksen jälkeen Nessie arvioi, onko keskustelu kääntynyt johonkin, mistä tiimin ylläpitäjien pitäisi tietää. Jos on, jokainen ylläpitäjä saa kelloonsa merkinnän: <strong>Jotain tiedettävää</strong> jäsenestä, ja yhden rivin syyn. Merkintä avaa keskustelun. Jäsen itse ei koskaan saa hälytystä. Hälytykset tulevat vain keskusteluista, joita ylläpitäjät voivat lukea."
       ],
       "steps": [
         "Avaa tilivalikko → <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Näytä epäaktiiviset</strong> — näyttää käytöstä poistetut aktiivisten sijaan.",
         "<strong>Käytöstä poistettu</strong> — henkilö ei voi käyttää mitään organisaation tiimiä, ennen kuin hänet otetaan uudelleen käyttöön.",
         "<strong>Omistaja</strong>, <strong>Ylläpitäjä</strong>, <strong>Jäsen</strong>, <strong>Katselija</strong> — henkilön rooli, tiimissä tai organisaatiossa.",
-        "<strong>Valvottu</strong> — tiimin ylläpitäjät voivat lukea tämän jäsenen keskustelut agenttien kanssa, ja jäsen tietää sen.",
+        "<strong>Valvottu</strong> — tiimin ylläpitäjät voivat lukea tämän jäsenen keskustelut agenttien kanssa, ja jäsen tietää sen. Keskustelut hänen oman henkilökohtaisen avustajansa kanssa eivät kuulu näihin.",
         "<strong>Ei tarkistettu</strong> — Nessie ei voinut tarkistaa keskustelun viimeisimpiä vastauksia sen varalta, että ylläpitäjän pitäisi tietää jotain."
       ]
     },

@@ -61,7 +61,7 @@
       "title": "Membres supervisats",
       "text": [
         "Els administradors d’un equip poden marcar un membre normal com a supervisat. A partir d’aleshores poden llegir les converses d’aquest membre amb agents, paraula per paraula, sense participar-hi. El membre ho sap: cadascuna d’aquestes converses mostra <strong>Els administradors d’aquest equip poden llegir aquesta conversa.</strong>",
-        "Només es poden llegir les converses on hi ha un agent: les converses del mateix membre amb agents i els grups on hi ha un agent. Les converses només entre persones continuen sent privades. En un grup al qual un agent es va unir més tard, només es pot llegir el que s’ha dit després que arribés."
+        "Només es poden llegir les converses on hi ha un agent: les converses del mateix membre amb agents i els grups on hi ha un agent. Les converses només entre persones continuen sent privades. En un grup al qual un agent es va unir més tard, només es pot llegir el que s’ha dit després que arribés. Les converses amb el seu propi assistent personal no s’hi inclouen."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Avisos sobre un membre supervisat",
       "text": [
-        "Després de cada resposta a un membre supervisat, Nessie valora si la conversa ha anat cap a alguna cosa que els administradors de l’equip haurien de saber. Si és així, cada administrador rep una entrada a la campana: <strong>Una cosa que cal saber</strong> sobre el membre, amb una línia que n’explica el motiu. L’entrada obre la conversa. El membre no rep mai l’avís."
+        "Després de cada resposta a un membre supervisat, Nessie valora si la conversa ha anat cap a alguna cosa que els administradors de l’equip haurien de saber. Si és així, cada administrador rep una entrada a la campana: <strong>Una cosa que cal saber</strong> sobre el membre, amb una línia que n’explica el motiu. L’entrada obre la conversa. El membre no rep mai l’avís. Els avisos només arriben de converses que els administradors poden llegir."
       ],
       "steps": [
         "Obre el menú del compte → <strong>La teva configuració</strong> → <strong>Notificacions</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Mostra els inactius</strong> — mostra les persones desactivades en lloc de les actives.",
         "<strong>Desactivat</strong> — la persona no pot fer servir cap equip de l’organització fins que es reactivi.",
         "<strong>Propietari</strong>, <strong>Administrador</strong>, <strong>Membre</strong>, <strong>Visualitzador</strong> — el rol d’una persona, a l’equip o a l’organització.",
-        "<strong>Supervisat</strong> — els administradors de l’equip poden llegir les converses d’aquest membre amb agents, i el membre ho sap.",
+        "<strong>Supervisat</strong> — els administradors de l’equip poden llegir les converses d’aquest membre amb agents, i el membre ho sap. Les converses amb el seu propi assistent personal no s’hi inclouen.",
         "<strong>Sense revisar</strong> — Nessie no ha pogut revisar les últimes respostes d’una conversa per si hi havia res que un administrador hauria de saber."
       ]
     },

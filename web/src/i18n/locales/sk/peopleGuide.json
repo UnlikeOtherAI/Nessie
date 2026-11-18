@@ -61,7 +61,7 @@
       "title": "Členovia pod dohľadom",
       "text": [
         "Správcovia tímu môžu bežného člena označiť ako člena pod dohľadom. Potom môžu čítať jeho konverzácie s agentmi, slovo po slove, bez toho, aby sa ich zúčastnili. Člen o tom vie: každá taká konverzácia zobrazuje <strong>Správcovia tohto tímu môžu čítať túto konverzáciu.</strong>",
-        "Čítať sa dajú iba konverzácie, v ktorých je agent: vlastné konverzácie člena s agentmi a skupiny, v ktorých je agent. Konverzácie iba medzi ľuďmi zostávajú súkromné. V skupine, do ktorej agent pribudol neskôr, sa dá čítať iba to, čo zaznelo po jeho príchode."
+        "Čítať sa dajú iba konverzácie, v ktorých je agent: vlastné konverzácie člena s agentmi a skupiny, v ktorých je agent. Konverzácie iba medzi ľuďmi zostávajú súkromné. V skupine, do ktorej agent pribudol neskôr, sa dá čítať iba to, čo zaznelo po jeho príchode. Konverzácie s jeho vlastným osobným asistentom sem nepatria."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Upozornenia na člena pod dohľadom",
       "text": [
-        "Po každej odpovedi členovi pod dohľadom Nessie posúdi, či sa konverzácia nestočila k niečomu, o čom by mali správcovia tímu vedieť. Ak áno, každý správca dostane položku vo svojom zvončeku: <strong>Niečo, o čom by ste mali vedieť</strong> o členovi, s jedným riadkom dôvodu. Položka otvorí konverzáciu. Samotný člen upozornenie nikdy nedostane."
+        "Po každej odpovedi členovi pod dohľadom Nessie posúdi, či sa konverzácia nestočila k niečomu, o čom by mali správcovia tímu vedieť. Ak áno, každý správca dostane položku vo svojom zvončeku: <strong>Niečo, o čom by ste mali vedieť</strong> o členovi, s jedným riadkom dôvodu. Položka otvorí konverzáciu. Samotný člen upozornenie nikdy nedostane. Upozornenia prichádzajú len z konverzácií, ktoré môžu správcovia čítať."
       ],
       "steps": [
         "Otvorte ponuku účtu → <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Zobraziť neaktívnych</strong> — namiesto aktívnych ukáže deaktivovaných ľudí.",
         "<strong>Deaktivovaný</strong> — táto osoba nemôže používať žiadny tím v organizácii, kým nebude znova aktivovaná.",
         "<strong>Vlastník</strong>, <strong>Správca</strong>, <strong>Člen</strong>, <strong>Čitateľ</strong> — rola osoby v tíme alebo v organizácii.",
-        "<strong>Pod dohľadom</strong> — správcovia tímu môžu čítať konverzácie tohto člena s agentmi a člen o tom vie.",
+        "<strong>Pod dohľadom</strong> — správcovia tímu môžu čítať konverzácie tohto člena s agentmi a člen o tom vie. Konverzácie s jeho vlastným osobným asistentom sem nepatria.",
         "<strong>Neskontrolované</strong> — Nessie nemohla v posledných odpovediach konverzácie skontrolovať, či v nich nie je niečo, o čom by mal správca vedieť."
       ]
     },

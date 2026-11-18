@@ -7,7 +7,8 @@
     "Connecting Google or Microsoft from first steps comes back to that step, and says when the calendar was refused. Me offers Allow calendar on an account whose calendar was refused.",
     "In a family the assistant is called Nessie everywhere it is named, the chat box offers only family helpers when you type @, and a note's toolbar drops code and page links.",
     "People are drawn in the colour they chose in Lists and Parents, the Calendar shows your own picture on your row, and the Safe shows pictures beside who can open it.",
-    "The family Help page describes Home."
+    "The family Help page describes Home.",
+    "The website docs and the family Help page now say that admins and parents cannot read a supervised member's conversations with their own Personal Assistant, and that a parent starts a child's chat with a helper."
   ],
   "pullRequest": 1812
 }

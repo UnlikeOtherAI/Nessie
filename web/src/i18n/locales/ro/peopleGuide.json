@@ -61,7 +61,7 @@
       "title": "Membri supravegheați",
       "text": [
         "Administratorii unei echipe pot marca un membru obișnuit ca supravegheat. După aceea pot citi conversațiile acestuia cu agenții, cuvânt cu cuvânt, fără să participe. Membrul știe acest lucru: fiecare dintre aceste conversații afișează <strong>Administratorii acestei echipe pot citi această conversație.</strong>",
-        "Se pot citi doar conversațiile în care există un agent: conversațiile membrului cu agenții și grupurile din care face parte un agent. Conversațiile doar între oameni rămân private. Într-un grup în care un agent a intrat mai târziu, se poate citi doar ce s-a spus după sosirea lui."
+        "Se pot citi doar conversațiile în care există un agent: conversațiile membrului cu agenții și grupurile din care face parte un agent. Conversațiile doar între oameni rămân private. Într-un grup în care un agent a intrat mai târziu, se poate citi doar ce s-a spus după sosirea lui. Conversațiile cu propriul asistent personal nu sunt incluse."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Alerte despre un membru supravegheat",
       "text": [
-        "După fiecare răspuns către un membru supravegheat, Nessie evaluează dacă conversația a ajuns la ceva ce administratorii echipei ar trebui să știe. Dacă da, fiecare administrator primește o intrare în clopoțel: <strong>Ceva de știut</strong> despre membru, cu un rând care explică de ce. Intrarea deschide conversația. Membrul nu primește niciodată alerta."
+        "După fiecare răspuns către un membru supravegheat, Nessie evaluează dacă conversația a ajuns la ceva ce administratorii echipei ar trebui să știe. Dacă da, fiecare administrator primește o intrare în clopoțel: <strong>Ceva de știut</strong> despre membru, cu un rând care explică de ce. Intrarea deschide conversația. Membrul nu primește niciodată alerta. Alertele vin doar din conversațiile pe care administratorii le pot citi."
       ],
       "steps": [
         "Deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Notificări</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Arată inactivii</strong> — afișează persoanele dezactivate în locul celor active.",
         "<strong>Dezactivat</strong> — persoana nu poate folosi nicio echipă din organizație până la reactivare.",
         "<strong>Proprietar</strong>, <strong>Administrator</strong>, <strong>Membru</strong>, <strong>Vizualizator</strong> — rolul unei persoane, în echipă sau în organizație.",
-        "<strong>Supravegheat</strong> — administratorii echipei pot citi conversațiile acestui membru cu agenții, iar membrul știe.",
+        "<strong>Supravegheat</strong> — administratorii echipei pot citi conversațiile acestui membru cu agenții, iar membrul știe. Conversațiile cu propriul asistent personal nu sunt incluse.",
         "<strong>Neverificat</strong> — Nessie nu a putut verifica ultimele răspunsuri ale unei conversații pentru ceva ce ar trebui să știe un administrator."
       ]
     },

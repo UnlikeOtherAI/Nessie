@@ -61,7 +61,7 @@
       "title": "Gözetim altındaki üyeler",
       "text": [
         "Bir ekibin yöneticileri sıradan bir üyeyi gözetim altında olarak işaretleyebilir. Ardından o üyenin ajanlarla yaptığı konuşmaları, katılmadan, kelimesi kelimesine okuyabilirler. Üye bunu bilir: bu konuşmaların her birinde <strong>Bu ekibin yöneticileri bu konuşmayı okuyabilir.</strong> yazar.",
-        "Yalnızca içinde ajan olan konuşmalar okunabilir: üyenin ajanlarla kendi konuşmaları ve içinde ajan bulunan gruplar. Yalnızca insanlar arasındaki konuşmalar gizli kalır. Bir ajanın sonradan katıldığı grupta yalnızca ajan katıldıktan sonra söylenenler okunabilir."
+        "Yalnızca içinde ajan olan konuşmalar okunabilir: üyenin ajanlarla kendi konuşmaları ve içinde ajan bulunan gruplar. Yalnızca insanlar arasındaki konuşmalar gizli kalır. Bir ajanın sonradan katıldığı grupta yalnızca ajan katıldıktan sonra söylenenler okunabilir. Kendi kişisel asistanıyla yaptığı konuşmalar buna dahil değildir."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Gözetim altındaki bir üye hakkında uyarılar",
       "text": [
-        "Gözetim altındaki bir üyeye verilen her yanıttan sonra Nessie, konuşmanın ekibin yöneticilerinin bilmesi gereken bir konuya dönüp dönmediğini değerlendirir. Döndüyse her yönetici zil simgesinde bir kayıt alır: üye hakkında <strong>Bilmeniz gereken bir şey</strong>, nedenini söyleyen tek bir satırla. Kayıt konuşmayı açar. Üye hiçbir zaman uyarı almaz."
+        "Gözetim altındaki bir üyeye verilen her yanıttan sonra Nessie, konuşmanın ekibin yöneticilerinin bilmesi gereken bir konuya dönüp dönmediğini değerlendirir. Döndüyse her yönetici zil simgesinde bir kayıt alır: üye hakkında <strong>Bilmeniz gereken bir şey</strong>, nedenini söyleyen tek bir satırla. Kayıt konuşmayı açar. Üye hiçbir zaman uyarı almaz. Uyarılar yalnızca yöneticilerin okuyabildiği konuşmalardan gelir."
       ],
       "steps": [
         "Hesap menünüzü açın → <strong>Ayarlarınız</strong> → <strong>Bildirimler</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Etkin olmayanları göster</strong> — etkin kişiler yerine devre dışı bırakılmış kişileri listeler.",
         "<strong>Devre dışı</strong> — yeniden etkinleştirilene kadar kişi kuruluştaki hiçbir ekibi kullanamaz.",
         "<strong>Sahip</strong>, <strong>Yönetici</strong>, <strong>Üye</strong>, <strong>Görüntüleyici</strong> — bir kişinin ekipteki ya da kuruluştaki rolü.",
-        "<strong>Gözetim altında</strong> — ekibin yöneticileri bu üyenin ajanlarla konuşmalarını okuyabilir ve üye bunu bilir.",
+        "<strong>Gözetim altında</strong> — ekibin yöneticileri bu üyenin ajanlarla konuşmalarını okuyabilir ve üye bunu bilir. Kendi kişisel asistanıyla yaptığı konuşmalar buna dahil değildir.",
         "<strong>Kontrol edilmedi</strong> — Nessie bir konuşmanın son yanıtlarında bir yöneticinin bilmesi gereken bir şey olup olmadığını kontrol edemedi."
       ]
     },
