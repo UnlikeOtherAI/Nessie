@@ -29,21 +29,43 @@
 /* The diagram shares the work surface palette, including organization themes.
    Generated Mermaid styles never choose product colors or download resources. */
 .team-diagram { min-width: 0; width: 100%; }
-.team-diagram-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
-.team-diagram-viewport { width: 100%; min-height: 5rem; max-height: 70dvh; overflow: auto; padding: 1rem 0; }
+/* The canvas: a card ruled with a 15px grid faint enough to read as texture. */
+.team-diagram-card {
+  --team-diagram-grid: color-mix(in srgb, var(--tx3) 7%, transparent);
+  position: relative; overflow: hidden; border: 1px solid var(--sep); border-radius: var(--radius-lg);
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(to right, var(--team-diagram-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--team-diagram-grid) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.team-diagram-controls {
+  position: absolute; top: 0.625rem; right: 0.625rem; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: flex-end;
+}
+.team-diagram-status { padding: 1rem 1.25rem; font-size: 0.875rem; color: var(--tx2); }
+.team-diagram-viewport { width: 100%; min-height: 5rem; max-height: 70dvh; overflow: auto; padding: 3.25rem 1.25rem 1.75rem; }
 .team-diagram-svg { width: max-content; min-width: 100%; display: flex; justify-content: center; }
 .team-diagram-svg svg { flex-shrink: 0; max-width: none !important; font-family: var(--font-family-body) !important; }
 .team-diagram-fit .team-diagram-svg { width: 100%; }
 .team-diagram-fit svg { width: 100%; height: 60dvh; }
-.team-diagram-svg .node rect { fill: var(--panel) !important; stroke: var(--border-strong) !important; stroke-width: 1.5px; rx: 4px; }
+.team-diagram-svg .node rect {
+  fill: var(--panel) !important; stroke: var(--sep) !important; stroke-width: 1px; rx: 10px; ry: 10px;
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--tx) 10%, transparent));
+}
 .team-diagram-svg .node[role="link"] { cursor: pointer; }
 .team-diagram-svg .node[role="link"]:hover rect,
 .team-diagram-svg .node[role="link"]:focus rect { fill: var(--accent-soft) !important; stroke: var(--accent) !important; }
+/* A name in a quiet bold; what it does, smaller and lighter under it. */
 .team-diagram-svg .node text,
-.team-diagram-svg .edgeLabel text { fill: var(--tx) !important; }
-.team-diagram-svg .edgeLabel rect { fill: var(--main) !important; }
-.team-diagram-svg .flowchart-link { stroke: var(--tx3) !important; }
-.team-diagram-svg marker path { fill: var(--tx3) !important; stroke: var(--tx3) !important; }
+.team-diagram-svg .node text tspan { fill: var(--tx3) !important; font-size: 12px; font-weight: 400 !important; }
+.team-diagram-svg .node .team-diagram-name,
+.team-diagram-svg .node .team-diagram-name tspan { fill: var(--tx2) !important; font-size: 13px; font-weight: 650 !important; }
+.team-diagram-svg .edgeLabel text,
+.team-diagram-svg .edgeLabel text tspan { fill: var(--tx3) !important; font-size: 11px; }
+.team-diagram-svg .edgeLabel rect { fill: var(--panel) !important; }
+.team-diagram-svg .flowchart-link { stroke: var(--border-strong) !important; stroke-width: 1.25px !important; }
+.team-diagram-svg marker path { fill: var(--border-strong) !important; stroke: var(--border-strong) !important; }
 .team-diagram-svg .team-diagram-temporary rect { stroke-dasharray: 5 4; }
 .team-diagram-legend { margin: 0.75rem 0; font-size: 0.75rem; color: var(--tx2); }
 .team-diagram-list { color: var(--tx2); font-size: 0.8125rem; }
@@ -52,7 +74,7 @@
 .team-diagram-detail { margin: 0.25rem 0; overflow-wrap: anywhere; }
 .team-diagram-thumbnail-button { display: block; width: 100%; height: 15rem; min-width: 0; cursor: zoom-in; }
 .team-diagram-thumbnail-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.team-diagram-thumbnail { height: 15rem; min-height: 0; max-height: none; overflow: hidden; padding: 0; }
+.team-diagram-thumbnail { height: 15rem; min-height: 0; max-height: none; overflow: hidden; padding: 0.75rem; }
 .team-diagram-thumbnail .team-diagram-svg { width: 100%; height: 100%; min-width: 0; }
 .team-diagram-thumbnail svg { width: 100%; height: 100%; }
 
