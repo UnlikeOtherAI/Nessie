@@ -21,6 +21,15 @@ const ask = async (page, draft, question = 'How many food venues have an email?'
   await page.getByTestId('ask-submit').click()
 }
 
+/** Yes or no needs no value: a condition's remove sits on its operator's line, not alone under it. */
+const removeOnOperatorLine = async (page) => {
+  const operator = await page.getByLabel('How it compares').locator('visible=true').first().boundingBox()
+  const remove = await page.getByRole('button', { name: 'Remove this condition' }).locator('visible=true').first()
+    .boundingBox()
+  assert.ok(operator && remove && Math.abs((remove.y + remove.height / 2) - (operator.y + operator.height / 2)) < 12,
+    'the remove button is on the operator\'s line')
+}
+
 /** After Run: the "This will…" sentence and Run are gone. */
 const askedOnce = async (page) => {
   assert.equal(await page.getByTestId('ask-read-back').count(), 0, 'the read-back stays after Run')
@@ -42,6 +51,9 @@ const saveViewJourney = async (page) => {
   await page.keyboard.press('Escape')
   await save().waitFor()
   await page.screenshot({ animations: 'disabled', path: resolve(output, 'table-view-changed-1280.png') })
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}&open=Filter · 1`)
+  await see(page, 'Show rows that match')
+  await removeOnOperatorLine(page)
 }
 
 /** A full table: Add row, the grid's add line and Import rows are off; the line above the grid says why. */
@@ -177,11 +189,7 @@ const phoneQueryJourneys = async (browser) => {
   await page.getByLabel('Column', { exact: true }).selectOption('researched')
   await page.getByLabel('How it compares').selectOption('isNo')
   await see(page, 'Filter · 1')
-  // Yes or no needs no value: the remove sits on the operator's line, not alone under it.
-  const operator = await page.getByLabel('How it compares').boundingBox()
-  const remove = await page.getByRole('button', { name: 'Remove this condition' }).boundingBox()
-  assert.ok(operator && remove && Math.abs((remove.y + remove.height / 2) - (operator.y + operator.height / 2)) < 12,
-    'the remove button is on the operator\'s line')
+  await removeOnOperatorLine(page)
   await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-filter-built-390.png') })
   await context.close()
 }
