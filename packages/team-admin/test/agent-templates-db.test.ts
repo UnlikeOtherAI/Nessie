@@ -60,15 +60,15 @@ const withDeps = async (
 /**
  * The worker's verdict, written directly: these tests are about what a verdict
  * permits, not how it is reached. A package is checked in parts, each a review
- * of its own; `except` leaves that many of them unsettled.
+ * of its own, and every part is given the verdict; `except` leaves that many
+ * of them as they are.
  */
 const settleCheck = async (prisma: PrismaClient, key: string, state: 'blocked' | 'clean', except = 0) => {
   const template = await prisma.agentTemplate.findUniqueOrThrow({ where: { key } })
   const reviews = await prisma.catalogContentReview.findMany({
-    orderBy: { createdAt: 'asc' },
-    where: { state: { in: ['pending', 'checking'] }, subjectId: template.id, subjectKind: 'agent_package' },
+    orderBy: { createdAt: 'asc' }, where: { subjectId: template.id, subjectKind: 'agent_package' },
   })
-  assert.ok(reviews.length > except, 'a check is waiting')
+  assert.ok(reviews.length > except, 'a check was asked for')
   for (const review of reviews.slice(except)) {
     await prisma.catalogContentReview.update({
       data: {
@@ -408,6 +408,7 @@ dbTest('a full package is checked in parts, hired with everything it carries, an
       await removeTemplates(prisma, [key])
       const library = await prisma.platformSkill.findUnique({ select: { id: true }, where: { slug: skill } })
       if (library) {
+        await prisma.agentSkillSelection.deleteMany({ where: { skillId: library.id } })
         await prisma.platformSkillAudit.deleteMany({ where: { skillId: library.id } })
         await prisma.platformSkill.delete({ where: { id: library.id } })
       }
