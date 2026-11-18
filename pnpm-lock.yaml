@@ -1746,6 +1746,9 @@ importers:
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      exceljs:
+        specifier: 4.4.0
+        version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
       pg:
         specifier: ^8.16.3
         version: 8.20.0

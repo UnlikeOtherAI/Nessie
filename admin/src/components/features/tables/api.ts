@@ -23,9 +23,9 @@
  * | `PATCH`, `DELETE` `/api/tables/:tableId/views/:viewId` | `useUpdateTableView`, `useDeleteTableView` |
  * | `GET /api/tables/:tableId/history` | `useTableHistory` |
  * | `POST /api/tables/:tableId/export` | `exportTable`, `useExportTable` |
- * | `POST /api/tables/imports` | `useStageTableImport` |
+ * | `POST /api/tables/imports/preview` | `usePreviewTableImport` |
+ * | `POST /api/tables/imports` | `useStartTableImport` |
  * | `GET /api/tables/imports/:importId` | `useTableImport` |
- * | `POST /api/tables/imports/:importId/start` | `useStartTableImport` |
  * | `GET /api/tables/bin` | `useTablesBin` |
  * | `POST /api/tables/bin/empty` | `useEmptyTablesBin` |
  *
@@ -41,7 +41,7 @@ export {
   useDeleteTableView, useSaveTableView, useTableHistory, useTableQuery, useTableQueryDraft, useTableRecordPages,
   useTableViews, useUpdateTableView, useWriteTableRows,
 } from './api-rows'
-export { exportTable, useExportTable, useStageTableImport, useStartTableImport, useTableImport } from './api-transfer'
+export { exportTable, useExportTable, usePreviewTableImport, useStartTableImport, useTableImport } from './api-transfer'
 export {
   isTableNotAvailable, isTablesGettingReady, isTablesUnavailable, tableRefusal, tableRefusalMessage,
   type TableRefusalDetail, type TableValueTarget,
