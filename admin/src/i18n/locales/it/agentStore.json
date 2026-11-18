@@ -589,7 +589,6 @@
     "columns": {
       "agent": "Agente",
       "offered": "Offerto",
-      "agents": "Agenti",
       "teamsGet": "I team ricevono"
     },
     "placement": {

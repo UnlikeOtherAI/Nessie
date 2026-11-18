@@ -28,6 +28,8 @@ const initialsOf = (name: string): string =>
  */
 export const AgentTemplatesPage = () => {
   const { t } = useTranslation('agentStore')
+  // The shelf's own sentence for an agent that brings sub-agents, so both places say it the same way.
+  const { t: shelfT } = useTranslation('recruits')
   const isSuperAdmin = useIsSuperAdmin()
   const templates = useAgentTemplates(isSuperAdmin)
   const navigate = useOpenRoute()
@@ -44,7 +46,10 @@ export const AgentTemplatesPage = () => {
             label={row.name} size={32} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-[color:var(--tx)]">{row.name}</span>
-            <span className="truncate text-xs text-[color:var(--tx3)]">{row.summary}</span>
+            <span className="truncate text-xs text-[color:var(--tx3)]">
+              {row.agentCount > 1 ? `${shelfT('shelf.comesWith', { count: row.agentCount - 1 })} ` : ''}
+              {row.summary}
+            </span>
             {/* A phone shows this column alone, so what teams get is said here too. */}
             <span className="truncate text-xs text-[color:var(--tx2)] sm:hidden">
               {t(`templates.state.${agentTemplateState(row)}`)}
@@ -60,12 +65,6 @@ export const AgentTemplatesPage = () => {
         t(`templates.placementShort.${row.placement}`),
         ...(row.interface === 'family' ? [t('templates.familyTeams')] : []),
       ].join(' · '),
-      secondary: true,
-    },
-    {
-      header: t('templates.columns.agents'),
-      key: 'agents',
-      render: (row) => row.agentCount,
       secondary: true,
     },
     {

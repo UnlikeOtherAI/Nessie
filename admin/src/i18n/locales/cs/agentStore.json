@@ -620,7 +620,6 @@
     "columns": {
       "agent": "Agent",
       "offered": "Nabízeno",
-      "agents": "Agenti",
       "teamsGet": "Týmy dostanou"
     },
     "placement": {

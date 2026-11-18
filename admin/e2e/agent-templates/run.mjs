@@ -161,6 +161,7 @@ try {
   await check.getByText('Check details').click()
   // Named as the editor names it, not as a file.
   await check.getByText('Researcher · Instructions').waitFor()
+  await found.waitForTimeout(500)
   assert.equal(await found.getByRole('button', { name: 'See what it found' }).count(), 0,
     'the tab it points to is already open')
   await shot(found, 'check-found-1280')
