@@ -54,8 +54,9 @@ try {
   const page = await open(DESKTOP, LIST)
   const list = page.getByTestId('agent-templates-page')
   await list.getByText('Sales Director', { exact: true }).waitFor()
-  await list.getByText('Changes not published', { exact: true }).waitFor()
-  assert.equal(await list.getByText('The version that ships with Nessie', { exact: true }).count(), 1,
+  // The state is also written under the name for a phone, hidden here: read what is shown.
+  await list.locator(':text-is("Changes not published"):visible').waitFor()
+  assert.equal(await list.locator(':text-is("The version that ships with Nessie"):visible').count(), 1,
     'only the unchanged built-in says it is as shipped')
   await shot(page, 'list-1280')
 
@@ -183,6 +184,8 @@ try {
   // A phone: the list, a template with a team, and an agent's page.
   const phone = await open(PHONE, LIST)
   await phone.getByTestId('agent-templates-page').getByText('Sales Director', { exact: true }).waitFor()
+  // A phone shows the name column alone, so what teams get is under each name.
+  await phone.getByTestId('agent-templates-page').locator(':text-is("Changes not published"):visible').waitFor()
   await noSidewaysScroll(phone, 'the list')
   await shot(phone, 'list-390')
   await phone.getByRole('button', { name: 'Upload package' }).click()
