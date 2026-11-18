@@ -19,7 +19,8 @@ pnpm lint:translations
 - `@nessie/api`, on a local install with a memory vault
   (`test/support/secret-reveal-world.ts`: two teams, a protected project with a
   grown-up let in, an ordinary member, a supervised child, a member with no
-  password):
+  password, and a public project the grown-up, the member and the child all
+  belong to):
   - `secret-reveal-db`: a parent is asked to prove presence
     (`SECRET_REVEAL_VERIFICATION_REQUIRED`, `method: 'password'`), a wrong
     password proves nothing (`403 SECRET_REVEAL_VERIFICATION_FAILED`), the
@@ -38,6 +39,18 @@ pnpm lint:translations
     the per-person limit (`429 SECRET_REVEAL_RATE_LIMITED`, `Retry-After`, and
     another person's allowance untouched), an account with no mechanism
     (`method: 'unavailable'`, `409 SECRET_REVEAL_VERIFICATION_UNAVAILABLE`).
+    Who manages a project's keys, by the five acts (create, show, edit,
+    rotate, revoke): a protected project's member does all five; the same
+    person on a public project they belong to, a public project's member and a
+    protected project's non-member are refused all five
+    (`SECRET_SCOPE_DENIED`, `SECRET_REVEAL_DENIED`, `SECRET_MANAGE_DENIED`); an
+    owner outside both does all five; an explicit `manage` grant still opens a
+    public project's key; a supervised member of a public project is refused
+    as before. A protected project made public takes its members' standing at
+    the next request (list, show and edit) and gives it back when made
+    protected again. A vault failure reaches the person as a fixed sentence by
+    code (`VAULT_UNAVAILABLE`, `SECRETS_NOT_CONFIGURED`), never the vault
+    error's own message, even one carrying a value, a vault path or a token.
   - `secret-reveal-uoa`, on a bound install with a synthetic sign-in service:
     the method is the service's code, a local password is refused there
     (`SECRET_REVEAL_CODE_REQUIRED`), each challenge has its own digest, the
@@ -48,7 +61,11 @@ pnpm lint:translations
     the http(s) rule; `PATCH` edits without the value, audits field names only,
     refuses a non-manager, an empty body, a `value`, a taken name, a name locked
     above and a revoked secret; the list's `viewerMayManage` equals
-    `canManageSecret` row by row; the migration moves exactly the Safe's
+    `canManageSecret` row by row, and is exactly the expected set for an admin
+    outside both projects (every shared key), a member of a protected project
+    and of a public one, including an archived protected project (its protected
+    keys only), and a public project's member who is not in the protected one
+    (their own key only); the migration moves exactly the Safe's
     labelled lines and nothing else; marking a member supervised removes them
     from this team's protected projects only, named in the mark's audit row.
   - `secret-reveal-leak`: the value's server path reaches no logger, error
@@ -64,8 +81,9 @@ pnpm lint:translations
     a value or a password; with the SDK's default request bodies the control
     sees the wrong password arrive.
   - Also run: `supervised-member-hook` (the `secrets` capability is a real
-    route), `family-notes-safe-db` (a grown-up let in now writes the Safe's
-    logins; a child still cannot), `secret-vault-authority-routes`,
+    route), `family-notes-safe-db` (a grown-up let in writes the Safe's logins
+    and can let another grown-up in through `POST /api/projects/:projectId/members`;
+    a child still cannot), `secret-vault-authority-routes`,
     `infisical-vault`.
 - `@nessie/admin` unit (`family-notes-safe`): a login is read from the fields,
   a key saved on Access keys reads by its name, `viewerMayManage` passes
@@ -85,8 +103,12 @@ registry entry; dropping the `canManageSecret` check; dropping
 `freshRevealVerifiedUntil`; dropping the rate-limit block; dropping the
 `secretInTeamWhere` clause from `findSecretInTeam`; dropping the session id
 from the proof's `presenceWhere`; dropping
-`removeFromProtectedProjectsInTransaction` from the mark; and setting
-`maxRequestBodySize` back to `'medium'`. Each turned the named test red.
+`removeFromProtectedProjectsInTransaction` from the mark; setting
+`maxRequestBodySize` back to `'medium'`; dropping `visibility: 'protected'`
+from `projectSecretManagerWhere` (both the five-acts test and the made-public
+test); feeding the list's project set from plain membership instead of
+`projectSecretManagerWhere`; and sending the vault error's own message again.
+Each turned the named test red.
 
 ## The headless journey
 

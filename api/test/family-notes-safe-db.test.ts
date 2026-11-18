@@ -208,6 +208,16 @@ test('a grown-up opens the Safe only after a parent lets them in, and not after'
   assert.equal(await reads(family, family.grandma, safeDocs), true)
   assert.equal(await writes(family, family.grandma, safeDocs), true)
 
+  // A project's members have equal rights (`canModifyProject`), so a grown-up let in
+  // can let another grown-up in through the API; the Safe's screen offers it to parents only.
+  const aunt = await prisma.user.create({ data: { displayName: 'aunt', email: `aunt-${randomUUID()}@example.test` } })
+  await prisma.organizationMember.create({ data: { organizationId: family.organizationId, role: 'member', userId: aunt.id } })
+  await prisma.teamMember.create({ data: { role: 'member', teamId: family.teamId, userId: aunt.id } })
+  const byGrownUp = await as(family.grandma).inject({
+    method: 'POST', payload: { userId: aunt.id }, url: `/api/projects/${family.adminProjectId}/members`,
+  })
+  assert.equal(byGrownUp.statusCode, 201, byGrownUp.body)
+
   const removed = await as(family.parent).inject({
     method: 'DELETE', url: `/api/projects/${family.adminProjectId}/members/${family.grandma}`,
   })
@@ -258,7 +268,7 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
   assert.equal((await list(family.grandma)).length, 0, 'nor does a grown-up who was not let in')
   await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/projects/${family.adminProjectId}/members` })
   assert.equal((await list(family.grandma)).length, 1, 'a grown-up let in lists it')
-  // A project's members manage its secrets (docs/secret-management-spec.md → "Scope"),
+  // A protected project's members manage its secrets (docs/secret-management-spec.md → "Scope"),
   // so a grown-up let in adds a login too — and a child never can.
   current = family.grandma
   const added = await secrets.inject({ method: 'POST', payload: {

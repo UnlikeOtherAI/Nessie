@@ -111,18 +111,25 @@ test('the list\'s viewerMayManage is exactly canManageSecret, row by row', opts,
   const world = await makeRevealWorld(prisma)
   const app = revealApp(prisma, world)
   const value = `obviously-fake-${randomUUID()}`
+  // An archived protected project the grown-up belongs to, with a key saved before it was archived.
+  const archived = await prisma.project.create({ data: { name: 'Old parents', organizationId: world.organizationId,
+    teamId: world.teamA, visibility: 'protected' } })
+  await prisma.projectMember.create({ data: { projectId: archived.id, role: 'member', userId: world.grownUp } })
   for (const [userId, payload] of [
     [world.owner, { name: 'ORG_KEY', scopeId: world.organizationId, scopeType: 'organization' }],
     [world.owner, { name: 'TEAM_KEY', scopeId: world.teamA, scopeType: 'team' }],
     [world.owner, { name: 'PARENTS_KEY', scopeId: world.parentsProjectId, scopeType: 'project' }],
+    [world.owner, { name: 'PUBLIC_KEY', scopeId: world.publicProjectId, scopeType: 'project' }],
+    [world.owner, { name: 'ARCHIVED_KEY', scopeId: archived.id, scopeType: 'project' }],
     [world.owner, { name: 'HOME_KEY', scopeId: world.homeProjectA, scopeType: 'project' }],
     [world.grownUp, { name: 'OWN_KEY', scopeType: 'personal' }],
     [world.member, { name: 'MEMBER_KEY', scopeType: 'personal' }],
   ] as const) {
     assert.equal((await create(app, userId, { ...payload, value })).statusCode, 201)
   }
+  await prisma.project.update({ where: { id: archived.id }, data: { archivedAt: new Date() } })
   const admission = createUoaHumanAdmission(prisma)
-  for (const userId of [world.owner, world.grownUp, world.member]) {
+  const managed = async (userId: string) => {
     const source = { actionContext: { requestId: randomUUID() }, actor: { actorId: userId, actorType: 'user',
       roles: [] }, tenant: { organizationId: world.organizationId, teamId: world.teamA } } as AuthorizedActionContext
     const actor = (await prepareActorHumanAuthority(admission, source, { fresh: true })).actorContext!
@@ -131,9 +138,17 @@ test('the list\'s viewerMayManage is exactly canManageSecret, row by row', opts,
     const batch = await secretIdsManagedByActor({ authority, prisma }, secrets)
     for (const secret of secrets) {
       assert.equal(batch.has(secret.id), await canManageSecret({ authority, prisma, secret, permission: 'manage' }),
-        `${secret.name} for ${userId === world.owner ? 'owner' : userId === world.grownUp ? 'grown-up' : 'member'}`)
+        `${secret.name} for ${userId}: the list and the check agree`)
     }
+    return secrets.filter((secret) => batch.has(secret.id)).map((secret) => secret.name).sort()
   }
+  // An admin outside both projects: every shared key.
+  assert.deepEqual(await managed(world.owner),
+    ['ARCHIVED_KEY', 'HOME_KEY', 'ORG_KEY', 'PARENTS_KEY', 'PUBLIC_KEY', 'TEAM_KEY'])
+  // A member of a protected project (archived or not) and of a public one: the protected ones only.
+  assert.deepEqual(await managed(world.grownUp), ['ARCHIVED_KEY', 'OWN_KEY', 'PARENTS_KEY'])
+  // A member of a public project who is not in the protected one: their own key only.
+  assert.deepEqual(await managed(world.member), ['MEMBER_KEY'])
   await app.app.close()
 })
 

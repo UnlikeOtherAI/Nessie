@@ -196,14 +196,20 @@ has no authority over another person's personal metadata, rotation, revocation,
 or grants: only that person or an unexpired explicit user `manage`/`delegate`
 grant may perform those operations. A `use` or `reveal` grant alone is not a
 metadata listing capability. Team and organisation mutation remains
-owner/admin-gated. A project's secrets are managed by whoever may change the
-project — its members and the organisation's owners and admins, in the
-selected team (`canModifyProject`, [the team model](standards/team-model.md)) —
-so the parents' project behind a family's Safe is kept by the parents and every
-grown-up they let in. Issuing grants on a project secret stays the owners',
-admins' and explicit delegates'. Every scope confirms the requested target
-belongs to the caller's organisation and selected team. Owners and admins have
-identical shared-scope management permissions.
+owner/admin-gated. A project's secrets are managed by the organisation's
+owners and admins and, for a **protected** project (read in full only by its
+members), by its members too — in the selected team, archived or not, and only
+while the project is protected: visibility is read at each request, so a
+project made public takes its members' standing with it at once. A member of a
+public project gets nothing from membership; an explicit `manage` grant still
+works. One predicate decides (`projectSecretManagerWhere`,
+`api/src/services/secret-vault-write.ts`), read by the single check and by the
+list's `viewerMayManage` alike. The parents' project behind a family's Safe is
+protected, so it is kept by the parents and every grown-up they let in. The
+team interface plays no part. Issuing grants on a project secret stays the
+owners', admins' and explicit delegates'. Every scope confirms the requested
+target belongs to the caller's organisation and selected team. Owners and
+admins have identical shared-scope management permissions.
 
 ### The cascade, and the lock
 
@@ -287,10 +293,11 @@ Access keys from its Overrides tab.
 - **A member** on their own page is offered their own key only.
   In place of the Scope picker, a line says that only an organisation owner or admin
   can save a project key, so they know whom to ask instead of saving one
-  for themselves. The server admits a project's members to its secrets (see
-  "Scope"); this form still offers Project to owners and admins only, because
-  the page does not know which projects the viewer is a member of. A member
-  keeps a project's logins from the family Safe, or through the API.
+  for themselves. The server also admits the members of a protected project
+  to its secrets (see "Scope"); this form still offers Project to owners and
+  admins only, because the page does not know which protected projects the
+  viewer belongs to. Such a member keeps the project's keys from the family
+  Safe, or through the API.
 - **Why.** The form used to offer Project to everyone, and the server then
   refused their save with `403 SECRET_SCOPE_DENIED`.
 - **A page with nothing left to write** offers no "Add a key" at all. Keys
@@ -299,8 +306,9 @@ Access keys from its Overrides tab.
   level by its address sees the refusal, not an empty page.
 
 Each row carries its login details under the key and, on a live key the
-viewer may manage (`viewerMayManage` on the record), its value behind Show and
-Copy, and an Edit button. The table uses fixed column widths so Actions stay in
+viewer may manage (`viewerMayManage` on the record — exactly what
+`canManageSecret` answers, so a member of a public project sees none on that
+project's keys), its value behind Show and Copy, and an Edit button. The table uses fixed column widths so Actions stay in
 view beside the settings sidebar; long names and references truncate, with the
 full text as their title.
 
@@ -362,7 +370,8 @@ The order of its checks is the order of its refusals:
    for an organisation owner too (`secretInTeamWhere`).
 5. **May manage it** (`canManageSecret`, `manage`): its owner (or a `manage`
    grant) for a personal secret; owners and admins for shared ones; a member
-   of the project for a project's. A locked secret above the person's reach is
+   of a protected project for that project's (a member of a public project
+   only with a `manage` grant). A locked secret above the person's reach is
    listed and greyed, and refused like any secret they may not manage.
    `403 SECRET_REVEAL_DENIED`.
 6. **Live**: a revoked or expired secret is `409 SECRET_NOT_ACTIVE`.

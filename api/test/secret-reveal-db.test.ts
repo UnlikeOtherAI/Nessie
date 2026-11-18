@@ -5,6 +5,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { SECRET_REVEAL_FRESHNESS_SECONDS, SECRET_REVEAL_HIDE_AFTER_SECONDS } from '@nessie/schemas'
 
+import { InfisicalVaultError } from '../src/services/infisical-vault.js'
+import { createLocalMemorySecretVault, type SecretVault } from '../src/services/secret-vault.js'
 import { json, makeRevealWorld, PASSWORD, revealApp, type RevealWorld } from './support/secret-reveal-world.js'
 
 /**
@@ -290,5 +292,115 @@ test('an account with no way to sign in again here is refused, never let through
   const refused = await reveal(app, world.passwordless, own.reference)
   assert.equal(json(refused).error?.code, 'SECRET_REVEAL_VERIFICATION_REQUIRED')
   assert.equal(json(refused).error?.details?.method, 'unavailable')
+  await app.app.close()
+})
+
+/** The five things managing a project secret means, each answered with its status and code. */
+const fiveActs = async (app: App, userId: string, projectId: string, reference: string) => {
+  const as = () => app.as(userId)
+  const create = await as().inject({ method: 'POST', url: '/api/secrets', payload: {
+    name: `ACT_${randomUUID().slice(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, 'X')}`, scopeId: projectId,
+    scopeType: 'project', value: fakeValue() } })
+  const shown = await reveal(app, userId, reference)
+  const edit = await as().inject({ method: 'PATCH', url: `/api/secrets/${reference}`, payload: { note: 'checked' } })
+  const rotate = await as().inject({ method: 'POST', url: `/api/secrets/${reference}/rotate`, payload: { value: fakeValue() } })
+  const revoke = await as().inject({ method: 'POST', url: `/api/secrets/${reference}/revoke`, payload: {} })
+  const code = (response: { body: string; statusCode: number }) =>
+    `${response.statusCode} ${json(response).error?.code ?? ''}`.trim()
+  return { create: code(create), edit: code(edit), reveal: code(shown), revoke: code(revoke), rotate: code(rotate) }
+}
+
+const projectSecret = async (app: App, world: RevealWorld, projectId: string, name: string) =>
+  (await save(app, world, world.owner, { name, scopeId: projectId, scopeType: 'project', value: fakeValue() })).reference
+
+test('a protected project\'s members manage its secrets; a public project\'s members do not', opts, async () => {
+  const world = await makeRevealWorld(prisma)
+  const app = revealApp(prisma, world)
+  for (const userId of [world.grownUp, world.member, world.owner]) assert.equal((await verify(app, userId)).statusCode, 200)
+
+  // The same grown-up belongs to both projects: standing follows the project's visibility, not the person.
+  assert.deepEqual(await fiveActs(app, world.grownUp, world.parentsProjectId,
+    await projectSecret(app, world, world.parentsProjectId, 'PROTECTED_KEY')),
+  { create: '201', edit: '200', reveal: '200', revoke: '200', rotate: '200' }, 'a protected project\'s member does all five')
+  const refused = { create: '403 SECRET_SCOPE_DENIED', edit: '403 SECRET_MANAGE_DENIED', reveal: '403 SECRET_REVEAL_DENIED',
+    revoke: '403 SECRET_MANAGE_DENIED', rotate: '403 SECRET_MANAGE_DENIED' }
+  assert.deepEqual(await fiveActs(app, world.grownUp, world.publicProjectId,
+    await projectSecret(app, world, world.publicProjectId, 'PUBLIC_KEY_A')), refused, 'the same person, a public project')
+  assert.deepEqual(await fiveActs(app, world.member, world.publicProjectId,
+    await projectSecret(app, world, world.publicProjectId, 'PUBLIC_KEY_B')), refused, 'a public project\'s member')
+  assert.deepEqual(await fiveActs(app, world.member, world.parentsProjectId,
+    await projectSecret(app, world, world.parentsProjectId, 'PROTECTED_KEY_B')), refused, 'a protected project\'s non-member')
+  assert.deepEqual(await fiveActs(app, world.owner, world.publicProjectId,
+    await projectSecret(app, world, world.publicProjectId, 'PUBLIC_KEY_C')),
+  { create: '201', edit: '200', reveal: '200', revoke: '200', rotate: '200' }, 'an owner outside both projects')
+
+  // An explicit manage grant still works on a public project's secret.
+  const granted = await projectSecret(app, world, world.publicProjectId, 'PUBLIC_GRANTED_KEY')
+  const row = await prisma.secret.findUniqueOrThrow({ where: { reference: granted } })
+  await prisma.secretGrant.create({ data: { createdById: world.owner, permissions: ['manage'], principalId: world.member,
+    principalType: 'user', secretId: row.id } })
+  assert.equal((await reveal(app, world.member, granted)).statusCode, 200, 'a manage grant')
+  await app.app.close()
+})
+
+test('a supervised member of a public project is refused as before', opts, async () => {
+  const world = await makeRevealWorld(prisma)
+  const app = revealApp(prisma, world)
+  const reference = await projectSecret(app, world, world.publicProjectId, 'CHILD_PUBLIC_KEY')
+  const shown = await reveal(app, world.child, reference)
+  assert.equal(json(shown).error?.code, 'SUPERVISED_MEMBER')
+  const created = await app.as(world.child).inject({ method: 'POST', url: '/api/secrets', payload: {
+    name: 'CHILD_WRITES', scopeId: world.publicProjectId, scopeType: 'project', value: fakeValue() } })
+  assert.equal(json(created).error?.code, 'SECRET_SCOPE_DENIED')
+  await app.app.close()
+})
+
+test('a protected project made public takes its members\' standing at once, and gives it back', opts, async () => {
+  const world = await makeRevealWorld(prisma)
+  const app = revealApp(prisma, world)
+  const reference = await projectSecret(app, world, world.parentsProjectId, 'FLIP_KEY')
+  assert.equal((await verify(app, world.grownUp)).statusCode, 200)
+  const standing = async () => {
+    const listed = await app.as(world.grownUp).inject({ method: 'GET', url: '/api/secrets' })
+    const row = (json(listed).data as unknown as { reference: string; viewerMayManage: boolean }[])
+      .find((secret) => secret.reference === reference)
+    const shown = await reveal(app, world.grownUp, reference)
+    const edit = await app.as(world.grownUp).inject({ method: 'PATCH', url: `/api/secrets/${reference}`,
+      payload: { note: `n-${randomUUID()}` } })
+    return { edit: edit.statusCode, listed: row?.viewerMayManage, reveal: shown.statusCode }
+  }
+  assert.deepEqual(await standing(), { edit: 200, listed: true, reveal: 200 })
+  await prisma.project.update({ where: { id: world.parentsProjectId }, data: { visibility: 'public' } })
+  assert.deepEqual(await standing(), { edit: 403, listed: false, reveal: 403 }, 'decided at the request, nothing stored')
+  await prisma.project.update({ where: { id: world.parentsProjectId }, data: { visibility: 'protected' } })
+  assert.deepEqual(await standing(), { edit: 200, listed: true, reveal: 200 })
+  await app.app.close()
+})
+
+test('a vault failure reaches the person as a fixed sentence, never the vault\'s own words', opts, async () => {
+  const world = await makeRevealWorld(prisma)
+  const memory = createLocalMemorySecretVault()
+  const leaky = `obviously-fake-${randomUUID()} /nessie/${world.organizationId}/project/x token-abc123`
+  let failWith: InfisicalVaultError | null = null
+  const vault: SecretVault = { ...memory, revealValue: async (input) => {
+    if (failWith) throw failWith
+    return memory.revealValue(input)
+  } }
+  const app = revealApp(prisma, world, { vault })
+  const reference = await projectSecret(app, world, world.parentsProjectId, 'VAULT_ERROR_KEY')
+  assert.equal((await verify(app, world.owner)).statusCode, 200)
+  for (const [code, status, apiCode, sentence] of [
+    ['UNAVAILABLE', 502, 'VAULT_UNAVAILABLE', 'The vault could not complete this operation.'],
+    ['NOT_CONFIGURED', 503, 'SECRETS_NOT_CONFIGURED', 'Secrets are not configured for this deployment.'],
+  ] as const) {
+    failWith = new InfisicalVaultError(leaky, code)
+    const response = await reveal(app, world.owner, reference)
+    assert.equal(response.statusCode, status, response.body)
+    assert.equal(json(response).error?.code, apiCode)
+    assert.equal((JSON.parse(response.body) as { error: { message: string } }).error.message, sentence)
+    assert.equal(response.body.includes('obviously-fake'), false)
+    assert.equal(response.body.includes('/nessie/'), false)
+    assert.equal(response.body.includes('token-abc123'), false)
+  }
   await app.app.close()
 })

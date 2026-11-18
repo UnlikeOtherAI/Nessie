@@ -39,8 +39,8 @@ const revealCopy = (t: TFunction, login: string): SecretRevealCopy => ({
  * login is for, the user name, the web address and the note; the password
  * stays hidden until the person presses Show (or Copy) and signs in again, and
  * hides itself again. Whoever can open the Safe may add, edit and remove its
- * logins: the parents, and every grown-up a parent let in, since a project's
- * members manage its secrets.
+ * logins: the parents, and every grown-up a parent let in, since the members
+ * of a protected project manage its secrets.
  */
 export const LoginsTab = ({ projectId }: { projectId: string }) => {
   const { t } = useTranslation('family-safe')
