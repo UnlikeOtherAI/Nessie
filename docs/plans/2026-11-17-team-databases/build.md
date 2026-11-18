@@ -107,6 +107,37 @@ afterwards and belong to the tranche named, which adds them to
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
 
+### What the IO tranche handed on
+
+Merged: preview, start, the resumable import job, export, their four routes
+and the admin's hooks (`usePreviewTableImport`, `useStartTableImport`,
+`useTableImport`, `useExportTable`). Left for the second half of TOOLS:
+
+- `startImport` and the job are a person's only. `table_import` needs the
+  agent case: the job's payload carries the actor, a person or an agent and
+  its run.
+- `api/src/routes/tables/transfer.ts` built its own viewer and refusal
+  sender because the API tranche's were not in its checkout. Join it onto
+  `routes/tables/context.ts`, `respond.ts` and `services/tables/viewer.ts`,
+  which also gives the import and export routes the Tables-off check.
+- A failed import's reason is stored inside `mapping`. Give `td.imports` a
+  `failure` column with format migration 2.
+
+Accepted departures: file parsing stays with the caller, because the
+hardened CSV and Excel readers live in `@nessie/knowledge`, which
+`@nessie/team-data` must not import; a Documents page is imported at its
+latest saved version; the skipped rows' CSV is built in the interface.
+
+### How the last tranches are split
+
+- **TOOLS** runs in two halves: seven tools first, then `table_import` and
+  `table_export` with the three items above.
+- **UI3** is two tranches. **UI3a**: the four popovers, saving a view, Ask a
+  question, live changes and the grid's gaps. **UI3b**: the import screens,
+  the export dialog, the history drawer, the conversation card, the
+  Documents doorways, and hiding the section when Tables are off. Each has a
+  namespace of its own (`tablesQuery.json`, `tablesTransfer.json`).
+
 ### What the API tranche handed on
 
 Merged. For the tranches that follow:
