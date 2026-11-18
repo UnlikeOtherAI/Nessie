@@ -94,7 +94,8 @@ export const agentPackageFromFiles = (files: ReadonlyMap<string, string>): Agent
   const agents = manifest.agents.map((entry: unknown) => {
     if (!isRecord(entry) || typeof entry.id !== 'string') return entry
     if ('instructions' in entry || 'personality' in entry) {
-      problems.push(`Put ${entry.id}'s instructions and personality in its Markdown files, not in ${AGENT_PACKAGE_MANIFEST}.`)
+      problems.push(`Put ${entry.id}'s instructions and personality in its Markdown files, not in `
+        + `${AGENT_PACKAGE_MANIFEST}.`)
     }
     const instructionsPath = agentInstructionsPath(entry.id)
     const personalityPath = agentPersonalityPath(entry.id)

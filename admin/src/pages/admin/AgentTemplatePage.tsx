@@ -1,0 +1,230 @@
+import { ApiClientError } from '@nessie/client-core'
+import { agentPackageLead } from '@nessie/schemas'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams } from 'react-router-dom'
+
+import { useStoreDates } from '../../components/features/agent-store/agent-store-dates'
+import { TemplateChangesTab, TemplateCheckTab } from '../../components/features/agent-templates/TemplateCheckTab'
+import { TemplateProblems, UploadPackageDialog } from '../../components/features/agent-templates/TemplateDialogs'
+import { TemplateListingTab } from '../../components/features/agent-templates/TemplateListingTab'
+import { TemplateTeamTab } from '../../components/features/agent-templates/TemplateTeamTab'
+import { TemplatesHelp } from '../../components/features/agent-templates/TemplatesHelp'
+import {
+  AGENT_TEMPLATES_PATH,
+  agentTemplateChanges,
+  agentTemplatePublishBlock,
+  agentTemplateState,
+} from '../../components/features/agent-templates/agent-template-view'
+import { Notice } from '../../components/primitives/Notice'
+import { Pill } from '../../components/primitives/Pill'
+import { Skeleton } from '../../components/primitives/Skeleton'
+import { TabBar } from '../../components/primitives/TabBar'
+import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
+import { PageBody } from '../../components/shared/PageBody'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
+import {
+  useAgentTemplate,
+  useCheckAgentTemplate,
+  useDiscardAgentTemplate,
+  useDownloadAgentTemplate,
+  usePublishAgentTemplate,
+  useWithdrawAgentTemplate,
+} from '../../facades/agent-templates/hooks'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useTabParam } from '../../navigation/useTabParam'
+import { useToasts } from '../../providers/ToastProvider'
+
+const TABS = ['team', 'listing', 'check', 'changes'] as const
+
+/**
+ * `/admin/advanced/agent-templates/:key` — one template: its team, its store
+ * text, its safety check and what would change for teams
+ * (docs/standards/agent-templates.md). It is also the review of an upload:
+ * an uploaded package lands here as the working copy, and nothing a team is
+ * offered changes until Publish is pressed on content whose check is clean.
+ */
+export const AgentTemplatePage = () => {
+  const { t } = useTranslation('agentStore')
+  const dates = useStoreDates()
+  const navigate = useOpenRoute()
+  const phoneNavigation = usePhoneNavigation()
+  const { pushToast } = useToasts()
+  const isSuperAdmin = useIsSuperAdmin()
+  const help = useHelpRail('agent-templates')
+  const { key = '' } = useParams<{ key?: string }>()
+  const template = useAgentTemplate(key, isSuperAdmin)
+  const [tab, selectTab] = useTabParam('tab', TABS, 'team')
+  const [confirm, setConfirm] = useState<'discard' | 'publish' | 'withdraw' | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const check = useCheckAgentTemplate(key)
+  const publish = usePublishAgentTemplate(key)
+  const withdraw = useWithdrawAgentTemplate(key)
+  const discard = useDiscardAgentTemplate(key)
+  const download = useDownloadAgentTemplate()
+
+  const back = () => {
+    if (phoneNavigation) {
+      phoneNavigation.performBack()
+      return
+    }
+    void navigate(AGENT_TEMPLATES_PATH)
+  }
+  const detail = template.data
+  const name = detail ? agentPackageLead(detail.draft).name : t('templates.title')
+  const block = detail ? agentTemplatePublishBlock(detail) : 'nothing_to_publish'
+  const stored = Boolean(detail && detail.revision > 0)
+
+  const header = (
+    <ScreenHeader
+      actions={detail ? [
+        ...(block === 'nothing_to_publish' ? [] : [{
+          disabled: block !== null || publish.isPending, id: 'template-publish',
+          label: publish.isPending ? t('templates.publishing') : t('templates.publish'),
+          onSelect: () => setConfirm('publish'), primary: true, priority: 1,
+        }]),
+        {
+          id: 'template-more', items: [
+            { id: 'download', label: t('templates.download'), onSelect: () => download.mutate(key) },
+            { id: 'upload', label: t('templates.uploadVersion'), onSelect: () => setUploading(true) },
+            ...(detail.live === 'published' ? [{
+              id: 'withdraw', label: t(detail.hasBuiltIn ? 'templates.backToShipped' : 'templates.stopOffering'),
+              onSelect: () => setConfirm('withdraw'),
+            }] : []),
+            ...(stored && detail.live !== 'published' ? [{
+              id: 'discard', label: t('templates.discard'), onSelect: () => setConfirm('discard'),
+            }] : []),
+          ],
+          kind: 'menu' as const, label: t('templates.more'), priority: 2,
+        },
+      ] : undefined}
+      onBack={back}
+      title={name}
+    />
+  )
+  const shell = (body: ReactNode) => (
+    <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
+      rail={<TemplatesHelp onClose={() => help.setOpen(false)} />} wide={help.wide}>
+      {header}
+      <PageBody>{body}</PageBody>
+    </HelpRailLayout>
+  )
+  const message = (text: string, testId: string) => shell(
+    <p className="py-10 text-center text-sm text-[color:var(--tx3)]" data-testid={testId}>{text}</p>,
+  )
+
+  if (!isSuperAdmin) return message(t('templates.notSuperUser'), 'templates-not-superuser')
+  if (!detail) {
+    if (template.isPending) return shell(<Skeleton variant="detail" />)
+    const missing = template.error instanceof ApiClientError && template.error.status === 404
+    return message(t(missing ? 'templates.notFound' : 'templates.loadError'), 'template-missing')
+  }
+
+  const state = agentTemplateState(detail)
+  const changes = agentTemplateChanges(detail.livePackage, detail.draft)
+  const teamsGet = detail.live === 'published'
+    ? t('templates.teamsGet.published', {
+      date: detail.publishedAt ? dates.date(detail.publishedAt) : '', number: detail.publishedNumber,
+    })
+    : t(`templates.teamsGet.${detail.live === 'shipped' ? 'shipped' : 'none'}`)
+  const mutationError = publish.error ?? check.error ?? withdraw.error ?? discard.error ?? download.error
+
+  return shell(
+    <div className="grid gap-5" data-testid="agent-template-page">
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
+          <Pill tone={state === 'changes' ? 'warning' : state === 'not_offered' ? 'neutral' : 'success'}
+            uppercase={false}>{t(`templates.state.${state}`)}</Pill>
+          <span data-testid="template-teams-get">{teamsGet}</span>
+        </div>
+        <p className="text-sm text-[color:var(--tx2)]">{detail.draft.summary}</p>
+      </div>
+
+      {/* What stands between this working copy and teams, with the next step where the person is. */}
+      {block === 'not_checked' || block === 'check_could_not_finish' ? (
+        <Notice data-testid="template-next-step" tone="info">
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t(`templates.block.${block}`)}</span>
+            <button className="admin-button admin-button-primary admin-button-compact" data-testid="template-check"
+              disabled={check.isPending} onClick={() => check.mutate(detail.revision)} type="button">
+              {t(block === 'not_checked' ? 'templates.check.run' : 'templates.check.again')}
+            </button>
+          </span>
+        </Notice>
+      ) : block === 'checking' ? (
+        <Notice data-testid="template-next-step" tone="info">{t('templates.block.checking')}</Notice>
+      ) : block === null ? (
+        <Notice data-testid="template-next-step" tone="success">{t('templates.block.ready')}</Notice>
+      ) : block !== 'nothing_to_publish' ? (
+        <Notice data-testid="template-next-step" role="alert" tone="danger">
+          <span className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t(`templates.block.${block}`)}</span>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => selectTab('check')} type="button">{t('templates.check.see')}</button>
+          </span>
+        </Notice>
+      ) : null}
+      {mutationError ? <TemplateProblems error={mutationError} fallback={t('templates.actionFailed')} /> : null}
+
+      <TabBar
+        ariaLabel={t('templates.tabs.label')}
+        items={[
+          { label: t('templates.tabs.team'), value: 'team' },
+          { label: t('templates.tabs.listing'), value: 'listing' },
+          { label: t('templates.tabs.check'), value: 'check' },
+          { ...(detail.hasUnpublishedChanges && changes.length > 0 ? { count: changes.length } : {}),
+            label: t('templates.tabs.changes'), value: 'changes' },
+        ]}
+        onChange={selectTab}
+        value={tab}
+      />
+      {tab === 'team' ? <TemplateTeamTab pkg={detail.draft} /> : null}
+      {tab === 'listing' ? <TemplateListingTab detail={detail} /> : null}
+      {tab === 'check' ? (
+        <TemplateCheckTab checking={check.isPending} detail={detail} onCheck={() => check.mutate(detail.revision)} />
+      ) : null}
+      {tab === 'changes' ? <TemplateChangesTab changes={changes} detail={detail} /> : null}
+
+      <ConfirmDialog
+        body={t('templates.confirm.publish', { name })}
+        confirmLabel={t('templates.publish')}
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => publish.mutate(detail.revision, {
+          onSettled: () => setConfirm(null),
+          onSuccess: () => pushToast({ body: t('templates.published', { name }), title: name }),
+        })}
+        open={confirm === 'publish'}
+        pending={publish.isPending}
+        title={t('templates.confirm.publishTitle')}
+      />
+      <ConfirmDialog
+        body={t(detail.hasBuiltIn ? 'templates.confirm.backToShipped' : 'templates.confirm.stopOffering', { name })}
+        confirmLabel={t(detail.hasBuiltIn ? 'templates.backToShipped' : 'templates.stopOffering')}
+        destructive
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => withdraw.mutate(undefined, { onSettled: () => setConfirm(null) })}
+        open={confirm === 'withdraw'}
+        pending={withdraw.isPending}
+        title={t(detail.hasBuiltIn ? 'templates.backToShipped' : 'templates.stopOffering')}
+      />
+      <ConfirmDialog
+        body={t(detail.hasBuiltIn ? 'templates.confirm.discardBuiltIn' : 'templates.confirm.discard', { name })}
+        confirmLabel={t('templates.discard')}
+        destructive
+        onCancel={() => setConfirm(null)}
+        onConfirm={() => discard.mutate(undefined, {
+          onSettled: () => setConfirm(null),
+          // A built-in is still there, as it ships; a template that existed only here is gone.
+          onSuccess: (result) => { if (!result.remains) void navigate(AGENT_TEMPLATES_PATH, { replace: true }) },
+        })}
+        open={confirm === 'discard'}
+        pending={discard.isPending}
+        title={t('templates.discard')}
+      />
+      {uploading ? <UploadPackageDialog onClose={() => setUploading(false)} replacing={name} /> : null}
+    </div>,
+  )
+}

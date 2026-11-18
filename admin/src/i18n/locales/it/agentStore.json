@@ -558,5 +558,240 @@
     "AGENT_STORE_INSTALL_REFUSED": "Non puoi aggiungere questo agente qui.",
     "AGENT_STORE_INSTALL_CHOICE_INVALID": "Una delle tue scelte non è più disponibile. Chiudi e riprova.",
     "AGENT_STORE_REVIEWER_REQUIRED": "Solo lo staff di Nessie può farlo."
+  },
+  "templates": {
+    "title": "Modelli di agente",
+    "description": "Gli agenti che Nessie offre a ogni team. Modificane uno qui e i team lo ricevono quando lo pubblichi, senza bisogno di una nuova versione di Nessie.",
+    "upload": "Carica pacchetto",
+    "new": "Nuovo modello",
+    "notSuperUser": "Solo un superutente della piattaforma può lavorare sui modelli di agente.",
+    "loadError": "Impossibile caricare i modelli di agente. Riprova.",
+    "notFound": "Questo modello non esiste.",
+    "empty": "Nessun modello.",
+    "open": "Apri",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saved": "Salvato. I team lo ricevono quando lo pubblichi.",
+    "saveFailed": "Impossibile salvare. Riprova.",
+    "actionFailed": "Non è andata a buon fine. Riprova.",
+    "required": "Compila questo campo.",
+    "more": "Altro",
+    "download": "Scarica pacchetto",
+    "uploadVersion": "Carica una nuova versione",
+    "stopOffering": "Smetti di offrirlo",
+    "backToShipped": "Torna alla versione inclusa in Nessie",
+    "discard": "Scarta questa copia di lavoro",
+    "publish": "Pubblica",
+    "publishing": "Pubblicazione…",
+    "published": "Ora i team ricevono questa versione di {{name}}.",
+    "familyTeams": "Team Famiglia",
+    "columns": {
+      "agent": "Agente",
+      "offered": "Offerto",
+      "agents": "Agenti",
+      "teamsGet": "I team ricevono"
+    },
+    "placement": {
+      "store": "Nello store degli agenti",
+      "sub_agent": "Nella scheda Sottoagenti di ogni agente"
+    },
+    "state": {
+      "shipped": "La versione inclusa in Nessie",
+      "published": "Una versione pubblicata qui",
+      "changes": "Modifiche non pubblicate",
+      "not_offered": "Non ancora offerto"
+    },
+    "teamsGet": {
+      "shipped": "I team ricevono la versione inclusa in Nessie.",
+      "published": "I team ricevono la versione {{number}}, pubblicata il {{date}}.",
+      "none": "Questo modello non è ancora offerto ai team."
+    },
+    "block": {
+      "not_checked": "Queste modifiche non hanno ancora superato il controllo di sicurezza.",
+      "checking": "Il controllo di sicurezza è in corso. Ci vogliono pochi secondi.",
+      "ready": "Il controllo di sicurezza è stato superato. Pubblica quando vuoi.",
+      "check_found_problem": "Il controllo di sicurezza ha trovato un problema. Cambia il testo indicato, poi controlla di nuovo.",
+      "check_unsure": "Il controllo di sicurezza non è riuscito a stabilire se è sicuro. Cambia il testo indicato, poi controlla di nuovo.",
+      "check_could_not_finish": "Il controllo di sicurezza non è riuscito a terminare.",
+      "check_too_large": "Questo pacchetto è troppo grande per essere controllato in un colpo solo. Accorcia i testi, poi controlla di nuovo."
+    },
+    "check": {
+      "run": "Avvia il controllo di sicurezza",
+      "again": "Controlla di nuovo",
+      "see": "Vedi cosa ha trovato",
+      "description": "Jev legge ogni testo del pacchetto e cerca tutto ciò che dice a un agente di ignorare le sue regole, inviare dati altrove, chiedere password, nascondere ciò che fa o prendere istruzioni da un’altra fonte. Si può pubblicare solo ciò che supera il controllo.",
+      "state": {
+        "shipped": "Questa è la versione inclusa in Nessie. Viene controllata di nuovo quando la modifichi.",
+        "none": "Questa copia di lavoro non è stata controllata.",
+        "running": "Il controllo di sicurezza è in corso. Ci vogliono pochi secondi.",
+        "clean": "Il controllo di sicurezza è stato superato.",
+        "found": "Il controllo di sicurezza ha trovato un problema."
+      },
+      "skillsTitle": "Competenze citate da questo modello",
+      "skillsMissing": "Un agente non può essere assunto finché ogni competenza che cita non è pubblicata.",
+      "skillsReady": "Ogni competenza citata è pubblicata.",
+      "skillPublished": "Pubblicata",
+      "skillNotPublished": "Non pubblicata",
+      "openSkill": "Apri Competenze"
+    },
+    "tabs": {
+      "label": "Parti di questo modello",
+      "team": "Team",
+      "listing": "Testo dello store",
+      "check": "Controllo di sicurezza",
+      "changes": "Modifiche"
+    },
+    "team": {
+      "lead": "Agente principale",
+      "handedWorkBy": "Riceve lavoro da",
+      "leadFrom": {
+        "store": "Il team che lo assume",
+        "sub_agent": "L’agente a cui viene aggiunto"
+      },
+      "toolsOnly": "{{count}} tipi di strumenti",
+      "toolsOnly_one": "{{count}} tipo di strumenti",
+      "toolsOnly_other": "{{count}} tipi di strumenti",
+      "toolsOrdinary": "Gli strumenti ordinari",
+      "addAgent": "Aggiungi un agente",
+      "description": {
+        "store": "L’agente principale è quello che un team assume. Ogni agente sotto di lui viene creato insieme a lui e collegato, altrimenti l’assunzione non crea nulla.",
+        "sub_agent": "L’agente principale è il sottoagente che una persona aggiunge a uno dei suoi agenti. Ogni agente sotto di lui viene creato insieme a lui e collegato, altrimenti non viene aggiunto nulla."
+      }
+    },
+    "listing": {
+      "placement": "Dove viene offerto",
+      "summary": "Cosa fa, in una o due frasi",
+      "summaryHelp": "Compare dove una persona decide se sceglierlo.",
+      "purpose": "Quando affidargli lavoro",
+      "purposeHelp": "Ciò che l’agente a cui viene aggiunto legge nel suo elenco di sottoagenti: quando affidargli lavoro e cosa restituisce.",
+      "interface": "Offerto a",
+      "interfaceWork": "Team di lavoro",
+      "interfaceFamily": "Team Famiglia",
+      "offeredTo": "Per chi è",
+      "offeredToHelp": "Compare accanto al modello. Non impedisce a nessuno di usarlo.",
+      "offered": {
+        "everyone": "Tutti",
+        "adults": "Adulti",
+        "supervised": "Membri supervisionati"
+      },
+      "minimumAge": "Età minima a cui è destinato",
+      "minimumAgeHelp": "Lascia vuoto se non ne indica una.",
+      "ageInvalid": "Usa un numero intero tra 1 e 120.",
+      "setup": "Passaggi per iniziare",
+      "setupHelp": "I passaggi elencati nella pagina Informazioni dell’agente assunto finché non sono tutti completati.",
+      "steps": {
+        "project_channel": "Aggiungilo alla conversazione di un progetto",
+        "clients_role": "Dagli un ruolo su un canale Clienti",
+        "research": "Consenti la ricerca",
+        "client_records_connected": "Collega le schede cliente del team",
+        "client_records": "Lascia che legga le schede cliente"
+      },
+      "description": {
+        "store": "Ciò che un team legge sullo scaffale dello store degli agenti e a chi viene offerto.",
+        "sub_agent": "Ciò che una persona legge nella scheda Sottoagenti di un agente prima di aggiungerlo."
+      }
+    },
+    "agent": {
+      "name": "Nome",
+      "role": "Ruolo",
+      "roleHelp": "Poche parole mostrate sotto il nome.",
+      "instructions": "Istruzioni",
+      "instructionsHelp": "A cosa serve l’agente e come lavora, scritto come faresti con un collega. Diventa il suo AGENTS.md.",
+      "personality": "Personalità",
+      "personalityHelp": "Come parla con le persone. Facoltativa. Diventa il suo personality.md.",
+      "level": "Livello del modello",
+      "levelHelp": "Un livello con nome viene usato solo se la persona che lo aggiunge può sceglierlo. Altrimenti si usa quello predefinito.",
+      "levelDefault": "Il livello predefinito",
+      "levelLowest": "Il livello più economico che la persona che lo aggiunge può scegliere",
+      "tools": "Strumenti",
+      "toolsHelp": "Nessun modello può attivare uno strumento che richiede il permesso di una persona, come il browser o la ricerca.",
+      "toolsLimit": "Solo questi tipi di strumenti",
+      "skill": "Competenza che legge all’inizio di ogni compito",
+      "skillHelp": "Lo slug di una competenza di Competenze, per esempio sales-director. Facoltativo.",
+      "pageSkills": "Competenze che contengono le sue pagine",
+      "pageSkillsHelp": "Slug separati da virgole, per una competenza che è un indice di altre competenze.",
+      "handedBy": "Chi gli affida lavoro",
+      "handedByHelp": "Ogni agente che può affidargli lavoro legge lo scopo nel proprio elenco di sottoagenti.",
+      "handedByAgent": "Agente",
+      "chooseAgent": "Scegli un agente",
+      "purpose": "Quando affidargli lavoro e cosa restituisce",
+      "purposeHelp": "Per esempio: dagli una fattura. Restituisce se i totali tornano.",
+      "removeLink": "Rimuovi questo",
+      "addLink": "Aggiungi un altro agente che gli affida lavoro",
+      "add": "Aggiungi questo agente",
+      "remove": "Rimuovi questo agente",
+      "addTitle": "Aggiungi un agente",
+      "notFound": "Questo modello non ha un agente così.",
+      "editIntro": "Cambia ciò che vuoi di questo agente. I team ricevono la modifica quando pubblichi il modello.",
+      "addIntro": "Un nuovo agente in questo modello. Viene creato insieme all’agente principale ogni volta che il modello viene assunto o aggiunto."
+    },
+    "changes": {
+      "description": "Cosa cambierebbe per i team pubblicando, rispetto a ciò che ricevono ora.",
+      "descriptionNew": "Questo modello non è ancora offerto ai team, quindi per loro tutto qui è nuovo.",
+      "none": "Per i team non cambierebbe nulla.",
+      "agentAdded": "Nuovo agente: {{name}}",
+      "agentRemoved": "Agente rimosso: {{name}}",
+      "empty": "Niente",
+      "fields": {
+        "summary": "Cosa fa",
+        "purpose": "Quando affidargli lavoro",
+        "interface": "Offerto a",
+        "offeredTo": "Per chi è",
+        "minimumAge": "Età minima",
+        "setupSteps": "Passaggi per iniziare",
+        "lead": "Agente principale",
+        "name": "Nome",
+        "role": "Ruolo",
+        "level": "Livello del modello",
+        "toolCategories": "Strumenti",
+        "skill": "Competenza",
+        "pageSkills": "Competenze delle pagine",
+        "team": "Chi affida lavoro a chi"
+      }
+    },
+    "confirm": {
+      "publishTitle": "Pubblicare questo modello?",
+      "publish": "Da ora a ogni team viene offerta questa versione di {{name}}. Gli agenti già assunti restano come sono.",
+      "backToShipped": "Ai team viene di nuovo offerto {{name}} così come è incluso in Nessie. La tua copia di lavoro resta qui.",
+      "stopOffering": "{{name}} non viene più offerto a nessun team. Gli agenti già assunti restano come sono e la tua copia di lavoro resta qui.",
+      "discardBuiltIn": "Le tue modifiche a {{name}} e la loro cronologia vengono eliminate. La versione inclusa in Nessie resta.",
+      "discard": "{{name}} e la sua cronologia vengono eliminati. Non si può annullare.",
+      "removeAgent": "{{name}} viene rimosso da questo modello, insieme a ogni agente a cui solo lui affida lavoro."
+    },
+    "uploadDialog": {
+      "title": "Carica un pacchetto",
+      "intro": "Scegli un pacchetto di agente. Si apre come copia di lavoro di quel modello e parte il suo controllo di sicurezza. I team non ricevono nulla di nuovo finché non pubblichi.",
+      "replaces": "Questo sostituisce la copia di lavoro di {{name}} e avvia il suo controllo di sicurezza. I team non ricevono nulla di nuovo finché non pubblichi.",
+      "file": "Pacchetto",
+      "fileHelp": "Un .zip scaricato da qui, oppure uno con gli stessi file.",
+      "fileRequired": "Scegli un file del pacchetto.",
+      "failed": "Impossibile caricare il pacchetto. Riprova.",
+      "uploading": "Caricamento…",
+      "upload": "Carica"
+    },
+    "newDialog": {
+      "title": "Nuovo modello",
+      "intro": "Parti dall’agente principale. I suoi sottoagenti e tutto il resto li aggiungi nella pagina successiva.",
+      "create": "Crea modello"
+    },
+    "help": {
+      "whatTitle": "Cos’è un modello",
+      "what": "Un modello è un agente principale con i sottoagenti con cui lavora. I modelli offerti nello store degli agenti vengono assunti da un team; i sottoagenti già pronti vengono aggiunti a un agente. In entrambi i casi l’intero team viene creato insieme, oppure non viene creato nulla.",
+      "changeTitle": "Come una modifica arriva ai team",
+      "change": "Modifichi una copia di lavoro. I team continuano a ricevere l’ultima versione finché non pubblichi. Gli agenti già assunti non cambiano mai: l’agente di un team è suo.",
+      "checkTitle": "Il controllo di sicurezza",
+      "check": "Prima che qualcosa possa essere pubblicato, Jev legge ogni testo e cerca istruzioni che renderebbero un agente poco sicuro. Un pacchetto caricato viene controllato appena arriva.",
+      "packageTitle": "Pacchetti",
+      "package": "Scarica pacchetto ti dà un .zip con package.json e le istruzioni di ogni agente in Markdown. Modificalo dove vuoi, poi ricaricalo. Un programma collegato come Claude o Codex può leggere e salvare lo stesso pacchetto.",
+      "wordsTitle": "Cosa significano le parole",
+      "words": {
+        "shipped": "la definizione arrivata con questa versione di Nessie.",
+        "publishedTerm": "Una versione pubblicata qui",
+        "published": "una copia di lavoro pubblicata da qualcuno su questa installazione.",
+        "changes": "la copia di lavoro è diversa da ciò che i team ricevono.",
+        "notOffered": "esiste solo qui e non è mai stato pubblicato."
+      }
+    }
   }
 }

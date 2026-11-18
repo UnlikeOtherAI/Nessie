@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   NessieRecruitHired,
-  NessieRecruitKey,
   NessieRecruitSetup,
   NessieRecruitsResponse,
 } from '@nessie/schemas'
@@ -29,7 +28,7 @@ export const useHireNessieRecruit = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (key: NessieRecruitKey) =>
+    mutationFn: (key: string) =>
       apiClient.post<NessieRecruitHired>(`/api/recruits/${encodeURIComponent(key)}/hire`, {}),
     onSuccess: async () => {
       // The shelf's "In this team" and the agents list both changed.

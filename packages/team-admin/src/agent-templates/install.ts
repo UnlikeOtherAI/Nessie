@@ -272,7 +272,8 @@ export const installAgentPackage = async (
       }
     }
     if (failures.length > 0) {
-      throw new AggregateError([error, ...failures], 'The team could not be made, and removing what was made also failed')
+      throw new AggregateError([error, ...failures],
+        'The team could not be made, and removing what was made also failed')
     }
     throw error
   }

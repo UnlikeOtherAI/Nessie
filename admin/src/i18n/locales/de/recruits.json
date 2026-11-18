@@ -13,7 +13,14 @@
     "accessRequired": "Bitten Sie den Eigentümer dieses Agenten um Zugriff.",
     "openSkill": "Fähigkeit öffnen",
     "loading": "Agenten von Nessie werden geladen…",
-    "error": "Die Agenten von Nessie konnten nicht geladen werden."
+    "error": "Die Agenten von Nessie konnten nicht geladen werden.",
+    "comesWith": "Kommt mit {{count}} Unteragenten.",
+    "comesWith_one": "Kommt mit {{count}} Unteragent.",
+    "comesWith_other": "Kommt mit {{count}} Unteragenten.",
+    "hiredWith": "Mit {{count}} Unteragenten eingestellt.",
+    "hiredWith_one": "Mit {{count}} Unteragent eingestellt.",
+    "hiredWith_other": "Mit {{count}} Unteragenten eingestellt.",
+    "unavailable": "{{name}} ist noch nicht verfügbar. Nessie muss zuerst die Methode veröffentlichen."
   },
   "recruit": {
     "salesDirector": {

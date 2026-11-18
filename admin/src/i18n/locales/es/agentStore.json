@@ -558,5 +558,240 @@
     "AGENT_STORE_INSTALL_REFUSED": "No puedes añadir este agente aquí.",
     "AGENT_STORE_INSTALL_CHOICE_INVALID": "Una de tus elecciones ya no está disponible. Cierra e inténtalo de nuevo.",
     "AGENT_STORE_REVIEWER_REQUIRED": "Solo el personal de Nessie puede hacer esto."
+  },
+  "templates": {
+    "title": "Plantillas de agentes",
+    "description": "Los agentes que Nessie ofrece a todos los equipos. Cambia uno aquí y los equipos lo reciben cuando lo publiques, sin esperar a una nueva versión de Nessie.",
+    "upload": "Subir paquete",
+    "new": "Nueva plantilla",
+    "notSuperUser": "Solo un superusuario de la plataforma puede trabajar con las plantillas de agentes.",
+    "loadError": "No se pudieron cargar las plantillas de agentes. Inténtalo de nuevo.",
+    "notFound": "Esa plantilla no existe.",
+    "empty": "No hay plantillas.",
+    "open": "Abrir",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Guardado. Los equipos lo reciben cuando lo publiques.",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "actionFailed": "No funcionó. Inténtalo de nuevo.",
+    "required": "Rellena este campo.",
+    "more": "Más",
+    "download": "Descargar paquete",
+    "uploadVersion": "Subir una nueva versión",
+    "stopOffering": "Dejar de ofrecerla",
+    "backToShipped": "Volver a la versión incluida en Nessie",
+    "discard": "Descartar esta copia de trabajo",
+    "publish": "Publicar",
+    "publishing": "Publicando…",
+    "published": "Los equipos ya reciben esta versión de {{name}}.",
+    "familyTeams": "Equipos familiares",
+    "columns": {
+      "agent": "Agente",
+      "offered": "Ofrecida",
+      "agents": "Agentes",
+      "teamsGet": "Los equipos reciben"
+    },
+    "placement": {
+      "store": "En la tienda de agentes",
+      "sub_agent": "En la pestaña Subagentes de cada agente"
+    },
+    "state": {
+      "shipped": "La versión incluida en Nessie",
+      "published": "Una versión publicada aquí",
+      "changes": "Cambios sin publicar",
+      "not_offered": "Aún no se ofrece"
+    },
+    "teamsGet": {
+      "shipped": "Los equipos reciben la versión incluida en Nessie.",
+      "published": "Los equipos reciben la versión {{number}}, publicada el {{date}}.",
+      "none": "Todavía no se ofrece a los equipos."
+    },
+    "block": {
+      "not_checked": "Estos cambios aún no han pasado la comprobación de seguridad.",
+      "checking": "La comprobación de seguridad está en marcha. Tarda unos segundos.",
+      "ready": "La comprobación de seguridad se superó. Publica cuando quieras.",
+      "check_found_problem": "La comprobación de seguridad encontró un problema. Cambia el texto que señala y vuelve a comprobar.",
+      "check_unsure": "La comprobación de seguridad no pudo determinar si esto es seguro. Cambia el texto que señala y vuelve a comprobar.",
+      "check_could_not_finish": "La comprobación de seguridad no pudo terminar.",
+      "check_too_large": "Este paquete es demasiado grande para comprobarlo de una vez. Acorta sus textos y vuelve a comprobar."
+    },
+    "check": {
+      "run": "Ejecutar la comprobación de seguridad",
+      "again": "Comprobar de nuevo",
+      "see": "Ver qué encontró",
+      "description": "Jev lee todos los textos del paquete y busca cualquier cosa que le diga a un agente que ignore sus reglas, envíe datos fuera, pida contraseñas, oculte lo que hace u obtenga instrucciones de otro sitio. Solo se puede publicar el contenido que la supera.",
+      "state": {
+        "shipped": "Esta es la versión incluida en Nessie. Se vuelve a comprobar cuando la cambias.",
+        "none": "Esta copia de trabajo no se ha comprobado.",
+        "running": "La comprobación de seguridad está en marcha. Tarda unos segundos.",
+        "clean": "La comprobación de seguridad se superó.",
+        "found": "La comprobación de seguridad encontró un problema."
+      },
+      "skillsTitle": "Habilidades que nombra esta plantilla",
+      "skillsMissing": "No se puede contratar un agente hasta que todas las habilidades que nombra estén publicadas.",
+      "skillsReady": "Todas las habilidades que nombra están publicadas.",
+      "skillPublished": "Publicada",
+      "skillNotPublished": "Sin publicar",
+      "openSkill": "Abrir Habilidades"
+    },
+    "tabs": {
+      "label": "Partes de esta plantilla",
+      "team": "Equipo",
+      "listing": "Texto de la tienda",
+      "check": "Comprobación de seguridad",
+      "changes": "Cambios"
+    },
+    "team": {
+      "lead": "Agente principal",
+      "handedWorkBy": "Le pasa trabajo",
+      "leadFrom": {
+        "store": "El equipo que lo contrata",
+        "sub_agent": "El agente al que se añade"
+      },
+      "toolsOnly": "{{count}} tipos de herramientas",
+      "toolsOnly_one": "{{count}} tipo de herramientas",
+      "toolsOnly_other": "{{count}} tipos de herramientas",
+      "toolsOrdinary": "Las herramientas habituales",
+      "addAgent": "Añadir un agente",
+      "description": {
+        "store": "El agente principal es el que contrata un equipo. Todos los agentes que están debajo se crean con él y se conectan, o la contratación no crea nada.",
+        "sub_agent": "El agente principal es el subagente que una persona añade a uno de sus agentes. Todos los agentes que están debajo se crean con él y se conectan, o no se añade nada."
+      }
+    },
+    "listing": {
+      "placement": "Dónde se ofrece",
+      "summary": "Qué hace, en una o dos frases",
+      "summaryHelp": "Se muestra donde una persona decide si lo quiere.",
+      "purpose": "Cuándo pasarle trabajo",
+      "purposeHelp": "Lo que lee el agente al que se añade en su lista de subagentes: cuándo pasarle trabajo y qué devuelve.",
+      "interface": "Se ofrece a",
+      "interfaceWork": "Equipos de trabajo",
+      "interfaceFamily": "Equipos familiares",
+      "offeredTo": "Para quién es",
+      "offeredToHelp": "Se muestra a su lado. No impide que nadie lo use.",
+      "offered": {
+        "everyone": "Todos",
+        "adults": "Adultos",
+        "supervised": "Miembros supervisados"
+      },
+      "minimumAge": "Edad mínima recomendada",
+      "minimumAgeHelp": "Déjalo vacío si no indica ninguna.",
+      "ageInvalid": "Usa un número entero entre 1 y 120.",
+      "setup": "Primeros pasos",
+      "setupHelp": "Los pasos que aparecen en la página de información del agente contratado hasta que se completa cada uno.",
+      "steps": {
+        "project_channel": "Ponerlo en la conversación de un proyecto",
+        "clients_role": "Darle un rol en un canal de Clientes",
+        "research": "Permitir la investigación",
+        "client_records_connected": "Conectar los registros de clientes del equipo",
+        "client_records": "Dejarle leer los registros de clientes"
+      },
+      "description": {
+        "store": "Lo que lee un equipo en la estantería de la tienda de agentes y a quién se ofrece.",
+        "sub_agent": "Lo que lee una persona en la pestaña Subagentes de un agente antes de añadirlo."
+      }
+    },
+    "agent": {
+      "name": "Nombre",
+      "role": "Trabajo",
+      "roleHelp": "Unas palabras que se muestran bajo su nombre.",
+      "instructions": "Instrucciones",
+      "instructionsHelp": "Para qué sirve el agente y cómo trabaja, escrito como se lo explicarías a un compañero. Pasa a ser su AGENTS.md.",
+      "personality": "Personalidad",
+      "personalityHelp": "Cómo habla con las personas. Opcional. Pasa a ser su personality.md.",
+      "level": "Nivel del modelo",
+      "levelHelp": "Un nivel concreto solo se usa si la persona que lo añade puede elegir ese nivel. Si no, recibe el predeterminado.",
+      "levelDefault": "El nivel predeterminado",
+      "levelLowest": "El nivel más barato que puede elegir la persona que lo añade",
+      "tools": "Herramientas",
+      "toolsHelp": "Ninguna plantilla puede activar una herramienta que necesite el permiso de una persona, como el navegador o la investigación.",
+      "toolsLimit": "Solo estos tipos de herramientas",
+      "skill": "Habilidad que lee al empezar cada tarea",
+      "skillHelp": "El identificador de una habilidad de Habilidades, por ejemplo sales-director. Opcional.",
+      "pageSkills": "Habilidades que contienen sus páginas",
+      "pageSkillsHelp": "Identificadores separados por comas, para una habilidad que es un índice de otras habilidades.",
+      "handedBy": "Quién le pasa trabajo",
+      "handedByHelp": "Cada agente que puede pasarle trabajo lee su función en su propia lista de subagentes.",
+      "handedByAgent": "Agente",
+      "chooseAgent": "Elige un agente",
+      "purpose": "Cuándo pasarle trabajo y qué devuelve",
+      "purposeHelp": "Por ejemplo: pásale una factura. Devuelve si los totales cuadran.",
+      "removeLink": "Quitar este",
+      "addLink": "Añadir otro agente que le pase trabajo",
+      "add": "Añadir este agente",
+      "remove": "Quitar este agente",
+      "addTitle": "Añadir un agente",
+      "notFound": "Esta plantilla no tiene ese agente.",
+      "editIntro": "Cambia lo que quieras de este agente. Los equipos reciben el cambio cuando publiques la plantilla.",
+      "addIntro": "Un agente nuevo en esta plantilla. Se crea junto con el agente principal cada vez que se contrata o se añade la plantilla."
+    },
+    "changes": {
+      "description": "Qué cambiaría para los equipos al publicar, respecto a lo que se les ofrece ahora.",
+      "descriptionNew": "Todavía no se ofrece a los equipos, así que todo lo de aquí es nuevo para ellos.",
+      "none": "No cambiaría nada para los equipos.",
+      "agentAdded": "Agente nuevo: {{name}}",
+      "agentRemoved": "Agente quitado: {{name}}",
+      "empty": "Nada",
+      "fields": {
+        "summary": "Qué hace",
+        "purpose": "Cuándo pasarle trabajo",
+        "interface": "Se ofrece a",
+        "offeredTo": "Para quién es",
+        "minimumAge": "Edad mínima",
+        "setupSteps": "Primeros pasos",
+        "lead": "Agente principal",
+        "name": "Nombre",
+        "role": "Trabajo",
+        "level": "Nivel del modelo",
+        "toolCategories": "Herramientas",
+        "skill": "Habilidad",
+        "pageSkills": "Habilidades de páginas",
+        "team": "Quién pasa trabajo a quién"
+      }
+    },
+    "confirm": {
+      "publishTitle": "¿Publicar esta plantilla?",
+      "publish": "A partir de ahora se ofrece a todos los equipos esta versión de {{name}}. Los agentes ya contratados no cambian.",
+      "backToShipped": "Se vuelve a ofrecer a los equipos {{name}} tal como viene con Nessie. Tu copia de trabajo se queda aquí.",
+      "stopOffering": "{{name}} ya no se ofrece a ningún equipo. Los agentes ya contratados no cambian y tu copia de trabajo se queda aquí.",
+      "discardBuiltIn": "Tus cambios en {{name}} y su historial se eliminan. La versión incluida en Nessie se conserva.",
+      "discard": "{{name}} y su historial se eliminan. No se puede deshacer.",
+      "removeAgent": "{{name}} se quita de esta plantilla, junto con cualquier agente al que solo le pase trabajo ese."
+    },
+    "uploadDialog": {
+      "title": "Subir un paquete",
+      "intro": "Elige un paquete de agente. Se abre como la copia de trabajo de esa plantilla y empieza su comprobación de seguridad. Los equipos no reciben nada nuevo hasta que publiques.",
+      "replaces": "Esto reemplaza la copia de trabajo de {{name}} y empieza su comprobación de seguridad. Los equipos no reciben nada nuevo hasta que publiques.",
+      "file": "Paquete",
+      "fileHelp": "Un .zip descargado desde aquí, o uno con los mismos archivos.",
+      "fileRequired": "Elige un archivo de paquete.",
+      "failed": "No se pudo subir el paquete. Inténtalo de nuevo.",
+      "uploading": "Subiendo…",
+      "upload": "Subir"
+    },
+    "newDialog": {
+      "title": "Nueva plantilla",
+      "intro": "Empieza por el agente principal. Sus subagentes y todo lo demás los añades en la página siguiente.",
+      "create": "Crear plantilla"
+    },
+    "help": {
+      "whatTitle": "Qué es una plantilla",
+      "what": "Una plantilla es un agente principal y los subagentes con los que trabaja. Los equipos contratan las plantillas que se ofrecen en la tienda de agentes; los subagentes ya preparados se añaden a un agente. En ambos casos, el equipo entero se crea a la vez o no se crea.",
+      "changeTitle": "Cómo llega un cambio a los equipos",
+      "change": "Editas una copia de trabajo. Los equipos siguen recibiendo la última versión publicada hasta que publiques. Los agentes ya contratados nunca cambian: el agente de un equipo es suyo.",
+      "checkTitle": "La comprobación de seguridad",
+      "check": "Antes de publicar nada, Jev lee todos sus textos y busca instrucciones que harían inseguro a un agente. Un paquete subido se comprueba en cuanto llega.",
+      "packageTitle": "Paquetes",
+      "package": "Descargar paquete te da un .zip con package.json y las instrucciones de cada agente en Markdown. Edítalo donde quieras y vuelve a subirlo. Un programa conectado, como Claude o Codex, puede leer y guardar el mismo paquete.",
+      "wordsTitle": "Qué significan las palabras",
+      "words": {
+        "shipped": "la definición que venía con esta versión de Nessie.",
+        "publishedTerm": "Una versión publicada aquí",
+        "published": "una copia de trabajo que alguien publicó en esta instalación.",
+        "changes": "la copia de trabajo se diferencia de lo que reciben los equipos.",
+        "notOffered": "solo existe aquí y nunca se ha publicado."
+      }
+    }
   }
 }

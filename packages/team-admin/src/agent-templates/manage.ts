@@ -92,7 +92,9 @@ export const listAgentTemplates = async (
   actor: AuthorizedActionContext,
 ): Promise<AgentTemplatesResponse> => {
   await requireSuperuser(prisma, actor)
-  const rows = await prisma.agentTemplate.findMany({ include: { publishedRelease: true }, orderBy: { createdAt: 'asc' } })
+  const rows = await prisma.agentTemplate.findMany({
+    include: { publishedRelease: true }, orderBy: { createdAt: 'asc' },
+  })
   const byKey = new Map(rows.map((row) => [row.key, row]))
   const builtIns = builtInAgentPackages()
   const builtInKeys = new Set(builtIns.map((pkg) => pkg.key))

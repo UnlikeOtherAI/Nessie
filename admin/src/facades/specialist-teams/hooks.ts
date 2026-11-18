@@ -1,7 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { createAgentSpecialistsApi } from '@nessie/client-core'
-import type { SubAgentTemplateKey } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from '../agents/keys'
 import { specialistTeamKeys } from './keys'
@@ -44,7 +43,7 @@ export const useAddSubAgentTemplate = () => {
   const api = createAgentSpecialistsApi(useApiClient())
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (input: { coordinatorAgentId: string; key: SubAgentTemplateKey }) =>
+    mutationFn: (input: { coordinatorAgentId: string; key: string }) =>
       api.addTemplate(input.coordinatorAgentId, input.key),
     onSuccess: () => Promise.all([
       cache.invalidateQueries({ queryKey: specialistTeamKeys.all }),

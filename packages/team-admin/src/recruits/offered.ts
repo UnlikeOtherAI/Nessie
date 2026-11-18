@@ -29,7 +29,8 @@ const offered = (pkg: AgentPackage): OfferedRecruit => {
   const builtIn = findBuiltInAgentPackage(pkg.key)
   const describedByApp = builtIn !== null && builtIn.summary === pkg.summary
     && agentPackageLead(builtIn).name === lead.name
-  return { key: pkg.key, lead, listing: describedByApp ? null : { name: lead.name, summary: pkg.summary }, package: pkg }
+  const listing = describedByApp ? null : { name: lead.name, summary: pkg.summary }
+  return { key: pkg.key, lead, listing, package: pkg }
 }
 
 type Db = PrismaClient | Prisma.TransactionClient

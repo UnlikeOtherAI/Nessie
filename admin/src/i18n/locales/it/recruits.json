@@ -13,7 +13,14 @@
     "accessRequired": "Chiedi l’accesso al proprietario di questo agente.",
     "openSkill": "Apri la competenza",
     "loading": "Caricamento degli agenti forniti da Nessie…",
-    "error": "Non è stato possibile caricare gli agenti forniti da Nessie."
+    "error": "Non è stato possibile caricare gli agenti forniti da Nessie.",
+    "comesWith": "Include {{count}} sottoagenti.",
+    "comesWith_one": "Include {{count}} sottoagente.",
+    "comesWith_other": "Include {{count}} sottoagenti.",
+    "hiredWith": "Assunto con {{count}} sottoagenti.",
+    "hiredWith_one": "Assunto con {{count}} sottoagente.",
+    "hiredWith_other": "Assunto con {{count}} sottoagenti.",
+    "unavailable": "{{name}} non è ancora disponibile. Nessie deve prima pubblicare il suo metodo."
   },
   "recruit": {
     "salesDirector": {
