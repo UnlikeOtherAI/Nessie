@@ -231,6 +231,11 @@
       "navLabel": "Persone",
       "title": "Persone nel tuo team",
       "summary": "Vedi chi fa parte del tuo team, invita qualcuno di nuovo e gestisci tutte le persone dell’organizzazione."
+    },
+    "yourSettings": {
+      "navLabel": "Le tue impostazioni",
+      "title": "Le tue impostazioni",
+      "summary": "Scegli come appari e cosa vede il tuo team del tuo calendario, e gestisci gli account collegati e le chiavi di accesso."
     }
   }
 }

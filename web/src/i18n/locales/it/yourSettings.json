@@ -1,0 +1,115 @@
+{
+  "intro": "Le tue impostazioni contengono ciò che è solo tuo: come appari, cosa vede il tuo team del tuo calendario, gli account che hai collegato e le chiavi che hai salvato. Nessun altro può cambiarle al posto tuo.",
+  "sections": {
+    "where": {
+      "title": "Dove trovarle",
+      "text": [
+        "Apri il menu del tuo account → <strong>Le tue impostazioni</strong>."
+      ],
+      "items": [
+        "<strong>Profilo</strong> — come appari.",
+        "<strong>Account collegati</strong> → <strong>E-mail</strong> — i tuoi account di posta e calendario, e cosa vede il tuo team del tuo calendario.",
+        "<strong>Notifiche</strong> — cosa arriva alla tua campanella e ai tuoi dispositivi.",
+        "<strong>Sicurezza</strong> → <strong>Chiavi di accesso</strong> — chiavi e credenziali salvate per le integrazioni."
+      ]
+    },
+    "appear": {
+      "title": "Come appari",
+      "text": [
+        "In <strong>Profilo</strong> → <strong>Come appari</strong>, scegli due cose per questa organizzazione:"
+      ],
+      "items": [
+        "<strong>Il tuo colore</strong> — ti rappresenta ovunque il tuo team sia mostrato fianco a fianco, come nel calendario del team. Si salva quando fai clic.",
+        "<strong>Come ti chiamano gli agenti</strong> — un nome o una formula, come Tom o la signora Carter, in una riga di massimo 60 caratteri. Fai clic su <strong>Salva</strong>. Ogni agente che lavora per te lo usa."
+      ]
+    },
+    "calendar": {
+      "title": "Cosa vede il tuo team del tuo calendario",
+      "text": [
+        "In <strong>Account collegati</strong> → <strong>E-mail</strong>, <strong>Cosa vede il tuo team del tuo calendario</strong> stabilisce quanto del tuo calendario collegato possono vedere i colleghi. Si salva quando fai clic e vale per tutti i team dell’organizzazione."
+      ],
+      "items": [
+        "<strong>Tutto</strong> — titolo, ora e luogo di ogni evento. Gli eventi che hai segnato come privati compaiono solo come occupato.",
+        "<strong>Solo occupato</strong> — quando sei occupato, e nulla su cosa sia. Tutti partono da qui.",
+        "<strong>Niente</strong> — niente del tuo calendario."
+      ],
+      "after": [
+        "Il tuo calendario lo vedi sempre per intero. Nessun altro può ampliare questa scelta al posto tuo, nemmeno un proprietario o un amministratore."
+      ]
+    },
+    "microsoft": {
+      "title": "Collegare un calendario Microsoft",
+      "text": [
+        "Il tuo calendario può essere Google o Microsoft. Un calendario Google si collega in <strong>Calendar e Meet</strong>. Per Microsoft:"
+      ],
+      "steps": [
+        "In <strong>E-mail</strong>, fai clic su <strong>Connetti la casella di posta</strong>, scegli <strong>Microsoft</strong> e accedi. L’account viene collegato per la posta.",
+        "In <strong>Cosa vede il tuo team del tuo calendario</strong>, fai clic su <strong>Consenti calendario</strong> accanto all’account e accetta in Microsoft.",
+        "Per permettere agli agenti di modificare anche le voci, fai clic su <strong>Consenti modifiche</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Cosa legge un agente con accesso al calendario",
+      "text": [
+        "Un agente che può leggere i calendari legge il tuo calendario e la settimana del team. Non vede mai più di quanto vedrebbe la persona per cui lavora."
+      ],
+      "items": [
+        "Vede i calendari dei colleghi solo come ognuno ha scelto in <strong>Cosa vede il tuo team del tuo calendario</strong>.",
+        "Quando risponde in una conversazione condivisa, ciò che ha letto da un calendario arriva solo alle persone che potrebbero vederlo da sé.",
+        "Modifica le voci solo nel calendario della persona che lo chiede, e solo se può modificare le voci del calendario.",
+        "Il tuo assistente personale può leggere i calendari. Per qualsiasi altro agente, lo attiva un proprietario o un amministratore dell’organizzazione."
+      ]
+    },
+    "health": {
+      "title": "Quando un account collegato smette di funzionare",
+      "text": [
+        "Quando il tuo account Google o Microsoft, o una casella di posta collegata con la sua password, smette di funzionare, ricevi una voce nella campanella. Nessun altro viene avvisato. La voce dice cosa fare:"
+      ],
+      "items": [
+        "<strong>Accedi di nuovo</strong> — il fornitore ha rifiutato l’accesso salvato, oppure la casella di posta ha rifiutato la password. Collega di nuovo l’account; per una casella di posta, con la password attuale.",
+        "<strong>Consenti di nuovo il calendario</strong> — l’account accede ancora, ma il fornitore non permette più a Nessie di leggerne il calendario. Fai clic su <strong>Consenti calendario</strong> accanto."
+      ],
+      "after": [
+        "La voce apre <strong>Account collegati</strong> → <strong>E-mail</strong>, dove risolvi il problema. Scompare quando l’account torna a funzionare. Un fornitore lento o non disponibile per poco non è un guasto e non invia nulla."
+      ]
+    },
+    "keys": {
+      "title": "Chiavi di accesso",
+      "text": [
+        "<strong>Sicurezza</strong> → <strong>Chiavi di accesso</strong> elenca le chiavi e le credenziali salvate per le integrazioni: le tue e quelle dell’organizzazione, del team in cui lavori e dei suoi progetti. I loro valori restano nella cassaforte."
+      ]
+    },
+    "showKey": {
+      "title": "Mostrare o copiare una chiave",
+      "text": [
+        "Puoi mostrare o copiare il valore di una chiave che puoi modificare: le tue chiavi, ogni chiave della pagina se sei proprietario o amministratore dell’organizzazione, e le chiavi di un progetto se il progetto è protetto (solo i suoi membri possono aprirlo) e tu ne sei membro."
+      ],
+      "steps": [
+        "Fai clic su <strong>Mostra</strong> o <strong>Copia</strong> nella riga della chiave.",
+        "Quando si apre <strong>Accedi di nuovo</strong>, dimostra che sei tu. Con un account Nessie, inserisci il codice che Nessie ti manda via email e, se ne usi una, il codice della tua app di autenticazione. Su un Nessie che la tua organizzazione ospita senza servizio di accesso, inserisci la tua password.",
+        "Il valore compare. Si nasconde di nuovo dopo 30 secondi o appena lasci la finestra."
+      ],
+      "after": [
+        "Dopo aver effettuato di nuovo l’accesso, in quel browser puoi mostrare valori per cinque minuti senza che ti venga richiesto. Copia non svuota gli appunti dopo. Puoi mostrare 30 valori in dieci minuti. Ogni Mostra e Copia viene registrato nel registro di controllo. Un membro supervisionato non può vedere i valori."
+      ]
+    },
+    "editKey": {
+      "title": "Modificare una chiave",
+      "steps": [
+        "Fai clic su <strong>Modifica</strong> su una chiave che puoi modificare.",
+        "Cambia il nome, la <strong>Descrizione</strong>, il <strong>Nome utente</strong>, l’<strong>Indirizzo web</strong> o la <strong>Nota</strong>. Per sostituire il valore, scrivilo in <strong>Nuovo valore</strong>; se lo lasci vuoto, il valore resta com’è.",
+        "Fai clic su <strong>Salva modifiche</strong>."
+      ],
+      "after": [
+        "Le integrazioni cercano una chiave per nome. Rinominarla cambia quel nome, quindi aggiorna tutto ciò che usa quello vecchio."
+      ]
+    },
+    "good": {
+      "title": "Buono a sapersi",
+      "items": [
+        "Il tuo colore, come ti chiamano gli agenti e cosa vede il tuo team del tuo calendario valgono in un’organizzazione. In un’altra organizzazione scegli di nuovo.",
+        "Un account Google o Microsoft appartiene al team in cui l’hai collegato."
+      ]
+    }
+  }
+}
