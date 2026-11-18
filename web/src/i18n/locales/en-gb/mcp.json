@@ -259,14 +259,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Connect your own Slack account so the agents you talk to can search the Slack messages Nessie imports for you and read whole threads.",
+      "purpose": "Connect your own Slack account so the agents you talk to can search the Slack messages Nessie imports for you, read whole threads, and post as you once you approve.",
       "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Slack. Its Connect opens the Slack page, where you sign in.",
       "before": "Each person connects their own Slack account. A Slack workspace administrator may first have to allow Nessie's Slack app.",
       "steps": [
         "Choose <strong>Connect Slack</strong>, then sign in to Slack in the window that opens and allow access.",
         "In <strong>Accounts</strong>, open the Slack account and switch on each channel or direct message Nessie should import. Channels start on, direct messages off."
       ],
-      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Agents cannot post, react or change anything in Slack."
+      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Before an agent posts as you, it shows you the exact text, and nothing is posted until you approve. An account connected before posting was added must be connected again first. Agents cannot react to, edit or delete anything in Slack."
     },
     "twilio": {
       "heading": "Twilio",

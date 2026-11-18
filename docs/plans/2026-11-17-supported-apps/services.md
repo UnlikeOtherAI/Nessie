@@ -170,4 +170,6 @@ Notes from the vendors' documentation, read on 2026-11-17:
   opened; templates work at any time. The Clients WhatsApp channel is separate
   and still not available.
 - Slack stays a built-in: the agents read what a person's own Slack account
-  imported, and post nothing, because the user token has no `chat:write`.
+  imported, and post or reply in a thread as the person after they approve the
+  exact text (user scope `chat:write`, which the Slack app registration must
+  list).

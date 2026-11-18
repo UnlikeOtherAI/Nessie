@@ -54,6 +54,8 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
       'mpim:read',
       'users:read',
       'search:read',
+      // Posting a message as the person, after they approve its exact text (`slack_message_post`).
+      'chat:write',
     ],
     usePkce: false,
     extraParams: {},

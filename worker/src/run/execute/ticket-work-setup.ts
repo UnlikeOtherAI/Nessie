@@ -70,7 +70,7 @@ export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'calendar_list', 'calendar_events_list', 'calendar_freebusy', 'calendar_event_create',
   'calendar_event_update', 'calendar_event_cancel', 'calendar_event_respond', 'contacts_search',
   'mailbox_search', 'mailbox_read', 'mailbox_compose', 'mailbox_send', 'mail_present',
-  'slack_conversations_list', 'slack_messages_search', 'slack_thread_read',
+  'slack_conversations_list', 'slack_messages_search', 'slack_thread_read', 'slack_message_post',
   // A person's Microsoft 365 account, like their Google one.
   ...MICROSOFT_TOOL_DEFINITIONS.map((tool) => tool.id),
 ])

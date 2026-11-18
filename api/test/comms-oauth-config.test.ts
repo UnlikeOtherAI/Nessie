@@ -91,3 +91,13 @@ test('a provider is connectable only when both its adapter and its client id exi
   // no start configuration at all and is not a comms provider.
   assert.equal(isCommsProviderConnectable('slack'), false)
 })
+
+test('Slack asks for its read scopes and chat:write as user scopes, never as a bot', () => {
+  const config = getCommsOAuthConfig('slack')
+  assert.ok(config)
+  assert.equal(config.scopeParam, 'user_scope')
+  for (const scope of ['channels:history', 'groups:history', 'im:history', 'mpim:history', 'search:read', 'chat:write']) {
+    assert.ok(config.scopes.includes(scope), scope)
+  }
+  assert.ok(!config.scopes.some((scope) => scope.startsWith('chat:write.')), 'no customize or public posting')
+})

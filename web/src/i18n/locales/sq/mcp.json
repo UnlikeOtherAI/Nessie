@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju dhe të lexojnë fije të plota.",
+      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju, të lexojnë fije të plota dhe të postojnë në emrin tuaj pasi ta miratoni.",
       "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Slack. Butoni i tij Connect hap faqen e Slack, ku identifikoheni.",
       "before": "Çdo person lidh llogarinë e vet të Slack. Mund të duhet që një administrator i hapësirës së punës në Slack të lejojë fillimisht aplikacionin e Slack të Nessie.",
       "steps": [
         "Zgjidhni <strong>Connect Slack</strong>, identifikohuni në Slack në dritaren që hapet dhe lejoni qasjen.",
         "Te <strong>Accounts</strong>, hapni llogarinë e Slack dhe aktivizoni çdo kanal ose mesazh të drejtpërdrejtë që Nessie duhet të importojë. Kanalet nisin të aktivizuara, mesazhet e drejtpërdrejta të çaktivizuara."
       ],
-      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Agjentët nuk mund të postojnë, të reagojnë apo të ndryshojnë asgjë në Slack."
+      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Para se të postojë në emrin tuaj, agjenti ju tregon tekstin e saktë dhe asgjë nuk postohet derisa ta miratoni. Një llogari e lidhur para se të shtohej postimi duhet fillimisht të lidhet përsëri. Agjentët nuk mund të reagojnë, të redaktojnë apo të fshijnë asgjë në Slack."
     },
     "twilio": {
       "heading": "Twilio",

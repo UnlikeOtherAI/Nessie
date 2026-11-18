@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "连接你自己的 Slack 帐号，让与你交谈的代理能搜索 Nessie 为你导入的 Slack 消息，并阅读完整的讨论串。",
+      "purpose": "连接你自己的 Slack 帐号，让与你交谈的代理能搜索 Nessie 为你导入的 Slack 消息、阅读完整的讨论串，并在你批准后以你的身份发帖。",
       "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Slack。它的 Connect 会打开 Slack 页面，你在那里登录。",
       "before": "每个人连接自己的 Slack 帐号。Slack 工作区管理员可能需要先允许 Nessie 的 Slack 应用。",
       "steps": [
         "选择 <strong>Connect Slack</strong>，在打开的窗口中登录 Slack 并允许访问。",
         "在 <strong>Accounts</strong> 中打开 Slack 帐号，为每个需要 Nessie 导入的频道或私信打开开关。频道默认打开，私信默认关闭。"
       ],
-      "goodToKnow": "代理只读取 Nessie 已导入的内容，并且只在你提问时或按你自己设置的计划读取。你的个人助理可以马上使用；其他代理需要打开其 Slack 工具。代理不能在 Slack 中发帖、回应或更改任何内容。"
+      "goodToKnow": "代理只读取 Nessie 已导入的内容，并且只在你提问时或按你自己设置的计划读取。你的个人助理可以马上使用；其他代理需要打开其 Slack 工具。代理以你的身份发帖前会向你展示准确的文本，你批准之前不会发出任何内容。在发帖功能加入之前连接的帐号需要先重新连接。代理不能在 Slack 中回应、编辑或删除任何内容。"
     },
     "twilio": {
       "heading": "Twilio",

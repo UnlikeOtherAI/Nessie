@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Ühenda oma Slacki konto, et agendid, kellega räägid, saaksid otsida Slacki sõnumeid, mida Nessie sinu jaoks impordib, ja lugeda terveid lõimi.",
+      "purpose": "Ühenda oma Slacki konto, et agendid, kellega räägid, saaksid otsida Slacki sõnumeid, mida Nessie sinu jaoks impordib, lugeda terveid lõimi ja postitada sinu nimel, kui oled selle kinnitanud.",
       "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Slacki. Selle Connect avab Slacki lehe, kus logid sisse.",
       "before": "Iga inimene ühendab oma Slacki konto. Slacki tööruumi administraator peab võib-olla kõigepealt Nessie Slacki rakenduse lubama.",
       "steps": [
         "Vali <strong>Connect Slack</strong>, logi avanevas aknas Slacki sisse ja luba juurdepääs.",
         "Ava jaotises <strong>Accounts</strong> Slacki konto ja lülita sisse iga kanal või otsesõnum, mida Nessie peab importima. Kanalid on alguses sees, otsesõnumid väljas."
       ],
-      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Agendid ei saa Slackis midagi postitada, reageerida ega muuta."
+      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Enne kui agent sinu nimel postitab, näitab ta sulle täpset teksti ja midagi ei postitata enne, kui kinnitad. Konto, mis ühendati enne postitamise lisandumist, tuleb esmalt uuesti ühendada. Agendid ei saa Slackis millelegi reageerida ega midagi muuta või kustutada."
     },
     "twilio": {
       "heading": "Twilio",

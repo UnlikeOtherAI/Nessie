@@ -5,6 +5,7 @@ import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
 import { MICROSOFT_TOOL_DEFINITIONS } from './builtin-microsoft-tools.js'
+import { SLACK_TOOL_DEFINITIONS } from './builtin-slack-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
 
 /**
@@ -30,6 +31,7 @@ export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
     ...MAILBOX_TOOL_DEFINITIONS,
     ...CLIENTS_TOOL_DEFINITIONS,
     ...SOCIAL_TOOL_DEFINITIONS,
+    ...SLACK_TOOL_DEFINITIONS,
   ]
     .filter((tool) => tool.requiresApproval)
     .map((tool) => tool.id),

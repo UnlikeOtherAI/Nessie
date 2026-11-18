@@ -245,7 +245,7 @@ const builtinCard: AppSetupCardPresenter = {
   candidates: [builtinSlack ? {
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000120',
     displayName: 'Slack', iconUrl: null, trust: 'made', trustLevel: 'nessie',
-    shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+    shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
     integrationPath: '/admin/apps/integrations/slack',
   } : {
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: '14141414-1414-4141-8141-141414141414',

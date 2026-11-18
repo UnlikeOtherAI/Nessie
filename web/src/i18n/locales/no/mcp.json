@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Koble til din egen Slack-konto, slik at agentene du snakker med, kan søke i Slack-meldingene Nessie importerer for deg og lese hele tråder.",
+      "purpose": "Koble til din egen Slack-konto, slik at agentene du snakker med, kan søke i Slack-meldingene Nessie importerer for deg, lese hele tråder og poste som deg når du har godkjent det.",
       "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Slack. Connect åpner Slack-siden, der du logger inn.",
       "before": "Hver person kobler til sin egen Slack-konto. En administrator for Slack-arbeidsområdet må kanskje først tillate Nessies Slack-app.",
       "steps": [
         "Velg <strong>Connect Slack</strong>, logg inn på Slack i vinduet som åpnes, og gi tilgang.",
         "Åpne Slack-kontoen under <strong>Accounts</strong>, og slå på hver kanal eller direktemelding Nessie skal importere. Kanaler er på fra start, direktemeldinger av."
       ],
-      "goodToKnow": "Agenter leser bare det Nessie har importert, og bare når du spør eller etter en tidsplan du har satt opp. Din personlige assistent kan bruke det med en gang; en annen agent må ha Slack-verktøyene slått på. Agenter kan ikke poste, reagere eller endre noe i Slack."
+      "goodToKnow": "Agenter leser bare det Nessie har importert, og bare når du spør eller etter en tidsplan du har satt opp. Din personlige assistent kan bruke det med en gang; en annen agent må ha Slack-verktøyene slått på. Før en agent poster som deg, viser den deg den nøyaktige teksten, og ingenting postes før du godkjenner. En konto som ble koblet til før posting kom på plass, må først kobles til på nytt. Agenter kan ikke reagere på, redigere eller slette noe i Slack."
     },
     "twilio": {
       "heading": "Twilio",

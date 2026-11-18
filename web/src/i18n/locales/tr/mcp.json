@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Konuştuğunuz ajanların Nessie'nin sizin için içe aktardığı Slack mesajlarında arama yapabilmesi ve konu dizilerinin tamamını okuyabilmesi için kendi Slack hesabınızı bağlayın.",
+      "purpose": "Konuştuğunuz ajanların Nessie'nin sizin için içe aktardığı Slack mesajlarında arama yapabilmesi, konu dizilerinin tamamını okuyabilmesi ve onayınızdan sonra sizin adınıza paylaşım yapabilmesi için kendi Slack hesabınızı bağlayın.",
       "where": "<strong>Apps</strong> sayfasını açın, <strong>Public store</strong> seçeneğini seçin ve Slack'i arayın. Connect düğmesi, oturum açtığınız Slack sayfasını açar.",
       "before": "Herkes kendi Slack hesabını bağlar. Önce bir Slack çalışma alanı yöneticisinin Nessie'nin Slack uygulamasına izin vermesi gerekebilir.",
       "steps": [
         "<strong>Connect Slack</strong> seçeneğini seçin, açılan pencerede Slack'te oturum açın ve erişime izin verin.",
         "<strong>Accounts</strong> bölümünde Slack hesabını açın ve Nessie'nin içe aktarması gereken her kanalı veya doğrudan mesajı açın. Kanallar başta açık, doğrudan mesajlar kapalıdır."
       ],
-      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajanlar Slack'te hiçbir şey paylaşamaz, tepki veremez veya değiştiremez."
+      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajan sizin adınıza paylaşım yapmadan önce size metnin tam halini gösterir ve siz onaylayana kadar hiçbir şey paylaşılmaz. Paylaşım özelliği gelmeden önce bağlanan bir hesabın önce yeniden bağlanması gerekir. Ajanlar Slack'te hiçbir şeye tepki veremez, hiçbir şeyi düzenleyemez veya silemez."
     },
     "twilio": {
       "heading": "Twilio",
