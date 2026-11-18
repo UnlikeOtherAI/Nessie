@@ -134,21 +134,30 @@ const CopySecretMetadataButton = ({ label, value }: CopySecretMetadataButtonProp
   )
 }
 
-const MetadataCell = ({ label, value }: { label: string; value: string }) => (
+const MetadataCell = ({ label, maxWidth, value }: { label: string; maxWidth?: string; value: string }) => (
   <div className="flex min-w-0 items-center gap-2">
-    <code className="min-w-0 truncate font-mono text-sm text-[color:var(--tx)]" title={value}>{value}</code>
+    <code className={['min-w-0 truncate font-mono text-sm text-[color:var(--tx)]', maxWidth].filter(Boolean).join(' ')}
+      title={value}>{value}</code>
     <CopySecretMetadataButton label={label} value={value} />
   </div>
 )
 
-/** The key, and under it the login details a person keeps beside it. */
-const KeyCell = ({ secret }: { secret: SecretRow }) => {
+/**
+ * The key; under it the login details a person keeps beside it; and, on a
+ * live key the viewer may manage, its value behind Show and Copy. The server
+ * refuses everyone else, so nobody else is offered them.
+ */
+const KeyCell = ({ revealable, secret }: { revealable: boolean; secret: SecretRow }) => {
   const { t } = useTranslation('settings')
   const details = [secret.userName, secret.webAddress].filter(Boolean).join(' · ')
   return (
-    <div className="grid min-w-0 gap-0.5">
+    <div className="grid min-w-0 gap-1">
       <MetadataCell label={t('secrets.secretKey')} value={secret.name} />
-      {details ? <span className="truncate text-xs text-[color:var(--tx3)]">{details}</span> : null}
+      {details ? <span className="max-w-[16rem] truncate text-xs text-[color:var(--tx3)]" title={details}>{details}</span> : null}
+      {revealable && secret.viewerMayManage ? (
+        <SecretValueReveal className="max-w-[22rem]" copy={settingsRevealCopy(t, secret.name)}
+          reference={secret.reference} />
+      ) : null}
     </div>
   )
 }
@@ -211,33 +220,27 @@ export const SecretMetadataTable = ({
     {
       header: t('secrets.secretKey'),
       key: 'name',
-      render: (secret) => <KeyCell secret={secret} />,
+      render: (secret) => <KeyCell revealable={active} secret={secret} />,
     },
-    active ? {
-      // Show and Copy only where the viewer may manage the key: the server
-      // refuses everyone else, so offering it would only fail.
-      header: t('secrets.value'),
-      key: 'value',
-      render: (secret) => secret.viewerMayManage
-        ? <SecretValueReveal copy={settingsRevealCopy(t, secret.name)} reference={secret.reference} />
-        : <span className="text-sm text-[color:var(--tx3)]">—</span>,
-    } : null,
     {
       header: t('secrets.reference'),
       key: 'reference',
       render: (secret) => <MetadataCell label={t('secrets.reference')} value={secret.reference} />,
+      width: '13rem',
     },
     {
       header: t('secrets.scope'),
       key: 'scope',
       render: (secret) => secretScopeLabel(secret.scopeType, t),
       secondary: true,
+      width: '7rem',
     },
     active ? {
       header: t('secrets.whereFrom'),
       key: 'precedence',
       render: (secret) => <PrecedenceCell secret={secret} />,
       secondary: true,
+      width: '10rem',
     } : {
       // Revoked and expired are different facts and the tab holds both; on the
       // Active tab the tab itself is the status and a column would only repeat it.
@@ -254,7 +257,7 @@ export const SecretMetadataTable = ({
       header: t('secrets.actions'),
       key: 'actions',
       render: (secret) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           {secret.viewerMayManage ? (
             <button
               aria-label={t('secrets.editTitle', { name: secret.name })}
@@ -275,7 +278,7 @@ export const SecretMetadataTable = ({
           </button>
         </div>
       ),
-      width: '11rem',
+      width: '9.5rem',
     } : null,
   ]
 
@@ -285,9 +288,12 @@ export const SecretMetadataTable = ({
         columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
         empty={<EmptyState>{t(`secrets.empty.${tab}`)}</EmptyState>}
         expandable={false}
+        // Fixed widths keep Actions in view beside a settings sidebar; the key
+        // takes the rest, and long names, references and details truncate.
+        layout="fixed"
         label={t('secrets.table')}
         loading={isLoading}
-        minWidth="62rem"
+        minWidth="52rem"
         rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
         rowKey={(secret) => secret.reference}
         rows={rows}

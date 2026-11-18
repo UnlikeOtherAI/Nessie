@@ -58,7 +58,7 @@ test('a parent signs in again, sees a login once, and the audit names who, what,
   assert.deepEqual(json(state).data, { method: 'password', verifiedUntil: null })
 
   const wrong = await verify(app, world.owner, 'not the password')
-  assert.equal(wrong.statusCode, 401, wrong.body)
+  assert.equal(wrong.statusCode, 403, wrong.body)
   assert.equal(json(wrong).error?.code, 'SECRET_REVEAL_VERIFICATION_FAILED')
   assert.equal((await reveal(app, world.owner, login.reference)).statusCode, 403, 'a wrong password proves nothing')
 

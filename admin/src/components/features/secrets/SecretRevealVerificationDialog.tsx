@@ -89,10 +89,10 @@ export const SecretRevealVerificationDialog = ({
     <Dialog
       dismissDisabled={pending}
       footer={method === 'unavailable' ? (
-        <div className="flex flex-wrap justify-end gap-2"><Button onClick={close}>{copy.cancel}</Button></div>
+        <div className="flex flex-wrap justify-end gap-2"><Button onClick={close} tone="quiet">{copy.cancel}</Button></div>
       ) : (
         <div className="flex flex-wrap justify-end gap-2">
-          <Button disabled={pending} onClick={close}>{copy.cancel}</Button>
+          <Button disabled={pending} onClick={close} tone="quiet">{copy.cancel}</Button>
           <Button disabled={pending || !canConfirm} form="secret-reveal-verification" tone="primary" type="submit">
             {copy.confirm}
           </Button>

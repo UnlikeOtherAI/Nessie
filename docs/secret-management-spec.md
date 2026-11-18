@@ -14,11 +14,21 @@ relinking in Connected accounts. A configured subscription vault takes priority.
 This switch has no effect in hosted or self-hosted mode and does not enable
 the ordinary Save a secret surface. See [local CTO verification](testing/local-cto.md).
 
+For the same kind of local testing of the Secrets surface itself, explicit
+`NESSIE_MODE=local` plus `NESSIE_LOCAL_SECRETS_MEMORY=1` gives the API a vault
+held in its own memory (`createLocalMemorySecretVault`,
+`api/src/services/secret-vault.ts`), so a local install can save, show, change
+and remove a secret end to end. Nothing reaches disk or PostgreSQL; a restart
+loses every value, and the rows it leaves answer `502 VAULT_UNAVAILABLE` when
+shown. A configured Infisical always wins, and hosted and self-hosted modes can
+never select it (`selectSecretVault`). The server context creates the one vault
+every route and the agent-card capture use.
+
 Two independent vault projects gate two surfaces. Configure the one you need:
 
 | Surface | Requires | Without it |
 | --- | --- | --- |
-| **Save a secret** (`/settings/keys`, `POST /api/secrets`) | `INFISICAL_API_URL`, `INFISICAL_PROJECT_ID`, `INFISICAL_SERVICE_TOKEN[_FILE]` | `503 SECRETS_NOT_CONFIGURED` on save, rotate and revoke |
+| **Save a secret** (`/settings/keys`, `POST /api/secrets`) | `INFISICAL_API_URL`, `INFISICAL_PROJECT_ID`, `INFISICAL_SERVICE_TOKEN[_FILE]` | `503 SECRETS_NOT_CONFIGURED` on save, rotate, revoke and show |
 | **Personal model subscriptions** (Your AI plans; `/settings/accounts?tab=ai`) | `NESSIE_SUBSCRIPTION_VAULT_API_URL`, `_PROJECT_ID`, `_TOKEN` | Card reads "Not available on this deployment"; linking refused |
 
 These are **two separate Infisical projects on purpose**, never one shared
@@ -79,8 +89,11 @@ but secret material must never enter model context, prompts, tool definitions or
 arguments, tool results, memory, embeddings, search, logs, traces, error
 reports, notifications, summaries, or inter-agent messages.
 
-Humans can receive `reveal` only through a future step-up-authenticated flow.
-Agents can receive `use` only. An agent can never receive `reveal`.
+A person who may manage a secret can see its value, in their own interactive
+session, after proving again that they are present — the one raw-value path
+([Showing a secret](#showing-a-secret)). Agents can receive `use` only. An
+agent, a paired agent, an MCP client, the page assistant, an API key or any
+machine credential can never see a value.
 
 ## How a secret is captured
 
@@ -153,8 +166,10 @@ connection from a Nessie secret record to vault material. `SecretGrant` contains
 the four separate capabilities:
 
 - `use` — perform an authorised operation without disclosing a value;
-- `reveal` — human-only raw-value disclosure, not implemented in the MVP;
-- `manage` — change metadata, replace, rotate, revoke;
+- `reveal` — reserved. Seeing a value follows `manage` standing
+  ([Showing a secret](#showing-a-secret)); an explicit `reveal` grant is
+  stored but consulted by nothing, and still can never go to an agent;
+- `manage` — change metadata, replace, rotate, revoke, and see the value;
 - `delegate` — issue further grants.
 
 Every vault location is hard-partitioned as
@@ -167,9 +182,10 @@ path, and secret values are neither returned nor logged. The folder hierarchy
 is created on demand before a first write, one path segment at a time; a
 concurrent already-existing-folder conflict is successful.
 
-The current MVP exposes metadata-only create, list, rotate, revoke, and grant
-endpoints. It rejects any attempt to grant `reveal` to an agent. No endpoint
-returns a secret value.
+The API exposes metadata create, list, edit (`PATCH /api/secrets/:reference`),
+rotate, revoke and grant endpoints, and one endpoint that returns a value to a
+person (`POST /api/secrets/:reference/reveal`). It rejects any attempt to grant
+`reveal` to an agent.
 
 ## Scope
 
@@ -179,10 +195,15 @@ its owner's stable UOA subject. Organisation ownership
 has no authority over another person's personal metadata, rotation, revocation,
 or grants: only that person or an unexpired explicit user `manage`/`delegate`
 grant may perform those operations. A `use` or `reveal` grant alone is not a
-metadata listing capability. Team, project and organisation mutation remains
-owner/admin-gated and confirms the requested target belongs to the caller's
-organisation and selected team. Owners and admins have identical shared-scope
-management permissions.
+metadata listing capability. Team and organisation mutation remains
+owner/admin-gated. A project's secrets are managed by whoever may change the
+project — its members and the organisation's owners and admins, in the
+selected team (`canModifyProject`, [the team model](standards/team-model.md)) —
+so the parents' project behind a family's Safe is kept by the parents and every
+grown-up they let in. Issuing grants on a project secret stays the owners',
+admins' and explicit delegates'. Every scope confirms the requested target
+belongs to the caller's organisation and selected team. Owners and admins have
+identical shared-scope management permissions.
 
 ### The cascade, and the lock
 
@@ -266,13 +287,142 @@ Access keys from its Overrides tab.
 - **A member** on their own page is offered their own key only.
   In place of the Scope picker, a line says that only an organisation owner or admin
   can save a project key, so they know whom to ask instead of saving one
-  for themselves.
+  for themselves. The server admits a project's members to its secrets (see
+  "Scope"); this form still offers Project to owners and admins only, because
+  the page does not know which projects the viewer is a member of. A member
+  keeps a project's logins from the family Safe, or through the API.
 - **Why.** The form used to offer Project to everyone, and the server then
   refused their save with `403 SECRET_SCOPE_DENIED`.
 - **A page with nothing left to write** offers no "Add a key" at all. Keys
   never reaches that state: it refuses anyone but an organisation owner or admin at
   every scope and points them at Saved keys, so a non-owner who opens an upper
   level by its address sees the refusal, not an empty page.
+
+Each row carries its login details under the key and, on a live key the
+viewer may manage (`viewerMayManage` on the record), its value behind Show and
+Copy, and an Edit button. The table uses fixed column widths so Actions stay in
+view beside the settings sidebar; long names and references truncate, with the
+full text as their title.
+
+## Login details
+
+A secret has three optional, non-secret fields beside its value, for a login:
+`userName` (one line, at most 200 characters), `webAddress` (an `http:` or
+`https:` address, `isHttpUrl` in `@nessie/schemas` `apps.ts`, at most 2,048
+characters) and `note` (plain text with line breaks, at most 1,000). They are
+columns of `secrets` (`user_name`, `web_address`, `note`), returned with the
+list, never parsed out of the description and never sent to the vault. The
+bounds and the address rule are `SecretLoginFieldsInputSchema`
+(`packages/schemas/src/secret-records.ts`), the same on both ends; a form turns
+a typed `example.com` into `https://example.com` (`normalizeWebAddress`)
+before it sends it. `POST /api/secrets` takes them; an empty string or `null`
+clears one on edit.
+
+Migration `20261118120000_secret_login_fields_and_reveal` moved what the family
+Safe wrote before them — `LOGIN_…` project secrets whose description was the
+Safe's labelled lines (`User name: `, `Web address: `, `Note: `) — into the
+fields, leaving the first line as the description. Only rows exactly that shape
+moved; one whose address could not be kept as an http(s) address stayed as it
+was. The labelled-line parser (`admin/src/family/safe/login-record.ts`) is
+gone.
+
+## Editing
+
+`PATCH /api/secrets/:reference` changes a secret's name, description and login
+details, for somebody who may manage it, without its value; a new value stays
+`POST …/rotate`. A rename is a write of the new name: it takes the same
+per-name lock as a create, and is refused `409 SECRET_LOCKED_ABOVE` under a
+lock above and `409 SECRET_NAME_TAKEN` when a sibling has it. A revoked secret
+is `409 SECRET_NOT_ACTIVE`. The audit row `secret.updated` names the fields
+that changed, never their contents, in the same transaction as the change. The
+vault is not touched.
+
+## Showing a secret
+
+`POST /api/secrets/:reference/reveal` returns one secret's value to one person.
+The order of its checks is the order of its refusals:
+
+1. **A person's own interactive session, and nothing acting for them**
+   (`interactivePresence`, `api/src/services/secret-reveal-verification.ts`):
+   the request arrived on a session token (`request.authenticatedWith ===
+   'session'`), the actor is a user, and the action context carries no agent
+   credential, site-agent host handoff, machine purpose, agent or delegated
+   identity, and names its session. Paired agents' and voice credentials are
+   refused on this route before it runs, and every other non-session
+   credential fails this check. `403 SECRET_REVEAL_PERSON_ONLY`.
+2. **Not supervised.** The reveal and both proof routes are in
+   `SUPERVISED_MEMBER_REFUSED_ROUTES` (`secrets`), so a supervised member is
+   refused `403 SUPERVISED_MEMBER` whatever their role, even for their own
+   personal secret ([member supervision](standards/member-supervision.md)).
+3. **A per-person limit of its own**: 30 shows per ten minutes
+   (`secretRevealAccount`, [rate limiting](rate-limiting.md)), answered
+   `429 SECRET_REVEAL_RATE_LIMITED` with `Retry-After`, apart from every "not
+   allowed".
+4. **In the selected team**: another team's secret is `404 SECRET_NOT_FOUND`,
+   for an organisation owner too (`secretInTeamWhere`).
+5. **May manage it** (`canManageSecret`, `manage`): its owner (or a `manage`
+   grant) for a personal secret; owners and admins for shared ones; a member
+   of the project for a project's. A locked secret above the person's reach is
+   listed and greyed, and refused like any secret they may not manage.
+   `403 SECRET_REVEAL_DENIED`.
+6. **Live**: a revoked or expired secret is `409 SECRET_NOT_ACTIVE`.
+7. **Present now**: a proof given by this exact session, person, organisation
+   and team in the last **five minutes** (`SECRET_REVEAL_FRESHNESS_SECONDS`).
+   Otherwise `403 SECRET_REVEAL_VERIFICATION_REQUIRED` with
+   `details.method`. A valid session alone is never enough.
+
+Then the value is read from the vault at exactly the row's stored location
+(`SecretVault.revealValue`; a reference that is not that vault's canonical
+location for the row is refused, with no legacy-folder fallback), the
+`secret.revealed` audit row — who, which secret, when, the IP address and the
+user agent, never the value — is committed in a transaction that re-checks
+standing and the proof, and only then is `{ value, hideAfterSeconds: 30 }`
+sent with `Cache-Control: no-store`.
+
+**Proving presence** uses the mechanism the install already has for a signed-in
+person, chosen by the install, never by what the person happens to have:
+
+| Install | Mechanism | Routes |
+| --- | --- | --- |
+| Bound to the sign-in service (UOA) | The service's action verification: a code it sends, and the person's authenticator code when it asks (`verifyUoaHumanAction`, `/auth/action-verification/start` and `…/verify`), bound to an action digest of the proof row, a random nonce, the person, organisation, team and session | `POST /api/secrets/reveal-verification/challenge`, then `POST /api/secrets/reveal-verification` `{ verification }` |
+| Unbound (local) | The person's own password (`verifyPassword`) | `POST /api/secrets/reveal-verification` `{ currentPassword }` |
+
+A bound account is never asked for a local password, and a local install sends
+no codes. An account with neither — a bound session without the service's
+proof, a local account without a password — gets `method: 'unavailable'` and
+`409 SECRET_REVEAL_VERIFICATION_UNAVAILABLE`: it can never see a value here. A
+wrong password or code is `403 SECRET_REVEAL_VERIFICATION_FAILED`, never a 401,
+which would make a client renew the session and send the password again; one
+code proves one request (a second check finds nothing pending). Each attempt
+counts against the step-up limits by address and by person. A proof is one
+`secret_reveal_verifications` row (`method`, `status`, the nonce and the
+service's challenge id, `verified_at`, `expires_at`); it holds no password,
+code or value, is audited `secret.reveal_verified`, and the person's expired
+rows go when they next prove presence. `GET /api/secrets/reveal-verification`
+says which method applies and until when the session already has a proof.
+
+**Where the value may go.** Into one response, and from there into one
+component's state. The server logs requests without bodies, never logs a
+response, publishes nothing, writes no value into an error, an audit row or a
+URL, and attaches no request body to an error report
+([error reporting](standards/error-reporting.md)). In the browser,
+`useSecretValueReveal` (`admin/src/components/features/secrets/`) takes the
+value out of a mutation that is never cached (`gcTime: 0`, reset at once),
+keeps it only while the person holds it open, and hides it after
+`hideAfterSeconds`, when the window loses focus, when the page is hidden or
+left, and when the row goes. `SecretValueReveal` draws it as text only, inside
+`data-nessie-private="secret-value"`, which the page assistant's page text,
+screenshots and element references skip; the sign-in-again fields are private
+DOM too. Copy fetches the value and writes it to the clipboard without drawing
+it; its "Copied" hint clears after 1.8 seconds, as the page's other copy
+buttons' do. Nothing clears the clipboard itself: no copy control in the
+product does, and a page cannot tell whether what is there is still ours.
+
+One control serves both doorways (`SecretValueReveal` with
+`SecretRevealVerificationDialog`): Security › Access keys in every admin
+language, and the family Safe's Logins in English and Czech. Leak checks are
+`api/test/secret-reveal-leak.test.ts` and the error-reporting pair; the gates
+are in [family Safe secrets](testing/focused-gates/family-safe-secrets.md).
 
 ## Capture and ingestion
 
@@ -361,8 +511,9 @@ variable names and provisioning commands are documented in
 
 ## Next phases
 
-The current API is deliberately a control plane, not a credential delivery
-path. Before agents use customer secrets, implement a credential broker /
+For agents the API is deliberately a control plane, not a credential delivery
+path; its one delivery is to a person, under "Showing a secret". Before agents
+use customer secrets, implement a credential broker /
 Infisical Agent Proxy boundary with per-tool target-host and operation
 allowlists, sanitised responses, and agent egress isolation. Non-HTTP secrets
 must be used only by privileged RPC tools, never injected into an agent shell
@@ -371,7 +522,8 @@ or environment.
 `USE` grants can disclose that a named secret exists, because the model needs
 that metadata to select a declaratively bound tool. They never disclose its
 value, vault path, token, or permission-management controls. `MANAGE` grants
-authorize rotation and revocation; `DELEGATE` grants authorize access changes.
+authorize editing, rotation, revocation and, for a person, showing the value;
+`DELEGATE` grants authorize access changes.
 
 The scanner blocks structural credential formats, common provider prefixes,
 and high-entropy token candidates on user message creation, message edits, and

@@ -48,7 +48,9 @@
 .fsafe-login-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
 .fsafe-login-facts a { color: var(--family-blue); }
 .fsafe-hidden { color: var(--family-muted); letter-spacing: 2px; }
-.fsafe-login-password { align-items: center; }
+.fsafe-login-facts > .fsafe-login-password { flex-wrap: nowrap; align-items: flex-start; }
+.fsafe-login-password dt { flex: none; padding-top: 7px; }
+.fsafe-login-password dd { flex: 1 1 0; }
 .fsafe-reveal { min-width: 0; }
 .fsafe-reveal code { font-size: 16px; font-weight: 700; color: var(--family-ink); }
 .fsafe-reveal .family-button { min-height: 36px; padding: 4px 14px; font-size: 15px; }

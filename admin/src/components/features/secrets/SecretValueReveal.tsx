@@ -29,16 +29,18 @@ export const SecretValueReveal = ({ button: Button = AdminRevealButton, classNam
         {reveal.value === null ? (
           <span aria-label={copy.hiddenValue} className="font-mono tracking-widest" role="img">••••••••</span>
         ) : (
-          <code className="min-w-0 break-all font-mono text-sm" data-secret-shown="">{reveal.value}</code>
+          <code className="min-w-0 basis-full break-all font-mono text-sm" data-secret-shown="">{reveal.value}</code>
         )}
         {reveal.value === null ? (
-          <Button aria-label={copy.showLabel} disabled={reveal.busy !== null} onClick={() => void reveal.show()}>
+          <Button aria-label={copy.showLabel} disabled={reveal.busy !== null} onClick={() => void reveal.show()}
+            tone="quiet">
             {copy.show}
           </Button>
         ) : (
-          <Button aria-label={copy.hideLabel} onClick={reveal.hide}>{copy.hide}</Button>
+          <Button aria-label={copy.hideLabel} onClick={reveal.hide} tone="quiet">{copy.hide}</Button>
         )}
-        <Button aria-label={copy.copyLabel} disabled={reveal.busy !== null} onClick={() => void reveal.copy()}>
+        <Button aria-label={copy.copyLabel} disabled={reveal.busy !== null} onClick={() => void reveal.copy()}
+          tone="quiet">
           {reveal.copied ? copy.copied : copy.copy}
         </Button>
       </div>
