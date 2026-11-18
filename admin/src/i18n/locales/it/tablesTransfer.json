@@ -119,6 +119,7 @@
       "includeAll": "Includi tutte",
       "includeNone": "Non includere nessuna",
       "find": "Trova una colonna",
+      "clearFind": "Cancella ricerca",
       "count_one": "Verrà importata <strong>{{shown}} di {{formatted}} colonna</strong>.",
       "count_many": "Verranno importate <strong>{{shown}} di {{formatted}} colonne</strong>.",
       "count_other": "Verranno importate <strong>{{shown}} di {{formatted}} colonne</strong>.",

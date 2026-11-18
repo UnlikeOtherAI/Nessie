@@ -47,6 +47,16 @@ export const DEFAULT_WIDTHS: Record<ColumnType, number> = {
   text: 200, multiline: 260, decimal: 130, integer: 120, boolean: 96, date: 140, instant: 190, enum: 160,
   email: 220, url: 220, phone: 160,
 }
+/** Room in a header beside its name: the type's icon, the menu's chevron and the padding. */
+const HEADER_CHROME = 76
+/** About one character of a header's name at its size and weight. */
+const HEADER_CHARACTER = 8
+const MAX_FIRST_WIDTH = 320
+
+/** A column's width before anybody drags it: its type's, or wide enough to read its whole name. */
+export const firstWidth = (column: Pick<TableColumn, 'name' | 'kind' | 'options'>): number =>
+  Math.max(DEFAULT_WIDTHS[columnType(column)],
+    Math.min(MAX_FIRST_WIDTH, column.name.length * HEADER_CHARACTER + HEADER_CHROME))
 export const MIN_COLUMN_WIDTH = 60
 export const MAX_COLUMN_WIDTH = 2_000
 

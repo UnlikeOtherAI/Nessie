@@ -139,9 +139,15 @@ Branch `t3/team-tables-fix`, from the integration branch at `2db1d64100`.
   (`tablesTransfer:import.columns.placeName`).
 - **Operating guide.** The `tables` guide has the spreadsheet sentence, and
   [access and agents](access-and-agents.md) mirrors it and the parameter.
-- **Card.** A table the viewer cannot read is "deleted" only when their
-  Recently deleted lists it (`useTablesBin`, read only then); otherwise
-  "You can't open this table." (`card.cantOpen`).
+- **A deleted table is read where it stands.** `GET /api/tables/:tableId`
+  answered `not_available` for a table in the bin, so the table page's "This
+  table was deleted" with Restore table appeared only in the fixture. It now
+  answers a table in the viewer's Recently deleted with `deletedAt` set
+  (`readTableDetailResponse`); one emptied from the bin, or one the viewer
+  may not read, stays `not_available`.
+- **Card.** So the card says "This table was deleted" only for a table that
+  answers `deletedAt`; any other it cannot read says "You can't open this
+  table." (`card.cantOpen`).
 - **History.** A column whose name is gone has sentences of its own
   (`columnRemoveUnnamed` and the add, change and restore ones): "removed a
   column".

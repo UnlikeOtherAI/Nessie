@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { TableImportProposal } from '@nessie/schemas'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
-import { Input } from '../../../shared/FormControls'
+import { CatalogueSearchInput } from '../../../shared/catalogue/CatalogueSearchInput'
 import { InlineSwitch } from '../../../shared/InlineSwitch'
 import { formatCount } from '../present'
 
@@ -54,9 +54,10 @@ export const ImportColumnTools = ({ children, find, included, onFind, total }: {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {children}
-      <Input aria-label={t('import.columns.find')} className="admin-input-search min-w-0 flex-1 basis-48 sm:max-w-64"
-        onChange={(event) => onFind(event.target.value)} placeholder={t('import.columns.find')} type="search"
-        value={find} />
+      <div className="min-w-0 flex-1 basis-48 sm:max-w-64">
+        <CatalogueSearchInput ariaLabel={t('import.columns.find')} clearLabel={t('import.columns.clearFind')}
+          onChange={onFind} placeholder={t('import.columns.find')} testIdPrefix="import-columns" value={find} />
+      </div>
       <span aria-live="polite" className="text-sm text-[color:var(--tx2)]" data-testid="import-count">
         <Trans components={{ strong: <strong className="font-semibold text-[color:var(--tx)]" /> }} count={total}
           i18nKey="import.columns.count" ns="tablesTransfer"

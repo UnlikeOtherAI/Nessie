@@ -105,6 +105,7 @@
       "includeAll": "Alle einbeziehen",
       "includeNone": "Keine einbeziehen",
       "find": "Eine Spalte finden",
+      "clearFind": "Suche löschen",
       "count_one": "<strong>{{shown}} von {{formatted}} Spalte</strong> werden importiert.",
       "count_other": "<strong>{{shown}} von {{formatted}} Spalten</strong> werden importiert.",
       "list": "Spalten in der Datei",

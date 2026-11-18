@@ -25,7 +25,7 @@ const detail = (extra: Partial<TableDetailResponse['table']> = {}): TableDetailR
   limits: { maxTables: 200, maxColumns: 300, maxRows: 250_000, maxBytes: 1_000_000_000 },
 } as TableDetailResponse)
 const notAvailable = new ApiClientError('gone', 'not_available', 404)
-const base = { error: null, pending: false, projects: [], projectsPending: false, deletedTableIds: new Set<string>() }
+const base = { error: null, pending: false, projects: [], projectsPending: false }
 
 test('the pointer is read only as the server writes it', () => {
   assert.deepEqual(readTableCardRef({ tableRef: { tableId: TABLE, viewId: VIEW } }), { tableId: TABLE, viewId: VIEW })
@@ -60,15 +60,8 @@ test('a viewer outside a project\'s table is told which project, from the projec
 test('only a deleted table says it was deleted; one the viewer cannot read says they cannot open it', () => {
   assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE }, detail: detail({
     deletedAt: '2026-11-17T00:00:00Z', deletedBy: 'user:a' }) }), { kind: 'deleted' })
-  assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE }, detail: undefined, error: notAvailable,
-    deletedTableIds: new Set([TABLE]) }), { kind: 'deleted' }, 'the viewer\'s bin lists it')
   assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE }, detail: undefined, error: notAvailable }),
-    { kind: 'cantOpen' }, 'not readable and not in the bin')
-  assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE }, detail: undefined, error: notAvailable,
-    deletedTableIds: null }), { kind: 'loading' }, 'the bin is still being read')
-  assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE, projectId: PROJECT }, detail: undefined,
-    error: notAvailable, projects: [{ id: PROJECT, name: 'Public sector' }], deletedTableIds: null }),
-  { kind: 'projectOnly', projectName: 'Public sector' }, 'a project the viewer may list is named at once')
+    { kind: 'cantOpen' }, 'not readable, live or deleted: nothing says it was deleted')
   assert.deepEqual(tableCardForm({ ...base, pointer: { tableId: TABLE }, detail: undefined, pending: true }),
     { kind: 'loading' })
   const busy = new ApiClientError('busy', 'busy', 503)

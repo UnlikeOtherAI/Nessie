@@ -105,6 +105,7 @@
       "includeAll": "Include all",
       "includeNone": "Include none",
       "find": "Find a column",
+      "clearFind": "Clear search",
       "count_one": "<strong>{{shown}} of {{formatted}} column</strong> will be imported.",
       "count_other": "<strong>{{shown}} of {{formatted}} columns</strong> will be imported.",
       "list": "Columns in the file",

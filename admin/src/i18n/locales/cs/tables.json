@@ -130,6 +130,7 @@
     "more": "Sloupce a shrnutí",
     "saveView": "Uložit jako pohled",
     "search": "Hledat v tabulce",
+    "clearSearch": "Vymazat hledání",
     "rows_one": "{{formatted}} řádek",
     "rows_few": "{{formatted}} řádky",
     "rows_many": "{{formatted}} řádku",

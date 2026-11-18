@@ -129,6 +129,7 @@
     "more": "Columnas y Resumir",
     "saveView": "Guardar como vista",
     "search": "Buscar en esta tabla",
+    "clearSearch": "Borrar búsqueda",
     "rows_one": "{{formatted}} fila",
     "rows_many": "{{formatted}} filas",
     "rows_other": "{{formatted}} filas",
