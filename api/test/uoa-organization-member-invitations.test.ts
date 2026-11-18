@@ -101,3 +101,23 @@ test('organisation invitation actions use the row target team and a signed subje
     }
   })
 })
+
+test('organisation invite and resend preserve the billing setup remedy without provider details', async () => {
+  await withUoaEnv(async () => {
+    const app = await makeApp(actorContextFor(['viewer']), rosterDeps([], () =>
+      json({ code: 'NESSIE_BILLING_SETUP_REQUIRED', error: 'private provider details' }, 402)))
+    try {
+      for (const request of [
+        { url: '/api/organization/member-invitations', payload: { email: 'new@example.test', teamIds: ['team_product'] } },
+        { url: '/api/organization/member-invitations/invite-1/resend', payload: { teamId: 'team_product' } },
+      ]) {
+        const response = await app.inject({ method: 'POST', ...request })
+        assert.equal(response.statusCode, 402)
+        assert.equal(response.json().error.code, 'BILLING_SETUP_REQUIRED')
+        assert.doesNotMatch(response.body, /private provider details/)
+      }
+    } finally {
+      await app.close()
+    }
+  })
+})

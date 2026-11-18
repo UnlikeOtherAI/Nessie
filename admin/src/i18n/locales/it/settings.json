@@ -981,6 +981,8 @@
       "accessProblem": "Questo invito non è stato inviato",
       "contactAdministrator": "Chiedi aiuto all’amministratore della tua organizzazione, poi riprova.",
       "paymentRequired": "Completa il pagamento dei posti",
+      "setupRequired": "È necessario un metodo di pagamento",
+      "setupRecovery": "Aggiungi o aggiorna un metodo di pagamento nella fatturazione, poi torna a questo invito e riprova.",
       "paymentRecovery": "Completa il pagamento dei posti in Crediti e fatturazione, poi invia di nuovo l’invito. Durante la prova gratuita, il pagamento copre tutti i posti attuali e quello nuovo.",
       "seatsFull": "Tutti i posti sono occupati",
       "seatRecovery": "Annulla un invito inutilizzato per liberare un posto oppure contatta l’assistenza per aggiungerne altri.",

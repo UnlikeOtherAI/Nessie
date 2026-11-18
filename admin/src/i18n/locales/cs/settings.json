@@ -981,6 +981,8 @@
       "accessProblem": "Pozvánka nebyla odeslána",
       "contactAdministrator": "Požádejte správce organizace o pomoc a zkuste to znovu.",
       "paymentRequired": "Dokončete platbu za místa",
+      "setupRequired": "Je potřeba platební metoda",
+      "setupRecovery": "Ve fakturaci přidejte nebo aktualizujte platební metodu. Pak se vraťte k této pozvánce a zkuste to znovu.",
       "paymentRecovery": "Dokončete platbu za místa v sekci Kredity a fakturace a poté pozvánku odešlete znovu. Během zkušebního období platba pokryje všechna stávající místa i nové místo.",
       "seatsFull": "Všechna místa jsou obsazena",
       "seatRecovery": "Zrušte nepoužitou pozvánku, abyste uvolnili místo, nebo požádejte podporu o přidání míst.",
