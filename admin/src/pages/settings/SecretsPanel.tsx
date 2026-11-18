@@ -3,10 +3,12 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CreateSecretDialog } from '../../components/features/settings/CreateSecretDialog'
+import { EditSecretDialog } from '../../components/features/settings/EditSecretDialog'
 import {
   resolveSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
+  type SecretRow,
   type SecretsTab,
 } from '../../components/features/settings/SecretMetadataTable'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -109,6 +111,7 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   const [createOpen, setCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
   const [pendingRevoke, setPendingRevoke] = useState<string | null>(null)
+  const [editing, setEditing] = useState<SecretRow | null>(null)
   // Per tab, so switching strips does not land a reader on page 4 of a list
   // that has one page, and returning to a tab keeps the page they left on.
   const [pageByTab, setPageByTab] = useState<Record<SecretsTab, number>>({ active: 0, revoked: 0 })
@@ -206,6 +209,10 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
         <section>
           <SecretMetadataTable
             isLoading={isLoading}
+            onEdit={(secret) => {
+              setFeedback(null)
+              setEditing(secret)
+            }}
             onRevoke={(reference) => setPendingRevoke(reference)}
             revokingReference={revokeSecret.isPending ? revokeSecret.variables : null}
             rows={pageRows}
@@ -226,6 +233,16 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
         scopeIds={{ organization: me?.context.organizationId ?? '', team: teamId }}
         viewerIsOrganizationAdmin={viewerIsOrganizationAdmin}
       />
+      {editing ? (
+        <EditSecretDialog
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null)
+            setFeedback({ kind: 'success', message: t('secrets.updated') })
+          }}
+          secret={editing}
+        />
+      ) : null}
       <ConfirmDialog
         body={t('secrets.revokeConfirmation', { name: pendingRevoke ?? '' })}
         confirmLabel={t('secrets.revokeSecret')}

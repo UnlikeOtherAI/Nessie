@@ -2,15 +2,19 @@
 import crypto from 'node:crypto'
 import { projectInTeamWhere } from '@nessie/db'
 import { findSecretLockAbove } from '@nessie/schemas'
+import { canModifyProject } from '@nessie/team-admin'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { InfisicalVault, type InfisicalSecretNamespace } from './infisical-vault.js'
+import type { InfisicalSecretNamespace } from './infisical-vault.js'
+import { infisicalSecretVault, type SecretVault } from './secret-vault.js'
 import {
   readSecretVaultAuthority, SecretVaultAuthorityError, type SecretVaultAuthority, type VaultAuthorityDb,
 } from './secret-vault-authority/context.js'
 
 export const SecretScopeSchema = z.enum(['personal', 'team', 'project', 'organization'])
 export type SecretScope = z.infer<typeof SecretScopeSchema>
+/** A secret's name: an environment-variable-style key. */
+export const SECRET_NAME_PATTERN = /^[A-Z][A-Z0-9_]*$/
 export const vaultSecretName = (reference: string): string => `NESSIE_${reference.slice(4).toUpperCase()}`
 
 export class SecretVaultAdmissionError extends Error {
@@ -18,6 +22,19 @@ export class SecretVaultAdmissionError extends Error {
 }
 
 type ScopedInput = { authority: SecretVaultAuthority; prisma: VaultAuthorityDb }
+
+/**
+ * Who may manage a project's secrets: whoever may change the project —
+ * its members and the organisation's owners and admins, inside the admitted
+ * team (`canModifyProject`, docs/standards/team-model.md). Archived projects
+ * keep their secrets manageable, as before.
+ */
+const managesProjectSecrets = async (
+  input: ScopedInput, standing: Awaited<ReturnType<typeof readSecretVaultAuthority>>, projectId: string,
+): Promise<boolean> => canModifyProject(input.prisma as Parameters<typeof canModifyProject>[0], {
+  isOrganizationAdmin: standing.isOrganizationAdmin, organizationId: standing.organizationId,
+  teamId: standing.teamId, userId: standing.actorId,
+}, projectId, { includeArchived: true })
 
 /** Personal UUIDs remain vault locations; stable subjects establish ownership on bound installs. */
 export const canManageSecretScope = async (input: ScopedInput & {
@@ -32,10 +49,9 @@ export const canManageSecretScope = async (input: ScopedInput & {
     scopeId: organizationId, ownerUoaSubject: null,
   }
   const scopeId = input.scopeId ?? ''
-  const exists = input.scopeType === 'team' ? scopeId === teamId : Boolean(await input.prisma.project.findFirst({
-    where: { id: scopeId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId)] }, select: { id: true },
-  }))
-  return { allowed: isOrganizationAdmin && exists, scopeId, ownerUoaSubject: null }
+  if (input.scopeType === 'team') return { allowed: isOrganizationAdmin && scopeId === teamId, scopeId,
+    ownerUoaSubject: null }
+  return { allowed: await managesProjectSecrets(input, standing, scopeId), scopeId, ownerUoaSubject: null }
 }
 
 /** The selected team is the boundary, including for administrators and explicit grants. */
@@ -96,7 +112,11 @@ export const canManageSecret = async (input: ScopedInput & {
     const owns = secret.scopeId === standing.actorId && secret.ownerUoaSubject === standing.subject
     return owns || hasSecretPermission({ ...input, secretId: secret.id })
   }
-  return standing.isOrganizationAdmin || hasSecretPermission({ ...input, secretId: secret.id })
+  if (standing.isOrganizationAdmin) return true
+  // A project's members manage its secrets; issuing grants stays the admins' and explicit delegates'.
+  if (secret.scopeType === 'project' && input.permission === 'manage'
+    && await managesProjectSecrets(input, standing, secret.scopeId)) return true
+  return hasSecretPermission({ ...input, secretId: secret.id })
 }
 
 /** Metadata only. Personal use/reveal grants confer no listing or management permission. */
@@ -117,6 +137,36 @@ export const secretsVisibleToActor = async (input: ScopedInput) => {
       { scopeType: { not: 'personal' }, grants: { some: userGrantWhere(standing) } },
     ],
   }, orderBy: { createdAt: 'desc' } })
+}
+
+/**
+ * `canManageSecret` for a whole list at once, for the `viewerMayManage` flag
+ * the list carries: the same three standings (owner or `manage` grant for a
+ * personal secret; an organisation owner or admin; a member of a project for
+ * its secrets; otherwise a `manage` grant), read in two queries instead of
+ * several per row. `secret-vault-authority-routes` holds the two equal.
+ */
+export const secretIdsManagedByActor = async (
+  input: ScopedInput, secrets: ReadonlyArray<{ id: string; scopeType: SecretScope; scopeId: string;
+    ownerUoaSubject: string | null }>,
+): Promise<Set<string>> => {
+  if (secrets.length === 0) return new Set()
+  const standing = await readSecretVaultAuthority(input.prisma, input.authority)
+  const [memberProjects, grants] = await Promise.all([
+    standing.isOrganizationAdmin ? [] : projectScopesForActor(input),
+    input.prisma.secretGrant.findMany({ where: { ...userGrantWhere(standing), permissions: { has: 'manage' },
+      secretId: { in: secrets.map((secret) => secret.id) } }, select: { secretId: true } }),
+  ])
+  const projects = new Set(memberProjects)
+  const granted = new Set(grants.map((grant) => grant.secretId))
+  return new Set(secrets.filter((secret) => {
+    if (secret.scopeType === 'personal') {
+      return (secret.scopeId === standing.actorId && secret.ownerUoaSubject === standing.subject)
+        || granted.has(secret.id)
+    }
+    return standing.isOrganizationAdmin || (secret.scopeType === 'project' && projects.has(secret.scopeId))
+      || granted.has(secret.id)
+  }).map((secret) => secret.id))
 }
 
 /** Walk the target's selected-team ancestry. A sibling project's lock cannot govern a project write. */
@@ -186,9 +236,10 @@ export const putSecretInVault = async (input: {
   description?: string
   namespace: InfisicalSecretNamespace
   value: string
+  vault?: SecretVault
 }): Promise<VaultSecretWrite> => {
   const reference = `sec_${crypto.randomBytes(16).toString('hex')}`
-  const vault = new InfisicalVault()
+  const vault = input.vault ?? infisicalSecretVault()
   const vaultReference = await vault.put({
     ...(input.description === undefined ? {} : { description: input.description }),
     name: vaultSecretName(reference),

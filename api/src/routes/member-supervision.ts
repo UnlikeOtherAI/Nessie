@@ -20,6 +20,8 @@ import {
   readMemberRunRules,
   readMemberSupervision,
   readSupervisedMemberIds,
+  endStandingPoliciesForAuthorInTransaction,
+  removeFromProtectedProjectsInTransaction,
   writeMemberSupervision,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -130,6 +132,15 @@ export const registerMemberSupervisionRoutes = (
       const written = await writeMemberSupervision(tx, {
         ...target, supervised: body.supervised, ageBand, updatedByUserId: actorContext.actor.actorId,
       })
+      // Marked supervised, they leave every admin-only project of the team in this same step;
+      // any machine access they gave those projects' triggers ends with it, as on a removal.
+      const leftProjectIds = body.supervised ? await removeFromProtectedProjectsInTransaction(tx, target) : []
+      if (leftProjectIds.length > 0) {
+        await endStandingPoliciesForAuthorInTransaction(tx, {
+          actor: { requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId },
+          organizationId: target.organizationId, userId: target.userId,
+        })
+      }
       // Who and when: the audit row is part of the change, so a failed audit
       // rolls the change back rather than leaving an unrecorded mark.
       await writeAuditEntryInTransaction(tx, {
@@ -144,6 +155,7 @@ export const registerMemberSupervisionRoutes = (
         metadata: {
           ageBand,
           previous: { supervised: previous !== null, ageBand: previous?.ageBand ?? null },
+          ...(body.supervised ? { removedFromProtectedProjectIds: leftProjectIds } : {}),
         },
         requestId: actorContext.actionContext.requestId,
         ipAddress: request.ip ?? null,
