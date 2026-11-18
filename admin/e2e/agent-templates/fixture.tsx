@@ -225,6 +225,23 @@ const route = (method: string, path: string, body?: unknown): unknown => {
     const added = [...rows.keys()].filter((key) => !builtInOf(key))
     return { templates: [...BUILT_INS.map((pkg) => pkg.key), ...added].map(summaryOf) }
   }
+  // What a download of one of the team's own agents would hold, for the dialog on its page.
+  if (/^\/api\/agents\/[^/]+\/package\/summary$/u.test(path)) {
+    return {
+      agents: [
+        { checklists: 1, documents: 3, id: 'sales-lead', lead: true, name: 'Sales lead', picture: true, schedules: 2 },
+        { checklists: 0, documents: 1, id: 'prospect-researcher', lead: false, name: 'Prospect researcher',
+          picture: false, schedules: 0 },
+      ],
+      fileName: 'sales-lead.nessie-agent.zip',
+      key: 'sales-lead',
+      leftOut: [
+        { agent: 'Sales lead', kind: 'document_private_source', name: 'Customer list' },
+        { agent: null, kind: 'sub_agent', name: null },
+      ],
+      skills: ['Sales method'],
+    }
+  }
   const match = /^\/api\/agent-templates\/([^/]+)(?:\/(check|publish|withdraw))?$/u.exec(path)
   if (!match) throw new ApiClientError(`Unhandled fixture request: ${method} ${path}`, 'FIXTURE', 500)
   const key = decodeURIComponent(match[1]!)
@@ -310,22 +327,6 @@ window.fetch = async (input, init) => {
       },
       template: detailOf(SALES_TEAM.key),
     } }, { status: 201 })
-  }
-  if (/^\/api\/agents\/[^/]+\/package\/summary$/u.test(url.pathname)) {
-    return Response.json({ data: {
-      agents: [
-        { checklists: 1, documents: 3, id: 'sales-lead', lead: true, name: 'Sales lead', picture: true, schedules: 2 },
-        { checklists: 0, documents: 1, id: 'prospect-researcher', lead: false, name: 'Prospect researcher',
-          picture: false, schedules: 0 },
-      ],
-      fileName: 'sales-lead.nessie-agent.zip',
-      key: 'sales-lead',
-      leftOut: [
-        { agent: 'Sales lead', kind: 'document_private_source', name: 'Customer list' },
-        { agent: null, kind: 'sub_agent', name: null },
-      ],
-      skills: ['Sales method'],
-    } })
   }
   if (/^\/api\/agents\/[^/]+\/package$/u.test(url.pathname)) {
     calls.push({ method: 'GET', path: url.pathname })
