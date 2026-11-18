@@ -1,11 +1,6 @@
 import { useAgentDmDoorway } from '../../providers/useDirectConversationNavigation'
+import { familyConversationPath } from '../chat/paths'
 
-/**
- * Where a family draws a person's conversation with a helper: its own chat in
- * the Chat section (`/family/chat/:channelId`).
- */
-export const familyConversationPath = (channelId: string): string =>
-  `/family/chat/${encodeURIComponent(channelId)}`
 
 /**
  * Opens this person's conversation with a helper through the doorway the work

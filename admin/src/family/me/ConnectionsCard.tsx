@@ -4,14 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { CalendarVisibilityChoice } from '../../components/features/calendar-sharing/CalendarVisibilityChoice'
 import { useAuthorizeCommsConnection } from '../../facades/connections/authorization'
 import { useCommsConnections, useCommsProviders } from '../../facades/connections/hooks'
+import { useConnectCalendar } from '../../facades/team-calendar/hooks'
 import { FamilyButton, FamilyCard } from '../shell'
 
 const PROVIDERS = ['google', 'microsoft'] as const
 type MailProvider = (typeof PROVIDERS)[number]
 
+/** The account still signs in, but its provider stopped letting Nessie read its calendar. */
+const calendarRefused = (account: { status: string; healthReason?: string | null }): boolean =>
+  account.status === 'active' && account.healthReason === 'calendar_not_allowed'
+
 /**
  * The person's own email and calendar: which accounts are connected, the
- * existing consent flow to connect one (or sign in again), and what the family
+ * existing consent flow to connect one (or sign in again, or allow the
+ * calendar again when its provider stopped allowing it), and what the family
  * sees of the calendar — the one `CalendarVisibilityChoice` the Calendar page
  * and Settings draw.
  */
@@ -20,11 +26,21 @@ export const ConnectionsCard = () => {
   const connections = useCommsConnections()
   const providers = useCommsProviders()
   const consent = useAuthorizeCommsConnection()
+  const calendar = useConnectCalendar()
   const [failed, setFailed] = useState(false)
   const accounts = (connections.data?.connections ?? []).filter((connection) =>
     (connection.provider === 'google' || connection.provider === 'microsoft') && connection.status !== 'disconnected')
   const available = PROVIDERS.filter((provider) =>
     providers.data?.providers.some((entry) => entry.provider === provider && entry.available))
+
+  const allowCalendar = async (provider: MailProvider, connectionId: string) => {
+    setFailed(false)
+    try {
+      await calendar.connect({ provider, connectionId })
+    } catch {
+      setFailed(true)
+    }
+  }
 
   const connect = async (provider: MailProvider, connectionId?: string) => {
     setFailed(false)
@@ -51,7 +67,9 @@ export const ConnectionsCard = () => {
               <span className="fme-account-text">
                 <span className="fme-account-name">{account.externalUserId}</span>
                 <span className="fme-note">
-                  {account.status === 'active' ? t(`connections.connected.${account.provider}`) : t('connections.needsSignIn')}
+                  {account.status !== 'active' ? t('connections.needsSignIn')
+                    : calendarRefused(account) ? t('connections.calendarRefused')
+                      : t(`connections.connected.${account.provider}`)}
                 </span>
               </span>
               {account.status === 'needs_reauthorization' ? (
@@ -60,6 +78,15 @@ export const ConnectionsCard = () => {
                   onClick={() => void connect(account.provider as MailProvider, account.id)}
                 >
                   {t('connections.signInAgain')}
+                </FamilyButton>
+              ) : calendarRefused(account) ? (
+                // The remedy its owner's alert names, as Settings › Accounts offers it.
+                <FamilyButton
+                  data-testid="fme-allow-calendar"
+                  disabled={calendar.isPending}
+                  onClick={() => void allowCalendar(account.provider as MailProvider, account.id)}
+                >
+                  {t('connections.allowCalendar')}
                 </FamilyButton>
               ) : null}
             </li>

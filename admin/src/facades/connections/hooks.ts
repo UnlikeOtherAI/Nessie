@@ -61,6 +61,11 @@ export const useCommsConnection = (id: string | null) => {
  */
 export type StartCommsConnectionInput = {
   provider: CommsProvider
+  /**
+   * Come back to this address of the team's own app after consent instead of
+   * Settings › Accounts (the server refuses any other address).
+   */
+  returnTo?: string
   /** Pre-fills the provider account chooser after mailbox discovery. */
   loginHint?: string
   /** Capability ids from the provider's catalog. Omitted → the provider default set. */
@@ -82,6 +87,7 @@ export const useStartCommsConnection = () => {
       if (normalized.capabilities) body.capabilities = normalized.capabilities
       if (normalized.connectionId) body.connectionId = normalized.connectionId
       if (normalized.loginHint) body.loginHint = normalized.loginHint
+      if (normalized.returnTo) body.returnTo = normalized.returnTo
       return apiClient.post<CommsConnectionStartResponse>(
         `/api/comms/connections/${normalized.provider}/start`,
         body,

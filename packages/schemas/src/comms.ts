@@ -270,6 +270,12 @@ export const CommsConnectionStartRequestSchema = z.object({
    * callback refuses if a different provider account completes consent.
    */
   connectionId: z.string().uuid().optional(),
+  /**
+   * Where to come back after consent, when not Settings › Accounts: an
+   * address of the selected team's own app (same origin, inside the app's
+   * folder). The route refuses anything else with `RETURN_ADDRESS_REFUSED`.
+   */
+  returnTo: z.string().url().max(2048).optional(),
 }).strict()
 export type CommsConnectionStartRequest = z.infer<
   typeof CommsConnectionStartRequestSchema

@@ -8,7 +8,7 @@ import { useNessieRecruits } from '../../facades/recruits/hooks'
 import { claimError } from '../../lib/claimed-errors'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAssistantChat } from '../chat/useAssistantChat'
-import { familyConversationPath } from '../helpers/useHelperChat'
+import { familyConversationPath } from '../chat/paths'
 import { photoHelper, type FamilyList } from './list-model'
 
 export type PhotoState = 'idle' | 'sending' | 'failed'

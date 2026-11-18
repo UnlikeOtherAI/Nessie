@@ -23,7 +23,6 @@ import type { RouteDeps } from '../types.js'
 import {
   buildAuthorizeUrl,
   buildCommsCallbackUrl,
-  commsAdminBaseUrl,
   generateOAuthNonce,
   generateOAuthStateToken,
   generatePkcePair,
@@ -32,6 +31,7 @@ import {
   resolveStartCapabilities,
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
+import { acceptedReturnUrl, consentReturnUrl, teamAppAddresses } from './return-address.js'
 
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
 
@@ -66,6 +66,8 @@ type CommsOAuthStatePayload = {
   expectedAccountId?: string | null
   /** Capability ids asked for, recorded so the UI can show asked-but-declined. */
   capabilities?: string[]
+  /** An address of the team's own app to come back to (`return-address.ts`), checked at `/start`. */
+  returnTo?: string | null
 }
 
 /** Provider adapters expose only structural, safe error markers to this route. */
@@ -101,14 +103,13 @@ export const registerCommsOAuthRoutes = (
 ): void => {
   const { config, prisma, requireActorContext, encryptionKeyRing } = deps
 
-  const adminBaseUrl = (): string => commsAdminBaseUrl(config)
-
+  // Settings › Accounts, or the screen the flow was started from when it named one.
   const redirectToConnections = (
     reply: FastifyReply,
     params: Record<string, string>,
+    returnTo?: string | null,
   ): FastifyReply => {
-    const query = new URLSearchParams(params).toString()
-    reply.redirect(`${adminBaseUrl()}/settings/accounts?${query}`)
+    reply.redirect(consentReturnUrl(config, returnTo, params))
     return reply
   }
 
@@ -205,6 +206,13 @@ export const registerCommsOAuthRoutes = (
       sendApiError(reply, 409, 'TEAM_REQUIRED', 'Choose a team before connecting an account.')
       return reply
     }
+    const returnTo = body.returnTo
+      ? acceptedReturnUrl(body.returnTo, await teamAppAddresses(prisma, config, teamId))
+      : null
+    if (body.returnTo && !returnTo) {
+      sendApiError(reply, 400, 'RETURN_ADDRESS_REFUSED', 'A sign-in can return only to an address of this team’s own app.')
+      return reply
+    }
     if (body.connectionId) {
       const row = await prisma.commsConnection.findFirst({
         where: {
@@ -286,6 +294,7 @@ export const registerCommsOAuthRoutes = (
       targetConnectionId: target?.id ?? null,
       expectedAccountId: target?.providerAccountId ?? null,
       ...(capabilities ? { capabilities } : {}),
+      ...(returnTo ? { returnTo } : {}),
     }
     await prisma.commsOAuthState.create({
       data: {
@@ -338,19 +347,21 @@ export const registerCommsOAuthRoutes = (
       if (!provider) {
         return redirectToConnections(reply, { error: 'unknown_provider' })
       }
+      // The flow's own row names where it returns; it was checked when the flow started.
+      const stateRow = query.state
+        ? await prisma.commsOAuthState.findUnique({ where: { token: query.state } })
+        : null
+      const returnTo = (stateRow?.payload as CommsOAuthStatePayload | null)?.returnTo ?? null
       if (query.error) {
         return redirectToConnections(reply, {
           error: callbackQueryErrorCode(query.error),
           provider,
-        })
+        }, returnTo)
       }
       if (!query.code || !query.state) {
-        return redirectToConnections(reply, { error: 'invalid_callback', provider })
+        return redirectToConnections(reply, { error: 'invalid_callback', provider }, returnTo)
       }
 
-      const stateRow = await prisma.commsOAuthState.findUnique({
-        where: { token: query.state },
-      })
       // Atomic single-use consume: only the first unexpired, unconsumed claim
       // wins, so a replayed callback cannot exchange the code twice.
       const consumed = stateRow
@@ -364,19 +375,19 @@ export const registerCommsOAuthRoutes = (
           })
         : { count: 0 }
       if (!stateRow || stateRow.provider !== provider || consumed.count !== 1) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider })
+        return redirectToConnections(reply, { error: 'state_invalid', provider }, returnTo)
       }
 
       const payload = (stateRow.payload ?? {}) as CommsOAuthStatePayload
       if (!payload.teamId) {
-        return redirectToConnections(reply, { error: 'state_invalid', provider })
+        return redirectToConnections(reply, { error: 'state_invalid', provider }, returnTo)
       }
       const original = await prepareSavedActorAuthority(prisma, {
         origin: payload.authorizationOrigin, organizationId: stateRow.organizationId,
         teamId: payload.teamId, userId: stateRow.userId,
       }, deps.humanAuthority)
       if (original.decision.status !== 'allowed') {
-        return redirectToConnections(reply, { error: 'reauthorization_required', provider })
+        return redirectToConnections(reply, { error: 'reauthorization_required', provider }, returnTo)
       }
       const redirectUri =
         payload.redirectUri
@@ -390,7 +401,7 @@ export const registerCommsOAuthRoutes = (
           return redirectToConnections(reply, {
             error: 'connector_unavailable',
             provider,
-          })
+          }, returnTo)
         }
         throw error
       }
@@ -416,7 +427,7 @@ export const registerCommsOAuthRoutes = (
           return redirectToConnections(reply, {
             error: 'account_mismatch',
             provider,
-          })
+          }, returnTo)
         }
 
         const connectionId = await persistConnectedAccount(prisma, {
@@ -444,7 +455,7 @@ export const registerCommsOAuthRoutes = (
           metadata: { provider },
           requestId: request.id,
         })
-        return redirectToConnections(reply, { connected: provider })
+        return redirectToConnections(reply, { connected: provider }, returnTo)
       } catch (error) {
         request.log.error(
           { err: error, provider },
@@ -453,7 +464,7 @@ export const registerCommsOAuthRoutes = (
         return redirectToConnections(reply, {
           error: callbackErrorCode(error),
           provider,
-        })
+        }, returnTo)
       }
     },
   )

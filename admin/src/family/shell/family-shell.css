@@ -165,8 +165,14 @@
 [data-person-colour='family'] { --family-person: var(--family-muted); }
 
 /* ── Shared parts: page frame, card, buttons, empty state, portrait ── */
+/* A page is exactly as wide as the frame gives it: never wider, so a title too
+   long for a phone is cut short with an ellipsis by the shared header instead
+   of widening the page past the frame, which clips it on the right. */
 .family-page {
   display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 100%;
   flex-direction: column;
   background: var(--family-paper);
@@ -180,7 +186,8 @@
 
 /* The header block closes with no rule: the paper is the edge. */
 .family-page > header { border-bottom-color: transparent; }
-.family-page > header h1 { font-weight: 800; letter-spacing: -0.02em; }
+.family-page > header { min-width: 0; max-width: 100%; }
+.family-page > header h1 { min-width: 0; font-weight: 800; letter-spacing: -0.02em; }
 /* A root has no Back, so the empty leading lane takes no room beside the title. */
 .family-page > header .page-header-leading:empty { display: none; }
 
