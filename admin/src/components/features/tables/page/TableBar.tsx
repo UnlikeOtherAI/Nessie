@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
+import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Icon, type IconName } from '../../../primitives/icons'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { Popover } from '../../../overlays/Popover'
@@ -20,15 +21,14 @@ type TableBarProps = {
 type BarButtonProps = {
   buttonRef: RefObject<HTMLButtonElement | null>
   children: ReactNode
-  className?: string
   icon: IconName
   onPress: () => void
   pressed: boolean
 }
 
-const BarButton = ({ buttonRef, children, className = '', icon, onPress, pressed }: BarButtonProps) => (
+const BarButton = ({ buttonRef, children, icon, onPress, pressed }: BarButtonProps) => (
   <button aria-expanded={pressed} aria-haspopup="dialog"
-    className={`admin-button admin-button-secondary inline-flex items-center gap-1.5 ${className}`}
+    className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
     onClick={onPress} ref={buttonRef} type="button">
     <Icon name={icon} size="sm" />
     {children}
@@ -70,6 +70,7 @@ export const TableSearchField = ({ className = '', state }: { className?: string
 export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
   const { t } = useTranslation('tables')
   const { t: transfer } = useTranslation('tablesTransfer')
+  const phone = useNavigationLayout() === 'single'
   const anchors = {
     filter: useRef<HTMLButtonElement>(null),
     sort: useRef<HTMLButtonElement>(null),
@@ -98,18 +99,25 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         pressed={open === 'sort'}>
         {t('bar.sort')}
       </BarButton>
-      <BarButton buttonRef={anchors.columns} className="hidden sm:inline-flex" icon="columns"
-        onPress={() => toggle('columns')} pressed={open === 'columns'}>
-        {t('bar.columns')}
-      </BarButton>
-      <BarButton buttonRef={anchors.summarise} className="hidden sm:inline-flex" icon="pieChart"
-        onPress={() => toggle('summarise')} pressed={open === 'summarise'}>
-        {t('bar.summarise')}
-      </BarButton>
-      <button aria-label={t('bar.more')} className="admin-button admin-button-secondary inline-flex items-center sm:hidden"
-        onClick={() => setMore({ kind: 'element', ref: moreRef })} ref={moreRef} type="button">
-        <Icon name="ellipsis" size="sm" />
-      </button>
+      {/* `.admin-button` sets its own display outside Tailwind's layers, so a phone's bar is chosen here, not by
+          a `hidden` class the button would override. */}
+      {phone ? (
+        <button aria-label={t('bar.more')} className="admin-button admin-button-secondary inline-flex items-center"
+          onClick={() => setMore({ kind: 'element', ref: moreRef })} ref={moreRef} type="button">
+          <Icon name="ellipsis" size="sm" />
+        </button>
+      ) : (
+        <>
+          <BarButton buttonRef={anchors.columns} icon="columns" onPress={() => toggle('columns')}
+            pressed={open === 'columns'}>
+            {t('bar.columns')}
+          </BarButton>
+          <BarButton buttonRef={anchors.summarise} icon="pieChart" onPress={() => toggle('summarise')}
+            pressed={open === 'summarise'}>
+            {t('bar.summarise')}
+          </BarButton>
+        </>
+      )}
       {state.refined ? (
         <button aria-expanded={open === 'saveView'} className="admin-button admin-button-tinted inline-flex items-center
           gap-1.5" onClick={() => toggle('saveView')} ref={anchors.saveView} type="button">
@@ -118,7 +126,7 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         </button>
       ) : null}
       <div className="ml-auto flex min-w-0 items-center gap-3">
-        <TableSearchField className="hidden w-56 sm:block" state={state} />
+        {phone ? null : <TableSearchField className="w-56" state={state} />}
         <span aria-live="polite" className="whitespace-nowrap text-sm tabular-nums text-[color:var(--tx2)]"
           data-testid="table-count">
           {count}
