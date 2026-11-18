@@ -12,7 +12,8 @@ export const MemberPicture = ({ member, size }: { member: FamilyMember; size: nu
         displayName={member.name}
         size={size}
         token={token}
-        {...(member.userId ? { userId: member.userId } : member.uoaSub ? { uoaSub: member.uoaSub } : {})}
+        uoaSub={member.uoaSub ?? undefined}
+        userId={member.userId ?? undefined}
       />
     </span>
   )
