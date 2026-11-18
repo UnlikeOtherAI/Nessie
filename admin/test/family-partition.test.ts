@@ -43,3 +43,11 @@ test('the work app makes no family: no Family choice, no family request, no ques
   // The family website's sign-up acts only in the family app.
   assert.match(source('../src/pages/LoginPage.tsx'), /const familySignUp = family && /u)
 })
+
+test('an invitation link opened in the wrong app asks where it opens before entering anything', () => {
+  const entry = source('../src/pages/login/InvitationTeamEntry.tsx')
+  const asked = entry.indexOf('fetchInvitationApp(')
+  assert.ok(asked > 0, 'it asks')
+  assert.ok(asked < entry.indexOf('switchUoaTeam({ organizationId, teamId'), 'before the switch into the team')
+  assert.match(entry, /if \(elsewhere\) \{\n\s+if \(isCurrent\(\)\) depart\(elsewhere, \{ replace: true \}\)\n\s+return/u)
+})

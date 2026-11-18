@@ -295,6 +295,43 @@ try {
       } finally { await context.close() }
     }
 
+    // 4. An invitation to a family, opened in the work app, is sent to the family address to be accepted there.
+    {
+      const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB' })
+      await context.addInitScript(() => { window.localStorage.setItem('nessie.admin.token', 'family-fixture') })
+      let account
+      const shell = createSidebarMenuFixtures({ session: (fixture) => {
+        account = fixture
+        return { ...account, auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
+          session: { ...account.session, interface: 'work' }, uoaTeams: [{ ...workTeam, active: true }],
+          context: { ...account.context, teamInterface: 'work', outsideApp: false } }
+      } })
+      const invite = new URLSearchParams({ uoa_invite_org: created.externalOrgId,
+        uoa_invite_team: created.externalTeamId })
+      const familySignIn = `${FAMILY_ORIGIN}/app/login?${invite}`
+      let switches = 0
+      await context.route('**/api/**', async (route) => {
+        const url = new URL(route.request().url())
+        if (url.pathname === '/api/team/invitations/app') {
+          assert.equal(url.searchParams.get('teamId'), created.externalTeamId)
+          return route.fulfill({ json: { data: { url: familySignIn } } })
+        }
+        if (url.pathname === '/api/auth/uoa/team') {
+          switches += 1
+          return route.fulfill({ status: 403, json: { error: { code: 'TEAM_NOT_AVAILABLE', message: 'No' } } })
+        }
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      try {
+        await page.goto(`${ADMIN_URL}/login?${invite}`, { timeout: 600_000 })
+        await page.waitForURL((url) => url.origin === FAMILY_ORIGIN && url.pathname === '/app/login'
+          && url.searchParams.get('uoa_invite_team') === created.externalTeamId, { timeout: 60_000 })
+        assert.equal(switches, 0, 'never entered from the work session')
+        console.log(`PASS ${viewport.name}: a family's invitation opened in the work app goes to the family address`)
+      } finally { await context.close() }
+    }
+
     // 3. Somebody already signed in opens a crafted sign-up link: nothing is created until they press.
     {
       const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB' })

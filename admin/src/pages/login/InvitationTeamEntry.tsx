@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
-import { EntryHold } from '../../providers/EntryStageProvider'
+import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
+import { fetchInvitationApp } from '../../facades/team/invitations'
+import { createApiClient } from '../../lib/api-client'
 import { readTenantHandoffUrl } from '../../lib/browser-handoff'
 import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
@@ -21,8 +23,9 @@ let invitationAttempt: InvitationAttempt | null = null
 
 /** The accepted team owns entry until live membership and its destination are verified. */
 export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | null }) => {
-  const { me, sessionState, startupSettled,
+  const { me, sessionState, startupSettled, token,
     readCurrentUserId, readCurrentAccountSlot, switchUoaTeam } = useAuthSession()
+  const depart = useEntryDeparture()
   const { signInTheme } = useTheme()
   const landInTeam = useTeamSwitchNavigation()
   const [failed, setFailed] = useState(false)
@@ -79,6 +82,15 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
       const isCurrent = () => invitationAttempt === current && window.location.href === href
         && readCurrentUserId() === userId && readCurrentAccountSlot() === slot
       current.result = (async () => {
+        // An invitation to a team of the other app is accepted there: its own
+        // sign-in, never this session (docs/standards/two-apps.md). Unanswered,
+        // the switch below goes on, and the server refuses a team of the other app.
+        const elsewhere = token
+          ? await fetchInvitationApp(createApiClient(token), { organizationId, teamId }).catch(() => null) : null
+        if (elsewhere) {
+          if (isCurrent()) depart(elsewhere, { replace: true })
+          return
+        }
         let handoffUrl: string | null
         try {
           // The URL is only a request. UOA's live membership and exact-team
@@ -105,7 +117,7 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
       if (window.location.href !== href && invitationAttempt === current) invitationAttempt = null
     }
   }, [organizationId, teamId, userId, providerId, sessionState, startupSettled, retry, returnedFromHistory,
-    readCurrentAccountSlot, readCurrentUserId, switchUoaTeam, landInTeam, signInTheme, landingPath])
+    readCurrentAccountSlot, readCurrentUserId, switchUoaTeam, landInTeam, signInTheme, landingPath, token, depart])
 
   if (!target || failed) return <TeamEntryFailure onRetry={target ? () => {
     invitationAttempt = null

@@ -43,3 +43,17 @@ export const useAcceptTeamInvitation = () => {
     },
   })
 }
+
+/**
+ * Where an invitation the person holds is opened (docs/standards/two-apps.md):
+ * the other app's sign-in, carrying the invitation, when the team belongs to
+ * that app; `null` when it opens here, or the server knows no such team.
+ */
+export const fetchInvitationApp = async (
+  apiClient: { get: <T>(path: string) => Promise<T> },
+  target: { organizationId: string; teamId: string },
+): Promise<string | null> => {
+  const query = new URLSearchParams({ organizationId: target.organizationId, teamId: target.teamId })
+  const { url } = await apiClient.get<{ url: string | null }>(`/api/team/invitations/app?${query}`)
+  return url ?? null
+}
