@@ -18,9 +18,11 @@ FAMILY_PARTITION_EVIDENCE_DIR=… pnpm --filter @nessie/admin test:e2e:family-pa
   only `withoutAppTeam` routes open; `/me` lists hold the app's teams only;
   a local sign-in lands in a team of its app or in none; a switch, a refresh,
   the accounts list, a UOA switch and an invitation acceptance across apps
-  are refused; a new team's interface is the session's, not the body's; the
-  creator's own unentered family counts as a family; the app-team pick is the
-  last used there, else stable; without a family address nothing changes.
+  are refused; a family's invitation returns to the family sign-in and a
+  work team's to the work one; a new team's interface is the session's, not
+  the body's; the creator's own unentered family counts as a family; the
+  app-team pick is the last used there, else stable; without a family address
+  nothing changes.
 - `@nessie/worker` (`test/push-app.test.ts`): a push's app is its team's (an
   organisation's own push, its teams'), the native and web fan-outs ask only
   for that app's registrations, and without a family address for all.
@@ -34,7 +36,10 @@ FAMILY_PARTITION_EVIDENCE_DIR=… pnpm --filter @nessie/admin test:e2e:family-pa
   the family address, cannot reach the work team by id or address, sees only
   the work team at the work address with no Family choice; a work session is
   not signed in at the family address; a person with only a work team is asked
-  to make a family and shown nothing of work.
+  to make a family and shown nothing of work. The family-address journey
+  (`test:e2e:family-address`, mocked sign-in service) checks the work create
+  dialog has no Family choice and that a family's invitation opened in the
+  work app leaves for the family address without entering the team.
 
 Never in CI: the journey and the admin UI suites. Not covered: a real UOA
 sign-in and its hosted chooser, and push to real devices.
