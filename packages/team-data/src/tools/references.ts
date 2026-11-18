@@ -7,11 +7,11 @@ import type { TablePredicate, TableQuery, TableToolCall } from '@nessie/schemas'
 
 const lookups = (predicate: TablePredicate | undefined, into: Set<string>): void => {
   if (!predicate) return
-  if (predicate.kind === 'and' || predicate.kind === 'or') {
+  if ('items' in predicate) {
     for (const item of predicate.items) lookups(item, into)
     return
   }
-  if (predicate.kind === 'not') {
+  if ('item' in predicate) {
     lookups(predicate.item, into)
     return
   }
