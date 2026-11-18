@@ -17,10 +17,12 @@ const FAMILY = 'https://family.nessie.test'
 process.env.NESSIE_FAMILY_ORIGIN = FAMILY
 
 const {
-  assertFamilyOriginConfigured, familySignInRedirectUrl, interfaceAppOfHost, interfaceAppUrl, readFamilyOrigin,
+  assertFamilyOriginConfigured, familyNativeSignInRedirectUrl, familySignInRedirectUrl, interfaceAppOfHost, interfaceAppUrl, readFamilyOrigin,
 } = await import('../src/lib/family-origin.js')
 const { isOriginAllowed } = await import('../src/lib/server-origin-policy.js')
-const { ensureAllowedRedirectUrl, ensureExchangeRedirectUrl } = await import('../src/services/uoa-auth.js')
+const {
+  buildUoaAuthorizeUrl, ensureAllowedRedirectUrl, ensureExchangeRedirectUrl,
+} = await import('../src/services/uoa-auth.js')
 const { loadUoaSettings } = await import('@nessie/team-admin')
 const { generatedOrganisationAddress } = await import('../src/services/generated-organisation-address.js')
 const { registerTeamProvisioningRoutes } = await import('../src/routes/team-provisioning.js')
@@ -51,6 +53,7 @@ test('the family origin is a bare https origin, or http on localhost for develop
     assert.doesNotThrow(assertFamilyOriginConfigured)
     assert.equal(interfaceAppUrl('family'), null)
     assert.equal(familySignInRedirectUrl(), null)
+    assert.equal(familyNativeSignInRedirectUrl(), null)
   })
 })
 
@@ -87,6 +90,29 @@ test('sign-in may return to the family app’s /login, and to nothing that merel
     'https://family.nessie.test.evil.test/app/login']) {
     assert.throws(() => ensureAllowedRedirectUrl(settings, nearMiss), nearMiss)
   }
+})
+
+test('the Nessie Family app returns to its own scheme, registered beside the family address', () => {
+  const settings = loadUoaSettings()
+  assert.equal(familyNativeSignInRedirectUrl(), 'nessie-family://auth/callback')
+  assert.doesNotThrow(() => ensureAllowedRedirectUrl(settings, 'nessie-family://auth/callback'))
+  assert.doesNotThrow(() => ensureExchangeRedirectUrl(settings, 'nessie-family://auth/callback'))
+  // The Nessie app's own return is unchanged.
+  assert.doesNotThrow(() => ensureAllowedRedirectUrl(settings, 'nessie://auth/callback'))
+  for (const nearMiss of ['nessie-family://auth/callback?x=1', 'nessie-family://auth/callback/',
+    'nessie-family://auth', 'nessie-familyx://auth/callback', 'nessie-family:auth/callback']) {
+    assert.throws(() => ensureAllowedRedirectUrl(settings, nearMiss), nearMiss)
+  }
+  // A deployment without a family address registers no family app either.
+  withOrigin(undefined, () => {
+    assert.throws(() => ensureAllowedRedirectUrl(loadUoaSettings(), 'nessie-family://auth/callback'))
+  })
+  // Enterprise sign-in stays a browser-only flow for the family app too.
+  assert.throws(() => buildUoaAuthorizeUrl({
+    codeChallenge: 'challenge', redirectUri: 'nessie-family://auth/callback', ssoIntent: 'intent', state: 's',
+  }), /browser/)
+  const authorize = new URL(buildUoaAuthorizeUrl({ codeChallenge: 'challenge', redirectUri: 'nessie-family://auth/callback' }))
+  assert.equal(authorize.searchParams.get('redirect_url'), 'nessie-family://auth/callback')
 })
 
 test('a family’s organisation address is random, legal for UOA and never derived from its name', () => {
