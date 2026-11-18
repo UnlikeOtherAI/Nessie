@@ -139,9 +139,6 @@ test('a scope request only renders for a capability in the catalog', () => {
 const renderScopeCard = async (locale: string, card: Record<string, unknown>): Promise<string> => {
   const localeI18n = i18n.cloneInstance({ lng: locale })
   await localeI18n.changeLanguage(locale)
-  // A static render cannot wait: the card's namespaces must be loaded before it,
-  // or useTranslation suspends and the render throws.
-  await localeI18n.loadNamespaces(['channels', 'settingsConnections'])
   return renderToStaticMarkup(createElement(
     MemoryRouter,
     null,
@@ -173,7 +170,7 @@ test('a missing permission keeps the permission copy', async () => {
   assert.doesNotMatch(html, /Google account needed|Connect Google/)
 })
 
-test('a Microsoft request reads only its own catalog and opens the Microsoft 365 page', async () => {
+test('a Microsoft request reads only its own catalog', () => {
   assert.deepEqual(
     readMicrosoftScopeRequest({ card: { kind: 'microsoft_scope_request', capabilityId: 'teams.chats.send' } }),
     { capabilityId: 'teams.chats.send', remedy: 'grant' },
@@ -183,7 +180,9 @@ test('a Microsoft request reads only its own catalog and opens the Microsoft 365
     readGoogleScopeRequest({ card: { kind: 'google_scope_request', capabilityId: 'teams.chats.send' } }), null)
   assert.equal(
     readMicrosoftScopeRequest({ card: { kind: 'microsoft_scope_request', capabilityId: 'gmail.read' } }), null)
+})
 
+test('a Microsoft card names its permission and opens the Microsoft 365 page', async () => {
   const grant = await renderScopeCard('en-GB',
     { kind: 'microsoft_scope_request', capabilityId: 'teams.chats.send', remedy: 'grant' })
   assert.match(grant, /Send chat messages/)
