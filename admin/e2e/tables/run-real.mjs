@@ -94,7 +94,7 @@ const journey = async (page, token, steps) => {
   })
   await step('first-table', async () => {
     await page.getByRole('button', { name: 'Start an empty table' }).click()
-    await page.getByLabel('Name', { exact: true }).fill('Harbour stalls')
+    await page.getByRole('textbox', { name: /^Name\b/ }).fill('Harbour stalls')
     await page.getByLabel('What is one row?').fill('One stall on the quay')
     await page.getByRole('button', { name: 'Create table' }).click()
     await page.getByTestId('table-screen').waitFor({ timeout: 120_000 })
