@@ -303,6 +303,10 @@
       "<strong>Ta över ägarskapet</strong> — gör en teamägd agent till din igen, så att bara du och ägare och administratörer i organisationen kan redigera den."
     ],
     "store": "För att ge andra team en kopia, publicera den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicering skapar en förberedd kopia: den som installerar den får en självständig agent av egen, och din agent och dess åtkomst förblir din.",
+    "memberChat": {
+      "title": "Låt alla starta en chatt med den",
+      "body": "<strong>Medlemmar får starta en chatt</strong>, under <strong>Avancerat</strong> → <strong>Åtkomst</strong> → <strong>Vem som får använda den</strong> för en delad agent: när det är på hittar alla i teamet agenten och kan starta en egen konversation med den, med <strong>Öppna konversation</strong> på dess sida eller i ett nytt meddelande, utan att någon först har lagt till den i en kanal. Bara en administratör kan lägga till den i en konversation med andra, och en medlem under tillsyn ser den bara när den står på hens lista. Den som får ändra agenten slår på och av det; hjälpare som anställs för en familj har det påslaget från början."
+    },
     "figureAlt": "En agents Åtkomst, öppnad från Avancerat: vem som får använda den, vem som får ändra den och knappen Överlåt ägarskapet till teamet",
     "figureCaption": "Åtkomst: vem som får använda agenten och vem som får ändra den."
   },

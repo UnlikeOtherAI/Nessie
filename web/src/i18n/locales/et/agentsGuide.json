@@ -303,6 +303,10 @@
       "<strong>Võta omandiõigus</strong> — teeb meeskonna omanduses oleva agendi jälle sinu omaks, nii et seda saavad muuta ainult sina ning organisatsiooni omanikud ja administraatorid."
     ],
     "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks.",
+    "memberChat": {
+      "title": "Lase kõigil temaga vestlust alustada",
+      "body": "<strong>Liikmed võivad alustada vestlust</strong>, jagatud agendi jaotises <strong>Täpsemalt</strong> → <strong>Ligipääs</strong> → <strong>Kellel on õigus seda kasutada</strong>: kui see on sisse lülitatud, leiab iga meeskonnaliige agendi ja saab alustada sellega oma vestlust, nupuga <strong>Ava vestlus</strong> selle lehel või uues sõnumis, ilma et keegi peaks selle enne kanalisse lisama. Ainult administraator saab selle lisada vestlusesse teiste inimestega ja järelevalve all olev liige näeb seda ainult siis, kui see on tema nimekirjas. Seda lülitab sisse ja välja see, kellel on õigus agenti muuta; perele palgatud abilistel on see algusest peale sees."
+    },
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt: kes seda kasutada võib, kes seda muuta võib ja nupp Anna omandiõigus meeskonnale",
     "figureCaption": "Ligipääs: kes agenti kasutada võib ja kes seda muuta võib."
   },

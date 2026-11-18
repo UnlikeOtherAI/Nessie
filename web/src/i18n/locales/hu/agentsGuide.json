@@ -303,6 +303,10 @@
       "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
     ],
     "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad.",
+    "memberChat": {
+      "title": "Bárki kezdhessen vele csevegést",
+      "body": "<strong>A tagok csevegést kezdhetnek</strong>, egy megosztott ügynök <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki használhatja</strong> részén: ha bekapcsolja, a csapatban mindenki megtalálja az ügynököt, és saját beszélgetést kezdhet vele a lapján a <strong>Beszélgetés megnyitása</strong> gombbal vagy egy új üzenetben, anélkül hogy bárki előbb csatornához adná. Más emberekkel közös beszélgetéshez csak rendszergazda adhatja hozzá, a felügyelt tag pedig csak akkor látja, ha szerepel a listáján. Az kapcsolja be vagy ki, aki módosíthatja az ügynököt; a családnak felvett segítőknél kezdettől be van kapcsolva."
+    },
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
     "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
   },

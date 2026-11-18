@@ -303,6 +303,10 @@
       "<strong>Ta eierskap</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
     ],
     "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som installerer den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
+    "memberChat": {
+      "title": "La alle starte en chat med den",
+      "body": "<strong>Medlemmer kan starte en chat</strong>, under <strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Hvem som kan bruke den</strong> på en delt agent: når det er slått på, finner alle i teamet agenten og kan starte sin egen samtale med den, med <strong>Åpne samtale</strong> på siden dens eller i en ny melding, uten at noen først har lagt den til i en kanal. Bare en administrator kan legge den til i en samtale med andre, og et medlem under tilsyn ser den bare når den står på listen deres. Den som kan endre agenten, slår det på og av; hjelpere som er ansatt for en familie, har det slått på fra start."
+    },
     "figureAlt": "Agentens tilgang, åpnet fra Avansert: hvem som kan bruke den, hvem som kan endre den, og knappen Overfør eierskap til teamet",
     "figureCaption": "Tilgang: hvem som kan bruke agenten og hvem som kan endre den."
   },

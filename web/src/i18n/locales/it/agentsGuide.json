@@ -303,6 +303,10 @@
       "<strong>Prendi la proprietà</strong> — riporta un agente di proprietà del team sotto il tuo controllo, così che lo possano modificare solo tu e i proprietari e gli amministratori dell’organizzazione."
     ],
     "store": "Per dare a altri team una copia, pubblicala nell’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). La pubblicazione crea una copia pronta: chi la installa ottiene un agente indipendente tutto suo, mentre il tuo agente e il suo accesso restano tuoi.",
+    "memberChat": {
+      "title": "Consentire a tutti di avviare una chat",
+      "body": "<strong>I membri possono avviare una chat</strong>, in <strong>Avanzate</strong> → <strong>Accesso</strong> → <strong>Chi può usarlo</strong> di un agente condiviso: se è attivo, chiunque nel team trova l’agente e può avviare la propria conversazione con lui, con <strong>Apri conversazione</strong> sulla sua pagina o in un nuovo messaggio, senza che qualcuno lo aggiunga prima a un canale. Solo un amministratore può aggiungerlo a una conversazione con altre persone, e un membro supervisionato lo vede solo se è nel suo elenco. Lo attiva o disattiva chi può modificare l’agente; gli aiutanti assunti per una famiglia lo hanno attivo fin dall’inizio."
+    },
     "figureAlt": "La scheda Accesso di un agente, aperta da Avanzate: chi può usarlo, chi può modificarlo e il pulsante Trasferisci la proprietà al team",
     "figureCaption": "Accesso: chi può usare l’agente e chi può modificarlo."
   },

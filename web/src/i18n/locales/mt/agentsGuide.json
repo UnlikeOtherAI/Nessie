@@ -303,6 +303,10 @@
       "<strong>Ieħu s-sjieda</strong> — jerġa’ jagħmel l-aġent tat-tim tiegħek, sabiex ikunu int u sidien tal-organizzazzjoni u amministraturi biss li tistgħu teditjuh."
     ],
     "store": "Biex tagħti kopja lil timijiet oħra, ippubblikaha fl-<strong>Agent Store</strong> (<strong>Amministrazzjoni</strong> → <strong>Agent Store</strong>). Il-pubblikazzjoni tagħmel kopja ppreparata: kull min jinstallaha jieħu aġent indipendenti tiegħu stess, u l-aġent tiegħek u l-aċċess tiegħu jibqgħu tiegħek.",
+    "memberChat": {
+      "title": "Ħalli lil kulħadd jibda chat miegħu",
+      "body": "<strong>Il-membri jistgħu jibdew chat</strong>, taħt <strong>Avvanzat</strong> → <strong>Aċċess</strong> → <strong>Min jista’ juża</strong> f’aġent maqsum: meta jkun mixgħul, kulħadd fit-tim isib l-aġent u jista’ jibda l-konversazzjoni tiegħu miegħu, b’<strong>Iftaħ konversazzjoni</strong> fil-paġna tiegħu jew f’messaġġ ġdid, mingħajr ma xi ħadd iżidu l-ewwel ma’ kanal. Amministratur biss jista’ jżidu ma’ konversazzjoni ma’ persuni oħra, u membru taħt superviżjoni jarah biss meta jkun fil-lista tiegħu. Ixgħelu u jitfih min jista’ jbiddel l-aġent; l-għajnuniet impjegati għal familja jkollhom mixgħul mill-bidu."
+    },
     "figureAlt": "L-Aċċess ta’ aġent, miftuħ minn Avvanzat: min jista’ juża, min jista’ jbiddel, u l-buttuna Ittrasferixxi s-sjieda lit-tim",
     "figureCaption": "Aċċess: min jista’ juża l-aġent u min jista’ jbiddlu."
   },

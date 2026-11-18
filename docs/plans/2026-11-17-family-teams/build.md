@@ -210,20 +210,8 @@ up; an item is removed here when it is closed.
 - Outcomes: how long a safeguarding case is kept, and whether deleting the
   conversation may delete it (Ondrej, with legal advice).
 
-**Needs a decision about who may talk to which agent** (left open by Home)
+**Left open by Home**
 
-- New chat (Chat), a child's helpers on Home and Chat on a helper's card
-  (Helpers): a member who is not an owner or admin can neither see nor start a
-  chat with a hired helper. `GET /api/agents` lists a team agent to a member
-  only through a room they are in (`buildVisibleAgentWhere`), and
-  `POST /api/channels/conversations` refuses to bind an ordinary agent for
-  anyone without owner or admin standing (`requireOrgAdmin`). Seen locally
-  for a child allowed Digit: the list is empty and the conversation is 403,
-  so they are offered only their own Nessie; another grown-up takes the same
-  two code paths (read, not run). The client already offers exactly what the
-  server allows (`newChatChoices`, `childHelperDoors`); closing it means a
-  universal rule that a member may open their own one-to-one chat with a team
-  agent the team lets them use, which changes work teams too.
 - The supervisors' read never lists a child's chats with their own Nessie: a
   Personal Assistant's home lives in the organisation's system team, outside
   the selected-team predicate (`buildSupervisedConversationChannelWhere`), so

@@ -303,6 +303,10 @@
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
     "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
+    "memberChat": {
+      "title": "Biarkan semua orang memulai obrolan dengannya",
+      "body": "<strong>Anggota boleh memulai obrolan</strong>, di <strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh menggunakannya</strong> pada agen bersama: jika diaktifkan, semua orang di tim dapat menemukan agen itu dan memulai percakapan mereka sendiri dengannya, dengan <strong>Buka percakapan</strong> di halamannya atau dalam pesan baru, tanpa seseorang harus menambahkannya ke saluran terlebih dahulu. Hanya admin yang dapat menambahkannya ke percakapan dengan orang lain, dan anggota yang diawasi hanya melihatnya jika agen itu ada di daftarnya. Yang mengaktifkan atau menonaktifkannya adalah orang yang boleh mengubah agen; pembantu yang direkrut untuk keluarga sudah mengaktifkannya sejak awal."
+    },
     "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
     "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
   },

@@ -41,6 +41,8 @@ Each tranche keeps its own gates and its headless journey:
   [focused checks](family-setup.md).
 - Home, the family's own addresses for work links, and the consent return
   path: [focused checks](family-home.md).
+- Members starting their own chat with a helper or a team agent:
+  [focused checks](family-member-chat.md).
 
 The journeys share one local team. Run the calendar, supervision and outcomes
 journeys each on a freshly migrated database: they count the team's people or

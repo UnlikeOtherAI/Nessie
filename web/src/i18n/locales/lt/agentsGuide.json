@@ -303,6 +303,10 @@
       "<strong>Perimti nuosavybę</strong> — komandos nuosavybėje esantį agentą vėl padaro jūsų, todėl jį gali redaguoti tik jūs, organizacijos savininkai ir administratoriai."
     ],
     "store": "Kad kitos komandos gautų kopiją, skelbkite ją <strong>Agentų parduotuvėje</strong> (<strong>Administravimas</strong> → <strong>Agentų parduotuvė</strong>). Skelbiant sukuriama paruošta kopija: kas ją įdiegia, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų.",
+    "memberChat": {
+      "title": "Leiskite visiems pradėti su juo pokalbį",
+      "body": "<strong>Nariai gali pradėti pokalbį</strong>, bendro agento skiltyje <strong>Išplėstinė</strong> → <strong>Prieiga</strong> → <strong>Kas gali naudoti</strong>: kai tai įjungta, kiekvienas komandos narys randa agentą ir gali pradėti su juo savo pokalbį mygtuku <strong>Atidaryti pokalbį</strong> jo puslapyje arba naujoje žinutėje, niekam pirmiau nepridėjus jo į kanalą. Į pokalbį su kitais žmonėmis jį gali pridėti tik administratorius, o prižiūrimas narys jį mato tik tada, kai jis yra jo sąraše. Įjungia ir išjungia tas, kas gali keisti agentą; šeimai pasamdytiems pagalbininkams tai įjungta nuo pradžių."
+    },
     "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė: kas gali naudoti, kas gali keisti ir mygtukas Perduoti nuosavybę komandai",
     "figureCaption": "Prieiga: kas gali naudoti agentą ir kas gali jį keisti."
   },

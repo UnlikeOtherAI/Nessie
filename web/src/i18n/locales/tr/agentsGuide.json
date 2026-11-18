@@ -303,6 +303,10 @@
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
     "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
+    "memberChat": {
+      "title": "Herkesin onunla sohbet başlatmasına izin verin",
+      "body": "Paylaşılan bir ajanın <strong>Gelişmiş</strong> → <strong>Erişim</strong> → <strong>Kimin kullanabileceği</strong> bölümündeki <strong>Üyeler sohbet başlatabilir</strong>: açıldığında ekipteki herkes ajanı bulur ve sayfasındaki <strong>Sohbeti aç</strong> ile ya da yeni bir mesajda onunla kendi sohbetini başlatabilir; kimsenin onu önce bir kanala eklemesi gerekmez. Onu başka kişilerle bir sohbete yalnızca bir yönetici ekleyebilir ve gözetim altındaki bir üye onu yalnızca kendi listesindeyse görür. Bunu, ajanı değiştirebilen kişi açar veya kapatır; bir aile için işe alınan yardımcılarda baştan açıktır."
+    },
     "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
     "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
   },

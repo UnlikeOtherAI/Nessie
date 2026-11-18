@@ -303,6 +303,10 @@
       "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
     ],
     "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’installe obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
+    "memberChat": {
+      "title": "Permettre à chacun de démarrer une discussion avec lui",
+      "body": "<strong>Les membres peuvent démarrer une discussion</strong>, dans <strong>Avancé</strong> → <strong>Accès</strong> → <strong>Qui peut l’utiliser</strong> d’un agent partagé : une fois activé, chaque personne de l’équipe trouve l’agent et peut démarrer sa propre conversation avec lui, avec <strong>Ouvrir la conversation</strong> sur sa page ou dans un nouveau message, sans que personne ne l’ait d’abord ajouté à un canal. Seul un administrateur peut l’ajouter à une conversation avec d’autres personnes, et un membre supervisé ne le voit que s’il figure sur sa liste. Ce réglage est activé ou désactivé par une personne qui peut modifier l’agent ; les assistants embauchés pour une famille l’ont activé dès le départ."
+    },
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
     "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
   },

@@ -303,6 +303,10 @@
       "<strong>Preiați proprietatea</strong> — redă un agent deținut de echipă în proprietatea dumneavoastră, astfel încât să-l puteți modifica doar dumneavoastră și proprietarii și administratorii organizației."
     ],
     "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o instalează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs.",
+    "memberChat": {
+      "title": "Lăsați pe oricine să înceapă un chat cu el",
+      "body": "<strong>Membrii pot începe un chat</strong>, în <strong>Avansat</strong> → <strong>Acces</strong> → <strong>Cine îl poate folosi</strong> la un agent partajat: când este activat, oricine din echipă găsește agentul și poate începe propria conversație cu el, cu <strong>Deschide conversația</strong> pe pagina lui sau într-un mesaj nou, fără ca cineva să-l adauge mai întâi într-un canal. Doar un administrator îl poate adăuga într-o conversație cu alte persoane, iar un membru supravegheat îl vede doar dacă este pe lista lui. Îl activează sau îl dezactivează cine poate modifica agentul; ajutoarele angajate pentru o familie îl au activat de la început."
+    },
     "figureAlt": "Accesul unui agent, deschis din Avansat: cine îl poate folosi, cine îl poate modifica și butonul Transferați proprietatea echipei",
     "figureCaption": "Acces: cine poate folosi agentul și cine îl poate modifica."
   },

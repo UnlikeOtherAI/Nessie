@@ -303,6 +303,10 @@
       "<strong>Przejmij własność</strong> — przywraca agentowi należącemu do zespołu status twojego, tak że edytować go może tylko ty oraz właściciele i administratorzy organizacji."
     ],
     "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
+    "memberChat": {
+      "title": "Pozwól każdemu rozpocząć z nim czat",
+      "body": "<strong>Członkowie mogą rozpocząć czat</strong>, w <strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może z niego korzystać</strong> wspólnego agenta: po włączeniu każdy w zespole znajdzie agenta i może rozpocząć z nim własną rozmowę, przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie albo w nowej wiadomości, bez wcześniejszego dodawania go przez kogoś do kanału. Tylko administrator może dodać go do rozmowy z innymi osobami, a członek pod nadzorem widzi go tylko wtedy, gdy jest na jego liście. Włącza i wyłącza to osoba, która może zmieniać agenta; pomocnicy zatrudnieni dla rodziny mają to włączone od początku."
+    },
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane: kto może z niego korzystać, kto może go zmieniać oraz przycisk Przekaż własność zespołowi",
     "figureCaption": "Dostęp: kto może korzystać z agenta i kto może go zmieniać."
   },

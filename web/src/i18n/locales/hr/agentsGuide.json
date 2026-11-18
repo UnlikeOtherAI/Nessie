@@ -303,6 +303,10 @@
       "<strong>Preuzmi vlasništvo</strong> — agenta u vlasništvu tima vraća vama, pa ga mogu uređivati samo vi te vlasnici i administratori organizacije."
     ],
     "store": "Da drugim timovima dadite kopiju, objavite je u <strong>Agent Store</strong> (<strong>Administracija</strong> → <strong>Agent Store</strong>). Objava stvara pripremljenu kopiju: tko je instalira, dobiva vlastitog neovisnog agenta, a vaš agent i njegov pristup ostaju vaši.",
+    "memberChat": {
+      "title": "Neka svatko može započeti razgovor s njim",
+      "body": "<strong>Članovi mogu započeti razgovor</strong>, u <strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Tko ga smije koristiti</strong> kod dijeljenog agenta: kad je uključeno, svatko u timu pronalazi agenta i može s njim započeti vlastiti razgovor, gumbom <strong>Otvori razgovor</strong> na njegovoj stranici ili u novoj poruci, a da ga nitko prije toga ne doda u kanal. Samo ga administrator može dodati u razgovor s drugim ljudima, a član pod nadzorom vidi ga samo ako je na njegovu popisu. Uključuje ga i isključuje onaj tko smije mijenjati agenta; pomoćnici angažirani za obitelj imaju ga uključenog od početka."
+    },
     "figureAlt": "Pristup agenta, otvoren iz Naprednog: tko ga smije koristiti, tko ga smije mijenjati i gumb Prenesi vlasništvo na tim",
     "figureCaption": "Pristup: tko smije koristiti agenta i tko ga smije mijenjati."
   },

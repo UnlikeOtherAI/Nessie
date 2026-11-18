@@ -303,6 +303,10 @@
       "<strong>Pārņemt</strong> — padara komandas īpašumā esošu aģentu atkal jūsu: tikai jūs un organizācijas īpašnieki un administratori to varat rediģēt."
     ],
     "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to instalē, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu.",
+    "memberChat": {
+      "title": "Ļaujiet ikvienam sākt ar to tērzēšanu",
+      "body": "<strong>Dalībnieki drīkst sākt tērzēšanu</strong>, kopīga aģenta sadaļā <strong>Papildu</strong> → <strong>Piekļuve</strong> → <strong>Kas drīkst lietot</strong>: kad tas ir ieslēgts, ikviens komandā atrod aģentu un var sākt ar to savu sarunu, ar <strong>Atvērt sarunu</strong> tā lapā vai jaunā ziņā, nevienam iepriekš to nepievienojot kanālam. Tikai administrators to var pievienot sarunai ar citiem cilvēkiem, un uzraudzīts dalībnieks to redz tikai tad, ja tas ir viņa sarakstā. To ieslēdz un izslēdz tas, kurš drīkst mainīt aģentu; ģimenei nolīgtajiem palīgiem tas ir ieslēgts jau no sākuma."
+    },
     "figureAlt": "Aģenta piekļuve, atvērta no Papildu: kas drīkst lietot, kas drīkst mainīt un poga Nodot īpašumtiesības komandai",
     "figureCaption": "Piekļuve: kas drīkst lietot aģentu un kas drīkst to mainīt."
   },

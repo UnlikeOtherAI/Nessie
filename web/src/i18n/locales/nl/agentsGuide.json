@@ -303,6 +303,10 @@
       "<strong>Eigenaarschap overnemen</strong> — maakt een door het team beheerde agent weer van jou, zodat alleen jij en eigenaars en beheerders van de organisatie hem kunnen bewerken."
     ],
     "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem installeert, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou.",
+    "memberChat": {
+      "title": "Iedereen een chat met hem laten beginnen",
+      "body": "<strong>Leden mogen een chat beginnen</strong>, onder <strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie hem mag gebruiken</strong> bij een gedeelde agent: staat dit aan, dan vindt iedereen in het team de agent en kan een eigen gesprek met hem beginnen, met <strong>Gesprek openen</strong> op zijn pagina of in een nieuw bericht, zonder dat iemand hem eerst aan een kanaal toevoegt. Alleen een beheerder kan hem toevoegen aan een gesprek met andere mensen, en een lid onder toezicht ziet hem alleen als hij op diens lijst staat. Wie de agent mag wijzigen, zet dit aan of uit; hulpjes die voor een gezin worden ingehuurd, hebben het vanaf het begin aan."
+    },
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd: wie hem mag gebruiken, wie hem mag wijzigen en de knop Eigenaarschap overdragen aan team",
     "figureCaption": "Toegang: wie de agent mag gebruiken en wie hem mag wijzigen."
   },

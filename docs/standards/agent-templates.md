@@ -26,6 +26,7 @@ grant, a conversation or a picture.
 | `summary` | The sentence a person reads before taking it. |
 | `purpose` | `sub_agent` only: what the agent it is added to reads in its roster. |
 | `setupSteps` | `store` only: the lead's setup rows, from the closed list in `AGENT_PACKAGE_SETUP_STEPS`. |
+| `membersMayStartChat` | `store` only: the hired lead starts with "members may start a chat" on, so every member of the hiring team may start their own conversation with it ([agent ownership](agent-ownership.md#members-may-start-a-chat)). Absent is off. Every family recruit declares it; the Sales Director and the ready-made sub-agents do not. Edited on the Store text tab. |
 | `lead`, `agents`, `team` | The agents, which one a person hires, and who hands work to whom with what purpose. |
 
 Each agent has `name`, `role`, `instructions` (its `AGENTS.md`), `personality`
@@ -144,8 +145,10 @@ a store hire (`hireNessieRecruit`) and a ready-made sub-agent
 (`addSubAgentTemplate`). It makes the lead, every agent below it and every link
 between them, **or none of them**:
 
-1. The lead is made through `createAgentRecord`, then each agent below it,
-   breadth-first, each marked `<key>/<id>` in `Agent.subAgentTemplate`.
+1. The lead is made through `createAgentRecord`, with `membersMayStartChat`
+   when a store package declares it, then each agent below it, breadth-first,
+   each marked `<key>/<id>` in `Agent.subAgentTemplate` and never with that
+   fact.
 2. Each link is an ordinary relationship through `upsertAgentSpecialist`.
 3. Each agent's two instruction documents are written through the one core
    provisioner.

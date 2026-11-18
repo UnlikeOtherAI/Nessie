@@ -303,6 +303,10 @@
       "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
     ],
     "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
+    "memberChat": {
+      "title": "Anna kaikkien aloittaa keskustelu sen kanssa",
+      "body": "<strong>Jäsenet voivat aloittaa keskustelun</strong>, jaetun agentin kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong> → <strong>Kuka voi käyttää sitä</strong>: kun se on päällä, jokainen tiimissä löytää agentin ja voi aloittaa sen kanssa oman keskustelunsa, painikkeella <strong>Avaa keskustelu</strong> sen sivulla tai uudessa viestissä, ilman että kukaan lisää sitä ensin kanavalle. Vain ylläpitäjä voi lisätä sen keskusteluun muiden ihmisten kanssa, ja valvottu jäsen näkee sen vain, jos se on hänen listallaan. Sen kytkee päälle tai pois se, joka saa muuttaa agenttia; perheelle palkatuilla apureilla se on päällä alusta asti."
+    },
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
     "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
   },

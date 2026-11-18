@@ -303,6 +303,10 @@
       "<strong>Glac úinéireacht</strong> — déanann sé gníomhaire le húinéireacht na foirne arís leatsa, ionas nach féidir ach leatsa agus le húinéirí agus riarthóirí na heagraíochta é a chur in eagar."
     ],
     "store": "Chun cóip a thabhairt do fhoireann eile, foilsigh é i <strong>Stór Gníomhairí</strong> (<strong>Admin</strong> → <strong>Stór Gníomhairí</strong>). Cruthaíonn foilsiú cóip ullmhaithe: faigheann an duine a shuiteálann é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa.",
+    "memberChat": {
+      "title": "Lig do chách comhrá a thosú leis",
+      "body": "<strong>Féadfaidh baill comhrá a thosú</strong>, faoi <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong> → <strong>Cé a fhéadfaidh é a úsáid</strong> ar ghníomhaire comhroinnte: nuair a chuirtear ar siúl é, aimsíonn gach duine san fhoireann an gníomhaire agus is féidir leo a gcomhrá féin a thosú leis, le <strong>Oscail comhrá</strong> ar a leathanach nó i dteachtaireacht nua, gan duine ar bith é a chur le cainéal ar dtús. Ní féidir ach le riarthóir é a chur le comhrá le daoine eile, agus ní fheiceann ball faoi mhaoirseacht é ach nuair atá sé ar a liosta. An té atá in ann an gníomhaire a athrú a chuireann ar siúl nó as é; bíonn sé ar siúl ón tús ag cúntóirí a fhostaítear do theaghlach."
+    },
     "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe: cé a fhéadfaidh é a úsáid, cé a fhéadfaidh athrú a dhéanamh air, agus an cnaipe Aistrigh úinéireacht chuig an bhfoireann",
     "figureCaption": "Rochtain: cé a fhéadfaidh an gníomhaire a úsáid agus cé a fhéadfaidh athrú a dhéanamh air."
   },

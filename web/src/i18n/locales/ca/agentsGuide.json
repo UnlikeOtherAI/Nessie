@@ -303,6 +303,10 @@
       "<strong>Pren la propietat</strong> — torna a fer teu un agent de propietat de l'equip, de manera que només tu i els propietaris i administradors de l'organització el pugueu editar."
     ],
     "store": "Per donar a altres equips una còpia, publica'l a l'<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicar-lo crea una còpia preparada: qui l'instal·li obté un agent independent propi, i el teu agent i el seu accés continuen sent teus.",
+    "memberChat": {
+      "title": "Que tothom hi pugui començar un xat",
+      "body": "<strong>Els membres poden començar un xat</strong>, a <strong>Avançat</strong> → <strong>Accés</strong> → <strong>Qui el pot fer servir</strong> d’un agent compartit: si l’activeu, tothom de l’equip troba l’agent i hi pot començar la seva pròpia conversa, amb <strong>Obre la conversa</strong> a la seva pàgina o en un missatge nou, sense que ningú l’hagi afegit abans a un canal. Només un administrador el pot afegir a una conversa amb altres persones, i un membre supervisat només el veu si és a la seva llista. L’activa o el desactiva qui pot canviar l’agent; els ajudants contractats per a una família el tenen activat des del principi."
+    },
     "figureAlt": "L’Accés d’un agent, obert des d’Avançat: qui el pot fer servir, qui el pot canviar i el botó Transfereix la propietat a l’equip",
     "figureCaption": "Accés: qui pot fer servir l’agent i qui el pot canviar."
   },

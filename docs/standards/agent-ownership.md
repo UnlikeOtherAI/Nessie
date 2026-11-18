@@ -122,7 +122,9 @@ file is the rule**.
   `Team-owned` means it has no individual steward. A shared agent remains
   discoverable only through channels the viewer can see (or stewardship), and
   may be addressed there only by people allowed to post. It is neither
-  organisation- nor team-wide discovery, nor a placement grant. Unchanged
+  organisation- nor team-wide discovery, nor a placement grant — unless it
+  lets its team's members start a chat, which lists it to them for that one
+  purpose ([below](#members-may-start-a-chat)). Unchanged
   by all of it:
   protected/explicit-grant policy keys (`assertGenericAgentToolPolicyInput` is
   the law for every editor), immutable `visibility`,
@@ -168,6 +170,52 @@ file is the rule**.
   soft delete exists to preserve. Contract:
   `docs/plans/2026-09-16-project-and-channel-visibility.md` → "Agent delete
   contract".
+
+## Members may start a chat
+
+One stored fact on an ordinary team agent, `Agent.membersMayStartChat`
+(column `members_may_start_chat`, migration
+`20261118210000_agent_members_may_start_chat`, off by default and never
+backfilled): **whether the members of its team may start their own
+one-to-one conversation with it.** It means something only on a top-level,
+team-visible, ordinary shared agent of the selected team; a private agent
+refuses it (`400 AGENT_MEMBER_CHAT_TEAM_ONLY`), and a system agent, a spawned
+helper or an external product agent ignores it.
+
+- **One rule, two forms.** `startsMemberChat` over a loaded row and its
+  Prisma twin `memberChatAgentWhere` (`@nessie/team-admin` `member-chat.ts`).
+  `isDmAddressableAgent` asks the first, so `AgentRecord.dmAddressable` tells
+  every address book; `buildAgentEntitlementWhere` adds the second as an arm,
+  so `GET /api/agents`, the paged index, an agent's own page and `agent_list`
+  list it to every member of its team; and the conversation route's member
+  branch (`resolveMemberChatConversation`, chained after the system and
+  private homes in `resolveHomeAgentConversation`) looks it up through the same
+  list. The list and the route cannot disagree.
+- **Only the member's own conversation.** Named alone in
+  `POST /api/channels/conversations`, it opens the caller's shared-agent DM
+  with it (`ensureSharedAgentDm`, one per person and agent), found rather than
+  duplicated. Named with anybody or any other agent by a caller who is not an
+  organisation owner or admin, it is `403 AGENT_CONVERSATION_ONE_TO_ONE_ONLY`
+  and nothing is written. Placing it in another room, adding people, binding
+  agents without the fact and changing the agent stay what they were.
+- **List-only, like the admin arm.** The arm is not part of
+  `buildVisibleAgentWhere`: an agent's documents, mailbox and every other
+  derived reader, and a team-owned agent's edit authority, are unchanged until
+  the member is in a room with it. The recruits shelf's `hiredAgentId` and a
+  hired agent's setup list ask the list itself (`isAgentListedToActor`), so a
+  member who may chat with a helper also sees which helper it is.
+- **Supervised members** are narrowed by their allowed list before anything
+  else ([member agent rules](member-agent-rules.md#agents-a-member-may-use)):
+  the list leaves out an agent that is not on it and the route refuses it with
+  `403 AGENT_NOT_ALLOWED`. A conversation a supervised member starts is
+  supervised like any other: the notice, the supervisors' read and the review.
+- **Who sets it** is whoever may edit the agent, through
+  `PUT /api/agents/:agentId` (`membersMayStartChat`), audited as
+  `agent.updated` with `{ setting: 'members_may_start_chat', enabled }`. Work
+  doorway: the agent's Access › Who may use it (`AgentMemberChatSetting`), a
+  switch saved when pressed. A hire sets it when its package declares it
+  ([agent templates](agent-templates.md#the-package)); every family recruit
+  does, so a family needs no doorway of its own.
 
 ## Publishing an agent
 

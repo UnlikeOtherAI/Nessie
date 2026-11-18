@@ -303,6 +303,10 @@
       "<strong>Převzít vlastnictví</strong> — vrátí agenta vlastněného týmem zpět vám, takže ho mohou upravovat jen vy a vlastníci a správci organizace."
     ],
     "store": "Chcete-li kopii poskytnout jiným týmům, publikujte ho v <strong>Obchodu s agenty</strong> (<strong>Admin</strong> → <strong>Obchod s agenty</strong>). Publikování vytvoří připravenou kopii: kdo ji nainstaluje, dostane vlastního nezávislého agenta, zatímco váš agent a jeho přístup zůstávají vaše.",
+    "memberChat": {
+      "title": "Ať s ním může začít konverzaci každý",
+      "body": "<strong>Členové s ním mohou začít konverzaci</strong>, v <strong>Pokročilé</strong> → <strong>Přístup</strong> → <strong>Kdo ho může používat</strong> u sdíleného agenta: když to zapnete, každý v týmu agenta najde a může s ním začít vlastní konverzaci, tlačítkem <strong>Otevřít konverzaci</strong> na jeho stránce nebo v nové zprávě, aniž by ho někdo nejdřív přidal do kanálu. Do konverzace s dalšími lidmi ho může přidat jen správce a člen pod dohledem ho vidí, jen když je na jeho seznamu. Zapíná a vypíná to ten, kdo smí agenta měnit; pomocníci najatí pro rodinu to mají zapnuté od začátku."
+    },
     "figureAlt": "Přístup agenta otevřený z Pokročilé: kdo ho může používat, kdo ho může měnit a tlačítko Předat vlastnictví týmu",
     "figureCaption": "Přístup: kdo může agenta používat a kdo ho může měnit."
   },

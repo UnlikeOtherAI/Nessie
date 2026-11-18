@@ -922,3 +922,41 @@ organisation's system team, so the supervisors' read (scoped to the selected
 team) never lists a child's chats with their own Nessie, and Children counts
 only their chats with hired helpers. Locally the assistant bootstrap answers
 503 for its portrait after making the assistant (no image model).
+
+## Wave 4: members start their own chats
+
+Branch `family/w4-member-chat`, built on Maxis. The rule is
+[agent ownership → Members may start a chat](../../standards/agent-ownership.md#members-may-start-a-chat);
+gates in [family member chat](../../testing/focused-gates/family-member-chat.md).
+Closes "Needs a decision about who may talk to which agent".
+
+**The fact.** `Agent.membersMayStartChat` (column `members_may_start_chat`,
+migration `20261118210000_agent_members_may_start_chat`, off, nothing
+backfilled). `AgentRecord.membersMayStartChat` is present only when true. One
+rule in two forms, `startsMemberChat` and `memberChatAgentWhere`
+(`@nessie/team-admin` `member-chat.ts`): `isDmAddressableAgent` asks the
+first, `buildAgentEntitlementWhere` adds the second as a list-only arm, and
+`resolveMemberChatConversation` (API) is the route's third home branch after
+the system and private ones. A member's chat is their shared-agent DM;
+named with anyone else, `403 AGENT_CONVERSATION_ONE_TO_ONE_ONLY`.
+
+**Who sets it.** `PUT /api/agents/:agentId` `{ membersMayStartChat }`, edit
+authority as for any field, audited `agent.updated`
+`{ setting: 'members_may_start_chat', enabled }`; a private agent is
+`400 AGENT_MEMBER_CHAT_TEAM_ONLY`. Work doorway: Access › Who may use it
+(`AgentMemberChatSetting`, every admin language). Packages:
+`AgentPackage.membersMayStartChat` (store only), `NessieRecruit.membersMayStartChat`
+(every family recruit), applied to the lead by `installAgentPackage`; the
+template editor's Store text tab has it. Family doorway: none.
+
+**Family screens.** Nothing new: `newChatChoices`, `childHelperDoors` and
+Chat on a helper's card now get what the server offers. `chatsOneToOneOnly`
+takes the viewer (`startsOneToOneOnly`: for anybody but a parent every helper
+is one to one), `FamilyChatManage` adds only agents that join groups
+(`onlyChatsOneToOne`), and New chat no longer waits for the family chat before
+a one-to-one chat. `listNessieRecruits`, a second hire and a hired agent's
+setup read ask the list (`isAgentListedToActor`), so a member who may chat
+with a helper sees its job and card.
+
+**Bent.** Helpers hired before this change keep the fact off, and a family has
+no doorway to turn it on (the work Access tab is its only place).

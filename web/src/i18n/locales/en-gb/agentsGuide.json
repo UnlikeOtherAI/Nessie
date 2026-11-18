@@ -303,6 +303,10 @@
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
     "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours.",
+    "memberChat": {
+      "title": "Let everyone start a chat with it",
+      "body": "<strong>Members may start a chat</strong>, under <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may use it</strong> on a shared agent: turn it on and everyone in the team can find the agent and start their own conversation with it, with <strong>Open conversation</strong> on its page or in a new message, without it being in a channel first. Only an admin can add it to a conversation with other people, and a supervised member sees it only when it is on their list. Whoever can change the agent turns it on or off; helpers hired for a family start with it on."
+    },
     "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
     "figureCaption": "Access: who may use the agent and who may change it."
   },

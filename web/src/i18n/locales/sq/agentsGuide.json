@@ -303,6 +303,10 @@
       "<strong>Merr pronësinë</strong> — e kthen një agjent të zotëruar nga ekipi në tuajin, që vetëm ju dhe pronarët dhe administratorët e organizatës ta redaktoni."
     ],
     "store": "Për t’i dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e instalon merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat.",
+    "memberChat": {
+      "title": "Lejoni këdo të nisë një bisedë me të",
+      "body": "<strong>Anëtarët mund të nisin një bisedë</strong>, te <strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta përdorë</strong> e një agjenti të përbashkët: kur është aktiv, kushdo në ekip e gjen agjentin dhe mund të nisë bisedën e vet me të, me <strong>Hap bisedën</strong> në faqen e tij ose në një mesazh të ri, pa e shtuar dikush më parë në një kanal. Vetëm një administrator mund ta shtojë në një bisedë me njerëz të tjerë, dhe një anëtar nën mbikëqyrje e sheh vetëm kur është në listën e tij. E aktivizon ose e çaktivizon ai që mund ta ndryshojë agjentin; ndihmësit e punësuar për një familje e kanë aktiv që në fillim."
+    },
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara: kush mund ta përdorë, kush mund ta ndryshojë dhe butoni Transfero pronësinë te ekipi",
     "figureCaption": "Qasja: kush mund ta përdorë agjentin dhe kush mund ta ndryshojë."
   },

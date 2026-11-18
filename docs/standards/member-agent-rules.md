@@ -157,7 +157,12 @@ nothing until they are supervised again. Enforced on the server:
 - **Opening or starting a conversation.** `POST /api/agents/:agentId/conversations`
   and `POST /api/channels/conversations` refuse it with `403 AGENT_NOT_ALLOWED`
   (`refuseAgentsNotAllowedForMember`, `api/src/lib/member-agent-allowance.ts`).
-  Adding an agent to a room is an admin's act already (`requireOrgAdmin`).
+  Adding an agent to a room is an admin's act already (`requireOrgAdmin`). A
+  member may start their own one-to-one conversation only with an agent whose
+  members may start a chat ([agent ownership](agent-ownership.md#members-may-start-a-chat)),
+  and a supervised member only with one that is also on their list: the
+  refusal runs before the route's member branch, and the list that branch
+  looks the agent up through is narrowed the same way.
 - **Answering.** At a run's first admission an agent not on the list does not
   answer the member, whatever started the run — a mention, a group message, a
   wake: the run is cancelled quietly, as a deleted agent's is.

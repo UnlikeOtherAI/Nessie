@@ -141,6 +141,8 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.sharing.ownership} />
       <DocFigure alt={copy.sharing.figureAlt} caption={copy.sharing.figureCaption} {...agentMedia.settings} />
       <p><Rich text={copy.sharing.store} /></p>
+      <h3 id="members-may-start-a-chat">{copy.sharing.memberChat.title}</h3>
+      <p><Rich text={copy.sharing.memberChat.body} /></p>
 
       <h2 id="memories">{copy.memories.title}</h2>
       <p><Rich text={copy.memories.intro} /></p>

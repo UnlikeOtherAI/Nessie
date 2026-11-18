@@ -88,7 +88,9 @@ any agent is renamed; the key still identifies it.
   missing, the index before its pages.
 - **What it makes**, through `createAgentRecord`: `visibility: 'team'`,
   `agentKind: 'shared'`, owned by the hirer, in the selected team, on the
-  default model tier, with `recruitKey` set. `systemPrompt` and
+  default model tier, with `recruitKey` set, and with `membersMayStartChat`
+  when the recruit declares it (`NessieRecruit.membersMayStartChat`, every
+  family helper; [agent ownership](agent-ownership.md#members-may-start-a-chat)). `systemPrompt` and
   `speakingStyle` carry the two texts, and `ensureCanonicalAgentCore` moves
   them into the agent's canonical `AGENTS.md` and `personality.md`, exactly as
   for an agent made from the form ([agent documents](agent-documents.md)).
@@ -129,8 +131,9 @@ any agent is renamed; the key still identifies it.
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
   (`findHiredRecruitAgent`), whatever it is now called and whatever skills it
-  now reads. A second hire returns it with `created: false` only when
-  `isAgentAccessibleToActor` permits the reader to open it. This check precedes
+  now reads. A second hire returns it with `created: false` only when the
+  reader's agent list holds it (`isAgentListedToActor`, the entitlement
+  `GET /api/agents` answers). This check precedes
   document provisioning and also covers the loser of a concurrent hire.
   Otherwise the hire is `403 RECRUIT_HIRE_REFUSED`, and no documents are written.
   Two presses at once meet the unique index or the team's unique agent name:
@@ -214,7 +217,9 @@ unchanged.
   you choose where it works and what it may use. It answers customers only on
   channels you add it to.") and **Hire**; while its skill is not published the
   card says the recruit is not available yet instead. Once the team has it,
-  the card opens the agent if the reader has access. Otherwise it offers no
+  the card opens the agent if the reader's agent list holds it (`isAgentListedToActor`:
+  a room they share with it, stewardship, admin standing, or a recruit whose
+  members may start a chat). Otherwise it offers no
   agent link or Hire button and explains how to request access; the response
   sets `hireAccessRequired: true` and withholds `hiredAgentId`.
   The shelf has loading and error-with-retry states.
@@ -253,7 +258,7 @@ store that decides it and stores nothing. A recruit lists only the rows in its
 `setupSteps`, then one `access` row per access it declares, then the
 superuser's skill row; a recruit with no steps (a family helper) reads none of
 the stores below, only the agent's own tool policy. The agent must be in the selected
-team and reachable through `isAgentAccessibleToActor`; otherwise the answer is
+team and in the reader's agent list (`isAgentListedToActor`); otherwise the answer is
 `404 AGENT_NOT_FOUND`. An agent without a known `recruitKey` answers
 `recruitKey: null` and no rows.
 

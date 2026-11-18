@@ -303,6 +303,10 @@
       "<strong>Eigentümerschaft übernehmen</strong> – macht einen Team-Agenten wieder zu Ihrem, sodass nur Sie sowie Organisationsinhaber und Administratoren ihn bearbeiten können."
     ],
     "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie installiert, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
+    "memberChat": {
+      "title": "Allen erlauben, einen Chat mit ihm zu beginnen",
+      "body": "<strong>Mitglieder dürfen einen Chat beginnen</strong> unter <strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer ihn verwenden darf</strong> bei einem geteilten Agenten: Ist das aktiviert, findet jeder im Team den Agenten und kann ein eigenes Gespräch mit ihm beginnen, über <strong>Unterhaltung öffnen</strong> auf seiner Seite oder in einer neuen Nachricht, ohne dass ihn jemand zuerst einem Kanal hinzufügt. Nur ein Administrator kann ihn zu einem Gespräch mit anderen Personen hinzufügen, und ein beaufsichtigtes Mitglied sieht ihn nur, wenn er auf seiner Liste steht. Wer den Agenten ändern darf, schaltet das ein oder aus; Helfer, die für eine Familie eingestellt werden, haben es von Anfang an aktiviert."
+    },
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert: wer ihn verwenden darf, wer ihn ändern darf und die Schaltfläche Eigentum an das Team übertragen",
     "figureCaption": "Zugriff: wer den Agenten verwenden und wer ihn ändern darf."
   },

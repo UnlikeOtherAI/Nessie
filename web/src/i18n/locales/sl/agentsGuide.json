@@ -303,6 +303,10 @@
       "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
     ],
     "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
+    "memberChat": {
+      "title": "Naj lahko vsak začne klepet z njim",
+      "body": "<strong>Člani lahko začnejo klepet</strong>, v <strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko uporablja</strong> pri skupnem agentu: ko je vklopljeno, vsak v ekipi najde agenta in lahko z njim začne svoj pogovor, z gumbom <strong>Odpri pogovor</strong> na njegovi strani ali v novem sporočilu, ne da bi ga kdo prej dodal v kanal. V pogovor z drugimi ljudmi ga lahko doda le skrbnik, član pod nadzorom pa ga vidi le, če je na njegovem seznamu. Vklopi in izklopi ga tisti, ki sme spreminjati agenta; pomočniki, najeti za družino, imajo to vklopljeno od začetka."
+    },
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
     "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
   },

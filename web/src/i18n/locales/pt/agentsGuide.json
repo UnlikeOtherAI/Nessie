@@ -303,6 +303,10 @@
       "<strong>Assumir a propriedade</strong> — torna de novo seu um agente da equipa, para que só você e os proprietários e administradores da organização o possam editar."
     ],
     "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o instalar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
+    "memberChat": {
+      "title": "Deixar todos iniciar um chat com ele",
+      "body": "<strong>Os membros podem iniciar um chat</strong>, em <strong>Avançado</strong> → <strong>Acesso</strong> → <strong>Quem pode usar</strong> de um agente partilhado: quando está ativo, qualquer pessoa da equipa encontra o agente e pode iniciar a sua própria conversa com ele, com <strong>Abrir conversa</strong> na página dele ou numa nova mensagem, sem que alguém o tenha de adicionar primeiro a um canal. Só um administrador o pode adicionar a uma conversa com outras pessoas, e um membro supervisionado só o vê quando está na sua lista. Quem pode alterar o agente ativa-o ou desativa-o; os ajudantes contratados para uma família têm-no ativo desde o início."
+    },
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado: quem pode usar, quem o pode alterar e o botão Transferir propriedade para a equipa",
     "figureCaption": "Acesso: quem pode usar o agente e quem o pode alterar."
   },

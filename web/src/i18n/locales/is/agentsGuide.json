@@ -303,6 +303,10 @@
       "<strong>Taka eignarhald</strong> — gerir umboðsmann í eigu teymisins aftur að þínum, þannig að aðeins þú og eigendur og stjórnendur fyrirtækisins getið breytt honum."
     ],
     "store": "Til að gefa öðrum teymum afrit skaltu birta hann í <strong>Umboðsmannaversluninni</strong> (<strong>Stjórnun</strong> → <strong>Umboðsmannaverslun</strong>). Birting býr til tilbúið afrit: hver sem setur það upp fær sjálfstæðan umboðsmann, og umboðsmaðurinn þinn og aðgangur hans eru áfram þín.",
+    "memberChat": {
+      "title": "Leyfðu öllum að hefja spjall við hann",
+      "body": "<strong>Meðlimir mega hefja spjall</strong>, undir <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> → <strong>Hver má nota hann</strong> á sameiginlegum umboðsmanni: þegar kveikt er á því finna allir í teyminu umboðsmanninn og geta hafið eigið samtal við hann, með <strong>Opna samtal</strong> á síðunni hans eða í nýjum skilaboðum, án þess að einhver þurfi fyrst að bæta honum við rás. Aðeins stjórnandi getur bætt honum við samtal við annað fólk, og meðlimur undir eftirliti sér hann aðeins ef hann er á listanum hans. Sá sem má breyta umboðsmanninum kveikir og slekkur á þessu; hjálparar sem eru ráðnir fyrir fjölskyldu hafa kveikt á því frá upphafi."
+    },
     "figureAlt": "Flipinn Aðgangur hjá umboðsmanni, opnaður úr Ítarlegt: hver má nota hann, hver má breyta honum og hnappurinn Færa eignarhald til teymis",
     "figureCaption": "Aðgangur: hver má nota umboðsmanninn og hver má breyta honum."
   },
