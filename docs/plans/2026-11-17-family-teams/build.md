@@ -267,6 +267,10 @@ up; an item is removed here when it is closed.
   the case itself is not found to them.
 - A connection alert is a bell row with no push, and a connection that fails
   for one reason and then another shows both rows while it is failing.
+- The admin entry carries the member rules and supervision outcome schemas
+  (3.4 kB) because the schemas index holds them and lazy pages use them;
+  subpath exports, as the capability catalogs have, would take them out
+  (`admin/scripts/check-bundle-budget.mjs`, the note of 2026-11-18).
 
 **The orchestrator's final journey**
 
