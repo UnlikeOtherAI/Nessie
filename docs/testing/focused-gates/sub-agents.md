@@ -16,6 +16,17 @@ Back to [focused gates](../focused-gates.md).
   `@nessie/admin`. Set `NESSIE_SPECIALIST_TEAM_SCREENSHOTS` to a folder
   outside the checkout for screenshots.
 
+- Agent templates — the package shape, the superuser's save, check and
+  publish, the store hire and the ready-made sub-agents reading the published
+  template, the all-or-nothing hire of a team, the ZIP and the MCP template
+  tools — run with `DATABASE_URL=… pnpm exec turbo run test:agent-templates
+  --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. The
+  superuser's screens are in the local-only headless
+  `test:e2e:agent-templates` suite on `@nessie/admin`; set
+  `NESSIE_AGENT_TEMPLATES_SCREENSHOTS` to choose where its screenshots go
+  (by default `~/.nessie/testing/agent-templates`). See
+  [agent templates](../../standards/agent-templates.md#verification).
+
 What each check proves is listed in
 [specialist team delegation](../specialist-team-delegation.md); the chart's
 rendering follows [specialist team diagrams](../specialist-team-diagrams.md).
