@@ -190,8 +190,10 @@ Pinned by `packages/schemas/src/__tests__/google-capabilities.test.ts`,
 each tool on a connection holding every other Google scope),
 `worker/src/run/pa-tools/google-file-tools.test.ts`,
 `worker/src/run/execute/tool-standing-consent.test.ts`,
-`worker/src/run/execute/google-file-approval.test.ts` and the Drive save case in
-`worker/test/db/attachment-evidence.test.ts`.
+`worker/src/run/execute/google-file-approval.test.ts`, the Drive save case in
+`worker/test/db/attachment-evidence.test.ts`, and the supplemental discovery
+case (`worker/test/google-drive-discovery.test.ts`) that keeps the
+`google-drive` group in the tool-group evaluation coverage.
 
 ### Outbound files
 
