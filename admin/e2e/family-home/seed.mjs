@@ -55,7 +55,8 @@ export const assistantOf = async (token) => {
 }
 
 /** Past messages in a conversation's thread, oldest first. */
-const say = (prisma, threadId, lines) => Promise.all(lines.map(([from, content, minutes]) => prisma.message.create({ data: {
+const say = (prisma, threadId, lines) => Promise.all(lines.map(([from, content, minutes]) =>
+  prisma.message.create({ data: {
   threadId, content, createdAt: minutesAgo(minutes),
   role: from.agentId ? 'assistant' : 'user', userId: from.userId ?? null, agentId: from.agentId ?? null,
 } })))
@@ -73,7 +74,8 @@ export const familyLists = async (token) => {
   return {
     familyChatId: main.id,
     projectId: main.projectId,
-    shopping: list.find((board) => !board.isDefault && /shopping/i.test(board.name)) ?? list.find((board) => !board.isDefault),
+    shopping: list.find((board) => !board.isDefault && /shopping/i.test(board.name))
+      ?? list.find((board) => !board.isDefault),
     toDo: list.find((board) => board.isDefault),
   }
 }
@@ -102,7 +104,9 @@ export const seedFamily = async ({ family, prisma }) => {
     dmKey: [scope.organizationId, scope.teamId, tom.id, 'agent', helpers.digit].join(':'),
     organizationId: scope.organizationId, projectId: scope.projectId ?? null, teamId: scope.teamId } })
   await prisma.channelMember.create({ data: { channelId: digitRoom.id, userId: tom.id } })
-  await prisma.agentBinding.create({ data: { agentId: helpers.digit, channelId: digitRoom.id, createdAt: minutesAgo(120) } })
+  await prisma.agentBinding.create({ data: {
+    agentId: helpers.digit, channelId: digitRoom.id, createdAt: minutesAgo(120),
+  } })
   const digitThread = await prisma.thread.create({ data: { channelId: digitRoom.id, title: 'Fractions homework' } })
   await say(prisma, digitThread.id, [
     [{ userId: tom.id }, 'What is 3/4 + 1/8?', 60],
@@ -133,7 +137,8 @@ export const seedFamily = async ({ family, prisma }) => {
     assert.ok(made.status < 300, `${title}: ${made.status}`)
   }
   const today = new Date()
-  const at = (days, hours = 0, minutes = 0) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, hours, minutes)
+  const at = (days, hours = 0, minutes = 0) =>
+    new Date(today.getFullYear(), today.getMonth(), today.getDate() + days, hours, minutes)
   for (const [title, extra] of [
     ['Sign Tom\'s trip form', { assigneeUserId: family.me.user.id, dueDate: at(-1).toISOString() }],
     ['Empty the dishwasher', { dueDate: at(0, 17, 30).toISOString() }],

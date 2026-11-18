@@ -129,7 +129,7 @@ try {
   }
 
   const seeded = await seedFamily({ family, prisma })
-  const { helpers, jo, tom } = seeded
+  const { jo, tom } = seeded
   console.log(`family-home: team ${family.teamId}; Tom ${tom.id}; Jo ${jo.id}`)
 
   // ── A parent's Home with everything on it ──
@@ -170,7 +170,8 @@ try {
     await until(async () => {
       const tasks = (await board())?.tasks ?? []
       const done = seeded.lists.shopping.columns.filter((column) => column.category === 'done').map((column) => column.id)
-      return [done.includes(tasks.find((task) => task.title === bought)?.columnId), tasks.some((task) => task.title === added)]
+      const tickedOff = done.includes(tasks.find((task) => task.title === bought)?.columnId)
+      return [tickedOff, tasks.some((task) => task.title === added)]
     }, [true, true], 'the tick and the new item reach the list')
     await shot(page, `${width}-parent-shopping-ticked`)
     check(`${width} px: ticking "${bought}" keeps it in place, ticked, and "${added}" is added to the Shopping list`)
