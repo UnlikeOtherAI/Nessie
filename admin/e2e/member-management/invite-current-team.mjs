@@ -74,6 +74,7 @@ try {
       for (const [reason, manageBilling, otherTeam] of [
         ['seats', true, false], ['seats', false, false], ['payment', true, false], ['payment', false, false],
         ['payment', true, true], ['payment', false, true],
+        ['setup', true, false], ['setup', false, false], ['setup', true, true], ['setup', false, true],
       ]) {
         const query = (otherTeam ? 'scope=team&otherTeam=1' : 'scope=organization')
           + '&uoaActive=1&fail=' + reason + (manageBilling ? '' : '&billingReadOnly=1')
@@ -84,7 +85,7 @@ try {
         if (otherTeam) await dialog.getByRole('tab', { name: 'Invite by email', exact: true }).click()
         await dialog.locator('#invite-email').fill(email)
         await dialog.getByRole('button', { name: 'Send invitation', exact: true }).click()
-        const title = !manageBilling ? 'This invitation wasn’t sent' : reason === 'payment' ? 'Complete the seat payment' : 'All seats are in use'
+        const title = !manageBilling ? 'This invitation wasn’t sent' : reason === 'setup' ? 'Payment method needed' : reason === 'payment' ? 'Complete the seat payment' : 'All seats are in use'
         const alert = dialog.getByRole('alert').filter({ hasText: title })
         await alert.waitFor()
         assert.equal(await dialog.locator('#invite-email').inputValue(), email)
@@ -101,24 +102,28 @@ try {
         }
       }
       for (const scope of ['organization', 'team']) {
-        for (const manageBilling of [true, false]) {
-          await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}&uoaActive=1&fail=payment`
+        for (const [reason, manageBilling] of [['payment', true], ['payment', false], ['setup', true], ['setup', false]]) {
+          await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}&uoaActive=1&fail=${reason}`
             + (manageBilling ? '' : '&billingReadOnly=1'))
           await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
           await page.getByRole('button', { name: 'Open invitation for pending@example.test' }).click()
           const dialog = page.getByRole('dialog')
           await dialog.getByRole('button', { name: 'Resend', exact: true }).click()
           const alert = dialog.getByRole('alert').filter({ hasText:
-            manageBilling ? 'Complete the seat payment' : 'This invitation wasn’t sent' })
+            !manageBilling ? 'This invitation wasn’t sent' : reason === 'setup' ? 'Payment method needed' : 'Complete the seat payment' })
           await alert.waitFor()
           assert.equal(await dialog.getByText('pending@example.test', { exact: true }).count(), 1)
           assert.equal(await page.locator('.card-viewport [role="status"]').count(), 0)
           const review = alert.getByRole('button', { name: 'Open Credits and billing' })
           if (manageBilling) {
             await settled(page)
-            await page.screenshot({ path: resolve(output, `${width}-${scope}-resend-payment.png`) })
+            await page.screenshot({ path: resolve(output, `${width}-${scope}-resend-${reason}.png`) })
             await review.click()
             await page.waitForURL('**/admin/billing')
+            await page.goBack()
+            await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
+            await page.getByRole('button', { name: 'Open invitation for pending@example.test' }).click()
+            await page.getByRole('dialog').getByRole('button', { name: 'Resend', exact: true }).waitFor()
           } else {
             assert.equal(await review.count(), 0)
             assert.doesNotMatch(await alert.innerText(), /card|payment|invoice|declined|expired/i)

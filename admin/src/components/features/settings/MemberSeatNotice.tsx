@@ -9,6 +9,7 @@ import { BillingSupportLink } from '../billing/BillingSupportLink'
 export const isSeatBillingError = (error: unknown): error is ApiClientError =>
   error instanceof ApiClientError && (
     (error.status === 409 && error.code === 'SEAT_CAPACITY_EXCEEDED')
+    || (error.status === 402 && error.code === 'BILLING_SETUP_REQUIRED')
     || ([402, 409].includes(error.status) && error.code === 'SEAT_PAYMENT_REQUIRED'))
 
 export const MemberSeatNotice = ({ error, onClose }: {
@@ -20,12 +21,16 @@ export const MemberSeatNotice = ({ error, onClose }: {
   // Both rosters are inside the selected organisation; its billing authority covers every team.
   const financialDetails = capability.isSuccess && capability.data.canManageBilling === true
   const canManage = financialDetails && !isAppStoreApp()
+  const title = error.code === 'BILLING_SETUP_REQUIRED' ? 'members.invite.setupRequired'
+    : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRequired' : 'members.invite.seatsFull'
+  const recovery = error.code === 'BILLING_SETUP_REQUIRED' ? 'members.invite.setupRecovery'
+    : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRecovery' : 'members.invite.seatRecovery'
   return <Notice tone="warning" role="alert">
     <div className="grid gap-2">
-      <strong>{!financialDetails ? t('members.invite.accessProblem') : error.code === 'SEAT_PAYMENT_REQUIRED' ? t('members.invite.paymentRequired') : t('members.invite.seatsFull')}</strong>
+      <strong>{!financialDetails ? t('members.invite.accessProblem') : t(title)}</strong>
       {!capability.isPending && <p>{!financialDetails ? t('members.invite.contactAdministrator')
         : isAppStoreApp() ? t('members.invite.supportRecovery')
-          : error.code === 'SEAT_PAYMENT_REQUIRED' ? t('members.invite.paymentRecovery') : t('members.invite.seatRecovery')}</p>}
+          : t(recovery)}</p>}
       {canManage ? <button className="admin-button admin-button-primary justify-self-start" type="button"
         onClick={() => { onClose(); openRoute('/admin/billing') }}>
         {t('members.invite.reviewBilling')}
