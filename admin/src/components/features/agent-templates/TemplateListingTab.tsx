@@ -9,6 +9,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSaveAgentTemplate } from '../../../facades/agent-templates/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
@@ -103,7 +104,9 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
             </fieldset>
           </>
         ) : null}
-        {save.isError ? <TemplateProblems error={save.error} fallback={t('templates.saveFailed')} /> : null}
+        {save.isError ? (
+          <TemplateProblems error={save.error} message={formErrorMessage(save.error, t('templates.saveFailed'))} />
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
             {save.isPending ? t('templates.saving') : t('templates.save')}

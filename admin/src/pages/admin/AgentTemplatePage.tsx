@@ -33,6 +33,7 @@ import {
   usePublishAgentTemplate,
   useWithdrawAgentTemplate,
 } from '../../facades/agent-templates/hooks'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
@@ -174,7 +175,10 @@ export const AgentTemplatePage = () => {
           </span>
         </Notice>
       ) : null}
-      {mutationError ? <TemplateProblems error={mutationError} fallback={t('templates.actionFailed')} /> : null}
+      {mutationError ? (
+        <TemplateProblems error={mutationError}
+          message={formErrorMessage(mutationError, t('templates.actionFailed'))} />
+      ) : null}
 
       <TabBar
         ariaLabel={t('templates.tabs.label')}

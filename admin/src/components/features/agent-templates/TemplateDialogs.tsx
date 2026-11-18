@@ -20,12 +20,15 @@ import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { agentTemplatePath, slugFromName } from './agent-template-view'
 
-/** What a refused package or save said was wrong, one reason per line; else the one sentence the server sent. */
-export const TemplateProblems = ({ error, fallback, heading }: {
+/**
+ * What a refused package or save said was wrong, one reason per line; else
+ * `message`, which the caller reads from its own failed call.
+ */
+export const TemplateProblems = ({ error, heading, message }: {
   error: unknown
-  fallback: string
   /** Said above the reasons, when the list alone would not say what was refused. */
   heading?: string
+  message: string
 }) => {
   const problems = agentTemplateProblems(error)
   return (
@@ -37,7 +40,7 @@ export const TemplateProblems = ({ error, fallback, heading }: {
             {problems.map((problem) => <li key={problem}>{problem}</li>)}
           </ul>
         </>
-      ) : formErrorMessage(error, fallback)}
+      ) : message}
     </Notice>
   )
 }
@@ -89,8 +92,8 @@ export const UploadPackageDialog = ({ onClose, replacing }: {
             ref={input} type="file" />
         </FormField>
         {upload.isError ? (
-          <TemplateProblems error={upload.error} fallback={t('templates.uploadDialog.failed')}
-            heading={t('templates.uploadDialog.refusedTitle')} />
+          <TemplateProblems error={upload.error} heading={t('templates.uploadDialog.refusedTitle')}
+            message={formErrorMessage(upload.error, t('templates.uploadDialog.failed'))} />
         ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button className="admin-button admin-button-secondary" disabled={upload.isPending} onClick={onClose}
@@ -182,7 +185,9 @@ export const NewTemplateDialog = ({ onClose, takenKeys }: { onClose: () => void;
           <Textarea maxLength={20_000} onChange={(event) => setInstructions(event.target.value)} rows={6}
             value={instructions} />
         </FormField>
-        {save.isError ? <TemplateProblems error={save.error} fallback={t('templates.saveFailed')} /> : null}
+        {save.isError ? (
+          <TemplateProblems error={save.error} message={formErrorMessage(save.error, t('templates.saveFailed'))} />
+        ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button className="admin-button admin-button-secondary" disabled={save.isPending} onClick={onClose}
             type="button">{t('templates.cancel')}</button>
