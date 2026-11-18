@@ -79,7 +79,8 @@
       "Un equip té un sol Director de vendes. Un cop contractat, la targeta diu <strong>En aquest equip</strong> i l'obre. Si un altre agent de l'equip ja té el seu nom, canvia el nom d'aquell agent i torna a contractar.",
       "Contractar no activa cap eina protegida. La recerca, els registres de clients, un navegador i la resta els concedeixen les persones que sempre els concedeixen.",
       "Llegeix el seu mètode de vendes a l'inici de cada tasca. Si el mètode es retira, no pot començar cap tasca fins que es torni a publicar.",
-      "Un agent que ofereix Nessie pot venir amb subagents propis. La seva targeta diu quants en té, i en contractar-lo es creen tots, ja connectats amb ell. Els trobaràs a la pestanya <strong>Subagents</strong> de l'agent."
+      "Un agent que ofereix Nessie pot venir amb subagents propis. La seva targeta diu quants en té, i en contractar-lo es creen tots, ja connectats amb ell. Els trobaràs a la pestanya <strong>Subagents</strong> de l'agent.",
+      "Un agent pot venir amb notes per començar. Quan passa, la teva conversa amb ell s’obre tan bon punt el contractes, i l’agent les repassa amb tu: què connectar i quines programacions configurar. Només configura una programació quan hi estiguis d’acord. Les dues notes es conserven als seus documents com a <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Transfereix la propietat a l'equip</strong> — qualsevol persona que pugui arribar a l'agent a través d'un canal pot editar després les seves instruccions, model, eines i límits. Apareix com a <strong>Propietat de l'equip</strong>.",
       "<strong>Pren la propietat</strong> — torna a fer teu un agent de propietat de l'equip, de manera que només tu i els propietaris i administradors de l'organització el pugueu editar."
     ],
-    "store": "Per donar a altres equips una còpia, publica'l a l'<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicar-lo crea una còpia preparada: qui l'instal·li obté un agent independent propi, i el teu agent i el seu accés continuen sent teus.",
+    "store": "Per donar a altres equips una còpia, publica'l a l'<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicar-lo crea una còpia preparada: qui l'instal·li obté un agent independent propi, i el teu agent i el seu accés continuen sent teus. Per guardar un agent com a fitxer, obre <strong>Avançat</strong> a la seva pàgina i tria <strong>Descarrega com a paquet</strong>. El fitxer conté l’agent i els seus subagents, amb les instruccions, la configuració, les eines, els documents, les llistes de comprovació, les habilitats i les imatges, però no inclou res del que l’agent i els seus subagents han recopilat mentre treballaven: cap conversa, cap memòria, cap registre, cap inici de sessió ni cap clau.",
     "figureAlt": "L’Accés d’un agent, obert des d’Avançat: qui el pot fer servir, qui el pot canviar i el botó Transfereix la propietat a l’equip",
     "figureCaption": "Accés: qui pot fer servir l’agent i qui el pot canviar."
   },

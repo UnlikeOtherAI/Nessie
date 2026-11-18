@@ -79,7 +79,8 @@
       "Tím má jedného obchodného riaditeľa. Po najatí karta hovorí <strong>V tomto tíme</strong> a otvorí ho. Ak už iný agent v tíme nesie jeho meno, premenujte ho a najmite znova.",
       "Najatie nezapne žiadny chránený nástroj. Výskum, záznamy klientov, prehliadač a ďalšie udeľujú tí, ktorí ich udeľujú vždy.",
       "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní.",
-      "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta."
+      "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta.",
+      "Agent môže prísť s poznámkami na začiatok. Keď ich má, vaša konverzácia s ním sa otvorí hneď po jeho najatí a prejde s vami cez ne: čo pripojiť a aké plány nastaviť. Plán nastaví, až keď súhlasíte. Obe poznámky zostanú v jeho dokumentoch ako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Preniesť vlastníctvo na tím</strong> — ktokoľvek, kto sa k agentovi dostane cez kanál, potom môže upravovať jeho pokyny, model, nástroje a limity. Zobrazuje sa ako <strong>Vo vlastníctve tímu</strong>.",
       "<strong>Prevziať vlastníctvo</strong> — vráti agenta vo vlastníctve tímu späť vám, takže ho môžete upravovať iba vy a vlastníci a správcovia organizácie."
     ],
-    "store": "Ak chcete kópiu dať iným tímom, publikujte ju v <strong>Obchode s agentmi</strong> (<strong>Admin</strong> → <strong>Obchod s agentmi</strong>). Publikovanie vytvorí pripravenú kópiu: kto ju nainštaluje, dostane vlastného nezávislého agenta, a váš agent aj jeho prístup zostávajú vaše.",
+    "store": "Ak chcete kópiu dať iným tímom, publikujte ju v <strong>Obchode s agentmi</strong> (<strong>Admin</strong> → <strong>Obchod s agentmi</strong>). Publikovanie vytvorí pripravenú kópiu: kto ju nainštaluje, dostane vlastného nezávislého agenta, a váš agent aj jeho prístup zostávajú vaše. Ak chcete agenta uložiť ako súbor, na jeho stránke otvorte <strong>Rozšírené</strong> a vyberte <strong>Stiahnuť ako balík</strong>. Súbor obsahuje agenta a jeho podagentov s pokynmi, nastaveniami, nástrojmi, dokumentmi, zoznamami úloh, zručnosťami a obrázkami, ale nie nič, čo agent a jeho podagenti zhromaždili počas práce: žiadne konverzácie, spomienky, záznamy, prihlásenia ani kľúče.",
     "figureAlt": "Prístup agenta otvorený z Rozšírené: kto ho môže používať, kto ho môže meniť a tlačidlo Preniesť vlastníctvo na tím",
     "figureCaption": "Prístup: kto môže agenta používať a kto ho môže meniť."
   },

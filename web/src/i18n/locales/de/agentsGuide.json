@@ -79,7 +79,8 @@
       "Ein Team hat einen Vertriebsleiter. Ist er eingestellt, steht auf der Karte <strong>In diesem Team</strong>, und sie öffnet ihn. Hat schon ein anderer Agent im Team seinen Namen, benennen Sie diesen Agenten um und stellen Sie erneut ein.",
       "Das Einstellen schaltet kein geschütztes Werkzeug ein. Recherche, Kundendatensätze, ein Browser und alles Übrige werden von den Personen freigegeben, die das immer tun.",
       "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist.",
-      "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten."
+      "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten.",
+      "Ein Agent kann mit Hinweisen für den Einstieg kommen. Ist das der Fall, öffnet sich Ihre Unterhaltung mit ihm, sobald Sie ihn einstellen, und er geht die Hinweise mit Ihnen durch: was verbunden werden soll und welche Zeitpläne eingerichtet werden. Einen Zeitplan richtet er erst ein, wenn Sie zustimmen. Beide Hinweise bleiben in seinen Dokumenten als <strong>INSTALL.md</strong> und <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Eigentümerschaft an das Team übertragen</strong> – alle, die den Agenten über einen Kanal erreichen können, dürfen dann seine Anweisungen, sein Modell, seine Werkzeuge und Grenzen bearbeiten. Er wird als <strong>Team-Eigentum</strong> angezeigt.",
       "<strong>Eigentümerschaft übernehmen</strong> – macht einen Team-Agenten wieder zu Ihrem, sodass nur Sie sowie Organisationsinhaber und Administratoren ihn bearbeiten können."
     ],
-    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie installiert, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben.",
+    "store": "Um anderen Teams eine Kopie zu geben, veröffentlichen Sie ihn im <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Veröffentlichen erstellt eine vorbereitete Kopie: Wer sie installiert, erhält einen eigenen, unabhängigen Agenten, während Ihr Agent und sein Zugriff bei Ihnen bleiben. Um einen Agenten als Datei aufzubewahren, öffnen Sie auf seiner Seite <strong>Erweitert</strong> und wählen Sie <strong>Als Paket herunterladen</strong>. Die Datei enthält den Agenten und seine Unteragenten mit ihren Anweisungen, Einstellungen, Werkzeugen, Dokumenten, Checklisten, Skills und Bildern. Nicht enthalten ist alles, was der Agent und seine Unteragenten bei der Arbeit gesammelt haben: keine Unterhaltung, keine Erinnerung, keine Datensätze, keine Anmeldung und kein Schlüssel.",
     "figureAlt": "Der Zugriff eines Agenten, geöffnet über Erweitert: wer ihn verwenden darf, wer ihn ändern darf und die Schaltfläche Eigentum an das Team übertragen",
     "figureCaption": "Zugriff: wer den Agenten verwenden und wer ihn ändern darf."
   },

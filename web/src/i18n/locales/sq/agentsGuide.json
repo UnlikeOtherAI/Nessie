@@ -79,7 +79,8 @@
       "Një ekip ka një Drejtor shitjesh. Kur të punësohet, karta thotë <strong>In this team</strong> dhe e hap. Nëse një agjent tjetër i ekipit e ka tashmë emrin e tij, riemërtoni atë agjent dhe punësoni përsëri.",
       "Punësimi nuk ndez asnjë mjet të mbrojtur. Kërkimin, regjistrimet e klientëve, një shfletues dhe pjesën tjetër i japin ata që i japin gjithmonë.",
       "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri.",
-      "Një agjent që ofron Nessie mund të vijë me nën-agjentë të vetët. Karta e tij tregon sa janë, dhe punësimi i tij i krijon të gjithë, të lidhur tashmë me të. I gjeni te skeda <strong>Nën-agjentët</strong> e agjentit."
+      "Një agjent që ofron Nessie mund të vijë me nën-agjentë të vetët. Karta e tij tregon sa janë, dhe punësimi i tij i krijon të gjithë, të lidhur tashmë me të. I gjeni te skeda <strong>Nën-agjentët</strong> e agjentit.",
+      "Një agjent mund të vijë me shënime për fillimin. Kur i ka, biseda juaj me të hapet sapo ta punësoni dhe ai kalon me ju nëpër to: çfarë të lidhni dhe cilët orare të vendosni. Ai vendos një orar vetëm pasi të pajtoheni. Të dyja shënimet mbeten në dokumentet e tij si <strong>INSTALL.md</strong> dhe <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Transfero pronësinë te ekipi</strong> — të gjithë ata që arrijnë agjentin përmes një kanali mund të redaktojnë atëherë udhëzimet, modelin, mjetet dhe kufijtë e tij. Shfaqet si <strong>I zotëruar nga ekipi</strong>.",
       "<strong>Merr pronësinë</strong> — e kthen një agjent të zotëruar nga ekipi në tuajin, që vetëm ju dhe pronarët dhe administratorët e organizatës ta redaktoni."
     ],
-    "store": "Për t’i dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e instalon merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat.",
+    "store": "Për t’i dhënë ekipeve të tjera një kopje, publikojeni te <strong>Dyqani i agjentëve</strong> (<strong>Admin</strong> → <strong>Dyqani i agjentëve</strong>). Publikimi krijon një kopje të përgatitur: kushdo që e instalon merr një agjent të pavarur të vetin, dhe agjenti juaj dhe qasja e tij mbeten tuajat. Për ta ruajtur një agjent si skedar, hapni <strong>Të avancuara</strong> te faqja e tij dhe zgjidhni <strong>Shkarko si paketë</strong>. Skedari përmban agjentin dhe nën-agjentët e tij, me udhëzimet, cilësimet, veglat, dokumentet, listat e kontrollit, aftësitë dhe imazhet, por jo asgjë që agjenti dhe nën-agjentët e tij kanë mbledhur gjatë punës: as biseda, kujtesë, regjistrime, hyrje apo çelësa.",
     "figureAlt": "Qasja e agjentit, e hapur nga Të avancuara: kush mund ta përdorë, kush mund ta ndryshojë dhe butoni Transfero pronësinë te ekipi",
     "figureCaption": "Qasja: kush mund ta përdorë agjentin dhe kush mund ta ndryshojë."
   },

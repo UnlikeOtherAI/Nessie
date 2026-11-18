@@ -106,7 +106,24 @@ try {
   await page.getByTestId('agent-template-page').getByText('Not offered yet', { exact: true }).waitFor()
   await page.getByText('The safety check passed. Publish when you are ready.').waitFor()
   assert.match(page.url(), /index\.html/u)
+  // What the upload did besides replacing the working copy is said once, here.
+  const report = page.getByTestId('template-import-report')
+  await report.getByText('Proposal method', { exact: false }).waitFor()
+  await report.getByText('A picture was kept for 1 agent.').waitFor()
   await shot(page, 'uploaded-check-1280')
+
+  // The two notes a hire starts from: what to connect, and what the lead goes through first.
+  await openTab(page, 'After it is added')
+  const notes = page.getByTestId('template-notes')
+  assert.match(await notes.getByTestId('template-note-install').inputValue(), /Connect \*\*HubSpot\*\*/u)
+  assert.equal(await notes.getByTestId('template-notes-save').isDisabled(), true, 'nothing to save yet')
+  await notes.getByTestId('template-note-after-import').fill('Ask which day the weekly review should run.')
+  await page.waitForTimeout(500)
+  await shot(page, 'after-added-1280')
+  await notes.getByTestId('template-notes-save').click()
+  await page.getByTestId('template-next-step').getByText('These changes have not had their safety check.').waitFor()
+  assert.equal((await calls(page)).filter((call) => call.method === 'PUT').at(-1).body.package.afterImport,
+    'Ask which day the weekly review should run.')
 
   // Its team: the chart and every agent, lead first.
   await openTab(page, 'Team')
@@ -116,6 +133,22 @@ try {
   await team.getByText('Lead', { exact: true }).waitFor()
   await page.waitForTimeout(600)
   await shot(page, 'team-1280')
+
+  // What an agent comes with beyond what the form edits: read here, changed where it came from.
+  await page.getByRole('button', { name: 'Open: Pricing checker' }).click()
+  const extras = page.getByTestId('template-agent-extras')
+  await extras.getByTestId('template-agent-documents').getByText('Documents (1)').click()
+  await extras.getByTestId('template-agent-documents').getByText('Knowledge/Price list.md').waitFor()
+  await extras.getByTestId('template-agent-checklists').getByText('Checklists (1)').click()
+  await extras.getByTestId('template-agent-checklists').getByText('Price check').waitFor()
+  await extras.getByTestId('template-agent-exact-tools').getByText('Tools as they were switched').click()
+  await extras.getByText('web_search').waitFor()
+  assert.equal(await page.getByTestId('template-agent-tools').count(), 0,
+    'tools that came switched one by one are not replaced by categories')
+  await extras.scrollIntoViewIfNeeded()
+  await shot(page, 'agent-extras-1280')
+  await page.getByTestId('template-agent-form').getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.getByTestId('template-team').locator('.team-diagram-svg svg').waitFor()
 
   // One agent's own page: change its job, and the template has a change to publish.
   await page.getByRole('button', { name: 'Open: Proposal writer' }).click()
@@ -183,6 +216,22 @@ try {
     'a refused file is not sent again')
   await shot(refused, 'upload-refused-1280')
   await refused.close()
+
+  // An agent's own page: what a download would hold and what stays behind, then the file.
+  const exporting = await open(DESKTOP, '/fixture/agent-package')
+  await exporting.getByTestId('agent-package-open').click()
+  const packageDialog = exporting.getByTestId('agent-package-dialog')
+  await packageDialog.getByTestId('agent-package-agents').getByText('Sales lead', { exact: true }).waitFor()
+  await packageDialog.getByText('3 documents · 1 checklist · 2 schedules and triggers · picture').waitFor()
+  await packageDialog.getByTestId('agent-package-skills').getByText('Skill files: Sales method').waitFor()
+  const leftOut = packageDialog.getByTestId('agent-package-left-out')
+  await leftOut.getByText('“Customer list” stays behind', { exact: false }).waitFor()
+  await leftOut.getByText('A sub-agent you cannot change stays behind.').waitFor()
+  await shot(exporting, 'agent-package-dialog-1280')
+  await packageDialog.getByTestId('agent-package-download').click()
+  await packageDialog.waitFor({ state: 'detached' })
+  assert.ok((await calls(exporting)).some((call) => /^\/api\/agents\/[^/]+\/package$/u.test(call.path)))
+  await exporting.close()
 
   // Somebody who is not a platform superuser is told so, and nothing is read.
   const stranger = await open(DESKTOP, LIST, { superAdmin: '0' })

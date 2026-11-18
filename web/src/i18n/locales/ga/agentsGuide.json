@@ -79,7 +79,8 @@
       "Tá Stiúrthóir Díolacháin amháin ag foireann. Nuair a fhostaítear é, deir an cárta <strong>In this team</strong> agus osclaíonn sé é. Má tá a ainm ar ghníomhaire eile san fhoireann cheana, athainmnigh an gníomhaire sin agus fostaigh arís.",
       "Ní chuireann fostú aon uirlis chosanta air. Tugann na daoine a thugann i gcónaí iad taighde, taifid chliant, brabhsálaí agus an chuid eile.",
       "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é.",
-      "Is féidir le gníomhaire a chuireann Nessie ar fáil teacht lena fho-ghníomhairí féin. Insíonn a chárta cé mhéad atá ann, agus cruthaíonn a fhostú iad uile, ceangailte leis cheana. Gheobhaidh tú iad ar chluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire."
+      "Is féidir le gníomhaire a chuireann Nessie ar fáil teacht lena fho-ghníomhairí féin. Insíonn a chárta cé mhéad atá ann, agus cruthaíonn a fhostú iad uile, ceangailte leis cheana. Gheobhaidh tú iad ar chluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire.",
+      "Is féidir go dtiocfadh gníomhaire le nótaí chun tosú. Nuair a bhíonn siad ann, osclaítear do chomhrá leis chomh luath agus a fhostaíonn tú é, agus rachaidh an gníomhaire tríd na nótaí leat: cad is gá a nascadh, agus cé na sceidil atá le socrú. Ní shocraíonn an gníomhaire sceideal ach tar éis duit aontú leis. Fanann an dá nóta ina ndoiciméid mar <strong>INSTALL.md</strong> agus <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Aistrigh úinéireacht chuig an bhfoireann</strong> — is féidir le gach duine a bhfuil rochtain acu ar an ngníomhaire trí chainéal a cuid treoracha, samhail, uirlisí agus teorainneacha a chur in eagar. Taispeántar mar <strong>Le húinéireacht na foirne</strong> é.",
       "<strong>Glac úinéireacht</strong> — déanann sé gníomhaire le húinéireacht na foirne arís leatsa, ionas nach féidir ach leatsa agus le húinéirí agus riarthóirí na heagraíochta é a chur in eagar."
     ],
-    "store": "Chun cóip a thabhairt do fhoireann eile, foilsigh é i <strong>Stór Gníomhairí</strong> (<strong>Admin</strong> → <strong>Stór Gníomhairí</strong>). Cruthaíonn foilsiú cóip ullmhaithe: faigheann an duine a shuiteálann é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa.",
+    "store": "Chun cóip a thabhairt do fhoireann eile, foilsigh é i <strong>Stór Gníomhairí</strong> (<strong>Admin</strong> → <strong>Stór Gníomhairí</strong>). Cruthaíonn foilsiú cóip ullmhaithe: faigheann an duine a shuiteálann é gníomhaire neamhspleách dá chuid féin, agus fanann do ghníomhaire agus a rochtain leatsa. Chun gníomhaire a choinneáil mar chomhad, oscail <strong>Ardchéimnithe</strong> ar a leathanach agus roghnaigh <strong>Íosluchtaigh mar phacáiste</strong>. Cuimsíonn an comhad an gníomhaire agus a fho-ghníomhairí, lena dtreoracha, a socruithe, a n-uirlisí, a ndoiciméid, a liostaí le déanamh, a scileanna agus a bpictiúir, ach ní chuimsíonn sé aon rud a bhailigh an gníomhaire agus a fho-ghníomhairí agus iad ag obair: aon chomhrá, cuimhne, taifead, logáil isteach nó eochair.",
     "figureAlt": "Rochtain gníomhaire, oscailte ó Ardchéimnithe: cé a fhéadfaidh é a úsáid, cé a fhéadfaidh athrú a dhéanamh air, agus an cnaipe Aistrigh úinéireacht chuig an bhfoireann",
     "figureCaption": "Rochtain: cé a fhéadfaidh an gníomhaire a úsáid agus cé a fhéadfaidh athrú a dhéanamh air."
   },

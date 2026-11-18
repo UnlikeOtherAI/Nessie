@@ -79,7 +79,8 @@
       "Meeskonnal on üks Müügidirektor. Pärast palkamist ütleb kaart <strong>Selles meeskonnas</strong> ja avab ta. Kui mõnel teisel meeskonna agendil on juba see nimi, nimeta too agent ümber ja palka uuesti.",
       "Palkamine ei lülita sisse ühtegi kaitstud tööriista. Uuringud, kliendikirjed, brauseri ja muu annavad need, kes seda alati annavad.",
       "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud.",
-      "Nessie pakutav agent võib tulla oma alamagentidega. Tema kaart ütleb, mitu neid on, ja palkamisel luuakse nad kõik, juba temaga ühendatud. Leiad nad agendi vahekaardilt <strong>Alamagendid</strong>."
+      "Nessie pakutav agent võib tulla oma alamagentidega. Tema kaart ütleb, mitu neid on, ja palkamisel luuakse nad kõik, juba temaga ühendatud. Leiad nad agendi vahekaardilt <strong>Alamagendid</strong>.",
+      "Agent võib tulla kaasa alustamisjuhistega. Kui nii on, avaneb sinu vestlus agendiga kohe, kui sa ta palkad, ja agent käib juhistest koos sinuga läbi: mida ühendada ja milliseid ajastusi seadistada. Ajastuse seadistab ta alles pärast sinu nõusolekut. Mõlemad juhised jäävad tema dokumentidesse nimedega <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Anna omandiõigus meeskonnale</strong> — kõik, kes pääsevad agendini kanali kaudu, saavad siis muuta tema juhiseid, mudelit, tööriistu ja piiranguid. Näidatakse kui <strong>Meeskonna omanduses</strong>.",
       "<strong>Võta omandiõigus</strong> — teeb meeskonna omanduses oleva agendi jälle sinu omaks, nii et seda saavad muuta ainult sina ning organisatsiooni omanikud ja administraatorid."
     ],
-    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks.",
+    "store": "Teistele meeskondadele koopia andmiseks avalda see <strong>Agentide poes</strong> (<strong>Admin</strong> → <strong>Agentide pood</strong>). Avaldamine loob ettevalmistatud koopia: keegi, kes selle paigaldab, saab oma sõltumatu agendi, ning sinu agent ja tema ligipääs jäävad sinu omaks. Agendi faili salvestamiseks ava tema lehel <strong>Täpsemalt</strong> ja vali <strong>Laadi alla paketina</strong>. Fail sisaldab agenti ja tema alamagente koos juhiste, seadete, tööriistade, dokumentide, kontrollnimekirjade, oskuste ja piltidega, kuid mitte seda, mida agent ja tema alamagendid töö käigus kogusid: ei vestlusi, mälestusi, kirjeid, sisselogimisandmeid ega võtmeid.",
     "figureAlt": "Agendi Ligipääs, mis avatakse vahekaardilt Täpsemalt: kes seda kasutada võib, kes seda muuta võib ja nupp Anna omandiõigus meeskonnale",
     "figureCaption": "Ligipääs: kes agenti kasutada võib ja kes seda muuta võib."
   },

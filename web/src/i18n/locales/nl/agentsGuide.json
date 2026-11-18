@@ -79,7 +79,8 @@
       "Een team heeft één Verkoopdirecteur. Zodra hij is ingehuurd, staat op de kaart <strong>In dit team</strong> en opent de kaart hem. Heeft een andere agent in het team al zijn naam, geef die agent dan een andere naam en huur opnieuw in.",
       "Inhuren zet geen beschermde tool aan. Onderzoek, klantrecords, een browser en de rest worden toegekend door de mensen die dat altijd doen.",
       "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
-      "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent."
+      "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent.",
+      "Een agent kan met startnotities komen. Dan opent je gesprek met hem zodra je hem inhuurt, en loopt hij ze met je door: wat je moet koppelen en welke planningen je moet instellen. Hij zet pas een planning op als je hebt ingestemd. Beide notities blijven in zijn documenten als <strong>INSTALL.md</strong> en <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Eigenaarschap overdragen aan team</strong> — iedereen die de agent via een kanaal kan bereiken, kan dan zijn instructies, model, tools en limieten bewerken. Het staat als <strong>Van het team</strong>.",
       "<strong>Eigenaarschap overnemen</strong> — maakt een door het team beheerde agent weer van jou, zodat alleen jij en eigenaars en beheerders van de organisatie hem kunnen bewerken."
     ],
-    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem installeert, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou.",
+    "store": "Om andere teams een kopie te geven, publiceer je hem in de <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publiceren maakt een voorbereide kopie: wie hem installeert, krijgt een eigen onafhankelijke agent, en jouw agent en zijn toegang blijven van jou. Om een agent als bestand te bewaren, open je op zijn pagina <strong>Geavanceerd</strong> en kies je <strong>Downloaden als pakket</strong>. Het bestand bevat de agent en zijn subagents met hun instructies, instellingen, tools, documenten, checklists, vaardigheden en afbeeldingen, maar niets van wat de agent en zijn subagents tijdens het werk hebben verzameld: geen gesprek, geen herinneringen, geen records, geen login en geen sleutel.",
     "figureAlt": "Toegang van de agent, geopend vanuit Geavanceerd: wie hem mag gebruiken, wie hem mag wijzigen en de knop Eigenaarschap overdragen aan team",
     "figureCaption": "Toegang: wie de agent mag gebruiken en wie hem mag wijzigen."
   },
