@@ -1,4 +1,4 @@
-import type { NessieRecruitKey, NessieRecruitOfferedTo, ToolCategoryId } from '@nessie/schemas'
+import type { NessieRecruitAccess, NessieRecruitKey, NessieRecruitOfferedTo, ToolCategoryId } from '@nessie/schemas'
 
 import type { NessieRecruit } from '../types.js'
 import * as atom from './atom-instructions.js'
@@ -14,8 +14,9 @@ import * as tick from './tick-instructions.js'
  * The helpers a family can add (docs/plans/2026-11-17-family-teams/overview.md,
  * "The helpers"). Each is an ordinary recruit offered in the family interface.
  * Its texts are the exported strings of its instruction file, used as written,
- * and its method is one always-read platform skill with no page skills, so it
- * has no setup rows beyond that skill's.
+ * and its method is one always-read platform skill with no page skills. Its
+ * setup rows are the access its job needs (`access`), granted by the person
+ * who adds it when they may, and the skill's.
  *
  * The instruction files say who a helper is for in a family's words
  * (`children`, `grownUps`); the store's universal words are the members a team
@@ -29,6 +30,7 @@ const OFFERED_TO = { children: 'supervised', grownUps: 'adults' } as const satis
 const TUTOR_TOOLS = ['conversation', 'files'] as const satisfies readonly ToolCategoryId[]
 
 const familyRecruit = (input: {
+  access?: readonly NessieRecruitAccess[]
   audience: 'family'
   for: keyof typeof OFFERED_TO
   instructions: string
@@ -40,6 +42,7 @@ const familyRecruit = (input: {
   skillSlug: string
   toolCategories: readonly ToolCategoryId[]
 }): NessieRecruit => ({
+  access: input.access ?? [],
   instructions: input.instructions,
   interface: input.audience,
   key: input.key,
@@ -80,23 +83,28 @@ export const FAMILY_RECRUITS: readonly NessieRecruit[] = [
     minimumAge: coach.COACH_MINIMUM_AGE, name: coach.COACH_NAME, personality: coach.COACH_PERSONALITY,
     role: coach.COACH_ROLE, skillSlug: coach.COACH_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
   }),
-  // Keeps the family's lists (boards), reads photos of the fridge, and fills a basket in the browser.
-  // The browser is an explicit grant a parent makes; board tools reach it once a shared agent may hold them.
+  // Keeps the family's lists (boards) and its Meals note, reads photos of the fridge, reads the
+  // family's week to plan around it, and fills a basket in the browser for a parent to approve.
   familyRecruit({
+    access: ['lists', 'calendar_read', 'browser'],
     audience: basil.BASIL_AUDIENCE, for: basil.BASIL_FOR, instructions: basil.BASIL_INSTRUCTIONS, key: 'basil',
     name: basil.BASIL_NAME, personality: basil.BASIL_PERSONALITY, role: basil.BASIL_ROLE,
-    skillSlug: basil.BASIL_SKILL_SLUG, toolCategories: ['conversation', 'files', 'projects', 'web', 'browser'],
+    skillSlug: basil.BASIL_SKILL_SLUG,
+    toolCategories: ['conversation', 'files', 'knowledge', 'projects', 'web', 'browser'],
   }),
-  // Reads and writes the family's calendars (explicit grants a parent makes), finds people, and reminds them.
+  // Reads the family's week and changes an entry when its owner asks, keeps dated things on the
+  // family's lists and its Family week note, finds people, and reminds them.
   familyRecruit({
+    access: ['calendar_read', 'calendar_write', 'lists'],
     audience: tick.TICK_AUDIENCE, for: tick.TICK_FOR, instructions: tick.TICK_INSTRUCTIONS, key: 'tick',
     name: tick.TICK_NAME, personality: tick.TICK_PERSONALITY, role: tick.TICK_ROLE,
     skillSlug: tick.TICK_SKILL_SLUG,
-    toolCategories: ['conversation', 'files', 'email-calendar', 'scheduling', 'team'],
+    toolCategories: ['conversation', 'files', 'knowledge', 'email-calendar', 'scheduling', 'team'],
   }),
-  // Works with the family's notes and documents, asks for what is kept in the safe through the
-  // browser's secret requests (explicit grants), and chases deadlines.
+  // Works with the family's notes and documents, reads the asking parent's own email for what is
+  // due, signs in through the browser's secret requests, and chases deadlines.
   familyRecruit({
+    access: ['browser', 'email_read'],
     audience: clip.CLIP_AUDIENCE, for: clip.CLIP_FOR, instructions: clip.CLIP_INSTRUCTIONS, key: 'clip',
     name: clip.CLIP_NAME, personality: clip.CLIP_PERSONALITY, role: clip.CLIP_ROLE,
     skillSlug: clip.CLIP_SKILL_SLUG,

@@ -62,11 +62,31 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/knowledge/PageAutosaveEditor.tsx':
+    'Saving moved to usePageAutosave, which catches a refused save and shows it on the editor. What remains here is '
+    + 'Publish, which has always relied on the app-wide MutationCache.onError toast, as the reader\'s Publish does.',
+  'family/notes/FamilyNotesPage.tsx':
+    'New note hands its create to NewNoteDialog, which awaits it, catches the rejection and shows "could not" in the '
+    + 'dialog.',
   'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
     'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
+  'components/features/person-settings/FormOfAddressField.tsx':
+    'Save renders save.isError as an inline alert under the field (labels.saveFailed), on Settings › Profile and Me.',
+  'components/features/person-settings/PersonColourChoice.tsx':
+    'The swatch saves when pressed and renders save.isError as an inline alert under the swatches (labels.saveFailed).',
+  'facades/person-settings/hooks.ts':
+    'useSetPersonColour and useSetFormOfAddress hand the scoped-setting write to their own mutation, so a refusal '
+    + 'reaches PersonColourChoice and FormOfAddressField, which show it under the control.',
+  'family/helpers/HelperAccess.tsx':
+    'A refused access switch renders update.isError as an inline alert under the helper’s access list (access.failed).',
+  'family/lists/FamilyListsPage.tsx':
+    'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
+    + '"could not create" under the name field.',
   'facades/team-calendar/hooks.ts':
     'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
     + 'CalendarVisibilityChoice, which shows it under the control.',
+  'family/setup/useSetupProgress.ts':
+    'Returns the save itself: FamilySetupPage awaits it and says under the step that it was not saved.',
   'family/chat/useFamilyChatActions.ts':
     'Every action returns its promise to the screen that asked: FamilyNewChatPage and FamilyChatManage read the '
     + 'rejection in the second argument of `.then` and show "could not" beside the action.',

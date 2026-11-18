@@ -3,7 +3,10 @@ import { selectedTeamIdOf } from '@nessie/db'
 
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { type ProjectTaskRecord, publishTaskUpdated, taskTeamScope, TicketSearchCursorError } from '@nessie/team-admin'
+import {
+  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
+  TicketSearchCursorError,
+} from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
   AssignableUserSchema,
@@ -41,51 +44,9 @@ import {
 } from '../services/tasks.js'
 import { sendTaskActivityError } from './task-activity-gate.js'
 import { withClientConversation } from '../services/comms/conversation-tickets.js'
+import { sendWriteBackError } from './task-write-back-error.js'
 import { getQueryEmbedding } from '../services/search-query-embedding.js'
 import type { RouteDeps } from './types.js'
-
-
-/**
- * A source refusal, in words that name the remedy. Synchronous by design: the
- * drag snaps back with the reason rather than a toast contradicting a board
- * the reader has already moved on from.
- */
-const sendWriteBackError = (
-  reply: Parameters<typeof sendApiError>[0],
-  result: { error: string; detail?: string; code?: string },
-): boolean => {
-  switch (result.error) {
-    case 'SOURCE_READ_ONLY':
-      sendApiError(reply, 409, 'SOURCE_READ_ONLY', result.detail ?? 'That source is read only.')
-      return true
-    case 'SOURCE_REJECTED':
-      sendApiError(
-        reply,
-        409,
-        'SOURCE_REJECTED',
-        result.detail ?? 'The provider refused that change.',
-      )
-      return true
-    case 'ASSIGNEE_NOT_LINKED':
-      sendApiError(
-        reply,
-        409,
-        'ASSIGNEE_NOT_LINKED',
-        result.detail ?? 'That assignee is not linked to a provider account.',
-      )
-      return true
-    case 'SOURCE_UNAVAILABLE':
-      sendApiError(
-        reply,
-        502,
-        'SOURCE_UNAVAILABLE',
-        result.detail ?? 'The provider could not be reached.',
-      )
-      return true
-    default:
-      return false
-  }
-}
 
 export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const {
@@ -203,7 +164,11 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       (await listSelectedTeamPeople(prisma,{organizationId:actorContext.tenant.organizationId,
         teamId:selectedTeamIdOf(actorContext.tenant),identity:actorContext.actionContext.uoaIdentity},
       deps.uoaIdentityDirectory)).map(person=>({id:person.id,displayName:person.displayName})))
-    return createApiResponse(AssignableUserSchema.array().parse(users))
+    const colours = await readPersonColours(prisma, {
+      organizationId: actorContext.tenant.organizationId, userIds: users.map((user) => user.id),
+    })
+    return createApiResponse(AssignableUserSchema.array().parse(
+      users.map((user) => ({ ...user, colour: colours.get(user.id) ?? null }))))
   })
 
   // Search is deliberately its own human doorway over the same bounded,
@@ -284,6 +249,12 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found in this project')
       return reply
     }
+    // Many tickets left the board at once: one `board.updated` for the project.
+    if (result.count > 0) {
+      await repaintProjectBoards(prisma, deps.realtimeHub, {
+        id: body.projectId, organizationId: actorContext.tenant.organizationId,
+      })
+    }
     return createApiResponse(result)
   })
 
@@ -349,6 +320,8 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
 
+    // A new ticket reaches every open board of its team, as a move or an edit does.
+    await announce(actorContext, result)
     return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
   })
 

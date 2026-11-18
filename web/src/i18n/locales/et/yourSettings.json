@@ -1,0 +1,115 @@
+{
+  "intro": "Sinu seadetes on see, mis on ainult sinu: kuidas sa välja paistad, mida su tiim su kalendrist näeb, ühendatud kontod ja salvestatud võtmed. Keegi teine ei saa neid sinu eest muuta.",
+  "sections": {
+    "where": {
+      "title": "Kust see leida",
+      "text": [
+        "Ava oma konto menüü → <strong>Sinu seaded</strong>."
+      ],
+      "items": [
+        "<strong>Profiil</strong> — kuidas sa välja paistad.",
+        "<strong>Ühendatud kontod</strong> → <strong>E-post</strong> — sinu e-posti ja kalendri kontod ning see, mida su tiim su kalendrist näeb.",
+        "<strong>Teatised</strong> — mis jõuab su kellukesse ja seadmetesse.",
+        "<strong>Turvalisus</strong> → <strong>Juurdepääsuvõtmed</strong> — integratsioonide jaoks salvestatud võtmed ja sisselogimisandmed."
+      ]
+    },
+    "appear": {
+      "title": "Kuidas sa välja paistad",
+      "text": [
+        "Jaotises <strong>Profiil</strong> → <strong>Kuidas sa välja paistad</strong> vali selle organisatsiooni jaoks kaks asja:"
+      ],
+      "items": [
+        "<strong>Sinu värv</strong> — esindab sind kõikjal, kus su tiimi näidatakse kõrvuti, näiteks tiimi kalendris. Salvestub vajutamisel.",
+        "<strong>Kuidas agendid sind kutsuvad</strong> — nimi või pöördumisviis, näiteks Tom või proua Carter, ühel kuni 60 märgi pikkusel real. Vajuta <strong>Salvesta</strong>. Iga sinu jaoks töötav agent kasutab seda."
+      ]
+    },
+    "calendar": {
+      "title": "Mida su tiim su kalendrist näeb",
+      "text": [
+        "Jaotises <strong>Ühendatud kontod</strong> → <strong>E-post</strong> määrab <strong>Mida su tiim su kalendrist näeb</strong>, kui palju su ühendatud kalendrist kolleegid näevad. See salvestub vajutamisel ja kehtib organisatsiooni kõigile tiimidele."
+      ],
+      "items": [
+        "<strong>Kõik</strong> — iga sündmuse pealkiri, aeg ja koht. Privaatseks märgitud sündmused paistavad ainult hõivatuna.",
+        "<strong>Ainult hõivatud</strong> — millal oled hõivatud, ja mitte midagi selle kohta, mis see on. Siit alustavad kõik.",
+        "<strong>Mitte midagi</strong> — mitte midagi su kalendrist."
+      ],
+      "after": [
+        "Oma kalendrit näed alati täielikult. Keegi teine ei saa seda sinu eest laiendada, ka mitte omanik või administraator."
+      ]
+    },
+    "microsoft": {
+      "title": "Ühenda Microsofti kalender",
+      "text": [
+        "Sinu kalender võib olla Google'i või Microsofti oma. Google'i kalender ühendatakse jaotises <strong>Kalender ja Meet</strong>. Microsofti jaoks:"
+      ],
+      "steps": [
+        "Vajuta jaotises <strong>E-post</strong> <strong>Ühenda postkast</strong>, vali <strong>Microsoft</strong> ja logi sisse. Konto ühendatakse e-posti jaoks.",
+        "Vajuta jaotises <strong>Mida su tiim su kalendrist näeb</strong> konto kõrval <strong>Luba kalender</strong> ja nõustu Microsofti juures.",
+        "Kui agendid peavad saama ka kirjeid muuta, vajuta <strong>Luba muudatused</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Mida loeb kalendrile juurdepääsuga agent",
+      "text": [
+        "Agent, kes tohib kalendreid lugeda, loeb sinu enda kalendrit ja tiimi nädalat. Ta ei näe kunagi rohkem, kui näeks inimene, kelle jaoks ta töötab."
+      ],
+      "items": [
+        "Ta näeb kolleegide kalendreid ainult nii, nagu igaüks neist on valinud jaotises <strong>Mida su tiim su kalendrist näeb</strong>.",
+        "Kui ta vastab jagatud vestluses, jõuab kalendrist loetu ainult nendeni, kes võiksid seda ise näha.",
+        "Ta muudab kirjeid ainult küsija kalendris ja ainult siis, kui ta tohib kalendrikirjeid muuta.",
+        "Sinu isiklik assistent saab kalendreid lugeda. Iga teise agendi jaoks lülitab selle sisse organisatsiooni omanik või administraator."
+      ]
+    },
+    "health": {
+      "title": "Kui ühendatud konto lakkab töötamast",
+      "text": [
+        "Kui su Google'i või Microsofti konto või parooliga ühendatud postkast lakkab töötamast, saad kellukesse ühe kirje. Keegi teine ei saa sellest teada. Kirje ütleb, mida teha:"
+      ],
+      "items": [
+        "<strong>Logi uuesti sisse</strong> — teenusepakkuja keeldus salvestatud sisselogimisest või postkast keeldus paroolist. Ühenda konto uuesti; postkasti puhul selle praeguse parooliga.",
+        "<strong>Luba kalender uuesti</strong> — konto logib endiselt sisse, kuid teenusepakkuja ei luba Nessiel enam selle kalendrit lugeda. Vajuta selle kõrval <strong>Luba kalender</strong>."
+      ],
+      "after": [
+        "Kirje avab <strong>Ühendatud kontod</strong> → <strong>E-post</strong>, kus saad selle parandada. See kaob, kui konto taas töötab. Aeglane või hetkeks kättesaamatu teenusepakkuja ei ole tõrge ega saada midagi."
+      ]
+    },
+    "keys": {
+      "title": "Juurdepääsuvõtmed",
+      "text": [
+        "<strong>Turvalisus</strong> → <strong>Juurdepääsuvõtmed</strong> loetleb integratsioonide jaoks salvestatud võtmed ja sisselogimisandmed: sinu omad ning organisatsiooni, tiimi, milles töötad, ja selle projektide omad. Nende väärtused jäävad seifi."
+      ]
+    },
+    "showKey": {
+      "title": "Näita või kopeeri võtit",
+      "text": [
+        "Saad näidata või kopeerida sellise võtme väärtust, mida tohid muuta: oma võtmed, kõik lehe võtmed, kui oled organisatsiooni omanik või administraator, ning projekti võtmed, kui projekt on kaitstud (seda saavad avada ainult selle liikmed) ja sina oled üks liikmetest."
+      ],
+      "steps": [
+        "Vajuta võtme real <strong>Näita</strong> või <strong>Kopeeri</strong>.",
+        "Kui avaneb <strong>Logi uuesti sisse</strong>, tõesta, et see oled sina. Nessie kontoga sisesta kood, mille Nessie sulle e-postiga saadab, ja kui kasutad, oma autentimisrakenduse kood. Nessies, mida sinu organisatsioon majutab ilma sisselogimisteenuseta, sisesta oma parool.",
+        "Väärtus kuvatakse. See peidetakse uuesti 30 sekundi pärast või kohe, kui aknast lahkud."
+      ],
+      "after": [
+        "Pärast uuesti sisselogimist saad selles brauseris viis minutit väärtusi näidata ilma uuesti küsimata. Kopeeri ei tühjenda hiljem lõikelauda. Kümne minuti jooksul saad näidata 30 väärtust. Iga Näita ja Kopeeri salvestatakse auditilogisse. Järelevalve all olev liige väärtusi ei näe."
+      ]
+    },
+    "editKey": {
+      "title": "Muuda võtit",
+      "steps": [
+        "Vajuta <strong>Muuda</strong> võtmel, mida tohid muuta.",
+        "Muuda selle nime, <strong>Kirjeldust</strong>, <strong>Kasutajanime</strong>, <strong>Veebiaadressi</strong> või <strong>Märkust</strong>. Väärtuse asendamiseks sisesta see väljale <strong>Uus väärtus</strong>; tühjaks jäetuna jääb väärtus samaks.",
+        "Vajuta <strong>Salvesta muudatused</strong>."
+      ],
+      "after": [
+        "Integratsioonid otsivad võtit selle nime järgi. Võtme ümbernimetamine muudab seda nime, nii et uuenda kõike, mis kasutab vana."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Sinu värv, see, kuidas agendid sind kutsuvad, ja see, mida su tiim su kalendrist näeb, kehtivad ühes organisatsioonis. Teises organisatsioonis valid uuesti.",
+        "Google'i või Microsofti konto kuulub tiimile, kus selle ühendasid."
+      ]
+    }
+  }
+}

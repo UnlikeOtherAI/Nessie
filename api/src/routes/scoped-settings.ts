@@ -23,11 +23,14 @@ import {
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
   AgentAvatarStyleSchema,
-  CALENDAR_VISIBILITY_SETTING_KEY,
-  CalendarVisibilitySchema,
+  isPersonalOnlySettingKey,
+  personalOnlySettingRefusal,
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
   MEMBER_SUPERVISION_SETTING_KEY,
+  MEMBER_AGENT_RULES_SETTING_KEY,
+  SUPERVISED_INVITATIONS_SETTING_KEY,
+  SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -58,6 +61,12 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A team admin marks one member, never themselves or another admin, and the
   // change is audited (docs/standards/member-supervision.md).
   [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
+  // A team admin's invitation sent as supervised, applied when the person joins.
+  [SUPERVISED_INVITATIONS_SETTING_KEY, 'POST /api/team/invitations'],
+  // Guidance, agent hours and allowed agents: a team admin for an ordinary
+  // member, audited (docs/standards/member-agent-rules.md).
+  [MEMBER_AGENT_RULES_SETTING_KEY, '/api/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
+  [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/supervision/guidance'],
 ])
 
 /**
@@ -225,10 +234,16 @@ export const registerScopedSettingsRoutes = (
       sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
       return reply
     }
-    if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY)) {
+    if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY) || keys.includes(SUPERVISED_INVITATIONS_SETTING_KEY)) {
       // Its value names every team that supervises the person; each team's
       // answer is read through People, one team at a time.
       sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
+      return reply
+    }
+    if (keys.includes(MEMBER_AGENT_RULES_SETTING_KEY) || keys.includes(SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY)) {
+      // The guidance text is for the agents and the team's admins; the member
+      // it is for must never read it, so it is read only through People.
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's agent rules through /api/people.")
       return reply
     }
     const scope = (query.scope ?? 'user') as SettingScope
@@ -343,17 +358,20 @@ export const registerScopedSettingsRoutes = (
       }
     }
 
-    // What teammates see of a person's calendar is theirs alone: written at the
-    // personal level, unlocked, as one of three values (docs/standards/team-calendar.md).
-    if (key === CALENDAR_VISIBILITY_SETTING_KEY) {
-      if (body.scope !== 'user' || body.locked) {
-        sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'What others see of your calendar is your own choice.')
-        return reply
-      }
-      if (body.value !== null && body.value !== undefined && !CalendarVisibilitySchema.safeParse(body.value).success) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose everything, only busy, or nothing.')
-        return reply
-      }
+    // A personal-only setting is the person's alone: written at the personal
+    // level, unlocked, as a value its schema accepts (docs/standards/person-settings.md).
+    const personalRefusal = personalOnlySettingRefusal({
+      key, scope: body.scope, locked: body.locked, value: body.value,
+    })
+    if (personalRefusal) {
+      sendApiError(reply, 400, personalRefusal.reason === 'scope' ? 'SETTING_PERSONAL_ONLY' : 'VALIDATION_ERROR',
+        personalRefusal.message)
+      return reply
+    }
+    // Nobody writes it for somebody else, an owner included.
+    if (isPersonalOnlySettingKey(key) && body.userId && body.userId !== actorContext.actor.actorId) {
+      sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'Only the person themselves can change this.')
+      return reply
     }
 
     const organizationId = actorContext.tenant.organizationId

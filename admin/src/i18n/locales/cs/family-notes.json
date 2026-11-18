@@ -1,4 +1,76 @@
 {
   "title": "Poznámky",
-  "placeholder": "Budou tu poznámky pro celou rodinu i poznámky, které vidíte jen vy."
+  "newNote": "Nová poznámka",
+  "untitled": "Nová poznámka",
+  "loading": "Otevírám poznámky…",
+  "error": "Poznámky se neotevřely.",
+  "pick": "Vyberte poznámku, nebo začněte novou.",
+  "missing": "Tahle poznámka už tu není. Možná ji někdo odstranil, nebo přesunul tam, kam nevidíte.",
+  "backToNotes": "Zpět na poznámky",
+  "search": {
+    "label": "Hledat v poznámkách",
+    "placeholder": "Hledat v poznámkách",
+    "none": "Žádná poznámka neodpovídá."
+  },
+  "shelf": {
+    "family": {
+      "title": "Rodinné poznámky",
+      "one": "Rodinná poznámka",
+      "who": "Číst a měnit je může celá rodina.",
+      "empty": "Zatím tu nic není. Patří sem to, co potřebují všichni, třeba název Wi-Fi nebo kdy se vyváží popelnice.",
+      "whoOne": "Tuhle poznámku může číst a měnit celá rodina."
+    },
+    "mine": {
+      "title": "Moje poznámky",
+      "one": "Moje poznámka",
+      "who": "Vidíte je jen vy.",
+      "empty": "Zatím tu nic není. Patří sem poznámky, které vidíte jen vy.",
+      "whoOne": "Tuhle poznámku vidíte jen vy."
+    }
+  },
+  "changed": {
+    "today": "Změněno dnes v {{time}}",
+    "day": "Změněno: {{day}}",
+    "date": "Změněno {{date}}"
+  },
+  "new": {
+    "title": "Kam poznámku dát?",
+    "cancel": "Zrušit",
+    "failed": "Poznámka se nevytvořila. Zkuste to znovu."
+  },
+  "note": {
+    "files": "Obrázky a soubory",
+    "manage": "Další možnosti poznámky",
+    "remove": "Odstranit poznámku"
+  },
+  "move": {
+    "to": {
+      "family": "Přesunout do rodinných poznámek",
+      "mine": "Přesunout do mých poznámek"
+    },
+    "title": {
+      "family": "Přesunout do rodinných poznámek?",
+      "mine": "Přesunout do mých poznámek?"
+    },
+    "body": {
+      "family": "Poznámku „{{note}}“ bude moct číst a měnit celá rodina.",
+      "mine": "Poznámku „{{note}}“ uvidíte jen vy. Nikdo jiný z rodiny ne."
+    },
+    "confirm": {
+      "family": "Sdílet s rodinou",
+      "mine": "Nechat si ji pro sebe"
+    },
+    "cancel": "Zrušit",
+    "failed": "Poznámka se nepřesunula. Zkuste to znovu."
+  },
+  "remove": {
+    "title": "Odstranit „{{note}}“?",
+    "body": {
+      "family": "Zmizí celé rodině.",
+      "mine": "Zmizí z vašich poznámek."
+    },
+    "confirm": "Odstranit",
+    "cancel": "Ponechat",
+    "failed": "Poznámka se neodstranila. Zkuste to znovu."
+  }
 }

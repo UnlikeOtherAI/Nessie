@@ -53,6 +53,8 @@ export const makeFake = (seed: {
     $queryRaw: async () => (record('$queryRaw'), []),
     $executeRaw: async () => (record('$executeRaw'), 0),
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(client),
+    // Nobody here was invited as a supervised member, so entering a team marks nobody.
+    scopedSetting: { findFirst: async () => null },
     organization: {
       findFirst: async () => (record('organization.findFirst'), state.orgs[0] ?? null),
       findUnique: async ({ where }: { where: Row }) => {

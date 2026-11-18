@@ -1,4 +1,112 @@
 {
   "title": "Set up your family",
-  "placeholder": "The first steps for a new family will be here: who is in it, which helpers you want and connecting your email."
+  "count": "Step {{number}} of {{total}}",
+  "back": "Back",
+  "continue": "Continue",
+  "later": "Do this later",
+  "retry": "Try again",
+  "loading": "Getting your setup ready…",
+  "loadFailed": "Your setup didn't load.",
+  "saveFailed": "That didn't save. Try again.",
+  "welcome": {
+    "title": "Welcome to {{name}}",
+    "titleNoName": "Welcome to your family",
+    "start": "Let's start",
+    "nessie": "Nessie",
+    "maker": {
+      "1": "Connect your email and calendar, so helpers can find that email from school and put things in your calendar.",
+      "2": "Pick the helpers you want, for shopping, the calendar, paperwork or homework.",
+      "3": "Add the rest of your family. It takes a couple of minutes."
+    },
+    "joined": {
+      "1": "Connect your own email and calendar. Nobody else in the family can read your email.",
+      "2": "Then you're in the family chat with everyone.",
+      "3": "You can change any of it later from Me."
+    },
+    "child": {
+      "1": "The family chat is where everyone talks.",
+      "2": "Helpers are here for homework and lots more.",
+      "3": "Your parents can read your chats with helpers."
+    }
+  },
+  "email": {
+    "title": "Your email and calendar",
+    "lede": "Helpers can then put things in your calendar, find that email from school and draft replies for you.",
+    "google": {
+      "name": "Google",
+      "detail": "Gmail and Google Calendar"
+    },
+    "microsoft": {
+      "name": "Microsoft",
+      "detail": "Outlook and Hotmail mail and calendar"
+    },
+    "other": {
+      "name": "Another email",
+      "detail": "iCloud, Yahoo or any other address, with its password",
+      "another": "Add another"
+    },
+    "connect": "Connect",
+    "connectNamed": "Connect {{name}}",
+    "connected": "Connected",
+    "signInAgain": "Sign in again",
+    "allowCalendar": "Allow calendar",
+    "notHere": "Not available here yet",
+    "private": "Your email stays yours. Nobody else in the family can read it, and a helper sends nothing until you say so.",
+    "loadFailed": "Your connected accounts didn't load. Try again in a moment.",
+    "startFailed": "That didn't open. Try again."
+  },
+  "sharing": {
+    "title": "What the family sees of your calendar",
+    "suggested": "Most families choose Everything.",
+    "noCalendarYet": "This counts once your calendar is connected.",
+    "everything": "Everything",
+    "busy": "Only busy",
+    "nothing": "Nothing",
+    "everythingHelp": "The family sees what each event is called, and when.",
+    "busyHelp": "The family sees when you're busy, without the details.",
+    "nothingHelp": "The family sees nothing from your calendar.",
+    "saveFailed": "That didn't save. Try again."
+  },
+  "helpers": {
+    "title": "Pick your first helpers",
+    "lede": "We chose these from what you asked for. Add the ones you want.",
+    "ledeNoAnswers": "These three help with running a home. Add the ones you want.",
+    "loading": "Finding your helpers…",
+    "loadFailed": "The helpers didn't load.",
+    "none": "Nessie is already here for everyone in the family. You can add more helpers whenever you like.",
+    "more": "Others can be added later from Helpers.",
+    "willBeAble": "What {{name}} will be able to do",
+    "browserLater": "Using the web starts switched off. A parent can allow it later on {{name}}'s card.",
+    "add": "Add",
+    "addNamed": "Add {{name}}",
+    "adding": "Adding…",
+    "added": "{{name}} is added",
+    "notReady": "Not ready yet",
+    "addFailed": "{{name}} wasn't added. Try again.",
+    "nameTaken": "Another helper is already called {{name}}. Rename it in Helpers first."
+  },
+  "people": {
+    "title": "Add your family",
+    "lede": "Everyone gets an invitation by email. Your plan includes two grown-ups and all your children.",
+    "slotTitle": "Who's in your family",
+    "roles": {
+      "parent": "Parent",
+      "grown-up": "Grown-up",
+      "child": "Child"
+    },
+    "supervision": "Parents can read children's chats with helpers and set their rules. Children are told."
+  },
+  "done": {
+    "title": "You're all set",
+    "lede": "Everything else happens in the family chat. Ask Nessie whenever you need a hand.",
+    "putOff": "What you left for later is waiting in Me, under Setting up.",
+    "open": "Open the family chat"
+  },
+  "me": {
+    "title": "Setting up",
+    "unfinished": "A few steps are still waiting.",
+    "finished": "You've been through setup.",
+    "finish": "Finish setting up",
+    "again": "Go through setup again"
+  }
 }

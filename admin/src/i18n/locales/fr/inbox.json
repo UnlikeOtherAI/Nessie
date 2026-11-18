@@ -141,6 +141,19 @@
       "computerOnly": "{{reason}} : une session de programmation sur {{computer}}",
       "unnamed": "{{reason}} : une session de programmation",
       "unknown": "Une session de programmation requiert votre attention"
+    },
+    "supervisorConcern": "À savoir au sujet de {{name}} : {{reason}}",
+    "supervisorConcernUnknown": "À savoir au sujet d’une conversation de {{name}}",
+    "safeguardingCase": "Un dossier de protection attend d’être examiné",
+    "connectionHealth": {
+      "unknown": "L'un de vos comptes de messagerie ou d'agenda ne fonctionne plus. Ouvrez-le pour le reconnecter.",
+      "sign_in_again": "Votre compte {{provider}} {{account}} ne fonctionne plus. Reconnectez-vous pour le rétablir.",
+      "calendar_not_allowed": "{{provider}} ne permet plus à Nessie de lire l'agenda de {{account}}. Autorisez de nouveau l'agenda.",
+      "mailbox": "Votre boîte aux lettres {{account}} ne se connecte plus. Reconnectez-la avec son mot de passe actuel.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
     }
   }
 }

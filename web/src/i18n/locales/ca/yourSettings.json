@@ -1,0 +1,115 @@
+{
+  "intro": "La teva configuració guarda el que és només teu: com apareixes, què veu el teu equip del teu calendari, els comptes que has connectat i les claus que has desat. Ningú més no la pot canviar per tu.",
+  "sections": {
+    "where": {
+      "title": "On trobar-ho",
+      "text": [
+        "Obre el menú del compte → <strong>La teva configuració</strong>."
+      ],
+      "items": [
+        "<strong>Perfil</strong> — com apareixes.",
+        "<strong>Comptes connectats</strong> → <strong>Correu electrònic</strong> — els teus comptes de correu i calendari, i el que el teu equip veu del teu calendari.",
+        "<strong>Notificacions</strong> — el que arriba a la teva campana i als teus dispositius.",
+        "<strong>Seguretat</strong> → <strong>Claus d’accés</strong> — claus i inicis de sessió desats per a integracions."
+      ]
+    },
+    "appear": {
+      "title": "Com apareixes",
+      "text": [
+        "A <strong>Perfil</strong> → <strong>Com apareixes</strong>, tria dues coses per a aquesta organització:"
+      ],
+      "items": [
+        "<strong>El teu color</strong> — et representa allà on el teu equip es mostra en paral·lel, com al calendari de l’equip. Es desa quan el prems.",
+        "<strong>Com et diuen els agents</strong> — un nom o una forma de tractament, com ara Tom o la senyora Carter, en una línia de fins a 60 caràcters. Prem <strong>Desa</strong>. Tots els agents que treballen per a tu el fan servir."
+      ]
+    },
+    "calendar": {
+      "title": "Què veu el teu equip del teu calendari",
+      "text": [
+        "A <strong>Comptes connectats</strong> → <strong>Correu electrònic</strong>, <strong>Què veu el teu equip del teu calendari</strong> defineix quant del teu calendari connectat poden veure els companys. Es desa quan el prems i s’aplica a tots els equips de l’organització."
+      ],
+      "items": [
+        "<strong>Tot</strong> — el títol, l’hora i el lloc de cada esdeveniment. Els esdeveniments que has marcat com a privats només es mostren com a ocupat.",
+        "<strong>Només ocupat</strong> — quan estàs ocupat, i res sobre què és. Tothom comença aquí.",
+        "<strong>Res</strong> — res del teu calendari."
+      ],
+      "after": [
+        "Sempre veus el teu calendari sencer. Ningú més no pot ampliar-ho per tu, tampoc un propietari o administrador."
+      ]
+    },
+    "microsoft": {
+      "title": "Connectar un calendari de Microsoft",
+      "text": [
+        "El teu calendari pot ser de Google o de Microsoft. Un calendari de Google es connecta a <strong>Calendar i Meet</strong>. Per a Microsoft:"
+      ],
+      "steps": [
+        "A <strong>Correu electrònic</strong>, prem <strong>Connecta una bústia</strong>, tria <strong>Microsoft</strong> i inicia la sessió. El compte queda connectat per al correu.",
+        "A <strong>Què veu el teu equip del teu calendari</strong>, prem <strong>Permet el calendari</strong> al costat del compte i accepta a Microsoft.",
+        "Perquè els agents també puguin canviar entrades, prem <strong>Permet els canvis</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Què llegeix un agent amb accés al calendari",
+      "text": [
+        "Un agent que pot llegir calendaris llegeix el teu calendari i la setmana de l’equip. Mai no veu més del que veuria la persona per a qui treballa."
+      ],
+      "items": [
+        "Veu els calendaris dels companys només com cadascun ha triat a <strong>Què veu el teu equip del teu calendari</strong>.",
+        "Quan respon en una conversa compartida, el que ha llegit d’un calendari només arriba a les persones que ho podrien veure elles mateixes.",
+        "Només canvia entrades al calendari de la persona que ho demana, i només si pot canviar entrades del calendari.",
+        "El teu assistent personal pot llegir calendaris. Per a qualsevol altre agent, ho activa un propietari o administrador de l’organització."
+      ]
+    },
+    "health": {
+      "title": "Quan un compte connectat deixa de funcionar",
+      "text": [
+        "Quan el teu compte de Google o de Microsoft, o una bústia que has connectat amb la contrasenya, deixa de funcionar, reps una entrada a la campana. Ningú més no se n’assabenta. L’entrada diu què cal fer:"
+      ],
+      "items": [
+        "<strong>Torna a iniciar la sessió</strong> — el proveïdor ha rebutjat l’inici de sessió desat, o la bústia n’ha rebutjat la contrasenya. Torna a connectar el compte; en una bústia, amb la contrasenya actual.",
+        "<strong>Torna a permetre el calendari</strong> — el compte encara inicia la sessió, però el proveïdor ja no deixa que Nessie en llegeixi el calendari. Prem <strong>Permet el calendari</strong> al costat."
+      ],
+      "after": [
+        "L’entrada obre <strong>Comptes connectats</strong> → <strong>Correu electrònic</strong>, on ho arregles. Desapareix quan el compte torna a funcionar. Un proveïdor lent o caigut un moment no és una fallada i no envia res."
+      ]
+    },
+    "keys": {
+      "title": "Claus d’accés",
+      "text": [
+        "<strong>Seguretat</strong> → <strong>Claus d’accés</strong> mostra les claus i els inicis de sessió desats per a integracions: els teus i els de l’organització, de l’equip on treballes i dels seus projectes. Els valors es queden a la caixa forta."
+      ]
+    },
+    "showKey": {
+      "title": "Mostrar o copiar una clau",
+      "text": [
+        "Pots mostrar o copiar el valor d’una clau que puguis canviar: les teves claus, totes les claus de la pàgina si ets propietari o administrador de l’organització, i les claus d’un projecte si el projecte està protegit (només els seus membres el poden obrir) i tu n’ets membre."
+      ],
+      "steps": [
+        "Prem <strong>Mostra</strong> o <strong>Copia</strong> a la fila de la clau.",
+        "Quan s’obri <strong>Torna a iniciar la sessió</strong>, demostra que ets tu. Amb un compte de Nessie, escriu el codi que Nessie t’envia per correu i, si en fas servir una, el codi de l’aplicació d’autenticació. En un Nessie que la teva organització allotja sense servei d’inici de sessió, escriu la teva contrasenya.",
+        "El valor es mostra. Es torna a amagar al cap de 30 segons o tan bon punt surts de la finestra."
+      ],
+      "after": [
+        "Després de tornar a iniciar la sessió, pots mostrar valors en aquest navegador durant cinc minuts sense que t’ho tornin a demanar. Copiar no buida el porta-retalls després. Pots mostrar 30 valors en deu minuts. Cada Mostra i Copia queda enregistrat al registre d’auditoria. Un membre supervisat no pot veure valors."
+      ]
+    },
+    "editKey": {
+      "title": "Editar una clau",
+      "steps": [
+        "Prem <strong>Edita</strong> en una clau que puguis canviar.",
+        "Canvia’n el nom, la <strong>Descripció</strong>, el <strong>Nom d’usuari</strong>, l’<strong>Adreça web</strong> o la <strong>Nota</strong>. Per substituir el valor, escriu-lo a <strong>Valor nou</strong>; si el deixes buit, el valor es queda com està.",
+        "Prem <strong>Desa els canvis</strong>."
+      ],
+      "after": [
+        "Les integracions cerquen una clau pel seu nom. Canviar el nom d’una clau canvia aquest nom, així que actualitza tot el que faci servir l’antic."
+      ]
+    },
+    "good": {
+      "title": "Bo de saber",
+      "items": [
+        "El teu color, com et diuen els agents i el que el teu equip veu del teu calendari s’apliquen en una organització. En una altra organització, tornes a triar.",
+        "Un compte de Google o de Microsoft pertany a l’equip on el vas connectar."
+      ]
+    }
+  }
+}

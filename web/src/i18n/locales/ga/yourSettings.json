@@ -1,0 +1,115 @@
+{
+  "intro": "Coinníonn do shocruithe an méid atá agatsa amháin: an chuma atá ort, cad a fheiceann d’fhoireann de d’fhéilire, na cuntais a nasc tú agus na heochracha a shábháil tú. Ní féidir le haon duine eile iad a athrú ar do shon.",
+  "sections": {
+    "where": {
+      "title": "Cá háit a bhfaighidh tú é",
+      "text": [
+        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong>."
+      ],
+      "items": [
+        "<strong>Próifíl</strong> — an chuma atá ort.",
+        "<strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong> — do chuntais ríomhphoist agus féilire, agus cad a fheiceann d’fhoireann de d’fhéilire.",
+        "<strong>Fógraí</strong> — cad a shroicheann do chloigín agus do ghléasanna.",
+        "<strong>Slándáil</strong> → <strong>Eochracha rochtana</strong> — eochracha agus sonraí síniú isteach a sábháladh do chomhtháthuithe."
+      ]
+    },
+    "appear": {
+      "title": "An chuma atá ort",
+      "text": [
+        "Faoi <strong>Próifíl</strong> → <strong>An chuma atá ort</strong>, roghnaigh dhá rud don eagraíocht seo:"
+      ],
+      "items": [
+        "<strong>Do dhath</strong> — seasann sé duit cibé áit a dtaispeántar d’fhoireann taobh le taobh, mar shampla i bhféilire na foirne. Sábháiltear é nuair a bhrúnn tú.",
+        "<strong>An t-ainm a thugann gníomhairí ort</strong> — ainm nó foirm aitheasc, mar shampla Tom nó Bean Carter, ar líne amháin suas le 60 carachtar. Brúigh <strong>Sábháil</strong>. Úsáideann gach gníomhaire a oibríonn duit é."
+      ]
+    },
+    "calendar": {
+      "title": "Cad a fheiceann d’fhoireann de d’fhéilire",
+      "text": [
+        "In <strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong>, socraíonn <strong>Cad a fheiceann d’fhoireann de d’fhéilire</strong> cé mhéad de d’fhéilire nasctha a fheiceann do chomhghleacaithe. Sábháiltear é nuair a bhrúnn tú agus baineann sé le gach foireann san eagraíocht."
+      ],
+      "items": [
+        "<strong>Gach rud</strong> — teideal, am agus áit gach imeachta. Ní thaispeántar imeachtaí a mharcáil tú príobháideach ach mar ghnóthach.",
+        "<strong>Gnóthach amháin</strong> — cathain atá tú gnóthach, gan faic faoi cad é. Tosaíonn gach duine anseo.",
+        "<strong>Faic</strong> — faic de d’fhéilire."
+      ],
+      "after": [
+        "Feiceann tú d’fhéilire féin ina iomláine i gcónaí. Ní féidir le haon duine eile é seo a leathnú ar do shon, fiú úinéir nó riarthóir."
+      ]
+    },
+    "microsoft": {
+      "title": "Nasc féilire Microsoft",
+      "text": [
+        "Is féidir le d’fhéilire a bheith ó Google nó ó Microsoft. Nasctar féilire Google in <strong>Féilire agus Meet</strong>. Do Microsoft:"
+      ],
+      "steps": [
+        "In <strong>Ríomhphost</strong>, brúigh <strong>Nasc bosca poist</strong>, roghnaigh <strong>Microsoft</strong> agus sínigh isteach. Nasctar an cuntas don ríomhphost.",
+        "Faoi <strong>Cad a fheiceann d’fhoireann de d’fhéilire</strong>, brúigh <strong>Ceadaigh féilire</strong> in aice leis an gcuntas agus aontaigh le Microsoft.",
+        "Chun ligean do ghníomhairí iontrálacha a athrú freisin, brúigh <strong>Ceadaigh athruithe</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Cad a léann gníomhaire a bhfuil rochtain féilire aige",
+      "text": [
+        "Léann gníomhaire ar féidir leis féilirí a léamh d’fhéilire féin agus seachtain na foirne. Ní fheiceann sé níos mó riamh ná mar a d’fheicfeadh an duine a n-oibríonn sé dó."
+      ],
+      "items": [
+        "Ní fheiceann sé féilirí comhghleacaithe ach mar a roghnaigh gach duine acu faoi <strong>Cad a fheiceann d’fhoireann de d’fhéilire</strong>.",
+        "Nuair a fhreagraíonn sé i gcomhrá roinnte, ní shroicheann an méid a léigh sé ó fhéilire ach na daoine a d’fhéadfadh é a fheiceáil iad féin.",
+        "Ní athraíonn sé iontrálacha ach i bhféilire an duine a iarrann, agus ach amháin más féidir leis iontrálacha féilire a athrú.",
+        "Is féidir le do chúntóir pearsanta féilirí a léamh. Do ghníomhaire ar bith eile, casann úinéir nó riarthóir na heagraíochta air é."
+      ]
+    },
+    "health": {
+      "title": "Nuair a stopann cuntas nasctha ag obair",
+      "text": [
+        "Nuair a stopann do chuntas Google nó Microsoft, nó bosca poist a nasc tú lena phasfhocal, ag obair, faigheann tú iontráil amháin i do chloigín. Ní chuirtear aon duine eile ar an eolas. Deir an iontráil cad atá le déanamh:"
+      ],
+      "items": [
+        "<strong>Sínigh isteach arís</strong> — dhiúltaigh an soláthraí don síniú isteach sábháilte, nó dhiúltaigh an bosca poist dá phasfhocal. Nasc an cuntas arís; do bhosca poist, lena phasfhocal reatha.",
+        "<strong>Ceadaigh an féilire arís</strong> — síníonn an cuntas isteach fós, ach ní ligeann an soláthraí do Nessie a fhéilire a léamh a thuilleadh. Brúigh <strong>Ceadaigh féilire</strong> in aice leis."
+      ],
+      "after": [
+        "Osclaíonn an iontráil <strong>Cuntais nasctha</strong> → <strong>Ríomhphost</strong>, áit a gcuireann tú ceart é. Imíonn sí nuair a oibríonn an cuntas arís. Ní teip é soláthraí mall nó soláthraí nach bhfuil ar fáil ar feadh tamaillín, agus ní sheolann sé faic."
+      ]
+    },
+    "keys": {
+      "title": "Eochracha rochtana",
+      "text": [
+        "Liostaíonn <strong>Slándáil</strong> → <strong>Eochracha rochtana</strong> na heochracha agus na sonraí síniú isteach a sábháladh do chomhtháthuithe: do chuid féin agus cinn na heagraíochta, na foirne ina n-oibríonn tú agus a tionscadal. Fanann a luachanna sa chruinneachán."
+      ]
+    },
+    "showKey": {
+      "title": "Taispeáin nó cóipeáil eochair",
+      "text": [
+        "Is féidir leat luach eochrach ar féidir leat a athrú a thaispeáint nó a chóipeáil: d’eochracha féin, gach eochair ar an leathanach más úinéir nó riarthóir na heagraíochta thú, agus eochracha tionscadail má tá an tionscadal cosanta (ní féidir é a oscailt ach ag a bhaill) agus gur duine dá bhaill thú."
+      ],
+      "steps": [
+        "Brúigh <strong>Taispeáin</strong> nó <strong>Cóipeáil</strong> ar ró na heochrach.",
+        "Nuair a osclaíonn <strong>Sínigh isteach arís</strong>, cruthaigh gur tusa atá ann. Le cuntas Nessie, cuir isteach an cód a sheolann Nessie chugat trí ríomhphost agus, má úsáideann tú ceann, cód d’aip fhíordheimhnithe. Ar Nessie a óstálann d’eagraíocht gan seirbhís síniú isteach, cuir isteach do phasfhocal.",
+        "Taispeántar an luach. Folaítear arís é tar éis 30 soicind, nó a luaithe a fhágann tú an fhuinneog."
+      ],
+      "after": [
+        "Tar éis duit síniú isteach arís, is féidir leat luachanna a thaispeáint sa bhrabhsálaí sin ar feadh cúig nóiméad gan iarraidh ort arís. Ní ghlanann Cóipeáil do ghearrthaisce ina dhiaidh sin. Is féidir leat 30 luach a thaispeáint i ndeich nóiméad. Taifeadtar gach Taispeáin agus Cóipeáil sa loga iniúchta. Ní féidir le ball faoi mhaoirseacht luachanna a fheiceáil."
+      ]
+    },
+    "editKey": {
+      "title": "Cuir eochair in eagar",
+      "steps": [
+        "Brúigh <strong>Cuir in eagar</strong> ar eochair ar féidir leat a athrú.",
+        "Athraigh a hainm, an <strong>Cur síos</strong>, an <strong>tAinm úsáideora</strong>, an <strong>Seoladh gréasáin</strong> nó an <strong>Nóta</strong>. Chun an luach a athrú, clóscríobh é in <strong>Luach nua</strong>; má fhágtar folamh é, fanann an luach mar atá.",
+        "Brúigh <strong>Sábháil athruithe</strong>."
+      ],
+      "after": [
+        "Aimsíonn comhtháthuithe eochair de réir a hainm. Athraíonn athainmniú eochrach an t-ainm sin, mar sin nuashonraigh gach rud a úsáideann an seanainm."
+      ]
+    },
+    "good": {
+      "title": "Go maith le fios",
+      "items": [
+        "Baineann do dhath, an t-ainm a thugann gníomhairí ort agus cad a fheiceann d’fhoireann de d’fhéilire le heagraíocht amháin. In eagraíocht eile roghnaíonn tú arís.",
+        "Baineann cuntas Google nó Microsoft leis an bhfoireann inar nasc tú é."
+      ]
+    }
+  }
+}

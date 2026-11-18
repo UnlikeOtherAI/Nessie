@@ -51,7 +51,8 @@ export const shouldSuppressPushForPreferences = (
     | 'triggerHealth'
     | 'incomingCalls'
     | 'clientsAttention'
-    | 'codingSessions',
+    | 'codingSessions'
+    | 'supervisorConcerns',
 ): boolean => {
   const parsed = UserPreferencesSchema.safeParse(preferences ?? {})
   if (!parsed.success) {
@@ -70,6 +71,9 @@ export const shouldSuppressPushForPreferences = (
     announcements: true,
     clientsAttention: parsed.data.pushClientsAttention,
     codingSessions: parsed.data.pushCodingSessions,
+    // No switch of its own: an admin chooses the kinds they are alerted for,
+    // and safety is always on. Push off, focus and quiet hours still apply.
+    supervisorConcerns: true,
     budgetAlerts: parsed.data.pushBudgetAlerts,
     assignedWork: parsed.data.pushAssignedWork,
     incomingCalls: parsed.data.pushIncomingCalls,

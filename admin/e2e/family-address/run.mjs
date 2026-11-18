@@ -185,6 +185,16 @@ try {
         await dialog.getByRole('radio', { name: 'Family', exact: true }).click()
         dialog = page.getByRole('dialog', { name: 'Create a family' })
         await dialog.getByText(/A family gets its own Nessie/).waitFor()
+        // The selected-tab highlight slides to the new choice; a screenshot taken during the slide shows it
+        // between two tabs. Wait for the slide to end, then prove it sits exactly under Family.
+        await page.waitForFunction(() => {
+          const pill = document.querySelector('[role="dialog"] .tabbar-indicator')
+          return Boolean(pill) && pill.getAnimations().length === 0
+        })
+        const [pill, family] = await Promise.all([dialog.locator('.tabbar-indicator').boundingBox(),
+          dialog.getByRole('radio', { name: 'Family', exact: true }).boundingBox()])
+        assert.ok(pill && family && Math.abs(pill.x - family.x) <= 1 && Math.abs(pill.width - family.width) <= 1,
+          `The highlight sits under Family (${JSON.stringify({ pill, family })})`)
         assert.equal(await dialog.locator('input').count(), 1, 'A name and nothing else')
         await dialog.getByPlaceholder('e.g. The Carters').fill('The Carters')
         await shot('form')

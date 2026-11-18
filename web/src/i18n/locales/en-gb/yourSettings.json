@@ -1,0 +1,115 @@
+{
+  "intro": "Your settings hold what is yours alone: how you appear, what your team sees of your calendar, the accounts you connected and the keys you saved. Nobody else can change these for you.",
+  "sections": {
+    "where": {
+      "title": "Where to find it",
+      "text": [
+        "Open your account menu → <strong>Your settings</strong>."
+      ],
+      "items": [
+        "<strong>Profile</strong> — how you appear.",
+        "<strong>Connected accounts</strong> → <strong>Email</strong> — your mail and calendar accounts, and what your team sees of your calendar.",
+        "<strong>Notifications</strong> — what reaches your bell and your devices.",
+        "<strong>Security</strong> → <strong>Access keys</strong> — keys and logins saved for integrations."
+      ]
+    },
+    "appear": {
+      "title": "How you appear",
+      "text": [
+        "Under <strong>Profile</strong> → <strong>How you appear</strong>, choose two things for this organisation:"
+      ],
+      "items": [
+        "<strong>Your colour</strong> — stands for you wherever your team is shown side by side, such as the team’s calendar. It saves when you press it.",
+        "<strong>What agents call you</strong> — a name or form of address, such as Tom or Mrs Carter, in one line of up to 60 characters. Press <strong>Save</strong>. Every agent working for you uses it."
+      ]
+    },
+    "calendar": {
+      "title": "What your team sees of your calendar",
+      "text": [
+        "On <strong>Connected accounts</strong> → <strong>Email</strong>, <strong>What your team sees of your calendar</strong> sets how much of your connected calendar your teammates can see. It saves when you press it and covers every team in the organisation."
+      ],
+      "items": [
+        "<strong>Everything</strong> — each event’s title, time and place. Events you marked private show only as busy.",
+        "<strong>Only busy</strong> — when you are busy, and nothing about what it is. Everyone starts here.",
+        "<strong>Nothing</strong> — nothing of your calendar."
+      ],
+      "after": [
+        "You always see your own calendar in full. Nobody else can widen this for you, an owner or admin included."
+      ]
+    },
+    "microsoft": {
+      "title": "Connect a Microsoft calendar",
+      "text": [
+        "Your calendar can be Google or Microsoft. A Google calendar is connected on <strong>Calendar & Meet</strong>. For Microsoft:"
+      ],
+      "steps": [
+        "On <strong>Email</strong>, press <strong>Connect mailbox</strong>, choose <strong>Microsoft</strong> and sign in. The account is connected for email.",
+        "Under <strong>What your team sees of your calendar</strong>, press <strong>Allow calendar</strong> beside the account and agree in Microsoft.",
+        "To let agents change entries as well, press <strong>Allow changes</strong>."
+      ]
+    },
+    "agents": {
+      "title": "What an agent with calendar access reads",
+      "text": [
+        "An agent that may read calendars reads your own calendar and the team’s week. It never sees more than the person it works for would."
+      ],
+      "items": [
+        "It sees teammates’ calendars only as each of them chose under <strong>What your team sees of your calendar</strong>.",
+        "When it answers in a shared conversation, what it read from a calendar reaches only the people who could see it themselves.",
+        "It changes entries only on the calendar of the person who asks, and only when it may change calendar entries.",
+        "Your Personal Assistant can read calendars. For any other agent, an organisation owner or admin switches it on."
+      ]
+    },
+    "health": {
+      "title": "When a connected account stops working",
+      "text": [
+        "When your Google or Microsoft account, or a mailbox you connected with its password, stops working, you get one entry in your bell. Nobody else is told. The entry says what to do:"
+      ],
+      "items": [
+        "<strong>Sign in again</strong> — the provider refused the saved sign-in, or the mailbox refused its password. Connect the account again; for a mailbox, use its current password.",
+        "<strong>Allow the calendar again</strong> — the account still signs in, but the provider no longer lets Nessie read its calendar. Press <strong>Allow calendar</strong> beside it."
+      ],
+      "after": [
+        "The entry opens <strong>Connected accounts</strong> → <strong>Email</strong>, where you fix it. It disappears once the account works again. A slow or briefly unavailable provider is not a failure and sends nothing."
+      ]
+    },
+    "keys": {
+      "title": "Access keys",
+      "text": [
+        "<strong>Security</strong> → <strong>Access keys</strong> lists the keys and logins saved for integrations: your own, and those of the organisation, the team you are working in and its projects. Their values stay in the vault."
+      ]
+    },
+    "showKey": {
+      "title": "Show or copy a key",
+      "text": [
+        "You can show or copy the value of a key you may change: your own keys, every key on the page if you are an organisation owner or admin, and a project’s keys if the project is protected (only its members can open it) and you are one of its members."
+      ],
+      "steps": [
+        "Press <strong>Show</strong> or <strong>Copy</strong> on the key’s row.",
+        "When <strong>Sign in again</strong> opens, prove it is you. On a Nessie account, enter the code Nessie emails you and, if you use one, your authenticator code. On a Nessie your organisation hosts without a sign-in service, enter your password.",
+        "The value shows. It hides again after 30 seconds, or as soon as you leave the window."
+      ],
+      "after": [
+        "After you sign in again, you can show values in that browser for five minutes without being asked. Copy does not clear your clipboard afterwards. You can show 30 values in ten minutes. Every Show and Copy is recorded in the audit log. A supervised member cannot see values."
+      ]
+    },
+    "editKey": {
+      "title": "Edit a key",
+      "steps": [
+        "Press <strong>Edit</strong> on a key you may change.",
+        "Change its name, <strong>Description</strong>, <strong>User name</strong>, <strong>Web address</strong> or <strong>Note</strong>. To replace the value, type it in <strong>New value</strong>; left empty, the value stays as it is.",
+        "Press <strong>Save changes</strong>."
+      ],
+      "after": [
+        "Integrations look a key up by its name. Renaming a key changes that name, so update anything that uses the old one."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "Your colour, what agents call you and what your team sees of your calendar apply in one organisation. In another organisation you choose again.",
+        "A Google or Microsoft account belongs to the team you connected it in."
+      ]
+    }
+  }
+}

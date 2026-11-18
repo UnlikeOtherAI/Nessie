@@ -19,7 +19,7 @@ const MONDAY = new Date(2026, 10, 16)
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 10, 16 + day, hours, minutes).toISOString()
 
 const person = (userId: string, overrides: Partial<TeamCalendarPerson> = {}): TeamCalendarPerson => ({
-  userId, displayName: userId, self: false, sharing: 'busy', calendar: 'connected', events: [], ...overrides,
+  userId, displayName: userId, self: false, sharing: 'busy', colour: null, calendar: 'connected', events: [], ...overrides,
 })
 
 const week = (people: TeamCalendarPerson[], items: TeamCalendarWeek['items'] = []): TeamCalendarWeek => ({
@@ -104,9 +104,24 @@ test('every state that is not a drawn week is one quiet line', () => {
   assert.equal(personLine(person('a', { calendar: 'needs_permission' })), 'needsPermission')
 })
 
-test('each person keeps one of the family colours, in order', () => {
+test('a person who chose no colour keeps one of the family colours, in order', () => {
   const colours = personColours(['a', 'b', 'c', 'd', 'e'].map((id) => person(id)))
   assert.deepEqual([...colours.values()], ['blue', 'pink', 'green', 'sun', 'blue'])
+})
+
+test('a person who chose a colour is drawn in it, and the turn skips colours somebody chose', () => {
+  const colours = personColours([
+    person('mum', { colour: 'violet' }), person('dad'), person('tom', { colour: 'blue' }), person('ella'), person('gran'),
+  ])
+  assert.deepEqual(Object.fromEntries(colours), { mum: 'violet', dad: 'pink', tom: 'blue', ella: 'green', gran: 'sun' })
+})
+
+test('when everyone else chose the family colours, the turn starts again from them', () => {
+  const colours = personColours([
+    person('a', { colour: 'blue' }), person('b', { colour: 'pink' }), person('c', { colour: 'green' }),
+    person('d', { colour: 'sun' }), person('e'),
+  ])
+  assert.equal(colours.get('e'), 'blue')
 })
 
 test('English and Czech say the same things', () => {

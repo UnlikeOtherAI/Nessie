@@ -68,6 +68,7 @@ const boardRow = (over: Record<string, unknown> = {}) => ({
   isDefault: true,
   position: 0,
   filter: { sources: 'all' },
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
   columns: [],
   ...over,
 })

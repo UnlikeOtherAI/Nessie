@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "Qué ve tu equipo de tu calendario",
-    "description": "Tus compañeros ven tu calendario conectado en el calendario del equipo según lo que elijas aquí. Tú siempre ves el tuyo completo.",
+    "description": "Tus compañeros y los agentes que trabajan para ellos ven tu calendario conectado según lo que elijas aquí. Tú siempre ves el tuyo completo.",
     "everything": "Todo",
     "busy": "Solo ocupado",
     "nothing": "Nada",
@@ -986,6 +986,7 @@
     "microsoftNeedsCalendar": "{{account}} solo está conectada para el correo.",
     "allowCalendar": "Permitir calendario",
     "microsoftReadOnly": "{{account}} permite a los agentes leer el calendario, pero no cambiarlo.",
-    "allowChanges": "Permitir cambios"
+    "allowChanges": "Permitir cambios",
+    "calendarRefused": "{{account}} ya no permite a Nessie leer su calendario."
   }
 }

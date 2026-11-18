@@ -52,6 +52,9 @@ export type AuthProviderAuthorizeQuery = z.infer<typeof AuthProviderAuthorizeQue
 export const SsoConfigQuerySchema = z.object({
   theme: SsoThemeSchema.optional(),
   organizationId: z.string().regex(/^[A-Za-z0-9_-]{1,256}$/).optional(),
+  // The family's look, written only by a sign-in that finishes on the family
+  // address or in the family app (`signInInterfaceOf`).
+  interface: z.literal('family').optional(),
 })
 
 export const BootstrapModeResponseSchema = z.object({

@@ -30,6 +30,7 @@ import {
   createRequestAdmission,
   getAuthorizationToken,
 } from '../services/request-admission.js'
+import { selectSecretVault } from '../services/secret-vault.js'
 
 export type { AuthenticatedRequestState } from '../services/request-admission.js'
 
@@ -156,6 +157,8 @@ export const createServerContext = () => {
   const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
   const uoaReadDeps = { assuranceResolver: uoaAssuranceResolver }
   const humanAuthority = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  // The one vault this process writes secrets to (docs/secret-management-spec.md).
+  const secretVault = selectSecretVault(config.mode)
   const authorizeUoa = (org: string, identity: Parameters<typeof authorizeUoaRequest>[1],
     deps: Parameters<typeof authorizeUoaRequest>[2] = {}) => authorizeUoaRequest(org, identity,
     { ...deps, assuranceResolver: uoaAssuranceResolver })
@@ -383,6 +386,7 @@ export const createServerContext = () => {
     authSecret,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    secretVault,
     authorizeUoa,
     uoaReadDeps,
     humanAuthority,

@@ -1,0 +1,318 @@
+/* Family Lists's layout. Every colour, radius and the font come from the
+   `:root[data-shell='family']` tokens in admin/src/styles.css; a person's
+   colour is one of them, chosen by `data-person-colour`. Class names start
+   with `flist-`. */
+
+.flist-item-person[data-person-colour='blue'] { --flist-person: var(--family-blue); }
+.flist-item-person[data-person-colour='pink'] { --flist-person: var(--family-pink); }
+.flist-item-person[data-person-colour='green'] { --flist-person: var(--family-green); }
+.flist-item-person[data-person-colour='sun'] { --flist-person: var(--family-sun); }
+
+.flist-page {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  background: var(--family-paper);
+  color: var(--family-ink);
+  font-family: var(--family-font);
+}
+
+.flist-page[data-layout='single'] { flex-direction: column; }
+.flist-page[data-layout='single'] > .family-page { flex: 1 1 auto; }
+
+/* ── Wider than a phone: the lists, then the open list ── */
+.flist-lists-column {
+  display: flex;
+  width: 340px;
+  flex: none;
+  flex-direction: column;
+  border-right: 1px solid var(--family-line);
+}
+
+.flist-lists-column > .family-page {
+  --page-gutter: 20px;
+  --page-header-height: 72px;
+  --page-header-title-font-size: 26px;
+}
+
+.flist-open-column { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; }
+.flist-open-column > .family-page { flex: 1 1 auto; }
+/* Beside the lists the list's name is a panel heading; it keeps the family's title look. */
+.flist-list[data-panel] > header h2 {
+  color: var(--family-ink);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.flist-list .family-page-body { width: 100%; max-width: 760px; }
+.flist-left { margin: -10px 0 0; color: var(--family-muted); font-size: 15px; font-weight: 700; }
+.family-frame[data-navigation='single'] .flist-left { margin-top: -6px; }
+
+.flist-missing { display: flex; flex: 1 1 auto; align-items: flex-start; justify-content: center; padding: 24px; }
+
+/* ── A card per list ── */
+.flist-cards { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.flist-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px 18px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+  color: var(--family-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flist-card:hover { border-color: var(--family-rule); box-shadow: var(--family-shadow); }
+.flist-card:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.flist-card[aria-current='page'] { border-color: var(--family-blue); background: var(--family-loch); }
+
+.flist-card-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--family-radius-item);
+  background: var(--family-pink);
+  color: var(--family-on-colour);
+  font-size: 19px;
+}
+
+.flist-card[data-kind='shopping'] .flist-card-icon { background: var(--family-green); }
+.flist-card[data-kind='toDo'] .flist-card-icon { background: var(--family-blue); }
+
+.flist-card-text { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.flist-card-text b { overflow: hidden; font-size: 17px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.flist-card-count { color: var(--family-muted); font-size: 14px; font-weight: 700; }
+
+/* ── The add field ── */
+.flist-add { display: flex; flex-direction: column; gap: 8px; }
+
+.flist-add-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 8px 0 16px;
+  border: 2px solid var(--family-rule);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+}
+
+.flist-add-field:focus-within { border-color: var(--family-blue); }
+.flist-add-plus { flex: none; color: var(--family-muted); font-size: 16px; }
+
+.flist-add-field input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--family-ink);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+
+.flist-add-field input::placeholder { color: var(--family-muted); }
+
+.flist-add-camera {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-loch);
+  color: var(--family-blue);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.flist-add-camera:disabled { cursor: default; opacity: 0.55; }
+.flist-add-camera:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+
+.flist-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* One plain line: what is happening, or what the server refused. */
+.flist-line { margin: 0; color: var(--family-muted); font-size: 14.5px; font-weight: 700; }
+
+.flist-line[data-tone='refused'] {
+  padding: 10px 14px;
+  border-radius: var(--family-radius-item);
+  background: color-mix(in srgb, var(--family-sun) 28%, var(--family-card));
+  color: var(--family-ink);
+}
+
+.flist-quiet { margin: 0 0 10px; color: var(--family-muted); font-size: 15px; }
+.flist-empty-line { margin: 6px 0; }
+
+/* ── Items ── */
+.flist-items-card { padding: 6px 18px; }
+.flist-items { margin: 0; padding: 0; list-style: none; }
+
+.flist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--family-soft);
+}
+
+.flist-item:last-child { border-bottom: 0; }
+
+.flist-tick {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 2.5px solid var(--family-rule);
+  border-radius: var(--family-radius-pill);
+  background: var(--family-card);
+  color: transparent;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.flist-tick:hover { border-color: var(--family-green); color: color-mix(in srgb, var(--family-green) 45%, transparent); }
+.flist-tick:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+
+.flist-item[data-state='ticked'] .flist-tick {
+  border-color: var(--family-green);
+  background: var(--family-green);
+  color: var(--family-on-colour);
+}
+
+.flist-item-body {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--family-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flist-item-body:focus-visible { border-radius: 8px; outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.flist-item-title { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+
+.flist-item[data-state='ticked'] .flist-item-title {
+  color: var(--family-muted);
+  text-decoration: line-through;
+}
+
+.flist-item-meta { display: flex; align-items: center; gap: 8px; }
+.flist-item-meta:empty { display: none; }
+.flist-item-photo { color: var(--family-muted); font-size: 13px; }
+
+.flist-item-day {
+  padding: 3px 9px;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-loch);
+  color: var(--family-blue-deep);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.flist-item-day::first-letter { text-transform: uppercase; }
+
+.flist-item-day[data-overdue] {
+  background: color-mix(in srgb, var(--family-pink) 16%, var(--family-card));
+  color: var(--family-ink);
+}
+
+.flist-item[data-state='ticked'] .flist-item-day { background: var(--family-soft); color: var(--family-muted); }
+
+.flist-item-person {
+  display: inline-flex;
+  flex: none;
+  margin-right: 4px;
+  border-radius: 10px;
+  /* The person's colour as a ring around their picture, a white gap between. */
+  outline: 3px solid var(--flist-person, var(--family-muted));
+  outline-offset: 2px;
+}
+
+/* ── Ticked, folded under the open items ── */
+.flist-ticked { display: flex; flex-direction: column; gap: 8px; }
+.flist-ticked > .flist-items { padding: 0 18px; border: 1px solid var(--family-line); border-radius: var(--family-radius-card); background: var(--family-card); }
+.flist-ticked-head { display: flex; align-items: center; gap: 10px; }
+
+.flist-ticked-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--family-muted);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.flist-ticked-toggle:focus-visible { border-radius: 8px; outline: 3px solid var(--family-blue); }
+.flist-ticked-chevron { font-size: 13px; transform: rotate(-90deg); transition: transform 120ms ease; }
+.flist-ticked[data-open] .flist-ticked-chevron { transform: none; }
+.flist-clear { min-height: 38px; margin-left: auto; padding: 0 14px; font-size: 14px; }
+
+/* ── The item sheet and the list dialogs ── */
+.flist-sheet { display: grid; gap: 14px; }
+.flist-sheet-when { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+.flist-sheet-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.flist-sheet-photo {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--family-radius-item);
+  object-fit: cover;
+}
+
+.flist-sheet-question { margin: 0; font-size: 16px; }
+.flist-sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
+.flist-sheet-remove { margin-right: auto; }
+
+.flist-danger,
+.flist-danger:hover {
+  background: var(--family-pink);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--family-pink) 70%, var(--family-ink));
+}
+
+/* ── On a phone ── */
+.family-frame[data-navigation='single'] .flist-items-card { padding: 4px 14px; }
+.family-frame[data-navigation='single'] .flist-ticked > .flist-items { padding: 0 14px; }
+.family-frame[data-navigation='single'] .flist-sheet-actions .family-button { flex: 1 1 auto; }
+.family-frame[data-navigation='single'] .flist-sheet-remove { flex-basis: 100%; margin-right: 0; }

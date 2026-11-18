@@ -13,6 +13,8 @@ export type AdminNavViewer = {
   isAdmin: boolean;
   isOwner: boolean;
   isSuperAdmin: boolean;
+  /** A super user who also holds the platform safeguarding flag. */
+  isSafeguardingReviewer?: boolean;
   /** Live UOA capability (or the local-mode owner/admin fallback). */
   canManageOrganization: boolean;
   canSeeTeamDanger?: boolean;
@@ -373,6 +375,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'shieldCheck' },
       },
       {
+        // Safeguarding cases. `GET /api/safeguarding/cases` requires the flag as well as `User.superAdmin`.
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/safeguarding',
+        label: 'Safeguarding',
+        visibleTo: ({ isSuperAdmin, isSafeguardingReviewer }) => isSuperAdmin && isSafeguardingReviewer === true,
+        leading: { icon: 'shieldCheck' },
+      },
+      {
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/push',
         label: 'Mobile push setup',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
@@ -427,6 +436,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/health': 'systemHealth',
   '/admin/advanced/tool-feedback': 'toolFeedback',
   '/admin/advanced/agent-store-review': 'agentStoreReview',
+  '/admin/advanced/safeguarding': 'safeguarding',
   '/admin/advanced/agent-templates': 'agentTemplates',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',

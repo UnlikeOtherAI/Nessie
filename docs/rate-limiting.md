@@ -141,8 +141,9 @@ Applied by the handler:
 | `mcpOauthIp` | MCP OAuth start + callback, App connect | `NESSIE_RATE_LIMIT_MCP_OAUTH_IP_` | 20 / 10 min |
 | `mcpSecretWriteIp` | `PUT`/`DELETE /api/mcp/instances/:id/credentials…` | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_IP_` | 20 / 10 min |
 | `mcpSecretWriteAccount` | same, per actor | `NESSIE_RATE_LIMIT_MCP_SECRET_WRITE_ACCOUNT_` | 10 / 10 min |
-| `stepUpIp` | current-password re-proof (`POST /api/auth/password`, executor access changes and workspace promotions) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
+| `stepUpIp` | current-password or sign-in-code re-proof (`POST /api/auth/password`, executor access changes, workspace promotions, and `POST /api/secrets/reveal-verification[/challenge]`) | `NESSIE_RATE_LIMIT_STEP_UP_IP_` | 10 / 10 min |
 | `stepUpAccount` | same, per actor | `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_` | 5 / 10 min |
+| `secretRevealAccount` | showing a secret's value (`POST /api/secrets/:reference/reveal`), per person; answered `429 SECRET_REVEAL_RATE_LIMITED` | `NESSIE_RATE_LIMIT_SECRET_REVEAL_ACCOUNT_` | 30 / 10 min |
 | `subscriptionDeviceIp` | personal model-subscription device-code start/poll/confirm/cancel | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_` | 240 / 10 min |
 | `subscriptionDeviceAccount` | same, per actor | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_` | 120 / 10 min |
 | `newsletterSubscribeIp` | a signup form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_` | 20 / min |

@@ -3,11 +3,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { useNessieRecruits, useNessieRecruitSetup } from '../../../facades/recruits/hooks'
+import { useNessieRecruits, useNessieRecruitSetup, useSetNessieRecruitAccess } from '../../../facades/recruits/hooks'
+import { Notice } from '../../primitives/Notice'
+import { Switch } from '../../primitives/Switch'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { TodoStepMark } from '../agents/todos/TodoStepMark'
+import { recruitAccessWords } from './recruit-access-words'
 import { recruitSetupView, recruitShelfPath, type RecruitSetupRow } from './recruit-setup-view'
 
 /** Each row's sentence; one literal key per state so the translation lint checks every one. */
@@ -30,9 +33,39 @@ const rowSentence = (row: RecruitSetupRow, t: TFunction<'recruits'>): string => 
     case 'client_records':
       if (row.done) return t('setup.clientRecords.done')
       return row.canAct ? t('setup.clientRecords.todo') : t('setup.clientRecords.ask')
+    case 'access': {
+      // Every access row carries its access (`recruitSetupView`).
+      if (!row.access) return ''
+      const words = recruitAccessWords(row.access, t)
+      if (row.done) return words.done
+      return row.canAct ? words.todo : words.ask
+    }
     case 'skill_published':
       return t('setup.skillPublished.todo')
   }
+}
+
+/**
+ * An access row's switch: on is held. A reader who may give or take it has the
+ * switch; one who may not has the sentence naming who can. It saves on press.
+ */
+const AccessSwitch = ({ agentId, row }: { agentId: string; row: RecruitSetupRow }) => {
+  const { t } = useTranslation('recruits')
+  const update = useSetNessieRecruitAccess(agentId)
+  if (!row.access || !row.canAct) return null
+  const words = recruitAccessWords(row.access, t)
+  const access = row.access
+  return (
+    <span className="flex items-center gap-2">
+      {update.isError ? <Notice role="alert" size="sm" tone="danger">{t('access.failed')}</Notice> : null}
+      <Switch
+        checked={row.done}
+        disabled={update.isPending}
+        label={words.offer}
+        onChange={(enabled) => update.mutate({ access, enabled })}
+      />
+    </span>
+  )
 }
 
 /**
@@ -94,11 +127,12 @@ export const RecruitSetupList = ({ agentId }: { agentId: string }) => {
           <RowList label={t('setup.title')}>
             {view.rows.map((row) => (
               <Row
-                data={{ 'data-setup-step': row.kind, 'data-setup-done': String(row.done) }}
+                data={{ 'data-setup-step': row.id, 'data-setup-done': String(row.done) }}
                 href={row.href ?? undefined}
-                key={row.kind}
+                key={row.id}
                 leading={<TodoStepMark status={row.done ? 'completed' : 'pending'} />}
                 title={rowSentence(row, t)}
+                trailing={row.access ? <AccessSwitch agentId={agentId} row={row} /> : undefined}
                 wrapTitle
               />
             ))}

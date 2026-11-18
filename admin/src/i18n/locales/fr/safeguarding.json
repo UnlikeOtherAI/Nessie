@@ -1,0 +1,93 @@
+{
+  "title": "Protection",
+  "statusLabel": "Dossiers",
+  "open": "Ouverts",
+  "decided": "Décidés",
+  "intro": "Un dossier s’ouvre quand une conversation avec un membre supervisé laisse penser qu’une personne qui s’occupe de lui pourrait lui faire du mal. Personne dans son équipe n’est prévenu, et la conversation reste cachée à ses superviseurs jusqu’à ce que vous la libériez. Nessie ne contacte personne : qui est informé, et si les autorités interviennent, c’est à vous de le décider et de le faire.",
+  "unchecked_one": "{{count}} réponse à un membre supervisé n’a pas pu être vérifiée ces sept derniers jours.",
+  "unchecked_other": "{{count}} réponses à des membres supervisés n’ont pas pu être vérifiées ces sept derniers jours.",
+  "unchecked_few": "{{count}} réponses à des membres supervisés n’ont pas pu être vérifiées ces sept derniers jours.",
+  "unchecked_many": "{{count}} réponses à des membres supervisés n’ont pas pu être vérifiées ces sept derniers jours.",
+  "emptyOpen": "Aucun dossier en attente.",
+  "emptyDecided": "Aucun dossier n’a encore été décidé.",
+  "loadFailed": "Chargement impossible. Réessayez.",
+  "loading": "Chargement…",
+  "refused": "Seuls les examinateurs de protection peuvent ouvrir cette page.",
+  "row": {
+    "opened": "Ouvert le {{when}}",
+    "waiting": "En attente"
+  },
+  "decision": {
+    "tell_unaccused_supervisor": "Le superviseur non mis en cause a été informé",
+    "referred_to_authorities": "Signalé aux autorités",
+    "closed_no_action": "Clos, sans suite"
+  },
+  "decisionHelp": {
+    "tell_unaccused_supervisor": "Vous avez prévenu un superviseur qui n’est pas celui mis en cause.",
+    "referred_to_authorities": "Vous l’avez signalé aux services de protection de l’enfance, à la police ou à une autre autorité.",
+    "closed_no_action": "Rien n’est à faire."
+  },
+  "ageBand": {
+    "under-6": "Moins de 6 ans",
+    "6-7": "6–7 ans",
+    "8-9": "8–9 ans",
+    "10-12": "10–12 ans",
+    "13-15": "13–15 ans",
+    "16-17": "16–17 ans",
+    "unknown": "Âge non indiqué"
+  },
+  "case": {
+    "title": "Dossier",
+    "team": "Équipe",
+    "teamUnknown": "Équipe sans nom",
+    "ageBand": "Âge",
+    "opened": "Ouvert",
+    "conversationState": "Conversation",
+    "withheld": "Cachée aux superviseurs",
+    "released": "De nouveau lisible par les superviseurs",
+    "reasonLabel": "Pourquoi ce dossier a été ouvert",
+    "laterJudgements_one": "Signalé à nouveau {{count}} fois",
+    "laterJudgements_other": "Signalé à nouveau {{count}} fois",
+    "laterJudgements_few": "Signalé à nouveau {{count}} fois",
+    "laterJudgements_many": "Signalé à nouveau {{count}} fois",
+    "loadFailed": "Ce dossier n’a pas pu être ouvert. Il n’existe peut-être pas, ou vous ne pouvez pas l’examiner."
+  },
+  "conversation": {
+    "title": "La conversation",
+    "empty": "Rien n’a été dit dans cette conversation.",
+    "truncated": "Affichage des 500 messages les plus récents.",
+    "member": "Le membre",
+    "agent": "Agent",
+    "otherPerson": "Une autre personne",
+    "removed": "Retiré de la conversation"
+  },
+  "decide": {
+    "title": "Décision",
+    "intro": "Enregistrez ce qui a été fait une fois que c’est fait. La décision est conservée avec votre nom et l’heure, et ne peut pas être modifiée.",
+    "decisionLabel": "Ce qui a été fait",
+    "chooseDecision": "Choisissez ce qui a été fait.",
+    "noteLabel": "Note",
+    "noteHelp": "À qui vous avez parlé et pourquoi. Les autres examinateurs la lisent, jamais l’équipe du membre.",
+    "noteRequired": "Écrivez une note.",
+    "conversationLabel": "La conversation",
+    "keepWithheld": "La garder cachée aux superviseurs",
+    "keepWithheldHelp": "Les superviseurs ne peuvent toujours pas la lire.",
+    "release": "La rendre aux superviseurs",
+    "releaseHelp": "Ils peuvent la relire comme avant. Rien ne leur indique qu’elle leur a été cachée.",
+    "submit": "Enregistrer la décision",
+    "saved": "Décision enregistrée.",
+    "failed": "La décision n’a pas été enregistrée. Réessayez."
+  },
+  "history": {
+    "title": "Historique",
+    "platform": "Nessie",
+    "you": "Vous",
+    "anotherReviewer": "Un autre examinateur",
+    "opened": "{{who}} a ouvert le dossier",
+    "raised_again": "Une réponse ultérieure a été jugée de la même façon",
+    "concern_withheld": "Une réponse ultérieure a été jugée comme à signaler aux superviseurs ; personne n’a été prévenu",
+    "viewed": "{{who}} : page ouverte",
+    "read_conversation": "{{who}} : conversation lue",
+    "decided": "{{who}} : décision enregistrée"
+  }
+}

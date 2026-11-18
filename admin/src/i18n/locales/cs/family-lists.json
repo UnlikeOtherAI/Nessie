@@ -1,4 +1,128 @@
 {
   "title": "Seznamy",
-  "placeholder": "Bude tu nákupní seznam, úkoly a domácí práce, které může odškrtnout kdokoli z rodiny."
+  "newList": "Nový seznam",
+  "allLists": "Seznamy vaší rodiny",
+  "loading": "Načítáme seznamy…",
+  "error": "Seznamy se nenačetly. Zkuste to za chvíli znovu.",
+  "noFamilyProject": "Seznamy vaší rodiny tu ještě nejsou.",
+  "pick": "Vyberte seznam.",
+  "missing": "Tento seznam už tu není.",
+  "backToLists": "Zpět na seznamy",
+  "untitled": "Bez názvu",
+  "count": {
+    "none": "Nic nezbývá",
+    "left_one": "Zbývá {{count}} položka",
+    "left_few": "Zbývají {{count}} položky",
+    "left_many": "Zbývá {{count}} položky",
+    "left_other": "Zbývá {{count}} položek"
+  },
+  "add": {
+    "label": "Přidat položku",
+    "placeholderShopping": "Přidat mléko",
+    "placeholderToDo": "Přidat úkol",
+    "placeholder": "Přidat něco"
+  },
+  "photo": {
+    "button": "Přidat z fotky",
+    "sending": "Posíláme fotku…",
+    "failed": "Fotka se neodeslala. Zkuste to znovu.",
+    "line": "Posílám fotku. Přidej prosím na seznam {{list}}, co potřebujeme."
+  },
+  "refused": {
+    "tick": "„{{title}}“ se nepodařilo odškrtnout. Zkuste to znovu.",
+    "untick": "„{{title}}“ se nepodařilo vrátit na seznam. Zkuste to znovu.",
+    "add": "„{{title}}“ se nepřidalo. Zkuste to znovu."
+  },
+  "itemsLoading": "Načítáme seznam…",
+  "itemsError": "Seznam se nenačetl.",
+  "tryAgain": "Zkusit znovu",
+  "openLabel": "Zbývá na seznamu {{list}}",
+  "tickedLabel": "Odškrtnuté",
+  "empty": {
+    "shopping": "Není co koupit. Přidejte, až něco dojde.",
+    "toDo": "Zatím není co dělat.",
+    "other": "Na seznamu zatím nic není.",
+    "allTicked": "Všechno je odškrtnuté."
+  },
+  "ticked": {
+    "got": "Koupeno ({{n}})",
+    "done": "Hotovo ({{n}})",
+    "clear": "Smazat odškrtnuté"
+  },
+  "item": {
+    "tick": "Odškrtnout {{title}}",
+    "untick": "Vrátit {{title}} na seznam",
+    "open": "Otevřít {{title}}",
+    "hasPhoto": "Má fotku",
+    "for": "Pro: {{name}}"
+  },
+  "day": {
+    "today": "Dnes",
+    "tomorrow": "Zítra",
+    "yesterday": "Včera",
+    "at": "{{date}} v {{time}}"
+  },
+  "sheet": {
+    "title": "Položka",
+    "name": "Co",
+    "nameRequired": "Napište, co to je.",
+    "who": "Pro koho",
+    "nobody": "Pro nikoho konkrétního",
+    "you": "Vy",
+    "day": "Den",
+    "dayHelp": "S dnem se objeví i v rodinném kalendáři.",
+    "time": "Čas",
+    "note": "Poznámka",
+    "photoAdd": "Přidat fotku",
+    "photoAnother": "Přidat další fotku",
+    "photoAdding": "Přidáváme fotku…",
+    "photoFailed": "Fotka se nepřidala. Zkuste to znovu.",
+    "save": "Uložit",
+    "saveFailed": "Neuložilo se to. Zkuste to znovu.",
+    "cancel": "Zrušit",
+    "remove": "Odebrat",
+    "keep": "Nechat",
+    "removeConfirm": "Odebrat",
+    "removeTitle": "Odebrat tuto položku?",
+    "removeBody": "„{{title}}“ zmizí ze seznamu pro všechny.",
+    "removeFailed": "Položka se neodebrala. Zkuste to znovu."
+  },
+  "name": {
+    "newTitle": "Nový seznam",
+    "renameTitle": "Přejmenovat seznam",
+    "label": "Název",
+    "placeholder": "Balení na dovolenou",
+    "required": "Dejte seznamu název.",
+    "create": "Vytvořit seznam",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "createFailed": "Seznam se nevytvořil. Zkuste to znovu.",
+    "renameFailed": "Název se nezměnil. Zkuste to znovu."
+  },
+  "manage": {
+    "label": "Možnosti seznamu",
+    "rename": "Přejmenovat",
+    "remove": "Odebrat seznam"
+  },
+  "remove": {
+    "title": "Odebrat seznam {{list}}?",
+    "body": "Seznam {{list}} i všechno na něm zmizí pro celou rodinu.",
+    "confirm": "Odebrat seznam",
+    "cancel": "Nechat",
+    "failed": "Seznam {{list}} se neodebral. Zkuste to znovu."
+  },
+  "clear": {
+    "title": "Smazat odškrtnuté položky?",
+    "bodyGot_one": "{{count}} koupená položka zmizí ze seznamu.",
+    "bodyGot_few": "{{count}} koupené položky zmizí ze seznamu.",
+    "bodyGot_many": "{{count}} koupené položky zmizí ze seznamu.",
+    "bodyGot_other": "{{count}} koupených položek zmizí ze seznamu.",
+    "bodyDone_one": "{{count}} hotová položka zmizí ze seznamu.",
+    "bodyDone_few": "{{count}} hotové položky zmizí ze seznamu.",
+    "bodyDone_many": "{{count}} hotové položky zmizí ze seznamu.",
+    "bodyDone_other": "{{count}} hotových položek zmizí ze seznamu.",
+    "confirm": "Smazat",
+    "cancel": "Nechat",
+    "failed": "Odškrtnuté položky se nesmazaly. Zkuste to znovu."
+  }
 }

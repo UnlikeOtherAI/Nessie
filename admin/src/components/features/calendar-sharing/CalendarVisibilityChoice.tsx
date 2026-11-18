@@ -18,17 +18,25 @@ const CHOICES: readonly CalendarVisibility[] = ['everything', 'busy', 'nothing']
 
 /**
  * What the people in the person's team see of their connected calendar: the
- * one control, in Settings and on the family Calendar, which only rename it.
- * It saves when it is pressed and is always the person's own (personal level,
- * never locked by anyone else).
+ * one control, in Settings, on the family Calendar and in the family's Setup,
+ * which only rename it. It saves when it is pressed and is always the
+ * person's own (personal level, never locked by anyone else).
+ *
+ * A `suggestion` names a choice and says so in one line while the person has
+ * not chosen yet; it never selects or saves anything by itself, so the stored
+ * default stays until they press.
  */
-export const CalendarVisibilityChoice = ({ labels }: { labels: CalendarVisibilityLabels }) => {
+export const CalendarVisibilityChoice = ({ labels, suggestion }: {
+  labels: CalendarVisibilityLabels
+  suggestion?: { value: CalendarVisibility; label: string }
+}) => {
   const current = useCalendarVisibility()
   const save = useSetCalendarVisibility()
   const [pending, setPending] = useState<CalendarVisibility | null>(null)
   const value = pending ?? current.value
   return (
-    <div className="grid gap-2" data-calendar-visibility={value}>
+    <div className="grid gap-2" data-calendar-visibility={value}
+      data-calendar-suggested={suggestion && !current.chosen ? suggestion.value : undefined}>
       <TabBar
         ariaLabel={labels.ariaLabel}
         fullWidth
@@ -44,6 +52,9 @@ export const CalendarVisibilityChoice = ({ labels }: { labels: CalendarVisibilit
         role="radiogroup"
         value={value}
       />
+      {suggestion && !current.chosen && pending === null ? (
+        <p className="text-sm font-semibold leading-6 text-[color:var(--accent)]">{suggestion.label}</p>
+      ) : null}
       <p className="text-sm leading-6 text-[color:var(--tx2)]">{labels.help[value]}</p>
       {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{labels.saveFailed}</p> : null}
     </div>

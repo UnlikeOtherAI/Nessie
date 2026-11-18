@@ -77,10 +77,20 @@
     "notes": [
       "Þar til Nessie hefur gefið út söluaðferðina sem Sölustjórinn vinnur eftir stendur á spjaldi hans <strong>Sölustjórinn er ekki tiltækur ennþá. Nessie þarf fyrst að gefa út söluaðferð sína.</strong> Ekki er hægt að ráða hann fyrr.",
       "Teymi hefur einn Sölustjóra. Þegar hann er ráðinn stendur <strong>Í þessu teymi</strong> á spjaldinu og það opnar hann. Ef annar umboðsmaður í teyminu ber þegar nafn hans skaltu endurnefna þann umboðsmann og ráða aftur.",
-      "Ráðning kveikir ekki á neinu vernduðu verkfæri. Rannsóknir, viðskiptavinaskrár, vafri og annað er veitt af þeim sem veita það alltaf.",
+      "Ráðning veitir ekkert umfram það sem spjaldið telur upp. Rannsóknir, viðskiptavinaskrár og afganginn af <strong>Fyrstu skref</strong> veita þeir sem alltaf veita þau.",
       "Hann les söluaðferð sína í upphafi hvers verkefnis. Sé aðferðin dregin til baka getur hann ekki hafið verkefni fyrr en hún er gefin út aftur.",
       "Umboðsmaður sem Nessie býður getur komið með eigin undirmenn. Spjaldið hans segir hve margir þeir eru og þegar hann er ráðinn eru þeir allir búnir til, þegar tengdir honum. Þú finnur þá í flipanum <strong>Undirmenn</strong> hjá umboðsmanninum."
-    ]
+    ],
+    "access": {
+      "title": "Það sem ráðinn umboðsmaður biður um",
+      "intro": "Sumir umboðsmenn sem Nessie útvegar þurfa meira en eigin verkfæri: að halda utan um verkbeiðnir á töflum verkefnisins síns, lesa dagatöl eins og hver og einn deilir þeim, breyta dagatalsfærslum fyrir þann sem biður, nota vafra eða lesa tölvupóst þess sem biður. Spjaldið þeirra telur þetta upp undir <strong>Með ráðningu leyfir þú honum líka:</strong> áður en þú ýtir á <strong>Ráða</strong>.",
+      "items": [
+        "<strong>Ráða</strong> veitir allt á listanum sem þú mátt veita. Verkbeiðnir á töflum verkefnisins getur hver sem má breyta umboðsmanninum veitt; afgangurinn þarf eiganda eða stjórnanda fyrirtækisins.",
+        "Það sem þú mátt ekki veita er merkt <strong>(eigandi eða stjórnandi teymis veitir þetta)</strong>. Umboðsmaðurinn kemur inn án þess og eigandi eða stjórnandi getur kveikt á því síðar í <strong>Fyrstu skref</strong> á flipanum <strong>Um</strong> hjá umboðsmanninum.",
+        "Hvert þeirra hefur sinn eigin rofa í <strong>Fyrstu skref</strong> fyrir þann sem má veita það eða taka það af."
+      ],
+      "note": "Sölustjórinn biður ekki um neitt af þessu."
+    }
   },
   "page": {
     "portrait": "Veldu blýantinn á mynd umboðsmannsins til að hlaða upp mynd eða teikna nýja í myndastíl teymisins þíns, eða í öðrum stíl fyrir þessa einu mynd. Forskoðaðu hana áður en þú vistar. Ný teikning er rukkuð á teymið.",

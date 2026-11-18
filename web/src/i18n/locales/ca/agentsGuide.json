@@ -77,10 +77,20 @@
     "notes": [
       "Fins que Nessie no publiqui el mètode de vendes amb què treballa el Director de vendes, la seva targeta diu <strong>El Director de vendes encara no està disponible. Nessie ha de publicar el seu mètode de vendes.</strong> Fins llavors no es pot contractar.",
       "Un equip té un sol Director de vendes. Un cop contractat, la targeta diu <strong>En aquest equip</strong> i l'obre. Si un altre agent de l'equip ja té el seu nom, canvia el nom d'aquell agent i torna a contractar.",
-      "Contractar no activa cap eina protegida. La recerca, els registres de clients, un navegador i la resta els concedeixen les persones que sempre els concedeixen.",
+      "Contractar no concedeix res més enllà del que indica la targeta. La recerca, els registres de clients i la resta de <strong>Primers passos</strong> els concedeixen les persones que sempre els concedeixen.",
       "Llegeix el seu mètode de vendes a l'inici de cada tasca. Si el mètode es retira, no pot començar cap tasca fins que es torni a publicar.",
       "Un agent que ofereix Nessie pot venir amb subagents propis. La seva targeta diu quants en té, i en contractar-lo es creen tots, ja connectats amb ell. Els trobaràs a la pestanya <strong>Subagents</strong> de l'agent."
-    ]
+    ],
+    "access": {
+      "title": "Què demana un agent contractat",
+      "intro": "Alguns agents que ofereix Nessie necessiten accés més enllà de les seves eines: portar tiquets als taulers del seu projecte, llegir calendaris tal com cadascú els comparteix, canviar entrades del calendari de qui ho demana, fer servir un navegador o llegir el correu de qui ho demana. La seva targeta ho indica a <strong>Si el contractes, també podrà:</strong> abans que premis <strong>Contracta</strong>.",
+      "items": [
+        "<strong>Contracta</strong> concedeix tot el que de la llista pots concedir tu. Els tiquets als taulers del projecte els pot concedir qualsevol que pugui canviar l’agent; la resta requereix un propietari o administrador de l’organització.",
+        "El que no pots concedir apareix marcat com a <strong>(ho concedeix un propietari o administrador de l’equip)</strong>. L’agent s’hi uneix sense, i un propietari o administrador ho pot activar més tard a <strong>Primers passos</strong>, a la pestanya <strong>Quant a</strong> de l’agent.",
+        "Cadascun té el seu propi interruptor a <strong>Primers passos</strong> per a qui el pugui concedir o retirar."
+      ],
+      "note": "El director de vendes no demana res d’això."
+    }
   },
   "page": {
     "portrait": "Selecciona el llapis del retrat d’un agent per pujar una imatge o dibuixar-ne una de nova amb l’estil de retrats del teu equip, o amb un altre estil només per a aquell retrat. Previsualitza’l abans de desar-lo. Un dibuix nou es factura a l’equip.",
