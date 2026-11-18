@@ -85,7 +85,10 @@ export const runImportTool = async (
   return {
     result: { import: started },
     reads: [tableAudience(viewer.teamId, table)],
-    card: { ref: { tableId: table.id, ...(table.projectId ? { projectId: table.projectId } : {}) }, table: table.name },
+    card: {
+      ref: { tableId: table.id, ...(table.projectId ? { projectId: table.projectId } : {}) },
+      table: table.name,
+    },
   }
 }
 
@@ -93,7 +96,9 @@ export const runImportTool = async (
 export const runExportTool = async (
   deps: TeamDataDeps, viewer: TableViewer, input: TableExportToolInput,
 ): Promise<{
-  file: TableExportFile; reads: TableAudience[]; table: { id: string; key: string; name: string; projectId: string | null }
+  file: TableExportFile
+  reads: TableAudience[]
+  table: { id: string; key: string; name: string; projectId: string | null }
 }> => {
   const { table } = await getTable(deps, viewer, input.table)
   const file = await exportTable(deps, viewer, { table: table.id, format: input.format,
