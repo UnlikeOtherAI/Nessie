@@ -1,5 +1,9 @@
 import {
+  AgentPackageExportSummarySchema,
+  AgentPackageMemberIdSchema,
+  AgentPackagePortraitStyleSchema,
   AgentTemplateDetailSchema,
+  AgentTemplateImportResponseSchema,
   AgentTemplateRevisionBodySchema,
   AgentTemplatesResponseSchema,
   SaveAgentTemplateBodySchema,
@@ -10,8 +14,11 @@ import {
   AgentTemplateError,
   checkAgentTemplate,
   discardAgentTemplate,
+  exportAgentPackage,
   exportAgentTemplate,
   importAgentTemplate,
+  readAgentTemplatePortrait,
+  type AgentStoreDeps,
   listAgentTemplates,
   publishAgentTemplate,
   readAgentTemplate,
@@ -23,6 +30,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
+import { sendAgentStoreError } from './agent-store.js'
 import {
   AGENT_PACKAGE_ZIP_MAX_BYTES,
   exportAgentPackageZip,
@@ -40,6 +48,14 @@ import type { RouteDeps } from './types.js'
  */
 
 const KeyParamsSchema = z.object({ key: z.string().min(1).max(80) }).strict()
+const AgentParamsSchema = z.object({ agentId: z.string().uuid() }).strict()
+const PortraitParamsSchema = z.object({
+  key: z.string().min(1).max(80), memberId: AgentPackageMemberIdSchema, style: AgentPackagePortraitStyleSchema,
+}).strict()
+
+const sendZip = (reply: FastifyReply, fileName: string, bytes: Buffer): FastifyReply =>
+  reply.header('Content-Type', 'application/zip').header('Cache-Control', 'private, no-store')
+    .header('Content-Disposition', `attachment; filename="${fileName}"`).send(bytes)
 
 const sendTemplateError = (reply: FastifyReply, error: unknown): FastifyReply => {
   if (error instanceof AgentTemplateError) {
@@ -52,8 +68,34 @@ const sendTemplateError = (reply: FastifyReply, error: unknown): FastifyReply =>
   throw error
 }
 
-export const registerAgentTemplateRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAgentTemplateRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  agentStore: AgentStoreDeps,
+): void => {
   const { prisma, requireActorContext } = deps
+  const archive = { files: deps.fileService }
+
+  // A team's own agent and its sub-agents as a package: first what the download
+  // would hold and what would stay behind, then the ZIP itself. Whoever may
+  // publish the agent to the Agent Store may download it.
+  for (const part of ['summary', 'zip'] as const) {
+    app.get(`/api/agents/:agentId/package${part === 'summary' ? '/summary' : ''}`, async (request, reply) => {
+      const actor = requireActorContext(request, reply)
+      if (!actor) return reply
+      const params = parseInput(AgentParamsSchema, request.params, reply, 'params')
+      if (!params) return reply
+      try {
+        const exported = await exportAgentPackage(prisma, agentStore, actor, params.agentId)
+        return part === 'summary'
+          ? createApiResponse(AgentPackageExportSummarySchema.parse(exported.summary))
+          : sendZip(reply, exported.summary.fileName, exportAgentPackageZip(exported))
+      } catch (error) {
+        if (sendAgentStoreError(reply, error)) return reply
+        return sendTemplateError(reply, error)
+      }
+    })
+  }
 
   app.get('/api/agent-templates', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -72,11 +114,13 @@ export const registerAgentTemplateRoutes = (app: FastifyInstance, deps: RouteDep
     if (!file) return sendApiError(reply, 400, 'NO_FILE', 'No file part found in the upload')
     const bytes = await readStreamCapped(file.file, AGENT_PACKAGE_ZIP_MAX_BYTES, { drain: true })
     if (!bytes || file.file.truncated) {
-      return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'An agent package is at most 4 MiB.')
+      return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'This package is larger than an upload can be.')
     }
     try {
-      const detail = await importAgentTemplate(prisma, actor, importAgentPackageZip(bytes))
-      return reply.code(201).send(createApiResponse(AgentTemplateDetailSchema.parse(detail)))
+      const imported = await importAgentTemplate(prisma, archive, actor, importAgentPackageZip(bytes))
+      return reply.code(201).send(createApiResponse(AgentTemplateImportResponseSchema.parse({
+        report: imported.report, template: imported.detail,
+      })))
     } catch (error) { return sendTemplateError(reply, error) }
   })
 
@@ -147,11 +191,22 @@ export const registerAgentTemplateRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const pkg = await exportAgentTemplate(prisma, actor, params.key)
-      const filename = `${pkg.key}${AGENT_PACKAGE_EXTENSION}`
-      return reply.header('Content-Type', 'application/zip').header('Cache-Control', 'private, no-store')
-        .header('Content-Disposition', `attachment; filename="${filename}"`)
-        .send(exportAgentPackageZip(pkg))
+      const exported = await exportAgentTemplate(prisma, archive, actor, params.key)
+      return sendZip(reply, `${exported.package.key}${AGENT_PACKAGE_EXTENSION}`, exportAgentPackageZip(exported))
+    } catch (error) { return sendTemplateError(reply, error) }
+  })
+
+  // One of a template's pictures, for the page that reviews it.
+  app.get('/api/agent-templates/:key/portraits/:memberId/:style', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(PortraitParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      const picture = await readAgentTemplatePortrait(prisma, archive, actor, params)
+      if (!picture) return sendApiError(reply, 404, 'NOT_FOUND', 'This template has no such picture.')
+      return reply.header('Content-Type', picture.mime).header('Cache-Control', 'private, max-age=3600')
+        .send(picture.stream)
     } catch (error) { return sendTemplateError(reply, error) }
   })
 }

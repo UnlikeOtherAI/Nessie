@@ -19,9 +19,9 @@ import { upsertAgentSpecialist } from '../agent-specialists.js'
 import { mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import { findBuiltInAgentPackage } from '../agent-templates/built-in.js'
 import { listLiveAgentPackages, resolveLiveAgentPackage } from '../agent-templates/catalogue.js'
+import { givePackagePortraits } from '../agent-templates/install-content.js'
 import {
   AgentPackageNameTakenError,
-  drawPackagePortraits,
   installAgentPackage,
   packageNameCandidates,
   type AgentPackageInstallDeps,

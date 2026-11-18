@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { AgentPackageKeySchema } from './agent-package-key.js'
-import { AgentTemplatePortraitSchema } from './agent-package-archive.js'
+import { AgentPackageImportReportSchema, AgentTemplatePortraitSchema } from './agent-package-archive.js'
 import { AgentPackagePlacementSchema, AgentPackageSchema } from './agent-package.js'
 import { CatalogContentReviewSchema } from './catalog-content-review.js'
 import { TeamInterfaceSchema } from './team-interface.js'
@@ -77,6 +77,13 @@ export const AgentTemplateDetailSchema = z.object({
   updatedAt: z.string().nullable(),
 }).strict()
 export type AgentTemplateDetail = z.infer<typeof AgentTemplateDetailSchema>
+
+/** `POST /api/agent-templates/import`: the template the upload became, and what else the upload did. */
+export const AgentTemplateImportResponseSchema = z.object({
+  template: AgentTemplateDetailSchema,
+  report: AgentPackageImportReportSchema,
+}).strict()
+export type AgentTemplateImportResponse = z.infer<typeof AgentTemplateImportResponseSchema>
 
 export const SaveAgentTemplateBodySchema = z.object({
   /** The revision this edit was made from; 0 for a template not stored here yet. */

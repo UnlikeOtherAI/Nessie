@@ -23,6 +23,7 @@ import { AgentPackageError } from './package-files.js'
 import {
   listTemplatePortraits,
   missingTemplatePortraitTargets,
+  openTemplatePortrait,
   packagePortraitProblems,
   readTemplatePortraits,
   storeTemplatePortraits,
@@ -400,6 +401,17 @@ export const discardAgentTemplate = async (
     await tx.agentTemplate.delete({ where: { id: row.id } })
   })
   return { key, remains: findBuiltInAgentPackage(key) !== null }
+}
+
+/** `GET /api/agent-templates/:key/portraits/:memberId/:style`: one of a template's pictures. */
+export const readAgentTemplatePortrait = async (
+  prisma: PrismaClient,
+  deps: AgentTemplateArchiveDeps,
+  actor: AuthorizedActionContext,
+  input: { key: string; memberId: string; style: string },
+) => {
+  await requireSuperuser(prisma, actor)
+  return openTemplatePortrait(prisma, deps.files, input)
 }
 
 /**
