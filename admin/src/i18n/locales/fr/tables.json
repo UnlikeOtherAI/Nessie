@@ -63,7 +63,7 @@
     },
     "agents": {
       "title": "Travailler avec un agent",
-      "body": "Demandez-lui dans n’importe quelle conversation : « Parcours le tableau Établissements et trouve ceux qui n’ont pas d’e-mail. » Il doit avoir Tableaux activé dans ses outils (Agents › l’agent › Avancé › Accès). Les lignes, colonnes et tableaux qu’un agent supprime sont conservés 30 jours."
+      "body": "Demandez-lui dans n’importe quelle conversation : « Parcours le tableau Établissements et trouve ceux qui n’ont pas d’e-mail. » Il doit avoir Tableaux activé dans ses outils (Agents › l’agent › Avancé › Accès). Tout ce qu’un agent supprime est conservé 30 jours et peut être restauré, comme lorsqu’une personne le supprime."
     },
     "kept": {
       "title": "Où il est conservé",
@@ -104,7 +104,13 @@
     "settings": "Paramètres du tableau",
     "delete": "Supprimer le tableau",
     "showAsTable": "Afficher en tableau",
-    "rename": "Renommer le tableau"
+    "rename": "Renommer le tableau",
+    "openFailed": {
+      "title": "Nous n'avons pas pu ouvrir ce tableau",
+      "body": "Les tableaux sont injoignables pour le moment. Réessayez dans une minute.",
+      "retry": "Réessayer",
+      "back": "Retour aux Tableaux"
+    }
   },
   "views": {
     "label": "Vues",
@@ -247,6 +253,7 @@
     "limit_filter_rows": "Ce filtre correspond à trop de lignes pour une seule modification. Affinez-le.",
     "unsupported_file": "Ce fichier n’est ni un CSV ni un fichier Excel.",
     "unreadable_file": "Nous n’avons pas pu lire ce fichier. Enregistrez-le à nouveau en .xlsx ou .csv et réessayez.",
-    "import_too_many_rows": "Ce fichier contient plus de lignes qu’un tableau ne peut en contenir. Retirez les lignes inutiles, ou découpez le fichier et importez chaque partie dans son propre tableau."
+    "import_too_many_rows": "Ce fichier contient plus de lignes qu’un tableau ne peut en contenir. Retirez les lignes inutiles, ou découpez le fichier et importez chaque partie dans son propre tableau.",
+    "query_too_slow_unnarrowed": "Cela a pris trop de temps. Réessayez dans une minute."
   }
 }

@@ -89,7 +89,7 @@ export const ImportProgressStep = ({ importId, maxRows }: { importId: string; ma
             <Trans components={{ strong }} count={imported.rowsSkipped} i18nKey="import.done.skipped"
               ns="tablesTransfer" values={{ formatted: formatCount(imported.rowsSkipped) }} />
           </p>
-          <ImportSkippedRows imported={imported} />
+          <ImportSkippedRows columns={table.data?.columns ?? []} imported={imported} />
         </>
       ) : null}
       {openTable}

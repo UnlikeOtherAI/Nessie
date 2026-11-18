@@ -31,16 +31,29 @@ type AskPanelProps = {
   onClose: () => void
   /** Export these rows, beside an answer given here. */
   onExportRows?: (target: TableExportRowsTarget) => void
+  /** After Show these rows put an answer's rows on the grid: a phone closes its sheet so they can be seen. */
+  onShowRows?: () => void
+}
+
+const ChangeIt = ({ compact = false, onPress }: { compact?: boolean; onPress: () => void }) => {
+  const { t } = useTranslation('tablesQuery')
+  return (
+    <button className={`admin-button admin-button-secondary${compact ? ' admin-button-compact' : ''}`}
+      data-testid="ask-change" onClick={onPress} type="button">
+      {t('ask.changeIt')}
+    </button>
+  )
 }
 
 /**
  * Ask a question: the box and Ask, what the model made of it read back in one
  * sentence with Run and Change it, the answer a count or a total leaves here,
  * and the builder and the code editor behind them. The grid, the Filter count
- * and the row count stay as they are until Run.
+ * and the row count stay as they are until Run. After Run the read-back and
+ * Run give way to what ran: the answer, or "Showing the rows where …".
  * docs/plans/2026-11-17-team-databases/interface.md → "4. Ask a question"
  */
-export const AskPanel = ({ detail, onClose, onExportRows, state }: AskPanelProps) => {
+export const AskPanel = ({ detail, onClose, onExportRows, onShowRows, state }: AskPanelProps) => {
   const { t } = useTranslation('tablesQuery')
   const { t: transfer } = useTranslation('tablesTransfer')
   const ask = useAskPanel(detail, state)
@@ -104,7 +117,7 @@ export const AskPanel = ({ detail, onClose, onExportRows, state }: AskPanelProps
       {ask.phase === 'failed' && ask.reason ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{ask.reason}</p>
       ) : null}
-      {ask.plan && ask.phase !== 'working' ? (
+      {ask.plan && ask.phase !== 'working' && !ask.ran && !ask.shown ? (
         <div className="grid gap-2" aria-live="polite">
           <ReadBack parts={readBack(ask.plan.query, context)} testId="ask-read-back" />
           {ask.builder ? null : (
@@ -113,17 +126,21 @@ export const AskPanel = ({ detail, onClose, onExportRows, state }: AskPanelProps
                 type="button">
                 {t('ask.run')}
               </button>
-              <button className="admin-button admin-button-secondary" onClick={() => ask.setBuilder(true)}
-                type="button">
-                {t('ask.changeIt')}
-              </button>
+              <ChangeIt onPress={ask.changeIt} />
             </div>
           )}
         </div>
       ) : null}
+      {ask.shown ? (
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+          <ReadBack parts={readBack(ask.shown, context, 'shown')} testId="ask-shown" />
+          <ChangeIt compact onPress={ask.changeIt} />
+        </div>
+      ) : null}
       {answered && ask.ran ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" aria-live="polite">
           <ReadBack parts={answered} testId="ask-answer" />
+          <ChangeIt compact onPress={ask.changeIt} />
           {onExportRows ? (
             <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => ask.ran
               && onExportRows({ kind: 'query', query: ask.ran, count: answeredCount(ask.ran, ask.answer.data) })}
@@ -131,6 +148,10 @@ export const AskPanel = ({ detail, onClose, onExportRows, state }: AskPanelProps
               {transfer('export.theseRows')}
             </button>
           ) : null}
+          <button className="admin-button admin-button-secondary admin-button-compact" data-testid="ask-show-rows"
+            onClick={() => { ask.showRows(); onShowRows?.() }} type="button">
+            {t('ask.showRows')}
+          </button>
         </div>
       ) : null}
       {ask.ran && ask.answer.isError ? (

@@ -143,7 +143,8 @@
     "changeIt": "Ändern",
     "editCode": "Als Code bearbeiten (erweitert)",
     "more": "Weiteres zu dieser Frage",
-    "close": "Frage schließen"
+    "close": "Frage schließen",
+    "showRows": "Diese Zeilen anzeigen"
   },
   "builder": {
     "rowsWhere": "Zeilen, bei denen",
@@ -238,6 +239,11 @@
       "number_desc": "{{column}}, größte zuerst",
       "date_asc": "{{column}}, älteste zuerst",
       "date_desc": "{{column}}, neueste zuerst"
+    },
+    "shown": {
+      "rows": "Angezeigt werden die Zeilen",
+      "count": "Angezeigt wird die Anzahl der Zeilen",
+      "measures": "Angezeigt wird {{measures}}"
     }
   },
   "answer": {

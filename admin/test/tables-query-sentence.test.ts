@@ -118,3 +118,18 @@ test('Czech reads the same plan in its own words and plural forms', async () => 
     await i18n.changeLanguage('en-GB')
   }
 })
+
+test('after Run, the read-back says what the grid now shows, from the same query', async () => {
+  await i18n.changeLanguage('en-GB')
+  const rows: TableQuery = { version: '0', mode: 'records', from: 'venues', take: 200,
+    where: leaf({ field: 'town', op: 'eq', value: 'Saltwick', caseInsensitive: true }) }
+  const parts = readBack(rows, context('en-GB'), 'shown')
+  assert.equal(plainText(parts), 'Showing the rows where Town is Saltwick.')
+  assert.deepEqual(parts.filter((part) => part.strong).map((part) => part.text), ['Showing the rows'])
+  const grouped: TableQuery = { ...countFoodInYork, dimensions: [{ kind: 'field', field: 'town' }] }
+  assert.equal(plainText(readBack(grouped, context('en-GB'), 'shown')), 'Showing the number of rows where Category '
+    + 'is Food, Town is York and Email is filled in. One line for each Town.')
+  await i18n.changeLanguage('de')
+  assert.match(plainText(readBack(rows, context('de'), 'shown')), /^Angezeigt werden die Zeilen, bei denen /)
+  await i18n.changeLanguage('en-GB')
+})

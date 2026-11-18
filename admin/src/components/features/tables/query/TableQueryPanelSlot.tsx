@@ -16,7 +16,8 @@ export const TableQueryPanelSlot = ({ detail, onClose, onExportRows, open, state
     return (
       <Sheet onClose={onClose} open={open} side="right" size="md" title={t('ask.title')}>
         <div className="min-h-0 flex-1 overflow-y-auto bg-[color:var(--main)] p-4">
-          {open ? <AskPanel detail={detail} onClose={onClose} onExportRows={onExportRows} state={state} /> : null}
+          {open ? <AskPanel detail={detail} onClose={onClose} onExportRows={onExportRows} onShowRows={onClose}
+            state={state} /> : null}
         </div>
       </Sheet>
     )

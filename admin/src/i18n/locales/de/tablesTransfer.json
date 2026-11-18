@@ -32,7 +32,9 @@
     "csv": "CSV",
     "export": "Exportieren",
     "preparing": "Ihre Datei wird vorbereitet…",
-    "theseRows": "Diese Zeilen exportieren"
+    "theseRows": "Diese Zeilen exportieren",
+    "wholeCount_one": "Die ganze Tabelle ({{formatted}} Zeile)",
+    "wholeCount_other": "Die ganze Tabelle ({{formatted}} Zeilen)"
   },
   "history": {
     "title": "Verlauf",
@@ -93,7 +95,8 @@
       "uploading": "Wird hochgeladen…",
       "documents": "Aus Dokumenten wählen",
       "document": "Tabellendokument, CSV- oder Excel-Datei",
-      "reading": "Die Datei wird gelesen…"
+      "reading": "Die Datei wird gelesen…",
+      "space": "Bereich in Dokumenten"
     },
     "sheet": {
       "title": "Welches Blatt?"
@@ -134,7 +137,12 @@
       "adding": "Zeilen werden zu <strong>{{name}}</strong> hinzugefügt.",
       "target": "Wohin {{heading}} gehört",
       "skip": "Nicht importieren",
-      "new": "Neue Spalte"
+      "new": "Neue Spalte",
+      "captionFile": "In Ihrer Datei",
+      "captionTarget": "Kommt in",
+      "captionSamples": "Erste Werte",
+      "unmatched_one": "<strong>{{formatted}} Spalte hat keine Entsprechung in {{name}}.</strong> Wählen Sie für jede eine Spalte oder Neue Spalte. Spalten ohne Entsprechung werden ausgelassen.",
+      "unmatched_other": "<strong>{{formatted}} Spalten haben keine Entsprechung in {{name}}.</strong> Wählen Sie für jede eine Spalte oder Neue Spalte. Spalten ohne Entsprechung werden ausgelassen."
     },
     "progress": {
       "title": "Wird importiert…",
@@ -160,7 +168,19 @@
       "reason": "Grund",
       "fileSuffix": "übersprungene Zeilen",
       "first_one": "Die erste {{formatted}} wird angezeigt.",
-      "first_other": "Die ersten {{formatted}} werden angezeigt."
+      "first_other": "Die ersten {{formatted}} werden angezeigt.",
+      "tooLong": "Das ist länger, als {{column}} zulässt.",
+      "takes": {
+        "integer": "{{column}} nimmt ganze Zahlen auf.",
+        "decimal": "{{column}} nimmt Zahlen auf.",
+        "boolean": "{{column}} nimmt Ja oder Nein auf.",
+        "date": "{{column}} nimmt ein Datum auf.",
+        "instant": "{{column}} nimmt Datum und Uhrzeit auf.",
+        "enum": "{{column}} nimmt nur eine seiner Auswahlmöglichkeiten auf.",
+        "email": "{{column}} nimmt eine E-Mail-Adresse auf.",
+        "url": "{{column}} nimmt eine Webadresse auf.",
+        "phone": "{{column}} nimmt eine Telefonnummer auf."
+      }
     },
     "failure": {
       "unsupported": "Diese Datei ist keine CSV- oder Excel-Datei.",

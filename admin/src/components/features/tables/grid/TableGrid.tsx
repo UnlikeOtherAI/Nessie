@@ -6,6 +6,7 @@ import { useViewport } from '../../../../hooks/useViewport'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { tableRefusalMessage, useReorderColumns, useUpdateColumn } from '../api'
 import type { TableGridSlotProps } from '../page/slot-props'
+import { isTableFull } from '../page-state'
 import { ColumnDialog, type ColumnDialogMode } from './ColumnDialog'
 import { reorderedIds } from './column-order'
 import { liveColumns, type GridColumn } from './column-types'
@@ -159,7 +160,7 @@ export const TableGrid = ({
             onResize={layout.setWidth}
             onSelectAll={(checked) => setSelection(checked && total ? { kind: 'all', count: total } : NO_SELECTION)}
             widthOf={layout.widthOf} />
-          {data.error ? <GridLoadFailed error={data.error} onRetry={data.refetch} /> : null}
+          {data.error ? <GridLoadFailed error={data.error} narrowed={state.narrowed} onRetry={data.refetch} /> : null}
           {empty ? (state.narrowed
             ? <GridNoMatch onClear={() => { state.clearFilter(); state.setSearch('') }} />
             : <GridNoRows canEdit={canEdit} onAddRow={() => void addRow()} onImportRows={onImportRows} />) : null}
@@ -187,8 +188,9 @@ export const TableGrid = ({
           ) : null}
           {canEdit && !data.loading && !data.error && !empty ? (
             <button className="flex w-max min-w-full items-center border-b border-[color:var(--sep)] text-left text-sm
-              text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)]" data-testid="grid-add-line"
-              onClick={() => void addRow()} style={{ height: ROW }} type="button">
+              text-[color:var(--tx3)] hover:bg-[color:var(--overlay-weak)] disabled:cursor-default
+              disabled:opacity-60 disabled:hover:bg-transparent" data-testid="grid-add-line"
+              disabled={isTableFull(detail)} onClick={() => void addRow()} style={{ height: ROW }} type="button">
               <span className="flex h-full shrink-0 items-center justify-center bg-[color:var(--panel)]"
                 style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}>+</span>
               <span className="px-2" style={stickyStyle(GUTTER_WIDTH, 'body')}>

@@ -66,7 +66,7 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
       <div className="min-h-0 flex-1 overflow-auto rounded-[var(--surface-radius)] border border-[color:var(--sep)]
         bg-[color:var(--panel)]">
         {summary.isError && !result ? (
-          <GridLoadFailed error={summary.error} onRetry={() => void summary.refetch()} />
+          <GridLoadFailed error={summary.error} narrowed={state.narrowed} onRetry={() => void summary.refetch()} />
         ) : (
           <table className="w-full border-collapse text-sm">
             <thead className="sticky top-0 bg-[color:var(--panel)]">

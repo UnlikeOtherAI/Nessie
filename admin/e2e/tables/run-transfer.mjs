@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 /**
@@ -16,7 +17,8 @@ let fixture = ''
 
 export const TRANSFER_SCREENS = [
   { name: 'import-source', query: 'page=import', words: ['Where is the list?', 'Upload a file',
-    'Drop a CSV or Excel file here, or choose one', 'Choose from Documents'] },
+    'Drop a CSV or Excel file here, or choose one', 'Choose from Documents', 'Documents space'],
+  absent: ['file space'] },
   { name: 'import-columns', query: 'page=import&upload=1', words: ['Check the columns', 'We read', '4,340 rows',
     'Venues master.csv', '6 of 6 columns', 'will be imported.', 'Include all', 'Include none',
     "Only 6 different values, so you'll pick from a list.", 'Every value is a whole number, so it can be added up.',
@@ -33,7 +35,10 @@ export const TRANSFER_SCREENS = [
   { name: 'import-unreadable', query: 'page=import&upload=1&file=unreadable',
     words: ["We couldn't read this file. Save it again as .xlsx or .csv and try once more."] },
   { name: 'import-into', query: 'page=import&into=1&upload=1', words: ['Adding rows to', 'Venues',
-    'Import 4,340 rows'], chosen: [['Where Venue goes', "Don't import"], ['Where Town goes', 'Town']] },
+    'Import 4,340 rows', '4 columns have no match in Venues.',
+    'Choose a column for each, or New column. Unmatched columns are left out.'],
+  wideWords: ['In your file', 'Goes into', 'First values'],
+  chosen: [['Where Venue goes', "Don't import"], ['Where Town goes', 'Town']] },
   { name: 'card-table', query: 'page=card&card=table', words: ['Venues', '4,340 rows · Whole team', 'Open table'] },
   { name: 'card-view', query: 'page=card&card=view', words: ['View: To research', 'Open table'] },
   { name: 'card-project', query: 'page=card&card=project', words: ['This table is only for the', 'Public sector',
@@ -84,10 +89,18 @@ const importJourney = async (page, output, width) => {
   await look(page, '22 rows were skipped')
   await page.getByRole('button', { name: 'See why' }).click()
   await look(page, 'about 40')
+  // Each reason says what its column takes, from the column's type.
+  for (const reason of ['Capacity takes whole numbers.', 'Email takes an email address.',
+    'That is longer than Name allows.']) await look(page, reason)
+  assert.equal(await page.getByText("That value doesn't fit this column.").count(), 0)
   await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `import-done-${width}.png`) })
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download the skipped rows' }).click()
-  assert.equal((await download).suggestedFilename(), 'Venues master skipped rows.csv')
+  const saved = await download
+  assert.equal(saved.suggestedFilename(), 'Venues master skipped rows.csv')
+  const csv = await readFile(await saved.path(), 'utf8')
+  assert.match(csv, /\r\n14,Capacity,about 40,Capacity takes whole numbers\.\r\n/)
+  assert.match(csv, /,Email,bookings at gull,Email takes an email address\.\r\n/)
   const { starts } = await transfer(page)
   const mapping = starts.at(-1).mapping
   assert.equal(starts.length, 3, 'two starts met the database being made; the third went through')
@@ -126,8 +139,16 @@ const importChoices = async (page) => {
   await look(page, 'Check the columns')
   await page.goto(`${fixture}?page=import&into=1&upload=1`)
   await look(page, 'Adding rows to')
+  // New column is a choice for every file column.
+  const targets = page.getByLabel(/^Where .+ goes$/)
+  assert.equal(await targets.count(), 6)
+  for (const target of await targets.all()) {
+    assert.ok((await target.locator('option').allTextContents()).includes('New column'))
+  }
+  await look(page, '4 columns have no match in Venues.')
   await page.getByLabel('Where Email goes').selectOption({ label: 'Email' })
   await page.getByLabel('Where Notes goes').selectOption({ label: 'New column' })
+  await look(page, '3 columns have no match in Venues.')
   await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
   await look(page, 'rows imported')
   const { starts } = await transfer(page)
@@ -142,7 +163,9 @@ const importChoices = async (page) => {
 /** Export from More, from Export these rows beside the count, and from the grid's Export selected. */
 const exportJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=table&open=More&then=Export`)
-  await look(page, 'The whole table')
+  // Nothing narrows the table: no choice of rows, just the whole table and its count.
+  await look(page, 'The whole table (4,340 rows)')
+  assert.equal(await page.getByText('The rows showing').count(), 0)
   await page.screenshot({ animations: 'disabled', path: resolve(output, `export-${width}.png`) })
   await page.getByText('CSV', { exact: true }).click()
   let download = page.waitForEvent('download')
