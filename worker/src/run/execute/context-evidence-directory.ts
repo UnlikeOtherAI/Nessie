@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { ContextDurabilityError, readContextEvidence, type ContextSourceReceipt } from './context-state-store.js'
+import { ContextEvidenceRetiredError } from './context-evidence-retirement.js'
 
 /** Page metadata describes only validated rows. A full page permits a probe, never promises another row. */
 export const listContextEvidencePage = async (input: {
@@ -16,9 +17,13 @@ export const listContextEvidencePage = async (input: {
     const cursor = await input.prisma.runContextEvidence.findFirst({ where: { AND: [input.where,
       { id: input.cursor }] }, select: { id: true, runId: true, contextKey: true } })
     if (!cursor) throw new ContextDurabilityError('Evidence directory cursor is outside this admitted archive scope')
-    await read(cursor)
+    // A cursor retired since the last page still positions the next one; its source is still checked.
+    await read(cursor).catch((error: unknown) => {
+      if (!(error instanceof ContextEvidenceRetiredError)) throw error
+    })
   }
-  const rows = await input.prisma.runContextEvidence.findMany({ where: { AND: [input.where,
+  // The directory lists originals that can still be read.
+  const rows = await input.prisma.runContextEvidence.findMany({ where: { AND: [input.where, { retiredAt: null },
     ...(input.cursor ? [{ id: { gt: input.cursor } }] : [])] }, orderBy: { id: 'asc' }, take: limit,
     select: { id: true, runId: true, contextKey: true } })
   for (const row of rows) await read(row)

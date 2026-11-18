@@ -15,6 +15,7 @@ import { CompletionReviewFormatError } from './follow-up-review.js'
 import { RunAuthorityUnavailableError } from './run-live-authority.js'
 import { WorkIdleError } from './work-idle.js'
 import { RunSkillAdmissionError } from './execute/run-skill-error.js'
+import { ContextEvidenceCapacityError } from './execute/context-state-store.js'
 
 export type FailoverReason =
   | 'skill_unavailable'
@@ -51,6 +52,8 @@ export type FailoverReason =
   | 'local_inference'
   /** A call or model showed no sign of life for the whole idle limit; the notice names it. */
   | 'work_idle'
+  /** Retained tool originals the run still needs exceed its evidence allowance. */
+  | 'context_evidence_capacity'
   | 'unknown'
 
 export type RecoveryStrategy =
@@ -81,6 +84,7 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (error instanceof RunSkillAdmissionError) return error.notice
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
   if (error instanceof WorkIdleError) return 'work_idle'
+  if (error instanceof ContextEvidenceCapacityError) return 'context_evidence_capacity'
   // A local host's failure is never a provider's: a server that may just have
   // been restarting gets the transient retries, anything else is surfaced with
   // the notice that names what to check on that computer.
@@ -273,6 +277,8 @@ export const resolveRecovery = (
   }
   // Thirty silent minutes are not a blip another attempt would ride out.
   if (reason === 'work_idle') return { action: 'fail_run' }
+  // Another attempt archives the same originals into the same allowance.
+  if (reason === 'context_evidence_capacity') return { action: 'fail_run' }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
     return { action: 'surface_error' }

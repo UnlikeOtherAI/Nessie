@@ -89,7 +89,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     return { ...presentation, evidenceRef }
   }
   const evidenceReceipt = async () => {
-    const where = { runId: parent.run.id, contextKey }
+    const where = { runId: parent.run.id, contextKey, retiredAt: null }
     const [rows, count] = await Promise.all([
       deps.prisma.runContextEvidence.findMany({ where, orderBy: { createdAt: 'desc' }, take: 16,
         select: { id: true } }), deps.prisma.runContextEvidence.count({ where }),

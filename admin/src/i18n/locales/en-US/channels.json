@@ -1219,6 +1219,7 @@
     "credits_exhausted": "Your team has no AI credits remaining. Ask a billing manager to add credits or update billing in Credits and billing (/admin/billing), then try again.",
     "root_allowance_exhausted": "This task's execution allowance is exhausted. I stopped before finishing; retrying will not increase the allowance.",
     "root_input_allowance": "The next request cannot fit within this task's remaining token allowance. I stopped before finishing. Retrying will not increase the allowance.",
+    "context_evidence_capacity": "I stopped: this task kept more tool results than its 32 MB working archive holds, even after clearing the oldest ones. The work saved so far is intact. Ask me to continue in a new message; a new run starts with a fresh archive.",
     "local_inference": "The local model on your computer could not answer this request. Try again; if it keeps happening, open that computer under Computers and check the AI that runs on it.",
     "local_configuration": "The local model's configuration on your computer changed. Select the model again in this agent's Model and limits.",
     "local_endpoint_unavailable": "The local model server on your computer did not answer. Check that it is running, then try again.",
