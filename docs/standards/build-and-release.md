@@ -113,7 +113,9 @@ the first render, so the entry carries only what every screen needs:
 
 - **Languages load one at a time.** Each locale catalog is a lazy chunk; see
   [localization](localization.md#loading-one-language-at-a-time).
-- **Section-only tools load with their section.** Dev's sidebar loads its shared
+- **Section-only tools load with their section.** The team switcher loads its
+  team, organisation and family creation dialog only after Add a team or a family
+  is pressed. Dev's sidebar loads its shared
   session catalog and retained-import tools on entry to Dev, following the same
   lazy boundary as Finance. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
