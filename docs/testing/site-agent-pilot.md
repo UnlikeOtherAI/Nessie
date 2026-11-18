@@ -148,6 +148,17 @@ product-overlay changes invalidate control references and teaching observations.
 The server receives only a declared route template, never resource identifiers
 in that field. `SITE_AGENT_ROUTE_TEMPLATES` is a wire allowlist generated from
 the existing authenticated route declarations, with a totality regression test.
+A declared route left out of it is a deliberate exclusion, named with its reason
+in `admin/test/site-agent-pilot.test.ts`: the family routes (the family frame has
+no rail) and the supervision readers, `/admin/advanced/safeguarding`, its
+`/:caseId` and `/admin/people/:userId/conversations`, which show a supervised
+member's words. On an excluded route `siteAgentOffersRoute` is false: the host
+offers no doorway and no rail and gives the frame no page roots, while the
+frame and the person's rail choice stay as they were for the next page. The
+unit test checks each has no template and is not offered; the local UI test
+`test/site-agent-excluded-routes.test.tsx` (in `test:ui:site-agents`) renders
+the real host and screen header and finds the doorway on `/projects` and on
+none of them.
 
 Each user turn runs at most 24 stateless rounds through the installation-bound
 `/api/site-agent/embed/:publicId/chat` endpoint. The local adapter fixture also

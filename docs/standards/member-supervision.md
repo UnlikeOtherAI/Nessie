@@ -119,6 +119,11 @@ admin is `403 SUPERVISION_READ_REFUSED`, a member not supervised in this team
 `403 MEMBER_NOT_SUPERVISED`, a member outside the team and a thread outside
 the arm `404`.
 
+The reader's page, `/admin/people/:userId/conversations`, is outside the page
+assistant's reach: no Chat doorway or rail is offered there and the assistant
+is given none of the page, so no model reads a supervised member's words through
+it ([the page assistant pilot](../testing/site-agent-pilot.md)).
+
 ## The notice
 
 `GET /api/channels/:channelId/supervision` answers `{ readableBySupervisors }`
