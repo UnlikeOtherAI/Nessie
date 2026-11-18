@@ -13,7 +13,7 @@ import { OTHER_TABLES, venueFields } from './support/tables-query'
 // reader's language, from whole translated phrases.
 
 const context = (locale: string): SentenceContext => ({ fields: venueFields(), otherTables: OTHER_TABLES, locale })
-const leaf = (predicate: Omit<TableFieldPredicate, 'kind'>): TablePredicate =>
+const leaf = (predicate: { field: string; op: TableFieldPredicate['op'] } & Record<string, unknown>): TablePredicate =>
   ({ kind: 'predicate', ...predicate } as TablePredicate)
 
 const foodInYork: TablePredicate = { kind: 'and', items: [
@@ -103,7 +103,8 @@ test('Czech reads the same plan in its own words and plural forms', async () => 
   await i18n.changeLanguage('cs')
   try {
     const fields = context('cs')
-    assert.equal(plainText(readBack(countFoodInYork, fields)),
+    // Czech keeps "a" on the next word's line with a no-break space.
+    assert.equal(plainText(readBack(countFoodInYork, fields)).replace(/\u00a0/g, ' '),
       'Spočítají se řádky, kde Category je Food, Town je York a Email je vyplněné.')
     assert.equal(conditionPhrase(leaf({ field: 'opened', op: 'inLast', amount: 3, unit: 'day' }), fields),
       'Opened je za poslední 3 dny')
