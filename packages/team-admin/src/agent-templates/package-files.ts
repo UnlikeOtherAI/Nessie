@@ -276,7 +276,10 @@ export const skillsFromFiles = (files: ReadonlyMap<string, string>): AgentPackag
     }
     const parsed = AgentPackageSkillSchema.safeParse({
       ...described,
-      documents: [...skill].filter(([path]) => path !== SKILL_MANIFEST).map(([path, body]) => ({ body, path })),
+      // The same order however the archive listed them: the skill's own page first, then its pages by path.
+      documents: [...skill].filter(([path]) => path !== SKILL_MANIFEST).map(([path, body]) => ({ body, path }))
+        .sort((left, right) => Number(right.path === 'SKILL.md') - Number(left.path === 'SKILL.md')
+          || (left.path < right.path ? -1 : 1)),
     })
     if (!parsed.success) {
       problems.push(...parsed.error.issues.map((issue) => `skills/${slug}: ${issue.message}`))
