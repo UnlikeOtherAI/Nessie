@@ -22,6 +22,7 @@ import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import type { SiteAgentDecisionClient } from '../services/site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
+import type { TeamDataConnections } from '@nessie/team-data'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -94,4 +95,6 @@ export type RouteDeps = ServerContext & {
    * listener that wakes them (`services/executor-daemon-wake.ts`).
    */
   executorDaemonWake: ExecutorDaemonWakeHub
+  /** This process's team-database connections (docs/plans/2026-11-17-team-databases/storage.md). */
+  teamData: TeamDataConnections
 }

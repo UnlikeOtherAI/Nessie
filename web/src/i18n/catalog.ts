@@ -67,6 +67,7 @@ import type sharedDocuments from './locales/en-gb/sharedDocuments.json'
 import type signedInTeams from './locales/en-gb/signedInTeams.json'
 import type siteAgents from './locales/en-gb/siteAgents.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
+import type tablesGuide from './locales/en-gb/tablesGuide.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
 import type yourSettings from './locales/en-gb/yourSettings.json'
@@ -129,6 +130,7 @@ export type Catalogs = {
   signedInTeams: typeof signedInTeams
   siteAgents: typeof siteAgents
   spreadsheets: typeof spreadsheets
+  tablesGuide: typeof tablesGuide
   terms: typeof terms
   yourSettings: typeof yourSettings
 }

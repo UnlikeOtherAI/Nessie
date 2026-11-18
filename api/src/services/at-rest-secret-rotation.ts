@@ -1,4 +1,5 @@
 import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
+import { rotateTeamDatabaseSecrets } from './team-database-secret-rotation.js'
 import { packedReplacement, rotatePages, countsFor,
   type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
@@ -425,5 +426,7 @@ export const rotateDurableAtRestSecrets = async (
       return changed.count === 1
     }, countsFor(result, 'kelpie_jobs'),
   )
+
+  await rotateTeamDatabaseSecrets(prisma, encryption, result, { batchSize })
   return result
 }

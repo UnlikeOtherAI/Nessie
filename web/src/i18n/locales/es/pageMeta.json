@@ -182,6 +182,11 @@
       "title": "Hojas de cálculo",
       "summary": "Crea, importa, edita y exporta hojas de cálculo en las que personas y agentes trabajan al mismo tiempo."
     },
+    "tablesGuide": {
+      "navLabel": "Tablas",
+      "title": "Tablas",
+      "summary": "Guarda las listas de tu equipo en tablas: impórtalas, filtra y cuenta, haz preguntas con tus propias palabras y deja que los agentes las mantengan al día."
+    },
     "folderSync": {
       "navLabel": "Sincronizar documentos con tu ordenador",
       "title": "Sincronizar documentos con tu ordenador",

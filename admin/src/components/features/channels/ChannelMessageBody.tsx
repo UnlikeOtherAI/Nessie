@@ -38,6 +38,7 @@ import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
 import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
 import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
+import { useCarriesTableCard } from '../tables/card/carries-table-card'
 import { DashboardPresentation } from '../dashboards/DashboardPresentation'
 import { TaskPresentation } from './TaskPresentation'
 import { TaskListPresentation } from './TaskListPresentation'
@@ -49,6 +50,9 @@ import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/
 // Ordinary messages do not load app connection UI or start its setup hooks.
 const AppSetupCard = lazy(() => import('./AppSetupCard')
   .then(module => ({ default: module.AppSetupCard })))
+// Nor do they load the table card and the Tables hooks behind it.
+const TableCard = lazy(() => import('../tables/card/TableCard')
+  .then(module => ({ default: module.TableCard })))
 // Nor the provider permission card, with its product marks and both permission catalogs.
 const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
   .then(module => ({ default: module.ScopeRequestCard })))
@@ -138,6 +142,7 @@ export const ChannelMessageBody = ({
   // feed renders the card, which reads the run live for this viewer.
   const carriesResearchCard = isResearchRunRefMessage(message.metadata)
   const carriesOutboxCard = readOutboxRequestRef(message.metadata) !== null
+  const carriesTableCard = useCarriesTableCard(message.metadata)
   // A ticket list's text is the same list in words, for search and the model.
   const carriesTaskList = readTaskListPresentation(message.metadata) !== null
   const specialistTeam = readSpecialistTeamRef(message.metadata)
@@ -198,7 +203,7 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           <ApprovalGate metadata={message.metadata}
             messageContent={creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard
-            || carriesOutboxCard || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
+            || carriesOutboxCard || carriesTableCard || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
             || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
               <MessageMarkdown
@@ -274,6 +279,9 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <ResearchRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ResearchNoticeActions metadata={message.metadata} /> : null}
       {!isEditingMessage ? <OutboxRequestCard metadata={message.metadata} /> : null}
+      {!isEditingMessage && carriesTableCard ? (
+        <Suspense fallback={null}><TableCard metadata={message.metadata} /></Suspense>
+      ) : null}
       {!isEditingMessage ? <WorkflowRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WorkflowPreviewCard metadata={message.metadata} /> : null}
       {(message.attachmentCount ?? 1) > 0 ? (

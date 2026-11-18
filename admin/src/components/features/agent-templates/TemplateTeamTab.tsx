@@ -1,4 +1,4 @@
-import type { AgentPackage, AgentPackageAgent } from '@nessie/schemas'
+import type { AgentPackage, AgentPackageAgent } from '@nessie/schemas/agent-packages'
 import { useTranslation } from 'react-i18next'
 
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -56,9 +56,19 @@ export const TemplateTeamTab = ({ pkg }: { pkg: AgentPackage }) => {
     {
       header: t('templates.agent.tools'),
       key: 'tools',
-      render: (agent) => (agent.toolCategories
-        ? t('templates.team.toolsOnly', { count: agent.toolCategories.length })
-        : t('templates.team.toolsOrdinary')),
+      render: (agent) => (agent.tools || agent.apps ? t('templates.team.toolsExact')
+        : agent.toolCategories
+          ? t('templates.team.toolsOnly', { count: agent.toolCategories.length })
+          : t('templates.team.toolsOrdinary')),
+      secondary: true,
+    },
+    {
+      header: t('templates.team.comesWith'),
+      key: 'extras',
+      render: (agent) => [
+        ...(agent.documents?.length ? [t('templates.team.documents', { count: agent.documents.length })] : []),
+        ...(agent.checklists?.length ? [t('templates.team.checklists', { count: agent.checklists.length })] : []),
+      ].join(' · ') || '—',
       secondary: true,
     },
   ]

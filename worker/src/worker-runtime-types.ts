@@ -18,6 +18,7 @@ import { getPrismaClient } from '@nessie/db'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
 import { executeRunJob } from './run/execute.js'
 import type { DeepCrmConnection } from './run/deepcrm-transport.js'
+import type { TeamDataConnections } from '@nessie/team-data'
 
 export type WorkerConfig = ReturnType<typeof loadConfig>
 type RunDependencies = Parameters<typeof executeRunJob>[0]
@@ -50,6 +51,8 @@ export type WorkerCoreSubscriptionDeps = {
   runnerLabelPrefix: string
   subscribe: PgQueueProvider['subscribe']
   subscriptionSecrets: ReturnType<typeof createSubscriptionSecretStoreFromEnv>
+  /** This process's team-database connections, closed in the drain. */
+  teamData: TeamDataConnections
 }
 
 export type WorkerIntegrationSubscriptionDeps = Pick<

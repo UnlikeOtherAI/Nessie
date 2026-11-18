@@ -29,6 +29,7 @@ import {
   type AvatarPromptWriter,
 } from './agent-avatar-generation.js'
 import { resolveAgentAvatarStyle, sameAgentAvatarStyle } from './agent-avatar-style.js'
+import { drawTemplatePortrait } from './agent-templates/portraits.js'
 import {
   copyStockPortrait,
   listingStockPortrait,
@@ -156,7 +157,9 @@ export const enqueuePortraitDraws = async (
   },
 ): Promise<void> => {
   for (const target of input.targets) {
-    const subject = target.kind === 'agent' ? target.agentId : `${target.listingId}:${target.preset}`
+    const subject = target.kind === 'agent' ? target.agentId
+      : target.kind === 'listing' ? `${target.listingId}:${target.preset}`
+        : `${target.templateId}:${target.memberId}:${target.preset}`
     await enqueueQueueJob(db, {
       idempotencyKey: agentPortraitDrawJobKey({ requestId: input.requestId, subject }),
       // A retry spends the prompt writer and may spend a render again.
@@ -275,7 +278,11 @@ export const executePortraitDrawJob = async (deps: PortraitDrawDeps, job: { payl
   const payload = AgentPortraitDrawJobPayloadSchema.parse(job.payload)
   const actor = portraitBillingActor(payload.billing, randomUUID())
   if (payload.target.kind === 'agent') await drawAgentPortrait(deps, actor, payload.target)
-  else await drawListingPortrait(deps, actor, payload.target)
+  else if (payload.target.kind === 'listing') await drawListingPortrait(deps, actor, payload.target)
+  else {
+    const place = { organizationId: payload.billing.organizationId, teamId: payload.billing.teamId }
+    await drawTemplatePortrait(deps, actor, payload.target, { ...place, attribution: keptIn(place, actor) })
+  }
 }
 
 /**

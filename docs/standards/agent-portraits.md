@@ -66,6 +66,7 @@ calls; neither is written to Nessie's own token ledger.
 | A Custom-style hire | The hiring team |
 | A listing's stock, drawn when it is listed | Whoever listed it: the publishing team, or the reviewer's team for an approved public listing |
 | A recruit's stock | Nobody per team: it ships in `packages/team-admin/assets/recruit-portraits/<key>/<preset>.webp`, or `portrait.webp` for a family helper |
+| A template's stock, drawn when it is published | The publishing superuser's selected team ([agent templates](agent-templates.md#pictures)) |
 | The one-off redraw of every agent | The super-admin's own selected team |
 | A stock copy into a hire, an install or a redraw | Nobody: it is a copy |
 

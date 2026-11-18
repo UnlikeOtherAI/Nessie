@@ -1,0 +1,272 @@
+{
+  "fields": {
+    "id": "Zeile",
+    "created_at": "Hinzugefügt",
+    "updated_at": "Zuletzt geändert",
+    "created_by": "Hinzugefügt von",
+    "updated_by": "Geändert von"
+  },
+  "filter": {
+    "all": "allen",
+    "any": "einer",
+    "match": "Zeilen anzeigen, die <choice/> dieser Bedingungen entsprechen",
+    "matchLabel": "Zeilen anzeigen, die allen oder einer dieser Bedingungen entsprechen",
+    "groupMatch": "Zeilen, die <choice/> dieser Bedingungen entsprechen",
+    "groupMatchLabel": "Diese Gruppe trifft zu, wenn alle oder eine ihrer Bedingungen zutreffen",
+    "none": "Noch keine Bedingungen: Alle Zeilen werden angezeigt.",
+    "undrawable": "Dieser Filter ist detaillierter, als sich hier darstellen lässt. Ändern Sie ihn über Eine Frage stellen › Als Code bearbeiten (erweitert), oder entfernen Sie ihn.",
+    "clear": "Filter entfernen",
+    "removeGroup": "Diese Gruppe entfernen",
+    "addCondition": "Bedingung hinzufügen",
+    "addGroup": "Gruppe hinzufügen",
+    "column": "Spalte",
+    "operator": "Vergleich",
+    "remove": "Diese Bedingung entfernen",
+    "matchCapitals": "Groß- und Kleinschreibung beachten",
+    "op": {
+      "is": "ist",
+      "isNot": "ist nicht",
+      "contains": "enthält",
+      "startsWith": "beginnt mit",
+      "moreThan": "mehr als",
+      "atLeast": "mindestens",
+      "lessThan": "weniger als",
+      "atMost": "höchstens",
+      "between": "zwischen",
+      "inLast": "in den letzten … Tagen",
+      "thisWeek": "diese Woche",
+      "thisMonth": "diesen Monat",
+      "lastMonth": "letzten Monat",
+      "isYes": "ist ja",
+      "isNo": "ist nein",
+      "isAnyOf": "ist eines von",
+      "isBlank": "ist leer",
+      "isFilledIn": "ist ausgefüllt",
+      "inTable": "steht in einer Spalte einer anderen Tabelle",
+      "notInTable": "steht nicht in einer Spalte einer anderen Tabelle"
+    },
+    "value": "Wert",
+    "from": "Von",
+    "to": "Bis",
+    "and": "und",
+    "choose": "Auswählen …",
+    "amount": "Anzahl der Tage",
+    "days_one": "Tag",
+    "days_other": "Tagen",
+    "noOtherTables": "Es gibt keine andere Tabelle, in der gesucht werden kann.",
+    "otherTable": "Tabelle",
+    "chooseTable": "Tabelle auswählen …",
+    "otherColumn": "Ihre Spalte",
+    "chooseColumn": "Spalte auswählen …",
+    "lookupReads": "{{column}} in <strong>{{table}}</strong>"
+  },
+  "sort": {
+    "none": "Nicht sortiert: Die Zeilen stehen in der Reihenfolge, in der sie hinzugefügt wurden.",
+    "column": "Sortieren nach",
+    "direction": "Reihenfolge",
+    "remove": "Diese Sortierung entfernen",
+    "add": "Sortierung hinzufügen",
+    "dir": {
+      "text_asc": "A bis Z",
+      "text_desc": "Z bis A",
+      "number_asc": "Kleinste zuerst",
+      "number_desc": "Größte zuerst",
+      "date_asc": "Älteste zuerst",
+      "date_desc": "Neueste zuerst"
+    }
+  },
+  "columns": {
+    "showAll": "Alle anzeigen",
+    "label": "Angezeigte Spalten"
+  },
+  "summarise": {
+    "undrawable": "Diese Zusammenfassung ist detaillierter, als sich hier darstellen lässt. Ändern Sie sie über Eine Frage stellen › Als Code bearbeiten (erweitert), oder zeigen Sie die Zeilen an.",
+    "showRows": "Zeilen anzeigen",
+    "groupBy": "Zeilen gruppieren nach",
+    "noGroups": "Wählen Sie eine Spalte, nach der die Zeilen gruppiert werden.",
+    "groupColumn": "Gruppieren nach",
+    "grainLabel": "Wie die Daten gruppiert werden",
+    "grain": {
+      "day": "nach Tag",
+      "week": "nach Woche",
+      "month": "nach Monat",
+      "year": "nach Jahr"
+    },
+    "grainName": {
+      "day": "{{column}}, nach Tag",
+      "week": "{{column}}, nach Woche",
+      "month": "{{column}}, nach Monat",
+      "year": "{{column}}, nach Jahr"
+    },
+    "removeGroup": "Nicht mehr danach gruppieren",
+    "addGroup": "Spalte zum Gruppieren hinzufügen",
+    "showFor": "Für jede Gruppe anzeigen",
+    "measureLabel": "Was angezeigt wird",
+    "measureColumn": "Aus der Spalte",
+    "removeMeasure": "Entfernen",
+    "addMeasure": "Weitere Angabe hinzufügen",
+    "option": {
+      "count": "Anzahl der Zeilen",
+      "filled": "Zeilen mit einem Wert in einer Spalte",
+      "sum": "Summe",
+      "avg": "Durchschnitt",
+      "min": "Niedrigster Wert",
+      "max": "Höchster Wert",
+      "countDistinct": "Verschiedene Werte"
+    },
+    "measure": {
+      "count": "Anzahl der Zeilen",
+      "filled": "Zeilen mit einem Wert in {{column}}",
+      "sum": "Summe von {{column}}",
+      "avg": "Durchschnitt von {{column}}",
+      "min": "Niedrigster Wert von {{column}}",
+      "max": "Höchster Wert von {{column}}",
+      "countDistinct": "Verschiedene Werte von {{column}}"
+    }
+  },
+  "saveView": {
+    "body": "Benennen Sie diese Ansicht, zum Beispiel <em>Zu recherchieren</em>. Sie bewahrt diesen Filter für Sie und Ihr Team.",
+    "name": "Name",
+    "needsName": "Geben Sie der Ansicht einen Namen.",
+    "cancel": "Abbrechen",
+    "save": "Als Ansicht speichern"
+  },
+  "ask": {
+    "title": "Fragen Sie in Ihren eigenen Worten",
+    "question": "Ihre Frage",
+    "placeholder": "Wie viele Restaurants in Köln haben eine E-Mail-Adresse?",
+    "working": "Wird ermittelt …",
+    "ask": "Fragen",
+    "buildByHand": "Selbst zusammenstellen",
+    "unavailable": "Das ließ sich gerade nicht ermitteln. Stellen Sie es stattdessen selbst zusammen.",
+    "run": "Ausführen",
+    "changeIt": "Ändern",
+    "editCode": "Als Code bearbeiten (erweitert)",
+    "more": "Weiteres zu dieser Frage",
+    "close": "Frage schließen",
+    "showRows": "Diese Zeilen anzeigen"
+  },
+  "builder": {
+    "rowsWhere": "Zeilen, bei denen",
+    "summariseBy": "Zusammenfassen nach",
+    "sort": "Sortieren",
+    "showColumns": "Spalten anzeigen",
+    "undrawable": "Dieser Filter ist detaillierter, als der Editor darstellen kann. Er bleibt als Code, und Ausführen verwendet ihn so, wie er geschrieben ist."
+  },
+  "code": {
+    "label": "Als Code",
+    "apply": "Übernehmen",
+    "close": "Code schließen",
+    "kept": "Der Editor kann das nicht darstellen, daher bleibt es hier als Code. Ausführen verwendet es so, wie es geschrieben ist.",
+    "problems": {
+      "json": "Das ist kein gültiges JSON. Prüfen Sie Klammern, Kommas und Anführungszeichen.",
+      "oneOf": "Bei {{at}} verwenden Sie eines davon: {{allowed}}.",
+      "exactly": "Bei {{at}} verwenden Sie {{allowed}}.",
+      "unknownKeys": "Bei {{at}} wird Folgendes nicht erkannt: {{keys}}.",
+      "missing": "Bei {{at}} fehlt etwas.",
+      "wrongType": "Bei {{at}} hat der Wert die falsche Art. Prüfen Sie, ob es Text in Anführungszeichen, eine Zahl, eine Liste oder true/false sein soll.",
+      "tooSmall": "Bei {{at}} ist der Wert leer oder zu klein.",
+      "tooBig": "Bei {{at}} ist der Wert zu lang oder zu groß.",
+      "notAKey": "Bei {{at}} verwenden Sie den Namen, unter dem Agenten es kennen: Kleinbuchstaben, Ziffern und _.",
+      "notRight": "Bei {{at}} stimmt etwas nicht.",
+      "otherTable": "Das ist für eine andere Tabelle geschrieben. Verwenden Sie „{{key}}“ nach \"from\".",
+      "unknownColumn": "Es gibt keine Spalte namens „{{key}}“ (bei {{at}}). Diese Tabelle hat: {{columns}}.",
+      "needs_text": "Bei {{at}}: {{column}} enthält keinen Text, kann also keine Wörter enthalten oder damit beginnen.",
+      "needs_number": "Bei {{at}}: {{column}} enthält keine Zahlen, lässt sich also weder summieren noch mitteln.",
+      "needs_time": "Bei {{at}}: {{column}} enthält keine Daten, lässt sich also nicht nach Tag, Woche oder Monat lesen.",
+      "unknownTable": "Es gibt keine Tabelle namens „{{key}}“, in der Sie suchen können (bei {{at}}). Ihre anderen Tabellen: {{tables}}.",
+      "noTables": "keine"
+    }
+  },
+  "sentence": {
+    "lead": {
+      "rows": "Damit werden die Zeilen angezeigt",
+      "count": "Damit werden die Zeilen gezählt",
+      "measures": "Damit wird {{measures}} ermittelt"
+    },
+    "where": "{{lead}}, bei denen {{conditions}}.",
+    "all": "{{lead}}.",
+    "search": "Nur Zeilen mit „{{text}}“ in einer Textspalte.",
+    "groups": "Eine Zeile für jede Gruppe nach {{groups}}.",
+    "sort": "Sortiert nach {{orders}}.",
+    "measure": {
+      "count": "die Anzahl der Zeilen",
+      "filled": "die Anzahl der Zeilen mit einem Wert in {{column}}",
+      "sum": "die Summe von {{column}}",
+      "avg": "der Durchschnitt von {{column}}",
+      "min": "der niedrigste Wert von {{column}}",
+      "max": "der höchste Wert von {{column}}",
+      "countDistinct": "die Anzahl verschiedener Werte von {{column}}"
+    },
+    "condition": {
+      "is": "{{column}} {{value}} ist",
+      "isNot": "{{column}} nicht {{value}} ist",
+      "moreThan": "{{column}} mehr als {{value}} ist",
+      "atLeast": "{{column}} mindestens {{value}} ist",
+      "lessThan": "{{column}} weniger als {{value}} ist",
+      "atMost": "{{column}} höchstens {{value}} ist",
+      "between": "{{column}} zwischen {{from}} und {{to}} liegt",
+      "contains": "{{column}} „{{value}}“ enthält",
+      "startsWith": "{{column}} mit „{{value}}“ beginnt",
+      "isBlank": "{{column}} leer ist",
+      "isFilledIn": "{{column}} ausgefüllt ist",
+      "isYes": "{{column}} ja ist",
+      "isNo": "{{column}} nein ist",
+      "isAnyOf": "{{column}} {{values}} ist",
+      "isNoneOf": "{{column}} weder {{values}} ist",
+      "inLast_day_one": "{{column}} am letzten Tag liegt",
+      "inLast_day_other": "{{column}} in den letzten {{count}} Tagen liegt",
+      "inLast_week_one": "{{column}} in der letzten Woche liegt",
+      "inLast_week_other": "{{column}} in den letzten {{count}} Wochen liegt",
+      "inLast_month_one": "{{column}} im letzten Monat liegt",
+      "inLast_month_other": "{{column}} in den letzten {{count}} Monaten liegt",
+      "inCurrent_day": "{{column}} heute ist",
+      "inCurrent_week": "{{column}} in dieser Woche liegt",
+      "inCurrent_month": "{{column}} in diesem Monat liegt",
+      "inPrevious_day": "{{column}} gestern war",
+      "inPrevious_week": "{{column}} in der letzten Woche liegt",
+      "inPrevious_month": "{{column}} im letzten Monat liegt",
+      "inTable": "{{column}} in {{table}} steht",
+      "notInTable": "{{column}} nicht in {{table}} steht",
+      "matchCapitals": "{{condition}} (mit passender Groß- und Kleinschreibung)",
+      "not": "nicht ({{condition}})",
+      "group": "({{conditions}})"
+    },
+    "order": {
+      "text_asc": "{{column}} A bis Z",
+      "text_desc": "{{column}} Z bis A",
+      "number_asc": "{{column}}, kleinste zuerst",
+      "number_desc": "{{column}}, größte zuerst",
+      "date_asc": "{{column}}, älteste zuerst",
+      "date_desc": "{{column}}, neueste zuerst"
+    },
+    "shown": {
+      "rows": "Angezeigt werden die Zeilen",
+      "count": "Angezeigt wird die Anzahl der Zeilen",
+      "measures": "Angezeigt wird {{measures}}"
+    }
+  },
+  "answer": {
+    "where": "{{lead}}, bei denen {{conditions}}.",
+    "all": "{{lead}}.",
+    "count_one": "{{formatted}} Zeile",
+    "count_other": "{{formatted}} Zeilen",
+    "filled_one": "{{formatted}} Zeile mit einem Wert in {{column}}",
+    "filled_other": "{{formatted}} Zeilen mit einem Wert in {{column}}",
+    "sum": "Insgesamt {{column}}: {{value}}"
+  },
+  "live": {
+    "agentLine": "{{name}} aktualisiert diese Tabelle · <button>Änderungen ansehen</button>"
+  },
+  "bulk": {
+    "deletedByFilter_one": "{{formatted}} Zeile gelöscht. Sie bleibt 30 Tage im Verlauf.",
+    "deletedByFilter_other": "{{formatted}} Zeilen gelöscht. Sie bleiben 30 Tage im Verlauf."
+  },
+  "conflict": {
+    "named": "{{name}} hat diese Zeile gerade geändert. Sie zeigt jetzt den neuesten Stand."
+  },
+  "typePreview": {
+    "allConvert_one": "Der {{formatted}} Wert lässt sich umwandeln.",
+    "allConvert_other": "Alle {{formatted}} Werte lassen sich umwandeln."
+  }
+}

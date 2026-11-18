@@ -79,7 +79,8 @@
       "Ett team har en Säljchef. När den är anlitad står det <strong>I det här teamet</strong> på kortet, och kortet öppnar den. Om en annan agent i teamet redan har dess namn, byt namn på den agenten och anlita igen.",
       "Att anlita ger inget utöver det som kortet listar. Research, kunduppgifter och resten av <strong>Kom igång</strong> ges av de personer som alltid ger dem.",
       "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen.",
-      "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>."
+      "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>.",
+      "En agent kan komma med anteckningar om hur man kommer igång. När den gör det öppnas din konversation med den så snart du anlitar den, och den går igenom dem med dig: vad som ska kopplas och vilka scheman som ska ställas in. Den ställer bara in ett schema efter att du har godkänt det. Båda anteckningarna finns kvar i dess dokument som <strong>INSTALL.md</strong> och <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Vad en anlitad agent ber om",
@@ -302,7 +303,7 @@
       "<strong>Överlåt ägarskapet till teamet</strong> — alla som kan nå agenten genom en kanal kan då redigera dess instruktioner, modell, verktyg och gränser. Den visas som <strong>Ägs av teamet</strong>.",
       "<strong>Ta över ägarskapet</strong> — gör en teamägd agent till din igen, så att bara du och ägare och administratörer i organisationen kan redigera den."
     ],
-    "store": "För att ge andra team en kopia, publicera den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicering skapar en förberedd kopia: den som installerar den får en självständig agent av egen, och din agent och dess åtkomst förblir din.",
+    "store": "För att ge andra team en kopia, publicera den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicering skapar en förberedd kopia: den som installerar den får en självständig agent av egen, och din agent och dess åtkomst förblir din. För att spara en agent som en fil öppnar du <strong>Avancerat</strong> på dess sida och väljer <strong>Ladda ner som paket</strong>. Filen innehåller agenten och dess underagenter med deras instruktioner, inställningar, verktyg, dokument, checklistor, färdigheter och bilder, men inte det som agenten och dess underagenter samlade in under arbetet: ingen konversation, inga minnen, poster, inloggningar eller nycklar.",
     "figureAlt": "En agents Åtkomst, öppnad från Avancerat: vem som får använda den, vem som får ändra den och knappen Överlåt ägarskapet till teamet",
     "figureCaption": "Åtkomst: vem som får använda agenten och vem som får ändra den."
   },

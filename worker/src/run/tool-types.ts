@@ -174,6 +174,8 @@ export type BuiltinToolRuntimeContext = {
    * absent means the deployment has no cloud browsing and the tools say so.
    */
   cloudBrowser?: CloudBrowserDeps
+  /** The process's team-database connections, for the table tools. Absent in partial fixtures. */
+  teamData?: import('@nessie/team-data').TeamDataConnections
   /**
    * Visibility and stewardship select personal or team website sign-ins.
    * Provider credentials are managed once for the installation.

@@ -79,7 +79,8 @@
       "Tim għandu Direttur tal-Bejgħ wieħed. Ladarba jinħadem, il-kartuna tgħid <strong>F’dan it-tim</strong> u tiftaħ. Jekk aġent ieħor fit-tim diġà għandu ismu, biddel isem dak l-aġent u erġa’ ħaddem.",
       "Il-ħaddiem ma jagħti xejn lil hinn minn dak li telenka l-kartuna. Ir-riċerka, ir-rekords tal-klijenti u l-bqija ta’ <strong>L-ewwel passi</strong> jagħtuhom il-persuni li dejjem jagħtuhom.",
       "Jaqra l-metodu tal-bejgħ tiegħu fil-bidu ta’ kull kompitu. Jekk il-metodu jitneħħa, ma jistax jibda kompitu sakemm jerġa’ jiġi ppubblikat.",
-      "Aġent li jipprovdi Nessie jista’ jiġi bi sub-aġenti tiegħu stess. Il-kartuna tiegħu tgħid kemm huma, u l-ħatra tiegħu toħloqhom kollha, diġà konnessi miegħu. Issibhom fit-tab <strong>Sub-aġenti</strong> tal-aġent."
+      "Aġent li jipprovdi Nessie jista’ jiġi bi sub-aġenti tiegħu stess. Il-kartuna tiegħu tgħid kemm huma, u l-ħatra tiegħu toħloqhom kollha, diġà konnessi miegħu. Issibhom fit-tab <strong>Sub-aġenti</strong> tal-aġent.",
+      "Aġent jista’ jiġi b’noti biex jibda. Meta jkunu hemm, il-konversazzjoni tiegħek miegħu tinfetaħ hekk kif tkun ħaddimtu, u huwa jgħaddi magħhom miegħek: x’għandek tgħaqqad, u liema skedi għandek tistabbilixxi. Huwa jistabbilixxi skeda biss wara li taqbel. Iż-żewġ noti jibqgħu fid-dokumenti tiegħu bħala <strong>INSTALL.md</strong> u <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "X’jitlob aġent imħaddem",
@@ -302,7 +303,7 @@
       "<strong>Ittrasferixxi s-sjieda lit-tim</strong> — kulmin jista’ jaqsam mal-aġent permezz ta’ kanal jista’ mbagħad jeditja l-istruzzjonijiet, il-mudell, l-għodod u l-limiti tiegħu. Jidher bħala <strong>Tim proprjetarju</strong>.",
       "<strong>Ieħu s-sjieda</strong> — jerġa’ jagħmel l-aġent tat-tim tiegħek, sabiex ikunu int u sidien tal-organizzazzjoni u amministraturi biss li tistgħu teditjuh."
     ],
-    "store": "Biex tagħti kopja lil timijiet oħra, ippubblikaha fl-<strong>Agent Store</strong> (<strong>Amministrazzjoni</strong> → <strong>Agent Store</strong>). Il-pubblikazzjoni tagħmel kopja ppreparata: kull min jinstallaha jieħu aġent indipendenti tiegħu stess, u l-aġent tiegħek u l-aċċess tiegħu jibqgħu tiegħek.",
+    "store": "Biex tagħti kopja lil timijiet oħra, ippubblikaha fl-<strong>Agent Store</strong> (<strong>Amministrazzjoni</strong> → <strong>Agent Store</strong>). Il-pubblikazzjoni tagħmel kopja ppreparata: kull min jinstallaha jieħu aġent indipendenti tiegħu stess, u l-aġent tiegħek u l-aċċess tiegħu jibqgħu tiegħek. Biex iżżomm aġent bħala fajl, iftaħ <strong>Avvanzat</strong> fuq il-paġna tiegħu u agħżel <strong>Niżżel bħala pakkett</strong>. Il-fajl fih l-aġent u s-sub-aġenti tiegħu, bl-istruzzjonijiet, is-settings, l-għodod, id-dokumenti, il-kompiti, il-ħiliet u l-istampi tagħhom, iżda mhux xi ħaġa li l-aġent u s-sub-aġenti tiegħu ġabru waqt li kienu qed jaħdmu: l-ebda konversazzjoni, memorja, rekord, login jew ċavetta.",
     "figureAlt": "L-Aċċess ta’ aġent, miftuħ minn Avvanzat: min jista’ juża, min jista’ jbiddel, u l-buttuna Ittrasferixxi s-sjieda lit-tim",
     "figureCaption": "Aċċess: min jista’ juża l-aġent u min jista’ jbiddlu."
   },

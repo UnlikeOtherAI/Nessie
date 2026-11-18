@@ -9,7 +9,7 @@
     "title": "Places i invitacions",
     "text": [
       "Les organitzacions noves i les que passen de gratuït a pagament reben 7 dies de places gratuïtes per als membres actuals. Convidar una persona nova acaba aquest període: totes les places, inclosa la nova, s’han de pagar abans d’enviar la invitació. En un pla de pagament, la plaça nova es cobra en enviar-la. Després de pagar una invitació retinguda, torna-la a enviar. Acceptar-la no genera cap altre cobrament.",
-      "Si tornar a enviar una invitació requereix un pagament, el diàleg es manté obert i mostra el pas següent. Un propietari o administrador de l’organització pot obrir Crèdits i facturació, pagar, tornar i reenviar-la."
+      "Si tornar a enviar una invitació requereix un pagament, el diàleg es manté obert i mostra el pas següent. Un propietari o administrador de l’organització pot obrir Crèdits i facturació, pagar, tornar i reenviar-la. Si no s’indica cap motiu concret, revisa la configuració de facturació i les accions pendents a Crèdits i facturació abans de tornar a enviar la invitació."
     ]
   },
   "credits": {

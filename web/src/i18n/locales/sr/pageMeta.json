@@ -182,6 +182,11 @@
       "title": "Tabele",
       "summary": "Pravite, uvozite, uređujte i izvozite tabele na kojima ljudi i agenti rade istovremeno."
     },
+    "tablesGuide": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Držite spiskove tima u tabelama: uvozite ih, filtrirajte i prebrojavajte, postavljajte pitanja svojim rečima i neka agenti drže ih ažurnim."
+    },
     "folderSync": {
       "navLabel": "Sinhronizujte dokumente sa računarom",
       "title": "Sinhronizujte dokumente sa računarom",

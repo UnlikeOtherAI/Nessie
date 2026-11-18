@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
+import { ApiErrorSchema, createApiResponseSchema } from '@nessie/schemas'
 import {
-  ApiErrorSchema,
-  AgentTemplateDetailSchema,
-  createApiResponseSchema,
+  AgentTemplateImportResponseSchema,
   type AgentPackage,
+  type AgentPackageExportSummary,
   type AgentTemplateDetail,
+  type AgentTemplateImportResponse,
   type AgentTemplatesResponse,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { getBaseUrl } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -52,21 +53,24 @@ export const useAgentTemplate = (key: string | undefined, enabled: boolean) => {
   })
 }
 
+/** Keeps a template as a write answered with it, and drops every list that may now read differently. */
+const useRememberTemplate = () => {
+  const queryClient = useQueryClient()
+  return async (detail: AgentTemplateDetail): Promise<void> => {
+    queryClient.setQueryData(agentTemplateKeys.detail(detail.key), detail)
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: agentTemplateKeys.list }),
+      // What teams are offered may have changed: the store shelf and every Sub-agents tab read it.
+      queryClient.invalidateQueries({ queryKey: recruitKeys.all }),
+      queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all }),
+    ])
+  }
+}
+
 /** Every write answers with the template as it now stands, which replaces the cached one. */
 const useTemplateWrite = <TInput>(run: (input: TInput) => Promise<AgentTemplateDetail>) => {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: run,
-    onSuccess: async (detail: AgentTemplateDetail) => {
-      queryClient.setQueryData(agentTemplateKeys.detail(detail.key), detail)
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: agentTemplateKeys.list }),
-        // What teams are offered may have changed: the store shelf and every Sub-agents tab read it.
-        queryClient.invalidateQueries({ queryKey: recruitKeys.all }),
-        queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all }),
-      ])
-    },
-  })
+  const remember = useRememberTemplate()
+  return useMutation({ mutationFn: run, onSuccess: remember })
 }
 
 export const useSaveAgentTemplate = (key: string) => {
@@ -111,7 +115,10 @@ export const useDiscardAgentTemplate = (key: string) => {
  */
 export const useUploadAgentTemplate = () => {
   const { token } = useAuthSession()
-  return useTemplateWrite(async (file: File) => {
+  const remember = useRememberTemplate()
+  return useMutation({
+    onSuccess: (imported: AgentTemplateImportResponse) => remember(imported.template),
+    mutationFn: async (file: File): Promise<AgentTemplateImportResponse> => {
     const form = new FormData()
     form.append('file', file)
     const response = await fetch(`${getBaseUrl()}/api/agent-templates/import`, {
@@ -129,7 +136,8 @@ export const useUploadAgentTemplate = () => {
         parsed.success ? parsed.data.error.details : undefined,
       )
     }
-    return createApiResponseSchema(AgentTemplateDetailSchema).parse(payload).data
+    return createApiResponseSchema(AgentTemplateImportResponseSchema).parse(payload).data
+    },
   })
 }
 
@@ -140,27 +148,58 @@ export const agentTemplateProblems = (error: unknown): string[] => {
   return Array.isArray(problems) ? problems.filter((entry): entry is string => typeof entry === 'string') : []
 }
 
+/** Fetches a package ZIP as the signed-in person and saves it through the browser. */
+const savePackageZip = async (path: string, token: string | null, fileName: string): Promise<void> => {
+  const response = await fetch(`${getBaseUrl()}${path}`, {
+    headers: token ? { authorization: `Bearer ${token}` } : {},
+  })
+  if (!response.ok) {
+    const parsed = ApiErrorSchema.safeParse(await response.json().catch(() => null))
+    throw new ApiClientError(
+      parsed.success ? parsed.data.error.message : 'The package could not be downloaded',
+      parsed.success ? parsed.data.error.code : undefined,
+      response.status,
+      parsed.success ? parsed.data.error.details : undefined,
+    )
+  }
+  const url = URL.createObjectURL(await response.blob())
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = fileName
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 /** Saves a template's package ZIP through the browser. */
 export const useDownloadAgentTemplate = () => {
   const { token } = useAuthSession()
   return useMutation({
-    mutationFn: async (key: string) => {
-      const response = await fetch(`${getBaseUrl()}${templatePath(key)}/package`, {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-      })
-      if (!response.ok) {
-        const parsed = ApiErrorSchema.safeParse(await response.json().catch(() => null))
-        throw new ApiClientError('The package could not be downloaded',
-          parsed.success ? parsed.data.error.code : undefined, response.status)
-      }
-      const url = URL.createObjectURL(await response.blob())
-      const anchor = document.createElement('a')
-      anchor.href = url
-      anchor.download = `${key}.nessie-agent.zip`
-      document.body.appendChild(anchor)
-      anchor.click()
-      anchor.remove()
-      URL.revokeObjectURL(url)
-    },
+    mutationFn: (key: string) => savePackageZip(`${templatePath(key)}/package`, token, `${key}.nessie-agent.zip`),
+  })
+}
+
+// --- A team's own agent as a package (docs/standards/agent-templates.md → "Exporting an agent") -------
+
+const agentPackagePath = (agentId: string): string => `/api/agents/${encodeURIComponent(agentId)}/package`
+
+/** What a download of this agent would hold, and what would stay behind. Asked for when the dialog opens. */
+export const useAgentPackageSummary = (agentId: string, enabled: boolean) => {
+  const apiClient = useApiClient()
+  return useQuery<AgentPackageExportSummary>({
+    enabled,
+    // Read fresh every time the dialog opens: the agent may have changed since.
+    gcTime: 0,
+    queryKey: agentTemplateKeys.agentPackage(agentId),
+    queryFn: () => apiClient.get(`${agentPackagePath(agentId)}/summary`),
+  })
+}
+
+/** Saves the agent and its sub-agents as a package ZIP through the browser. */
+export const useDownloadAgentPackage = (agentId: string) => {
+  const { token } = useAuthSession()
+  return useMutation({
+    mutationFn: (fileName: string) => savePackageZip(agentPackagePath(agentId), token, fileName),
   })
 }

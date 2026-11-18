@@ -56,7 +56,8 @@ const makeApp = (initialPreferences: Record<string, unknown>) => {
   const app = Fastify({ logger: false })
   registerAuthRoutes(app, {
     prisma,
-    config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
+    config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
+      teamData: { enabled: false } },
     authenticateRequest: async () => ({
       user: { id: userId, preferences: state.stored },
       claims,

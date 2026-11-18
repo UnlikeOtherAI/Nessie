@@ -784,6 +784,10 @@
         "label": "Spreadsheets",
         "description": "Reading and editing spreadsheets: cells, formulas, sheets, sorting and filters."
       },
+      "tables": {
+        "label": "Tables",
+        "description": "Keep the team's lists in tables with typed columns: filter, count, add and change rows."
+      },
       "web": {
         "label": "Web & research",
         "description": "Searching and fetching from the public web, and deep research."

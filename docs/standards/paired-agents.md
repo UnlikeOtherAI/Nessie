@@ -441,6 +441,12 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
   save writes a working copy and starts its safety check. Publishing has no
   tool: it is a person's press in the admin. The consent screen tells a
   superuser that Create and change agents covers this too.
+- **`nessie_agent_package_export`** (`agents_read`) returns one of the team's
+  own agents, with the sub-agents it hands work to, as a package: the
+  function behind **Download as a package** on the agent's page, for whoever
+  may publish that agent. It holds no memory, conversation, record or
+  credential; pictures and skill files travel only in the ZIP
+  ([agent templates](agent-templates.md#exporting-an-agent)).
 
 `api/test/mcp-agent-tools-db.test.ts` drives the eight tools through an MCP
 client against Postgres; the focused gate is `test:sub-agent-templates`

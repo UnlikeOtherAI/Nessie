@@ -43,4 +43,3 @@ export const exerciseRevealOverHttp = async (envelopes: string[]) => {
   assert.ok(envelopes.length >= 3, `the refusals were reported (${envelopes.length})`)
   return { value, wrong }
 }
-

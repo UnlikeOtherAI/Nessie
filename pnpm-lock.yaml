@@ -412,6 +412,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../packages/team-admin
+      '@nessie/team-data':
+        specifier: workspace:*
+        version: link:../packages/team-data
       '@nessie/website-chat':
         specifier: workspace:*
         version: link:../packages/website-chat
@@ -1767,6 +1770,40 @@ importers:
         specifier: ^2.16.1
         version: 2.16.1
 
+  packages/team-data:
+    dependencies:
+      '@nessie/config':
+        specifier: workspace:*
+        version: link:../config
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
+      '@nessie/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@prisma/client':
+        specifier: ^6.17.1
+        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+      exceljs:
+        specifier: 4.4.0
+        version: 4.4.0(patch_hash=097825c35bc82bbec37b3830d56ed07aa8775c34b415aba86ab2ca4379342e6f)
+      pg:
+        specifier: ^8.16.3
+        version: 8.20.0
+    devDependencies:
+      '@nessie/team-admin':
+        specifier: workspace:*
+        version: link:../team-admin
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+      '@types/pg':
+        specifier: ^8.15.5
+        version: 8.20.0
+
   packages/website-chat:
     dependencies:
       '@nessie/schemas':
@@ -1944,6 +1981,9 @@ importers:
       '@nessie/team-admin':
         specifier: workspace:*
         version: link:../packages/team-admin
+      '@nessie/team-data':
+        specifier: workspace:*
+        version: link:../packages/team-data
       '@prisma/client':
         specifier: ^6.17.1
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)

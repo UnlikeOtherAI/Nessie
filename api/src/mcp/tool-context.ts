@@ -117,6 +117,12 @@ export type McpToolContext = {
    */
   spreadsheet: SpreadsheetServiceDeps | null
   /**
+   * The process's team-database connections, the ones the `/api/tables`
+   * routes use, for the `nessie_table_*` tools. Optional for partial test
+   * contexts; absent, those tools say Tables are not available.
+   */
+  teamData?: import('@nessie/team-data').TeamDataConnections | null
+  /**
    * The origin every ticket change this call makes carries: the agent access
    * credential, as `token`. An MCP call is a member's credential acting
    * without that member at a screen, so it never starts or steers an agent's

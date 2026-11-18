@@ -182,6 +182,11 @@
       "title": "Izklājlapas",
       "summary": "Izveidojiet, importējiet, rediģējiet un eksportējiet izklājlapas, kurās cilvēki un aģenti strādā vienlaikus."
     },
+    "tablesGuide": {
+      "navLabel": "Tabulas",
+      "title": "Tabulas",
+      "summary": "Glabājiet savas komandas sarakstus tabulās: importējiet tos, filtrējiet un skaitiet, jautājiet savos vārdos un ļaujiet aģentiem tos uzturēt aktuālus."
+    },
     "folderSync": {
       "navLabel": "Sinhronizēt dokumentus ar datoru",
       "title": "Sinhronizēt dokumentus ar datoru",

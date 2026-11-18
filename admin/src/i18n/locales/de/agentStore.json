@@ -633,14 +633,27 @@
       "skillsMissing": "Eine Fähigkeit ist eine veröffentlichte Anleitung, nach der ein Agent arbeitet. Niemand kann diesen Agenten einstellen, bis jede Fähigkeit, die er braucht, veröffentlicht ist.",
       "skillNotPublished": "Nicht veröffentlicht",
       "openSkill": "Fähigkeiten öffnen",
-      "wholePackage": "Das Paket als Ganzes"
+      "wholePackage": "Das Paket als Ganzes",
+      "skillOptional": "ist nicht veröffentlicht. Der Agent arbeitet ohne ihn.",
+      "parts": {
+        "instructions": "Anweisungen",
+        "personality": "Persönlichkeit",
+        "install": "Was eine Person verbinden muss",
+        "afterImport": "Was der Leitagent zuerst tut",
+        "document": "Dokument",
+        "checklist": "Checkliste",
+        "team": "Das Team",
+        "settings": "Einstellungen und Werkzeuge",
+        "texts": "Alle Texte zusammen"
+      }
     },
     "tabs": {
       "label": "Teile dieser Vorlage",
       "team": "Team",
       "listing": "So wird er angeboten",
       "check": "Sicherheitsprüfung",
-      "changes": "Änderungen"
+      "changes": "Änderungen",
+      "after": "Nach dem Hinzufügen"
     },
     "team": {
       "lead": "Leitagent",
@@ -658,7 +671,15 @@
         "store": "Der Leitagent ist der Agent, den ein Team einstellt. Beim Einstellen werden auch alle Agenten unter ihm hinzugefügt. Lässt sich einer nicht hinzufügen, wird keiner hinzugefügt.",
         "sub_agent": "Der Leitagent ist der Agent, den eine Person als Unteragent hinzufügt. Alles darunter wird mit ihm hinzugefügt, oder es wird nichts hinzugefügt."
       },
-      "openHint": "Öffnen Sie einen Agenten, um seinen Namen, seine Aufgabe, seine Anweisungen, seine Modellstufe oder seine Tools zu ändern."
+      "openHint": "Öffnen Sie einen Agenten, um seinen Namen, seine Aufgabe, seine Anweisungen, seine Modellstufe oder seine Tools zu ändern.",
+      "toolsExact": "Einzeln umgeschaltet",
+      "comesWith": "Enthält",
+      "documents": "{{count}} Dokumente",
+      "documents_one": "{{count}} Dokument",
+      "documents_other": "{{count}} Dokumente",
+      "checklists": "{{count}} Checklisten",
+      "checklists_one": "{{count}} Checkliste",
+      "checklists_other": "{{count}} Checklisten"
     },
     "listing": {
       "placement": "Wo er angeboten wird",
@@ -748,7 +769,16 @@
         "toolCategories": "Tools",
         "skill": "Fähigkeit",
         "pageSkills": "Seiten-Fähigkeiten",
-        "team": "Wer wem Arbeit übergibt"
+        "team": "Wer wem Arbeit übergibt",
+        "thinking": "Nachdenken",
+        "settings": "Einstellungen",
+        "tools": "Werkzeuge ein- oder ausgeschaltet",
+        "apps": "Verbundene Apps",
+        "needs": "Braucht eine Freigabe",
+        "skillPolicy": "Skills",
+        "portraitBackground": "Hintergrund des Bildes",
+        "documents": "Dokumente",
+        "checklists": "Checklisten"
       }
     },
     "confirm": {
@@ -798,6 +828,67 @@
     "placementShort": {
       "store": "Agenten-Store",
       "sub_agent": "Unteragenten"
+    },
+    "notes": {
+      "description": "Was unmittelbar nach dem Hinzufügen durch ein Team geschieht. Beide Texte werden in die Dokumente des Leitagenten gelegt, und der Leitagent geht sie im ersten Gespräch mit der Person durch, die ihn hinzugefügt hat.",
+      "install": "Was eine Person verbinden muss",
+      "installHelp": "INSTALL.md. Apps, Postfächer, Computer und Schlüssel, die die Agenten brauchen, bevor sie arbeiten können. Nennen Sie jeweils, wo sie angeschlossen sind. Schlüssel oder Passwörter gehören hier nie hinein.",
+      "afterImport": "Was der Leitagent zuerst tut",
+      "afterImportHelp": "IMPORT.md. An den Leitagenten gerichtet: was er im ersten Gespräch sagen und fragen soll und welche Zeitpläne eingerichtet werden, sobald die Person zustimmt."
+    },
+    "extras": {
+      "title": "Was sonst noch dabei ist",
+      "help": "Hier nur lesbar. Zum Ändern die Dateien des Pakets bearbeiten und es erneut hochladen, oder den Agenten ändern, von dem es heruntergeladen wurde, und diesen erneut herunterladen.",
+      "ownPicture": "Eigenes Bild",
+      "pictureOrigin": {
+        "package": "Aus dem Paket",
+        "drawn": "Von Nessie gezeichnet"
+      },
+      "settings": "Einstellungen",
+      "setting": {
+        "thinking": "Nachdenken",
+        "effort": "Denkaufwand",
+        "contextStrategy": "Kontext",
+        "todosEnabled": "Checklisten eingeschaltet",
+        "voiceName": "Stimme",
+        "runLimits": "Laufzeitgrenzen",
+        "defaultRunCreditCap": "Credits, die ein Lauf ausgeben darf"
+      },
+      "tools": "Werkzeuge ein- oder ausgeschaltet",
+      "toolsOn": "Eingeschaltet:",
+      "toolsOff": "Ausgeschaltet:",
+      "apps": "Verbundene Apps, die er nutzte:",
+      "needs": "Braucht eine Freigabe der Person:",
+      "need": {
+        "mailbox": "eine eigene E-Mail-Adresse",
+        "send_mail": "E-Mail-Versand",
+        "connected_mailbox": "ein verbundenes Postfach",
+        "calendar": "einen Kalender",
+        "cloud_browser": "den Cloud-Browser",
+        "computer": "einen Computer",
+        "deep_water": "Tiefenrecherche",
+        "protected_tools": "weitere freigegebene Werkzeuge"
+      },
+      "skills": "Skills",
+      "skillMode": {
+        "all_published": "Er darf jeden veröffentlichten Skill verwenden.",
+        "selected_only": "Er darf nur die hier aufgeführten Skills verwenden."
+      },
+      "skillLoad": {
+        "always": "wird bei jedem Start gelesen",
+        "available": "darf verwendet werden",
+        "excluded": "wird nie verwendet"
+      },
+      "documents": "Dokumente",
+      "checklists": "Checklisten"
+    },
+    "imported": {
+      "skill": {
+        "added": "Der Skill „{{name}}“ liegt als Entwurf in Skills. Agenten können ihn erst verwenden, wenn Sie ihn dort veröffentlichen.",
+        "same": "Der Skill „{{name}}“ ist bereits unverändert in Skills.",
+        "kept": "Der Skill „{{name}}“ ist bereits in Skills, mit anderem Inhalt. Die Kopie in Skills wurde beibehalten."
+      },
+      "picturesFor": "Die Bilder des Pakets wurden für {{names}} beibehalten."
     }
   }
 }

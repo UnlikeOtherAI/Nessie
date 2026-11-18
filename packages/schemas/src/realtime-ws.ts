@@ -3,6 +3,7 @@ import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comm
 import { ExecutorSessionChangedSchema, ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { FolderSyncRealtimeUpdateSchema } from '@nessie/executor-protocol/executor-folder-sync-person'
 import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
+import { TableChangedPayloadSchema } from './team-data/pointers.js'
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, TeamIdSchema,
   UserIdSchema } from '@nessie/executor-protocol/ids'
@@ -66,6 +67,7 @@ export const WsEventNameSchema = z.enum([
   'executor.folder_sync',
   'integration.run.updated',
   'integration.product.updated',
+  'table.changed',
 ])
 
 export const WsScopeSchema = z.union([
@@ -399,6 +401,9 @@ export const WsEventSchema = z.union([
     data: IntegrationProductUpdatedEventSchema,
     ts: TimestampSchema,
   }),
+  // A table's rows or columns changed, on the team scope. Content-free: an open grid refetches.
+  z.object({ type: z.literal('event'), event: z.literal('table.changed'), data: TableChangedPayloadSchema,
+    ts: TimestampSchema }),
 ])
 
 export const WsClientMessageSchema = z.union([

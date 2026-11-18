@@ -258,7 +258,8 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
       providerId: 'local', providerType: 'local-bootstrap', roles: ['member'], sid: 'session-1', sub: users.child,
       team: fixture.teamOneId,
     }
-    const config = { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false }, mode: 'local' } as
+    const config = { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
+      teamData: { enabled: false }, mode: 'local' } as
       Parameters<typeof buildMeResponse>[3]
     const me = MeResponseSchema.parse(await buildMeResponse(prisma, user, claims, config))
     assert.equal(me.context.supervised, true)

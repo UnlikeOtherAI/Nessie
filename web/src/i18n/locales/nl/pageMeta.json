@@ -182,6 +182,11 @@
       "title": "Spreadsheets",
       "summary": "Maak, importeer, bewerk en exporteer spreadsheets waarin mensen en agents tegelijk werken."
     },
+    "tablesGuide": {
+      "navLabel": "Tabellen",
+      "title": "Tabellen",
+      "summary": "Houd de lijsten van je team bij in tabellen: importeer ze, filter en tel ze, stel vragen in je eigen woorden en laat agents ze actueel houden."
+    },
     "folderSync": {
       "navLabel": "Documenten synchroniseren met je computer",
       "title": "Documenten synchroniseren met je computer",

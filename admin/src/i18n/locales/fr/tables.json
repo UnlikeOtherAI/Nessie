@@ -1,0 +1,259 @@
+{
+  "title": "Tableaux",
+  "actions": {
+    "import": "Importer",
+    "newTable": "Nouveau tableau"
+  },
+  "actors": {
+    "someone": "Quelqu’un",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Gardez les listes de votre équipe dans des tableaux",
+    "body": "Un tableau est une liste avec une colonne pour chaque information : clients, établissements, stock, candidats. Vous et vos agents pouvez le filtrer, le compter et le tenir à jour, quelle que soit sa longueur.",
+    "import": "Importer une feuille de calcul ou un CSV",
+    "empty": "Commencer un tableau vide",
+    "canDoTitle": "Ce que vous pouvez en faire",
+    "canDo": {
+      "filter": "Filtrer et compter en un clic, ou demander avec vos propres mots.",
+      "agents": "Les agents ajoutent ce qu’ils trouvent et cochent ce qu’ils ont fait.",
+      "export": "L’exporter vers Excel quand vous en avez besoin."
+    }
+  },
+  "preparing": {
+    "title": "Préparation des tableaux pour votre équipe…",
+    "body": "Cela prend quelques secondes, une seule fois."
+  },
+  "failed": {
+    "title": "Nous n’avons pas pu créer votre tableau",
+    "body": "Rien n’a été perdu. Le problème vient de chez nous. Réessayez dans une minute.",
+    "retry": "Réessayer",
+    "operator": "Dites à la personne qui gère ce Nessie : le serveur de base de données a refusé de créer une base (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tableaux",
+    "name": "Nom",
+    "rows": "Lignes",
+    "audience": "Qui peut l’utiliser",
+    "lastChanged": "Dernière modification",
+    "wholeTeam": "Toute l’équipe",
+    "aProject": "Un projet",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} ligne",
+    "rowCount_many": "{{formatted}} lignes",
+    "rowCount_other": "{{formatted}} lignes",
+    "open": "Ouvrir {{name}}",
+    "search": "Trouver un tableau par son nom",
+    "noMatch": "Aucun tableau n’a cela dans son nom.",
+    "recentlyDeleted": "Supprimés récemment",
+    "range": "{{start}}–{{end}} sur {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "Ce qu’est un tableau",
+      "body": "Une liste avec une colonne pour chaque information, que vous et vos agents filtrez, comptez et tenez à jour."
+    },
+    "spreadsheets": {
+      "title": "Tableaux et feuilles de calcul",
+      "body": "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne. Utilisez une feuille de calcul pour les formules et la mise en page. Une feuille de calcul peut devenir un tableau, et un tableau peut être exporté vers Excel."
+    },
+    "who": {
+      "title": "Qui peut utiliser un tableau",
+      "body": "Tout le monde dans votre équipe, sauf s’il est limité à un projet. Dans ce cas, toute personne qui voit ce projet. Toute personne qui voit un tableau peut le modifier."
+    },
+    "agents": {
+      "title": "Travailler avec un agent",
+      "body": "Demandez-lui dans n’importe quelle conversation : « Parcours le tableau Établissements et trouve ceux qui n’ont pas d’e-mail. » Il doit avoir Tableaux activé dans ses outils (Agents › l’agent › Avancé › Accès). Tout ce qu’un agent supprime est conservé 30 jours et peut être restauré, comme lorsqu’une personne le supprime."
+    },
+    "kept": {
+      "title": "Où il est conservé",
+      "body": "Dans la base de données propre à votre équipe, séparée de celle de toutes les autres équipes."
+    }
+  },
+  "newTable": {
+    "title": "Nouveau tableau",
+    "name": "Nom",
+    "namePlaceholder": "Établissements",
+    "description": "Qu’est-ce qu’une ligne ?",
+    "descriptionPlaceholder": "Un établissement auquel nous pourrions vendre",
+    "create": "Créer le tableau"
+  },
+  "audience": {
+    "label": "Qui peut le voir et le modifier",
+    "team": "Toute l’équipe",
+    "teamHelp": "Tout le monde dans votre équipe, ainsi que ses agents, peut le voir et le modifier.",
+    "project": "Un seul projet",
+    "projectHelp": "Seulement les personnes de ce projet et leurs agents.",
+    "projectPicker": "Projet",
+    "chooseProject": "Choisir un projet"
+  },
+  "starter": {
+    "name": "Nom",
+    "notes": "Notes",
+    "done": "Fait"
+  },
+  "page": {
+    "addRow": "Ajouter une ligne",
+    "ask": "Poser une question",
+    "more": "Plus",
+    "importRows": "Importer des lignes",
+    "export": "Exporter",
+    "history": "Historique",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "settings": "Paramètres du tableau",
+    "delete": "Supprimer le tableau",
+    "showAsTable": "Afficher en tableau",
+    "rename": "Renommer le tableau",
+    "openFailed": {
+      "title": "Nous n'avons pas pu ouvrir ce tableau",
+      "body": "Les tableaux sont injoignables pour le moment. Réessayez dans une minute.",
+      "retry": "Réessayer",
+      "back": "Retour aux Tableaux"
+    }
+  },
+  "views": {
+    "label": "Vues",
+    "all": "Toutes les lignes",
+    "menu": "Options de la vue {{name}}",
+    "rename": "Renommer",
+    "update": "Mettre à jour avec ce qui est affiché",
+    "delete": "Supprimer",
+    "renameTitle": "Renommer cette vue",
+    "name": "Nom",
+    "renameConfirm": "Renommer",
+    "deleteTitle": "Supprimer la vue {{name}} ?",
+    "deleteBody": "Les lignes restent dans le tableau ; seule cette façon de les afficher disparaît.",
+    "deleteConfirm": "Supprimer la vue"
+  },
+  "bar": {
+    "filter": "Filtrer",
+    "filterCount": "Filtrer · {{count}}",
+    "sort": "Trier",
+    "columns": "Colonnes",
+    "summarise": "Résumer",
+    "more": "Colonnes et Résumer",
+    "saveView": "Enregistrer comme vue",
+    "search": "Rechercher dans ce tableau",
+    "clearSearch": "Effacer la recherche",
+    "rows_one": "{{formatted}} ligne",
+    "rows_many": "{{formatted}} lignes",
+    "rows_other": "{{formatted}} lignes",
+    "rowsOf_one": "{{shown}} sur {{formatted}} ligne",
+    "rowsOf_many": "{{shown}} sur {{formatted}} lignes",
+    "rowsOf_other": "{{shown}} sur {{formatted}} lignes",
+    "groups_one": "{{formatted}} groupe",
+    "groups_many": "{{formatted}} groupes",
+    "groups_other": "{{formatted}} groupes",
+    "popover": {
+      "filter": "Filtrer",
+      "sort": "Trier",
+      "columns": "Colonnes",
+      "summarise": "Résumer",
+      "saveView": "Enregistrer comme vue"
+    }
+  },
+  "deleted": {
+    "body": "<strong>Ce tableau a été supprimé</strong> par {{name}} le {{date}}. Il peut être restauré jusqu’au {{until}}, puis il sera supprimé définitivement.",
+    "restore": "Restaurer le tableau"
+  },
+  "delete": {
+    "question_one": "Supprimer <strong>{{name}}</strong> et sa {{formatted}} ligne ?",
+    "question_many": "Supprimer <strong>{{name}}</strong> et ses {{formatted}} lignes ?",
+    "question_other": "Supprimer <strong>{{name}}</strong> et ses {{formatted}} lignes ?",
+    "questionEmpty": "Supprimer <strong>{{name}}</strong> ?",
+    "restorable": "Il peut être restauré pendant 30 jours depuis Supprimés récemment."
+  },
+  "settings": {
+    "title": "Paramètres du tableau",
+    "forAgents": "Pour les agents",
+    "agentsCall": "Les agents appellent ce tableau <code>{{key}}</code>.",
+    "widenTitle": "Tout le monde dans {{team}} pourra voir et modifier ce tableau.",
+    "widenConfirm": "Toute l’équipe",
+    "widenNotAllowed": "Seule une personne qui peut modifier {{project}} peut ouvrir ce tableau à toute l’équipe.",
+    "yourTeam": "votre équipe"
+  },
+  "bin": {
+    "title": "Supprimés récemment",
+    "name": "Nom",
+    "deletedBy": "Supprimé par",
+    "deletedAt": "Supprimé le",
+    "until": "Restaurable jusqu’au",
+    "deletedLine": "{{name}} · {{date}} · restaurable jusqu’au {{until}}",
+    "restore": "Restaurer",
+    "nothing": "Aucun tableau n’a été supprimé ces 30 derniers jours.",
+    "emptyAll": "Tout supprimer définitivement",
+    "emptyFirst_one": "Supprimer {{count}} tableau définitivement ?",
+    "emptyFirst_many": "Supprimer {{count}} tableaux définitivement ?",
+    "emptyFirst_other": "Supprimer {{count}} tableaux définitivement ?",
+    "emptyContinue": "Continuer",
+    "emptySecond": "Cette action est irréversible.",
+    "emptyConfirm": "Supprimer définitivement"
+  },
+  "import": {
+    "title": "Importer"
+  },
+  "refusals": {
+    "generic": "Cela n’a pas fonctionné. Réessayez dans un instant.",
+    "database_being_created": "Préparation des tableaux pour votre équipe…",
+    "database_unavailable": "Les tableaux sont injoignables pour le moment. Réessayez dans une minute.",
+    "database_moving": "Les tableaux de votre équipe sont en cours de déplacement. Réessayez dans quelques minutes.",
+    "busy": "Les tableaux sont occupés pour le moment. Réessayez dans un instant.",
+    "not_available": "Ce tableau n’existe pas, ou vous ne pouvez pas l’ouvrir.",
+    "invalid_document": "Cette question ne peut pas être exécutée telle quelle.",
+    "unknown_field": "Aucune colonne ne porte ce nom. Ce tableau contient : {{alternatives}}.",
+    "unknown_table": "Aucun tableau ne porte ce nom.",
+    "operator_not_allowed": "Cette comparaison ne fonctionne pas pour cette colonne.",
+    "kind_mismatch": "Cette valeur ne correspond pas au type de cette colonne.",
+    "too_many_nodes": "Cela fait trop de conditions à la fois. Retirez-en quelques-unes et réessayez.",
+    "too_deep": "Les conditions ne peuvent être regroupées que sur un niveau.",
+    "too_many_items": "Un groupe contient au plus 16 conditions.",
+    "too_many_values": "Cela fait trop de valeurs à la fois.",
+    "document_too_large": "Cette question est trop longue pour être exécutée.",
+    "invalid_cursor": "Les lignes ont changé pendant le défilement. Recommencez depuis le haut.",
+    "query_too_slow": "Cela a pris trop de temps. Affinez le filtre.",
+    "key_taken": "Un autre tableau ou une autre colonne porte déjà ce nom.",
+    "reserved_key": "Ce nom est réservé à une information que chaque ligne possède. Choisissez-en un autre.",
+    "invalid_options": "Ces réglages ne fonctionnent pas pour cette colonne.",
+    "choice_in_use": "Certaines lignes utilisent encore ce choix. Modifiez-les d’abord.",
+    "unconvertible_values_one": "{{count}} valeur ne peut pas être convertie et serait vidée.",
+    "unconvertible_values_many": "{{count}} valeurs ne peuvent pas être converties et seraient vidées.",
+    "unconvertible_values_other": "{{count}} valeurs ne peuvent pas être converties et seraient vidées.",
+    "empty_required_cells_one": "{{count}} ligne a cette colonne vide.",
+    "empty_required_cells_many": "{{count}} lignes ont cette colonne vide.",
+    "empty_required_cells_other": "{{count}} lignes ont cette colonne vide.",
+    "repeated_values_one": "{{count}} valeur apparaît plusieurs fois.",
+    "repeated_values_many": "{{count}} valeurs apparaissent plusieurs fois.",
+    "repeated_values_other": "{{count}} valeurs apparaissent plusieurs fois.",
+    "required_needs_default": "Indiquez une valeur pour les lignes qui existent déjà.",
+    "widen_needs_person": "Seule une personne qui peut modifier le projet peut ouvrir ce tableau à toute l’équipe.",
+    "unknown_column": "Ce tableau n’a plus cette colonne.",
+    "invalid_value": "Cette valeur ne convient pas à cette colonne.",
+    "invalid_value_integer": "Ce n’est pas un nombre entier.",
+    "invalid_value_decimal": "Ce n’est pas un nombre.",
+    "invalid_value_boolean": "Choisissez oui ou non.",
+    "invalid_value_date": "Ce n’est pas une date.",
+    "invalid_value_instant": "Ce n’est pas une date avec une heure.",
+    "invalid_value_email": "Ce n’est pas une adresse e-mail.",
+    "invalid_value_url": "Ce n’est pas un lien.",
+    "invalid_value_phone": "Ce n’est pas un numéro de téléphone.",
+    "unknown_choice": "Choisissez l’un des choix proposés.",
+    "required_value": "Cette colonne ne peut pas être vide.",
+    "duplicate_value": "Une autre ligne a déjà cette valeur.",
+    "unknown_row": "Cette ligne n’existe plus.",
+    "version_conflict": "Quelqu’un a modifié cette ligne à l’instant. Elle affiche maintenant la dernière version.",
+    "count_mismatch": "Les lignes ont changé depuis qu’elles ont été comptées. Comptez-les à nouveau.",
+    "upsert_needs_unique": "Faire correspondre des lignes nécessite une colonne sans doublons.",
+    "limit_tables": "Votre équipe a autant de tableaux qu’elle peut en avoir. Supprimez-en un pour en créer un autre.",
+    "limit_columns": "Ce tableau a autant de colonnes qu’il peut en avoir.",
+    "limit_rows": "Ce tableau a atteint sa limite de lignes. Supprimez des lignes, ou commencez un autre tableau, pour en ajouter.",
+    "limit_bytes": "Les tableaux de votre équipe sont pleins. Supprimez des lignes ou des tableaux pour faire de la place.",
+    "limit_cell_text": "Cela fait trop de texte pour une seule cellule.",
+    "limit_rows_per_write": "Cela fait trop de lignes à la fois. Modifiez-en au plus 500 à la fois.",
+    "limit_filter_rows": "Ce filtre correspond à trop de lignes pour une seule modification. Affinez-le.",
+    "unsupported_file": "Ce fichier n’est ni un CSV ni un fichier Excel.",
+    "unreadable_file": "Nous n’avons pas pu lire ce fichier. Enregistrez-le à nouveau en .xlsx ou .csv et réessayez.",
+    "import_too_many_rows": "Ce fichier contient plus de lignes qu’un tableau ne peut en contenir. Retirez les lignes inutiles, ou découpez le fichier et importez chaque partie dans son propre tableau.",
+    "query_too_slow_unnarrowed": "Cela a pris trop de temps. Réessayez dans une minute."
+  }
+}

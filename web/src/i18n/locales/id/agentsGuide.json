@@ -79,7 +79,8 @@
       "Satu tim memiliki satu Direktur Penjualan. Setelah dipekerjakan, kartunya menyebut <strong>Di tim ini</strong> dan membukanya. Jika agen lain di tim sudah memakai namanya, ganti nama agen itu lalu pekerjakan lagi.",
       "Mempekerjakan tidak memberikan apa pun selain yang tercantum di kartunya. Riset, catatan klien, dan bagian lain dari <strong>Memulai</strong> diberikan oleh orang yang selalu memberikannya.",
       "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi.",
-      "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen."
+      "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen.",
+      "Agen dapat datang dengan catatan untuk memulai. Jika ada, percakapan Anda dengannya langsung terbuka begitu Anda mempekerjakannya, dan agen itu membahas catatan tersebut bersama Anda: apa yang perlu dihubungkan, dan jadwal mana yang perlu diatur. Agen hanya mengatur jadwal setelah Anda setuju. Kedua catatan tetap berada di dokumennya sebagai <strong>INSTALL.md</strong> dan <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Yang diminta agen yang dipekerjakan",
@@ -302,7 +303,7 @@
       "<strong>Serahkan kepemilikan ke tim</strong> — semua orang yang dapat menjangkau agen melalui saluran kemudian dapat mengedit instruksi, model, alat, dan batasannya. Statusnya ditampilkan sebagai <strong>Dimiliki tim</strong>.",
       "<strong>Ambil kepemilikan</strong> — mengembalikan agen yang dimiliki tim menjadi milik Anda, sehingga hanya Anda serta pemilik dan admin organisasi yang dapat mengeditnya."
     ],
-    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda.",
+    "store": "Untuk memberikan salinan kepada tim lain, terbitkan di <strong>Toko Agen</strong> (<strong>Admin</strong> → <strong>Toko Agen</strong>). Penerbitan membuat salinan yang sudah disiapkan: siapa pun yang memasangnya mendapatkan agen mandiri miliknya sendiri, dan agen Anda beserta aksesnya tetap menjadi milik Anda. Untuk menyimpan agen sebagai file, buka <strong>Lanjutan</strong> di halaman agen tersebut dan pilih <strong>Unduh sebagai paket</strong>. File ini berisi agen beserta sub-agennya, dengan instruksi, pengaturan, alat, dokumen, daftar tugas, keterampilan, dan gambarnya. Namun, file ini tidak berisi apa pun yang dikumpulkan agen dan sub-agennya saat bekerja: tidak ada percakapan, memori, catatan, login, atau kunci.",
     "figureAlt": "Akses agen, dibuka dari Lanjutan: siapa yang boleh menggunakannya, siapa yang boleh mengubahnya, dan tombol Serahkan kepemilikan ke tim",
     "figureCaption": "Akses: siapa yang boleh menggunakan agen dan siapa yang boleh mengubahnya."
   },

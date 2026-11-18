@@ -3,6 +3,7 @@ import { TABS, type TabDef } from './tabs'
 const builtinTabs: TabDef[] = [...TABS,
   { key: 'finance', title: 'Finance', path: '/finance', sfSymbol: 'dollarsign.circle', materialIcon: 'payments' },
   { key: 'dev', title: 'Computers', path: '/dev', sfSymbol: 'terminal', materialIcon: 'terminal' },
+  { key: 'tables', title: 'Tables', path: '/tables', sfSymbol: 'tablecells', materialIcon: 'table-chart' },
 ]
 
 // Only the published title is supplied by the web; destinations and icons stay native-owned.

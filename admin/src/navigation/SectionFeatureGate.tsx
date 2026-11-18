@@ -14,11 +14,13 @@ import { useSectionFeatures } from '../providers/useSectionFeatures'
  */
 export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   const { pathname, search } = useLocation()
-  const { enabled, landingFor } = useSectionFeatures()
+  const { answer, landingFor } = useSectionFeatures()
   // React Router accepts case-insensitive and percent-encoded static segments.
   // Classify the same address before any of its pages can mount.
   let routePath = pathname
   try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
-  return enabled(matchSurface(routePath.toLowerCase())?.surface.section)
+  // A section the deployment switched off is not redirected: its own pages
+  // answer the shared not-found page (pages/TablesPage.tsx), inside the shell.
+  return answer(matchSurface(routePath.toLowerCase())?.surface.section) !== 'redirect'
     ? <>{children}</> : <RedirectRoute to={landingFor({ pathname, search })} />
 }

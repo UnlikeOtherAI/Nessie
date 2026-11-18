@@ -1,0 +1,154 @@
+{
+  "intro": "Andmetabel on loend, kus iga fakti jaoks on oma veerg: kliendid, kohad, laovaru, taotlejad. Sina ja su agendid saate seda filtreerida, loendada ja ajakohasena hoida, olgu see kui suur tahes. Iga meeskonna andmetabelid hoitakse selle meeskonna enda andmebaasis, eraldi kõigi teiste meeskondade omadest.",
+  "sections": {
+    "find": {
+      "title": "Kust seda leida",
+      "items": [
+        "Ava vasakust servast <strong>Andmetabelid</strong>, Dokumentide ja Admini vahelt. Telefonis on need menüüs <strong>Veel</strong>.",
+        "Dokumentides on avatud arvutustabelil või CSV- või Exceli failil toimingute hulgas <strong>Tee sellest andmetabel</strong>. See avab impordi koos valitud failiga.",
+        "Kui agent teeb vestluses andmetabeli või muudab seda, postitab ta kaardi nupuga <strong>Ava andmetabel</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Andmetabel või arvutustabel",
+      "text": [
+        "Kasuta andmetabelit loendi jaoks, mida filtreerid, loendad või uuendad rida-realt, ning kõige jaoks, mida agent hoiab ajakohasena käivituste vahel. Kasuta <spreadsheets>arvutustabelit</spreadsheets> valemite, vormingu ja vaba paigutuse jaoks. Arvutustabeli saab muuta andmetabeliks ja andmetabeli eksportida Excelisse."
+      ]
+    },
+    "create": {
+      "title": "Tee andmetabel",
+      "steps": [
+        "Ava <strong>Andmetabelid</strong> ja vajuta <strong>Uus andmetabel</strong>. Esimest korda vajuta <strong>Alusta tühja andmetabelit</strong>.",
+        "Kirjuta <strong>Nimi</strong> ja väljale <strong>Mis on üks rida?</strong> kirjelda, mida iga rida tähendab, näiteks „Üks koht, kuhu võiksime müüa“. Agendid loevad seda esimesena.",
+        "Jaotises <strong>Kes näeb ja muudab seda</strong> jäta <strong>Kogu meeskond</strong> või vali <strong>Ainult üks projekt</strong>.",
+        "Vajuta <strong>Loo andmetabel</strong>. Tabel avaneb kolme veeruga, mida saad ümber nimetada või eemaldada: Nimi, Märkmed ja Tehtud."
+      ],
+      "after": [
+        "Meeskonna esimene andmetabel võtab paar sekundit kauem, kuni Nessie näitab <strong>Valmistame meeskonna andmetabeleid ette…</strong>. Keegi ei pea midagi vajutama."
+      ]
+    },
+    "import": {
+      "title": "Arvutustabeli või CSV importimine",
+      "steps": [
+        "Ava <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
+        "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
+        "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega. Kui failil pole päiserida, lülita välja <strong>Esimene rida on päised</strong>. Siis imporditakse esimene rida reana ja veergude nimed on Veerg 1, Veerg 2 ja nii edasi, kuni need ümber nimetad.",
+        "Sisesta <strong>Andmetabeli nimi</strong>, vali, kes seda näha ja muuta saab, ning vajuta <strong>Impordi</strong>.",
+        "Import töötab taustal. Võid lehe sulgeda; see jätkub."
+      ],
+      "after": [
+        "Kui see on valmis, ütleb Nessie, mitu rida imporditi. Read, mille väärtus ei sobi oma veergu, jäetakse vahele: <strong>Vaata, miks</strong> loetleb need koos põhjusega ja <strong>Laadi vahelejäetud read alla</strong> annab need parandamiseks failina.",
+        "Olemasolevale andmetabelile ridade lisamiseks ava see ja vali menüüst <strong>Veel</strong> <strong>Impordi read</strong>. Faili iga veerg seostatakse tabeli veeruga või määratakse väärtusele <strong>Ära impordi</strong> või <strong>Uus veerg</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Ridade ja veergude muutmine",
+      "items": [
+        "<strong>Lahtrid.</strong> Klõpsa lahtril, et see valida. Kirjuta, vajuta Enter või topeltklõpsa, et muuta. Enter salvestab ja liigub alla, Tab salvestab ja liigub paremale, Escape jätab väärtuse nii, nagu see oli. Kopeerimine ja kleepimine toimivad nii ühe lahtri kui ka lahtriploki puhul.",
+        "<strong>Read.</strong> <strong>Lisa rida</strong> lisab rea ja paneb kursori selle esimesse lahtrisse. Märgi ridu vasakpoolses servas, et need koos kustutada või eksportida.",
+        "<strong>Veerud.</strong> Päise lõpus olev <strong>+</strong> lisab veeru. Iga veeru menüü sorteerib, filtreerib, peidab, lisab kõrvale veeru, muudab seda või eemaldab selle. Lohista päist, et veergu liigutada, või selle serva, et seda laiendada.",
+        "<strong>Tüübid.</strong> Veerg on Tekst, Pikk tekst, Arv, Täisarv, Jah/Ei, Kuupäev, Kuupäev ja kellaaeg, Valik, E-post, Link või Telefon. <strong>Ei või olla tühi</strong> ja <strong>Ilma dubleerimata</strong> on kaks lülitit veeru seadetes.",
+        "<strong>Väärtus, mis ei sobi</strong>, jätab lahtri avatuks ja selle all on põhjus, näiteks „See ei ole arv.“",
+        "<strong>Veeru tüübi muutmine</strong> ütleb enne, kas kõik väärtused teisenevad või mitu tühjaks saaks, ning <strong>Näita neid ridu</strong> võimaldab neid vaadata.",
+        "<strong>Keegi teine muutis rida enne sind.</strong> Lahter näitab viimast väärtust ja teade ütleb, kes selle muutis. <strong>Kasuta minu</strong> paneb sinu väärtuse tagasi."
+      ]
+    },
+    "filter": {
+      "title": "Filtreeri, sorteeri ja koonda",
+      "text": [
+        "Ruudustiku kohal on riba nelja nupuga. Mida nad määravad, seda ruudustik näitab ja mida salvestatud vaade hoiab."
+      ],
+      "items": [
+        "<strong>Filter</strong> jätab alles read, mis vastavad kõigile või mõnele sinu tingimusele, näiteks „Linn on Yorkshire“ või „E-post on täidetud“. Tingimus võib kontrollida ka teist andmetabelit: <strong>on teise andmetabeli veerus</strong> või <strong>ei ole teise andmetabeli veerus</strong>, näiteks et jätta välja kontod, mis on mujal loetletud. Tekstitingimused ignoreerivad suurtähti, kui sa ei märgi <strong>Arvesta suur- ja väiketähti</strong>.",
+        "<strong>Sorteeri</strong> järjestab read kuni kolme veeru järgi.",
+        "<strong>Veerud</strong> näitab ja peidab veerge.",
+        "<strong>Koonda</strong> rühmitab read ühe kuni kolme veeru järgi ning näitab iga rühma kohta <strong>Ridade arvu</strong> ja soovi korral summasid, keskmisi, madalaimat või kõrgeimat väärtust või seda, mitu erinevat väärtust veerus on. Klõpsa rühmal, et näha selle ridu.",
+        "<strong>Otsi seda andmetabelit</strong> leiab read, kus mis tahes tekstiveerg sisaldab sinu kirjutatut.",
+        "Ruudustiku all olev rida võib näidata iga veeru kogusummat: <strong>Lisa kokku</strong>, seejärel vali Täidetud, Tühi, Erinevad väärtused, Kogusumma, Keskmine, Madalaim või Kõrgeim. See loeb ridu, mida filter ja otsing näitavad."
+      ]
+    },
+    "ask": {
+      "title": "Küsi oma sõnadega",
+      "steps": [
+        "Ava andmetabel ja vajuta <strong>Küsi küsimus</strong>.",
+        "Kirjuta, mida tahad teada, mis tahes keeles, näiteks „Mitu toidukohta Yorkis on e-posti aadressiga?“, ja vajuta <strong>Küsi</strong>.",
+        "Loe tagasi tulev lause, näiteks „See loeb read, kus Kategooria on Toit, Linn on York ja E-post on täidetud.“ Midagi pole veel käivitatud.",
+        "Vajuta <strong>Käivita</strong>. Arv või summa vastatakse paneelis; kõik muu kuvatakse ruudustikus."
+      ],
+      "after": [
+        "Kui lause ei ole see, mida mõtlesid, vajuta <strong>Muuda seda</strong> ja kohanda tingimusi klõpsamisega. <strong>Koosta käsitsi</strong> avab sama koostaja ilma midagi küsimata. Küsimus ainult loeb andmetabelit, nii et see ei muuda kunagi ühtegi rida.",
+        "Nessie kasutab küsimuse päringuks teisendamiseks sinu meeskonna AI-mudelit. Mudelile saadetakse selle andmetabeli ja su teiste andmetabelite veerud, mitte kunagi read."
+      ]
+    },
+    "views": {
+      "title": "Salvesta vaade",
+      "text": [
+        "Kui filter, sortimine või kokkuvõte on sisse lülitatud, ilmub riba <strong>Salvesta vaatena</strong>. Anna vaatele nimi, näiteks „Uurimiseks“. See ilmub ruudustiku kohal vahekaardina <strong>Kõik read</strong> kõrval kõigile, kes andmetabelit näha saavad. Vaate menüü nimetab selle ümber, uuendab seda kuvatuga või kustutab selle. Vaate kustutamine ei kustuta kunagi ridu."
+      ]
+    },
+    "export": {
+      "title": "Eksport",
+      "steps": [
+        "Ava andmetabeli menüü <strong>Veel</strong> ja vali <strong>Ekspordi</strong>, või vajuta pärast küsimust <strong>Ekspordi need read</strong>.",
+        "Vali kuvatavad read või kogu andmetabel ning Excel või CSV.",
+        "Vajuta <strong>Ekspordi</strong>. Fail laaditakse alla; suur fail näitab kõigepealt <strong>Valmistame sinu faili ette…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kes näeb andmetabelit",
+      "items": [
+        "Andmetabel kuulub kogu meeskonnale, kui sa ei piira seda projektiga. Siis näeb seda, kes näeb seda projekti: avaliku projekti puhul kogu meeskond, kaitstud projekti puhul projekti liikmed ning organisatsiooni omanikud ja administraatorid.",
+        "Igaüks, kes näeb andmetabelit, saab muuta selle ridu ja veerge. Ajalugu ja tagasivõtmine on turvavõrk.",
+        "Et muuta, kes andmetabelit näeb, ava selle menüü <strong>Veel</strong>, vali <strong>Andmetabeli seaded</strong> ja muuda <strong>Kes näeb ja muudab seda</strong>. Projekti andmetabeli avamine kogu meeskonnale pakutakse ainult sellele, kes saab seda projekti muuta, ja seda saab teha ainult inimene, mitte kunagi agent.",
+        "Andmetabel, mida keegi ei saa näha, ei ilmu tema loendisse. Meeskonnad ei näe kunagi teiste meeskondade andmetabeleid."
+      ]
+    },
+    "agents": {
+      "title": "Andmetabelid ja agendid",
+      "text": [
+        "Palu agendilt mis tahes vestluses, näiteks „Vaata läbi tabel Kohad ja leia need, millel pole e-posti“. Agent saab loetleda ja kirjeldada andmetabeleid, filtreerida, loendada ja koondada neid, teha andmetabeleid, lisada ja muuta veerge ning lisada, muuta ja kustutada ridu. Ta saab hoida oma töömärkmeid andmetabelis, näiteks mida ta kontrollis ja millal, et järgmine käivitus jätkaks sealt, kus eelmine pooleli jäi.",
+        "Agendil peavad <strong>Andmetabelid</strong> olema tema tööriistades sisse lülitatud: <strong>Agendid</strong> → agent → <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>. Vaata <agents>agendid</agents>. Kui agent töötab andmetabeli kallal, mis sul on avatud, ütleb sellest rida ruudustiku kohal koos nupuga <strong>Vaata, mis muutus</strong>.",
+        "Agent ei saa kopeerida midagi andmetabelisse, mida kõik andmetabeli nägijad ei tohi lugeda. Näiteks ei saa ta panna kaitstud projekti dokumendi ridu andmetabelisse, mida kogu meeskond näeb. Inimene, kes saab allikat lugeda, saab read ise lisada.",
+        "Projekti avalikus vestluses töötav agent saab kirjutada selle projekti tabelitesse. Privaatses vestluses ei saa, sest kõik, kes tabelit näevad, ei tohi seda vestlust lugeda.",
+        "Nessiega ühendatud AI-programmid, nagu ChatGPT või Claude, saavad samad andmetabelite tööriistad läbi <mcp>Nessie MCP-serveri</mcp>, sinu juurdepääsuga."
+      ]
+    },
+    "undo": {
+      "title": "Tagasivõtmine ja ajalugu",
+      "items": [
+        "Kustutatud read, eemaldatud veerud ja kustutatud andmetabelid hoitakse 30 päeva ning neid saab taastada, olenemata sellest, kas kustutas inimene või agent.",
+        "<strong>Ajalugu</strong> andmetabeli menüüs <strong>Veel</strong> loetleb iga muudatuse, uuemad enne: kes mida millal muutis. Kustutatud ridade või eemaldatud veeru kirjel on <strong>Taasta</strong>.",
+        "<strong>Hiljuti kustutatud</strong>, andmetabelite loendi all, kui seal on midagi, loetleb kustutatud andmetabelid nupuga <strong>Taasta</strong>. Organisatsiooni omanikud ja administraatorid saavad ka <strong>Kustuta kõik lõplikult</strong>, mida ei saa tagasi võtta."
+      ]
+    },
+    "good": {
+      "title": "Hea teada",
+      "items": [
+        "Andmetabel mahutab kuni 250 000 rida ja 300 veergu ning meeskond kuni 200 andmetabelit. Inimene, kes sinu Nessiet haldab, võib neid piiranguid muuta.",
+        "Valemeid ei ole ega ole linke erinevate andmetabelite ridade vahel. Ainus andmetabelitevaheline otsing on filter <strong>on teise andmetabeli veerus</strong>.",
+        "„See nädal“, „eelmine kuu“ ja „viimase 30 päeva jooksul“ arvutatakse UTC järgi.",
+        "Dokumentidest imporditud arvutustabelit loetakse viimase salvestatud versiooni järgi.",
+        "Andmetabel töötab telefonidel loendina: otsi, ava rida, et muuta selle välju, või vali <strong>Näita tabelina</strong> täieliku ruudustiku jaoks.",
+        "Kui teie Nessie haldaja lülitab Andmetabelid välja, kaob jaotis Andmetabelid ning koos sellega agentide ja ühendatud tehisintellektiprogrammide tabelitööriistad."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Aken Uus andmetabel: nimi, mis on üks rida ja kes saab tabelit näha ja muuta.",
+      "caption": "Uus andmetabel: nimi, mis on üks rida ja kes saab seda kasutada."
+    },
+    "import": {
+      "alt": "Kontrolli veerge: faili iga veerg oma lüliti, nime, soovitatud tüübi ja kolme väärtusega.",
+      "caption": "Kontrolli veerge enne importimist."
+    },
+    "filter": {
+      "alt": "Filtri aken kohtade tabeli kohal, mis jätab alles need, mida pole veel uuritud.",
+      "caption": "Filter kitsendab ridu juba seda koostades."
+    },
+    "history": {
+      "alt": "Ajalugu tabeli kõrval: kes mida ja millal muutis, nuppudega Taasta ja Näita neid ridu.",
+      "caption": "Ajalugu: iga muudatus, uusim eespool."
+    }
+  }
+}

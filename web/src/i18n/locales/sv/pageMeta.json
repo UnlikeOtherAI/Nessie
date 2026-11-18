@@ -222,6 +222,11 @@
       "title": "Ladda ner Nessie",
       "summary": "Nessie-appen för Mac och Windows, och Nessie Computer, som låter dina agenter arbeta på en dator du väljer."
     },
+    "tablesGuide": {
+      "navLabel": "Tabeller",
+      "title": "Tabeller",
+      "summary": "Håll teamets listor i tabeller: importera dem, filtrera och räkna i dem, ställ frågor med egna ord och låt agenter hålla dem uppdaterade."
+    },
     "dictation": {
       "title": "Gratis diktering på engelska",
       "summary": "Diktera ett utkast, kontrollera texten och skicka när du är redo. Ingen avgift per minut.",

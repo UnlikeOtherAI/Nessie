@@ -79,7 +79,8 @@
       "Ekipa ima enega direktorja prodaje. Ko je najet, kartica pravi <strong>V tej ekipi</strong> in ga odpre. Če ima drug agent v ekipi že njegovo ime, ga preimenujte in najemite znova.",
       "Najem ne dodeli ničesar več od tega, kar navaja kartica. Raziskave, zapise o strankah in preostanek razdelka <strong>Prvi koraki</strong> dodeljujejo osebe, ki jih vedno dodeljujejo.",
       "Prodajno metodo prebere na začetku vsake naloge. Če je metoda umaknjena, ne more začeti nobene naloge, dokler ni spet objavljena.",
-      "Agent, ki ga zagotavlja Nessie, ima lahko svoje podagente. Njegova kartica pove, koliko jih je, z najemom pa se ustvarijo vsi, že povezani z njim. Najdete jih na zavihku <strong>Podagenti</strong> agenta."
+      "Agent, ki ga zagotavlja Nessie, ima lahko svoje podagente. Njegova kartica pove, koliko jih je, z najemom pa se ustvarijo vsi, že povezani z njim. Najdete jih na zavihku <strong>Podagenti</strong> agenta.",
+      "Agent lahko pride z opombami za začetek. Če jih ima, se vaš pogovor z njim odpre takoj, ko ga najamete, in gre z vami skozi njih: kaj povezati in kateri urniki naj se nastavijo. Urnik nastavi šele, ko se strinjate. Obe opombi ostaneta v njegovih dokumentih kot <strong>INSTALL.md</strong> in <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Kaj zahteva najeti agent",
@@ -302,7 +303,7 @@
       "<strong>Prenesi lastništvo na ekipo</strong> — vsak, ki lahko doseže agenta prek kanala, lahko zatem ureja njegova navodila, model, orodja in omejitve. Prikaže se kot <strong>V lasti ekipe</strong>.",
       "<strong>Prevzemi lastništvo</strong> — agenta v lasti ekipe spet naredi vašega, tako da ga lahko urejate samo vi ter lastniki in skrbniki organizacije."
     ],
-    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša.",
+    "store": "Če želite drugim ekipam dati kopijo, jo objavite v <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Objava ustvari pripravljeno kopijo: kdorkoli jo namesti, dobi svojega neodvisnega agenta, vaš agent in njegov dostop pa ostaneta vaša. Če želite agenta shraniti kot datoteko, na njegovi strani odprite <strong>Napredno</strong> in izberite <strong>Prenesi kot paket</strong>. Datoteka vsebuje agenta in njegove podagente z navodili, nastavitvami, orodji, dokumenti, opravili, veščinami in slikami, ne pa ničesar, kar so zbrali med delom: ne pogovorov, spominov, zapisov, prijav ali ključev.",
     "figureAlt": "Dostop agenta, odprt iz zavihka Napredno: kdo ga lahko uporablja, kdo ga lahko spreminja in gumb Prenesi lastništvo na ekipo",
     "figureCaption": "Dostop: kdo lahko uporablja agenta in kdo ga lahko spreminja."
   },

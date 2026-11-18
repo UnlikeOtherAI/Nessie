@@ -9,7 +9,7 @@
     "title": "Mjesta i pozivnice",
     "text": [
       "Nove organizacije i one koje prelaze s besplatnog na plaćeni plan dobivaju 7 dana besplatnih mjesta za postojeće članove. Pozivanje nove osobe završava to razdoblje: sva mjesta, uključujući novo, moraju biti plaćena prije slanja pozivnice. Na plaćenom planu novo mjesto naplaćuje se pri slanju. Nakon plaćanja zadržane pozivnice pošaljite je ponovno. Prihvaćanje se ne naplaćuje ponovno.",
-      "Ako ponovno slanje pozivnice zahtijeva plaćanje, prozor ostaje otvoren i prikazuje sljedeći korak. Vlasnik ili administrator organizacije može otvoriti Krediti i naplata, platiti, vratiti se i ponovno poslati pozivnicu."
+      "Ako ponovno slanje pozivnice zahtijeva plaćanje, prozor ostaje otvoren i prikazuje sljedeći korak. Vlasnik ili administrator organizacije može otvoriti Krediti i naplata, platiti, vratiti se i ponovno poslati pozivnicu. Ako nije prikazan točan razlog, prije ponovnog slanja pozivnice provjerite postavke naplate i potrebne korake u odjeljku Krediti i naplata."
     ]
   },
   "credits": {

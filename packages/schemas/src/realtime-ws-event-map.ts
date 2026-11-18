@@ -5,6 +5,7 @@ import { type FolderSyncRealtimeUpdate } from '@nessie/executor-protocol/executo
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from '@nessie/executor-protocol/ids'
 import { type AgentStatus, type RunStatus, type TaskStatus } from './lifecycle.js'
 import { type IntegrationProductUpdatedEvent, type IntegrationRunUpdatedEvent } from './integration-run-events.js'
+import { type TableChangedPayload } from './team-data/pointers.js'
 import { type MessageRole } from '@nessie/executor-protocol/messaging'
 import { type MessageReactionEvent } from './realtime-sse.js'
 
@@ -200,4 +201,5 @@ export type WsEventMap = {
   'integration.run.updated': IntegrationRunUpdatedEvent
   /** Content-free: a team's product (DeepCRM's tools or sync state) changed. */
   'integration.product.updated': IntegrationProductUpdatedEvent
+  'table.changed': TableChangedPayload
 }

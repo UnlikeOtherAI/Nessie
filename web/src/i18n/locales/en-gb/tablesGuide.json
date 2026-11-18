@@ -1,0 +1,154 @@
+{
+  "intro": "A table is a list with a column for each fact: customers, venues, stock, applicants. You and your agents can filter it, count it and keep it up to date, however long it gets. Each team's tables are kept in that team's own database, separate from every other team's.",
+  "sections": {
+    "find": {
+      "title": "Where to find it",
+      "items": [
+        "Open <strong>Tables</strong> in the left-hand rail, between Docs and Admin. On a phone it is under <strong>More</strong>.",
+        "In Docs, an open spreadsheet, CSV or Excel file has <strong>Make a table from this</strong> in its actions. It opens the import with that file chosen.",
+        "When an agent makes or changes a table in a conversation, it posts a card with <strong>Open table</strong>."
+      ]
+    },
+    "choose": {
+      "title": "A table or a spreadsheet",
+      "text": [
+        "Use a table for a list you filter, count or update row by row, and for anything an agent keeps up to date between runs. Use a <spreadsheets>spreadsheet</spreadsheets> for formulas, formatting and free layout. A spreadsheet can be turned into a table, and a table exported to Excel."
+      ]
+    },
+    "create": {
+      "title": "Make a table",
+      "steps": [
+        "Open <strong>Tables</strong> and press <strong>New table</strong>. The first time, press <strong>Start an empty table</strong>.",
+        "Type a <strong>Name</strong>, and under <strong>What is one row?</strong> say what each row is, for example “One venue we might sell to”. Agents read this first.",
+        "Under <strong>Who can see and change it</strong>, keep <strong>Whole team</strong> or choose <strong>Only one project</strong>.",
+        "Press <strong>Create table</strong>. The table opens with three columns you can rename or remove: Name, Notes and Done."
+      ],
+      "after": [
+        "The first table your team makes takes a few seconds longer while Nessie shows <strong>Getting Tables ready for your team…</strong>. Nobody has to press anything."
+      ]
+    },
+    "import": {
+      "title": "Import a spreadsheet or CSV",
+      "steps": [
+        "Open <strong>Tables</strong> and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
+        "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
+        "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
+        "Give the <strong>Table name</strong>, choose who can see and change it, and press <strong>Import</strong>.",
+        "The import runs in the background. You can leave the page; it carries on."
+      ],
+      "after": [
+        "When it is done, Nessie says how many rows were imported. Rows with a value that did not fit their column are skipped: <strong>See why</strong> lists each one with the reason, and <strong>Download the skipped rows</strong> gives you them as a file to fix.",
+        "To add rows to a table you already have, open it and choose <strong>Import rows</strong> from its <strong>More</strong> menu. Each column of the file is matched to a column of the table, or set to <strong>Don't import</strong> or <strong>New column</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Edit rows and columns",
+      "items": [
+        "<strong>Cells.</strong> Click a cell to select it. Type, press Enter or double-click to edit it. Enter saves and moves down, Tab saves and moves right, Escape leaves it as it was. Copy and paste work for one cell and for a block of cells.",
+        "<strong>Rows.</strong> <strong>Add row</strong> adds a row and puts the cursor in its first cell. Tick rows in the left-hand gutter to delete or export them together.",
+        "<strong>Columns.</strong> The <strong>+</strong> at the end of the header adds a column. Each column's menu sorts, filters, hides, inserts a column beside it, edits it or removes it. Drag a header to move a column, or its edge to make it wider.",
+        "<strong>Types.</strong> A column is Text, Long text, Number, Whole number, Yes/No, Date, Date and time, Choice, Email, Link or Phone. <strong>Can't be empty</strong> and <strong>No duplicates</strong> are two switches in the column's settings.",
+        "<strong>A value that doesn't fit</strong> keeps the cell open with the reason under it, for example “That isn't a number.”",
+        "<strong>Changing a column's type</strong> tells you first whether every value converts, or how many would be emptied, with <strong>Show these rows</strong> to look at them.",
+        "<strong>Someone else changed the row first.</strong> The cell shows the latest value and a message names who changed it. <strong>Use mine</strong> puts your value back."
+      ]
+    },
+    "filter": {
+      "title": "Filter, sort and summarise",
+      "text": [
+        "The bar above the grid has four buttons. What they set is what the grid shows, and what a saved view keeps."
+      ],
+      "items": [
+        "<strong>Filter</strong> keeps the rows that match all or any of your conditions, such as “Town is York” or “Email is filled in”. A condition can also check another table: <strong>is in another table's column</strong> or <strong>is not in another table's column</strong>, for example to leave out accounts listed elsewhere. Text conditions ignore capitals unless you tick <strong>Match capitals</strong>.",
+        "<strong>Sort</strong> orders the rows by up to three columns.",
+        "<strong>Columns</strong> shows and hides columns.",
+        "<strong>Summarise</strong> groups the rows by one to three columns and shows, for each group, the <strong>Number of rows</strong> and, if you want, totals, averages, the lowest or highest value, or how many different values a column has. Click a group to see its rows.",
+        "<strong>Search this table</strong> finds rows where any text column contains what you type.",
+        "The line under the grid can show a total for each column: <strong>Add a total</strong>, then choose Filled in, Blank, Different values, Total, Average, Lowest or Highest. It counts the rows the filter and the search show."
+      ]
+    },
+    "ask": {
+      "title": "Ask a question in your own words",
+      "steps": [
+        "Open a table and press <strong>Ask a question</strong>.",
+        "Type what you want to know, in any language, for example “How many food venues in York have an email?”, and press <strong>Ask</strong>.",
+        "Read the sentence that comes back, such as “This will count the rows where Category is Food, Town is York and Email is filled in.” Nothing has run yet.",
+        "Press <strong>Run</strong>. A count or a total is answered in the panel; anything else shows in the grid."
+      ],
+      "after": [
+        "If the sentence is not what you meant, press <strong>Change it</strong> and adjust the conditions by clicking. <strong>Build it by hand</strong> opens the same builder without asking anything. A question only reads the table, so it never changes a row.",
+        "Nessie uses your team's AI model to turn the question into a query. It sends the model the columns of this table and of your other tables, never the rows."
+      ]
+    },
+    "views": {
+      "title": "Save a view",
+      "text": [
+        "When a filter, sort or summary is on, <strong>Save as a view</strong> appears in the bar. Give the view a name, for example “To research”. It appears as a tab above the grid, beside <strong>All rows</strong>, for everyone who can see the table. A view's menu renames it, updates it with what is showing, or deletes it. Deleting a view never deletes rows."
+      ]
+    },
+    "export": {
+      "title": "Export",
+      "steps": [
+        "Open the table's <strong>More</strong> menu and choose <strong>Export</strong>, or press <strong>Export these rows</strong> after a question.",
+        "Choose the rows showing or the whole table, and Excel or CSV.",
+        "Press <strong>Export</strong>. The file downloads; a large one shows <strong>Preparing your file…</strong> first."
+      ]
+    },
+    "who": {
+      "title": "Who can see a table",
+      "items": [
+        "A table belongs to the whole team unless you limit it to a project. Then whoever can see that project can see it: everyone in the team for a public project, the project's members and the organisation's owners and admins for a protected one.",
+        "Anyone who can see a table can change its rows and its columns. History and undo are the safety net.",
+        "To change who can see a table, open its <strong>More</strong> menu, choose <strong>Table settings</strong> and change <strong>Who can see and change it</strong>. Opening a project's table to the whole team is offered only to someone who can change that project, and only a person can do it, never an agent.",
+        "A table someone cannot see does not appear in their list. Teams never see each other's tables."
+      ]
+    },
+    "agents": {
+      "title": "Tables and agents",
+      "text": [
+        "Ask an agent in any conversation, for example “Go through the Venues table and find the ones with no email.” An agent can list and describe tables, filter, count and summarise them, make tables, add and change columns, and add, change and delete rows. It can keep its working notes in the table, such as what it checked and when, so the next run picks up where this one stopped.",
+        "An agent needs <strong>Tables</strong> switched on in its tools: <strong>Agents</strong> → the agent → <strong>Advanced</strong> → <strong>Access</strong>. See <agents>agents</agents>. When an agent is working on a table you have open, a line above the grid says so, with <strong>See what changed</strong>.",
+        "An agent cannot copy something into a table that not everyone who can see the table may read. For example, it cannot put rows from a protected project's document into a table the whole team can see. A person who can read that source can add the rows themselves.",
+        "An agent working in a public conversation of a project can write that project's tables. In a private conversation it cannot, because not everyone who can see the table may read that conversation.",
+        "AI programs you connect to Nessie, such as ChatGPT or Claude, get the same table tools through <mcp>Nessie's MCP server</mcp>, with your access."
+      ]
+    },
+    "undo": {
+      "title": "Undo and history",
+      "items": [
+        "Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, whether a person or an agent deleted them.",
+        "<strong>History</strong>, in the table's <strong>More</strong> menu, lists every change, newest first: who changed what and when. An entry for deleted rows or a removed column has <strong>Restore</strong>.",
+        "<strong>Recently deleted</strong>, under the Tables list when it holds something, lists deleted tables with <strong>Restore</strong>. Organisation owners and admins can also <strong>Delete all for good</strong>, which cannot be undone."
+      ]
+    },
+    "good": {
+      "title": "Good to know",
+      "items": [
+        "A table holds up to 250,000 rows and 300 columns, and a team up to 200 tables. The person who runs your Nessie can change these limits.",
+        "There are no formulas and no links between rows of different tables. The one lookup across tables is the filter <strong>is in another table's column</strong>.",
+        "“This week”, “last month” and “in the last 30 days” are worked out in UTC.",
+        "A spreadsheet imported from Docs is read at its last saved version.",
+        "A table works on phones as a list: search, open a row to edit its fields, or choose <strong>Show as a table</strong> for the full grid.",
+        "If the person who runs your Nessie switches Tables off, the Tables section disappears, and so do the table tools for agents and for connected AI programs."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "The New table dialog: a name, what one row is, and who can see and change the table.",
+      "caption": "New table: a name, what one row is, and who can use it."
+    },
+    "import": {
+      "alt": "Check the columns: each column of the file with its switch, its name, the suggested type and three of its values.",
+      "caption": "Check the columns before you import."
+    },
+    "filter": {
+      "alt": "The Filter popover over a table of venues, keeping the ones where Researched is no.",
+      "caption": "A filter narrows the rows as you build it."
+    },
+    "history": {
+      "alt": "The History panel beside a table: who changed what and when, with Restore and Show these rows.",
+      "caption": "History: every change, newest first."
+    }
+  }
+}

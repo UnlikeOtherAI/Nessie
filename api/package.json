@@ -283,6 +283,7 @@
     "@nessie/schemas": "workspace:*",
     "@nessie/site-agent-browser": "workspace:*",
     "@nessie/team-admin": "workspace:*",
+    "@nessie/team-data": "workspace:*",
     "@nessie/website-chat": "workspace:*",
     "@nessie/worker": "workspace:*",
     "@nessie/xero-connect": "workspace:*",

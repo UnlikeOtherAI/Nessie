@@ -1,0 +1,154 @@
+{
+  "intro": "En tabell är en lista med en kolumn för varje fakta: kunder, lokaler, lager, sökande. Du och dina agenter kan filtrera den, räkna i den och hålla den uppdaterad, hur stor den än blir. Varje teams tabeller sparas i teamets egen databas, skild från alla andra teams.",
+  "sections": {
+    "find": {
+      "title": "Var hittar du den",
+      "items": [
+        "Öppna <strong>Tabeller</strong> i sidofältet till vänster, mellan Dokument och Admin. I mobilen finns den under <strong>Mer</strong>.",
+        "I Dokument har en öppen kalkylbladsfil, CSV-fil eller Excel-fil <strong>Gör en tabell av det här</strong> bland sina åtgärder. Den öppnar importen med den filen vald.",
+        "När en agent skapar eller ändrar en tabell i ett samtal lägger den upp ett kort med <strong>Öppna tabell</strong>."
+      ]
+    },
+    "choose": {
+      "title": "En tabell eller ett kalkylblad",
+      "text": [
+        "Använd en tabell för en lista som du filtrerar, räknar i eller uppdaterar rad för rad, och för allt som en agent håller uppdaterat mellan körningarna. Använd ett <spreadsheets>kalkylblad</spreadsheets> för formler, formatering och fri layout. Ett kalkylblad kan göras om till en tabell, och en tabell kan exporteras till Excel."
+      ]
+    },
+    "create": {
+      "title": "Skapa en tabell",
+      "steps": [
+        "Öppna <strong>Tabeller</strong> och tryck på <strong>Ny tabell</strong>. Första gången trycker du på <strong>Starta en tom tabell</strong>.",
+        "Skriv ett <strong>Namn</strong>, och under <strong>Vad är en rad?</strong> skriver du vad varje rad är, till exempel ”Ett område vi kan sälja till”. Agenterna läser detta först.",
+        "Under <strong>Vem kan se och ändra den</strong> behåller du <strong>Hela teamet</strong> eller väljer <strong>Bara ett projekt</strong>.",
+        "Tryck på <strong>Skapa tabell</strong>. Tabellen öppnas med tre kolumner som du kan byta namn på eller ta bort: Namn, Anteckningar och Klar."
+      ],
+      "after": [
+        "Den första tabellen ditt team skapar tar några sekunder extra medan Nessie visar <strong>Förbereder tabeller för ditt team…</strong>. Ingen behöver trycka på något."
+      ]
+    },
+    "import": {
+      "title": "Importera ett kalkylblad eller en CSV-fil",
+      "steps": [
+        "Öppna <strong>Tabeller</strong> och tryck på <strong>Importera</strong>, eller använd <strong>Gör en tabell av det här</strong> på en fil i Dokument.",
+        "Under <strong>Var finns listan?</strong> väljer du <strong>Ladda upp en fil</strong> för en CSV- eller Excel-fil, eller <strong>Välj från Dokument</strong>. För en Excel-fil med flera blad väljer du ett under <strong>Vilket blad?</strong>.",
+        "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer. Om filen saknar rubrikrad stänger du av <strong>Första raden är rubrikerna</strong>. Den första raden importeras då som en rad, och kolumnerna heter Kolumn 1, Kolumn 2 och så vidare tills du byter namn på dem.",
+        "Ange <strong>Tabellnamn</strong>, välj vem som kan se och ändra den och tryck på <strong>Importera</strong>.",
+        "Importen körs i bakgrunden. Du kan lämna sidan; den fortsätter ändå."
+      ],
+      "after": [
+        "När den är klar säger Nessie hur många rader som importerades. Rader med ett värde som inte fick plats i sin kolumn hoppas över: <strong>Visa varför</strong> listar var och en med skälet, och <strong>Ladda ner de överhoppade raderna</strong> ger dem som en fil att rätta.",
+        "Vill du lägga till rader i en tabell du redan har öppnar du den och väljer <strong>Importera rader</strong> i menyn <strong>Mer</strong>. Varje kolumn i filen kopplas till en kolumn i tabellen, eller sätts till <strong>Importera inte</strong> eller <strong>Ny kolumn</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Redigera rader och kolumner",
+      "items": [
+        "<strong>Celler.</strong> Klicka på en cell för att markera den. Skriv, tryck på Enter eller dubbelklicka för att redigera. Enter sparar och går nedåt, Tab sparar och går åt höger, Escape lämnar den som den var. Kopiera och klistra in fungerar för en cell och för ett block av celler.",
+        "<strong>Rader.</strong> <strong>Lägg till rad</strong> lägger till en rad och placerar markören i dess första cell. Bocka i rader i kanten till vänster för att ta bort eller exportera dem tillsammans.",
+        "<strong>Kolumner.</strong> <strong>+</strong> i slutet av rubriken lägger till en kolumn. Varje kolumns meny sorterar, filtrerar, döljer, infogar en kolumn bredvid, redigerar den eller tar bort den. Dra en rubrik för att flytta en kolumn, eller dess kant för att göra den bredare.",
+        "<strong>Typer.</strong> En kolumn är Text, Lång text, Tal, Heltal, Ja/Nej, Datum, Datum och tid, Val, E-post, Länk eller Telefon. <strong>Får inte vara tom</strong> och <strong>Inga dubbletter</strong> är två reglage i kolumnens inställningar.",
+        "<strong>Ett värde som inte passar</strong> håller cellen öppen med skälet under, till exempel ”Det är inte ett tal.”",
+        "<strong>Att ändra en kolumns typ</strong> visar först om varje värde kan konverteras, eller hur många som skulle tömmas, med <strong>Visa dessa rader</strong> för att titta på dem.",
+        "<strong>Någon annan ändrade raden först.</strong> Cellen visar det senaste värdet och ett meddelande anger vem som ändrade det. <strong>Använd mitt</strong> sätter tillbaka ditt värde."
+      ]
+    },
+    "filter": {
+      "title": "Filtrera, sortera och sammanfatta",
+      "text": [
+        "Raden ovanför tabellen har fyra knappar. Det de ställer in är det tabellen visar, och det en sparad vy behåller."
+      ],
+      "items": [
+        "<strong>Filter</strong> behåller raderna som matchar alla eller något av dina villkor, till exempel ”Stad är York” eller ”E-post är ifylld”. Ett villkor kan också kontrollera en annan tabell: <strong>finns i en annan tabells kolumn</strong> eller <strong>finns inte i en annan tabells kolumn</strong>, till exempel för att utesluta konton som står på andra ställen. Textvillkor skiljer inte på stora och små bokstäver om du inte bockar för <strong>Matcha versaler</strong>.",
+        "<strong>Sortera</strong> ordnar raderna efter upp till tre kolumner.",
+        "<strong>Kolumner</strong> visar och döljer kolumner.",
+        "<strong>Sammanfatta</strong> grupperar raderna efter en till tre kolumner och visar för varje grupp <strong>Antal rader</strong> och, om du vill, summor, medelvärden, lägsta eller högsta värde, eller hur många olika värden en kolumn har. Klicka på en grupp för att se dess rader.",
+        "<strong>Sök i den här tabellen</strong> hittar rader där någon textkolumn innehåller det du skriver.",
+        "Raden under tabellen kan visa en summa för varje kolumn: <strong>Lägg till en summa</strong>, och välj sedan Ifylld, Tom, Olika värden, Summa, Medelvärde, Lägsta eller Högsta. Den räknar de rader som filtret och sökningen visar."
+      ]
+    },
+    "ask": {
+      "title": "Ställ en fråga med egna ord",
+      "steps": [
+        "Öppna en tabell och tryck på <strong>Ställ en fråga</strong>.",
+        "Skriv vad du vill veta, på vilket språk som helst, till exempel ”Hur många restauranger i York har e-post?”, och tryck på <strong>Fråga</strong>.",
+        "Läs meningen som kommer tillbaka, till exempel ”Detta räknar raderna där Kategori är Mat, Stad är York och E-post är ifylld.” Inget har körts ännu.",
+        "Tryck på <strong>Kör</strong>. Ett antal eller en summa svarar i panelen; allt annat visas i tabellen."
+      ],
+      "after": [
+        "Om meningen inte är vad du menade trycker du på <strong>Ändra det</strong> och justerar villkoren genom att klicka. <strong>Bygg för hand</strong> öppnar samma byggare utan att ställa några frågor. En fråga läser bara tabellen, så den ändrar aldrig en rad.",
+        "Nessie använder ditt teams AI-modell för att göra om frågan till en förfrågan. Modellen får kolumnerna i den här tabellen och i dina andra tabeller, aldrig raderna."
+      ]
+    },
+    "views": {
+      "title": "Spara en vy",
+      "text": [
+        "När ett filter, en sortering eller en sammanfattning är på visas <strong>Spara som vy</strong> i raden. Ge vyn ett namn, till exempel ”Att undersöka”. Den visas som en flik ovanför tabellen, bredvid <strong>Alla rader</strong>, för alla som kan se tabellen. En vys meny byter namn på den, uppdaterar den med det som visas, eller tar bort den. Att ta bort en vy tar aldrig bort rader."
+      ]
+    },
+    "export": {
+      "title": "Exportera",
+      "steps": [
+        "Öppna tabellens meny <strong>Mer</strong> och välj <strong>Exportera</strong>, eller tryck på <strong>Exportera de här raderna</strong> efter en fråga.",
+        "Välj de rader som visas eller hela tabellen, och Excel eller CSV.",
+        "Tryck på <strong>Exportera</strong>. Filen laddas ner; en stor fil visar först <strong>Förbereder din fil…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Vem som kan se en tabell",
+      "items": [
+        "En tabell tillhör hela teamet om du inte begränsar den till ett projekt. Då kan den som kan se projektet se den: alla i teamet för ett offentligt projekt, projektets medlemmar och organisationens ägare och administratörer för ett skyddat projekt.",
+        "Den som kan se en tabell kan ändra dess rader och kolumner. Historik och ångra är skyddsnätet.",
+        "För att ändra vem som kan se en tabell öppnar du dess meny <strong>Mer</strong>, väljer <strong>Tabellinställningar</strong> och ändrar <strong>Vem kan se och ändra den</strong>. Att öppna ett projekts tabell för hela teamet erbjuds bara den som kan ändra projektet, och bara en person, aldrig en agent.",
+        "En tabell som någon inte kan se syns inte i deras lista. Team ser aldrig varandras tabeller."
+      ]
+    },
+    "agents": {
+      "title": "Tabeller och agenter",
+      "text": [
+        "Be en agent i valfritt samtal, till exempel ”Gå igenom tabellen Lokaler och hitta dem utan e-post.” En agent kan lista och beskriva tabeller, filtrera, räkna och sammanfatta dem, skapa tabeller, lägga till och ändra kolumner samt lägga till, ändra och ta bort rader. Den kan spara sina arbetsanteckningar i tabellen, till exempel vad den kontrollerade och när, så att nästa körning fortsätter där denna slutade.",
+        "En agent behöver att <strong>Tabeller</strong> är påslaget bland dess verktyg: <strong>Agenter</strong> → agenten → <strong>Avancerat</strong> → <strong>Åtkomst</strong>. Se <agents>agenter</agents>. När en agent arbetar med en tabell du har öppen visas en rad ovanför tabellen som säger det, med <strong>Se vad som ändrades</strong>.",
+        "En agent kan inte kopiera något till en tabell som inte alla som kan se tabellen får läsa. Den kan till exempel inte lägga rader från ett skyddat projekts dokument i en tabell som hela teamet kan se. En person som kan läsa källan kan lägga till raderna själv.",
+        "En agent som arbetar i en offentlig konversation i ett projekt kan skriva i projektets tabeller. I en privat konversation kan den inte det, eftersom inte alla som ser tabellen får läsa konversationen.",
+        "AI-program som du kopplar till Nessie, till exempel ChatGPT eller Claude, får samma tabellverktyg via <mcp>Nessies MCP-server</mcp>, med din åtkomst."
+      ]
+    },
+    "undo": {
+      "title": "Ångra och historik",
+      "items": [
+        "Borttagna rader, borttagna kolumner och borttagna tabeller sparas i 30 dagar och kan återställas, oavsett om en person eller en agent tog bort dem.",
+        "<strong>Historik</strong>, i tabellens meny <strong>Mer</strong>, listar varje ändring, nyast först: vem som ändrade vad och när. En post för borttagna rader eller en borttagen kolumn har <strong>Återställ</strong>.",
+        "<strong>Nyligen borttaget</strong>, under listan med Tabeller när det finns något där, listar borttagna tabeller med <strong>Återställ</strong>. Organisationens ägare och administratörer kan också trycka på <strong>Ta bort allt för gott</strong>, vilket inte går att ångra."
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "En tabell rymmer upp till 250 000 rader och 300 kolumner, och ett team upp till 200 tabeller. Personen som kör din Nessie kan ändra dessa gränser.",
+        "Det finns inga formler och inga kopplingar mellan rader i olika tabeller. Den enda uppslagningen mellan tabeller är filtret <strong>finns i en annan tabells kolumn</strong>.",
+        "”Den här veckan”, ”förra månaden” och ”de senaste 30 dagarna” räknas i UTC.",
+        "Ett kalkylblad som importeras från Dokument läses i sin senast sparade version.",
+        "En tabell fungerar i telefonen som en lista: sök, öppna en rad för att redigera dess fält, eller välj <strong>Visa som tabell</strong> för hela rutnätet.",
+        "Om den som driver ert Nessie stänger av Tabeller försvinner avsnittet Tabeller, och likaså tabellverktygen för agenter och anslutna AI-program."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabell: ett namn, vad en rad är och vem som kan se och ändra tabellen.",
+      "caption": "Ny tabell: ett namn, vad en rad är och vem som kan använda den."
+    },
+    "import": {
+      "alt": "Kontrollera kolumnerna: varje kolumn i filen med sin brytare, sitt namn, den föreslagna typen och tre av dess värden.",
+      "caption": "Kontrollera kolumnerna innan du importerar."
+    },
+    "filter": {
+      "alt": "Filter-rutan över en tabell med lokaler, som behåller dem som ännu inte undersökts.",
+      "caption": "Ett filter smalnar av raderna medan du bygger det."
+    },
+    "history": {
+      "alt": "Historiken bredvid en tabell: vem som ändrade vad och när, med Återställ och Visa de här raderna.",
+      "caption": "Historik: varje ändring, den senaste först."
+    }
+  }
+}

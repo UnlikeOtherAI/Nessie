@@ -21,6 +21,8 @@ export type McpConnection = {
    */
   contextIn: (team: AgentConnectionTeam | null) => Promise<{ context: McpToolContext } | McpRefusal>
   teams: AgentConnectionTeam[]
+  /** Tables are on in this deployment (`NESSIE_TEAM_DATA`); off or absent, the table tools are not listed. */
+  tablesEnabled?: boolean
 }
 
 export type McpRefusal = { code: string; error: string; teams?: TeamSummary[] }

@@ -20,8 +20,8 @@ names its decisions, the files it owns and what it must not touch.
 | 6. Sales Director | A team hires a Sales Director that Nessie provides. It becomes an ordinary shared agent. |
 | 7. Skill pages | The skill is corrected to match parts 1 to 6 and to use the browser for Facebook and Instagram. |
 
-Not in this round: tables above 10,000 cells (a separate SQLite-backed change
-replaces them), register and tender tools, a places connector, bulk contact
+Not in this round: tables above 10,000 cells (team databases replace them:
+[Tables](2026-11-17-team-databases/overview.md)), register and tender tools, a places connector, bulk contact
 import by an agent, folder-level answer sources for website chat, and a
 standing grant that applies customer-run stage changes without a person.
 
