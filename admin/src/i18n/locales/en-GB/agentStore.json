@@ -681,6 +681,9 @@
       "ageInvalid": "Use a whole number between 1 and 120.",
       "setup": "Getting started steps",
       "setupHelp": "The steps listed on the hired agent's About page until each is done.",
+      "memberChat": "Members may start a chat",
+      "memberChatHelp": "Once a team hires it, everyone in that team can start their own conversation with it, as a family can with its helpers.",
+      "memberChatLabel": "Let the hiring team's members start a chat with it",
       "steps": {
         "project_channel": "Put it in a project's conversation",
         "clients_role": "Give it a role on a Clients channel",
@@ -741,6 +744,7 @@
         "offeredTo": "Who it is for",
         "minimumAge": "Youngest age",
         "setupSteps": "Getting started steps",
+        "membersMayStartChat": "Members may start a chat",
         "lead": "Lead",
         "name": "Name",
         "role": "Job",

@@ -431,22 +431,34 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
     if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, agentIds)) return reply
 
-    // Addressing an agent that already has a home DM with this person — the
-    // Personal Assistant, a global agent such as the Agent Designer, or their
-    // own private agent — opens that home rather than binding the agent into a
-    // new conversation, which the binding chokepoint (and, for a private
-    // agent, the database) refuses by design. Member-level for that reason: it
-    // is not placement, it is the conversation they already have.
+    // Addressing an agent this person may start their own conversation with —
+    // the Personal Assistant, a global agent such as the Agent Designer, their
+    // own private agent, or a team agent whose members may start a chat —
+    // opens that one-to-one conversation rather than placing the agent in a
+    // new one. Member-level for that reason: it is not placement, it is the
+    // person's own conversation (`AgentRecord.dmAddressable` says the same to
+    // every address book).
     const outcome = agentIds.length > 0 && actorContext.actor.actorType === 'user'
       ? await resolveHomeAgentConversation(prisma, {
         sourceActor: actorContext,
         agentIds,
+        mayPlaceAgents: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId,
         userId: actorContext.actor.actorId,
         userIds,
       })
       : ({ kind: 'none' } as const)
+    if (outcome.kind === 'one_to_one_only') {
+      sendApiError(
+        reply,
+        403,
+        'AGENT_CONVERSATION_ONE_TO_ONE_ONLY',
+        `You can start a conversation with ${outcome.agentName} on its own. Adding it to a conversation `
+        + "with other people or agents is for this team's admins.",
+      )
+      return reply
+    }
     if (outcome.kind === 'exclusive') {
       sendApiError(
         reply,
@@ -464,11 +476,11 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         .send(createApiResponse(ChannelRecordSchema.parse(outcome.channel)))
     }
 
-    // Owner or admin, matching `selectAddressableAgents` in
-    // `admin/src/lib/channel-compose-recipients.ts` exactly. The two must
-    // change together: when the picker offered agents this route then refused,
-    // an admin starting a direct message got a control that 403s — the defect
-    // the whole visibility change was opened for.
+    // Placing any other agent is an owner's or admin's act, matching
+    // `selectAddressableAgents` in `admin/src/lib/channel-compose-recipients.ts`
+    // exactly. The two must change together: when the picker offered agents
+    // this route then refused, an admin starting a direct message got a
+    // control that 403s — the defect the whole visibility change was opened for.
     if (agentIds.length > 0 && !requireOrgAdmin(actorContext, reply)) {
       return reply
     }

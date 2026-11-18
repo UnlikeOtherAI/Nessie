@@ -38,6 +38,7 @@ const fromRecruit = (recruit: NessieRecruit): AgentPackage => ({
   offeredTo: recruit.offeredTo,
   placement: 'store',
   ...(recruit.setupSteps.length > 0 ? { setupSteps: [...recruit.setupSteps] } : {}),
+  ...(recruit.membersMayStartChat ? { membersMayStartChat: true } : {}),
   summary: SHELF_SUMMARIES[recruit.key] ?? recruit.role,
   team: [],
 })

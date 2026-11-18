@@ -1,5 +1,5 @@
 import type { AgentRecord, UserRecord } from '../../lib/api-client'
-import { selectAddressableAgents } from '../../lib/channel-compose-recipients'
+import { selectAddressableAgents, startsOneToOneOnly } from '../../lib/channel-compose-recipients'
 
 /**
  * New chat (docs/plans/2026-11-17-family-teams/mockups/h-new-chat.html): pick
@@ -32,15 +32,23 @@ export const planNewChat = (
   return { kind: 'group', agentIds, topic: selection.name.trim() || null, userIds }
 }
 
-/** A helper that opens a home of its own with each person and never joins a group. */
-export const chatsOneToOneOnly = (agent: Pick<AgentRecord, 'dmAddressable' | 'systemManaged'>): boolean =>
-  agent.dmAddressable === true || agent.systemManaged === true
+/**
+ * A helper this person can chat with only one to one: each person's Nessie,
+ * which never joins a group, and for anybody but a parent every helper, since
+ * only a parent adds a helper to a group chat (`startsOneToOneOnly`).
+ */
+export const chatsOneToOneOnly = (
+  agent: Pick<AgentRecord, 'systemManaged' | 'visibility'>,
+  viewer: { parent: boolean },
+): boolean => startsOneToOneOnly(agent, { isAdmin: viewer.parent })
 
 /**
  * Who New chat offers. People: everyone else in the family who still is. Helpers: the ones
  * the person may already address (`selectAddressableAgents`, the rule
- * `POST /api/channels/conversations` applies): every helper for a parent, and
- * a person's own Nessie for everybody.
+ * `POST /api/channels/conversations` applies): every helper for a parent; for
+ * anybody else every helper the family lets its members chat with
+ * (`dmAddressable`), which for a child the server narrows to the helpers a
+ * parent chose for them; and each person's own Nessie.
  *
  * SEAM (Member rules, `family/w2-rules`): the people and helpers a supervised
  * member (a child) may add are narrowed here and nowhere else — family members

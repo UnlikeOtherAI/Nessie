@@ -21,6 +21,7 @@ import { AgentClientsChannels } from './AgentClientsChannels'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { AgentOwnershipState } from '../AgentOwnershipState'
 import { ToolPicker } from '../designer/ToolPicker'
+import { AgentMemberChatSetting } from './AgentMemberChatSetting'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -108,7 +109,8 @@ type AgentAccessTabProps = {
 }
 
 /**
- * Access, opened from Advanced: who may use this agent and who owns it, then
+ * Access, opened from Advanced: who may use this agent (and, for a team
+ * agent, whether its members may start their own chat with it) and who owns it, then
  * everything it may use, one kind per section — the tools and
  * apps it may call (grouped by category, every group closed at rest), its
  * cloud browser, its email address, and where the grants that live on another
@@ -129,10 +131,15 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
       {builtIn ? null : (
         <>
           <Section title={t('access.whoMayUse')}>
-            <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-access-people">
-              {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
-              {t('access.visibilityFixed')}
-            </p>
+            <div className="grid gap-3">
+              <p className="text-sm text-[color:var(--tx2)]" data-testid="agent-access-people">
+                {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
+                {t('access.visibilityFixed')}
+              </p>
+              {/* A spawned helper is reached through its parent, so only a top-level team agent has the switch. */}
+              {agent.visibility === 'team' && !agent.parentAgentId
+                ? <AgentMemberChatSetting agent={agent} readOnly={!canEdit} /> : null}
+            </div>
           </Section>
           <Section title={t('access.whoMayChange')}>
             <AgentOwnershipState agent={agent} />

@@ -57,6 +57,7 @@ export const updateAgentForPerson = async (
       systemManaged: true,
       teamId: true,
       todosEnabled: true,
+      membersMayStartChat: true,
       visibility: true,
     },
   })
@@ -219,6 +220,20 @@ export const updateAgentForPerson = async (
         nextOwnerUserId,
         previousOwnerUserId: existingAgent.ownerUserId,
       },
+      outcome: 'success',
+      resourceId: agentId,
+      resourceType: 'agent',
+    })
+  }
+
+  // Who may start a conversation with this agent is an audience decision, so
+  // it is recorded like a transfer, as `agent.updated` naming the setting.
+  const membersMayStartChat = agent.membersMayStartChat === true
+  if (body.membersMayStartChat !== undefined && membersMayStartChat !== existingAgent.membersMayStartChat) {
+    await emitAuditEvent(prisma, {
+      actorContext,
+      action: 'agent.updated',
+      metadata: { enabled: membersMayStartChat, setting: 'members_may_start_chat' },
       outcome: 'success',
       resourceId: agentId,
       resourceType: 'agent',

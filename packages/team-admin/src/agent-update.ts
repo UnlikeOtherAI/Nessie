@@ -24,6 +24,7 @@ import {
   AGENT_MANAGEMENT_ERROR_CODES,
   AgentManagementError,
   assertAgentOwnerIsActiveMember,
+  memberChatTeamOnly,
   runLimitsWriteValue,
   speakingStyleWriteValue,
   rejectAgentNameConflict,
@@ -89,6 +90,11 @@ export type UpdateAgentRecordInput = {
   role?: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
+  /**
+   * Whether the team's members may start their own conversation with it.
+   * Ordinary edit authority, like the name: whoever may edit the agent.
+   */
+  membersMayStartChat?: boolean
   /**
    * One of `GEMINI_LIVE_VOICES`. `undefined` leaves the stored voice alone;
    * `null` returns the agent to the deployment default.
@@ -227,6 +233,8 @@ export const updateAgentRecord = async (
     // A private agent's immutable owner is encoded in its owner-only home DM.
     // Re-homing that surface is a disclosure-changing operation, so v1 makes
     // the caller publish first instead of leaving a broken or orphaned home.
+    if (input.membersMayStartChat === true && existing.visibility === 'private') throw memberChatTeamOnly()
+
     if (input.ownerUserId !== undefined && existing.visibility === 'private') {
       throw new AgentManagementError(
         AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_TRANSFER_UNSUPPORTED,
@@ -362,6 +370,7 @@ export const updateAgentRecord = async (
         todosEnabled: existing.systemManaged
           ? existing.todosEnabled
           : input.todosEnabled ?? existing.todosEnabled,
+        membersMayStartChat: input.membersMayStartChat ?? existing.membersMayStartChat,
         voiceName: input.voiceName === undefined ? existing.voiceName : input.voiceName,
         speakingStyle: speakingStyle === undefined ? existing.speakingStyle : speakingStyle,
         toolPolicy: toolPolicy ?? undefined,

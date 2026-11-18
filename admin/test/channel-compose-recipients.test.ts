@@ -4,7 +4,9 @@ import test from 'node:test'
 import type { AgentRecord, UserRecord } from '../src/lib/api-client'
 import {
   buildRecipientOptions,
+  onlyChatsOneToOne,
   selectAddressableAgents,
+  startsOneToOneOnly,
 } from '../src/lib/channel-compose-recipients.js'
 
 const agent = (overrides: Partial<AgentRecord>): AgentRecord =>
@@ -76,6 +78,24 @@ test('a member can address their own private agent, which opens its home', () =>
     ['pirate'],
   )
   assert.equal(options([own], 'pir')[0]?.category, 'private agent')
+})
+
+test('a member can address a team agent whose members may start a chat, on its own', () => {
+  // The server marks it `dmAddressable` and lists it to every member of its
+  // team (a supervised member only when it is on their list); the route opens
+  // the member's own conversation with it. Placing it beside other people
+  // stays an admin's act, so only an admin may name it with others.
+  const helper = agent({ dmAddressable: true, id: 'digit', membersMayStartChat: true, name: 'Digit',
+    visibility: 'team' })
+  assert.deepEqual(
+    selectAddressableAgents([ordinary, helper], { isAdmin: false }).map((entry) => entry.id),
+    ['digit'],
+  )
+  assert.equal(onlyChatsOneToOne(helper), false)
+  assert.equal(startsOneToOneOnly(helper, { isAdmin: true }), false)
+  assert.equal(startsOneToOneOnly(helper, { isAdmin: false }), true)
+  assert.equal(onlyChatsOneToOne(designer), true)
+  assert.equal(onlyChatsOneToOne(agent({ id: 'pirate', name: 'Pirate', visibility: 'private' })), true)
 })
 
 test('a system agent with no per-person home is not offered', () => {

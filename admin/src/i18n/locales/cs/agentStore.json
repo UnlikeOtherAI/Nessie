@@ -713,6 +713,9 @@
       "ageInvalid": "Zadejte celé číslo od 1 do 120.",
       "setup": "Kroky pro začátek",
       "setupHelp": "Kroky uvedené na stránce O agentovi u najatého agenta, dokud nejsou hotové.",
+      "memberChat": "Členové s ním mohou začít konverzaci",
+      "memberChatHelp": "Až si ho tým najme, může s ním každý v týmu začít vlastní konverzaci, jako rodina se svými pomocníky.",
+      "memberChatLabel": "Dovolit členům týmu, který si ho najme, začít s ním konverzaci",
       "steps": {
         "project_channel": "Přidat ho do konverzace projektu",
         "clients_role": "Dát mu roli v kanálu Klientů",
@@ -773,6 +776,7 @@
         "offeredTo": "Pro koho je",
         "minimumAge": "Nejnižší věk",
         "setupSteps": "Kroky pro začátek",
+        "membersMayStartChat": "Členové s ním mohou začít konverzaci",
         "lead": "Hlavní agent",
         "name": "Název",
         "role": "Role",

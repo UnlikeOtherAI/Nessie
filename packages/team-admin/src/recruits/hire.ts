@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ensureCanonicalAgentCore } from '@nessie/knowledge'
-import { attributionFromActorContext, isAgentAccessibleToActor } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import type {
   AgentAvatarStyle,
   AuthorizedActionContext,
@@ -10,6 +10,7 @@ import type {
 } from '@nessie/schemas'
 
 import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
+import { isAgentListedToActor } from '../agent-list.js'
 import { builtInStockPortrait, copyStockPortrait, stockAvatarFields } from '../agent-portrait-stock.js'
 import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import {
@@ -79,7 +80,7 @@ export const listNessieRecruits = async (
         : Promise.resolve(null),
       readPackageSkillPublication(prisma, recruit.package),
     ])
-    const accessRequired = hired !== null && !(await isAgentAccessibleToActor(prisma, actor, hired.id))
+    const accessRequired = hired !== null && !(await isAgentListedToActor(prisma, actor, hired.id))
     return {
       access: recruitAccessOffers(recruit, actor, canHire && !accessRequired),
       agentCount: recruit.package.agents.length,
@@ -165,7 +166,7 @@ export const hireNessieRecruit = async (
 
   // Includes an existing agent returned after another hire won the create race.
   // Refuse before provisioning documents or returning an inaccessible target.
-  if (created.length === 0 && !(await isAgentAccessibleToActor(prisma, actor, agent.id))) {
+  if (created.length === 0 && !(await isAgentListedToActor(prisma, actor, agent.id))) {
     throw new NessieRecruitError('RECRUIT_HIRE_REFUSED', 'You cannot access this team’s existing agent.')
   }
 

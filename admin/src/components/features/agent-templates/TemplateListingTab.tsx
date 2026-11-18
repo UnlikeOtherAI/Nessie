@@ -18,7 +18,8 @@ import { TemplateProblems } from './TemplateDialogs'
 
 /**
  * What a person reads before hiring or adding the template, and who it is
- * offered to. A store agent also names its setup rows; a ready-made sub-agent
+ * offered to. A store agent also names its setup rows and whether the team's
+ * members may start a chat with it once hired; a ready-made sub-agent
  * the purpose the agent it is added to reads in its roster. Saved as one
  * whole package, like every edit of a template.
  */
@@ -32,6 +33,7 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
   const [offeredTo, setOfferedTo] = useState(draft.offeredTo)
   const [minimumAge, setMinimumAge] = useState(draft.minimumAge === null ? '' : String(draft.minimumAge))
   const [setupSteps, setSetupSteps] = useState<readonly string[]>(draft.setupSteps ?? [])
+  const [membersMayStartChat, setMembersMayStartChat] = useState(draft.membersMayStartChat === true)
   const [attempted, setAttempted] = useState(false)
   const store = draft.placement === 'store'
   const age = minimumAge.trim() === '' ? null : Number(minimumAge)
@@ -47,9 +49,11 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
     }
     delete next.purpose
     delete next.setupSteps
+    delete next.membersMayStartChat
     if (store) {
       const chosen = AGENT_PACKAGE_SETUP_STEPS.filter((step) => setupSteps.includes(step))
       if (chosen.length > 0) next.setupSteps = chosen
+      if (membersMayStartChat) next.membersMayStartChat = true
     } else {
       next.purpose = purpose.trim()
     }
@@ -101,6 +105,12 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
                   onChange={(checked) => setSetupSteps(checked
                     ? [...setupSteps, step] : setupSteps.filter((kept) => kept !== step))} />
               ))}
+            </fieldset>
+            <fieldset className="grid gap-2">
+              <legend className="text-sm font-medium text-[color:var(--tx)]">{t('templates.listing.memberChat')}</legend>
+              <p className="text-xs text-[color:var(--tx2)]">{t('templates.listing.memberChatHelp')}</p>
+              <Checkbox checked={membersMayStartChat} label={t('templates.listing.memberChatLabel')}
+                onChange={setMembersMayStartChat} />
             </fieldset>
           </>
         ) : null}

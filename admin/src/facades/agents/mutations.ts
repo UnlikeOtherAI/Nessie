@@ -105,6 +105,8 @@ export const useUpdateAgent = () => {
       defaultRunCreditCap?: string | null
       systemPrompt?: string
       todosEnabled?: boolean
+      /** The team's members may start their own conversation with it (Access › Who may use it). */
+      membersMayStartChat?: boolean
       voiceName?: string | null
       speakingStyle?: string | null
       toolPolicy?: Record<string, boolean>

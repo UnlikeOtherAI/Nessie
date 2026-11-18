@@ -65,7 +65,8 @@ export const sendAgentManagementError = (
   }
   if (
     error instanceof AgentManagementError
-    && error.code === AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_TRANSFER_UNSUPPORTED
+    && (error.code === AGENT_MANAGEMENT_ERROR_CODES.PRIVATE_TRANSFER_UNSUPPORTED
+      || error.code === AGENT_MANAGEMENT_ERROR_CODES.MEMBER_CHAT_TEAM_ONLY)
   ) {
     sendApiError(reply, 400, error.code, error.message)
     return true

@@ -99,19 +99,26 @@ test('New chat: one person or one helper is one to one; several make a group', (
 
 test('New chat offers everyone else, Nessie to everybody and the family\'s helpers to parents', () => {
   const agents = [
-    agent('nessie', 'Nessie', [], { agentKind: 'personal_assistant', dmAddressable: true, systemManaged: true }),
-    agent('designer', 'Agent Designer', [], { dmAddressable: true, systemManaged: true }),
-    agent('tick', 'Tick', [], { systemManaged: false }),
+    agent('nessie', 'Nessie', [], { agentKind: 'personal_assistant', dmAddressable: true, systemManaged: true,
+      visibility: 'team' }),
+    agent('designer', 'Agent Designer', [], { dmAddressable: true, systemManaged: true, visibility: 'team' }),
+    agent('tick', 'Tick', [], { systemManaged: false, visibility: 'team' }),
+    // A hired helper: the family's members may start a chat with it.
+    agent('digit', 'Digit', [], { dmAddressable: true, membersMayStartChat: true, systemManaged: false,
+      visibility: 'team' }),
   ]
   const users = [user('mum', 'Sarah', []), user('tom', 'Tom', []),
     { ...user('gone', 'Gone', []), deactivatedAt: at(1) } as UserRecord]
   const parent = newChatChoices({ agents, meUserId: 'mum', parent: true, users })
   assert.deepEqual(parent.people.map((person) => person.id), ['tom'])
-  assert.deepEqual(parent.helpers.map((helper) => helper.id), ['nessie', 'tick'])
+  assert.deepEqual(parent.helpers.map((helper) => helper.id), ['nessie', 'tick', 'digit'])
   const child = newChatChoices({ agents, meUserId: 'tom', parent: false, users })
-  assert.deepEqual(child.helpers.map((helper) => helper.id), ['nessie'])
-  assert.equal(chatsOneToOneOnly(agents[0]!), true)
-  assert.equal(chatsOneToOneOnly(agents[2]!), false)
+  assert.deepEqual(child.helpers.map((helper) => helper.id), ['nessie', 'digit'])
+  // Nessie never joins a group; a parent may put Digit in one, anybody else chats with it alone.
+  assert.equal(chatsOneToOneOnly(agents[0]!, { parent: true }), true)
+  assert.equal(chatsOneToOneOnly(agents[2]!, { parent: true }), false)
+  assert.equal(chatsOneToOneOnly(agents[3]!, { parent: true }), false)
+  assert.equal(chatsOneToOneOnly(agents[3]!, { parent: false }), true)
 })
 
 test('New chat opens from anywhere with people or a helper already chosen', () => {

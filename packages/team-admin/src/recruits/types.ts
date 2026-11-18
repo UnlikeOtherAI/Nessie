@@ -26,6 +26,13 @@ export type NessieRecruit = {
   /** The interface it is offered in: a team is offered only its own interface's recruits. */
   interface: TeamInterface
   key: NessieRecruitKey
+  /**
+   * The hired agent starts with "members may start a chat" on: every member
+   * of the hiring team may start their own conversation with it
+   * (docs/standards/agent-ownership.md → "Members may start a chat").
+   * Absent is off, as for the Sales Director.
+   */
+  membersMayStartChat?: boolean
   /** The youngest age it is meant for, shown in the store; null when it names none. Not enforced. */
   minimumAge: number | null
   name: string

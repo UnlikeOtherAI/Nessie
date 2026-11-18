@@ -1,11 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere, conversableSiteAgentFilter } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, isAdminActor, resolvePageLimit, type PaginationParams, type AgentRecord,
+  type AuthorizedActionContext } from '@nessie/schemas'
 import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerivedActorHumanAuthority } from '@nessie/runtime'
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
 import { agentOwnerPrincipalSelect } from './agent-record.js'
 import { readMemberAllowedAgentIds } from './member-agent-rules.js'
+import { memberChatAgentWhere } from './member-chat.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -14,7 +16,8 @@ import { readMemberAllowedAgentIds } from './member-agent-rules.js'
  * Entitlement inside the selected team, never ambient context: an owner or
  * admin reaches every non-system agent of that team including unbound ones,
  * everybody else reaches one through a channel they can see it working in
- * (public, or one they belong to). The team is checked before either, so
+ * (public, or one they belong to), or because its members may start a chat
+ * with it (`memberChatAgentWhere`). The team is checked before all of them, so
  * another team's agents are absent for an admin too
  * (docs/standards/team-model.md); nothing narrows by the caller's project.
  *
@@ -109,6 +112,13 @@ export const buildAgentEntitlementWhere = (
       { systemManaged: false, AND: [agentInSelectedTeamWhere(teamId)] },
     )
   }
+  // An agent whose members may start a chat is listed to every member of its
+  // team, so they can start one (docs/standards/agent-ownership.md → "Members
+  // may start a chat"). Like the admin arm, route-only: the shared member rule
+  // (`buildVisibleAgentWhere`) and everything derived from it — documents,
+  // mailboxes, a team-owned agent's edit authority — are unchanged, and a
+  // supervised member's allowed list below still narrows it.
+  visibilityFilters.push(memberChatAgentWhere(teamId))
   if (includeSystemManaged) {
     // System agents are a read-only tier, and they are app-provided — vendor
     // definitions holding no tenant secrets. Availability must not depend on a
@@ -178,6 +188,31 @@ export const listAgentsForUser = async (
   })
 
   return mapEntitledAgentRecords(prisma, agents, scope)
+}
+
+/**
+ * Whether the request's person has this agent in their agent list: what a
+ * surface asks before naming an agent to them that the list would show them
+ * anyway (the recruits shelf's `hiredAgentId`, a hired agent's setup list).
+ * An organisation owner or admin of the selected team reaches every agent of
+ * it, as in the list.
+ */
+export const isAgentListedToActor = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  agentId: string,
+): Promise<boolean> => {
+  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+  if (actor.actor.actorType !== 'user' || !teamId) return false
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    includeUnbound: isAdminActor(actor),
+    organizationId: actor.tenant.organizationId,
+    sourceActor: actor,
+    teamId,
+    userId: actor.actor.actorId,
+  })
+  if (!scope) return false
+  return await prisma.agent.count({ where: { AND: [buildAgentEntitlementWhere(scope)], id: agentId } }) > 0
 }
 
 /**

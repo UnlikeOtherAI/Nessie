@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
-import { agentHoldsExplicitBuiltin, isAgentAccessibleToActor } from '@nessie/runtime'
+import { agentHoldsExplicitBuiltin } from '@nessie/runtime'
 import {
   CLIENTS_CRM_READ_TOOL_ID,
   isAdminActor,
@@ -9,6 +9,7 @@ import {
   type NessieRecruitSetupItem,
 } from '@nessie/schemas'
 
+import { isAgentListedToActor } from '../agent-list.js'
 import { isAgentStoreReviewer } from '../agent-store/authority.js'
 import { mayGrantRecruitAccess, recruitAccessHeld } from './access.js'
 import { isCommsAgentRoleAuthorized } from '../comms-endpoint-agents.js'
@@ -166,7 +167,7 @@ export const readNessieRecruitSetup = async (
       AND: [agentInTeamWhere(teamId), { deletedAt: null, id: agentId, organizationId, systemManaged: false }],
     },
   })
-  if (!agent || !(await isAgentAccessibleToActor(prisma, actor, agent.id))) throw AGENT_NOT_FOUND()
+  if (!agent || !(await isAgentListedToActor(prisma, actor, agent.id))) throw AGENT_NOT_FOUND()
   // The template as it is offered now: a hired agent's list follows what a superuser publishes.
   const recruit = agent.recruitKey ? await resolveOfferedRecruit(prisma, agent.recruitKey) : null
   if (!recruit) return { items: [], recruitKey: null }

@@ -116,6 +116,8 @@ export const packageMemberMarker = (key: string, memberId: string): string => `$
 
 export type PackageAgentSpec = {
   member: AgentPackageAgent
+  /** The lead of a store package that declares it; never an agent below it. */
+  membersMayStartChat?: boolean
   /** The names to try, in order. */
   names: readonly string[]
   recruitKey?: string
@@ -150,6 +152,7 @@ const createPackageAgent = async (
         ...(skillPolicy ? { skillPolicy } : {}),
         // The two columns seed AGENTS.md and personality.md, as a form-made agent's do.
         ...(member.personality ? { speakingStyle: member.personality } : {}),
+        ...(spec.membersMayStartChat ? { membersMayStartChat: true } : {}),
         ...(spec.subAgentTemplate ? { subAgentTemplate: spec.subAgentTemplate } : {}),
         systemPrompt: member.instructions,
         ...(spec.teamId ? { teamId: spec.teamId } : {}),
@@ -206,7 +209,12 @@ export const installAgentPackage = async (
   const memberOf = (id: string) => pkg.agents.find((agent) => agent.id === id) as AgentPackageAgent
   const created: PackageAgent[] = []
   try {
-    const lead = await createPackageAgent(prisma, deps, actor, { ...input.lead, member: memberOf(pkg.lead) })
+    // What the package says about its lead is what the hire makes: a store
+    // package's `membersMayStartChat` (docs/standards/agent-templates.md).
+    const lead = await createPackageAgent(prisma, deps, actor, {
+      ...input.lead, member: memberOf(pkg.lead),
+      ...(pkg.placement === 'store' && pkg.membersMayStartChat ? { membersMayStartChat: true } : {}),
+    })
     if (!lead) return null
     created.push(lead)
 

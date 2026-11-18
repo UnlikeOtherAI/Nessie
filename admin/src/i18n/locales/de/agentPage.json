@@ -43,6 +43,10 @@
     "privateAgent": "Nur sein Inhaber kann diesen Agenten verwenden.",
     "sharedAgent": "Alle im Team können diesen Agenten verwenden.",
     "visibilityFixed": "Das wurde beim Erstellen des Agenten festgelegt und lässt sich nicht ändern.",
+    "memberChat": "Mitglieder dürfen einen Chat beginnen",
+    "memberChatLabel": "Mitgliedern erlauben, einen Chat mit diesem Agenten zu beginnen",
+    "memberChatHelp": "Wenn das aktiviert ist, kann jeder im Team ein eigenes Gespräch mit diesem Agenten beginnen; nur ein Administrator kann ihn zu einem Gespräch mit anderen Personen hinzufügen.",
+    "memberChatEditorsOnly": "Nur wer diesen Agenten ändern darf, kann das aktivieren oder deaktivieren.",
     "whoMayChange": "Wer ihn ändern darf",
     "clientsChannels": {
       "title": "Kundenkanäle",

@@ -681,6 +681,9 @@
       "ageInvalid": "Verwenden Sie eine ganze Zahl zwischen 1 und 120.",
       "setup": "Schritte für den Start",
       "setupHelp": "Die Schritte, die auf der Übersichtsseite des eingestellten Agenten stehen, bis jeder erledigt ist.",
+      "memberChat": "Mitglieder dürfen einen Chat beginnen",
+      "memberChatHelp": "Sobald ein Team ihn einstellt, kann jeder in diesem Team ein eigenes Gespräch mit ihm beginnen, wie eine Familie mit ihren Helfern.",
+      "memberChatLabel": "Den Mitgliedern des einstellenden Teams erlauben, einen Chat mit ihm zu beginnen",
       "steps": {
         "project_channel": "In die Unterhaltung eines Projekts aufnehmen",
         "clients_role": "Ihm eine Rolle in einem Kunden-Kanal geben",
@@ -741,6 +744,7 @@
         "offeredTo": "Für wen er gedacht ist",
         "minimumAge": "Mindestalter",
         "setupSteps": "Schritte für den Start",
+        "membersMayStartChat": "Mitglieder dürfen einen Chat beginnen",
         "lead": "Leitagent",
         "name": "Name",
         "role": "Aufgabe",

@@ -6,6 +6,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { FamilyButton } from '../shell'
 import type { FamilyChat } from './chat-list'
 import { FamilyChoices, toggled } from './FamilyChoices'
+import { onlyChatsOneToOne } from '../../lib/channel-compose-recipients'
 import { newChatChoices } from './new-chat'
 import { useFamilyChatActions } from './useFamilyChatActions'
 import type { FamilyChats } from './useFamilyChats'
@@ -52,7 +53,7 @@ export const FamilyChatManage = ({ chat, dialog, family, name, onClose }: {
   // A helper joins a room only by a parent's hand (`viewerCanManageAgents`),
   // and only one that can be in a room with others.
   const addableHelpers = chat.channel.viewerCanManageAgents
-    ? choices.helpers.filter((agent) => !agent.dmAddressable && !agent.systemManaged
+    ? choices.helpers.filter((agent) => !onlyChatsOneToOne(agent)
       && !chat.helpers.some((held) => held.id === agent.id))
     : []
   const nobodyToAdd = addablePeople.length + addableHelpers.length === 0

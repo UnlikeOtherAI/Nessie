@@ -57,13 +57,15 @@ export const matchesRecipientQuery = (
 /**
  * The agents a person may address.
  *
- * A DM-homed system agent is addressable by everybody, and a private agent by
- * its owner — the only person the server lists it to: opening your own home DM
- * is not placement, so neither carries an admin gate on the server. Ordinary
- * agents keep the gate this picker has always applied — `POST
- * /api/channels/conversations` refuses to bind one for a caller without
- * organisation admin standing, and offering an option that always fails would
- * be worse than omitting it.
+ * `dmAddressable` is every agent the server lets this reader start their own
+ * one-to-one conversation with, at member level: a DM-homed system agent, a
+ * private agent (listed to its owner alone), and a team agent whose members
+ * may start a chat (listed to its team's members, a supervised member only
+ * when it is on their list). Opening your own conversation is not placement,
+ * so none of them carries an admin gate on the server. Every other agent keeps
+ * the gate this picker has always applied — `POST /api/channels/conversations`
+ * refuses to place one for a caller without organisation admin standing, and
+ * offering an option that always fails would be worse than omitting it.
  *
  * **Owner OR admin**, and the route says the same thing in the same commit
  * (`requireOrgAdmin` there, `isAdmin` here). It used to be owner-only on both
@@ -79,6 +81,25 @@ export const selectAddressableAgents = (
   agents.filter((agent) =>
     (agent.dmAddressable === true)
     || (options.isAdmin && agent.systemManaged !== true))
+
+/**
+ * An agent that never joins a conversation with others: addressing it always
+ * opens its home with the reader (a system agent, the Personal Assistant, a
+ * private agent). A team agent whose members may start a chat is not one —
+ * an admin may still add it to a conversation with other people.
+ */
+export const onlyChatsOneToOne = (agent: Pick<AgentRecord, 'systemManaged' | 'visibility'>): boolean =>
+  agent.systemManaged === true || agent.visibility === 'private'
+
+/**
+ * Whether this reader can start a conversation with the agent only on its own:
+ * always for one that never joins others, and for everybody but an admin for
+ * every agent, since placing an agent beside other people is an admin's act.
+ */
+export const startsOneToOneOnly = (
+  agent: Pick<AgentRecord, 'systemManaged' | 'visibility'>,
+  options: { isAdmin: boolean },
+): boolean => onlyChatsOneToOne(agent) || !options.isAdmin
 
 export const buildRecipientOptions = (input: {
   agents: AgentRecord[]

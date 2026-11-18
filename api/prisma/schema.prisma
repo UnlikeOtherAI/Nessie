@@ -4385,6 +4385,12 @@ model Agent {
   /// Frozen into the held queue intent at admission; technical runLimits stay private.
   defaultRunCreditCap            Decimal?                        @map("default_run_credit_cap") @db.Decimal(20, 6)
   todosEnabled                   Boolean                         @default(false) @map("todos_enabled")
+  /// Whether the members of its team may start their own one-to-one
+  /// conversation with this agent (docs/standards/agent-ownership.md →
+  /// "Members may start a chat"). Off by default; meaningful only on a
+  /// top-level team agent. Set by whoever may edit the agent, or by a hire
+  /// whose package declares it.
+  membersMayStartChat            Boolean                         @default(false) @map("members_may_start_chat")
   /// Whether this agent keeps what it learns in the memory service
   /// (remember.ninja). Off by default; the agent page's Save authority
   /// changes it from Documents › Memories. Read by the capture and learned

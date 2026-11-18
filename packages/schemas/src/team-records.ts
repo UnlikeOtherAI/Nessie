@@ -411,14 +411,23 @@ export const AgentRecordSchema = z.object({
    */
   systemSlug: z.string().nullish(),
   /**
-   * Server-decided: this agent is reached through the caller's own
-   * pre-provisioned home DM, so addressing it opens that conversation instead
-   * of binding it into a new one. Present only when true. It is what puts the
-   * Personal Assistant, a global agent such as the Agent Designer, and a
-   * person's own private agent in the "New message" address book without any
-   * client naming a slug.
+   * Server-decided: addressing this agent on its own opens the caller's own
+   * one-to-one conversation with it, at member level, so anybody it is listed
+   * to may start one. Present only when true. It is what puts the Personal
+   * Assistant, a global agent such as the Agent Designer, a person's own
+   * private agent and a team agent whose members may start a chat
+   * (`membersMayStartChat`) in the "New message" address book without any
+   * client naming a slug. It says nothing about joining a conversation with
+   * other people: a system or private agent never does, and a team agent does
+   * only when an admin adds it.
    */
   dmAddressable: z.boolean().optional(),
+  /**
+   * The team's members may start their own one-to-one conversation with this
+   * agent (docs/standards/agent-ownership.md → "Members may start a chat").
+   * Present only when true; changed through the ordinary agent update.
+   */
+  membersMayStartChat: z.boolean().optional(),
   visibility: AgentVisibilitySchema,
   /** Owner-only DM provisioned together with a private agent. */
   homeChannelId: ChannelIdSchema.optional(),

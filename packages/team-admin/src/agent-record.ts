@@ -33,6 +33,7 @@ import {
 } from '@nessie/runtime'
 
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
+import { startsMemberChat } from './member-chat.js'
 
 const PERSONAL_ASSISTANT_AGENT_KIND = 'personal_assistant' as const
 
@@ -240,23 +241,33 @@ export const isDmAddressableSystemAgent = (agent: {
 }
 
 /**
- * Whether addressing this agent opens a home DM it already has, which is what
+ * Whether addressing this agent on its own opens the caller's one-to-one
+ * conversation with it, at member level, which is what
  * `AgentRecord.dmAddressable` tells every address book: a DM-homed system
- * agent, or a top-level private agent, whose owner-only home was provisioned
- * with it. Only its live owner can see a private agent, and only its owner
- * resolves it (`resolvePrivateAgentConversation` in the API), so the picker and
- * the route give the same answer without either one naming the viewer. A
- * spawned child inherits `private` but never had a home, so it is not one.
+ * agent, a top-level private agent, whose owner-only home was provisioned
+ * with it, or a team agent whose members may start a chat
+ * (`startsMemberChat`), whose conversation with each member is that member's
+ * own. Only its live owner can see a private agent, and only its owner
+ * resolves it; a team agent carrying the fact is listed to exactly the
+ * members who may start one (a supervised member only when it is on their
+ * list), and the route's member branch looks it up through the same list
+ * (`resolveHomeAgentConversation` in the API). So the picker and the route
+ * give the same answer without either one naming the viewer. A spawned child
+ * inherits `private` but never had a home, so it is not one.
  */
 export const isDmAddressableAgent = (agent: {
   agentKind: string
+  executionMode?: string | null
+  membersMayStartChat?: boolean
   parentAgentId: string | null
+  surfacePolicy?: string
   systemManaged: boolean
   systemSlug?: string | null
   visibility: 'private' | 'team'
 }): boolean =>
   isDmAddressableSystemAgent(agent)
   || (!agent.systemManaged && agent.visibility === 'private' && agent.parentAgentId === null)
+  || startsMemberChat(agent)
 
 /** Local membership is local-mode display only; bound owners use canonical response readers. */
 export const agentOwnerPrincipalSelect = (organizationId: string) => ({
@@ -378,6 +389,8 @@ export const mapAgentRecord = (agent: {
   runLimits?: unknown
   defaultRunCreditCap?: { toString(): string } | null
   todosEnabled: boolean
+  membersMayStartChat?: boolean
+  executionMode?: string | null
   voiceName?: string | null
   speakingStyle?: string | null
   toolPolicy?: unknown
@@ -411,6 +424,7 @@ export const mapAgentRecord = (agent: {
     systemSlug: agent.systemSlug ?? null,
     // Present only when true, so an ordinary agent's payload is unchanged.
     ...(isDmAddressableAgent(agent) ? { dmAddressable: true } : {}),
+    ...(agent.membersMayStartChat === true ? { membersMayStartChat: true } : {}),
     visibility: agent.visibility,
     ...(agent.homeChannelId ? { homeChannelId: parseChannelId(agent.homeChannelId) } : {}),
     surfacePolicy: agent.surfacePolicy,

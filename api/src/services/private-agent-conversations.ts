@@ -10,6 +10,10 @@ import {
 } from '@nessie/team-admin'
 
 import {
+  resolveMemberChatConversation,
+  type MemberChatConversationOutcome,
+} from './member-chat-conversations.js'
+import {
   resolveSystemAgentConversation,
   type SystemAgentConversationOutcome,
 } from './system-agent-conversations.js'
@@ -133,14 +137,23 @@ export const resolvePrivateAgentConversation = async (
 }
 
 /**
- * Addressing an agent that already has a home DM with this person: a DM-homed
- * system agent (`resolveSystemAgentConversation`) or their own private agent.
- * `none` means neither was named, and the caller takes the ordinary path.
+ * Addressing an agent this person may start their own conversation with, at
+ * member level — the one branch `AgentRecord.dmAddressable` describes
+ * (`isDmAddressableAgent`): a DM-homed system agent
+ * (`resolveSystemAgentConversation`), their own private agent, or a team
+ * agent whose members may start a chat (`resolveMemberChatConversation`).
+ * `none` means none was named, and the caller takes the ordinary path.
  */
 export const resolveHomeAgentConversation = async (
   prisma: PrismaClient,
-  input: Parameters<typeof resolvePrivateAgentConversation>[1],
-): Promise<SystemAgentConversationOutcome> => {
+  input: Parameters<typeof resolvePrivateAgentConversation>[1] & {
+    /** Organisation owner or admin standing: may place agents in a conversation with others. */
+    mayPlaceAgents?: boolean
+  },
+): Promise<SystemAgentConversationOutcome | MemberChatConversationOutcome> => {
   const system = await resolveSystemAgentConversation(prisma, input)
-  return system.kind === 'none' ? resolvePrivateAgentConversation(prisma, input) : system
+  if (system.kind !== 'none') return system
+  const own = await resolvePrivateAgentConversation(prisma, input)
+  if (own.kind !== 'none') return own
+  return resolveMemberChatConversation(prisma, { ...input, mayPlaceAgents: input.mayPlaceAgents ?? false })
 }

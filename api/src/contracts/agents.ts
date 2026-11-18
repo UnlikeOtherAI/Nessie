@@ -129,6 +129,12 @@ export const UpdateAgentBodySchema = z.object({
   contextStrategy: AgentContextStrategySchema.optional(),
   defaultRunCreditCap: RunCreditLimitSchema.nullish(),
   todosEnabled: z.boolean().optional(),
+  /**
+   * The team's members may start their own one-to-one conversation with this
+   * agent (docs/standards/agent-ownership.md → "Members may start a chat").
+   * Whoever may edit the agent; a private agent refuses it.
+   */
+  membersMayStartChat: z.boolean().optional(),
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
   /**

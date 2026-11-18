@@ -67,6 +67,7 @@ export const AGENT_MANAGEMENT_ERROR_CODES = {
   PARENT_NOT_FOUND: 'AGENT_PARENT_NOT_FOUND',
   PRIVATE_OWNER_REQUIRED: 'AGENT_PRIVATE_OWNER_REQUIRED',
   PRIVATE_TRANSFER_UNSUPPORTED: 'AGENT_PRIVATE_TRANSFER_UNSUPPORTED',
+  MEMBER_CHAT_TEAM_ONLY: 'AGENT_MEMBER_CHAT_TEAM_ONLY',
   LOCAL_BINDING_CONFLICT: 'AGENT_LOCAL_BINDING_CONFLICT',
   LOCAL_BINDING_REPLACEMENT_REQUIRED: 'AGENT_LOCAL_BINDING_REPLACEMENT_REQUIRED',
   TODOS_IN_USE: 'AGENT_TODOS_IN_USE',
@@ -80,6 +81,11 @@ export class AgentManagementError extends Error {
     super(message)
   }
 }
+
+/** A private agent is its owner's alone, so its team's members never start a chat with it. */
+export const memberChatTeamOnly = (): AgentManagementError => new AgentManagementError(
+  AGENT_MANAGEMENT_ERROR_CODES.MEMBER_CHAT_TEAM_ONLY,
+  'Only a shared agent can let the members of its team start a chat with it. A private agent is its owner’s alone.')
 
 /** Database uniqueness protects every writer; its refusal never identifies a private owner. */
 export const rejectAgentNameConflict = (error: unknown): never => {
@@ -177,6 +183,12 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
   role: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
+  /**
+   * The team's members may start their own conversation with it
+   * (`Agent.membersMayStartChat`). Set by a hire whose package declares it;
+   * meaningful on a team agent only, so a private agent refuses it.
+   */
+  membersMayStartChat?: boolean
   /** One of `GEMINI_LIVE_VOICES`; omitted leaves the deployment default. */
   voiceName?: string | null
   /** How the agent talks to people. Prompt text, never a preset id. */
@@ -332,6 +344,7 @@ export const createAgentRecord = async (
     systemManaged: false,
     teamId,
     todosEnabled: input.todosEnabled ?? false,
+    membersMayStartChat: input.membersMayStartChat === true,
     voiceName: input.voiceName ?? null,
     speakingStyle: speakingStyleWriteValue(input.speakingStyle) ?? null,
     toolPolicy: input.toolPolicy ?? undefined,
@@ -354,6 +367,7 @@ export const createAgentRecord = async (
 
   const createPrivate = async (tx: Prisma.TransactionClient) => {
     await validateAgentCreateInput(tx, input)
+    if (input.membersMayStartChat === true) throw memberChatTeamOnly()
     const ownerUserId = input.ownerUserId
     if (!ownerUserId) {
       throw new AgentManagementError(

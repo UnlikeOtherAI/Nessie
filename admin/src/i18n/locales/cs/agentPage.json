@@ -43,6 +43,10 @@
     "privateAgent": "Tohoto agenta může používat jen jeho vlastník.",
     "sharedAgent": "Tohoto agenta může používat každý v týmu.",
     "visibilityFixed": "Vybírá se při vytvoření agenta a nejde to změnit.",
+    "memberChat": "Členové s ním mohou začít konverzaci",
+    "memberChatLabel": "Dovolit členům začít konverzaci s tímto agentem",
+    "memberChatHelp": "Když je to zapnuté, může s tímto agentem začít vlastní konverzaci kdokoli v týmu; do konverzace s dalšími lidmi ho může přidat jen správce.",
+    "memberChatEditorsOnly": "Zapnout nebo vypnout to může jen ten, kdo smí tohoto agenta měnit.",
     "whoMayChange": "Kdo ho může měnit",
     "clientsChannels": {
       "title": "Kanály v Klientech",

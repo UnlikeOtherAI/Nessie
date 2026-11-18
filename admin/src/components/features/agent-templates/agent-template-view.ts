@@ -189,7 +189,8 @@ export const agentTemplateChanges = (live: AgentPackage | null, draft: AgentPack
     if (text(before) === text(after)) return
     changes.push({ after: text(after), agentName, before: text(before), field, kind: 'setting' })
   }
-  for (const field of ['summary', 'purpose', 'interface', 'offeredTo', 'minimumAge', 'setupSteps'] as const) {
+  for (const field of ['summary', 'purpose', 'interface', 'offeredTo', 'minimumAge', 'setupSteps',
+    'membersMayStartChat'] as const) {
     setting(null, field, live[field], draft[field])
   }
   setting(null, 'lead', agentPackageLead(live).name, agentPackageLead(draft).name)

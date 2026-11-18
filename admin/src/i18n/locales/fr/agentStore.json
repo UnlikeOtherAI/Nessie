@@ -681,6 +681,9 @@
       "ageInvalid": "Saisissez un nombre entier entre 1 et 120.",
       "setup": "Étapes pour commencer",
       "setupHelp": "Les étapes listées sur la page À propos de l’agent embauché, jusqu’à ce que chacune soit faite.",
+      "memberChat": "Les membres peuvent démarrer une discussion",
+      "memberChatHelp": "Une fois qu’une équipe l’a embauché, chaque personne de cette équipe peut démarrer sa propre conversation avec lui, comme une famille avec ses assistants.",
+      "memberChatLabel": "Permettre aux membres de l’équipe qui l’embauche de démarrer une discussion avec lui",
       "steps": {
         "project_channel": "L’ajouter à la conversation d’un projet",
         "clients_role": "Lui donner un rôle sur un canal Clients",
@@ -741,6 +744,7 @@
         "offeredTo": "Pour qui",
         "minimumAge": "Âge minimum",
         "setupSteps": "Étapes pour commencer",
+        "membersMayStartChat": "Les membres peuvent démarrer une discussion",
         "lead": "Agent principal",
         "name": "Nom",
         "role": "Rôle",

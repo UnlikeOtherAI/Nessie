@@ -98,6 +98,12 @@ const AgentPackageShape = z.object({
   purpose: z.string().trim().min(1).max(1000).optional(),
   /** `store` only: the lead's setup rows. */
   setupSteps: z.array(AgentPackageSetupStepSchema).max(AGENT_PACKAGE_SETUP_STEPS.length).optional(),
+  /**
+   * `store` only: the hired lead starts with "members may start a chat" on, so
+   * every member of the hiring team may start their own conversation with it
+   * (docs/standards/agent-templates.md). Absent is off.
+   */
+  membersMayStartChat: z.boolean().optional(),
   /** The agent a person hires or adds; the others are reached through `team`. */
   lead: AgentPackageMemberIdSchema,
   agents: z.array(AgentPackageAgentSchema).min(1).max(AGENT_PACKAGE_MAX_AGENTS),
@@ -168,6 +174,9 @@ export const agentPackageProblems = (pkg: Shape): string[] => {
   }
   if (pkg.placement === 'store' && pkg.purpose) {
     problems.push('A purpose belongs to a ready-made sub-agent, not to an agent hired from the store.')
+  }
+  if (pkg.placement === 'sub_agent' && pkg.membersMayStartChat) {
+    problems.push('Members starting their own chat belongs to an agent hired from the store, not to a sub-agent.')
   }
   return problems
 }

@@ -681,6 +681,9 @@
       "ageInvalid": "Usa un numero intero tra 1 e 120.",
       "setup": "Passaggi per iniziare",
       "setupHelp": "I passaggi elencati nella pagina Informazioni dell’agente assunto finché non sono tutti completati.",
+      "memberChat": "I membri possono avviare una chat",
+      "memberChatHelp": "Quando un team lo assume, chiunque in quel team può avviare la propria conversazione con lui, come una famiglia con i suoi aiutanti.",
+      "memberChatLabel": "Consenti ai membri del team che lo assume di avviare una chat con lui",
       "steps": {
         "project_channel": "Aggiungilo alla conversazione di un progetto",
         "clients_role": "Dagli un ruolo su un canale Clienti",
@@ -741,6 +744,7 @@
         "offeredTo": "Per chi è",
         "minimumAge": "Età minima",
         "setupSteps": "Passaggi per iniziare",
+        "membersMayStartChat": "I membri possono avviare una chat",
         "lead": "Agente principale",
         "name": "Nome",
         "role": "Ruolo",
