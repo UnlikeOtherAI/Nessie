@@ -150,6 +150,12 @@ export type RunContext = {
    * the team is withheld from the catalogue and refused per call.
    */
   supervisedMember?: boolean
+  /**
+   * The run's supervision judgement, present only on a supervised member's run
+   * (`run-supervision.ts`): asked by every completion review, recorded by the
+   * run's completion or its failure.
+   */
+  supervision?: import('./run-supervision.js').RunSupervision
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean

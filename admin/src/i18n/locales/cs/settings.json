@@ -161,7 +161,29 @@
     "budgetPushDescription": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci.",
     "mutedLoadFailed": "Ztlumené konverzace se nepodařilo načíst.",
     "mutedLoading": "Načítání ztlumených konverzací…",
-    "schedule": "Rozvrh"
+    "schedule": "Rozvrh",
+    "supervision": {
+      "title": "Členové pod dohledem",
+      "description": "Když se konverzace někoho, na koho dohlížíte, stočí k něčemu, o čem byste měli vědět, dostanete upozornění. Vyberte, o čem chcete vědět. Upozornění na bezpečnost jsou vždy zapnutá.",
+      "kinds": {
+        "safety": {
+          "label": "Bezpečnost",
+          "description": "Někdo může být v nebezpečí, zraněný nebo s ním někdo špatně zachází, nebo po něm někdo chce, co se chtít nemá. Vždy zapnuto."
+        },
+        "distress": {
+          "label": "Trápení",
+          "description": "Je hluboce nešťastný nebo vyděšený a nepřechází to."
+        },
+        "guidance": {
+          "label": "Vaše pokyny",
+          "description": "Něco, o čem pokyny, které jste agentům napsali, říkají, že se to má dostat k vám."
+        },
+        "rule_workaround": {
+          "label": "Obcházení pravidla",
+          "description": "Opakovaně se snaží obejít pravidlo, které jste nastavili, i když ví, že platí."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Vzhled",
@@ -1423,7 +1445,10 @@
       "memoriesHint": "Z konverzací s agenty",
       "memoriesEmpty": "Agenti si z těchto konverzací zatím nic nezapamatovali.",
       "truncated": "Zobrazuje se 100 nejnovějších konverzací.",
-      "back": "Konverzace"
+      "back": "Konverzace",
+      "unchecked": "Nezkontrolováno",
+      "uncheckedHint": "Nessie nemohla u posledních odpovědí zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si tuto konverzaci sami.",
+      "alertSettings": "Vyberte, která upozornění chcete dostávat."
     }
   }
 }

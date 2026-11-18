@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type TeamMemberRecord, type UoaSessionIdentity } from '@nessie/schemas'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
   UoaRosterIdentityError, UoaRosterUnavailableError,
@@ -8,27 +8,43 @@ import {
 
 export type LiveTeamPerson = { userId: string }
 
-/** Current exact-team recipients, never a durable membership projection. */
-export const listLiveTeamPeople = async (
+type TeamPeopleInput = { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity }
+
+/**
+ * The selected team's current roster, as the people who hold it: on an
+ * unbound install the install's own rows, on a bound organisation every page
+ * of the sign-in provider's answer, relayed with the given subject's
+ * assertion. Null when the team is not this organisation's. Never a durable
+ * membership projection: each call reads it again.
+ */
+const readLiveTeamRoster = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
-  deps: UoaRosterDeps = {},
-): Promise<LiveTeamPerson[]> => {
+  input: TeamPeopleInput,
+  deps: UoaRosterDeps,
+): Promise<
+  | { kind: 'local'; people: Array<{ userId: string; organizationRole: string | null }> }
+  | { kind: 'uoa'; people: Array<TeamMemberRecord & { localUserId: string }> }
+  | null
+> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
     select: { externalTeamId: true,
       project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
-  if (!team) return []
+  if (!team) return null
   const externalOrgId = team.project.organization.externalOrgId
   if (!externalOrgId) {
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { user: { select: { id: true } } },
+      select: { user: { select: { id: true, organizationMembers: {
+        where: { organizationId: input.organizationId, deactivatedAt: null }, select: { role: true },
+      } } } },
     })
-    return members.map((member) => ({ userId: member.user.id }))
+    return { kind: 'local', people: members.map((member) => ({
+      userId: member.user.id, organizationRole: member.user.organizationMembers[0]?.role ?? null,
+    })) }
   }
   if (!team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI roster binding.')
@@ -48,10 +64,10 @@ export const listLiveTeamPeople = async (
         select: { id: true, uoaSub: true },
       })
       const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
-      return people.flatMap((person) => {
-        const userId = ids.get(person.uoaSub)
-        return userId ? [{ userId }] : []
-      })
+      return { kind: 'uoa', people: people.flatMap((person) => {
+        const localUserId = ids.get(person.uoaSub)
+        return localUserId ? [{ ...person, localUserId }] : []
+      }) }
     }
     const next = page.meta.nextCursor
     if (!next || cursors.has(next)) break
@@ -59,4 +75,38 @@ export const listLiveTeamPeople = async (
     cursor = next
   }
   throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
+}
+
+/** Current exact-team recipients, never a durable membership projection. */
+export const listLiveTeamPeople = async (
+  prisma: PrismaClient,
+  input: TeamPeopleInput,
+  deps: UoaRosterDeps = {},
+): Promise<LiveTeamPerson[]> => {
+  const roster = await readLiveTeamRoster(prisma, input, deps)
+  if (!roster) return []
+  return roster.kind === 'local'
+    ? roster.people.map((person) => ({ userId: person.userId }))
+    : roster.people.map((person) => ({ userId: person.localUserId }))
+}
+
+/**
+ * The team's admins now: an owner or admin of the organisation who is in the
+ * team on an unbound install; on a bound organisation, whoever the provider's
+ * roster names an admin of the team or of the organisation. The same rule the
+ * supervisors' read admits a reader by (`isAdminActor` on admitted roles).
+ */
+export const listLiveTeamAdministrators = async (
+  prisma: PrismaClient,
+  input: TeamPeopleInput,
+  deps: UoaRosterDeps = {},
+): Promise<LiveTeamPerson[]> => {
+  const roster = await readLiveTeamRoster(prisma, input, deps)
+  if (!roster) return []
+  return roster.kind === 'local'
+    ? roster.people.filter((person) => isAdminRole(person.organizationRole))
+      .map((person) => ({ userId: person.userId }))
+    : roster.people.filter((person) => (person.status ?? 'ACTIVE') === 'ACTIVE'
+      && (isAdminRole(person.teamRole) || isAdminRole(person.orgRole)))
+      .map((person) => ({ userId: person.localUserId }))
 }

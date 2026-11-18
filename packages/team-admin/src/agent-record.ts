@@ -160,12 +160,19 @@ export const buildSupervisedConversationThreadWhere = (input: {
   channel: buildSupervisedConversationChannelWhere(input),
   emailConversation: { is: null },
   commsConversation: { is: null },
-  // Safeguarding review (build.md → "Supervisor outcomes"): the condition
-  // that withholds a conversation from its supervisors while a safeguarding
-  // reviewer looks at it goes here, as one more clause of this predicate.
-  // Every supervisors' read — the list, a conversation's messages and the
-  // memories — is built on it, so one clause withholds all three.
+  ...supervisorsMayReadThreadWhere,
 })
+
+/**
+ * The safeguarding review's one clause (docs/standards/safeguarding-review.md):
+ * no case withholds the conversation. A case withholds it from the moment it
+ * opens until a reviewer releases it. Every supervisors' read — the list, a
+ * conversation's messages, the memories, and what an alert opens — is built
+ * on `buildSupervisedConversationThreadWhere`, so this withholds them all.
+ */
+export const supervisorsMayReadThreadWhere = {
+  safeguardingCases: { none: { withheld: true } },
+} as const satisfies Prisma.ThreadWhereInput
 
 
 export const isSystemManagedAgent = (agent: {

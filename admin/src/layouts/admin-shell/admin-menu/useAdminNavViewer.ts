@@ -19,6 +19,7 @@ export const useAdminNavViewer = (): AdminNavViewer => {
     isAdmin: me?.user.roleIds.includes('admin') ?? false,
     isOwner: me?.user.roleIds.includes('owner') ?? false,
     isSuperAdmin: me?.user.superAdmin ?? false,
+    isSafeguardingReviewer: me?.user.superAdmin === true && me.user.safeguardingReviewer === true,
     canManageOrganization: organization.data?.administration.status === 'allowed',
     isUoaSession: me?.auth.providerType === 'uoa',
   }), [archiveAccess.isSuccess, archiveAccess.data?.visible, billing.data?.canManageBilling,

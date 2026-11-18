@@ -141,6 +141,9 @@
       "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
       "unnamed": "{{reason}}: eine Programmiersitzung",
       "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
-    }
+    },
+    "supervisorConcern": "Etwas, das Sie über {{name}} wissen sollten: {{reason}}",
+    "supervisorConcernUnknown": "Etwas, das Sie über ein Gespräch von {{name}} wissen sollten",
+    "safeguardingCase": "Ein Schutzfall wartet auf Prüfung"
   }
 }

@@ -3,7 +3,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
 import type { NavigateOptions, To } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
-import { buildChannelMessagePath } from '@nessie/schemas'
+import { buildChannelMessagePath, supervisedConversationPath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { alertKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -154,6 +154,18 @@ export const useAlertEvents = (): void => {
 export const getAlertLink = (
   alert: UserAlertRecord,
 ): { to: string; state?: { highlightCallId?: string; highlightMessageId?: string } } | null => {
+  if (alert.kind === 'supervisor_concern') {
+    // The conversation, in the supervisors' reader, opened at that one. A row
+    // whose summary could not be read opens People, where every reader starts.
+    const concern = alert.supervisorConcern
+    return { to: concern ? supervisedConversationPath(concern.memberUserId, concern.threadId) : '/admin/people' }
+  }
+  if (alert.kind === 'safeguarding_case') {
+    // The case, on Super users › Safeguarding; its route checks the flag again.
+    const waiting = alert.safeguardingCase
+    return { to: waiting ? `/admin/advanced/safeguarding/${encodeURIComponent(waiting.caseId)}`
+      : '/admin/advanced/safeguarding' }
+  }
   if (alert.kind === 'local_inference_health' && alert.localInferenceHostId) {
     // The explicit host fragment is an in-context repair doorway, rather than
     // a generic settings landing page that makes the custodian search their

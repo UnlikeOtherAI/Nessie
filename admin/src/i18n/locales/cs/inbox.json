@@ -141,6 +141,9 @@
       "computerOnly": "{{reason}}: relace programování na počítači {{computer}}",
       "unnamed": "{{reason}}: relace programování",
       "unknown": "Relace programování vyžaduje vaši pozornost"
-    }
+    },
+    "supervisorConcern": "Něco, o čem byste měli vědět – {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Něco, o čem byste měli vědět, v konverzaci: {{name}}",
+    "safeguardingCase": "Na posouzení čeká případ ochrany osoby"
   }
 }

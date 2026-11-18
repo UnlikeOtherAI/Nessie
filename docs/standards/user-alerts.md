@@ -299,3 +299,31 @@ recipient is still an owner or admin of that organisation, in any of its teams,
 because applications are the organisation's. Its line names the country and
 the next step, and it opens the application's page. No push or realtime frame
 carries it.
+
+## Supervisor concerns
+
+`supervisor_concern` tells a team's admins that a supervised member's
+conversation turned to something a supervisor should know
+([safeguarding review](safeguarding-review.md#tell-a-supervisor)). A run's
+completion records one `SupervisorConcern` (kind and reason line) and queues
+`supervisor.concern.deliver`; the job reads the team's admins live and writes,
+under the conversation's lock, one row per admin who takes the concern's kind
+(`supervisor-concern:<concernId>`: one per admin per outcome, never one per
+message), with the member as `actorUserId`. The member is never a recipient. A
+row is not written while a safeguarding case withholds the conversation. Each
+row queues `supervisor.concern.push`, whose generic copy names nobody; push
+off, focus and quiet hours suppress the ring, never the row. Its arm in
+`visibleUserAlertWhere` asks only that the reader is still an admin and the
+concern is this organisation's; `userAlertTeamWhere` scopes it to the
+concern's team. It deliberately does not ask whether the conversation is still
+readable: a case opened later must not change the bell, its count or its list.
+The row opens `/admin/people/:userId/conversations?conversation=<thread>`.
+
+`safeguarding_case` tells a safeguarding reviewer that a case is waiting
+(`safeguarding-case:<caseId>`). It is written in the case's own transaction for
+every super user who holds the safeguarding flag and has no membership in the
+member's organisation, filed in the reviewer's own organisation, and is visible
+only to a current reviewer while the case is open and is not the
+organisation being read. It names only the case and has no ring. No realtime
+frame carries either kind. Coverage: `test:supervisor-outcomes`
+([gates](../testing/focused-gates/family-outcomes.md)).

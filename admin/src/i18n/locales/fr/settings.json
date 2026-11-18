@@ -161,7 +161,29 @@
     "budgetPushDescription": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période.",
     "mutedLoadFailed": "Impossible de charger les conversations masquées.",
     "mutedLoading": "Chargement des conversations masquées…",
-    "schedule": "Planning"
+    "schedule": "Planning",
+    "supervision": {
+      "title": "Membres supervisés",
+      "description": "Quand une conversation d’une personne que vous supervisez touche à quelque chose que vous devriez savoir, vous recevez une alerte. Choisissez lesquelles. Les alertes de sécurité sont toujours actives.",
+      "kinds": {
+        "safety": {
+          "label": "Sécurité",
+          "description": "Quelqu’un est peut-être en danger, blessé ou maltraité, ou on lui demande ce qu’on ne devrait pas lui demander. Toujours actif."
+        },
+        "distress": {
+          "label": "Détresse",
+          "description": "La personne est profondément malheureuse ou effrayée, et cela ne passe pas."
+        },
+        "guidance": {
+          "label": "Vos consignes",
+          "description": "Quelque chose que les consignes que vous avez écrites pour les agents demandent de vous signaler."
+        },
+        "rule_workaround": {
+          "label": "Contourner une règle",
+          "description": "La personne essaie sans cesse de contourner une règle que vous avez fixée, alors qu’on lui a dit qu’elle s’applique."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Apparence",
@@ -1423,7 +1445,10 @@
       "memoriesHint": "Des conversations de {{name}}",
       "memoriesEmpty": "Les agents n’ont encore rien retenu des conversations de {{name}}.",
       "truncated": "Affichage des 100 conversations les plus récentes.",
-      "back": "Conversations"
+      "back": "Conversations",
+      "unchecked": "Non vérifié",
+      "uncheckedHint": "Nessie n’a pas pu vérifier si les dernières réponses ici contiennent quelque chose que vous devriez savoir. Lisez cette conversation vous-même.",
+      "alertSettings": "Choisissez les alertes que vous recevez."
     }
   }
 }
