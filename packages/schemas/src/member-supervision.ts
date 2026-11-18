@@ -28,9 +28,19 @@ export const SUPERVISION_AGE_BANDS = ['under-6', '6-7', '8-9', '10-12', '13-15',
 export const SupervisionAgeBandSchema = z.enum(SUPERVISION_AGE_BANDS)
 export type SupervisionAgeBand = z.infer<typeof SupervisionAgeBandSchema>
 
-/** One team's entry in the stored value. */
+/**
+ * One team's entry in the stored value. `since` is when the team marked the
+ * person: the notice appears in their conversations from then, so nothing they
+ * said before it is readable by the team's admins. A change of age band keeps
+ * it; unmarking removes the entry, so marking again starts it afresh. An entry
+ * written before `since` existed was given it by migration
+ * `20261118190000_member_supervision_since`; one without it, or with one that
+ * is not a time, is still a mark (the run restrictions hold) under which
+ * nothing is readable (`supervisedReadableSince`).
+ */
 export const MemberSupervisionEntrySchema = z.object({
   ageBand: SupervisionAgeBandSchema.nullable(),
+  since: TimestampSchema.optional().catch(undefined),
 })
 export type MemberSupervisionEntry = z.infer<typeof MemberSupervisionEntrySchema>
 
@@ -87,8 +97,10 @@ export const SupervisedConversationAgentSchema = z.object({
  * One conversation the supervisors' read reaches: a thread of a room that
  * holds the member and at least one agent. `kind` is `agent` for the member's
  * own conversation with an agent (nobody else in it) and `group` when other
- * people are in the room too. `readableFrom` is when the room first held one
- * of the agents it holds now: nothing said before it is readable.
+ * people are in the room too — the member's own Personal Assistant
+ * conversation is one of the first. `readableFrom` is the later of when the
+ * room first held one of the agents it holds now and when the team marked the
+ * member (`MemberSupervisionEntry.since`): nothing said before it is readable.
  */
 export const SupervisedConversationSchema = z.object({
   threadId: z.string().uuid(),

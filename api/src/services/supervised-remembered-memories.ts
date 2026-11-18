@@ -12,7 +12,11 @@ import type { AgentMemoriesDeps } from './agent-memories.js'
  * conversations: the member's readable rooms in the selected team, less any
  * room one of whose conversations a safeguarding case withholds. They are the
  * only scope keys sent, so the service's own indexed source filter — the gate
- * every Memories read uses — returns nothing learned anywhere else.
+ * every Memories read uses — returns nothing learned anywhere else. A record
+ * says nothing of when it was learned, so only a room that is readable from
+ * its beginning is asked about: one that held an agent before the team marked
+ * the member (their own assistant's conversation, most often) could give back
+ * what they said before the notice was there.
  *
  * Only team-shared records are read. A record kept for the member personally
  * belongs to the member's own cohort, which the service authorizes for that
@@ -40,7 +44,7 @@ export const listSupervisedRememberedMemories = async (
     where: { channelId: { in: rooms.map((room) => room.id) }, NOT: supervisorsMayReadThreadWhere },
     select: { channelId: true },
   })).map((thread) => thread.channelId))
-  const places = rooms.filter((room) => !withheldRooms.has(room.id))
+  const places = rooms.filter((room) => room.readableSinceItBegan && !withheldRooms.has(room.id))
   if (places.length === 0) return { items: [], memoryService: 'read' }
   const agents = new Map(places.flatMap((room) => room.agents.map((agent) => [agent.id, agent] as const)))
   const scopeKeys = places.map((room) => `channel:${room.id}`)

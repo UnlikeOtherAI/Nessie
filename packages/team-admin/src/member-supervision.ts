@@ -27,7 +27,7 @@ import {
  */
 
 type SupervisionReader = Pick<PrismaClient, 'scopedSetting'> | Prisma.TransactionClient
-type SupervisionWriter = Pick<PrismaClient, '$executeRaw'> | Prisma.TransactionClient
+type SupervisionWriter = Pick<PrismaClient, '$executeRaw' | '$queryRaw'> | Prisma.TransactionClient
 
 export type MemberSupervisionTarget = { organizationId: string; teamId: string; userId: string }
 
@@ -74,6 +74,8 @@ export type WriteMemberSupervisionInput = MemberSupervisionTarget & {
   ageBand: SupervisionAgeBand | null
   /** The admin making the change; recorded on the row like any setting write. */
   updatedByUserId: string
+  /** When a new mark is made; the present. Tests name an earlier moment. */
+  now?: Date
 }
 
 /**
@@ -81,6 +83,10 @@ export type WriteMemberSupervisionInput = MemberSupervisionTarget & {
  * as it was. One statement each way, so two admins of different teams writing
  * the same person at once cannot lose each other's entry. The caller decides
  * who may make the change (the route) and audits it in the same transaction.
+ *
+ * A new mark records when it was made (`since`, from the clock that stamps
+ * messages); marking someone already marked — a new age band — keeps the time
+ * they were first marked, so the supervisors' read does not move.
  */
 export const writeMemberSupervision = async (
   db: SupervisionWriter,
@@ -101,9 +107,11 @@ export const writeMemberSupervision = async (
     `
     return null
   }
-  const entry = MemberSupervisionEntrySchema.parse({ ageBand: input.ageBand })
-  const patch = JSON.stringify({ [input.teamId]: entry })
-  await db.$executeRaw`
+  // On conflict, the team's earlier `since` wins over this one when there is one.
+  const patch = JSON.stringify({ [input.teamId]: MemberSupervisionEntrySchema.parse({
+    ageBand: input.ageBand, since: (input.now ?? new Date()).toISOString(),
+  }) })
+  const rows = await db.$queryRaw<Array<{ entry: unknown }>>`
     INSERT INTO "scoped_settings" (
       "id", "organization_id", "scope", "team_id", "user_id", "key", "value",
       "locked", "updated_by_user_id", "created_at", "updated_at"
@@ -116,11 +124,25 @@ export const writeMemberSupervision = async (
     DO UPDATE SET "value" = (
         CASE WHEN jsonb_typeof("scoped_settings"."value") = 'object'
           THEN "scoped_settings"."value" ELSE '{}'::jsonb END
-      ) || EXCLUDED."value",
+      ) || jsonb_build_object(${input.teamId}::text, (EXCLUDED."value" -> ${input.teamId}::text)
+        || jsonb_strip_nulls(jsonb_build_object('since', CASE
+          WHEN jsonb_typeof("scoped_settings"."value" -> ${input.teamId}::text) = 'object'
+            THEN "scoped_settings"."value" -> ${input.teamId}::text -> 'since' END))),
       "updated_by_user_id" = EXCLUDED."updated_by_user_id",
       "updated_at" = NOW()
+    RETURNING "value" -> ${input.teamId}::text AS "entry"
   `
-  return entry
+  return MemberSupervisionEntrySchema.parse(rows[0]?.entry)
+}
+
+/**
+ * From when the team's admins may read what the member said: when this team
+ * marked them (`since`). Null when the entry has no readable time, which the
+ * supervisors' read takes as "nothing is readable", never as "always".
+ */
+export const supervisedReadableSince = (entry: MemberSupervisionEntry): Date | null => {
+  const since = entry.since ? new Date(entry.since) : null
+  return since && !Number.isNaN(since.getTime()) ? since : null
 }
 
 /**

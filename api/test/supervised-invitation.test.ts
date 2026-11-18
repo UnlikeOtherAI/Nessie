@@ -184,7 +184,7 @@ databaseTest('a supervised invitation marks its person when they join, once', as
         { ...scope, userId: child, uoaSub: 'usr_child', uoaTeam }, deps)
       assert.equal(second.applied, null)
     })
-    assert.deepEqual(await readMemberSupervision(prisma, { ...scope, userId: child }), { ageBand: '10-12' })
+    assert.equal((await readMemberSupervision(prisma, { ...scope, userId: child }))?.ageBand, '10-12')
     const audit = await marks()
     assert.equal(audit.length, 1)
     assert.equal(audit[0]?.actorId, parent)

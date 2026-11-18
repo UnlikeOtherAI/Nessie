@@ -4,6 +4,7 @@ import type { SupervisedConversation, SupervisedMemory } from '@nessie/schemas'
 import {
   buildSupervisedConversationChannelWhere, buildSupervisedConversationThreadWhere, supervisorsMayReadThreadWhere,
 } from './agent-record.js'
+import { readMemberSupervision, supervisedReadableSince } from './member-supervision.js'
 
 /**
  * What the supervisors' read returns (docs/standards/member-supervision.md).
@@ -13,14 +14,18 @@ import {
  * and none is reachable from the ordinary conversation, search or recall
  * paths.
  *
- * A room becomes readable when it first held one of the agents bound to it
- * now. Nothing said before that is readable — a conversation of people only
- * that later gains an agent keeps its earlier part private — and the notice
- * in the room is shown from the same moment.
+ * A room becomes readable at the later of two moments: when it first held one
+ * of the agents bound to it now, and when the team marked the member
+ * (`since`). The notice is shown in it from then, so nothing said before is
+ * readable: a conversation of people only that later gains an agent keeps its
+ * earlier part private, and so does everything a member said — to their own
+ * Personal Assistant above all, whose conversation every person has from
+ * their first day — before the team marked them.
  */
 
 type SupervisedScope = { organizationId: string; teamId: string; memberUserId: string }
-type SupervisionDb = Pick<PrismaClient, 'channel' | 'thread' | 'message' | 'thought' | 'agent' | 'supervisionCheckFailure'>
+type SupervisionDb = Pick<PrismaClient,
+  'channel' | 'thread' | 'message' | 'thought' | 'agent' | 'supervisionCheckFailure' | 'scopedSetting'>
 
 /** Bounds of the two lists: a person's recent conversations and memories, not an archive browser. */
 export const SUPERVISED_CONVERSATION_LIMIT = 100
@@ -30,12 +35,34 @@ type ReadableRoom = {
   id: string
   label: string
   readableFrom: Date
+  /**
+   * The room first held an agent after the team marked the member, so all of
+   * it is readable. A read that cannot date what it returns — the memory
+   * service's records — asks only about these rooms.
+   */
+  readableSinceItBegan: boolean
   agents: { id: string; name: string; personalAssistant: boolean }[]
   otherPeople: number
 }
 
+/** When this team's admins may read the member from (`supervisedReadableSince`), or null for not at all. */
+const markedSince = async (db: SupervisionDb, scope: SupervisedScope): Promise<Date | null> => {
+  const entry = await readMemberSupervision(db, {
+    organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.memberUserId,
+  })
+  return entry ? supervisedReadableSince(entry) : null
+}
+
+/** The earliest of a room's bindings: when it first held one of the agents it holds now. */
+const firstHeldAgent = (bindings: { createdAt: Date }[]): Date | null => bindings.reduce<Date | null>(
+  (earliest, binding) => (!earliest || binding.createdAt < earliest ? binding.createdAt : earliest), null)
+
+const laterOf = (left: Date, right: Date): Date => (left > right ? left : right)
+
 /** The member's readable rooms in the team, each with the moment it became readable. */
 export const listSupervisedRooms = async (db: SupervisionDb, scope: SupervisedScope): Promise<ReadableRoom[]> => {
+  const since = await markedSince(db, scope)
+  if (!since) return []
   const rooms = await db.channel.findMany({
     where: buildSupervisedConversationChannelWhere(scope),
     select: {
@@ -46,8 +73,7 @@ export const listSupervisedRooms = async (db: SupervisionDb, scope: SupervisedSc
     },
   })
   return rooms.flatMap((room) => {
-    const from = room.agentBindings.reduce<Date | null>(
-      (earliest, binding) => (!earliest || binding.createdAt < earliest ? binding.createdAt : earliest), null)
+    const from = firstHeldAgent(room.agentBindings)
     if (!from) return []
     const agents = new Map(room.agentBindings.map((binding) => [binding.agent.id, {
       name: binding.agent.name, personalAssistant: binding.agent.agentKind === 'personal_assistant',
@@ -55,7 +81,8 @@ export const listSupervisedRooms = async (db: SupervisionDb, scope: SupervisedSc
     return [{
       id: room.id,
       label: room.label,
-      readableFrom: from,
+      readableFrom: laterOf(from, since),
+      readableSinceItBegan: from >= since,
       agents: [...agents].map(([id, agent]) => ({ id, ...agent })),
       otherPeople: room.members.filter((member) => member.userId !== scope.memberUserId).length,
     }]
@@ -115,20 +142,21 @@ export const listSupervisedConversations = async (
 /**
  * One conversation the supervisors may read, with the moment its room became
  * readable, or null — a thread of another room, another team, a people-only
- * room or a mail thread is not found.
+ * room or a mail thread is not found, and nothing is while the mark has no time.
  */
 export const findSupervisedConversation = async (
   db: SupervisionDb,
   scope: SupervisedScope,
   threadId: string,
 ): Promise<{ threadId: string; channelId: string; readableFrom: Date } | null> => {
+  const since = await markedSince(db, scope)
+  if (!since) return null
   const thread = await db.thread.findFirst({
     where: { id: threadId, ...buildSupervisedConversationThreadWhere(scope) },
     select: { id: true, channelId: true, channel: { select: { agentBindings: { select: { createdAt: true } } } } },
   })
-  const from = thread?.channel.agentBindings.reduce<Date | null>(
-    (earliest, binding) => (!earliest || binding.createdAt < earliest ? binding.createdAt : earliest), null)
-  return thread && from ? { threadId: thread.id, channelId: thread.channelId, readableFrom: from } : null
+  const from = thread ? firstHeldAgent(thread.channel.agentBindings) : null
+  return thread && from ? { threadId: thread.id, channelId: thread.channelId, readableFrom: laterOf(from, since) } : null
 }
 
 /**

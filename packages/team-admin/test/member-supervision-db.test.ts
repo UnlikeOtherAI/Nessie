@@ -10,6 +10,7 @@ import {
   buildSupervisedConversationChannelWhere,
   readMemberSupervision,
   readSupervisedMemberIds,
+  supervisedReadableSince,
   writeMemberSupervision,
 } from '../src/index.js'
 
@@ -39,6 +40,7 @@ databaseTest('supervision is one team’s, read and written without touching ano
   })
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: child!.id, role: 'member' } })
   const target = (teamId: string) => ({ organizationId: organization.id, teamId, userId: child!.id })
+  const bandIn = async (teamId: string) => (await readMemberSupervision(prisma, target(teamId)))?.ageBand
 
   assert.equal(await readMemberSupervision(prisma, target(team.id)), null)
   // Two teams marking the same person at once keep both entries.
@@ -46,15 +48,15 @@ databaseTest('supervision is one team’s, read and written without touching ano
     writeMemberSupervision(prisma, { ...target(team.id), supervised: true, ageBand: '8-9', updatedByUserId: admin!.id }),
     writeMemberSupervision(prisma, { ...target(otherTeam.id), supervised: true, ageBand: null, updatedByUserId: admin!.id }),
   ])
-  assert.deepEqual(await readMemberSupervision(prisma, target(team.id)), { ageBand: '8-9' })
-  assert.deepEqual(await readMemberSupervision(prisma, target(otherTeam.id)), { ageBand: null })
+  assert.equal(await bandIn(team.id), '8-9')
+  assert.equal(await bandIn(otherTeam.id), null)
   assert.equal(await prisma.scopedSetting.count({
     where: { organizationId: organization.id, userId: child!.id, key: MEMBER_SUPERVISION_SETTING_KEY },
   }), 1)
   // Unmarking one team leaves the other.
   await writeMemberSupervision(prisma, { ...target(otherTeam.id), supervised: false, ageBand: null, updatedByUserId: admin!.id })
   assert.equal(await readMemberSupervision(prisma, target(otherTeam.id)), null)
-  assert.deepEqual(await readMemberSupervision(prisma, target(team.id)), { ageBand: '8-9' })
+  assert.equal(await bandIn(team.id), '8-9')
   assert.deepEqual([...await readSupervisedMemberIds(prisma, {
     organizationId: organization.id, teamId: team.id, userIds: [child!.id, admin!.id],
   })], [child!.id])
@@ -66,7 +68,33 @@ databaseTest('supervision is one team’s, read and written without touching ano
   })
   assert.equal(await readMemberSupervision(prisma, target(team.id)), null)
   await writeMemberSupervision(prisma, { ...target(team.id), supervised: true, ageBand: null, updatedByUserId: admin!.id })
-  assert.deepEqual(await readMemberSupervision(prisma, target(team.id)), { ageBand: null })
+  assert.equal(await bandIn(team.id), null)
+
+  // When the team marked them: kept when only the age band changes, started
+  // afresh after the mark is removed, and never another team's.
+  const sinceIn = async (teamId: string) => (await readMemberSupervision(prisma, target(teamId)))?.since
+  const marked = new Date(Date.UTC(2026, 10, 1, 8))
+  await writeMemberSupervision(prisma, { ...target(team.id), supervised: false, ageBand: null, updatedByUserId: admin!.id })
+  await writeMemberSupervision(prisma, {
+    ...target(team.id), supervised: true, ageBand: null, updatedByUserId: admin!.id, now: marked })
+  assert.equal(await sinceIn(team.id), marked.toISOString())
+  const rebanded = await writeMemberSupervision(prisma, {
+    ...target(team.id), supervised: true, ageBand: '10-12', updatedByUserId: admin!.id })
+  assert.deepEqual(rebanded, { ageBand: '10-12', since: marked.toISOString() })
+  assert.equal(await sinceIn(team.id), marked.toISOString())
+  await writeMemberSupervision(prisma, { ...target(otherTeam.id), supervised: true, ageBand: null, updatedByUserId: admin!.id })
+  assert.notEqual(await sinceIn(otherTeam.id), marked.toISOString())
+  assert.equal(await sinceIn(team.id), marked.toISOString())
+  await writeMemberSupervision(prisma, { ...target(team.id), supervised: false, ageBand: null, updatedByUserId: admin!.id })
+  await writeMemberSupervision(prisma, { ...target(team.id), supervised: true, ageBand: null, updatedByUserId: admin!.id })
+  assert.ok(new Date((await sinceIn(team.id))!).getTime() > marked.getTime(), 'marking again starts afresh')
+  // A time that is not one leaves the mark standing, and reads as nothing readable.
+  await prisma.$executeRaw`UPDATE scoped_settings SET value = jsonb_set(value, ARRAY[${team.id}::text, 'since'], '7'::jsonb)
+    WHERE organization_id = ${organization.id}::uuid AND user_id = ${child!.id}::uuid AND key = ${MEMBER_SUPERVISION_SETTING_KEY}`
+  const broken = await readMemberSupervision(prisma, target(team.id))
+  assert.ok(broken, 'still supervised')
+  assert.equal(broken.since, undefined)
+  assert.equal(supervisedReadableSince(broken!), null)
 
   // The arm: the member and an agent in a room of the selected team.
   const agent = await prisma.agent.create({ data: {
