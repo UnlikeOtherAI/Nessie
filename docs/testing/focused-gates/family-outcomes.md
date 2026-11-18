@@ -78,6 +78,11 @@ pnpm --filter @nessie/admin test:e2e:supervisor-outcomes
   the case directly: the judgement that writes them is covered by the worker
   tests, not by a live model.
 
+The Super users journey (`test:e2e:super-users`,
+[admin navigation](../admin-homes-navigation.md)) also opens
+`/admin/advanced/safeguarding` and one case as an owner, an admin and a member
+and expects the shared super-user refusal with no `/api/safeguarding` read.
+
 ## Each guard fails its test when removed
 
 Recorded on Maxis, 17 November 2026, by removing each guard in turn and

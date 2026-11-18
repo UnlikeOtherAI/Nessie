@@ -86,7 +86,8 @@ const seed = async (prisma, ownerToken) => {
     displayName: name, email: `outcomes-${label}-${suffix}@example.test`, password: `outcomes-${label}-${suffix}-pw`,
     role: 'member',
   } })
-  const child = await person('Tom Carter', 'tom')
+  // Not "Tom Carter": the supervision journey seeds that name in the same team.
+  const child = await person('Tom Novak', 'tom')
   await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: child.id } },
     create: { teamId, userId: child.id, role: 'member' }, update: {} })
   await request(`/api/people/${child.id}/supervision`, { method: 'PUT', token: ownerToken,
@@ -305,6 +306,8 @@ try {
     await request(`/api/people/${seeded.childId}/supervision`, {
       body: { supervised: false }, method: 'PUT', token: ownerToken,
     }).catch((error) => console.error(`unmark failed: ${error.message}`))
+    // The member leaves the team so another journey's roster is its own.
+    await prisma.teamMember.deleteMany({ where: { userId: seeded.childId } }).catch(() => {})
     await prisma.user.update({ where: { id: seeded.ownerId }, data: { superAdmin: false } }).catch(() => {})
   }
   await prisma.$disconnect()
