@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult } from '@nessie/runtime'
+import { GOOGLE_DRIVE_HELDOUT_CASE } from './fixtures/google-drive-discovery.js'
 import { HTTP_HELDOUT_CASE } from './fixtures/web-http-discovery.js'
 import { RUN_UPDATE_HELDOUT_CASE } from './fixtures/web-run-update-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
@@ -19,7 +20,7 @@ test('frozen held-out pairing stays exact while supplemental coverage includes n
   assert.equal(new Set(HELDOUT_FIXTURES.map(fixture => fixture.caseId)).size, 26)
   assert.deepEqual(HELDOUT_CASES.map(scenario => scenario.id), CASES.map(scenario => scenario.id))
   const members = discoveryMembers()
-  const supplementalCases = [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE]
+  const supplementalCases = [HTTP_HELDOUT_CASE, RUN_UPDATE_HELDOUT_CASE, GOOGLE_DRIVE_HELDOUT_CASE]
   const capabilities = new Set([...HELDOUT_CASES, ...supplementalCases].map(scenario => scenario.capabilityId))
   const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))
   for (const category of callableCategories) assert.ok(capabilities.has(category), category)

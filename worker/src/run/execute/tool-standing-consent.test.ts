@@ -49,7 +49,7 @@ test('the exact verified owner proof permits the frozen scheduling call without 
 for (const toolName of ['google_docs_create', 'google_docs_append', 'google_sheets_append', 'google_sheets_update']) {
   test(`${toolName} waits for the person even when policy allows it`, async () => {
     const result = await applyToolStandingConsent({
-      prisma: {} as never, context: {} as never,
+      prisma: {} as never, context: { agent: { id: 'agent' }, channel: { organizationId: 'org' } } as never,
       toolActorContext: { actionContext: { purpose: 'chat', effectiveUserId: 'owner' } } as never,
       auth: {} as never, toolName, args: { text: 'Next steps' }, verifiedApprovalId: undefined,
       rawPolicyDecision: { allowed: true, policySource: 'default' },
