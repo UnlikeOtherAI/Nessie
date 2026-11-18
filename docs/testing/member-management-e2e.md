@@ -1,8 +1,12 @@
 # Member management browser evaluation
 
-The current-team journey also verifies a seat-payment refusal on Resend in both
+The current-team journey verifies both a seat-payment refusal and a missing
+billing-setup refusal on Resend in both
 team and organisation rosters at desktop and phone widths: the dialog stays open,
 no sent toast appears, and only a billing manager gets the recovery doorway.
+The UOA setup code survives the API relay as BILLING_SETUP_REQUIRED and asks
+to add or update a payment method, distinct from an outstanding seat payment.
+The resend journey follows Billing, uses Back and reopens the pending invitation.
 
 The current-team journey also submits an invitation against a fixed seat cap.
 On desktop and phone the refusal keeps the draft, explains the limit and lets a

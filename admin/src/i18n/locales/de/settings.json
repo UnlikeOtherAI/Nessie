@@ -981,6 +981,8 @@
       "accessProblem": "Diese Einladung wurde nicht gesendet",
       "contactAdministrator": "Bitten Sie die Administration Ihrer Organisation um Hilfe und versuchen Sie es dann erneut.",
       "paymentRequired": "Zahlung für die Plätze abschließen",
+      "setupRequired": "Zahlungsmethode erforderlich",
+      "setupRecovery": "Füge unter Abrechnung eine Zahlungsmethode hinzu oder aktualisiere sie. Kehre dann zu dieser Einladung zurück und versuche es erneut.",
       "paymentRecovery": "Schließen Sie die Zahlung für die Plätze unter Guthaben und Abrechnung ab und senden Sie die Einladung erneut. Während der Testphase deckt die Zahlung alle bestehenden Plätze und den neuen Platz ab.",
       "seatsFull": "Alle Plätze sind belegt",
       "seatRecovery": "Stornieren Sie eine ungenutzte Einladung, um einen Platz freizugeben, oder wenden Sie sich für weitere Plätze an den Support.",
