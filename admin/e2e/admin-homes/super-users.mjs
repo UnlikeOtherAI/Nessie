@@ -17,7 +17,7 @@ assert.ok(process.env.ADMIN_HOMES_EVIDENCE_DIR, 'Set ADMIN_HOMES_EVIDENCE_DIR ou
 const output = resolve(process.env.ADMIN_HOMES_EVIDENCE_DIR, phase)
 await mkdir(output, { recursive: true })
 const id = '33333333-3333-4333-8333-333333333333'
-const protectedPaths = ['super-users', 'access-rules', 'announcements', 'pricing', 'model-levels',
+const protectedPaths = ['super-users', 'access-rules', 'announcements', 'pricing', 'models',
   'telemetry', 'skills', `skills/${id}`, `skills/${id}/pages/${id}`, 'health', 'tool-feedback',
   `tool-feedback/${id}`, 'agent-store-review', `agent-store-review/${id}`, 'safeguarding', `safeguarding/${id}`,
   'push', 'debug']
