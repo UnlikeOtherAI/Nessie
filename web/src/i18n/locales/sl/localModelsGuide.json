@@ -54,7 +54,8 @@
       "Da vsaka ekipa tega ne bi spremenila zase, vklopite še <strong>Zakleni UI na računalnikih ljudi za vse ekipe</strong>."
     ],
     "after": [
-      "Vrstica pod njim, poimenovana po ekipi, v kateri delate, to nastavi samo za to ekipo. Če to želite nastaviti za drugo ekipo, se najprej preklopite na to ekipo. Ekipa ne more vklopiti tistega, kar je organizacija izklopila, ko organizacija nastavitev zaklene, pa vrstica ekipe ni prikazana."
+      "Vrstica pod njim, poimenovana po ekipi, v kateri delate, to nastavi samo za to ekipo. Če to želite nastaviti za drugo ekipo, se najprej preklopite na to ekipo. Ekipa ne more vklopiti tistega, kar je organizacija izklopila, ko organizacija nastavitev zaklene, pa vrstica ekipe ni prikazana.",
+      "Če Nessie ne more preveriti nastavitve, se stikalo skrije. Poskusite znova v isti vrstici."
     ]
   },
   "plan": {

@@ -100,7 +100,7 @@ const renderChannelsMenu = (shown: Partial<ChannelsMenuInput>): string =>
               token: null,
               touch: false,
               unreadCountByChannelId: new Map(),
-              unreadDirectMessageCount: 0,
+              unreadMessageCount: 0,
               visibleSidebarProjects: [],
               visibleStarredEntries: [],
               ...shown,

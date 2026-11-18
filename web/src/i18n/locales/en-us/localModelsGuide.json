@@ -54,7 +54,8 @@
       "To keep every team from changing it for itself, also switch on <strong>Lock AI on people’s own computers for every team</strong>."
     ],
     "after": [
-      "The row below it, named for the team you are working in, sets it for that team alone. To set it for another team, switch to that team first. A team cannot turn on what the organization turned off, and when the organization locks the setting, the team’s row is not shown."
+      "The row below it, named for the team you are working in, sets it for that team alone. To set it for another team, switch to that team first. A team cannot turn on what the organization turned off, and when the organization locks the setting, the team’s row is not shown.",
+      "If Nessie cannot check the setting, the switch is hidden. Select Retry in that row to check again."
     ]
   },
   "plan": {

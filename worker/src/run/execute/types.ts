@@ -30,6 +30,8 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  /** Test-only: scales the run evidence allowance down; production uses `MAX_RUN_EVIDENCE_BYTES`. */
+  contextEvidenceAllowanceBytes?: number
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver

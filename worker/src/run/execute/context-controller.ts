@@ -14,6 +14,7 @@ import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
 import { estimateMessagesTokens, groupMessages } from '../context-management.js'
+import { isExpandableSpan } from './context-evidence-retirement.js'
 import { compactWorkingContext, initialContextBlocks, orderManagedContextEdit,
   trimWorkingContext } from './context-working-view.js'
 import { goalAttachedInstructionContext, goalContextBlocks, inheritProtectedRunContext, readRunGoalAssignment, runContextScope } from './context-assignment.js'
@@ -122,7 +123,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     next.sourceReceipts = [...new Map(next.sourceReceipts.map(receipt => [hashJsonValue(receipt), receipt])).values()]
     const spans = new Map((next.spanSources ?? []).map(span => [span.source.id, span]))
     for (const block of next.manifest.blocks) {
-      block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+      block.evidenceRef ??= await retainContextEvidence({ prisma: deps.prisma,
+      allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
         payload: { id: block.id, messages: block.messages }, sourceReceipts: receiptsForContextBlocks(next, [block]) })
       const content = block.messages.map(message => message.content ?? '').join('\n')
       spans.set(`block:${block.id}`, { source: { id: `block:${block.id}`, version: block.hash,
@@ -164,7 +166,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         providerInputSourceReceiptsOf(message) ?? [receipt, ...derived])
         .map(source => [hashJsonValue(source), source])).values()]
       for (const source of groupReceipts) sourceReceipts.set(hashJsonValue(source), source)
-      const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+      const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
+      allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
         payload: { id, messages: normalized }, sourceReceipts: groupReceipts })
       blocks.push(admitContextBlock({ id, messages: normalized, scope,
         kind: skillDocument ? 'instructions' : platform ? adapter === 'global_catalogue' ? 'directory' : 'instructions' : protectedRequest ? (initial ? 'request' : 'amendment') : 'exchange',
@@ -194,7 +197,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   context.archiveProviderRequest = async input => {
     if (!view) throw new ContextDurabilityError('Provider request requires an admitted assignment')
     await authorize(view)
-    return retainContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey,
+    return retainContextEvidence({ prisma: deps.prisma,
+      allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: context.run.id, contextKey,
       payload: { kind: 'provider_request', ...input }, sourceReceipts: receiptsFor(view) })
   }
   context.admitProviderContext = async messages => {
@@ -302,6 +306,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (selection.type !== 'span') continue
       const span = view?.spanSources?.find(item => item.source.id === selection.sourceId)
       if (!span) throw new ContextDurabilityError('Span names an unadmitted source')
+      // An evicted group's span is rejected by the edit validator; its original may be retired.
+      if (!isExpandableSpan(view!.manifest.blocks, span)) continue
       const evidence = await resolveEvidence(span.evidenceRef, span,
         receipts => authorizeContextSources(deps, payload, context, receipts))
       const content = span.format === 'json' ? JSON.stringify(evidence)
@@ -325,8 +331,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const candidate = applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: distinctSources([...view!.manifest.blocks.flatMap(block => block.sources),
-      ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
-        span.source.id === `block:${block.id}`))
+      ...(view!.spanSources ?? []).filter(span => isExpandableSpan(view!.manifest.blocks, span))
         .map(span => span.source)]),
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,

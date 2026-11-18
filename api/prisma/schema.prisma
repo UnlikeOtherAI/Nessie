@@ -5607,6 +5607,9 @@ model RunContextEvidence {
   payload     Bytes
   sources     Json
   createdAt   DateTime @default(now()) @map("created_at")
+  /// Set when the run's evidence allowance retired this original: payload is
+  /// emptied and bytes zeroed, while id, hash and source receipts stay.
+  retiredAt   DateTime? @map("retired_at")
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@unique([runId, contextKey, contentHash], map: "run_context_evidence_run_context_hash")

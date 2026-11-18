@@ -33,6 +33,7 @@ export type ModelsHomeProps = {
   notice?: ReactNode
   /** One level's access, once anything it moves has been confirmed. */
   onAccessChange: (change: AccessChange) => void
+  onRetryPolicy?: (level: ModelsLevel) => void
   onOwnComputersChange: (level: ModelsLevel, enabled: boolean) => void
   /** The organisation's: teams may not set their own. */
   onOwnComputersLockChange: (locked: boolean) => void
@@ -67,6 +68,7 @@ export const ModelsHome = ({
   notice,
   onAccessChange,
   onOwnComputersChange,
+  onRetryPolicy,
   onOwnComputersLockChange,
   onPlaceChange,
   onRequireChange,
@@ -179,6 +181,7 @@ export const ModelsHome = ({
 
             {canManage ? (
               <OwnComputersRows
+                onRetry={onRetryPolicy}
                 onChange={onOwnComputersChange}
                 onLockChange={onOwnComputersLockChange}
                 ownComputers={data.ownComputers}

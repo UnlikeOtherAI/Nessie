@@ -44,11 +44,12 @@ export type TenantHost =
       organisation: TenantOrganisation
       nativeShellOrigin?: string | null
       /**
-       * The product's canonical origin, where sign-in starts. A tenant host is
-       * never a registered OAuth redirect target — UOA matches redirect URLs
-       * byte-for-byte and tenant hostnames are made at runtime — so a
-       * signed-out visitor is handed off there and returned here, by UOA
-       * itself when the sign-in can finish on the team's address.
+       * The product's canonical origin, which holds the registered sign-in
+       * redirect. A tenant host is never a registered OAuth redirect target —
+       * UOA matches redirect URLs byte-for-byte and tenant hostnames are made
+       * at runtime — so a sign-in asks for that origin's redirect and is
+       * returned here by UOA itself when it can finish on the team's address.
+       * A visitor this address does not sign in itself is handed off there.
        */
       signInOrigin: string | null
     }

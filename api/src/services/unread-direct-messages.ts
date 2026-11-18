@@ -1,10 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  buildChannelMessagePath,
   parseChannelId,
   UnreadDirectMessageRecordSchema,
   type UnreadDirectMessageRecord,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { loadUnreadCountsByThread, messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin'
@@ -17,13 +19,25 @@ type UnreadMessageRow = {
   thread_id: string
 }
 
+const UnreadMessageRecordSchema = UnreadDirectMessageRecordSchema.extend({ href: z.string().startsWith('/channels/') })
+export const UnreadMessagesResponseSchema = z.object({ items: z.array(UnreadMessageRecordSchema) })
+type UnreadMessageRecord = z.infer<typeof UnreadMessageRecordSchema>
+
+type UnreadMessageViewer = {
+  organizationId: string
+  sourceActor?: AuthorizedActionContext
+  teamId: string
+  uoaIdentity?: UoaSessionIdentity
+  userId: string
+}
+
 const previewMessageInclude = {
   basisScopes: { select: { scopeId: true, scopeType: true } },
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
 } satisfies Prisma.MessageInclude
 
 /**
- * The direct-message inbox is a projection of the existing channel read
+ * The unread inbox is a projection of the existing channel read
  * cursors, not a second unread store. A conversation cursor takes precedence
  * for replies; the container cursor remains the safe baseline for every other
  * message.
@@ -54,20 +68,18 @@ const findLatestUnreadMessageByThread = async (
 }
 
 /**
- * The direct messages of the channel list (`buildChannelListWhere`), with
- * their General thread and every thread's unread count — and nothing else the
- * list assembles. This endpoint polls, so it must not rebuild the whole
- * sidebar (every room's unread, recency, PA presences and team names) to
- * answer a question about DMs.
+ * Use the channel list's team and visibility filters and the same unread
+ * cursors. The older DM endpoint still previews General only.
  */
-const listUnreadDirectMessageChannels = async (
+const listUnreadChannels = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string },
+  input: UnreadMessageViewer,
+  directOnly: boolean,
 ) => {
   const channels = await prisma.channel.findMany({
     where: {
       AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
-      type: 'dm',
+      ...(directOnly ? { type: 'dm' as const } : {}),
     },
     orderBy: { createdAt: 'asc' },
     select: {
@@ -82,32 +94,26 @@ const listUnreadDirectMessageChannels = async (
     input.userId,
   )
   return channels.flatMap((channel) => {
-    // The room's General thread, as the channel list resolves it. A DM
-    // without one has nothing in its feed to preview.
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
-    // The badge is the room's, across every thread, as in the channel list.
-    const unreadCount = channel.threads.reduce(
-      (total, thread) => total + (unreadByThread.get(thread.id) ?? 0), 0)
-    return defaultThreadId && unreadCount > 0
-      ? [{ defaultThreadId, id: channel.id, label: channel.label, unreadCount }]
+    const unreadThreads = channel.threads.filter((thread) => (unreadByThread.get(thread.id) ?? 0) > 0)
+    const previewThreadIds = directOnly
+      ? unreadThreads.filter((thread) => thread.id === defaultThreadId).map((thread) => thread.id)
+      : unreadThreads.map((thread) => thread.id)
+    const unreadCount = unreadThreads.reduce((total, thread) => total + (unreadByThread.get(thread.id) ?? 0), 0)
+    return previewThreadIds.length > 0
+      ? [{ id: channel.id, label: channel.label, previewThreadIds, unreadCount }]
       : []
   })
 }
 
-export const listUnreadDirectMessages = async (
+const listUnreadMessages = async (
   prisma: PrismaClient,
-  input: {
-    organizationId: string
-    /** The request that is reading, as the feed judges the same messages. */
-    sourceActor?: AuthorizedActionContext
-    teamId: string
-    uoaIdentity?: UoaSessionIdentity
-    userId: string
-  },
-): Promise<UnreadDirectMessageRecord[]> => {
-  const unreadChannels = await listUnreadDirectMessageChannels(prisma, input)
+  input: UnreadMessageViewer,
+  directOnly: boolean,
+): Promise<UnreadMessageRecord[]> => {
+  const unreadChannels = await listUnreadChannels(prisma, input, directOnly)
   const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
-    threadIds: unreadChannels.map((channel) => channel.defaultThreadId),
+    threadIds: unreadChannels.flatMap((channel) => channel.previewThreadIds),
     userId: input.userId,
   })
   if (latestMessageIdByThread.size === 0) return []
@@ -126,8 +132,15 @@ export const listUnreadDirectMessages = async (
 
   const items = await Promise.all(
     unreadChannels.map(async (channel) => {
-      const messageId = latestMessageIdByThread.get(channel.defaultThreadId)
-      const message = messageId ? messagesById.get(messageId) : undefined
+      let message: (typeof messages)[number] | undefined
+      for (const threadId of channel.previewThreadIds) {
+        const id = latestMessageIdByThread.get(threadId)
+        const candidate = id ? messagesById.get(id) : undefined
+        if (candidate && (!message || candidate.createdAt > message.createdAt
+          || (candidate.createdAt.getTime() === message.createdAt.getTime() && candidate.id > message.id))) {
+          message = candidate
+        }
+      }
       if (!message) return null
 
       const access = await evaluateMessageReadAccess(prisma, {
@@ -140,6 +153,9 @@ export const listUnreadDirectMessages = async (
       const record = {
         channelId: parseChannelId(channel.id),
         channelLabel: channel.label,
+        href: !access.readable
+          ? `/channels/${channel.id}`
+          : unreadMessageHref(channel.id, message),
         latestMessage: {
           content: access.readable && !message.deletedAt ? message.content : '',
           createdAt: message.createdAt.toISOString(),
@@ -149,14 +165,31 @@ export const listUnreadDirectMessages = async (
         unreadCount: channel.unreadCount,
       }
       return {
-        record: UnreadDirectMessageRecordSchema.parse(record),
+        record: UnreadMessageRecordSchema.parse(record),
         sortAt: message.createdAt,
       }
     }),
   )
 
   return items
-    .filter((item): item is { record: UnreadDirectMessageRecord; sortAt: Date } => item !== null)
+    .filter((item): item is { record: UnreadMessageRecord; sortAt: Date } => item !== null)
     .sort((left, right) => right.sortAt.getTime() - left.sortAt.getTime())
     .map((item) => item.record)
 }
+
+const unreadMessageHref = (
+  channelId: string,
+  message: { id: string; rootMessageId: string | null; threadId: string },
+): string => message.rootMessageId
+  ? buildChannelMessagePath({ channelId, messageId: message.id, rootMessageId: message.rootMessageId,
+    threadId: message.threadId })
+  : `/channels/${channelId}/threads/${message.threadId}`
+
+export const listUnreadChannelMessages = (prisma: PrismaClient, viewer: UnreadMessageViewer) =>
+  listUnreadMessages(prisma, viewer, false)
+
+export const listUnreadDirectMessages = async (
+  prisma: PrismaClient,
+  viewer: UnreadMessageViewer,
+): Promise<UnreadDirectMessageRecord[]> =>
+  (await listUnreadMessages(prisma, viewer, true)).map(({ href: _href, ...item }) => item)
