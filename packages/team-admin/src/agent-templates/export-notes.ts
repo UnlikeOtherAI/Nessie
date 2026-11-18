@@ -97,16 +97,54 @@ const timingWords = (timing: ExportedTrigger['timing']): string => {
   return `\`${timing.cron}\`${timing.timezone ? ` in ${timing.timezone}` : ', in no named time zone'}`
 }
 
+const triggersOf = (agents: readonly ExportedAgentFacts[], kind: ExportedTrigger['kind']) =>
+  agents.flatMap((agent) => agent.triggers.filter((trigger) => trigger.kind === kind)
+    .map((trigger) => ({ agent: agent.name, trigger })))
+
+/** The schedules and other triggers the agents had, as the sections of `IMPORT.md` that list them; '' when none. */
+export const triggerSections = (agents: readonly ExportedAgentFacts[]): string => {
+  const schedules = triggersOf(agents, 'schedule')
+  const others = triggersOf(agents, 'other')
+  return [
+    ...(schedules.length > 0 ? ['## Schedules'] : []),
+    ...schedules.flatMap(({ agent, trigger }) => [
+      '',
+      `### ${agent}: ${trigger.name}`,
+      '',
+      `- When: ${timingWords(trigger.timing)}`,
+      ...(trigger.checklist ? [`- It runs the checklist "${trigger.checklist}".`] : []),
+      ...(trigger.prompt ? ['- What it does:', '', ...quoted(trigger.prompt)] : []),
+    ]),
+    ...(schedules.length > 0 && others.length > 0 ? [''] : []),
+    ...(others.length > 0 ? ['## Other triggers'] : []),
+    ...others.flatMap(({ agent, trigger }) => [
+      '',
+      `### ${agent}: ${trigger.name}`,
+      '',
+      `- ${TRIGGER_WORDS[trigger.type] ?? 'On a trigger'}.`,
+      ...(trigger.description ? [`- ${trigger.description}`] : []),
+      ...(trigger.prompt ? ['- What it did:', '', ...quoted(trigger.prompt)] : []),
+    ]),
+  ].join('\n').trim()
+}
+
+/**
+ * A lead's own `IMPORT.md` with the triggers the agents have now. A note that
+ * already lists its schedules is its author's and is left exactly as written.
+ */
+export const withTriggerSections = (note: string, agents: readonly ExportedAgentFacts[]): string => {
+  const sections = triggerSections(agents)
+  return sections && !/^## Schedules\s*$/mu.test(note) ? `${note.trim()}\n\n${sections}` : note.trim()
+}
+
 /** `IMPORT.md`; null when there is nothing to connect and nothing to set up. */
 export const afterImportNote = (
   lead: string,
   agents: readonly ExportedAgentFacts[],
   hasInstallNote: boolean,
 ): string | null => {
-  const schedules = agents.flatMap((agent) => agent.triggers.filter((trigger) => trigger.kind === 'schedule')
-    .map((trigger) => ({ agent: agent.name, trigger })))
-  const others = agents.flatMap((agent) => agent.triggers.filter((trigger) => trigger.kind === 'other')
-    .map((trigger) => ({ agent: agent.name, trigger })))
+  const schedules = triggersOf(agents, 'schedule')
+  const others = triggersOf(agents, 'other')
   if (!hasInstallNote && schedules.length === 0 && others.length === 0) return null
   const steps = [
     'Say in two or three sentences what you do.',
@@ -124,23 +162,7 @@ export const afterImportNote = (
     `${lead}, read this in your first conversation with the person who added you, and go through it with them.`,
     '',
     ...steps.map((step, index) => `${index + 1}. ${step}`),
-    ...(schedules.length > 0 ? ['', '## Schedules'] : []),
-    ...schedules.flatMap(({ agent, trigger }) => [
-      '',
-      `### ${agent}: ${trigger.name}`,
-      '',
-      `- When: ${timingWords(trigger.timing)}`,
-      ...(trigger.checklist ? [`- It runs the checklist "${trigger.checklist}".`] : []),
-      ...(trigger.prompt ? ['- What it does:', '', ...quoted(trigger.prompt)] : []),
-    ]),
-    ...(others.length > 0 ? ['', '## Other triggers'] : []),
-    ...others.flatMap(({ agent, trigger }) => [
-      '',
-      `### ${agent}: ${trigger.name}`,
-      '',
-      `- ${TRIGGER_WORDS[trigger.type] ?? 'On a trigger'}.`,
-      ...(trigger.description ? [`- ${trigger.description}`] : []),
-      ...(trigger.prompt ? ['- What it did:', '', ...quoted(trigger.prompt)] : []),
-    ]),
+    '',
+    triggerSections(agents),
   ].join('\n').trim()
 }

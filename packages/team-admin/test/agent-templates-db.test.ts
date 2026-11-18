@@ -396,11 +396,15 @@ dbTest('a full package is checked in parts, hired with everything it carries, an
       assert.deepEqual({
         agents: exported.package.agents.length, checklists: lead.checklists?.map((item) => item.name),
         documents: lead.documents?.map((document) => document.path).sort(), key: exported.package.key,
+        notes: [exported.package.install, exported.package.afterImport],
         links: exported.package.team.length, off: lead.tools?.off, pictures: exported.portraits.map((row) => row.style),
         settings: lead.settings, skillPolicy: lead.skillPolicy?.selections, skills: exported.skills.map((row) => row.slug),
       }, {
         agents: 2, checklists: ['Weekly review'],
-        documents: ['IMPORT.md', 'INSTALL.md', 'Procedures/Refunds.md'], key,
+        // The two notes the hire put in its Documents are the package's notes again, not documents.
+        documents: ['Procedures/Refunds.md'], key,
+        notes: ['Connect the support mailbox under Access.',
+          'Ask the person whether they want the weekly review, and on which day.'],
         links: 1, off: ['web_search'], pictures: ['own'],
         settings: { effort: 'high', todosEnabled: true, voiceName: 'Kore' },
         // The skill is named, and its files stay behind: nobody published it, so it is a superuser's draft.

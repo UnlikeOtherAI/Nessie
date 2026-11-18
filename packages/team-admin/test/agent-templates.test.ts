@@ -28,7 +28,7 @@ import {
   skillFiles,
   skillsFromFiles,
 } from '../src/agent-templates/index.js'
-import { afterImportNote, installNote } from '../src/agent-templates/export-notes.js'
+import { afterImportNote, installNote, withTriggerSections } from '../src/agent-templates/export-notes.js'
 
 /**
  * The package shape every template has (docs/standards/agent-templates.md):
@@ -295,6 +295,9 @@ test('skills and pictures travel beside the package, and the notes say what an e
   const after = afterImportNote('Sales lead', facts, true)!
   for (const text of ['`0 9 * * 1` in Europe/Prague', 'It runs the checklist "Weekly review"', '> Review the week.',
     'only after the person has agreed', 'When a ticket changed']) assert.ok(after.includes(text), text)
+  // A lead's own note gets the schedules the agents have now, unless it already lists its own.
+  assert.match(withTriggerSections('Say hello first.', facts), /^Say hello first\.\n\n## Schedules\n\n### Sales lead: Monday review/u)
+  assert.equal(withTriggerSections('Say hello.\n\n## Schedules\n\nNone yet.', facts), 'Say hello.\n\n## Schedules\n\nNone yet.')
   assert.equal(installNote('Lead', [{ ...facts[0]!, apps: [], memoryEnabled: false, needs: [] }]), null)
   assert.equal(afterImportNote('Lead', [{ ...facts[0]!, triggers: [] }], false), null)
 })

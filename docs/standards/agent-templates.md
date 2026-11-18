@@ -143,9 +143,15 @@ then downloads the ZIP (`GET /api/agents/:agentId/package`).
   when it cannot be read, and a text that names an id of this team's records.
   Memories, conversations, runs, exact scheduled messages a person saved and
   every record never travel.
-- **The notes are written for it** (`export-notes.ts`): `INSTALL.md` from the
-  apps and grants each agent had, `IMPORT.md` from its triggers. A superuser
-  edits both before publishing.
+- **The notes.** A document called `INSTALL.md` or `IMPORT.md` at the top of
+  the lead's Documents is the package's note, and is not exported as a
+  document. A hire puts both there, so an agent hired from a package goes back
+  into one with the notes it has now, and the lead's Documents are where a
+  person keeps notes they wrote themselves. When the lead has none, the note
+  is written for it (`export-notes.ts`): `INSTALL.md` from the apps and grants
+  each agent had, `IMPORT.md` from its triggers. A lead's own `IMPORT.md` gets
+  the agents' current triggers added unless it already has a `## Schedules`
+  section. A superuser can edit both on the template before publishing.
 - **The key.** An agent hired from a template goes back under that template's
   key with its listing, so exporting a hired Sales Director and uploading it
   updates the Sales Director. Any other agent gets a key from its name.
