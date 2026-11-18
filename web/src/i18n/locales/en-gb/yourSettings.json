@@ -70,7 +70,7 @@
         "<strong>Allow the calendar again</strong> — the account still signs in, but the provider no longer lets Nessie read its calendar. Press <strong>Allow calendar</strong> beside it."
       ],
       "after": [
-        "The entry opens <strong>Connected accounts</strong> → <strong>Email</strong>, where you fix it. It goes once the account works again. A slow or briefly unavailable provider is not a failure and sends nothing."
+        "The entry opens <strong>Connected accounts</strong> → <strong>Email</strong>, where you fix it. It disappears once the account works again. A slow or briefly unavailable provider is not a failure and sends nothing."
       ]
     },
     "keys": {
@@ -82,11 +82,11 @@
     "showKey": {
       "title": "Show or copy a key",
       "text": [
-        "You can show or copy the value of a key you may change: your own keys, every key on the page if you are an organisation owner or admin, and a project’s keys if you are a member of a protected project, one only its members can open."
+        "You can show or copy the value of a key you may change: your own keys, every key on the page if you are an organisation owner or admin, and a project’s keys if the project is protected (only its members can open it) and you are one of its members."
       ],
       "steps": [
         "Press <strong>Show</strong> or <strong>Copy</strong> on the key’s row.",
-        "When <strong>Sign in again</strong> opens, prove it is you: your password on a Nessie your organisation hosts without a sign-in service, or the code Nessie emails you, and your authenticator code if you use one, on a Nessie account.",
+        "When <strong>Sign in again</strong> opens, prove it is you. On a Nessie account, enter the code Nessie emails you and, if you use one, your authenticator code. On a Nessie your organisation hosts without a sign-in service, enter your password.",
         "The value shows. It hides again after 30 seconds, or as soon as you leave the window."
       ],
       "after": [

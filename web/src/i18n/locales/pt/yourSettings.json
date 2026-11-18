@@ -1,0 +1,115 @@
+{
+  "intro": "As suas definições guardam o que é só seu: como aparece, o que a sua equipa vê do seu calendário, as contas que ligou e as chaves que guardou. Mais ninguém as pode mudar por si.",
+  "sections": {
+    "where": {
+      "title": "Onde encontrar",
+      "text": [
+        "Abra o menu da sua conta → <strong>As suas definições</strong>."
+      ],
+      "items": [
+        "<strong>Perfil</strong> — como aparece.",
+        "<strong>Contas ligadas</strong> → <strong>Email</strong> — as suas contas de email e calendário, e o que a sua equipa vê do seu calendário.",
+        "<strong>Notificações</strong> — o que chega ao seu sino e aos seus dispositivos.",
+        "<strong>Segurança</strong> → <strong>Chaves de acesso</strong> — chaves e credenciais guardadas para integrações."
+      ]
+    },
+    "appear": {
+      "title": "Como aparece",
+      "text": [
+        "Em <strong>Perfil</strong> → <strong>Como aparece</strong>, escolha duas coisas para esta organização:"
+      ],
+      "items": [
+        "<strong>A sua cor</strong> — representa-o onde quer que a sua equipa seja mostrada lado a lado, como no calendário da equipa. Fica guardada ao premir.",
+        "<strong>Como os agentes o tratam</strong> — um nome ou forma de tratamento, como Tom ou Sra. Carter, numa linha de até 60 caracteres. Prima <strong>Guardar</strong>. Todos os agentes que trabalham para si o usam."
+      ]
+    },
+    "calendar": {
+      "title": "O que a sua equipa vê do seu calendário",
+      "text": [
+        "Em <strong>Contas ligadas</strong> → <strong>Email</strong>, <strong>O que a sua equipa vê do seu calendário</strong> define quanto do seu calendário ligado os colegas podem ver. Fica guardado ao premir e vale para todas as equipas da organização."
+      ],
+      "items": [
+        "<strong>Tudo</strong> — o título, a hora e o local de cada evento. Os eventos que marcou como privados aparecem só como ocupado.",
+        "<strong>Só ocupado</strong> — quando está ocupado, e nada sobre o que é. Toda a gente começa aqui.",
+        "<strong>Nada</strong> — nada do seu calendário."
+      ],
+      "after": [
+        "Vê sempre o seu próprio calendário completo. Mais ninguém pode alargar isto por si, nem um proprietário ou administrador."
+      ]
+    },
+    "microsoft": {
+      "title": "Ligar um calendário Microsoft",
+      "text": [
+        "O seu calendário pode ser Google ou Microsoft. Um calendário Google liga-se em <strong>Calendário e Meet</strong>. Para Microsoft:"
+      ],
+      "steps": [
+        "Em <strong>Email</strong>, prima <strong>Ligar caixa de correio</strong>, escolha <strong>Microsoft</strong> e inicie sessão. A conta fica ligada para o email.",
+        "Em <strong>O que a sua equipa vê do seu calendário</strong>, prima <strong>Permitir calendário</strong> junto à conta e aceite na Microsoft.",
+        "Para que os agentes também possam alterar entradas, prima <strong>Permitir alterações</strong>."
+      ]
+    },
+    "agents": {
+      "title": "O que um agente com acesso ao calendário lê",
+      "text": [
+        "Um agente que pode ler calendários lê o seu próprio calendário e a semana da equipa. Nunca vê mais do que a pessoa para quem trabalha veria."
+      ],
+      "items": [
+        "Vê os calendários dos colegas apenas como cada um escolheu em <strong>O que a sua equipa vê do seu calendário</strong>.",
+        "Quando responde numa conversa partilhada, o que leu de um calendário só chega às pessoas que o poderiam ver elas próprias.",
+        "Só altera entradas no calendário da pessoa que pede, e só se puder alterar entradas de calendário.",
+        "O seu assistente pessoal pode ler calendários. Para qualquer outro agente, é um proprietário ou administrador da organização que o ativa."
+      ]
+    },
+    "health": {
+      "title": "Quando uma conta ligada deixa de funcionar",
+      "text": [
+        "Quando a sua conta Google ou Microsoft, ou uma caixa de correio ligada com a palavra-passe, deixa de funcionar, recebe uma entrada no sino. Mais ninguém é avisado. A entrada diz o que fazer:"
+      ],
+      "items": [
+        "<strong>Iniciar sessão novamente</strong> — o fornecedor recusou o início de sessão guardado, ou a caixa de correio recusou a palavra-passe. Ligue a conta outra vez; numa caixa de correio, com a palavra-passe atual.",
+        "<strong>Permitir o calendário novamente</strong> — a conta ainda inicia sessão, mas o fornecedor já não deixa o Nessie ler o seu calendário. Prima <strong>Permitir calendário</strong> ao lado."
+      ],
+      "after": [
+        "A entrada abre <strong>Contas ligadas</strong> → <strong>Email</strong>, onde resolve o problema. Desaparece quando a conta volta a funcionar. Um fornecedor lento ou indisponível por momentos não é uma falha e não envia nada."
+      ]
+    },
+    "keys": {
+      "title": "Chaves de acesso",
+      "text": [
+        "<strong>Segurança</strong> → <strong>Chaves de acesso</strong> lista as chaves e credenciais guardadas para integrações: as suas e as da organização, da equipa em que trabalha e dos seus projetos. Os valores ficam no cofre."
+      ]
+    },
+    "showKey": {
+      "title": "Mostrar ou copiar uma chave",
+      "text": [
+        "Pode mostrar ou copiar o valor de uma chave que pode alterar: as suas chaves, todas as chaves da página se for proprietário ou administrador da organização, e as chaves de um projeto se o projeto estiver protegido (só os membros o podem abrir) e for um dos membros."
+      ],
+      "steps": [
+        "Prima <strong>Mostrar</strong> ou <strong>Copiar</strong> na linha da chave.",
+        "Quando abrir <strong>Iniciar sessão novamente</strong>, prove que é você. Numa conta Nessie, introduza o código que o Nessie lhe envia por email e, se usar uma, o código da sua aplicação de autenticação. Num Nessie que a sua organização aloja sem serviço de início de sessão, introduza a sua palavra-passe.",
+        "O valor aparece. Volta a ocultar-se ao fim de 30 segundos ou assim que sair da janela."
+      ],
+      "after": [
+        "Depois de iniciar sessão novamente, pode mostrar valores nesse navegador durante cinco minutos sem lhe voltarem a pedir. Copiar não limpa a área de transferência depois. Pode mostrar 30 valores em dez minutos. Cada Mostrar e Copiar fica registado no registo de auditoria. Um membro supervisionado não pode ver valores."
+      ]
+    },
+    "editKey": {
+      "title": "Editar uma chave",
+      "steps": [
+        "Prima <strong>Editar</strong> numa chave que pode alterar.",
+        "Altere o nome, a <strong>Descrição</strong>, o <strong>Nome de utilizador</strong>, o <strong>Endereço web</strong> ou a <strong>Nota</strong>. Para substituir o valor, escreva-o em <strong>Novo valor</strong>; vazio, o valor fica como está.",
+        "Prima <strong>Guardar alterações</strong>."
+      ],
+      "after": [
+        "As integrações procuram uma chave pelo nome. Mudar o nome de uma chave muda esse nome, por isso atualize tudo o que usa o antigo."
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "A sua cor, como os agentes o tratam e o que a sua equipa vê do seu calendário valem numa organização. Noutra organização, volta a escolher.",
+        "Uma conta Google ou Microsoft pertence à equipa em que a ligou."
+      ]
+    }
+  }
+}

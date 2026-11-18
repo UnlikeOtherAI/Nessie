@@ -1,0 +1,115 @@
+{
+  "intro": "W twoich ustawieniach jest to, co należy tylko do ciebie: jak wyglądasz, co zespół widzi z twojego kalendarza, połączone konta i zapisane klucze. Nikt inny nie może tego zmienić za ciebie.",
+  "sections": {
+    "where": {
+      "title": "Gdzie to znaleźć",
+      "text": [
+        "Otwórz menu konta → <strong>Twoje ustawienia</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — jak wyglądasz.",
+        "<strong>Połączone konta</strong> → <strong>E-mail</strong> — twoje konta poczty i kalendarza oraz to, co zespół widzi z twojego kalendarza.",
+        "<strong>Powiadomienia</strong> — co trafia do twojego dzwonka i na twoje urządzenia.",
+        "<strong>Bezpieczeństwo</strong> → <strong>Klucze dostępu</strong> — klucze i dane logowania zapisane dla integracji."
+      ]
+    },
+    "appear": {
+      "title": "Jak wyglądasz",
+      "text": [
+        "W sekcji <strong>Profil</strong> → <strong>Jak wyglądasz</strong> wybierz dwie rzeczy dla tej organizacji:"
+      ],
+      "items": [
+        "<strong>Twój kolor</strong> — oznacza ciebie wszędzie tam, gdzie zespół jest pokazany obok siebie, na przykład w kalendarzu zespołu. Zapisuje się po naciśnięciu.",
+        "<strong>Jak zwracają się do ciebie agenci</strong> — imię lub forma zwracania się, na przykład Tom albo pani Carter, w jednym wierszu do 60 znaków. Naciśnij <strong>Zapisz</strong>. Używa jej każdy agent, który dla ciebie pracuje."
+      ]
+    },
+    "calendar": {
+      "title": "Co zespół widzi z twojego kalendarza",
+      "text": [
+        "W sekcji <strong>Połączone konta</strong> → <strong>E-mail</strong> opcja <strong>Co zespół widzi z twojego kalendarza</strong> określa, ile z twojego połączonego kalendarza widzą członkowie zespołu. Zapisuje się po naciśnięciu i dotyczy każdego zespołu w organizacji."
+      ],
+      "items": [
+        "<strong>Wszystko</strong> — tytuł, godzinę i miejsce każdego wydarzenia. Wydarzenia oznaczone jako prywatne widać tylko jako zajęty czas.",
+        "<strong>Tylko zajętość</strong> — kiedy jesteś zajęty, bez niczego o tym, co to jest. Od tego zaczyna każdy.",
+        "<strong>Nic</strong> — nic z twojego kalendarza."
+      ],
+      "after": [
+        "Swój kalendarz zawsze widzisz w całości. Nikt inny nie może tego za ciebie rozszerzyć, także właściciel ani administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Połącz kalendarz Microsoft",
+      "text": [
+        "Twój kalendarz może być od Google lub Microsoft. Kalendarz Google łączy się w sekcji <strong>Kalendarz i Meet</strong>. Dla Microsoft:"
+      ],
+      "steps": [
+        "W sekcji <strong>E-mail</strong> naciśnij <strong>Połącz skrzynkę</strong>, wybierz <strong>Microsoft</strong> i zaloguj się. Konto jest połączone dla poczty.",
+        "W sekcji <strong>Co zespół widzi z twojego kalendarza</strong> naciśnij <strong>Zezwól na kalendarz</strong> obok konta i potwierdź zgodę w Microsoft.",
+        "Aby agenci mogli też zmieniać wpisy, naciśnij <strong>Zezwól na zmiany</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Co czyta agent z dostępem do kalendarza",
+      "text": [
+        "Agent, który może czytać kalendarze, czyta twój kalendarz i tydzień zespołu. Nigdy nie widzi więcej, niż widziałaby osoba, dla której pracuje."
+      ],
+      "items": [
+        "Kalendarze członków zespołu widzi tylko tak, jak każdy z nich wybrał w sekcji <strong>Co zespół widzi z twojego kalendarza</strong>.",
+        "Gdy odpowiada we wspólnej rozmowie, to, co przeczytał z kalendarza, trafia tylko do osób, które same mogłyby to zobaczyć.",
+        "Zmienia wpisy tylko w kalendarzu osoby, która o to prosi, i tylko wtedy, gdy może zmieniać wpisy w kalendarzu.",
+        "Twój osobisty asystent może czytać kalendarze. Dla każdego innego agenta włącza to właściciel lub administrator organizacji."
+      ]
+    },
+    "health": {
+      "title": "Gdy połączone konto przestaje działać",
+      "text": [
+        "Gdy twoje konto Google lub Microsoft albo skrzynka połączona hasłem przestanie działać, dostajesz jeden wpis w dzwonku. Nikt inny się o tym nie dowiaduje. Wpis mówi, co zrobić:"
+      ],
+      "items": [
+        "<strong>Zaloguj się ponownie</strong> — dostawca odrzucił zapisane logowanie albo skrzynka odrzuciła hasło. Połącz konto ponownie; w przypadku skrzynki użyj jej obecnego hasła.",
+        "<strong>Ponownie zezwól na kalendarz</strong> — konto nadal się loguje, ale dostawca nie pozwala już Nessie czytać jego kalendarza. Naciśnij obok <strong>Zezwól na kalendarz</strong>."
+      ],
+      "after": [
+        "Wpis otwiera <strong>Połączone konta</strong> → <strong>E-mail</strong>, gdzie to naprawisz. Znika, gdy konto znów działa. Wolny lub chwilowo niedostępny dostawca to nie awaria i nic nie wysyła."
+      ]
+    },
+    "keys": {
+      "title": "Klucze dostępu",
+      "text": [
+        "<strong>Bezpieczeństwo</strong> → <strong>Klucze dostępu</strong> wyświetla klucze i dane logowania zapisane dla integracji: twoje oraz organizacji, zespołu, w którym pracujesz, i jego projektów. Ich wartości zostają w sejfie."
+      ]
+    },
+    "showKey": {
+      "title": "Pokaż lub skopiuj klucz",
+      "text": [
+        "Możesz pokazać lub skopiować wartość klucza, który możesz zmieniać: swoje klucze, każdy klucz na stronie, jeśli jesteś właścicielem lub administratorem organizacji, oraz klucze projektu, jeśli projekt jest chroniony (otworzyć go mogą tylko jego członkowie), a ty jesteś jednym z nich."
+      ],
+      "steps": [
+        "Naciśnij <strong>Pokaż</strong> lub <strong>Kopiuj</strong> w wierszu klucza.",
+        "Gdy otworzy się <strong>Zaloguj się ponownie</strong>, potwierdź, że to ty. Na koncie Nessie wpisz kod, który Nessie wyśle ci e-mailem, oraz, jeśli z niej korzystasz, kod z aplikacji uwierzytelniającej. W Nessie, którą twoja organizacja hostuje bez usługi logowania, wpisz swoje hasło.",
+        "Wartość się pokazuje. Ukrywa się ponownie po 30 sekundach albo gdy tylko opuścisz okno."
+      ],
+      "after": [
+        "Po ponownym zalogowaniu możesz przez pięć minut pokazywać wartości w tej przeglądarce bez ponownego pytania. Kopiuj nie czyści potem schowka. W ciągu dziesięciu minut możesz pokazać 30 wartości. Każde Pokaż i Kopiuj zostaje zapisane w dzienniku audytu. Osoba pod nadzorem nie może widzieć wartości."
+      ]
+    },
+    "editKey": {
+      "title": "Edytuj klucz",
+      "steps": [
+        "Naciśnij <strong>Edytuj</strong> przy kluczu, który możesz zmieniać.",
+        "Zmień jego nazwę, <strong>Opis</strong>, <strong>Nazwę użytkownika</strong>, <strong>Adres strony</strong> lub <strong>Notatkę</strong>. Aby zastąpić wartość, wpisz ją w polu <strong>Nowa wartość</strong>; puste pole pozostawia wartość bez zmian.",
+        "Naciśnij <strong>Zapisz zmiany</strong>."
+      ],
+      "after": [
+        "Integracje wyszukują klucz po nazwie. Zmiana nazwy klucza zmienia tę nazwę, więc zaktualizuj wszystko, co korzysta ze starej."
+      ]
+    },
+    "good": {
+      "title": "Warto wiedzieć",
+      "items": [
+        "Twój kolor, to, jak zwracają się do ciebie agenci, i to, co zespół widzi z twojego kalendarza, obowiązują w jednej organizacji. W innej organizacji wybierasz ponownie.",
+        "Konto Google lub Microsoft należy do zespołu, w którym je połączono."
+      ]
+    }
+  }
+}
