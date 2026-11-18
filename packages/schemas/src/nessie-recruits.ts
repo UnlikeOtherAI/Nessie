@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { AgentPackageKeySchema } from './agent-package-key.js'
+
 /*
  * Agents Nessie provides for a team to hire (docs/standards/nessie-recruits.md).
  * A recruit is a definition in code; hiring one makes an ordinary shared agent
@@ -7,9 +9,11 @@ import { z } from 'zod'
  */
 
 /**
- * Every recruit, whichever interface it is offered in: the work recruit first,
- * then the helpers a family can add. A team is offered only the recruits of
- * its own interface (`docs/standards/nessie-recruits.md` → "Audience").
+ * Every recruit that ships with Nessie, whichever interface it is offered in:
+ * the work recruit first, then the helpers a family can add. A team is offered
+ * only the recruits of its own interface (`docs/standards/nessie-recruits.md`
+ * → "Audience"). A platform superuser can publish more
+ * (docs/standards/agent-templates.md), so a key on the wire is any package key.
  */
 export const NESSIE_RECRUIT_KEYS = [
   'sales-director',
@@ -39,7 +43,14 @@ export const NessieRecruitSummarySchema = z.object({
   hiredAgentId: z.string().uuid().nullable(),
   /** The team already has this recruit, but the reader cannot open that agent. */
   hireAccessRequired: z.boolean().optional(),
-  key: NessieRecruitKeySchema,
+  /** The recruit and every agent that comes with it. */
+  agentCount: z.number().int().positive(),
+  key: AgentPackageKeySchema,
+  /**
+   * Its name and summary as written, for a template whose store text the app
+   * does not translate itself. Null: the app's own words for this key.
+   */
+  listing: z.object({ name: z.string(), summary: z.string() }).strict().nullable(),
   /** The youngest age it is meant for, as the store shows it; null when it names none. Not enforced. */
   minimumAge: z.number().int().positive().nullable(),
   /** Who it is meant for, as the store shows it. Not enforced. */
@@ -108,7 +119,7 @@ export type NessieRecruitSetupKind = NessieRecruitSetupItem['kind']
 /** `recruitKey` is null for an agent that is not a hired recruit; its list is then empty. */
 export const NessieRecruitSetupSchema = z.object({
   items: z.array(NessieRecruitSetupItemSchema),
-  recruitKey: NessieRecruitKeySchema.nullable(),
+  recruitKey: AgentPackageKeySchema.nullable(),
 }).strict()
 export type NessieRecruitSetup = z.infer<typeof NessieRecruitSetupSchema>
 
@@ -118,5 +129,7 @@ export const NessieRecruitHiredSchema = z.object({
   created: z.boolean(),
   name: z.string(),
   setup: NessieRecruitSetupSchema,
+  /** The agents that were made with it; 0 when the team already had it. */
+  subAgentCount: z.number().int().nonnegative(),
 }).strict()
 export type NessieRecruitHired = z.infer<typeof NessieRecruitHiredSchema>
