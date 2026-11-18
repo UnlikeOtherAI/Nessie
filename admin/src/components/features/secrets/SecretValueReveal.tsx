@@ -29,7 +29,9 @@ export const SecretValueReveal = ({ button: Button = AdminRevealButton, classNam
         {reveal.value === null ? (
           <span aria-label={copy.hiddenValue} className="font-mono tracking-widest" role="img">••••••••</span>
         ) : (
-          <code className="min-w-0 basis-full break-all font-mono text-sm" data-secret-shown="">{reveal.value}</code>
+          // `translate="no"`: a browser's page translation never sends the value away to be translated.
+          <code className="min-w-0 basis-full break-all font-mono text-sm notranslate" data-secret-shown=""
+            translate="no">{reveal.value}</code>
         )}
         {reveal.value === null ? (
           <Button aria-label={copy.showLabel} disabled={reveal.busy !== null} onClick={() => void reveal.show()}

@@ -65,6 +65,7 @@ test('the browser keeps the value in one component\'s state, private DOM, and no
   for (const event of ['blur', 'pagehide', 'visibilitychange']) assert.ok(hook.includes(`'${event}'`), `hides on ${event}`)
   const control = await adminSource('src/components/features/secrets/SecretValueReveal.tsx')
   assert.match(control, /data-nessie-private="secret-value"/u, 'page automation and the page assistant skip it')
+  assert.match(control, /translate="no"/u, 'a browser\'s page translation never sends it away')
   // The value is text only: never an attribute, a title, a link or a label.
   assert.doesNotMatch(control, /(?:title|aria-label|href|data-[a-z-]+|value)=\{reveal\.value/u)
   for (const path of ['src/facades/secrets/reveal.ts', 'src/components/features/secrets/useSecretValueReveal.ts',
