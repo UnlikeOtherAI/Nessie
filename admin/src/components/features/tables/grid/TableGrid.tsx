@@ -189,7 +189,7 @@ export const TableGrid = ({
             </div>
           ) : null}
           {canEdit && !data.loading && !data.error && !empty ? (
-            <button className="group/add flex w-max min-w-full items-center border-b border-[color:var(--sheet-gridline)]
+            <button className="flex w-max min-w-full items-center border-b border-[color:var(--sheet-gridline)]
               text-left text-[13px] text-[color:var(--sheet-ink-muted)] hover:bg-[color:var(--sheet-row-hover)]
               hover:text-[color:var(--sheet-ink)] disabled:cursor-default disabled:opacity-60
               disabled:hover:bg-transparent" data-testid="grid-add-line"

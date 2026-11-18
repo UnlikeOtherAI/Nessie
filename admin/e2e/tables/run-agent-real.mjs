@@ -60,7 +60,9 @@ const turn = async (prisma, { agentId, threadId, token }, content) => {
         .map((message) => message.content).filter(Boolean).at(-1) ?? ''
       return { runs, tools, reply }
     }
-    if (Date.now() > deadline) throw new Error(`the turn did not finish in ${TURN_TIMEOUT_MS} ms: ${JSON.stringify(runs)}`)
+    if (Date.now() > deadline) {
+      throw new Error(`the turn did not finish in ${TURN_TIMEOUT_MS} ms: ${JSON.stringify(runs)}`)
+    }
     await new Promise((settle) => setTimeout(settle, 3_000))
   }
 }
