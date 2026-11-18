@@ -17,12 +17,12 @@ Status: plan, 2026-11-17. Built so far:
   ([the wire shape](templated-remotes.md)); the catalogue does not publish
   those entries yet.
 - Nessie's app manifest: every built service is one JSON file in
-  `packages/nessie-apps/apps/` (87 of the 100, plus Odoo, Context7,
+  `packages/nessie-apps/apps/` (91 of the 100, plus Odoo, Context7,
   deep.agent Crawl and Nessie's products), written to the catalogue at deploy
   by `sync:apps` ([App Store](../../standards/app-store.md) → "Nessie's apps").
   The 67 connectors are Nessie's own rows, reviewed by Nessie, whatever the
-  public catalogue holds; the thirteen services still being built are its
-  `PENDING` list.
+  public catalogue holds; the nine Google and Microsoft services still being
+  built are its `PENDING` list.
 
 The per-service decisions are in [services.md](services.md); the list as
 supplied is [services.json](services.json).
