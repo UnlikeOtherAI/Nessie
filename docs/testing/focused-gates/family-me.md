@@ -46,7 +46,7 @@ pnpm exec turbo run test:family-shell test:family-calendar --filter=@nessie/admi
 
 The headless journey runs locally, never in CI, against a real local API and
 admin on this worktree's ports (recipe in
-[the build contract's As built](../../plans/2026-11-17-family-teams/build.md#wave-2-me)):
+[the build contract's As built](../../plans/2026-11-17-family-teams/as-built.md#wave-2-me)):
 
 ```sh
 export DATABASE_URL=postgresql://…   # a migrated local database
