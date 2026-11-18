@@ -9,20 +9,25 @@ Status: plan, 2026-11-17. Built so far:
   WhatsApp Business are API apps on the person's own account rather than
   built-ins ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
-  Calendar, Google Meet, Outlook Mail and Slack are built-in rows beside Xero
-  and Google Analytics; agents read a person's imported Slack messages.
+  Calendar, Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams,
+  OneDrive, SharePoint, Microsoft Excel and Slack are built-in rows beside Xero
+  and Google Analytics. Agents read a person's imported Slack messages, and
+  the five Microsoft 365 products got their agent tools, permission picker and
+  Teams call links in the same change
+  ([Microsoft 365](../../standards/microsoft-365.md)). Google Drive, Docs,
+  Sheets and Slides are not listed yet.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. For the six with a customer's own address, Nessie
   accepts a remote whose address is a template filled from connection fields
   ([the wire shape](templated-remotes.md)); the catalogue does not publish
   those entries yet.
 - Nessie's app manifest: every built service is one JSON file in
-  `packages/nessie-apps/apps/` (91 of the 100, plus Odoo, Context7,
+  `packages/nessie-apps/apps/` (96 of the 100, plus Odoo, Context7,
   deep.agent Crawl and Nessie's products), written to the catalogue at deploy
   by `sync:apps` ([App Store](../../standards/app-store.md) → "Nessie's apps").
   The 67 connectors are Nessie's own rows, reviewed by Nessie, whatever the
-  public catalogue holds; the nine Google and Microsoft services still being
-  built are its `PENDING` list.
+  public catalogue holds; the four Google document services still being built
+  are its `PENDING` list.
 
 The per-service decisions are in [services.md](services.md); the list as
 supplied is [services.json](services.json).

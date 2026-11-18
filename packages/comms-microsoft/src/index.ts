@@ -1,10 +1,5 @@
 export { createMicrosoftConnector } from './connector.js'
-export {
-  MICROSOFT_MAIL_READ_SCOPE,
-  MICROSOFT_USER_READ_SCOPE,
-  requestedMicrosoftScopes,
-  type MicrosoftConnectorDeps,
-} from './config.js'
+export type { MicrosoftConnectorDeps } from './config.js'
 export {
   MicrosoftApiError,
   MicrosoftDeltaCursorExpiredError,
@@ -26,3 +21,8 @@ export { decodeMicrosoftDeltaCursor } from './sync.js'
 export type { FetchLike, FetchResponse } from './http.js'
 
 export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from './subscriptions.js'
+
+export * from './graph/calendar.js'
+export * from './graph/teams.js'
+export * from './graph/files.js'
+export * from './graph/excel.js'

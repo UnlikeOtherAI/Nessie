@@ -82,6 +82,11 @@
       "title": "MCP u għodod konnessi",
       "summary": "Qabbad Nessie ma’ servers MCP u għaqqad aġent estern biex ikun jista’ jaħdem f’Nessie f’ismek."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Qabbad Microsoft 365",
+      "summary": "Ħalli l-aġenti tiegħek jaħdmu f’ismek ma’ Outlook, Teams, OneDrive, SharePoint u Excel, u agħżel x’jistgħu jagħmlu."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",
