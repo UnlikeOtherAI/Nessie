@@ -97,7 +97,7 @@
     "title": "Cómo apareces",
     "description": "Tu color y cómo te llaman los agentes, en esta organización.",
     "colour": "Tu color",
-    "colourHint": "Te representa allí donde tu equipo aparece en conjunto, como en el calendario del equipo.",
+    "colourHint": "Te representa allí donde tu equipo aparece en conjunto.",
     "colourFailed": "No se guardó tu color. Inténtalo de nuevo.",
     "formOfAddress": "Cómo te llaman los agentes",
     "formOfAddressLabel": "Nombre o tratamiento",

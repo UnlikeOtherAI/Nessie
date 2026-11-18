@@ -97,7 +97,7 @@
     "title": "Wie Sie erscheinen",
     "description": "Ihre Farbe und wie Agenten Sie ansprechen, in dieser Organisation.",
     "colour": "Ihre Farbe",
-    "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird, etwa im Teamkalender.",
+    "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird.",
     "colourFailed": "Ihre Farbe wurde nicht gespeichert. Versuchen Sie es erneut.",
     "formOfAddress": "Wie Agenten Sie ansprechen",
     "formOfAddressLabel": "Name oder Anrede",
