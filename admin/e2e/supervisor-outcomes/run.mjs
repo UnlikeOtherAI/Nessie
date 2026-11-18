@@ -92,6 +92,12 @@ const seed = async (prisma, ownerToken) => {
     create: { teamId, userId: child.id, role: 'member' }, update: {} })
   await request(`/api/people/${child.id}/supervision`, { method: 'PUT', token: ownerToken,
     body: { supervised: true, ageBand: '10-12' } })
+  // The conversations seeded below stand for ones held since Tom was marked: date the mark four hours back,
+  // since nothing said before it is readable (docs/standards/member-supervision.md).
+  await prisma.$executeRaw`UPDATE scoped_settings
+    SET value = jsonb_set(value, ARRAY[${teamId}::text, 'since'],
+      to_jsonb(${new Date(Date.now() - 4 * 3_600_000).toISOString()}::text))
+    WHERE organization_id = ${organizationId}::uuid AND user_id = ${child.id}::uuid AND key = 'member.supervision'`
 
   // The reviewer: a super user with the safeguarding flag, in an organisation of their own.
   const reviewerSeed = await person('Rosa Reviewer', 'reviewer')

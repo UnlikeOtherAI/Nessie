@@ -87,6 +87,12 @@ export const seedFamily = async ({ family, prisma }) => {
   const tom = await person(prisma, scope, 'Tom Carter')
   const jo = await person(prisma, scope, 'Jo Carter')
   assert.equal((await asParent(`/api/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })).status, 200)
+  // The chats seeded below stand for chats held since Tom joined: date his mark three hours back,
+  // since nothing said before it is readable (docs/standards/member-supervision.md).
+  await prisma.$executeRaw`UPDATE scoped_settings
+    SET value = jsonb_set(value, ARRAY[${scope.teamId}::text, 'since'],
+      to_jsonb(${new Date(Date.now() - 3 * 3_600_000).toISOString()}::text))
+    WHERE organization_id = ${scope.organizationId}::uuid AND user_id = ${tom.id}::uuid AND key = 'member.supervision'`
 
   await publishHelperSkills()
   const helpers = {}

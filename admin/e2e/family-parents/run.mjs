@@ -318,6 +318,9 @@ try {
     await page.waitForURL(`**/family/parents/children/${tom.id}/chats/${nessie.threadId}`)
     await page.getByText(NOW_SAID).first().waitFor()
     assert.equal(await page.getByText(EARLIER_SECRET).count(), 0, 'what he said before the mark stays his')
+    // A house rule from his chat with Nessie is for Nessie, by the family's name for it.
+    await page.getByTestId('fpar-chat-rule')
+      .getByText(en.rule.label.replace('{{helper}}', 'Nessie').replace('{{name}}', 'Tom Carter')).waitFor()
     await noSideScroll(page)
     await shot(page, `${width}-child-nessie-chat`)
     check(`${width} px: the parent reads Tom's chat with his own Nessie in Parents, from the mark on`)
