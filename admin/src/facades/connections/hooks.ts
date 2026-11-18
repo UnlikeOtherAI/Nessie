@@ -7,9 +7,8 @@ import type {
   CommsProvider,
   CommsProvidersResponse,
   CommsResourceToggle,
-  GoogleCapabilityId,
 } from '../../lib/api-client'
-import type { MicrosoftCapabilityId } from '@nessie/schemas'
+import type { CommsCapabilityId } from '@nessie/schemas'
 import { commsKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -44,6 +43,28 @@ export const useCommsProviders = () => {
   })
 }
 
+/**
+ * Whether a provider permission can be offered on this installation: the
+ * operator's approved list where the provider has one (Google), every
+ * permission otherwise. Nothing is offered until the providers have loaded.
+ */
+export const useCapabilityApproved = (provider: string) => {
+  const providers = useCommsProviders()
+  const approved = providers.data?.providers.find((entry) => entry.provider === provider)?.approvedCapabilities
+  return {
+    ready: providers.isSuccess,
+    isApproved: (id: string): boolean => providers.isSuccess && (!approved || approved.includes(id)),
+  }
+}
+
+/**
+ * Whether this installation lets agents post to Slack as the person: off until
+ * the operator has added `chat:write` to the Slack app registration
+ * (`NESSIE_SLACK_POSTING_ENABLED`). Unknown while loading reads as off, so no
+ * surface offers posting it cannot deliver.
+ */
+export const useSlackPostingEnabled = (): boolean => useCommsProviders().data?.slackPosting === true
+
 export const useCommsConnection = (id: string | null) => {
   const apiClient = useApiClient()
   return useQuery<CommsConnectionDetail>({
@@ -68,11 +89,11 @@ export type StartCommsConnectionInput = {
   returnTo?: string
   /** Pre-fills the provider account chooser after mailbox discovery. */
   loginHint?: string
-  /** Capability ids from the provider's catalog. Omitted → the provider default set. */
-  capabilities?: GoogleCapabilityId[] | MicrosoftCapabilityId[]
+  /** Capability ids from the provider's own catalog. Omitted → the provider default set. */
+  capabilities?: CommsCapabilityId[]
   /**
    * Widen this existing connection instead of creating one. The server asks
-   * Google for the union of its current scopes and the new ones.
+   * the provider for the union of its current scopes and the new ones.
    */
   connectionId?: string
 }
@@ -97,15 +118,15 @@ export const useStartCommsConnection = () => {
 }
 
 /**
- * Switch capabilities off locally. This is not a revocation at Google — a
- * provider grant can only be revoked whole — so the copy says "blocked" and
+ * Switch capabilities off locally. This is not a revocation at the provider —
+ * a provider grant can only be revoked whole — so the copy says "blocked" and
  * the server enforces it when a tool asks for a credential.
  */
 export const useUpdateCommsCapabilities = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; disabledCapabilities: GoogleCapabilityId[] }) =>
+    mutationFn: (input: { id: string; disabledCapabilities: CommsCapabilityId[] }) =>
       apiClient.patch<CommsConnectionDetail>(
         `/api/comms/connections/${input.id}/capabilities`,
         { disabledCapabilities: input.disabledCapabilities },

@@ -3,9 +3,16 @@ import { z } from 'zod'
 import {
   GoogleCapabilityIdSchema,
   GoogleCapabilityListSchema,
-} from './google-capabilities.js'
-import { MicrosoftCapabilityListSchema } from './microsoft-capabilities.js'
+} from './google-capability-ids.js'
+import {
+  MicrosoftCapabilityIdSchema,
+  MicrosoftCapabilityListSchema,
+} from './microsoft-capability-ids.js'
 import { ConnectionHealthReasonSchema } from './connection-health.js'
+
+/** A capability of either provider catalog; each route checks it against its provider's. */
+export const CommsCapabilityIdSchema = z.union([GoogleCapabilityIdSchema, MicrosoftCapabilityIdSchema])
+export type CommsCapabilityId = z.infer<typeof CommsCapabilityIdSchema>
 
 /**
  * Queue topics for the Individual Communications Connector sync pipeline. The
@@ -188,7 +195,7 @@ export type CommsSyncJobRecord = z.infer<typeof CommsSyncJobRecordSchema>
 
 /** One capability row as the Permissions section renders it. */
 export const CommsCapabilityStateSchema = z.object({
-  id: GoogleCapabilityIdSchema,
+  id: CommsCapabilityIdSchema,
   label: z.string(),
   explains: z.string(),
   risk: z.enum(['read', 'write', 'send']),
@@ -198,12 +205,14 @@ export const CommsCapabilityStateSchema = z.object({
   declined: z.boolean(),
   /** Switched off locally; the provider scope may still be live. */
   blocked: z.boolean(),
+  /** Microsoft: a tenant administrator must approve it before a person can grant it. */
+  adminConsent: z.boolean().optional(),
 })
 export type CommsCapabilityState = z.infer<typeof CommsCapabilityStateSchema>
 
 export const CommsCapabilitiesPatchRequestSchema = z.object({
   /** The complete set of locally blocked capability ids after this change. */
-  disabledCapabilities: z.array(GoogleCapabilityIdSchema).max(32),
+  disabledCapabilities: z.array(CommsCapabilityIdSchema).max(32),
 }).strict()
 export type CommsCapabilitiesPatchRequest = z.infer<
   typeof CommsCapabilitiesPatchRequestSchema
@@ -313,6 +322,12 @@ export type CommsResourcesPatchRequest = z.infer<
 export const CommsProviderAvailabilitySchema = z.object({
   provider: CommsProviderSchema,
   available: z.boolean(),
+  /**
+   * The capabilities this installation's sign-in client is approved for, when
+   * the provider has an operator-approved list (Google). A capability absent
+   * from it is shown as not available yet and is never requested.
+   */
+  approvedCapabilities: z.array(z.string()).optional(),
 })
 export type CommsProviderAvailability = z.infer<
   typeof CommsProviderAvailabilitySchema
@@ -320,6 +335,12 @@ export type CommsProviderAvailability = z.infer<
 
 export const CommsProvidersResponseSchema = z.object({
   providers: z.array(CommsProviderAvailabilitySchema),
+  /**
+   * Whether the operator has enabled posting to Slack
+   * (`NESSIE_SLACK_POSTING_ENABLED`): the Slack page says posting is not
+   * available yet while it is off.
+   */
+  slackPosting: z.boolean(),
 })
 export type CommsProvidersResponse = z.infer<
   typeof CommsProvidersResponseSchema

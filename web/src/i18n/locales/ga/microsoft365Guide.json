@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Cad chuige é",
+    "text": [
+      "Ceangail do chuntas Microsoft 365, agus is féidir leis na gníomhairí a mbíonn tú ag caint leo oibriú thar do cheann le Outlook, Teams, OneDrive, SharePoint agus Excel: d’fhéilire a léamh agus am saor a aimsiú, do chomhráite agus do chainéil a léamh, comhaid a aimsiú agus a léamh, agus leabhair oibre a léamh. Nuair is mian le gníomhaire imeacht a chruthú, teachtaireacht a sheoladh nó leabhar oibre a athrú, fiafraíonn Nessie díot ar dtús."
+    ]
+  },
+  "where": {
+    "title": "Cá háit a bhfaighidh tú é",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: sínigh isteach agus roghnaigh cad is féidir le gníomhairí a dhéanamh. Osclaíonn Outlook Calendar, Microsoft Teams, OneDrive, SharePoint agus Microsoft Excel ar <strong>Apps</strong> an leathanach céanna.",
+      "Leathanach do chuntais féin, ón liosta ar an leathanach sin nó ó <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong>: a <strong>Ceadanna</strong>.",
+      "I gcomhrá: nuair a theastaíonn cead ó ghníomhaire nár thug tú, postálann sé cárta le cnaipe chuig leathanach Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Sula dtosaíonn tú",
+    "items": [
+      "Caithfidh síniú isteach Microsoft a bheith socraithe ar do Nessie. Má deir an leathanach nach bhfuil Microsoft socraithe, fiafraigh de riarthóir.",
+      "Teastaíonn cuntas oibre nó scoile do Teams, do SharePoint agus do Excel. Is féidir le cuntas pearsanta Microsoft Outlook agus OneDrive a úsáid.",
+      "Chun teachtaireachtaí i gcainéil Teams a léamh, caithfidh do riarthóir Microsoft 365 Nessie a cheadú do d’eagraíocht. Éilíonn roinnt eagraíochtaí an cead sin do gach cead."
+    ]
+  },
+  "connect": {
+    "title": "Ceangail do chuntas",
+    "steps": [
+      "Oscail <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Cas air na ceadanna atá uait. Tosaíonn na cinn atá marcáilte <strong>Teastaíonn cead riarthóra</strong> casta as.",
+      "Roghnaigh <strong>Tabhair na ceadanna roghnaithe</strong>, nó <strong>Tabhair gach a bhfuil tú féin in ann a thabhairt</strong>.",
+      "Sínigh isteach ag Microsoft agus glac leis. Filleann tú ar Nessie, agus liostaítear do chuntas faoi <strong>Cuntais</strong>."
+    ],
+    "after": [
+      "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Tabhair</strong> lena thaobh. Casann <strong>Blocáil</strong> as é in Nessie."
+    ]
+  },
+  "products": {
+    "title": "Cad is féidir le gníomhairí a dhéanamh i ngach aip",
+    "items": [
+      "<strong>Outlook Calendar</strong>: d’imeachtaí a liostú agus a léamh, a fheiceáil cathain a bhíonn tú gnóthach, imeachtaí a chruthú, a athrú agus a chealú, agus freagra a thabhairt ar chuirí.",
+      "<strong>Microsoft Teams</strong>: do chomhráite, foirne agus cainéil a liostú, a dteachtaireachtaí is déanaí a léamh, agus teachtaireacht a sheoladh i gcomhrá nó i gcainéal. Is féidir le do chúntóir pearsanta nasc cruinnithe Teams a dhéanamh freisin, nó glao a thosú leis.",
+      "<strong>OneDrive</strong>: cuardach a dhéanamh i do OneDrive, a fhillteáin a liostú agus doiciméad, PDF, scarbhileog nó comhad téacs a léamh.",
+      "<strong>SharePoint</strong>: na suíomhanna is féidir leat a oscailt a aimsiú, a leabharlanna doiciméad a liostú agus a gcomhaid a léamh.",
+      "<strong>Microsoft Excel</strong>: cealla i leabhar oibre a léamh, sraitheanna a chur leis agus cealla a athrú."
+    ]
+  },
+  "approvals": {
+    "title": "Fiafraíonn Nessie sula n-athraítear aon rud",
+    "text": [
+      "Fanann cruthú imeachta Outlook, seoladh teachtaireachta Teams, postáil i gcainéal, cur sraitheanna leis agus athrú ceall ar do cheadú. Taispeánann an cárta cad a sheolfar nó a scríobhfar, agus déanann an ceadú díreach é sin. Má dhiúltaíonn tú, nó má théann an t-iarratas in éag, ní sheoltar ná ní athraítear aon rud."
+    ]
+  },
+  "words": {
+    "title": "Cad is brí leis na focail",
+    "terms": [
+      {
+        "term": "Tugtha",
+        "meaning": "Ceadaíonn Microsoft é, agus is féidir le gníomhairí é a úsáid."
+      },
+      {
+        "term": "Blocáilte anseo",
+        "meaning": "Ceadaíonn Microsoft é, ach chas tú as é in Nessie. Chun é a bhaint ag Microsoft freisin, dícheangail an cuntas agus bain Nessie de do chuntas Microsoft."
+      },
+      {
+        "term": "Teastaíonn cead riarthóra",
+        "meaning": "Caithfidh do riarthóir Microsoft 365 Nessie a cheadú sular féidir leat é a thabhairt."
+      },
+      {
+        "term": "Níor thug Microsoft é",
+        "meaning": "D’iarr Nessie é agus níor thug Microsoft é. Roghnaigh Iarr arís, nó fiafraigh de do riarthóir."
+      }
+    ]
+  },
+  "good": {
+    "title": "Go maith le fios",
+    "items": [
+      "Ní úsáidtear do chuntas ach i do chomhráite féin, nuair a iarrann tú, nó ar sceideal a shocraigh tú féin. Is duitse amháin a thaispeántar a léann gníomhaire uaidh.",
+      "Léitear comhaid, ní chóipeáiltear isteach in Nessie iad, agus ní léitear comhad os cionn 20 MB.",
+      "Ní athraíonn gníomhairí ach leabhair oibre i do OneDrive. Is féidir leabhair oibre in SharePoint a léamh ach ní a athrú.",
+      "Léann Nessie do phost Outlook ach ní sheolann, ní bhogann agus ní scriosann sé riamh é."
+    ]
+  }
+}

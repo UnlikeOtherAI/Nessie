@@ -89,10 +89,9 @@
     "sending": "Sending…"
   },
   "seat": {
-    "thisPerson": "This grown-up",
-    "included": "Your plan includes two grown-ups, so {{name}} costs nothing extra.",
-    "paid": "Your plan includes two grown-ups. {{name}} will be an extra grown-up, which adds a paid seat from when they join.",
-    "paidWithPrice": "Your plan includes two grown-ups. {{name}} will be an extra grown-up, which adds {{price}} a month from when they join."
+    "included": "Your plan includes two grown-ups, so this invitation costs nothing extra.",
+    "paid": "Your plan includes two grown-ups. This one is extra, which adds a paid seat from when they join.",
+    "paidWithPrice": "Your plan includes two grown-ups. This one is extra, which adds {{price}} a month from when they join."
   },
   "child": {
     "title": "Add a child",

@@ -1,6 +1,9 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { reconnectAppConnection, resolveCredentialRef, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
+import {
+  reconnectAppConnection, resolveCredentialRef, storeOwnOAuthClient, testInstance, writeFirstPartyTenant,
+  type AppConnectContext,
+} from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
@@ -10,7 +13,7 @@ const refuse: () => never = () => {
 }
 
 export const submitAppConnectionClient = async (prisma: PrismaClient, context: AppConnectContext,
-  requestId: string, client: { clientId: string; clientSecret: string },
+  requestId: string, client: { clientId: string; clientSecret: string; connectionFields?: Record<string, string> },
 ) => {
   const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const attempt = await prisma.$transaction(async (tx) => {
@@ -22,13 +25,11 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     if (!row.mcpInstanceId || !context.oauth.secretStore) refuse()
     const instance = await tx.mcpServerInstance.findFirstOrThrow({ where: { id: row.mcpInstanceId,
-      organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId } })
-    const oauthClientRef = context.oauth.secretStore.putInTransaction
-      ? await context.oauth.secretStore.putInTransaction(tx, { accessToken: JSON.stringify(client) })
-      : await context.oauth.secretStore.put({ accessToken: JSON.stringify(client) })
-    await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
-      transportConfig: { ...(instance.transportConfig as Record<string, string>), oauthClientRef },
-    } })
+      organizationId: context.actorContext.tenant.organizationId, scopeType: 'user', scopeId: context.actorContext.actor.actorId },
+      include: { catalogEntry: { select: { defaultTransportConfig: true } } } })
+    // The one writer the Apps dialog uses too: sealed with the fields it was made for.
+    await storeOwnOAuthClient(tx, context.oauth.secretStore, { connection: instance, tx,
+      userId: context.actorContext.actor.actorId, client, urlSafety: { resolveHost: context.oauth.resolveHost } })
     const attempt = await tx.agentAppConnectionRequest.update({ where: { id: requestId },
       data: { status: 'connecting', failureCode: null, connectAttemptRevision: { increment: 1 } },
       select: { connectAttemptRevision: true },
@@ -36,9 +37,16 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     return { instanceId: instance.id, attemptRevision: attempt.connectAttemptRevision }
   })
   const outcome = await reconnectAppConnection({ ...context,
-    oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: attempt.attemptRevision } },
+    oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: attempt.attemptRevision },
+      ...(client.connectionFields ? { connectionFields: client.connectionFields } : {}) },
   }, attempt.instanceId)
   if (outcome.status === 'authorize') return { status: outcome.status, authorizationUrl: outcome.authorizationUrl }
+  if (outcome.status === 'connected') {
+    // A service account signs in server-side: no callback will move this attempt on, so it settles here.
+    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting',
+      connectAttemptRevision: attempt.attemptRevision }, data: { status: 'awaiting_grant' } })
+    await settleAppConnectionRequest(prisma, requestId, undefined, undefined, context.actorContext)
+  }
   return { status: outcome.status }
 }
 

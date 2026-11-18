@@ -72,10 +72,13 @@ const answerRecruits = (): NessieRecruitsResponse => {
   return { recruits: [{
     // The Sales Director's job needs nothing beyond its setup rows.
     access: [],
+    agentCount: 1,
     available,
     canHire: mood !== 'reader',
     hiredAgentId: mood === 'hired' ? HIRED_SALES_DIRECTOR : null,
     key: 'sales-director',
+    // The definition that ships: the shelf shows the app's own translated words.
+    listing: null,
     minimumAge: null,
     offeredTo: 'adults',
     skillReview: !available && superAdmin ? { skillId: SALES_SKILL } : null,
@@ -252,7 +255,7 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
     const created = fixtureState.recruit !== 'hired'
     fixtureState.recruit = 'hired'
     return { agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
-      setup: { items: [], recruitKey: 'sales-director' } } satisfies NessieRecruitHired
+      setup: { items: [], recruitKey: 'sales-director' }, subAgentCount: 0 } satisfies NessieRecruitHired
   }
   if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {
     if (fixtureState.failInstall) {

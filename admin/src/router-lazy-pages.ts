@@ -146,6 +146,15 @@ export const AgentListingPage = lazy(() =>
 export const AgentPublishPage = lazy(() =>
   import('./pages/AgentPublishPage').then((m) => ({ default: m.AgentPublishPage })),
 )
+export const AgentTemplatesPage = lazy(() =>
+  import('./pages/admin/AgentTemplatesPage').then((m) => ({ default: m.AgentTemplatesPage })),
+)
+export const AgentTemplatePage = lazy(() =>
+  import('./pages/admin/AgentTemplatePage').then((m) => ({ default: m.AgentTemplatePage })),
+)
+export const AgentTemplateAgentPage = lazy(() =>
+  import('./pages/admin/AgentTemplateAgentPage').then((m) => ({ default: m.AgentTemplateAgentPage })),
+)
 export const AgentStoreReviewPage = lazy(() =>
   import('./pages/admin/AgentStoreReviewPage').then((m) => ({ default: m.AgentStoreReviewPage })),
 )

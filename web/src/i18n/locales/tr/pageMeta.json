@@ -22,6 +22,7 @@
     "api": {"navLabel":"API","title":"API","summary":"Tüm Nessie istemcilerinin kullandığı HTTP API'si ve kimlik doğrulama yöntemi."},
     "connect": {"navLabel":"ChatGPT ve Claude'u bağlama","title":"ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın","summary":"Nessie'yi ChatGPT'ye, Claude'a, Claude Code'a veya herhangi bir MCP istemcisine ekleyin ve sizin adınıza neler yapabileceğini seçin."},
     "mcp": {"navLabel":"MCP","title":"MCP ve bağlı araçlar","summary":"Nessie'yi MCP sunucularına bağlayın ve dışarıdaki bir ajanı eşleyerek sizin gibi Nessie'de çalışmasını sağlayın."},
+    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Microsoft 365'i bağlayın","summary":"Ajanlarınızın sizin adınıza Outlook, Teams, OneDrive, SharePoint ve Excel ile çalışmasına izin verin ve neler yapabileceklerini seçin."},
     "executors": {"navLabel":"Nessie Computer","title":"Nessie Computer","summary":"Bir ajana Linux, macOS veya Windows üzerinde çalışabileceği gerçek bir bilgisayar verin."},
     "executorSetup": {"navLabel":"Nessie Computer'ı kurma","title":"Nessie Computer'ı ayarlama","summary":"Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleyin ve yönetin."},
     "browsersGuide": {"navLabel":"Tarayıcılar","title":"Bir ajanın tarayıcısıyla birlikte çalışın","summary":"Ajanın tarayıcısını konuşmadan izleyin, ayrı bir pencerede açık tutun ve gerektiğinde kontrolü devralın."},

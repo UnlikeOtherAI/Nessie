@@ -117,7 +117,8 @@
       "Pritisak na gumb na kartici u razgovor upisuje običnu poruku od vas, pa svi mogu vidjeti što je odlučeno i tko je odlučio.",
       "Kad web-stranica ili servis traži lozinku ili kôd, agent objavljuje sigurnu karticu za unos. Ono što upišete ide izravno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
       "Kad agent ne može otvoriti nešto jer je za to potreban račun, na primjer poveznicu na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
-      "Kartica predlaže aplikacije koje Nessie izrađuje ili pregledava, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregledava predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala."
+      "Kartica predlaže aplikacije koje Nessie izrađuje ili pregledava, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregledava predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala.",
+      "Gmail, Google Calendar, Google Meet i Outlook Mail nalaze se i u <strong>Aplikacijama</strong>, a agent ih može predložiti u ovoj kartici. <strong>Poveži</strong> otvara stranicu Google Workspace ili Microsoft 365 u Nessie, gdje se prijavljujete. Agent u međuvremenu ne čeka: recite mu kad je račun povezan i on nastavlja."
     ]
   },
   "files": {

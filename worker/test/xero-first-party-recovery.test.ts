@@ -71,7 +71,7 @@ dbTest('a 401 from a first-party handler pauses its routine through the rejected
     await prisma.$disconnect()
   })
 
-  await projectFirstPartyTools(prisma, { organizationId: organization.id, provider: 'xero',
+  await projectFirstPartyTools(prisma, { organizationId: organization.id, source: { provider: 'xero' },
     instance: { id: instance.id, scopeType: 'user', scopeId: user.id } })
 
   const answers = [

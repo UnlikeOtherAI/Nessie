@@ -78,7 +78,8 @@
       "Până când Nessie publică metoda de vânzări după care lucrează Directorul de vânzări, cardul lui spune <strong>Directorul de vânzări nu este încă disponibil. Nessie trebuie să își publice metoda de vânzări.</strong> Până atunci nu poate fi angajat.",
       "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
       "Angajarea nu activează niciun instrument protejat. Cercetarea, fișele de client, un browser și restul sunt acordate de persoanele care le acordă întotdeauna.",
-      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou."
+      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
+      "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului."
     ]
   },
   "page": {

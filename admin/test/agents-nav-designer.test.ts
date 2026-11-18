@@ -83,6 +83,8 @@ test('new Admin destinations keep their content home active, including the legac
     ['/admin/models/choices', '/admin/models'],
     ['/admin/models/profiles', '/admin/models'],
     ['/admin/advanced/agent-store-review/version-1', '/admin/advanced/agent-store-review'],
+    ['/admin/advanced/agent-templates/researcher', '/admin/advanced/agent-templates'],
+    ['/admin/advanced/agent-templates/researcher/agents/researcher', '/admin/advanced/agent-templates'],
   ] as const
   for (const [pathname, home] of destinations) {
     const item = ADMIN_NAV.flatMap((group) => group.items).find((candidate) => candidate.path === home)

@@ -82,6 +82,11 @@
       "title": "MCP और जुड़े टूल",
       "summary": "Nessie को MCP सर्वर से जोड़ें और बाहरी एजेंट को पेयर करें ताकि वह आपकी ओर से Nessie में काम कर सके।"
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 जोड़ें",
+      "summary": "अपने एजेंटों को आपकी ओर से Outlook, Teams, OneDrive, SharePoint और Excel के साथ काम करने दें, और चुनें कि वे क्या कर सकते हैं।"
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

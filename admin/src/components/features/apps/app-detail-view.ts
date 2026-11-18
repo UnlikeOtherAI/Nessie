@@ -85,6 +85,9 @@ export const appDetailTabs = (
   const tabs: AppDetailTabModel[] = [
     { count: null, id: 'about', label: APP_DETAIL_TAB_LABELS.about },
   ]
+  // A built-in app connects, lists its accounts and is managed on its
+  // Integrations page, which the hero opens; this page only says what it does.
+  if (app.integrationPath) return tabs
   if (!managedDeepCrm && app.availableForNewConnections !== false) {
     tabs.push({ count: null, id: 'connect', label: APP_DETAIL_TAB_LABELS.connect })
   }

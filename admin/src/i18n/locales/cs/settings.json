@@ -918,7 +918,8 @@
     "openingTeam": "Otevírá se tým {{team}}…",
     "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
     "continueWithout": "Pokračovat bez týmu {{team}}",
-    "cancelConnecting": "Zrušit"
+    "cancelConnecting": "Zrušit",
+    "superUserTemplates": "Jako superuživatel platformy mu také dovolujete ukládat pracovní verze šablon agentů Nessie. Publikovat je můžete jen vy, v administraci."
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",

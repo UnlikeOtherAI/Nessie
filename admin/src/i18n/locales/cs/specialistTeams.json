@@ -178,5 +178,9 @@
   "openAdded": "Otevřít",
   "templateAddFailed": "Podřízeného agenta se nepodařilo přidat. Zkuste to znovu.",
   "templatesUnavailable": "Připravené podřízené agenty se nepodařilo načíst.",
-  "level": "Úroveň: {{level}}"
+  "level": "Úroveň: {{level}}",
+  "readyMadeComesWith": "Má {{count}} vlastních podřízených agentů.",
+  "readyMadeComesWith_one": "Má {{count}} vlastního podřízeného agenta.",
+  "readyMadeComesWith_few": "Má {{count}} vlastní podřízené agenty.",
+  "readyMadeComesWith_other": "Má {{count}} vlastních podřízených agentů."
 }

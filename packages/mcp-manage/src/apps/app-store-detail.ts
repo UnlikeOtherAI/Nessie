@@ -16,6 +16,9 @@ import {
   type AppAccessRegistryRow,
 } from './app-agent-access.js'
 import { deriveConnectionStatus, presentAppConnection } from './app-connections.js'
+import {
+  builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
+} from './app-builtin-integration.js'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
@@ -138,13 +141,15 @@ export const getStoreApp = async (
   const instances = visibleInstances.filter(
     (instance) => instance.catalogEntryId === row.id,
   )
-  const [projections, unreachable, locks, standing, classifications, superuser] = await Promise.all([
+  const builtinApps = row.distribution === 'builtin' ? await loadBuiltinApps(prisma, { id: row.id }) : []
+  const [projections, unreachable, locks, standing, classifications, superuser, builtinStatuses] = await Promise.all([
     loadProjections(prisma, organizationId, instances.map((i) => i.id)),
     loadUnreachableAppIds(prisma, [row.id]),
     loadCatalogLocks(prisma, organizationId, [row]),
     loadCatalogLockStanding(prisma, actorContext),
     loadAppClassifications(prisma, [row.id]),
     isSuperAdminUser(prisma, actorContext),
+    loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps),
   ])
   const appName = row.displayName ?? row.label
   // A product-managed entry refuses every generic lifecycle control, the lock
@@ -169,10 +174,13 @@ export const getStoreApp = async (
     locks: locks.get(row.id) ?? [],
     lockScopes: managed ? [] : catalogLockScopes(standing, row),
     setupSurface: boardSourceSetupSurface(row.name ?? '', row.displayName ?? row.label),
-    connectionStatuses: instances.map((instance) =>
-      deriveConnectionStatus(instance.lifecycleState),
-    ),
+    connectionStatuses: [
+      ...instances.map((instance) => deriveConnectionStatus(instance.lifecycleState)),
+      ...builtinStatuses.get(row.id) ?? [],
+    ],
     serverUnreachable: unreachable.has(row.id),
+    integrationPath: builtinIntegrationPaths(builtinApps).get(row.id) ?? null,
+    operatorNotEnabled: builtinAppsNotEnabled(builtinApps).has(row.id),
     capabilities: presentAppCapabilities(projections),
     connections: await Promise.all(instances.map(async (instance) => {
       const canManage = canManageAppConnectionScope(

@@ -1,0 +1,45 @@
+{
+  "catalogId": "068b9679-d6f4-4de7-bf0b-87edcce0402d",
+  "slug": "gong",
+  "kind": "connector",
+  "name": "nessie-gong",
+  "metadata": {
+    "name": "gong",
+    "displayName": "Gong",
+    "description": "Search and read Gong calls, deals and conversation data within the granted scopes.",
+    "vendor": "Gong",
+    "websiteUrl": "https://www.gong.io",
+    "repositoryUrl": null,
+    "documentationUrl": "https://help.gong.io/docs/create-an-integration-to-connect-to-the-mcp-server",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.gong.io/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "A Gong tech admin must register the integration first; then sign in with a paid Gong seat.",
+        "scopes": [
+          "mcp:read",
+          "mcp:write"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "A Gong tech admin must register the integration first; then sign in with a paid Gong seat.",
+    "aliases": [
+      "gong",
+      "call recordings",
+      "revenue intelligence"
+    ]
+  }
+}

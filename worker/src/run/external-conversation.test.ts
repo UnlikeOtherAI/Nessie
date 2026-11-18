@@ -269,7 +269,9 @@ const optionsFor = (
 const assertDeepSignalTransport = (transport: McpTransportConfig): void => {
   assert.notEqual(transport.transport, 'stdio')
   assert.notEqual(transport.transport, 'first_party')
-  if (transport.transport === 'stdio' || transport.transport === 'first_party') return
+  assert.notEqual(transport.transport, 'builtin')
+  if (transport.transport === 'stdio' || transport.transport === 'first_party'
+    || transport.transport === 'builtin') return
   assert.equal(transport.headers?.Authorization, `Bearer ${APP_KEY}`)
   assert.equal(transport.headers?.['X-Nessie-Context'], `context:${RUN}:chat`)
   assert.equal(transport.headers?.['X-UOA-Delegation'], 'delegation')

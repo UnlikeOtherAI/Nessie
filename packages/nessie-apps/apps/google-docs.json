@@ -1,0 +1,35 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000111",
+  "slug": "google-docs",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-docs",
+    "displayName": "Google Docs",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "docs.read",
+      "docs.write"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read your Google Docs, create new ones and add to them. Nessie asks before each change.",
+    "longDescription": "Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the agents you talk to can read a document you link to. With writing on, they create documents in your Drive and add text to the end of one, and Nessie shows you the exact text and asks before each change.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://docs.google.com",
+    "primaryCategory": "files_documents",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "documents",
+      "writing",
+      "proposals"
+    ],
+    "aliases": [
+      "google docs",
+      "docs",
+      "gdocs",
+      "google document",
+      "google workspace"
+    ]
+  }
+}

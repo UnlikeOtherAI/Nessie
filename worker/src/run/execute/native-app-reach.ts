@@ -1,6 +1,9 @@
 import { BUILTIN_TOOL_DEFINITIONS, type ToolCatalog } from '@nessie/runtime'
-import { getGoogleCapability, type AuthorizedActionContext } from '@nessie/schemas'
-import { CommsCredentialCoordinatorError, listReachableMailboxes, selectUserGoogleConnection } from '@nessie/team-admin'
+import { type AuthorizedActionContext } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
+import {
+  CommsCredentialCoordinatorError, listReachableMailboxes, selectUserGoogleConnection, selectUserMicrosoftConnection,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
@@ -24,6 +27,19 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       } catch (error) {
         if (!(error instanceof CommsCredentialCoordinatorError)) throw error
         // Several entitled accounts still mean some access; dispatch asks which one.
+        if (error.code === 'AMBIGUOUS_ACCOUNT') return true
+        if (error.code === 'CONNECTION_NOT_FOUND') break
+      }
+    }
+    const microsoftCapabilities = new Set(
+      tools.flatMap(tool => tool.microsoftCapability ? [tool.microsoftCapability] : []),
+    )
+    for (const capabilityId of microsoftCapabilities) {
+      try {
+        await selectUserMicrosoftConnection(prisma, { organizationId, teamId, userId, capabilityId })
+        return true
+      } catch (error) {
+        if (!(error instanceof CommsCredentialCoordinatorError)) throw error
         if (error.code === 'AMBIGUOUS_ACCOUNT') return true
         if (error.code === 'CONNECTION_NOT_FOUND') break
       }

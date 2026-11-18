@@ -1,0 +1,42 @@
+{
+  "catalogId": "13869605-daf2-4d35-8271-fa4459cb90c7",
+  "slug": "asana",
+  "kind": "connector",
+  "name": "nessie-asana",
+  "metadata": {
+    "name": "asana",
+    "displayName": "Asana",
+    "description": "Read and update Asana tasks, projects, portfolios and goals.",
+    "vendor": "Asana",
+    "websiteUrl": "https://asana.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.asana.com/docs/integrating-with-asanas-mcp-server",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.asana.com/v2/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Asana account. This needs an Asana MCP app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Asana account. This needs an Asana MCP app registered by the Nessie operator.",
+    "aliases": [
+      "asana",
+      "tasks",
+      "projects"
+    ]
+  }
+}

@@ -45,6 +45,7 @@ import { InstallationPage } from './installation'
 import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
 import { McpPage } from './mcp'
+import { Microsoft365GuidePage } from './microsoft-365-guide'
 import { PeopleGuidePage } from './people-guide'
 import { PrivacyPage } from './privacy'
 import { ProjectManagementPage } from './project-management'
@@ -414,6 +415,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['mcp'],
     path: '/docs/mcp',
+  },
+  {
+    Component: Microsoft365GuidePage,
+    copy: pageMetaCopy('microsoft365Guide'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['microsoft365Guide'],
+    path: '/docs/microsoft-365',
   },
   {
     Component: ExecutorsPage,

@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import {
-  capabilityIsGranted, DEFAULT_GOOGLE_CAPABILITIES, DEFAULT_MICROSOFT_CAPABILITIES, microsoftCapabilityIsGranted,
+  DEFAULT_GOOGLE_CAPABILITIES, DEFAULT_MICROSOFT_CAPABILITIES,
   type CommsConnectionSummary, type GoogleCapabilityId, type MicrosoftCapabilityId,
 } from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
 import { CalendarVisibilityChoice } from '../../components/features/calendar-sharing/CalendarVisibilityChoice'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'

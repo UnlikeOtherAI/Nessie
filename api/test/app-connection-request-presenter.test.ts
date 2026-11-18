@@ -234,3 +234,19 @@ test('a card candidate carries the live trust state the Apps page shows', async 
   assert.equal(gone?.candidates[0]?.trust, 'notReviewed')
   assert.equal(gone?.candidates[0]?.authMethod, 'oauth2')
 })
+
+test('a built-in candidate carries the Integrations page its Connect opens', async () => {
+  const builtinRow = { ...catalogRow(appId, 'oauth2', 'nessie'), distribution: 'builtin',
+    defaultTransportConfig: { transport: 'builtin', integration: 'google-workspace' } }
+  const reads: unknown[] = []
+  const prisma = { ...makePrisma() as unknown as Record<string, unknown>, mcpCatalogEntry: {
+    findMany: async (args: unknown) => { reads.push(args); return [builtinRow] },
+  } } as unknown as PrismaClient
+  const card = await getAppConnectionRequestPresenter(prisma, actorContextFor(userId), requestId)
+  assert.equal(card?.candidates[0]?.integrationPath, '/admin/apps/integrations/google-workspace')
+  assert.equal(card?.candidates[0]?.trust, 'made')
+  assert.equal(card?.action, 'begin')
+  // A connector candidate names no page, and the card keeps starting its sign-in.
+  const connector = await getAppConnectionRequestPresenter(makePrisma(), actorContextFor(userId), requestId)
+  assert.equal(connector?.candidates[0] && 'integrationPath' in connector.candidates[0], false)
+})

@@ -33,6 +33,34 @@ export const useReconnectAppConnection = () => {
   })
 }
 
+/**
+ * A person's own sign-in client for their pending connection: sealed by the
+ * server with its connection fields, then the sign-in starts with it. The
+ * answer is a connect outcome; the secret is dropped with the request.
+ */
+export const useSaveOwnAppClient = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    // The secret never stays in the mutation cache.
+    gcTime: 0,
+    mutationFn: (input: {
+      connectionId: string
+      clientId: string
+      clientSecret: string
+      connectionFields?: Record<string, string>
+    }) => apiClient.post<unknown>(`/api/app-connections/${encodeURIComponent(input.connectionId)}/client`, {
+      clientId: input.clientId,
+      clientSecret: input.clientSecret,
+      ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
+    }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
+    },
+  })
+}
+
 export type AppCapabilitiesRefreshResult = {
   connectionId: string
   status: 'connected' | 'connecting' | 'disabled' | 'error' | 'expired'

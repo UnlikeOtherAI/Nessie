@@ -8,7 +8,6 @@ import {
   type NessieRecruitAccessOffer,
 } from '@nessie/schemas'
 
-import type { NessieRecruit } from './types.js'
 
 /*
  * What a recruit's job needs beyond the tools its hire keeps
@@ -54,7 +53,7 @@ export const mayGrantRecruitAccess = (
  * needs an owner or admin.
  */
 export const recruitAccessOffers = (
-  recruit: NessieRecruit,
+  recruit: { access: readonly NessieRecruitAccess[] },
   actor: AuthorizedActionContext,
   canHire: boolean,
 ): NessieRecruitAccessOffer[] => recruit.access.map((access) => ({
