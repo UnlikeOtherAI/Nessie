@@ -300,7 +300,10 @@ const checkScreen = async (page, screen, width) => {
     await page.getByRole('menuitem', { name: screen.then }).click({ timeout: 60_000 })
   }
   for (const words of [...screen.words, ...width === 1280 ? screen.wideWords ?? [] : []]) await see(page, words)
-  if (screen.placeholder) await page.locator(`main input[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
+  if (screen.placeholder) {
+    // A phone draws some fields in a sheet, outside `main`.
+    await page.locator(`:is(input, textarea)[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
+  }
   // A field's value and a menu's choice are not text on the page.
   for (const [label, value] of screen.fields ?? []) {
     assert.equal(await page.getByLabel(label, { exact: true }).locator('visible=true').first().inputValue(), value,

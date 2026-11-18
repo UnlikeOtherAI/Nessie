@@ -46,6 +46,7 @@
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:e2e:dev": "node e2e/dev/run.mjs",
     "test:e2e:tables": "node e2e/tables/run.mjs",
+    "test:e2e:tables:real": "node e2e/tables/run-real.mjs",
     "test:e2e:session-catalog": "node e2e/session-catalog/run.mjs",
     "test:session-catalog": "node scripts/run-tests.mjs unit test/session-catalog.test.ts test/retained-import-transport.test.ts test/t3-catalog-pages.test.ts test/execution-issuer-transport.test.ts",
     "test:e2e:session-webmcp": "node e2e/session-webmcp/run.mjs",
