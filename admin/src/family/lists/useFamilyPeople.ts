@@ -19,7 +19,7 @@ export const useFamilyPeople = () => {
   return useMemo(() => {
     const users = assignees.data ?? []
     const ordered = [...users].sort((left, right) => Number(right.id === selfId) - Number(left.id === selfId))
-    const colours = personColours(ordered.map((user) => ({ userId: user.id })))
+    const colours = personColours(ordered.map((user) => ({ userId: user.id, colour: null })))
     const people: FamilyPerson[] = ordered.map((user) => ({
       colour: colours.get(user.id)!,
       name: userDisplayLabel(user.displayName),

@@ -5,11 +5,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { selectedTeamIdOf } from '@nessie/db'
 import { resolve } from 'node:path'
 
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   MeResponseSchema,
+  TeamInterfaceSchema,
   UpdateMyAvatarRequestSchema,
   UpdatePreferencesSchema,
+  type TeamInterface,
 } from '@nessie/schemas'
 
 import {
@@ -53,14 +55,15 @@ import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
-let cachedBrandIcon: Buffer | null = null
-
-const readBrandIcon = (): Buffer | null => {
-  if (cachedBrandIcon) return cachedBrandIcon
-  const iconPath = resolve(process.cwd(), 'admin/public/icon-1024.png')
-  if (!existsSync(iconPath)) return null
-  cachedBrandIcon = readFileSync(iconPath)
-  return cachedBrandIcon
+// Each interface's mark, for the hosted sign-in page's logo, which UOA loads
+// from this API's own domain (`signInLogoUrl`).
+const BRAND_ICONS: Record<TeamInterface, string> = {
+  work: 'admin/public/icon-1024.png',
+  family: 'admin/public/family/logo/icon-512.png',
+}
+const readBrandIcon = (brand: TeamInterface): Buffer | null => {
+  const iconPath = resolve(process.cwd(), BRAND_ICONS[brand])
+  return existsSync(iconPath) ? readFileSync(iconPath) : null
 }
 
 export const registerAuthCoreRoutes = (
@@ -92,7 +95,7 @@ export const registerAuthCoreRoutes = (
     }
     return reply
       .header('content-type', 'application/jwt')
-      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId))
+      .send(buildConfigJwt(loadUoaSettings(), query.theme, query.organizationId, query.interface ?? 'work'))
   })
 
   app.get('/.well-known/jwks.json', { config: { public: true } }, async (_request, reply) => {
@@ -103,8 +106,10 @@ export const registerAuthCoreRoutes = (
     return reply.send(buildPublicJwks(loadUoaSettings()))
   })
 
-  app.get('/icon.png', { config: { public: true } }, async (_request, reply) => {
-    const icon = readBrandIcon()
+  // Read once, when the routes are registered; nothing is kept between requests but these.
+  const brandIcons: Record<TeamInterface, Buffer | null> = { work: readBrandIcon('work'), family: readBrandIcon('family') }
+  const sendBrandIcon = (reply: FastifyReply, brand: TeamInterface) => {
+    const icon = brandIcons[brand]
     if (!icon) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Brand icon not found')
       return reply
@@ -113,6 +118,16 @@ export const registerAuthCoreRoutes = (
       .header('content-type', 'image/png')
       .header('cache-control', 'public, max-age=86400')
       .send(icon)
+  }
+  app.get('/icon.png', { config: { public: true } }, async (_request, reply) => sendBrandIcon(reply, 'work'))
+  // An interface's own mark for the hosted sign-in page: `/brand/family/icon.png`.
+  app.get('/brand/:interface/icon.png', { config: { public: true } }, async (request, reply) => {
+    const parsed = TeamInterfaceSchema.safeParse((request.params as { interface?: string }).interface)
+    if (!parsed.success) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Brand icon not found')
+      return reply
+    }
+    return sendBrandIcon(reply, parsed.data)
   })
 
   app.get(

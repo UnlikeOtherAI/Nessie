@@ -3,7 +3,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { ScopedSettingError, writeScopedSetting } from '@nessie/runtime'
-import { FORM_OF_ADDRESS_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  FIRST_RUN_SETTING_KEY, FORM_OF_ADDRESS_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, type AuthorizedActionContext,
+} from '@nessie/schemas'
 
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -34,6 +36,9 @@ const untouchable = () => {
 const cases = [
   { key: PERSON_COLOUR_SETTING_KEY, good: 'violet', bad: ['teal', '#ff00aa', 7] },
   { key: FORM_OF_ADDRESS_SETTING_KEY, good: 'Mrs Carter', bad: ['', ' Tom', 'Tom\nand more', 'x'.repeat(61), { name: 'Tom' }] },
+  // Where a person is in a first run (the family's Setup) is theirs alone too.
+  { key: FIRST_RUN_SETTING_KEY, good: { steps: { welcome: 'done' } },
+    bad: [{ steps: { welcome: 'skipped' } }, { steps: { Welcome: 'done' } }, 'welcome'] },
 ] as const
 
 for (const { key, good, bad } of cases) {

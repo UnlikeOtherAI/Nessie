@@ -896,6 +896,7 @@
     "microsoftNeedsCalendar": "{{account}} is connected for email only.",
     "allowCalendar": "Allow calendar",
     "microsoftReadOnly": "{{account}} lets agents read its calendar but not change it.",
-    "allowChanges": "Allow changes"
+    "allowChanges": "Allow changes",
+    "calendarRefused": "{{account}} no longer lets Nessie read its calendar."
   }
 }
