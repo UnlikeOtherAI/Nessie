@@ -205,7 +205,13 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
                       ) : null}
                       {/* A reader who may not hire is told why there is no button. */}
                       {recruit.hireAccessRequired ? <span>{t('shelf.accessRequired')}</span> : recruit.available
-                        ? <span>{recruit.canHire ? t('shelf.beforeHire') : t('shelf.cannotHire')}</span>
+                        ? (
+                          <span>
+                            {/* The app's sentence is the Sales Director's; a template written here gets the plain one. */}
+                            {!recruit.canHire ? t('shelf.cannotHire')
+                              : recruit.listing ? t('shelf.beforeHireGeneric') : t('shelf.beforeHire')}
+                          </span>
+                        )
                         : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
                     </RecruitWords>
                   </Row>

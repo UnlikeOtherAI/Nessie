@@ -20,7 +20,8 @@
     "hiredWith": "Contratado con {{count}} subagentes.",
     "hiredWith_one": "Contratado con {{count}} subagente.",
     "hiredWith_other": "Contratado con {{count}} subagentes.",
-    "unavailable": "{{name}} aún no está disponible. Nessie tiene que publicar su método."
+    "unavailable": "{{name}} aún no está disponible. Nessie tiene que publicar su método.",
+    "beforeHireGeneric": "Tras contratarlo, es el agente de tu equipo. Tú eliges dónde trabaja y qué puede usar."
   },
   "recruit": {
     "salesDirector": {

@@ -605,7 +605,9 @@
     "teamsGet": {
       "shipped": "Les équipes obtiennent la version fournie avec Nessie.",
       "published": "Les équipes obtiennent la version {{number}}, publiée le {{date}}.",
-      "none": "Ce modèle n’est pas encore proposé aux équipes."
+      "noneStoreWork": "La publication le met dans la boutique d’agents pour les équipes de travail.",
+      "noneStoreFamily": "La publication le met dans la boutique d’agents pour les équipes familiales.",
+      "noneSubAgent": "La publication le met dans l’onglet Sous-agents de chaque agent."
     },
     "block": {
       "not_checked": "Ces modifications n’ont pas passé le contrôle de sécurité.",
@@ -620,7 +622,7 @@
       "run": "Lancer le contrôle de sécurité",
       "again": "Contrôler à nouveau",
       "see": "Voir ce qu’il a trouvé",
-      "description": "Jev lit chaque texte du package et cherche tout ce qui demande à un agent d’ignorer ses règles, d’envoyer des données ailleurs, de demander des mots de passe, de cacher ce qu’il fait ou d’aller chercher des instructions ailleurs. Seul un contenu qui réussit le contrôle peut être publié.",
+      "description": "Jev, le relecteur IA de Nessie, lit chaque texte du package et cherche tout ce qui demande à un agent d’ignorer ses règles, d’envoyer des données ailleurs, de demander des mots de passe, de cacher ce qu’il fait ou d’aller chercher des instructions ailleurs. Seul un contenu qui réussit le contrôle peut être publié.",
       "state": {
         "shipped": "C’est la version fournie avec Nessie. Elle est contrôlée à nouveau quand vous la modifiez.",
         "none": "Cette copie de travail n’a pas été contrôlée.",
@@ -628,17 +630,16 @@
         "clean": "Le contrôle de sécurité est réussi.",
         "found": "Le contrôle de sécurité a trouvé un problème."
       },
-      "skillsTitle": "Compétences citées par ce modèle",
-      "skillsMissing": "Un agent ne peut pas être embauché tant que toutes les compétences qu’il cite ne sont pas publiées.",
-      "skillsReady": "Toutes les compétences qu’il cite sont publiées.",
-      "skillPublished": "Publiée",
+      "skillsTitle": "Compétences dont il a besoin",
+      "skillsMissing": "Une compétence est un guide publié sur lequel un agent s’appuie. Personne ne peut embaucher cet agent tant que toutes les compétences dont il a besoin ne sont pas publiées.",
       "skillNotPublished": "Non publiée",
-      "openSkill": "Ouvrir les compétences"
+      "openSkill": "Ouvrir les compétences",
+      "wholePackage": "Le package dans son ensemble"
     },
     "tabs": {
       "label": "Parties de ce modèle",
       "team": "Équipe",
-      "listing": "Texte de la boutique",
+      "listing": "Comment il est proposé",
       "check": "Contrôle de sécurité",
       "changes": "Modifications"
     },
@@ -655,9 +656,10 @@
       "toolsOrdinary": "Les outils habituels",
       "addAgent": "Ajouter un agent",
       "description": {
-        "store": "L’agent principal est celui qu’une équipe embauche. Tous les agents en dessous sont créés avec lui et reliés, sinon l’embauche ne crée rien.",
-        "sub_agent": "L’agent principal est le sous-agent qu’une personne ajoute à l’un de ses agents. Tous les agents en dessous sont créés avec lui et reliés, sinon rien n’est ajouté."
-      }
+        "store": "L’agent principal est celui qu’une équipe embauche. L’embaucher ajoute aussi tous les agents en dessous. Si l’un d’eux ne peut pas être ajouté, aucun ne l’est.",
+        "sub_agent": "L’agent principal est celui qu’une personne ajoute comme sous-agent. Tout ce qui est en dessous est ajouté avec lui, ou rien n’est ajouté."
+      },
+      "openHint": "Ouvrez un agent pour modifier son nom, son rôle, ses instructions, son niveau de modèle ou ses outils."
     },
     "listing": {
       "placement": "Où il est proposé",
@@ -676,7 +678,7 @@
         "supervised": "Membres supervisés"
       },
       "minimumAge": "Âge minimum visé",
-      "minimumAgeHelp": "Laissez vide s’il n’y en a pas.",
+      "minimumAgeHelp": "Laissez vide, sauf s’il est destiné aux enfants à partir d’un certain âge.",
       "ageInvalid": "Saisissez un nombre entier entre 1 et 120.",
       "setup": "Étapes pour commencer",
       "setupHelp": "Les étapes listées sur la page À propos de l’agent embauché, jusqu’à ce que chacune soit faite.",
@@ -695,11 +697,11 @@
     "agent": {
       "name": "Nom",
       "role": "Rôle",
-      "roleHelp": "Quelques mots affichés sous son nom.",
+      "roleHelp": "Quelques mots affichés sous son nom. L’agent suit ses instructions, pas ce texte.",
       "instructions": "Instructions",
-      "instructionsHelp": "À quoi sert l’agent et comment il travaille, rédigé comme si vous briefiez un collègue. Cela devient son AGENTS.md.",
+      "instructionsHelp": "À quoi sert l’agent et comment il travaille, rédigé comme si vous briefiez un collègue. Enregistré dans le package sous le nom AGENTS.md.",
       "personality": "Personnalité",
-      "personalityHelp": "Sa façon de parler aux gens. Facultatif. Cela devient son personality.md.",
+      "personalityHelp": "Sa façon de parler aux gens. Facultatif. Enregistré dans le package sous le nom personality.md.",
       "level": "Niveau de modèle",
       "levelHelp": "Un niveau précis n’est utilisé que si la personne qui l’ajoute peut choisir ce niveau. Sinon, c’est le niveau par défaut.",
       "levelDefault": "Le niveau par défaut",
@@ -712,7 +714,7 @@
       "pageSkills": "Compétences qui contiennent ses pages",
       "pageSkillsHelp": "Des slugs séparés par des virgules, pour une compétence qui sert d’index à d’autres compétences.",
       "handedBy": "Qui lui confie du travail",
-      "handedByHelp": "Chaque agent qui peut lui confier du travail lit le rôle décrit dans sa propre liste de sous-agents.",
+      "handedByHelp": "L’agent que vous choisissez lit ceci pour décider quand lui confier du travail.",
       "handedByAgent": "Agent",
       "chooseAgent": "Choisir un agent",
       "purpose": "Quand lui confier du travail, et ce qui revient",
@@ -761,14 +763,15 @@
     },
     "uploadDialog": {
       "title": "Importer un package",
-      "intro": "Choisissez un package d’agent. Il s’ouvre comme copie de travail de ce modèle et son contrôle de sécurité démarre. Les équipes n’obtiennent rien de nouveau avant la publication.",
+      "intro": "Si le package correspond à un modèle qui existe déjà ici, il remplace les modifications non publiées de ce modèle. Sinon, il devient un nouveau modèle. Dans les deux cas, son contrôle de sécurité démarre et les équipes n’obtiennent rien avant la publication.",
       "replaces": "Cela remplace la copie de travail de {{name}} et lance son contrôle de sécurité. Les équipes n’obtiennent rien de nouveau avant la publication.",
       "file": "Package",
       "fileHelp": "Un fichier .zip téléchargé d’ici, ou un .zip contenant les mêmes fichiers.",
       "fileRequired": "Choisissez un fichier de package.",
       "failed": "Impossible d’importer le package. Réessayez.",
       "uploading": "Import…",
-      "upload": "Importer"
+      "upload": "Importer",
+      "refusedTitle": "Ce package ne peut pas être utilisé :"
     },
     "newDialog": {
       "title": "Nouveau modèle",
@@ -781,7 +784,7 @@
       "changeTitle": "Comment une modification parvient aux équipes",
       "change": "Vous modifiez une copie de travail. Les équipes gardent la dernière version publiée jusqu’à la prochaine publication. Les agents déjà embauchés ne changent jamais : l’agent d’une équipe lui appartient.",
       "checkTitle": "Le contrôle de sécurité",
-      "check": "Avant toute publication, Jev lit chaque texte et cherche des instructions qui rendraient un agent dangereux. Un package importé est contrôlé dès son arrivée.",
+      "check": "Avant toute publication, Jev, le relecteur IA de Nessie, lit chaque texte et cherche des instructions qui rendraient un agent dangereux. Un package importé est contrôlé dès son arrivée.",
       "packageTitle": "Packages",
       "package": "Télécharger le package vous donne un .zip avec package.json et les instructions de chaque agent en Markdown. Modifiez-le où vous voulez, puis réimportez-le. Un programme connecté comme Claude ou Codex peut lire et enregistrer le même package.",
       "wordsTitle": "Ce que veulent dire les mots",
@@ -792,6 +795,10 @@
         "changes": "la copie de travail diffère de ce que les équipes obtiennent.",
         "notOffered": "il n’existe qu’ici et n’a jamais été publié."
       }
+    },
+    "placementShort": {
+      "store": "Boutique d’agents",
+      "sub_agent": "Sous-agents"
     }
   }
 }

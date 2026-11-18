@@ -605,7 +605,9 @@
     "teamsGet": {
       "shipped": "I team ricevono la versione inclusa in Nessie.",
       "published": "I team ricevono la versione {{number}}, pubblicata il {{date}}.",
-      "none": "Questo modello non è ancora offerto ai team."
+      "noneStoreWork": "Pubblicandolo, finisce nello store degli agenti per i team di lavoro.",
+      "noneStoreFamily": "Pubblicandolo, finisce nello store degli agenti per i Team Famiglia.",
+      "noneSubAgent": "Pubblicandolo, finisce nella scheda Sottoagenti di ogni agente."
     },
     "block": {
       "not_checked": "Queste modifiche non hanno ancora superato il controllo di sicurezza.",
@@ -620,7 +622,7 @@
       "run": "Avvia il controllo di sicurezza",
       "again": "Controlla di nuovo",
       "see": "Vedi cosa ha trovato",
-      "description": "Jev legge ogni testo del pacchetto e cerca tutto ciò che dice a un agente di ignorare le sue regole, inviare dati altrove, chiedere password, nascondere ciò che fa o prendere istruzioni da un’altra fonte. Si può pubblicare solo ciò che supera il controllo.",
+      "description": "Jev, il revisore IA di Nessie, legge ogni testo del pacchetto e cerca tutto ciò che dice a un agente di ignorare le sue regole, inviare dati altrove, chiedere password, nascondere ciò che fa o prendere istruzioni da un’altra fonte. Si può pubblicare solo ciò che supera il controllo.",
       "state": {
         "shipped": "Questa è la versione inclusa in Nessie. Viene controllata di nuovo quando la modifichi.",
         "none": "Questa copia di lavoro non è stata controllata.",
@@ -628,17 +630,16 @@
         "clean": "Il controllo di sicurezza è stato superato.",
         "found": "Il controllo di sicurezza ha trovato un problema."
       },
-      "skillsTitle": "Competenze citate da questo modello",
-      "skillsMissing": "Un agente non può essere assunto finché ogni competenza che cita non è pubblicata.",
-      "skillsReady": "Ogni competenza citata è pubblicata.",
-      "skillPublished": "Pubblicata",
+      "skillsTitle": "Competenze di cui ha bisogno",
+      "skillsMissing": "Una competenza è una guida pubblicata con cui lavora un agente. Nessuno può assumere questo agente finché ogni competenza di cui ha bisogno non è pubblicata.",
       "skillNotPublished": "Non pubblicata",
-      "openSkill": "Apri Competenze"
+      "openSkill": "Apri Competenze",
+      "wholePackage": "Il pacchetto nel suo insieme"
     },
     "tabs": {
       "label": "Parti di questo modello",
       "team": "Team",
-      "listing": "Testo dello store",
+      "listing": "Come viene proposto",
       "check": "Controllo di sicurezza",
       "changes": "Modifiche"
     },
@@ -655,9 +656,10 @@
       "toolsOrdinary": "Gli strumenti ordinari",
       "addAgent": "Aggiungi un agente",
       "description": {
-        "store": "L’agente principale è quello che un team assume. Ogni agente sotto di lui viene creato insieme a lui e collegato, altrimenti l’assunzione non crea nulla.",
-        "sub_agent": "L’agente principale è il sottoagente che una persona aggiunge a uno dei suoi agenti. Ogni agente sotto di lui viene creato insieme a lui e collegato, altrimenti non viene aggiunto nulla."
-      }
+        "store": "L’agente principale è quello che un team assume. Assumerlo aggiunge anche tutti gli agenti sotto di lui. Se uno non può essere aggiunto, non viene aggiunto nessuno.",
+        "sub_agent": "L’agente principale è quello che una persona aggiunge come sottoagente. Tutto ciò che sta sotto viene aggiunto con lui, oppure non viene aggiunto nulla."
+      },
+      "openHint": "Apri un agente per cambiarne il nome, il ruolo, le istruzioni, il livello del modello o gli strumenti."
     },
     "listing": {
       "placement": "Dove viene offerto",
@@ -676,7 +678,7 @@
         "supervised": "Membri supervisionati"
       },
       "minimumAge": "Età minima a cui è destinato",
-      "minimumAgeHelp": "Lascia vuoto se non ne indica una.",
+      "minimumAgeHelp": "Lascia vuoto, a meno che non sia pensato per bambini da una certa età.",
       "ageInvalid": "Usa un numero intero tra 1 e 120.",
       "setup": "Passaggi per iniziare",
       "setupHelp": "I passaggi elencati nella pagina Informazioni dell’agente assunto finché non sono tutti completati.",
@@ -695,11 +697,11 @@
     "agent": {
       "name": "Nome",
       "role": "Ruolo",
-      "roleHelp": "Poche parole mostrate sotto il nome.",
+      "roleHelp": "Poche parole mostrate sotto il nome. L’agente segue le sue istruzioni, non questo testo.",
       "instructions": "Istruzioni",
-      "instructionsHelp": "A cosa serve l’agente e come lavora, scritto come faresti con un collega. Diventa il suo AGENTS.md.",
+      "instructionsHelp": "A cosa serve l’agente e come lavora, scritto come faresti con un collega. Salvato nel pacchetto come AGENTS.md.",
       "personality": "Personalità",
-      "personalityHelp": "Come parla con le persone. Facoltativa. Diventa il suo personality.md.",
+      "personalityHelp": "Come parla con le persone. Facoltativa. Salvata nel pacchetto come personality.md.",
       "level": "Livello del modello",
       "levelHelp": "Un livello con nome viene usato solo se la persona che lo aggiunge può sceglierlo. Altrimenti si usa quello predefinito.",
       "levelDefault": "Il livello predefinito",
@@ -712,7 +714,7 @@
       "pageSkills": "Competenze che contengono le sue pagine",
       "pageSkillsHelp": "Slug separati da virgole, per una competenza che è un indice di altre competenze.",
       "handedBy": "Chi gli affida lavoro",
-      "handedByHelp": "Ogni agente che può affidargli lavoro legge lo scopo nel proprio elenco di sottoagenti.",
+      "handedByHelp": "L’agente che scegli lo legge per decidere quando affidargli lavoro.",
       "handedByAgent": "Agente",
       "chooseAgent": "Scegli un agente",
       "purpose": "Quando affidargli lavoro e cosa restituisce",
@@ -761,14 +763,15 @@
     },
     "uploadDialog": {
       "title": "Carica un pacchetto",
-      "intro": "Scegli un pacchetto di agente. Si apre come copia di lavoro di quel modello e parte il suo controllo di sicurezza. I team non ricevono nulla di nuovo finché non pubblichi.",
+      "intro": "Se il pacchetto è di un modello già presente qui, sostituisce le modifiche non pubblicate di quel modello. Altrimenti diventa un nuovo modello. In ogni caso parte il suo controllo di sicurezza e i team non ricevono nulla finché non pubblichi.",
       "replaces": "Questo sostituisce la copia di lavoro di {{name}} e avvia il suo controllo di sicurezza. I team non ricevono nulla di nuovo finché non pubblichi.",
       "file": "Pacchetto",
       "fileHelp": "Un .zip scaricato da qui, oppure uno con gli stessi file.",
       "fileRequired": "Scegli un file del pacchetto.",
       "failed": "Impossibile caricare il pacchetto. Riprova.",
       "uploading": "Caricamento…",
-      "upload": "Carica"
+      "upload": "Carica",
+      "refusedTitle": "Questo pacchetto non può essere usato:"
     },
     "newDialog": {
       "title": "Nuovo modello",
@@ -781,7 +784,7 @@
       "changeTitle": "Come una modifica arriva ai team",
       "change": "Modifichi una copia di lavoro. I team continuano a ricevere l’ultima versione finché non pubblichi. Gli agenti già assunti non cambiano mai: l’agente di un team è suo.",
       "checkTitle": "Il controllo di sicurezza",
-      "check": "Prima che qualcosa possa essere pubblicato, Jev legge ogni testo e cerca istruzioni che renderebbero un agente poco sicuro. Un pacchetto caricato viene controllato appena arriva.",
+      "check": "Prima che qualcosa possa essere pubblicato, Jev, il revisore IA di Nessie, legge ogni testo e cerca istruzioni che renderebbero un agente poco sicuro. Un pacchetto caricato viene controllato appena arriva.",
       "packageTitle": "Pacchetti",
       "package": "Scarica pacchetto ti dà un .zip con package.json e le istruzioni di ogni agente in Markdown. Modificalo dove vuoi, poi ricaricalo. Un programma collegato come Claude o Codex può leggere e salvare lo stesso pacchetto.",
       "wordsTitle": "Cosa significano le parole",
@@ -792,6 +795,10 @@
         "changes": "la copia di lavoro è diversa da ciò che i team ricevono.",
         "notOffered": "esiste solo qui e non è mai stato pubblicato."
       }
+    },
+    "placementShort": {
+      "store": "Store degli agenti",
+      "sub_agent": "Sottoagenti"
     }
   }
 }

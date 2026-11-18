@@ -605,7 +605,9 @@
     "teamsGet": {
       "shipped": "Los equipos reciben la versión incluida en Nessie.",
       "published": "Los equipos reciben la versión {{number}}, publicada el {{date}}.",
-      "none": "Todavía no se ofrece a los equipos."
+      "noneStoreWork": "Al publicarlo, aparece en la tienda de agentes para equipos de trabajo.",
+      "noneStoreFamily": "Al publicarlo, aparece en la tienda de agentes para equipos familiares.",
+      "noneSubAgent": "Al publicarlo, aparece en la pestaña Subagentes de cada agente."
     },
     "block": {
       "not_checked": "Estos cambios aún no han pasado la comprobación de seguridad.",
@@ -620,7 +622,7 @@
       "run": "Ejecutar la comprobación de seguridad",
       "again": "Comprobar de nuevo",
       "see": "Ver qué encontró",
-      "description": "Jev lee todos los textos del paquete y busca cualquier cosa que le diga a un agente que ignore sus reglas, envíe datos fuera, pida contraseñas, oculte lo que hace u obtenga instrucciones de otro sitio. Solo se puede publicar el contenido que la supera.",
+      "description": "Jev, el revisor de IA de Nessie, lee todos los textos del paquete y busca cualquier cosa que le diga a un agente que ignore sus reglas, envíe datos fuera, pida contraseñas, oculte lo que hace u obtenga instrucciones de otro sitio. Solo se puede publicar el contenido que la supera.",
       "state": {
         "shipped": "Esta es la versión incluida en Nessie. Se vuelve a comprobar cuando la cambias.",
         "none": "Esta copia de trabajo no se ha comprobado.",
@@ -628,17 +630,16 @@
         "clean": "La comprobación de seguridad se superó.",
         "found": "La comprobación de seguridad encontró un problema."
       },
-      "skillsTitle": "Habilidades que nombra esta plantilla",
-      "skillsMissing": "No se puede contratar un agente hasta que todas las habilidades que nombra estén publicadas.",
-      "skillsReady": "Todas las habilidades que nombra están publicadas.",
-      "skillPublished": "Publicada",
+      "skillsTitle": "Habilidades que necesita",
+      "skillsMissing": "Una habilidad es una guía publicada con la que trabaja un agente. Nadie puede contratar este agente hasta que todas las habilidades que necesita estén publicadas.",
       "skillNotPublished": "Sin publicar",
-      "openSkill": "Abrir Habilidades"
+      "openSkill": "Abrir Habilidades",
+      "wholePackage": "El paquete en conjunto"
     },
     "tabs": {
       "label": "Partes de esta plantilla",
       "team": "Equipo",
-      "listing": "Texto de la tienda",
+      "listing": "Cómo se ofrece",
       "check": "Comprobación de seguridad",
       "changes": "Cambios"
     },
@@ -655,9 +656,10 @@
       "toolsOrdinary": "Las herramientas habituales",
       "addAgent": "Añadir un agente",
       "description": {
-        "store": "El agente principal es el que contrata un equipo. Todos los agentes que están debajo se crean con él y se conectan, o la contratación no crea nada.",
-        "sub_agent": "El agente principal es el subagente que una persona añade a uno de sus agentes. Todos los agentes que están debajo se crean con él y se conectan, o no se añade nada."
-      }
+        "store": "El agente principal es el que contrata un equipo. Al contratarlo se añaden también todos los agentes que están debajo. Si no se puede añadir uno, no se añade ninguno.",
+        "sub_agent": "El agente principal es el que una persona añade como subagente. Todo lo que está debajo se añade con él, o no se añade nada."
+      },
+      "openHint": "Abre un agente para cambiar su nombre, trabajo, instrucciones, nivel de modelo o herramientas."
     },
     "listing": {
       "placement": "Dónde se ofrece",
@@ -676,7 +678,7 @@
         "supervised": "Miembros supervisados"
       },
       "minimumAge": "Edad mínima recomendada",
-      "minimumAgeHelp": "Déjalo vacío si no indica ninguna.",
+      "minimumAgeHelp": "Déjalo vacío salvo que esté pensado para niños a partir de cierta edad.",
       "ageInvalid": "Usa un número entero entre 1 y 120.",
       "setup": "Primeros pasos",
       "setupHelp": "Los pasos que aparecen en la página de información del agente contratado hasta que se completa cada uno.",
@@ -695,11 +697,11 @@
     "agent": {
       "name": "Nombre",
       "role": "Trabajo",
-      "roleHelp": "Unas palabras que se muestran bajo su nombre.",
+      "roleHelp": "Unas palabras que se muestran bajo su nombre. El agente sigue sus instrucciones, no este texto.",
       "instructions": "Instrucciones",
-      "instructionsHelp": "Para qué sirve el agente y cómo trabaja, escrito como se lo explicarías a un compañero. Pasa a ser su AGENTS.md.",
+      "instructionsHelp": "Para qué sirve el agente y cómo trabaja, escrito como se lo explicarías a un compañero. Se guarda en el paquete como AGENTS.md.",
       "personality": "Personalidad",
-      "personalityHelp": "Cómo habla con las personas. Opcional. Pasa a ser su personality.md.",
+      "personalityHelp": "Cómo habla con las personas. Opcional. Se guarda en el paquete como personality.md.",
       "level": "Nivel del modelo",
       "levelHelp": "Un nivel concreto solo se usa si la persona que lo añade puede elegir ese nivel. Si no, recibe el predeterminado.",
       "levelDefault": "El nivel predeterminado",
@@ -712,7 +714,7 @@
       "pageSkills": "Habilidades que contienen sus páginas",
       "pageSkillsHelp": "Identificadores separados por comas, para una habilidad que es un índice de otras habilidades.",
       "handedBy": "Quién le pasa trabajo",
-      "handedByHelp": "Cada agente que puede pasarle trabajo lee su función en su propia lista de subagentes.",
+      "handedByHelp": "El agente que elijas lo lee para decidir cuándo pasarle trabajo.",
       "handedByAgent": "Agente",
       "chooseAgent": "Elige un agente",
       "purpose": "Cuándo pasarle trabajo y qué devuelve",
@@ -761,14 +763,15 @@
     },
     "uploadDialog": {
       "title": "Subir un paquete",
-      "intro": "Elige un paquete de agente. Se abre como la copia de trabajo de esa plantilla y empieza su comprobación de seguridad. Los equipos no reciben nada nuevo hasta que publiques.",
+      "intro": "Si el paquete es de una plantilla que ya existe aquí, sustituye los cambios sin publicar de esa plantilla. Si no, se convierte en una plantilla nueva. En ambos casos empieza su comprobación de seguridad y los equipos no reciben nada hasta que publiques.",
       "replaces": "Esto reemplaza la copia de trabajo de {{name}} y empieza su comprobación de seguridad. Los equipos no reciben nada nuevo hasta que publiques.",
       "file": "Paquete",
       "fileHelp": "Un .zip descargado desde aquí, o uno con los mismos archivos.",
       "fileRequired": "Elige un archivo de paquete.",
       "failed": "No se pudo subir el paquete. Inténtalo de nuevo.",
       "uploading": "Subiendo…",
-      "upload": "Subir"
+      "upload": "Subir",
+      "refusedTitle": "No se puede usar este paquete:"
     },
     "newDialog": {
       "title": "Nueva plantilla",
@@ -781,7 +784,7 @@
       "changeTitle": "Cómo llega un cambio a los equipos",
       "change": "Editas una copia de trabajo. Los equipos siguen recibiendo la última versión publicada hasta que publiques. Los agentes ya contratados nunca cambian: el agente de un equipo es suyo.",
       "checkTitle": "La comprobación de seguridad",
-      "check": "Antes de publicar nada, Jev lee todos sus textos y busca instrucciones que harían inseguro a un agente. Un paquete subido se comprueba en cuanto llega.",
+      "check": "Antes de publicar nada, Jev, el revisor de IA de Nessie, lee todos sus textos y busca instrucciones que harían inseguro a un agente. Un paquete subido se comprueba en cuanto llega.",
       "packageTitle": "Paquetes",
       "package": "Descargar paquete te da un .zip con package.json y las instrucciones de cada agente en Markdown. Edítalo donde quieras y vuelve a subirlo. Un programa conectado, como Claude o Codex, puede leer y guardar el mismo paquete.",
       "wordsTitle": "Qué significan las palabras",
@@ -792,6 +795,10 @@
         "changes": "la copia de trabajo se diferencia de lo que reciben los equipos.",
         "notOffered": "solo existe aquí y nunca se ha publicado."
       }
+    },
+    "placementShort": {
+      "store": "Tienda de agentes",
+      "sub_agent": "Subagentes"
     }
   }
 }

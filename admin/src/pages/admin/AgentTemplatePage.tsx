@@ -129,7 +129,11 @@ export const AgentTemplatePage = () => {
     ? t('templates.teamsGet.published', {
       date: detail.publishedAt ? dates.date(detail.publishedAt) : '', number: detail.publishedNumber,
     })
-    : t(`templates.teamsGet.${detail.live === 'shipped' ? 'shipped' : 'none'}`)
+    : detail.live === 'shipped' ? t('templates.teamsGet.shipped')
+      // Nobody is offered it yet: say where publishing will put it.
+      : detail.draft.placement === 'sub_agent' ? t('templates.teamsGet.noneSubAgent')
+        : detail.draft.interface === 'family' ? t('templates.teamsGet.noneStoreFamily')
+          : t('templates.teamsGet.noneStoreWork')
   const mutationError = publish.error ?? check.error ?? withdraw.error ?? discard.error ?? download.error
 
   return shell(
@@ -162,8 +166,11 @@ export const AgentTemplatePage = () => {
         <Notice data-testid="template-next-step" role="alert" tone="danger">
           <span className="flex flex-wrap items-center justify-between gap-3">
             <span>{t(`templates.block.${block}`)}</span>
-            <button className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => selectTab('check')} type="button">{t('templates.check.see')}</button>
+            {/* Already there: the tab below is what it found. */}
+            {tab === 'check' ? null : (
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                onClick={() => selectTab('check')} type="button">{t('templates.check.see')}</button>
+            )}
           </span>
         </Notice>
       ) : null}
@@ -175,7 +182,9 @@ export const AgentTemplatePage = () => {
           { label: t('templates.tabs.team'), value: 'team' },
           { label: t('templates.tabs.listing'), value: 'listing' },
           { label: t('templates.tabs.check'), value: 'check' },
-          { ...(detail.hasUnpublishedChanges && changes.length > 0 ? { count: changes.length } : {}),
+          // A count of changes means something only against what teams already get.
+          { ...(detail.livePackage && detail.hasUnpublishedChanges && changes.length > 0
+            ? { count: changes.length } : {}),
             label: t('templates.tabs.changes'), value: 'changes' },
         ]}
         onChange={selectTab}

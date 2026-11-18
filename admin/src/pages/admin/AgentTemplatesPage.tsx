@@ -57,7 +57,7 @@ export const AgentTemplatesPage = () => {
       header: t('templates.columns.offered'),
       key: 'offered',
       render: (row) => [
-        t(`templates.placement.${row.placement}`),
+        t(`templates.placementShort.${row.placement}`),
         ...(row.interface === 'family' ? [t('templates.familyTeams')] : []),
       ].join(' · '),
       secondary: true,

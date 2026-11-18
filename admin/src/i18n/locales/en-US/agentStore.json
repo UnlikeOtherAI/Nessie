@@ -605,7 +605,9 @@
     "teamsGet": {
       "shipped": "Teams get the version that ships with Nessie.",
       "published": "Teams get version {{number}}, published on {{date}}.",
-      "none": "Teams are not offered this yet."
+      "noneStoreWork": "Publishing puts it in the Agent Store for work teams.",
+      "noneStoreFamily": "Publishing puts it in the Agent Store for family teams.",
+      "noneSubAgent": "Publishing puts it on every agent's Sub-agents tab."
     },
     "block": {
       "not_checked": "These changes have not had their safety check.",
@@ -620,7 +622,7 @@
       "run": "Run the safety check",
       "again": "Check again",
       "see": "See what it found",
-      "description": "Jev reads every text in the package and looks for anything that tells an agent to ignore its rules, send data away, ask for passwords, hide what it does or fetch instructions from elsewhere. Only content that passes can be published.",
+      "description": "Jev, Nessie's AI reviewer, reads every text in the package and looks for anything that tells an agent to ignore its rules, send data away, ask for passwords, hide what it does or fetch instructions from elsewhere. Only content that passes can be published.",
       "state": {
         "shipped": "This is the version that ships with Nessie. It is checked again when you change it.",
         "none": "This working copy has not been checked.",
@@ -628,17 +630,16 @@
         "clean": "The safety check passed.",
         "found": "The safety check found a problem."
       },
-      "skillsTitle": "Skills this template names",
-      "skillsMissing": "An agent cannot be hired until every skill it names is published.",
-      "skillsReady": "Every skill it names is published.",
-      "skillPublished": "Published",
+      "skillsTitle": "Skills it needs",
+      "skillsMissing": "A skill is a published guide an agent works from. Nobody can hire this until every skill it needs is published.",
       "skillNotPublished": "Not published",
-      "openSkill": "Open Skills"
+      "openSkill": "Open Skills",
+      "wholePackage": "The package as a whole"
     },
     "tabs": {
       "label": "Parts of this template",
       "team": "Team",
-      "listing": "Store text",
+      "listing": "How it is offered",
       "check": "Safety check",
       "changes": "Changes"
     },
@@ -655,9 +656,10 @@
       "toolsOrdinary": "The ordinary tools",
       "addAgent": "Add an agent",
       "description": {
-        "store": "The lead is the agent a team hires. Every agent below it is made with it and connected, or the hire makes nothing.",
-        "sub_agent": "The lead is the sub-agent a person adds to one of their agents. Every agent below it is made with it and connected, or nothing is added."
-      }
+        "store": "The lead is the agent a team hires. Hiring it adds every agent below it too. If one cannot be added, none are.",
+        "sub_agent": "The lead is the agent a person adds as a sub-agent. Everything below it is added with it, or nothing is."
+      },
+      "openHint": "Open an agent to change its name, job, instructions, model level or tools."
     },
     "listing": {
       "placement": "Where it is offered",
@@ -676,7 +678,7 @@
         "supervised": "Supervised members"
       },
       "minimumAge": "Youngest age it is meant for",
-      "minimumAgeHelp": "Leave empty when it names none.",
+      "minimumAgeHelp": "Leave empty unless it is meant for children from a certain age.",
       "ageInvalid": "Use a whole number between 1 and 120.",
       "setup": "Getting started steps",
       "setupHelp": "The steps listed on the hired agent's About page until each is done.",
@@ -695,11 +697,11 @@
     "agent": {
       "name": "Name",
       "role": "Job",
-      "roleHelp": "A few words shown under its name.",
+      "roleHelp": "A few words shown under its name. The agent follows its instructions, not this.",
       "instructions": "Instructions",
-      "instructionsHelp": "What the agent is for and how it does it, written as you would brief a colleague. This becomes its AGENTS.md.",
+      "instructionsHelp": "What the agent is for and how it does it, written as you would brief a colleague. Saved in the package as AGENTS.md.",
       "personality": "Personality",
-      "personalityHelp": "How it talks to people. Optional. This becomes its personality.md.",
+      "personalityHelp": "How it talks to people. Optional. Saved in the package as personality.md.",
       "level": "Model level",
       "levelHelp": "A named level is used only when the person adding it may choose that level. Otherwise it gets the default.",
       "levelDefault": "The default level",
@@ -712,7 +714,7 @@
       "pageSkills": "Skills that hold its pages",
       "pageSkillsHelp": "Slugs separated by commas, for a skill that is an index of other skills.",
       "handedBy": "Who hands it work",
-      "handedByHelp": "Each agent that may hand it work reads the purpose in its own list of sub-agents.",
+      "handedByHelp": "The agent you pick reads this to decide when to hand it work.",
       "handedByAgent": "Agent",
       "chooseAgent": "Choose an agent",
       "purpose": "When to hand it work, and what comes back",
@@ -761,14 +763,15 @@
     },
     "uploadDialog": {
       "title": "Upload a package",
-      "intro": "Choose an agent package. It opens as that template's working copy and its safety check starts. Teams get nothing new until you publish.",
+      "intro": "If the package is for a template that already exists here, it replaces that template's unpublished changes. Otherwise it becomes a new template. Either way, its safety check starts and teams get nothing until you publish.",
       "replaces": "This replaces the working copy of {{name}} and starts its safety check. Teams get nothing new until you publish.",
       "file": "Package",
       "fileHelp": "A .zip downloaded from here, or one with the same files.",
       "fileRequired": "Choose a package file.",
       "failed": "The package could not be uploaded. Try again.",
       "uploading": "Uploading…",
-      "upload": "Upload"
+      "upload": "Upload",
+      "refusedTitle": "This package cannot be used:"
     },
     "newDialog": {
       "title": "New template",
@@ -781,7 +784,7 @@
       "changeTitle": "How a change reaches teams",
       "change": "You edit a working copy. Teams keep getting the last version until you publish. Agents already hired never change: a team's agent is its own.",
       "checkTitle": "The safety check",
-      "check": "Before anything can be published, Jev reads every text in it and looks for instructions that would make an agent unsafe. An uploaded package is checked as soon as it arrives.",
+      "check": "Before anything can be published, Jev, Nessie's AI reviewer, reads every text in it and looks for instructions that would make an agent unsafe. An uploaded package is checked as soon as it arrives.",
       "packageTitle": "Packages",
       "package": "Download package gives you a .zip with package.json and each agent's instructions as Markdown. Edit it anywhere, then upload it back. A connected program such as Claude or Codex can read and save the same package.",
       "wordsTitle": "What the words mean",
@@ -792,6 +795,10 @@
         "changes": "the working copy differs from what teams get.",
         "notOffered": "it exists only here and has never been published."
       }
+    },
+    "placementShort": {
+      "store": "Agent Store",
+      "sub_agent": "Sub-agents"
     }
   }
 }

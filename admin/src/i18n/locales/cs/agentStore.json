@@ -636,7 +636,9 @@
     "teamsGet": {
       "shipped": "Týmy dostávají vestavěnou verzi, která je součástí Nessie.",
       "published": "Týmy dostávají verzi {{number}}, publikovanou {{date}}.",
-      "none": "Týmům se to zatím nenabízí."
+      "noneStoreWork": "Po publikování bude v obchodě s agenty pro pracovní týmy.",
+      "noneStoreFamily": "Po publikování bude v obchodě s agenty pro rodinné týmy.",
+      "noneSubAgent": "Po publikování bude na kartě Podřízení agenti každého agenta."
     },
     "block": {
       "not_checked": "Tyto změny ještě neprošly bezpečnostní kontrolou.",
@@ -651,7 +653,7 @@
       "run": "Spustit bezpečnostní kontrolu",
       "again": "Zkontrolovat znovu",
       "see": "Zobrazit nálezy",
-      "description": "Jev přečte každý text v balíčku a hledá cokoli, co agentovi říká, aby ignoroval svá pravidla, posílal data pryč, žádal hesla, skrýval, co dělá, nebo stahoval pokyny odjinud. Publikovat lze jen obsah, který kontrolou projde.",
+      "description": "Jev, AI kontrolor Nessie, přečte každý text v balíčku a hledá cokoli, co agentovi říká, aby ignoroval svá pravidla, posílal data pryč, žádal hesla, skrýval, co dělá, nebo stahoval pokyny odjinud. Publikovat lze jen obsah, který kontrolou projde.",
       "state": {
         "shipped": "Toto je vestavěná verze, která je součástí Nessie. Po úpravě se zkontroluje znovu.",
         "none": "Tato pracovní verze zatím nebyla zkontrolována.",
@@ -659,17 +661,16 @@
         "clean": "Bezpečnostní kontrola proběhla v pořádku.",
         "found": "Bezpečnostní kontrola našla problém."
       },
-      "skillsTitle": "Dovednosti, které tato šablona uvádí",
-      "skillsMissing": "Agenta nelze najmout, dokud není publikována každá dovednost, kterou uvádí.",
-      "skillsReady": "Každá dovednost, kterou uvádí, je publikována.",
-      "skillPublished": "Publikováno",
+      "skillsTitle": "Dovednosti, které potřebuje",
+      "skillsMissing": "Dovednost je publikovaný návod, podle kterého agent pracuje. Nikdo tohoto agenta nemůže najmout, dokud není publikována každá dovednost, kterou potřebuje.",
       "skillNotPublished": "Nepublikováno",
-      "openSkill": "Otevřít Dovednosti"
+      "openSkill": "Otevřít Dovednosti",
+      "wholePackage": "Balíček jako celek"
     },
     "tabs": {
       "label": "Části této šablony",
       "team": "Tým",
-      "listing": "Text v obchodě",
+      "listing": "Jak se nabízí",
       "check": "Bezpečnostní kontrola",
       "changes": "Změny"
     },
@@ -687,9 +688,10 @@
       "toolsOrdinary": "Běžné nástroje",
       "addAgent": "Přidat agenta",
       "description": {
-        "store": "Hlavní agent je ten, kterého tým najímá. Každý agent pod ním vzniká spolu s ním a je s ním propojený, jinak se najmutím nevytvoří nic.",
-        "sub_agent": "Hlavní agent je podřízený agent, kterého si člověk přidá k některému ze svých agentů. Každý agent pod ním vzniká spolu s ním a je s ním propojený, jinak se nepřidá nic."
-      }
+        "store": "Hlavní agent je ten, kterého tým najímá. Najmutím se přidají i všichni agenti pod ním. Pokud nejde přidat některý z nich, nepřidá se nikdo.",
+        "sub_agent": "Hlavní agent je ten, kterého si člověk přidá jako podřízeného agenta. Všichni pod ním se přidají spolu s ním, nebo se nepřidá nic."
+      },
+      "openHint": "Otevřete agenta a změňte jeho název, roli, pokyny, úroveň modelu nebo nástroje."
     },
     "listing": {
       "placement": "Kde se nabízí",
@@ -708,7 +710,7 @@
         "supervised": "Členové pod dohledem"
       },
       "minimumAge": "Nejnižší věk, pro který je určen",
-      "minimumAgeHelp": "Nechte prázdné, pokud žádný neuvádí.",
+      "minimumAgeHelp": "Nechte prázdné, pokud není určena pro děti od určitého věku.",
       "ageInvalid": "Zadejte celé číslo od 1 do 120.",
       "setup": "Kroky pro začátek",
       "setupHelp": "Kroky uvedené na stránce O agentovi u najatého agenta, dokud nejsou hotové.",
@@ -727,11 +729,11 @@
     "agent": {
       "name": "Název",
       "role": "Role",
-      "roleHelp": "Pár slov zobrazených pod jeho názvem.",
+      "roleHelp": "Pár slov zobrazených pod jeho názvem. Agent se řídí svými pokyny, ne tímto textem.",
       "instructions": "Pokyny",
-      "instructionsHelp": "K čemu agent slouží a jak pracuje, napsané tak, jako byste zaváděli kolegu. Stane se z toho jeho AGENTS.md.",
+      "instructionsHelp": "K čemu agent slouží a jak pracuje, napsané tak, jako byste zaváděli kolegu. V balíčku se uloží jako AGENTS.md.",
       "personality": "Osobnost",
-      "personalityHelp": "Jak mluví s lidmi. Nepovinné. Stane se z toho jeho personality.md.",
+      "personalityHelp": "Jak mluví s lidmi. Nepovinné. V balíčku se uloží jako personality.md.",
       "level": "Úroveň modelu",
       "levelHelp": "Pojmenovaná úroveň se použije jen tehdy, když ji smí zvolit člověk, který agenta přidává. Jinak dostane výchozí.",
       "levelDefault": "Výchozí úroveň",
@@ -744,7 +746,7 @@
       "pageSkills": "Dovednosti, které obsahují jeho stránky",
       "pageSkillsHelp": "Slugy oddělené čárkami, pro dovednost, která je rejstříkem jiných dovedností.",
       "handedBy": "Kdo mu zadává práci",
-      "handedByHelp": "Každý agent, který mu smí zadávat práci, čte účel ve svém vlastním seznamu podřízených agentů.",
+      "handedByHelp": "Agent, kterého vyberete, to čte, aby poznal, kdy mu má předat práci.",
       "handedByAgent": "Agent",
       "chooseAgent": "Vyberte agenta",
       "purpose": "Kdy mu předat práci a co dostane zpět",
@@ -793,14 +795,15 @@
     },
     "uploadDialog": {
       "title": "Nahrát balíček",
-      "intro": "Vyberte balíček agenta. Otevře se jako pracovní verze dané šablony a spustí se její bezpečnostní kontrola. Týmy nedostanou nic nového, dokud nepublikujete.",
+      "intro": "Pokud je balíček určen pro šablonu, která tu už existuje, nahradí její nepublikované změny. Jinak z něj vznikne nová šablona. V obou případech se spustí její bezpečnostní kontrola a týmy nedostanou nic, dokud nepublikujete.",
       "replaces": "Tím se nahradí pracovní verze šablony {{name}} a spustí se její bezpečnostní kontrola. Týmy nedostanou nic nového, dokud nepublikujete.",
       "file": "Balíček",
       "fileHelp": "Soubor .zip stažený odtud, nebo jiný se stejnými soubory.",
       "fileRequired": "Vyberte soubor balíčku.",
       "failed": "Balíček se nepodařilo nahrát. Zkuste to znovu.",
       "uploading": "Nahrávání…",
-      "upload": "Nahrát"
+      "upload": "Nahrát",
+      "refusedTitle": "Tento balíček nelze použít:"
     },
     "newDialog": {
       "title": "Nová šablona",
@@ -813,7 +816,7 @@
       "changeTitle": "Jak se změna dostane k týmům",
       "change": "Upravujete pracovní verzi. Týmy dál dostávají poslední publikovanou verzi, dokud nepublikujete. Už najatí agenti se nikdy nemění: agent týmu je jeho vlastní.",
       "checkTitle": "Bezpečnostní kontrola",
-      "check": "Než lze cokoli publikovat, Jev přečte každý text a hledá pokyny, kvůli kterým by byl agent nebezpečný. Nahraný balíček se zkontroluje hned po příchodu.",
+      "check": "Než lze cokoli publikovat, Jev, AI kontrolor Nessie, přečte každý text a hledá pokyny, kvůli kterým by byl agent nebezpečný. Nahraný balíček se zkontroluje hned po příchodu.",
       "packageTitle": "Balíčky",
       "package": "Stáhnout balíček vám dá soubor .zip s package.json a pokyny každého agenta jako Markdown. Upravte ho kdekoli a nahrajte zpět. Připojený program, například Claude nebo Codex, umí stejný balíček přečíst i uložit.",
       "wordsTitle": "Co která slova znamenají",
@@ -824,6 +827,10 @@
         "changes": "pracovní verze se liší od toho, co týmy dostávají.",
         "notOffered": "existuje jen tady a nikdy nebyla publikována."
       }
+    },
+    "placementShort": {
+      "store": "Obchod s agenty",
+      "sub_agent": "Podřízení agenti"
     }
   }
 }

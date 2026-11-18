@@ -202,7 +202,11 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
         </ul>
       ) : null}
       {save.isError ? <TemplateProblems error={save.error} fallback={t('templates.saveFailed')} /> : null}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* The form is long: Save stays in view wherever the person is in it. */}
+      <div className={[
+        'sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)]',
+        'bg-[color:var(--main)] py-3',
+      ].join(' ')}>
         <button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
           {save.isPending ? t('templates.saving') : existing ? t('templates.save') : t('templates.agent.add')}
         </button>
