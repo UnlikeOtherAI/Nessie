@@ -50,6 +50,14 @@ import '../../src/providers/notifications.css'
  *                          values repeat, Can't be empty while cells are blank
  *   then=<label>           after open=, press this menu item (Edit column…)
  *   (view=7c…03 opens the saved summary "By town")
+ *   draft=count|rows|deep|cannot|unavailable|error
+ *                          what Ask a question meets (./mock-query.ts): a count
+ *                          answered in the panel, rows shown in the grid, a
+ *                          filter too deep to draw, the model's reason, no
+ *                          answer, or a failed request
+ *   live=agent             Scout writes to Venues every four seconds
+ *   preview=converts|empties
+ *                          what a column's type change would empty, before saving
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
  *                          screen is drawn (a dialog: "New table", "Table settings"…)
@@ -72,6 +80,11 @@ const switches: TablesFixtureSwitches = {
     rows: pick('rows', ['ok', 'error'] as const, 'ok'),
     write: pick('write', ['ok', 'conflict', 'duplicate', 'invalid'] as const, 'ok'),
     column: pick('column', ['ok', 'convert', 'repeats', 'blanks'] as const, 'ok'),
+  },
+  query: {
+    draft: pick('draft', ['count', 'rows', 'deep', 'cannot', 'unavailable', 'error'] as const, 'count'),
+    live: pick('live', ['off', 'agent'] as const, 'off'),
+    preview: pick('preview', ['converts', 'empties'] as const, 'converts'),
   },
 }
 const fixture = installTablesApi(switches)
