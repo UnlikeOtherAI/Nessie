@@ -116,7 +116,7 @@ const member = async (scope, displayName) => {
     assert.equal(response.ok, true, `${displayName} signs in: ${response.status}`)
     const session = (await response.json()).data
     const switched = await call('/api/auth/switch-context', { method: 'POST', token: session.token,
-      body: { organizationId: scope.organizationId, teamId: scope.teamId } })
+      body: { organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId } })
     return { id: user.id, token: switched.token }
   } finally {
     await prisma.$disconnect()
@@ -141,7 +141,7 @@ try {
   await cleanup(organizationId)
   const channels = await asParent('/api/channels')
   const projectIds = [...new Set(channels.flatMap((channel) => (channel.projectId ? [channel.projectId] : [])))]
-  const scope = { organizationId, teamId: family.teamId, projectIds }
+  const scope = { organizationId, projectId: family.me.context.projectId, teamId: family.teamId, projectIds }
 
   const open = async ({ width, token = family.token, language = 'en-GB', answers = null }) => {
     const context = await browser.newContext({
@@ -182,8 +182,12 @@ try {
     const step = page.locator('.fsetup-step').first()
     if (await step.count()) await step.screenshot({ path: resolve(evidence, `${name}-whole.png`) })
   }
-  const noSideScroll = async (page) =>
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll')
+  // The family frame clips rather than scrolls, so the step's own box and heading must fit too.
+  const noSideScroll = async (page) => assert.equal(await page.evaluate(() => {
+    const fits = (element) => !element || element.getBoundingClientRect().right <= innerWidth + 0.5
+    return document.documentElement.scrollWidth <= innerWidth && fits(document.querySelector('.fsetup-step'))
+      && fits(document.querySelector('h1'))
+  }), true, 'no sideways scroll, and the step and its heading fit the screen')
   const atStep = async (page, step) => {
     await page.waitForURL(new RegExp(`/family/setup/${step}$`))
     await page.locator(`[data-setup-step="${step}"]`).waitFor()
