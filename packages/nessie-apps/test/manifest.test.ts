@@ -55,15 +55,14 @@ test('the loader refuses a file named for another slug and two entries sharing a
 })
 
 test('a Google Workspace built-in names its Google permissions, and no other built-in does', () => {
-  const drive = fileOf('google-drive') as { listing: Record<string, unknown> }
-  assert.equal(NessieAppEntrySchema.safeParse(drive).success, true)
-  assert.equal(NessieAppEntrySchema.safeParse({ ...drive, listing: { ...drive.listing, googleCapabilities: undefined } })
-    .success, false)
-  assert.equal(NessieAppEntrySchema.safeParse({ ...drive, listing: { ...drive.listing, googleCapabilities: ['drive.all'] } })
-    .success, false)
-  const slack = fileOf('slack') as { listing: Record<string, unknown> }
-  assert.equal(NessieAppEntrySchema.safeParse({ ...slack, listing: { ...slack.listing, googleCapabilities: ['drive.read'] } })
-    .success, false)
+  const withCapabilities = (slug: string, googleCapabilities: unknown): boolean => {
+    const file = fileOf(slug) as { listing: Record<string, unknown> }
+    return NessieAppEntrySchema.safeParse({ ...file, listing: { ...file.listing, googleCapabilities } }).success
+  }
+  assert.equal(NessieAppEntrySchema.safeParse(fileOf('google-drive')).success, true)
+  assert.equal(withCapabilities('google-drive', undefined), false)
+  assert.equal(withCapabilities('google-drive', ['drive.all']), false)
+  assert.equal(withCapabilities('slack', ['drive.read']), false)
 })
 
 test('only DeepCRM carries a remote of its own among the products', () => {
