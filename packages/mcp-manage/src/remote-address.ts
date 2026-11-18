@@ -1,9 +1,5 @@
-import {
-  fillAddressTemplate,
-  type ConnectionFieldValues,
-  type McpRemoteAddressConfig,
-  type McpTransportConfig,
-} from '@nessie/schemas'
+import { fillAddressTemplate, type ConnectionFieldValues, type McpTransportConfig } from '@nessie/schemas'
+import type { McpRemoteAddressConfig } from '@nessie/schemas/remote-address'
 
 import {
   admitConnectionFields,

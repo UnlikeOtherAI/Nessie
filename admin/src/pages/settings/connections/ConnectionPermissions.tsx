@@ -2,7 +2,7 @@ import {
   GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
   MicrosoftCapabilityIdSchema,
-  SELF_GRANTABLE_MICROSOFT_CAPABILITIES,
+  selfGrantableMicrosoftCapabilities,
   type CommsCapabilityId,
 } from '@nessie/schemas'
 import { useState } from 'react'
@@ -39,7 +39,7 @@ const CapabilityIcon = ({ id, provider }: { id: CommsCapabilityId; provider: str
  * administrator-only permission would stop the whole sign-in.
  */
 const grantAllIds = (provider: CommsConnectionSummary['provider']): CommsCapabilityId[] =>
-  provider === 'microsoft' ? [...SELF_GRANTABLE_MICROSOFT_CAPABILITIES] : GOOGLE_CAPABILITIES.map(({ id }) => id)
+  provider === 'microsoft' ? selfGrantableMicrosoftCapabilities() : GOOGLE_CAPABILITIES.map(({ id }) => id)
 
 /**
  * The rows of a Google or Microsoft account's Permissions section, whose heading the account

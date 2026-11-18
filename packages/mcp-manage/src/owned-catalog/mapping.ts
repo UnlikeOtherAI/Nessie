@@ -1,5 +1,6 @@
 import type { McpAppCategory, McpCatalogEntry, Prisma } from '@prisma/client'
-import { AppCategorySchema, type OwnedCatalogEntry, type OwnedCatalogRemote } from '@nessie/schemas'
+import { AppCategorySchema } from '@nessie/schemas'
+import { type OwnedCatalogEntry, type OwnedCatalogRemote } from '@nessie/schemas/owned-catalog-wire'
 
 import { catalogSha256, canonicalCatalogJson } from './material.js'
 

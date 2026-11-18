@@ -1,13 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import {
-  fillAddressTemplate,
-  McpRemoteAddressConfigSchema,
-  parseConnectionFieldValues,
-  remoteAddressTemplateIssue,
-  type ConnectionField,
-} from '../index.js'
+import { fillAddressTemplate, parseConnectionFieldValues, type ConnectionField } from '../index.js'
+import { McpRemoteAddressConfigSchema, remoteAddressTemplateIssue } from '../remote-address.js'
 
 /**
  * The six services whose MCP server lives at each customer's own address, as

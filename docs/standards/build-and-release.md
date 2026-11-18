@@ -118,6 +118,11 @@ the first render, so the entry carries only what every screen needs:
   lazy boundary as Finance. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
+  A message loads the provider permission card (with its product marks and
+  both permission catalogs) only when it carries a card, and Connect a mailbox
+  loads Google's sign-in and permission picker only when Gmail is chosen.
+  Server-only `@nessie/schemas` modules, such as the owned catalogue wire and
+  remote addresses, are subpath exports outside the index the entry reads.
   Production-size checks must enable `VITE_SENTRY_DSN`
   and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`
