@@ -362,7 +362,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-templates',
         label: 'Agent templates',
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
-        leading: { icon: 'agents' },
+        leading: { icon: 'agentStore' },
       },
       {
         // Public Agent Store submissions waiting for a decision.

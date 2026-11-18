@@ -76,6 +76,7 @@ const withFamily = (label: string, run: (prisma: PrismaClient, seed: PublisherSe
       clientRecords: async () => ({ canConnect: false, connected: false }),
       files: deps.files,
       knowledge: deps.knowledge,
+      models: { config: { apiKey: '', baseUrl: '', modelName: 'deepseek-v4-flash', provider: 'deepseek' } },
       research: async () => ({ available: false, done: false }),
     }))
   } finally {

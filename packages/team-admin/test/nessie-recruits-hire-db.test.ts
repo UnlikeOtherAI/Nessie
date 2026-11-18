@@ -107,6 +107,7 @@ const withRecruitDeps = async (
       clientRecords: async () => state.records ?? { canConnect: false, connected: false },
       files: deps.files,
       knowledge: deps.knowledge,
+      models: { config: { apiKey: '', baseUrl: '', modelName: 'deepseek-v4-flash', provider: 'deepseek' } },
       research: async () => state.research ?? { available: false, done: false },
     })
   } finally {

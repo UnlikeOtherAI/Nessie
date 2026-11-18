@@ -136,7 +136,7 @@ export const AgentTemplatePage = () => {
     <div className="grid gap-5" data-testid="agent-template-page">
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
-          <Pill tone={state === 'changes' ? 'warning' : state === 'not_offered' ? 'neutral' : 'success'}
+          <Pill tone={state === 'changes' ? 'warning' : state === 'not_offered' ? 'muted' : 'success'}
             uppercase={false}>{t(`templates.state.${state}`)}</Pill>
           <span data-testid="template-teams-get">{teamsGet}</span>
         </div>
