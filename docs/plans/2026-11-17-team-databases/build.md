@@ -184,6 +184,59 @@ Branch `t3/team-tables-fix`, from the integration branch at `2db1d64100`.
   couldn't load these rows" with no failed request on the server; the next
   run, which waits for the rows first, did not show it. It is not explained.
 
+### What the polish tranche handed on
+
+Branch `t3/team-tables-polish`, from the integration branch at `13126d09e5`.
+Fourteen defects a first-time-user review of the fixture pictures found,
+each with a unit test where a decision lives in code and a screen or check
+in `test:e2e:tables`:
+
+- **Ask a question after Run.** The read-back and **Run** give way to what
+  ran: a rows result reads "**Showing the rows** where …" (`readBack(query,
+  context, 'shown')`), a count or a total keeps its answer line, and both
+  carry **Change it**; the answer adds **Show these rows**, which puts its
+  filter and search on the grid and on a phone closes the sheet. Editing the
+  question brings back the unasked state (`useAskPanel`).
+- **Save as a view** follows `offersSaveView`: on All rows while a filter,
+  sort or summary is on; on a saved view only once its filter, sort, summary
+  or columns changed. **Export these rows** still follows `hasRefinement`.
+- **Import into a table.** Captions **In your file**, **Goes into**, **First
+  values**, and the line "**4 columns have no match in Venues.** …"
+  (`unmatchedCount`). **New column** was already in every dropdown.
+- **Skipped rows say why** from the column's type (`skipped-reason.ts`): "Seats
+  takes whole numbers.", "That is longer than Seats allows." and the rest; the
+  generic sentence stays for a column whose type is unknown. See why and the
+  downloaded CSV name the column by its name, not its key.
+- **A table page that cannot load** is `TableOpenFailed`: heading, line,
+  **Try again**, **Back to Tables**, with the section's title in the bar.
+- **"That took too long"** says "Narrow the filter." only while a filter or a
+  search is on (`gridLoadReason`).
+- **Import, first step.** `KnowledgeDocumentPicker` takes an optional
+  `spaceLabel` (a Knowledge file), so the fields read **Documents space** and
+  **Spreadsheet, CSV or Excel file**.
+- **A full table** (`isTableFull`): Add row, the grid's add line and Import
+  rows are off.
+- **Number columns** carry the hash (`hash`, added to the shared icon
+  registry) in the header and the column dialog. The import's type is a
+  native select, which draws no icon.
+- **Row numbers** were one CSS colour all along: Windows ClearType coloured
+  the edges of the thin, light 12 px digits differently for one and two
+  digits. The number now has a layer of its own without a background, which
+  Chrome draws with greyscale smoothing; the pictures measure one colour.
+- **First-time screen**: the page bar holds neither Import nor New table
+  (`showsBarActions`); the body's two buttons are the way in.
+- **Export** with nothing narrowed or named offers only "The whole table
+  (4,340 rows)" and the format (`exportChoices`).
+- **Help rail** and [the interface](interface.md): whatever an agent
+  deletes is kept for 30 days and can be restored.
+- **Filter**: a condition with nothing to compare with ("is yes") ends at its
+  operator, with its × on that line (`hasValueEditor`); the operator's width
+  sits on a wrapper because the shared select always fills its container.
+
+The query journeys moved to `admin/e2e/tables/run-query.mjs` to keep
+`run.mjs` under 500 lines. The website's `filter` and `history` pictures were
+taken again from the fixture.
+
 ### What the last interface tranche left
 
 UI3b is merged: the import screens, the export dialog, the history drawer,
