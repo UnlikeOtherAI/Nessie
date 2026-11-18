@@ -884,7 +884,7 @@
     },
     "imported": {
       "skill": {
-        "added": "La habilidad «{{name}}» se añadió a la biblioteca de habilidades como borrador. Revísala y publícala antes de que la plantilla pueda contratarse.",
+        "added": "La habilidad «{{name}}» se añadió a la biblioteca de habilidades como borrador. Revísala y publícala allí para que los agentes puedan usarla.",
         "same": "La habilidad «{{name}}» ya está en la biblioteca de habilidades, sin cambios.",
         "kept": "La habilidad «{{name}}» ya está en la biblioteca de habilidades con otro contenido. Se conservó la copia de la biblioteca."
       },

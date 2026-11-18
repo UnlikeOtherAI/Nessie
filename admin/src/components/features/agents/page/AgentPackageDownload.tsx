@@ -43,10 +43,11 @@ const AgentPackageDialog = ({ agentId, name, onClose }: { agentId: string; name:
                       ? <Pill tone="muted" uppercase={false}>{t('package.lead')}</Pill> : null}
                   </span>
                   <span className="text-xs text-[color:var(--tx2)]">
+                    {/* A zero is left out, never printed. */}
                     {[
-                      t('package.documents', { count: agent.documents }),
-                      t('package.checklists', { count: agent.checklists }),
-                      t('package.schedules', { count: agent.schedules }),
+                      ...(agent.documents > 0 ? [t('package.documents', { count: agent.documents })] : []),
+                      ...(agent.checklists > 0 ? [t('package.checklists', { count: agent.checklists })] : []),
+                      ...(agent.schedules > 0 ? [t('package.schedules', { count: agent.schedules })] : []),
                       t(agent.picture ? 'package.picture' : 'package.noPicture'),
                     ].join(' · ')}
                   </span>

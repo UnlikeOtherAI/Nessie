@@ -884,7 +884,7 @@
     },
     "imported": {
       "skill": {
-        "added": "The skill “{{name}}” was added to the skill library as a draft. Check and publish it before the template can be hired.",
+        "added": "The skill “{{name}}” was added to the skill library as a draft. Check and publish it there so agents can use it.",
         "same": "The skill “{{name}}” is already in the skill library, unchanged.",
         "kept": "The skill “{{name}}” is already in the skill library with other content. The library's copy was kept."
       },
