@@ -27,6 +27,8 @@ import {
  *   (`mergeOwnedCatalogFields`), a vendor remote with connections keeps the
  *   address and sign-in those connections inherited; its listing still updates
  *   and the entry is reported frozen until a person moves the connections.
+ * - **The public catalogue's rows stay its own.** A row the feed owns is never
+ *   written; the projection in turn never adopts a manifest row.
  */
 
 const NIL_UUID = '00000000-0000-0000-0000-000000000000'
@@ -41,6 +43,12 @@ export type NessieAppSyncResult = {
   missing: string[]
   /** Connector entries whose new address or sign-in waits because connections use the old one. */
   frozen: string[]
+  /**
+   * Entries whose row the public catalogue already owns. The database keeps an
+   * owned row the feed's (`protect_owned_mcp_catalog_projection`), so the sync
+   * leaves it alone and says so; a manifest id is never one the feed can adopt.
+   */
+  heldByCatalogue: string[]
 }
 
 export type NessieAppSyncOptions = NessieAppSyncContext & {
@@ -65,12 +73,6 @@ const EXISTING_SELECT = {
   id: true, name: true, slug: true, nessieAppHash: true, nessieAppRetiredAt: true, ownedCatalogId: true,
   protocol: true, authMethod: true, authConfig: true, defaultTransportConfig: true,
 } as const
-
-/** A manifest row stops being the owned catalogue's: Nessie's entry is now what it lists. */
-const DETACH_OWNED_CATALOG: Prisma.McpCatalogEntryUpdateManyMutationInput = {
-  ownedCatalogId: null, ownedCatalogRevision: null, ownedCatalogSequence: null, ownedCatalogMaterialDigest: null,
-  ownedCatalogLifecycle: null, ownedCatalogEvidence: {}, nessieApproved: false, madeByNessie: false,
-}
 
 /**
  * A product's row was created by its own migration, which keyed its upsert on
@@ -124,7 +126,7 @@ const applyEntries = async (
   tx: Prisma.TransactionClient, manifest: NessieAppManifest, options: NessieAppSyncOptions,
 ): Promise<NessieAppSyncResult & { live: Set<string> }> => {
   const result: NessieAppSyncResult & { live: Set<string> } = {
-    created: [], updated: [], unchanged: 0, retired: [], missing: [], frozen: [], live: new Set(),
+    created: [], updated: [], unchanged: 0, retired: [], missing: [], frozen: [], heldByCatalogue: [], live: new Set(),
   }
   const rows = new Map((await tx.mcpCatalogEntry.findMany({
     where: { id: { in: manifest.entries.map((entry) => entry.catalogId) } }, select: EXISTING_SELECT,
@@ -152,10 +154,11 @@ const applyEntries = async (
     }
 
     result.live.add(row.id)
+    if (row.ownedCatalogId !== null) { result.heldByCatalogue.push(entry.slug); continue }
     const { written, frozen } = await effectiveRow(tx, row, planned)
     if (frozen) result.frozen.push(entry.slug)
     const hash = nessieAppRowHash(written)
-    if (row.nessieAppHash === hash && row.nessieAppRetiredAt === null && row.ownedCatalogId === null) {
+    if (row.nessieAppHash === hash && row.nessieAppRetiredAt === null) {
       result.unchanged += 1
       continue
     }
@@ -163,7 +166,6 @@ const applyEntries = async (
     const fillSlug = row.slug === null && !await slugTaken(tx, entry.slug, row.id)
     await tx.mcpCatalogEntry.update({ where: { id: row.id }, data: {
       ...written.material, ...written.listing,
-      ...(row.ownedCatalogId !== null ? DETACH_OWNED_CATALOG : {}),
       ...(fillSlug ? { slug: entry.slug } : {}),
       // An entry put back republishes its row, a product's listing-only row included.
       ...(row.nessieAppRetiredAt !== null ? { status: 'published' as const } : {}),

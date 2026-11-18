@@ -1,8 +1,8 @@
 {
-  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000001",
+  "catalogId": "9fa2353d-94ac-4a06-a1a0-b5b5ecb8d382",
   "slug": "context7",
   "kind": "connector",
-  "name": "context7",
+  "name": "nessie-context7",
   "metadata": {
     "name": "context7",
     "displayName": "Context7",

@@ -218,7 +218,9 @@ runIfDatabase('the Nessie duplicate filter and the Nessie apps clause read the s
   try {
     const url = `https://mcp-${randomUUID().slice(0, 8)}.example.com/mcp`
     const nessie = await entry({ nessieAppKind: 'connector', defaultTransportConfig: { transport: 'http', url } })
-    const duplicate = await entry({ defaultTransportConfig: { transport: 'http', url: `${url.toUpperCase()}/` } })
+    // The same endpoint spelled differently: scheme and host in capitals, a trailing slash. Paths keep their case.
+    const shouted = url.replace('https://mcp-', 'HTTPS://MCP-').replace('.example.com', '.EXAMPLE.COM')
+    const duplicate = await entry({ defaultTransportConfig: { transport: 'http', url: `${shouted}/` } })
     const elsewhere = await entry({ defaultTransportConfig: { transport: 'http', url: 'https://elsewhere.example.com/mcp' } })
     const noEndpoint = await entry({})
     const organisationCopy = await entry({ organizationId: orgId, defaultTransportConfig: { transport: 'http', url } })
