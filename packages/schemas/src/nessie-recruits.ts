@@ -125,6 +125,12 @@ export type NessieRecruitSetup = z.infer<typeof NessieRecruitSetupSchema>
 
 export const NessieRecruitHiredSchema = z.object({
   agentId: z.string().uuid(),
+  /**
+   * The new agent came with notes to go through with whoever added it
+   * (`INSTALL.md`, `IMPORT.md`): the page opens its first conversation.
+   * False when the team already had it.
+   */
+  afterImport: z.boolean(),
   /** False when the team already had this recruit: the hire opened it instead. */
   created: z.boolean(),
   name: z.string(),
