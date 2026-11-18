@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 import { useAttentionSummary } from '../facades/alerts/hooks'
 import { useChannels } from '../facades/channels/hooks'
+import { countUnreadChannelMessages } from '../facades/channels/unread-count'
 import { setDesktopBadgeCount } from '../facades/notifications/desktop-native-notification'
 import { isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -25,7 +26,7 @@ export const attentionBadgeCounts = (
   channels: { unreadCount?: number }[],
   attention: { assignedWork: { total: number }; knowledge: { total: number } } | undefined,
 ): { badges: Partial<Record<SurfaceSection, number>>; total: number } => {
-  const channelCount = channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
+  const channelCount = countUnreadChannelMessages(channels)
   const assignedWork = attention?.assignedWork.total ?? 0
   const knowledge = attention?.knowledge.total ?? 0
   return {

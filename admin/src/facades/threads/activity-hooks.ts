@@ -143,7 +143,7 @@ const ACTIVITY_EVENTS = new Set([
   'message.reply',
   'message.reply.meta',
 ])
-const UNREAD_DIRECT_MESSAGE_EVENTS = new Set([
+const UNREAD_MESSAGE_EVENTS = new Set([
   'message.deleted',
   'message.new',
   'message.reply',
@@ -155,7 +155,7 @@ export const useThreadActivityEvents = (): void => {
   const { token } = useAuthSession()
   // One shell-wide unread list and one activity list: a burst of frames refreshes each at most twice.
   const refresh = useMemo(() => ({
-    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })),
+    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadMessages })),
     activity: createCoalescedRefresh(() => queryClient.resetQueries({ queryKey: threadKeys.activityRoot })),
   }), [queryClient])
 
@@ -191,7 +191,7 @@ export const useThreadActivityEvents = (): void => {
         // flattening stale pages into duplicates.
         refresh.activity()
       }
-      if (UNREAD_DIRECT_MESSAGE_EVENTS.has(frame.event)) refresh.unread()
+      if (UNREAD_MESSAGE_EVENTS.has(frame.event)) refresh.unread()
     },
   })
 }

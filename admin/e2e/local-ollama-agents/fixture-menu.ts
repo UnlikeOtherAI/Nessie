@@ -28,6 +28,6 @@ export const useFixtureMenuInput = (): ChannelsMenuInput => {
     starredProjectIds: new Set(), starredUserIds: new Set(),
     t: { agents, common, conversations, shell }, teamIdByProjectId: new Map(),
     threadsUnreadCount: 0, token: null, touch, unreadCountByChannelId: new Map(),
-    unreadDirectMessageCount: 0, visibleSidebarProjects: [], visibleStarredEntries: [],
+    unreadMessageCount: 0, visibleSidebarProjects: [], visibleStarredEntries: [],
   }
 }

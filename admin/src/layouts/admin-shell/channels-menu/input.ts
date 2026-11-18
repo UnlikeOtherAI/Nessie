@@ -71,7 +71,7 @@ export type ChannelsMenuInput = {
   /** Inside the native shell, where a person's picture carries their presence. */
   touch: boolean
   unreadCountByChannelId: Map<string, number>
-  unreadDirectMessageCount: number
+  unreadMessageCount: number
   visibleSidebarProjects: SidebarProject[]
   visibleStarredEntries: VisibleStarredEntry[]
 }

@@ -30,7 +30,9 @@ follower of a public channel is included in that stream's channel scopes even wi
 `ChannelMember` row, so live and replayed reply activity obey the same
 entitlement rule as the index.
 
-The **Unread messages** direct-message inbox is a permanent, bold top-level
-destination directly beneath **Threads**. Its unread badge appears only when
-there is work to read; an empty inbox keeps the destination available and shows
-one centered dashed card: **You are all caught up**.
+**Unread messages** stays directly beneath **Threads**. Its badge and the
+Channels tab count messages across the same channels in the selected team.
+The inbox lists each channel with unread activity once, with its unread
+total and the latest unread message across its conversations. A row opens
+that conversation when the preview can be disclosed. An empty inbox shows
+**You are all caught up**.

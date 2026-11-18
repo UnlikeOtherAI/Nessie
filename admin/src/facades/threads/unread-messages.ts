@@ -1,20 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type {
-  UnreadDirectMessageRecord,
-  UnreadDirectMessagesResponse,
-} from '../../lib/api-client'
+import type { UnreadDirectMessageRecord } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useUnreadDirectMessages = () => {
+type UnreadMessageRecord = UnreadDirectMessageRecord & { href: string }
+
+export const useUnreadMessages = () => {
   const apiClient = useApiClient()
 
-  return useQuery<UnreadDirectMessageRecord[]>({
-    queryKey: threadKeys.unreadDirectMessages,
+  return useQuery<UnreadMessageRecord[]>({
+    queryKey: threadKeys.unreadMessages,
     queryFn: async () => {
-      const response = await apiClient.get<UnreadDirectMessagesResponse>(
-        '/api/direct-messages/unread',
+      const response = await apiClient.get<{ items: UnreadMessageRecord[] }>(
+        '/api/channels/unread',
       )
       return response.items
     },

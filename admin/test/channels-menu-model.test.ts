@@ -94,7 +94,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     token: null,
     touch: false,
     unreadCountByChannelId: new Map(),
-    unreadDirectMessageCount: 0,
+    unreadMessageCount: 0,
     visibleSidebarProjects: [],
     visibleStarredEntries: [],
     ...overrides,
