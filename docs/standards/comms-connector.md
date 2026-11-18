@@ -125,13 +125,13 @@ operator turns it on:
   set in `run-setup-toolset.ts`), and a call that reaches the tool anyway is
   refused with one sentence: the Nessie operator has to enable posting first.
   The three read tools are unaffected.
-- **Shown:** `GET /api/comms/providers` publishes it (`slackPosting`). While it
-  is off, the Slack page (`aboutUntilEnabled` in
-  `admin/src/pages/admin/integrations/integrations.ts`), its Verified shelf card
-  and the Slack row on Apps say posting is not available yet; the row's copy is
-  written by `seed:connectors` and `seed:apps` from the setting
-  (`builtinAppCopy` in `api/src/db/builtin-apps.ts`), which every redeploy
-  re-runs.
+- **Shown** at request time: `GET /api/comms/providers` publishes it
+  (`slackPosting`), and while it is off the Slack page (`aboutUntilEnabled` in
+  `admin/src/pages/admin/integrations/integrations.ts`) and its Verified shelf
+  card say posting is not available yet. The Slack row on Apps comes from
+  `packages/nessie-apps/apps/slack.json`, written by `sync:apps` only when its
+  content changes, so its copy is true in both states: agents post once
+  posting is switched on and the person approves.
 
 **Turning it on**, in this order:
 
@@ -139,7 +139,7 @@ operator turns it on:
    & Permissions), add `chat:write` under **User Token Scopes** and save. Slack
    may ask to reinstall the app to the workspace; do so.
 2. Set `NESSIE_SLACK_POSTING_ENABLED=true` for the API and the worker, and
-   redeploy, so both read it and the seeds rewrite the Slack row.
+   redeploy so both read it.
 3. People reconnect Slack on the Slack page. A connection made before this has
    no `chat:write`, so its posts are refused with a request to reconnect.
 
@@ -150,9 +150,9 @@ but cannot post through Nessie.
 Pinned by `api/test/comms-oauth-config.test.ts` (the scope is requested only
 with the setting on), `worker/src/run/execute/operator-withheld-tools.test.ts`
 (the tool is admitted only with it on), `worker/src/run/pa-tools/slack-post.test.ts`
-(the refusal when off), `packages/config/test/slack-posting.test.ts`,
-`api/test/seed-apps.test.ts`, `api/test/seed-connectors.test.ts` and the Slack
-steps of `test:e2e:verified-connectors`.
+(the refusal when off), `packages/config/test/slack-posting.test.ts` and the
+Slack steps of `test:e2e:verified-connectors` (the page and card in both
+states).
 
 ### Google and Microsoft scopes are capability catalogs, and the checks fail closed
 

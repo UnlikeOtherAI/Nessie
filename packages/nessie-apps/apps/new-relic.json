@@ -1,0 +1,43 @@
+{
+  "catalogId": "e609a879-87f7-4f82-98f3-eb70852bc7ca",
+  "slug": "new-relic",
+  "kind": "connector",
+  "name": "nessie-new-relic",
+  "metadata": {
+    "name": "new-relic",
+    "displayName": "New Relic",
+    "description": "Query New Relic observability data and manage alerts and dashboards.",
+    "vendor": "New Relic",
+    "websiteUrl": "https://newrelic.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.newrelic.com/docs/agentic-ai/mcp/setup/",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.newrelic.com/mcp/",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your New Relic account. EU and JP accounts use their regional address.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your New Relic account. EU and JP accounts use their regional address.",
+    "aliases": [
+      "new relic",
+      "newrelic",
+      "observability",
+      "apm"
+    ]
+  }
+}

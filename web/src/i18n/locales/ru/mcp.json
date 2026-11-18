@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Официальные коннекторы",
     "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business и Google Ads.",
+    "supported": {
+      "heading": "Все приложения, которые поддерживает Nessie",
+      "body": "Откройте <strong>Apps</strong> и выберите <strong>Verified by Nessie</strong>. В разделе <strong>Every app Nessie supports</strong> можно найти любой сервис, к которому подключается Nessie; <strong>Load more</strong> показывает остальную часть списка. <strong>Made by Nessie</strong> обозначает приложение, которое Nessie запускает сам, <strong>Built into Nessie</strong> — один из собственных коннекторов Nessie, а <strong>Reviewed by Nessie</strong> — собственный коннектор поставщика: Nessie проверил, что поставщик его публикует и как выполняется вход, но не пробовал его с реальной учётной записью."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Подключите аккаунт Odoo, чтобы агент мог читать записи, например контакты, товары и заказы на продажу. Подключение доступно только для чтения, а доступ определяется правами аккаунта Odoo.",

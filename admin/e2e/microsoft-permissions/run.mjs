@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import * as schemas from '@nessie/schemas'
-import ts from 'typescript'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -23,13 +22,13 @@ const browser = await launchBrowser()
 const errors = []
 const VIEWPORTS = [['desktop', { width: 1440, height: 1000 }], ['phone', { width: 390, height: 844 }]]
 
-// The revision's own built-in listing: the file holds plain data and type-only
-// imports, so transpiling it is enough to read it without the API's types.
-const listingSource = await readFile(resolve(REPO_ROOT, 'api/src/db/builtin-apps.ts'), 'utf8')
-const listingModule = ts.transpileModule(listingSource, {
-  compilerOptions: { module: ts.ModuleKind.ESNext },
-}).outputText
-const { BUILTIN_APP_LISTINGS } = await import(`data:text/javascript;base64,${Buffer.from(listingModule).toString('base64')}`)
+// The revision's own built-in listings: Nessie's manifest files of kind `builtin`, read as plain data.
+const appsDirectory = resolve(REPO_ROOT, 'packages/nessie-apps/apps')
+const manifestFiles = (await readdir(appsDirectory)).filter((name) => name.endsWith('.json'))
+const BUILTIN_APP_LISTINGS = (await Promise.all(manifestFiles
+  .map(async (name) => JSON.parse(await readFile(resolve(appsDirectory, name), 'utf8')))))
+  .filter((entry) => entry.kind === 'builtin')
+  .map(({ catalogId, slug, listing }) => ({ id: catalogId, slug, ...listing }))
 
 // A Microsoft account that granted mail, calendar reading, chats and OneDrive,
 // asked for SharePoint too, and blocked chats here. The base server returns no

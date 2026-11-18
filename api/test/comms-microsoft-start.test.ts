@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { Prisma } from '@prisma/client'
+import type { NessieBuiltinAppEntry } from '@nessie/nessie-apps'
+import { loadNessieAppManifest } from '@nessie/nessie-apps/load'
 import { MICROSOFT_CAPABILITIES } from '@nessie/schemas'
 
-import { BUILTIN_APP_LISTINGS } from '../src/db/builtin-apps.js'
 import { buildAuthorizeUrl, capabilitiesFor, getCommsOAuthConfig } from '../src/routes/comms/oauth-config.js'
 import { isProviderCapability, serializeCapabilities } from '../src/routes/comms/serialize.js'
 
@@ -66,12 +67,13 @@ test('a local block names a capability of the connection’s own provider', () =
 })
 
 test('each Microsoft 365 product is one built-in row on the Microsoft 365 page', () => {
-  const microsoft = BUILTIN_APP_LISTINGS.filter((app) => app.integration === 'microsoft-365')
+  const builtins = loadNessieAppManifest().entries
+    .filter((entry): entry is NessieBuiltinAppEntry => entry.kind === 'builtin')
+  const microsoft = builtins.filter((app) => app.listing.integration === 'microsoft-365')
   assert.deepEqual(microsoft.map((app) => app.slug).sort(),
     ['microsoft-excel', 'microsoft-teams', 'onedrive', 'outlook-calendar', 'outlook-mail', 'sharepoint'])
-  assert.equal(new Set(BUILTIN_APP_LISTINGS.map((app) => app.id)).size, BUILTIN_APP_LISTINGS.length)
   for (const app of microsoft) {
-    assert.equal(app.vendor, 'Microsoft')
-    assert.ok(app.shortDescription.length <= 120, `${app.slug} short description is too long`)
+    assert.equal(app.listing.vendor, 'Microsoft')
+    assert.ok(app.listing.shortDescription.length <= 120, `${app.slug} short description is too long`)
   }
 })

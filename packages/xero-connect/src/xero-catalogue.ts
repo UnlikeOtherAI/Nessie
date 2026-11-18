@@ -1,7 +1,8 @@
 /**
  * Where Xero signs a person in, and what Nessie's Xero connector asks for.
- * The catalogue seed writes these onto the one `xero` entry
- * (`api/src/db/seed-connectors.ts`); docs/standards/xero.md states the rule.
+ * Nessie's app manifest carries these for the one `xero` entry
+ * (`packages/nessie-apps/apps/xero.json`, held equal by `@nessie/mcp-manage`'s
+ * `nessie-apps-row-material` test); docs/standards/xero.md states the rule.
  */
 
 /** The first-party provider id (`McpFirstPartyProviderSchema`). */

@@ -1,0 +1,43 @@
+{
+  "catalogId": "e0699cdb-539c-4e3f-bfe3-ccc72c0a0d5d",
+  "slug": "jira",
+  "kind": "connector",
+  "name": "nessie-jira",
+  "metadata": {
+    "name": "jira",
+    "displayName": "Jira",
+    "description": "Search, create and update Jira issues through the Atlassian Rovo MCP server.",
+    "vendor": "Atlassian",
+    "websiteUrl": "https://www.atlassian.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://atlassian.github.io/atlassian-mcp-server/",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Atlassian account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Atlassian account when prompted. One Atlassian sign-in serves Jira, Confluence and Bitbucket.",
+    "aliases": [
+      "jira",
+      "issues",
+      "tickets",
+      "atlassian"
+    ]
+  }
+}

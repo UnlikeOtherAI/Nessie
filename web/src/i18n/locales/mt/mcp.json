@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
     "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business u Google Ads.",
+    "supported": {
+      "heading": "Kull app li Nessie jappoġġja",
+      "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",

@@ -1,0 +1,41 @@
+{
+  "catalogId": "a8c94bba-c0ac-4ab4-ba50-fa2a4975a84b",
+  "slug": "attio",
+  "kind": "connector",
+  "name": "nessie-attio",
+  "metadata": {
+    "name": "attio",
+    "displayName": "Attio",
+    "description": "Read and update Attio CRM records and lists.",
+    "vendor": "Attio",
+    "websiteUrl": "https://attio.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://mcp.attio.com/",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.attio.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Attio account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Attio account when prompted.",
+    "aliases": [
+      "attio",
+      "crm"
+    ]
+  }
+}

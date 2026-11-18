@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
     "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ir Google Ads.",
+    "supported": {
+      "heading": "Visos programos, kurias palaiko Nessie",
+      "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",

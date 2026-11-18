@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
-import type { AppDistribution, AppNessieApproval } from '@nessie/schemas'
-
 import {
   OwnedCatalogApprovalSchema,
   OwnedCatalogAuthorshipSchema,
+  type AppDistribution,
+  type AppNessieApproval,
   type OwnedCatalogEntry,
-} from './schema.js'
+} from '@nessie/schemas'
 
 /** Same recursive key ordering as the public publisher; array order is material. */
 export const canonicalCatalogJson = (value: unknown): string => {

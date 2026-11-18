@@ -1,0 +1,44 @@
+{
+  "catalogId": "52971e81-4e70-41aa-9db0-d268e6386993",
+  "slug": "google-cloud",
+  "kind": "connector",
+  "name": "nessie-google-cloud",
+  "metadata": {
+    "name": "google-cloud-cli",
+    "displayName": "Google Cloud",
+    "description": "Run gcloud and bq commands against a Google Cloud project with your IAM permissions.",
+    "vendor": "Google",
+    "websiteUrl": "https://cloud.google.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.cloud.google.com/sdk/use-gcloud-mcp",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://cloudcli.googleapis.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with a Google Cloud identity that has the MCP Tool User role. This needs a Google OAuth client registered by the Nessie operator.",
+        "scopes": [
+          "https://www.googleapis.com/auth/cloud-platform"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with a Google Cloud identity that has the MCP Tool User role. This needs a Google OAuth client registered by the Nessie operator.",
+    "aliases": [
+      "google cloud",
+      "gcp",
+      "gcloud"
+    ]
+  }
+}

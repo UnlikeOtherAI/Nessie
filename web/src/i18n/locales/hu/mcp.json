@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Hivatalos csatlakozók",
     "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR, a LinkedIn, a Slack, a Twilio, a WhatsApp Business és a Google Ads beállítását írják le.",
+    "supported": {
+      "heading": "Minden alkalmazás, amelyet a Nessie támogat",
+      "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Csatlakoztasson egy Odoo-fiókot, hogy az ügynök kapcsolatokat, termékeket és értékesítési rendeléseket olvashasson. A kapcsolat csak olvasási jogú, a hozzáférést pedig az Odoo-fiók engedélyei határozzák meg.",

@@ -1,0 +1,41 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000003",
+  "slug": "deep-crm",
+  "kind": "product",
+  "product": "deep-crm",
+  "remote": {
+    "address": "deepcrm_mcp_url",
+    "transport": "http",
+    "auth": "bearer",
+    "statelessMcp": true,
+    "sourceUrl": "https://deepcrm.live"
+  },
+  "listing": {
+    "name": "deep-crm",
+    "displayName": "DeepCRM",
+    "vendor": "UnlikeOtherAI",
+    "shortDescription": "Lets your agents work in your team's customer records — people, companies, deals and their history — as the person who asked.",
+    "longDescription": "DeepCRM is the customer record store a team chooses as its CRM in Clients. Once it is, agents can look people and companies up, log what happened, move deals along and keep lists tidy — always as the person they are working for, so they see and change exactly what that person could.\n\nEach agent holds only the tools chosen for it, one at a time or a whole group at once. Anything that deletes or reshapes records stays off until an owner turns it on, and a change that needs a second pair of eyes comes back to the conversation to be approved.",
+    "websiteUrl": "https://deepcrm.live",
+    "primaryCategory": "crm_sales",
+    "secondaryCategories": [],
+    "tags": [
+      "crm",
+      "customers",
+      "contacts",
+      "companies",
+      "deals",
+      "pipeline"
+    ],
+    "aliases": [
+      "crm",
+      "customers",
+      "contacts",
+      "leads",
+      "deals",
+      "sales pipeline",
+      "customer records",
+      "deepcrm"
+    ]
+  }
+}

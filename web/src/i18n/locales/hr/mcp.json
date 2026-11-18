@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Službeni konektori",
     "intro": "Nessie nudi službene konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvaćaju Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
+    "supported": {
+      "heading": "Svaka aplikacija koju Nessie podržava",
+      "body": "Otvorite <strong>Apps</strong> i odaberite <strong>Verified by Nessie</strong>. U odjeljku <strong>Every app Nessie supports</strong> možete pretraživati svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak popisa. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih vlastitih konektora, a <strong>Reviewed by Nessie</strong> vlastiti konektor dobavljača: Nessie je provjerio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa stvarnim računom."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite Odoo račun kako bi agent mogao čitati zapise poput kontakata, proizvoda i prodajnih naloga. Veza je samo za čitanje, a pristup prati dozvole Odoo računa.",

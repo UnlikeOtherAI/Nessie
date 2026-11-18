@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Every app Nessie supports, searchable on Verified by Nessie",
+  "changes": [
+    "Verified by Nessie now lists every app Nessie supports, from Airtable to Zoom, with a search field and Load more instead of a fixed short list.",
+    "Notion, Jira, GitHub, Salesforce and 63 other services connect to the vendor's own server and read Reviewed by Nessie: Nessie checked that the vendor publishes that connector and how you sign in, and hasn't tried it with a real account yet.",
+    "ServiceNow, Dynamics 365, Snowflake, Databricks, n8n and Zoho CRM, which live at your own address, now read Reviewed by Nessie when you connect them instead of community-listed.",
+    "Searching Apps or asking an agent for an app now shows Nessie's own listing of a service rather than a second copy of it from the public catalogue. A connection you already have on that copy keeps working.",
+    "Behind the scenes, each app Nessie lists is one file in the Nessie repository, written to the catalogue when Nessie is deployed and only when it changes."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "catalogId": "00877aa1-084e-412b-bc46-69a2fdbe461f",
+  "slug": "pipedrive",
+  "kind": "connector",
+  "name": "nessie-pipedrive",
+  "metadata": {
+    "name": "pipedrive",
+    "displayName": "Pipedrive",
+    "description": "Read and update Pipedrive deals, contacts, leads and activities within your user permissions.",
+    "vendor": "Pipedrive",
+    "websiteUrl": "https://www.pipedrive.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://support.pipedrive.com/en/article/mcp-chatgpt",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.pipedrive.ai/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Pipedrive account and approve the app.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Pipedrive account and approve the app.",
+    "aliases": [
+      "pipedrive",
+      "crm",
+      "deals"
+    ]
+  }
+}

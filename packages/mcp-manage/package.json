@@ -29,6 +29,7 @@
     "@nessie/api-apps": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/mcp-client": "workspace:*",
+    "@nessie/nessie-apps": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",

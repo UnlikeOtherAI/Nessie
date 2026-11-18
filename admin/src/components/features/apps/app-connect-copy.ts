@@ -35,6 +35,8 @@ export const catalogueStatesAuth = (app: AppSummaryRecord): boolean =>
  */
 export const connectPublisherLine = (app: AppSummaryRecord): string | null => {
   if (!app.vendor) return null
+  // A vendor's own connector that Nessie's manifest lists: Nessie reviewed the listing and its sign-in.
+  if (app.nessieApp === 'connector') return appText('connect.providerReviewed', { vendor: app.vendor })
   return app.trustLevel === 'community'
     ? appText('connect.providerCommunity', { vendor: app.vendor })
     : appText('connect.providerPublished', { vendor: app.vendor })

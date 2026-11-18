@@ -21,6 +21,13 @@ Status: plan, 2026-11-17. Built so far:
   accepts a remote whose address is a template filled from connection fields
   ([the wire shape](templated-remotes.md)); the catalogue does not publish
   those entries yet.
+- Nessie's app manifest: every built service is one JSON file in
+  `packages/nessie-apps/apps/` (96 of the 100, plus Odoo, Context7,
+  deep.agent Crawl and Nessie's products), written to the catalogue at deploy
+  by `sync:apps` ([App Store](../../standards/app-store.md) → "Nessie's apps").
+  The 67 connectors are Nessie's own rows, reviewed by Nessie, whatever the
+  public catalogue holds; the four Google document services still being built
+  are its `PENDING` list.
 
 The per-service decisions are in [services.md](services.md); the list as
 supplied is [services.json](services.json).
@@ -44,8 +51,8 @@ catalogue stays behind the helper check.
 
 - The Apps catalogue is `McpCatalogEntry`. Rows come from the owned catalogue
   (`UnlikeOtherAI/nessie-mcp-catalog`, 44,493 entries, synced by
-  `packages/mcp-manage/src/owned-catalog/`) and from two seeds
-  (`api/src/db/seed-connectors.ts`, `seed-apps.ts`).
+  `packages/mcp-manage/src/owned-catalog/`) and from Nessie's app manifest
+  (`packages/nessie-apps`, synced at deploy), which replaced the two seeds.
 - No owned-catalogue entry is approved today, so an agent's search has no
   reviewed connector for GitHub, Notion or any other third-party service.
   Approval needs evidence in the catalogue repository: a tested remote, at most
@@ -70,9 +77,9 @@ One catalogue, three ways a row gets its tools.
 
 | Kind | What it is | Where its row comes from | Supported because |
 | --- | --- | --- | --- |
-| Connector | The vendor's own remote MCP server | A curated owned-catalogue entry with the endpoint and declared sign-in | Nessie's approval evidence in the catalogue repository |
-| API app | Nessie calls the vendor's API in-process from a reviewed definition | Nessie's seed | Made by Nessie |
-| Built-in | An existing Nessie connector, listed as an app | Nessie's seed | Built into Nessie (trust state `made`) |
+| Connector | The vendor's own remote MCP server | Nessie's app manifest, in the owned catalogue's entry shape | Reviewed by Nessie: the vendor publishes the endpoint and sign-in |
+| API app | Nessie calls the vendor's API in-process from a reviewed definition | Nessie's app manifest | Made by Nessie |
+| Built-in | An existing Nessie connector, listed as an app | Nessie's app manifest | Built into Nessie (trust state `made`) |
 
 A service takes the list's recommended route unless Nessie already connects it:
 `mcp_plus_api` and `official_mcp` are connectors, `direct_api` is an API app,
@@ -117,7 +124,7 @@ existing first-party sender (`providers/first-party-http.ts`):
   grant check and disclosure (`recordMcpDisclosure`) apply unchanged.
 
 The transport stays `first_party`. Its provider list gains one value, `api`,
-and the config names the definition. Only the seed writes it, as today.
+and the config carries the definition. Only the manifest sync writes it.
 
 ### Effects
 
@@ -145,7 +152,7 @@ template on an owned-catalogue remote ([templated remotes](templated-remotes.md)
 
 ## Built-ins
 
-Each existing connector gets one seeded row with `distribution: 'builtin'`.
+Each existing connector gets one manifest row with `distribution: 'builtin'`.
 Connect on that row, on Apps or in a chat card, opens the connector's existing
 flow; its account, status and removal stay where they are. No second
 connector, no second store of the connection.
