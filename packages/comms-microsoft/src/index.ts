@@ -26,3 +26,16 @@ export { decodeMicrosoftDeltaCursor } from './sync.js'
 export type { FetchLike, FetchResponse } from './http.js'
 
 export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from './subscriptions.js'
+export {
+  createMicrosoftEvent,
+  deleteMicrosoftEvent,
+  listMicrosoftBusyBlocks,
+  listMicrosoftCalendars,
+  listMicrosoftEvents,
+  MicrosoftCalendarShapeError,
+  respondToMicrosoftEvent,
+  updateMicrosoftEvent,
+  type MicrosoftCalendarEvent,
+  type MicrosoftCalendarSummary,
+  type MicrosoftEventInput,
+} from './calendar.js'

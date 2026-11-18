@@ -27,6 +27,12 @@ export type MemoryTarget =
 
 export type MemoryWrite = {
   candidate: ConsolidationMemoryCandidate
+  /**
+   * The person a memory about its speaker is about: the one human whose words
+   * it cites. Recall loads that person's standing facts by this key wherever
+   * the memory's audience is in reach (`recallStandingFacts`).
+   */
+  subjectUserId?: string
   target: MemoryTarget
   text: string
   /** How a team write was widened: the text as it is, or its generalised form. */
@@ -63,9 +69,11 @@ export const planMemoryWrites = (
   candidate: ConsolidationMemoryCandidate,
   context: { messages: readonly ConsolidationThreadMessage[]; run: ConsolidationRunContext; shared: boolean },
 ): { widen: boolean; writes: MemoryWrite[] } => {
-  const source: MemoryWrite = { candidate, target: { kind: 'source' }, text: candidate.content }
+  const person = candidate.subject === 'person' || candidate.kind === 'preference'
+    ? soleHumanAuthor(candidate, context.messages) : null
+  const subjectUserId = candidate.subject === 'person' && person ? { subjectUserId: person } : {}
+  const source: MemoryWrite = { candidate, ...subjectUserId, target: { kind: 'source' }, text: candidate.content }
   if (candidate.kind !== 'preference') return { widen: true, writes: [source] }
-  const person = soleHumanAuthor(candidate, context.messages)
   if (!person) return { widen: false, writes: [source] }
   if (candidate.subject === 'agent') {
     const ownersOwnAgent = !context.shared && person === context.run.agent_owner_user_id
@@ -84,6 +92,7 @@ export const planMemoryWrites = (
     widen: false,
     writes: [{
       candidate,
+      ...subjectUserId,
       target: { cardSlot: candidate.subject === 'person' ? candidate.cardSlot : null, kind: 'person', userId: person },
       text: candidate.content,
     }],
@@ -221,6 +230,7 @@ export const memoryMetadata = (
   ...(write.candidate.learning ? { learning: write.candidate.learning } : {}),
   ...(write.candidate.about ? { about: write.candidate.about } : {}),
   ...(write.candidate.subject ? { subject: write.candidate.subject } : {}),
+  ...(write.subjectUserId ? { subject_user_id: write.subjectUserId } : {}),
   ...(audience.cardSlot ? { card_slot: audience.cardSlot } : {}),
   ...(write.candidate.classification
     ? {

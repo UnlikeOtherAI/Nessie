@@ -48,6 +48,10 @@ file is the rule**.
   because a callback that trusts whoever finished consent will silently
   re-point a different mailbox. Plan:
   `docs/plans/2026-08-31-google-workspace-email-calendar.md`.
+- **Microsoft has the sibling catalog.** Graph scopes, the Microsoft calendar
+  and the calendar tools on it follow the same rules in
+  [Microsoft calendar](microsoft-calendar.md); one person's calendar is one
+  account of either provider (`selectUserCalendarConnection`).
 - **Personal → Google is the one authorization home for every supported Google service.**
   `/settings/google` lists the caller's Google accounts from the entitled
   accounts read and offers a catalog-driven permission picker for Gmail,

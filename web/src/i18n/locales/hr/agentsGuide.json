@@ -300,6 +300,7 @@
     "intro": "Agenti uče dok rade: kako želite da vam se obraća, koraci poslova koje su dobro odradili, činjenice o vašem radu. <strong>Napredno</strong> → <strong>Sjećanja</strong> prikazuje što je agent naučio.",
     "items": [
       "<strong>Vaša</strong> sadrži kako želite da se s vama postupa i što je agent naučio s vama. <strong>Dijeljeno s timom</strong> sadrži ono što čuva za sve.",
+      "Nešto što usput spomenete o sebi, primjerice način prehrane, sate kada vas nema ili ograničenje potrošnje, pamti se odvojeno od zadatka o kojem ste pitali. Agent to zatim ima na umu kada pitate o nečemu drugom, i to samo kada pitate vi.",
       "Odaberite sjećanje da vidite gdje je naučeno. <strong>Ispravi</strong> sprema vašu ispravku kao nacrt, a verzija u uporabi ostaje u uporabi dok se ne potvrdi. <strong>Zaboravi</strong> ga uklanja za sve za koje je bilo pohranjeno.",
       "Prekidač <strong>Zadrži sjećanja za ovog agenta</strong> zaustavlja učenje. Postojeća sjećanja ostaju čitljiva, pa ih i dalje možete zaboraviti.",
       "Kad agentu kažete da se nešto što je naučio promijenilo, primjerice novi postupak ili nova vrijednost, on zadržava novu verziju i prestaje koristiti staru. Da vidite kako je nešto nekad bilo, pitajte agenta; može navesti ranije verzije s datumima promjena."

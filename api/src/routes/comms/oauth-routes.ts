@@ -7,11 +7,9 @@ import {
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
-  DEFAULT_GOOGLE_CAPABILITIES,
-  scopesForCapabilities, captureActorAuthorityReference,
+  captureActorAuthorityReference,
   type AuthorizedActionContext,
   type CommsProvider,
-  type GoogleCapabilityId,
 } from '@nessie/schemas'
 import {
   ConnectorNotRegisteredError,
@@ -31,6 +29,7 @@ import {
   generatePkcePair,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
+  resolveStartCapabilities,
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
 
@@ -177,14 +176,16 @@ export const registerCommsOAuthRoutes = (
     )
     if (!body) return reply
 
-    // Only Google has a capability catalog today; another provider naming
-    // capabilities is a caller error rather than a silently ignored field.
-    if (provider !== 'google' && body.capabilities) {
+    // Google and Microsoft each have a capability catalog; another provider
+    // naming capabilities, or a provider naming another's, is a caller error
+    // rather than a silently ignored field.
+    const requested = resolveStartCapabilities(provider, body.capabilities)
+    if (!requested.ok) {
       sendApiError(
         reply,
         400,
         'VALIDATION_ERROR',
-        `${provider} does not support capability selection`,
+        `${provider} does not support these capabilities`,
       )
       return reply
     }
@@ -236,20 +237,14 @@ export const registerCommsOAuthRoutes = (
       }
     }
 
-    const capabilities: GoogleCapabilityId[] | undefined =
-      provider === 'google'
-        ? (body.capabilities ?? [...DEFAULT_GOOGLE_CAPABILITIES])
-        : undefined
-
+    const capabilities = requested.capabilities
     // Incremental authorization: ask for the union so a grant never narrows
     // what the connection already holds. `include_granted_scopes` makes Google
-    // return the union regardless, and asking for it explicitly keeps the
-    // consent screen honest about what the connection will end up with.
-    const scopes = capabilities
-      ? [...new Set([
-          ...(target?.grantedScopes ?? []),
-          ...scopesForCapabilities(capabilities),
-        ])]
+    // return the union regardless; Microsoft's v2 endpoint adds new scopes to
+    // the consent already given. Asking for it explicitly keeps the consent
+    // screen honest about what the connection will end up with.
+    const scopes = requested.scopes
+      ? [...new Set([...(target?.grantedScopes ?? []), ...requested.scopes])]
       : undefined
 
     const pkce = oauthConfig.usePkce ? generatePkcePair() : undefined

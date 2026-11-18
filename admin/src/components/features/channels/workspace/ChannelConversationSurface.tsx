@@ -48,6 +48,7 @@ import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
+import { SupervisionNotice } from '../../supervision/SupervisionNotice'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 /** Whose conversations, held in which DM, with which one on screen. */
 type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord; channelId: string }
@@ -63,6 +64,8 @@ export interface ChannelConversationSurfaceProps {
   /** An agent DM's conversations as its first section, where no column holds them. */
   conversationsTab: AgentDmConversations | null
   packageEditor?: boolean
+  /** No room tabs: only the messages and the composer (`ChannelWorkspaceScope.messagesOnly`). */
+  messagesOnly?: boolean
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
   /**
@@ -311,6 +314,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           </div>
         ) : null}
 
+      {/* A room a supervised member shares with an agent says so to everyone in it. */}
+      <SupervisionNotice channelId={activeChannel?.id} />
+
       {/* Below the header, an agent DM's conversations column where one
           stands, beside the sections it lists conversations into. */}
       <div className="flex min-h-0 flex-1">
@@ -322,7 +328,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {!props.packageEditor ? <ChannelTabBar
+          {!props.packageEditor && !props.messagesOnly ? <ChannelTabBar
             showConversationsTab={conversationsTab !== null}
             showAgentsTab={agentsTabAvailable}
             showAutomationsTab={!isConversationSurface}

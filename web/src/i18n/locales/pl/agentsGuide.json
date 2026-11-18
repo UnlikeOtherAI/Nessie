@@ -300,6 +300,7 @@
     "intro": "Agenci uczą się podczas pracy: jak wolisz, żeby się do ciebie zwracano, kroki zadania, które dobrze wykonali, fakty o twojej pracy. <strong>Zaawansowane</strong> → <strong>Wspomnienia</strong> pokazuje, czego agent się nauczył.",
     "items": [
       "<strong>Twoje</strong> zawiera to, jak chcesz być traktowany i czego agent nauczył się z tobą. <strong>Udostępnione zespołowi</strong> zawiera to, co przechowuje dla wszystkich.",
+      "Coś, o czym wspomnisz mimochodem na swój temat, np. dieta, godziny, w których cię nie ma, albo limit wydatków, jest zapamiętywane osobno, niezależnie od zadania, o które pytasz. Agent uwzględnia to potem, gdy pytasz o coś innego, i tylko wtedy, gdy pytasz ty.",
       "Wybierz wspomnienie, by zobaczyć, gdzie zostało zapisane. <strong>Popraw</strong> zapisuje twoją poprawkę jako szkic, a wersja w użyciu pozostaje w użyciu, dopóki jej nie zatwierdzisz. <strong>Zapomnij</strong> usuwa je dla wszystkich, dla których było przechowywane.",
       "Przełącznik <strong>Zachowuj wspomnienia dla tego agenta</strong> powstrzymuje go przed uczeniem się. Istniejące wspomnienia pozostają czytelne, więc nadal możesz je wymazać.",
       "Gdy powiesz agentowi, że coś, czego się nauczył, się zmieniło, np. nowy proces lub nowa wartość, zachowuje nową wersję i przestaje używać starej. Aby zobaczyć, jak coś wyglądało wcześniej, zapytaj agenta; może wypisać wcześniejsze wersje z datami zmian."
