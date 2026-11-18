@@ -51,6 +51,8 @@
     },
     "needsSignIn": "Musíte se znovu přihlásit",
     "signInAgain": "Znovu přihlásit",
+    "calendarRefused": "Připojený, ale kalendář už není povolený",
+    "allowCalendar": "Povolit kalendář",
     "connect": {
       "google": "Připojit Google",
       "microsoft": "Připojit Microsoft"

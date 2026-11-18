@@ -8,6 +8,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useSetUserDeactivated } from '../../facades/users/hooks'
 import { useMemberInvitationAction, useRemoveTeamMember } from '../../facades/users/member-roster'
+import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyButton, FamilyCard, FamilyPage } from '../shell'
 import { AddChildDialog } from './AddChildDialog'
@@ -30,6 +31,7 @@ const GROUPS: FamilyRole[] = ['parent', 'grown-up', 'child']
  */
 export const FamilyPeoplePage = () => {
   const { t, i18n } = useTranslation('family-parents')
+  const phoneLayout = usePhoneLayout()
   const { me } = useAuthSession()
   const teamId = me?.context.teamId
   const family = useFamilyMembers({ invitations: true })
@@ -69,7 +71,9 @@ export const FamilyPeoplePage = () => {
   return (
     <FamilyPage
       actions={[
-        { collapse: 'never', icon: 'plus', id: 'fpar-invite-grown-up', label: t('people.inviteGrownUp'),
+        // On a phone one short word, so the title keeps its room beside it.
+        { collapse: 'never', icon: 'plus', id: 'fpar-invite-grown-up',
+          label: phoneLayout ? t('people.inviteShort') : t('people.inviteGrownUp'),
           onSelect: () => setDialog('grown-up'), primary: true, priority: 0 },
         { id: 'fpar-add-child', label: t('people.addChild'), onSelect: () => setDialog('child'), priority: 1 },
       ]}

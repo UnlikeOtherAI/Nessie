@@ -90,3 +90,23 @@ through `usePersonSettings`, `useSetPersonColour` and `useSetFormOfAddress`
 own; a child can change theirs.
 
 Gates: [family Me](../testing/focused-gates/family-me.md).
+
+## Notices a person dismissed
+
+`person.dismissedNotices` (`DISMISSED_NOTICES_SETTING_KEY`, `@nessie/schemas`
+`person-notices.ts`) is the third personal-only setting here: the names of
+one-time lines a person has dismissed, `{ notices: [...] }`, each a short
+lower-case word, at most 32 (the oldest goes when a new one would pass that).
+It is written through the ordinary `PUT /api/settings/scoped/:key` at
+`scope: 'user'` and refused at any other scope or locked, like the two above,
+so a dismissal follows the person to every device and nobody else writes it.
+The server keeps the names and never reads them.
+
+The one name today is `member-guidance` (`MEMBER_GUIDANCE_NOTICE`): family
+Home's "Your parents have set some rules for helpers", shown to a member for
+whom an agent follows guidance the team's admins wrote (`guidanceForYou` on
+`GET /api/channels/:channelId/supervision`, asked for their chats with
+helpers) until they press Got it. It never says what the rules are. It is a
+dismissal record, not a capability of its own: it has no settings screen in
+either interface, and the conversation notice that says the same thing under a
+chat's header ([member agent rules](member-agent-rules.md)) is not dismissible.

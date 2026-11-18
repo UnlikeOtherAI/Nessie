@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import {
   DEFAULT_GOOGLE_CAPABILITIES, DEFAULT_MICROSOFT_CAPABILITIES,
   type CommsConnectionSummary, type GoogleCapabilityId, type MicrosoftCapabilityId,
@@ -66,15 +67,20 @@ export const EmailStep = ({ frame }: { frame: SetupFrameProps }) => {
     setFailed(false)
     try { await start() } catch { setFailed(true) }
   }
+  // Consent comes back to this step (the server keeps only an address of the family's own app),
+  // with `error` in the address when the provider or the person said no.
+  const returnTo = `${window.location.origin}${window.location.pathname}`
+  const [searchParams] = useSearchParams()
+  const refused = searchParams.has('error')
   const connect = (provider: Provider) => run(() => consent.authorize(provider === 'google'
-    ? { provider, capabilities: GOOGLE_ASK } : { provider, capabilities: MICROSOFT_ASK }))
+    ? { provider, capabilities: GOOGLE_ASK, returnTo } : { provider, capabilities: MICROSOFT_ASK, returnTo }))
 
   const providerAction = (provider: Provider) => {
     const account = accounts.find((entry) => entry.provider === provider)
     if (account?.status === 'needs_reauthorization') {
       return (
         <FamilyButton disabled={pending} onClick={() => void run(() => consent.authorize({ provider,
-          connectionId: account.id }))} tone="quiet">
+          connectionId: account.id, returnTo }))} tone="quiet">
           {t('email.signInAgain')}
         </FamilyButton>
       )
@@ -82,7 +88,7 @@ export const EmailStep = ({ frame }: { frame: SetupFrameProps }) => {
     if (account && (!holdsCalendar(account) || account.healthReason === 'calendar_not_allowed')) {
       return (
         <FamilyButton disabled={pending} onClick={() => void run(() => calendar.connect({ provider,
-          connectionId: account.id, allowChanges: true }))} tone="quiet">
+          connectionId: account.id, allowChanges: true, returnTo }))} tone="quiet">
           {t('email.allowCalendar')}
         </FamilyButton>
       )
@@ -140,6 +146,7 @@ export const EmailStep = ({ frame }: { frame: SetupFrameProps }) => {
           <p className="fsetup-error" role="alert">{t('email.loadFailed')}</p>
         ) : null}
         {failed ? <p className="fsetup-error" role="alert">{t('email.startFailed')}</p> : null}
+        {refused && !failed ? <p className="fsetup-error" role="alert">{t('email.notConnected')}</p> : null}
       </FamilyCard>
       <p className="fsetup-note fsetup-private">{t('email.private')}</p>
       {connected ? (

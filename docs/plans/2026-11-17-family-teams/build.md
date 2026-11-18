@@ -210,40 +210,27 @@ up; an item is removed here when it is closed.
 - Outcomes: how long a safeguarding case is kept, and whether deleting the
   conversation may delete it (Ondrej, with legal advice).
 
-**Home** (`family/w3-home`, the last tranche)
+**Needs a decision about who may talk to which agent** (left open by Home)
 
-- The Home page itself (`mockups/a-home.html`), with the Setup doorway from
-  `useSetupProgress` (`admin/src/family/setup/doorway.ts`) while a step waits.
-- Maps each work address a family can meet (alerts, push, search: for example
-  `/channels/…`) to its family screen, in the navigation gate. Two are known:
-  an alert's `supervisedConversationPath` opens `familyChildChatPath`
-  (`admin/src/family/parents/paths.ts`), and a connection alert's
-  `/settings/accounts?tab=mail` opens `/family/me`.
-- Me shows "Allow calendar" on a connected account whose `healthReason` is
-  `calendar_not_allowed`, as Settings › Accounts does.
-- After Google or Microsoft consent on the web a person lands on Home, not on
-  Setup's email step: the consent callback always returns to
-  `/settings/accounts`. The start route takes an optional return path inside
-  the team's own app address.
-- New chat (Chat): a child is offered only the helpers `GET /api/agents` gives
-  them, so never one a parent did not allow, but `newChatChoices` keeps for a
-  non-admin only `dmAddressable` agents, so a hired helper a parent did allow
-  (Digit) is not offered either; only their own Nessie is. The server allows
-  the conversation (`refuseAgentsNotAllowedForMember` passes it).
-- Shows the assistant as Nessie wherever a family sees its stored name.
-- Keeps mention, emoji, attach and voice in the family composer; drops the
-  channel mention, search and translate controls, and offers no @mention of
-  a helper the member may not use.
-- Says "Your parents have set some rules for helpers" once, from
-  `guidanceForYou`.
-- The note editor's toolbar keeps bold, italic, headings, lists, quote and
-  link for a family, and drops code, code block and page links; the Safe's
-  "Who can open it" rows show each person's picture.
-- Lists draws people in the colour they chose, and the Calendar's "You" row
-  shows the person's picture.
-- On a phone a screen title longer than the screen widens the page instead of
-  being cut short, so the page is clipped on the right; People's title is cut
-  to "Peo…" beside its two actions at 390 px.
+- New chat (Chat), a child's helpers on Home and Chat on a helper's card
+  (Helpers): a member who is not an owner or admin can neither see nor start a
+  chat with a hired helper. `GET /api/agents` lists a team agent to a member
+  only through a room they are in (`buildVisibleAgentWhere`), and
+  `POST /api/channels/conversations` refuses to bind an ordinary agent for
+  anyone without owner or admin standing (`requireOrgAdmin`). Seen locally
+  for a child allowed Digit: the list is empty and the conversation is 403,
+  so they are offered only their own Nessie; another grown-up takes the same
+  two code paths (read, not run). The client already offers exactly what the
+  server allows (`newChatChoices`, `childHelperDoors`); closing it means a
+  universal rule that a member may open their own one-to-one chat with a team
+  agent the team lets them use, which changes work teams too.
+- The supervisors' read never lists a child's chats with their own Nessie: a
+  Personal Assistant's home lives in the organisation's system team, outside
+  the selected-team predicate (`buildSupervisedConversationChannelWhere`), so
+  Parents and Home's Children show only chats with hired helpers. The child's
+  notice agrees (it is not shown there).
+- A push notification from a person's assistant carries its stored name
+  ("Personal Assistant"); a family's screens say Nessie.
 
 **Smaller faults found on the way**
 
@@ -261,6 +248,11 @@ up; an item is removed here when it is closed.
   (3.4 kB) because the schemas index holds them and lazy pages use them;
   subpath exports, as the capability catalogs have, would take them out
   (`admin/scripts/check-bundle-budget.mjs`, the note of 2026-11-18).
+- The `@` list in a chat labels a helper "Shared" and a person "user", and
+  draws a hired helper with the agent glyph rather than its portrait.
+- The People page's long-title fault could not be reproduced on the
+  integrated branch; the family page is now held to its frame's width and a
+  journey checks a long title at 390 px.
 
 **The orchestrator's final journey**
 
