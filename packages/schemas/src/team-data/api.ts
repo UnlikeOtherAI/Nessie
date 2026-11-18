@@ -344,12 +344,23 @@ export type TableImport = z.infer<typeof TableImportSchema>
 
 /** The `team-data.import` job: the worker reads the source the import recorded and inserts its rows. */
 export const TEAM_DATA_IMPORT_TOPIC = 'team-data.import'
+/**
+ * Who started an import, and so who its job reads and writes as: a person, or
+ * an agent with its run. An agent's job holds an unattended run's reach: the
+ * team's tables, and a project's tables when the run's room is in that project.
+ */
+export const TeamDataImportJobActorSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('user'), userId: z.string().min(1) }).strict(),
+  z.object({ kind: z.literal('agent'), agentId: z.string().min(1), runId: z.string().uuid().nullable(),
+    roomProjectId: z.string().uuid().nullable() }).strict(),
+])
+export type TeamDataImportJobActor = z.infer<typeof TeamDataImportJobActorSchema>
+
 export const TeamDataImportJobPayloadSchema = z.object({
   organizationId: z.string().uuid(),
   teamId: z.string().uuid(),
   importId: z.string().uuid(),
-  /** The person who started it; the job reads and writes as them. */
-  userId: z.string().min(1),
+  actor: TeamDataImportJobActorSchema,
 }).strict()
 export type TeamDataImportJobPayload = z.infer<typeof TeamDataImportJobPayloadSchema>
 

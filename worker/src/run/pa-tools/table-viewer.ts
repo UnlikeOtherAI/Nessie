@@ -1,6 +1,7 @@
 import { isSelectedTeam } from '@nessie/db'
 import { canModifyProject } from '@nessie/team-admin'
 import { resolveTableViewerForUser, type TableActor, type TableViewer } from '@nessie/team-data'
+import { unattendedAgentTableViewer } from '@nessie/team-data/tools'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
@@ -33,12 +34,6 @@ export const tableViewerForRun = async (context: BuiltinToolRuntimeContext): Pro
     }, { canModifyProject: (_reader, viewer, projectId) => canModifyProject(context.prisma, viewer, projectId) })
     return { ...person, actor, mayWidenProject: async () => false }
   }
-  const roomProjectId = context.channel.projectId ?? null
-  return {
-    teamId,
-    organizationId,
-    actor,
-    readsProject: async (projectId) => roomProjectId !== null && projectId === roomProjectId,
-    mayWidenProject: async () => false,
-  }
+  return unattendedAgentTableViewer({ teamId, organizationId, agentId: context.agentId, runId: context.run.id,
+    roomProjectId: context.channel.projectId ?? null })
 }

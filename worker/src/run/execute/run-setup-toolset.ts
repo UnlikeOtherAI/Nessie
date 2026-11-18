@@ -228,6 +228,7 @@ export const admitRunToolset = async (
         socialReach,
         newsletterAccess: newsletterRunAccess(payload.actorContext),
         filesystemToolsWithoutRoots,
+        tablesEnabled: deps.teamData?.settings.enabled === true,
       })]),
     },
   )

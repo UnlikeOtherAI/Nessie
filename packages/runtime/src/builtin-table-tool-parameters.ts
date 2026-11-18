@@ -124,8 +124,42 @@ export const rowsParameters = {
   ids: { type: 'array', items: { type: 'string' }, maxItems: TABLE_FIXED_LIMITS.maxRowsPerWrite,
     description: 'delete, restore: the rows\' ids.' },
   where: predicateParameter,
+  search: { type: 'string', maxLength: TABLE_QUERY_LIMITS.maxSearchLength,
+    description: 'With updateWhere or deleteWhere: also keep only rows where any text column contains this, '
+      + 'whatever the capitals.' },
   set: { ...values, description: 'updateWhere: the columns to set on every matching row.' },
   expectedCount: { type: 'integer', minimum: 0, maximum: TABLE_FIXED_LIMITS.maxRowsPerFilterWrite,
-    description: 'updateWhere, deleteWhere: the number of rows you counted with the same filter.' },
+    description: 'updateWhere, deleteWhere: the number of rows you counted with table_query, with the '
+      + 'same "where" and "search".' },
   idempotencyKey: { type: 'string', maxLength: 200 },
+} as const
+
+/** `table_import`: the source, then a start with the reviewed columns, then progress by the import's id. */
+export const importParameters = {
+  source: {
+    type: 'object',
+    description: 'The file: {"attachmentId"} for a file attached in this conversation, or {"pageId"} for a '
+      + 'spreadsheet, CSV or Excel document. "sheet" picks a workbook\'s sheet.',
+    properties: { attachmentId: { type: 'string' }, pageId: { type: 'string' }, sheet: { type: 'string' } },
+  },
+  importId: { type: 'string', description: 'An import this call reports on.' },
+  start: { type: 'boolean', description: 'Start the import, with the source, after checking the proposal.' },
+  name: { type: 'string', description: 'The new table\'s name.' },
+  intoTable: { ...key, description: 'Add the rows to this table instead, by its key.' },
+  columns: {
+    type: 'array',
+    maxItems: 1_000,
+    description: 'The proposal\'s columns, corrected. Each names the file column ("source", its index, and '
+      + '"heading") and either "into", an existing column\'s key, or "column", a new column.',
+    items: {
+      type: 'object',
+      properties: {
+        source: { type: 'integer', minimum: 0 },
+        heading: { type: 'string' },
+        into: { type: 'string' },
+        column: columnDefinitionParameter,
+      },
+      required: ['source', 'heading'],
+    },
+  },
 } as const

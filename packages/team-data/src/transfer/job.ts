@@ -129,8 +129,7 @@ const finish = async (
     await appendTableChange(client, { tableId: record.tableId, kind: 'import', actor: viewer.actor, at,
       rowCount: inserted, detail: { importId: record.id } })
   }
-  await recordProgress(client, { ...record, state: failure ? 'failed' : 'done',
-    mapping: { ...record.mapping, failure: failure?.refusal ?? null } }, at)
+  await recordProgress(client, { ...record, state: failure ? 'failed' : 'done', failure: failure?.refusal ?? null }, at)
 })
 
 /** Read every row past `rowsDone` and commit them in batches; false when another worker took over. */

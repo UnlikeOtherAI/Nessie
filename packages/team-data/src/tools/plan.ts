@@ -43,7 +43,13 @@ const targetOf = async (
     case 'table_describe':
     case 'table_query':
     case 'table_create':
+    case 'table_export':
       return null
+    case 'table_import':
+      // Only a start writes: into the table it names, or a new table of the whole team's.
+      if (!call.input.start) return null
+      return call.input.intoTable === undefined ? { id: '', projectId: null }
+        : (await getTable(deps, viewer, call.input.intoTable)).table
     case 'table_alter':
       if (call.input.action === 'restore_table') return deletedTable(deps, viewer, call.input.table)
       return (await getTable(deps, viewer, call.input.table)).table
