@@ -258,7 +258,9 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   const retained: string[] = RETAINED_IMPORT_TOOL_OPERATIONS.map(operation => operation.name)
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
-    'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks']
+    'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks',
+    // An agent adds to its own team only when the person it is talking to asks.
+    'agent_specialist_hire']
   const live = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',

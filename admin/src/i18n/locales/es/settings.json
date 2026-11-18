@@ -796,7 +796,9 @@
       "separator": ", ",
       "websiteTools": "herramientas de sitios web",
       "codingSessionsRead": "Leer conversaciones de programación",
-      "codingSessionsExecute": "Controlar trabajos de programación"
+      "codingSessionsExecute": "Controlar trabajos de programación",
+      "agentsRead": "Leer agentes",
+      "agentsWrite": "Crear y cambiar agentes"
     },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
@@ -887,6 +889,14 @@
       "coding_sessions_execute": {
         "label": "Controlar trabajos de programación",
         "detail": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
+      },
+      "agents_read": {
+        "label": "Leer agentes",
+        "detail": "Ver los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo."
+      },
+      "agents_write": {
+        "label": "Crear y cambiar agentes",
+        "detail": "Crear agentes que serán tuyos, cambiar las instrucciones y el nivel de modelo de los agentes que puedes editar y darles subagentes. Desactivado hasta que lo actives."
       }
     },
     "revokedAt": "revocado el {{date}}",

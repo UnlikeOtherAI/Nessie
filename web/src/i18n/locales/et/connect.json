@@ -36,7 +36,7 @@
     "heading": "Mida otsustad ühendamisel",
     "intro": "Rakendus töötab Nessies sinu nimel ja jõuab ainult sinu ulatuses olevateni. Kinnitusekraanil valid:",
     "items": [
-      "<strong>Mida see tohib teha.</strong> Lugeda ja muuta tahvleid, lugeda dokumente ja kirjutada neid mustanditena, lugeda Kliente, töötada Klientidega, kirjutada klientidele ja hallata oma meeskonna veebilehte. Klientidele kirjutamine ja veebilehe haldamine on välja lülitatud, kuni need sisse lülitad. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
+      "<strong>Mida see tohib teha.</strong> Lugeda ja muuta tahvleid, lugeda dokumente ja kirjutada neid mustanditena, lugeda Kliente, töötada Klientidega, kirjutada klientidele, hallata oma meeskonna veebilehte, lugeda oma agente ning luua ja muuta agente. Klientidele kirjutamine, veebilehe haldamine ning agentide loomine ja muutmine on välja lülitatud, kuni need sisse lülitad. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
       "<strong>Millised meeskonnad.</strong> Meeskond, kus oled, ja kõik muud sinu organisatsiooni meeskonnad, mille märgid. Rakendus töötab korraga ühes meeskonnas ega liiguta kunagi midagi meeskondade vahel."
     ],
     "lifetime": "Ühendus kehtib 90 päeva. Pärast seda ühenda rakendus uuesti."

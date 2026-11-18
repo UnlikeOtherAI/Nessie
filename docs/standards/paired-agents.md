@@ -393,6 +393,50 @@ conversation note, claim and update routes and tools share
 - Linking, merging and splitting contacts, imports, channel setup and every
   OAuth connection stay with a person in the browser.
 
+## Agents
+
+Two scopes reach the team's agents. `agents_read` lists the agents the person
+can see, reads one with its instructions, and reads the team around it: which
+sub-agents it hands work to and which agents hand work to it. `agents_write`
+creates an agent, changes one the person may edit, and gives agents sub-agents.
+
+- **`agents_write` is never ticked for the person** (`UNTICKED_SCOPES`). An
+  agent a program creates spends the team's credits when it runs and acts on
+  the team's work, so lending that is a deliberate act. `agents_read` is ticked
+  like the other read scopes. A client that names no scope is offered both.
+- **Each tool calls the function the person's own screen calls**
+  (`api/src/mcp/tools/agents.ts`). `nessie_agent_create` and
+  `nessie_agent_update` call `createAgentForPerson` and `updateAgentForPerson`
+  (`api/src/services/agent-creation.ts`, `agent-configuration.ts`), which
+  `POST /api/agents` and `PUT /api/agents/:agentId` call too. The sub-agent
+  tools call the Sub-agents tab's services
+  ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
+  `nessie_agent_team_get`, `nessie_agent_sub_agent_hire` (a ready-made one in
+  one step), `nessie_agent_sub_agent_set` (an existing agent, with what it does
+  and whether work may be handed to it) and `nessie_agent_sub_agent_remove`.
+  So a created agent is owned by the person, an edit needs that person's edit
+  authority over the agent, and connecting two agents needs it over both.
+- **The call carries its own proof of the person's place in the team.** Request
+  admission gives a session request a human-authority receipt that the agent
+  services consume before a change. An MCP call has none, so each agent tool
+  prepares one from the endpoint's own admission
+  (`prepareActorHumanAuthority`) before it calls a service. Without it every
+  edit is refused as an inactive membership.
+- **A program names the level, never a model**, as a person does
+  ([model levels](inference-model-availability.md)), and `visibility` is
+  required on create: a private agent can never be made the team's later.
+- **What stays with a person in the browser:** an agent's tools and every
+  explicit grant (a browser, research, a mailbox, a computer), its channels and
+  triggers, its portrait, transferring it and deleting it. Built-in agents are
+  not listed and cannot be changed. Hiring a [recruit](nessie-recruits.md) from
+  the Agent Store stays a person's act too.
+- A refusal comes back as a tool result with the service's own code and words
+  (`agentsCall`), so a program can read why and say so.
+
+`api/test/mcp-agent-tools-db.test.ts` drives the eight tools through an MCP
+client against Postgres; the focused gate is `test:sub-agent-templates`
+([focused gates](../testing/focused-gates.md)).
+
 ## The tools
 
 `nessie_project_list` is where an agent starts — every board and ticket tool

@@ -85,7 +85,7 @@ export type ToolDenialReason =
  * cancellation and shared spend envelope, rather than by an ancestry ban.
  */
 const SUBTASK_CHILD_DENIED_TOOL_IDS = new Set([
-  'agent_specialist_delegate', AGENT_HANDOFF_TOOL_ID,
+  'agent_specialist_delegate', 'agent_specialist_hire', AGENT_HANDOFF_TOOL_ID,
   'create_goal', 'get_goal', 'update_goal',
   'outcome_job_start', 'outcome_job_open', 'outcome_job_design', 'outcome_job_propose', 'outcome_job_present',
   'outcome_job_approve', 'outcome_job_artifact', 'outcome_job_access_block',

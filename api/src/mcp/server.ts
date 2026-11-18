@@ -9,6 +9,7 @@ import {
 } from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
+import { agentTools } from './tools/agents.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
@@ -82,6 +83,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsTemplateTools(),
   ...clientsServiceTools(),
   ...sitePageTools(),
+  ...agentTools(),
 ]
 
 /**
@@ -151,7 +153,11 @@ export const buildNessieMcpServer = (
         + 'Outreach batches, saved message templates and channel service setup are also available: '
         + 'nessie_clients_outreach_list, nessie_clients_template_list and nessie_clients_service_channels_list. '
         + 'Review a batch before sending its exact revision; sending or resuming needs clients_send. '
-        + 'Messaging a customer (nessie_clients_reply_send) needs its own permission. Every tool runs as the person who '
+        + 'Messaging a customer (nessie_clients_reply_send) needs its own permission. '
+        + 'Agents are the team’s AI colleagues: nessie_agent_list reads them, nessie_agent_create and '
+        + 'nessie_agent_update shape one, and nessie_agent_team_get shows which sub-agents an agent hands work to. '
+        + 'nessie_agent_sub_agent_hire gives an agent a ready-made sub-agent (a low-cost web researcher) in one step. '
+        + 'Every tool runs as the person who '
         + 'approved this credential and can reach only what they can reach.'
         + (multiTeam
           ? ' This connection reaches several teams (nessie_team_list); every call names one with `teamId`.'

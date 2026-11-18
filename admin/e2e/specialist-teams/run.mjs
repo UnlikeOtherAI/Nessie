@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkOperatingProposal } from './operating-checks.mjs'
+import { checkFirstTimeSubAgents, checkReadyMadeInDialog } from './ready-made-checks.mjs'
 
 await assertFreshServersAvailable()
 const admin = await startAdmin()
@@ -59,9 +60,10 @@ try {
   await page.getByRole('button', { name: 'Invalid', exact: true }).click()
   await proposal.getByText(/This diagram could not be displayed/).waitFor()
   assert.equal(await proposal.locator('script, foreignObject, a[href^="javascript:"]').count(), 0)
-  await tab.getByRole('button', { name: 'Add specialist', exact: true }).click()
+  await checkFirstTimeSubAgents(page, screenshots)
+  await tab.getByRole('button', { name: 'Add sub-agent', exact: true }).click()
   const createRelationship = page.getByRole('dialog')
-  const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add specialist', exact: true })
+  const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add this agent', exact: true })
   if (!process.argv.includes('--before')) {
     await relationshipSubmit.click()
     const specialistField = createRelationship.getByRole('combobox')
@@ -77,18 +79,19 @@ try {
       'an invalid relationship does not create an edge')
   }
   await createRelationship.screenshot({ path: resolve(screenshots,
-    'desktop-add-specialist-required-error.png') })
+    'desktop-add-sub-agent-required-error.png') })
   await page.getByRole('dialog').getByRole('combobox').selectOption({ label:
     'Accessibility specialist with an exceptionally long but readable name — planning-model' })
   await page.getByRole('dialog').getByRole('textbox').fill('Review keyboard and screen reader access.')
   // Adding makes the relationship, so it is the one button the new dialog keeps.
-  await page.getByRole('dialog').getByRole('button', { name: 'Add specialist', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add this agent', exact: true }).click()
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor()
   assert.equal(await saved.locator('.node').count(), 4, 'saved chat remains its stated revision')
-  const relationship = tab.getByTestId('specialist-relationships').locator('li').last()
+  const relationship = tab.getByTestId('specialist-relationships').locator('li')
+    .filter({ hasText: 'Accessibility specialist' })
   await relationship.getByRole('button', { name: 'Edit', exact: true }).click()
   // An existing relationship saves as it changes: the switch is the save, and the dialog only closes.
-  await page.getByRole('dialog').getByLabel('Available for delegation').uncheck()
+  await page.getByRole('dialog').getByLabel('This agent may hand it work').uncheck()
   await page.getByRole('dialog').getByText('Saved', { exact: true }).waitFor()
   assert.equal(await page.getByRole('dialog').getByRole('button', { name: /^Save/ }).count(), 0)
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click()
@@ -146,14 +149,14 @@ try {
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'Dark', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 844 })
-  await tab.getByRole('button', { name: 'Add specialist', exact: true }).click()
+  await tab.getByRole('button', { name: 'Add sub-agent', exact: true }).click()
   const phoneRelationship = page.getByRole('dialog')
   if (!process.argv.includes('--before')) {
-    await phoneRelationship.getByRole('button', { name: 'Add specialist', exact: true }).click()
+    await phoneRelationship.getByRole('button', { name: 'Add this agent', exact: true }).click()
     assert.equal(await phoneRelationship.getByRole('combobox').getAttribute('aria-invalid'), 'true')
     assert.equal(await phoneRelationship.getByRole('textbox').getAttribute('aria-invalid'), 'true')
   }
-  await phoneRelationship.screenshot({ path: resolve(screenshots, 'phone-add-specialist-required-error.png') })
+  await phoneRelationship.screenshot({ path: resolve(screenshots, 'phone-add-sub-agent-required-error.png') })
   await phoneRelationship.getByRole('button', { name: 'Cancel', exact: true }).click()
   await saved.screenshot({ path: resolve(screenshots, 'saved-chat-phone-dark.png') })
   await tab.screenshot({ path: resolve(screenshots, 'team-phone-dark.png') })
@@ -163,12 +166,13 @@ try {
     assert.equal(await tab.locator('button').first().evaluate((button) => button.scrollWidth <= button.clientWidth), true)
   }
   await page.setViewportSize({ width: 1280, height: 1000 })
+  await checkReadyMadeInDialog(page, tab, screenshots)
   await outcome.getByRole('link', { name: 'Open team and work' }).click()
   await page.getByTestId('location').filter({ hasText: `job=00000000-0000-4000-8000-000000000090` }).waitFor()
   await tab.getByText('Prepare an evidence brief', { exact: true }).waitFor()
   await tab.screenshot({ path: resolve(screenshots, 'outcome-job-team.png') })
   await page.setViewportSize({ width: 390, height: 844 })
-  await tab.getByRole('button', { name: 'Fit', exact: true }).click()
+  await tab.getByRole('button', { name: 'Fit to screen', exact: true }).click()
   await tab.screenshot({ path: resolve(screenshots, 'outcome-job-team-phone.png') })
   await page.getByRole('button', { name: 'Revoke researcher', exact: true }).click()
   await page.waitForFunction(() => !document.querySelector('[data-testid="saved-chat"]')?.innerHTML

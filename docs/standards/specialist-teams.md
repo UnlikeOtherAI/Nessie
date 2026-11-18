@@ -1,10 +1,17 @@
 # Designed specialist teams and temporary workers
 
-The owning surface is **Agent → Sub-agents**. Adding a specialist there is a
-button; an existing relationship's purpose and delegation switch save as they
-change, as the whole relationship. The Agent Designer's conversation
-is the other editing doorway and can post the same saved team diagram. A node
-opens that ordinary agent; a selected job exposes its actual branches and Stop.
+The owning surface is **Agent → Sub-agents**. Adding a sub-agent there is a
+button: a [ready-made one](#ready-made-sub-agents) in one press, or an agent the
+person already has. An existing relationship's purpose and its switch save as
+they change, as the whole relationship; adding one always switches it on. The
+Agent Designer's conversation is the other editing doorway and can post the
+same saved team diagram; an agent can add to its own team when the person it is
+working for asks; and a program signed in as a person can do all of it through
+the MCP server ([paired agents](paired-agents.md#agents)). A node opens that
+ordinary agent; a selected job exposes its actual branches and Stop.
+
+The tab says "sub-agent" throughout. Identifiers, routes, tables and tool names
+keep `specialist`.
 Before setup, the Designer discovers the surrounding systems and presents an
 expandable operating-plan thumbnail in its review card. Discovery, readiness,
 system connections and applying the reviewed plan follow
@@ -45,6 +52,96 @@ A durable local-model child needs its own agent-specific device binding, so a
 local parent cannot copy that consent to a newly created identity. That lane
 refuses with an explanation; inline workers retain the parent's approved lane.
 
+## Ready-made sub-agents
+
+A ready-made sub-agent is an agent definition in code that a person adds to one
+of their agents. `packages/team-admin/src/sub-agent-templates/registry.ts` holds
+`SUB_AGENT_TEMPLATES`; the wire's keys are `SUB_AGENT_TEMPLATE_KEYS` in
+`@nessie/schemas`, and a test holds the two lists equal. The first is the
+**Researcher** (`researcher.ts`): it looks things up on the public web and
+reports back to the agent that asked, with the pages each fact came from, what
+it could not find, and whether looking further is worthwhile. The agent that
+asked decides whether it continues, by handing it another assignment.
+
+It is to one agent what a [recruit](nessie-recruits.md) is to a team. A recruit
+is hired once per team from the Agent Store and works from a published skill; a
+ready-made sub-agent is made per coordinator and carries its whole method in its
+instructions.
+
+`addSubAgentTemplate` (`sub-agent-templates/add.ts`) is the one function behind
+the tab's button (`POST /api/agents/:agentId/specialists/templates/:key`), the
+Designer's `agent_specialists_hire`, an agent's own `agent_specialist_hire` and
+the MCP tool `nessie_agent_sub_agent_hire`.
+
+- **Authority** is that of the two acts it combines: creating an agent in the
+  selected team (`mayCreateAgentsInSelectedTeam`) and editing the coordinator
+  (`resolveAgentEditAuthority`, through the specialist viewer). Anybody else is
+  refused `403 SPECIALIST_EDIT_DENIED`; an unknown key is
+  `404 SUB_AGENT_TEMPLATE_NOT_FOUND`. A built-in agent and a temporary helper
+  have no saved team, so they are `404 AGENT_NOT_FOUND`.
+- **What it makes**, through `createAgentRecord`: an ordinary agent owned by the
+  person who added it, in the coordinator's team, as visible as the coordinator
+  (a private agent's sub-agent is private to the same person), marked with
+  `Agent.subAgentTemplate`. Its two texts seed `AGENTS.md` and `personality.md`
+  through `ensureCanonicalAgentCore`, and it gets a portrait like any new agent.
+  The relationship is written by `upsertAgentSpecialist`, enabled, with the
+  template's purpose unless one is given. Everything after that is an ordinary
+  agent and an ordinary relationship: edit it, share it, remove it.
+- **The level is the cheapest the person may choose.** `lowestChoosableTier`
+  takes the lowest level the team's place offers that is open to the person
+  adding it ([model levels](inference-model-availability.md)): Low where it is
+  offered and open, otherwise the next one up. A level set to Admins only is
+  taken only by an admin. Where the place offers no level, the agent keeps the
+  default level, like any agent created without a choice.
+- **Tools**: `toolPolicyKeepingCategories` keeps the ordinary builtins of the
+  template's categories (`web` and `browser` for the Researcher, so search and
+  page reading work at once) and switches every other ordinary builtin off. It
+  never grants an explicit-grant tool: a cloud browser and deep research are
+  granted on the sub-agent's Access page, or by the Designer, where any agent's
+  are.
+- **Once per coordinator.** A second add, or a tool call sent twice, finds the
+  coordinator's sub-agent with that `subAgentTemplate` and returns it with
+  `created: false`, switching a paused relationship back on. A team's agent
+  names are unique, so the first is named `Researcher` and a later
+  coordinator's `Researcher (<coordinator>)`.
+
+`addCustomSubAgent` is the same path for a job no template covers: a name, a
+job, instructions and a purpose, the ordinary tools every new agent starts with
+and no template marker. Only an agent's own `agent_specialist_hire` calls it.
+The tab, the Designer and MCP make a custom sub-agent in two steps, creating
+the agent and connecting it.
+
+**The agent's own tool.** `agent_specialist_hire` is an ordinary builtin for an
+ordinary agent (`sharedAgentOnly`), offered only on a live person's turn
+(`requiresLiveRequester`): never on a trigger, a schedule, a delegated
+assignment or a temporary worker. It acts as that person through
+`resolveActingMember`, for the agent itself and nothing else, so it takes
+exactly what that person's own press on the tab takes. Somebody who may not
+edit the agent cannot grow its team by asking it. The routing prompt names the
+tool only when the run holds it. It takes one of three: a `template`; an
+existing agent's `agentId` with a `purpose`, written by `upsertAgentSpecialist`
+like the tab's "Use an agent you already have"; or a custom definition.
+`agent_specialist_status` with `candidates` lists the agents the person could
+add, the dialog's own list, and only when asked: each name it returns narrows
+who may read the reply.
+
+**A team is inherited.** A relationship connects two agents and nothing else,
+so an agent taken onto another's team keeps the team it has. A manager that
+hands work to a CTO gets the CTO's answer; the CTO, on that assignment, hands
+parts to its own sub-agents exactly as it does for a person, and each level's
+results return upward before the level above continues. To put a whole team
+under a manager, add its lead. `agent_specialist_delegate` needs no live
+person, so nesting works on unattended runs too; only adding to a team does.
+
+**The skill.** `docs/platform-skills/design-your-team/` is the guide an agent
+reads when it is asked to build, change or run its own team: what to add and
+when not to, the three ways to add, how to write a custom sub-agent, how to
+brief and check, and what holds when it is somebody's sub-agent. It seeds with
+`defaultLoadMode: 'available'`, so once a platform superuser has checked and
+published it ([platform skills](platform-skills.md)) every agent's skill index
+lists it and the agent reads it on demand with `skill_read`. The hire tool's
+description points at it; nothing loads it into every run.
+
 ## Configuration and authority
 
 The API and Designer call the same `@nessie/team-admin` services. Reads use live
@@ -70,11 +167,14 @@ The REST surface is:
 | --- | --- |
 | `GET /` | Current graph; optional `revision` or `rootRunId` projection |
 | `GET /candidates` | Existing agents the caller can enlist |
+| `GET /templates` | The ready-made sub-agents, which this agent already has, and whether the caller may add one |
+| `POST /templates/:key` | Make a ready-made sub-agent and connect it; optional `purpose` |
 | `PUT /:specialistId` | Set `purpose` and `enabled` |
 | `DELETE /:specialistId` | Revoke the relationship; keep the agents |
 
 Designer tools are `agent_specialists_read`, `agent_specialists_set`,
-`agent_specialists_remove` and `agent_specialists_present`. Create or configure
+`agent_specialists_hire`, `agent_specialists_remove` and
+`agent_specialists_present`. Create or configure
 each agent with the normal agent tools, including explicit grants. The form
 Design Assistant can propose diagrams and edit its one unsaved form; **Continue
 in chat** reaches the Designer's whole-team tools. An economical model is an
@@ -83,7 +183,9 @@ explicit catalogue choice; a name alone is not evidence that it is cheapest.
 ## Assignments and return
 
 Ordinary agents discover their available roster with `agent_specialist_status`
-and assign work with `agent_specialist_delegate`. The runtime prompt explains
+and assign work with `agent_specialist_delegate`. The roster names each
+sub-agent's level (`level=low`) when it runs on the organisation's models, and
+its own model otherwise. The runtime prompt explains
 these doors, temporary workers, parallel work, dependencies and review. The
 shared `tool_catalog` agent-capability guide describes both operation groups;
 an agent loads the exact roster or assignment operation into its bounded
@@ -130,10 +232,21 @@ crossing a target cannot refuse or cancel an assignment.
 ## One diagram projection
 
 Chat and the Sub-agents tab share graph DTOs and one Mermaid renderer. The
-reference is the top-down rectangular chart in the
+reference is the top-down chart in the
 [delegation review](../plans/2026-09-28-agent-delegation-review.md): solid arrows
 for saved specialists, dashed arrows for actual temporary workers. The default
 view is the saved roster; selecting a job adds its branches and history.
+
+The chart is drawn on a card ruled with a faint 15px grid, its controls in the
+card's corner. A box has rounded corners and shows two things: the agent's name
+in a quiet bold, and what it does, smaller and lighter under it
+(`TeamDiagramNode.caption`; an authored `Name: what it does` label is read at
+its first colon). Mermaid spaces every line in ems of one size, so
+`render-team-diagram.ts` places each line itself. The legend explains the dashed
+arrow only where one is drawn. Under the chart, the tab lists the agent's own
+sub-agents first, by name alone, then every other relationship of the team in
+full; each row says what the sub-agent does for its coordinator and its level,
+and its state only when it is not simply ready.
 
 A saved chat message holds only
 `specialistTeamRef = {schemaVersion: 1, rootAgentId, revision}`. An immutable

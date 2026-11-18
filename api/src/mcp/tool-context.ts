@@ -15,6 +15,7 @@ import type {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
+import type { McpAgentsRuntime } from './agents-runtime.js'
 import type { McpClientsRuntime } from './clients-runtime.js'
 import type { McpSitePagesRuntime } from './site-pages-runtime.js'
 
@@ -64,6 +65,11 @@ export type McpToolContext = {
    * partial test contexts; absent, those tools say Clients is unavailable.
    */
   clients?: McpClientsRuntime | null
+  /**
+   * What the agent tools are built with (`McpAgentsRuntime`). Optional for
+   * partial test contexts; absent, those tools say agents are unavailable.
+   */
+  agents?: McpAgentsRuntime | null
   sitePages?: McpSitePagesRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (

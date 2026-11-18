@@ -89,7 +89,7 @@
       "<strong>Rreth</strong> — çdo gjë që kërkon vëmendje, emri dhe përshkrimi i shkurtër i tij, udhëzimet, modeli dhe ku punon. Një agjent i punësuar nga <strong>Ofruar nga Nessie</strong> shfaq këtu edhe <strong>Për të filluar</strong>.",
       "<strong>Aftësitë</strong> — aftësitë që udhëheqin mënyrën si punon.",
       "<strong>Detyrat</strong> — lista të ripërdorshme kontrolli që ai i kalon, kur detyrat janë të aktivizuara.",
-      "<strong>Nën-agjentët</strong> — specialistët ku mund t’i kalojë punë.",
+      "<strong>Nën-agjentët</strong> — agjentët te të cilët mund t’i japë punë.",
       "<strong>Aktivizuesit</strong> — gjithçka që e zgjon: orare, ngjarje, webhook-e dhe nisje manuale. Shihni <automations>aktivizuesit dhe automatizimet</automations>.",
       "<strong>Të avancuara</strong> — ato që hapni rrallë: <strong>Dokumentet</strong> e tij, <strong>Kujtesën</strong> e tij, <strong>Qasjen</strong> e tij (çfarë mund të përdorë dhe kush mund ta përdorë) dhe <strong>Aktivitetin</strong> e tij (bisedat dhe ekzekutimet që dështuan), pastaj ndërrimin e detyrave dhe fshirjen."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Kujtesa: lexoni, korrigjoni ose harroni atë që agjenti mësoi."
   },
   "specialists": {
-    "title": "Jepini një ekip specialistësh",
-    "intro": "Një agjent mund t’u japë pjesë të punës agjentëve të tjerë: një kërkues, një shqyrtues, një shkrues. Çdo specialist është një agjent i zakonshëm me modelin, udhëzimet dhe qasjen e vet.",
+    "title": "Jepini nën-agjentë",
+    "intro": "Një agjent mund t’u japë pjesë të punës agjentëve të tjerë, të quajtur nën-agjentët e tij: një kërkues, një shqyrtues, një shkrues. Çdo nën-agjent është një agjent i zakonshëm me nivelin e vet të modelit, udhëzimet dhe qasjen e vet.",
     "steps": [
-      "Hapni skedën <strong>Nën-agjentët</strong> të agjentit koordinues.",
-      "Shtypni <strong>Shto specialist</strong> dhe zgjidhni agjentin te <strong>Zgjidh një agjent</strong>.",
-      "Te <strong>Përgjegjësia</strong>, thoni kur të pyeten këtë specialist, çfarë duhet të kthejë dhe si e kontrollon koordinuesi.",
-      "Shtypni <strong>Shto specialist</strong>. Më vonë, çaktivizoni <strong>Në dispozicion për delegim</strong> për ta ndalur së dhënë punë, ose <strong>Hiq</strong> nga ekipi."
+      "Hapni skedën <strong>Nën-agjentët</strong> të agjentit.",
+      "Për një të gatshëm, shtypni <strong>Shto Researcher</strong>. Nessie e krijon dhe e lidh. Researcher kërkon informacion në internet dhe i raporton agjentit, në nivelin më të lirë që mund të zgjidhni.",
+      "Për të përdorur një agjent që keni tashmë, shtypni <strong>Shto nën-agjent</strong>, ose <strong>Përdor një agjent që ke tashmë</strong> herën e parë. Zgjidheni te <strong>Agjent</strong>, te <strong>Çfarë bën për këtë agjent</strong> thoni kur t’i jepet punë dhe çfarë duhet të kthejë, dhe shtypni <strong>Shto këtë agjent</strong>.",
+      "Më vonë, shtypni <strong>Ndrysho</strong> për të ndryshuar çfarë bën një nën-agjent ose për të çaktivizuar <strong>Ky agjent mund t’i japë punë</strong>, ose <strong>Hiq</strong> për të ndaluar dhënien e punës. Kur hiqet, vetë agjenti mbetet."
     ],
     "notes": [
-      "Dizajnuesi i agjentëve mund ta projektojë me ju gjithë ekipin në bisedën e tij, dhe e shfaq diagramin përpara se ta ruajë.",
-      "Një koordinues nuk i jep kurrë qasjen e vet. Secili specialist punon me konfigurimin e vet dhe qasjen e personit që pyeti.",
+      "Mund edhe thjesht të kërkoni. Thuaj agjentit të përdorë një nën-agjent ose një ndihmës më të lirë për një punë, dhe ai shton Researcher në ekipin e vet, ose krijon një nën-agjent për një punë tjetër që përshkruani. E bën këtë vetëm për dikë që mund ta ndryshojë.",
+      "Agent Designer mund ta projektojë me ju gjithë ekipin në bisedën e tij dhe shfaq diagramin përpara se ta ruajë.",
+      "Researcher nis me kërkimin në internet dhe leximin e faqeve. Për ta lejuar të përdorë një shfletues ose kërkim të thelluar, jepni këto leje te <strong>Të avancuara</strong> → <strong>Qasja</strong> e tij.",
+      "Agjenti nuk e jep kurrë qasjen e vet. Çdo nën-agjent punon me konfigurimin e vet dhe me qasjen e personit që kërkoi.",
+      "Diagrami tregon kush i jep punë kujt. Poshtë tij, nën-agjentët e vetë agjentit vijnë të parët, secili me atë që bën dhe nivelin e vet.",
       "Për një punë të vetme, një agjent mund të nisë edhe një ndihmës të përkohshëm. Ndihmësit shfaqen te <strong>Të avancuara</strong> → <strong>Aktiviteti</strong> → <strong>Ndihmësit që nisi</strong> dhe nuk ruhen kurrë në ekip.",
-      "Kur një punë po ekzekutohet, zgjidheni në diagram për të parë degët e saj; <strong>Ndalo punën</strong> e ndal."
+      "Kur një punë po ekzekutohet, zgjidheni te <strong>Shfaq</strong> për të parë degët e saj; <strong>Ndalo punën</strong> e ndalon."
     ],
-    "figureAlt": "Një ekip specialistësh i vizatuar si diagram: një agjent koordinues me një menaxher projekti, një kërkues dhe një shqyrtues",
-    "figureCaption": "Një ekip shfaqet si diagram përpara se të ruhet."
+    "figureAlt": "Skeda Nën-agjentët e një agjenti: një diagram me agjentin lart dhe nën-agjentët të cilëve u jep punë më poshtë",
+    "figureCaption": "Nën-agjentët: diagrami tregon kush i jep punë kujt."
   },
   "delete": {
     "title": "Fshini një agjent",

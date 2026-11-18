@@ -89,7 +89,7 @@
       "<strong>O agentovi</strong> — co vyžaduje pozornost, jeho název a krátký popis, jeho pokyny, jeho model a kde pracuje. U agenta najatého z police <strong>Od Nessie</strong> je zde také <strong>Začínáme</strong>.",
       "<strong>Dovednosti</strong> — dovednosti, které řídí, jak pracuje.",
       "<strong>Úkoly</strong> — opakovaně použitelné kontrolní seznamy, podle kterých pracuje, pokud jsou úkoly zapnuté.",
-      "<strong>Pod-agenti</strong> — specialisté, kterým může předat práci.",
+      "<strong>Podřízení agenti</strong> — agenti, jimž může předávat práci.",
       "<strong>Spouštěče</strong> — vše, co ho probouzí: plány, události, webhooky a ruční spuštění. Viz <automations>spouštěče a automatizace</automations>.",
       "<strong>Pokročilé</strong> — to, co se otevírá zřídka: jeho <strong>Dokumenty</strong>, jeho <strong>Paměť</strong>, jeho <strong>Přístup</strong> (co smí používat a kdo smí používat jeho) a jeho <strong>Aktivita</strong> (konverzace a neúspěšné běhy), pak přepínač úkolů a smazání."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Paměť: přečtěte, opravte nebo zapomeňte to, co se agent naučil."
   },
   "specialists": {
-    "title": "Dejte mu tým specialistů",
-    "intro": "Agent může předat části úlohy jiným agentům: výzkumníkovi, kontrolorovi, autorovi textů. Každý specialista je běžný agent s vlastním modelem, pokyny a přístupem.",
+    "title": "Dejte mu podřízené agenty",
+    "intro": "Agent může předat části úlohy jiným agentům, kterým se říká jeho podřízení agenti: výzkumníkovi, kontrolorovi, autorovi textů. Každý podřízený agent je běžný agent s vlastní úrovní modelu, pokyny a přístupem.",
     "steps": [
-      "Otevřete záložku <strong>Pod-agenti</strong> koordinujícího agenta.",
-      "Stiskněte <strong>Přidat specialistu</strong> a pod <strong>Vyberte agenta</strong> zvolte agenta.",
-      "V části <strong>Odpovědnost</strong> napište, kdy se tohoto specialisty zeptat, co má vrátit a jak ho koordinátor ověří.",
-      "Stiskněte <strong>Přidat specialistu</strong>. Později můžete vypnout <strong>Dostupný pro delegování</strong>, aby mu už nebyla předávána práce, nebo ho <strong>Odebrat</strong> z týmu."
+      "Otevřete agentovu kartu <strong>Podřízení agenti</strong>.",
+      "Pro hotového agenta stiskněte <strong>Přidat agenta Researcher</strong>. Nessie ho vytvoří a připojí. Researcher vyhledává informace na webu a hlásí výsledky agentovi, na nejlevnější úrovni, kterou smíte zvolit.",
+      "Pokud chcete použít agenta, kterého už máte, stiskněte <strong>Přidat podřízeného agenta</strong>, nebo při prvním použití <strong>Použít agenta, kterého už máte</strong>. Vyberte ho pod <strong>Agent</strong>, do pole <strong>Co pro tohoto agenta dělá</strong> napište, kdy mu má předat práci a co má vrátit, a stiskněte <strong>Přidat tohoto agenta</strong>.",
+      "Později stiskněte <strong>Upravit</strong>, chcete-li změnit, co podřízený agent dělá, nebo vypnout <strong>Tento agent mu smí předávat práci</strong>. Stiskněte <strong>Odebrat</strong>, chcete-li mu přestat předávat práci. Odebráním se agent sám nesmaže."
     ],
     "notes": [
+      "Můžete také jen požádat. Řekněte agentovi, ať pro úkol použije podřízeného agenta nebo levnějšího pomocníka, a přidá agenta Researcher do svého týmu, nebo vytvoří podřízeného agenta pro jinou práci, kterou popíšete. Udělá to jen pro někoho, kdo ho smí upravovat.",
       "Agent Designer může s vámi navrhnout celý tým ve své konverzaci a před uložením ukáže diagram.",
-      "Koordinátor nikdy nepůjčuje vlastní přístup. Každý specialista pracuje se svým nastavením a s přístupem osoby, která žádala.",
-      "Pro jediný úkol může agent také spustit dočasného pomocníka. Pomocníci se objeví pod <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, které spustil</strong> a nikdy se neukládají do týmu.",
-      "Když úloha běží, vyberte ji na diagramu a uvidíte její větve; <strong>Zastavit úlohu</strong> ji zastaví."
+      "Researcher začíná s vyhledáváním na webu a čtením stránek. Aby mohl používat prohlížeč nebo hluboký výzkum, povolte je na jeho stránce <strong>Pokročilé</strong> → <strong>Přístup</strong>.",
+      "Agent nikdy nepůjčuje vlastní přístup. Každý podřízený agent pracuje se svým nastavením a s přístupem osoby, která žádala.",
+      "Graf ukazuje, kdo komu předává práci. Pod ním jsou nejdřív podřízení agenti daného agenta, každý s tím, co dělá, a se svou úrovní.",
+      "Pro jednu úlohu může agent také spustit dočasného pomocníka. Pomocníci se zobrazují pod <strong>Pokročilé</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, které spustil</strong>, a nikdy se neukládají do týmu.",
+      "Když úloha běží, vyberte ji pod <strong>Zobrazit</strong>, uvidíte její větve; <strong>Zastavit úlohu</strong> ji zastaví."
     ],
-    "figureAlt": "Tým specialistů nakreslený jako diagram: koordinující agent s project managerem, výzkumníkem a kontrolorem",
-    "figureCaption": "Tým se před uložením ukazuje jako diagram."
+    "figureAlt": "Karta Podřízení agenti u agenta: graf s agentem nahoře a podřízenými agenty, kterým předává práci, pod ním",
+    "figureCaption": "Podřízení agenti: graf ukazuje, kdo komu předává práci."
   },
   "delete": {
     "title": "Smažte agenta",

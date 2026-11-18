@@ -176,3 +176,4 @@ export {
   runAgentSpecialistsRemoveTool,
   runAgentSpecialistsPresentTool,
 } from './pa-tools/agent-specialists.js'
+export { runAgentSpecialistHireTool, runAgentSpecialistsHireTool } from './pa-tools/sub-agent-hire.js'
