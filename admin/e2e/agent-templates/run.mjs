@@ -117,7 +117,8 @@ try {
   await form.getByLabel('Job').fill('drafts proposals, follow-ups and replies')
   await shot(page, 'agent-1280')
   await form.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.getByTestId('template-team').getByText('drafts proposals, follow-ups and replies').waitFor()
+  await page.getByTestId('template-team')
+    .getByText('drafts proposals, follow-ups and replies', { exact: true }).waitFor()
   await page.getByTestId('template-next-step').getByText('These changes have not had their safety check.').waitFor()
 
   // Adding an agent says who hands it work; an unfinished form says what is missing.
