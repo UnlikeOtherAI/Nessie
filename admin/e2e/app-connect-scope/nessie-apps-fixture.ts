@@ -17,7 +17,8 @@ type ManifestFile = {
   metadata?: { displayName: string; description: string; vendor: string | null;
     categories: AppSummaryRecord['primaryCategory'][] }
   remotes?: Array<{ auth: { method: AppSummaryRecord['authMethod'] } }>
-  listing: { displayName?: string; shortDescription?: string; vendor?: string; aliases: string[]
+  /** Absent on an API entry, whose copy is in its definition. */
+  listing?: { displayName?: string; shortDescription?: string; vendor?: string; aliases: string[]
     primaryCategory?: AppSummaryRecord['primaryCategory']; secondaryCategories?: AppSummaryRecord['primaryCategory'][]
     integration?: IntegrationSlug }
 }
@@ -29,7 +30,8 @@ const files = import.meta.glob<ManifestFile>('../../../packages/nessie-apps/apps
 const PAGE = 48
 
 const summaryOf = (file: ManifestFile): AppSummaryRecord => {
-  const { definition, metadata, listing } = file
+  const { definition, metadata } = file
+  const listing = file.listing ?? { aliases: [] }
   const displayName = definition?.name ?? metadata?.displayName ?? listing.displayName ?? file.slug
   const categories = definition?.categories ?? metadata?.categories
     ?? [listing.primaryCategory ?? 'other', ...(listing.secondaryCategories ?? [])]
