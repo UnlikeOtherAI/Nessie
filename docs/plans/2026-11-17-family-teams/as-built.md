@@ -717,3 +717,43 @@ started has a switch per access, in all seven languages.
 **Bent.** Add is now every grown-up's in the family screen (`!supervised`), as
 the server always allowed; Rename and Remove stay parents'. This settles the
 two open items about Basil's lists and the helpers' week.
+
+## Wave 2: Notes and Safe
+
+Branch `family/w3-notes-safe`, built on Maxis. Gates:
+[family Notes and Safe](../../testing/focused-gates/family-notes-safe.md).
+
+**Notes** (`admin/src/family/notes`). Routes `/family/notes` and
+`/family/notes/:pageId` (`splitInline` at 1280, its own screen at 390). Family
+notes are `POST /api/knowledge-base/projects/<family project>/documents` (the
+space `findTeamNotesSpace` finds), My notes `POST /api/knowledge-base/my-docs`;
+both shelves read `…/spaces/:id/page-summaries`, documents only. New note is
+`useCreateKnowledgePage` on the chosen space; a note is `PageEditorForm` over
+`usePageAutosave` (`components/features/knowledge/usePageAutosave.ts`, the
+saving half of `PageAutosaveEditor`, which now calls it), with `PresenceStrip`,
+`SaveStatus` and `AttachmentsDrawer`. Its `summaryOf` writes the page's
+ordinary `summary` as the first line of text (`noteLine`), the card's line.
+Move is `useTransferPages` to the other shelf; Remove archives. Rename is the
+title field.
+
+**Safe** (`admin/src/family/safe`). `/family/safe?tab=logins|documents|people`.
+The parents' project is `findTeamAdminProject` over `GET /api/projects`. Logins
+are its `project`-scope secrets (`GET /api/secrets`); a login's user name, web
+address and note ride in the description as labelled lines (`login-record.ts`),
+the value is the password. Add is `POST /api/secrets`, Change password
+`…/rotate` (`useRotateSecret`, new), Remove `…/revoke`; the value-carrying
+mutations have `gcTime: 0`. Documents are the project's documents space, opened
+in the shared `AttachmentViewer`. Who can open it is `POST|DELETE
+/api/projects/:id/members` per grown-up, children never listed.
+
+**Who sees the Safe.** Audience `safe` on its row and `familyViewer(me, {
+keepsSafe })`; `useSectionFeatures` passes `useSafeKeeper`
+(`facades/projects/safe-keeper.ts`): the parents' project is in a non-parent's
+`GET /api/projects` only while they are its member. On the server,
+`POST /api/projects/:projectId/members` refuses a supervised member for any
+protected project (`403 SUPERVISED_MEMBER_PROTECTED_PROJECT`).
+
+**Missing routes, not added.** No route returns a secret's value to a person
+(the spec's step-up `reveal`), so there is no Show or Copy; no route rewrites a
+secret's description, so only the password changes after a login is saved.
+Locally there is no vault: Save login answers `503 SECRETS_NOT_CONFIGURED`.

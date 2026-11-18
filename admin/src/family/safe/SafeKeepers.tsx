@@ -63,12 +63,12 @@ export const SafeKeepers = ({ projectId }: { projectId: string }) => {
   const grownUps = people.filter((person) => !person.parent && person.userId !== me?.user.id)
   const pending = add.isPending || remove.isPending
 
-  if (roster.isPending || members.isPending) return <p className="fsafe-status" role="status">{t('keepers.loading')}</p>
-  if (roster.isError || members.isError) {
+  if (roster.query.isPending || members.isPending) return <p className="fsafe-status" role="status">{t('keepers.loading')}</p>
+  if (roster.query.isError || members.isError) {
     return (
       <div className="fsafe-status">
         <p role="alert">{t('keepers.error')}</p>
-        <FamilyButton onClick={() => { void roster.refetch(); void members.refetch() }} tone="quiet">{t('retry')}</FamilyButton>
+        <FamilyButton onClick={() => { void roster.query.refetch(); void members.refetch() }} tone="quiet">{t('retry')}</FamilyButton>
       </div>
     )
   }
