@@ -3433,6 +3433,11 @@ enum UserAlertKind {
   /// case's organisation, filed in the reviewer's own bell and never in the
   /// member's organisation. Written and read in the same deploy, no realtime frame.
   safeguarding_case
+  /// A person's own mail or calendar connection stopped working, for that
+  /// person alone, once per change of its health (`healthRevision`), naming
+  /// the remedy. Written and read in the same deploy: no realtime frame
+  /// carries it, and an older replica's visibility predicate has no arm for it.
+  connection_health
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3484,6 +3489,10 @@ model UserAlert {
   supervisorConcernId       String?                  @map("supervisor_concern_id") @db.Uuid
   /// The case a `safeguarding_case` row says is waiting; deleting it deletes the row.
   safeguardingCaseId        String?                  @map("safeguarding_case_id") @db.Uuid
+  /// The person's own account a `connection_health` row is about, one of the
+  /// two; deleting the connection deletes the row.
+  commsConnectionId         String?                  @map("comms_connection_id") @db.Uuid
+  mailboxConnectionId       String?                  @map("mailbox_connection_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3530,6 +3539,8 @@ model UserAlert {
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
   supervisorConcern         SupervisorConcern?       @relation(fields: [supervisorConcernId], references: [id], onDelete: Cascade)
   safeguardingCase          SafeguardingCase?        @relation(fields: [safeguardingCaseId], references: [id], onDelete: Cascade)
+  commsConnection           CommsConnection?         @relation("ConnectionHealthAlert", fields: [commsConnectionId], references: [id], onDelete: Cascade)
+  mailboxConnection         MailboxConnection?       @relation("ConnectionHealthAlert", fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
@@ -3552,6 +3563,8 @@ model UserAlert {
   @@index([executorId, executorSessionId], map: "user_alerts_executor_session_idx")
   @@index([supervisorConcernId])
   @@index([safeguardingCaseId])
+  @@index([commsConnectionId])
+  @@index([mailboxConnectionId])
   @@map("user_alerts")
 }
 
@@ -11309,6 +11322,12 @@ model CommsConnection {
   externalTenantId       String                @map("external_tenant_id")
   externalUserId         String                @map("external_user_id")
   status                 CommsConnectionStatus @default(active)
+  /// Why the person's own account stopped working, named by its remedy
+  /// (`sign_in_again`, `calendar_not_allowed`); null while it works. Each
+  /// change bumps `healthRevision`, which keys the owner's one alert
+  /// (docs/standards/capability-health-alerts.md).
+  healthReason           String?               @map("health_reason")
+  healthRevision         Int                   @default(0) @map("health_revision")
   /// What the provider ACTUALLY granted, read from the token response — never
   /// what was requested. Google's consent screen lets a person un-tick
   /// individual scopes, so this is the only truthful account of the grant and
@@ -11338,6 +11357,7 @@ model CommsConnection {
   updatedAt              DateTime              @updatedAt @map("updated_at")
 
   credential            CommsConnectionCredential?
+  healthAlerts          UserAlert[]           @relation("ConnectionHealthAlert")
   draftActions          GmailDraftAction[]
   sendGrants            SendAuthorizationGrant[]
   resources             CommsResource[]
@@ -13582,6 +13602,9 @@ model MailboxConnection {
   /// Why the status is what it is, in words a person can act on. A provider
   /// rejection names the remedy; it is never a silent retry-forever.
   statusReason    String?                  @map("status_reason")
+  /// Bumped on each change of a personal mailbox's health; keys its owner's
+  /// one alert (docs/standards/capability-health-alerts.md).
+  healthRevision  Int                      @default(0) @map("health_revision")
   lastVerifiedAt  DateTime?                @map("last_verified_at")
   /// Transport metadata only; ordinary connected mail is never copied here.
   pollIntervalMinutes Int?                @map("poll_interval_minutes")
@@ -13604,6 +13627,7 @@ model MailboxConnection {
   /// caller proof and current selected-team target, never a local membership row.
   ownerUser       User?                          @relation("MailboxConnectionOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   credential      MailboxConnectionCredential?
+  healthAlerts    UserAlert[]                    @relation("ConnectionHealthAlert")
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?

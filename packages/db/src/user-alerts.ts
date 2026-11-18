@@ -5,6 +5,7 @@ import { readerAlertsWhere } from './user-alert-bounds.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
 import { userAlertTeamWhere } from './user-alert-team.js'
 import { billingAlertVisibility } from './user-alert-billing.js'
+import { connectionHealthAlertVisibility } from './user-alert-connection-health.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
@@ -537,6 +538,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       safeguardingCase: { is: { decidedAt: null, NOT: { organizationId: input.organizationId },
         alerts: readerAlertsWhere(input) } },
     },
+    ...connectionHealthAlertVisibility(input),
     ...billingAlertVisibility(input),
   ],
 })

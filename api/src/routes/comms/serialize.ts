@@ -3,6 +3,7 @@ import {
   GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
   capabilityIsGranted,
+  ConnectionHealthReasonSchema,
   type CommsCapabilityState,
   type CommsConnectionDetail,
   type CommsConnectionSummary,
@@ -59,6 +60,8 @@ export const serializeConnectionSummary = (
   externalTenantId: row.externalTenantId,
   externalUserId: row.externalUserId,
   grantedScopes: toStringArray(row.grantedScopes),
+  // Why the account stopped working, named by its remedy; null while it works.
+  healthReason: ConnectionHealthReasonSchema.safeParse(row.healthReason).data ?? null,
   initialSyncCompletedAt: row.initialSyncCompletedAt?.toISOString() ?? null,
   lastSuccessfulSyncAt: row.lastSuccessfulSyncAt?.toISOString() ?? null,
   resourceCount: counts.total,

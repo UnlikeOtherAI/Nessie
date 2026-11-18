@@ -226,11 +226,6 @@ up; an item is removed here when it is closed.
 - New chat's `newChatChoices` (`new-chat.ts`) lists only `GET /api/agents`,
   which is already narrowed to the agents a child may use.
 
-**Setup**
-
-- The hosted sign-in page that follows Get in still shows the work mark.
-- A calendar connection that stops working raises no alert to its owner.
-
 **Home**
 
 - Maps each work address a family can meet (alerts, push, search: for example

@@ -13,11 +13,13 @@ import {
 import {
   UOA_SIGN_IN_THEMES,
   clientHash,
+  signInInterfaceOf,
   ensureExchangeRedirectUrl,
   loadUoaSettings,
   themedConfigUrl,
   type UoaSettings,
 } from './uoa-auth.js'
+import { SIGN_IN_INTERFACE_PARAM } from './uoa-sign-in-theme.js'
 import {
   fetchUoaTeamDirectory,
   type UoaSessionHttpDeps,
@@ -267,8 +269,12 @@ export const ensureStoredConfigUrl = (
     actual.searchParams.delete('organizationId')
     const theme = actual.searchParams.get('theme')
     actual.searchParams.delete('theme')
+    // A family sign-in's config names the family's look and nothing else.
+    const signInInterfaces = actual.searchParams.getAll(SIGN_IN_INTERFACE_PARAM)
+    actual.searchParams.delete(SIGN_IN_INTERFACE_PARAM)
     if (
       actual.toString() !== expected.toString()
+      || signInInterfaces.length > 1 || signInInterfaces.some((value) => value !== 'family')
       || organizationIds.length > 1
       || (organizationId !== undefined && !/^[A-Za-z0-9_-]{1,256}$/.test(organizationId))
       || (theme !== null && !(theme in UOA_SIGN_IN_THEMES))
@@ -306,7 +312,7 @@ export const exchangeUoaSession = async (
   }
 
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
-  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId)
+  const configUrl = themedConfigUrl(settings, input.theme, input.organizationId, signInInterfaceOf(input.redirectUri))
   tokenUrl.searchParams.set('config_url', configUrl)
 
   const response = await safeFetch(tokenUrl, {

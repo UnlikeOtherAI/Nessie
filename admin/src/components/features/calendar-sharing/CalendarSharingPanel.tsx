@@ -17,6 +17,11 @@ export const CalendarSharingPanel = () => {
   const microsoft = (connections.data?.connections ?? []).filter((connection) =>
     connection.provider === 'microsoft' && connection.status !== 'disconnected')
   const needsCalendar = microsoft.filter((connection) => !microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes))
+  // An account whose provider stopped letting Nessie read its calendar: the
+  // remedy its owner's alert names (docs/standards/capability-health-alerts.md).
+  const refused = (connections.data?.connections ?? []).filter((connection) =>
+    (connection.provider === 'google' || connection.provider === 'microsoft')
+    && connection.status !== 'disconnected' && connection.healthReason === 'calendar_not_allowed')
   // Agents change a Microsoft calendar's events only with this second, separate step.
   const readOnly = microsoft.filter((connection) => microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes)
     && !microsoftCapabilityIsGranted('calendar.write', connection.grantedScopes))
@@ -47,6 +52,21 @@ export const CalendarSharingPanel = () => {
             className="admin-button admin-button-primary"
             disabled={calendar.isPending}
             onClick={() => void calendar.connect({ provider: 'microsoft', connectionId: connection.id })}
+            type="button"
+          >
+            {t('calendarSharing.allowCalendar')}
+          </button>
+        </div>
+      ))}
+      {refused.map((connection) => (
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]"
+          data-calendar-refused={connection.id} key={connection.id}>
+          <span>{t('calendarSharing.calendarRefused', { account: connection.externalUserId })}</span>
+          <button
+            className="admin-button admin-button-primary"
+            disabled={calendar.isPending}
+            onClick={() => void calendar.connect({ provider: connection.provider === 'google' ? 'google' : 'microsoft',
+              connectionId: connection.id })}
             type="button"
           >
             {t('calendarSharing.allowCalendar')}

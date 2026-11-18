@@ -8,6 +8,7 @@ import {
   PERSON_COLOURS,
   PersonColourSchema,
 } from './person-settings.js'
+import { FIRST_RUN_SETTING_KEY, FirstRunProgressSchema } from './person-first-run.js'
 import { CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema } from './team-calendar.js'
 
 /**
@@ -31,6 +32,11 @@ const PERSONAL_ONLY_SETTINGS: Record<string, { schema: z.ZodType<unknown>; perso
     schema: FormOfAddressSchema,
     personal: 'What agents call you is your own choice.',
     invalid: `Use one line of up to ${FORM_OF_ADDRESS_MAX_LENGTH} characters.`,
+  },
+  [FIRST_RUN_SETTING_KEY]: {
+    schema: FirstRunProgressSchema,
+    personal: 'Where you are in setting up is your own.',
+    invalid: 'Name each step with a short word, as done or later.',
   },
 }
 

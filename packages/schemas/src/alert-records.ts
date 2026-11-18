@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { ConnectionHealthAlertMetadataSchema } from './connection-health.js'
 import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
@@ -112,6 +113,12 @@ export const UserAlertKindSchema = z.enum([
   // safeguarding reviewer outside the case's organisation, in the reviewer's
   // own bell. Names nothing but the case. No realtime frame carries it.
   'safeguarding_case',
+  // A person's own mail or calendar connection stopped working
+  // (`connection-health:<source>:<connection>:<revision>`), for that person
+  // alone, once per change of its health. It names the remedy (reconnect, or
+  // allow the calendar) and stops surfacing once the connection works again.
+  // No realtime frame carries it, only the owner's next bell read.
+  'connection_health',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -276,6 +283,9 @@ export const UserAlertRecordSchema = z.object({
   supervisorConcern: SupervisorConcernAlertSummarySchema.nullable().optional(),
   // Present only on a `safeguarding_case` row; optional for the same reason.
   safeguardingCase: SafeguardingCaseAlertSummarySchema.nullable().optional(),
+  // Present only on a `connection_health` row: which of the person's own
+  // accounts stopped working and why. Optional so the previous build's rows still parse.
+  connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

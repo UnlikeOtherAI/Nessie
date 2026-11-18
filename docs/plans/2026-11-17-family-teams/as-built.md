@@ -717,3 +717,43 @@ started has a switch per access, in all seven languages.
 **Bent.** Add is now every grown-up's in the family screen (`!supervised`), as
 the server always allowed; Rename and Remove stay parents'. This settles the
 two open items about Basil's lists and the helpers' week.
+
+## Wave 3: Setup
+
+Branch `family/w3-setup`, on Maxis. Rules in [setup flows](../../standards/setup-flows.md#a-first-run),
+[team hosts](../../standards/team-hosts.md#a-family-has-no-address-of-its-own) ("The hosted sign-in page")
+and [capability health alerts](../../standards/capability-health-alerts.md#a-persons-mail-and-calendar);
+gates in [family setup](../../testing/focused-gates/family-setup.md).
+
+**Routes.** `/family/setup` forwards to the next of `/family/setup/welcome`,
+`email`, `helpers`, `people`, `done` (one depth-0 flow row). Steps per person:
+`setupStepsFor(familySetupViewer(me))` (`steps.ts`): the organisation's owner
+all five, anyone who joined Welcome, email and Done, a supervised member Welcome
+and Done. An invitation to a family lands on `FAMILY_SETUP_PATH` (`InvitationTeamEntry.tsx`).
+
+**Remembered.** `person.firstRun` (`FIRST_RUN_SETTING_KEY`, `person-first-run.ts`),
+personal-only, `{ steps: { <step>: 'done' | 'later' } }`, written through the
+ordinary settings route at `scope: 'user'`; `useSetupProgress` reads and
+records it. The kept website answers are forgotten at Done.
+
+**Steps.** Email asks Google for `gmail.read`, `meet.create`, `calendar.read`,
+`calendar.write`, Microsoft for `mail.read`, `calendar.read`, `calendar.write`;
+another mailbox opens `MailboxConnectionForm` (`scope="user"`);
+`CalendarVisibilityChoice` gained `suggestion` (shown until the person presses,
+saves nothing). Helpers suggests from the website's `help` (`suggestedHelpers`)
+with the Helpers section's `HelperCard` and `HelperAccess`; Add hires with
+`accessToGrant`, the web off (`initialAccessChoice`). **Add your family is a
+slot**: `admin/src/family/setup/FamilyInvitationsSlot.tsx`, a placeholder that
+opens `/family/parents/people`, for the Parents section's forms. Me shows
+`SetupDoorwayCard`; `setup/doorway.ts` also exports `useSetupProgress` for Home.
+
+**Hosted sign-in page.** `api/src/services/uoa-sign-in-theme.ts`
+(`signInInterfaceOf`, `uoaUiTheme`, `FAMILY_SIGN_IN_COLORS`); config URL
+`?interface=family`; logo `GET /brand/:interface/icon.png`.
+
+**Connection health.** `comms_connections.health_reason`/`health_revision`,
+`mailbox_connections.health_revision`, `user_alerts.comms_connection_id`/
+`mailbox_connection_id`, kind `connection_health`; writers
+`recordCommsConnectionHealth`, `markMailboxNeedsReauthorizationWithHealth`,
+`noteCalendarFailure`; `healthReason` on the connection list; words `inbox` →
+`alertRow.connectionHealth.*`, opening `/settings/accounts?tab=mail`.

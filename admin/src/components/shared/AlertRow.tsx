@@ -156,6 +156,18 @@ const describeAlert = (
       ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
       : translate('alertRow.folderSyncAttention')
   }
+  if (alert.kind === 'connection_health') {
+    // The person's own account, so the bell names it and says the remedy:
+    // sign in again, or allow the calendar. It is never a teammate's row.
+    const health = alert.connectionHealth
+    if (!health) return translate('alertRow.connectionHealth.unknown')
+    if (health.provider === 'mailbox') return translate('alertRow.connectionHealth.mailbox', { account: health.account })
+    const provider = health.provider === 'google'
+      ? translate('alertRow.connectionHealth.provider.google') : translate('alertRow.connectionHealth.provider.microsoft')
+    return health.reason === 'calendar_not_allowed'
+      ? translate('alertRow.connectionHealth.calendar_not_allowed', { account: health.account, provider })
+      : translate('alertRow.connectionHealth.sign_in_again', { account: health.account, provider })
+  }
   if (alert.kind === 'executor_session') {
     // The bell is the owner's alone, so it names the session and its
     // computer, by the names they have now; a push says none of this.

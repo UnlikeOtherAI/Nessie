@@ -173,6 +173,11 @@ export const getAlertLink = (
     // opens on Mail and calendar by default.
     return { to: `/settings/accounts?tab=ai#local-inference-host-${alert.localInferenceHostId}` }
   }
+  if (alert.kind === 'connection_health') {
+    // Connected accounts › Email, where the account has its Sign in again or
+    // Allow calendar. A family maps this address to its own Me page.
+    return { to: '/settings/accounts?tab=mail' }
+  }
   if (alert.kind === 'executor_folder_sync' && alert.executorId) {
     // The computer's Sync tab, where the request, the problem or the conflict
     // has its button. Spelled as navigation/computers.ts `computerPath` spells

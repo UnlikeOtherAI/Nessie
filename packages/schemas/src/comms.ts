@@ -5,6 +5,7 @@ import {
   GoogleCapabilityListSchema,
 } from './google-capabilities.js'
 import { MicrosoftCapabilityListSchema } from './microsoft-capabilities.js'
+import { ConnectionHealthReasonSchema } from './connection-health.js'
 
 /**
  * Queue topics for the Individual Communications Connector sync pipeline. The
@@ -215,6 +216,12 @@ export const CommsConnectionSummarySchema = z.object({
   externalTenantId: z.string(),
   externalUserId: z.string(),
   grantedScopes: z.array(z.string()),
+  /**
+   * Why the person's own account stopped working, named by its remedy
+   * (`connection-health.ts`); null while it works. Optional so an older
+   * server's answer still parses.
+   */
+  healthReason: ConnectionHealthReasonSchema.nullable().optional(),
   initialSyncCompletedAt: z.string().nullable(),
   lastSuccessfulSyncAt: z.string().nullable(),
   resourceCount: z.number().int().nonnegative(),

@@ -144,6 +144,16 @@
     },
     "supervisorConcern": "Něco, o čem byste měli vědět – {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Něco, o čem byste měli vědět, v konverzaci: {{name}}",
-    "safeguardingCase": "Na posouzení čeká případ ochrany osoby"
+    "safeguardingCase": "Na posouzení čeká případ ochrany osoby",
+    "connectionHealth": {
+      "unknown": "Jeden z vašich e-mailových nebo kalendářových účtů přestal fungovat. Otevřete ho a znovu ho připojte.",
+      "sign_in_again": "Váš účet {{provider}} {{account}} přestal fungovat. Znovu se přihlaste a připojte ho.",
+      "calendar_not_allowed": "{{provider}} už Nessie nedovoluje číst kalendář účtu {{account}}. Znovu kalendář povolte.",
+      "mailbox": "Vaše schránka {{account}} se přestala přihlašovat. Připojte ji znovu s aktuálním heslem.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

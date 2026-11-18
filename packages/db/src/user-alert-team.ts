@@ -35,6 +35,11 @@ export const userAlertTeamWhere = (
     space: { is: knowledgeSpaceInTeamWhere(teamId) },
   } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
+  // A person's own Google or Microsoft account is the team's it was connected
+  // in; a mailbox they connected by password is theirs in the organisation.
+  { kind: 'connection_health', commsConnection: { is: { teamId } } },
+  { kind: 'connection_health', mailboxConnection: { is: { organizationId: reader.organizationId, teamId: null,
+    ownerUserId: reader.userId } } },
   // The team the computer's sync was allowed in (`ExecutorFolderSync.teamId`, a local Team id).
   { kind: 'executor_folder_sync', executor: { is: { folderSync: { is: { teamId } } } } },
   // The local team the computer was visible to its owner in when the alert was

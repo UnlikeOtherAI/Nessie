@@ -82,6 +82,44 @@ Doorways today: Dev's dashboard and Failing CI. Add a row here when a new
 thing can be connected, and a doorway wherever a person would otherwise meet
 an empty screen.
 
+## A first run
+
+A first run is the few steps a person takes right after they arrive somewhere
+new: the family's Setup (`admin/src/family/setup`, `/family/setup`) is the one
+today. It gathers setup flows that already have homes; it never becomes a
+second home for any of them.
+
+1. **One step per screen, and each step is an address**
+   (`/family/setup/<step>`), so Back and a reload stay on it. The root
+   forwards to the person's next step. The step's own Back button returns to
+   the step before; the screen header offers no Back somewhere else.
+2. **Say where the person is**: "Step 2 of 4". The closing step is not
+   counted, and a run of one counted step shows no count.
+3. **Every step that can wait says "Do this later".** Continue records the
+   step as `done`, Do this later as `later`; both move on.
+4. **Remembered for the person, on every device.** The record is the
+   personal-only setting `person.firstRun` (`@nessie/schemas`
+   `person-first-run.ts`): each step's name and `done` or `later`, written
+   through `PUT /api/settings/scoped/person.firstRun` at `scope: 'user'`.
+   Nobody else writes it, an owner or a parent included. A person who leaves
+   comes back to the first step they have neither finished nor put off; once
+   every step is passed, opening the run again starts at the first step.
+5. **Who gets which steps is decided by who they are, never by what they
+   typed**: in a family, the parent who made it (the organisation's owner)
+   gets every step, anyone who joined by invitation gets Welcome, their own
+   email and calendar, and Done, and a child (a supervised member) gets
+   Welcome and Done.
+6. **A step reuses the existing flow and its parts.** Email and calendar
+   start the existing consent (`useAuthorizeCommsConnection`) or the existing
+   mailbox form (`MailboxConnectionForm`); helpers are hired through the
+   shelf's own hire; a section that owns a form provides it as a component,
+   and until it does the step holds a named placeholder that opens that
+   section (`FamilyInvitationsSlot`).
+7. **One doorway to reopen it**: a card on Me (`SetupDoorwayCard`), "Finish
+   setting up" while a step waits, "Go through setup again" once all are
+   passed. `useSetupProgress` (`admin/src/family/setup/doorway.ts`) is what
+   another screen reads to offer the same.
+
 ## Words
 
 - **Connect**, **add**, **code**. Never pair, enrol, executor, fingerprint or
