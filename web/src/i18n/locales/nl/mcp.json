@@ -333,7 +333,7 @@
         "Kies <strong>Connect Slack</strong>, log in bij Slack in het venster dat opent en geef toegang.",
         "Open bij <strong>Accounts</strong> het Slack-account en zet elk kanaal of direct bericht aan dat Nessie moet importeren. Kanalen staan eerst aan, directe berichten uit."
       ],
-      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Voordat een agent namens jou post, laat hij je de exacte tekst zien, en er wordt niets geplaatst tot je akkoord geeft. Een account dat gekoppeld is voordat posten erbij kwam, moet eerst opnieuw gekoppeld worden. Agents kunnen in Slack nergens op reageren en niets bewerken of verwijderen."
+      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Voordat een agent namens jou post, laat hij je de exacte tekst zien, en er wordt niets geplaatst tot je akkoord geeft. Een account dat gekoppeld is voordat posten erbij kwam, moet eerst opnieuw gekoppeld worden. Agents kunnen in Slack nergens op reageren en niets bewerken of verwijderen. Plaatsen moet eerst door de beheerder van Nessie worden ingeschakeld; tot die tijd staat op de Slack-pagina dat het nog niet beschikbaar is."
     },
     "twilio": {
       "heading": "Twilio",

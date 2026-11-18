@@ -127,6 +127,7 @@ export const registerCommsOAuthRoutes = (
           provider,
           available: isCommsProviderConnectable(provider),
         })),
+        slackPosting: config.integrations.slackPostingEnabled,
       }),
     )
   })
@@ -142,7 +143,9 @@ export const registerCommsOAuthRoutes = (
       return reply
     }
 
-    const oauthConfig = getCommsOAuthConfig(provider)
+    const oauthConfig = getCommsOAuthConfig(provider, {
+      slackPostingEnabled: config.integrations.slackPostingEnabled,
+    })
     if (!oauthConfig) {
       sendApiError(
         reply,

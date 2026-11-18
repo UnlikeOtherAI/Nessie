@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
 import type { ApiClient } from '@nessie/client-core'
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { requestUrl } from '../support/request-url'
 
 import { AppAgentAccessList } from '../../src/components/features/apps/AppAgentAccessList'
@@ -22,6 +22,7 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AppConnectDialog } from '../../src/components/features/apps/AppConnectDialog'
 import { AppConnectionsList } from '../../src/components/features/apps/AppConnectionsList'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { IntegrationPage } from '../../src/pages/admin/integrations/IntegrationPage'
 import '../../src/styles.css'
 
 const app: AppSummaryRecord = {
@@ -245,7 +246,7 @@ const builtinCard: AppSetupCardPresenter = {
   candidates: [builtinSlack ? {
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000120',
     displayName: 'Slack', iconUrl: null, trust: 'made', trustLevel: 'nessie',
-    shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
+    shortDescription: 'Your agents search the Slack messages Nessie imports for you. Posting is not available yet.',
     integrationPath: '/admin/apps/integrations/slack',
   } : {
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: '14141414-1414-4141-8141-141414141414',
@@ -296,6 +297,10 @@ declare global {
 const apiClient = {
   delete: async () => undefined,
   get: async (path: string) => {
+    // `&slackPosting=1` is an installation whose operator has enabled Slack posting.
+    if (path === '/api/comms/providers') {
+      return { providers: [{ provider: 'slack', available: true }], slackPosting: params.get('slackPosting') === '1' }
+    }
     if (path === '/api/apps?vouched=true') {
       calls.push({ body: null, path })
       return vouchedApps
@@ -445,7 +450,10 @@ const Fixture = () => {
           onStartEdit={() => undefined} onChangeEditingContent={() => undefined} onSubmitEdit={() => undefined}
           onCancelEdit={() => undefined} onAddReaction={() => undefined} onConfirmDelete={() => undefined}
           resolveReactorName={() => 'Fixture owner'}
-        /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} /> : connectorView ? (
+        /> : connectorView === 'shelf' ? <IntegrationsShelf onBrowseAll={() => undefined} />
+          : connectorView === 'slack-page' ? <Routes>
+            <Route path="/admin/apps/integrations/:slug" element={<IntegrationPage />} />
+          </Routes> : connectorView ? (
           <div className="grid gap-6">
             <AppDetailHero app={connectorApp} onConnect={() => setDialogOpen(true)} />
             <AppConnectTab app={connectorApp}
@@ -480,4 +488,6 @@ const Fixture = () => {
   )
 }
 await initializeLocalization()
+// `?view=slack-page`: the Slack page itself, at its own address.
+if (connectorView === 'slack-page') history.replaceState(null, '', `/admin/apps/integrations/slack${location.search}`)
 createRoot(root).render(<Fixture />)

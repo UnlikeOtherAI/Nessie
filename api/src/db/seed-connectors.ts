@@ -16,7 +16,7 @@ import {
   XERO_PROVIDER,
 } from '@nessie/xero-connect'
 
-import { BUILTIN_APP_LISTINGS } from './builtin-apps.js'
+import { BUILTIN_APP_LISTINGS, builtinAppCopy, type BuiltinAppGates, type BuiltinAppListing } from './builtin-apps.js'
 
 /**
  * Seed the public App Store with real, reachable MCP connectors so the
@@ -173,13 +173,17 @@ const SEED_CONNECTORS: SeedConnector[] = [
     firstParty: XERO_PROVIDER,
     protocol: 'http',
   },
-  // One row per product a Nessie connector covers, from the one typed list.
-  ...BUILTIN_APP_LISTINGS.map((app): SeedConnector => ({
-    id: app.id, name: app.name, label: app.displayName, description: app.shortDescription,
-    authMethod: app.authMethod, vendor: app.vendor, sourceUrl: app.websiteUrl,
-    builtin: app.integration, protocol: 'http',
-  })),
 ]
+
+/**
+ * One row per product a Nessie connector covers, from the one typed list, in
+ * the copy the operator's settings allow (`builtinAppCopy`).
+ */
+const builtinConnector = (app: BuiltinAppListing, gates: BuiltinAppGates): SeedConnector => ({
+  id: app.id, name: app.name, label: app.displayName, description: builtinAppCopy(app, gates).shortDescription,
+  authMethod: app.authMethod, vendor: app.vendor, sourceUrl: app.websiteUrl,
+  builtin: app.integration, protocol: 'http',
+})
 
 /**
  * An API app's row, written from its definition rather than a second copy of
@@ -242,12 +246,18 @@ const isPublicNameCollision = (error: unknown): boolean => {
 export const seedPublicConnectors = async (
   prisma: PrismaClient,
   deepCrmMcpUrl = DEFAULT_DEEPCRM_MCP_URL,
+  gates: BuiltinAppGates = { slackPostingEnabled: false },
 ): Promise<{ seeded: number }> => {
   DeepCrmMcpUrlSchema.parse(deepCrmMcpUrl)
   const createdBy = await resolveSeedAuthor(prisma)
   let seeded = 0
+  const connectors = [
+    ...SEED_CONNECTORS,
+    ...BUILTIN_APP_LISTINGS.map((app) => builtinConnector(app, gates)),
+    ...API_APP_DEFINITIONS.map(apiAppConnector),
+  ]
 
-  for (const connector of [...SEED_CONNECTORS, ...API_APP_DEFINITIONS.map(apiAppConnector)]) {
+  for (const connector of connectors) {
     const url = connector.id === DEEPCRM_CATALOG_ID ? deepCrmMcpUrl : connector.url
     const transportConfig = transportConfigFor(connector, url)
     const authMethod = connector.oauth ? 'oauth2' : connector.authMethod ?? 'none'

@@ -54,8 +54,6 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
       'mpim:read',
       'users:read',
       'search:read',
-      // Posting a message as the person, after they approve its exact text (`slack_message_post`).
-      'chat:write',
     ],
     usePkce: false,
     extraParams: {},
@@ -98,9 +96,26 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
   },
 }
 
+/** The Slack user scope that lets agents post as the person (`slack_message_post`). */
+export const SLACK_POSTING_SCOPE = 'chat:write'
+
+/**
+ * Operator settings that change what a sign-in asks for. Required, so no start
+ * can forget one: Slack refuses a sign-in that asks for a scope its app
+ * registration does not list, so `chat:write` is asked for only once the
+ * operator has said the registration lists it
+ * (docs/standards/comms-connector.md → "Posting to Slack").
+ */
+export type CommsOAuthGates = { slackPostingEnabled: boolean }
+
 export const getCommsOAuthConfig = (
   provider: CommsProvider,
-): CommsOAuthProviderConfig | undefined => COMMS_OAUTH_CONFIG[provider]
+  gates: CommsOAuthGates,
+): CommsOAuthProviderConfig | undefined => {
+  const config = COMMS_OAUTH_CONFIG[provider]
+  if (!config || provider !== 'slack' || !gates.slackPostingEnabled) return config
+  return { ...config, scopes: [...config.scopes, SLACK_POSTING_SCOPE] }
+}
 
 /**
  * Whether this deployment can carry a connect for `provider` all the way
@@ -114,7 +129,7 @@ export const getCommsOAuthConfig = (
  * refuses on deployment config, and the refusal reads as a fault.
  */
 export const isCommsProviderConnectable = (provider: CommsProvider): boolean => {
-  const config = getCommsOAuthConfig(provider)
+  const config = COMMS_OAUTH_CONFIG[provider]
   if (!config) return false
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
 }

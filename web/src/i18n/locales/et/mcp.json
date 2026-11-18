@@ -333,7 +333,7 @@
         "Vali <strong>Connect Slack</strong>, logi avanevas aknas Slacki sisse ja luba juurdepääs.",
         "Ava jaotises <strong>Accounts</strong> Slacki konto ja lülita sisse iga kanal või otsesõnum, mida Nessie peab importima. Kanalid on alguses sees, otsesõnumid väljas."
       ],
-      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Enne kui agent sinu nimel postitab, näitab ta sulle täpset teksti ja midagi ei postitata enne, kui kinnitad. Konto, mis ühendati enne postitamise lisandumist, tuleb esmalt uuesti ühendada. Agendid ei saa Slackis millelegi reageerida ega midagi muuta või kustutada."
+      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Enne kui agent sinu nimel postitab, näitab ta sulle täpset teksti ja midagi ei postitata enne, kui kinnitad. Konto, mis ühendati enne postitamise lisandumist, tuleb esmalt uuesti ühendada. Agendid ei saa Slackis millelegi reageerida ega midagi muuta või kustutada. Postitamise peab kõigepealt sisse lülitama Nessie haldaja; seni on Slacki lehel kirjas, et see pole veel saadaval."
     },
     "twilio": {
       "heading": "Twilio",

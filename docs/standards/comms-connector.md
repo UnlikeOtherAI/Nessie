@@ -85,8 +85,8 @@ Additional facts:
   work (`TICKET_WORK_PERSON_TOOL_IDS`).
 - `slack_message_post` (`worker/src/run/pa-tools/slack-post.ts`) posts a
   message, or a thread reply, as the person with the user token's
-  `chat:write` scope, requested beside the read scopes in `oauth-config.ts`.
-  It carries `requiresApproval`, so every call joins
+  `chat:write` scope. Both exist only once the operator has enabled posting
+  (see [Posting to Slack](#posting-to-slack)). It carries `requiresApproval`, so every call joins
   `STRUCTURALLY_APPROVAL_GATED_TOOL_IDS` and asks the person whatever the
   policy says; the approval proof is bound to the call's arguments
   (conversation, thread and text), so other text needs a new approval. It
@@ -96,9 +96,7 @@ Additional facts:
   connection made before the scope was requested does, and asks for a
   reconnect then and when Slack answers `missing_scope` or a revoked token
   (which also marks the connection for reauthorization). It is never retried:
-  an unclear answer may mean the message was posted, and it says so. The Slack
-  app registration must list `chat:write` under User Token Scopes, or Slack
-  refuses the sign-in that asks for it.
+  an unclear answer may mean the message was posted, and it says so.
 - Chat-first: the `comms_connect_card` PA tool drives connect;
   `/settings/accounts` is the secondary UI, where each connection is a row of
   the one accounts list ([accounts](accounts.md)) and opens its account page
@@ -108,6 +106,53 @@ Additional facts:
   whose account detail reuses the shared account surface; see
   [Google Workspace](google-workspace.md). Authoritative spec:
   [docs/plans/2026-07-21-individual-communications-connector.md](../plans/2026-07-21-individual-communications-connector.md).
+
+### Posting to Slack
+
+Slack refuses a sign-in that asks for a scope its app registration does not
+list, so asking for `chat:write` before the registration lists it would break
+every Slack sign-in, reading included. Posting is therefore off until the
+operator turns it on:
+
+- **Setting:** `NESSIE_SLACK_POSTING_ENABLED` (config
+  `integrations.slackPostingEnabled`), `true` or `false`. Unset, it is
+  `false`; any other value stops the process.
+- **Enforced** in two places. The Slack start asks for `chat:write` only when
+  it is on (`getCommsOAuthConfig` in `api/src/routes/comms/oauth-config.ts`,
+  which every start reads with the setting). When it is off, runs never admit
+  `slack_message_post` (`operatorWithheldToolIds` in
+  `worker/src/run/execute/operator-withheld-tools.ts`, added to the withheld
+  set in `run-setup-toolset.ts`), and a call that reaches the tool anyway is
+  refused with one sentence: the Nessie operator has to enable posting first.
+  The three read tools are unaffected.
+- **Shown:** `GET /api/comms/providers` publishes it (`slackPosting`). While it
+  is off, the Slack page (`aboutUntilEnabled` in
+  `admin/src/pages/admin/integrations/integrations.ts`), its Verified shelf card
+  and the Slack row on Apps say posting is not available yet; the row's copy is
+  written by `seed:connectors` and `seed:apps` from the setting
+  (`builtinAppCopy` in `api/src/db/builtin-apps.ts`), which every redeploy
+  re-runs.
+
+**Turning it on**, in this order:
+
+1. In the Slack app registration (api.slack.com/apps → the Nessie app → OAuth
+   & Permissions), add `chat:write` under **User Token Scopes** and save. Slack
+   may ask to reinstall the app to the workspace; do so.
+2. Set `NESSIE_SLACK_POSTING_ENABLED=true` for the API and the worker, and
+   redeploy, so both read it and the seeds rewrite the Slack row.
+3. People reconnect Slack on the Slack page. A connection made before this has
+   no `chat:write`, so its posts are refused with a request to reconnect.
+
+Turning it off again, with a redeploy, stops new sign-ins asking for the
+scope and withholds the tool; connections that hold the scope keep it at Slack
+but cannot post through Nessie.
+
+Pinned by `api/test/comms-oauth-config.test.ts` (the scope is requested only
+with the setting on), `worker/src/run/execute/operator-withheld-tools.test.ts`
+(the tool is admitted only with it on), `worker/src/run/pa-tools/slack-post.test.ts`
+(the refusal when off), `packages/config/test/slack-posting.test.ts`,
+`api/test/seed-apps.test.ts`, `api/test/seed-connectors.test.ts` and the Slack
+steps of `test:e2e:verified-connectors`.
 
 ### Google and Microsoft scopes are capability catalogs, and the checks fail closed
 

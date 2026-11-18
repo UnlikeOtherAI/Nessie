@@ -238,7 +238,9 @@ file is the rule**.
   `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
   the Gmail tools, each read stamping the person's own scope), and post as the
   person with `slack_message_post`, each post after the person approves its
-  exact text ([communications connector](comms-connector.md)). The five
+  exact text, once the operator has enabled posting; until then the row's copy
+  says posting is not available yet
+  ([Posting to Slack](comms-connector.md#posting-to-slack)). The five
   Microsoft 365 products' tools and permissions follow
   [Microsoft 365](microsoft-365.md). Not listed, and why: Google Drive, Docs,
   Sheets and Slides (no Drive or document scope or tool). Twilio and WhatsApp

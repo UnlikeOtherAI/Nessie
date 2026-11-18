@@ -266,7 +266,7 @@
         "Choose <strong>Connect Slack</strong>, then sign in to Slack in the window that opens and allow access.",
         "In <strong>Accounts</strong>, open the Slack account and switch on each channel or direct message Nessie should import. Channels start on, direct messages off."
       ],
-      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Before an agent posts as you, it shows you the exact text, and nothing is posted until you approve. An account connected before posting was added must be connected again first. Agents cannot react to, edit or delete anything in Slack."
+      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Before an agent posts as you, it shows you the exact text, and nothing is posted until you approve. An account connected before posting was added must be connected again first. Agents cannot react to, edit or delete anything in Slack. Posting has to be switched on by your Nessie operator first; until then, the Slack page says it is not available yet."
     },
     "twilio": {
       "heading": "Twilio",

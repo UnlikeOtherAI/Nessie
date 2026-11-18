@@ -333,7 +333,7 @@
         "Zgjidhni <strong>Connect Slack</strong>, identifikohuni në Slack në dritaren që hapet dhe lejoni qasjen.",
         "Te <strong>Accounts</strong>, hapni llogarinë e Slack dhe aktivizoni çdo kanal ose mesazh të drejtpërdrejtë që Nessie duhet të importojë. Kanalet nisin të aktivizuara, mesazhet e drejtpërdrejta të çaktivizuara."
       ],
-      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Para se të postojë në emrin tuaj, agjenti ju tregon tekstin e saktë dhe asgjë nuk postohet derisa ta miratoni. Një llogari e lidhur para se të shtohej postimi duhet fillimisht të lidhet përsëri. Agjentët nuk mund të reagojnë, të redaktojnë apo të fshijnë asgjë në Slack."
+      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Para se të postojë në emrin tuaj, agjenti ju tregon tekstin e saktë dhe asgjë nuk postohet derisa ta miratoni. Një llogari e lidhur para se të shtohej postimi duhet fillimisht të lidhet përsëri. Agjentët nuk mund të reagojnë, të redaktojnë apo të fshijnë asgjë në Slack. Publikimi duhet aktivizuar fillimisht nga operatori i Nessie; deri atëherë, faqja e Slack thotë se ende nuk është i disponueshëm."
     },
     "twilio": {
       "heading": "Twilio",

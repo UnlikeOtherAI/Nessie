@@ -333,7 +333,7 @@
         "Válaszd a <strong>Connect Slack</strong> lehetőséget, jelentkezz be a Slackbe a megnyíló ablakban, és engedélyezd a hozzáférést.",
         "Az <strong>Accounts</strong> alatt nyisd meg a Slack-fiókot, és kapcsold be azokat a csatornákat és közvetlen üzeneteket, amelyeket a Nessie-nek importálnia kell. A csatornák eleinte be vannak kapcsolva, a közvetlen üzenetek ki."
       ],
-      "goodToKnow": "Az ügynökök csak azt olvassák, amit a Nessie importált, és csak akkor, ha kérdezel, vagy az általad beállított ütemezés szerint. A személyi asszisztensed azonnal használhatja; egy másik ügynöknél be kell kapcsolni a Slack-eszközöket. Mielőtt egy ügynök a nevedben posztol, megmutatja a pontos szöveget, és semmi sem kerül ki, amíg jóvá nem hagyod. A posztolás bevezetése előtt összekapcsolt fiókot előbb újra össze kell kapcsolni. Az ügynökök semmire sem reagálhatnak, és semmit sem szerkeszthetnek vagy törölhetnek a Slackben."
+      "goodToKnow": "Az ügynökök csak azt olvassák, amit a Nessie importált, és csak akkor, ha kérdezel, vagy az általad beállított ütemezés szerint. A személyi asszisztensed azonnal használhatja; egy másik ügynöknél be kell kapcsolni a Slack-eszközöket. Mielőtt egy ügynök a nevedben posztol, megmutatja a pontos szöveget, és semmi sem kerül ki, amíg jóvá nem hagyod. A posztolás bevezetése előtt összekapcsolt fiókot előbb újra össze kell kapcsolni. Az ügynökök semmire sem reagálhatnak, és semmit sem szerkeszthetnek vagy törölhetnek a Slackben. A közzétételt először a Nessie üzemeltetőjének kell bekapcsolnia; addig a Slack oldalán az áll, hogy még nem érhető el."
     },
     "twilio": {
       "heading": "Twilio",
