@@ -83,7 +83,7 @@ const tableSentence = (entry: TableHistoryEntry, names: HistoryNames): HistorySe
 const columnSentence = (entry: TableHistoryEntry, names: HistoryNames): HistorySentence => {
   const actor = names.actor
   const named = entry.detail.columnId ? names.column(entry.detail.columnId)?.name ?? null : null
-  const about = (key: string) => named === null
+  const about = (key: string): HistorySentence => named === null
     ? { key: `${key}Unnamed`, values: { actor } } : { key, values: { actor, column: named } }
   switch (entry.kind) {
     case 'column.add': return about('columnAdd')
