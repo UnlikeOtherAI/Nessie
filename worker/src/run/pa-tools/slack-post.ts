@@ -104,7 +104,9 @@ export const runSlackMessagePostTool = async (
       await markCommsConnectionNeedsReauthorization(context.prisma, connection.id)
       throw new Error(`Slack no longer accepts this connection. ${RECONNECT}`)
     }
-    if (error.code === 'missing_scope') throw new Error(`Your Slack connection does not allow posting yet. ${RECONNECT}`)
+    if (error.code === 'missing_scope') {
+      throw new Error(`Your Slack connection does not allow posting yet. ${RECONNECT}`)
+    }
     if (error.code === 'not_in_channel' || error.code === 'channel_not_found' || error.code === 'is_archived') {
       throw new Error('Slack refused the post: you are not a member of that conversation, or it is archived.')
     }
