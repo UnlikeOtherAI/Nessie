@@ -216,6 +216,11 @@ export const AuditActionSchema = z.enum([
   // setting-specific, so the audit metadata carries the key and scope, not
   // a fixed schema.
   'setting.scoped.written',
+  // A team admin marked or unmarked a member as supervised in the selected
+  // team (docs/standards/member-supervision.md): who, whom, and the age band
+  // set with the mark. The resource is the member.
+  'member.supervision.marked',
+  'member.supervision.unmarked',
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',
@@ -228,8 +233,12 @@ export const AuditActionSchema = z.enum([
   // tier counts per residency and whether a credits-per-dollar conversion is
   // set — no model names and no figures.
   'inference.model_tier_plan.updated',
-  // An organisation's or a team's residency: scope, team, value and lock.
+  // An organisation's or a team's place: scope, team and value.
   'inference.model_residency.updated',
+  // The organisation's "Require these settings for every team" switch.
+  'inference.model_residency.required_updated',
+  // Who may choose one level, at the organisation or a team: scope, team, tier, access.
+  'inference.model_level_access.updated',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',

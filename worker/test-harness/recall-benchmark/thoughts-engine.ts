@@ -4,6 +4,8 @@ import { searchThoughtCandidatesInScopes } from '@nessie/retrieval'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
+import { standingFactCandidates } from '../../src/run/execute/standing-facts.js'
+
 import { vectorLiteral, type EmbeddingCache } from './embeddings.js'
 import { memoryUuid as uuidOf } from './pack.js'
 import type { BenchMemory, BenchQuery, EngineResult } from './types.js'
@@ -47,6 +49,8 @@ export class ThoughtsEngine {
   private readonly organizationId = randomUUID()
   private readonly roomId = randomUUID()
   private readonly agentId = randomUUID()
+  /** The person every question is asked by, and every standing fact is about. */
+  private readonly askerId = randomUUID()
   private readonly byUuid = new Map<string, string>()
 
   constructor(private readonly pool: Pool, private readonly cache: EmbeddingCache) {}
@@ -71,7 +75,9 @@ export class ThoughtsEngine {
         const at = values.length
         values.push(id, memory.text, createHash('sha256').update(memory.text).digest('hex'),
           vectorLiteral(this.cache.get(tag, memory.text)),
-          JSON.stringify({ kind: 'fact', ...(memory.about ? { about: memory.about } : {}) }),
+          JSON.stringify({ kind: 'fact', ...(memory.about ? { about: memory.about } : {}),
+            // As consolidation files a fact about its speaker (`memoryMetadata`).
+            ...(memory.standing ? { kind: 'knowledge', subject: 'person', subject_user_id: this.askerId } : {}) }),
           memory.ageDays)
         return `($${at + 1}::uuid, $${at + 2}, $${at + 3}, $${at + 4}::vector, $1, 'agent'::"ThoughtOwnerType",
           'channel'::"ThoughtAudienceType", $2::uuid, $3::uuid, 'channel'::"ThoughtVisibility", 'normal', 0.5,
@@ -90,6 +96,24 @@ export class ThoughtsEngine {
   async setRetired(memoryIds: readonly string[], retired: boolean): Promise<void> {
     await this.pool.query(`UPDATE thoughts SET deleted_at = ${retired ? 'now()' : 'NULL'}
       WHERE organization_id = $1::uuid AND id = ANY($2::uuid[])`, [this.organizationId, memoryIds.map(uuidOf)])
+  }
+
+  /**
+   * The asking person's standing facts through the real keyed read
+   * (`standingFactCandidates`), in the room the search searches, timed.
+   */
+  async standing(repeats = 15): Promise<{ ids: string[]; elapsedMs: number[] }> {
+    const elapsedMs: number[] = []
+    let ids: string[] = []
+    for (let repeat = 0; repeat < repeats; repeat += 1) {
+      const started = performance.now()
+      const found = await standingFactCandidates(this.pool, { agentId: this.agentId, channelId: this.roomId,
+        organizationId: this.organizationId, userId: this.askerId,
+        scopes: { audienceIds: [this.roomId], audienceTypes: ['channel'] } as never })
+      elapsedMs.push(performance.now() - started)
+      ids = found.map(fact => this.byUuid.get(fact.id) ?? fact.id)
+    }
+    return { elapsedMs, ids }
   }
 
   async count(): Promise<number> {

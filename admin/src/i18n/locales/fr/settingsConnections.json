@@ -365,17 +365,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Lire vos e-mails Outlook",
       "description": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Lire votre calendrier Outlook",
-      "description": "Lister et lire vos événements, et voir quand vous et les personnes que vous nommez êtes disponibles."
+      "description": "Lister vos agendas et consulter les détails des événements."
     },
-    "outlook.calendar.write": {
-      "label": "Créer des événements Outlook",
-      "description": "Créer des événements dans votre calendrier et inviter des participants. Nessie vous demande avant chacun."
+    "calendar.write": {
+      "label": "Gérer les événements de l’agenda",
+      "description": "Créer, modifier et annuler des événements, et inviter des personnes. Cette autorisation permet aussi de lire les détails des événements."
     },
     "teams.teams.read": {
       "label": "Voir vos équipes et canaux",
@@ -847,6 +847,7 @@
       "slack": {
         "name": "Slack",
         "about": "Nessie importe vos messages Slack pour que les agents avec qui vous parlez puissent les rechercher et les lire. Ils ne publient en votre nom qu’après votre approbation de chaque message.",
+        "aboutPostingOff": "Nessie importe vos messages Slack pour que les agents avec qui vous parlez puissent les rechercher et les lire. La publication en votre nom n’est pas encore disponible : l’opérateur de Nessie doit d’abord l’activer.",
         "community": "L’application communautaire Slack figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
         "company": "Pas encore disponible : chaque personne connecte son propre compte Slack.",
         "project": "Non proposé : un compte Slack appartient à une personne.",
@@ -971,5 +972,20 @@
     "manageClients": "Gérer les réponses Clients",
     "differentForFolder": "Autrement pour un dossier…",
     "add": "Ajouter"
+  },
+  "calendarSharing": {
+    "title": "Ce que votre équipe voit de votre agenda",
+    "description": "Vos collègues voient votre agenda connecté dans l'agenda de l'équipe selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
+    "everything": "Tout",
+    "busy": "Occupé seulement",
+    "nothing": "Rien",
+    "everythingHelp": "Vos collègues voient le titre, l'heure et le lieu de chaque événement. Les événements marqués comme privés n'apparaissent que comme occupé.",
+    "busyHelp": "Vos collègues voient quand vous êtes occupé, sans savoir de quoi il s'agit.",
+    "nothingHelp": "Vos collègues ne voient rien de votre agenda.",
+    "saveFailed": "L'enregistrement a échoué. Réessayez.",
+    "microsoftNeedsCalendar": "{{account}} est connecté pour l'e-mail seulement.",
+    "allowCalendar": "Autoriser l'agenda",
+    "microsoftReadOnly": "{{account}} permet aux agents de lire l'agenda, mais pas de le modifier.",
+    "allowChanges": "Autoriser les modifications"
   }
 }

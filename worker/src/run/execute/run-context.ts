@@ -1,5 +1,5 @@
 import { consumeActorHumanAuthority } from '@nessie/runtime'
-import { pinnedRunCloudModelFields } from '@nessie/team-admin'
+import { personalAssistantInstructionsFor, pinnedRunCloudModelFields, readTeamInterface } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSoleReaderScopes, soleReaderCandidateOf, soleReaderOfChannel } from '@nessie/runtime'
 import { type RunExecuteJobPayload } from '@nessie/schemas'
@@ -34,6 +34,8 @@ export const loadRunContext = async (
           modelSubscriptionId: true,
           // The organisation-lane tier, resolved at funding admission (`organisation-model.ts`).
           modelTier: true,
+          // Thinking on that tier, resolved with it (`thinkingEffort`).
+          thinking: true,
           name: true,
           parentAgentId: true,
           ownerUserId: true,
@@ -144,6 +146,9 @@ export const loadRunContext = async (
     ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
   const authority = soleReaderUserId === effectiveUserId
     ? await consumeActorHumanAuthority(prisma, payload.actorContext) : null
+  // Only the Personal Assistant's instructions follow the team's interface.
+  const interfaceInstructions = agent.agentKind === 'personal_assistant'
+    ? personalAssistantInstructionsFor(await readTeamInterface(prisma, runTeamId)) : null
   const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId,
     authority?.status === 'allowed' ? authority.entitlements : undefined)
 
@@ -155,6 +160,7 @@ export const loadRunContext = async (
       runLimits: parseAgentRunLimits(agent.runLimits),
     },
     coreDocuments,
+    interfaceInstructions,
     boundAgentIds: boundAgents.map((binding) => binding.agentId),
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,

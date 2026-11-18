@@ -17,7 +17,7 @@
     "title": "Sula dtosaíonn tú",
     "items": [
       "Caithfidh síniú isteach Microsoft a bheith socraithe ar do Nessie. Má deir an leathanach nach bhfuil Microsoft socraithe, fiafraigh de riarthóir.",
-      "Teastaíonn cuntas oibre nó scoile do Teams, do SharePoint, d’am saor agus do Excel. Is féidir le cuntas pearsanta Microsoft Outlook agus OneDrive a úsáid.",
+      "Teastaíonn cuntas oibre nó scoile do Teams, do SharePoint agus do Excel. Is féidir le cuntas pearsanta Microsoft Outlook agus OneDrive a úsáid.",
       "Chun teachtaireachtaí i gcainéil Teams a léamh, caithfidh do riarthóir Microsoft 365 Nessie a cheadú do d’eagraíocht. Éilíonn roinnt eagraíochtaí an cead sin do gach cead."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Cad is féidir le gníomhairí a dhéanamh i ngach aip",
     "items": [
-      "<strong>Outlook Calendar</strong>: d’imeachtaí a liostú agus a léamh, a fheiceáil cathain a bhíonn tú féin agus na comhghleacaithe a ainmníonn tú gnóthach, agus imeacht le haíonna a chruthú.",
+      "<strong>Outlook Calendar</strong>: d’imeachtaí a liostú agus a léamh, a fheiceáil cathain a bhíonn tú gnóthach, imeachtaí a chruthú, a athrú agus a chealú, agus freagra a thabhairt ar chuirí.",
       "<strong>Microsoft Teams</strong>: do chomhráite, foirne agus cainéil a liostú, a dteachtaireachtaí is déanaí a léamh, agus teachtaireacht a sheoladh i gcomhrá nó i gcainéal. Is féidir le do chúntóir pearsanta nasc cruinnithe Teams a dhéanamh freisin, nó glao a thosú leis.",
       "<strong>OneDrive</strong>: cuardach a dhéanamh i do OneDrive, a fhillteáin a liostú agus doiciméad, PDF, scarbhileog nó comhad téacs a léamh.",
       "<strong>SharePoint</strong>: na suíomhanna is féidir leat a oscailt a aimsiú, a leabharlanna doiciméad a liostú agus a gcomhaid a léamh.",

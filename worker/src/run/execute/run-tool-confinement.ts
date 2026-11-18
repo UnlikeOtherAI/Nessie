@@ -7,6 +7,7 @@ import { personalSmsRunAuthorized } from '../../control/personal-sms-run-authori
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
+import { supervisedRunRefusal } from './supervised-run-confinement.js'
 import { clientsServiceRunRefusal } from './clients-service-confinement.js'
 import type { McpToolEntry } from '../mcp-toolset.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
@@ -52,6 +53,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (clients) return { message: clients, source: 'clients_reply_gate', reason: 'clients_reply_confined' as const }
   const event = internalEventRunRefusal(toolName, actorContext)
   if (event) return { message: event, source: 'internal_event_gate', reason: 'internal_event_confined' as const }
+  const supervised = supervisedRunRefusal(toolName, context.supervisedMember)
+  if (supervised) return { message: supervised, source: 'supervised_member_gate', reason: 'tool_not_granted' as const }
   const triage = await boardIssueTriageRefusal(prisma, { context, actorContext, toolName, args })
   if (triage) return { message: triage, source: 'board_issue_triage', reason: 'internal_event_confined' as const }
   const service = await clientsServiceRunRefusal(prisma, { context, actorContext, toolName, args,

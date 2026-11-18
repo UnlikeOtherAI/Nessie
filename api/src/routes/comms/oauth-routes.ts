@@ -7,8 +7,7 @@ import {
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
-  microsoftScopesForCapabilities,
-  scopesForCapabilities, captureActorAuthorityReference,
+  captureActorAuthorityReference,
   type AuthorizedActionContext,
   type CommsProvider,
 } from '@nessie/schemas'
@@ -25,13 +24,13 @@ import type { RouteDeps } from '../types.js'
 import {
   buildAuthorizeUrl,
   buildCommsCallbackUrl,
-  capabilitiesFor,
   commsAdminBaseUrl,
   generateOAuthNonce,
   generateOAuthStateToken,
   generatePkcePair,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
+  resolveStartCapabilities,
 } from './oauth-config.js'
 import { persistConnectedAccount } from './persist.js'
 
@@ -131,6 +130,7 @@ export const registerCommsOAuthRoutes = (
           // available yet until the operator approves them for the sign-in.
           ...(provider === 'google' ? { approvedCapabilities: [...approvedGoogleCapabilities()] } : {}),
         })),
+        slackPosting: config.integrations.slackPostingEnabled,
       }),
     )
   })
@@ -146,7 +146,9 @@ export const registerCommsOAuthRoutes = (
       return reply
     }
 
-    const oauthConfig = getCommsOAuthConfig(provider)
+    const oauthConfig = getCommsOAuthConfig(provider, {
+      slackPostingEnabled: config.integrations.slackPostingEnabled,
+    })
     if (!oauthConfig) {
       sendApiError(
         reply,
@@ -181,25 +183,25 @@ export const registerCommsOAuthRoutes = (
     )
     if (!body) return reply
 
-    // Google and Microsoft each have a capability catalog; a list must be
-    // wholly the provider's own, and Slack naming capabilities is a caller
-    // error rather than a silently ignored field.
-    const requestedCapabilities = capabilitiesFor(provider, body.capabilities)
-    if (requestedCapabilities === 'invalid') {
-      sendApiError(
-        reply,
-        400,
-        'VALIDATION_ERROR',
-        `${provider} does not support those capabilities`,
-      )
-      return reply
-    }
-    if (requestedCapabilities === 'not_approved') {
+    // Google and Microsoft each have a capability catalog; another provider
+    // naming capabilities, or a provider naming another's, is a caller error
+    // rather than a silently ignored field.
+    const requested = resolveStartCapabilities(provider, body.capabilities)
+    if (!requested.ok && requested.notApproved) {
       sendApiError(
         reply,
         400,
         'CAPABILITY_NOT_APPROVED',
         'This Nessie installation is not enabled for one of those Google permissions yet.',
+      )
+      return reply
+    }
+    if (!requested.ok) {
+      sendApiError(
+        reply,
+        400,
+        'VALIDATION_ERROR',
+        `${provider} does not support these capabilities`,
       )
       return reply
     }
@@ -251,20 +253,14 @@ export const registerCommsOAuthRoutes = (
       }
     }
 
-    const capabilities = requestedCapabilities
-
+    const capabilities = requested.capabilities
     // Incremental authorization: ask for the union so a grant never narrows
     // what the connection already holds. `include_granted_scopes` makes Google
-    // return the union regardless; Microsoft's token carries every permission
-    // consented for Graph, and asking for the union keeps both consent screens
-    // honest about what the connection will end up with.
-    const scopes = capabilities
-      ? [...new Set([
-          ...(target?.grantedScopes ?? []),
-          ...(capabilities.provider === 'google'
-            ? scopesForCapabilities(capabilities.ids)
-            : microsoftScopesForCapabilities(capabilities.ids)),
-        ])]
+    // return the union regardless; Microsoft's v2 endpoint adds new scopes to
+    // the consent already given. Asking for it explicitly keeps the consent
+    // screen honest about what the connection will end up with.
+    const scopes = requested.scopes
+      ? [...new Set([...(target?.grantedScopes ?? []), ...requested.scopes])]
       : undefined
 
     const pkce = oauthConfig.usePkce ? generatePkcePair() : undefined
@@ -305,7 +301,7 @@ export const registerCommsOAuthRoutes = (
       nonce: nonce ?? null,
       targetConnectionId: target?.id ?? null,
       expectedAccountId: target?.providerAccountId ?? null,
-      ...(capabilities ? { capabilities: [...capabilities.ids] } : {}),
+      ...(capabilities ? { capabilities } : {}),
     }
     await prisma.commsOAuthState.create({
       data: {

@@ -17,7 +17,7 @@
     "title": "Prije nego počnete",
     "items": [
       "Prijava putem Microsofta mora biti podešena u vašem Nessieju. Ako stranica kaže da Microsoft nije podešen, obratite se administratoru.",
-      "Teams, SharePoint, slobodno vrijeme i Excel traže poslovni ili školski nalog. Lični Microsoft nalog može koristiti Outlook i OneDrive.",
+      "Teams, SharePoint i Excel traže poslovni ili školski nalog. Lični Microsoft nalog može koristiti Outlook i OneDrive.",
       "Za čitanje poruka u Teams kanalima administrator Microsofta 365 mora odobriti Nessie za vašu organizaciju. Neke organizacije traže to odobrenje za svaku dozvolu."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Šta agenti mogu u svakoj aplikaciji",
     "items": [
-      "<strong>Outlook Calendar</strong>: navesti i čitati vaše događaje, vidjeti kad ste vi i kolege koje navedete zauzeti, i kreirati događaj s gostima.",
+      "<strong>Outlook Calendar</strong>: navesti i čitati vaše događaje, vidjeti kad ste zauzeti, kreirati, mijenjati i otkazivati događaje te odgovarati na pozivnice.",
       "<strong>Microsoft Teams</strong>: navesti vaše razgovore, timove i kanale, čitati njihove nedavne poruke i poslati poruku u razgovor ili kanal. Vaš lični asistent može i kreirati link za Teams sastanak ili njime započeti poziv.",
       "<strong>OneDrive</strong>: pretraživati vaš OneDrive, navesti njegove foldere i čitati dokument, PDF, tabelu ili tekstualnu datoteku.",
       "<strong>SharePoint</strong>: pronaći stranice koje možete otvoriti, navesti njihove biblioteke dokumenata i čitati njihove datoteke.",

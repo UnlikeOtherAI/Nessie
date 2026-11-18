@@ -124,6 +124,23 @@
       "<strong>Tasks</strong> lists the actions your team promised a customer: call back on Friday, send the quote. Add one from a person's or business's record with <strong>Next steps</strong> or <strong>Add follow-up</strong>. Filter by <strong>Assigned to</strong> and <strong>Show</strong> — <strong>Open</strong>, <strong>Overdue</strong> or <strong>History</strong> — and open a task to <strong>Mark done</strong>, choose a new date or set a reminder."
     ]
   },
+  "tickets": {
+    "title": "Turn a conversation into a ticket",
+    "text": [
+      "When a customer reports a bug or asks for something your developers need to build, create a ticket straight from the conversation. Nessie drafts it from what the customer wrote, in the style and language of the board’s recent tickets, and you review it before anything is created."
+    ],
+    "steps": [
+      "In the conversation, press <strong>More</strong> and choose <strong>Create ticket</strong>. To start from one message, open that message’s menu and choose <strong>Create ticket from this message</strong>.",
+      "The ticket opens on the project and board you used last, with the title, summary, description, type and priority filled in. If it belongs on another board, choose that board and press <strong>Draft again</strong>.",
+      "Tick the files from the conversation that should go with the ticket, such as screenshots. The line below the files says who will be able to read the ticket.",
+      "Change anything you like and press <strong>Create task</strong>."
+    ],
+    "after": [
+      "The ticket shows <strong>Created from a Clients conversation</strong>, with <strong>Open conversation</strong> for people who can read it. The conversation lists its tickets under its header.",
+      "Ticked files are copied into the ticket. Everyone who can open the project can read the ticket and those files, even without access to the conversation.",
+      "If the AI draft is unavailable or your team has no credits left, write the ticket yourself in the same dialog. Creating it costs nothing."
+    ]
+  },
   "words": {
     "title": "What the words mean",
     "terms": [

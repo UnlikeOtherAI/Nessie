@@ -26,10 +26,15 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
       ? createLedgerOpenAiConnector(config)
       : createOpenAiLikeConnector('openai', config)],
     [
+      // A Ledger service with no runtime provider of its own: a region-locked
+      // OpenAI service speaks Responses and an Anthropic one Messages, as their
+      // base vendors do (`ledgerAgentEndpoint`); every other speaks chat.
       'openai-compatible',
       (config) => usesLedgerMessages(config)
         ? createLedgerClaudeConnector(config)
-        : createOpenAiLikeConnector('openai-compatible', config),
+        : usesLedgerResponses(config)
+          ? createLedgerOpenAiConnector(config)
+          : createOpenAiLikeConnector('openai-compatible', config),
     ],
   ])
 

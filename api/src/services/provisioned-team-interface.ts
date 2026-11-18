@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { DEFAULT_TEAM_INTERFACE, parseTeamInterface, type TeamInterface } from '@nessie/schemas'
-import { writeTeamInterface } from '@nessie/team-admin'
+import { applyTeamInterface } from '@nessie/team-admin'
 
 /**
  * The interface a person asked for when they created a UOA organisation in
@@ -20,11 +20,21 @@ export const ORGANIZATION_CREATED_ACTION = 'organization.external_created'
 
 type LedgerReader = Pick<Prisma.TransactionClient, 'auditLog' | 'organizationMember' | 'user'>
 
+export type ProvisionedTeamInterface = {
+  teamInterface: TeamInterface
+  creatorUserId: string | null
+  /** The name the creator gave it and the language they created it in, for its starting set. */
+  name: string | null
+  language: string | null
+}
+
+const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null)
+
 export const readProvisionedTeamInterface = async (
   tx: LedgerReader,
   input: { externalOrgId: string; externalTeamId: string; uoaSub: string },
-): Promise<{ teamInterface: TeamInterface; creatorUserId: string | null }> => {
-  const nothing = { teamInterface: DEFAULT_TEAM_INTERFACE, creatorUserId: null }
+): Promise<ProvisionedTeamInterface> => {
+  const nothing = { teamInterface: DEFAULT_TEAM_INTERFACE, creatorUserId: null, name: null, language: null }
   const creator = await tx.user.findUnique({ where: { uoaSub: input.uoaSub }, select: { id: true } })
   if (!creator) return nothing
   const memberships = await tx.organizationMember.findMany({
@@ -46,12 +56,21 @@ export const readProvisionedTeamInterface = async (
   })
   const metadata = row?.metadata as Record<string, unknown> | null | undefined
   if (!metadata || metadata.externalTeamId !== input.externalTeamId) return nothing
-  return { teamInterface: parseTeamInterface(metadata.teamInterface), creatorUserId: creator.id }
+  return {
+    teamInterface: parseTeamInterface(metadata.teamInterface),
+    creatorUserId: creator.id,
+    name: text(metadata.name),
+    language: text(metadata.language),
+  }
 }
 
-/** Store the interface the creation asked for on a team that was just materialized. */
+/**
+ * Store the interface the creation asked for on a team that was just
+ * materialized, with that interface's starting set (`applyTeamInterface`), in
+ * the transaction that creates the team.
+ */
 export const applyProvisionedTeamInterface = async (
-  tx: LedgerReader & Parameters<typeof writeTeamInterface>[0],
+  tx: Prisma.TransactionClient,
   input: { teamId: string; externalOrgId: string | null; externalTeamId: string; uoaSub: string | undefined },
 ): Promise<void> => {
   if (!input.externalOrgId || !input.uoaSub) return
@@ -60,9 +79,11 @@ export const applyProvisionedTeamInterface = async (
   })
   // A work team needs no row: no row means `work`.
   if (provisioned.teamInterface === DEFAULT_TEAM_INTERFACE || !provisioned.creatorUserId) return
-  await writeTeamInterface(tx, {
+  await applyTeamInterface(tx, {
     teamId: input.teamId,
-    interface: provisioned.teamInterface,
+    teamInterface: provisioned.teamInterface,
     updatedByUserId: provisioned.creatorUserId,
+    familyName: provisioned.name,
+    language: provisioned.language,
   })
 }

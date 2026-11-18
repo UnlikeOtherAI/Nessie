@@ -57,6 +57,14 @@ export const useCapabilityApproved = (provider: string) => {
   }
 }
 
+/**
+ * Whether this installation lets agents post to Slack as the person: off until
+ * the operator has added `chat:write` to the Slack app registration
+ * (`NESSIE_SLACK_POSTING_ENABLED`). Unknown while loading reads as off, so no
+ * surface offers posting it cannot deliver.
+ */
+export const useSlackPostingEnabled = (): boolean => useCommsProviders().data?.slackPosting === true
+
 export const useCommsConnection = (id: string | null) => {
   const apiClient = useApiClient()
   return useQuery<CommsConnectionDetail>({

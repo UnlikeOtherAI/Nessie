@@ -365,17 +365,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Číst poštu v Outlooku",
       "description": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Číst kalendář Outlooku",
-      "description": "Vypsat a číst vaše události a zjistit, kdy máte vy a lidé, které jmenujete, volno."
+      "description": "Zobrazit kalendáře a podrobnosti událostí."
     },
-    "outlook.calendar.write": {
-      "label": "Vytvářet události v Outlooku",
-      "description": "Vytvářet události ve vašem kalendáři a zvát hosty. Nessie se vás před každou zeptá."
+    "calendar.write": {
+      "label": "Spravovat události kalendáře",
+      "description": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
     },
     "teams.teams.read": {
       "label": "Vidět vaše týmy a kanály",
@@ -847,6 +847,7 @@
       "slack": {
         "name": "Slack",
         "about": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Napsat za vás mohou jen zprávu, kterou předem schválíte.",
+        "aboutPostingOff": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Psaní zpráv za vás zatím není k dispozici: musí ho nejdřív zapnout provozovatel Nessie.",
         "community": "Komunitní aplikace Slack je také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
         "project": "Není k dispozici: účet Slack patří jedné osobě.",
@@ -971,5 +972,20 @@
     "manageClients": "Spravovat odpovědi v Klientech",
     "differentForFolder": "Jinak pro složku…",
     "add": "Přidat"
+  },
+  "calendarSharing": {
+    "title": "Co z vašeho kalendáře vidí tým",
+    "description": "Kolegové vidí váš připojený kalendář v kalendáři týmu tak, jak zde zvolíte. Vy svůj vidíte vždy celý.",
+    "everything": "Všechno",
+    "busy": "Jen obsazené časy",
+    "nothing": "Nic",
+    "everythingHelp": "Kolegové vidí název, čas a místo každé události. Události označené jako soukromé uvidí jen jako obsazený čas.",
+    "busyHelp": "Kolegové vidí, kdy máte obsazeno, ale ne co to je.",
+    "nothingHelp": "Kolegové z vašeho kalendáře neuvidí nic.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "microsoftNeedsCalendar": "Účet {{account}} je připojený jen pro e-mail.",
+    "allowCalendar": "Povolit kalendář",
+    "microsoftReadOnly": "Účet {{account}} dovoluje agentům kalendář číst, ale ne měnit.",
+    "allowChanges": "Povolit změny"
   }
 }

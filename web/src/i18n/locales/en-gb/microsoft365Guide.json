@@ -17,7 +17,7 @@
     "title": "Before you start",
     "items": [
       "Microsoft sign-in has to be set up on your Nessie. If the page says Microsoft is not set up, ask an administrator.",
-      "Teams, SharePoint, free times and Excel need a work or school account. A personal Microsoft account can use Outlook and OneDrive.",
+      "Teams, SharePoint and Excel need a work or school account. A personal Microsoft account can use Outlook and OneDrive.",
       "Reading Teams channel messages needs your Microsoft 365 administrator to approve Nessie for your organisation. Some organisations require that approval for every permission."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "What agents can do in each app",
     "items": [
-      "<strong>Outlook Calendar</strong>: list and read your events, see when you and the colleagues you name are busy, and create an event with guests.",
+      "<strong>Outlook Calendar</strong>: list and read your events, see when you are busy, create, change and cancel events, and answer invitations.",
       "<strong>Microsoft Teams</strong>: list your chats, teams and channels, read their recent messages, and send a message in a chat or a channel. Your Personal Assistant can also make a Teams meeting link or start a call with one.",
       "<strong>OneDrive</strong>: search your OneDrive, list its folders and read a document, PDF, spreadsheet or text file.",
       "<strong>SharePoint</strong>: find the sites you can open, list their document libraries and read their files.",

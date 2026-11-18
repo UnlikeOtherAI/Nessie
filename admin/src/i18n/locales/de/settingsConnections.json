@@ -365,17 +365,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Ihre Outlook-E-Mails lesen",
       "description": "Neue E-Mails importieren, damit Ihr Assistent sie bei Eingang prüfen kann. Es wird nichts gesendet, verschoben oder gelöscht."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Ihren Outlook-Kalender lesen",
-      "description": "Ihre Termine auflisten und lesen und sehen, wann Sie und die von Ihnen genannten Personen frei sind."
+      "description": "Kalender auflisten und Termindetails lesen."
     },
-    "outlook.calendar.write": {
-      "label": "Outlook-Termine erstellen",
-      "description": "Termine in Ihrem Kalender erstellen und Gäste einladen. Nessie fragt Sie vor jedem einzelnen."
+    "calendar.write": {
+      "label": "Kalendertermine verwalten",
+      "description": "Termine erstellen, bearbeiten und absagen sowie Gäste einladen. Dazu gehört auch das Lesen von Termindetails."
     },
     "teams.teams.read": {
       "label": "Ihre Teams und Kanäle sehen",
@@ -847,6 +847,7 @@
       "slack": {
         "name": "Slack",
         "about": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. In deinem Namen posten sie nur Nachrichten, denen du vorher zustimmst.",
+        "aboutPostingOff": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. Posten in deinem Namen ist noch nicht verfügbar: Der Betreiber von Nessie muss es zuerst aktivieren.",
         "community": "Die Community-Slack-App ist auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
         "company": "Noch nicht verfügbar: Jede Person verbindet ihr eigenes Slack-Konto.",
         "project": "Nicht verfügbar: Ein Slack-Konto gehört einer Person.",
@@ -971,5 +972,20 @@
     "manageClients": "Kundenantworten verwalten",
     "differentForFolder": "Anders für einen Ordner…",
     "add": "Hinzufügen"
+  },
+  "calendarSharing": {
+    "title": "Was dein Team von deinem Kalender sieht",
+    "description": "Deine Teammitglieder sehen deinen verbundenen Kalender im Teamkalender so, wie du es hier wählst. Du selbst siehst deinen immer vollständig.",
+    "everything": "Alles",
+    "busy": "Nur beschäftigt",
+    "nothing": "Nichts",
+    "everythingHelp": "Teammitglieder sehen Titel, Uhrzeit und Ort jedes Termins. Als privat markierte Termine erscheinen nur als beschäftigt.",
+    "busyHelp": "Teammitglieder sehen, wann du beschäftigt bist, aber nicht, womit.",
+    "nothingHelp": "Teammitglieder sehen nichts von deinem Kalender.",
+    "saveFailed": "Das wurde nicht gespeichert. Versuch es noch einmal.",
+    "microsoftNeedsCalendar": "{{account}} ist nur für E-Mail verbunden.",
+    "allowCalendar": "Kalender erlauben",
+    "microsoftReadOnly": "{{account}} erlaubt Agenten, den Kalender zu lesen, aber nicht zu ändern.",
+    "allowChanges": "Änderungen erlauben"
   }
 }

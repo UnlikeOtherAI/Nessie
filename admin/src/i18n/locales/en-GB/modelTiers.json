@@ -2,7 +2,8 @@
   "cost": "Level {{level}} of {{of}}",
   "picker": {
     "currentModel": "Current model",
-    "noneAvailable": "No model is set up for where this team’s models may run. Choose one of your own models, or ask whoever runs this Nessie."
+    "noneAvailable": "No model is set up for where this team’s models may run. Choose one of your own models, or ask whoever runs this Nessie.",
+    "noneAvailableIn": "No models are set up for {{residency}}, where this team’s models run. Choose one of your own models, or ask an owner or admin to choose another place."
   },
   "tiers": {
     "low": {
@@ -32,17 +33,35 @@
   },
   "residency": {
     "eu": {
-      "name": "Europe only",
-      "description": "Models hosted in the European Union."
-    },
-    "eu_us": {
-      "name": "Europe and United States",
-      "description": "Models hosted in the European Union or the United States."
+      "name": "European Union only",
+      "description": "Every request is processed in the European Union.",
+      "processed": "Processed in the European Union."
     },
     "global": {
       "name": "Anywhere",
-      "description": "Models hosted anywhere in the world, including China. Often the lowest cost."
+      "description": "Each provider processes a request in whichever of its regions it chooses."
+    },
+    "us": {
+      "name": "United States only",
+      "description": "Every request is processed in the United States.",
+      "processed": "Processed in the United States."
+    },
+    "price": {
+      "standard": "Standard price",
+      "surcharge": "{{percent}}% more",
+      "unavailable": "Not available"
     }
   },
-  "runsOnModel": "Runs on {{model}}"
+  "runsOnModel": "Runs on {{model}}",
+  "runsOnModelIn": "Runs on {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Quick thinking",
+    "deep": "{{level}} · Deep thinking"
+  },
+  "levelAccess": {
+    "adminsOnly": "Only admins can choose {{level}}.",
+    "keeps": "Only admins can choose {{level}}. This agent keeps it until you choose another level.",
+    "noLonger": "{{level}} is no longer offered, so this agent runs on {{fallback}}.",
+    "allAdmins": "Only admins can choose a level here. Choose one of your own models, or ask an owner or admin."
+  }
 }

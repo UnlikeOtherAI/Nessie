@@ -6,7 +6,7 @@ import type { NessieBuiltinAppEntry } from '@nessie/nessie-apps'
 import { loadNessieAppManifest } from '@nessie/nessie-apps/load'
 import { MICROSOFT_CAPABILITIES } from '@nessie/schemas'
 
-import { buildAuthorizeUrl, capabilitiesFor, getCommsOAuthConfig } from '../src/routes/comms/oauth-config.js'
+import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
 import { isProviderCapability, serializeCapabilities } from '../src/routes/comms/serialize.js'
 
 /**
@@ -16,23 +16,24 @@ import { isProviderCapability, serializeCapabilities } from '../src/routes/comms
  */
 
 test('an empty Microsoft start keeps the mail-only grant', () => {
-  assert.deepEqual(capabilitiesFor('microsoft', undefined), { provider: 'microsoft', ids: ['outlook.mail.read'] })
-  const config = getCommsOAuthConfig('microsoft')
+  assert.deepEqual(resolveStartCapabilities('microsoft', undefined), { ok: true })
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   assert.deepEqual([...config.scopes].sort(), ['Mail.Read', 'User.Read', 'email', 'offline_access', 'openid', 'profile'])
 })
 
 test('a capability list must be wholly the provider’s own', () => {
-  assert.deepEqual(capabilitiesFor('microsoft', ['teams.chats.read', 'onedrive.read']),
-    { provider: 'microsoft', ids: ['teams.chats.read', 'onedrive.read'] })
-  assert.equal(capabilitiesFor('microsoft', ['gmail.read']), 'invalid')
-  assert.equal(capabilitiesFor('google', ['teams.chats.read']), 'invalid')
-  assert.equal(capabilitiesFor('slack', ['teams.chats.read']), 'invalid')
-  assert.equal(capabilitiesFor('slack', undefined), undefined)
+  const requested = resolveStartCapabilities('microsoft', ['teams.chats.read', 'onedrive.read'])
+  assert.ok(requested.ok)
+  assert.deepEqual(requested.capabilities, ['teams.chats.read', 'onedrive.read'])
+  assert.ok(requested.scopes?.includes('Chat.Read') && requested.scopes.includes('Files.Read'))
+  assert.deepEqual(resolveStartCapabilities('microsoft', ['gmail.read']), { ok: false })
+  assert.deepEqual(resolveStartCapabilities('google', ['teams.chats.read']), { ok: false })
+  assert.deepEqual(resolveStartCapabilities('slack', ['teams.chats.read']), { ok: false })
 })
 
 test('the authorize address asks Microsoft for exactly the catalog’s scopes', () => {
-  const config = getCommsOAuthConfig('microsoft')
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   const url = new URL(buildAuthorizeUrl({
     config, clientId: 'client', redirectUri: 'https://api.example/cb', state: 'state', codeChallenge: 'challenge',

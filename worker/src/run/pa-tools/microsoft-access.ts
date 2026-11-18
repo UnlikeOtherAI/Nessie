@@ -53,9 +53,9 @@ export const recordMicrosoftRead = (context: BuiltinToolRuntimeContext, ownerUse
 }
 
 const CAPABILITY_ASK: Record<MicrosoftCapabilityId, string> = {
-  'outlook.mail.read': 'read your Outlook mail',
-  'outlook.calendar.read': 'read your Outlook calendar',
-  'outlook.calendar.write': 'create Outlook events for you',
+  'mail.read': 'read your Outlook mail',
+  'calendar.read': 'read your Outlook calendar',
+  'calendar.write': 'manage your Outlook calendar events',
   'teams.teams.read': 'see your Teams teams and channels',
   'teams.channels.read': 'read your Teams channel messages',
   'teams.channels.send': 'post in Teams channels as you',

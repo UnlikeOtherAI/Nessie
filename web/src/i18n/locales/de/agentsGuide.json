@@ -175,35 +175,83 @@
     "title": "Wählen Sie sein Modell",
     "steps": [
       "Öffnen Sie den Tab <strong>Info</strong> des Agenten und gehen Sie zu <strong>Modell</strong>.",
-      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe denkt gründlicher und kostet für dieselbe Arbeit mehr.",
+      "Wählen Sie unter <strong>Wie leistungsstark soll er sein?</strong> eine Stufe, von <strong>Niedrig</strong> bis <strong>Ultra</strong>. Jede zeigt das Modell, auf dem sie läuft, und ungefähr, wie viele Antworten oder längere Aufgaben eine Anzahl Credits erlaubt; eine höhere Stufe kostet für dieselbe Arbeit mehr. Eine Stufe, die Sie nicht wählen dürfen, ist ausgegraut und zeigt den Grund; siehe <levelAccess>Wer eine Stufe wählen kann</levelAccess>.",
+      "Behalten Sie unter <strong>Denken</strong> die Einstellung <strong>Standard</strong>, oder wählen Sie <strong>Schnell</strong> für schnellere Antworten oder <strong>Gründlich</strong> für sorgfältigere; siehe <thinking>Denken</thinking>.",
       "Öffnen Sie <strong>Weitere Optionen</strong>, um den Agenten stattdessen mit einem eigenen Modell laufen zu lassen, um den <strong>Aufwand</strong> (wie gründlich das Modell denkt) für Ihr eigenes Modell festzulegen und für den <strong>Arbeitskontext</strong>, mit dem der Agent bei langen Aufgaben selbst entscheiden kann, was er im Blick behält."
     ],
     "notes": [
       "Sie wählen eine Stufe, nie ein Modell beim Namen. Die Betreiber von Nessie wählen das Modell hinter jeder Stufe und wie gründlich es denkt. Wenn sie es ändern, nutzt Ihr Agent ab dem nächsten Lauf das neue Modell.",
       "Claude kann auch bei der niedrigsten Einstellung für den Denkaufwand nachdenken.",
-      "Welche Modelle hinter den Stufen stehen, hängt auch davon ab, wo Ihre Organisation ihre Modelle laufen lässt; siehe <residency>Wo die Modelle Ihrer Organisation laufen</residency>.",
+      "Welches Modell hinter einer Stufe steht, hängt auch davon ab, wo die Modelle Ihres Teams laufen; siehe <residency>Wo Modelle laufen</residency>. Läuft Ihr Team nur in einer Region, sagt die Zeile unter der Stufe das, zum Beispiel „In der Europäischen Union verarbeitet.“",
       "Um einen Agenten über ein KI-Abo laufen zu lassen, das Sie bereits bezahlen, verbinden Sie es unter <strong>Verbundene Konten</strong>. Ein Agent kann auch mit einem Modell auf Ihrem eigenen Computer laufen; siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
-      "Ist für den Ort, an dem die Modelle Ihres Teams laufen dürfen, kein Modell eingerichtet, sagt das Modellfeld das. Wählen Sie eines Ihrer eigenen Modelle oder bitten Sie einen Inhaber oder Administrator, festzulegen, wo Modelle laufen.",
+      "Ist für den Ort, an dem die Modelle Ihres Teams laufen dürfen, kein Modell eingerichtet, zeigt das Modellfeld das und nennt den Ort. Wählen Sie eines Ihrer eigenen Modelle, oder bitten Sie einen Inhaber oder Administrator, einen anderen Ort zu wählen.",
       "Um ihn auf einem Modell zu betreiben, das Sie selbst hosten, etwa mit Ollama oder einem anderen Modellserver auf Ihrem Computer oder in Ihrem lokalen Netzwerk, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>. Lokale Modelle weichen nie auf einen Cloud-Anbieter aus."
     ],
-    "residency": {
-      "title": "Wo die Modelle Ihrer Organisation laufen",
-      "intro": "Inhaber und Administratoren wählen, wo die Modelle der Organisation laufen dürfen. Jeder Agent auf einer Stufe nutzt dann nur Modelle, die dort gehostet werden.",
-      "steps": [
-        "Öffnen Sie <strong>Admin</strong> → <strong>KI-Modelle</strong>.",
-        "Wählen Sie unter <strong>Wo Modelle laufen</strong> entweder <strong>Nur Europa</strong>, <strong>Europa und USA</strong> oder <strong>Überall</strong>. Jede Auswahl zeigt, welche Modelle Menschen damit erhalten.",
-        "Drücken Sie <strong>Ändern</strong>, um zu bestätigen. Agenten nutzen die neuen Modelle ab ihrem nächsten Lauf.",
-        "Um für ein Team einen engeren Ort zu wählen, wechseln Sie oben auf der Seite von <strong>Organisation</strong> zum Team. Schalten Sie <strong>Ort für Modelle für jedes Team sperren</strong> ein, damit Teams nicht selbst wählen können."
-      ],
+    "thinking": {
+      "title": "Denken",
+      "intro": "Denken legt fest, wie lange das Modell des Agenten vor jedem Schritt nachdenkt. Jede Stufe ist so eingerichtet, dass sie eine bestimmte Menge denkt; mit Denken wird der Agent schneller oder gründlicher als das. Es erscheint unter dem Modellfeld, solange der Agent auf einer Stufe steht.",
       "words": [
-        "<strong>Nur Europa</strong> — in der Europäischen Union gehostete Modelle.",
-        "<strong>Europa und USA</strong> — ergänzt in den USA gehostete Modelle.",
-        "<strong>Überall</strong> — ergänzt alle übrigen Anbieter, auch solche, die in China gehostet werden. Oft die niedrigsten Kosten. Eine Organisation, die nichts gewählt hat, nutzt diese Einstellung.",
-        "<strong>Für diese auf diesem Nessie kein Modell eingerichtet</strong> — diese Wahl kann nicht getroffen werden. Fragen Sie den Betreiber Ihres Nessie."
+        "<strong>Schnell</strong> — denkt vor jedem Schritt weniger. Antworten kommen früher.",
+        "<strong>Standard</strong> — die Denkmenge, für die die Stufe eingerichtet ist. Jeder Agent beginnt hier.",
+        "<strong>Gründlich</strong> — denkt vor jedem Schritt länger. Antworten dauern länger, und ein Lauf verbraucht meist 10–30 % mehr Credits. Läuft Gründlich auf der höchsten Einstellung des Modells, ergänzt das Feld, dass eine lange Aufgabe 30 Minuten oder mehr dauern kann."
       ],
       "notes": [
-        "Ein Team kann einen engeren Ort wählen als seine Organisation, nie einen weiteren.",
+        "Eine Wahl, die die Stufe nicht anbietet, ist ausgegraut, und die Zeile darunter sagt das.",
+        "Die Betreiber von Nessie legen fest, was Standard und Gründlich auf jeder Stufe bedeuten. Ihre Wahl behält ihre Bedeutung, wenn Sie den Agenten auf eine andere Stufe verschieben.",
+        "Bietet eine Stufe die Wahl des Agenten nicht mehr an, nutzt der Agent Standard, und sein Modellfeld sagt das.",
+        "Schnell oder Gründlich steht neben der Stufe auf dem Tab <strong>Info</strong> des Agenten und im Agentenpanel eines Kanals, zum Beispiel <strong>Hoch · Gründliches Denken</strong>. Standard fügt nichts hinzu.",
+        "Bei einem Ihrer eigenen Modelle gibt es keine Steuerung für Denken: <strong>Weitere Optionen</strong> behält <strong>Aufwand</strong> auf der Skala des Anbieters."
+      ]
+    },
+    "residency": {
+      "title": "Wo Modelle laufen",
+      "intro": "Inhaber und Administratoren wählen, wo Anfragen an die Modelle der Organisation verarbeitet werden. Jeder Agent auf einer Stufe läuft dann nur auf Modellen, die dort verarbeitet werden. Das betrifft die Verarbeitung: Es ändert nicht, wo Nessie Ihre Daten speichert.",
+      "steps": [
+        "Öffnen Sie <strong>Admin</strong> → <strong>KI-Modelle</strong>.",
+        "Wählen Sie unter <strong>Wo Modelle laufen</strong> <strong>Überall</strong>, <strong>Nur USA</strong> oder <strong>Nur Europäische Union</strong>. Jede Karte zeigt ihren Preis und die Modelle, auf denen ihre Stufen laufen.",
+        "Lesen Sie den Dialog. Er zeigt, was sich ändert: wo Anfragen verarbeitet werden, der Preis und jede Stufe, die dort auf einem anderen Modell läuft. Bestätigen Sie mit der Schaltfläche, die den Ort nennt, etwa <strong>Nur Europäische Union verwenden</strong>.",
+        "Damit alle Teams an diesem Ort mit den Stufeneinstellungen der Organisation laufen, schalten Sie <strong>Diese Einstellungen für jedes Team vorschreiben</strong> ein. Ist der Schalter aus, ist der Ort nur eine Voreinstellung, und jedes Team kann seinen eigenen wählen.",
+        "Um bei ausgeschaltetem Schalter für ein Team zu wählen, wechseln Sie zu diesem Team. Wählen Sie unter <strong>Wo Modelle laufen für</strong> und dem Namen des Teams <strong>Der Organisation folgen</strong> oder einen der drei Orte, und bestätigen Sie. Auch die Inhaber und Administratoren des Teams können das tun."
+      ],
+      "words": [
+        "<strong>Überall</strong> — jeder Anbieter verarbeitet eine Anfrage in einer Region, die er selbst wählt. <strong>Standardpreis</strong>. Eine Organisation, die nichts gewählt hat, nutzt diesen Ort.",
+        "<strong>Nur USA</strong> — jede Anfrage wird in den Vereinigten Staaten verarbeitet. <strong>10 % mehr</strong>.",
+        "<strong>Nur Europäische Union</strong> — jede Anfrage wird in der Europäischen Union verarbeitet. <strong>10 % mehr</strong>.",
+        "<strong>Der Organisation folgen</strong> — das Team nutzt den Ort der Organisation und ändert sich, wenn die Organisation ihn ändert.",
+        "<strong>Nicht verfügbar</strong> — auf diesem Nessie sind für diesen Ort keine Modelle eingerichtet, daher kann er nicht gewählt werden. Fragen Sie die Betreiber Ihres Nessie."
+      ],
+      "notes": [
+        "Ein Team, das in einer Region läuft, kostet 10 % mehr als Überall. Die Modellanbieter berechnen diesen Aufschlag für die Verarbeitung in einer einzigen Region. Er geht an sie, nicht an Nessie.",
+        "Solange der Schalter aus ist, kann ein Team jeden Ort wählen, auch Überall, wenn die Organisation eine Region gewählt hat. Ein Team, das nichts gewählt hat, folgt der Organisation.",
+        "Schalten Sie den Schalter ein, wechseln alle Teams zum Ort der Organisation; der Dialog sagt, wie viele Teams wechseln. Schalten Sie ihn wieder aus, erhält jedes Team den Ort zurück, den es vorher gewählt hatte.",
+        "Jeder Agent wechselt bei seinem nächsten Lauf. Laufende Läufe enden dort, wo sie begonnen haben. Agenten auf dem eigenen Modell einer Person sind nicht betroffen.",
+        "Eine Stufe kann an einem Ort auf einem anderen Modell laufen als an einem anderen Ort, weil ein Modell nur dort angeboten wird, wo sein Anbieter es verarbeiten kann. <strong>Stufen, aus denen Personen wählen können</strong> auf derselben Seite zeigt, worauf jede Stufe für das Team läuft.",
+        "Überall schließt China nicht ein: Nessie bietet keine Modelle chinesischer Anbieter an.",
+        "Alle anderen Mitglieder sehen unter <strong>Admin</strong> → <strong>KI-Modelle</strong>, wo die Modelle ihres Teams laufen, wer es entschieden hat, den Preis und an wen sie sich wenden können. Auch die Seite des Teams zeigt das unter <strong>Abweichungen</strong>.",
         "Die Wahl betrifft die Modelle, die Ihre Organisation bezahlt. Ein Modell auf dem Computer einer Person bleibt ihr verfügbar; <strong>KI auf den eigenen Computern der Menschen</strong> auf derselben Seite erlaubt oder unterbindet diese Einrichtung."
+      ]
+    },
+    "levelAccess": {
+      "title": "Wer eine Stufe wählen kann",
+      "intro": "Inhaber und Administratoren entscheiden Stufe für Stufe, wer diese Stufe für einen Agenten wählen darf.",
+      "words": [
+        "<strong>Alle</strong> — jedes Mitglied, das das Modell des Agenten ändern darf. Jede Stufe beginnt so.",
+        "<strong>Nur Admins</strong> — nur Administratoren: die Inhaber und Administratoren der Organisation sowie die Inhaber und Administratoren des Teams des Agenten.",
+        "<strong>Niemand</strong> — die Stufe wird im Modellfeld nicht angeboten."
+      ],
+      "steps": [
+        "Öffnen Sie <strong>Admin</strong> → <strong>KI-Modelle</strong> und gehen Sie zu <strong>Stufen, aus denen Personen wählen können</strong>.",
+        "Wählen Sie am Ende der Zeile einer Stufe <strong>Alle</strong>, <strong>Nur Admins</strong> oder <strong>Niemand</strong>. Die Spalte <strong>Organisation</strong> gilt für jedes Team; die Spalte unter dem Namen des Teams gilt nur für dieses Team. Die Inhaber und Administratoren des Teams können die Spalte des Teams ändern.",
+        "Sind Agenten auf einer Stufe, die Sie auf <strong>Niemand</strong> gesetzt haben, zeigt ein Dialog, wie viele es sind und auf welcher Stufe sie künftig laufen. Bestätigen Sie mit <strong>Nicht mehr anbieten</strong> und dem Namen der Stufe."
+      ],
+      "notes": [
+        "Ein Team kann eine Stufe strenger machen als die Organisation, nie lockerer. Seine Liste beginnt mit <strong>Wie die Organisation</strong>.",
+        "Ist <strong>Diese Einstellungen für jedes Team vorschreiben</strong> eingeschaltet, nutzt jedes Team die Einstellungen der Organisation, und jede Stufe hat eine einzige Wahl.",
+        "Ein Agent, der auf einer Stufe ist, die auf <strong>Nur Admins</strong> umgestellt wird, behält sie. Wer kein Admin ist, kann sie behalten oder den Agenten auf eine andere Stufe setzen, kann ihn aber nicht auf sie setzen.",
+        "Ein Agent auf einer Stufe, die auf <strong>Niemand</strong> umgestellt wird, läuft ab seinem nächsten Lauf auf der nächsten darunterliegenden Stufe, die noch angeboten wird, oder, falls es keine gibt, auf der niedrigsten darüber. Die Stufe bleibt als gespeicherte Wahl erhalten, und der Agent kehrt dorthin zurück, sobald sie wieder angeboten wird.",
+        "Mindestens eine Stufe muss verfügbar bleiben.",
+        "Dies legt fest, wer eine Stufe für einen Agenten wählen kann. Es legt nicht fest, wer mit einem Agenten sprechen darf.",
+        "Alle anderen Mitglieder sehen auf derselben Seite, welche Stufen nur Admins wählen können und welche nicht angeboten werden."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenten lernen bei der Arbeit: wie Sie angesprochen werden möchten, die Schritte einer gut gelungenen Aufgabe, Fakten zu Ihrer Arbeit. <strong>Erweitert</strong> → <strong>Erinnerungen</strong> zeigt, was ein Agent gelernt hat.",
     "items": [
       "<strong>Ihre</strong> enthalten, wie Sie behandelt werden möchten und was der Agent mit Ihnen gelernt hat. <strong>Mit dem Team geteilt</strong> enthält, was er für alle aufbewahrt.",
+      "Was Sie nebenbei über sich erwähnen, etwa eine Ernährungsweise, die Stunden, in denen Sie nicht da sind, oder ein Ausgabenlimit, wird getrennt von der Aufgabe gemerkt, nach der Sie gefragt haben. Der Agent berücksichtigt es dann, wenn Sie nach etwas anderem fragen, und nur, wenn Sie selbst fragen.",
       "Wählen Sie eine Erinnerung aus, um zu sehen, wo sie entstanden ist. <strong>Korrigieren</strong> speichert Ihre Korrektur als Entwurf; bis dahin bleibt die verwendete Fassung in Gebrauch. <strong>Vergessen</strong> entfernt sie für alle, für die sie aufbewahrt wurde.",
       "Der Schalter <strong>Erinnerungen für diesen Agenten behalten</strong> beendet das Lernen. Vorhandene Erinnerungen bleiben lesbar, sodass Sie sie weiterhin vergessen lassen können.",
       "Wenn Sie einem Agenten sagen, dass sich etwas, das er gelernt hat, geändert hat, etwa ein neuer Ablauf oder ein neuer Wert, behält er die neue Fassung und hört auf, die alte zu verwenden. Um zu sehen, wie etwas früher war, fragen Sie den Agenten; er kann die früheren Fassungen mit den Daten ihrer Änderung auflisten."

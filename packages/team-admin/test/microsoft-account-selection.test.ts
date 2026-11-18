@@ -53,8 +53,8 @@ const row = (id: string, grantedScopes: string[], extra: Partial<Row> = {}): Row
 })
 
 test('reads only the caller’s own Microsoft accounts in the selected team', async () => {
-  const { prisma, queries } = prismaWith([row('one', ['Calendars.Read'])])
-  assert.deepEqual(await selectUserMicrosoftConnection(prisma, input('outlook.calendar.read')), { id: 'one' })
+  const { prisma, queries } = prismaWith([row('one', ['Files.Read'])])
+  assert.deepEqual(await selectUserMicrosoftConnection(prisma, input('onedrive.read')), { id: 'one' })
   assert.equal(queries[0]?.provider, 'microsoft')
   assert.equal(queries[0]?.ownerUserId, USER)
   assert.equal(queries[0]?.organizationId, ORGANIZATION)

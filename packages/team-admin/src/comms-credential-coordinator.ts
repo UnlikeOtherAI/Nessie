@@ -261,10 +261,9 @@ export const commsMailSyncEnabled = (connection: {
   }
   if (connection.provider === 'microsoft') {
     if (connection.disabledCapabilities
-      && toStringArray(connection.disabledCapabilities).includes('outlook.mail.read')) return false
-    // Mail.ReadWrite is the broader grant a connection made elsewhere may hold.
-    return microsoftCapabilityIsGranted('outlook.mail.read', scopes)
-      || scopes.some((scope) => /^(?:https:\/\/graph\.microsoft\.com\/)?Mail\.ReadWrite$/i.test(scope))
+      && toStringArray(connection.disabledCapabilities).includes('mail.read')) return false
+    // The catalog reads Mail.ReadWrite, the broader grant, as mail.read too.
+    return microsoftCapabilityIsGranted('mail.read', scopes)
   }
   return true
 }
@@ -275,8 +274,11 @@ export const loadCommsSyncCredential = async (
   input: { connectionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
 ): Promise<ConnectorConnectionContext> => {
   const loaded = await readConnectionCredential(prisma, input)
+  const now = new Date()
+  // A live token needs no adapter: only a refresh resolves the provider's.
+  if (!isExpired(loaded.expiresAt, now)) return loaded.context
   return refreshSelectedConnection(prisma, {
-    ...input, connector: resolveConnector(loaded.context.provider), now: new Date(),
+    ...input, connector: resolveConnector(loaded.context.provider), now,
   })
 }
 

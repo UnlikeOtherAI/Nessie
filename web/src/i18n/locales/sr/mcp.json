@@ -350,7 +350,7 @@
         "Izaberite <strong>Connect Slack</strong>, prijavite se u Slack u prozoru koji se otvori i dozvolite pristup.",
         "U <strong>Accounts</strong> otvorite Slack nalog i uključite svaki kanal ili direktnu poruku koju Nessie treba da uvozi. Kanali su na početku uključeni, direktne poruke isključene."
       ],
-      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i samo kada pitate ili po rasporedu koji ste podesili. Vaš lični asistent može odmah da ga koristi; drugi agent mora da ima uključene Slack alatke. Pre nego što objavi u vaše ime, agent vam pokaže tačan tekst i ništa se ne objavljuje dok ne odobrite. Nalog povezan pre nego što je dodato objavljivanje mora prvo ponovo da se poveže. Agenti u Slacku ne mogu da reaguju, uređuju niti brišu bilo šta."
+      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i samo kada pitate ili po rasporedu koji ste podesili. Vaš lični asistent može odmah da ga koristi; drugi agent mora da ima uključene Slack alatke. Pre nego što objavi u vaše ime, agent vam pokaže tačan tekst i ništa se ne objavljuje dok ne odobrite. Nalog povezan pre nego što je dodato objavljivanje mora prvo ponovo da se poveže. Agenti u Slacku ne mogu da reaguju, uređuju niti brišu bilo šta. Objavljivanje prvo mora da uključi operater Nessieja; do tada stranica Slack navodi da još nije dostupno."
     },
     "twilio": {
       "heading": "Twilio",

@@ -350,7 +350,7 @@
         "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
         "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
       ],
-      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst."
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst. Publicēšana vispirms jāieslēdz Nessie operatoram; līdz tam Slack lapā ir norādīts, ka tā vēl nav pieejama."
     },
     "twilio": {
       "heading": "Twilio",

@@ -214,6 +214,10 @@ export const MeContextSchema = z.object({
   // The session's team's interface, so the admin picks its shell before first
   // paint in every sign-in mode (a UOA session lists no local memberships).
   teamInterface: TeamInterfaceFieldSchema,
+  // Whether the signed-in person is a supervised member of the session's team
+  // (docs/standards/member-supervision.md). Absent from an older answer, which
+  // reads as not supervised.
+  supervised: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
 })

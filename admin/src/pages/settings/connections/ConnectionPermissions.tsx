@@ -19,12 +19,18 @@ import { Row, RowList } from '../../../components/shared/RowList'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useCapabilityApproved, useUpdateCommsCapabilities } from '../../../facades/connections/hooks'
 
-/** A capability's mark: Google's product marks, or a Microsoft 365 product glyph. */
-const CapabilityIcon = ({ id }: { id: CommsCapabilityId }) => {
-  const google = GoogleCapabilityIdSchema.safeParse(id)
-  if (google.success) return <GoogleCapabilityIcon capabilityId={google.data} />
-  const microsoft = MicrosoftCapabilityIdSchema.safeParse(id)
-  return microsoft.success ? <MicrosoftCapabilityIcon capabilityId={microsoft.data} /> : null
+/**
+ * A capability's mark, read from the connection's own catalog: Google's product
+ * marks, or a Microsoft 365 product glyph. Both catalogs name the calendar
+ * `calendar.read`, so the id alone never says whose mark it is.
+ */
+const CapabilityIcon = ({ id, provider }: { id: CommsCapabilityId; provider: string }) => {
+  if (provider === 'google') {
+    const google = GoogleCapabilityIdSchema.safeParse(id)
+    return google.success ? <GoogleCapabilityIcon capabilityId={google.data} /> : null
+  }
+  const microsoft = provider === 'microsoft' ? MicrosoftCapabilityIdSchema.safeParse(id) : null
+  return microsoft?.success ? <MicrosoftCapabilityIcon capabilityId={microsoft.data} /> : null
 }
 
 /**
@@ -105,7 +111,7 @@ const CapabilityRow = ({
   const copy = `${connection.provider}Capability.${capability.id}`
   return (
     <Row
-      leading={<CapabilityIcon id={capability.id} />}
+      leading={<CapabilityIcon id={capability.id} provider={connection.provider} />}
       title={
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--tx)]">

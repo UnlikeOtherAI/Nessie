@@ -65,6 +65,7 @@ const setup = (connection: Partial<Connection> = {}) => {
   }) as SlackFetchLike
   const loaded: string[] = []
   const deps = {
+    postingEnabled: true,
     fetchImpl,
     loadCredential: async (connectionId: string) => {
       loaded.push(connectionId)
@@ -141,4 +142,11 @@ test('arguments outside the declared shape are refused', async () => {
     { conversationId: 'C0LAUNCH', text: 'x', as_user: true },
   ]) await assert.rejects(runSlackMessagePostTool(harness.context, args, harness.deps))
   assert.equal(harness.sent.length, 0)
+})
+
+test('with posting off, a call that reaches the tool is refused before anything is read or sent', async () => {
+  const harness = setup()
+  await assert.rejects(runSlackMessagePostTool(harness.context, { conversationId: 'C0LAUNCH', text: 'Ahoj' },
+    { ...harness.deps, postingEnabled: false }), /^Error: Posting to Slack is not available yet: the Nessie operator /)
+  assert.deepEqual([harness.sent.length, harness.loaded.length], [0, 0])
 })

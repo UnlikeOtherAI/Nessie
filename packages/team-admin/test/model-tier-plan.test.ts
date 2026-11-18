@@ -55,7 +55,7 @@ test('with nothing saved the built-in plan is in force', async () => {
   assert.deepEqual(await readModelTierPlan(prisma), { saved: false, value: BUILT_IN_MODEL_TIER_PLAN })
 })
 
-test('an absent ladder is the built-in one, an explicit empty ladder is none', () => {
+test('an absent ladder is the built-in (empty) one, and a removed place\'s ladder is dropped', () => {
   const composed = composeModelTierPlan({
     creditsPerUsd: 1300,
     ladders: {
@@ -68,10 +68,22 @@ test('an absent ladder is the built-in one, an explicit empty ladder is none', (
     referenceCredits: 5000,
   })
   assert.deepEqual(composed.ladders.eu, [])
-  assert.deepEqual(composed.ladders.eu_us, BUILT_IN_MODEL_TIER_PLAN.ladders.eu_us)
+  assert.deepEqual(composed.ladders.us, [])
   assert.deepEqual(composed.ladders.global.map((entry) => entry.tier), ['low', 'max'])
+  assert.deepEqual(Object.keys(composed.ladders).sort(), ['eu', 'global', 'us'])
   assert.equal(composed.creditsPerUsd, 1300)
   assert.equal(composed.referenceCredits, 5000)
+})
+
+test('a stored ladder under the removed "Europe and United States" key is ignored on read', async () => {
+  const { prisma } = fakeInstallationSettings({
+    creditsPerUsd: null,
+    ladders: { eu_us: [{ effort: 'low', model: 'small', provider: 'openai', tier: 'low' }], global: [] },
+    referenceCredits: 1000,
+  })
+  const read = await readModelTierPlan(prisma)
+  assert.equal(read.saved, true)
+  assert.deepEqual(read.value.ladders, { eu: [], global: [], us: [] })
 })
 
 test('a stored value that no longer parses reads as never saved', async () => {
@@ -100,9 +112,20 @@ test('the settings read says why the catalogue is missing and still shows the pl
   // Anywhere has no ladder, so it offers the deployment's model as Medium.
   assert.deepEqual(settings.preview.global.map((offer) => [offer.tier, offer.provider, offer.model, offer.effort]),
     [['medium', 'deepseek', 'deepseek-flash', 'medium']])
-  // The Mistral ladder is named by its ids while the catalogue is unreadable.
-  assert.equal(settings.preview.eu.length, 6)
-  assert.equal(settings.preview.eu[0]?.displayName, 'ministral-8b-2512')
+  // No region has a ladder or a region-locked deployment default, so neither offers anything.
+  assert.deepEqual(settings.preview.eu, [])
+  assert.deepEqual(settings.preview.us, [])
+})
+
+test('a region-locked service shows the region it promises', async () => {
+  const { prisma } = fakeInstallationSettings()
+  const settings = await readModelTierPlanSettings(prisma, {
+    ...sources, config: { modelName: 'claude-opus-5-5', provider: 'openai-compatible' as const, serviceId: 'bedrock-eu' },
+  })
+  assert.deepEqual(settings.deploymentDefault, { hostingRegion: 'eu', model: 'claude-opus-5-5', provider: 'bedrock-eu' })
+  // A region-locked deployment default is offered in its own region as well as Anywhere.
+  assert.equal(settings.preview.eu.length, 1)
+  assert.deepEqual(settings.preview.us, [])
 })
 
 test('a write that changes nothing is saved without the catalogue', async () => {
@@ -125,7 +148,7 @@ test('a changed assignment against an unreadable catalogue is refused and nothin
   assert.equal(rows.size, 0)
 })
 
-test('the plan’s own rules are judged first, naming the residency and tier', async () => {
+test('the plan’s own rules are judged first, naming the place and tier', async () => {
   const { prisma } = fakeInstallationSettings()
   await assert.rejects(writeModelTierPlan(prisma, {
     ...sources,
@@ -148,4 +171,19 @@ test('removing the plan puts the built-in one back', async () => {
   assert.equal(settings.saved, false)
   assert.equal(rows.size, 0)
   assert.deepEqual(settings.value, BUILT_IN_MODEL_TIER_PLAN)
+})
+
+test('a region takes only a service locked to it, and Deep must sit above Standard', async () => {
+  const { prisma, rows } = fakeInstallationSettings()
+  const write = (ladders: Partial<ModelTierPlan['ladders']>) => writeModelTierPlan(prisma, {
+    ...sources, updatedByUserId: 'u1', value: { ...BUILT_IN_MODEL_TIER_PLAN, ladders: { eu: [], global: [], us: [], ...ladders } },
+  })
+  await assert.rejects(write({ us: [{ effort: 'high', model: 'gpt', provider: 'openai-eu', tier: 'high' }] }),
+    (error: unknown) => error instanceof ModelTierPlanError && error.code === 'MODEL_TIER_PLAN_HOST_OUTSIDE_RESIDENCY'
+      && error.residency === 'us')
+  await assert.rejects(write({
+    global: [{ deepEffort: 'high', effort: 'high', model: 'gpt', provider: 'openai', tier: 'max' }],
+  }), (error: unknown) => error instanceof ModelTierPlanError
+    && error.code === 'MODEL_TIER_PLAN_DEEP_NOT_ABOVE_STANDARD' && error.residency === 'global' && error.tier === 'max')
+  assert.equal(rows.size, 0)
 })

@@ -175,35 +175,83 @@
     "title": "Izvēlieties tā modeli",
     "steps": [
       "Atveriet aģenta cilni <strong>Par</strong> un dodieties uz <strong>Modelis</strong>.",
-      "Zem <strong>Cik spējīgam tam jābūt?</strong> izvēlieties līmeni no <strong>Zems</strong> līdz <strong>Ultra</strong>. Katrs rāda modeli, uz kura tas darbojas, un aptuveni, cik atbilžu vai garāku uzdevumu par noteiktu kredītu skaitu var nopirkt; augstāks līmenis domā dziļāk un par tiem pašiem darbiem maksā vairāk.",
+      "Zem <strong>Cik spējīgam tam jābūt?</strong> izvēlieties līmeni no <strong>Zems</strong> līdz <strong>Ultra</strong>. Katrs rāda modeli, uz kura tas darbojas, un aptuveni, cik atbilžu vai garāku uzdevumu var nopirkt par noteiktu kredītu skaitu; augstāks līmenis par tiem pašiem darbiem maksā vairāk. Līmenis, ko nedrīkstat izvēlēties, ir pelēks un norāda iemeslu; skatiet <levelAccess>Kas var izvēlēties līmeni</levelAccess>.",
+      "Zem <strong>Domāšana</strong> paturiet <strong>Standarta</strong>, vai izvēlieties <strong>Ātra</strong>, lai saņemtu ātrākas atbildes, vai <strong>Dziļa</strong>, lai saņemtu rūpīgākas; skatiet <thinking>Domāšana</thinking>.",
       "Atveriet <strong>Papildu opcijas</strong>, lai aģentu palaistu ar vienu no saviem modeļiem, iestatītu jūsu modelim <strong>Piepūli</strong> (cik smagi modelis domā) un <strong>Darba kontekstu</strong>, kas var ļaut aģentam pašam izlemt, ko paturēt prātā garos uzdevumos."
     ],
     "notes": [
-      "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents izmanto jauno modeli no nākamās izpildes.",
+      "Jūs izvēlaties līmeni, nevis modeli pēc nosaukuma. Cilvēki, kas vada Nessie, izvēlas modeli katram līmenim un to, cik smagi tas domā. Kad viņi to maina, jūsu aģents no nākamās izpildes izmanto jauno modeli.",
       "Claude var domāt arī tad, ja spriešanas piepūle ir iestatīta viszemākajā līmenī.",
-      "Modeļi aiz līmeņiem ir atkarīgi arī no tā, kur jūsu organizācija ļauj darbināt savus modeļus; skatiet <residency>Kur darbojas organizācijas modeļi</residency>.",
+      "Modeļus aiz līmeņiem ietekmē arī tas, kur jūsu komandas modeļi drīkst darboties; skatiet <residency>Kur darbojas modeļi</residency>. Kad jūsu komanda darbojas vienā reģionā, rinda zem līmeņa to norāda, piemēram: „Apstrādā Eiropas Savienībā.“",
       "Lai aģentu darbinātu ar MI plānu, par kuru jau maksājat, savienojiet to sadaļā <strong>Savienotie konti</strong>. Aģents var darboties arī ar modeli jūsu pašu datorā; skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
-      "Ja nav iestatīts modelis vietai, kur var darboties jūsu komandas modeļi, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",
+      "Ja vietai, kur var darboties jūsu komandas modeļi, nav iestatīts neviens modelis, modeļa laukā tas tiek norādīts. Izvēlieties vienu no saviem modeļiem vai lūdziet īpašniekam vai administratoram mainīt, kur darbojas modeļi.",
       "Lai to darbinātu ar modeli, ko jūs uzturat, izmantojot Ollama vai citu modeļu serveri jūsu datorā vai lokālajā tīklā, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>. Lokālie modeļi nekad nepāriet uz mākoņa pakalpojumu sniedzēju."
     ],
-    "residency": {
-      "title": "Kur darbojas organizācijas modeļi",
-      "intro": "Īpašnieki un administratori izvēlas, kur organizācijas modeļi var darboties. Tad katrs līmeņa aģents izmanto tikai tur mitinātus modeļus.",
-      "steps": [
-        "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong>.",
-        "Sadaļā <strong>Kur darbojas modeļi</strong> izvēlieties <strong>Tikai Eiropa</strong>, <strong>Eiropa un ASV</strong> vai <strong>Jebkur</strong>. Katra izvēle parāda modeļus, ko cilvēki saņem ar to.",
-        "Nospiediet <strong>Mainīt</strong>, lai apstiprinātu. Aģenti izmanto jaunos modeļus no nākamās izpildes.",
-        "Lai vienai komandai izvēlētos šaurāku vietu, lapas augšdaļā pārslēdzieties no <strong>Organizācija</strong> uz šo komandu. Ieslēdziet <strong>Bloķēt, kur darbojas modeļi, visām komandām</strong>, lai komandas nevarētu izvēlēties paši."
-      ],
+    "thinking": {
+      "title": "Domāšana",
+      "intro": "Domāšana nosaka, cik ilgi aģenta modelis domā pirms katra soļa. Katrs līmenis ir iestatīts uz noteiktu domāšanas apjomu, un Domāšana padara aģentu ātrāku vai rūpīgāku nekā šis līmenis. Tā parādās zem modeļa lauka, kamēr aģents atrodas līmenī.",
       "words": [
-        "<strong>Tikai Eiropa</strong> — modeļi, kas mitināti Eiropas Savienībā.",
-        "<strong>Eiropa un ASV</strong> — pievieno modeļus, kas mitināti ASV.",
-        "<strong>Jebkur</strong> — pievieno visus pārējos pakalpojumu sniedzējus, tostarp tos, kas mitināti Ķīnā. Bieži vien vislētākais. Organizācija, kas nav neko izvēlējusies, izmanto šo.",
-        "<strong>Šajā Nessie šim nav iestatīts modelis</strong> — šo izvēli nevar izvēlēties. Jautājiet tam, kas pārvalda jūsu Nessie."
+        "<strong>Ātra</strong> — pirms katra soļa domā mazāk. Atbildes nāk ātrāk.",
+        "<strong>Standarta</strong> — tik daudz domāšanas, cik paredzēts līmenim. Katrs aģents sākas šeit.",
+        "<strong>Dziļa</strong> — pirms katra soļa domā ilgāk. Atbildes ir lēnākas, un izpilde parasti izmanto par 10–30% vairāk kredītu. Ja Dziļa darbojas modeļa augstākajā iestatījumā, laukā papildus norādīts, ka garš uzdevums var prasīt 30 minūtes vai ilgāk."
       ],
       "notes": [
-        "Komanda var izvēlēties šaurāku vietu nekā tās organizācija, bet ne plašāku.",
+        "Izvēle, ko līmenis nepiedāvā, ir pelēka, un zem tās esošā rinda to norāda.",
+        "Cilvēki, kas vada Nessie, lemj, ko Standarta un Dziļa nozīmē katrā līmenī. Jūsu izvēle saglabā savu nozīmi, kad pārvietojat aģentu uz citu līmeni.",
+        "Ja līmenis vairs nepiedāvā aģenta izvēli, aģents izmanto Standarta, un tā modeļa lauks to norāda.",
+        "Ātra vai Dziļa tiek rādīts līmenim blakus aģenta cilnē <strong>Par</strong> un kanāla aģenta panelī, piemēram, <strong>Augsts · dziļa domāšana</strong>. Standarta nekā nepievieno.",
+        "Jūsu pašu modelim domāšanas vadības nav: <strong>Papildu opcijas</strong> saglabā <strong>Piepūli</strong> pakalpojumu sniedzēja skalā."
+      ]
+    },
+    "residency": {
+      "title": "Kur darbojas modeļi",
+      "intro": "Īpašnieki un administratori izvēlas, kur tiek apstrādāti pieprasījumi organizācijas modeļiem. Katrs līmeņa aģents tad darbojas tikai ar modeļiem, kas apstrādāti tur. Tas attiecas uz apstrādi: tas nemaina to, kur Nessie glabā jūsu datus.",
+      "steps": [
+        "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong>.",
+        "Sadaļā <strong>Kur darbojas modeļi</strong> izvēlieties <strong>Jebkur</strong>, <strong>Tikai ASV</strong> vai <strong>Tikai Eiropas Savienība</strong>. Katra karte rāda tās cenu un modeļus, uz kuriem darbojas tās līmeņi.",
+        "Izlasiet dialogu. Tajā uzskaitīts, kas mainīsies: kur tiek apstrādāti pieprasījumi, cena un jebkurš līmenis, kas tur darbojas citā modelī. Apstipriniet ar pogu, kurā nosaukta vieta, piemēram, <strong>Izmantot tikai Eiropas Savienību</strong>.",
+        "Lai katra komanda darbotos šajā vietā ar organizācijas līmeņu iestatījumiem, ieslēdziet <strong>Prasīt šos iestatījumus visām komandām</strong>. Kad slēdzis ir izslēgts, vieta ir tikai noklusējums, un katra komanda var izvēlēties savu.",
+        "Lai izvēlētos vienai komandai, kamēr slēdzis ir izslēgts, pārslēdzieties uz šo komandu. Sadaļā <strong>Kur darbojas modeļi, kas paredzēti</strong> un komandas nosaukumā izvēlieties <strong>Sekot organizācijai</strong> vai vienu no trim vietām un apstipriniet. To var darīt arī komandas paši īpašnieki un administratori."
+      ],
+      "words": [
+        "<strong>Jebkur</strong> — katrs pakalpojumu sniedzējs apstrādā pieprasījumu jebkurā tā izvēlētā reģionā. <strong>Standarta cena</strong>. Organizācija, kas nekā nav izvēlējusies, izmanto šo.",
+        "<strong>Tikai ASV</strong> — katrs pieprasījums tiek apstrādāts Amerikas Savienotajās Valstīs. <strong>Par 10% vairāk</strong>.",
+        "<strong>Tikai Eiropas Savienība</strong> — katrs pieprasījums tiek apstrādāts Eiropas Savienībā. <strong>Par 10% vairāk</strong>.",
+        "<strong>Sekot organizācijai</strong> — komanda izmanto organizācijas vietu un mainās, kad organizācija to maina.",
+        "<strong>Nav pieejams</strong> — šajā Nessie šai vietai nav iestatīts neviens modelis, tāpēc to nevar izvēlēties. Jautājiet cilvēkiem, kas vada jūsu Nessie."
+      ],
+      "notes": [
+        "Komanda, kas darbojas vienā reģionā, maksā par 10% vairāk nekā Jebkur. Modeļu pakalpojumu sniedzēji par apstrādi vienā reģionā pieprasa šo maksu. Tā ir viņiem, nevis Nessie.",
+        "Kamēr slēdzis ir izslēgts, komanda var izvēlēties jebkuru vietu, tostarp Jebkur, pat ja organizācija izvēlējusies reģionu. Komanda, kas nav izvēlējusies, seko organizācijai.",
+        "Ieslēdzot slēdzi, visas komandas tiek pārceltas uz organizācijas vietu; dialogā norādīts, cik komandu tiks pārceltas. Atkal izslēdzot, katra komanda atgūst vietu, ko izvēlējās iepriekš.",
+        "Katrs aģents mainās savā nākamajā izpildē. Izpildes, kas jau notiek, pabeidzas tur, kur sākās. Aģentus ar personīgu modeli tas neietekmē.",
+        "Līmenis vienā vietā var darboties ar citu modeli nekā citā, jo modelis tiek piedāvāts tikai tur, kur tā pakalpojumu sniedzējs to var apstrādāt. <strong>Līmeņi, no kuriem cilvēki izvēlas</strong> šajā pašā lapā rāda, ko katrs līmenis darbina komandai.",
+        "Jebkur neietver Ķīnu: Nessie nepiedāvā modeļus no Ķīnas pakalpojumu sniedzējiem.",
+        "Visi pārējie sadaļā <strong>Admin</strong> → <strong>AI modeļi</strong> redz, kur darbojas viņu komandas modeļi, kas to izlēma, cenu un to, ko jautāt. Komandas lapā tas redzams arī sadaļā <strong>Izņēmumi</strong>.",
         "Izvēle attiecas uz modeļiem, par kuriem maksā jūsu organizācija. Modelis cilvēka datorā viņam paliek pieejams; <strong>AI cilvēku datoros</strong> tajā pašā lapā atļauj vai aptur šo iestatījumu."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kas var izvēlēties līmeni",
+      "intro": "Īpašnieki un administratori lemj katram līmenim atsevišķi, kas var izvēlēties šo līmeni aģentam.",
+      "words": [
+        "<strong>Visi</strong> — ikviens dalībnieks, kas var mainīt aģenta modeli. Katrs līmenis sākas šeit.",
+        "<strong>Tikai administratori</strong> — tikai administratori: organizācijas īpašnieki un administratori, kā arī aģenta komandas īpašnieki un administratori.",
+        "<strong>Neviens</strong> — līmenis modeļa laukā nav piedāvāts."
+      ],
+      "steps": [
+        "Atveriet <strong>Admin</strong> → <strong>AI modeļi</strong> un dodieties uz <strong>Līmeņi, no kuriem cilvēki izvēlas</strong>.",
+        "Katras līmeņa rindas beigās izvēlieties <strong>Visi</strong>, <strong>Tikai administratori</strong> vai <strong>Neviens</strong>. Kolonna <strong>Organizācija</strong> attiecas uz visām komandām; kolonna zem komandas nosaukuma attiecas tikai uz šo komandu. Komandas īpašnieki un administratori var mainīt komandas kolonnu.",
+        "Ja aģenti atrodas līmenī, ko iestatījāt uz <strong>Neviens</strong>, dialogā norādīts, cik un uz kuru līmeni tie pāries. Apstipriniet ar <strong>Pārtraukt piedāvāt</strong> un līmeņa nosaukumu."
+      ],
+      "notes": [
+        "Komanda var padarīt līmeni stingrāku nekā organizācijas, bet ne vaļīgāku. Tās saraksts sākas ar <strong>Tāpat kā organizācijai</strong>.",
+        "Kad ieslēgts <strong>Prasīt šos iestatījumus visām komandām</strong>, katra komanda izmanto organizācijas iestatījumus un katram līmenim ir viena izvēle.",
+        "Aģents, kas jau atrodas līmenī, kurš kļūst par <strong>Tikai administratori</strong>, to paturēs. Cilvēks, kas nav administrators, var to atstāt vai pārvietot aģentu uz citu līmeni, bet nevar pārvietot aģentu uz šo.",
+        "Aģents līmenī, kas kļūst par <strong>Neviens</strong>, no nākamās izpildes darbojas tuvākajā zemākajā līmenī, kas vēl tiek piedāvāts, vai zemākajā augstākajā. Tas saglabā līmeni kā saglabāto izvēli un atgriežas tajā, ja līmenis atkal tiek piedāvāts.",
+        "Vismaz vienam līmenim jāpaliek pieejamam.",
+        "Tas nosaka, kas var izvēlēties līmeni aģentam. Tas nenosaka, kas var runāt ar aģentu.",
+        "Visi pārējie tajā pašā lapā redz, kurus līmeņus var izvēlēties tikai administratori un kuri nav piedāvāti."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Aģenti mācās, strādājot: kā jūs vēlaties, lai jūs uzrunā, veiksmīgi paveikto darba soļus, faktus par jūsu darbu. <strong>Papildu</strong> → <strong>Atmiņas</strong> rāda, ko aģents ir iemācījies.",
     "items": [
       "<strong>Jūsu</strong> satur to, kā vēlaties, lai ar jums apietas, un to, ko aģents iemācījās ar jums. <strong>Koplietots ar komandu</strong> satur to, ko tas glabā visiem.",
+      "Tas, ko garāmejot pieminat par sevi, piemēram, uzturs, stundas, kad neesat pieejams, vai tēriņu limits, tiek iegaumēts atsevišķi no uzdevuma, par kuru jautājāt. Pēc tam aģents to ņem vērā, kad jautājat par kaut ko citu, un tikai tad, kad jautājat jūs.",
       "Izvēlieties atmiņu, lai redzētu, kur tā iemācīta. <strong>Labot</strong> saglabā jūsu labojumu kā melnrakstu, un līdz tam lietotā versija paliek lietošanā. <strong>Aizmirst</strong> noņem to visiem, kuriem tā tika glabāta.",
       "Slēdzis <strong>Glabāt atmiņas šim aģentam</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc jūs joprojām varat tās aizmirst.",
       "Kad pastāstāt aģentam, ka kaut kas, ko tas iemācījies, ir mainījies, piemēram, jauns process vai jauna vērtība, tas paturēs jauno versiju un pārtrauks izmantot veco. Lai redzētu, kā kaut kas bija agrāk, jautājiet aģentam; tas var uzskaitīt iepriekšējās versijas ar datumiem, kad tās mainījās."

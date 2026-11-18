@@ -17,7 +17,7 @@
     "title": "Abans de començar",
     "items": [
       "L’inici de sessió amb Microsoft ha d’estar configurat al teu Nessie. Si la pàgina diu que Microsoft no està configurat, pregunta-ho a un administrador.",
-      "Teams, SharePoint, el temps lliure i Excel necessiten un compte professional o educatiu. Un compte personal de Microsoft pot fer servir Outlook i OneDrive.",
+      "Teams, SharePoint i Excel necessiten un compte professional o educatiu. Un compte personal de Microsoft pot fer servir Outlook i OneDrive.",
       "Per llegir missatges dels canals de Teams, l’administrador de Microsoft 365 ha d’aprovar Nessie per a la teva organització. Algunes organitzacions demanen aquesta aprovació per a cada permís."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Què poden fer els agents a cada aplicació",
     "items": [
-      "<strong>Outlook Calendar</strong>: llistar i llegir els teus esdeveniments, veure quan tu i els companys que esmentis esteu ocupats, i crear un esdeveniment amb convidats.",
+      "<strong>Outlook Calendar</strong>: llistar i llegir els teus esdeveniments, veure quan estàs ocupat, crear, canviar i cancel·lar esdeveniments, i respondre invitacions.",
       "<strong>Microsoft Teams</strong>: llistar els teus xats, equips i canals, llegir-ne els missatges recents i enviar un missatge en un xat o en un canal. El teu assistent personal també pot crear un enllaç de reunió de Teams o iniciar-hi una trucada.",
       "<strong>OneDrive</strong>: cercar al teu OneDrive, llistar-ne les carpetes i llegir un document, un PDF, un full de càlcul o un fitxer de text.",
       "<strong>SharePoint</strong>: trobar els llocs que pots obrir, llistar-ne les biblioteques de documents i llegir-ne els fitxers.",

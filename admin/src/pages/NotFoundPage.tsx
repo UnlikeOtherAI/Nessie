@@ -2,8 +2,22 @@ import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { reportPageNotFound } from '../lib/error-reporting'
 import { useTranslation } from 'react-i18next'
+import { isReactNativeWebView } from '../lib/native-shell'
+import { RedirectRoute } from '../navigation/RedirectRoute'
+import { useAuthSession } from '../providers/auth-session-context'
+import { EntryHold } from '../providers/EntryStageProvider'
 
-export const NotFoundPage = () => {
+export const NotFoundPage = () => isReactNativeWebView() ? <MobileMissingPage /> : <MissingPage />
+
+// A restored or notification URL can outlive its route. On a signed-out
+// phone, let the ordinary Channels entry handle sign-in or local bootstrap.
+const MobileMissingPage = () => {
+  const { sessionState, startupSettled } = useAuthSession()
+  if (sessionState === 'loading' || startupSettled === false) return <EntryHold wordless />
+  return sessionState === 'authenticated' ? <MissingPage /> : <RedirectRoute to="/channels" />
+}
+
+const MissingPage = () => {
   const { pathname } = useLocation()
   useEffect(() => { reportPageNotFound() }, [pathname])
   const { t } = useTranslation('shell')

@@ -74,7 +74,9 @@ export const useTeamBrowserSignInDoorway = () => {
  *
  * `replace` puts the conversation in place of the page that opened it: New
  * agent does, so Back from a new agent's conversation returns to where New
- * agent was pressed rather than to the finished form.
+ * agent was pressed rather than to the finished form. `path` is where the
+ * conversation is drawn: the work shell's channel page unless the caller's
+ * interface draws it elsewhere (a family's helpers open it in Chat).
  */
 export const useAgentDmDoorway = () => {
   const navigate = useOpenRoute()
@@ -82,11 +84,14 @@ export const useAgentDmDoorway = () => {
   const open = useCallback((
     agentId: string,
     onError?: (error: Error) => void,
-    options?: { replace?: boolean },
+    options?: { path?: (channelId: string) => string; replace?: boolean },
   ) => {
     startConversation.mutate({ agentIds: [agentId] }, {
       onError,
-      onSuccess: (channel) => { void navigate(`/channels/${channel.id}`, options) },
+      onSuccess: (channel) => {
+        const path = options?.path ?? ((channelId: string) => `/channels/${channelId}`)
+        void navigate(path(channel.id), options?.replace === undefined ? undefined : { replace: options.replace })
+      },
     })
   }, [navigate, startConversation])
   return { open, isPending: startConversation.isPending }

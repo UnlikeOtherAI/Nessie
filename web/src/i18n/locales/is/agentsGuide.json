@@ -175,35 +175,83 @@
     "title": "Veldu líkan hans",
     "steps": [
       "Opnaðu flipann <strong>Um</strong> hjá umboðsmanninum og farðu í <strong>Líkan</strong>.",
-      "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hæfara stig hugsar betur og kostar meira fyrir sömu vinnu.",
+      "Undir <strong>Hversu hæfur á hann að vera?</strong> velurðu stig, frá <strong>Lágt</strong> til <strong>Ultra</strong>. Hvert sýnir hvaða líkan það keyrir á og um það bil hversu mörg svör eða lengri verkefni einhver fjöldi eininga kaupir; hærra stig kostar meira fyrir sömu vinnu. Stig sem þú mátt ekki velja er grátt og segir hvers vegna; sjá <levelAccess>Hver getur valið stig</levelAccess>.",
+      "Undir <strong>Hugsun</strong> heldurðu <strong>Staðlað</strong>, eða velur <strong>Hratt</strong> fyrir hraðari svör eða <strong>Ítarleg</strong> fyrir vandvirkari; sjá <thinking>Hugsun</thinking>.",
       "Opnaðu <strong>Fleiri valkosti</strong> til að keyra umboðsmanninn á einu af þínum eigin líkönum í staðinn, til að stilla <strong>Áreynslu</strong> (hversu mikið líkanið hugsar) á þínu eigin líkani, og fyrir <strong>Vinnusamhengi</strong>, sem getur leyft umboðsmanninum að ákveða hvað hann heldur í huga í löngum verkefnum."
     ],
     "notes": [
       "Þú velur stig, aldrei líkan eftir nafni. Þeir sem reka Nessie velja líkanið á bak við hvert stig og hversu mikið það hugsar. Þegar þeir breyta því notar umboðsmaðurinn þinn nýja líkanið frá næstu keyrslu.",
       "Claude getur enn hugsað þótt lægsta stig rökhugsunar sé valið.",
-      "Líkönin á bak við stigin fara einnig eftir því hvar fyrirtækið þitt leyfir líkönum sínum að keyra; sjá <residency>Hvar líkön fyrirtækisins keyra</residency>.",
+      "Hvaða líkan er á bak við stig fer einnig eftir því hvar líkön teymisins mega keyra; sjá <residency>Hvar líkön keyra</residency>. Keyri teymið aðeins á einum stað, segir línan undir stiginu það, til dæmis „Unnið innan Evrópusambandsins.“",
       "Til að keyra umboðsmann á gervigreindaráskrift sem þú greiðir nú þegar fyrir, tengdu hana undir <strong>Tengdir reikningar</strong>. Umboðsmaður getur einnig keyrt á líkani á þinni eigin tölvu; sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
-      "Ef ekkert líkan er sett upp fyrir þann stað þar sem líkön teymisins mega keyra segir líkanreiturinn það. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda um að breyta því hvar líkön keyra.",
+      "Ef ekkert líkan er sett upp fyrir staðinn þar sem líkön teymisins mega keyra, segir líkanreiturinn það og nefnir staðinn. Veldu eitt af þínum eigin líkönum, eða biddu eiganda eða stjórnanda að velja annan stað.",
       "Til að keyra hann á líkani sem þú hýsir, með Ollama eða öðrum líkanaþjóni á þinni eigin tölvu eða staðarneti, sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>. Staðbundin líkön detta aldrei yfir á skýjaveitu."
     ],
-    "residency": {
-      "title": "Hvar líkön fyrirtækisins keyra",
-      "intro": "Eigendur og stjórnendur velja hvar líkön fyrirtækisins mega keyra. Sérhver umboðsmaður á stigi notar þá aðeins líkön sem hýst eru þar.",
-      "steps": [
-        "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>.",
-        "Undir <strong>Hvar líkön keyra</strong> velurðu <strong>Aðeins Evrópa</strong>, <strong>Evrópa og Bandaríkin</strong> eða <strong>Hvar sem er</strong>. Hvert val sýnir þau líkön sem fólk fær með því.",
-        "Ýttu á <strong>Breyta</strong> til að staðfesta. Umboðsmenn nota nýju líkönin frá næstu keyrslu.",
-        "Til að velja þrengri stað fyrir eitt teymi skaltu skipta úr <strong>Fyrirtæki</strong> yfir í teymið efst á síðunni. Kveiktu á <strong>Læsa hvar líkön keyra fyrir hvert teymi</strong> til að koma í veg fyrir að teymin velji sjálf."
-      ],
+    "thinking": {
+      "title": "Hugsun",
+      "intro": "Hugsun ákvarðar hversu lengi líkan umboðsmannsins hugsar fyrir hvert skref. Hvert stig er stillt þannig að það hugsi ákveðið magn og Hugsun gerir umboðsmanninn hraðari eða vandvirkari en það. Hún birtist undir líkanreitnum á meðan umboðsmaðurinn er á stigi.",
       "words": [
-        "<strong>Aðeins Evrópa</strong> — líkön hýst í Evrópusambandinu.",
-        "<strong>Evrópa og Bandaríkin</strong> — bætir við líkönum hýstum í Bandaríkjunum.",
-        "<strong>Hvar sem er</strong> — bætir við öllum öðrum veitendum, þar á meðal þeim sem hýstir eru í Kína. Oft lægsti kostnaðurinn. Fyrirtæki sem hefur ekki valið neitt notar þetta.",
-        "<strong>Ekkert líkan er sett upp fyrir þetta á þessu Nessie</strong> — ekki er hægt að velja þetta val. Spurðu þann sem rekur Nessie."
+        "<strong>Hratt</strong> — hugsar minna fyrir hvert skref. Svör berast fyrr.",
+        "<strong>Staðlað</strong> — magn hugsunar sem stigið er stillt fyrir. Sérhver umboðsmaður byrjar hér.",
+        "<strong>Ítarleg</strong> — hugsar lengur fyrir hvert skref. Svör taka lengri tíma og keyrsla notar venjulega 10–30% fleiri einingar. Þar sem Ítarleg keyrir á hæstu stillingu líkansins bætir reiturinn við að langt verkefni geti tekið 30 mínútur eða meira."
       ],
       "notes": [
-        "Teymi getur valið þrengri stað en fyrirtækið sitt, aldrei víðari.",
+        "Val sem stigið býður ekki upp á er grátt og línan undir því segir það.",
+        "Þeir sem reka Nessie ákveða hvað Staðlað og Ítarleg þýða á hverju stigi. Val þitt heldur merkingu sinni þegar þú færir umboðsmanninn á annað stig.",
+        "Ef stig hættir að bjóða val umboðsmannsins notar umboðsmaðurinn Staðlað, og líkanreiturinn hans segir það.",
+        "Hratt eða Ítarleg birtist við hliðina á stiginu á flipanum <strong>Um</strong> hjá umboðsmanninum og í umboðsmannaspjaldi rásar, til dæmis <strong>Hátt · Ítarleg hugsun</strong>. Staðlað bætir engu við.",
+        "Á einu af þínum eigin líkönum er engin hugsunarstýring: <strong>Fleiri valkosti</strong> heldur <strong>Áreynslu</strong> á kvarða veitandans."
+      ]
+    },
+    "residency": {
+      "title": "Hvar líkön keyra",
+      "intro": "Eigendur og stjórnendur velja hvar beiðnir til líkana fyrirtækisins eru unnar. Sérhver umboðsmaður á stigi keyrir þá aðeins á líkönum sem vinna úr beiðnum þar. Þetta snýst um vinnsluna: það breytir ekki því hvar Nessie geymir gögnin þín.",
+      "steps": [
+        "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>.",
+        "Undir <strong>Hvar líkön keyra</strong> velurðu <strong>Hvar sem er</strong>, <strong>Aðeins Bandaríkin</strong> eða <strong>Aðeins Evrópusambandið</strong>. Hvert kort sýnir verð sitt og þau líkön sem stig þess keyra á.",
+        "Lestu valgluggann. Hann sýnir hvað breytist: hvar beiðnir eru unnar, verðið og sérhvert stig sem keyrir á öðru líkani þar. Staðfestu með hnappnum sem nefnir staðinn, til dæmis <strong>Nota aðeins Evrópusambandið</strong>.",
+        "Til að öll teymi keyri á þessum stað með stillingum stiganna frá fyrirtækinu, kveiktu á <strong>Krefjast þessara stillinga fyrir hvert teymi</strong>. Sé rofinn slökktur er staðurinn aðeins sjálfgefinn og hvert teymi getur valið sinn eigin.",
+        "Til að velja fyrir eitt teymi meðan rofinn er slökktur skaltu skipta yfir í það teymi. Undir <strong>Hvar líkön keyra fyrir</strong> og nafni teymisins velurðu <strong>Fylgja fyrirtækinu</strong> eða einn af þremur stöðum, og staðfestir. Eigendur og stjórnendur teymisins geta einnig gert þetta."
+      ],
+      "words": [
+        "<strong>Hvar sem er</strong> — hver veitandi vinnur beiðni á því svæði sem hann velur sjálfur. <strong>Staðlað verð</strong>. Fyrirtæki sem hefur ekki valið neitt notar þetta.",
+        "<strong>Aðeins Bandaríkin</strong> — sérhver beiðni er unnin í Bandaríkjunum. <strong>10% meira</strong>.",
+        "<strong>Aðeins Evrópusambandið</strong> — sérhver beiðni er unnin í Evrópusambandinu. <strong>10% meira</strong>.",
+        "<strong>Fylgja fyrirtækinu</strong> — teymið notar stað fyrirtækisins og breytist þegar fyrirtækið breytir honum.",
+        "<strong>Ekki tiltækt</strong> — ekkert líkan er sett upp fyrir þennan stað á þessu Nessie, þannig að ekki er hægt að velja hann. Spurðu þann sem rekur Nessie."
+      ],
+      "notes": [
+        "Teymi sem keyrir á einu svæði kostar 10% meira en Hvar sem er. Veitendur líkananna taka þetta gjald fyrir vinnslu á einu svæði. Það rennur til þeirra, ekki til Nessie.",
+        "Meðan rofinn er slökktur getur teymi valið hvaða stað sem er, líka Hvar sem er þegar fyrirtækið hefur valið svæði. Teymi sem hefur ekki valið fylgir fyrirtækinu.",
+        "Ef þú kveikir á rofanum færist hvert teymi yfir á stað fyrirtækisins; valglugginn segir hversu mörg teymi færast. Slökkvir þú aftur fær hvert teymi til baka þann stað sem það valdi áður.",
+        "Sérhver umboðsmaður breytist við næstu keyrslu. Keyrslur í gangi ljúka þar sem þær hófust. Umboðsmenn á eigin líkani einstaklings verða ekki fyrir áhrifum.",
+        "Stig getur keyrt á öðru líkani á einum stað en öðrum, því líkan er aðeins boðið þar sem veitandi þess getur unnið úr því. <strong>Stig sem fólk getur valið úr</strong> á sömu síðu sýnir hvað hvert stig keyrir á fyrir teymið.",
+        "Hvar sem er nær ekki yfir Kína: Nessie býður ekki upp á líkön frá kínverskum veitendum.",
+        "Aðrir sjá undir <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> hvar líkön teymis þeirra keyra, hver ákvað það, verðið og hvern þeir eiga að spyrja. Síða teymisins sýnir það líka, undir <strong>Yfirskriftir</strong>.",
         "Valið nær til líkananna sem fyrirtækið þitt greiðir fyrir. Líkan á tölvu einstaklings er áfram aðgengilegt honum; <strong>Gervigreind á tölvum fólks</strong> á sömu síðu leyfir eða stöðvar þá uppsetningu."
+      ]
+    },
+    "levelAccess": {
+      "title": "Hver getur valið stig",
+      "intro": "Eigendur og stjórnendur ákveða, stig fyrir stig, hver má velja það stig fyrir umboðsmann.",
+      "words": [
+        "<strong>Allir</strong> — sérhver meðlimur sem má breyta líkani umboðsmannsins. Sérhvert stig byrjar svona.",
+        "<strong>Aðeins stjórnendur</strong> — aðeins stjórnendur: eigendur og stjórnendur fyrirtækisins, og eigendur og stjórnendur teymis umboðsmannsins.",
+        "<strong>Enginn</strong> — stigið er ekki boðið í líkanreitnum."
+      ],
+      "steps": [
+        "Opnaðu <strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong> og farðu í <strong>Stig sem fólk getur valið úr</strong>.",
+        "Í enda línu stigs velurðu <strong>Allir</strong>, <strong>Aðeins stjórnendur</strong> eða <strong>Enginn</strong>. Dálkurinn <strong>Fyrirtæki</strong> nær til allra teyma; dálkurinn undir nafni teymisins nær aðeins til þess teymis. Eigendur og stjórnendur teymisins geta breytt dálki teymisins.",
+        "Ef umboðsmenn eru á stigi sem þú hefur stillt á <strong>Enginn</strong> segir valglugginn hversu margir þeir eru og á hvaða stigi þeir keyra. Staðfestu með <strong>Hætta að bjóða</strong> og nafni stigsins."
+      ],
+      "notes": [
+        "Teymi getur gert stig strangara en fyrirtækið, aldrei rýmra. Listi þess byrjar á <strong>Eins og fyrirtækið</strong>.",
+        "Með <strong>Krefjast þessara stillinga fyrir hvert teymi</strong> kveikt notar sérhvert teymi stillingar fyrirtækisins, og hvert stig hefur eitt val.",
+        "Umboðsmaður sem þegar er á stigi sem verður <strong>Aðeins stjórnendur</strong> heldur því. Sá sem er ekki stjórnandi getur haldið því eða fært umboðsmanninn á annað stig, en getur ekki fært umboðsmann þangað.",
+        "Umboðsmaður á stigi sem verður <strong>Enginn</strong> keyrir frá næstu keyrslu á næsta stigi fyrir neðan sem enn er boðið, eða því lægsta fyrir ofan. Hann heldur stiginu sem vistuðu vali sínu og fer aftur þangað ef stigið er boðið aftur.",
+        "Minnst eitt stig þarf að vera tiltækt.",
+        "Þetta ákvarðar hver getur valið stig fyrir umboðsmann. Það ákvarðar ekki hver getur talað við umboðsmann.",
+        "Aðrir sjá á sömu síðu hvaða stig aðeins stjórnendur geta valið og hver eru ekki boðin."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Umboðsmenn læra á meðan þeir vinna: hvernig þú vilt láta ávarpa þig, skrefin í verki sem þeir unnu vel, staðreyndir um vinnuna þína. <strong>Ítarlegt</strong> → <strong>Minningar</strong> sýnir hvað umboðsmaður hefur lært.",
     "items": [
       "<strong>Þínar</strong> geymir hvernig þú vilt láta koma fram við þig og það sem umboðsmaðurinn lærði með þér. <strong>Deilt með teyminu</strong> geymir það sem hann heldur fyrir alla.",
+      "Það sem þú nefnir um þig í framhjáhlaupi, til dæmis mataræði, tímana sem þú ert fjarverandi eða útgjaldahámark, er munað aðskilið frá verkefninu sem þú spurðir um. Umboðsmaðurinn hefur það síðan í huga þegar þú spyrð um eitthvað annað, og aðeins þegar það ert þú sem spyrð.",
       "Veldu minningu til að sjá hvar hún var lærð. <strong>Leiðrétta</strong> vistar leiðréttinguna þína sem drög, og útgáfan í notkun helst í notkun þangað til. <strong>Gleyma</strong> fjarlægir hana fyrir alla sem hún var geymd fyrir.",
       "Rofinn <strong>Geyma minningar fyrir þennan umboðsmann</strong> kemur í veg fyrir að hann læri meira. Fyrirliggjandi minningar eru áfram læsilegar, svo þú getur enn gleymt þeim.",
       "Þegar þú segir umboðsmanni að eitthvað sem hann lærði hafi breyst, til dæmis nýtt ferli eða nýtt gildi, geymir hann nýju útgáfuna og hættir að nota þá gömlu. Til að sjá hvernig eitthvað var áður skaltu spyrja umboðsmanninn; hann getur listað fyrri útgáfur ásamt dagsetningunum sem þær breyttust."

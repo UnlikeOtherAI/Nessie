@@ -53,6 +53,7 @@ export const toAgentConfigProjection = (
   contextStrategy: record.contextStrategy ?? 'standard',
   ...(record.model ? { model: record.model } : {}),
   ...(record.modelTier ? { modelTier: record.modelTier } : {}),
+  ...(record.thinking === undefined ? {} : { thinking: record.thinking }),
   ...(record.modelSubscriptionId ? { modelSubscriptionId: record.modelSubscriptionId } : {}),
   ...(record.localInferenceBindingId ? { localInferenceBindingId: record.localInferenceBindingId } : {}),
   name: record.name,

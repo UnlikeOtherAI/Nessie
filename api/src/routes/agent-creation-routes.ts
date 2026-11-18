@@ -1,6 +1,6 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
-import { isAdminActor, type AgentModelTier } from '@nessie/schemas'
+import { isAdminActor, type AgentModelTier, type StoredAgentThinking } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -80,11 +80,14 @@ export const registerAgentCreationRoutes = (
       })
       let modelSubscriptionId: string | null = null
       let modelTier: AgentModelTier | undefined
+      let thinking: StoredAgentThinking | undefined
       if (!body.executorModelSelection && (body.model !== undefined || body.provider !== undefined
-        || body.modelSubscriptionId !== undefined || body.modelTier !== undefined)) {
+        || body.modelSubscriptionId !== undefined || body.modelTier !== undefined || body.thinking !== undefined)) {
         const selection = await assertAgentModelSelection(prisma, {
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
+          actingUserIsOrganizationAdmin: isAdminActor(actorContext),
+          sourceActor: actorContext,
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
             ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -94,6 +97,7 @@ export const registerAgentCreationRoutes = (
           modelTier: body.modelTier,
           organizationId: actorContext.tenant.organizationId,
           ownerUserId: actorContext.actor.actorId,
+          thinking: body.thinking,
           provider: body.provider,
           requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
             actorContext,
@@ -103,6 +107,7 @@ export const registerAgentCreationRoutes = (
         })
         modelSubscriptionId = selection.modelSubscriptionId
         modelTier = selection.modelTier ?? undefined
+        thinking = selection.thinking ?? undefined
       }
       // The one shared generate-then-attach seam, so a chat-created agent gets
       // the same face this route gives. A failed picture never fails the
@@ -143,6 +148,7 @@ export const registerAgentCreationRoutes = (
         defaultRunCreditCap: body.defaultRunCreditCap,
         model: body.model,
         ...(modelTier ? { modelTier } : {}),
+        ...(thinking ? { thinking } : {}),
         name: body.name,
         organizationId: actorContext.tenant.organizationId,
         // The person clicking "create" is this agent's steward, so a member

@@ -88,7 +88,9 @@ read, and rule 4 never applies to it.
    default.
 3. **Raw conversation history is searched on request, not automatically.**
    Automatic recall is the keyed card read plus one indexed query — until the
-   card exists, the one indexed memory query alone. Earlier conversations stay
+   card exists, the one indexed memory query alone — and a keyed read of the
+   asking person's standing facts in the same audiences
+   ([agent memories](agent-memories.md#standing-facts-about-the-person-asking)). Earlier conversations stay
    reachable through `message_search`, `message_history` and `history_lookup`,
    which stamp the run like any other deliberate read.
 
@@ -139,6 +141,14 @@ read, and rule 4 never applies to it.
   is the room's own content (rule 4).
   Details: `AGENTS.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
+
+## Supervised members: the one exception
+
+Everything above makes the asking person the gate. The one exception is
+[supervised members](member-supervision.md): a team's admins may read,
+read-only, a supervised member's conversations with agents, through an arm of
+its own (`buildSupervisedConversationChannelWhere`) that is never part of
+`buildAccessibleChannelWhere`, `resolveDisclosureViewer`, recall or search.
 
 ## Detail
 
@@ -976,3 +986,10 @@ Retained membership/binding rows after soft deletion never admit historical docu
 
 See [exact source-version and owner-memory proofs](source-provenance.md) for
 retrieval, native page locking and the focused source-provenance gate.
+
+## A teammate's calendar, shown by its owner's choice
+
+The team's week (`GET /api/calendar/team-week`) is the one place a person's
+connected calendar reaches another person, by the owner's own choice
+(`calendar.teamVisibility`) and nothing else. It is not a run and feeds no
+`ConsumedSourceSink`. The rules are in [the team calendar](team-calendar.md).

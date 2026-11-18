@@ -1,0 +1,297 @@
+{
+  "host": "Minis",
+  "encoder": "existing Sharp libvips 8.18.3, webpsave lossless=true exact=true effort=6",
+  "comparison": "decoded full RGBA byte equality including RGB under zero alpha, before original deletion",
+  "beforeBytes": 19772316,
+  "afterBytesBeforeReport": 11121912,
+  "files": [
+    {
+      "original": "assets/family/avatars/avatar-01.png",
+      "converted": "assets/family/avatars/avatar-01.webp",
+      "before": 881719,
+      "after": 449788,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "99f11ed7f047086432b12deae9bd9792e2e9d6e478a9fb3e652767e26eb1bea0"
+    },
+    {
+      "original": "assets/family/avatars/avatar-02.png",
+      "converted": "assets/family/avatars/avatar-02.webp",
+      "before": 911039,
+      "after": 510996,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "6c7ecc607723ec839c204e7a38be9c1dd8c8495fb18ec86ec9e1d5f30e8dadd9"
+    },
+    {
+      "original": "assets/family/avatars/avatar-03.png",
+      "converted": "assets/family/avatars/avatar-03.webp",
+      "before": 859944,
+      "after": 462296,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "56686af9d1cb642de2a5ac41dd1773966b8f53e31b466c9329e77237238830fd"
+    },
+    {
+      "original": "assets/family/avatars/avatar-04.png",
+      "converted": "assets/family/avatars/avatar-04.webp",
+      "before": 878039,
+      "after": 468278,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "89a283d0cebf096dd56b4c9181bbaeff234a08ea090849ae736dce41b68211f4"
+    },
+    {
+      "original": "assets/family/avatars/avatar-05.png",
+      "converted": "assets/family/avatars/avatar-05.webp",
+      "before": 803511,
+      "after": 428720,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "01d1bf5447712e4bca91de4ca0687ac11d6125b9937af337422106d34fb7fee0"
+    },
+    {
+      "original": "assets/family/avatars/avatar-06.png",
+      "converted": "assets/family/avatars/avatar-06.webp",
+      "before": 748286,
+      "after": 420294,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "0a00cc77c9850788420d91053e63433ff09c277cf4872bfd03b9e51ce9123ea7"
+    },
+    {
+      "original": "assets/family/avatars/avatar-07.png",
+      "converted": "assets/family/avatars/avatar-07.webp",
+      "before": 878159,
+      "after": 495750,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "f97c2119150eb409d77a3171c22bec6b89f7e1d3d1d163b50341484b6e86d201"
+    },
+    {
+      "original": "assets/family/avatars/avatar-08.png",
+      "converted": "assets/family/avatars/avatar-08.webp",
+      "before": 1017457,
+      "after": 528436,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "a3661bcebbde2f7186f232233c2b947b88eacffc2ff7660843b5642357e2d366"
+    },
+    {
+      "original": "assets/family/avatars/avatar-09.png",
+      "converted": "assets/family/avatars/avatar-09.webp",
+      "before": 892314,
+      "after": 467062,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "4c5ebb25743ffc0565c459d102920e98247349fe227b46593305803574cc9503"
+    },
+    {
+      "original": "assets/family/avatars/avatar-10.png",
+      "converted": "assets/family/avatars/avatar-10.webp",
+      "before": 812630,
+      "after": 456952,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "927d50e242f20e4249c54a48f60804ad493e2648fd0a38112dc3eda7de243ece"
+    },
+    {
+      "original": "assets/family/avatars/avatar-11.png",
+      "converted": "assets/family/avatars/avatar-11.webp",
+      "before": 822476,
+      "after": 436642,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "32b19e3045de7eaa24abb6231389d6285aa10b37dc54384668d304d437ae0144"
+    },
+    {
+      "original": "assets/family/avatars/avatar-12.png",
+      "converted": "assets/family/avatars/avatar-12.webp",
+      "before": 829776,
+      "after": 430240,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "be51fbfc87d2dca3834ae3f9cc6055df5ad4c2286eef03ce4eee1366d778981b"
+    },
+    {
+      "original": "assets/family/helpers/atom.png",
+      "converted": "assets/family/helpers/atom.webp",
+      "before": 893014,
+      "after": 470072,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "d6d6d2e64387223c94bf85dc96890c72fc64b3ab26175fcebfa2741b958b27d0"
+    },
+    {
+      "original": "assets/family/helpers/basil.png",
+      "converted": "assets/family/helpers/basil.webp",
+      "before": 757147,
+      "after": 440292,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "82c2141eefe0533fc06ee7bf2645cf7d87be8ce5a44d266decb166dea0e5aa57"
+    },
+    {
+      "original": "assets/family/helpers/clip.png",
+      "converted": "assets/family/helpers/clip.webp",
+      "before": 826793,
+      "after": 438616,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "21c2280c24a66196aff51f480fa8fecf7ba26af8681dbfdd4c0e085f14c250a5"
+    },
+    {
+      "original": "assets/family/helpers/coach.png",
+      "converted": "assets/family/helpers/coach.webp",
+      "before": 801115,
+      "after": 454600,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "9184be6b2718c187d0b519046339276581fa42fc13e4a57d593b1dfeec65d3e0"
+    },
+    {
+      "original": "assets/family/helpers/digit.png",
+      "converted": "assets/family/helpers/digit.webp",
+      "before": 853238,
+      "after": 472404,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "dee9481d593426b4bbb7f97b943c37f974999aed63ee094758b93314284c2a9f"
+    },
+    {
+      "original": "assets/family/helpers/lingo.png",
+      "converted": "assets/family/helpers/lingo.webp",
+      "before": 867639,
+      "after": 489730,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "475c0d997b0d8eef821913fe61d03612c84fcda53e16ad745211a2e77a4f56bc"
+    },
+    {
+      "original": "assets/family/helpers/nessie.png",
+      "converted": "assets/family/helpers/nessie.webp",
+      "before": 945094,
+      "after": 500656,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "91026c66e7af284bba0b9c8e12c3c5f68b71d3cfed0049a9b164b2b3d23bcb7c"
+    },
+    {
+      "original": "assets/family/helpers/sage.png",
+      "converted": "assets/family/helpers/sage.webp",
+      "before": 856034,
+      "after": 467080,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "66af4daa87c08841ad636088848cd7dd63f57e6aa0ef37cd33bd3f1ab1587fe9"
+    },
+    {
+      "original": "assets/family/helpers/tick.png",
+      "converted": "assets/family/helpers/tick.webp",
+      "before": 840307,
+      "after": 456136,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "b1676c9ce41ae091292a49432370151379a4d29f6c46cac46c44aebcf2a754d6"
+    },
+    {
+      "original": "assets/family/logo/apple-touch-icon-180.png",
+      "converted": "assets/family/logo/apple-touch-icon-180.webp",
+      "before": 15455,
+      "after": 10592,
+      "width": 180,
+      "height": 180,
+      "rgbaSha256": "71a06429802539e908e9ed5173cc51dc4ae680d4620963b0761e55ebd877e50a"
+    },
+    {
+      "original": "assets/family/logo/favicon-16.png",
+      "converted": "assets/family/logo/favicon-16.webp",
+      "before": 668,
+      "after": 854,
+      "width": 16,
+      "height": 16,
+      "rgbaSha256": "c785e26776fe61fdd03740361e72aa28acae034b12af2aa2785a2a03351fdf04"
+    },
+    {
+      "original": "assets/family/logo/favicon-32.png",
+      "converted": "assets/family/logo/favicon-32.webp",
+      "before": 1548,
+      "after": 1620,
+      "width": 32,
+      "height": 32,
+      "rgbaSha256": "2802f6e38743150820ed62a3e02b1236f3f12ca16121450d42fcb7a5fed7d488"
+    },
+    {
+      "original": "assets/family/logo/favicon-48.png",
+      "converted": "assets/family/logo/favicon-48.webp",
+      "before": 2483,
+      "after": 2432,
+      "width": 48,
+      "height": 48,
+      "rgbaSha256": "d73bfcc2291ce414365220bac7dfa85522f4318ff801a4119f2276f6f4025252"
+    },
+    {
+      "original": "assets/family/logo/icon-192.png",
+      "converted": "assets/family/logo/icon-192.webp",
+      "before": 17288,
+      "after": 11734,
+      "width": 192,
+      "height": 192,
+      "rgbaSha256": "106276a70c552fc26150642215215a37ff3025f8680fbf2aa6ee18635d448ddd"
+    },
+    {
+      "original": "assets/family/logo/icon-512.png",
+      "converted": "assets/family/logo/icon-512.webp",
+      "before": 89342,
+      "after": 55398,
+      "width": 512,
+      "height": 512,
+      "rgbaSha256": "80699c0bab8aeb0ced85fb7454ebccd346a84391c9e4c8c0d61e9ce56569f789"
+    },
+    {
+      "original": "assets/family/logo/icon-maskable-512.png",
+      "converted": "assets/family/logo/icon-maskable-512.webp",
+      "before": 56421,
+      "after": 34396,
+      "width": 512,
+      "height": 512,
+      "rgbaSha256": "1f3ffd5d10aa8e8ebd45b9dcca86f8d426327d38c174f8dc3148050f5d1cdd50"
+    },
+    {
+      "original": "assets/family/logo/lockup-dark.png",
+      "converted": "assets/family/logo/lockup-dark.webp",
+      "before": 69319,
+      "after": 41500,
+      "width": 1024,
+      "height": 341,
+      "rgbaSha256": "a6c1864a47f2533c43652929094d901866603ee98bd3b7f65c11e15c9c977141"
+    },
+    {
+      "original": "assets/family/logo/lockup-light.png",
+      "converted": "assets/family/logo/lockup-light.webp",
+      "before": 100364,
+      "after": 66732,
+      "width": 1024,
+      "height": 341,
+      "rgbaSha256": "ccecf88390814032ec0f60db0b3a3623f6995e03d9d124fe6b9020b101e98ef3"
+    },
+    {
+      "original": "assets/family/logo/mark.png",
+      "converted": "assets/family/logo/mark.webp",
+      "before": 359228,
+      "after": 200254,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "2b75e2f9750db8e4314679e20fad4e4229cd4259a4c94ef331d43f1b4ac66c75"
+    },
+    {
+      "original": "assets/family/logo/stacked.png",
+      "converted": "assets/family/logo/stacked.webp",
+      "before": 297877,
+      "after": 164768,
+      "width": 1024,
+      "height": 1024,
+      "rgbaSha256": "e6ec9432160082995d2d951ad0e32717aaab8f4b40f662b9adce41290d5e007c"
+    }
+  ]
+}
