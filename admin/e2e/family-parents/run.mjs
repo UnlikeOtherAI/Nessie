@@ -187,9 +187,22 @@ try {
     await page.screenshot({ path: resolve(evidence, '1280-child-nessie-notice.png') })
     const composer = page.locator('.family-chat-conversation [contenteditable="true"], .family-chat-conversation textarea').first()
     await composer.waitFor()
-    await composer.click()
-    await composer.pressSequentially(NOW_SAID)
-    await page.keyboard.press('Enter')
+    // Sent only when the server took it: a re-render can drop what was typed, and the
+    // composer's own text would otherwise pass for the message.
+    const typed = () => composer.evaluate((node) => ('value' in node ? node.value : node.innerText) ?? '')
+    let sent = false
+    for (let attempt = 0; attempt < 3 && !sent; attempt += 1) {
+      await composer.click()
+      await composer.press('ControlOrMeta+A')
+      await composer.press('Backspace')
+      await composer.pressSequentially(NOW_SAID)
+      if (!(await typed()).includes(NOW_SAID)) continue
+      const answer = page.waitForResponse((response) => response.request().method() === 'POST'
+        && /\/messages$/.test(new URL(response.url()).pathname), { timeout: 15_000 }).catch(() => null)
+      await page.keyboard.press('Enter')
+      sent = (await answer)?.ok() === true
+    }
+    assert.ok(sent, 'Tom\'s message was sent')
     await page.getByText(NOW_SAID).first().waitFor()
     await page.screenshot({ path: resolve(evidence, '1280-child-nessie-written.png') })
     await context.close()

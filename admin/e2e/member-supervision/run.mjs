@@ -239,14 +239,23 @@ try {
       await shot(tom.page, `${width}-assistant-notice-before-writing`)
       const editor = tom.page.locator('form.admin-compose:visible [contenteditable="true"]').last()
       await editor.waitFor()
-      for (let attempt = 0; attempt < 3 && !(await editor.innerText()).includes(NOW_SAID); attempt += 1) {
+      // Sent only when the server took it: a re-render can drop what was typed, and the
+      // composer's own text would otherwise pass for the message.
+      let sent = false
+      for (let attempt = 0; attempt < 3 && !sent; attempt += 1) {
         await editor.click()
         await editor.press('ControlOrMeta+A')
         await editor.press('Backspace')
         await editor.pressSequentially(NOW_SAID)
+        if (!(await editor.innerText()).includes(NOW_SAID)) continue
+        const answer = tom.page.waitForResponse((response) => response.request().method() === 'POST'
+          && /\/messages$/.test(new URL(response.url()).pathname), { timeout: 15_000 }).catch(() => null)
+        await editor.press('Enter')
+        sent = (await answer)?.ok() === true
       }
-      await editor.press('Enter')
-      await tom.page.getByText(NOW_SAID).first().waitFor()
+      assert.ok(sent, 'the message was sent')
+      await tom.page.locator('[data-message-id]').filter({ hasText: NOW_SAID }).first().waitFor()
+        .catch(() => tom.page.getByText(NOW_SAID).first().waitFor())
       assert.deepEqual(tom.errors, [])
       await tom.context.close()
       check('1280 px: the member sees the notice in their own assistant conversation before writing, and writes')
@@ -322,6 +331,7 @@ try {
     await shot(child.page, `${width}-notice-member`)
     await goto(child.page, `/channels/${seeded.assistant.channelId}/threads/${seeded.assistant.threadId}`)
     await child.page.getByText(NOW_SAID).first().waitFor()
+    await child.page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
     assert.deepEqual(await noticesOnScreen(child.page), [NOTICE])
     await shot(child.page, `${width}-notice-assistant`)
     assert.deepEqual(child.errors, [])
