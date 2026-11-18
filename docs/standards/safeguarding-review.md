@@ -184,6 +184,9 @@ SAFEGUARDING_REVIEWER_REQUIRED`), by the server on every route and by the
 page before it reads anything. The flag is granted out-of-band, as
 `superAdmin` is: `pnpm --filter @nessie/api safeguarding:reviewer --user <id>
 --set on|off` with `DATABASE_URL` exported.
+Both pages are outside the page assistant's reach: no Chat doorway or rail
+is offered on them and the assistant is given none of the page
+([the page assistant pilot](../testing/site-agent-pilot.md)).
 
 - **A reviewer never reviews their own organisation.** A case of an
   organisation the reviewer has ever been a member of is not listed and is
