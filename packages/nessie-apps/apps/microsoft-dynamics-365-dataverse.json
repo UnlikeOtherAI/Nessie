@@ -34,14 +34,20 @@
         "method": "oauth2",
         "headerName": null,
         "valuePrefix": null,
-        "hint": "An administrator registers an Entra app with the Dynamics CRM mcp.tools permission, turns on the MCP server and allows the client in each Power Platform environment. Then sign in with your work account.",
-        "scopes": []
+        "hint": "Register an Entra app with the Dynamics CRM mcp.tools permission, add its client ID to the environment's allowed MCP clients, then enter its client ID and secret.",
+        "scopes": [
+          "https://{environmentHost}/.default",
+          "offline_access"
+        ],
+        "authorizationUrl": "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize",
+        "tokenUrl": "https://login.microsoftonline.com/organizations/oauth2/v2.0/token",
+        "resourceIndicator": false
       },
       "version": null
     }
   ],
   "listing": {
-    "longDescription": "An administrator registers an Entra app with the Dynamics CRM mcp.tools permission, turns on the MCP server and allows the client in each Power Platform environment. Then sign in with your work account.",
+    "longDescription": "Register an Entra app with the Dynamics CRM mcp.tools permission, add its client ID to the environment's allowed MCP clients, then enter its client ID and secret.",
     "aliases": [
       "dynamics 365",
       "dataverse",

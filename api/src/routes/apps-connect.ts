@@ -11,6 +11,7 @@ import {
   getStoreApp,
   reconnectAppConnection,
   refreshAppConnectionCapabilities,
+  storeOwnOAuthClient,
   type AppConnectContext,
   type AppConnectErrorCode,
   type AppConnectOutcome,
@@ -21,6 +22,7 @@ import {
   type SecretStore,
 } from '@nessie/mcp-manage'
 import {
+  AppConnectionRequestClientSchema,
   ConnectionFieldInputSchema,
   isHttpUrl,
   McpServerScopeTypeSchema,
@@ -204,6 +206,10 @@ export const registerAppsConnectRoutes = (
   deps: AppsConnectDeps,
 ): void => {
   const { prisma, requireActorContext } = deps
+  // An app that needs the person's own client says where its sign-in returns, to register there.
+  const withRedirectUri = (request: FastifyRequest, outcome: AppConnectOutcome) =>
+    outcome.status === 'needs_client' && !outcome.serviceAccount
+      ? { ...outcome, redirectUri: buildOAuthCallbackUrl(request, deps.config) } : outcome
 
   /**
    * Connect dials third-party servers and mints OAuth state, so it carries the
@@ -278,7 +284,7 @@ export const registerAppsConnectRoutes = (
         scopeId,
         status: outcome.status,
       })
-      return createApiResponse(outcome)
+      return createApiResponse(withRedirectUri(request, outcome))
     } catch (error) {
       if (error instanceof AppConnectError) {
         await auditConnect(actorContext, {
@@ -360,7 +366,54 @@ export const registerAppsConnectRoutes = (
         outcome: 'success',
         metadata: { status: outcome.status, reconnect: true },
       })
-      return createApiResponse(outcome)
+      return createApiResponse(withRedirectUri(request, outcome))
+    } catch (error) {
+      if (sendAppsConnectError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  /**
+   * A person's own sign-in client for their own connection, from the Apps
+   * connect dialog: the same writer as the chat card's form
+   * (`storeOwnOAuthClient`), then the sign-in starts with it. The secret is
+   * sealed and never returned; the answer is a connect outcome.
+   */
+  app.post('/api/app-connections/:id/client', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    if (!(await guardAppConnectAttempt(request, reply, actorContext, deps))) return reply
+
+    const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
+    if (!params) return reply
+    const body = parseInput(AppConnectionRequestClientSchema, request.body, reply)
+    if (!body) return reply
+    const ctx = buildAppConnectContext(request, reply, actorContext, deps)
+    if (!ctx) return reply
+
+    try {
+      const connection = await prisma.mcpServerInstance.findFirst({
+        where: { id: params.id, organizationId: actorContext.tenant.organizationId },
+        include: { catalogEntry: { select: { defaultTransportConfig: true } } },
+      })
+      if (!connection || !ctx.oauth.secretStore) {
+        throw new AppConnectError(APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND, 'Connected account not found')
+      }
+      await storeOwnOAuthClient(prisma, ctx.oauth.secretStore, {
+        connection, userId: actorContext.actor.actorId, client: body,
+        urlSafety: { resolveHost: ctx.oauth.resolveHost },
+      })
+      const outcome = await reconnectAppConnection({ ...ctx, oauth: { ...ctx.oauth,
+        ...(body.connectionFields ? { connectionFields: body.connectionFields } : {}) } }, params.id)
+      await emitAuditEvent(prisma, {
+        actorContext,
+        action: 'app.connected',
+        resourceType: 'mcp_server_instance',
+        resourceId: params.id,
+        outcome: 'success',
+        metadata: { status: outcome.status, ownClient: true },
+      })
+      return createApiResponse(withRedirectUri(request, outcome))
     } catch (error) {
       if (sendAppsConnectError(reply, error)) return reply
       throw error

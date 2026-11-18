@@ -142,6 +142,13 @@ file is the rule**.
   existing connection's address. A refusal names the field: an invalid value,
   an address Nessie cannot reach, or a different address than the existing
   connection's.
+- **A person's own sign-in client is asked for wherever a sign-in is.** When a
+  vendor registers no client for Nessie (`needs_client`), the Apps connect
+  dialog shows the same `AppOwnClientForm` as the chat card: the redirect URI
+  to register, the app's connection fields already filled, then the client id
+  and a masked secret, saved through the one `storeOwnOAuthClient`
+  ([mcp-connectors.md](mcp-connectors.md) → "A person's own sign-in client").
+  Only a personal connection takes one.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent

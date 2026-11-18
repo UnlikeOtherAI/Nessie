@@ -25,14 +25,16 @@
         "method": "oauth2",
         "headerName": null,
         "valuePrefix": null,
-        "hint": "Sign in with your Atlas account through Atlas App Connections, or use a service account an Atlas owner creates.",
-        "scopes": []
+        "hint": "Create an MCP configuration in Atlas and a secret for its service account, then enter the client ID and secret.",
+        "scopes": [],
+        "grant": "client_credentials",
+        "tokenUrl": "https://cloud.mongodb.com/api/oauth/token"
       },
       "version": null
     }
   ],
   "listing": {
-    "longDescription": "Sign in with your Atlas account through Atlas App Connections, or use a service account an Atlas owner creates.",
+    "longDescription": "Create an MCP configuration in Atlas and a secret for its service account, then enter the client ID and secret.",
     "aliases": [
       "mongodb",
       "atlas",

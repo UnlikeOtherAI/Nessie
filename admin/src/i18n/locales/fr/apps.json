@@ -651,5 +651,16 @@
       "help": "Seulement si vous accédez au compte via un compte administrateur : l’ID de ce compte, par exemple {{example}}.",
       "invalid": "Saisissez l’ID du compte administrateur, par exemple {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Créez une application web dans le portail développeur de {{app}} avec l’URI de redirection ci-dessous, puis collez ici son ID client et son secret.",
+    "serviceAccountDetail": "Créez un compte de service dans {{app}} pour Nessie, puis collez ici son ID client et son secret. Nessie se connecte avec lui tout seul ; aucune fenêtre de connexion ne s’ouvre.",
+    "redirectUri": "URI de redirection",
+    "clientId": "ID client",
+    "clientSecret": "Secret client",
+    "secretNote": "Nessie conserve le secret chiffré et ne l’affiche plus jamais.",
+    "secretNoteAgent": "{{name}} ne voit jamais le secret et il n’est pas conservé dans cette conversation.",
+    "save": "Enregistrer et connecter",
+    "saving": "Enregistrement…"
   }
 }

@@ -18,7 +18,7 @@
   },
   "remotes": [
     {
-      "id": "customer-address",
+      "id": "instance-mcp-server",
       "transport": "http",
       "url": "https://{instance}.service-now.com/sncapps/mcp-server/mcp/{serverName}",
       "connectionFields": [
@@ -41,14 +41,16 @@
         "method": "oauth2",
         "headerName": null,
         "valuePrefix": null,
-        "hint": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration. Then sign in with your ServiceNow account.",
-        "scopes": []
+        "hint": "Register Nessie as an OAuth application in your ServiceNow instance with the redirect URI Nessie shows, then enter its client ID and secret; ServiceNow offers no dynamic client registration.",
+        "scopes": [],
+        "authorizationUrl": "https://{instance}.service-now.com/oauth_auth.do",
+        "tokenUrl": "https://{instance}.service-now.com/oauth_token.do"
       },
       "version": null
     }
   ],
   "listing": {
-    "longDescription": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration. Then sign in with your ServiceNow account.",
+    "longDescription": "Register Nessie as an OAuth application in your ServiceNow instance with the redirect URI Nessie shows, then enter its client ID and secret; ServiceNow offers no dynamic client registration.",
     "aliases": [
       "servicenow",
       "itsm",

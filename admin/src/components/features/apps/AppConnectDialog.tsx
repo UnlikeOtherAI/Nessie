@@ -22,6 +22,7 @@ import {
 import { AppConnectionGuide } from './AppConnectionGuide'
 import { AppSecretDialog } from './AppSecretDialog'
 import { ConnectionFieldInputs } from './ConnectionFieldInputs'
+import { AppOwnClientForm, AppRedirectUri } from './AppOwnClientForm'
 import { checkConnectionFields } from './connection-field-copy'
 import { ConnectProgress } from './ConnectProgress'
 import { appText } from '../../../i18n/apps'
@@ -281,8 +282,24 @@ export const AppConnectDialog = ({
                 ? appText('connect.readyToUse', { name: app.displayName })
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
-                  : authExpectation}
+                  : phase === 'needs_client'
+                    ? appText(connect.state.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail',
+                      { app: app.displayName })
+                    : authExpectation}
             </p>
+            {phase === 'needs_client' ? (
+              <div data-testid="app-connect-own-client">
+                {connect.state.redirectUri ? <AppRedirectUri value={connect.state.redirectUri} /> : null}
+                {/* The same form as the chat card; the address already typed is filled in. */}
+                <AppOwnClientForm
+                  appName={app.displayName}
+                  connectionFields={app.connectionFields ?? []}
+                  initialFieldValues={fieldValues}
+                  onSubmit={(client) => connect.submitClient(client)}
+                  pending={false}
+                />
+              </div>
+            ) : null}
             <ConnectProgress
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}

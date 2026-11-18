@@ -22,17 +22,17 @@
       "transport": "http",
       "url": "https://mcp.apollo.io/mcp",
       "auth": {
-        "method": "oauth2",
-        "headerName": null,
+        "method": "api_key",
+        "headerName": "X-Api-Key",
         "valuePrefix": null,
-        "hint": "Sign in with your Apollo account when prompted.",
+        "hint": "Create a master API key in Apollo and enter it as the key. Requests act as the workspace's longest-standing admin.",
         "scopes": []
       },
       "version": null
     }
   ],
   "listing": {
-    "longDescription": "Sign in with your Apollo account when prompted.",
+    "longDescription": "Create a master API key in Apollo and enter it as the key. Requests act as the workspace's longest-standing admin.",
     "aliases": [
       "apollo",
       "apollo.io",
