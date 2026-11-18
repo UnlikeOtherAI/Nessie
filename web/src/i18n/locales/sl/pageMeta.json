@@ -231,6 +231,11 @@
       "navLabel": "Osebe",
       "title": "Osebe v vaši ekipi",
       "summary": "Poglejte, kdo je v vaši ekipi, povabite novo osebo in upravljajte vse osebe v organizaciji."
+    },
+    "yourSettings": {
+      "navLabel": "Vaše nastavitve",
+      "title": "Vaše nastavitve",
+      "summary": "Izberite, kako ste prikazani in kaj vaša ekipa vidi iz vašega koledarja, ter skrbite za povezane račune in dostopne ključe."
     }
   }
 }

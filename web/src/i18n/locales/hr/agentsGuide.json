@@ -77,9 +77,19 @@
     "notes": [
       "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie mora prvo objaviti njegovu prodajnu metodu.</strong> Do tada ga nije moguće unajmiti.",
       "Tim ima jednog Direktora prodaje. Kad je unajmljen, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i unajmite ponovno.",
-      "Unajmljivanje ne uključuje nijedan zaštićeni alat. Istraživanja, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
+      "Angažiranje ne daje ništa osim onoga što kartica navodi. Istraživanje, zapise o klijentima i ostatak odjeljka <strong>Prvi koraci</strong> daju osobe koje ih uvijek daju.",
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi."
-    ]
+    ],
+    "access": {
+      "title": "Što angažirani agent traži",
+      "intro": "Neki agenti koje nudi Nessie trebaju više od vlastitih alata: vođenje zadataka na pločama svog projekta, čitanje kalendara onako kako ih tko dijeli, mijenjanje unosa u kalendaru za onoga tko traži, korištenje preglednika ili čitanje e-pošte onoga tko traži. Njihova kartica to navodi pod <strong>Angažiranjem mu dopuštate i:</strong> prije nego što pritisnete <strong>Unajmi</strong>.",
+      "items": [
+        "<strong>Unajmi</strong> daje sve s popisa što smijete dati vi. Zadatke na pločama projekta može dati svatko tko smije mijenjati agenta; za ostalo treba vlasnik ili administrator organizacije.",
+        "Ono što ne smijete dati označeno je <strong>(to daje vlasnik ili administrator tima)</strong>. Agent se pridružuje bez toga, a vlasnik ili administrator to kasnije može uključiti u odjeljku <strong>Prvi koraci</strong> na kartici agenta <strong>O agentu</strong>.",
+        "Svako od toga ima vlastiti prekidač u odjeljku <strong>Prvi koraci</strong> za onoga tko ga smije dati ili oduzeti."
+      ],
+      "note": "Direktor prodaje ne traži ništa od toga."
+    }
   },
   "page": {
     "portrait": "Odaberite olovku na portretu agenta da prenesete sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu samo za taj jedan portret. Pregledajte prije spremanja. Novi crtež naplaćuje se timu.",
