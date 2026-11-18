@@ -114,7 +114,8 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   // rule an inline `min-width` outranks, which left the table narrower than the
   // frame drawn around it.
   // Fixed widths keep Actions in view beside the settings sidebar at 1280 px.
-  assert.match(html, /<table class="admin-table w-full border-collapse" data-layout="fixed" style="min-width:max\(52rem, 100%\);table-layout:fixed">/)
+  assert.match(html, new RegExp('<table class="admin-table w-full border-collapse" data-layout="fixed" '
+    + 'style="min-width:max\\(52rem, 100%\\);table-layout:fixed">'))
   assert.match(html, /<caption class="sr-only">Secrets table<\/caption>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Secret key<\/span><\/th>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
