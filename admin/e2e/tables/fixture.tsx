@@ -132,6 +132,12 @@ const CARD_REFS = {
 }
 const cardRef = CARD_REFS[pick('card', ['table', 'view', 'project', 'deleted', 'hidden'] as const, 'table')]
 
+/** On screen at a size a person can press: not hidden, and not a one-pixel copy kept for screen readers. */
+const isShown = (element: HTMLElement): boolean => {
+  const box = element.getBoundingClientRect()
+  return box.width > 1 && box.height > 1 && getComputedStyle(element).visibility !== 'hidden'
+}
+
 /** `open=<label>`: press that control once it is on screen, as a person would. */
 const PressOnArrival = () => {
   useEffect(() => {
@@ -142,7 +148,7 @@ const PressOnArrival = () => {
       // phone's screen bar names its More menu "More page actions".
       const labels = label === 'More' ? [label, 'More page actions'] : [label]
       const target = [...document.querySelectorAll<HTMLElement>('button, a, [role="menuitem"]')]
-        .find((element) => element.getClientRects().length > 0
+        .find((element) => isShown(element)
           && labels.includes((element.getAttribute('aria-label') ?? element.textContent ?? '').trim()))
       if (!target) return
       window.clearInterval(timer)
