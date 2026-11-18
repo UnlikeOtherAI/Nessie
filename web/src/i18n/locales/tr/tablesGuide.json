@@ -132,5 +132,23 @@
         "Nessie'nizi yöneten kişi Tabloları kapatırsa Tablolar bölümü kaybolur, ajanların ve bağlı yapay zekâ programlarının tablo araçları da kaybolur."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Yeni tablo penceresi: bir ad, bir satırın ne olduğu ve tabloyu kimlerin görüp değiştirebileceği.",
+      "caption": "Yeni tablo: bir ad, bir satırın ne olduğu ve kimlerin kullanabileceği."
+    },
+    "import": {
+      "alt": "Sütunları kontrol edin: dosyanın her sütunu, anahtarı, adı, önerilen türü ve üç değeriyle.",
+      "caption": "İçe aktarmadan önce sütunları kontrol edin."
+    },
+    "filter": {
+      "alt": "Mekânlar tablosunun üzerindeki Filtre penceresi; henüz araştırılmamış olanları tutar.",
+      "caption": "Filtre, siz kurarken satırları daraltır."
+    },
+    "history": {
+      "alt": "Tablonun yanındaki Geçmiş: kimin neyi ne zaman değiştirdiği, Geri yükle ve Bu satırları göster ile.",
+      "caption": "Geçmiş: her değişiklik, en yenisi önce."
+    }
   }
 }

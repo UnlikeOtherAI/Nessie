@@ -132,5 +132,23 @@
         "Se chi gestisce il tuo Nessie disattiva le Tabelle, scompare la sezione Tabelle e con essa gli strumenti per le tabelle degli agenti e dei programmi di IA collegati."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "La finestra Nuova tabella: un nome, che cos'è una riga e chi può vedere e modificare la tabella.",
+      "caption": "Nuova tabella: un nome, che cos'è una riga e chi può usarla."
+    },
+    "import": {
+      "alt": "Controlla le colonne: ogni colonna del file con il suo interruttore, il nome, il tipo suggerito e tre suoi valori.",
+      "caption": "Controlla le colonne prima di importare."
+    },
+    "filter": {
+      "alt": "Il riquadro Filtra sopra una tabella di locali, che tiene quelli non ancora studiati.",
+      "caption": "Un filtro restringe le righe mentre lo costruisci."
+    },
+    "history": {
+      "alt": "La Cronologia accanto a una tabella: chi ha cambiato cosa e quando, con Ripristina e Mostra queste righe.",
+      "caption": "Cronologia: ogni modifica, la più recente in cima."
+    }
   }
 }

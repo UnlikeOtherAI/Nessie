@@ -132,5 +132,23 @@
         "Jekk il-persuna li tmexxi n-Nessie tagħkom titfi t-Tabelli, it-taqsima Tabelli tisparixxi, u hekk ukoll l-għodod tat-tabelli għall-aġenti u għall-programmi tal-IA konnessi."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "It-tieqa Tabella ġdida: isem, x'inhi ringiela waħda u min jista' jara u jibdel it-tabella.",
+      "caption": "Tabella ġdida: isem, x'inhi ringiela waħda u min jista' jużaha."
+    },
+    "import": {
+      "alt": "Iċċekkja l-kolonni: kull kolonna tal-fajl bis-swiċċ, l-isem, it-tip issuġġerit u tliet valuri tagħha.",
+      "caption": "Iċċekkja l-kolonni qabel ma timporta."
+    },
+    "filter": {
+      "alt": "It-tieqa Filtru fuq tabella ta' postijiet, li żżomm dawk li għadhom ma ġewx riċerkati.",
+      "caption": "Filtru jnaqqas ir-ringieli waqt li tibnih."
+    },
+    "history": {
+      "alt": "L-Istorja ħdejn tabella: min biddel xiex u meta, b'Irrestawra u Uri dawn ir-ringieli.",
+      "caption": "Storja: kull bidla, l-aktar riċenti l-ewwel."
+    }
   }
 }

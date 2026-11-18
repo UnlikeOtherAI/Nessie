@@ -132,5 +132,23 @@
         "Jeśli osoba zarządzająca Twoim Nessie wyłączy Tabele, znika sekcja Tabele, a wraz z nią narzędzia tabel dla agentów i podłączonych programów AI."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nowa tabela: nazwa, czym jest jeden wiersz i kto może widzieć i zmieniać tabelę.",
+      "caption": "Nowa tabela: nazwa, czym jest jeden wiersz i kto może z niej korzystać."
+    },
+    "import": {
+      "alt": "Sprawdź kolumny: każda kolumna pliku z przełącznikiem, nazwą, proponowanym typem i trzema wartościami.",
+      "caption": "Sprawdź kolumny przed importem."
+    },
+    "filter": {
+      "alt": "Okno Filtruj nad tabelą lokali, zostawiające te, których jeszcze nie sprawdzono.",
+      "caption": "Filtr zawęża wiersze już podczas tworzenia."
+    },
+    "history": {
+      "alt": "Historia obok tabeli: kto co i kiedy zmienił, z przyciskami Przywróć i Pokaż te wiersze.",
+      "caption": "Historia: każda zmiana, najnowsza na górze."
+    }
   }
 }

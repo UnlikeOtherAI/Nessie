@@ -132,5 +132,23 @@
         "Om den som driver ert Nessie stänger av Tabeller försvinner avsnittet Tabeller, och likaså tabellverktygen för agenter och anslutna AI-program."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabell: ett namn, vad en rad är och vem som kan se och ändra tabellen.",
+      "caption": "Ny tabell: ett namn, vad en rad är och vem som kan använda den."
+    },
+    "import": {
+      "alt": "Kontrollera kolumnerna: varje kolumn i filen med sin brytare, sitt namn, den föreslagna typen och tre av dess värden.",
+      "caption": "Kontrollera kolumnerna innan du importerar."
+    },
+    "filter": {
+      "alt": "Filter-rutan över en tabell med lokaler, som behåller dem som ännu inte undersökts.",
+      "caption": "Ett filter smalnar av raderna medan du bygger det."
+    },
+    "history": {
+      "alt": "Historiken bredvid en tabell: vem som ändrade vad och när, med Återställ och Visa de här raderna.",
+      "caption": "Historik: varje ändring, den senaste först."
+    }
   }
 }

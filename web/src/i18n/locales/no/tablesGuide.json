@@ -132,5 +132,23 @@
         "Hvis den som driver Nessie hos dere slår av Tabeller, forsvinner Tabeller-delen, og det gjør også tabellverktøyene for agenter og tilkoblede KI-programmer."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabell: et navn, hva én rad er, og hvem som kan se og endre tabellen.",
+      "caption": "Ny tabell: et navn, hva én rad er, og hvem som kan bruke den."
+    },
+    "import": {
+      "alt": "Sjekk kolonnene: hver kolonne i filen med bryter, navn, foreslått type og tre av verdiene.",
+      "caption": "Sjekk kolonnene før du importerer."
+    },
+    "filter": {
+      "alt": "Filter-vinduet over en tabell med steder, som beholder dem som ikke er undersøkt ennå.",
+      "caption": "Et filter snevrer inn radene mens du bygger det."
+    },
+    "history": {
+      "alt": "Historikken ved siden av en tabell: hvem som endret hva og når, med Gjenopprett og Vis disse radene.",
+      "caption": "Historikk: hver endring, den nyeste først."
+    }
   }
 }

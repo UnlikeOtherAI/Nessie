@@ -132,5 +132,23 @@
         "Jika orang yang mengelola Nessie Anda mematikan Tabel, bagian Tabel menghilang, begitu juga alat tabel untuk agen dan program AI yang terhubung."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Jendela Tabel baru: nama, apa itu satu baris, dan siapa yang dapat melihat dan mengubah tabel.",
+      "caption": "Tabel baru: nama, apa itu satu baris, dan siapa yang dapat memakainya."
+    },
+    "import": {
+      "alt": "Periksa kolom: setiap kolom file dengan sakelar, nama, jenis yang disarankan, dan tiga nilainya.",
+      "caption": "Periksa kolom sebelum mengimpor."
+    },
+    "filter": {
+      "alt": "Jendela Filter di atas tabel tempat, yang menyisakan yang belum diteliti.",
+      "caption": "Filter mempersempit baris saat Anda menyusunnya."
+    },
+    "history": {
+      "alt": "Riwayat di samping tabel: siapa mengubah apa dan kapan, dengan Pulihkan dan Tampilkan baris ini.",
+      "caption": "Riwayat: setiap perubahan, yang terbaru di atas."
+    }
   }
 }

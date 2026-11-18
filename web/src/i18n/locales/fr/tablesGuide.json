@@ -132,5 +132,23 @@
         "Si la personne qui gère votre Nessie désactive les Tableaux, la section Tableaux disparaît, ainsi que les outils de tableaux des agents et des programmes d'IA connectés."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "La boîte de dialogue Nouveau tableau : un nom, ce qu'est une ligne, et qui peut voir et modifier le tableau.",
+      "caption": "Nouveau tableau : un nom, ce qu'est une ligne, et qui peut l'utiliser."
+    },
+    "import": {
+      "alt": "Vérifiez les colonnes : chaque colonne du fichier avec son interrupteur, son nom, le type proposé et trois de ses valeurs.",
+      "caption": "Vérifiez les colonnes avant d'importer."
+    },
+    "filter": {
+      "alt": "La fenêtre Filtrer au-dessus d'un tableau de lieux, qui garde ceux qui n'ont pas encore été étudiés.",
+      "caption": "Un filtre réduit les lignes pendant que vous le construisez."
+    },
+    "history": {
+      "alt": "L'Historique à côté d'un tableau : qui a modifié quoi et quand, avec Restaurer et Afficher ces lignes.",
+      "caption": "Historique : chaque modification, la plus récente en premier."
+    }
   }
 }

@@ -132,5 +132,23 @@
         "Nëse personi që drejton Nessie-n tuaj çaktivizon Tabelat, zhduket seksioni Tabela, bashkë me mjetet e tabelave për agjentët dhe programet e IA-së të lidhura."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dritarja Tabelë e re: një emër, çfarë është një rresht dhe kush mund ta shohë e ndryshojë tabelën.",
+      "caption": "Tabelë e re: një emër, çfarë është një rresht dhe kush mund ta përdorë."
+    },
+    "import": {
+      "alt": "Kontrolloni kolonat: çdo kolonë e skedarit me çelësin, emrin, llojin e sugjeruar dhe tri vlera.",
+      "caption": "Kontrolloni kolonat para importimit."
+    },
+    "filter": {
+      "alt": "Dritarja Filtro mbi një tabelë vendesh, që mban ato që nuk janë studiuar ende.",
+      "caption": "Një filtër i ngushton rreshtat ndërsa e ndërtoni."
+    },
+    "history": {
+      "alt": "Historiku pranë një tabele: kush ndryshoi çfarë dhe kur, me Rikthe dhe Shfaq këta rreshta.",
+      "caption": "Historiku: çdo ndryshim, më i riu i pari."
+    }
   }
 }

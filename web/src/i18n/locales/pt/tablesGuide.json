@@ -132,5 +132,23 @@
         "Se quem gere o seu Nessie desativar as Tabelas, a secção Tabelas desaparece, tal como as ferramentas de tabelas dos agentes e dos programas de IA ligados."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "A janela Nova tabela: um nome, o que é uma linha e quem pode ver e alterar a tabela.",
+      "caption": "Nova tabela: um nome, o que é uma linha e quem a pode usar."
+    },
+    "import": {
+      "alt": "Verificar as colunas: cada coluna do ficheiro com o seu interruptor, nome, tipo sugerido e três dos seus valores.",
+      "caption": "Verifique as colunas antes de importar."
+    },
+    "filter": {
+      "alt": "A janela Filtrar sobre uma tabela de locais, que mantém os que ainda não foram investigados.",
+      "caption": "Um filtro reduz as linhas à medida que o constrói."
+    },
+    "history": {
+      "alt": "O Histórico ao lado de uma tabela: quem alterou o quê e quando, com Restaurar e Mostrar estas linhas.",
+      "caption": "Histórico: cada alteração, a mais recente primeiro."
+    }
   }
 }

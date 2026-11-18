@@ -132,5 +132,23 @@
         "Ef sá sem rekur Nessie hjá ykkur slekkur á Gagnatöflum hverfur Gagnatöfluhlutinn, og sömuleiðis töfluverkfæri umboðsmanna og tengdra gervigreindarforrita."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Glugginn Ný tafla: heiti, hvað ein lína er og hver getur séð og breytt töflunni.",
+      "caption": "Ný tafla: heiti, hvað ein lína er og hver getur notað hana."
+    },
+    "import": {
+      "alt": "Yfirfara dálkana: hver dálkur skrárinnar með rofa, heiti, tillögu að gerð og þremur gildum.",
+      "caption": "Yfirfarðu dálkana áður en þú flytur inn."
+    },
+    "filter": {
+      "alt": "Sía-glugginn yfir töflu staða, sem heldur þeim sem enn hafa ekki verið kannaðir.",
+      "caption": "Sía þrengir línurnar á meðan þú býrð hana til."
+    },
+    "history": {
+      "alt": "Sagan við hlið töflu: hver breytti hverju og hvenær, með Endurheimta og Sýna þessar línur.",
+      "caption": "Saga: hver breyting, sú nýjasta fyrst."
+    }
   }
 }

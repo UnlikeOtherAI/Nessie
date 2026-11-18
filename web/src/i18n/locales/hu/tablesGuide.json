@@ -132,5 +132,23 @@
         "Ha a Nessie üzemeltetője kikapcsolja az Adattáblákat, eltűnik az Adattáblák szakasz, és vele együtt az ügynökök és a csatlakoztatott MI-programok táblaeszközei is."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Az Új tábla ablak: név, mi egy sor, és ki láthatja és módosíthatja a táblát.",
+      "caption": "Új tábla: név, mi egy sor, és ki használhatja."
+    },
+    "import": {
+      "alt": "Oszlopok ellenőrzése: a fájl minden oszlopa a kapcsolójával, nevével, javasolt típusával és három értékével.",
+      "caption": "Importálás előtt ellenőrizze az oszlopokat."
+    },
+    "filter": {
+      "alt": "A Szűrő ablak egy helyszíneket tartalmazó tábla fölött, amely a még meg nem vizsgáltakat tartja meg.",
+      "caption": "A szűrő már összeállítás közben szűkíti a sorokat."
+    },
+    "history": {
+      "alt": "Az Előzmények egy tábla mellett: ki mit és mikor módosított, Visszaállítás és Sorok megjelenítése gombokkal.",
+      "caption": "Előzmények: minden módosítás, a legújabb elöl."
+    }
   }
 }

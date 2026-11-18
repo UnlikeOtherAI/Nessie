@@ -132,5 +132,23 @@
         "Když správce vašeho Nessie Tabulky vypne, zmizí sekce Tabulky i nástroje pro tabulky, které mají agenti a připojené AI programy."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialog Nová tabulka: název, co je jeden řádek a kdo může tabulku vidět a měnit.",
+      "caption": "Nová tabulka: název, co je jeden řádek a kdo ji může používat."
+    },
+    "import": {
+      "alt": "Zkontrolujte sloupce: každý sloupec souboru s přepínačem, názvem, navrženým typem a třemi hodnotami.",
+      "caption": "Před importem zkontrolujte sloupce."
+    },
+    "filter": {
+      "alt": "Okno Filtr nad tabulkou podniků, které ponechá ty, kde Prozkoumáno je ne.",
+      "caption": "Filtr zužuje řádky už během skládání."
+    },
+    "history": {
+      "alt": "Panel Historie vedle tabulky: kdo co a kdy změnil, s tlačítky Obnovit a Zobrazit tyto řádky.",
+      "caption": "Historie: každá změna, nejnovější nahoře."
+    }
   }
 }
