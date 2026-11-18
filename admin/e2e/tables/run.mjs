@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { queryRuns } from './run-query.mjs'
 import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
@@ -28,10 +29,12 @@ const TOWN_MENU = encodeURIComponent('Options for the column Town')
 const SCREENS = [
   { name: 'list-first', query: 'list=first', words: ["Keep your team's lists in tables", 'Import a spreadsheet or CSV',
     'Start an empty table', 'What you can do with one', 'Export to Excel whenever you need it.'],
-  absent: ['Recently deleted'] },
+  absent: ['Recently deleted', 'New table'], absentSelectors: ['[data-page-header-action="tables-import"]',
+    '[data-page-header-action="tables-new"]'] },
   { name: 'list-first-deleted', query: 'list=firstDeleted', words: ['Start an empty table', 'Recently deleted'] },
   { name: 'list-returning', query: 'list=returning', words: ['Venues', 'One venue we might sell to', '4,340',
-    'Whole team', 'Riverside events', 'Scout ·', 'Recently deleted'], wideWords: ['Who can use it', 'Last changed'] },
+    'Whole team', 'Riverside events', 'Scout ·', 'Recently deleted'],
+  wideWords: ['Who can use it', 'Last changed', 'Import', 'New table'] },
   { name: 'list-many', query: 'list=many', words: ['Lighthouses'], placeholder: 'Find a table by name' },
   { name: 'list-creating', query: 'list=creating', words: ['Getting Tables ready for your team…',
     'This takes a few seconds, once.'] },
@@ -40,7 +43,9 @@ const SCREENS = [
   { name: 'list-failed-admin', query: 'list=failed&failureCode=1&admin=1', words: ['Tell whoever runs this Nessie',
     'permission'] },
   { name: 'list-help', query: 'list=returning', words: ['What a table is', 'Tables and spreadsheets', 'Who can use a table',
-    'Working with an agent', 'Where it is kept'], desktopOnly: true },
+    'Working with an agent', 'Where it is kept',
+    'Whatever an agent deletes is kept for 30 days and can be restored, as when a person deletes it.'],
+  desktopOnly: true },
   { name: 'new-table', query: 'list=returning&open=New table', words: ['What is one row?', 'Who can see and change it',
     'Everyone in your team, and their agents, can see and change it.', 'Only one project', 'Create table'] },
   { name: 'bin', query: 'page=deleted&bin=some', words: ['Recently deleted', 'Old leads', 'Restore'],
@@ -49,8 +54,10 @@ const SCREENS = [
   { name: 'bin-empty', query: 'page=deleted&bin=empty', words: ['No table has been deleted in the last 30 days.'] },
   { name: 'table', query: 'page=table', words: ['Venues', 'One venue we might sell to', 'All rows', 'To research',
     'Filter', 'Sort', '4,340 rows'], wideWords: ['Add row', 'Ask a question', 'Columns', 'Summarise'],
-    placeholder: 'Search this table' },
-  { name: 'table-view', query: `page=table&view=${VIEW}`, words: ['To research', 'Filter · 1', 'Save as a view'] },
+    placeholder: 'Search this table', absent: ['Save as a view'] },
+  // A saved view as it was opened offers no Save as a view.
+  { name: 'table-view', query: `page=table&view=${VIEW}`, words: ['To research', 'Filter · 1'],
+    absent: ['Save as a view'] },
   { name: 'table-plain', query: 'page=table&tableId=plain', words: ['Tasting notes', 'All rows', '0 rows'] },
   { name: 'table-settings', query: 'page=table&open=More', then: 'Table settings', words: ['Table settings',
     'What is one row?', 'For agents', 'Delete table'] },
@@ -59,13 +66,17 @@ const SCREENS = [
   { name: 'table-deleted', query: 'page=table&table=deleted', words: ['This table was deleted', 'by Asha Vellacott',
     'then it is deleted for good.', 'Restore table'] },
   { name: 'table-missing', query: 'page=table&table=missing', words: ['404'] },
-  { name: 'table-error', query: 'page=table&table=error', words: ["Tables can't be reached just now."] },
+  { name: 'table-error', query: 'page=table&table=error', words: ["We couldn't open this table",
+    "Tables can't be reached just now. Try again in a minute.", 'Try again', 'Back to Tables'] },
   // The grid (UI2): on a phone the same page is the list of rows.
   { name: 'grid', query: 'page=table', words: ['The Copper Kettle', 'Hollowmere'],
-    wideWords: ['Name', 'Town', 'Capacity', 'Add a total', 'Add row'] },
+    wideWords: ['Name', 'Town', 'Capacity', 'Add a total', 'Add row'],
+    wideSelectors: ['[role="columnheader"] svg[data-icon="hash"]'] },
   { name: 'grid-full', query: 'page=table&full=1', words: ['This table has reached 250,000 rows.'] },
   { name: 'grid-error', query: 'page=table&rows=error', words: ["We couldn't load these rows.",
-    'That took too long. Narrow the filter.', 'Try again'] },
+    'That took too long. Try again in a minute.', 'Try again'], absent: ['Narrow the filter.'] },
+  { name: 'grid-error-filtered', query: `page=table&rows=error&view=${VIEW}`, words: ["We couldn't load these rows.",
+    'That took too long. Narrow the filter.'] },
   { name: 'grid-empty', query: 'page=table&tableId=plain', words: ['No rows yet.',
     'Add the first one, or import a spreadsheet.', 'Import rows'] },
   { name: 'grid-summary', query: `page=table&view=${SUMMARY_VIEW}`, words: ['Showing a summary.', 'Show the rows',
@@ -75,7 +86,7 @@ const SCREENS = [
     'Remove column'] },
   { name: 'grid-column-add', query: 'page=table&open=Add a column', desktopOnly: true, words: ['Add a column', 'Type',
     'Whole number', 'A count, with no decimals.', 'Date and time', 'What it holds', "Can't be empty", 'No duplicates',
-    'Add column'] },
+    'Add column'], selectors: ['[role="dialog"] svg[data-icon="hash"]'] },
   { name: 'grid-column-edit', query: `page=table&open=${TOWN_MENU}&then=Edit column`, desktopOnly: true,
     words: ['Edit column', 'For agents', 'Save'] },
   { name: 'grid-column-remove', query: `page=table&open=${TOWN_MENU}&then=Remove column`, desktopOnly: true,
@@ -169,109 +180,6 @@ const gridJourneys = async (page) => {
   await see(page, '12 values appear more than once.')
 }
 
-/** Ask a question as far as Run, through the fixture's `draft=` outcome. */
-const ask = async (page, draft, question = 'How many food venues have an email?') => {
-  await page.goto(`${FIXTURE}?page=table&draft=${draft}`)
-  await page.getByRole('button', { name: 'Ask a question' }).locator('visible=true').first().click()
-  await page.getByLabel('Your question').fill(question)
-  await page.getByTestId('ask-submit').click()
-}
-
-/** The bar's popovers, saving a view and every outcome of a question, at 1280 px. */
-const queryJourneys = async (page) => {
-  // A filter built by clicking narrows the grid as it is made, and can be kept as a view.
-  await page.goto(`${FIXTURE}?page=table`)
-  await page.getByRole('button', { name: 'Filter', exact: true }).click()
-  await page.getByRole('button', { name: 'Add a condition' }).first().click()
-  await page.getByLabel('Column', { exact: true }).selectOption('town')
-  await page.getByLabel('Value', { exact: true }).fill('Hollowmere')
-  await see(page, 'Match capitals')
-  await see(page, '1,085 of 4,340 rows')
-  await see(page, 'Filter · 1')
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: 'Save as a view' }).click()
-  await see(page, 'It keeps this filter for you and your team.')
-  await page.getByTestId('save-view').getByLabel('Name').fill('Hollowmere venues')
-  await page.getByTestId('save-view').getByRole('button', { name: 'Save as a view' }).click()
-  await page.getByRole('tab', { name: 'Hollowmere venues', selected: true }).waitFor()
-  await page.locator('main[data-fixture-search*="view="]').waitFor()
-  // A summary groups the rows and names its measure in Summarise's words.
-  await page.goto(`${FIXTURE}?page=table`)
-  await page.getByRole('button', { name: 'Summarise', exact: true }).click()
-  await page.getByRole('button', { name: 'Add a column to group by' }).click()
-  await page.getByLabel('Group by', { exact: true }).selectOption('town')
-  await see(page, 'Showing a summary.')
-  await see(page, 'Saltwick')
-  await see(page, '4 groups')
-  // A count: read back first, nothing on the grid moves before Run, and the answer stays in the panel.
-  await ask(page, 'count')
-  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
-  await see(page, '4,340 rows')
-  assert.equal(await page.getByRole('button', { name: 'Filter', exact: true }).count(), 1)
-  await page.getByTestId('ask-run').click()
-  await see(page, '1,157 rows where Category is Food and Email is filled in.')
-  await see(page, '4,340 rows')
-  // Rows: Run shows them in the grid; Change it opens the builder on the same plan.
-  await ask(page, 'rows')
-  await see(page, 'This will show the rows where Town is hollowmere. Sorted by Capacity, largest first.')
-  await page.getByRole('button', { name: 'Change it' }).click()
-  for (const words of ['Rows where', 'Summarise by', 'Show columns']) await see(page, words)
-  await page.getByTestId('builder-run').click()
-  await see(page, '1,085 of 4,340 rows')
-  await see(page, 'Filter · 1')
-  // The model's reason, the builder untouched; no answer, the builder open.
-  await ask(page, 'cannot', 'When does it open?')
-  await see(page, 'There is no column for opening hours.')
-  await see(page, 'Rows where')
-  await ask(page, 'unavailable')
-  await see(page, "We couldn't work this out just now. Build it by hand instead.")
-  await see(page, 'Rows where')
-  // Too deep for the builder: it stays as code; Edit as code says what is wrong in sentences.
-  await ask(page, 'deep')
-  await page.getByRole('button', { name: 'Change it' }).click()
-  await see(page, 'It stays as code')
-  await page.getByRole('button', { name: 'More for this question' }).click()
-  await page.getByRole('menuitem', { name: 'Edit as code (advanced)' }).click()
-  await page.getByTestId('code-editor').locator('textarea').fill(JSON.stringify({ version: '0', mode: 'records',
-    from: 'venues', take: 200, where: { kind: 'predicate', field: 'emial', op: 'isNull' } }))
-  await page.getByRole('button', { name: 'Apply' }).click()
-  await see(page, 'There is no column called “emial”')
-  // Build it by hand without asking anything.
-  await page.goto(`${FIXTURE}?page=table&open=Ask a question`)
-  await page.getByRole('button', { name: 'Build it by hand' }).click()
-  await see(page, 'This will show the rows.')
-  // A type change says what it would empty before it is saved.
-  await page.goto(`${FIXTURE}?page=table&preview=empties&open=${TOWN_MENU}&then=Edit column`)
-  await page.getByText('Whole number', { exact: true }).click()
-  await see(page, "38 values aren't whole numbers and will be emptied.")
-  await page.getByRole('button', { name: 'Change and empty 38 values' }).waitFor()
-  await page.goto(`${FIXTURE}?page=table&preview=converts&open=${TOWN_MENU}&then=Edit column`)
-  await page.getByText('Whole number', { exact: true }).click()
-  await see(page, 'All 4,340 values convert.')
-  // An agent at work: the line names it, and See what changed is the way to History.
-  await page.goto(`${FIXTURE}?page=table&live=agent`)
-  await see(page, 'Scout is updating this table')
-  await page.getByRole('button', { name: 'See what changed' }).click()
-}
-
-/** Ask a question in its full-height sheet, and a filter in the bar, at 390 px. */
-const phoneQueryJourneys = async (browser) => {
-  const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
-  const page = await context.newPage()
-  await ask(page, 'count')
-  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
-  await page.getByTestId('ask-run').click()
-  await see(page, '1,157 rows where Category is Food and Email is filled in.')
-  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-answer-390.png') })
-  await page.goto(`${FIXTURE}?page=table`)
-  await page.getByRole('button', { name: 'Filter', exact: true }).click()
-  await page.getByRole('button', { name: 'Add a condition' }).first().click()
-  await page.getByLabel('Column', { exact: true }).selectOption('researched')
-  await page.getByLabel('How it compares').selectOption('isNo')
-  await see(page, 'Filter · 1')
-  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-filter-built-390.png') })
-  await context.close()
-}
 
 /** The phone's list of rows and a row's own page, at 390 px. */
 const phoneJourneys = async (browser) => {
@@ -313,6 +221,12 @@ const checkScreen = async (page, screen, width) => {
     const menu = page.getByLabel(label, { exact: true }).locator('visible=true').first()
     assert.equal(await menu.evaluate((select) => select.selectedOptions[0]?.textContent), option,
       `${screen.name}: ${label}`)
+  }
+  for (const selector of [...screen.selectors ?? [], ...width === 1280 ? screen.wideSelectors ?? [] : []]) {
+    await page.locator(selector).first().waitFor({ timeout: 30_000 })
+  }
+  for (const selector of screen.absentSelectors ?? []) {
+    assert.equal(await page.locator(selector).count(), 0, `${screen.name}: ${selector}`)
   }
   for (const words of screen.absent ?? []) {
     assert.equal(await page.getByText(words, { exact: false }).count(), 0, `${screen.name}: ${words}`)
@@ -416,10 +330,9 @@ try {
   const page = await context.newPage()
   await attempt('journey-list', page, () => listJourneys(page))
   await attempt('journey-grid', page, () => gridJourneys(page))
-  await attempt('journey-query', page, () => queryJourneys(page))
+  await queryRuns(browser, page, { attempt, fixturePage: FIXTURE, output, see })
   await context.close()
   await attempt('journey-phone', null, () => phoneJourneys(browser))
-  await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
   await transferJourneys(browser, { attempt, fixturePage: FIXTURE, output })
   console.log(`Tables pictures taken: ${output}`)
   if (failures.length > 0) {

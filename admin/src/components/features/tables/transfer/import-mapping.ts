@@ -109,6 +109,16 @@ export const defaultTargets = (
   return targets
 }
 
+/**
+ * How many file columns nothing in the table matched and that are still set
+ * to Don't import: the line above the list counts them until each is chosen.
+ */
+export const unmatchedCount = (
+  drafts: readonly ImportColumnDraft[], defaults: ReadonlyMap<number, ImportTarget>,
+  targets: ReadonlyMap<number, ImportTarget>,
+): number => drafts.filter((draft) => defaults.get(draft.source)?.kind === 'skip'
+  && targets.get(draft.source)?.kind === 'skip').length
+
 /** The mapping into a table that exists: matched columns by key, new columns as the file suggests them. */
 export const intoTableMapping = (
   drafts: readonly ImportColumnDraft[], targets: ReadonlyMap<number, ImportTarget>,

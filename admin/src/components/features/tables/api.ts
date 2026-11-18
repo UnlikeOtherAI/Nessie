@@ -44,6 +44,6 @@ export {
 } from './api-rows'
 export { exportTable, useExportTable, usePreviewTableImport, useStartTableImport, useTableImport } from './api-transfer'
 export {
-  isTableNotAvailable, isTablesGettingReady, isTablesUnavailable, tableRefusal, tableRefusalMessage,
+  gridLoadReason, isTableNotAvailable, isTablesGettingReady, isTablesUnavailable, tableRefusal, tableRefusalMessage,
   type TableRefusalDetail, type TableValueTarget,
 } from './refusals'

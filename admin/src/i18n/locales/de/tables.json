@@ -62,7 +62,7 @@
     },
     "agents": {
       "title": "Mit einem Agenten arbeiten",
-      "body": "Fragen Sie ihn in einer beliebigen Unterhaltung: „Geh die Tabelle Lokale durch und finde die ohne E-Mail.“ Er braucht dafür Tabellen in seinen Werkzeugen (Agenten › der Agent › Erweitert › Zugriff). Zeilen, Spalten und Tabellen, die ein Agent löscht, werden 30 Tage aufbewahrt."
+      "body": "Fragen Sie ihn in einer beliebigen Unterhaltung: „Geh die Tabelle Lokale durch und finde die ohne E-Mail.“ Er braucht dafür Tabellen in seinen Werkzeugen (Agenten › der Agent › Erweitert › Zugriff). Was ein Agent löscht, wird 30 Tage aufbewahrt und kann wiederhergestellt werden, genau wie wenn ein Mensch es löscht."
     },
     "kept": {
       "title": "Wo sie gespeichert ist",
@@ -103,7 +103,13 @@
     "settings": "Tabelleneinstellungen",
     "delete": "Tabelle löschen",
     "showAsTable": "Als Tabelle anzeigen",
-    "rename": "Tabelle umbenennen"
+    "rename": "Tabelle umbenennen",
+    "openFailed": {
+      "title": "Diese Tabelle ließ sich nicht öffnen",
+      "body": "Tabellen sind gerade nicht erreichbar. Versuchen Sie es in einer Minute erneut.",
+      "retry": "Erneut versuchen",
+      "back": "Zurück zu Tabellen"
+    }
   },
   "views": {
     "label": "Ansichten",
@@ -238,6 +244,7 @@
     "limit_filter_rows": "Dieser Filter trifft auf zu viele Zeilen für eine einzige Änderung. Grenzen Sie ihn ein.",
     "unsupported_file": "Diese Datei ist weder eine CSV- noch eine Excel-Datei.",
     "unreadable_file": "Diese Datei konnte nicht gelesen werden. Speichern Sie sie erneut als .xlsx oder .csv und versuchen Sie es noch einmal.",
-    "import_too_many_rows": "Diese Datei hat mehr Zeilen, als eine Tabelle aufnehmen kann. Entfernen Sie Zeilen, die Sie nicht brauchen, oder teilen Sie die Datei und importieren Sie jeden Teil in eine eigene Tabelle."
+    "import_too_many_rows": "Diese Datei hat mehr Zeilen, als eine Tabelle aufnehmen kann. Entfernen Sie Zeilen, die Sie nicht brauchen, oder teilen Sie die Datei und importieren Sie jeden Teil in eine eigene Tabelle.",
+    "query_too_slow_unnarrowed": "Das hat zu lange gedauert. Versuchen Sie es in einer Minute erneut."
   }
 }

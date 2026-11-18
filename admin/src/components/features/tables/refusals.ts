@@ -94,3 +94,16 @@ export const isTablesUnavailable = (error: unknown): boolean => {
   const code = tableRefusal(error)?.code
   return code === 'database_unavailable' || code === 'database_moving'
 }
+
+/**
+ * The reason under "We couldn't load these rows". "Narrow the filter" is
+ * advice only while a filter or a search is on; with neither, a slow read is
+ * worth trying again.
+ */
+export const gridLoadReason = (error: unknown, narrowed: boolean): string => {
+  if (tableRefusal(error)?.code === 'query_too_slow' && !narrowed) {
+    claimError(error)
+    return i18n.t('tables:refusals.query_too_slow_unnarrowed')
+  }
+  return tableRefusalMessage(error)
+}

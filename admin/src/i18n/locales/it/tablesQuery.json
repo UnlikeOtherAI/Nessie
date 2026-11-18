@@ -144,7 +144,8 @@
     "changeIt": "Modifica",
     "editCode": "Modifica come codice (avanzato)",
     "more": "Altro per questa domanda",
-    "close": "Chiudi la domanda"
+    "close": "Chiudi la domanda",
+    "showRows": "Mostra queste righe"
   },
   "builder": {
     "rowsWhere": "Righe in cui",
@@ -242,6 +243,11 @@
       "number_desc": "{{column}}, dal più grande",
       "date_asc": "{{column}}, dal più vecchio",
       "date_desc": "{{column}}, dal più recente"
+    },
+    "shown": {
+      "rows": "Ecco le righe",
+      "count": "Ecco il numero di righe",
+      "measures": "Ecco {{measures}}"
     }
   },
   "answer": {

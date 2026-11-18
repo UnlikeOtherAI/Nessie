@@ -42,7 +42,11 @@
     "csv": "CSV",
     "export": "Exportovat",
     "preparing": "Připravujeme soubor…",
-    "theseRows": "Exportovat tyto řádky"
+    "theseRows": "Exportovat tyto řádky",
+    "wholeCount_one": "Celá tabulka ({{formatted}} řádek)",
+    "wholeCount_few": "Celá tabulka ({{formatted}} řádky)",
+    "wholeCount_many": "Celá tabulka ({{formatted}} řádku)",
+    "wholeCount_other": "Celá tabulka ({{formatted}} řádků)"
   },
   "history": {
     "title": "Historie",
@@ -121,7 +125,8 @@
       "uploading": "Nahráváme…",
       "documents": "Vybrat z Dokumentů",
       "document": "Tabulkový dokument, soubor CSV nebo Excel",
-      "reading": "Čteme soubor…"
+      "reading": "Čteme soubor…",
+      "space": "Prostor v Dokumentech"
     },
     "sheet": {
       "title": "Který list?"
@@ -166,7 +171,14 @@
       "adding": "Přidáváme řádky do tabulky <strong>{{name}}</strong>.",
       "target": "Kam patří {{heading}}",
       "skip": "Neimportovat",
-      "new": "Nový sloupec"
+      "new": "Nový sloupec",
+      "captionFile": "Ve vašem souboru",
+      "captionTarget": "Kam půjde",
+      "captionSamples": "První hodnoty",
+      "unmatched_one": "<strong>{{formatted}} sloupec nemá v tabulce {{name}} protějšek.</strong> Vyberte ke každému sloupec, nebo Nový sloupec. Sloupce bez protějšku se vynechají.",
+      "unmatched_few": "<strong>{{formatted}} sloupce nemají v tabulce {{name}} protějšek.</strong> Vyberte ke každému sloupec, nebo Nový sloupec. Sloupce bez protějšku se vynechají.",
+      "unmatched_many": "<strong>{{formatted}} sloupce nemá v tabulce {{name}} protějšek.</strong> Vyberte ke každému sloupec, nebo Nový sloupec. Sloupce bez protějšku se vynechají.",
+      "unmatched_other": "<strong>{{formatted}} sloupců nemá v tabulce {{name}} protějšek.</strong> Vyberte ke každému sloupec, nebo Nový sloupec. Sloupce bez protějšku se vynechají."
     },
     "progress": {
       "title": "Importujeme…",
@@ -200,7 +212,19 @@
       "first_one": "Zobrazujeme první {{formatted}}.",
       "first_few": "Zobrazujeme první {{formatted}}.",
       "first_many": "Zobrazujeme první {{formatted}}.",
-      "first_other": "Zobrazujeme prvních {{formatted}}."
+      "first_other": "Zobrazujeme prvních {{formatted}}.",
+      "tooLong": "To je delší, než sloupec {{column}} dovoluje.",
+      "takes": {
+        "integer": "Sloupec {{column}} přijímá celá čísla.",
+        "decimal": "Sloupec {{column}} přijímá čísla.",
+        "boolean": "Sloupec {{column}} přijímá ano, nebo ne.",
+        "date": "Sloupec {{column}} přijímá datum.",
+        "instant": "Sloupec {{column}} přijímá datum a čas.",
+        "enum": "Sloupec {{column}} přijímá jen jednu ze svých možností.",
+        "email": "Sloupec {{column}} přijímá e-mailovou adresu.",
+        "url": "Sloupec {{column}} přijímá webovou adresu.",
+        "phone": "Sloupec {{column}} přijímá telefonní číslo."
+      }
     },
     "failure": {
       "unsupported": "Tento soubor není CSV ani Excel.",

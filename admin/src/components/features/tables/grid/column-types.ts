@@ -38,7 +38,7 @@ export const typeStorage = (type: ColumnType): { kind: TableColumnKind; format?:
 }
 
 export const COLUMN_TYPE_ICONS: Record<ColumnType, IconName> = {
-  text: 'textBlock', multiline: 'note', decimal: 'ruler', integer: 'ruler', boolean: 'squareCheck',
+  text: 'textBlock', multiline: 'note', decimal: 'hash', integer: 'hash', boolean: 'squareCheck',
   date: 'calendar', instant: 'calendarClock', enum: 'list', email: 'mail', url: 'link', phone: 'phone',
 }
 

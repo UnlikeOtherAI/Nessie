@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { TableDetailResponse, TableQuery } from '@nessie/schemas'
 import { tableRefusalMessage, useTableQuery, useTableQueryDraft } from '../../api'
 import { liveColumns } from '../../grid/column-types'
-import { buildTableQuery, partsFromQuery, type TableQueryParts } from '../../query-state'
+import { buildTableQuery, EMPTY_TABLE_QUERY_PARTS, partsFromQuery, type TableQueryParts } from '../../query-state'
 import type { TableQueryState } from '../../useTableQueryState'
 import { answersInPanel } from '../sentence'
 
@@ -25,6 +25,8 @@ export const useAskPanel = (detail: TableDetailResponse, state: TableQueryState)
   const [builder, setBuilder] = useState(false)
   const [code, setCode] = useState(false)
   const [ran, setRan] = useState<TableQuery | null>(null)
+  // What Run put on the grid: the read-back and Run give way to "Showing the rows where …".
+  const [shown, setShown] = useState<TableQuery | null>(null)
   const answer = useTableQuery(detail.table.id, ran)
   const liveKeys = liveColumns(detail.columns).map((column) => column.key)
 
@@ -38,10 +40,17 @@ export const useAskPanel = (detail: TableDetailResponse, state: TableQueryState)
   const current = (): AskPlan => planFrom(buildTableQuery(detail.table.key, { ...state.parts, hidden: [] }, liveKeys))
   const replacePlan = (query: TableQuery) => setPlanState(planFrom(query))
 
+  /** Editing the question brings back the unasked state; a plan being built by hand stays. */
   const setText = (next: string) => {
     setTextState(next)
-    // The answer line stays until the question changes.
-    if (next !== text) setRan(null)
+    if (next === text) return
+    setRan(null)
+    setShown(null)
+    if (builder) return
+    setPlanState(null)
+    setPhase('idle')
+    setReason(null)
+    setCode(false)
   }
 
   const ask = () => {
@@ -50,6 +59,7 @@ export const useAskPanel = (detail: TableDetailResponse, state: TableQueryState)
     setPhase('working')
     setReason(null)
     setRan(null)
+    setShown(null)
     setCode(false)
     draft.mutate({ text: question }, {
       onSuccess: (response) => {
@@ -76,11 +86,15 @@ export const useAskPanel = (detail: TableDetailResponse, state: TableQueryState)
   }
 
   /** The builder's own edit: the parts it shows, as the plan, without redrawing it. */
-  const editParts = (parts: TableQueryParts) => setPlanState((existing) => ({
-    query: buildTableQuery(detail.table.key, { ...parts, hidden: [] }, liveKeys),
-    hidden: parts.hidden,
-    revision: existing?.revision ?? 0,
-  }))
+  const editParts = (parts: TableQueryParts) => {
+    setRan(null)
+    setShown(null)
+    setPlanState((existing) => ({
+      query: buildTableQuery(detail.table.key, { ...parts, hidden: [] }, liveKeys),
+      hidden: parts.hidden,
+      revision: existing?.revision ?? 0,
+    }))
+  }
 
   const buildByHand = () => {
     setPlanState((existing) => existing ?? current())
@@ -91,22 +105,39 @@ export const useAskPanel = (detail: TableDetailResponse, state: TableQueryState)
   const applyCode = (query: TableQuery, drawable: boolean) => {
     replacePlan(query)
     setRan(null)
+    setShown(null)
     if (drawable) { setBuilder(true); setCode(false) }
   }
 
   /** Run: a count or a total answers here; anything else is what the grid shows. */
   const run = () => {
     if (!plan) return
-    if (answersInPanel(plan.query)) { setRan(plan.query); return }
+    setBuilder(false)
+    if (answersInPanel(plan.query)) { setRan(plan.query); setShown(null); return }
     state.replaceQuery(plan.query)
     state.setHidden(plan.hidden)
     setRan(null)
-    setBuilder(false)
+    setShown(plan.query)
+  }
+
+  /** Change it, after Run as before it: the builder on the plan, which is unasked again. */
+  const changeIt = () => {
+    setRan(null)
+    setShown(null)
+    setBuilder(true)
+  }
+
+  /** Show these rows, beside a count or a total: the rows it counted, on the grid. */
+  const showRows = () => {
+    if (!ran) return
+    const where = ran.where ?? null
+    state.replaceQuery(buildTableQuery(detail.table.key,
+      { ...EMPTY_TABLE_QUERY_PARTS, where, search: ran.search ?? '' }, liveKeys))
   }
 
   return {
-    text, setText, phase, reason, plan, builder, setBuilder, code, setCode, ran, answer,
-    ask, editParts, buildByHand, applyCode, run,
+    text, setText, phase, reason, plan, builder, code, setCode, ran, shown, answer,
+    ask, editParts, buildByHand, applyCode, run, changeIt, showRows,
     planParts: plan ? { ...partsFromQuery(plan.query), hidden: plan.hidden } : null,
     asking: draft.isPending,
   }

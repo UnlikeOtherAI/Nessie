@@ -119,7 +119,7 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
           </BarButton>
         </>
       )}
-      {state.refined ? (
+      {state.savable ? (
         <button aria-expanded={open === 'saveView'} className="admin-button admin-button-tinted inline-flex items-center
           gap-1.5" onClick={() => toggle('saveView')} ref={anchors.saveView} type="button">
           <Icon name="bookmark" size="sm" />
