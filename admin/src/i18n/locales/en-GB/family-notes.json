@@ -1,4 +1,76 @@
 {
   "title": "Notes",
-  "placeholder": "Notes the whole family shares, and notes only you can see, will be here."
+  "newNote": "New note",
+  "untitled": "New note",
+  "loading": "Opening notes…",
+  "error": "The notes did not open.",
+  "pick": "Pick a note, or start a new one.",
+  "missing": "This note is not here any more. It may have been removed, or moved where you cannot see it.",
+  "backToNotes": "Back to notes",
+  "search": {
+    "label": "Search notes",
+    "placeholder": "Search notes",
+    "none": "No notes match."
+  },
+  "shelf": {
+    "family": {
+      "title": "Family notes",
+      "one": "Family note",
+      "who": "Everyone in the family can read and change these.",
+      "empty": "Nothing here yet. Notes everyone needs, like the Wi-Fi name or bin days, go here.",
+      "whoOne": "Everyone in the family can read and change this note."
+    },
+    "mine": {
+      "title": "My notes",
+      "one": "My note",
+      "who": "Only you can see these.",
+      "empty": "Nothing here yet. Notes only you can see go here.",
+      "whoOne": "Only you can see this note."
+    }
+  },
+  "changed": {
+    "today": "Changed today at {{time}}",
+    "day": "Changed on {{day}}",
+    "date": "Changed on {{date}}"
+  },
+  "new": {
+    "title": "Where should the note go?",
+    "cancel": "Cancel",
+    "failed": "The note was not made. Try again."
+  },
+  "note": {
+    "files": "Pictures and files",
+    "manage": "More for this note",
+    "remove": "Remove note"
+  },
+  "move": {
+    "to": {
+      "family": "Move to Family notes",
+      "mine": "Move to My notes"
+    },
+    "title": {
+      "family": "Move to Family notes?",
+      "mine": "Move to My notes?"
+    },
+    "body": {
+      "family": "Everyone in the family will be able to read and change “{{note}}”.",
+      "mine": "Only you will be able to see “{{note}}”. Nobody else in the family will."
+    },
+    "confirm": {
+      "family": "Share with the family",
+      "mine": "Keep it to myself"
+    },
+    "cancel": "Cancel",
+    "failed": "The note was not moved. Try again."
+  },
+  "remove": {
+    "title": "Remove “{{note}}”?",
+    "body": {
+      "family": "It goes for everyone in the family.",
+      "mine": "It will be gone from your notes."
+    },
+    "confirm": "Remove",
+    "cancel": "Keep it",
+    "failed": "The note was not removed. Try again."
+  }
 }
