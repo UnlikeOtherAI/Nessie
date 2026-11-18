@@ -28,7 +28,12 @@ export const safeDocuments = (pages: readonly KnowledgePageSummary[]): Knowledge
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))
 
 /** What the roster says of one person, whichever source answered (`GET /api/people?team=`). */
-export type RosterPerson = { displayName?: string | null; orgRole?: string | null; teamRole?: string | null; userId?: string }
+export type RosterPerson = {
+  displayName?: string | null
+  orgRole?: string | null
+  teamRole?: string | null
+  userId?: string
+}
 
 export type SafePerson = { name: string; parent: boolean; userId: string }
 
