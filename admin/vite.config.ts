@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -12,6 +13,21 @@ import { resolveAdminPort, resolveApiPort } from '../scripts/dev-ports.mjs'
 
 const apiPort = String(resolveApiPort())
 const adminPort = resolveAdminPort()
+
+// The isolated fixtures read @nessie/schemas from source. Each entry of its
+// export map becomes an alias to that entry's source file, longest first, so
+// a subpath import (`@nessie/schemas/team-interface`) reaches its own file
+// rather than being rewritten under the bare name's `src/index.ts`. Vite takes
+// the first alias that matches. Read only when a fixture asks, so no other
+// build depends on it.
+const schemasSourceAliases = () => {
+  const root = resolve(__dirname, '../packages/schemas')
+  const exportsMap = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).exports as
+    Record<string, { types: string }>
+  return Object.entries(exportsMap)
+    .map(([subpath, target]) => ({ find: `@nessie/schemas${subpath.slice(1)}`, replacement: resolve(root, target.types) }))
+    .sort((left, right) => right.find.length - left.find.length)
+}
 
 const apiProxy = {
   '/api': {
@@ -356,13 +372,14 @@ export default defineConfig(({ command, mode }) => {
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
-      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
-      '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
-      '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
-      '@nessie/executor-protocol': resolve(__dirname, '../executor/packages/protocol/src'),
-      '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
-      '@nessie/screen-bar': resolve(__dirname, '../packages/screen-bar/src/index.ts'),
-    } } : {}),
+      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
+      ...schemasSourceAliases(),
+      { find: '@nessie/client-core', replacement: resolve(__dirname, '../packages/client-core/src/index.ts') },
+      { find: '@nessie/executor-protocol', replacement: resolve(__dirname, '../executor/packages/protocol/src') },
+      { find: '@unlikeotherai/billing-statement-protocol',
+        replacement: resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts') },
+      { find: '@nessie/screen-bar', replacement: resolve(__dirname, '../packages/screen-bar/src/index.ts') },
+    ] } : {}),
     dedupe: ['react', 'react-dom'],
   },
   server: {
