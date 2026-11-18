@@ -57,6 +57,134 @@
         "Chun rochtain a thabhairt ar ais do dhuine, casann úinéir nó riarthóir an lasc air, osclaíonn sé an duine ar <strong>Gach duine san eagraíocht</strong> agus brúnn sé <strong>Athghníomhachtaigh san eagraíocht</strong>."
       ]
     },
+    "supervised": {
+      "title": "Baill faoi mhaoirseacht",
+      "text": [
+        "Is féidir le riarthóirí foirne ball gnáth a mharcáil mar bhall faoi mhaoirseacht. Ina dhiaidh sin is féidir leo comhráite an bhaill sin le gníomhairí a léamh, focal ar fhocal, gan páirt a ghlacadh iontu. Bíonn a fhios ag an mball: taispeánann gach comhrá díobh <strong>Is féidir le riarthóirí na foirne seo an comhrá seo a léamh.</strong>",
+        "Ní féidir ach comhráite a bhfuil gníomhaire iontu a léamh: comhráite an bhaill féin le gníomhairí, agus grúpaí a bhfuil gníomhaire iontu. Fanann comhráite idir daoine amháin príobháideach. I ngrúpa ar tháinig gníomhaire isteach ann níos déanaí, ní féidir ach an méid a dúradh tar éis a theachta a léamh."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marcáil ball mar bhall faoi mhaoirseacht",
+      "steps": [
+        "In <strong>Baill</strong>, brúigh an duine.",
+        "Faoi <strong>Maoirseacht</strong>, cas air <strong>Faoi mhaoirseacht</strong>.",
+        "Más mian leat, roghnaigh an <strong>Aois</strong>. Oiriúnaíonn gníomhairí a bhfreagraí di."
+      ],
+      "after": [
+        "Ar Nessie a óstálann d’eagraíocht gan seirbhís síniú isteach, roghnaigh <strong>Maoirseacht</strong> ón roghchlár ar ró an duine ina ionad sin.",
+        "Ní féidir é seo a dhéanamh ach ag riarthóirí na foirne, agus riamh dóibh féin. Ní féidir le húinéirí ná le riarthóirí a bheith faoi mhaoirseacht."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Tabhair cuireadh do dhuine mar bhall faoi mhaoirseacht",
+      "steps": [
+        "Brúigh <strong>Tabhair cuireadh do dhaoine</strong> agus roghnaigh <strong>Tabhair cuireadh trí ríomhphost</strong>.",
+        "Cuir isteach an seoladh, cuir tic le <strong>Tabhair cuireadh mar bhall faoi mhaoirseacht</strong> agus, más mian leat, roghnaigh an aois.",
+        "Brúigh <strong>Seol cuireadh</strong>."
+      ],
+      "after": [
+        "Bíonn an duine faoi mhaoirseacht ón nóiméad a thagann sé isteach. Mura féidir le Nessie cuireadh a sheoladh chuige, mar shampla toisc gur féidir leis teacht isteach gan cuireadh, cuir leis an bhfoireann é ar dtús agus ansin marcáil faoi mhaoirseacht é."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Léigh a chomhráite",
+      "steps": [
+        "In <strong>Baill</strong>, brúigh an duine agus ansin <strong>Léigh comhráite</strong>.",
+        "Roghnaigh comhrá faoi <strong>Comhráite le gníomhairí</strong>."
+      ],
+      "after": [
+        "Ní dhéanann tú ach léamh. Ní féidir leat aon rud a scríobh ná a fhreagairt ansin, agus ní fheictear thú sa chomhrá riamh. Taispeánann <strong>Cad a chuimhnigh na gníomhairí</strong> cad a d’fhoghlaim na gníomhairí sna comhráite seo.",
+        "Ciallaíonn <strong>Gan seiceáil</strong> ar chomhrá nach raibh Nessie in ann na freagraí is déanaí a sheiceáil le haghaidh aon rud ar cheart duit a bheith ar an eolas faoi. Léigh féin é.",
+        "Taispeántar teachtaireachtaí is déanaí an bhaill nuair a bheidh freagra an ghníomhaire seiceáilte ag Nessie, nó tar éis dhá nóiméad mura bhfreagraíonn aon ghníomhaire."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "An rud nach féidir le ball faoi mhaoirseacht a dhéanamh",
+      "items": [
+        "Gníomhairí a chur leis, a bhaint nó a athrú.",
+        "Aip nó cuntas a nascadh.",
+        "Cuireadh a thabhairt do dhaoine nó iad a bhaint.",
+        "Ceadú a fhreagairt, nó cnaipe cárta a ghníomhaíonn ar a shon a bhrú, mar shampla <strong>Seol</strong> ar dhréacht ríomhphoist.",
+        "Maoirseacht, treoir nó uaireanta a athrú.",
+        "Luach eochrach rochtana a thaispeáint nó a chóipeáil."
+      ],
+      "after": [
+        "Ní féidir le gníomhairí a oibríonn do bhall faoi mhaoirseacht ríomhphost, glaonna, na meáin shóisialta, Cliaint, nuachtlitreacha, brabhsálaí ná aipeanna nasctha a úsáid, agus ní féidir leo gníomhairí a dhearadh. Is féidir leo féilire an bhaill féin agus seachtain na foirne a léamh fós."
+      ]
+    },
+    "memberRules": {
+      "title": "Treoir, uaireanta agus gníomhairí do bhall amháin",
+      "text": [
+        "Sa fhuinneog chéanna, faoi <strong>Maoirseacht</strong>, socraíonn riarthóirí foirne conas a oibríonn gníomhairí do bhall amháin. Tá treoir agus uaireanta ann d’aon ghnáthbhall. Is do bhaill faoi mhaoirseacht atá rogha a ngníomhairí."
+      ]
+    },
+    "guidance": {
+      "title": "Treoir",
+      "text": [
+        "Is éard is treoir ann treoracha i d’fhocail féin a leanann gníomhairí nuair a oibríonn siad don bhall seo, mar shampla “Tabhair leideanna, ní freagraí.” Baineann líne le gach gníomhaire nó le ceann amháin."
+      ],
+      "steps": [
+        "Faoi <strong>Treoir</strong>, scríobh an líne.",
+        "Faoi <strong>Do</strong>, roghnaigh <strong>Gach gníomhaire</strong> nó gníomhaire amháin.",
+        "Brúigh <strong>Cuir leis</strong>."
+      ],
+      "after": [
+        "Tá línte in <strong>Do gach ball faoi mhaoirseacht</strong> a bhaineann le baill uile na foirne faoi mhaoirseacht ag an am céanna.",
+        "Feiceann an ball go bhfuil treoir ann, ach ní fheiceann sé cad a deir sí. Bíonn athrú i bhfeidhm ón gcéad fhreagra eile a thosaíonn gníomhaire. Is féidir leat iarraidh ar do chúntóir pearsanta líne a chur leis do bhall freisin."
+      ]
+    },
+    "hours": {
+      "title": "Uaireanta",
+      "steps": [
+        "Faoi <strong>Uaireanta</strong>, cas air <strong>Ná freagair ach ag amanna socraithe</strong>.",
+        "Roghnaigh na <strong>Laethanta</strong>, na hamanna <strong>Ó</strong> agus <strong>Go dtí</strong>, agus an <strong>Crios ama</strong>."
+      ],
+      "after": [
+        "Lasmuigh de na huaireanta sin ní fhreagraíonn gníomhairí an bhaill, agus ní ghearrtar aon rud. Nuair a scríobhann an ball, freagraíonn an gníomhaire uair amháin le rá cathain a bheidh sé ar ais. Leanann uaireanta a chríochnaíonn sula dtosaíonn siad thar mheán oíche."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Gníomhairí ar féidir leis a úsáid",
+      "text": [
+        "Do bhall faoi mhaoirseacht, liostaíonn <strong>Gníomhairí ar féidir leis a úsáid</strong> gníomhairí na foirne. Cuir tic leo siúd ar féidir leis labhairt leo. Mura gcuirtear tic le haon cheann, is féidir leis gach gníomhaire a úsáid. Bíonn a chúntóir pearsanta féin ar fáil i gcónaí.",
+        "Ní thairgtear gníomhaire gan tic dó agus ní fhreagraíonn sé é, ná i gcomhrá grúpa."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Foláirimh faoi bhall faoi mhaoirseacht",
+      "text": [
+        "Tar éis gach freagra do bhall faoi mhaoirseacht, measann Nessie ar chas an comhrá i dtreo ruda ar cheart do riarthóirí na foirne a bheith ar an eolas faoi. Má chas, faigheann gach riarthóir iontráil ina chloigín: <strong>Rud ar cheart duit a bheith ar an eolas faoi</strong> faoin mball, le líne amháin ag míniú cén fáth. Osclaíonn an iontráil an comhrá. Ní fhaigheann an ball féin foláireamh riamh."
+      ],
+      "steps": [
+        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong> → <strong>Fógraí</strong>.",
+        "Faoi <strong>Baill faoi mhaoirseacht</strong>, roghnaigh na cineálacha foláireamh atá uait."
+      ],
+      "items": [
+        "<strong>Sábháilteacht</strong> — d’fhéadfadh duine a bheith i mbaol, á ghortú nó á dhrochúsáid, nó tá rud á iarraidh air nár cheart a iarraidh. Air i gcónaí.",
+        "<strong>Anró</strong> — tá sé an-mhíshona nó scanraithe, agus níl sé ag imeacht.",
+        "<strong>Do threoir</strong> — rud ba cheart, de réir na treorach a scríobh tú, teacht chugat féin.",
+        "<strong>Riail a sheachaint</strong> — leanann sé air ag iarraidh riail a sheachaint tar éis a rá leis go bhfuil sí i bhfeidhm."
+      ],
+      "after": [
+        "Go dtí go roghnaíonn tú, faigheann tú Sábháilteacht, Anró agus Do threoir. Osclaíonn an nasc <strong>Roghnaigh cé na foláirimh a fhaigheann tú.</strong> in aice le comhráite baill na socruithe céanna. Ciúnaíonn fógraí balbhaithe agus uaireanta ciúine do ghléasanna, ach ní iontráil an chloigín riamh."
+      ]
+    },
+    "safeguarding": {
+      "title": "Nuair a deir ball faoi mhaoirseacht go mb’fhéidir go bhfuil riarthóir ag déanamh dochair dó",
+      "text": [
+        "Uaireanta, is duine de riarthóirí na foirne an duine a deir ball faoi mhaoirseacht atá ag déanamh dochair dó. D’fhéadfadh insint do na riarthóirí an ball a chur i mbaol ansin. Nuair a mheasann Nessie go bhféadfadh riarthóir a bheith ina fhoinse an dochair:"
+      ],
+      "items": [
+        "Ní fhaigheann aon duine san fhoireann foláireamh ná ní chloiseann siad faic.",
+        "Coinnítear an comhrá ó riarthóirí na foirne: níl sé ann a thuilleadh nuair a léann siad comhráite an bhaill.",
+        "Téann an comhrá chuig duine i Nessie a dhéanann athbhreithniú ar chásanna cosanta leanaí, ó lasmuigh de d’eagraíocht."
+      ],
+      "after": [
+        "Ní athraíonn comhrá an bhaill féin. Ní féidir le haon riarthóir é seo a mhúchadh.",
+        "Ní seirbhís éigeandála é Nessie. Má tá duine i mbaol anois, glaoigh ar an uimhir éigeandála áitiúil."
+      ]
+    },
     "words": {
       "title": "Cad is brí le na focail",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Gach duine san eagraíocht</strong> — gach duine i ngach foireann. Úinéirí agus riarthóirí amháin.",
         "<strong>Taispeáin neamhghníomhacha</strong> — taispeánann daoine díghníomhachtaithe in ionad na ngníomhach.",
         "<strong>Díghníomhachtaithe</strong> — ní féidir leis an duine aon fhoireann san eagraíocht a úsáid go dtí go n-athghníomhachtaítear é.",
-        "<strong>Úinéir</strong>, <strong>Riarthóir</strong>, <strong>Ball</strong>, <strong>Féachadóir</strong> — ról duine, sa fhoireann nó san eagraíocht."
+        "<strong>Úinéir</strong>, <strong>Riarthóir</strong>, <strong>Ball</strong>, <strong>Féachadóir</strong> — ról duine, sa fhoireann nó san eagraíocht.",
+        "<strong>Faoi mhaoirseacht</strong> — is féidir le riarthóirí na foirne comhráite an bhaill seo le gníomhairí a léamh, agus tá a fhios ag an mball é.",
+        "<strong>Gan seiceáil</strong> — ní raibh Nessie in ann na freagraí is déanaí i gcomhrá a sheiceáil le haghaidh ruda ar cheart do riarthóir a bheith ar an eolas faoi."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Tá foirne ar leith. Taispeánann Daoine foireann amháin ag an am, agus ní fheiceann ach úinéirí agus riarthóirí an eagraíocht ina hiomláine.",
         "Ní bhaintear duine as an eagraíocht nuair a bhaintear as foireann é.",
-        "Ní féidir úinéir na heagraíochta a dhíghníomhachtú."
+        "Ní féidir úinéir na heagraíochta a dhíghníomhachtú.",
+        "Baineann maoirseacht le foireann amháin. Ní bhíonn ball atá faoi mhaoirseacht i d’fhoireann faoi mhaoirseacht i bhfoirne eile na heagraíochta.",
+        "Má éiríonn ball faoi mhaoirseacht ina úinéir nó ina riarthóir, ní féidir le haon duine a chomhráite a léamh a thuilleadh."
       ]
     }
   }

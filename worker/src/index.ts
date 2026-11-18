@@ -43,6 +43,7 @@ import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-i
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
 import { registerWorkerExecutorAlertSubscriptions } from './worker-subscriptions-executor-alerts.js'
+import { registerWorkerSupervisionSubscriptions } from './worker-subscriptions-supervision.js'
 import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
 import { registerWorkerAgentPortraitSubscriptions } from './worker-subscriptions-agent-portraits.js'
@@ -328,6 +329,11 @@ export const startWorker = async (
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
   registerWorkerExecutorAlertSubscriptions({
+    abortSignal: abortController.signal, config, encryptionKeyRing, humanAuthorityAdmission, personDisplays,
+    prisma, subscribe,
+  })
+  // Tell a supervisor: an admin's bell rows and their rings (docs/standards/safeguarding-review.md).
+  registerWorkerSupervisionSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, humanAuthorityAdmission, personDisplays,
     prisma, subscribe,
   })

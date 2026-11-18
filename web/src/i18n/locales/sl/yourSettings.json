@@ -1,0 +1,115 @@
+{
+  "intro": "Vaše nastavitve vsebujejo, kar je samo vaše: kako ste prikazani, kaj vaša ekipa vidi iz vašega koledarja, povezane račune in shranjene ključe. Nihče drug jih ne more spremeniti namesto vas.",
+  "sections": {
+    "where": {
+      "title": "Kje to najdete",
+      "text": [
+        "Odprite meni računa → <strong>Vaše nastavitve</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — kako ste prikazani.",
+        "<strong>Povezani računi</strong> → <strong>E-pošta</strong> — vaši poštni in koledarski računi ter to, kaj vaša ekipa vidi iz vašega koledarja.",
+        "<strong>Obvestila</strong> — kaj pride v vaš zvon in na vaše naprave.",
+        "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> — ključi in prijave, shranjeni za integracije."
+      ]
+    },
+    "appear": {
+      "title": "Kako ste prikazani",
+      "text": [
+        "V razdelku <strong>Profil</strong> → <strong>Kako ste prikazani</strong> izberite dve stvari za to organizacijo:"
+      ],
+      "items": [
+        "<strong>Vaša barva</strong> — predstavlja vas povsod, kjer je ekipa prikazana drug ob drugem, na primer v koledarju ekipe. Shrani se, ko pritisnete.",
+        "<strong>Kako vas nagovarjajo agenti</strong> — ime ali nagovor, na primer Tom ali gospa Carter, v eni vrstici z največ 60 znaki. Pritisnite <strong>Shrani</strong>. Uporablja ga vsak agent, ki dela za vas."
+      ]
+    },
+    "calendar": {
+      "title": "Kaj vaša ekipa vidi iz vašega koledarja",
+      "text": [
+        "V razdelku <strong>Povezani računi</strong> → <strong>E-pošta</strong> nastavitev <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong> določa, koliko vašega povezanega koledarja vidijo sodelavci. Shrani se, ko pritisnete, in velja za vse ekipe organizacije."
+      ],
+      "items": [
+        "<strong>Vse</strong> — naslov, čas in kraj vsakega dogodka. Dogodki, ki ste jih označili kot zasebne, so prikazani le kot zaseden čas.",
+        "<strong>Samo zasedenost</strong> — kdaj ste zasedeni, in nič o tem, kaj je. Tako začne vsak.",
+        "<strong>Nič</strong> — nič iz vašega koledarja."
+      ],
+      "after": [
+        "Svoj koledar vedno vidite v celoti. Nihče drug tega ne more razširiti namesto vas, tudi lastnik ali skrbnik ne."
+      ]
+    },
+    "microsoft": {
+      "title": "Poveži koledar Microsoft",
+      "text": [
+        "Vaš koledar je lahko Googlov ali Microsoftov. Koledar Google povežete v razdelku <strong>Koledar in Meet</strong>. Za Microsoft:"
+      ],
+      "steps": [
+        "V razdelku <strong>E-pošta</strong> pritisnite <strong>Poveži poštni predal</strong>, izberite <strong>Microsoft</strong> in se prijavite. Račun se poveže za e-pošto.",
+        "V razdelku <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong> ob računu pritisnite <strong>Dovoli koledar</strong> in potrdite pri Microsoftu.",
+        "Če naj agenti vnose tudi spreminjajo, pritisnite <strong>Dovoli spremembe</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Kaj bere agent z dostopom do koledarja",
+      "text": [
+        "Agent, ki sme brati koledarje, bere vaš koledar in teden ekipe. Nikoli ne vidi več, kot bi videla oseba, za katero dela."
+      ],
+      "items": [
+        "Koledarje sodelavcev vidi le tako, kot je vsak od njih izbral v razdelku <strong>Kaj vaša ekipa vidi iz vašega koledarja</strong>.",
+        "Ko odgovarja v skupnem pogovoru, prebrano iz koledarja doseže le tiste, ki bi to lahko videli sami.",
+        "Vnose spreminja le v koledarju osebe, ki prosi, in le, če sme spreminjati vnose v koledarju.",
+        "Vaš osebni pomočnik lahko bere koledarje. Za vsakega drugega agenta to vklopi lastnik ali skrbnik organizacije."
+      ]
+    },
+    "health": {
+      "title": "Ko povezan račun preneha delovati",
+      "text": [
+        "Ko vaš račun Google ali Microsoft ali poštni predal, povezan z geslom, preneha delovati, dobite en vnos v zvonu. Nihče drug tega ne izve. Vnos pove, kaj storiti:"
+      ],
+      "items": [
+        "<strong>Znova se prijavi</strong> — ponudnik je zavrnil shranjeno prijavo ali pa je poštni predal zavrnil geslo. Znova povežite račun; pri poštnem predalu z njegovim trenutnim geslom.",
+        "<strong>Znova dovoli koledar</strong> — račun se še vedno prijavi, a ponudnik Nessie ne dovoli več brati njegovega koledarja. Ob njem pritisnite <strong>Dovoli koledar</strong>."
+      ],
+      "after": [
+        "Vnos odpre <strong>Povezani računi</strong> → <strong>E-pošta</strong>, kjer to popravite. Izgine, ko račun spet deluje. Počasen ali za kratek čas nedosegljiv ponudnik ni napaka in ničesar ne pošlje."
+      ]
+    },
+    "keys": {
+      "title": "Dostopni ključi",
+      "text": [
+        "<strong>Varnost</strong> → <strong>Dostopni ključi</strong> prikazuje ključe in prijave, shranjene za integracije: vaše in tiste, ki pripadajo organizaciji, ekipi, v kateri delate, in njenim projektom. Njihove vrednosti ostanejo v trezorju."
+      ]
+    },
+    "showKey": {
+      "title": "Prikaži ali kopiraj ključ",
+      "text": [
+        "Prikažete ali kopirate lahko vrednost ključa, ki ga smete spreminjati: svoje ključe, vse ključe na strani, če ste lastnik ali skrbnik organizacije, in ključe projekta, če je projekt zaščiten (odprejo ga lahko le njegovi člani) in ste vi eden od njih."
+      ],
+      "steps": [
+        "V vrstici ključa pritisnite <strong>Prikaži</strong> ali <strong>Kopiraj</strong>.",
+        "Ko se odpre <strong>Znova se prijavi</strong>, dokažite, da ste to vi. Z računom Nessie vnesite kodo, ki vam jo Nessie pošlje po e-pošti, in, če jo uporabljate, kodo iz aplikacije za preverjanje pristnosti. V Nessie, ki jo vaša organizacija gosti brez storitve za prijavo, vnesite svoje geslo.",
+        "Vrednost se prikaže. Po 30 sekundah ali takoj, ko zapustite okno, se znova skrije."
+      ],
+      "after": [
+        "Po ponovni prijavi lahko v tem brskalniku pet minut prikazujete vrednosti brez ponovnega vprašanja. Kopiraj odložišča pozneje ne počisti. V desetih minutah lahko prikažete 30 vrednosti. Vsak Prikaži in Kopiraj se zapiše v revizijski dnevnik. Član pod nadzorom vrednosti ne vidi."
+      ]
+    },
+    "editKey": {
+      "title": "Uredi ključ",
+      "steps": [
+        "Pri ključu, ki ga smete spreminjati, pritisnite <strong>Uredi</strong>.",
+        "Spremenite njegovo ime, <strong>Opis</strong>, <strong>Uporabniško ime</strong>, <strong>Spletni naslov</strong> ali <strong>Opombo</strong>. Vrednost zamenjate tako, da jo vpišete v polje <strong>Nova vrednost</strong>; prazno polje pusti vrednost nespremenjeno.",
+        "Pritisnite <strong>Shrani spremembe</strong>."
+      ],
+      "after": [
+        "Integracije poiščejo ključ po njegovem imenu. Preimenovanje ključa to ime spremeni, zato posodobite vse, kar uporablja staro."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Vaša barva, kako vas nagovarjajo agenti in kaj vaša ekipa vidi iz vašega koledarja, veljajo v eni organizaciji. V drugi organizaciji izbirate znova.",
+        "Račun Google ali Microsoft pripada ekipi, v kateri ste ga povezali."
+      ]
+    }
+  }
+}

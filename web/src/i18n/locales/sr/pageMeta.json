@@ -241,6 +241,11 @@
       "navLabel": "Ljudi",
       "title": "Ljudi u vašem timu",
       "summary": "Pogledajte ko je u vašem timu, pozovite nekoga novog i upravljajte svim osobama u organizaciji."
+    },
+    "yourSettings": {
+      "navLabel": "Vaša podešavanja",
+      "title": "Vaša podešavanja",
+      "summary": "Izaberite kako izgledate i šta vaš tim vidi iz vašeg kalendara te se brinite o povezanim nalozima i pristupnim ključevima."
     }
   }
 }

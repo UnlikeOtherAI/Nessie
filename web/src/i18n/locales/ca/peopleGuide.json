@@ -57,6 +57,134 @@
         "Per tornar l’accés a algú, un propietari o administrador activa l’interruptor, obre la persona a <strong>Tothom a l’organització</strong> i prem <strong>Reactiva a l’organització</strong>."
       ]
     },
+    "supervised": {
+      "title": "Membres supervisats",
+      "text": [
+        "Els administradors d’un equip poden marcar un membre normal com a supervisat. A partir d’aleshores poden llegir les converses d’aquest membre amb agents, paraula per paraula, sense participar-hi. El membre ho sap: cadascuna d’aquestes converses mostra <strong>Els administradors d’aquest equip poden llegir aquesta conversa.</strong>",
+        "Només es poden llegir les converses on hi ha un agent: les converses del mateix membre amb agents i els grups on hi ha un agent. Les converses només entre persones continuen sent privades. En un grup al qual un agent es va unir més tard, només es pot llegir el que s’ha dit després que arribés."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marcar un membre com a supervisat",
+      "steps": [
+        "A <strong>Membres</strong>, prem la persona.",
+        "A <strong>Supervisió</strong>, activa <strong>Supervisat</strong>.",
+        "Si vols, tria’n l’<strong>Edat</strong>. Els agents la fan servir per ajustar les respostes."
+      ],
+      "after": [
+        "En un Nessie que la teva organització allotja sense servei d’inici de sessió, tria en canvi <strong>Supervisió</strong> al menú de la fila de la persona.",
+        "Només ho poden fer els administradors de l’equip, i mai per a ells mateixos. Els propietaris i els administradors no poden estar supervisats."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Convidar algú com a membre supervisat",
+      "steps": [
+        "Prem <strong>Convida persones</strong> i tria <strong>Convida per correu electrònic</strong>.",
+        "Escriu l’adreça, marca <strong>Convida com a membre supervisat</strong> i, si vols, tria’n l’edat.",
+        "Prem <strong>Envia la invitació</strong>."
+      ],
+      "after": [
+        "Està supervisat des del moment que s’uneix. Si Nessie no li pot enviar una invitació, per exemple perquè ja s’hi pot unir sense, afegeix-lo primer i després marca’l com a supervisat."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Llegir les seves converses",
+      "steps": [
+        "A <strong>Membres</strong>, prem la persona i després <strong>Llegeix les converses</strong>.",
+        "Tria una conversa a <strong>Converses amb agents</strong>."
+      ],
+      "after": [
+        "Només llegeixes. No hi pots escriure ni respondre res, i mai no apareixes a la conversa. <strong>El que han recordat els agents</strong> mostra el que els agents han après en aquestes converses.",
+        "<strong>Sense revisar</strong> en una conversa vol dir que Nessie no n’ha pogut revisar les últimes respostes per si hi havia res que hauries de saber. Llegeix-la tu.",
+        "Els missatges més recents del membre apareixen quan Nessie ha revisat la resposta de l’agent, o al cap de dos minuts si cap agent no respon."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "El que un membre supervisat no pot fer",
+      "items": [
+        "Afegir, treure o canviar agents.",
+        "Connectar una aplicació o un compte.",
+        "Convidar o treure persones.",
+        "Respondre una aprovació o prémer un botó de targeta que actuï en nom seu, com ara <strong>Envia</strong> en un esborrany de correu.",
+        "Canviar la supervisió, les indicacions o l’horari.",
+        "Mostrar o copiar el valor d’una clau d’accés."
+      ],
+      "after": [
+        "Els agents que treballen per a un membre supervisat no poden fer servir el correu, les trucades, les xarxes socials, Clients, els butlletins, un navegador ni les aplicacions connectades, i no poden dissenyar agents. Sí que poden llegir el calendari del membre i la setmana de l’equip."
+      ]
+    },
+    "memberRules": {
+      "title": "Indicacions, horari i agents per a un membre",
+      "text": [
+        "A la mateixa finestra, sota <strong>Supervisió</strong>, els administradors d’un equip decideixen com treballen els agents per a un membre. Les indicacions i l’horari són per a qualsevol membre normal. Triar-ne els agents és per a membres supervisats."
+      ]
+    },
+    "guidance": {
+      "title": "Indicacions",
+      "text": [
+        "Les indicacions són instruccions amb les teves paraules que els agents segueixen quan treballen per a aquest membre, com ara «Dona pistes, no respostes.» Cada línia val per a tots els agents o per a un."
+      ],
+      "steps": [
+        "A <strong>Indicacions</strong>, escriu la línia.",
+        "A <strong>Per a</strong>, tria <strong>Tots els agents</strong> o un agent.",
+        "Prem <strong>Afegeix</strong>."
+      ],
+      "after": [
+        "<strong>Per a tots els membres supervisats</strong> recull línies que s’apliquen alhora a tots els membres supervisats de l’equip.",
+        "El membre veu que hi ha indicacions, però no què diuen. Un canvi s’aplica a partir de la propera resposta que comenci un agent. També pots demanar al teu assistent personal que afegeixi una línia per a un membre."
+      ]
+    },
+    "hours": {
+      "title": "Horari",
+      "steps": [
+        "A <strong>Horari</strong>, activa <strong>Respon només en hores fixes</strong>.",
+        "Tria els <strong>Dies</strong>, les hores <strong>Des de</strong> i <strong>Fins a</strong>, i el <strong>Fus horari</strong>."
+      ],
+      "after": [
+        "Fora d’aquest horari els agents del membre no responen i no es cobra res. Quan el membre escriu, l’agent respon un cop per dir quan torna. Un horari que acaba abans de començar passa de la mitjanit."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents que pot fer servir",
+      "text": [
+        "Per a un membre supervisat, <strong>Agents que pot fer servir</strong> mostra els agents de l’equip. Marca aquells amb qui pot parlar. Si no en marques cap, els pot fer servir tots. El seu assistent personal sempre està disponible.",
+        "Un agent sense marcar no se li ofereix ni li respon, tampoc en una conversa de grup."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Avisos sobre un membre supervisat",
+      "text": [
+        "Després de cada resposta a un membre supervisat, Nessie valora si la conversa ha anat cap a alguna cosa que els administradors de l’equip haurien de saber. Si és així, cada administrador rep una entrada a la campana: <strong>Una cosa que cal saber</strong> sobre el membre, amb una línia que n’explica el motiu. L’entrada obre la conversa. El membre no rep mai l’avís."
+      ],
+      "steps": [
+        "Obre el menú del compte → <strong>La teva configuració</strong> → <strong>Notificacions</strong>.",
+        "A <strong>Membres supervisats</strong>, tria quins tipus d’avís vols."
+      ],
+      "items": [
+        "<strong>Seguretat</strong> — algú pot estar en perill, patir danys o maltractaments, o se li demana el que no se li hauria de demanar. Sempre activat.",
+        "<strong>Angoixa</strong> — està molt trist o espantat, i no se li passa.",
+        "<strong>Les teves indicacions</strong> — alguna cosa que, segons les indicacions que vas escriure, t’ha d’arribar a tu.",
+        "<strong>Saltar-se una norma</strong> — insisteix a saltar-se una norma després que se li ha dit que continua vigent."
+      ],
+      "after": [
+        "Fins que triïs, reps Seguretat, Angoixa i Les teves indicacions. L’enllaç <strong>Tria quins avisos reps.</strong>, al costat de les converses d’un membre, obre la mateixa configuració. Les notificacions silenciades i les hores de silenci silencien els teus dispositius, mai l’entrada de la campana."
+      ]
+    },
+    "safeguarding": {
+      "title": "Quan un membre supervisat diu que un administrador potser li fa mal",
+      "text": [
+        "De vegades, la persona que segons un membre supervisat li fa mal és un dels administradors de l’equip. Avisar els administradors podria aleshores posar el membre en perill. Quan Nessie considera que un administrador pot ser l’origen del dany:"
+      ],
+      "items": [
+        "Ningú de l’equip rep cap avís ni se n’assabenta.",
+        "La conversa s’amaga als administradors de l’equip: ja no hi és quan llegeixen les converses del membre.",
+        "La conversa passa a una persona de Nessie que revisa casos de protecció de menors, aliena a la teva organització."
+      ],
+      "after": [
+        "La conversa del mateix membre no canvia. Cap administrador no ho pot desactivar.",
+        "Nessie no és un servei d’emergències. Si algú està en perill ara mateix, truca al número d’emergències local."
+      ]
+    },
     "words": {
       "title": "Què volen dir les paraules",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Tothom a l’organització</strong> — totes les persones de tots els equips. Només propietaris i administradors.",
         "<strong>Mostra els inactius</strong> — mostra les persones desactivades en lloc de les actives.",
         "<strong>Desactivat</strong> — la persona no pot fer servir cap equip de l’organització fins que es reactivi.",
-        "<strong>Propietari</strong>, <strong>Administrador</strong>, <strong>Membre</strong>, <strong>Visualitzador</strong> — el rol d’una persona, a l’equip o a l’organització."
+        "<strong>Propietari</strong>, <strong>Administrador</strong>, <strong>Membre</strong>, <strong>Visualitzador</strong> — el rol d’una persona, a l’equip o a l’organització.",
+        "<strong>Supervisat</strong> — els administradors de l’equip poden llegir les converses d’aquest membre amb agents, i el membre ho sap.",
+        "<strong>Sense revisar</strong> — Nessie no ha pogut revisar les últimes respostes d’una conversa per si hi havia res que un administrador hauria de saber."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Els equips són independents. Persones mostra un equip cada vegada, i només els propietaris i administradors veuen tota l’organització.",
         "Treure algú d’un equip no el treu de l’organització.",
-        "El propietari de l’organització no es pot desactivar."
+        "El propietari de l’organització no es pot desactivar.",
+        "La supervisió pertany a un equip. Un membre supervisat al teu equip no està supervisat als altres equips de l’organització.",
+        "Si un membre supervisat passa a ser propietari o administrador, ningú no pot llegir-ne ja les converses."
       ]
     }
   }

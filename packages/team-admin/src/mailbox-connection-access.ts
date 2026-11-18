@@ -7,6 +7,7 @@ import {
 } from './mailbox-connection-endpoints.js'
 import { mailboxConnectionFailureMessage } from './mailbox-connections.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
+import { markMailboxNeedsReauthorizationWithHealth } from './connection-health.js'
 
 /**
  * Which connected mailbox a run may touch, and as whom.
@@ -179,13 +180,10 @@ export const markMailboxNeedsReauthorization = async (
   connectionId: string,
   capturedOwner?: { ownerUserId: string | null; ownershipRevision: number },
 ): Promise<void> => {
-  await prisma.mailboxConnection.updateMany({
-    data: {
-      status: 'needs_reauthorization',
-      statusReason: mailboxConnectionFailureMessage('credential_rejected'),
-    },
-    where: { id: connectionId, status: 'active', ...(capturedOwner ? {
-      ownerUserId: capturedOwner.ownerUserId, ownershipRevision: capturedOwner.ownershipRevision,
-    } : {}) },
+  // The one transition that also tells a personal mailbox's owner, once.
+  await markMailboxNeedsReauthorizationWithHealth(prisma, {
+    connectionId,
+    statusReason: mailboxConnectionFailureMessage('credential_rejected'),
+    ...(capturedOwner ? { capturedOwner } : {}),
   })
 }

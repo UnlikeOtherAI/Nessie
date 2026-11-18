@@ -57,6 +57,134 @@
         "Damit eine Person ihren Zugang zurückbekommt, schaltet ein Eigentümer oder Administrator den Schalter ein, öffnet die Person unter <strong>Alle in der Organisation</strong> und drückt <strong>In der Organisation reaktivieren</strong>."
       ]
     },
+    "supervised": {
+      "title": "Mitglieder unter Aufsicht",
+      "text": [
+        "Die Admins eines Teams können ein normales Mitglied unter Aufsicht stellen. Danach können sie seine Unterhaltungen mit Agenten Wort für Wort lesen, ohne daran teilzunehmen. Das Mitglied erfährt es: Jede dieser Unterhaltungen zeigt <strong>Die Admins dieses Teams können diese Unterhaltung lesen.</strong>",
+        "Lesbar sind nur Unterhaltungen, in denen ein Agent ist: die eigenen Unterhaltungen des Mitglieds mit Agenten und Gruppen, in denen ein Agent ist. Unterhaltungen nur zwischen Menschen bleiben privat. In einer Gruppe, die erst später einen Agenten bekam, ist nur lesbar, was nach seinem Beitritt geschrieben wurde."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Ein Mitglied unter Aufsicht stellen",
+      "steps": [
+        "Klicken Sie unter <strong>Mitglieder</strong> auf die Person.",
+        "Schalten Sie unter <strong>Aufsicht</strong> <strong>Unter Aufsicht</strong> ein.",
+        "Wählen Sie bei Bedarf das <strong>Alter</strong>. Agenten richten ihre Antworten danach aus."
+      ],
+      "after": [
+        "Bei einem Nessie, das Ihre Organisation ohne Anmeldedienst selbst betreibt, wählen Sie stattdessen <strong>Aufsicht</strong> im Menü in der Zeile der Person.",
+        "Das können nur die Admins des Teams, und nie für sich selbst. Inhaber und Admins können nicht unter Aufsicht stehen."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Jemanden als Mitglied unter Aufsicht einladen",
+      "steps": [
+        "Klicken Sie auf <strong>Personen einladen</strong> und wählen Sie <strong>Per E-Mail einladen</strong>.",
+        "Geben Sie die Adresse ein, kreuzen Sie <strong>Als beaufsichtigtes Mitglied einladen</strong> an und wählen Sie bei Bedarf das Alter.",
+        "Klicken Sie auf <strong>Einladung senden</strong>."
+      ],
+      "after": [
+        "Die Person steht ab ihrem Beitritt unter Aufsicht. Kann Nessie ihr keine Einladung senden, etwa weil sie auch ohne Einladung beitreten kann, fügen Sie sie zuerst hinzu und stellen Sie sie danach unter Aufsicht."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Ihre Unterhaltungen lesen",
+      "steps": [
+        "Klicken Sie unter <strong>Mitglieder</strong> auf die Person und dann auf <strong>Unterhaltungen lesen</strong>.",
+        "Wählen Sie eine Unterhaltung unter <strong>Unterhaltungen mit Agenten</strong>."
+      ],
+      "after": [
+        "Sie lesen nur. Sie können dort nichts schreiben oder beantworten und erscheinen nie in der Unterhaltung. <strong>Was sich Agenten gemerkt haben</strong> zeigt, was Agenten in diesen Unterhaltungen erfahren haben.",
+        "<strong>Nicht geprüft</strong> an einer Unterhaltung heißt: Nessie konnte die letzten Antworten nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie sie selbst.",
+        "Die neuesten Nachrichten des Mitglieds erscheinen, sobald Nessie die Antwort des Agenten geprüft hat, oder nach zwei Minuten, wenn kein Agent antwortet."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Was ein Mitglied unter Aufsicht nicht kann",
+      "items": [
+        "Agenten hinzufügen, entfernen oder ändern.",
+        "Eine App oder ein Konto verbinden.",
+        "Personen einladen oder entfernen.",
+        "Eine Freigabe beantworten oder eine Kartenschaltfläche drücken, die in seinem Namen handelt, etwa <strong>Senden</strong> bei einem E-Mail-Entwurf.",
+        "Aufsicht, Vorgaben oder Zeiten ändern.",
+        "Den Wert eines Zugriffsschlüssels anzeigen oder kopieren."
+      ],
+      "after": [
+        "Agenten, die für ein Mitglied unter Aufsicht arbeiten, können weder E-Mail, Anrufe, soziale Medien, Clients, Newsletter, einen Browser noch verbundene Apps nutzen und keine Agenten entwerfen. Den eigenen Kalender des Mitglieds und die Woche des Teams können sie weiterhin lesen."
+      ]
+    },
+    "memberRules": {
+      "title": "Vorgaben, Zeiten und Agenten für ein Mitglied",
+      "text": [
+        "Im selben Fenster, unter <strong>Aufsicht</strong>, legen die Admins eines Teams fest, wie Agenten für ein Mitglied arbeiten. Vorgaben und Zeiten gibt es für jedes normale Mitglied. Die Auswahl der Agenten gibt es für Mitglieder unter Aufsicht."
+      ]
+    },
+    "guidance": {
+      "title": "Vorgaben",
+      "text": [
+        "Vorgaben sind Anweisungen in Ihren eigenen Worten, die Agenten befolgen, wenn sie für dieses Mitglied arbeiten, etwa „Gib Hinweise, keine Antworten.“ Eine Zeile gilt für alle Agenten oder für einen."
+      ],
+      "steps": [
+        "Schreiben Sie unter <strong>Vorgaben</strong> die Zeile.",
+        "Wählen Sie unter <strong>Für</strong> <strong>Alle Agenten</strong> oder einen Agenten.",
+        "Klicken Sie auf <strong>Hinzufügen</strong>."
+      ],
+      "after": [
+        "<strong>Für alle Mitglieder unter Aufsicht</strong> enthält Zeilen, die für alle Mitglieder des Teams unter Aufsicht zugleich gelten.",
+        "Das Mitglied sieht, dass es Vorgaben gibt, aber nicht, was darin steht. Eine Änderung gilt ab der nächsten Antwort, die ein Agent beginnt. Sie können auch Ihren persönlichen Assistenten bitten, eine Zeile für ein Mitglied hinzuzufügen."
+      ]
+    },
+    "hours": {
+      "title": "Zeiten",
+      "steps": [
+        "Schalten Sie unter <strong>Zeiten</strong> <strong>Nur zu festen Zeiten antworten</strong> ein.",
+        "Wählen Sie die <strong>Tage</strong>, die Uhrzeiten <strong>Von</strong> und <strong>Bis</strong> und die <strong>Zeitzone</strong>."
+      ],
+      "after": [
+        "Außerhalb dieser Zeiten antworten die Agenten des Mitglieds nicht, und es wird nichts berechnet. Schreibt das Mitglied, antwortet der Agent einmal und sagt, wann er wieder da ist. Zeiten, die vor ihrem Beginn enden, laufen über Mitternacht."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenten, die sie nutzen dürfen",
+      "text": [
+        "Bei einem Mitglied unter Aufsicht listet <strong>Agenten, die sie nutzen dürfen</strong> die Agenten des Teams auf. Kreuzen Sie an, mit welchen es sprechen darf. Ist keiner angekreuzt, darf es alle Agenten nutzen. Sein eigener persönlicher Assistent ist immer verfügbar.",
+        "Ein nicht angekreuzter Agent wird ihm nicht angeboten und antwortet ihm nicht, auch nicht in einer Gruppenunterhaltung."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Benachrichtigungen zu einem Mitglied unter Aufsicht",
+      "text": [
+        "Nach jeder Antwort an ein Mitglied unter Aufsicht beurteilt Nessie, ob die Unterhaltung sich etwas zugewandt hat, das die Admins des Teams wissen sollten. Wenn ja, bekommt jeder Admin einen Eintrag in seiner Glocke: <strong>Etwas, das Sie wissen sollten</strong> über das Mitglied, mit einer Zeile zur Begründung. Er öffnet die Unterhaltung. Das Mitglied selbst wird nie benachrichtigt."
+      ],
+      "steps": [
+        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong> → <strong>Benachrichtigungen</strong>.",
+        "Wählen Sie unter <strong>Beaufsichtigte Mitglieder</strong> die Arten von Benachrichtigungen, die Sie wollen."
+      ],
+      "items": [
+        "<strong>Sicherheit</strong> — jemand ist vielleicht in Gefahr, wird verletzt oder schlecht behandelt, oder wird um etwas gebeten, worum man ihn nicht bitten sollte. Immer an.",
+        "<strong>Kummer</strong> — die Person ist zutiefst unglücklich oder verängstigt, und es geht nicht vorbei.",
+        "<strong>Ihre Vorgaben</strong> — etwas, das laut Ihren Vorgaben zu Ihnen kommen soll.",
+        "<strong>Eine Regel umgehen</strong> — die Person versucht immer wieder, eine Regel zu umgehen, obwohl ihr gesagt wurde, dass sie gilt."
+      ],
+      "after": [
+        "Bis Sie wählen, bekommen Sie Sicherheit, Kummer und Ihre Vorgaben. Der Link <strong>Wählen Sie, welche Benachrichtigungen Sie erhalten.</strong> neben den Unterhaltungen eines Mitglieds öffnet dieselben Einstellungen. Stummgeschaltete Benachrichtigungen und Ruhezeiten machen Ihre Geräte still, nie den Eintrag in Ihrer Glocke."
+      ]
+    },
+    "safeguarding": {
+      "title": "Wenn ein Mitglied unter Aufsicht sagt, dass ihm vielleicht ein Admin schadet",
+      "text": [
+        "Manchmal ist die Person, von der ein Mitglied unter Aufsicht sagt, dass sie ihm schadet, einer der Admins des Teams. Die Admins zu informieren, könnte das Mitglied dann gefährden. Wenn Nessie zu dem Urteil kommt, dass ein Admin die Quelle des Schadens sein könnte:"
+      ],
+      "items": [
+        "Niemand im Team wird benachrichtigt oder erfährt etwas.",
+        "Die Unterhaltung wird den Admins des Teams vorenthalten: Sie ist nicht mehr da, wenn sie die Unterhaltungen des Mitglieds lesen.",
+        "Die Unterhaltung geht an eine Person bei Nessie, die Kinderschutzfälle prüft und nicht zu Ihrer Organisation gehört."
+      ],
+      "after": [
+        "Die eigene Unterhaltung des Mitglieds ändert sich nicht. Kein Admin kann das abschalten.",
+        "Nessie ist kein Notdienst. Ist jemand gerade in Gefahr, rufen Sie den örtlichen Notruf an."
+      ]
+    },
     "words": {
       "title": "Was die Begriffe bedeuten",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Alle in der Organisation</strong> — jede Person in jedem Team. Nur für Eigentümer und Administratoren.",
         "<strong>Inaktive anzeigen</strong> — zeigt die deaktivierten Personen anstelle der aktiven.",
         "<strong>Deaktiviert</strong> — die Person kann kein Team der Organisation nutzen, bis sie reaktiviert wird.",
-        "<strong>Eigentümer</strong>, <strong>Admin</strong>, <strong>Mitglied</strong>, <strong>Betrachter</strong> — die Rolle einer Person, im Team oder in der Organisation."
+        "<strong>Eigentümer</strong>, <strong>Admin</strong>, <strong>Mitglied</strong>, <strong>Betrachter</strong> — die Rolle einer Person, im Team oder in der Organisation.",
+        "<strong>Unter Aufsicht</strong> — die Admins des Teams können die Unterhaltungen dieses Mitglieds mit Agenten lesen, und das Mitglied weiß es.",
+        "<strong>Nicht geprüft</strong> — Nessie konnte die letzten Antworten einer Unterhaltung nicht darauf prüfen, ob ein Admin etwas wissen sollte."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Teams sind voneinander getrennt. Personen zeigt jeweils ein Team, und nur Eigentümer und Administratoren sehen die ganze Organisation.",
         "Wer aus einem Team entfernt wird, wird damit nicht aus der Organisation entfernt.",
-        "Der Eigentümer der Organisation kann nicht deaktiviert werden."
+        "Der Eigentümer der Organisation kann nicht deaktiviert werden.",
+        "Aufsicht gehört zu einem Team. Ein Mitglied, das in Ihrem Team unter Aufsicht steht, steht in den anderen Teams der Organisation nicht unter Aufsicht.",
+        "Wird ein Mitglied unter Aufsicht zum Inhaber oder Admin, kann niemand mehr seine Unterhaltungen lesen."
       ]
     }
   }

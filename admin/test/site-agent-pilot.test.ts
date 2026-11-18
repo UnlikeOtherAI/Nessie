@@ -5,10 +5,24 @@ import type { SiteAgentResult } from '@nessie/site-agent-browser'
 import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agent-routes'
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
-import { siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
+import { siteAgentOffersRoute, siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageEvidence, siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
   splitSiteAgentScreenshotResult } from '../src/lib/site-agent-turn'
+
+/**
+ * Declared routes deliberately outside the page assistant's reach, each with its
+ * reason. They have no procedure template, and the host offers no doorway, no
+ * rail and no page roots on them (`siteAgentOffersRoute`).
+ */
+const EXCLUDED_ROUTES: Record<string, string> = {
+  '/admin/advanced/safeguarding':
+    "Safeguarding cases name a supervised member's reason line; no model reads a case through the page.",
+  '/admin/advanced/safeguarding/:caseId':
+    "A safeguarding case shows a supervised member's conversation word for word.",
+  '/admin/people/:userId/conversations':
+    "The supervisors' reader shows a supervised member's conversations, read-only, to their supervisors alone.",
+}
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
   const paths: string[] = collectDeclaredRouterPaths()
@@ -17,8 +31,10 @@ test('every authenticated declared route has one approved procedure template and
   const family = paths.filter((path) => path === '/family' || path.startsWith('/family/'))
   assert.ok(family.length >= 10)
   for (const path of family) assert.equal(siteAgentRouteTemplate(toSamplePathname(path)), null, path)
+  const excluded = Object.keys(EXCLUDED_ROUTES)
+  for (const path of excluded) assert.ok(paths.includes(path), `${path} is excluded but no longer declared`)
   const authenticated = paths.filter((path) => path.startsWith('/') && !OUTSIDE_STACK_PATHS.includes(path)
-    && !family.includes(path))
+    && !family.includes(path) && !excluded.includes(path))
   assert.ok(authenticated.length > 150)
   const standaloneAuthenticated = ['/documents/:spaceId/:pageId']
   assert.deepEqual([...SITE_AGENT_ROUTE_TEMPLATES].sort(), [...authenticated, ...standaloneAuthenticated].sort())
@@ -32,6 +48,21 @@ test('every authenticated declared route has one approved procedure template and
   }
   assert.equal(siteAgentRouteTemplate('/documents/secret-team/secret-page'), '/documents/:spaceId/:pageId',
     'A standalone window gets only its parameter-free route identity')
+})
+
+test('the page assistant cannot be opened on the supervision readers', () => {
+  for (const [path, reason] of Object.entries(EXCLUDED_ROUTES)) {
+    assert.ok(reason.length > 20, `${path} names why it is excluded`)
+    const sample = toSamplePathname(path)
+    assert.ok(matchSurface(sample), path)
+    assert.equal(siteAgentRouteTemplate(sample), null, path)
+    assert.equal(siteAgentOffersRoute(sample), false, path)
+  }
+  for (const pathname of ['/admin/advanced/safeguarding', '/admin/advanced/safeguarding/case-1',
+    '/admin/people/user-1/conversations']) assert.equal(siteAgentOffersRoute(pathname), false, pathname)
+  // Their neighbours keep the assistant.
+  assert.equal(siteAgentOffersRoute('/admin/people'), true)
+  assert.equal(siteAgentOffersRoute('/admin/advanced/health'), true)
 })
 
 test('client Task procedure identities contain no saved task or CRM reference', () => {

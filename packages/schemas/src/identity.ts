@@ -14,6 +14,7 @@ import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 import { TeamNavigationPreferencesSchema } from './navigation-preferences.js'
 import { TeamInterfaceFieldSchema } from './team-interface.js'
+import { SupervisorConcernKindSchema } from './supervision-outcomes.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
   'oidc',
@@ -123,6 +124,10 @@ export const UserPreferencesSchema = z.object({
   // answer, finished a turn, failed or ended (`executor_session`). Absent
   // means on, for the same reason as the switch above.
   pushCodingSessions: z.boolean().optional(),
+  // Which kinds of "a supervisor should know" an admin is alerted for
+  // (`supervisor_concern`). Absent means the default set; safety is always
+  // added on read (`supervisorAlertKindsOf`), so it cannot be switched off.
+  supervisorAlertKinds: z.array(SupervisorConcernKindSchema).max(8).optional(),
   // `null` clears quiet hours via the partial-merge PATCH; absent leaves them unchanged.
   pushQuietHours: PushQuietHoursSchema.nullish(),
   // `organization` means "my organisation's colours, wherever I am" — a fixed
@@ -162,6 +167,8 @@ export const MeUserSchema = z.object({
   pronouns: z.string().optional(),
   roleIds: z.array(NonEmptyStringSchema),
   superAdmin: z.boolean().default(false),
+  // Platform safeguarding reviewer: with `superAdmin`, opens Super users › Safeguarding.
+  safeguardingReviewer: z.boolean().default(false),
   preferences: UserPreferencesSchema.optional(),
 })
 export type MeUser = z.infer<typeof MeUserSchema>

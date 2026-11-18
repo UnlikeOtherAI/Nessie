@@ -241,6 +241,11 @@
       "navLabel": "Personer",
       "title": "Personer i teamet ditt",
       "summary": "Se hvem som er i teamet ditt, inviter noen nye og administrer alle i organisasjonen."
+    },
+    "yourSettings": {
+      "navLabel": "Dine innstillinger",
+      "title": "Dine innstillinger",
+      "summary": "Velg hvordan du vises og hva teamet ser av kalenderen din, og ta vare på tilkoblede kontoer og tilgangsnøkler."
     }
   }
 }

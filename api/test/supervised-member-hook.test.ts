@@ -38,7 +38,7 @@ test('every refused route is a route the API really registers', () => {
 
 test('the registry covers each capability the contract names', () => {
   assert.deepEqual(Object.keys(SUPERVISED_MEMBER_REFUSED_ROUTES).sort(),
-    ['accounts', 'agents', 'approvals', 'apps', 'people', 'supervision'])
+    ['accounts', 'agents', 'approvals', 'apps', 'people', 'secrets', 'supervision'])
 })
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -64,7 +64,19 @@ databaseTest('a supervised member is refused what is theirs to ask for, and nobo
     request.actorContext = actors[String(request.headers['x-test-actor'])]
   })
   registerSupervisedMemberHook(app, prisma)
-  const reached = () => ({ reached: true })
+  // The API's own onSend hooks defer the write, as here: a refusal that does
+  // not halt the route lets the handler run before the 403 is on the wire.
+  app.addHook('onSend', async (_request, _reply, payload) => {
+    await new Promise((settled) => setTimeout(settled, 20))
+    return payload
+  })
+  // Every request that reaches a handler is counted: a refusal must stop
+  // before it, or the handler answers a second time over the 403.
+  const handled: string[] = []
+  const reached = (request: { routeOptions: { url?: string }; headers: Record<string, unknown> }) => {
+    handled.push(`${String(request.headers['x-test-actor'])} ${request.routeOptions.url}`)
+    return { reached: true }
+  }
   app.post('/api/agents', reached)
   app.post('/api/apps/:slug/connect', reached)
   app.post('/api/team/invitations', reached)
@@ -76,9 +88,11 @@ databaseTest('a supervised member is refused what is theirs to ask for, and nobo
     app.inject({ method, url, headers: { 'x-test-actor': actor }, ...(payload ? { payload } : {}) })
 
   for (const url of ['/api/agents', '/api/apps/gmail/connect', '/api/team/invitations', `/api/approvals/${randomUUID()}/resolve`]) {
+    const before = handled.length
     const refused = await send('child', 'POST', url, {})
     assert.equal(refused.statusCode, 403, url)
     assert.equal(refused.json().error.code, 'SUPERVISED_MEMBER')
+    assert.equal(handled.length, before, `the refused ${url} never reaches its handler`)
     assert.equal((await send('member', 'POST', url, {})).statusCode, 200, url)
     // Supervision is one team's: the same person standing in another team is not refused.
     assert.equal((await send('inTeamTwo', 'POST', url, {})).statusCode, 200, url)

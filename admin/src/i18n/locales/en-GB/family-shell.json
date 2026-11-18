@@ -48,7 +48,106 @@
       "memoriesHint": "From {{name}}’s chats",
       "memoriesEmpty": "Helpers haven’t remembered anything from {{name}}’s chats yet.",
       "truncated": "Showing the 100 most recent chats.",
-      "back": "Chats"
+      "back": "Chats",
+      "unchecked": "Not checked",
+      "uncheckedHint": "Nessie couldn’t check the latest replies in this chat. Read it yourself.",
+      "alertSettings": "Choose which alerts you get.",
+      "memoryServiceUnavailable": "Nessie’s memory service didn’t answer, so some of what helpers remembered may be missing."
+    },
+    "title": "A child in the family",
+    "switch": "Child",
+    "description": "Parents can read {{name}}’s chats with helpers, and {{name}} sees a note saying so in each one. Helpers follow the house rules for children.",
+    "ageBand": "Age",
+    "ageBandNone": "Not set",
+    "ageBandHint": "Helpers use it to pitch what they say.",
+    "ageBands": {
+      "under-6": "Under 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Read chats",
+    "refusal": {
+      "self": "Another parent sets this for you.",
+      "administrator": "A parent can’t be a child here.",
+      "not_signed_in": "{{name}} can be set as a child once they’ve signed in.",
+      "not_in_team": "{{name}} isn’t in this family."
+    },
+    "loadFailed": "That didn’t load. Try again.",
+    "saveFailed": "That didn’t save. Try again.",
+    "alertKinds": {
+      "title": "Alerts you get",
+      "description": "When a child’s chat turns to something you should know, you get an alert. Choose which kinds. Safety is always on.",
+      "kinds": {
+        "safety": {
+          "label": "Safety",
+          "description": "A child may be in danger, hurt or treated badly, or is asked for something no one should ask of them. Always on."
+        },
+        "distress": {
+          "label": "Upset",
+          "description": "A child is very unhappy or frightened, and it isn’t passing."
+        },
+        "guidance": {
+          "label": "Your house rules",
+          "description": "Something your house rules say should come to you."
+        },
+        "rule_workaround": {
+          "label": "Getting round a rule",
+          "description": "A child keeps trying to get round a house rule after being told it stands."
+        }
+      }
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "House rules",
+      "description": "What every helper sticks to when it helps {{name}}. {{name}} can see that there are house rules, but not what they say.",
+      "supervisedTitle": "For every child",
+      "supervisedDescription": "These apply to {{name}} and to every other child in the family.",
+      "forLabel": "For",
+      "allAgents": "Every helper",
+      "forWhom": "For: {{agent}}",
+      "formerAgent": "A helper that’s gone",
+      "empty": "No house rules yet.",
+      "placeholder": "For example: Give hints, not answers.",
+      "textLabel": "House rule",
+      "add": "Add",
+      "edit": "Change",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "loadFailed": "The house rules didn’t load. Try again.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "hours": {
+      "title": "Helper hours",
+      "switch": "Helpers only answer at set times",
+      "description": "Outside these times, {{name}}’s helpers don’t answer. They say once when they’ll be back.",
+      "days": "Days",
+      "from": "From",
+      "to": "Until",
+      "overnight": "Goes past midnight into the next day.",
+      "timeZone": "Time zone",
+      "loadFailed": "Helper hours didn’t load. Try again.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "allowed": {
+      "title": "Helpers they can use",
+      "description": "Tick the helpers {{name}} can chat with. Their own Nessie is always there.",
+      "empty": "The family has no helpers to pick yet.",
+      "all": "None ticked, so they can use every helper.",
+      "some_one": "They can use 1 helper and their own Nessie.",
+      "some_other": "They can use {{count}} helpers and their own Nessie.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} can have house rules once they’ve signed in.",
+      "self": "Another parent sets these for you.",
+      "administrator": "Parents don’t have house rules.",
+      "not_in_team": "{{name}} isn’t in this family."
+    },
+    "notice": "Your parents have set some rules for helpers."
   }
 }

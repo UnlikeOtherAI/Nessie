@@ -13,7 +13,9 @@ differs from a work team in what people may see: parents and children.
 
 Parents invite everyone from People (`mockups/i-people.html`). A parent or
 another grown-up is invited by email through the existing invitations, with
-resend and revoke; a child gets a device code instead. The first two adults
+resend and revoke. A child is invited the same way, marked as a child from the
+moment they join; the device code below replaces that once UOA has managed
+child accounts. The first two adults
 are in the plan and each further adult is a paid seat, which the invitation
 says before it is sent.
 
@@ -146,10 +148,15 @@ Step 3 needs people, not only code: a named safeguarding lead, a way to reach
 the authorities in each country served, a privacy-policy basis for a reviewer
 reading a child's chat, and legal advice on reporting duties (Czech law makes
 failing to report some crimes against children an offence; this has not been
-checked by a lawyer). Until that exists, steps 1 and 2 are what runs, and the
-conversation stays readable.
+checked by a lawyer). The code for all five steps is built
+([safeguarding review](../../standards/safeguarding-review.md)): until
+reviewers exist, a case waits with its conversation withheld from the parents.
 
 ## How a child signs in
+
+**As built today, a child is invited by email**, like everyone else (Parents ›
+People › Add a child), because UOA has no account without an email address
+yet. What follows is the design the app moves to when it does.
 
 Children have no email address. GPTeen's rule carries over: a parent creates
 the child and connects the child's device in person.

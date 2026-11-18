@@ -241,6 +241,11 @@
       "navLabel": "Személyek",
       "title": "A csapat személyei",
       "summary": "Nézze meg, kik vannak a csapatában, hívjon meg valakit újat, és kezelje a szervezet összes személyét."
+    },
+    "yourSettings": {
+      "navLabel": "Az Ön beállításai",
+      "title": "Az Ön beállításai",
+      "summary": "Válassza ki, hogyan jelenik meg, és mit lát a csapata a naptárából, és gondoskodjon a csatlakoztatott fiókjairól és hozzáférési kulcsairól."
     }
   }
 }

@@ -141,6 +141,19 @@
       "computerOnly": "{{reason}}: una sessione di programmazione su {{computer}}",
       "unnamed": "{{reason}}: una sessione di programmazione",
       "unknown": "Una sessione di programmazione richiede attenzione"
+    },
+    "supervisorConcern": "Da sapere su {{name}}: {{reason}}",
+    "supervisorConcernUnknown": "Da sapere su una conversazione di {{name}}",
+    "safeguardingCase": "Un caso di tutela attende la revisione",
+    "connectionHealth": {
+      "unknown": "Uno dei tuoi account di posta o calendario ha smesso di funzionare. Aprilo per ricollegarlo.",
+      "sign_in_again": "Il tuo account {{provider}} {{account}} ha smesso di funzionare. Accedi di nuovo per ricollegarlo.",
+      "calendar_not_allowed": "{{provider}} non consente più a Nessie di leggere il calendario di {{account}}. Consenti di nuovo il calendario.",
+      "mailbox": "La tua casella {{account}} non riesce più ad accedere. Ricollegala con la password attuale.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
     }
   }
 }

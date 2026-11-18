@@ -11,7 +11,7 @@ import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
 import { useHelpRailMode, useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { siteAgentOffersRoute, siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
@@ -29,9 +29,14 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const pilot = useSiteAgentPilot()
   const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
-  const enabled = content.key !== null
-  const admitted = enabled && config?.enabled === true && Boolean(config.installationPublicId)
   const location = useLocation()
+  // A route outside the allowlist is never offered: no doorway, no rail, and
+  // (below) no page roots for the frame, whose references the route change
+  // retires. The frame stays loaded and the person's rail choice is untouched,
+  // so leaving the page brings back the conversation it held.
+  const offered = siteAgentOffersRoute(location.pathname)
+  const enabled = content.key !== null && offered
+  const admitted = content.key !== null && config?.enabled === true && Boolean(config.installationPublicId)
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const [routeMode, selectMode] = useTabParam('assistant', MODES, 'page')
@@ -91,7 +96,9 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       mount, launcher: false, open: chatVisible.current,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
-      roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
+      roots: () => isCurrentTeamContent(content) && siteAgentOffersRoute(latest.current.location.pathname)
+        ? siteAgentPageRoots(document) : [],
+      showHelp: show,
       back: () => latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
       onState: (state) => {
         if (state !== 'closed') return

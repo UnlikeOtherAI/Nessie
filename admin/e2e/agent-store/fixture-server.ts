@@ -70,6 +70,8 @@ const answerRecruits = (): NessieRecruitsResponse => {
   const superAdmin = params.get('superAdmin') === '1'
   const available = mood !== 'unavailable'
   return { recruits: [{
+    // The Sales Director's job needs nothing beyond its setup rows.
+    access: [],
     agentCount: 1,
     available,
     canHire: mood !== 'reader',
@@ -78,7 +80,7 @@ const answerRecruits = (): NessieRecruitsResponse => {
     // The definition that ships: the shelf shows the app's own translated words.
     listing: null,
     minimumAge: null,
-    offeredTo: 'everyone',
+    offeredTo: 'adults',
     skillReview: !available && superAdmin ? { skillId: SALES_SKILL } : null,
   }] }
 }

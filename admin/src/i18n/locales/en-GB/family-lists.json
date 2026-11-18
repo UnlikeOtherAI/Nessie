@@ -1,4 +1,122 @@
 {
   "title": "Lists",
-  "placeholder": "Your shopping list, to-dos and chores will be here, for anyone in the family to tick off."
+  "newList": "New list",
+  "allLists": "Your family's lists",
+  "loading": "Getting your lists…",
+  "error": "Your lists didn't load. Try again in a moment.",
+  "noFamilyProject": "Your family's lists aren't here yet.",
+  "pick": "Pick a list.",
+  "missing": "This list isn't here any more.",
+  "backToLists": "Back to lists",
+  "untitled": "Untitled",
+  "count": {
+    "none": "Nothing left",
+    "left_one": "{{count}} left",
+    "left_other": "{{count}} left"
+  },
+  "add": {
+    "label": "Add an item",
+    "placeholderShopping": "Add milk",
+    "placeholderToDo": "Add a to-do",
+    "placeholder": "Add something"
+  },
+  "photo": {
+    "button": "Add from a photo",
+    "sending": "Sending your photo…",
+    "failed": "Your photo didn't send. Try again.",
+    "line": "Here's a photo. Please add what we need to the {{list}} list."
+  },
+  "refused": {
+    "tick": "“{{title}}” couldn't be ticked off. Try again.",
+    "untick": "“{{title}}” couldn't go back on the list. Try again.",
+    "add": "“{{title}}” wasn't added. Try again."
+  },
+  "itemsLoading": "Getting the list…",
+  "itemsError": "This list didn't load.",
+  "tryAgain": "Try again",
+  "openLabel": "Still on {{list}}",
+  "tickedLabel": "Ticked off",
+  "empty": {
+    "shopping": "Nothing to get. Add something when it runs out.",
+    "toDo": "Nothing to do yet.",
+    "other": "Nothing on this list yet.",
+    "allTicked": "Everything's ticked off."
+  },
+  "ticked": {
+    "got": "Got ({{n}})",
+    "done": "Done ({{n}})",
+    "clear": "Clear ticked"
+  },
+  "item": {
+    "tick": "Tick off {{title}}",
+    "untick": "Put {{title}} back on the list",
+    "open": "Open {{title}}",
+    "hasPhoto": "Has a photo",
+    "for": "For {{name}}"
+  },
+  "day": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
+    "at": "{{date}}, {{time}}"
+  },
+  "sheet": {
+    "title": "Item",
+    "name": "What",
+    "nameRequired": "Give it a name.",
+    "who": "Who it's for",
+    "nobody": "Nobody in particular",
+    "you": "You",
+    "day": "Day",
+    "dayHelp": "With a day it's on the family calendar too.",
+    "time": "Time",
+    "note": "Note",
+    "photoAdd": "Add a photo",
+    "photoAnother": "Add another photo",
+    "photoAdding": "Adding the photo…",
+    "photoFailed": "The photo wasn't added. Try again.",
+    "save": "Save",
+    "saveFailed": "That didn't save. Try again.",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "keep": "Keep it",
+    "removeConfirm": "Remove",
+    "removeTitle": "Remove this item?",
+    "removeBody": "“{{title}}” comes off the list for everyone.",
+    "removeFailed": "It wasn't removed. Try again."
+  },
+  "name": {
+    "newTitle": "New list",
+    "renameTitle": "Rename the list",
+    "label": "Name",
+    "placeholder": "Packing for the holiday",
+    "required": "Give the list a name.",
+    "create": "Make the list",
+    "save": "Save",
+    "cancel": "Cancel",
+    "createFailed": "The list wasn't made. Try again.",
+    "renameFailed": "The name didn't change. Try again."
+  },
+  "manage": {
+    "label": "List options",
+    "rename": "Rename",
+    "remove": "Remove the list"
+  },
+  "remove": {
+    "title": "Remove {{list}}?",
+    "body": "{{list}} and everything on it will be gone for the whole family.",
+    "confirm": "Remove the list",
+    "cancel": "Keep it",
+    "failed": "{{list}} wasn't removed. Try again."
+  },
+  "clear": {
+    "title": "Clear ticked items?",
+    "bodyGot_one": "The {{count}} thing you've got comes off the list.",
+    "bodyGot_other": "The {{count}} things you've got come off the list.",
+    "bodyDone_one": "The {{count}} done item comes off the list.",
+    "bodyDone_other": "The {{count}} done items come off the list.",
+    "confirm": "Clear",
+    "cancel": "Keep them",
+    "failed": "The ticked items weren't cleared. Try again."
+  }
 }

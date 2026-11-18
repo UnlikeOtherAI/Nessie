@@ -33,7 +33,7 @@ pnpm lint:translations
 
 The headless browser journey runs locally, never in CI, against a real local
 API and admin on this worktree's ports, started or reused (recipe in
-[the build contract](../../plans/2026-11-17-family-teams/build.md#as-built)):
+[the build contract](../../plans/2026-11-17-family-teams/as-built.md)):
 
 ```sh
 FAMILY_CHAT_EVIDENCE_DIR=/absolute/folder/outside/the/checkout \

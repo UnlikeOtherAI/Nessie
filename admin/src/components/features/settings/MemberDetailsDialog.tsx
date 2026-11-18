@@ -26,6 +26,7 @@ import { memberDisplayName } from '../../../lib/member-display-name'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
 import { Notice } from '../../primitives/Notice'
 import { SupervisionPanel } from '../supervision/SupervisionPanel'
+import { MemberAgentRulesPanels } from '../member-rules/MemberAgentRulesPanels'
 
 type MemberDetailsDialogProps = {
   member: TeamMemberRecord | null
@@ -266,6 +267,10 @@ export const MemberDetailsDialog = ({
               }}
               userId={member.userId ?? null}
             />
+          ) : null}
+        {scope === 'team' && onReadConversations && member && member.userId !== me?.user.id
+          && !isAdminRole(member.teamRole) && !isAdminRole(member.orgRole) ? (
+            <MemberAgentRulesPanels member={{ userId: member.userId ?? null, name }} />
           ) : null}
 
         <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />

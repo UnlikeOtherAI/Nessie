@@ -32,6 +32,16 @@ violations or segmentation faults. Crashlytics and Sentry's supported mobile
 crash/hang mechanisms depend on the platform. A missing or abandoned journey is
 not automatically evidence that a person was confused.
 
+The API never attaches a request body to an event
+(`httpIntegration({ maxRequestBodySize: 'none' })`, `api/src/lib/sentry-options.ts`).
+The SDK's default attaches up to 10 kB of the body of the request an event was
+raised in, and the API reports every 4xx: a refused sign-in would have carried
+its password, a failed `POST /api/secrets` its value, and a wrong
+sign-in-again before showing a secret the person's password. Method, route and
+status are what a report needs. `api/test/secret-reveal-error-reporting.test.ts`
+proves no envelope carries them; its `-control` sibling turns bodies back on and
+sees the password arrive, so the first cannot pass by reporting nothing.
+
 The SDKs' defaults are not a guarantee of mathematical anonymity. This setup
 does not attach Nessie profiles or call setUser/setUserId. SDK-generated
 installation/session identifiers and diagnostic context remain governed by the

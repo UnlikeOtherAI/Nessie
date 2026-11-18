@@ -86,7 +86,8 @@
       "backFinance": "Volver a Finanzas",
       "superUsers": "Superusuarios",
       "backTables": "Volver a Tablas",
-      "backTable": "Volver a la tabla"
+      "backTable": "Volver a la tabla",
+      "safeguarding": "Protección"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios",
@@ -245,7 +246,8 @@
         "superUsers": "Superusuarios",
         "superModels": "Modelos y niveles",
         "modelProfiles": "Perfiles de modelos",
-        "cloudBrowsers": "Navegadores en la nube"
+        "cloudBrowsers": "Navegadores en la nube",
+        "safeguarding": "Protección"
       },
       "moreInSection": "Más en esta sección",
       "doorways": {

@@ -56,6 +56,8 @@ const makeContext = (connections: Connection[]) => {
     disabledCapabilities: connection.disabledCapabilities ?? [],
   }))
   const prisma = {
+    // The owner's health alert (recordCommsConnectionHealth): this fake claims no change.
+    $queryRaw: async () => [],
     commsConnection: {
       findMany: async () => rows,
       findUnique: async ({ where }: { where: { id: string } }) => {

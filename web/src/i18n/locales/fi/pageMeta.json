@@ -241,6 +241,11 @@
       "navLabel": "Ihmiset",
       "title": "Ihmiset tiimissäsi",
       "summary": "Näe, kuka on tiimissäsi, kutsu uusi henkilö ja hallitse kaikkia organisaatiossa."
+    },
+    "yourSettings": {
+      "navLabel": "Asetuksesi",
+      "title": "Asetuksesi",
+      "summary": "Valitse, miltä näytät ja mitä tiimisi näkee kalenteristasi, ja huolehdi yhdistetyistä tileistäsi ja käyttöavaimistasi."
     }
   }
 }

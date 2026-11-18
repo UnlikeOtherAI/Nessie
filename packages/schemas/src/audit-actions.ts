@@ -208,6 +208,13 @@ export const AuditActionSchema = z.enum([
   'secret.rotated',
   'secret.revoked',
   'secret.access_granted',
+  // A secret's name, description or login details changed; which fields, never their values.
+  'secret.updated',
+  // A person proved they were present (password or a sign-in code) so this
+  // session may show secrets for a few minutes; and a secret's value shown to
+  // that person. Who, which secret, when and from where — never the value.
+  'secret.reveal_verified',
+  'secret.revealed',
   // A message whose body was overwritten after a secret typed into it was
   // captured out to the vault — the plaintext must not linger in the
   // channel history or in message memory recall.
@@ -221,6 +228,19 @@ export const AuditActionSchema = z.enum([
   // set with the mark. The resource is the member.
   'member.supervision.marked',
   'member.supervision.unmarked',
+  // A team admin changed how agents work for one member of the selected team
+  // (docs/standards/member-agent-rules.md): a guidance line added, changed or
+  // removed (the line's id and which agent it is for, never its text), the
+  // member's agent hours, or the agents a supervised member may use. The
+  // resource is the member; the supervised-members list is the team.
+  'member.guidance.added',
+  'member.guidance.updated',
+  'member.guidance.removed',
+  'member.agent_hours.updated',
+  'member.allowed_agents.updated',
+  'supervision.guidance.added',
+  'supervision.guidance.updated',
+  'supervision.guidance.removed',
   // Simple model choices (`inference.modelTiers`) written through their own
   // route: scope, team, on/off, tier count and lock — no model names.
   'inference.model_tiers.updated',

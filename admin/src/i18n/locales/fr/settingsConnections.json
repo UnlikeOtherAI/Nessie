@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "Ce que votre équipe voit de votre agenda",
-    "description": "Vos collègues voient votre agenda connecté dans l'agenda de l'équipe selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
+    "description": "Vos collègues et les agents qui travaillent pour eux voient votre agenda connecté selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
     "everything": "Tout",
     "busy": "Occupé seulement",
     "nothing": "Rien",
@@ -986,6 +986,7 @@
     "microsoftNeedsCalendar": "{{account}} est connecté pour l'e-mail seulement.",
     "allowCalendar": "Autoriser l'agenda",
     "microsoftReadOnly": "{{account}} permet aux agents de lire l'agenda, mais pas de le modifier.",
-    "allowChanges": "Autoriser les modifications"
+    "allowChanges": "Autoriser les modifications",
+    "calendarRefused": "{{account}} ne permet plus à Nessie de lire son agenda."
   }
 }
