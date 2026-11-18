@@ -129,6 +129,7 @@
     "more": "Colonnes et Résumer",
     "saveView": "Enregistrer comme vue",
     "search": "Rechercher dans ce tableau",
+    "clearSearch": "Effacer la recherche",
     "rows_one": "{{formatted}} ligne",
     "rows_many": "{{formatted}} lignes",
     "rows_other": "{{formatted}} lignes",

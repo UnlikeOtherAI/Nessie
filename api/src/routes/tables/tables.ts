@@ -12,7 +12,7 @@ import {
 } from '@nessie/team-data'
 
 import { createApiResponse } from '../../lib/api.js'
-import { tableDetailResponse } from '../../services/tables/detail.js'
+import { readTableDetailResponse, tableDetailResponse } from '../../services/tables/detail.js'
 import { presentTables } from '../../services/tables/present.js'
 import type { RouteDeps } from '../types.js'
 import type { TablesCalls } from './context.js'
@@ -87,7 +87,7 @@ export const registerTableRoutes = (app: FastifyInstance, deps: RouteDeps, calls
     const tableId = call && tableIdOf(request, reply)
     if (!call || !tableId) return reply
     try {
-      return createApiResponse(await tableDetailResponse(presenting, call, tableId))
+      return createApiResponse(await readTableDetailResponse(presenting, call, tableId))
     } catch (error) { return failTable(reply, error) }
   })
 

@@ -128,6 +128,7 @@
     "more": "Columns and Summarise",
     "saveView": "Save as a view",
     "search": "Search this table",
+    "clearSearch": "Clear search",
     "rows_one": "{{formatted}} row",
     "rows_other": "{{formatted}} rows",
     "rowsOf_one": "{{shown}} of {{formatted}} row",

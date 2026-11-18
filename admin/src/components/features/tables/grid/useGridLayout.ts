@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { TableDetailResponse, TableFooterSummary, TableView } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { tableRefusalMessage, useUpdateTableView } from '../api'
-import { columnType, DEFAULT_WIDTHS, type GridColumn } from './column-types'
+import { firstWidth, type GridColumn } from './column-types'
 import {
   browserStorage, layoutOfView, readStoredLayout, viewLayoutWith, writeStoredLayout, type GridLayout,
 } from './grid-layout'
@@ -36,7 +36,7 @@ export const useGridLayout = (detail: TableDetailResponse, view: TableView | nul
   }
 
   const widthOf = (column: GridColumn): number =>
-    dragging?.key === column.key ? dragging.width : layout.widths[column.key] ?? DEFAULT_WIDTHS[columnType(column)]
+    dragging?.key === column.key ? dragging.width : layout.widths[column.key] ?? firstWidth(column)
 
   const setWidth = (column: GridColumn, width: number, commit: boolean) => {
     if (!commit) { setDragging({ key: column.key, width }); return }

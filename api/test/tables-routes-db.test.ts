@@ -168,6 +168,8 @@ dbTest('delete to the bin and back; only an owner or admin empties it', async (t
   assert.deepEqual(TableListResponseSchema.parse(w.data(await w.get(ROOT))).tables, [])
   const bin = TableBinResponseSchema.parse(w.data(await w.get(`${ROOT}/bin`)))
   assert.deepEqual(bin.deletedTables.map((table) => table.id), [venues.table.id])
+  const read = detail(w, await w.get(`${ROOT}/${venues.table.id}`))
+  assert.ok(read.table.deletedAt, 'a deleted table is read where it stands, for This table was deleted and Restore')
   const back = detail(w, await w.send('POST', `${ROOT}/${venues.table.id}/restore`))
   assert.equal(back.table.deletedAt, null)
 
@@ -180,6 +182,7 @@ dbTest('delete to the bin and back; only an owner or admin empties it', async (t
   assert.equal(w.data<{ tables: number }>(emptied).tables, 1)
   assert.deepEqual(TableBinResponseSchema.parse(w.data(await w.get(`${ROOT}/bin`))).deletedTables, [])
   assert.equal((await w.send('POST', `${ROOT}/${venues.table.id}/restore`)).statusCode, 404, 'gone for good')
+  assert.equal(w.errorCode(await w.get(`${ROOT}/${venues.table.id}`)), 'not_available', 'and no longer read')
 })
 
 dbTest('with Tables off every route answers not_available and nothing is created', async (t) => {

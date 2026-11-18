@@ -133,6 +133,7 @@
       "includeAll": "Zahrnout vše",
       "includeNone": "Nezahrnout nic",
       "find": "Najít sloupec",
+      "clearFind": "Vymazat hledání",
       "count_one": "Importuje se <strong>{{shown}} z {{formatted}} sloupce</strong>.",
       "count_few": "Importuje se <strong>{{shown}} ze {{formatted}} sloupců</strong>.",
       "count_many": "Importuje se <strong>{{shown}} z {{formatted}} sloupce</strong>.",

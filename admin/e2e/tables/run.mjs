@@ -84,7 +84,8 @@ const SCREENS = [
   // Queries (UI3a): the bar's popovers, the question panel, live changes.
   { name: 'query-filter', query: 'page=table&open=Filter', words: ['Show rows that match', 'of these',
     'No conditions yet: every row shows.', 'Add a condition', 'Add a group'] },
-  { name: 'query-filter-view', query: `page=table&view=${VIEW}&open=Filter · 1`, words: ['Researched', 'is no'] },
+  { name: 'query-filter-view', query: `page=table&view=${VIEW}&open=Filter · 1`, words: ['Show rows that match'],
+    chosen: [['Column', 'Researched'], ['How it compares', 'is no']] },
   { name: 'query-sort', query: 'page=table&open=Sort', words: ['Not sorted', 'Add a sort'] },
   { name: 'query-columns', query: 'page=table&open=Columns', desktopOnly: true, words: ['Show all', 'Capacity'] },
   { name: 'query-summarise', query: 'page=table&open=Summarise', desktopOnly: true, words: ['Group rows by',
@@ -312,6 +313,12 @@ try {
       }
       for (const words of [...screen.words, ...width === 1280 ? screen.wideWords ?? [] : []]) await see(page, words)
       if (screen.placeholder) await page.locator(`main input[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
+      // A menu's choice is the option it shows, which is not text on the page.
+      for (const [label, option] of screen.chosen ?? []) {
+        const menu = page.getByLabel(label, { exact: true }).locator('visible=true').first()
+        assert.equal(await menu.evaluate((select) => select.selectedOptions[0]?.textContent), option,
+          `${screen.name}: ${label}`)
+      }
       for (const words of screen.absent ?? []) {
         assert.equal(await page.getByText(words, { exact: false }).count(), 0, `${screen.name}: ${words}`)
       }

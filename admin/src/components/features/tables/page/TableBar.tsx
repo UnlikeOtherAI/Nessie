@@ -5,7 +5,7 @@ import { Icon, type IconName } from '../../../primitives/icons'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { Popover } from '../../../overlays/Popover'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
-import { Input } from '../../../shared/FormControls'
+import { CatalogueSearchInput } from '../../../shared/catalogue/CatalogueSearchInput'
 import { formatCount } from '../present'
 import { TableBarPopoverSlot } from '../query/TableBarPopoverSlot'
 import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
@@ -53,9 +53,10 @@ export const useTableCount = (detail: TableDetailResponse, state: TableQueryStat
 export const TableSearchField = ({ className = '', state }: { className?: string; state: TableQueryState }) => {
   const { t } = useTranslation('tables')
   return (
-    <Input aria-label={t('bar.search')} className={`admin-input-search ${className}`}
-      onChange={(event) => state.setSearch(event.target.value)} placeholder={t('bar.search')} type="search"
-      value={state.parts.search} />
+    <div className={className}>
+      <CatalogueSearchInput ariaLabel={t('bar.search')} clearLabel={t('bar.clearSearch')} onChange={state.setSearch}
+        placeholder={t('bar.search')} testIdPrefix="table" value={state.parts.search} />
+    </div>
   )
 }
 

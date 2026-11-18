@@ -22,6 +22,8 @@ export const TRANSFER_SCREENS = [
     "Only 6 different values, so you'll pick from a list.", 'Every value is a whole number, so it can be added up.',
     'Every value is a date, so it can be sorted by date.', 'Every value is an email address.', 'Table name',
     'Who can see and change it', 'Import 4,340 rows'], placeholder: 'Find a column' },
+  { name: 'import-columns-headingless', query: 'page=import&upload=1&headings=no', words: ['Check the columns',
+    '4,341 rows', 'The first row is the headings', 'Column 1', 'Column 6', 'Import 4,341 rows'] },
   { name: 'import-sheet', query: 'page=import&upload=1&file=workbook', words: ['Which sheet?', 'Venues', 'Notes'] },
   { name: 'import-too-many', query: 'page=import&upload=1&file=tooMany', words: ['This file has 310,000 rows; a table '
     + "holds up to 250,000. Remove rows you don't need, or split the file and import each part into its own table."] },
@@ -36,6 +38,7 @@ export const TRANSFER_SCREENS = [
   { name: 'card-project', query: 'page=card&card=project', words: ['This table is only for the', 'Public sector',
     'project. Ask someone in it to add you.'] },
   { name: 'card-deleted', query: 'page=card&card=deleted', words: ['This table was deleted.'] },
+  { name: 'card-cant-open', query: 'page=card&card=hidden', words: ["You can't open this table."] },
   { name: 'tables-off', query: 'page=list&tables=off', words: ['404'] },
 ]
 
@@ -93,6 +96,25 @@ const importJourney = async (page, output, width) => {
   assert.equal(mapping[3].column.kind, 'text')
   await page.getByRole('button', { name: 'Open table' }).click()
   await page.locator(`main[data-fixture-path="/tables/${CREATED}"]`).waitFor()
+}
+
+/** A file without a heading row: the switch reads it again, the first row counts, the columns are named by place. */
+const headinglessJourney = async (page) => {
+  await page.goto(`${fixture}?page=import&upload=1`)
+  await look(page, 'Import 4,340 rows')
+  const headings = page.getByRole('switch', { name: 'The first row is the headings' })
+  assert.equal(await headings.getAttribute('aria-checked'), 'true', 'on by default')
+  await headings.click()
+  await page.locator('main[data-fixture-search*="headings=no"]').waitFor()
+  await look(page, 'Import 4,341 rows')
+  assert.equal(await page.getByLabel('Name for Column 1').inputValue(), 'Column 1')
+  await page.getByLabel('Name for Column 2').fill('Town')
+  await page.getByRole('button', { name: 'Import 4,341 rows' }).click()
+  await look(page, 'rows imported')
+  const start = (await transfer(page)).starts.at(-1)
+  assert.equal(start.source.firstRowIsHeadings, false)
+  assert.deepEqual(start.mapping.slice(0, 2).map((entry) => [entry.source, entry.heading, entry.column.name]),
+    [[0, '', 'Column 1'], [1, '', 'Town']])
 }
 
 /** A workbook asks which sheet, rows into a table that exists match its columns, and a stopped import says so. */
@@ -187,6 +209,7 @@ export const transferJourneys = async (browser, { fixturePage, output }) => {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await importJourney(page, output, width)
+    await headinglessJourney(page)
     await importChoices(page)
     await exportJourney(page, output, width)
     await historyJourney(page, output, width)

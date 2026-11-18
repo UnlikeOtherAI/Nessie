@@ -5,8 +5,7 @@ import { useProjects } from '../../../../facades/projects/hooks'
 import { TablesIcon } from '../../../../navigation/nav-items'
 import { SkeletonBlock } from '../../../primitives/Skeleton'
 import { ChatCardShell } from '../../../shared/ChatCardShell'
-import { tableRefusalMessage, useTable, useTablesBin } from '../api'
-import { isTableNotAvailable } from '../refusals'
+import { tableRefusalMessage, useTable } from '../api'
 import { tablePagePath } from '../paths'
 import { formatCount } from '../present'
 import { useTablesEnabled } from '../useTablesEnabled'
@@ -37,12 +36,8 @@ const ResolvedTableCard = ({ pointer }: { pointer: TableCardRef }) => {
   const table = useTable(pointer.tableId)
   const asksProject = Boolean(pointer.projectId) && table.isError
   const projects = useProjects(asksProject)
-  // Only a table the viewer's bin lists was deleted; any other they cannot read is one they cannot open.
-  const bin = useTablesBin(table.isError && isTableNotAvailable(table.error))
-  const deletedTableIds = bin.data ? new Set(bin.data.deletedTables.map((deleted) => deleted.id))
-    : bin.isError ? new Set<string>() : null
   const form = tableCardForm({ pointer, detail: table.data, error: table.error, pending: table.isPending,
-    projects: projects.data ?? [], projectsPending: asksProject && projects.isPending, deletedTableIds })
+    projects: projects.data ?? [], projectsPending: asksProject && projects.isPending })
   if (form.kind === 'loading') {
     return (
       <ChatCardShell testId="table-card">
