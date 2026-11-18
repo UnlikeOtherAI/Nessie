@@ -53,8 +53,9 @@ fails when a screen's key words are missing or the page logs an error: the
 list's four states and its help rail, New table, Table settings, Recently
 deleted, the table page, the grid, the Filter, Sort, Columns and Summarise
 popovers, Ask a question and live changes. It then clicks through the
-journeys a person makes, including import, export, history and the
-conversation card (`admin/e2e/tables/run-transfer.mjs`).
+journeys a person makes: the bar, Save as a view, a full table and Ask a
+question (`admin/e2e/tables/run-query.mjs`), and import, export, history and
+the conversation card (`admin/e2e/tables/run-transfer.mjs`).
 
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
