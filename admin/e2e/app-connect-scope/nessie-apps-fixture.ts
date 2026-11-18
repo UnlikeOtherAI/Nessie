@@ -31,7 +31,7 @@ const PAGE = 48
 
 const summaryOf = (file: ManifestFile): AppSummaryRecord => {
   const { definition, metadata } = file
-  const listing = file.listing ?? { aliases: [] }
+  const listing: NonNullable<ManifestFile['listing']> = file.listing ?? { aliases: [] }
   const displayName = definition?.name ?? metadata?.displayName ?? listing.displayName ?? file.slug
   const categories = definition?.categories ?? metadata?.categories
     ?? [listing.primaryCategory ?? 'other', ...(listing.secondaryCategories ?? [])]
