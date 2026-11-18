@@ -92,8 +92,6 @@
     "featured": "Featured",
     "builtIn": "Built-in",
     "remote": "Remote",
-    "internal": "Internal",
-    "builtInHelp": "Runs inside Nessie.",
     "remoteHelp": "Connects to a remote service.",
     "capability_one": "{{count}} capability",
     "capability_other": "{{count}} capabilities",
@@ -105,7 +103,9 @@
     "account_few": "{{count}} account",
     "statusNeedsSignIn": "needs signing in again",
     "statusCouldNotReach": "could not be reached",
-    "capability": "{{count}} capabilities"
+    "capability": "{{count}} capabilities",
+    "notAvailableYet": "Not available yet",
+    "operatorNotEnabled": "The operator of this Nessie installation has to enable this Google service before it can be connected."
   },
   "detail": {
     "back": "Back to Apps",
@@ -193,6 +193,7 @@
     "keyNeeded": "API key required",
     "checked": "Checked before connecting",
     "providerPublished": "Published by {{vendor}}",
+    "providerReviewed": "Published by {{vendor}} · reviewed by Nessie",
     "providerCommunity": "Published by {{vendor}} · community-listed, not verified by Nessie",
     "askSignIn": "Nessie will ask {{publisher}} what sign-in it needs.",
     "oauthSignIn": "Connecting opens a {{name}} sign-in window.",
@@ -262,8 +263,11 @@
     "blockedHelp": "Turned off for this organization.",
     "reviewed": "Reviewed by Nessie",
     "reviewedHelp": "Nessie checked this version of the app.",
+    "reviewedListingHelp": "Nessie checked that the vendor publishes this connector and how you sign in. Nessie hasn’t tried it with a real account.",
     "made": "Made by Nessie",
     "madeHelp": "Nessie made this app.",
+    "builtIn": "Built into Nessie",
+    "builtInHelp": "Nessie connects this with its own connector, so no third-party app is involved.",
     "notReviewed": "Not reviewed",
     "notReviewedHelp": "Nessie hasn’t checked this app. Connect it only if you trust who made it."
   },
@@ -316,7 +320,9 @@
     "oauthDiscoveryFailed": "We couldn’t work out how to sign in to {{app}} automatically. If you run this server, check its sign-in configuration; otherwise try again later.",
     "clientRegistrationFailed": "We couldn’t register Nessie with {{app}} to sign you in. Try again — if it persists, ask the app’s provider whether third-party sign-in is enabled.",
     "clientApprovalRequired": "{{app}} only accepts pre-approved sign-in clients. Ask its provider to approve Nessie, then connect again.",
-    "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again."
+    "connectionFailed": "Something went wrong while connecting to {{app}}. Nothing was saved. Try again.",
+    "connectionFieldsInvalid": "Nessie cannot use that {{app}} address. Close this, check the address and connect again.",
+    "connectionAddressDifferent": "{{app}} is already connected here at a different address. To use this one, remove that connection in Apps, then connect again."
   },
   "locked": {
     "title": "Locked apps",
@@ -369,7 +375,14 @@
   },
   "integrations": {
     "verified": "Verified by Nessie",
-    "verifiedLead": "Built and maintained by Nessie. Everything else people have published is in the Public store.",
+    "verifiedLead": "Apps Nessie built, and vendors’ own connectors Nessie reviewed. Everything else people have published is in the Public store.",
+    "moreApps": "Every app Nessie supports",
+    "moreAppsCount_one": "{{count}} app",
+    "moreAppsCount_other": "{{count}} apps",
+    "moreAppsSearch": "Search the apps Nessie supports",
+    "moreAppsSearchPlaceholder": "Search these apps…",
+    "moreAppsEmpty": "No app Nessie supports matches “{{query}}”.",
+    "moreAppsError": "These apps couldn’t be loaded. Try again in a moment.",
     "groups": {
       "mail": "Mail and calendar",
       "chat": "Chat",
@@ -390,7 +403,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Messages and channels from your Slack workspace."
+        "description": "Agents search and read your imported Slack messages, and post as you once you approve.",
+        "descriptionPostingOff": "Agents search and read your imported Slack messages. Posting is not available yet."
       },
       "jira": {
         "name": "Jira",
@@ -554,13 +568,102 @@
     "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
   },
   "odoo": {
-    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations.",
-    "urlLabel": "Odoo website address",
-    "databaseLabel": "Database name (optional)",
-    "invalidUrl": "Enter an HTTPS website address without a path, password or query.",
-    "invalidDatabase": "Enter a database name of up to 200 characters on one line."
+    "setup": "Use Odoo 19 or later with external API access. Enter your Odoo website address and an API key from your Odoo account. Add the database name only if your server needs it. Keep the key out of conversations."
   },
   "googleAnalytics": {
     "setup": "Sign in with a Google account that can read your Google Analytics 4 properties. Nessie requests read-only access to Analytics; it cannot change your properties."
+  },
+  "fields": {
+    "optional": "{{label}} (optional)",
+    "required": "Enter this to connect.",
+    "unreachable": "Nessie cannot reach this address. Check it and try again.",
+    "unknown": "Nessie does not recognize this detail.",
+    "subdomain": {
+      "label": "{{app}} subdomain",
+      "help": "The name at the start of your {{app}} address, before the first dot.",
+      "invalid": "Enter only the subdomain: letters, numbers and hyphens, without dots or https://."
+    },
+    "host": {
+      "label": "{{app}} server name",
+      "help": "The server name, without https:// or a path, such as {{example}}.",
+      "invalid": "Enter a server name such as {{example}}, without https:// or a path."
+    },
+    "store_domain": {
+      "label": "Store domain",
+      "help": "Your store’s domain, such as {{example}}.",
+      "invalid": "Enter a domain such as {{example}}, without https:// or a path."
+    },
+    "server_url": {
+      "label": "{{app}} website address",
+      "help": "Starts with https://, with nothing after the address.",
+      "invalid": "Enter an HTTPS website address without a path, password or query."
+    },
+    "account_email": {
+      "label": "Account email",
+      "help": "The email address you sign in to {{app}} with.",
+      "invalid": "Enter an email address."
+    },
+    "database": {
+      "label": "Database name",
+      "help": "Add it only if your server asks for one.",
+      "invalid": "Enter a database name of up to 200 characters on one line."
+    },
+    "username": {
+      "label": "{{app}} user name",
+      "help": "The user name you sign in to {{app}} with.",
+      "invalid": "Enter the user name on one line, without a colon."
+    },
+    "company_id": {
+      "label": "{{app}} company ID",
+      "help": "The number {{app}} shows as your company ID, such as {{example}}.",
+      "invalid": "Enter only the company ID, such as {{example}}."
+    },
+    "different": "{{app}} is already connected here at a different address. Enter that address, or remove the other connection in Apps first.",
+    "mcp_url": {
+      "label": "{{app}} MCP server address",
+      "help": "Copy the whole address {{app}} shows for its MCP server, starting with https://.",
+      "invalid": "Enter the whole https:// address {{app}} shows, without a password, ? or #."
+    },
+    "server_name": {
+      "label": "{{app}} MCP server name",
+      "help": "The name of the MCP server you set up in {{app}}, such as {{example}}.",
+      "invalid": "Enter only the server name, such as {{example}}, without spaces or slashes."
+    },
+    "database_name": {
+      "label": "{{app}} database",
+      "help": "The database that holds the MCP server, such as {{example}}.",
+      "invalid": "Enter only the database name, such as {{example}}, without spaces or slashes."
+    },
+    "schema_name": {
+      "label": "{{app}} schema",
+      "help": "The schema that holds the MCP server, such as {{example}}.",
+      "invalid": "Enter only the schema name, such as {{example}}, without spaces or slashes."
+    },
+    "account_id": {
+      "label": "{{app}} account ID",
+      "help": "The ID {{app}} shows for your account, such as {{example}}.",
+      "invalid": "Enter only the account ID, such as {{example}}."
+    },
+    "phone_number_id": {
+      "label": "{{app}} phone number ID",
+      "help": "The ID {{app}} shows for the phone number, not the number itself, such as {{example}}.",
+      "invalid": "Enter only the phone number ID, such as {{example}}."
+    },
+    "manager_account_id": {
+      "label": "{{app}} manager account ID",
+      "help": "Only if you reach the account through a manager account: the manager account’s ID, such as {{example}}.",
+      "invalid": "Enter the manager account ID, such as {{example}}."
+    }
+  },
+  "ownClient": {
+    "detail": "Create a web app in {{app}}’s developer portal with the redirect URI below, then paste its client ID and secret here.",
+    "serviceAccountDetail": "Create a service account in {{app}} for Nessie, then paste its client ID and secret here. Nessie signs in with it by itself; no sign-in window opens.",
+    "redirectUri": "Redirect URI",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "secretNote": "Nessie keeps the secret encrypted and never shows it again.",
+    "secretNoteAgent": "{{name}} never sees the secret and it is not kept in this chat.",
+    "save": "Save and connect",
+    "saving": "Saving…"
   }
 }

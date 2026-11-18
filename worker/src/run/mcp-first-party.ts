@@ -1,12 +1,14 @@
 import {
   callFirstPartyTool,
-  firstPartyProviderOf,
+  firstPartySourceOf,
   firstPartyToolClassFromMetadata,
   readFirstPartyTenant,
+  sameFirstPartySource,
   type FirstPartyAttachmentLoader,
   type FirstPartyHttpOptions,
+  type FirstPartySource,
 } from '@nessie/mcp-manage'
-import type { McpFirstPartyProvider } from '@nessie/schemas'
+import { McpFirstPartyTransportConfigSchema, type FirstPartyToolEffect } from '@nessie/schemas'
 
 import type { RegistryRow } from './mcp-registry-row.js'
 import type { ToolDispatchResult } from './tool-dispatch.js'
@@ -30,7 +32,7 @@ export type FirstPartyRunOptions = {
 
 export type FirstPartyRowAdmission =
   | { kind: 'remote' }
-  | { kind: 'first_party'; provider: McpFirstPartyProvider }
+  | { kind: 'first_party'; source: FirstPartySource; effect: FirstPartyToolEffect }
   /** A first-party entry's row without its stored class: never exposed, never dialled. */
   | { kind: 'malformed' }
 
@@ -40,11 +42,15 @@ export type FirstPartyRowAdmission =
  * projection stored on the row.
  */
 export const admitFirstPartyRow = (row: RegistryRow): FirstPartyRowAdmission => {
-  const provider = row.mcpInstance ? firstPartyProviderOf(row.mcpInstance.catalogEntry.defaultTransportConfig) : null
-  if (!provider) return { kind: 'remote' }
-  return firstPartyToolClassFromMetadata(row.metadata)?.provider === provider
-    ? { kind: 'first_party', provider }
-    : { kind: 'malformed' }
+  const transport = row.mcpInstance?.catalogEntry.defaultTransportConfig
+  const source = firstPartySourceOf(transport)
+  // A first-party arm no shipped code serves (an unknown API app definition) is never dialled.
+  if (!source) {
+    return McpFirstPartyTransportConfigSchema.safeParse(transport).success ? { kind: 'malformed' } : { kind: 'remote' }
+  }
+  const stored = firstPartyToolClassFromMetadata(row.metadata)
+  return stored && sameFirstPartySource(stored, source)
+    ? { kind: 'first_party', source, effect: stored.effect } : { kind: 'malformed' }
 }
 
 /**
@@ -53,7 +59,7 @@ export const admitFirstPartyRow = (row: RegistryRow): FirstPartyRowAdmission => 
  * reads as a rejected credential.
  */
 export const dispatchFirstPartyTool = async (input: {
-  provider: McpFirstPartyProvider
+  source: FirstPartySource
   toolName: string
   args: unknown
   secret: string | null
@@ -63,7 +69,7 @@ export const dispatchFirstPartyTool = async (input: {
   if (!input.secret) {
     return { success: false, output: 'This connected operation needs a current credential.', raw: null }
   }
-  const result = await callFirstPartyTool(input.provider, input.toolName, input.args, {
+  const result = await callFirstPartyTool(input.source, input.toolName, input.args, {
     accessToken: input.secret,
     tenant: readFirstPartyTenant(input.instanceTransportConfig),
     ...(input.options.loadAttachment ? { loadAttachment: input.options.loadAttachment } : {}),

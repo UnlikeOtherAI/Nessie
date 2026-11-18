@@ -1,8 +1,5 @@
 import type { FetchLike } from './http.js'
 
-export const MICROSOFT_MAIL_READ_SCOPE = 'Mail.Read'
-export const MICROSOFT_USER_READ_SCOPE = 'User.Read'
-
 const DEFAULT_PAGE_SIZE = 50
 
 /**
@@ -25,12 +22,3 @@ export const resolvePageSize = (deps: MicrosoftConnectorDeps): number =>
 
 export const nowMs = (deps: MicrosoftConnectorDeps): number =>
   deps.now ? deps.now() : Date.now()
-
-export const requestedMicrosoftScopes = (): string[] => [
-  MICROSOFT_MAIL_READ_SCOPE,
-  MICROSOFT_USER_READ_SCOPE,
-  'openid',
-  'profile',
-  'email',
-  'offline_access',
-]

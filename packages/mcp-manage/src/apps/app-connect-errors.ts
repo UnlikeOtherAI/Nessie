@@ -16,6 +16,8 @@ export const APP_CONNECT_ERROR_CODES = {
   CLIENT_APPROVAL_REQUIRED: 'CLIENT_APPROVAL_REQUIRED',
   CLIENT_REGISTRATION_FAILED: 'CLIENT_REGISTRATION_FAILED',
   CONNECTION_FAILED: 'CONNECTION_FAILED',
+  /** A built-in app connects on its Integrations page, never through this flow. */
+  BUILTIN_APP: 'BUILTIN_APP',
 } as const
 
 export type AppConnectErrorCode =

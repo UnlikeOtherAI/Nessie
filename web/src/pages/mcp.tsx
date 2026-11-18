@@ -15,6 +15,8 @@ const scopes = [
   ['clients_write', 'clientsWrite'],
   ['clients_send', 'clientsSend'],
   ['website_tools', 'websiteTools'],
+  ['agents_read', 'agentsRead'],
+  ['agents_write', 'agentsWrite'],
 ] as const
 
 const List = ({ items }: { items: readonly string[] }) => (
@@ -23,6 +25,31 @@ const List = ({ items }: { items: readonly string[] }) => (
       <li key={item}><Rich text={item} /></li>
     ))}
   </ul>
+)
+
+type ConnectorGuideCopy = {
+  heading: string
+  purpose: string
+  where: string
+  before: string
+  steps: readonly string[]
+  goodToKnow: string
+}
+
+/** One connector's guide: what it is for, the way there, what to prepare, the steps and its limits. */
+const ConnectorGuide = ({ id, copy }: { id: string; copy: ConnectorGuideCopy }) => (
+  <>
+    <h3 id={id}>{copy.heading}</h3>
+    <p><Rich text={copy.purpose} /></p>
+    <p><Rich text={copy.where} /></p>
+    <p><Rich text={copy.before} /></p>
+    <ol>
+      {copy.steps.map((step) => (
+        <li key={step}><Rich text={step} /></li>
+      ))}
+    </ol>
+    <p><Rich text={copy.goodToKnow} /></p>
+  </>
 )
 
 export const McpPage = () => {
@@ -83,6 +110,9 @@ export const McpPage = () => {
       <h2 id="official-connectors">{copy.officialConnectors.heading}</h2>
       <p><Rich text={copy.officialConnectors.intro} /></p>
 
+      <h3 id="every-app">{copy.officialConnectors.supported.heading}</h3>
+      <p><Rich text={copy.officialConnectors.supported.body} /></p>
+
       <h3 id="odoo">{copy.officialConnectors.odoo.heading}</h3>
       <p><Rich text={copy.officialConnectors.odoo.purpose} /></p>
       <p><Rich text={copy.officialConnectors.odoo.where} /></p>
@@ -105,16 +135,26 @@ export const McpPage = () => {
       </ol>
       <p><Rich text={copy.officialConnectors.odoo.goodToKnow} /></p>
 
-      <h3 id="google-analytics">{copy.officialConnectors.googleAnalytics.heading}</h3>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.purpose} /></p>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.where} /></p>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.before} /></p>
-      <ol>
-        {copy.officialConnectors.googleAnalytics.steps.map((step) => (
-          <li key={step}><Rich text={step} /></li>
-        ))}
-      </ol>
-      <p><Rich text={copy.officialConnectors.googleAnalytics.goodToKnow} /></p>
+      <ConnectorGuide copy={copy.officialConnectors.google} id="google" />
+      <ConnectorGuide copy={copy.officialConnectors.googleAnalytics} id="google-analytics" />
+      <ConnectorGuide copy={copy.officialConnectors.braveSearch} id="brave-search" />
+      <ConnectorGuide copy={copy.officialConnectors.discord} id="discord" />
+      <ConnectorGuide copy={copy.officialConnectors.freshdesk} id="freshdesk" />
+      <ConnectorGuide copy={copy.officialConnectors.zendesk} id="zendesk" />
+      <ConnectorGuide copy={copy.officialConnectors.telegram} id="telegram" />
+      <ConnectorGuide copy={copy.officialConnectors.wordpress} id="wordpress" />
+      <ConnectorGuide copy={copy.officialConnectors.woocommerce} id="woocommerce" />
+      <ConnectorGuide copy={copy.officialConnectors.shopify} id="shopify" />
+      <ConnectorGuide copy={copy.officialConnectors.square} id="square" />
+      <ConnectorGuide copy={copy.officialConnectors.quickbooksOnline} id="quickbooks-online" />
+      <ConnectorGuide copy={copy.officialConnectors.mailchimp} id="mailchimp" />
+      <ConnectorGuide copy={copy.officialConnectors.vercel} id="vercel" />
+      <ConnectorGuide copy={copy.officialConnectors.bamboohr} id="bamboohr" />
+      <ConnectorGuide copy={copy.officialConnectors.linkedin} id="linkedin" />
+      <ConnectorGuide copy={copy.officialConnectors.slack} id="slack" />
+      <ConnectorGuide copy={copy.officialConnectors.twilio} id="twilio" />
+      <ConnectorGuide copy={copy.officialConnectors.whatsappBusiness} id="whatsapp-business" />
+      <ConnectorGuide copy={copy.officialConnectors.googleAds} id="google-ads" />
 
       <hr />
 

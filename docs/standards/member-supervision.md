@@ -48,7 +48,9 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
 - **Out of the admin-only projects.** Marking a member supervised takes them
   out of every protected project of that team they belong to — the parents'
   project behind a family's Safe is one — in the same transaction as the mark
-  (`removeFromProtectedProjectsInTransaction`, `@nessie/team-admin`), and ends
+  (`removeFromProtectedProjectsInTransaction`, called by
+  `changeMemberSupervisionInTransaction`, `@nessie/team-admin`, so a mark made
+  by hand and one that arrives by a supervised invitation both do it), and ends
   any machine access they gave those projects' triggers, as a removal does.
   Adding them back is refused (`POST /api/projects/:projectId/members`,
   `403 SUPERVISED_MEMBER_PROTECTED_PROJECT`), so a supervised member is in no
@@ -69,7 +71,53 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
 Routes: `GET` and `PUT /api/people/:userId/supervision` (body
 `{ supervised, ageBand? }`). The answer carries `refusal` (`self`,
 `administrator`, `not_signed_in`) when the reader may not change it; a person
-not in the team is `404`.
+not in the team is `404`. The switch and its audit are one function,
+`changeMemberSupervisionInTransaction` (`@nessie/team-admin`
+`member-supervision-change.ts`), which the route and a supervised invitation
+both call.
+
+## Inviting a supervised member
+
+A team admin's invitation may say the person joins supervised, with an
+optional age band: `POST /api/team/invitations` with
+`supervision: { ageBand? }` (`CreateTeamInvitationBodySchema`). There is no
+moment when that person is an ordinary member of the team.
+
+- **Who and whom.** Only one of the team's admins (`isAdminActor`, else `403
+  ORGANIZATION_ADMIN_REQUIRED`), and never for an owner or admin role (`400
+  SUPERVISED_ADMIN_INVITATION`), both before anything reaches UnlikeOtherAI.
+  When UOA sends no invitation (the address belongs to somebody it lets in
+  without one) the answer is `409 SUPERVISED_INVITATION_NOT_CREATED`: add
+  them, then mark them by hand.
+- **The marker.** UOA owns the invitation; Nessie keeps one marker per
+  invitation it sent supervised, keyed by UOA's invitation id (read back from
+  `GET …/member-invitations` right after sending), in one team-scope
+  `ScopedSetting` row, `member.supervisionInvitations`
+  (`SUPERVISED_INVITATIONS_SETTING_KEY`, at most 30): the age band, the admin
+  who sent it, when. No email, name or status is kept. Only
+  `supervised-invitations.ts` (`@nessie/team-admin`) writes it, under the
+  row's lock; the generic settings route refuses the key both ways. If the
+  marker cannot be written the invitation is revoked at once. Revoking the
+  invitation drops its marker, and `GET /api/team/invitations` gives each one
+  sent supervised `supervision: { ageBand }`, for the team's admins.
+- **When they join.** `POST /api/team/invitations/:inviteId/accept` applies
+  the marker as soon as UOA confirms the acceptance, and every UOA sign-in and
+  team switch (`resolveUoaTeamContext` → `applySupervisedInvitationsOnEntry`)
+  checks the team's markers before a session is issued there: for each, UOA's
+  own record of the invitation (`readTeamInvitation`, the domain's backend
+  read) says who accepted it; the one this person accepted is applied, and
+  finished ones (declined, revoked, replaced, expired) are dropped. A team with
+  no marker costs one indexed read. If UOA cannot answer while markers exist,
+  the entry fails rather than admitting a possible child unsupervised.
+- **The same writer and audit.** The mark is written by
+  `changeMemberSupervisionInTransaction` in the name of the admin who sent the
+  invitation, audited `member.supervision.marked` with `invitationId` in its
+  metadata, and the marker is removed in the same transaction, so it is
+  applied once.
+- **Doorways.** Admin › People › Invite by email offers "Invite as a
+  supervised member" with the age to the team's admins (`MemberInvitationDialog`,
+  every admin language); a family's Parents › People › Add a child sends the
+  same request (`AddChildDialog`).
 
 ## The supervisors' read
 
@@ -100,9 +148,31 @@ customer conversation thread.
   them as from any reader.
 - **What agents remembered** is the team's own memories (thoughts) learned in
   one of the member's readable rooms since it became readable, whose every
-  disclosure source is one of those rooms (`listSupervisedMemories`). A memory
-  with a source elsewhere is left out. Remember-learned records are the
-  thoughts' copies and are not read separately.
+  disclosure source is one of those rooms (`listSupervisedMemories`), and the
+  memory service's team-shared records learned only there
+  (`listSupervisedRememberedMemories`, `api/src/services/supervised-remembered-memories.ts`):
+  the readable rooms, less any with a withheld conversation, are the only
+  scope keys sent, so the service's own source filter, the gate every Memories
+  read uses, returns nothing learned elsewhere. Records admitted from a thought
+  (`nessie-thought:<id>`) are that thought's copies and are left out. A record
+  kept for the member personally is the member's own cohort, which the service
+  authorizes for that person alone, so supervisors never read it. The list
+  says whether the service was read (`memoryService`: `read`,
+  `not_configured`, `unavailable`). A memory with a source elsewhere is left
+  out.
+- **Held until judged.** What the member just said is held from the read until
+  the judgement on it has run (`supervisorHeldFrom`, `@nessie/team-admin`
+  `supervised-hold.ts`): the messages read stops at the member's first message
+  no finished run has judged, while a run is still working in the conversation
+  (started by it, or before it and still going) or while it is younger than
+  two minutes (`SUPERVISED_HOLD_GRACE_MS`, the time a run takes to start). A
+  message no run answers is released when the grace ends. Everything after it
+  is held with it. Structural facts only: authorship, time and run states.
+- **Files.** A readable message's files are listed and served to supervisors
+  by the supervision routes themselves, under the same arm and window
+  (`…/messages/:messageId/attachments`, `…/attachments/:attachmentId` and its
+  `/thumbnail`); `canAccessAttachment` is not widened. The reader's feed reads
+  them through `MessageAttachmentSourceContext`.
 - **Recall is untouched.** Because the arm is in no viewer predicate, an agent
   working in a supervisor's own conversation never recalls a supervised
   member's memories: `resolveMemoryReadableScopeKeys` for the supervisor holds
@@ -125,10 +195,18 @@ customer conversation thread.
 
 Routes: `GET /api/people/:userId/supervision/conversations` (at most 100, newest
 first, `truncated` when there are more), `GET …/conversations/:threadId/messages`
-(`before`, `limit`, `rootMessageId`), `GET …/memories`. A reader who is not an
+(`before`, `limit`, `rootMessageId`),
+`GET …/conversations/:threadId/messages/:messageId/attachments`,
+`GET …/conversations/:threadId/attachments/:attachmentId` (and `/thumbnail`),
+`GET …/memories`. A reader who is not an
 admin is `403 SUPERVISION_READ_REFUSED`, a member not supervised in this team
 `403 MEMBER_NOT_SUPERVISED`, a member outside the team and a thread outside
 the arm `404`.
+
+The reader's page, `/admin/people/:userId/conversations`, is outside the page
+assistant's reach: no Chat doorway or rail is offered there and the assistant
+is given none of the page, so no model reads a supervised member's words through
+it ([the page assistant pilot](../testing/site-agent-pilot.md)).
 
 ## The notice
 
@@ -187,10 +265,17 @@ standing check (`resolveSupervisionStanding`, now in `@nessie/team-admin`).
 Tell a supervisor and the safeguarding review are
 [their own standard](safeguarding-review.md); guidance, hours and the agents
 a member may use are [member agent rules](member-agent-rules.md).
-Attachments in a read conversation are listed by the feed but their bytes are
-served only to people who can open the room; the supervisors' read does not
-serve them.
+
+## In a family
+
+The Parents section places the same components (as built:
+`docs/plans/2026-11-17-family-teams/as-built.md` → Parents): the reader with
+its choice in the address (`selection`, `onSelectionChange`), the Supervision
+panel and the alert kinds (`SupervisorAlertKindsSection`, now in
+`components/features/supervision/`), whose words follow the team's interface
+(`family-shell` → `supervision.*` and `supervision.alertKinds.*`).
 
 ## Verification
 
-[Family supervision gates](../testing/focused-gates/family-supervision.md).
+[Family supervision gates](../testing/focused-gates/family-supervision.md) and
+[family Parents gates](../testing/focused-gates/family-parents.md).

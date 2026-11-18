@@ -36,6 +36,24 @@ export type SupervisedRunRef = {
 
 type Tx = Prisma.TransactionClient
 
+/**
+ * What agents learned in a conversation that becomes a safeguarding case is
+ * dropped with the case's opening, in the same transaction
+ * (docs/standards/safeguarding-review.md → "Memories of the conversation"):
+ * every thought learned in it is retired, so no agent recalls it in the
+ * member's other conversations and no supervisor reads it later, even after a
+ * reviewer releases the conversation. Run again whenever the case is raised
+ * or its run records the verdict, so a memory saved during the run that
+ * opened it goes too. New learning from it is already refused: run memory
+ * consolidation skips a withheld conversation (`memory-consolidation.ts`).
+ */
+const dropMemoriesOfConversation = async (tx: Tx, run: Pick<SupervisedRunRef, 'organizationId' | 'threadId'>) => {
+  await tx.thought.updateMany({
+    where: { organizationId: run.organizationId, threadId: run.threadId, deletedAt: null },
+    data: { deletedAt: new Date() },
+  })
+}
+
 /** Serialises every judgement write for one conversation until the transaction ends. */
 export const lockSupervisedConversation = async (tx: Tx, threadId: string): Promise<void> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`supervision:${threadId}`}, 0))`
@@ -99,6 +117,7 @@ export const openSafeguardingCaseInTransaction = async (
   run: SupervisedRunRef & { ageBand: string | null; reason: string },
 ): Promise<{ caseId: string; opened: boolean }> => {
   await lockSupervisedConversation(tx, run.threadId)
+  await dropMemoriesOfConversation(tx, run)
   const open = await tx.safeguardingCase.findFirst({
     where: { threadId: run.threadId, decidedAt: null },
     select: { id: true, openedByRunId: true, events: { where: { runId: run.runId }, select: { id: true }, take: 1 } },

@@ -78,7 +78,8 @@
       "Go dtí go bhfoilseoidh Nessie an modh díolacháin a n-oibríonn an Stiúrthóir Díolacháin uaidh, deir a chárta <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Ní féidir é a fhostú go dtí sin.",
       "Tá Stiúrthóir Díolacháin amháin ag foireann. Nuair a fhostaítear é, deir an cárta <strong>In this team</strong> agus osclaíonn sé é. Má tá a ainm ar ghníomhaire eile san fhoireann cheana, athainmnigh an gníomhaire sin agus fostaigh arís.",
       "Ní chuireann fostú aon uirlis chosanta air. Tugann na daoine a thugann i gcónaí iad taighde, taifid chliant, brabhsálaí agus an chuid eile.",
-      "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é."
+      "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é.",
+      "Is féidir le gníomhaire a chuireann Nessie ar fáil teacht lena fho-ghníomhairí féin. Insíonn a chárta cé mhéad atá ann, agus cruthaíonn a fhostú iad uile, ceangailte leis cheana. Gheobhaidh tú iad ar chluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Faoi</strong> — aon rud a theastaíonn aird, a ainm agus a thuairisc ghairid, a threoracha, a mhúnla agus an áit a n-oibríonn sé. Taispeánann gníomhaire a fostaíodh ó <strong>Curtha ar fáil ag Nessie</strong> <strong>Ag tosú</strong> anseo freisin.",
       "<strong>Scileanna</strong> — na scileanna a threoraíonn conas a oibríonn sé.",
       "<strong>Le déanamh</strong> — liostaí seiceála in-athúsáidte a oibríonn sé tríd, nuair a bhíonn na cúraimí ar siúl.",
-      "<strong>Fo-ghníomhairí</strong> — na speisialtóirí a fhéadann sé obair a tabhairt dóibh.",
+      "<strong>Fo-ghníomhairí</strong> — na gníomhairí ar féidir leis obair a thabhairt dóibh.",
       "<strong>Spreagthaí</strong> — gach rud a dhúisíonn é: sceidil, imeachtaí, webhooks agus tosuithe de láimh. Féach <automations>spreagthaí agus uathoibriúcháin</automations>.",
       "<strong>Ardchéimnithe</strong> — rudaí a osclaíonn tú go hannamh: a <strong>Doiciméid</strong>, a <strong>Cuimhní</strong>, a <strong>Rochtain</strong> (cad is féidir leis a úsáid agus cé a fhéadfaidh é a úsáid) agus a <strong>Gníomhaíocht</strong> (comhráite agus rití a theip), ansin an lasc Le déanamh agus scriosadh an ghníomhaire."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Cuimhní: léigh, ceartaigh nó dearmad a dhéanamh ar a d’fhoghlaim an gníomhaire."
   },
   "specialists": {
-    "title": "Tabhair foireann speisialtóirí dó",
-    "intro": "Is féidir le gníomhaire codanna de jab a thabhairt do ghníomhairí eile: taighdeoir, athbhreithnitheoir, scríbhneoir. Is gníomhaire coitianta é gach speisialtóir, le samhail, treoracha agus rochtain dá chuid féin.",
+    "title": "Tabhair fo-ghníomhairí dó",
+    "intro": "Is féidir le gníomhaire codanna de jab a thabhairt do ghníomhairí eile, ar a dtugtar a fho-ghníomhairí: taighdeoir, athbhreithnitheoir, scríbhneoir. Is gníomhaire coitianta é gach fo-ghníomhaire, le leibhéal samhla, treoracha agus rochtain dá chuid féin.",
     "steps": [
-      "Oscail cluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire chomhordaithe.",
-      "Brúigh <strong>Cuir speisialtóir leis</strong> agus roghnaigh an gníomhaire faoi <strong>Roghnaigh gníomhaire</strong>.",
-      "Faoi <strong>Freagracht</strong>, abair cathain ba chóir an speisialtóir seo a iarraidh, cad ba chóir dó a thabhairt ar ais agus conas a sheiceálfaidh an comhordaitheoir é.",
-      "Brúigh <strong>Cuir speisialtóir leis</strong>. Ar ball, cas as <strong>Ar fáil le tabhairt amach</strong> chun obair a thabhairt dó a stopadh, nó <strong>Bain</strong> as an bhfoireann é."
+      "Oscail cluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire.",
+      "Le haghaidh ceann réidh, brúigh <strong>Cuir Researcher leis</strong>. Cruthaíonn Nessie é agus naisc é. Féachann an Researcher suas rudaí ar an ngréasán agus tuairiscíonn sé ar ais don ghníomhaire, ar an leibhéal is saoire a bhfuil cead agat a roghnú.",
+      "Chun gníomhaire atá agat cheana a úsáid, brúigh <strong>Cuir fo-ghníomhaire leis</strong>, nó <strong>Úsáid gníomhaire atá agat cheana</strong> an chéad uair. Roghnaigh é faoi <strong>Gníomhaire</strong>, abair faoi <strong>Cad a dhéanann sé don ghníomhaire seo</strong> cathain ba chóir obair a thabhairt dó agus cad ba chóir dó a thabhairt ar ais, agus brúigh <strong>Cuir an gníomhaire seo leis</strong>.",
+      "Níos déanaí, brúigh <strong>Cuir in eagar</strong> chun an rud a dhéanann fo-ghníomhaire a athrú, nó chun <strong>Is féidir leis an ngníomhaire seo obair a thabhairt dó</strong> a dhíchumasú, nó <strong>Bain</strong> chun stop a chur le hobair a thabhairt dó. Ní bhaineann sé an gníomhaire féin."
     ],
     "notes": [
+      "Is féidir leat a iarraidh go simplí freisin. Abair le gníomhaire fo-ghníomhaire nó cúntóir níos saoire a úsáid le haghaidh jab, agus cuirfidh sé an Researcher lena fhoireann féin, nó cruthóidh sé fo-ghníomhaire le haghaidh jab eile a thuairisceoidh tú. Ní dhéanann sé seo ach do dhuine a fhéadann é a chur in eagar.",
       "Is féidir le Dearthóir na nGníomhairí an fhoireann ar fad a dhearadh leat ina chomhrá, agus taispeánann sé an léaráid sula sábhálann sé í.",
-      "Ní thugann comhordaitheoir a rochtain féin ar iasacht riamh. Oibríonn gach speisialtóir lena shocrú féin agus le rochtain an duine a d’iarr.",
+      "Tosaíonn an Researcher le cuardach gréasáin agus léamh leathanach. Chun ligean dó brabhsálaí nó taighde domhain a úsáid, tabhair iad dó ar a leathanach <strong>Ardchéimnithe</strong> → <strong>Rochtain</strong>.",
+      "Ní thugann gníomhaire a rochtain féin ar iasacht riamh. Oibríonn gach fo-ghníomhaire lena shocrú féin agus le rochtain an duine a d’iarr.",
+      "Taispeánann an chairt cé a thugann obair do cé. Faoina, tagann fo-ghníomhairí an ghníomhaire féin ar dtús, gach ceann acu lena ndéanann sé agus a leibhéal.",
       "Le haghaidh jab amháin, is féidir le gníomhaire cúntóir sealadach a thosú freisin. Feictear cúntóirí faoi <strong>Ardchéimnithe</strong> → <strong>Gníomhaíocht</strong> → <strong>Cúntóirí a thosaigh sé</strong> agus ní shábháiltear san fhoireann riamh iad.",
-      "Nuair a bhíonn jab ag rith, roghnaigh é ar an léaráid chun a bhrainsí a fheiceáil; stopann <strong>Stop an jab</strong> é."
+      "Nuair a bhíonn jab ar siúl, roghnaigh é faoi <strong>Taispeáin</strong> chun a bhrainsí a fheiceáil; stopann <strong>Stop an jab</strong> é."
     ],
-    "figureAlt": "Foireann speisialtóirí tarraingthe mar léaráid: gníomhaire comhordaithe le bainisteoir tionscadail, taighdeoir agus athbhreithnitheoir",
-    "figureCaption": "Taispeántar foireann mar léaráid sula sábháiltear í."
+    "figureAlt": "Cluaisín Fo-ghníomhairí de ghníomhaire: léaráid le gníomhaire ag an mbarr agus fo-ghníomhairí a thugann sé obair dóibh faoi",
+    "figureCaption": "Fo-ghníomhairí: taispeánann an chairt cé a thugann obair do cé."
   },
   "delete": {
     "title": "Scrios gníomhaire",

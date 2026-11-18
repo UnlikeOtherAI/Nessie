@@ -3,7 +3,7 @@ import { runWorkerReportTool } from '../generic-worker-result.js'
 import { z } from 'zod'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobSpecialistInvocation,
-  loadAgentSpecialistGraph,
+  listAgentSpecialistCandidates, listSubAgentTemplates, loadAgentSpecialistGraph,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
@@ -17,7 +17,7 @@ const Assign = z.object({
   agentId: z.string().uuid(), brief: z.string().trim().min(1).max(8_000),
   dependsOn: z.array(z.string().uuid()).max(8).default([]),
 }).strict()
-const Status = z.object({ invocationId: z.string().uuid().optional() }).strict()
+const Status = z.object({ invocationId: z.string().uuid().optional(), candidates: z.boolean().optional() }).strict()
 
 export const runAgentSpecialistDelegateTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
@@ -88,7 +88,9 @@ export const runAgentSpecialistStatusTool = async (
           availability = 'unavailable; check access or enlistment consent'
         }
       }
-      lines.push(`${target.name} (${target.agentId}): ${edge.purpose}; model=${target.provider ?? ''}/${target.model ?? ''}; ${availability}`)
+      // An agent on the organisation's models has a level, never a named model.
+      const model = target.modelTier ? `level=${target.modelTier}` : `model=${target.provider ?? ''}/${target.model ?? ''}`
+      lines.push(`${target.name} (${target.agentId}): ${edge.purpose}; ${model}; ${availability}`)
     }
     if (run.outcomeJobId) {
       const members = await context.prisma.outcomeJobSpecialist.findMany({
@@ -107,6 +109,28 @@ export const runAgentSpecialistStatusTool = async (
           lines.push(`${target.name} (${member.specialistAgentId}): ${member.purpose}; `
             + `model=${target.provider ?? ''}/${target.model ?? ''}; available`)
         } catch { /* A revoked member is not visible in this roster. */ }
+      }
+    }
+    if (args.candidates && graph) {
+      // What the person's own Add sub-agent dialog offers: agents they may edit. Asked for, never volunteered.
+      const taken = new Set(graph.edges.filter((edge) => edge.coordinatorAgentId === context.agentId)
+        .map((edge) => edge.specialistAgentId))
+      const offered = await listAgentSpecialistCandidates(context.prisma, viewerActor, context.agentId)
+        .then((result) => result.agents.filter((agent) => !taken.has(agent.agentId)), () => null)
+      lines.push(offered === null
+        ? 'Existing agents: the person asking may not change your team.'
+        : 'Existing agents the person could add to your roster (agent_specialist_hire with agentId):')
+      for (const agent of offered ?? []) {
+        sink.add({ scopeType: 'agent', scopeId: agent.agentId })
+        lines.push(`${agent.name} (${agent.agentId}): ${agent.role}`)
+      }
+      // The ready-made ones the person's Sub-agents tab offers and this agent does not have yet.
+      const readyMade = await listSubAgentTemplates(context.prisma, viewerActor, context.agentId)
+        .then((result) => (result.canAdd ? result.templates.filter((entry) => !entry.addedAgentId) : []), () => [])
+      if (readyMade.length > 0) lines.push('Ready-made specialists (agent_specialist_hire with template):')
+      for (const entry of readyMade) {
+        lines.push(`${entry.key}: ${entry.name}. ${entry.summary}`
+          + (entry.agentCount > 1 ? ` Comes with ${entry.agentCount - 1} of its own.` : ''))
       }
     }
     lines.push(run.outcomeJobId || run.delegationRootRunId

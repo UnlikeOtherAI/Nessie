@@ -5,6 +5,7 @@ import { FormOfAddressField } from '../../components/features/person-settings/Fo
 import { PersonColourChoice } from '../../components/features/person-settings/PersonColourChoice'
 import { usePersonSettings } from '../../facades/person-settings/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { SetupDoorwayCard } from '../setup/doorway'
 import { FamilyCard, FamilyPage } from '../shell'
 import { AccountCard, LanguageCard } from './AccountCard'
 import { ConnectionsCard } from './ConnectionsCard'
@@ -55,6 +56,7 @@ export const FamilyMePage = () => {
           </FamilyCard>
           <LanguageCard />
           {showsOwnConnections(me) ? <ConnectionsCard /> : null}
+          <SetupDoorwayCard />
           <AccountCard />
         </div>
       </div>

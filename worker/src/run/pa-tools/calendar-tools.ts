@@ -23,7 +23,7 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { recordGoogleRead, resolveGoogleActingUserId } from './google-access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
-import { calendarCredentialFor } from './calendar-credential.js'
+import { calendarCredentialFor, onCalendar } from './calendar-credential.js'
 import { runTeamWeekRead } from './team-week-read.js'
 
 import { calendarFetch } from '../../google-calendar-transport.js'
@@ -93,9 +93,9 @@ export const runCalendarListTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.read', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  const calendars = credential.provider === 'microsoft'
-    ? await listMicrosoftCalendars(calendarFetch, token)
-    : await listCalendars(calendarFetch, token)
+  const calendars = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftCalendars(calendarFetch, token)
+    : listCalendars(calendarFetch, token))
   return {
     inputSummary: '',
     outputPreview: JSON.stringify(calendars),
@@ -118,12 +118,12 @@ export const runCalendarEventsListTool = async (
   const token = credential.credential.accessToken
   // Microsoft reads a range only; an open range is the coming week.
   const timeMin = args.timeMin ?? new Date().toISOString()
-  const events = credential.provider === 'microsoft'
-    ? await listMicrosoftEvents(calendarFetch, token, {
+  const events = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftEvents(calendarFetch, token, {
         ...args, timeMin, timeMax: args.timeMax ?? new Date(Date.parse(timeMin) + WEEK_MS).toISOString(),
         maxResults: 100,
       })
-    : await listEvents(calendarFetch, token, args)
+    : listEvents(calendarFetch, token, args))
   return {
     inputSummary: `${args.timeMin ?? 'now'}..${args.timeMax ?? ''}`,
     outputPreview: serializeMailboxResult(events, {
@@ -159,14 +159,14 @@ export const runCalendarFreeBusyTool = async (
     throw new Error('A Microsoft calendar shows only its owner\'s busy times here, so I cannot check '
       + 'anyone else\'s. Ask me for yours, or ask them.')
   }
-  const blocks = credential.provider === 'microsoft'
-    ? await listMicrosoftBusyBlocks(calendarFetch, token, { ...args, email: credential.externalUserId })
-    : await queryFreeBusy(calendarFetch, token, {
+  const blocks = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? listMicrosoftBusyBlocks(calendarFetch, token, { ...args, email: credential.externalUserId })
+    : queryFreeBusy(calendarFetch, token, {
         timeMin: args.timeMin,
         timeMax: args.timeMax,
         emails: [credential.serviceCalendar && credential.serviceCalendar.calendarId !== 'primary'
           ? credential.serviceCalendar.calendarId : credential.externalUserId, ...(args.attendees ?? [])],
-      })
+      }))
   return {
     inputSummary: `${args.timeMin}..${args.timeMax}`,
     outputPreview: serializeMailboxResult(blocks, {
@@ -193,18 +193,18 @@ export const runCalendarEventCreateTool = async (
         + 'without one, or add a link with meeting_link_create.')
     }
     // Fresh per attempt: Graph keys a retried create on it and returns the first event.
-    const event = await createMicrosoftEvent(calendarFetch, token, {
+    const event = await onCalendar(context, credential, () => createMicrosoftEvent(calendarFetch, token, {
       calendarId: args.calendarId, title: args.title, start: args.start, end: args.end,
       description: args.description, location: args.location, attendees: args.attendees,
       transactionId: randomUUID(),
-    })
+    }))
     return {
       inputSummary: `${args.title} ${args.start}`,
       outputPreview: JSON.stringify(event),
       toolName: 'calendar_event_create',
     }
   }
-  const event = await createEvent(
+  const event = await onCalendar(context, credential, () => createEvent(
     calendarFetch,
     token,
     {
@@ -216,7 +216,7 @@ export const runCalendarEventCreateTool = async (
       // saves a pointless notification round trip.
       sendUpdates: (args.attendees ?? []).length > 0 ? 'all' : 'none',
     },
-  )
+  ))
   return {
     inputSummary: `${args.title} ${args.start}`,
     outputPreview: JSON.stringify({
@@ -240,9 +240,9 @@ export const runCalendarEventUpdateTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  const event = credential.provider === 'microsoft'
-    ? await updateMicrosoftEvent(calendarFetch, token, args)
-    : await patchEvent(calendarFetch, token, args)
+  const event = await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? updateMicrosoftEvent(calendarFetch, token, args)
+    : patchEvent(calendarFetch, token, args))
   return {
     inputSummary: `eventId=${args.eventId}`,
     outputPreview: JSON.stringify(event),
@@ -259,8 +259,9 @@ export const runCalendarEventCancelTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  if (credential.provider === 'microsoft') await deleteMicrosoftEvent(calendarFetch, token, args)
-  else await deleteEvent(calendarFetch, token, args)
+  await onCalendar(context, credential, () => credential.provider === 'microsoft'
+    ? deleteMicrosoftEvent(calendarFetch, token, args)
+    : deleteEvent(calendarFetch, token, args))
   return {
     inputSummary: `eventId=${args.eventId}`,
     outputPreview: JSON.stringify({ cancelled: true, eventId: args.eventId }),
@@ -277,15 +278,15 @@ export const runCalendarEventRespondTool = async (
   const credential = await calendarCredentialFor(context, 'calendar.write', userId)
   recordGoogleRead(context, credential.ownerUserId)
   const token = credential.credential.accessToken
-  const event = credential.provider === 'microsoft'
+  const event = await onCalendar(context, credential, () => credential.provider === 'microsoft'
     // Graph answers on the token's own mailbox: nobody else's reply can be sent.
-    ? await respondToMicrosoftEvent(calendarFetch, token, args)
-    : await respondToEvent(calendarFetch, token, {
+    ? respondToMicrosoftEvent(calendarFetch, token, args)
+    : respondToEvent(calendarFetch, token, {
         ...args,
         // The account's own address decides which attendee row is ours; a caller
         // must not be able to answer on somebody else's behalf.
         selfEmail: credential.externalUserId,
-      })
+      }))
   return {
     inputSummary: `eventId=${args.eventId} ${args.response}`,
     outputPreview: JSON.stringify({ id: event.id, title: event.title, response: args.response }),

@@ -31,6 +31,7 @@ import { registerAlertRoutes } from './routes/alerts.js'
 import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
 import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
 import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
+import { registerAgentTemplateRoutes } from './routes/agent-templates.js'
 import { registerRecruitRoutes } from './routes/recruits.js'
 import { registerAgentPortraitRoutes } from './routes/agent-portrait-routes.js'
 import { registerGitHubCiRoutes } from './routes/github-ci.js'
@@ -252,7 +253,8 @@ export const registerApiRoutes = (
   registerAgentCommunicationRoutes(app, deps)
   registerAgentConversationSuggestionRoutes(app, deps)
   registerAgentTodoRoutes(app, deps)
-  registerAgentMemoryRoutes(app, { ...deps, memories: createAgentMemoriesDeps(deps) })
+  const memories = createAgentMemoriesDeps(deps)
+  registerAgentMemoryRoutes(app, { ...deps, memories })
   registerTriggerRoutes(app, deps)
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
@@ -394,7 +396,7 @@ export const registerApiRoutes = (
   registerUserBySubjectRoute(app, deps)
   registerLocalUserDirectoryRoute(app, deps)
   registerPeopleRoutes(app, deps)
-  registerMemberSupervisionRoutes(app, deps)
+  registerMemberSupervisionRoutes(app, { ...deps, memories })
   registerSafeguardingRoutes(app, deps)
   registerMemberGuidanceRoutes(app, deps)
   registerMemberAgentHoursRoutes(app, deps)
@@ -415,6 +417,7 @@ export const registerApiRoutes = (
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerRecruitRoutes(app, deps)
+  registerAgentTemplateRoutes(app, deps)
   registerAgentPortraitRoutes(app, deps)
   registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)

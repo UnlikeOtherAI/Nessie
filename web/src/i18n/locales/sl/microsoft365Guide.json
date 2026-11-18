@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Čemu je namenjeno",
+    "text": [
+      "Povežite svoj račun Microsoft 365 in agenti, s katerimi se pogovarjate, lahko v vašem imenu delajo z Outlookom, Teams, OneDrivom, SharePointom in Excelom: berejo vaš koledar in iščejo prosti čas, berejo vaše klepete in kanale, iščejo in berejo datoteke ter berejo delovne zvezke. Ko želi agent ustvariti dogodek, poslati sporočilo ali spremeniti delovni zvezek, vas Nessie najprej vpraša."
+    ]
+  },
+  "where": {
+    "title": "Kje to najdete",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: prijavite se in izberite, kaj smejo agenti. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint in Microsoft Excel v <strong>Apps</strong> odprejo isto stran.",
+      "Stran vašega računa, s seznama na tej strani ali iz <strong>Vaše nastavitve</strong> → <strong>Povezani računi</strong>: njena <strong>Dovoljenja</strong>.",
+      "V pogovoru: ko agent potrebuje dovoljenje, ki ga niste podelili, objavi kartico z gumbom do strani Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "V vašem Nessieju mora biti nastavljena prijava z Microsoftom. Če stran pravi, da Microsoft ni nastavljen, vprašajte skrbnika.",
+      "Teams, SharePoint in Excel zahtevajo službeni ali šolski račun. Osebni račun Microsoft lahko uporablja Outlook in OneDrive.",
+      "Za branje sporočil v kanalih Teams mora skrbnik Microsoft 365 odobriti Nessie za vašo organizacijo. Nekatere organizacije zahtevajo to odobritev za vsako dovoljenje."
+    ]
+  },
+  "connect": {
+    "title": "Povežite svoj račun",
+    "steps": [
+      "Odprite <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Vklopite dovoljenja, ki jih želite. Tista z oznako <strong>Potrebna je odobritev skrbnika</strong> so na začetku izklopljena.",
+      "Izberite <strong>Podeli izbrana dovoljenja</strong> ali <strong>Podeli vse, kar lahko podelite sami</strong>.",
+      "Prijavite se pri Microsoftu in sprejmite. Vrnete se v Nessie, vaš račun pa je naveden pod <strong>Računi</strong>."
+    ],
+    "after": [
+      "Če želite dovoljenje dodati pozneje, odprite račun in ob njem izberite <strong>Podeli</strong>. <strong>Blokiraj</strong> ga v Nessieju izklopi."
+    ]
+  },
+  "products": {
+    "title": "Kaj agenti zmorejo v posamezni aplikaciji",
+    "items": [
+      "<strong>Outlook Calendar</strong>: naštejejo in berejo vaše dogodke, vidijo, kdaj ste zasedeni, ustvarijo, spremenijo in prekličejo dogodke ter odgovorijo na povabila.",
+      "<strong>Microsoft Teams</strong>: naštejejo vaše klepete, ekipe in kanale, berejo njihova nedavna sporočila in pošljejo sporočilo v klepet ali kanal. Vaš osebni pomočnik lahko tudi ustvari povezavo do sestanka v Teams ali z njo začne klic.",
+      "<strong>OneDrive</strong>: iščejo po vašem OneDrivu, naštejejo njegove mape in berejo dokument, PDF, preglednico ali besedilno datoteko.",
+      "<strong>SharePoint</strong>: najdejo spletna mesta, ki jih lahko odprete, naštejejo njihove knjižnice dokumentov in berejo njihove datoteke.",
+      "<strong>Microsoft Excel</strong>: berejo celice v delovnem zvezku, dodajajo vrstice in spreminjajo celice."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie vpraša, preden se karkoli spremeni",
+    "text": [
+      "Ustvarjanje dogodka v Outlooku, pošiljanje sporočila v Teams, objava v kanalu, dodajanje vrstic in spreminjanje celic čakajo na vašo odobritev. Kartica pokaže, kaj bo poslano ali zapisano, odobritev pa izvede natanko to. Če zavrnete ali zahteva poteče, se nič ne pošlje in nič ne spremeni."
+    ]
+  },
+  "words": {
+    "title": "Kaj pomenijo izrazi",
+    "terms": [
+      {
+        "term": "Podeljeno",
+        "meaning": "Microsoft to dovoli in agenti lahko to uporabljajo."
+      },
+      {
+        "term": "Blokirano tukaj",
+        "meaning": "Microsoft to dovoli, vendar ste to v Nessieju izklopili. Če želite to odstraniti tudi pri Microsoftu, prekinite povezavo računa in odstranite Nessie iz svojega računa Microsoft."
+      },
+      {
+        "term": "Potrebna je odobritev skrbnika",
+        "meaning": "Skrbnik Microsoft 365 mora odobriti Nessie, preden lahko to podelite."
+      },
+      {
+        "term": "Microsoft ni podelil",
+        "meaning": "Nessie je to zahteval in Microsoft tega ni podelil. Izberite Vprašaj znova ali vprašajte skrbnika."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "Vaš račun se uporablja samo v vaših pogovorih, ko to zahtevate, ali po urniku, ki ste ga nastavili sami. Kar agent prebere iz njega, vidite samo vi.",
+      "Datoteke se berejo, ne kopirajo se v Nessie, datoteka, večja od 20 MB, pa se ne prebere.",
+      "Agenti spreminjajo samo delovne zvezke v vašem OneDrivu. Delovne zvezke v SharePointu je mogoče brati, ne pa spreminjati.",
+      "Nessie bere vašo pošto v Outlooku, vendar je nikoli ne pošlje, premakne ali izbriše."
+    ]
+  }
+}

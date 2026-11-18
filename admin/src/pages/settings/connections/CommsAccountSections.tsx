@@ -60,6 +60,8 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
   const isDisconnected = connection.status === 'disconnected'
   const providerLabel = PROVIDER_LABEL[connection.provider]
   const isGoogle = connection.provider === 'google'
+  // Google and Microsoft each have a capability catalog; Slack has none.
+  const hasCatalog = isGoogle || connection.provider === 'microsoft'
   const gmailReadAvailable = detail.data?.capabilities.some((capability) =>
     capability.id === 'gmail.read' && capability.granted && !capability.blocked) === true
 
@@ -163,22 +165,22 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
         <KeyValueList items={keyValueItems} layout="grid" />
         {/* Raw scope strings answer no question once the readable capability
             rows exist; they stay only for a provider with no catalog. */}
-        {!isGoogle && connection.grantedScopes.length > 0 ? (
+        {!hasCatalog && connection.grantedScopes.length > 0 ? (
           <p className="break-words text-[11px] text-[color:var(--tx3)]">{connection.grantedScopes.join(', ')}</p>
         ) : null}
         <FormError>{error}</FormError>
       </Section>
 
+      {hasCatalog && detail.data && detail.data.capabilities.length > 0 ? (
+        <Section
+          description={t('permissions.description')}
+          title={t('permissions.title')}
+        >
+          <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
+        </Section>
+      ) : null}
       {isGoogle && detail.data ? (
         <>
-          {detail.data.capabilities.length > 0 ? (
-            <Section
-              description={t('permissions.description')}
-              title={t('permissions.title')}
-            >
-              <ConnectionPermissions capabilities={detail.data.capabilities} connection={connection} />
-            </Section>
-          ) : null}
           {calendarWriteAvailable || hasStandingGrant ? <Section title={t('send.acting')}>
             <SendAuthorizationSection connectionId={connection.id} />
             {calendarWriteAvailable ? <AddSendAuthorization

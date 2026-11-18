@@ -18,6 +18,7 @@ import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { ChannelMessageFeed } from '../channels/ChannelMessageFeed'
 import { buildFeedItems } from '../channels/channel-feed'
+import { MessageAttachmentSourceContext, type MessageAttachmentSource } from '../../shared/message-attachment-source'
 import { useSupervisionCopy } from './supervision-copy'
 
 /**
@@ -33,7 +34,9 @@ import { useSupervisionCopy } from './supervision-copy'
 
 export type SupervisedMember = { userId: string; name: string }
 
-type Selection = { kind: 'conversation'; threadId: string } | { kind: 'memories' } | null
+/** What the reader has open: a conversation, what agents remembered, or nothing (the list alone). */
+export type SupervisedReaderSelection = { kind: 'conversation'; threadId: string } | { kind: 'memories' } | null
+type Selection = SupervisedReaderSelection
 
 const noAction = () => undefined
 const plainText = (text: string) => text
@@ -41,6 +44,17 @@ const noAgents = new Map<string, AgentRecord>()
 
 const dateLabel = (iso: string, language: string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+
+const supervisionPath = (userId: string, threadId: string): string =>
+  `/api/people/${encodeURIComponent(userId)}/supervision/conversations/${encodeURIComponent(threadId)}`
+
+/** The conversation's files, through the supervisors' own routes: the ordinary check is never widened. */
+const attachmentSourceOf = (userId: string, threadId: string): MessageAttachmentSource => ({
+  listPath: (messageId) => `${supervisionPath(userId, threadId)}/messages/${encodeURIComponent(messageId)}/attachments`,
+  filePath: (attachmentId) => `${supervisionPath(userId, threadId)}/attachments/${encodeURIComponent(attachmentId)}`,
+  thumbnailPath: (attachmentId) =>
+    `${supervisionPath(userId, threadId)}/attachments/${encodeURIComponent(attachmentId)}/thumbnail`,
+})
 
 const ConversationFeed = ({ member, conversation }: {
   member: SupervisedMember
@@ -52,7 +66,10 @@ const ConversationFeed = ({ member, conversation }: {
   const identities = useMemo(() => new Map<string, AgentIdentity>(
     conversation.agents.map((agent) => [agent.id, { id: agent.id, name: agent.name }])), [conversation.agents])
   const feedItems = useMemo(() => buildFeedItems(query.messages, language), [query.messages, language])
+  const attachments = useMemo(() => attachmentSourceOf(member.userId, conversation.threadId),
+    [member.userId, conversation.threadId])
   return (
+    <MessageAttachmentSourceContext.Provider value={attachments}>
     <QueryState
       emptyLabel={copy('reader.noMessages')}
       errorLabel={copy('reader.loadFailed')}
@@ -87,6 +104,7 @@ const ConversationFeed = ({ member, conversation }: {
         </>
       )}
     </QueryState>
+    </MessageAttachmentSourceContext.Provider>
   )
 }
 
@@ -103,33 +121,53 @@ const Memories = ({ member }: { member: SupervisedMember }) => {
       query={query}
     >
       {() => (
-        <ul className="divide-y divide-[color:var(--sep)] px-4" data-testid="supervised-memories">
-          {items.map((memory) => (
-            <li className="py-3" key={memory.id}>
-              <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{memory.text}</p>
-              <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                {memory.agent ? `${memory.agent.name} · ` : ''}{dateLabel(memory.createdAt, language)}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <>
+          {query.data?.memoryService === 'unavailable' ? (
+            <p className="px-4 pt-2 text-xs text-[color:var(--tx3)]" data-testid="supervised-memories-service">
+              {copy('reader.memoryServiceUnavailable')}
+            </p>
+          ) : null}
+          <ul className="divide-y divide-[color:var(--sep)] px-4" data-testid="supervised-memories">
+            {items.map((memory) => (
+              <li className="py-3" key={memory.id}>
+                <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{memory.text}</p>
+                <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                  {[memory.agent?.name, memory.createdAt ? dateLabel(memory.createdAt, language) : null]
+                    .filter(Boolean).join(' · ')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </QueryState>
   )
 }
 
-export const SupervisedConversationsReader = ({ member, initialThreadId = null, alertSettingsPath }: {
+export const SupervisedConversationsReader = ({
+  member, initialThreadId = null, alertSettingsPath, selection: shownSelection, onSelectionChange,
+}: {
   member: SupervisedMember
   /** Open at this conversation: what an alert about it leads to. */
   initialThreadId?: string | null
   /** Where the reader chooses which alerts they get, when the surface has such a place. */
   alertSettingsPath?: string
+  /**
+   * What is open, when the surface keeps it in its address (the family's
+   * Parents section: a conversation is a route of its own on a phone). With
+   * it, the reader never holds the choice itself and asks for every change.
+   */
+  selection?: SupervisedReaderSelection
+  onSelectionChange?: (selection: SupervisedReaderSelection) => void
 }) => {
   const { copy, language, ready } = useSupervisionCopy()
   const { token } = useAuthSession()
   const conversations = useSupervisedConversations(member.userId)
-  const [selection, setSelection] = useState<Selection>(
+  const [ownSelection, setOwnSelection] = useState<Selection>(
     initialThreadId ? { kind: 'conversation', threadId: initialThreadId } : null)
+  const controlled = onSelectionChange !== undefined
+  const selection = controlled ? shownSelection ?? null : ownSelection
+  const setSelection = controlled ? onSelectionChange : setOwnSelection
   const items = conversations.data?.items ?? []
   const chosen = selection?.kind === 'conversation'
     ? items.find((item) => item.threadId === selection.threadId) ?? null
@@ -219,12 +257,15 @@ export const SupervisedConversationsReader = ({ member, initialThreadId = null, 
             // A phone has room for Back and the read-only mark on one row and the
             // title on the next; a desk has the list beside it, so no Back.
             <div className="flex flex-wrap items-center gap-2 border-b border-[color:var(--bd)] px-3 py-2">
-              <div className="md:hidden">
-                <button className="admin-button admin-button-secondary" onClick={() => setSelection(null)}
-                  type="button">
-                  {copy('reader.back')}
-                </button>
-              </div>
+              {/* A surface that keeps the choice in its address has its own Back. */}
+              {controlled ? null : (
+                <div className="md:hidden">
+                  <button className="admin-button admin-button-secondary" onClick={() => setSelection(null)}
+                    type="button">
+                    {copy('reader.back')}
+                  </button>
+                </div>
+              )}
               <span className="order-last w-full min-w-0 truncate text-sm font-medium text-[color:var(--tx)]
                 md:order-none md:w-auto md:flex-1">
                 {chosen ? titleOf(chosen) : copy('reader.memories')}

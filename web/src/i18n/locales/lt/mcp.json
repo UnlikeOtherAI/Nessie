@@ -106,7 +106,9 @@
         "clientsRead": "Klientų gautieji, kontaktai, kontaktų sąrašai, naujienlaiškiai ir kontaktų formos",
         "clientsWrite": "Pastabos, pokalbių priėmimas, priskyrimas ir uždarymas, kontaktų sąrašai ir naujienlaiškių ruošimas",
         "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas el. laiškas ar SMS. Niekada nepažymima, nebent žmogus pažymi",
-        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi"
+        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi",
+        "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
+        "agentsWrite": "Agentų kūrimas, jų instrukcijų ir modelio lygio keitimas bei pagalbininkų suteikimas. Niekada nepažymima, nebent žmogus pažymi"
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
       "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Oficialūs jungikliai",
-    "intro": "Nessie siūlo oficialius jungiklius kai kurioms paslaugoms. Juos rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie veiksmai apima Odoo ir Google Analytics.",
+    "intro": "Nessie siūlo oficialias jungtis kai kurioms paslaugoms. Jas rasite ir tvarkysite skiltyje <strong>Apps</strong>; šie žingsniai apima Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ir Google Ads.",
+    "supported": {
+      "heading": "Visos programos, kurias palaiko Nessie",
+      "body": "Atidarykite <strong>Apps</strong> ir pasirinkite <strong>Verified by Nessie</strong>. Skiltyje <strong>Every app Nessie supports</strong> galite ieškoti kiekvienos paslaugos, kurią jungia Nessie; <strong>Load more</strong> parodo likusį sąrašą. <strong>Made by Nessie</strong> žymi programą, kurią Nessie vykdo pati, <strong>Built into Nessie</strong> – vieną iš Nessie jungčių, o <strong>Reviewed by Nessie</strong> – paties tiekėjo jungtį: Nessie patikrino, kad tiekėjas ją skelbia ir kaip prisijungiama, bet neišbandė jos su tikra paskyra."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Prijunkite Odoo paskyrą, kad agentas galėtų skaityti įrašus, pavyzdžiui, kontaktus, produktus ir pardavimo užsakymus. Ryšys suteikia tik skaitymo prieigą, o jos apimtį nustato Odoo paskyros teisės.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "API raktą įveskite tik į užmaskuotą lauką, niekada į pokalbį. Agentai gali skaityti kontaktus, produktus ir pardavimo užsakymus pagal Odoo paskyros teises, bet negali keisti Odoo įrašų. Skiltyje <strong>Accounts</strong> galite prijungti paskyrą iš naujo, atnaujinti arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ir Slides",
+      "purpose": "Prijunkite savo Google paskyrą, kad agentai, su kuriais kalbatės, galėtų dirbti su jūsų Gmail, Google Calendar, Meet, kontaktais, Drive, Docs, Sheets ir Slides. Kiekvieną leidimą pasirenkate patys, o agentai jūsų paskyrą naudoja tik jūsų pačių pokalbiuose.",
+      "where": "Nustatymuose pasirinkite <strong>Google</strong>. Skiltyje <strong>Apps</strong> ten taip pat veda Gmail, Google Drive, Google Docs, Google Sheets ir Google Slides: pasirinkite <strong>Connect</strong>, tada <strong>Manage Google services</strong>.",
+      "before": "Naudokite savo Google paskyrą. Google Workspace organizacijoje administratorius nusprendžia, kokius leidimus galima suteikti.",
+      "steps": [
+        "Skiltyje <strong>Permissions</strong> įjunkite, ką agentai gali daryti, pavyzdžiui, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> arba <strong>Add and change rows in your Google Sheets</strong>.",
+        "Pasirinkite <strong>Grant selected permissions</strong> arba <strong>Grant all permissions</strong> visam sąrašui.",
+        "Patvirtinkite leidimus Google sutikimo ekrane. Grįžtate į Nessie, kur jūsų paskyra rodoma sąraše.",
+        "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia pasirinkite <strong>Grant</strong>. Norėdami sustabdyti vieną neatsijungdami, pasirinkite <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agentai veikia jūsų vardu ir mato tik tai, ką gali atidaryti jūsų Google paskyra. Prieš agentui sukuriant Google dokumentą, pridedant į jį teksto ar keičiant Google skaičiuoklę, Nessie parodo tikslų tekstą arba kiekvieną langelį ir laukia jūsų patvirtinimo. Agentai nekeičia, neperkelia, nebendrina ir netrina failų Drive. Jei agentui reikia leidimo, kurio nesuteikėte, jis įdeda mygtuką į jūsų Google nustatymus pokalbyje su asmeniniu asistentu. Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie diegime dar neįjungtas; jį valdantis asmuo gali jį įjungti."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Prijunkite Google Analytics 4, kad agentas galėtų skaityti nuosavybių informaciją, ataskaitas ir realiojo laiko veiklą. Nessie prašo tik skaitymo prieigos.",
@@ -159,6 +178,216 @@
         "Kai Nessie patikrins ryšį, jis bus paruoštas pasirinktam naudotojų ratui."
       ],
       "goodToKnow": "Ryšys negali keisti Analytics nustatymų ar duomenų. Skiltyje <strong>Accounts</strong> galite atnaujinti prieigą arba atjungti. Asmeninis ryšys pasiekiamas agentams jūsų vykdymuose, nebent prieiga uždrausta. Projekto ar kanalo ryšio atveju suteikite prieigą kiekvienam agentui skiltyje <strong>Agents with access</strong>. Projekto ar kanalo ryšys nebendrina jūsų prisijungimo prie Google; kiekvienas asmuo, kurio vykdymuose jis naudojamas, turi prijungti savo Google paskyrą."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Prijunkite Brave Search API raktą, kad agentas galėtų ieškoti žiniatinklyje, naujienose ir paveikslėliuose. Ryšys tik skaito paieškos rezultatus.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Brave Search. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą Brave Search API skydelyje. Kiekviena paieška, įskaitant ryšio patikrą, įskaičiuojama į jūsų Brave planą.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Brave Search. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Prijunkite Discord botą, kad agentas galėtų matyti serverių ir kanalų, kuriuos mato botas, sąrašą, skaityti naujausias žinutes ir skelbti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Discord. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal sukurkite programą su botu ir nukopijuokite boto žetoną. Pakvieskite botą į savo serverį su leidimais matyti kanalus, skaityti žinučių istoriją ir siųsti žinutes. Kad botas galėtų skaityti žinučių tekstą, įjunkite jo Message Content intent.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Projekto ar kanalo ryšiui pasirinkite <strong>Shared key</strong>, kad jį galėtų naudoti prieigą gavę agentai. <strong>Personal key</strong> veikia tik vykdymuose, atliekamuose jūsų vardu. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Discord. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš paskelbdamas žinutę, agentas paklausia jūsų pokalbyje, o žinutė paskelbiama tik jums patvirtinus. Tai galioja nepriklausomai nuo paties agento patvirtinimo nustatymų. Raktą įveskite tik į paslėptą formą, niekada į pokalbį. Asmeninį ryšį jūsų pokalbiuose gali naudoti agentai, su kuriais kalbate, nebent jiems prieiga uždrausta. Projekto ar kanalo ryšį gali naudoti tik ten dirbantys agentai, kai jiems suteikiama prieiga skiltyje <strong>Agents with access</strong>. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo, atnaujinti arba atjungti."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Prijunkite „Freshdesk“ paskyrą, kad agentas galėtų skaityti užklausas, jų pokalbius ir kontaktus, atsakyti klientams ir pridėti privačias pastabas.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Freshdesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Freshdesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.freshdesk.com. Nukopijuokite API raktą iš „Freshdesk“ profilio nustatymų. Agentas dirba su to „Freshdesk“ naudotojo, kurio raktą naudojate, teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Freshdesk subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Freshdesk. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš atsakydamas klientui ar pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Freshdesk“ raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Prijunkite „Zendesk“ paskyrą, kad agentas galėtų skaityti ir ieškoti užklausų, jų komentarų ir naudotojų bei pridėti prie užklausos viešą atsakymą ar vidinę pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Zendesk. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „Zendesk“ subdomeną: pirmąją adreso dalį, pavyzdžiui, yourcompany adrese yourcompany.zendesk.com. „Zendesk“ prijungia jus per OAuth. Jei Nessie paprašo jūsų nuosavo OAuth kliento, „Zendesk“ administratorius jį sukuria Admin Center skiltyje Apps and integrations → APIs → OAuth clients su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>Zendesk subdomain</strong> ir pasirinkite <strong>Connect Zendesk</strong>.",
+        "Atsidariusiame lange prisijunkite prie „Zendesk“ ir leiskite prieigą. Kai „Zendesk“ jus grąžina, ryšys paruoštas.",
+        "Jei Nessie reikia jūsų nuosavo OAuth kliento, junkitės iš pokalbio: kai agentas pasiūlo „Zendesk“, pasirinkite <strong>Connect Zendesk</strong>, įveskite subdomeną, pasirinkite <strong>Continue to Zendesk sign-in</strong> ir tada įveskite kliento identifikatorių bei slaptą raktą."
+      ],
+      "goodToKnow": "Prieš pridėdamas komentarą, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. Agentas dirba su prisijungusio „Zendesk“ naudotojo teisėmis. Skiltyje <strong>Accounts</strong> galite paskyrą prijungti iš naujo arba atjungti."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Prijunkite „Telegram“ botą, kad agentas galėtų skaityti žinutes, kurias žmonės siunčia botui, peržiūrėti pokalbį ir siųsti žinutes boto vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Telegram. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Telegram“ programoje atidarykite @BotFather, sukurkite botą komanda /newbot ir nukopijuokite gautą prieigos raktą. Pridėkite botą prie grupių ar kanalų, kuriuose jis turi dirbti. Nessie skaito botui laukiančius atnaujinimus, todėl botas negali turėti nustatyto webhook.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Telegram. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę, agentas paklausia jūsų pokalbyje, ir niekas neišsiunčiama, kol nepatvirtinate. „Telegram“ boto atnaujinimus saugo 24 valandas, o jų perskaitymas nepažymi jų kaip apdorotų. Boto prieigos raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo. Prieigos raktą įveskite tik į užmaskuotą formą, niekada į pokalbį."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Prijunkite „WordPress.com“, kad agentas galėtų skaityti jūsų svetainių įrašus ir puslapius, rašyti naujus juodraščius ir paskelbti juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WordPress.com. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „WordPress.com“ paskyra, kuri tvarko svetainę. Veikia ir per „Jetpack“ prie „WordPress.com“ prijungtos svetainės; savo talpinama svetainė be „Jetpack“ neveikia.",
+      "steps": [
+        "Pasirinkite <strong>Connect WordPress.com</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentas gali išsaugoti juodraštį neklausęs, nes juodraščio niekas nemato, kol jis nepaskelbtas. Prieš skelbdamas jis paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Prijunkite „WooCommerce“ parduotuvę, kad agentas galėtų skaityti užsakymus, jų pastabas, produktus ir klientus bei pridėti pastabą prie užsakymo.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WooCommerce. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„WordPress“ atidarykite savo naudotojo profilį ir sukurkite programos slaptažodį. Pasiruoškite parduotuvės domeną, pavyzdžiui, shop.example.com, ir savo „WordPress“ naudotojo vardą. Agentas dirba su šio naudotojo teisėmis.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>Store domain</strong> ir <strong>WooCommerce user name</strong>. Įklijuokite programos slaptažodį į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į WooCommerce. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Klientui skirtą pastabą „WooCommerce“ jam išsiunčia el. paštu. Slaptažodis yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Prijunkite „Shopify“ parduotuvę, kad agentas galėtų skaityti užsakymus, produktus ir klientus bei pakeisti užsakymo pastabą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Shopify. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite parduotuvės subdomeną: dalį prieš .myshopify.com. Kol Nessie neturi savo „Shopify“ programos, parduotuvės savininkas „Shopify Dev Dashboard“ sukuria programą su Nessie rodomu peradresavimo adresu ir įveda jos kliento ID bei slaptąjį raktą, kai agentas pokalbyje pasiūlo „Shopify“.",
+      "steps": [
+        "Įveskite <strong>Shopify subdomain</strong> ir pasirinkite <strong>Connect Shopify</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš keisdamas užsakymo pastabą, agentas paklausia jūsų pokalbyje, ir niekas nepasikeičia, kol nepatvirtinate. Nauja pastaba pakeičia senąją."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Prijunkite „Square“, kad agentas galėtų skaityti jūsų vietas, mokėjimus, užsakymus, klientus ir sąskaitas, sukurti užsakymą ir parengti jam sąskaitos juodraštį.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Square. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Square Developer Console“ atidarykite savo programą, pasirinkite Production ir nukopijuokite jos prieigos raktą. Raktas suteikia prieigą prie visos jūsų „Square“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Square. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš kurdamas užsakymą, agentas paklausia jūsų pokalbyje. Sąskaitos juodraštį jis gali parengti neklausęs, nes „Square“ klientui nieko nesiunčia, kol nepaskelbiate sąskaitos „Square“. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Prijunkite „QuickBooks Online“, kad agentas galėtų ieškoti klientų, sąskaitų, tiekėjų sąskaitų ir kitų įrašų, sudaryti pelno ir nuostolių ataskaitą, balansą ir pinigų srautų ataskaitą bei sukurti sąskaitą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite QuickBooks Online. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite „QuickBooks“ įmonės ID; „QuickBooks“ jį rodo įmonės paskyros nustatymuose. Kol Nessie neturi savo „Intuit“ programos, naudokite programą iš „Intuit Developer“ portalo su Nessie rodomu peradresavimo adresu.",
+      "steps": [
+        "Įveskite <strong>QuickBooks Online company ID</strong> ir pasirinkite <strong>Connect QuickBooks Online</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "„QuickBooks“ neturi sąskaitų juodraščių, todėl patvirtinta sąskaita iš karto patenka į apskaitą. Prieš kurdamas sąskaitą, agentas paklausia jūsų pokalbyje, o Nessie niekada jos nesiunčia el. paštu."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Prijunkite „Mailchimp“, kad agentas galėtų skaityti jūsų auditorijas, kontaktus ir kampanijų rezultatus bei pridėti kontaktą į auditoriją.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Mailchimp. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite API raktą savo „Mailchimp“ paskyros skiltyje API Keys. Raktas suteikia prieigą prie visos jūsų „Mailchimp“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Mailchimp. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš pridėdamas kontaktą, agentas paklausia jūsų pokalbyje, ir niekas nepridedama, kol nepatvirtinate. Kontaktas, pridėtas kaip pending, gauna „Mailchimp“ laišką patvirtinti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Prijunkite „Vercel“, kad agentas galėtų skaityti jūsų komandas, projektus, diegimus ir kūrimo žurnalus bei iš naujo įdiegti esamą diegimą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Vercel. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Sukurkite prieigos raktą savo „Vercel“ paskyros nustatymuose, su prieiga prie komandų, kurias agentas turi matyti.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Vercel. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš diegdamas iš naujo, agentas paklausia jūsų pokalbyje, ir niekas nesukuriama, kol nepatvirtinate. Naujas diegimas į gamybą pakeičia tai, ką mato lankytojai. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Prijunkite „BambooHR“, kad agentas galėtų skaityti įmonės darbuotojų katalogą, darbuotojo duomenis, atostogų prašymus ir kas nedirba.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite BambooHR. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Pasiruoškite įmonės domeną: dalį prieš .bamboohr.com jūsų „BambooHR“ adrese. Norėdami sukurti API raktą, „BambooHR“ pasirinkite savo vardą, tada API Keys. Agentas mato tik tai, ką gali matyti šis naudotojas.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite <strong>BambooHR subdomain</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į BambooHR. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Ryšys tik skaito: agentai „BambooHR“ nieko negali pakeisti. Raktas yra asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Prijunkite „LinkedIn“, kad agentas galėtų skaityti jūsų tvarkomus įmonių puslapius ir jų įrašus bei paskelbti įrašą.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite LinkedIn. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „LinkedIn“ paskyra, kuri tvarko puslapius. „LinkedIn“ turi patvirtinti programą, per kurią jungiasi Nessie, kad leistų prieigą prie puslapių; iki tol „LinkedIn“ prisijungimą atmeta.",
+      "steps": [
+        "Pasirinkite <strong>Connect LinkedIn</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Prieš skelbdamas įrašą, agentas paklausia jūsų pokalbyje, ir niekas nepaskelbiama, kol nepatvirtinate. „LinkedIn“ neturi juodraščių, todėl patvirtintas įrašas iš karto yra viešas."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Prijunkite savo „Slack“ paskyrą, kad agentai, su kuriais kalbatės, galėtų ieškoti „Slack“ žinutėse, kurias Nessie jums importuoja, skaityti visas gijas ir jums patvirtinus skelbti jūsų vardu.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite „Slack“. Jo Connect atidaro „Slack“ puslapį, kuriame prisijungiate.",
+      "before": "Kiekvienas prijungia savo „Slack“ paskyrą. Gali būti, kad „Slack“ darbo srities administratorius pirmiausia turės leisti Nessie „Slack“ programėlę.",
+      "steps": [
+        "Pasirinkite <strong>Connect Slack</strong>, atsidariusiame lange prisijunkite prie „Slack“ ir suteikite prieigą.",
+        "Skiltyje <strong>Accounts</strong> atidarykite „Slack“ paskyrą ir įjunkite kiekvieną kanalą ar tiesioginę žinutę, kurią Nessie turi importuoti. Iš pradžių kanalai įjungti, tiesioginės žinutės išjungtos."
+      ],
+      "goodToKnow": "Agentai skaito tik tai, ką Nessie importavo, ir tik kai paklausiate arba pagal jūsų nustatytą tvarkaraštį. Jūsų asmeninis asistentas gali tuo naudotis iškart; kitam agentui reikia įjungti „Slack“ įrankius. Prieš skelbdamas jūsų vardu, agentas parodo tikslų tekstą, ir niekas neskelbiama, kol nepatvirtinate. Paskyrą, prijungtą prieš atsirandant skelbimui, pirmiausia reikia prijungti iš naujo. Agentai negali „Slack“ niekam reaguoti, nieko redaguoti ar trinti. Skelbimą pirmiausia turi įjungti Nessie operatorius; iki tol „Slack“ puslapyje rašoma, kad jis dar nepasiekiamas."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Prijunkite savo „Twilio“ paskyrą, kad agentas galėtų skaityti jos žinutes, skambučius ir telefono numerius, siųsti SMS ir skambinti.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Twilio. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Twilio Console“ paskyros suvestinėje nukopijuokite Account SID ir Auth Token. Prieigos raktas suteikia prieigą prie visos jūsų „Twilio“ paskyros.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite Account SID, prasidedantį AC, į <strong>Twilio account ID</strong>. Įklijuokite Auth Token į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Twilio. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas SMS ar skambindamas agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. „Twilio“ už kiekvieną apmokestina jūsų paskyrą. Skambutis vykdo TwiML nurodymus adresu, kurį nurodo agentas. Paties Nessie agentų telefono numeriai šios paskyros nenaudoja. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Prijunkite „WhatsApp Business“ numerį per „Meta“ Cloud API, kad agentas galėtų skaityti numerio duomenis ir jūsų žinučių šablonus bei siųsti „WhatsApp“ žinutes.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite WhatsApp Business. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "„Meta Business Settings“ sukurkite sistemos naudotoją savo „WhatsApp Business“ paskyrai ir sugeneruokite jo raktą su leidimais whatsapp_business_messaging ir whatsapp_business_management. Nukopijuokite telefono numerio ID ir „WhatsApp Business“ paskyros ID iš savo programėlės puslapio WhatsApp API Setup.",
+      "steps": [
+        "Pasirinkite <strong>Add the key</strong>.",
+        "Įveskite abu ID į <strong>WhatsApp Business phone number ID</strong> ir <strong>WhatsApp Business account ID</strong>. Įklijuokite raktą į <strong>API key or token</strong>. Pasirinkite <strong>Save key</strong>.",
+        "Nessie patikrina raktą vienu užklausimu į Meta. Kai patikra pavyksta, ryšys paruoštas jūsų pasirinktai auditorijai."
+      ],
+      "goodToKnow": "Prieš siųsdamas žinutę agentas paklausia jūsų pokalbyje, ir niekas neišeina, kol nepatvirtinate. Patvirtintą šabloną galima siųsti bet kada; laisvas tekstas pasiekia žmogų tik per 24 valandas nuo jo paskutinės žinutės jums. „Meta“ už žinutes apmokestina jūsų paskyrą. Tai neprideda „WhatsApp“ prie <strong>Clients</strong>, kur jo dar nėra. Raktas asmeninis: projekto ar kanalo ryšyje kiekvienas prideda savo."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Prijunkite „Google Ads“, kad agentas galėtų išvardyti jums pasiekiamas reklamos paskyras ir pateikti ataskaitas apie kampanijas, raktažodžius, biudžetus ir jų rezultatus. Ryšys tik skaito.",
+      "where": "Atidarykite <strong>Apps</strong>, pasirinkite <strong>Public store</strong> ir ieškokite Google Ads. Atidarykite programą, tada pasirinkite <strong>Connect for you</strong> arba <strong>Connect for a project or channel</strong>.",
+      "before": "Prisijunkite „Google“ paskyra, kuri valdo jūsų reklamas. Jei paskyrą pasiekiate per valdytojo paskyrą, pirmiausia įveskite jos 10 skaitmenų ID į <strong>Google Ads manager account ID</strong>. „Google“ atsako dėl tikrų reklamos paskyrų tik tada, kai „Google“ projektas už Nessie prisijungimo turi bent Explorer lygio prieigą prie „Google Ads API“.",
+      "steps": [
+        "Pasirinkite <strong>Connect Google Ads</strong>.",
+        "Prisijunkite atsidariusiame lange ir leiskite prieigą. Kai grįšite į Nessie, ryšys bus paruoštas."
+      ],
+      "goodToKnow": "Agentai negali pakeisti kampanijos, statymo ar biudžeto, o „Google“ taiko prisijungusios paskyros leidimus. Nurodykite, kokias datas ir kampanijas turite omenyje, pvz., paspaudimus ir išlaidas pagal kampaniją per paskutines 30 dienų."
     }
   }
 }

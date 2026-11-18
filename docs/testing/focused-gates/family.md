@@ -33,6 +33,11 @@ Each tranche keeps its own gates and its headless journey:
 - Supervised members: [focused checks](family-supervision.md); guidance, agent
   hours and allowed agents: [focused checks](family-rules.md); tell a
   supervisor and the safeguarding review: [focused checks](family-outcomes.md).
+- Parents (each child, people and invitations, the plan):
+  [focused checks](family-parents.md).
+- Notes and the Safe: [focused checks](family-notes-safe.md).
+- Setup, the hosted sign-in page and connection alerts:
+  [focused checks](family-setup.md).
 
 The journeys share one local team. Run the calendar, supervision and outcomes
 journeys each on a freshly migrated database: they count the team's people or

@@ -1,10 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  capabilityIsGranted,
-  getGoogleCapability,
-  GoogleCapabilityIdSchema,
-  microsoftCapabilityIsGranted,
-} from '@nessie/schemas'
+import { GoogleCapabilityIdSchema } from '@nessie/schemas'
+import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
 import { listEvents, type CalendarEvent } from '@nessie/comms-google'
 import { listMicrosoftEvents } from '@nessie/comms-microsoft'
@@ -12,9 +9,10 @@ import { listMicrosoftEvents } from '@nessie/comms-microsoft'
 import {
   CommsCredentialCoordinatorError,
   loadCommsSyncCredential,
-  loadUserGoogleCommsCredential,
-  selectUserGoogleConnection,
+  markCommsConnectionNeedsReauthorization,
 } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential, selectUserGoogleConnection } from './comms-account-selection.js'
+import { classifyCalendarFailure, recordCommsConnectionHealth } from './connection-health.js'
 
 /**
  * A person's connected calendar, whichever provider holds it. Google and
@@ -40,21 +38,23 @@ const strings = (value: Prisma.JsonValue | undefined): string[] =>
 
 /**
  * Whether one connection row can exercise a calendar capability: granted at the
- * provider, all of its scopes, and for Google not switched off here. Microsoft
- * has no free/busy scope of its own; it reads availability from the events.
+ * provider, all of its scopes, and not switched off here — each provider's
+ * local block names its own catalog's id. Microsoft has no free/busy scope of
+ * its own; it reads availability from the events, so `calendar.read` decides.
  */
 export const calendarCapabilityUsable = (
   row: CalendarConnectionRow,
   capability: CalendarCapabilityId,
 ): boolean => {
   const scopes = strings(row.grantedScopes)
+  const blocked = strings(row.disabledCapabilities)
   if (row.provider === 'google') {
-    const blocked = strings(row.disabledCapabilities)
-      .filter((id) => GoogleCapabilityIdSchema.safeParse(id).success)
-    return capabilityIsGranted(capability, scopes) && !blocked.includes(capability)
+    const googleBlocked = blocked.filter((id) => GoogleCapabilityIdSchema.safeParse(id).success)
+    return capabilityIsGranted(capability, scopes) && !googleBlocked.includes(capability)
   }
   if (row.provider === 'microsoft') {
-    return microsoftCapabilityIsGranted(capability === 'calendar.write' ? 'calendar.write' : 'calendar.read', scopes)
+    const microsoft = capability === 'calendar.write' ? 'calendar.write' : 'calendar.read'
+    return microsoftCapabilityIsGranted(microsoft, scopes) && !blocked.includes(microsoft)
   }
   return false
 }
@@ -82,7 +82,7 @@ export const selectUserCalendarConnection = async (
       provider: 'microsoft', status: { not: 'disconnected' },
     },
     orderBy: { updatedAt: 'desc' },
-    select: { id: true, status: true, provider: true, grantedScopes: true },
+    select: { id: true, status: true, provider: true, grantedScopes: true, disabledCapabilities: true },
   })
   const capable = microsoft.filter((row) => calendarCapabilityUsable(row, input.capabilityId))
   const usable = capable.filter((row) => row.status === 'active')
@@ -106,9 +106,21 @@ export const selectUserCalendarConnection = async (
   if (usable[0]) return { id: usable[0].id, provider: 'microsoft' }
   // Nothing usable. A Microsoft calendar that needs signing in again, or a
   // Microsoft account connected without the calendar, names the real remedy;
-  // otherwise Google's own refusal stands.
+  // otherwise Google's own refusal stands. Google cannot serve the person when
+  // they have no Google calendar or when this installation's Google sign-in is
+  // not approved for the permission (docs/standards/google-workspace.md →
+  // "Approved capabilities"); either way the Microsoft remedy is theirs.
+  const googleCannotServe = googleError?.code === 'CONNECTION_NOT_FOUND'
+    || googleError?.code === 'CAPABILITY_NOT_APPROVED'
   if (capable[0]) throw new MicrosoftCalendarConnectionError('NEEDS_REAUTHORIZATION', capable[0].id)
-  if (microsoft[0] && googleError?.code === 'CONNECTION_NOT_FOUND') {
+  // Granted at Microsoft but switched off on the account page: the remedy is
+  // that switch, never a new consent Microsoft would answer with the same grant.
+  const blockedHere = microsoft.find((row) =>
+    calendarCapabilityUsable({ ...row, disabledCapabilities: [] }, input.capabilityId))
+  if (blockedHere && googleCannotServe) {
+    throw new MicrosoftCalendarConnectionError('CAPABILITY_BLOCKED', blockedHere.id)
+  }
+  if (microsoft[0] && googleCannotServe) {
     throw new MicrosoftCalendarConnectionError('SCOPE_MISSING', microsoft[0].id)
   }
   throw googleError ?? new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
@@ -117,11 +129,15 @@ export const selectUserCalendarConnection = async (
 /**
  * A refusal about the person's Microsoft calendar, so the words name the right
  * account: `SCOPE_MISSING` is a Microsoft account connected without its
- * calendar (allowed from the person's settings), `NEEDS_REAUTHORIZATION` one
- * that must be signed in again.
+ * calendar (allowed from the person's settings), `CAPABILITY_BLOCKED` one whose
+ * calendar the person switched off on its account page, `NEEDS_REAUTHORIZATION`
+ * one that must be signed in again.
  */
 export class MicrosoftCalendarConnectionError extends CommsCredentialCoordinatorError {
-  constructor(code: 'SCOPE_MISSING' | 'NEEDS_REAUTHORIZATION', readonly connectionId: string) {
+  constructor(
+    code: 'SCOPE_MISSING' | 'CAPABILITY_BLOCKED' | 'NEEDS_REAUTHORIZATION',
+    readonly connectionId: string,
+  ) {
     super(code)
     this.name = 'MicrosoftCalendarConnectionError'
   }
@@ -200,4 +216,20 @@ export class CalendarRangeTooLargeError extends Error {
     super('[calendar] the range holds more events than one read returns')
     this.name = 'CalendarRangeTooLargeError'
   }
+}
+
+/**
+ * A calendar call to this account failed: when the failure says the account
+ * needs signing in again, or no longer lets Nessie read its calendar, the
+ * account's health changes and its owner is told once. Any other failure (a
+ * timeout, a rate limit, an outage) changes nothing.
+ */
+export const noteCalendarFailure = async (
+  prisma: PrismaClient,
+  connectionId: string,
+  error: unknown,
+): Promise<void> => {
+  const reason = classifyCalendarFailure(error)
+  if (reason === 'sign_in_again') await markCommsConnectionNeedsReauthorization(prisma, connectionId)
+  else if (reason) await recordCommsConnectionHealth(prisma, { connectionId, reason })
 }

@@ -1,22 +1,11 @@
-import { publishMessageEnvelope } from '@nessie/runtime'
-import {
-  parseThreadId,
-  personalAssistantHomeKey,
-  type GoogleCapabilityId,
-  type GoogleScopeRequestRemedy,
-} from '@nessie/schemas'
-import {
-  CommsCredentialCoordinatorError,
-  ensureDefaultThread,
-  GmailDraftError,
-} from '@nessie/team-admin'
+import { type GoogleCapabilityId, type GoogleScopeRequestRemedy } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
+import { CommsCredentialCoordinatorError, GmailDraftError, loadUserGoogleCommsCredential } from '@nessie/team-admin'
 
-import { createAgentMessage } from '../execute/agent-message.js'
-import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
-import { publishMessageCreated } from '../execute/realtime.js'
+import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
-import { buildRealtimeScopesForChannel } from './message-destination.js'
+import { requestProviderCapability } from './provider-scope-request.js'
 
 /**
  * Shared plumbing for every Gmail and Calendar tool: who the call acts as, how
@@ -76,94 +65,19 @@ const CAPABILITY_ASK: Record<GoogleCapabilityId, string> = {
   'calendar.write': 'manage your calendar events',
   'meet.create': 'create Google Meet links',
   'contacts.read': 'look up your contacts',
-}
-
-/**
- * Post a connect or permission card into the owner's own Personal Assistant
- * conversation in the run's team, and say whether it landed.
- *
- * A card is addressed to its person — it names their missing account and its
- * button opens their own Google settings — so it never lands in a shared room
- * (docs/standards/disclosure-boundaries.md → "A requested share is the room's
- * own content"). It is server-authored, written by the assistant that
- * conversation belongs to, and carries no basis: the conversation's one
- * reader is the owner, whose own account it names.
- */
-const postCardInOwnersConversation = async (
-  context: BuiltinToolRuntimeContext,
-  input: {
-    capabilityId: GoogleCapabilityId
-    content: string
-    ownerUserId: string
-    remedy: GoogleScopeRequestRemedy
-  },
-): Promise<boolean> => {
-  const home = await context.prisma.channel.findFirst({
-    where: {
-      deletedAt: null,
-      dmKey: personalAssistantHomeKey({
-        organizationId: context.channel.organizationId,
-        teamId: resolveRunTeamId(context),
-        userId: input.ownerUserId,
-      }),
-      organizationId: context.channel.organizationId,
-    },
-    select: {
-      agentBindings: { select: { agentId: true }, take: 1 },
-      id: true,
-      members: { select: { userId: true }, take: 2 },
-      systemChannelType: true,
-    },
-  })
-  const assistantId = home?.agentBindings[0]?.agentId
-  // Only a conversation the owner alone reads: one that has somehow gained a
-  // second member is no private place for their card.
-  const ownersAlone = home?.members.length === 1 && home.members[0]?.userId === input.ownerUserId
-  if (!home || !assistantId || !ownersAlone) return false
-  const threadId = await ensureDefaultThread(context.prisma, home.id)
-  const message = await context.prisma.message.create({
-    data: {
-      agentId: assistantId,
-      content: input.content,
-      metadata: { card: { kind: 'google_scope_request', capabilityId: input.capabilityId, remedy: input.remedy } },
-      role: 'assistant',
-      threadId: parseThreadId(threadId),
-    },
-    select: { id: true },
-  })
-  await publishMessageEnvelope(
-    context.realtimeTransport,
-    buildRealtimeScopesForChannel({
-      channelId: home.id,
-      organizationId: context.channel.organizationId,
-      systemChannelType: home.systemChannelType,
-    }),
-    {
-      channelId: home.id,
-      message: { agentId: assistantId, content: input.content, id: message.id, role: 'assistant' },
-      threadId,
-    },
-  )
-  return true
+  'drive.read': 'find and read your Google Drive files',
+  'docs.read': 'read your Google Docs',
+  'docs.write': 'create and add to your Google Docs',
+  'sheets.read': 'read your Google Sheets',
+  'sheets.write': 'add and change rows in your Google Sheets',
+  'slides.read': 'read your Google Slides',
 }
 
 /**
  * Raise the permission request a missing scope — or a missing Google account
  * — needs, and return the words the model should say. This is what makes it
- * recoverable instead of a refusal the person cannot act on.
- *
- * The card is server-authored — the capability id and the remedy come from
- * the tool that failed, never from model output. It lands only where its
- * person alone reads it: in the owner's own room (their assistant DM, a home
- * whose sole reader they are) it is written like the run's own reply, through
- * the one stamped write, beside the answer; anywhere else it goes to the
- * owner's own Personal Assistant conversation and the answer in the room says
- * the connection has to happen privately first. A card in a shared room used
- * to be hidden from the others only by its basis — the owner's `user` scope —
- * and a requested share (rule 4) now makes the owner's own answer in the room
- * the room's, so the card is kept out of the room instead. The owner's `user`
- * scope still enters the run first: the words name their missing account, so
- * on a run nobody is live in they stay the owner's.
+ * recoverable instead of a refusal the person cannot act on. Where the card
+ * lands, and why, is `requestProviderCapability`'s.
  *
  * `connect` is for a person with no usable Google connection: asking them to
  * grant a permission would send them looking for an account that does not
@@ -178,49 +92,40 @@ export const requestGoogleCapability = async (
   remedy: GoogleScopeRequestRemedy,
 ): Promise<string> => {
   recordGoogleRead(context, ownerUserId)
-  const content = remedy === 'connect'
-    ? `Connect your Google account so I can ${CAPABILITY_ASK[capabilityId]}.`
-    : `I need permission to ${CAPABILITY_ASK[capabilityId]} before I can do that.`
-  const runContext = context.runContext
-  if (!runContext) {
-    return `${content} Open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}.`
-  }
-  if (runContext.soleReaderUserId !== ownerUserId) {
-    const posted = await postCardInOwnersConversation(context, {
+  return requestProviderCapability(context, {
+    ask: CAPABILITY_ASK[capabilityId],
+    card: { kind: 'google_scope_request', capabilityId, remedy },
+    ownerUserId,
+    providerName: 'Google',
+    remedy,
+    settingsPath: '/settings/google',
+  })
+}
+
+/**
+ * The owner's Google credential for exactly one capability, through the one
+ * coordinator chokepoint: every scope that capability names must have been
+ * granted at Google and the capability must not be blocked here, or the call
+ * stops with the in-chat request to connect or grant before any provider
+ * request is made.
+ */
+export const loadGoogleCredential = async (
+  context: BuiltinToolRuntimeContext,
+  capabilityId: GoogleCapabilityId,
+  userId: string,
+) => {
+  try {
+    return await loadUserGoogleCommsCredential(context.prisma, {
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId(context),
+      userId,
+      requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
-      content: remedy === 'connect'
-        ? `Connect your Google account so ${runContext.agent.name} can ${CAPABILITY_ASK[capabilityId]}.`
-        : `${runContext.agent.name} needs permission to ${CAPABILITY_ASK[capabilityId]}.`,
-      ownerUserId,
-      remedy,
+      encryptionSecret: resolveWorkerAtRestKeyRing(),
     })
-    return posted
-      ? `${content} That happens privately: I have put a ${remedy === 'connect' ? 'Connect Google button' : 'button to your Google settings'} `
-        + 'in your conversation with your Personal Assistant. Do it there, then ask me again here.'
-      : `${content} That happens privately: open /settings/google to ${remedy === 'connect' ? 'connect it' : 'grant it'}, `
-        + 'then ask me again here.'
+  } catch (error) {
+    return explainGoogleFailure(context, capabilityId, userId, error)
   }
-  const message = await createAgentMessage(context.prisma, runContext, {
-    agentId: context.agentId,
-    content,
-    metadata: { card: { kind: 'google_scope_request', capabilityId, remedy } },
-    role: 'assistant',
-    threadId: context.run.threadId,
-    ...(runContext.replyRootMessageId ? { rootMessageId: runContext.replyRootMessageId } : {}),
-  })
-  const reply = runContext.replyRootMessageId
-    ? await applyRunReplyBookkeeping(context.prisma, runContext, message.createdAt)
-    : undefined
-  await publishMessageCreated(context.realtimeTransport, runContext, {
-    content: message.content,
-    messageId: message.id,
-    role: 'assistant',
-    ...(message.basis.length > 0 ? { restricted: true } : {}),
-    ...(reply ? { reply } : {}),
-  })
-  return remedy === 'connect'
-    ? `${content} I have put a Connect Google button in the chat.`
-    : `${content} I have put a button to your Google settings in the chat.`
 }
 
 /**
@@ -250,6 +155,14 @@ export const explainGoogleFailure = async (
   }
   if (code === 'SCOPE_MISSING') {
     throw new Error(await requestGoogleCapability(context, capabilityId, ownerUserId, 'grant'))
+  }
+  // Nothing to connect or grant: the installation's Google sign-in is not
+  // approved for this permission, so no card would lead anywhere.
+  if (code === 'CAPABILITY_NOT_APPROVED') {
+    throw new Error(
+      `I cannot ${CAPABILITY_ASK[capabilityId]} yet: the operator of this Nessie installation has to `
+        + 'enable that Google permission first. There is nothing for you to connect or grant until they do.',
+    )
   }
   if (code === 'CAPABILITY_BLOCKED') {
     throw new Error(

@@ -19,6 +19,7 @@
   },
   "scripts": {
     "test:executor-descriptors": "node --test --test-concurrency=1 --import tsx test/executor-mcp-descriptors.test.ts",
+    "test:sub-agent-templates": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/sub-agent-hire.test.ts test/db/sub-agent-hire-run.test.ts test/db/specialist-designer.test.ts test/tool-policy.test.ts",
     "test:organisation-model": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/organisation-model-run.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/sentry-webhook.test.ts test/db/trigger-webhook-dispatch.test.ts test/scheduled-pa-origin.test.ts test/db/sentry-triage-tools.test.ts src/run/execute/run-setup.test.ts",
     "test:executor-private-assignments": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/db/executor-review-card.test.ts test/db/executor-original-custody.test.ts",
@@ -189,7 +190,8 @@
     "test:board-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/board-research-authority.test.ts test/db/board-research-serial.test.ts test/db/board-research-effects.test.ts test/db/board-research-handoff.test.ts test/ticket-trigger-decision.test.ts src/run/deepcrm-toolset.test.ts src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts src/run/execute/local-inference-dispatch.test.ts src/run/agentic-loop-work-state.test.ts test/db/ticket-work-run.test.ts",
     "test:member-supervision": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/supervised-run-confinement.test.ts",
     "test:supervisor-outcomes": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts",
-    "test:family-rules": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/member-rules-run.test.ts"
+    "test:family-rules": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/member-rules-run.test.ts",
+    "test:family-parents": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
@@ -234,6 +236,7 @@
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",
+    "@nessie/nessie-apps": "workspace:*",
     "@nessie/spreadsheet": "workspace:*",
     "@nessie/xero-connect": "workspace:*",
     "@types/pdf-parse": "^1.1.5",

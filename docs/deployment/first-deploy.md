@@ -60,9 +60,7 @@ Requires SSH access to the host and the Cloudflare full-token env var.
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
      run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-   docker compose -f infrastructure/compose/docker-compose.prod.yml \
-     run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+     run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
    docker compose -f infrastructure/compose/docker-compose.prod.yml \
      run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
    docker compose -f infrastructure/compose/docker-compose.prod.yml up -d

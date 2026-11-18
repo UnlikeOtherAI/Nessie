@@ -147,3 +147,54 @@ restated there:
   and the next tick retries. A team in `needs_reauthorization` is skipped
   until a person presses Sync as me — recovery is explicit, never a side
   effect of someone signing in.
+
+## A person's mail and calendar
+
+A person's own Google or Microsoft account, or a mailbox they connected by
+address and password, tells its owner when it stops working: once per change
+of its state, with the remedy, and never a teammate. It is a capability of any
+team; a family sees the same row.
+
+- **The states name their remedy** (`ConnectionHealthReason`,
+  `@nessie/schemas` `connection-health.ts`): `sign_in_again` (the provider
+  refused the saved sign-in, or the mailbox refused its password: reconnect
+  it) and `calendar_not_allowed` (the account still signs in but the provider
+  refuses to let Nessie read its calendar: allow the calendar again).
+  `classifyCalendarFailure` (`@nessie/team-admin` `connection-health.ts`) reads
+  the provider's typed error and never its words: a reauthorization error is
+  `sign_in_again`; Google's `scopeMissing` or Microsoft's
+  `authorizationBlocked` is `calendar_not_allowed`; a timeout, a rate limit or
+  an outage changes nothing.
+- **The reason is kept** on the connection: `comms_connections.health_reason`
+  and `health_revision`; a mailbox keeps its status (`needs_reauthorization`)
+  and its reason in words, and gains `health_revision`. The connection list
+  (`GET /api/comms/connections`) carries `healthReason`, so Settings ›
+  Connected accounts › Email shows "Allow calendar" beside an account whose
+  calendar was refused, as it does for one connected without it.
+- **One conditional UPDATE is the claim.** `recordCommsConnectionHealth`
+  changes the reason only when it differs (`health_reason IS DISTINCT FROM`),
+  bumps the revision in the same statement and returns it;
+  `markMailboxNeedsReauthorizationWithHealth` moves a mailbox from `active`
+  only. The claimant writes one `connection_health` row for the connection's
+  owner, keyed `connection-health:<comms|mailbox>:<id>:<revision>`, through the
+  `user_alerts (user_id, event_key)` uniqueness. A shared team mailbox has no
+  owner and tells nobody here; Admin › Overview counts it.
+- **Every path that already moved a connection reaches it.**
+  `markCommsConnectionNeedsReauthorization` (a refused refresh, mail sync,
+  connected mail, call links) records `sign_in_again`; `markMailboxNeedsReauthorization`
+  goes through the mailbox writer; the team's week (`readTeamCalendarWeek`)
+  and every calendar tool (`onCalendar`, `worker/src/run/pa-tools/calendar-credential.ts`)
+  pass a failed provider call to `noteCalendarFailure`.
+- **Recovery is explicit.** Connecting the account again, or allowing its
+  calendar, goes through `persistConnectedAccount`, which clears the reason
+  (a new revision, no alert). A mailbox works again when its owner tests or
+  reconnects it. Nothing heals at sign-in.
+- **The bell row** names the account and the remedy, for its owner alone (a
+  bell row, no push), and opens Settings › Connected accounts › Email
+  (`/settings/accounts?tab=mail`). It is revalidated on every read
+  (`user-alert-connection-health.ts`): it surfaces while its owner still owns
+  the connection, the connection is not disconnected and its failure still
+  stands, so a reconnect stops it with nothing to delete; removing the
+  connection cascades it away. A Google or Microsoft account belongs to the
+  team it was connected in; a mailbox connected by password is the person's in
+  the organisation.

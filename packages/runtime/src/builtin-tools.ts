@@ -43,6 +43,9 @@ import { EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS } from './builtin-email-trigger-se
 import { MEMBER_GUIDANCE_TOOL_DEFINITIONS } from './builtin-member-guidance-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
+import { GOOGLE_FILE_TOOL_DEFINITIONS } from './builtin-google-file-tools.js'
+import { SLACK_TOOL_DEFINITIONS } from './builtin-slack-tools.js'
+import { MICROSOFT_TOOL_DEFINITIONS } from './builtin-microsoft-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
 import { MAIL_PRESENT_TOOL_DEFINITION } from './builtin-mail-presentation-tools.js'
 import { CONNECTOR_TOOL_DEFINITIONS } from './builtin-connector-tools.js'
@@ -449,6 +452,9 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...MEMBER_GUIDANCE_TOOL_DEFINITIONS,
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
+  ...GOOGLE_FILE_TOOL_DEFINITIONS,
+  ...SLACK_TOOL_DEFINITIONS,
+  ...MICROSOFT_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
   ...CLIENTS_MANAGEMENT_TOOL_DEFINITIONS,

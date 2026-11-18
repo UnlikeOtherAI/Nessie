@@ -106,7 +106,9 @@
         "clientsRead": "صندوق وارد العملاء، وجهات الاتصال، وقوائم جهات الاتصال، والنشرات البريدية، ونماذج التواصل",
         "clientsWrite": "الملاحظات، وتولي المحادثات وإسنادها وإغلاقها، وقوائم جهات الاتصال، وإعداد النشرات البريدية",
         "clientsSend": "كل ما يتلقاه عميل: رد، أو بريد أول، أو رسالة نصية. لا يُفعَّل أبداً ما لم يفعّله الشخص",
-        "websiteTools": "أدوات الصفحة في موقع فريقك المسجّل، التي تُشغَّل في متصفح مستضاف يجوز لك التحكم فيه. لا يُفعَّل أبداً ما لم يفعّله الشخص"
+        "websiteTools": "أدوات الصفحة في موقع فريقك المسجّل، التي تُشغَّل في متصفح مستضاف يجوز لك التحكم فيه. لا يُفعَّل أبداً ما لم يفعّله الشخص",
+        "agentsRead": "الوكلاء الذين تراهم، وطريقة إعداد كل منهم، والوكلاء الفرعيون الذين يسلّمهم العمل",
+        "agentsWrite": "إنشاء الوكلاء، وتغيير تعليماتهم ومستوى نماذجهم، ومنحهم وكلاء فرعيين. لا يُحدَّد هذا الخيار إلا إذا حدّده الشخص نفسه."
       },
       "missingScope": "يعود الاستدعاء الذي يفتقر إلى النطاق الذي يحتاجه كنتيجة أداة تسمّي النطاق المطلوب طلبه، لا كخطأ في النقل، فيستطيع النموذج أن يبلغ عن شيء مفيد بدلاً من إعادة المحاولة نحو حائط.",
       "trackers": "لا توجد عائلة أدوات منفصلة لمتعقبات خارجية. فاللوحة لوحة سواء كانت مهامها نشأت في Nessie أو مرآة من Linear أو Jira أو GitHub أو Trello، لذلك تغطي مجموعة أدوات واحدة الاثنين، وتذكر كل مهمة إلى أيهما تنتمي. والاختلاف في الكتابة: فاللوحة المرآة من مصدر للقراءة فقط ترفض الكتابة بالكلمات، مخبرةً الوكيل بأن النظام الآخر يملك التذكرة، وأن إعادة المحاولة لن تفيد."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "الموصّلات الرسمية",
-    "intro": "توفر Nessie موصّلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتشرح هذه الخطوات Odoo وGoogle Analytics.",
+    "intro": "توفّر Nessie موصلات رسمية لبعض الخدمات. يمكنك العثور عليها وإدارتها في <strong>Apps</strong>؛ وتغطي هذه الخطوات Google وOdoo وGoogle Analytics وBrave Search وDiscord وFreshdesk وZendesk وTelegram وWordPress.com وWooCommerce وShopify وSquare وQuickBooks Online وMailchimp وVercel وBambooHR وLinkedIn وSlack وTwilio وWhatsApp Business وGoogle Ads.",
+    "supported": {
+      "heading": "كل تطبيق يدعمه Nessie",
+      "body": "افتح <strong>Apps</strong> واختر <strong>Verified by Nessie</strong>. تحت <strong>Every app Nessie supports</strong> يمكنك البحث في كل خدمة يتصل بها Nessie، ويعرض <strong>Load more</strong> بقية القائمة. تشير <strong>Made by Nessie</strong> إلى تطبيق يشغّله Nessie بنفسه، و<strong>Built into Nessie</strong> إلى أحد موصّلات Nessie الخاصة، و<strong>Reviewed by Nessie</strong> إلى موصّل المورّد نفسه: تحقّق Nessie من أن المورّد ينشره ومن طريقة تسجيل الدخول، لكنه لم يجرّبه بحساب حقيقي."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "اربط حساب Odoo لكي يتمكن الوكيل من قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع. الاتصال للقراءة فقط، ويخضع الوصول لصلاحيات حساب Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "أدخل مفتاح API في الحقل المقنّع فقط، ولا ترسله في محادثة. يمكن للوكلاء قراءة سجلات مثل جهات الاتصال والمنتجات وأوامر البيع وفق صلاحيات حساب Odoo، ولا يمكنهم تغيير سجلات Odoo. من <strong>Accounts</strong> يمكنك إعادة الاتصال أو تحديثه أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: ‏Gmail وCalendar وDrive وDocs وSheets وSlides",
+      "purpose": "اربط حساب Google حتى يتمكن الوكلاء الذين تتحدث معهم من العمل مع Gmail وGoogle Calendar وMeet وجهات الاتصال وDrive وDocs وSheets وSlides. أنت تختار كل إذن، ولا يستخدم الوكلاء حسابك إلا في محادثاتك الخاصة.",
+      "where": "في إعداداتك، اختر <strong>Google</strong>. وفي <strong>Apps</strong> تؤدي إليها أيضًا Gmail وGoogle Drive وGoogle Docs وGoogle Sheets وGoogle Slides: اختر <strong>Connect</strong> ثم <strong>Manage Google services</strong>.",
+      "before": "استخدم حساب Google الخاص بك. في مؤسسة Google Workspace، يقرر المسؤول الأذونات التي يمكن للأشخاص منحها.",
+      "steps": [
+        "ضمن <strong>Permissions</strong>، فعّل ما يُسمح للوكلاء بفعله، مثل <strong>Find and read your Google Drive files</strong> أو <strong>Create and add to your Google Docs</strong> أو <strong>Add and change rows in your Google Sheets</strong>.",
+        "اختر <strong>Grant selected permissions</strong>، أو <strong>Grant all permissions</strong> للقائمة كلها.",
+        "وافق على الأذونات في شاشة موافقة Google. ستعود إلى Nessie حيث يظهر حسابك.",
+        "لإضافة إذن لاحقًا، افتح الحساب واختر <strong>Grant</strong> بجانبه. ولإيقاف إذن دون فصل الحساب، اختر <strong>Block</strong>."
+      ],
+      "goodToKnow": "يعمل الوكلاء باسمك ولا يرون إلا ما يستطيع حساب Google فتحه. قبل أن ينشئ وكيل مستند Google أو يضيف إليه نصًا أو يغيّر جدول Google، يعرض عليك Nessie النص بالضبط أو كل خلية وينتظر موافقتك. لا يغيّر الوكلاء الملفات في Drive ولا ينقلونها ولا يشاركونها ولا يحذفونها. إذا احتاج وكيل إلى إذن لم تمنحه، يضع زرًا إلى إعدادات Google في محادثتك مع مساعدك الشخصي. الإذن الموسوم <strong>Not available yet</strong> غير مفعّل بعد في نسخة Nessie لديك؛ ويمكن لمن يديرها تفعيله."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "اربط Google Analytics 4 لكي يتمكن الوكيل من قراءة تفاصيل المواقع والتقارير والنشاط المباشر. تطلب Nessie صلاحية القراءة فقط.",
@@ -159,6 +178,216 @@
         "بعد أن تتحقق Nessie من الاتصال، يصبح جاهزاً للجمهور الذي اخترته."
       ],
       "goodToKnow": "لا يمكن للاتصال تغيير إعدادات Analytics أو بياناته. من <strong>Accounts</strong> يمكنك تحديث الوصول أو قطع الاتصال. يكون الاتصال الشخصي متاحاً للوكلاء في عملياتك ما لم يُرفض الوصول. أما اتصال المشروع أو القناة، فامنح كل وكيل حق الوصول إليه من <strong>Agents with access</strong>. لا يشارك اتصال المشروع أو القناة تسجيل الدخول إلى Google الخاص بك؛ يجب على كل شخص يستخدمه في عملياته ربط حساب Google الخاص به."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "وصّل مفتاح Brave Search API ليتمكن الوكيل من البحث في الويب والأخبار والصور. لا يقرأ الاتصال إلا نتائج البحث.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Brave Search. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في لوحة Brave Search API. يُحتسب كل بحث، بما في ذلك التحقق من الاتصال، ضمن خطة Brave الخاصة بك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Brave Search. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "وصّل بوت Discord ليتمكن الوكيل من عرض الخوادم والقنوات التي يراها البوت، وقراءة الرسائل الحديثة، ونشر الرسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Discord. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Discord Developer Portal، أنشئ تطبيقًا يحتوي على بوت وانسخ رمز البوت. ادعُ البوت إلى خادمك مع إذن عرض القنوات وقراءة سجل الرسائل وإرسال الرسائل. لقراءة نص الرسائل، فعّل Message Content intent للبوت.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. لاتصال مشروع أو قناة، اختر <strong>Shared key</strong> ليتمكن الوكلاء الممنوحون حق الوصول من استخدامه. يعمل <strong>Personal key</strong> فقط في عمليات التشغيل التي تتصرف نيابةً عنك. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Discord. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل رسالة، يسألك في المحادثة، ولا تُنشر الرسالة إلا بعد موافقتك. ينطبق هذا مهما كانت إعدادات الموافقة الخاصة بالوكيل. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة. يمكن للوكلاء الذين تتحدث معهم استخدام الاتصال الشخصي في محادثاتك ما لم يُرفض وصولهم. أما اتصال المشروع أو القناة فلا يستخدمه إلا الوكلاء الذين يعملون هناك بعد منحهم حق الوصول في <strong>Agents with access</strong>. في <strong>Accounts</strong> يمكنك إعادة توصيل الحساب أو تحديثه أو فصله."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "اربط حساب Freshdesk ليتمكن الوكيل من قراءة التذاكر ومحادثاتها وجهات الاتصال، والرد على العملاء، وإضافة ملاحظات خاصة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Freshdesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Freshdesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.freshdesk.com. انسخ مفتاح API من إعدادات ملفك الشخصي في Freshdesk. يعمل الوكيل بصلاحيات مستخدم Freshdesk صاحب المفتاح الذي تستخدمه.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Freshdesk subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Freshdesk. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرد الوكيل على عميل أو يضيف ملاحظة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. مفتاح Freshdesk شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه. أدخل المفتاح في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "اربط حساب Zendesk ليتمكن الوكيل من قراءة التذاكر وتعليقاتها والمستخدمين والبحث فيها، وإضافة رد عام أو ملاحظة داخلية إلى تذكرة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Zendesk. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي لـ Zendesk: الجزء الأول من عنوانك، مثل yourcompany في yourcompany.zendesk.com. يسجّل Zendesk دخولك عبر OAuth. إذا طلب Nessie عميل OAuth الخاص بك، فينشئه مسؤول Zendesk في Admin Center ضمن Apps and integrations → APIs → OAuth clients باستخدام عنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>Zendesk subdomain</strong> واختر <strong>Connect Zendesk</strong>.",
+        "سجّل الدخول إلى Zendesk في النافذة التي تُفتح واسمح بالوصول. عندما يعيدك Zendesk، يصبح الاتصال جاهزًا.",
+        "إذا احتاج Nessie إلى عميل OAuth الخاص بك، فاتصل من محادثة بدلًا من ذلك: عندما يعرض وكيل Zendesk، اختر <strong>Connect Zendesk</strong>، وأدخل النطاق الفرعي، واختر <strong>Continue to Zendesk sign-in</strong>، ثم أدخل معرّف العميل وسرّه."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل تعليقًا، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يعمل الوكيل بصلاحيات مستخدم Zendesk الذي سجّل الدخول. في <strong>Accounts</strong> يمكنك إعادة ربط الحساب أو فصله."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "اربط بوت Telegram ليتمكن الوكيل من قراءة الرسائل التي يرسلها الناس إلى البوت، والاطلاع على محادثة، وإرسال رسائل باسم البوت.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Telegram. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Telegram افتح @BotFather، وأنشئ بوتًا بالأمر /newbot، وانسخ الرمز الذي تحصل عليه. أضف البوت إلى المجموعات أو القنوات التي سيعمل فيها. يقرأ Nessie التحديثات التي تنتظر البوت، لذا يجب ألا يكون للبوت webhook.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Telegram. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يُرسل شيء حتى توافق. يحتفظ Telegram بتحديثات البوت 24 ساعة، وقراءتها لا تعلّمها كمعالجة. رمز البوت شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه. أدخل الرمز في النموذج المخفي فقط، ولا تكتبه أبدًا في محادثة."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "اربط WordPress.com لكي يقرأ الوكيل مقالات مواقعك وصفحاتها، ويكتب مسودات جديدة، وينشر مسودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WordPress.com. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب WordPress.com الذي يدير الموقع. تعمل أيضًا المواقع المرتبطة بـWordPress.com عبر Jetpack؛ أما الموقع المستضاف ذاتيًا دون Jetpack فلا يعمل.",
+      "steps": [
+        "اختر <strong>Connect WordPress.com</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "يمكن للوكيل حفظ مسودة دون أن يسأل، لأن أحدًا لا يرى المسودة قبل نشرها. قبل النشر يسألك في المحادثة، ولا يُنشر شيء حتى توافق."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "اربط متجر WooCommerce لكي يقرأ الوكيل الطلبات وملاحظاتها والمنتجات والعملاء، ويضيف ملاحظة إلى طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WooCommerce. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في WordPress، افتح ملفك الشخصي وأنشئ كلمة مرور تطبيق. جهّز نطاق المتجر، مثل shop.example.com، واسم مستخدمك في WordPress. يعمل الوكيل بصلاحيات هذا المستخدم.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>Store domain</strong> و<strong>WooCommerce user name</strong>. الصق كلمة مرور التطبيق في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى WooCommerce. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل ملاحظة، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. يرسل WooCommerce الملاحظة الموجهة إلى العميل إليه بالبريد الإلكتروني. كلمة المرور شخصية: في اتصال مشروع أو قناة، يضيف كل شخص كلمة مروره."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "اربط متجر Shopify لكي يقرأ الوكيل الطلبات والمنتجات والعملاء، ويستبدل ملاحظة طلب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Shopify. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز النطاق الفرعي للمتجر: الجزء الذي يسبق ‎.myshopify.com. إلى أن يصبح لدى Nessie تطبيق Shopify خاص به، ينشئ مالك المتجر تطبيقًا في Shopify Dev Dashboard بعنوان إعادة التوجيه الذي يعرضه Nessie، ويُدخل معرّف العميل والسر الخاصين به عندما يعرض وكيل Shopify في محادثة.",
+      "steps": [
+        "أدخل <strong>Shopify subdomain</strong> واختر <strong>Connect Shopify</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن يغيّر الوكيل ملاحظة طلب، يسألك في المحادثة، ولا يتغير شيء حتى توافق. تحل الملاحظة الجديدة محل القديمة."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "اربط Square لكي يقرأ الوكيل مواقعك ومدفوعاتك وطلباتك وعملاءك وفواتيرك، وينشئ طلبًا ويُعدّ له مسودة فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Square. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Square Developer Console، افتح تطبيقك، واختر Production، وانسخ رمز الوصول الخاص به. يصل الرمز إلى حساب Square بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Square. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن ينشئ الوكيل طلبًا، يسألك في المحادثة. ويمكنه إعداد مسودة فاتورة دون أن يسأل، لأن Square لا يرسل شيئًا إلى العميل حتى تنشر الفاتورة في Square. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "اربط QuickBooks Online لكي يبحث الوكيل عن العملاء والفواتير وفواتير الموردين وسجلات أخرى، ويشغّل قائمة الأرباح والخسائر والميزانية العمومية والتدفقات النقدية، وينشئ فاتورة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن QuickBooks Online. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز معرّف شركتك في QuickBooks؛ يعرضه QuickBooks في إعدادات حساب شركتك. إلى أن يصبح لدى Nessie تطبيق Intuit خاص به، استخدم تطبيقًا من بوابة Intuit Developer بعنوان إعادة التوجيه الذي يعرضه Nessie.",
+      "steps": [
+        "أدخل <strong>QuickBooks Online company ID</strong> واختر <strong>Connect QuickBooks Online</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يحتوي QuickBooks على مسودات فواتير، لذا تدخل الفاتورة الموافق عليها دفاترك مباشرة. قبل أن ينشئ الوكيل فاتورة، يسألك في المحادثة، ولا يرسلها Nessie بالبريد الإلكتروني أبدًا."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "اربط Mailchimp لكي يقرأ الوكيل جماهيرك وجهات اتصالك ونتائج حملاتك، ويضيف جهة اتصال إلى جمهور.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Mailchimp. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ مفتاح API في قسم API Keys في حساب Mailchimp. يصل المفتاح إلى حساب Mailchimp بأكمله.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Mailchimp. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يضيف الوكيل جهة اتصال، يسألك في المحادثة، ولا يُضاف شيء حتى توافق. تتلقى جهة الاتصال المضافة بحالة pending رسالة من Mailchimp لتأكيد الاشتراك. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "اربط Vercel لكي يقرأ الوكيل فرقك ومشاريعك وعمليات النشر وسجلات البناء، ويعيد نشر عملية نشر موجودة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Vercel. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "أنشئ رمز وصول في إعدادات حسابك في Vercel، مع وصول إلى الفرق التي يجب أن يراها الوكيل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Vercel. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يعيد الوكيل النشر، يسألك في المحادثة، ولا يُبنى شيء حتى توافق. تغيّر إعادة النشر إلى الإنتاج ما يراه زوارك. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "اربط BambooHR لكي يقرأ الوكيل دليل الشركة وبيانات موظف وطلبات الإجازة ومن هو غائب.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن BambooHR. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "جهّز نطاق شركتك: الجزء الذي يسبق ‎.bamboohr.com في عنوان BambooHR. لإنشاء مفتاح API، اختر اسمك في BambooHR ثم API Keys. لا يرى الوكيل إلا ما يحق لهذا المستخدم رؤيته.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل <strong>BambooHR subdomain</strong>. الصق المفتاح في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى BambooHR. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "الاتصال للقراءة فقط: لا يستطيع الوكلاء تغيير أي شيء في BambooHR. المفتاح شخصي: في اتصال مشروع أو قناة، يضيف كل شخص مفتاحه."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "اربط LinkedIn لكي يقرأ الوكيل صفحات الشركات التي تديرها ومنشوراتها، وينشر منشورًا.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن LinkedIn. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب LinkedIn الذي يدير الصفحات. يجب أن يوافق LinkedIn على التطبيق الذي يسجّل Nessie الدخول به قبل أن يسمح بالوصول إلى الصفحات؛ وحتى ذلك الحين يرفض LinkedIn تسجيل الدخول.",
+      "steps": [
+        "اختر <strong>Connect LinkedIn</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "قبل أن ينشر الوكيل منشورًا، يسألك في المحادثة، ولا يُنشر شيء حتى توافق. لا يحتوي LinkedIn على مسودات، لذا يصبح المنشور الموافق عليه عامًا فورًا."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "اربط حسابك في Slack حتى يتمكن الوكلاء الذين تتحدث معهم من البحث في رسائل Slack التي يستوردها Nessie لك وقراءة السلاسل كاملة والنشر باسمك بعد موافقتك.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong>، وابحث عن Slack. يفتح زر Connect الخاص به صفحة Slack، حيث تسجّل الدخول.",
+      "before": "يربط كل شخص حسابه في Slack بنفسه. قد يحتاج مسؤول مساحة عمل Slack أولًا إلى السماح بتطبيق Nessie في Slack.",
+      "steps": [
+        "اختر <strong>Connect Slack</strong>، ثم سجّل الدخول إلى Slack في النافذة التي تُفتح واسمح بالوصول.",
+        "في <strong>Accounts</strong>، افتح حساب Slack وشغّل كل قناة أو رسالة مباشرة يجب أن يستوردها Nessie. تبدأ القنوات مفعّلة والرسائل المباشرة معطّلة."
+      ],
+      "goodToKnow": "يقرأ الوكلاء ما استورده Nessie فقط، وفقط عندما تطلب أو وفق جدول أعددته بنفسك. يمكن لمساعدك الشخصي استخدامه فورًا؛ أما أي وكيل آخر فيحتاج إلى تشغيل أدوات Slack لديه. قبل أن ينشر الوكيل باسمك، يعرض عليك النص بدقة، ولا يُنشر شيء حتى توافق. يجب أولًا إعادة ربط أي حساب رُبط قبل إضافة النشر. لا يستطيع الوكلاء التفاعل أو تعديل أو حذف أي شيء في Slack. يجب أن يفعّل مشغّل Nessie النشر أولًا؛ وحتى ذلك الحين تذكر صفحة Slack أنه غير متاح بعد."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "اربط حسابك في Twilio حتى يتمكن الوكيل من قراءة رسائله ومكالماته وأرقام هواتفه، وإرسال رسالة SMS، وإجراء مكالمة.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Twilio. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Twilio Console، انسخ Account SID وAuth Token من لوحة حسابك. يصل هذا الرمز إلى حسابك في Twilio بالكامل.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل Account SID، الذي يبدأ بـ AC، في <strong>Twilio account ID</strong>. الصق Auth Token في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Twilio. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة SMS أو يجري مكالمة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يحاسب Twilio حسابك على كل واحدة. تتبع المكالمة تعليمات TwiML على العنوان الذي يحدده الوكيل. لا تستخدم أرقام هواتف وكلاء Nessie الخاصة هذا الحساب. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "اربط رقم WhatsApp Business عبر Cloud API من Meta حتى يتمكن الوكيل من قراءة بيانات الرقم وقوالب رسائلك، وإرسال رسائل WhatsApp.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن WhatsApp Business. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "في Meta Business Settings، أنشئ مستخدم نظام لحسابك في WhatsApp Business وأنشئ رمزه بالأذونات whatsapp_business_messaging وwhatsapp_business_management. انسخ معرّف رقم الهاتف ومعرّف حساب WhatsApp Business من صفحة WhatsApp API Setup لتطبيقك.",
+      "steps": [
+        "اختر <strong>Add the key</strong>.",
+        "أدخل المعرّفين في <strong>WhatsApp Business phone number ID</strong> و<strong>WhatsApp Business account ID</strong>. الصق الرمز في <strong>API key or token</strong>. اختر <strong>Save key</strong>.",
+        "تتحقق Nessie من المفتاح بطلب واحد إلى Meta. عند نجاح التحقق، يصبح الاتصال جاهزًا للجمهور الذي اخترته."
+      ],
+      "goodToKnow": "قبل أن يرسل الوكيل رسالة، يسألك في المحادثة، ولا يخرج شيء حتى توافق. يمكن إرسال قالب معتمد في أي وقت؛ أما النص الحر فلا يصل إلى الشخص إلا خلال 24 ساعة من آخر رسالة أرسلها إليك. تحاسب Meta حسابك على الرسائل. لا يضيف هذا WhatsApp إلى <strong>Clients</strong>، حيث لا يزال غير متاح. الرمز شخصي: في اتصال مشروع أو قناة، يضيف كل شخص رمزه."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "اربط Google Ads حتى يتمكن الوكيل من عرض الحسابات الإعلانية التي يمكنك الوصول إليها وإعداد تقارير عن الحملات والكلمات المفتاحية والميزانيات ونتائجها. هذا الاتصال للقراءة فقط.",
+      "where": "افتح <strong>Apps</strong>، واختر <strong>Public store</strong> وابحث عن Google Ads. افتحه، ثم اختر <strong>Connect for you</strong> أو <strong>Connect for a project or channel</strong>.",
+      "before": "سجّل الدخول بحساب Google الذي يدير إعلاناتك. إذا كنت تصل إلى الحساب عبر حساب مدير، فأدخل أولًا معرّفه المكوّن من 10 أرقام في <strong>Google Ads manager account ID</strong>. لا تجيب Google عن الحسابات الإعلانية الحقيقية إلا إذا كان لمشروع Google الذي يقف خلف تسجيل الدخول إلى Nessie وصول Explorer أو أعلى إلى Google Ads API.",
+      "steps": [
+        "اختر <strong>Connect Google Ads</strong>.",
+        "سجّل الدخول في النافذة التي تُفتح واسمح بالوصول. عندما تعود إلى Nessie يكون الاتصال جاهزًا."
+      ],
+      "goodToKnow": "لا يستطيع الوكلاء تغيير حملة أو عرض سعر أو ميزانية، وتطبّق Google أذونات الحساب الذي سجّل الدخول. اذكر التواريخ والحملات التي تقصدها، مثل النقرات والتكلفة لكل حملة خلال آخر 30 يومًا."
     }
   }
 }

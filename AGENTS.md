@@ -328,7 +328,7 @@ when one changes, the same turn updates it, not this section.
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
-- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md).
+- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md); a platform superuser edits, safety-checks and publishes them and the ready-made sub-agents as packages, with no release, under [agent templates](docs/standards/agent-templates.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
@@ -461,7 +461,7 @@ when one changes, the same turn updates it, not this section.
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
   Clients services, outreach batches, templates, follow-ups, personal watches and typed CRM record actions mirror the UI; batch Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
-  `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
+  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents through the functions the agent screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
@@ -483,7 +483,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Designed specialist teams and temporary workers.** Ordinary agents form
   reusable teams; the Designer and Sub-agents tab share the graph, authority
-  and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
+  and durable return contract. A ready-made sub-agent (the Researcher, on the cheapest level its hirer may choose) is one function behind the tab, the Designer, the agent's own live-turn tool and MCP. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
 - **Outcome-led cooperation.** Job setup approval, model profile pins, bounded
   Manager–Designer assignments, access resume and team lifecycle follow
@@ -737,10 +737,10 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **The App Store (`/admin/apps`).** One row is one app on `McpCatalogEntry`; the store
   reads a decision rather than re-deriving one, and connect orchestrates the
-  existing OAuth/instance machinery; all agents can offer private connection and
-  explicit routine-recovery cards in their conversations.
+  existing OAuth/instance machinery; Nessie's own apps are one JSON file each in `packages/nessie-apps`, written to rows only by the deploy-time `sync:apps`;
+  all agents can offer private connection and explicit routine-recovery cards in their conversations.
   Read [`docs/standards/app-store.md`](docs/standards/app-store.md)
-  before writing code here.
+  before writing code here; API apps (REST services run in-process from reviewed manifest definitions whose `write` operations always ask the person) follow [API apps](docs/standards/api-apps.md).
 - **MCP connector management and external-agent products.** Catalog, instances,
   probe, projection, credentials, secret store, library, discovery and OAuth
   live in `@nessie/mcp-manage` and are never forked; the same `tool_catalog`
@@ -798,11 +798,11 @@ when one changes, the same turn updates it, not this section.
   carries no reasoning logic.
   Read [`docs/standards/comms-connector.md`](docs/standards/comms-connector.md)
   before writing code here.
-- **Google scopes, capabilities and send approvals.** A provider scope is a
-  capability in one catalog and every check on it fails closed; an approval
-  over provider content binds the content, not its handle.
-  Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
-  before writing code here; Microsoft's sibling catalog and calendar follow [Microsoft calendar](docs/standards/microsoft-calendar.md), and what teammates see of a person's calendar follows [the team calendar](docs/standards/team-calendar.md).
+- **Google and Microsoft scopes, capabilities and approvals.** A provider scope
+  is a capability in one catalog and every check on it fails closed; an approval
+  over provider content binds the content, not its handle. Read
+  [Google](docs/standards/google-workspace.md) or [Microsoft 365](docs/standards/microsoft-365.md)
+  before writing code here; the Microsoft calendar follows [Microsoft calendar](docs/standards/microsoft-calendar.md), and what teammates see of a person's calendar follows [the team calendar](docs/standards/team-calendar.md).
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.

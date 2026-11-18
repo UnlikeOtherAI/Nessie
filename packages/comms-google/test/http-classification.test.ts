@@ -73,6 +73,32 @@ test('the newer error shape is read from error.status', async () => {
   assert.equal(error.retryable, false)
 })
 
+test('the newer shape is read from its ErrorInfo reason before its gRPC status', async () => {
+  // As the Docs, Sheets and Slides APIs answer a token without the scope.
+  const scope = await call(403, {
+    error: {
+      code: 403,
+      details: [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', domain: 'googleapis.com',
+        reason: 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' }],
+      message: 'Request had insufficient authentication scopes.',
+      status: 'PERMISSION_DENIED',
+    },
+  })
+  assert.equal(scope.code, 'ACCESS_TOKEN_SCOPE_INSUFFICIENT')
+  assert.equal(scope.scopeMissing, true)
+  // An API not switched on for the project is the same gRPC class, and no scope failure.
+  const disabled = await call(403, {
+    error: {
+      code: 403,
+      details: [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', reason: 'SERVICE_DISABLED' }],
+      status: 'PERMISSION_DENIED',
+    },
+  })
+  assert.equal(disabled.code, 'SERVICE_DISABLED')
+  assert.equal(disabled.scopeMissing, false)
+  assert.equal(disabled.retryable, false)
+})
+
 test('429 and 5xx remain retryable regardless of reason', async () => {
   assert.equal((await call(429, googleError('rateLimitExceeded', 429))).retryable, true)
   assert.equal((await call(500, {})).retryable, true)

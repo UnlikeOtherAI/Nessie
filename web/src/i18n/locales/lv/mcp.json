@@ -106,7 +106,9 @@
         "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktveidlapas",
         "clientsWrite": "Piezīmes, sarunu pārņemšana, piešķiršana un aizvēršana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
         "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad neatzīmēts, ja persona to neatzīmē",
-        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē"
+        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
+        "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
+        "agentsWrite": "Aģentu izveide, to norādījumu un modeļa līmeņa maiņa un apakšaģentu piešķiršana. Nekad netiek atzīmēts, ja persona to neatzīmē"
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
-    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Atrodiet un pārvaldiet tos sadaļā <strong>Apps</strong>; šie soļi attiecas uz Odoo un Google Analytics.",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
+    "supported": {
+      "heading": "Visas lietotnes, ko atbalsta Nessie",
+      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "API atslēgu ievadiet tikai maskētajā laukā, nekad sarunā. Aģenti var lasīt kontaktpersonas, produktus un pārdošanas pasūtījumus atbilstoši Odoo konta atļaujām, bet nevar mainīt Odoo ierakstus. Sadaļā <strong>Accounts</strong> varat atjaunot savienojumu, atsvaidzināt vai pārtraukt konta savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets un Slides",
+      "purpose": "Pievienojiet savu Google kontu, lai aģenti, ar kuriem runājat, varētu strādāt ar jūsu Gmail, Google Calendar, Meet, kontaktpersonām, Drive, Docs, Sheets un Slides. Katru atļauju izvēlaties jūs, un aģenti jūsu kontu izmanto tikai jūsu pašu sarunās.",
+      "where": "Iestatījumos izvēlieties <strong>Google</strong>. Sadaļā <strong>Apps</strong> uz turieni ved arī Gmail, Google Drive, Google Docs, Google Sheets un Google Slides: izvēlieties <strong>Connect</strong> un pēc tam <strong>Manage Google services</strong>.",
+      "before": "Izmantojiet savu Google kontu. Google Workspace organizācijā administrators nosaka, kādas atļaujas drīkst piešķirt.",
+      "steps": [
+        "Sadaļā <strong>Permissions</strong> ieslēdziet, ko aģenti drīkst darīt, piemēram, <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> vai <strong>Add and change rows in your Google Sheets</strong>.",
+        "Izvēlieties <strong>Grant selected permissions</strong> vai <strong>Grant all permissions</strong> visam sarakstam.",
+        "Apstipriniet atļaujas Google piekrišanas ekrānā. Jūs atgriežaties Nessie, kur ir redzams jūsu konts.",
+        "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Grant</strong>. Lai apturētu kādu, neatvienojot kontu, izvēlieties <strong>Block</strong>."
+      ],
+      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu. Atļauja ar atzīmi <strong>Not available yet</strong> jūsu Nessie instalācijā vēl nav ieslēgta; to var ieslēgt tas, kurš instalāciju uztur."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Savienojiet Google Analytics 4, lai aģents varētu lasīt īpašumu informāciju, pārskatus un reāllaika darbības. Nessie pieprasa tikai lasīšanas piekļuvi.",
@@ -159,6 +178,216 @@
         "Kad Nessie būs pārbaudījusi savienojumu, tas būs gatavs izvēlētajai auditorijai."
       ],
       "goodToKnow": "Savienojums nevar mainīt Analytics iestatījumus vai datus. Sadaļā <strong>Accounts</strong> varat atsvaidzināt piekļuvi vai pārtraukt savienojumu. Personiskais savienojums ir pieejams aģentiem jūsu izpildēs, ja vien piekļuve nav liegta. Projekta vai kanāla savienojumam piešķiriet piekļuvi katram aģentam sadaļā <strong>Agents with access</strong>. Projekta vai kanāla savienojums nekopīgo jūsu Google pieteikšanās datus; katrai personai, kuras izpildēs tas tiek izmantots, jāpievieno savs Google konts."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Pievienojiet Brave Search API atslēgu, lai aģents varētu meklēt tīmeklī, ziņās un attēlos. Savienojums tikai lasa meklēšanas rezultātus.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Brave Search. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet API atslēgu Brave Search API informācijas panelī. Katra meklēšana, ieskaitot savienojuma pārbaudi, tiek ieskaitīta jūsu Brave plānā.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Brave Search. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Pievienojiet Discord botu, lai aģents varētu redzēt serveru un kanālu sarakstu, ko redz bots, lasīt nesenās ziņas un publicēt ziņas bota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Discord. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Discord Developer Portal izveidojiet lietotni ar botu un nokopējiet bota marķieri. Uzaiciniet botu uz savu serveri ar atļauju redzēt kanālus, lasīt ziņu vēsturi un sūtīt ziņas. Lai bots varētu lasīt ziņu tekstu, ieslēdziet tā Message Content intent.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Projekta vai kanāla savienojumam izvēlieties <strong>Shared key</strong>, lai to varētu izmantot aģenti ar piekļuvi. <strong>Personal key</strong> darbojas tikai izpildēs, kas notiek jūsu vārdā. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Discord. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas publicēšanas aģents jums jautā sarunā, un ziņa tiek publicēta tikai pēc jūsu apstiprinājuma. Tas attiecas neatkarīgi no paša aģenta apstiprināšanas iestatījumiem. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā. Personīgo savienojumu jūsu sarunās var izmantot aģenti, ar kuriem runājat, ja vien viņiem nav liegta piekļuve. Projekta vai kanāla savienojumu var izmantot tikai tur strādājošie aģenti pēc tam, kad viņiem piešķirta piekļuve sadaļā <strong>Agents with access</strong>. Sadaļā <strong>Accounts</strong> varat kontu atkārtoti savienot, atsvaidzināt vai atvienot."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Pievienojiet Freshdesk kontu, lai aģents varētu lasīt pieteikumus, to sarunas un kontaktus, atbildēt klientiem un pievienot privātas piezīmes.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Freshdesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Freshdesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.freshdesk.com. Nokopējiet API atslēgu no sava Freshdesk profila iestatījumiem. Aģents strādā ar tā Freshdesk lietotāja atļaujām, kura atslēgu izmantojat.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>Freshdesk subdomain</strong>. Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Freshdesk. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents atbild klientam vai pievieno piezīmi, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Freshdesk atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet atslēgu tikai maskētajā veidlapā, nekad sarunā."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Pievienojiet Zendesk kontu, lai aģents varētu lasīt un meklēt pieteikumus, to komentārus un lietotājus, kā arī pievienot pieteikumam publisku atbildi vai iekšēju piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Zendesk. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet savu Zendesk apakšdomēnu: adreses pirmo daļu, piemēram, yourcompany adresē yourcompany.zendesk.com. Zendesk jūs pieraksta ar OAuth. Ja Nessie prasa jūsu pašu OAuth klientu, Zendesk administrators to izveido Admin Center sadaļā Apps and integrations → APIs → OAuth clients ar Nessie parādīto novirzīšanas adresi.",
+      "steps": [
+        "Ievadiet <strong>Zendesk subdomain</strong> un izvēlieties <strong>Connect Zendesk</strong>.",
+        "Atvērtajā logā pierakstieties Zendesk un atļaujiet piekļuvi. Kad Zendesk jūs nosūta atpakaļ, savienojums ir gatavs.",
+        "Ja Nessie vajag jūsu pašu OAuth klientu, savienojieties no sarunas: kad aģents piedāvā Zendesk, izvēlieties <strong>Connect Zendesk</strong>, ievadiet apakšdomēnu, izvēlieties <strong>Continue to Zendesk sign-in</strong> un pēc tam ievadiet klienta identifikatoru un noslēpumu."
+      ],
+      "goodToKnow": "Pirms aģents pievieno komentāru, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Aģents strādā ar pierakstītā Zendesk lietotāja atļaujām. Sadaļā <strong>Accounts</strong> varat kontu savienot no jauna vai atvienot."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Pievienojiet Telegram robotu, lai aģents varētu lasīt ziņas, ko cilvēki sūta robotam, apskatīt tērzēšanu un sūtīt ziņas robota vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Telegram. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Telegram atveriet @BotFather, izveidojiet robotu ar /newbot un nokopējiet saņemto pilnvaru. Pievienojiet robotu grupām vai kanāliem, kuros tam jāstrādā. Nessie lasa robotam gaidošos atjauninājumus, tāpēc robotam nedrīkst būt iestatīts webhook.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Telegram. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms aģents nosūta ziņu, tas jums pajautā sarunā, un nekas netiek nosūtīts, kamēr neapstiprināt. Telegram glabā robota atjauninājumus 24 stundas, un to nolasīšana neatzīmē tos kā apstrādātus. Robota pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu. Ievadiet pilnvaru tikai maskētajā veidlapā, nekad sarunā."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Savienojiet WordPress.com, lai aģents varētu lasīt jūsu vietņu ierakstus un lapas, rakstīt jaunus melnrakstus un publicēt melnrakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WordPress.com. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar WordPress.com kontu, kas pārvalda vietni. Darbojas arī ar Jetpack savienotas vietnes; pašmitināta vietne bez Jetpack nedarbojas.",
+      "steps": [
+        "Izvēlieties <strong>Connect WordPress.com</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Aģents var saglabāt melnrakstu, nejautājot, jo melnrakstu neviens neredz, kamēr tas nav publicēts. Pirms publicēšanas tas jums pajautā sarunā, un nekas netiek publicēts, kamēr neapstiprināt."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Savienojiet WooCommerce veikalu, lai aģents varētu lasīt pasūtījumus, to piezīmes, produktus un klientus un pievienot pasūtījumam piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WooCommerce. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "WordPress atveriet savu lietotāja profilu un izveidojiet lietotnes paroli. Sagatavojiet veikala domēnu, piemēram, shop.example.com, un savu WordPress lietotājvārdu. Aģents strādā ar šī lietotāja atļaujām.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>Store domain</strong> un <strong>WooCommerce user name</strong>. Ielīmējiet lietotnes paroli laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz WooCommerce. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms piezīmes pievienošanas aģents jums pajautā sarunā, un nekas netiek pievienots, kamēr neapstiprināt. Klientam paredzētu piezīmi WooCommerce viņam nosūta e-pastā. Parole ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Savienojiet Shopify veikalu, lai aģents varētu lasīt pasūtījumus, produktus un klientus un aizstāt pasūtījuma piezīmi.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Shopify. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet veikala apakšdomēnu: daļu pirms .myshopify.com. Kamēr Nessie nav savas Shopify lietotnes, veikala īpašnieks Shopify Dev Dashboard izveido lietotni ar Nessie parādīto novirzīšanas adresi un ievada tās klienta ID un noslēpumu, kad aģents sarunā piedāvā Shopify.",
+      "steps": [
+        "Ievadiet <strong>Shopify subdomain</strong> un izvēlieties <strong>Connect Shopify</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Pirms pasūtījuma piezīmes maiņas aģents jums pajautā sarunā, un nekas nemainās, kamēr neapstiprināt. Jaunā piezīme aizstāj veco."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Savienojiet Square, lai aģents varētu lasīt jūsu atrašanās vietas, maksājumus, pasūtījumus, klientus un rēķinus, izveidot pasūtījumu un sagatavot tam rēķina melnrakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Square. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Square Developer Console atveriet savu lietotni, izvēlieties Production un nokopējiet tās piekļuves pilnvaru. Pilnvara dod piekļuvi visam jūsu Square kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Square. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms pasūtījuma izveides aģents jums pajautā sarunā. Rēķina melnrakstu tas var sagatavot, nejautājot, jo Square klientam neko nesūta, kamēr nepublicējat rēķinu Square. Pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Savienojiet QuickBooks Online, lai aģents varētu meklēt klientus, rēķinus, piegādātāju rēķinus un citus ierakstus, sagatavot peļņas vai zaudējumu aprēķinu, bilanci un naudas plūsmas pārskatu un izveidot rēķinu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet QuickBooks Online. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet QuickBooks uzņēmuma ID; QuickBooks to rāda uzņēmuma konta iestatījumos. Kamēr Nessie nav savas Intuit lietotnes, izmantojiet lietotni no Intuit Developer portāla ar Nessie parādīto novirzīšanas adresi.",
+      "steps": [
+        "Ievadiet <strong>QuickBooks Online company ID</strong> un izvēlieties <strong>Connect QuickBooks Online</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "QuickBooks nav rēķinu melnrakstu, tāpēc apstiprināts rēķins uzreiz nonāk grāmatvedībā. Pirms rēķina izveides aģents jums pajautā sarunā, un Nessie to nekad nesūta e-pastā."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Savienojiet Mailchimp, lai aģents varētu lasīt jūsu auditorijas, kontaktus un kampaņu rezultātus un pievienot auditorijai kontaktu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Mailchimp. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet API atslēgu sava Mailchimp konta sadaļā API Keys. Atslēga dod piekļuvi visam jūsu Mailchimp kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Mailchimp. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms kontakta pievienošanas aģents jums pajautā sarunā, un nekas netiek pievienots, kamēr neapstiprināt. Kontakts, kas pievienots kā pending, saņem no Mailchimp e-pastu apstiprināšanai. Atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Savienojiet Vercel, lai aģents varētu lasīt jūsu komandas, projektus, izvietojumus un būvēšanas žurnālus un atkārtoti izvietot esošu izvietojumu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Vercel. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Izveidojiet piekļuves pilnvaru sava Vercel konta iestatījumos ar piekļuvi komandām, kuras aģentam jāredz.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Vercel. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms atkārtotas izvietošanas aģents jums pajautā sarunā, un nekas netiek būvēts, kamēr neapstiprināt. Atkārtota izvietošana produkcijā maina to, ko redz apmeklētāji. Pilnvara ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Savienojiet BambooHR, lai aģents varētu lasīt uzņēmuma darbinieku katalogu, darbinieka datus, atvaļinājuma pieprasījumus un to, kurš nav darbā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet BambooHR. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Sagatavojiet uzņēmuma domēnu: daļu pirms .bamboohr.com jūsu BambooHR adresē. Lai izveidotu API atslēgu, BambooHR izvēlieties savu vārdu un pēc tam API Keys. Aģents redz tikai to, ko drīkst redzēt šis lietotājs.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet <strong>BambooHR subdomain</strong>. Ielīmējiet atslēgu laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz BambooHR. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Savienojums tikai lasa: aģenti BambooHR neko nevar mainīt. Atslēga ir personīga: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Savienojiet LinkedIn, lai aģents varētu lasīt jūsu pārvaldītās uzņēmumu lapas un to ierakstus un publicēt ierakstu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet LinkedIn. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar LinkedIn kontu, kas pārvalda lapas. LinkedIn ir jāapstiprina lietotne, ar kuru pierakstās Nessie, pirms tas atļauj piekļuvi lapām; līdz tam LinkedIn pierakstīšanos noraida.",
+      "steps": [
+        "Izvēlieties <strong>Connect LinkedIn</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Pirms ieraksta publicēšanas aģents jums pajautā sarunā, un nekas netiek publicēts, kamēr neapstiprināt. LinkedIn nav melnrakstu, tāpēc apstiprināts ieraksts uzreiz ir publisks."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, lasīt veselus pavedienus un pēc jūsu apstiprinājuma publicēt jūsu vārdā.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Slack. Tā poga Connect atver Slack lapu, kurā pierakstāties.",
+      "before": "Katrs pievieno savu Slack kontu. Iespējams, Slack darbvietas administratoram vispirms būs jāatļauj Nessie Slack lietotne.",
+      "steps": [
+        "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
+        "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
+      ],
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst. Publicēšana vispirms jāieslēdz Nessie operatoram; līdz tam Slack lapā ir norādīts, ka tā vēl nav pieejama."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Pievienojiet savu Twilio kontu, lai aģents varētu lasīt tā ziņas, zvanus un tālruņa numurus, sūtīt SMS un veikt zvanu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Twilio. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Twilio Console konta pārskatā nokopējiet Account SID un Auth Token. Pilnvara dod piekļuvi visam jūsu Twilio kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet Account SID, kas sākas ar AC, laukā <strong>Twilio account ID</strong>. Ielīmējiet Auth Token laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Twilio. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms SMS sūtīšanas vai zvana aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Twilio par katru iekasē maksu no jūsu konta. Zvans izpilda TwiML norādes adresē, ko norāda aģents. Paša Nessie aģentu tālruņa numuri šo kontu neizmanto. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Pievienojiet WhatsApp Business numuru, izmantojot Meta Cloud API, lai aģents varētu lasīt numura datus un jūsu ziņu veidnes un sūtīt WhatsApp ziņas.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WhatsApp Business. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Meta Business Settings izveidojiet sistēmas lietotāju savam WhatsApp Business kontam un ģenerējiet tā pilnvaru ar atļaujām whatsapp_business_messaging un whatsapp_business_management. Nokopējiet tālruņa numura ID un WhatsApp Business konta ID no savas lietotnes lapas WhatsApp API Setup.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet abus ID laukos <strong>WhatsApp Business phone number ID</strong> un <strong>WhatsApp Business account ID</strong>. Ielīmējiet pilnvaru laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Meta. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas sūtīšanas aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Apstiprinātu veidni var sūtīt jebkurā laikā; brīvs teksts sasniedz cilvēku tikai 24 stundu laikā pēc viņa pēdējās ziņas jums. Meta par ziņām iekasē maksu no jūsu konta. Tas nepievieno WhatsApp sadaļai <strong>Clients</strong>, kur tas vēl nav pieejams. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Pievienojiet Google Ads, lai aģents varētu uzskaitīt jums pieejamos reklāmas kontus un sniegt pārskatus par kampaņām, atslēgvārdiem, budžetiem un to rezultātiem. Savienojums tikai lasa.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Google Ads. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar Google kontu, kas pārvalda jūsu reklāmas. Ja kontam piekļūstat caur pārvaldnieka kontu, vispirms ievadiet tā 10 ciparu ID laukā <strong>Google Ads manager account ID</strong>. Google atbild par īstiem reklāmas kontiem tikai tad, ja Google projektam aiz Nessie pierakstīšanās ir Explorer vai augstāka piekļuve Google Ads API.",
+      "steps": [
+        "Izvēlieties <strong>Connect Google Ads</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Aģenti nevar mainīt kampaņu, likmi vai budžetu, un Google piemēro pierakstījušās konta atļaujas. Pasakiet, kuri datumi un kampaņas jums domātas, piemēram, klikšķi un izmaksas pa kampaņām pēdējās 30 dienās."
     }
   }
 }

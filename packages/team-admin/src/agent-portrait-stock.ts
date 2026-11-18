@@ -125,6 +125,16 @@ export const listingStockPortrait = async (
 }
 
 /**
+ * The stock portrait of a recruit that ships with Nessie. Null for a key that
+ * exists only on this installation: a template published here carries no
+ * picture, so its hires are drawn like any new agent.
+ */
+export const builtInStockPortrait = (key: string, style: AgentAvatarStyle): StockPortrait | null => {
+  const builtIn = NessieRecruitKeySchema.safeParse(key)
+  return builtIn.success ? recruitStockPortrait(builtIn.data, style) : null
+}
+
+/**
  * The stock a live agent could take in a style: its recruit's, or the listing
  * it was installed from. Null for an agent made in its own team.
  */
@@ -134,8 +144,7 @@ export const stockPortraitForAgent = async (
   style: AgentAvatarStyle,
 ): Promise<StockPortrait | null> => {
   if (agent.recruitKey) {
-    const key = NessieRecruitKeySchema.safeParse(agent.recruitKey)
-    return key.success ? recruitStockPortrait(key.data, style) : null
+    return builtInStockPortrait(agent.recruitKey, style)
   }
   const install = await prisma.agentListingInstall.findUnique({
     select: { listingId: true },

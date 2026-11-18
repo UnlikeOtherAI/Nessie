@@ -36,7 +36,7 @@
     "heading": "Qué decides al conectar",
     "intro": "La aplicación trabaja en Nessie como tú, y solo llega a lo que tú puedes alcanzar. En la pantalla de aprobación eliges:",
     "items": [
-      "<strong>Lo que puede hacer.</strong> Leer y cambiar tableros, leer documentos y escribirlos como borradores, leer Clientes, trabajar en Clientes, escribir a clientes y gestionar la web de tu equipo. Escribir a clientes y gestionar la web están desactivados salvo que los actives. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada uno.",
+      "<strong>Lo que puede hacer.</strong> Leer y cambiar tableros, leer documentos y escribirlos como borradores, leer Clientes, trabajar en Clientes, escribir a clientes, gestionar la web de tu equipo, leer tus agentes y crear y cambiar agentes. Escribir a clientes, gestionar la web y crear o cambiar agentes están desactivados salvo que los actives. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada uno.",
       "<strong>Qué equipos.</strong> El equipo en el que estás, y cualquier otro equipo de tu organización que marques. La aplicación trabaja en un equipo a la vez y nunca mueve nada entre ellos."
     ],
     "lifetime": "Una conexión dura 90 días. Pasado ese plazo, vuelve a conectar la aplicación."

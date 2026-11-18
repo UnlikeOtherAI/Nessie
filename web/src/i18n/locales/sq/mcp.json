@@ -106,7 +106,9 @@
         "clientsRead": "Kutia hyrëse e klientëve, kontaktet, listat e kontakteve, buletinet dhe formularët e kontaktit",
         "clientsWrite": "Shënimet, marrja, caktimi dhe mbyllja e bisedave, listat e kontakteve dhe përgatitja e buletineve",
         "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email i parë ose një tekst. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
-        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
+        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
+        "agentsWrite": "Krijimi i agjentëve, ndryshimi i udhëzimeve dhe nivelit të modelit të tyre, dhe dhënia e nën-agjentëve. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Gjejini dhe menaxhojini te <strong>Apps</strong>; këta hapa mbulojnë Odoo dhe Google Analytics.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business dhe Google Ads.",
+    "supported": {
+      "heading": "Çdo aplikacion që mbështet Nessie",
+      "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Vendoseni çelësin API vetëm në fushën e maskuar, asnjëherë në bisedë. Agjentët mund të lexojnë regjistrime si kontaktet, produktet dhe porositë e shitjes sipas lejeve të llogarisë Odoo, por nuk mund t'i ndryshojnë ato. Te <strong>Accounts</strong> mund ta rilidhni, rifreskoni ose shkëputni llogarinë. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets dhe Slides",
+      "purpose": "Lidhni llogarinë tuaj Google që agjentët me të cilët flisni të mund të punojnë me Gmail, Google Calendar, Meet, kontaktet, Drive, Docs, Sheets dhe Slides tuaj. Ju zgjidhni çdo leje, dhe agjentët e përdorin llogarinë tuaj vetëm në bisedat tuaja.",
+      "where": "Te cilësimet, zgjidhni <strong>Google</strong>. Te <strong>Apps</strong>, atje çojnë edhe Gmail, Google Drive, Google Docs, Google Sheets dhe Google Slides: zgjidhni <strong>Connect</strong>, pastaj <strong>Manage Google services</strong>.",
+      "before": "Përdorni llogarinë tuaj Google. Në një organizatë Google Workspace, administratori vendos cilat leje mund të jepen.",
+      "steps": [
+        "Te <strong>Permissions</strong>, aktivizoni çfarë mund të bëjnë agjentët, për shembull <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ose <strong>Add and change rows in your Google Sheets</strong>.",
+        "Zgjidhni <strong>Grant selected permissions</strong>, ose <strong>Grant all permissions</strong> për gjithë listën.",
+        "Miratoni lejet në ekranin e pëlqimit të Google. Ktheheni në Nessie, ku llogaria juaj shfaqet në listë.",
+        "Për të shtuar një leje më vonë, hapni llogarinë dhe zgjidhni <strong>Grant</strong> pranë saj. Për të ndalur një pa e shkëputur llogarinë, zgjidhni <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agjentët punojnë në emrin tuaj dhe shohin vetëm atë që mund të hapë llogaria juaj Google. Para se një agjent të krijojë një dokument Google, t’i shtojë tekst ose të ndryshojë një fletë Google, Nessie ju tregon tekstin e saktë ose çdo qelizë dhe pret miratimin tuaj. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Nëse një agjent ka nevojë për një leje që nuk e keni dhënë, vendos një buton për te cilësimet tuaja Google në bisedën tuaj me Asistentin personal. Një leje e shënuar <strong>Not available yet</strong> nuk është aktivizuar ende në instalimin tuaj të Nessie; ai që e drejton mund ta aktivizojë."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Lidhni Google Analytics 4 që agjenti të mund të lexojë hollësi të pronave, raporte dhe aktivitet në kohë reale. Nessie kërkon qasje vetëm për lexim.",
@@ -159,6 +178,216 @@
         "Pasi Nessie të kontrollojë lidhjen, ajo është gati për audiencën që zgjodhët."
       ],
       "goodToKnow": "Lidhja nuk mund të ndryshojë cilësimet ose të dhënat e Analytics. Te <strong>Accounts</strong> mund të rifreskoni qasjen ose ta shkëputni. Një lidhje personale është e disponueshme për agjentët në ekzekutimet tuaja, përveç rastit kur u mohohet qasja. Për lidhjen e projektit ose kanalit, jepini qasje çdo agjenti te <strong>Agents with access</strong>. Lidhja e projektit ose kanalit nuk ndan hyrjen tuaj në Google; çdo person, ekzekutimet e të cilit e përdorin, duhet të lidhë llogarinë e vet Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Lidhni një çelës API të Brave Search që një agjent të kërkojë në ueb, në lajme dhe në imazhe. Lidhja vetëm lexon rezultatet e kërkimit.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Brave Search. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një çelës API në panelin e Brave Search API. Çdo kërkim, përfshirë kontrollin e lidhjes, llogaritet në planin tuaj të Brave.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që ta përdorin agjentët me qasje. Një <strong>Personal key</strong> funksionon vetëm në ekzekutimet që veprojnë në emrin tuaj. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Brave Search. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Vendoseni çelësin vetëm në formularin e fshehur, kurrë në një bisedë. Një lidhje personale mund ta përdorin në bisedat tuaja agjentët me të cilët flisni, përveç nëse u është refuzuar qasja. Një lidhje projekti ose kanali mund ta përdorin vetëm agjentët që punojnë atje, pasi t’u jepet qasje te <strong>Agents with access</strong>. Te <strong>Accounts</strong> mund ta rilidhni, ta rifreskoni ose ta shkëputni llogarinë."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Lidhni një bot të Discord që një agjent të listojë serverët dhe kanalet që sheh boti, të lexojë mesazhet e fundit dhe të publikojë mesazhe si boti.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Discord. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Discord Developer Portal, krijoni një aplikacion me bot dhe kopjoni token-in e botit. Ftojeni botin në serverin tuaj me leje për të parë kanalet, për të lexuar historikun e mesazheve dhe për të dërguar mesazhe. Që të lexojë tekstin e mesazheve, aktivizoni Message Content intent të botit.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Për një lidhje projekti ose kanali, zgjidhni <strong>Shared key</strong> që ta përdorin agjentët me qasje. Një <strong>Personal key</strong> funksionon vetëm në ekzekutimet që veprojnë në emrin tuaj. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Discord. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të publikojë një mesazh, agjenti ju pyet në bisedë dhe mesazhi publikohet vetëm pasi ta miratoni. Kjo vlen pavarësisht cilësimeve të miratimit të vetë agjentit. Vendoseni çelësin vetëm në formularin e fshehur, kurrë në një bisedë. Një lidhje personale mund ta përdorin në bisedat tuaja agjentët me të cilët flisni, përveç nëse u është refuzuar qasja. Një lidhje projekti ose kanali mund ta përdorin vetëm agjentët që punojnë atje, pasi t’u jepet qasje te <strong>Agents with access</strong>. Te <strong>Accounts</strong> mund ta rilidhni, ta rifreskoni ose ta shkëputni llogarinë."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Lidhni një llogari Freshdesk që një agjent të lexojë kërkesa, bisedat e tyre dhe kontaktet, t’u përgjigjet klientëve dhe të shtojë shënime private.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Freshdesk. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin tuaj të Freshdesk: pjesën e parë të adresës suaj, për shembull yourcompany te yourcompany.freshdesk.com. Kopjoni çelësin API nga cilësimet e profilit tuaj në Freshdesk. Agjenti punon me lejet e përdoruesit të Freshdesk, çelësin e të cilit përdorni.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>Freshdesk subdomain</strong>. Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Freshdesk. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se t’i përgjigjet një klienti ose të shtojë një shënim, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Çelësi i Freshdesk është personal: në një lidhje projekti ose kanali, secili shton të vetin. Futeni çelësin vetëm në formularin e fshehur, asnjëherë në një bisedë."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Lidhni një llogari Zendesk që një agjent të lexojë dhe kërkojë kërkesa, komentet e tyre dhe përdoruesit, dhe t’i shtojë një kërkese një përgjigje publike ose një shënim të brendshëm.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Zendesk. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin tuaj të Zendesk: pjesën e parë të adresës suaj, për shembull yourcompany te yourcompany.zendesk.com. Zendesk ju identifikon me OAuth. Nëse Nessie kërkon klientin tuaj OAuth, një administrator i Zendesk e krijon në Admin Center, te Apps and integrations → APIs → OAuth clients, me adresën e ridrejtimit që tregon Nessie.",
+      "steps": [
+        "Futni <strong>Zendesk subdomain</strong> dhe zgjidhni <strong>Connect Zendesk</strong>.",
+        "Hyni në Zendesk në dritaren që hapet dhe lejoni qasjen. Kur Zendesk ju kthen mbrapsht, lidhja është gati.",
+        "Nëse Nessie ka nevojë për klientin tuaj OAuth, lidhuni më mirë nga një bisedë: kur një agjent ofron Zendesk, zgjidhni <strong>Connect Zendesk</strong>, futni nëndomenin, zgjidhni <strong>Continue to Zendesk sign-in</strong>, pastaj futni identifikuesin dhe sekretin e klientit."
+      ],
+      "goodToKnow": "Para se të shtojë një koment, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Agjenti punon me lejet e përdoruesit të Zendesk që hyri. Te <strong>Accounts</strong> mund ta rilidhni ose ta shkëputni llogarinë."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Lidhni një bot Telegram që një agjent të lexojë mesazhet që njerëzit i dërgojnë botit, të shohë një bisedë dhe të dërgojë mesazhe si bot.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Telegram. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Telegram hapni @BotFather, krijoni një bot me /newbot dhe kopjoni tokenin që merrni. Shtojeni botin në grupet ose kanalet ku duhet të punojë. Nessie lexon përditësimet që presin botin, ndaj boti nuk duhet të ketë webhook të vendosur.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Telegram. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një mesazh, agjenti ju pyet në bisedë dhe asgjë nuk dërgohet derisa ta miratoni. Telegram i ruan përditësimet e një boti për 24 orë dhe leximi nuk i shënon si të trajtuara. Tokeni i botit është personal: në një lidhje projekti ose kanali, secili shton të vetin. Futeni tokenin vetëm në formularin e fshehur, asnjëherë në një bisedë."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Lidhni WordPress.com që një agjent të lexojë postimet dhe faqet e sajteve tuaja, të shkruajë drafte të reja dhe të publikojë një draft.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WordPress.com. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Hyni me llogarinë WordPress.com që menaxhon sajtin. Funksionojnë edhe sajtet e lidhura me WordPress.com përmes Jetpack; një sajt i vetëpritur pa Jetpack jo.",
+      "steps": [
+        "Zgjidhni <strong>Connect WordPress.com</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Agjenti mund të ruajë një draft pa pyetur, sepse askush nuk e sheh draftin derisa të publikohet. Para se të publikojë, ju pyet në bisedë dhe asgjë nuk publikohet derisa ta miratoni."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Lidhni një dyqan WooCommerce që një agjent të lexojë porositë, shënimet e tyre, produktet dhe klientët dhe të shtojë një shënim te një porosi.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WooCommerce. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në WordPress, hapni profilin tuaj të përdoruesit dhe krijoni një fjalëkalim aplikacioni. Mbani gati domenin e dyqanit, për shembull shop.example.com, dhe emrin tuaj të përdoruesit në WordPress. Agjenti punon me lejet e atij përdoruesi.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>Store domain</strong> dhe <strong>WooCommerce user name</strong>. Ngjitni fjalëkalimin e aplikacionit te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te WooCommerce. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të shtojë një shënim, agjenti ju pyet në bisedë dhe asgjë nuk shtohet derisa ta miratoni. Shënimin për klientin WooCommerce ia dërgon me email. Fjalëkalimi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Lidhni një dyqan Shopify që një agjent të lexojë porositë, produktet dhe klientët dhe të zëvendësojë shënimin e një porosie.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Shopify. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati nëndomenin e dyqanit: pjesën para .myshopify.com. Derisa Nessie të ketë aplikacionin e vet Shopify, pronari i dyqanit krijon një aplikacion në Shopify Dev Dashboard me adresën e ridrejtimit që shfaq Nessie dhe fut ID-në e klientit dhe sekretin e tij kur një agjent ofron Shopify në një bisedë.",
+      "steps": [
+        "Futni <strong>Shopify subdomain</strong> dhe zgjidhni <strong>Connect Shopify</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Para se të ndryshojë shënimin e një porosie, agjenti ju pyet në bisedë dhe asgjë nuk ndryshon derisa ta miratoni. Shënimi i ri zëvendëson të vjetrin."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Lidhni Square që një agjent të lexojë vendndodhjet, pagesat, porositë, klientët dhe faturat tuaja, të krijojë një porosi dhe të përgatisë një draft fature për të.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Square. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Square Developer Console, hapni aplikacionin tuaj, zgjidhni Production dhe kopjoni tokenin e tij të qasjes. Tokeni jep qasje në të gjithë llogarinë tuaj Square.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Square. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të krijojë një porosi, agjenti ju pyet në bisedë. Ai mund të përgatisë një draft fature pa pyetur, sepse Square nuk i dërgon asgjë klientit derisa ta publikoni faturën në Square. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Lidhni QuickBooks Online që një agjent të kërkojë klientë, fatura, fatura furnitorësh dhe regjistra të tjerë, të nxjerrë pasqyrën e fitimit dhe humbjes, bilancin dhe fluksin e parasë dhe të krijojë një faturë.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni QuickBooks Online. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati ID-në e kompanisë në QuickBooks; QuickBooks e shfaq te cilësimet e llogarisë së kompanisë suaj. Derisa Nessie të ketë aplikacionin e vet Intuit, përdorni një aplikacion nga portali Intuit Developer me adresën e ridrejtimit që shfaq Nessie.",
+      "steps": [
+        "Futni <strong>QuickBooks Online company ID</strong> dhe zgjidhni <strong>Connect QuickBooks Online</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "QuickBooks nuk ka drafte faturash, kështu që një faturë e miratuar hyn menjëherë në kontabilitet. Para se të krijojë një të tillë, agjenti ju pyet në bisedë dhe Nessie nuk e dërgon kurrë me email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Lidhni Mailchimp që një agjent të lexojë audiencat, kontaktet dhe rezultatet e fushatave tuaja dhe të shtojë një kontakt në një audiencë.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Mailchimp. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një çelës API te seksioni API Keys i llogarisë suaj Mailchimp. Çelësi jep qasje në të gjithë llogarinë tuaj Mailchimp.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Mailchimp. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të shtojë një kontakt, agjenti ju pyet në bisedë dhe asgjë nuk shtohet derisa ta miratoni. Një kontakt i shtuar si pending merr një email nga Mailchimp për ta konfirmuar. Çelësi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Lidhni Vercel që një agjent të lexojë ekipet, projektet, vendosjet dhe regjistrat e ndërtimit tuaj dhe të rivendosë një vendosje ekzistuese.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Vercel. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Krijoni një token qasjeje te cilësimet e llogarisë suaj Vercel, me qasje në ekipet që agjenti duhet të shohë.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Vercel. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të rivendosë, agjenti ju pyet në bisedë dhe asgjë nuk ndërtohet derisa ta miratoni. Një rivendosje në prodhim ndryshon atë që shohin vizitorët. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Lidhni BambooHR që një agjent të lexojë drejtorinë e kompanisë, të dhënat e një punonjësi, kërkesat për pushim dhe kush mungon.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni BambooHR. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Mbani gati domenin e kompanisë: pjesën para .bamboohr.com në adresën tuaj BambooHR. Për të krijuar një çelës API, zgjidhni emrin tuaj në BambooHR dhe pastaj API Keys. Agjenti sheh vetëm atë që i lejohet të shohë atij përdoruesi.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni <strong>BambooHR subdomain</strong>. Ngjitni çelësin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te BambooHR. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Lidhja vetëm lexon: agjentët nuk mund të ndryshojnë asgjë në BambooHR. Çelësi është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Lidhni LinkedIn që një agjent të lexojë faqet e kompanive që menaxhoni dhe postimet e tyre dhe të publikojë një postim.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni LinkedIn. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Hyni me llogarinë LinkedIn që menaxhon faqet. LinkedIn duhet të miratojë aplikacionin me të cilin hyn Nessie përpara se të lejojë qasje në faqe; deri atëherë, LinkedIn e refuzon hyrjen.",
+      "steps": [
+        "Zgjidhni <strong>Connect LinkedIn</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Para se të publikojë një postim, agjenti ju pyet në bisedë dhe asgjë nuk publikohet derisa ta miratoni. LinkedIn nuk ka drafte, kështu që një postim i miratuar bëhet menjëherë publik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju, të lexojnë fije të plota dhe të postojnë në emrin tuaj pasi ta miratoni.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Slack. Butoni i tij Connect hap faqen e Slack, ku identifikoheni.",
+      "before": "Çdo person lidh llogarinë e vet të Slack. Mund të duhet që një administrator i hapësirës së punës në Slack të lejojë fillimisht aplikacionin e Slack të Nessie.",
+      "steps": [
+        "Zgjidhni <strong>Connect Slack</strong>, identifikohuni në Slack në dritaren që hapet dhe lejoni qasjen.",
+        "Te <strong>Accounts</strong>, hapni llogarinë e Slack dhe aktivizoni çdo kanal ose mesazh të drejtpërdrejtë që Nessie duhet të importojë. Kanalet nisin të aktivizuara, mesazhet e drejtpërdrejta të çaktivizuara."
+      ],
+      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Para se të postojë në emrin tuaj, agjenti ju tregon tekstin e saktë dhe asgjë nuk postohet derisa ta miratoni. Një llogari e lidhur para se të shtohej postimi duhet fillimisht të lidhet përsëri. Agjentët nuk mund të reagojnë, të redaktojnë apo të fshijnë asgjë në Slack. Publikimi duhet aktivizuar fillimisht nga operatori i Nessie; deri atëherë, faqja e Slack thotë se ende nuk është i disponueshëm."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Lidhni llogarinë tuaj të Twilio që një agjent të lexojë mesazhet, thirrjet dhe numrat e telefonit të saj, të dërgojë SMS dhe të bëjë një thirrje.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Twilio. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Twilio Console, kopjoni Account SID dhe Auth Token nga paneli i llogarisë. Tokeni ka qasje në gjithë llogarinë tuaj të Twilio.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni Account SID, që fillon me AC, te <strong>Twilio account ID</strong>. Ngjitni Auth Token te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Twilio. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një SMS ose të bëjë një thirrje, agjenti ju pyet në bisedë dhe asgjë nuk niset derisa ta miratoni. Twilio e tarifon llogarinë tuaj për secilën. Një thirrje ndjek udhëzimet TwiML në adresën që jep agjenti. Numrat e telefonit të vetë agjentëve të Nessie nuk e përdorin këtë llogari. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Lidhni një numër WhatsApp Business përmes Cloud API të Meta që një agjent të lexojë të dhënat e numrit dhe shabllonet tuaja të mesazheve, dhe të dërgojë mesazhe WhatsApp.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WhatsApp Business. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Meta Business Settings, krijoni një përdorues sistemi për llogarinë tuaj WhatsApp Business dhe gjeneroni tokenin e tij me lejet whatsapp_business_messaging dhe whatsapp_business_management. Kopjoni ID-në e numrit të telefonit dhe ID-në e llogarisë WhatsApp Business nga faqja WhatsApp API Setup e aplikacionit tuaj.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni të dy ID-të te <strong>WhatsApp Business phone number ID</strong> dhe <strong>WhatsApp Business account ID</strong>. Ngjitni tokenin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Meta. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një mesazh, agjenti ju pyet në bisedë dhe asgjë nuk niset derisa ta miratoni. Një shabllon i miratuar mund të dërgohet në çdo kohë; një tekst i lirë arrin te dikush vetëm brenda 24 orëve nga mesazhi i tij i fundit për ju. Meta e tarifon llogarinë tuaj për mesazhet. Kjo nuk e shton WhatsApp te <strong>Clients</strong>, ku ende nuk është i disponueshëm. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Lidhni Google Ads që një agjent të listojë llogaritë e reklamave ku keni qasje dhe të raportojë për fushatat, fjalët kyçe, buxhetet dhe rezultatet e tyre. Lidhja vetëm lexon.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Google Ads. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Identifikohuni me llogarinë Google që menaxhon reklamat tuaja. Nëse arrini te llogaria përmes një llogarie menaxheri, futni fillimisht ID-në e saj 10-shifrore te <strong>Google Ads manager account ID</strong>. Google përgjigjet për llogari reale reklamash vetëm kur projekti Google pas identifikimit të Nessie ka qasje Explorer ose më të lartë në Google Ads API.",
+      "steps": [
+        "Zgjidhni <strong>Connect Google Ads</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Agjentët nuk mund të ndryshojnë një fushatë, një ofertë apo një buxhet, dhe Google zbaton lejet e llogarisë që u identifikua. Thoni cilat data dhe fushata keni parasysh, për shembull klikimet dhe kostoja për fushatë në 30 ditët e fundit."
     }
   }
 }

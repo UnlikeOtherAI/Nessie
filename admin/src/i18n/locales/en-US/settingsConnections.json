@@ -157,7 +157,9 @@
     "grant": "Grant",
     "requestError": "Could not start the permission request. Please try again.",
     "blockedDescription": "Blocked in Nessie. Google cannot hand back a single permission — disconnect this account to revoke it at Google.",
-    "rowLabel": "Permissions"
+    "rowLabel": "Permissions",
+    "notAvailable": "Not available yet",
+    "notEnabled": "The operator of this Nessie installation has to enable this permission before it can be granted."
   },
   "google": {
     "dialogDescription": "Choose only what you want your agents to use. This does not grant Gmail access.",
@@ -336,6 +338,80 @@
     "contacts.read": {
       "label": "Look up your contacts",
       "description": "Resolve a name you mention to an email address, from your contacts and your organization directory."
+    },
+    "drive.read": {
+      "label": "Find and read your Google Drive files",
+      "description": "Search your Drive, see file details and read the text of your files. Nothing in Drive is changed."
+    },
+    "docs.read": {
+      "label": "Read your Google Docs",
+      "description": "Read the text of a document you name or link to."
+    },
+    "docs.write": {
+      "label": "Create and add to your Google Docs",
+      "description": "Create documents and add text to them. This also grants reading your documents; Nessie asks you before each change."
+    },
+    "sheets.read": {
+      "label": "Read your Google Sheets",
+      "description": "Read cells and tabs in a spreadsheet you name or link to."
+    },
+    "sheets.write": {
+      "label": "Add and change rows in your Google Sheets",
+      "description": "Add rows to a spreadsheet and replace the values in a range. This also grants reading your spreadsheets; Nessie asks you before each change."
+    },
+    "slides.read": {
+      "label": "Read your Google Slides",
+      "description": "Read the text and speaker notes of a presentation you name or link to."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Read your Outlook mail",
+      "description": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
+    },
+    "calendar.read": {
+      "label": "Read your Outlook calendar",
+      "description": "List your calendars and read event details."
+    },
+    "calendar.write": {
+      "label": "Manage calendar events",
+      "description": "Create, update and cancel events, and invite guests. This also grants reading event details."
+    },
+    "teams.teams.read": {
+      "label": "See your teams and channels",
+      "description": "List the Teams teams you belong to and their channels. Not their messages."
+    },
+    "teams.channels.read": {
+      "label": "Read channel messages",
+      "description": "Read recent messages in the Teams channels you belong to."
+    },
+    "teams.channels.send": {
+      "label": "Post in channels",
+      "description": "Post a message as you in a Teams channel. Nessie asks you before each one."
+    },
+    "teams.chats.read": {
+      "label": "Read your chats",
+      "description": "List your Teams chats and read their recent messages."
+    },
+    "teams.chats.send": {
+      "label": "Send chat messages",
+      "description": "Send a message as you in a Teams chat. Nessie asks you before each one."
+    },
+    "teams.meetings.create": {
+      "label": "Create Teams meeting links",
+      "description": "Create a Teams meeting so a call can be started for you."
+    },
+    "onedrive.read": {
+      "label": "Read your OneDrive files",
+      "description": "Search, list and read the files in your OneDrive, Excel workbooks included."
+    },
+    "sharepoint.read": {
+      "label": "Read SharePoint sites",
+      "description": "Find the SharePoint sites you can open, list their document libraries and read their files."
+    },
+    "excel.write": {
+      "label": "Change your Excel workbooks",
+      "description": "Add rows and update cells in workbooks in your OneDrive. Microsoft grants changing any of your OneDrive files with this; Nessie only writes cells and asks you before each change."
     }
   },
   "userTabs": {
@@ -747,7 +823,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Your Google mail, calendar and Meet for the agents you talk to, with each capability granted separately.",
+        "about": "Your Google mail, calendar, Meet, Drive, Docs, Sheets, and Slides for the agents you talk to, with each capability granted separately.",
         "community": "The community Gmail app is also in All apps. You do not need it for a Google account connected here.",
         "company": "A shared inbox connects as a shared mailbox in Company connections.",
         "project": "Not offered: a Google account belongs to one person and is used only when they ask.",
@@ -762,7 +838,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Your Microsoft mail, imported so automations and your Chief of Staff can work with it.",
+        "about": "Your Microsoft 365 account for your agents: Outlook mail and calendar, Teams, OneDrive, SharePoint and Excel.",
         "community": "The community Outlook app may also be in All apps. You do not need it for an account connected here.",
         "company": "A shared inbox connects as a shared mailbox in Company connections.",
         "project": "Not offered: a Microsoft account belongs to one person.",
@@ -770,7 +846,8 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Your Slack messages are imported so automations and your Chief of Staff can work across them.",
+        "about": "Nessie imports your Slack messages so the agents you talk to can search and read them. They post as you only after you approve each message.",
+        "aboutPostingOff": "Nessie imports your Slack messages so the agents you talk to can search and read them. Posting as you is not available yet: the Nessie operator has to enable it first.",
         "community": "The community Slack app is also in All apps. You do not need it for an account connected here.",
         "company": "Not available yet: each person connects their own Slack account.",
         "project": "Not offered: a Slack account belongs to one person.",
@@ -813,9 +890,22 @@
     "back": "Back to Google",
     "grantAll": "Grant all permissions",
     "grantSelected": "Grant selected permissions",
-    "description": "Connect Gmail, Calendar, Meet and Contacts, and choose what Nessie may access.",
+    "description": "Connect Gmail, Calendar, Meet, Contacts, Drive, Docs, Sheets, and Slides, and choose what Nessie may access.",
     "localBlocks": "Permissions blocked in Nessie stay blocked after Google consent. Unblock them individually below.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Connect Microsoft",
+    "manage": "Manage Microsoft 365",
+    "grantAll": "Grant all you can grant yourself",
+    "adminApproval": "Needs administrator approval",
+    "adminApprovalNote": "A permission marked Needs administrator approval works only after your Microsoft 365 administrator approves Nessie for your organization; until then Microsoft stops a sign-in that asks for it. Your organization can require approval for others too.",
+    "description": "Choose what your agents may use in Outlook, Teams, OneDrive, SharePoint and Excel. You can change it later on the account’s page.",
+    "manageBelow": "Open your account below to grant or block each permission.",
+    "connectAnother": "Sign in with another Microsoft account",
+    "declined": "Not granted by Microsoft",
+    "blockedDescription": "Blocked in Nessie. Microsoft cannot hand back a single permission — disconnect this account and remove Nessie from your Microsoft account to revoke it there.",
+    "localBlocks": "Permissions blocked in Nessie stay blocked after you sign in with Microsoft again. Unblock them individually below."
   },
   "funding": {
     "failed": "Could not load or save the model assignment."
@@ -896,6 +986,7 @@
     "microsoftNeedsCalendar": "{{account}} is connected for email only.",
     "allowCalendar": "Allow calendar",
     "microsoftReadOnly": "{{account}} lets agents read its calendar but not change it.",
-    "allowChanges": "Allow changes"
+    "allowChanges": "Allow changes",
+    "calendarRefused": "{{account}} no longer lets Nessie read its calendar."
   }
 }

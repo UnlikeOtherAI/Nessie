@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Miembros supervisados",
       "description": "Cuando una conversación de alguien a quien supervisas trata algo que deberías saber, recibes un aviso. Elige de qué tipo. Los avisos de seguridad están siempre activados.",
+      "saveFailed": "No se pudo guardar qué avisos recibes. Inténtalo de nuevo.",
       "kinds": {
         "safety": {
           "label": "Seguridad",
@@ -839,7 +840,9 @@
       "separator": ", ",
       "websiteTools": "herramientas de sitios web",
       "codingSessionsRead": "Leer conversaciones de programación",
-      "codingSessionsExecute": "Controlar trabajos de programación"
+      "codingSessionsExecute": "Controlar trabajos de programación",
+      "agentsRead": "Leer agentes",
+      "agentsWrite": "Crear y cambiar agentes"
     },
     "pair": "Vincular un agente",
     "title": "Agentes vinculados",
@@ -930,6 +933,14 @@
       "coding_sessions_execute": {
         "label": "Controlar trabajos de programación",
         "detail": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
+      },
+      "agents_read": {
+        "label": "Leer agentes",
+        "detail": "Ver los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo."
+      },
+      "agents_write": {
+        "label": "Crear y cambiar agentes",
+        "detail": "Crear agentes que serán tuyos, cambiar las instrucciones y el nivel de modelo de los agentes que puedes editar y darles subagentes. Desactivado hasta que lo actives."
       }
     },
     "revokedAt": "revocado el {{date}}",
@@ -951,7 +962,8 @@
     "openingTeam": "Abriendo {{team}}…",
     "teamBlocked": "No se pudo abrir {{team}} sin volver a iniciar sesión en él.",
     "continueWithout": "Continuar sin {{team}}",
-    "cancelConnecting": "Cancelar"
+    "cancelConnecting": "Cancelar",
+    "superUserTemplates": "Como superusuario de la plataforma, también le permites guardar copias de trabajo de las plantillas de agentes de Nessie. Publicarlas sigue siendo cosa tuya, en el panel de administración."
   },
   "settingsGate": {
     "lockedAt": "Esta opción se configuró en el nivel {{scope}} y no se puede cambiar aquí.",
@@ -1083,7 +1095,9 @@
       "emailInvalid": "Introduce una dirección de correo electrónico válida.",
       "nameOptional": "Nombre (opcional)",
       "sending": "Enviando…",
-      "send": "Enviar invitación"
+      "send": "Enviar invitación",
+      "supervised": "Invitar como miembro supervisado",
+      "supervisedHint": "Desde que se una, los administradores de este equipo pueden leer sus conversaciones con agentes, y verá un aviso que lo indica."
     },
     "invitationDetails": {
       "thisPerson": "esta persona",
@@ -1514,7 +1528,8 @@
       "back": "Conversaciones",
       "unchecked": "Sin revisar",
       "uncheckedHint": "Nessie no pudo comprobar si las últimas respuestas aquí tienen algo que debas saber. Lee tú esta conversación.",
-      "alertSettings": "Elige qué avisos recibes."
+      "alertSettings": "Elige qué avisos recibes.",
+      "memoryServiceUnavailable": "El servicio de memoria no respondió, así que solo se muestra lo que Nessie guarda por su cuenta."
     }
   },
   "memberRules": {

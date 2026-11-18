@@ -29,6 +29,7 @@ const fixture = (n: number, overrides: Partial<AppSummaryRecord> = {},
   facts: {
     id: uuid(n), organizationId: null, registryName: `io.example${n}/mcp`, websiteUrl: `https://example${n}.com`,
     repositoryUrl: null, defaultTransportConfig: { url: `https://mcp.example${n}.com/v1/mcp?key=secret${n}` },
+    ownedCatalogLifecycle: null, ownedCatalogEvidence: {},
     ...facts,
   },
 })
@@ -176,4 +177,59 @@ test('an app the connection card would refuse is never returned or checked', asy
 test('the limit bounds the result after ordering', async () => {
   const output = await search([connectedUnreviewed, reviewed, made], 'github', { limit: 2 })
   assert.deepEqual(output.apps.map((app) => app.catalogEntryId), [connectedUnreviewed.app.id, reviewed.app.id])
+})
+
+/** Owned-catalogue evidence as the projection stores it for an entry Nessie curated itself. */
+const curatedEvidence = {
+  trusted: true,
+  sourceRefs: [{ sourceId: 'mcp-registry', key: 'io.example/mcp' }, { sourceId: 'nessie-curation', key: 'example' }],
+}
+const curatedFacts = (lifecycle = 'active'): Partial<AppListingFacts> => ({
+  ownedCatalogLifecycle: lifecycle, ownedCatalogEvidence: curatedEvidence,
+})
+
+test('an app Nessie curated is supported: it comes straight back and the helper is not asked', async () => {
+  const calls: HelperCall[] = []
+  const curated = fixture(40, { appSource: 'nessie_catalog' }, curatedFacts())
+  const output = await search([curated, official], 'nástroj na faktury',
+    { lowCostHelper: helper('{"suitable":[]}', calls) })
+  assert.equal(calls.length, 0)
+  assert.deepEqual(output.apps.map((app) => [app.catalogEntryId, app.support]), [[curated.app.id, 'nessie_curated']])
+  assert.equal(output.note, appSearchNote({ kind: 'supported' }))
+})
+
+test('the curation reference alone is not enough: a withdrawn or organisation-owned row is not curated', async () => {
+  const withdrawn = fixture(41, { appSource: 'nessie_catalog' }, curatedFacts('withdrawn'))
+  const otherOrg = fixture(42, {}, { ...curatedFacts(), organizationId: OTHER_ORG })
+  const ownOrg = fixture(43, {}, { ...curatedFacts(), organizationId: ORG })
+  const sourceOnly = fixture(44, { appSource: 'nessie_catalog' }, {
+    ownedCatalogLifecycle: 'active', ownedCatalogEvidence: { sourceRefs: [{ sourceId: 'mcp-registry' }] },
+  })
+  const calls: HelperCall[] = []
+  const output = await search([withdrawn, otherOrg, sourceOnly], 'invoices', {
+    lowCostHelper: helper(JSON.stringify({ suitable: [withdrawn.app.id] }), calls),
+  })
+  // Nothing supported, so all three went to the helper as unreviewed listings.
+  assert.equal(calls.length, 1)
+  assert.deepEqual(listingsSent(calls[0]!).map((listing) => listing.catalogEntryId),
+    [withdrawn.app.id, otherOrg.app.id, sourceOnly.app.id])
+  assert.deepEqual(output.apps.map((app) => app.support), ['not_reviewed'])
+  // The caller's own organisation's row is its own, never Nessie's curation.
+  const own = await search([ownOrg], 'invoices')
+  assert.deepEqual(own.apps.map((app) => app.support), ['organisation'])
+})
+
+test('curated ranks below connected, made and reviewed', async () => {
+  const facts = curatedFacts()
+  const connected = fixture(45, { connectionCount: 1, state: 'connected' }, facts)
+  const madeCurated = fixture(46, { classification: 'nessie_made' }, facts)
+  const reviewedCurated = fixture(47, { classification: 'checked' }, facts)
+  const curated = fixture(48, {}, facts)
+  const output = await search([curated, reviewedCurated, madeCurated, connected], 'mail')
+  assert.deepEqual(output.apps.map((app) => [app.catalogEntryId, app.support]), [
+    [connected.app.id, 'connected'],
+    [curated.app.id, 'nessie_curated'],
+    [reviewedCurated.app.id, 'nessie_reviewed'],
+    [madeCurated.app.id, 'nessie_made'],
+  ])
 })

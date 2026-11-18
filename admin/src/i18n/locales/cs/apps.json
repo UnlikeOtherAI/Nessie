@@ -92,8 +92,6 @@
     "featured": "Doporučeno",
     "builtIn": "Vestavěné",
     "remote": "Vzdálené",
-    "internal": "Interní",
-    "builtInHelp": "Běží přímo v Nessie.",
     "remoteHelp": "Připojuje se ke vzdálené službě.",
     "capability_one": "{{count}} funkce",
     "capability_other": "{{count}} funkcí",
@@ -105,7 +103,9 @@
     "account_few": "{{count}} účet",
     "statusNeedsSignIn": "je nutné se znovu přihlásit",
     "statusCouldNotReach": "se nepodařilo kontaktovat",
-    "capability": "{{count}} funkcí"
+    "capability": "{{count}} funkcí",
+    "notAvailableYet": "Zatím není k dispozici",
+    "operatorNotEnabled": "Provozovatel této instalace Nessie musí tuto službu Google nejdřív povolit, než ji půjde připojit."
   },
   "detail": {
     "back": "Zpět na aplikace",
@@ -193,6 +193,7 @@
     "keyNeeded": "Je nutný klíč API",
     "checked": "Ověří se před připojením",
     "providerPublished": "Vydavatel: {{vendor}}",
+    "providerReviewed": "Vydavatel: {{vendor}} · zkontrolovala Nessie",
     "providerCommunity": "Vydavatel: {{vendor}} · komunitní katalog, Nessie neověřila",
     "askSignIn": "Nessie zjistí od {{publisher}}, jaké přihlášení je potřeba.",
     "oauthSignIn": "Připojení otevře přihlašovací okno služby {{name}}.",
@@ -262,8 +263,11 @@
     "blockedHelp": "Vypnuto pro tuto organizaci.",
     "reviewed": "Zkontrolováno Nessie",
     "reviewedHelp": "Nessie tuto verzi aplikace zkontrolovala.",
+    "reviewedListingHelp": "Nessie ověřila, že tento konektor zveřejňuje sám dodavatel, i to, jak se přihlásíte. Se skutečným účtem ho Nessie nevyzkoušela.",
     "made": "Vytvořila Nessie",
     "madeHelp": "Tuto aplikaci vytvořila Nessie.",
+    "builtIn": "Součást Nessie",
+    "builtInHelp": "Nessie tuto službu připojuje vlastním konektorem, takže se nepoužívá žádná aplikace třetí strany.",
     "notReviewed": "Nezkontrolováno",
     "notReviewedHelp": "Nessie tuto aplikaci nezkontrolovala. Připojte ji, jen pokud důvěřujete tomu, kdo ji vytvořil."
   },
@@ -316,7 +320,9 @@
     "oauthDiscoveryFailed": "Nepodařilo se zjistit, jak se do aplikace {{app}} automaticky přihlásit. Pokud tento server spravujete, zkontrolujte nastavení přihlášení; jinak to zkuste později.",
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
-    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu."
+    "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu.",
+    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu.",
+    "connectionAddressDifferent": "Služba {{app}} je tu už připojená na jiné adrese. Pokud chcete použít tuto, odeberte v Aplikacích to připojení a připojte se znovu."
   },
   "locked": {
     "title": "Uzamčené aplikace",
@@ -369,7 +375,16 @@
   },
   "integrations": {
     "verified": "Ověřeno týmem Nessie",
-    "verifiedLead": "Integrace vytvořené a spravované přímo námi. Vše ostatní, co kdo publikoval, najdete ve Veřejném storu.",
+    "verifiedLead": "Aplikace, které vytvořila Nessie, a vlastní konektory dodavatelů, které Nessie zkontrolovala. Vše ostatní, co kdo publikoval, najdete ve Veřejném storu.",
+    "moreApps": "Všechny aplikace, které Nessie podporuje",
+    "moreAppsCount_few": "{{count}} aplikace",
+    "moreAppsCount_many": "{{count}} aplikace",
+    "moreAppsCount_one": "{{count}} aplikace",
+    "moreAppsCount_other": "{{count}} aplikací",
+    "moreAppsSearch": "Hledat v aplikacích, které Nessie podporuje",
+    "moreAppsSearchPlaceholder": "Hledat v těchto aplikacích…",
+    "moreAppsEmpty": "Hledání „{{query}}“ neodpovídá žádná aplikace, kterou Nessie podporuje.",
+    "moreAppsError": "Tyto aplikace se nepodařilo načíst. Zkuste to za chvíli.",
     "groups": {
       "mail": "Pošta a kalendář",
       "chat": "Chat",
@@ -390,7 +405,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku a po vašem schválení píšou za vás.",
+        "descriptionPostingOff": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku. Psaní zpráv zatím není k dispozici."
       },
       "jira": {
         "name": "Jira",
@@ -555,13 +571,102 @@
     "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   },
   "odoo": {
-    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací.",
-    "urlLabel": "Adresa webu Odoo",
-    "databaseLabel": "Název databáze (nepovinné)",
-    "invalidUrl": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu.",
-    "invalidDatabase": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    "setup": "Použijte Odoo 19 nebo novější s přístupem k externímu API. Zadejte adresu webu Odoo a klíč API ze svého účtu Odoo. Název databáze přidejte pouze tehdy, pokud jej server vyžaduje. Klíč nevkládejte do konverzací."
   },
   "googleAnalytics": {
     "setup": "Přihlaste se účtem Google, který má přístup ke čtení vašich služeb Google Analytics 4. Nessie požaduje přístup k Analytics pouze pro čtení; vaše služby nemůže měnit."
+  },
+  "fields": {
+    "optional": "{{label}} (nepovinné)",
+    "required": "Vyplňte to, abyste se mohli připojit.",
+    "unreachable": "Nessie se na tuto adresu nedostane. Zkontrolujte ji a zkuste to znovu.",
+    "unknown": "Nessie tento údaj nezná.",
+    "subdomain": {
+      "label": "Subdoména služby {{app}}",
+      "help": "Název na začátku adresy vaší služby {{app}}, před první tečkou.",
+      "invalid": "Zadejte jen subdoménu: písmena, číslice a pomlčky, bez teček a bez https://."
+    },
+    "host": {
+      "label": "Název serveru služby {{app}}",
+      "help": "Název serveru bez https:// a bez cesty, například {{example}}.",
+      "invalid": "Zadejte název serveru, například {{example}}, bez https:// a bez cesty."
+    },
+    "store_domain": {
+      "label": "Doména obchodu",
+      "help": "Doména vašeho obchodu, například {{example}}.",
+      "invalid": "Zadejte doménu, například {{example}}, bez https:// a bez cesty."
+    },
+    "server_url": {
+      "label": "Adresa webu {{app}}",
+      "help": "Začíná https:// a za adresou nic nenásleduje.",
+      "invalid": "Zadejte adresu webu HTTPS bez cesty, hesla nebo dotazu."
+    },
+    "account_email": {
+      "label": "E-mail účtu",
+      "help": "E-mailová adresa, kterou se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte e-mailovou adresu."
+    },
+    "database": {
+      "label": "Název databáze",
+      "help": "Vyplňte jen tehdy, když ho váš server vyžaduje.",
+      "invalid": "Zadejte název databáze na jednom řádku, nejvýše 200 znaků."
+    },
+    "username": {
+      "label": "Uživatelské jméno pro {{app}}",
+      "help": "Jméno, kterým se přihlašujete do služby {{app}}.",
+      "invalid": "Zadejte uživatelské jméno na jednom řádku, bez dvojtečky."
+    },
+    "company_id": {
+      "label": "ID firmy v {{app}}",
+      "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
+      "invalid": "Zadejte jen ID firmy, například {{example}}."
+    },
+    "different": "Služba {{app}} je tu už připojená na jiné adrese. Zadejte tu adresu, nebo nejdřív v Aplikacích odeberte druhé připojení.",
+    "mcp_url": {
+      "label": "Adresa MCP serveru služby {{app}}",
+      "help": "Zkopírujte celou adresu MCP serveru, kterou {{app}} ukazuje. Začíná https://.",
+      "invalid": "Zadejte celou adresu https://, kterou {{app}} ukazuje, bez hesla, ? a #."
+    },
+    "server_name": {
+      "label": "Název MCP serveru v {{app}}",
+      "help": "Název MCP serveru, který jste v {{app}} nastavili, například {{example}}.",
+      "invalid": "Zadejte jen název serveru, například {{example}}, bez mezer a lomítek."
+    },
+    "database_name": {
+      "label": "Databáze v {{app}}",
+      "help": "Databáze, ve které MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název databáze, například {{example}}, bez mezer a lomítek."
+    },
+    "schema_name": {
+      "label": "Schéma v {{app}}",
+      "help": "Schéma, ve kterém MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
+    },
+    "account_id": {
+      "label": "ID účtu v {{app}}",
+      "help": "ID, které {{app}} uvádí u vašeho účtu, například {{example}}.",
+      "invalid": "Zadejte jen ID účtu, například {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID telefonního čísla v {{app}}",
+      "help": "ID, které {{app}} uvádí u telefonního čísla, ne samotné číslo, například {{example}}.",
+      "invalid": "Zadejte jen ID telefonního čísla, například {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID manažerského účtu v {{app}}",
+      "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
+      "invalid": "Zadejte ID manažerského účtu, například {{example}}."
+    }
+  },
+  "ownClient": {
+    "detail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} s adresou přesměrování níže a vložte sem její ID klienta a tajný klíč.",
+    "serviceAccountDetail": "Vytvořte ve službě {{app}} servisní účet pro Nessie a vložte sem jeho ID klienta a tajný klíč. Nessie se s ním přihlásí sama, žádné přihlašovací okno se neotevře.",
+    "redirectUri": "Adresa přesměrování (Redirect URI)",
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "secretNote": "Nessie tajný klíč uloží zašifrovaný a už ho nikdy nezobrazí.",
+    "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…"
   }
 }

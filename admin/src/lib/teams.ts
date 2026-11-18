@@ -50,7 +50,12 @@ export type TeamDirectorySource = {
   uoaTeams?: UoaTeamDirectoryEntry[]
 }
 
-/** Flatten `me.memberships` (org → projects → teams) into the team list. */
+/**
+ * Flatten `me.memberships` (org → projects → teams) into the team list, one
+ * row per team. `/api/auth/me` names a team under every project of it the
+ * person belongs to (a family's Default and Parents projects, for one), so the
+ * first project that names it stands for it.
+ */
 export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
   if (me?.auth.providerType === 'uoa') {
     const localOrganizationNames = new Map<string, string>(
@@ -74,9 +79,12 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
     return []
   }
   const list: Team[] = []
+  const seen = new Set<string>()
   for (const org of me.memberships) {
     for (const project of org.projects) {
       for (const team of project.teams) {
+        if (seen.has(team.teamId)) continue
+        seen.add(team.teamId)
         list.push({
           organizationId: org.organizationId,
           projectId: project.projectId,

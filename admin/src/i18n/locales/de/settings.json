@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Beaufsichtigte Mitglieder",
       "description": "Wenn ein Gespräch einer Person, die Sie beaufsichtigen, etwas berührt, das Sie wissen sollten, erhalten Sie eine Benachrichtigung. Wählen Sie, welche Arten. Sicherheitsbenachrichtigungen sind immer an.",
+      "saveFailed": "Ihre Auswahl der Hinweise konnte nicht gespeichert werden. Versuchen Sie es erneut.",
       "kinds": {
         "safety": {
           "label": "Sicherheit",
@@ -839,7 +840,9 @@
       "separator": ", ",
       "websiteTools": "Website-Werkzeuge",
       "codingSessionsRead": "Programmiergespräche lesen",
-      "codingSessionsExecute": "Programmierarbeiten steuern"
+      "codingSessionsExecute": "Programmierarbeiten steuern",
+      "agentsRead": "Agenten lesen",
+      "agentsWrite": "Agenten erstellen und ändern"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -930,6 +933,14 @@
       "coding_sessions_execute": {
         "label": "Programmierarbeiten steuern",
         "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
+      },
+      "agents_read": {
+        "label": "Agenten lesen",
+        "detail": "Die Agenten ansehen, die Sie sehen können, wie jeder eingerichtet ist und welchen Unteragenten er Arbeit übergibt."
+      },
+      "agents_write": {
+        "label": "Agenten erstellen und ändern",
+        "detail": "Agenten erstellen, die Ihnen gehören, Anweisungen und Modellstufe von Agenten ändern, die Sie bearbeiten dürfen, und ihnen Unteragenten geben. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",
@@ -951,7 +962,8 @@
     "openingTeam": "{{team}} wird geöffnet…",
     "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
     "continueWithout": "Ohne {{team}} fortfahren",
-    "cancelConnecting": "Abbrechen"
+    "cancelConnecting": "Abbrechen",
+    "superUserTemplates": "Als Super-User der Plattform lassen Sie ihn außerdem Arbeitskopien der Agentenvorlagen von Nessie speichern. Das Veröffentlichen bleibt bei Ihnen, im Admin-Bereich."
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",
@@ -1083,7 +1095,9 @@
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
-      "send": "Einladung senden"
+      "send": "Einladung senden",
+      "supervised": "Als beaufsichtigtes Mitglied einladen",
+      "supervisedHint": "Ab dem Beitritt können die Admins dieses Teams die Unterhaltungen mit Agenten lesen, und die Person sieht in jeder einen Hinweis darauf."
     },
     "invitationDetails": {
       "thisPerson": "diese Person",
@@ -1514,7 +1528,8 @@
       "back": "Unterhaltungen",
       "unchecked": "Nicht geprüft",
       "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
-      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten."
+      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten.",
+      "memoryServiceUnavailable": "Der Gedächtnisdienst hat nicht geantwortet. Gezeigt wird nur, was Nessie selbst speichert."
     }
   },
   "memberRules": {

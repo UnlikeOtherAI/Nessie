@@ -1,4 +1,4 @@
-import { CommsCustomerAuthoritiesSchema } from '@nessie/schemas'
+import { CommsCustomerAuthoritiesSchema, DEEPCRM_CATALOG_ID } from '@nessie/schemas'
 import {
   createMcpSecretResolver,
   publishDeepCrmProductUpdated,
@@ -8,7 +8,6 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
-import { DEEPCRM_CATALOG_ID } from '../../db/seed-connectors.js'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { sendPersonDisplayError } from '../../lib/person-display-errors.js'
 import { readRequestTeamName } from '../../services/request-team-name.js'

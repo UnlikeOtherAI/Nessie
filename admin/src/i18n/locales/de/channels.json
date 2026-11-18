@@ -518,6 +518,10 @@
         "meetScopeMissing": "Verbinde Google erneut, damit Nessie Google-Meet-Links erstellen kann.",
         "googleReauthRequired": "Verbinde Google erneut, bevor du diesen Anruf startest.",
         "microsoftNotConnected": "Verbinde Microsoft, bevor du einen Teams-Anruf startest.",
+        "teamsScopeMissing": "Erlauben Sie Nessie auf der Microsoft-365-Seite, Teams-Besprechungslinks zu erstellen.",
+        "microsoftReauthRequired": "Melden Sie sich erneut bei Microsoft an, bevor Sie diesen Anruf starten.",
+        "microsoftAccountAmbiguous": "Es ist mehr als ein Microsoft-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll.",
+        "teamsLinkFailed": "Microsoft Teams konnte keinen Link erstellen. Teams-Besprechungen brauchen ein Geschäfts- oder Schulkonto.",
         "alreadyRunning": "In diesem Kanal läuft bereits ein Anruf.",
         "startFailed": "Anruf kann gerade nicht gestartet werden. Versuche es erneut."
       },
@@ -604,7 +608,6 @@
       "connected": "Verbunden",
       "chooseResources": "Verbindungen auswählen",
       "superseded": "Durch neuere Anfrage ersetzt",
-      "offeredDetail": "Wähle eine App für {{name}}. Der Umfang {{scope}} bleibt vor dem Verbinden sichtbar.",
       "expiredDetail": "Diese Verbindungsanfrage ist abgelaufen, bevor eine App ausgewählt wurde.",
       "failedDetail": "Die Verbindung wurde nicht hergestellt. Öffne Apps, um die Verbindung zu prüfen.",
       "readyDetail": "{{name}} kann jetzt den genehmigten App-Zugriff nutzen.",
@@ -620,6 +623,7 @@
       "capabilities": "{{count}} Funktionen",
       "starting": "Anmeldung wird gestartet…",
       "connect": "{{name}} verbinden",
+      "connectsOnItsPage": "Öffnet ihre Seite in Nessie, wo du sie verbindest.",
       "popupBlocked": "Dein Browser hat das Anmeldefenster blockiert. Öffne die Anmeldung direkt.",
       "openSignIn": "Anmeldung öffnen ↗",
       "manageAccess": "App-Zugriff verwalten",
@@ -635,25 +639,19 @@
       "actionFailed": "Die Aktion wurde nicht abgeschlossen. Ihre Routinen bleiben pausiert; prüfen Sie die Verbindung und versuchen Sie es erneut.",
       "saveKey": "Schlüssel speichern und prüfen",
       "needsOwnApp": "Braucht deine API-App",
-      "needsOwnAppDetail": "Erstelle eine Web-App im Entwicklerportal von {{app}} und füge ihre Angaben hier ein.",
       "failedFixableDetail": "Die Verbindung wurde nicht abgeschlossen.",
       "tryAgain": "Erneut versuchen",
       "chooseResource": "Wähle die Organisation, in der {{name}} arbeiten soll.",
-      "ownApp": {
-        "redirectUri": "Weiterleitungs-URI",
-        "clientId": "Client-ID",
-        "clientSecret": "Client-Geheimnis",
-        "secretNote": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
-        "save": "Speichern und verbinden",
-        "saving": "Wird gespeichert…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} hat diese Client-ID und dieses Geheimnis nicht akzeptiert.",
         "oauth_redirect_mismatch": "Die Weiterleitungs-URI in deiner {{app}}-App stimmt nicht überein. Kopiere die untenstehende hinein und versuche es erneut.",
         "oauth_access_denied": "Die Verbindung wurde in {{app}} abgebrochen.",
         "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt.",
         "oauth_probe_failed": "Die Anmeldung ist abgeschlossen, aber {{app}} konnte die Verbindung nicht prüfen. Prüfen Sie die Kontoeinrichtung und Berechtigungen beim Anbieter und versuchen Sie es erneut."
-      }
+      },
+      "continueToSignIn": "Weiter zur Anmeldung bei {{name}}",
+      "needsKeyDetail": "{{app}} braucht einen API-Schlüssel. Geben Sie ihn unten ein; Nessie prüft ihn vor dem Speichern.",
+      "needsKeyAndAddressDetail": "{{app}} braucht die Adresse und einen API-Schlüssel. Geben Sie beides unten ein; Nessie prüft es vor dem Speichern."
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",
     "restrictedShared": "Diese Antwort basiert auf Quellen, die nicht allen Mitgliedern dieses Kanals zugänglich sind.",
@@ -1001,6 +999,9 @@
   "googleScope": {
     "needed": "Berechtigung erforderlich",
     "connectNeeded": "Google-Konto erforderlich"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Microsoft-Konto nötig"
   },
   "workflowRun": {
     "view": "Lauf anzeigen",

@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "Microsoft 365 hesabınızı bağlayın; konuştuğunuz ajanlar sizin adınıza Outlook, Teams, OneDrive, SharePoint ve Excel ile çalışabilir: takviminizi okuyup boş zaman bulabilir, sohbetlerinizi ve kanallarınızı okuyabilir, dosyaları bulup okuyabilir ve çalışma kitaplarını okuyabilir. Bir ajan etkinlik oluşturmak, mesaj göndermek veya bir çalışma kitabını değiştirmek istediğinde Nessie önce size sorar."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: oturum açın ve ajanların neler yapabileceğini seçin. <strong>Apps</strong> altındaki Outlook Calendar, Microsoft Teams, OneDrive, SharePoint ve Microsoft Excel aynı sayfayı açar.",
+      "Hesabınızın kendi sayfası; o sayfadaki listeden veya <strong>Ayarlarınız</strong> → <strong>Bağlı hesaplar</strong> üzerinden: <strong>İzinler</strong> bölümü.",
+      "Bir konuşmada: bir ajanın vermediğiniz bir izne ihtiyacı olduğunda, Microsoft 365 sayfasına giden bir düğme içeren bir kart paylaşır."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "Nessie'nizde Microsoft ile oturum açma ayarlanmış olmalı. Sayfada Microsoft'un ayarlanmadığı yazıyorsa bir yöneticiye sorun.",
+      "Teams, SharePoint ve Excel için iş veya okul hesabı gerekir. Kişisel bir Microsoft hesabı Outlook ve OneDrive'ı kullanabilir.",
+      "Teams kanal mesajlarını okumak için Microsoft 365 yöneticinizin Nessie'yi kuruluşunuz için onaylaması gerekir. Bazı kuruluşlar bu onayı her izin için ister."
+    ]
+  },
+  "connect": {
+    "title": "Hesabınızı bağlayın",
+    "steps": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong> sayfasını açın.",
+      "İstediğiniz izinleri açın. <strong>Yönetici onayı gerekir</strong> olarak işaretlenenler başta kapalıdır.",
+      "<strong>Seçili izinleri ver</strong> veya <strong>Kendiniz verebileceğiniz her şeyi verin</strong> seçeneğini seçin.",
+      "Microsoft'ta oturum açıp onaylayın. Nessie'ye dönersiniz ve hesabınız <strong>Hesaplar</strong> altında listelenir."
+    ],
+    "after": [
+      "Daha sonra bir izin eklemek için hesabı açın ve yanındaki <strong>Ver</strong> seçeneğini seçin. <strong>Engelle</strong> onu Nessie'de kapatır."
+    ]
+  },
+  "products": {
+    "title": "Ajanlar her uygulamada ne yapabilir",
+    "items": [
+      "<strong>Outlook Calendar</strong>: etkinliklerinizi listeleyip okuyabilir, ne zaman meşgul olduğunuzu görebilir, etkinlik oluşturabilir, değiştirebilir ve iptal edebilir, davetlere yanıt verebilir.",
+      "<strong>Microsoft Teams</strong>: sohbetlerinizi, ekiplerinizi ve kanallarınızı listeleyebilir, son mesajlarını okuyabilir ve bir sohbete veya kanala mesaj gönderebilir. Kişisel asistanınız bir Teams toplantı bağlantısı da oluşturabilir veya onunla bir arama başlatabilir.",
+      "<strong>OneDrive</strong>: OneDrive'ınızda arama yapabilir, klasörlerini listeleyebilir ve bir belge, PDF, elektronik tablo veya metin dosyası okuyabilir.",
+      "<strong>SharePoint</strong>: açabildiğiniz siteleri bulabilir, belge kitaplıklarını listeleyebilir ve dosyalarını okuyabilir.",
+      "<strong>Microsoft Excel</strong>: bir çalışma kitabındaki hücreleri okuyabilir, satır ekleyebilir ve hücreleri değiştirebilir."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie bir şey değişmeden önce sorar",
+    "text": [
+      "Outlook etkinliği oluşturmak, Teams mesajı göndermek, bir kanala yazmak, satır eklemek ve hücreleri değiştirmek sizin onayınızı bekler. Kart neyin gönderileceğini veya yazılacağını gösterir ve onay tam olarak bunu çalıştırır. Reddederseniz veya isteğin süresi dolarsa hiçbir şey gönderilmez ya da değiştirilmez."
+    ]
+  },
+  "words": {
+    "title": "Terimlerin anlamı",
+    "terms": [
+      {
+        "term": "Verildi",
+        "meaning": "Microsoft buna izin verir ve ajanlar bunu kullanabilir."
+      },
+      {
+        "term": "Burada engellendi",
+        "meaning": "Microsoft buna izin verir, ancak siz bunu Nessie'de kapattınız. Microsoft'ta da kaldırmak için hesabın bağlantısını kesin ve Nessie'yi Microsoft hesabınızdan kaldırın."
+      },
+      {
+        "term": "Yönetici onayı gerekir",
+        "meaning": "Bunu verebilmeniz için Microsoft 365 yöneticinizin Nessie'yi onaylaması gerekir."
+      },
+      {
+        "term": "Microsoft tarafından verilmedi",
+        "meaning": "Nessie bunu istedi ve Microsoft vermedi. Yeniden iste seçeneğini seçin veya yöneticinize sorun."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmeniz iyi olur",
+    "items": [
+      "Hesabınız yalnızca kendi konuşmalarınızda, siz istediğinizde veya kendi kurduğunuz bir zamanlamayla kullanılır. Bir ajanın ondan okuduklarını yalnızca siz görürsünüz.",
+      "Dosyalar okunur, Nessie'ye kopyalanmaz ve 20 MB'tan büyük bir dosya okunmaz.",
+      "Ajanlar yalnızca OneDrive'ınızdaki çalışma kitaplarını değiştirir. SharePoint'teki çalışma kitapları okunabilir ama değiştirilemez.",
+      "Nessie Outlook e-postanızı okur ama asla göndermez, taşımaz veya silmez."
+    ]
+  }
+}

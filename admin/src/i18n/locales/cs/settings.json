@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Členové pod dohledem",
       "description": "Když se konverzace někoho, na koho dohlížíte, stočí k něčemu, o čem byste měli vědět, dostanete upozornění. Vyberte, o čem chcete vědět. Upozornění na bezpečnost jsou vždy zapnutá.",
+      "saveFailed": "Nepodařilo se uložit, která upozornění dostáváte. Zkuste to znovu.",
       "kinds": {
         "safety": {
           "label": "Bezpečnost",
@@ -839,7 +840,9 @@
       "separator": ", ",
       "websiteTools": "nástroje webů",
       "codingSessionsRead": "Číst konverzace o programování",
-      "codingSessionsExecute": "Řídit programátorskou práci"
+      "codingSessionsExecute": "Řídit programátorskou práci",
+      "agentsRead": "Čtení agentů",
+      "agentsWrite": "Vytváření a úpravy agentů"
     },
     "pair": "Spárovat agenta",
     "title": "Spárovaní agenti",
@@ -930,6 +933,14 @@
       "coding_sessions_execute": {
         "label": "Řídit programátorskou práci",
         "detail": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
+      },
+      "agents_read": {
+        "label": "Číst agenty",
+        "detail": "Zobrazit agenty, které vidíte, jejich nastavení a podřízené agenty, kterým předávají práci."
+      },
+      "agents_write": {
+        "label": "Vytvářet a upravovat agenty",
+        "detail": "Vytvářet agenty, které budete vlastnit, měnit pokyny a úroveň modelu u agentů, které můžete upravovat, a přidávat jim podřízené agenty. Vypnuto, dokud tuto možnost nezapnete."
       }
     },
     "revokedAt": "odvoláno {{date}}",
@@ -951,7 +962,8 @@
     "openingTeam": "Otevírá se tým {{team}}…",
     "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
     "continueWithout": "Pokračovat bez týmu {{team}}",
-    "cancelConnecting": "Zrušit"
+    "cancelConnecting": "Zrušit",
+    "superUserTemplates": "Jako superuživatel platformy mu také dovolujete ukládat pracovní verze šablon agentů Nessie. Publikovat je můžete jen vy, v administraci."
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",
@@ -1083,7 +1095,9 @@
       "emailInvalid": "Zadejte platnou e-mailovou adresu.",
       "nameOptional": "Jméno (nepovinné)",
       "sending": "Odesílání…",
-      "send": "Odeslat pozvání"
+      "send": "Odeslat pozvání",
+      "supervised": "Pozvat jako člena pod dohledem",
+      "supervisedHint": "Od chvíle, kdy se připojí, mohou správci tohoto týmu číst jeho konverzace s agenty a on o tom v každé z nich uvidí upozornění."
     },
     "invitationDetails": {
       "thisPerson": "tuto osobu",
@@ -1514,7 +1528,8 @@
       "back": "Konverzace",
       "unchecked": "Nezkontrolováno",
       "uncheckedHint": "Nessie nemohla u posledních odpovědí zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si tuto konverzaci sami.",
-      "alertSettings": "Vyberte, která upozornění chcete dostávat."
+      "alertSettings": "Vyberte, která upozornění chcete dostávat.",
+      "memoryServiceUnavailable": "Služba paměti neodpověděla, proto se zobrazuje jen to, co si Nessie uchovává sama."
     }
   },
   "memberRules": {

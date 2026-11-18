@@ -36,7 +36,7 @@
     "heading": "X’tiddeċiedi meta tikkonnettja",
     "intro": "L-app taħdem f’Nessie bismek, u tilħaq biss dak li tista’ tilħaq int. Fuq l-iskrin tal-approvazzjoni tagħżel:",
     "items": [
-      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, u jħaddem il-websajt tat-tim tiegħek. Jibgħat messaġġi lill-klijenti u jħaddem il-websajt huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhija permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
+      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, jaħdem il-websajt tat-tim tiegħek, jaqra l-aġenti tiegħek, u joħloq u jbiddel aġenti. Il-messaġġi lill-klijenti, il-ħidma fuq il-websajt, u l-ħolqien u t-tibdil tal-aġenti huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
       "<strong>Liema timijiet.</strong> It-tim li int fih, u kwalunkwe tim ieħor tal-organizzazzjoni tiegħek li tagħżel. L-app taħdem f’tim wieħed fil-ħin u qatt ma tmexxi xejn bejn timijiet."
     ],
     "lifetime": "Konnessjoni tdum 90 ġurnata. Wara dan, erġa’ ikkonnettja l-app."

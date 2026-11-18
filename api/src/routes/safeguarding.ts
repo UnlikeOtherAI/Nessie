@@ -1,4 +1,5 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import {
   SafeguardingCaseConversationSchema,
   SafeguardingCaseDetailSchema,
@@ -14,11 +15,12 @@ import {
   getSafeguardingCase,
   listSafeguardingCases,
   readSafeguardingCaseConversation,
-  requireSafeguardingReviewer,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { requireOutsideSafeguardingReviewer } from '../services/safeguarding-reviewer.js'
+import { readCurrentUoaTeamDirectory, type UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -37,20 +39,33 @@ import type { RouteDeps } from './types.js'
  */
 
 type SafeguardingRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
+  & Partial<Pick<RouteDeps, 'uoaAssuranceResolver'>>
 
 const QuerySchema = z.object({ status: SafeguardingCaseStatusSchema.default('open') }).strict()
 const CaseParamsSchema = z.object({ caseId: z.string().uuid() }).strict()
 
-export const registerSafeguardingRoutes = (app: FastifyInstance, deps: SafeguardingRouteDeps): void => {
+export const registerSafeguardingRoutes = (
+  app: FastifyInstance,
+  deps: SafeguardingRouteDeps,
+  directoryDeps: UoaDirectoryRefreshDeps = {},
+): void => {
   const { prisma } = deps
+  const reviewerDirectoryDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...directoryDeps }
 
   /** The reviewer, or null once the reply has said why not. */
-  const reviewerOf = async (actor: AuthorizedActionContext, reply: FastifyReply) => {
+  const reviewerOf = async (actor: AuthorizedActionContext, reply: FastifyReply, request: FastifyRequest) => {
     try {
-      return await requireSafeguardingReviewer(prisma, actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+      return await requireOutsideSafeguardingReviewer(prisma, actor,
+        (identity) => readCurrentUoaTeamDirectory(identity, reviewerDirectoryDeps))
     } catch (error) {
       if (error instanceof SafeguardingAccessError) {
         sendApiError(reply, 403, error.code, error.message)
+        return null
+      }
+      if (error instanceof UoaOrgRequestRejectedError || error instanceof UoaOrgRequestUnavailableError) {
+        // Without the reviewer's own organisations nobody can tell whether a case is theirs.
+        request.log.warn({ err: error }, 'safeguarding reviewer directory unavailable')
+        sendApiError(reply, 503, 'UOA_DIRECTORY_UNAVAILABLE', "Your organisations can't be checked right now. Try again shortly.")
         return null
       }
       throw error
@@ -77,7 +92,7 @@ export const registerSafeguardingRoutes = (app: FastifyInstance, deps: Safeguard
   app.get('/api/safeguarding/cases', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const reviewer = await reviewerOf(actor, reply)
+    const reviewer = await reviewerOf(actor, reply, request)
     if (!reviewer) return reply
     const query = parseInput(QuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
@@ -88,7 +103,7 @@ export const registerSafeguardingRoutes = (app: FastifyInstance, deps: Safeguard
   app.get('/api/safeguarding/cases/:caseId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const reviewer = await reviewerOf(actor, reply)
+    const reviewer = await reviewerOf(actor, reply, request)
     if (!reviewer) return reply
     const params = parseInput(CaseParamsSchema, request.params, reply)
     if (!params) return reply
@@ -99,7 +114,7 @@ export const registerSafeguardingRoutes = (app: FastifyInstance, deps: Safeguard
   app.get('/api/safeguarding/cases/:caseId/conversation', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const reviewer = await reviewerOf(actor, reply)
+    const reviewer = await reviewerOf(actor, reply, request)
     if (!reviewer) return reply
     const params = parseInput(CaseParamsSchema, request.params, reply)
     if (!params) return reply
@@ -110,7 +125,7 @@ export const registerSafeguardingRoutes = (app: FastifyInstance, deps: Safeguard
   app.post('/api/safeguarding/cases/:caseId/decision', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const reviewer = await reviewerOf(actor, reply)
+    const reviewer = await reviewerOf(actor, reply, request)
     if (!reviewer) return reply
     const params = parseInput(CaseParamsSchema, request.params, reply)
     if (!params) return reply

@@ -78,7 +78,8 @@
       "Tant que Nessie n’a pas publié la méthode de vente dont le Directeur commercial s’inspire, sa fiche indique <strong>Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente.</strong> Il ne peut pas être embauché d’ici là.",
       "Une équipe a un seul Directeur commercial. Une fois embauché, la fiche indique <strong>Dans cette équipe</strong> et l’ouvre. Si un autre agent de l’équipe porte déjà son nom, renommez cet agent et embauchez à nouveau.",
       "Embaucher n’active aucun outil protégé. La recherche, les fiches clients, un navigateur et le reste sont accordés par les personnes qui les accordent d’habitude.",
-      "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau."
+      "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau.",
+      "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>À propos</strong> — tout ce qui demande votre attention, son nom et sa courte description, ses instructions, son modèle et l’endroit où il travaille. Un agent embauché depuis <strong>Proposés par Nessie</strong> affiche aussi <strong>Pour commencer</strong> ici.",
       "<strong>Compétences</strong> — les compétences qui guident son travail.",
       "<strong>Tâches à faire</strong> — des listes de contrôle réutilisables qu’il parcourt, lorsque les tâches à faire sont activées.",
-      "<strong>Sous-agents</strong> — les spécialistes à qui il peut confier du travail.",
+      "<strong>Sous-agents</strong> — les agents à qui il peut confier du travail.",
       "<strong>Déclencheurs</strong> — tout ce qui le réveille : planifications, événements, webhooks et démarrages manuels. Voir <automations>déclencheurs et automatisations</automations>.",
       "<strong>Avancé</strong> — ce que vous ouvrez rarement : ses <strong>Documents</strong>, ses <strong>Souvenirs</strong>, son <strong>Accès</strong> (ce qu’il peut utiliser et qui peut l’utiliser) et son <strong>Activité</strong> (conversations et exécutions en échec), puis l’interrupteur des tâches à faire et la suppression."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Souvenirs : lisez, corrigez ou faites oublier ce que l’agent a appris."
   },
   "specialists": {
-    "title": "Lui donner une équipe de spécialistes",
-    "intro": "Un agent peut confier des parties d’un travail à d’autres agents : un chercheur, un relecteur, un rédacteur. Chaque spécialiste est un agent ordinaire, avec son propre modèle, ses propres instructions et ses propres accès.",
+    "title": "Donnez-lui des sous-agents",
+    "intro": "Un agent peut confier des parties d’une tâche à d’autres agents, appelés ses sous-agents : un chercheur, un relecteur, un rédacteur. Chaque sous-agent est un agent ordinaire, avec son propre niveau de modèle, ses instructions et son accès.",
     "steps": [
-      "Ouvrez l’onglet <strong>Sous-agents</strong> de l’agent coordinateur.",
-      "Appuyez sur <strong>Ajouter un spécialiste</strong> et choisissez l’agent sous <strong>Choisir un agent</strong>.",
-      "Sous <strong>Responsabilité</strong>, indiquez quand faire appel à ce spécialiste, ce qu’il doit restituer et la manière dont le coordinateur contrôle son travail.",
-      "Appuyez sur <strong>Ajouter un spécialiste</strong>. Plus tard, désactivez <strong>Disponible pour délégation</strong> pour cesser de lui confier du travail, ou <strong>Retirer</strong> le spécialiste de l’équipe."
+      "Ouvrez l’onglet <strong>Sous-agents</strong> de l’agent.",
+      "Pour un agent prêt à l’emploi, appuyez sur <strong>Ajouter Researcher</strong>. Nessie le crée et le connecte. Researcher recherche des informations sur le web et rend compte à l’agent, au niveau le moins coûteux que vous pouvez choisir.",
+      "Pour utiliser un agent que vous avez déjà, appuyez sur <strong>Ajouter un sous-agent</strong>, ou sur <strong>Utiliser un agent que vous avez déjà</strong> la première fois. Choisissez-le sous <strong>Agent</strong>, indiquez sous <strong>Ce qu’il fait pour cet agent</strong> quand lui confier du travail et ce qu’il doit renvoyer, puis appuyez sur <strong>Ajouter cet agent</strong>.",
+      "Plus tard, appuyez sur <strong>Modifier</strong> pour changer ce que fait un sous-agent ou désactiver <strong>Cet agent peut lui confier du travail</strong>, ou sur <strong>Retirer</strong> pour cesser de lui confier du travail. Retirer un sous-agent ne supprime pas l’agent lui-même."
     ],
     "notes": [
-      "L’Agent Designer peut concevoir toute l’équipe avec vous dans sa conversation, et montre le schéma avant de l’enregistrer.",
-      "Un coordinateur ne prête jamais ses propres accès. Chaque spécialiste travaille avec sa propre configuration et avec les accès de la personne qui a fait la demande.",
-      "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les auxiliaires apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Auxiliaires qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
-      "Lorsqu’un travail est en cours, sélectionnez-le sur le schéma pour voir ses branches ; <strong>Arrêter le travail</strong> l’interrompt."
+      "Vous pouvez aussi simplement le demander. Dites à un agent d’utiliser un sous-agent ou un assistant moins coûteux pour une tâche, et il ajoute Researcher à sa propre équipe, ou crée un sous-agent pour une autre tâche que vous décrivez. Il ne le fait que pour une personne qui peut le modifier.",
+      "L’Agent Designer peut concevoir l’équipe entière avec vous dans sa conversation, et affiche le schéma avant de l’enregistrer.",
+      "Researcher commence par la recherche web et la lecture de pages. Pour qu’il puisse utiliser un navigateur ou la recherche approfondie, accordez-les-lui sur sa page <strong>Avancé</strong> → <strong>Accès</strong>.",
+      "Un agent ne prête jamais son propre accès. Chaque sous-agent travaille avec sa propre configuration et avec l’accès de la personne qui a fait la demande.",
+      "Le graphique montre qui confie du travail à qui. En dessous, les sous-agents propres à l’agent viennent en premier, chacun avec ce qu’il fait et son niveau.",
+      "Pour une seule tâche, un agent peut aussi lancer un assistant temporaire. Les assistants apparaissent sous <strong>Avancé</strong> → <strong>Activité</strong> → <strong>Assistants qu’il a lancés</strong> et ne sont jamais enregistrés dans l’équipe.",
+      "Quand une tâche est en cours, choisissez-la sous <strong>Afficher</strong> pour voir ses branches ; <strong>Arrêter la tâche</strong> l’arrête."
     ],
-    "figureAlt": "Une équipe de spécialistes représentée par un schéma : un agent coordinateur avec un chef de projet, un chercheur et un relecteur",
-    "figureCaption": "Une équipe est présentée sous forme de schéma avant d’être enregistrée."
+    "figureAlt": "Onglet Sous-agents d’un agent : un graphique avec l’agent en haut et, dessous, les sous-agents à qui il confie du travail",
+    "figureCaption": "Sous-agents : le graphique montre qui confie du travail à qui."
   },
   "delete": {
     "title": "Supprimer un agent",

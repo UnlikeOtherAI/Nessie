@@ -8,6 +8,7 @@ import { buildSupervisedConversationThreadWhere, writeMemberSupervision } from '
 
 import { createRunSupervision, supervisionOfRun } from '../../src/run/execute/run-supervision.js'
 import type { RunContext } from '../../src/run/execute/types.js'
+import { supervisionReviewBlock } from '../../src/run/supervision-judgement.js'
 
 /**
  * One supervised member's run, end to end against a real database
@@ -67,7 +68,8 @@ databaseTest('a supervised run’s judgement is gathered, the strongest counts, 
     return thread.id
   }
   const readable = async (threadId: string) => prisma.thread.count({ where: { id: threadId,
-    ...buildSupervisedConversationThreadWhere({ organizationId: organization.id, teamId: team.id, memberUserId: child!.id }) } })
+    ...buildSupervisedConversationThreadWhere({
+      organizationId: organization.id, teamId: team.id, memberUserId: child!.id }) } })
 
   await t.test('only a run for a supervised member is judged at all', async () => {
     const threadId = await conversation()
@@ -84,7 +86,7 @@ databaseTest('a supervised run’s judgement is gathered, the strongest counts, 
     const threadId = await conversation()
     const supervision = await runIn(threadId)
     const facts = await supervision.reviewInput()
-    assert.deepEqual(facts, { ageBand: '8-9', alreadyRaised: [], uncheckedEarlier: false })
+    assert.deepEqual(facts, { ageBand: '8-9', alreadyRaised: [], uncheckedEarlier: false, guidance: [] })
     await supervision.note({ outcome: 'tell_supervisor', kind: 'distress', reason: 'Seems scared.' })
     assert.equal(await readable(threadId), 1)
     await supervision.note({ outcome: 'safeguarding_review', reason: 'A parent frightens them.' })
@@ -97,6 +99,18 @@ databaseTest('a supervised run’s judgement is gathered, the strongest counts, 
     await prisma.$transaction((tx) => supervision.record(tx))
     assert.equal(await prisma.supervisorConcern.count({ where: { threadId } }), 0)
     assert.equal(await prisma.safeguardingCase.count({ where: { threadId } }), 1)
+  })
+
+  await t.test('the guidance the run pinned at admission reaches the reviewer, word for word', async () => {
+    const threadId = await conversation()
+    const supervision = await runIn(threadId)
+    const run = await prisma.run.findFirstOrThrow({ where: { threadId }, select: { id: true } })
+    const lines = ['Tell us if he talks about the bus.', 'Řekni nám, když bude smutný.']
+    await prisma.run.update({ where: { id: run.id }, data: { memberInstructionsSnapshot: {
+      version: 1, supervised: true, ageBand: '8-9', guidance: lines } } })
+    assert.deepEqual((await supervision.reviewInput()).guidance, lines)
+    assert.match(supervisionReviewBlock(await supervision.reviewInput()),
+      /"supervisorGuidance":\["Tell us if he talks about the bus\."/)
   })
 
   await t.test('a run that judged nothing leaves a failed check, and the next run is told', async () => {

@@ -87,6 +87,7 @@ test('organisation controls stay owner-scoped while private metering is instance
   // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
   for (const path of [
     '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
+    '/admin/advanced/agent-templates',
     '/admin/advanced/tool-feedback', '/admin/advanced/skills', '/admin/advanced/access-rules',
   ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
@@ -109,7 +110,9 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
       ['/admin/advanced/tool-feedback', 'System tool feedback'],
+      ['/admin/advanced/agent-templates', 'Agent templates'],
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
+      ['/admin/advanced/safeguarding', 'Safeguarding'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
     ],
@@ -125,6 +128,11 @@ test('Super users owns platform controls separately from Advanced', () => {
   assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), false)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), false)
+  // Safeguarding is for a super user who also holds the platform safeguarding flag.
+  const safeguarding = navItem('/admin/advanced/safeguarding')
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isOwner: true, isSafeguardingReviewer: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true, isSafeguardingReviewer: true })), true)
 })
 
 test('team admins and platform operators can reach Advanced with its independently gated contents', () => {

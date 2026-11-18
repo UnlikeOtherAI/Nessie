@@ -78,7 +78,8 @@
       "Dopóki Nessie nie opublikuje metody sprzedaży, według której pracuje Dyrektor sprzedaży, jego karta mówi <strong>Dyrektor sprzedaży nie jest jeszcze dostępny. Nessie musi najpierw opublikować jego metodę sprzedaży.</strong> Do tego czasu nie można go zatrudnić.",
       "Zespół ma jednego Dyrektora sprzedaży. Po zatrudnieniu karta mówi <strong>W tym zespole</strong> i go otwiera. Jeśli inny agent w zespole ma już jego nazwę, zmień nazwę tamtego agenta i zatrudnij ponownie.",
       "Zatrudnienie nie włącza żadnego chronionego narzędzia. Badania, rekordy klientów, przeglądarkę i resztę przyznają ci, którzy zawsze je przyznają.",
-      "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana."
+      "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana.",
+      "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>O agencie</strong> — czym jest, gdzie pracuje, kto nim zarządza i co wymaga uwagi. Agent zatrudniony z półki <strong>Dostarczane przez Nessie</strong> pokazuje tu także <strong>Pierwsze kroki</strong>.",
       "<strong>Umiejętności</strong> — umiejętności określające, jak pracuje.",
       "<strong>Zadania</strong> — wielokrotnego użytku listy kontrolne, które przerabia, gdy zadania są włączone.",
-      "<strong>Podagenci</strong> — specjaliści, którym może przekazać pracę.",
+      "<strong>Podagenci</strong> — agenci, którym może przekazać pracę.",
       "<strong>Wyzwalacze</strong> — wszystko, co go budzi: harmonogramy, zdarzenia, webhooki i ręczne uruchomienia. Zobacz <automations>wyzwalacze i automatyzacje</automations>.",
       "<strong>Zaawansowane</strong> — rzeczy, które otwierasz rzadko: jego <strong>Dokumenty</strong>, <strong>Wspomnienia</strong>, <strong>Dostęp</strong> (czego może używać i kto może z niego korzystać) oraz <strong>Aktywność</strong> (rozmowy i uruchomienia, które się nie powiodły), a na końcu przełącznik zadań i usunięcie go."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Wspomnienia: czytaj, poprawiaj lub zapominaj o tym, czego nauczył się agent."
   },
   "specialists": {
-    "title": "Daj mu zespół specjalistów",
-    "intro": "Agent może przekazać części zadania innym agentom: badaczowi, recenzentowi, autorowi. Każdy specjalista to zwykły agent z własnym modelem, instrukcjami i dostępem.",
+    "title": "Przydziel mu podagentów",
+    "intro": "Agent może przekazać części zadania innym agentom, zwanym jego podagentami: badaczowi, recenzentowi, autorowi. Każdy podagent to zwykły agent z własnym poziomem modelu, instrukcjami i dostępem.",
     "steps": [
-      "Otwórz kartę <strong>Podagenci</strong> koordynującego agenta.",
-      "Naciśnij <strong>Dodaj specjalistę</strong> i wybierz agenta w polu <strong>Wybierz agenta</strong>.",
-      "W sekcji <strong>Odpowiedzialność</strong> określ, kiedy prosić tego specjalistę, co ma zwrócić i jak koordynator to sprawdza.",
-      "Naciśnij <strong>Dodaj specjalistę</strong>. Później wyłącz <strong>Dostępny do delegowania</strong>, by przestać mu przekazywać pracę, albo <strong>Usuń</strong> go z zespołu."
+      "Otwórz kartę <strong>Podagenci</strong> agenta.",
+      "Dla gotowego agenta naciśnij <strong>Dodaj Researcher</strong>. Nessie tworzy go i podłącza. Researcher wyszukuje informacje w sieci i zgłasza wyniki agentowi, na najtańszym poziomie, jaki możesz wybrać.",
+      "Aby użyć istniejącego agenta, naciśnij <strong>Dodaj podagenta</strong>, a za pierwszym razem <strong>Użyj istniejącego agenta</strong>. Wybierz go w polu <strong>Agent</strong>, w polu <strong>Co robi dla tego agenta</strong> napisz, kiedy ma dostawać pracę i co ma odsyłać, a potem naciśnij <strong>Dodaj tego agenta</strong>.",
+      "Później naciśnij <strong>Edytuj</strong>, aby zmienić, co robi podagent, albo wyłącz <strong>Ten agent może mu przekazywać pracę</strong>, lub naciśnij <strong>Usuń</strong>, by przestać przekazywać mu pracę. Usunięcie nie kasuje samego agenta."
     ],
     "notes": [
+      "Możesz też po prostu poprosić. Powiedz agentowi, by użył podagenta lub tańszego pomocnika do zadania, a doda Researchera do swojego zespołu albo utworzy podagenta do innego zadania, które opiszesz. Robi to tylko dla osoby, która może go edytować.",
       "Projektant agentów może zaprojektować z tobą cały zespół w swojej rozmowie i pokazać diagram przed zapisaniem.",
-      "Koordynator nigdy nie udostępnia własnego dostępu. Każdy specjalista pracuje z własną konfiguracją i dostępem osoby, która poprosiła.",
+      "Researcher zaczyna od wyszukiwania w sieci i czytania stron. Aby mógł korzystać z przeglądarki lub głębokiego badania, przyznaj mu te uprawnienia na stronie <strong>Zaawansowane</strong> → <strong>Dostęp</strong>.",
+      "Agent nigdy nie udostępnia własnego dostępu. Każdy podagent działa z własną konfiguracją i z dostępem osoby, która o to poprosiła.",
+      "Diagram pokazuje, kto komu przekazuje pracę. Pod nim najpierw idą podagenci danego agenta, każdy z opisem, co robi, i swoim poziomem.",
       "Do jednego zadania agent może też uruchomić tymczasowego pomocnika. Pomocnicy pojawiają się w <strong>Zaawansowane</strong> → <strong>Aktywność</strong> → <strong>Pomocnicy, których uruchomił</strong> i nigdy nie są zapisywani w zespole.",
-      "Gdy zadanie trwa, wybierz je na diagramie, by zobaczyć jego gałęzie; <strong>Zatrzymaj zadanie</strong> je przerywa."
+      "Gdy zadanie trwa, wybierz je w <strong>Pokaż</strong>, by zobaczyć jego gałęzie; <strong>Zatrzymaj zadanie</strong> je przerywa."
     ],
-    "figureAlt": "Zespół specjalistów narysowany jako diagram: koordynujący agent z menedżerem projektu, badaczem i recenzentem",
-    "figureCaption": "Zespół jest pokazywany jako diagram, zanim zostanie zapisany."
+    "figureAlt": "Karta Podagenci agenta: wykres z agentem na górze i podagentami, którym przekazuje pracę, pod nim",
+    "figureCaption": "Podagenci: wykres pokazuje, kto komu przekazuje pracę."
   },
   "delete": {
     "title": "Usuń agenta",
