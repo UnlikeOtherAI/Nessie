@@ -70,7 +70,7 @@ type SidebarNavProps = {
   visibleStarredEntries: VisibleStarredEntry[];
   standaloneChannels: ChannelRecord[];
   threadsUnreadCount: number;
-  unreadDirectMessageCount: number;
+  unreadMessageCount: number;
 };
 
 /**

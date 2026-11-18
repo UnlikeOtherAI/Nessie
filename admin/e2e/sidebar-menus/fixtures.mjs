@@ -314,6 +314,7 @@ export const createSidebarMenuFixtures = ({
   navigationStyle = 'tree',
   session = (account) => account,
   unreadByChannel = {},
+  unreadMessages = [],
 } = {}) => {
   const calls = []
   const conversationQueries = []
@@ -379,7 +380,11 @@ export const createSidebarMenuFixtures = ({
       }
     }
     if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
-    if (path === '/api/direct-messages/unread') return { items: [] }
+    if (path === '/api/channels/unread') return { items: unreadMessages }
+    if (path === '/api/direct-messages/unread') return {
+      items: unreadMessages.filter((item) => channelList.some((channel) =>
+        channel.id === item.channelId && channel.type === 'dm')),
+    }
     if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (path === '/api/voice/capability') return { available: false }
     if (path === '/api/announcements/banner') return null

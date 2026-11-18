@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
+import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -16,6 +16,7 @@ const standardThreadId = '00000000-0000-4000-8000-000000000008'
 const unreadMessageId = '00000000-0000-4000-8000-000000000009'
 const foreignUserId = '00000000-0000-4000-8000-000000000010'
 const visibleAgentId = '00000000-0000-4000-8000-000000000011'
+const viewer = { organizationId, teamId, userId }
 
 const channel = (input: {
   id: string
@@ -192,7 +193,7 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
 }
 
 test('the unread direct-message inbox projects the latest unread DM, not channel activity', async () => {
-  const items = await listUnreadDirectMessages(makePrisma(), { organizationId, userId })
+  const items = await listUnreadDirectMessages(makePrisma(), viewer)
 
   assert.deepEqual(items, [{
     channelId: dmChannelId,
@@ -208,7 +209,7 @@ test('the unread direct-message inbox projects the latest unread DM, not channel
 test('a disclosure-restricted unread DM leaves the navigation row but never exposes its preview', async () => {
   const items = await listUnreadDirectMessages(
     makePrisma({ restricted: true }),
-    { organizationId, userId },
+    viewer,
   )
 
   assert.deepEqual(items[0]?.latestMessage, {
@@ -221,8 +222,16 @@ test('a disclosure-restricted unread DM leaves the navigation row but never expo
 test('the unread direct-message inbox is empty when no direct message is unread', async () => {
   const items = await listUnreadDirectMessages(
     makePrisma({ unreadCount: 0 }),
-    { organizationId, userId },
+    viewer,
   )
 
   assert.deepEqual(items, [])
+})
+
+test('a restricted unread entry links to its channel without identifying the message or thread', async () => {
+  const items = await listUnreadChannelMessages(makePrisma({ restricted: true }), viewer)
+
+  assert.equal(items[0]?.href, `/channels/${dmChannelId}`)
+  assert.equal(items[0]?.latestMessage.content, '')
+  assert.equal(items[0]?.latestMessage.restricted, true)
 })

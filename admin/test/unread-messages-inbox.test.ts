@@ -14,7 +14,7 @@ test('Unread messages is a permanent bold destination directly below Threads', (
   const row = readSource('../src/components/shared/sidebar-menu/SidebarMenuRow.tsx')
   const styles = readSource('../src/styles.css')
 
-  assert.doesNotMatch(menu, /unreadDirectMessageCount > 0/)
+  assert.doesNotMatch(menu, /unreadMessageCount > 0/)
   assert.match(menu, /label: t\.shell\('sidebar\.unreadMessages'\)/)
   assert.equal(catalogText('shell', 'sidebar.unreadMessages'), 'Unread messages')
   assert.ok(menu.indexOf("id: 'threads'") < menu.indexOf("id: 'unread-messages'"))
@@ -24,11 +24,11 @@ test('Unread messages is a permanent bold destination directly below Threads', (
   assert.match(styles, /\.sidebar-menu-row\[data-unread='true'\]/)
 })
 
-test('unread message rows open their direct-message conversation', () => {
+test('unread message rows open the destination supplied for their latest unread message', () => {
   const page = readSource('../src/pages/UnreadMessagesPage.tsx')
   const router = readSource('../src/router.tsx')
 
-  assert.match(page, /onClick=\{\(\) => void navigate\(/)
+  assert.match(page, /onClick=\{\(\) => void navigate\(item.href\)\}/)
   // Route-level code splitting (05-pages-routing.md F1): UnreadMessagesPage
   // is lazy-loaded, not statically imported, so the route wires the lazy
   // component through the shared `lazyElement` Suspense wrapper.

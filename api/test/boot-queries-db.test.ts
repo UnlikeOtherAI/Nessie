@@ -16,7 +16,7 @@ import {
 
 import { listChannelsForUser } from '../src/services/channels.js'
 import { markThreadRead } from '../src/services/message-read-state.js'
-import { listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
+import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
 
 /**
  * The reads every admin page load makes — the channel list, the unread DM
@@ -139,7 +139,7 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.run.create({ data: { agentId: pa.id, threadId: otherPaDm.generalId, status: 'running',
     createdAt: at(42) } })
 
-  return { admin, agent, dm, organization, other, pa, privateRoom, teamA, teamB, viewer,
+  return { admin, agent, conversation, dm, organization, other, pa, privateRoom, publicRoom, teamA, teamB, viewer,
     viewerPaDm: viewerPaDm.id, threads: [
     publicRoom.generalId, privateRoom.generalId, dm.generalId, conversation.id, otherDm.generalId,
     teamBDm.generalId, viewerPaDm.generalId, otherPaDm.generalId,
@@ -243,6 +243,28 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
       [fixture.viewerPaDm, 1, at(40).toISOString()],
       [fixture.dm.id, 4, at(11).toISOString()],
     ])
+  })
+
+  await t.test('Unread messages tallies the channel list and opens the latest unread conversation', async () => {
+    const input = { organizationId: fixture.organization.id, teamId: fixture.teamA.teamId,
+      userId: fixture.viewer.id }
+    const roomTotal = async () => {
+      const channels = await listChannelsForUser(prisma, input.userId, input.organizationId,
+        { selectedTeamId: input.teamId })
+      return channels.flatMap((channel) => channel.unreadCount ? [[channel.id, channel.unreadCount]] : []).sort()
+    }
+    const items = await listUnreadChannelMessages(prisma, input)
+    assert.deepEqual(items.map((row) => [row.channelId, row.unreadCount]).sort(), await roomTotal())
+    assert.equal(items.find((row) => row.channelId === fixture.dm.id)?.href,
+      `/channels/${fixture.dm.id}/threads/${fixture.conversation.id}`)
+    assert.ok(items.some((row) => row.channelId === fixture.publicRoom.id))
+    assert.ok(!items.some((row) => row.channelId === fixture.privateRoom.id))
+
+    await markThreadRead(prisma, { ...input, threadId: fixture.dm.generalId })
+    const remaining = await listUnreadChannelMessages(prisma, input)
+    const dm = remaining.find((row) => row.channelId === fixture.dm.id)
+    assert.equal(dm?.latestMessage.createdAt, at(15).toISOString())
+    assert.deepEqual(remaining.map((row) => [row.channelId, row.unreadCount]).sort(), await roomTotal())
   })
 
   for (const [name, userId, includeUnbound] of [['viewer', fixture.viewer.id, false],

@@ -13,12 +13,11 @@ type ShellNavigationOptions = {
   shell: ReturnType<typeof useAdminShell>
   attentionCountByProjectId: Map<string, number>
   threadUnreadCount: number
-  unreadDirectMessageCount: number
 }
 
 /** One section selection supplies the pinned column, phone root and drawer. */
 export const buildShellNavigation = ({
-  shell, attentionCountByProjectId, threadUnreadCount, unreadDirectMessageCount,
+  shell, attentionCountByProjectId, threadUnreadCount,
 }: ShellNavigationOptions) => {
   const sidebarNavElement = (
     <SidebarNav
@@ -67,7 +66,7 @@ export const buildShellNavigation = ({
       visibleStarredEntries={shell.visibleStarredEntries}
       standaloneChannels={shell.standaloneChannels}
       threadsUnreadCount={threadUnreadCount}
-      unreadDirectMessageCount={unreadDirectMessageCount}
+      unreadMessageCount={shell.unreadMessageCount}
     />
   );
 
