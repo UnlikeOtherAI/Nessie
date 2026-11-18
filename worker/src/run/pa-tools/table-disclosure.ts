@@ -1,0 +1,69 @@
+import type { TableAudience } from '@nessie/team-data/tools'
+
+import {
+  consumeCrmWriteDisclosure, teamAudienceBeyondTeamReadable, teamAudienceRefusal,
+} from '../execute/crm-write-disclosure.js'
+import type { BasisScope } from '../execute/disclosure-basis.js'
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveRunTeamId } from './access.js'
+
+/*
+ * What a table tool's run may read and where it may write
+ * (docs/plans/2026-11-17-team-databases/access-and-agents.md → "Disclosure").
+ *
+ * A read stamps the table's audience: `team:<teamId>` for the team's table,
+ * `project:<projectId>` for a project's, the way `clients_outbox_read` stamps
+ * the team. A write is a publication to the table's audience, so everything
+ * the run has read must be that audience's to read: the Outbox's test
+ * (`teamAudienceBeyondTeamReadable`) with nothing blocking, and for a
+ * project's table that project implied as well. A private conversation's own
+ * words pass only on the exact-request permit of the person who wrote every
+ * one of them, consumed here once against this exact call, as the Outbox's
+ * are.
+ */
+
+/** Add each audience a result shows to the run's record of what it read. */
+export const stampTableReads = (context: BuiltinToolRuntimeContext, audiences: readonly TableAudience[]): void => {
+  for (const audience of audiences) context.consumedSources?.add(audience)
+}
+
+/** The run's sources and what the call is about to read too, without recording either yet. */
+const withAlsoRead = (
+  sources: NonNullable<BuiltinToolRuntimeContext['consumedSources']>, alsoRead: readonly BasisScope[],
+) => ({
+  list: () => [...sources.list(), ...alsoRead],
+  privateConversationSources: () => sources.privateConversationSources(),
+})
+
+/**
+ * Refuse a write into `audience` unless everything the run read, and what
+ * the call's own filters read (`alsoRead`), is that audience's to read.
+ */
+export const assertTableWriteShareable = async (
+  context: BuiltinToolRuntimeContext, call: { toolName: string; args: Record<string, unknown> },
+  audience: TableAudience, alsoRead: readonly TableAudience[],
+): Promise<void> => {
+  const sources = context.consumedSources
+  if (!sources) throw new Error('This run keeps no record of what it read, so nothing was written.')
+  const teamId = resolveRunTeamId(context)
+  const projectId = audience.scopeType === 'project' ? audience.scopeId : undefined
+  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, withAlsoRead(sources, alsoRead), {
+    organizationId: context.channel.organizationId, teamId, ...(projectId ? { projectId } : {}) })
+  if (blocking.length > 0) {
+    throw new Error(teamAudienceRefusal(blocking, 'this table', 'nothing was written', {
+      ...(projectId ? { readers: 'Everyone who reads this table’s project' } : {}),
+      instead: 'A person who may read that source can add it to the table themselves.',
+    }))
+  }
+  if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
+  const permit = context.crmWriteDisclosurePermit
+  if (!permit || !await consumeCrmWriteDisclosure(permit, {
+    actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
+    threadId: context.run.threadId, messageId: context.run.messageId, channelId: context.channel.id,
+    organizationId: context.channel.organizationId, teamId, toolCallId: context.toolCallId ?? '',
+    toolName: call.toolName, args: call.args, sources,
+  })) {
+    throw new Error('This run read private messages, so this table change needs an exact request from the person '
+      + 'who wrote all of them. Nothing was written.')
+  }
+}
