@@ -664,14 +664,27 @@
       "skillsMissing": "Dovednost je publikovaný návod, podle kterého agent pracuje. Nikdo tohoto agenta nemůže najmout, dokud není publikována každá dovednost, kterou potřebuje.",
       "skillNotPublished": "Nepublikováno",
       "openSkill": "Otevřít Dovednosti",
-      "wholePackage": "Balíček jako celek"
+      "wholePackage": "Balíček jako celek",
+      "skillOptional": "není zveřejněna. Agent funguje i bez ní.",
+      "parts": {
+        "instructions": "Pokyny",
+        "personality": "Osobnost",
+        "install": "Co musí člověk připojit",
+        "afterImport": "Co hlavní agent udělá jako první",
+        "document": "Dokument",
+        "checklist": "Kontrolní seznam",
+        "team": "Tým",
+        "settings": "Nastavení a nástroje",
+        "texts": "Všechny texty dohromady"
+      }
     },
     "tabs": {
       "label": "Části této šablony",
       "team": "Tým",
       "listing": "Jak se nabízí",
       "check": "Bezpečnostní kontrola",
-      "changes": "Změny"
+      "changes": "Změny",
+      "after": "Po přidání"
     },
     "team": {
       "lead": "Hlavní agent",
@@ -690,7 +703,15 @@
         "store": "Hlavní agent je ten, kterého tým najímá. Najmutím se přidají i všichni agenti pod ním. Pokud nejde přidat některý z nich, nepřidá se nikdo.",
         "sub_agent": "Hlavní agent je ten, kterého si člověk přidá jako podřízeného agenta. Všichni pod ním se přidají spolu s ním, nebo se nepřidá nic."
       },
-      "openHint": "Otevřete agenta a změňte jeho název, roli, pokyny, úroveň modelu nebo nástroje."
+      "openHint": "Otevřete agenta a změňte jeho název, roli, pokyny, úroveň modelu nebo nástroje.",
+      "toolsExact": "Tak, jak byly přepnuty",
+      "comesWith": "Přichází s",
+      "documents": "{{count}} dokumentů",
+      "documents_one": "{{count}} dokument",
+      "documents_other": "{{count}} dokumentů",
+      "checklists": "{{count}} kontrolních seznamů",
+      "checklists_one": "{{count}} kontrolní seznam",
+      "checklists_other": "{{count}} kontrolních seznamů"
     },
     "listing": {
       "placement": "Kde se nabízí",
@@ -780,7 +801,16 @@
         "toolCategories": "Nástroje",
         "skill": "Dovednost",
         "pageSkills": "Stránkové dovednosti",
-        "team": "Kdo komu zadává práci"
+        "team": "Kdo komu zadává práci",
+        "thinking": "Přemýšlení",
+        "settings": "Nastavení",
+        "tools": "Nástroje podle přepnutí",
+        "apps": "Připojené aplikace",
+        "needs": "Potřebuje udělení",
+        "skillPolicy": "Dovednosti",
+        "portraitBackground": "Pozadí obrázku",
+        "documents": "Dokumenty",
+        "checklists": "Kontrolní seznamy"
       }
     },
     "confirm": {
@@ -830,6 +860,69 @@
     "placementShort": {
       "store": "Obchod s agenty",
       "sub_agent": "Podřízení agenti"
+    },
+    "notes": {
+      "description": "Co se stane hned poté, co tým tohoto agenta přidá. Oba texty se vloží do dokumentů hlavního agenta a ten je v první konverzaci s osobou, která agenta přidala, projde.",
+      "install": "Co musí člověk připojit",
+      "installHelp": "INSTALL.md. Aplikace, schránky, počítače, klíče a cokoli dalšího, co agenti potřebují, aby fungovali jako dřív. U každé položky uveďte, kde je připojena. Klíč ani heslo sem nikdy nepište.",
+      "afterImport": "Co hlavní agent udělá jako první",
+      "afterImportHelp": "IMPORT.md. Psáno hlavnímu agentovi: co má říct a zeptat se v první konverzaci a jaké plány nastavit, až s tím člověk bude souhlasit."
+    },
+    "extras": {
+      "title": "Co dalšího přichází s ním",
+      "help": "Tyto položky přišly s balíčkem. Chcete-li je změnit, změňte agenta, ze kterého byl balíček stažen, a stáhněte ho znovu, nebo upravte soubory balíčku a nahrajte je.",
+      "ownPicture": "Vlastní obrázek",
+      "pictureOrigin": {
+        "package": "Z balíčku",
+        "drawn": "Nakresleno v Nessie"
+      },
+      "settings": "Nastavení",
+      "setting": {
+        "thinking": "Přemýšlení",
+        "effort": "Úsilí o uvažování",
+        "contextStrategy": "Kontext",
+        "todosEnabled": "Kontrolní seznamy zapnuty",
+        "voiceName": "Hlas",
+        "runLimits": "Limity běhu",
+        "defaultRunCreditCap": "Kredity, které běh smí utratit"
+      },
+      "tools": "Nástroje tak, jak byly přepnuty",
+      "toolsOn": "Zapnuto:",
+      "toolsOff": "Vypnuto:",
+      "apps": "Připojené aplikace, které používal:",
+      "needs": "Potřebuje souhlas osoby:",
+      "need": {
+        "mailbox": "vlastní e-mailovou adresu",
+        "send_mail": "odesílání e-mailů",
+        "connected_mailbox": "připojenou schránku",
+        "calendar": "kalendář",
+        "cloud_browser": "cloudový prohlížeč",
+        "computer": "počítač",
+        "deep_water": "hloubkový výzkum",
+        "protected_tools": "další udělené nástroje"
+      },
+      "skills": "Dovednosti",
+      "skillMode": {
+        "all_published": "Smí používat všechny zveřejněné dovednosti.",
+        "selected_only": "Smí používat jen dovednosti uvedené zde."
+      },
+      "skillLoad": {
+        "always": "čte se při každém spuštění",
+        "available": "může se použít",
+        "excluded": "nikdy se nepoužívá"
+      },
+      "documents": "Dokumenty",
+      "checklists": "Kontrolní seznamy"
+    },
+    "imported": {
+      "skill": {
+        "added": "Dovednost „{{name}}“ byla přidána do knihovny dovedností jako koncept. Před nájmem šablony ji zkontrolujte a zveřejněte.",
+        "same": "Dovednost „{{name}}“ už je v knihovně dovedností beze změny.",
+        "kept": "Dovednost „{{name}}“ už je v knihovně dovedností s jiným obsahem. Ponechána byla verze z knihovny."
+      },
+      "pictures": "Obrázky byly zachovány u {{count}} agentů.",
+      "pictures_one": "Obrázek byl zachován u {{count}} agenta.",
+      "pictures_other": "Obrázky byly zachovány u {{count}} agentů."
     }
   }
 }

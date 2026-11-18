@@ -87,9 +87,29 @@ const SALES_TEAM: AgentPackage = AgentPackageSchema.parse({
     agent('contact-finder', 'Contact finder', 'finds the right person at a company',
       { level: 'lowest', toolCategories: ['web'] }),
     agent('proposal-writer', 'Proposal writer', 'drafts proposals and follow-ups', { level: 'high' }),
-    agent('pricing-checker', 'Pricing checker', 'checks every price against the price list', { level: 'lowest' }),
+    {
+      ...agent('pricing-checker', 'Pricing checker', 'checks every price against the price list', { level: 'lowest' }),
+      checklists: [{
+        name: 'Price check',
+        steps: [
+          { instructions: 'Open the price list in your documents.', title: 'Find the list' },
+          { instructions: 'Name each price in the draft that differs.', title: 'Compare' },
+        ],
+      }],
+      documents: [{
+        body: '# Price list\n\nStarter: 20 a month.\nTeam: 80 a month.', path: 'Knowledge/Price list.md',
+        role: 'knowledge', title: 'Price list',
+      }],
+      settings: { effort: 'high', voiceName: 'Kore' },
+      thinking: 'deep',
+      tools: { off: ['web_search'], on: [] },
+    },
     agent('reviewer', 'Reviewer', 'reads each draft as the customer would'),
   ],
+  afterImport: '# After the Sales lead is added to a team\n\n1. Say what you do.\n2. Go through the schedules '
+    + 'with the person.\n\n## Schedules\n\n### Sales lead: Monday pipeline review\n\n- When: `0 9 * * 1` in '
+    + 'Europe/Prague',
+  install: '# What the Sales lead needs\n\n## Sales lead\n\n- Connect **HubSpot** under Apps.',
   team: [
     { from: 'sales-lead', purpose: 'Hand it an industry or a region. It returns companies with why each fits.',
       to: 'prospect-researcher' },
@@ -159,11 +179,13 @@ const detailOf = (key: string): AgentTemplateDetail => {
     live: summary.live,
     livePackage: liveOf(key),
     origin: summary.origin,
+    portraits: [],
     publishedAt: row?.published?.at ?? null,
     publishedNumber: row?.published?.number ?? null,
     revision: row?.revision ?? 0,
     skills: slugs.map((slug) => ({
-      published: SKILLS[slug] === true, skillId: slug in SKILLS ? '50000000-0000-4000-8000-000000000001' : null, slug,
+      published: SKILLS[slug] === true, required: true,
+      skillId: slug in SKILLS ? '50000000-0000-4000-8000-000000000001' : null, slug,
     })),
     updatedAt: row?.updatedAt ?? null,
   }
@@ -279,7 +301,14 @@ window.fetch = async (input, init) => {
       } }, { status: 400 })
     }
     startCheck(writeDraft(SALES_TEAM.key, SALES_TEAM, null))
-    return Response.json({ data: detailOf(SALES_TEAM.key) }, { status: 201 })
+    return Response.json({ data: {
+      report: {
+        portraits: [{ agentId: 'sales-lead', styles: ['own'] }],
+        skills: [{ name: 'Proposal method', skillId: '50000000-0000-4000-8000-000000000002', slug: 'proposal-method',
+          state: 'added' }],
+      },
+      template: detailOf(SALES_TEAM.key),
+    } }, { status: 201 })
   }
   if (/^\/api\/agent-templates\/[^/]+\/package$/u.test(url.pathname)) {
     calls.push({ method: 'GET', path: url.pathname })

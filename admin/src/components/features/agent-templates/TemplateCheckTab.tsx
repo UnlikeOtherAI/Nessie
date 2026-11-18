@@ -10,15 +10,12 @@ import { Section } from '../../shared/PageBody'
 import { diffChanged, lineDiff, type DiffLine } from '../agent-store/publish/line-diff'
 import {
   agentTemplateAgentPath,
+  agentTemplatePath,
   agentTemplatePublishBlock,
+  checkedPart,
+  checkedTextPaths,
   type AgentTemplateChange,
 } from './agent-template-view'
-
-/** The agent a checked file belongs to, and which of its two texts: `agents/<id>/AGENTS.md` or `personality.md`. */
-const partOfPath = (path: string): { agent: string; which: 'instructions' | 'personality' } | null => {
-  const match = /^agents\/([^/]+)\/(AGENTS|personality)\.md$/u.exec(path)
-  return match ? { agent: match[1]!, which: match[2] === 'AGENTS' ? 'instructions' : 'personality' } : null
-}
 
 /**
  * The safety check of the working copy: what it is, how it stands, and where
@@ -36,9 +33,7 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
   const running = block === 'checking'
   const state = detail.revision === 0 ? 'shipped' : !detail.check ? 'none' : running ? 'running'
     : detail.check.state === 'clean' ? 'clean' : 'found'
-  const paths = detail.draft.agents.flatMap((agent) => [
-    `agents/${agent.id}/AGENTS.md`, `agents/${agent.id}/personality.md`,
-  ])
+  const paths = checkedTextPaths(detail.draft)
   const missingSkills = detail.skills.filter((skill) => !skill.published)
 
   return (
@@ -53,15 +48,18 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
         <CatalogContentCheckDetails
           documentPaths={paths}
           onDocument={(path) => {
-            const part = partOfPath(path)
-            if (part) void navigate(agentTemplateAgentPath(detail.key, part.agent))
+            const part = checkedPart(path, detail.draft)
+            if (part?.agentId) void navigate(agentTemplateAgentPath(detail.key, part.agentId))
+            else if (part) void navigate(`${agentTemplatePath(detail.key)}?tab=after`)
           }}
           // Named as the editor names it: whose text, and which one.
           pathLabel={(path) => {
-            const part = partOfPath(path)
-            const name = part ? detail.draft.agents.find((agent) => agent.id === part.agent)?.name : undefined
-            if (part && name) return `${name} · ${t(`templates.agent.${part.which}`)}`
-            return path === 'bundle' ? t('templates.check.wholePackage') : undefined
+            const part = checkedPart(path, detail.draft)
+            if (!part) return path === 'bundle' ? t('templates.check.wholePackage') : undefined
+            const agent = part.agentId
+              ? detail.draft.agents.find((candidate) => candidate.id === part.agentId)?.name : undefined
+            const what = 'name' in part && part.name ? part.name : t(`templates.check.parts.${part.kind}`)
+            return [agent, what].filter(Boolean).join(' · ')
           }}
           review={detail.check}
         />
@@ -82,7 +80,9 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
               {missingSkills.map((skill) => (
                 <li className="flex flex-wrap items-center gap-2" key={skill.slug}>
                   <code className="text-xs text-[color:var(--tx2)]">{skill.slug}</code>
-                  <span className="text-[color:var(--tx3)]">{t('templates.check.skillNotPublished')}</span>
+                  <span className="text-[color:var(--tx3)]">
+                    {t(skill.required ? 'templates.check.skillNotPublished' : 'templates.check.skillOptional')}
+                  </span>
                   <Link className="text-[color:var(--lnk)] hover:underline" to={skill.skillId
                     ? `/admin/advanced/skills/${encodeURIComponent(skill.skillId)}` : '/admin/advanced/skills'}>
                     {t('templates.check.openSkill')}
@@ -163,7 +163,8 @@ export const TemplateChangesTab = ({ changes, detail }: {
                   ) : (
                     <>
                       <span className="font-medium text-[color:var(--tx)]">
-                        {change.agentName} · {t(`templates.agent.${change.which}`)}
+                        {[change.agentName, change.name ?? t(`templates.check.parts.${change.which}`)]
+                          .filter(Boolean).join(' · ')}
                       </span>
                       <TextChange after={change.after} before={change.before} />
                     </>

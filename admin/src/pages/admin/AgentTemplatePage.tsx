@@ -1,13 +1,14 @@
 import { ApiClientError } from '@nessie/client-core'
-import { agentPackageLead } from '@nessie/schemas'
+import { AgentPackageImportReportSchema, agentPackageLead } from '@nessie/schemas'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 
 import { useStoreDates } from '../../components/features/agent-store/agent-store-dates'
 import { TemplateChangesTab, TemplateCheckTab } from '../../components/features/agent-templates/TemplateCheckTab'
 import { TemplateProblems, UploadPackageDialog } from '../../components/features/agent-templates/TemplateDialogs'
 import { TemplateListingTab } from '../../components/features/agent-templates/TemplateListingTab'
+import { TemplateNotesTab } from '../../components/features/agent-templates/TemplateNotesTab'
 import { TemplateTeamTab } from '../../components/features/agent-templates/TemplateTeamTab'
 import { TemplatesHelp } from '../../components/features/agent-templates/TemplatesHelp'
 import {
@@ -39,7 +40,17 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useToasts } from '../../providers/ToastProvider'
 
-const TABS = ['team', 'listing', 'check', 'changes'] as const
+const TABS = ['team', 'listing', 'after', 'check', 'changes'] as const
+
+/** What the upload that led here did besides replacing the working copy, said once. */
+const useImportReport = () => {
+  const location = useLocation()
+  const state: unknown = location.state
+  const parsed = AgentPackageImportReportSchema.safeParse(
+    typeof state === 'object' && state !== null ? (state as { importReport?: unknown }).importReport : undefined,
+  )
+  return parsed.success ? parsed.data : null
+}
 
 /**
  * `/admin/advanced/agent-templates/:key` — one template: its team, its store
@@ -61,6 +72,7 @@ export const AgentTemplatePage = () => {
   const [tab, selectTab] = useTabParam('tab', TABS, 'team')
   const [confirm, setConfirm] = useState<'discard' | 'publish' | 'withdraw' | null>(null)
   const [uploading, setUploading] = useState(false)
+  const importReport = useImportReport()
   const check = useCheckAgentTemplate(key)
   const publish = usePublishAgentTemplate(key)
   const withdraw = useWithdrawAgentTemplate(key)
@@ -175,6 +187,26 @@ export const AgentTemplatePage = () => {
           </span>
         </Notice>
       ) : null}
+      {importReport && (importReport.skills.length > 0 || importReport.portraits.length > 0) ? (
+        <Notice data-testid="template-import-report" tone="info">
+          <ul className="grid gap-1">
+            {importReport.skills.map((skill) => (
+              <li key={skill.slug}>
+                {t(`templates.imported.skill.${skill.state}`, { name: skill.name })}{' '}
+                {skill.state === 'added' ? (
+                  <Link className="text-[color:var(--lnk)] hover:underline"
+                    to={`/admin/advanced/skills/${encodeURIComponent(skill.skillId)}`}>
+                    {t('templates.check.openSkill')}
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+            {importReport.portraits.length > 0 ? (
+              <li>{t('templates.imported.pictures', { count: importReport.portraits.length })}</li>
+            ) : null}
+          </ul>
+        </Notice>
+      ) : null}
       {mutationError ? (
         <TemplateProblems error={mutationError}
           message={formErrorMessage(mutationError, t('templates.actionFailed'))} />
@@ -185,6 +217,7 @@ export const AgentTemplatePage = () => {
         items={[
           { label: t('templates.tabs.team'), value: 'team' },
           { label: t('templates.tabs.listing'), value: 'listing' },
+          { label: t('templates.tabs.after'), value: 'after' },
           { label: t('templates.tabs.check'), value: 'check' },
           // A count of changes means something only against what teams already get.
           { ...(detail.livePackage && detail.hasUnpublishedChanges && changes.length > 0
@@ -196,6 +229,8 @@ export const AgentTemplatePage = () => {
       />
       {tab === 'team' ? <TemplateTeamTab pkg={detail.draft} /> : null}
       {tab === 'listing' ? <TemplateListingTab detail={detail} /> : null}
+      {/* Keyed by the revision, so a saved or uploaded working copy is what the form holds. */}
+      {tab === 'after' ? <TemplateNotesTab detail={detail} key={detail.revision} /> : null}
       {tab === 'check' ? (
         <TemplateCheckTab checking={check.isPending} detail={detail} onCheck={() => check.mutate(detail.revision)} />
       ) : null}
