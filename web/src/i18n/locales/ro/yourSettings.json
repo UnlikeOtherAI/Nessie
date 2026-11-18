@@ -1,0 +1,115 @@
+{
+  "intro": "Setările dvs. cuprind ce este doar al dvs.: cum apăreți, ce vede echipa din calendarul dvs., conturile conectate și cheile salvate. Nimeni altcineva nu le poate schimba în locul dvs.",
+  "sections": {
+    "where": {
+      "title": "Unde le găsiți",
+      "text": [
+        "Deschideți meniul contului → <strong>Setările dvs.</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — cum apăreți.",
+        "<strong>Conturi conectate</strong> → <strong>E-mail</strong> — conturile dvs. de e-mail și calendar și ce vede echipa din calendarul dvs.",
+        "<strong>Notificări</strong> — ce ajunge la clopoțelul și la dispozitivele dvs.",
+        "<strong>Securitate</strong> → <strong>Chei de acces</strong> — chei și date de conectare salvate pentru integrări."
+      ]
+    },
+    "appear": {
+      "title": "Cum apăreți",
+      "text": [
+        "La <strong>Profil</strong> → <strong>Cum apăreți</strong>, alegeți două lucruri pentru această organizație:"
+      ],
+      "items": [
+        "<strong>Culoarea dvs.</strong> — vă reprezintă oriunde echipa este afișată unul lângă altul, de exemplu în calendarul echipei. Se salvează când apăsați.",
+        "<strong>Cum vă spun agenții</strong> — un nume sau o formulă de adresare, de exemplu Tom sau doamna Carter, pe un rând de cel mult 60 de caractere. Apăsați <strong>Salvează</strong>. Toți agenții care lucrează pentru dvs. îl folosesc."
+      ]
+    },
+    "calendar": {
+      "title": "Ce vede echipa din calendarul dvs.",
+      "text": [
+        "La <strong>Conturi conectate</strong> → <strong>E-mail</strong>, <strong>Ce vede echipa din calendarul dvs.</strong> stabilește cât din calendarul conectat pot vedea colegii. Se salvează când apăsați și se aplică tuturor echipelor organizației."
+      ],
+      "items": [
+        "<strong>Tot</strong> — titlul, ora și locul fiecărui eveniment. Evenimentele marcate ca private apar doar ca ocupat.",
+        "<strong>Doar ocupat</strong> — când sunteți ocupat, fără nimic despre ce este. Toată lumea pornește de aici.",
+        "<strong>Nimic</strong> — nimic din calendarul dvs."
+      ],
+      "after": [
+        "Calendarul propriu îl vedeți mereu complet. Nimeni altcineva nu poate extinde asta în locul dvs., nici un proprietar sau administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Conectați un calendar Microsoft",
+      "text": [
+        "Calendarul poate fi Google sau Microsoft. Un calendar Google se conectează la <strong>Calendar și Meet</strong>. Pentru Microsoft:"
+      ],
+      "steps": [
+        "La <strong>E-mail</strong>, apăsați <strong>Conectați căsuța poștală</strong>, alegeți <strong>Microsoft</strong> și autentificați-vă. Contul se conectează pentru e-mail.",
+        "La <strong>Ce vede echipa din calendarul dvs.</strong>, apăsați <strong>Permiteți calendarul</strong> lângă cont și acceptați la Microsoft.",
+        "Ca agenții să poată și modifica intrări, apăsați <strong>Permiteți modificările</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Ce citește un agent cu acces la calendar",
+      "text": [
+        "Un agent care poate citi calendare citește calendarul dvs. și săptămâna echipei. Nu vede niciodată mai mult decât ar vedea persoana pentru care lucrează."
+      ],
+      "items": [
+        "Vede calendarele colegilor doar așa cum a ales fiecare la <strong>Ce vede echipa din calendarul dvs.</strong>.",
+        "Când răspunde într-o conversație comună, ce a citit dintr-un calendar ajunge doar la persoanele care l-ar putea vedea ele însele.",
+        "Modifică intrări doar în calendarul persoanei care cere și doar dacă poate modifica intrări din calendar.",
+        "Asistentul personal poate citi calendare. Pentru orice alt agent, îl activează un proprietar sau administrator al organizației."
+      ]
+    },
+    "health": {
+      "title": "Când un cont conectat nu mai funcționează",
+      "text": [
+        "Când contul dvs. Google sau Microsoft, ori o căsuță poștală conectată cu parola, nu mai funcționează, primiți o intrare în clopoțel. Nimeni altcineva nu este anunțat. Intrarea spune ce trebuie făcut:"
+      ],
+      "items": [
+        "<strong>Conectați-vă din nou</strong> — furnizorul a refuzat autentificarea salvată sau căsuța poștală a refuzat parola. Conectați din nou contul; pentru o căsuță poștală, cu parola actuală.",
+        "<strong>Permiteți din nou calendarul</strong> — contul se conectează încă, dar furnizorul nu mai lasă Nessie să îi citească calendarul. Apăsați <strong>Permiteți calendarul</strong> alături."
+      ],
+      "after": [
+        "Intrarea deschide <strong>Conturi conectate</strong> → <strong>E-mail</strong>, unde rezolvați problema. Dispare când contul funcționează din nou. Un furnizor lent sau indisponibil pentru scurt timp nu este o defecțiune și nu trimite nimic."
+      ]
+    },
+    "keys": {
+      "title": "Chei de acces",
+      "text": [
+        "<strong>Securitate</strong> → <strong>Chei de acces</strong> afișează cheile și datele de conectare salvate pentru integrări: ale dvs. și cele ale organizației, ale echipei în care lucrați și ale proiectelor ei. Valorile rămân în seif."
+      ]
+    },
+    "showKey": {
+      "title": "Afișați sau copiați o cheie",
+      "text": [
+        "Puteți afișa sau copia valoarea unei chei pe care o puteți modifica: cheile dvs., toate cheile de pe pagină dacă sunteți proprietar sau administrator al organizației și cheile unui proiect dacă proiectul este protejat (doar membrii lui îl pot deschide) și sunteți unul dintre membri."
+      ],
+      "steps": [
+        "Apăsați <strong>Afișează</strong> sau <strong>Copiază</strong> pe rândul cheii.",
+        "Când se deschide <strong>Conectați-vă din nou</strong>, dovediți că sunteți dvs. Cu un cont Nessie, introduceți codul pe care Nessie vi-l trimite prin e-mail și, dacă folosiți una, codul din aplicația de autentificare. Pe un Nessie pe care organizația dvs. îl găzduiește fără serviciu de autentificare, introduceți parola.",
+        "Valoarea apare. Se ascunde din nou după 30 de secunde sau imediat ce părăsiți fereastra."
+      ],
+      "after": [
+        "După ce vă conectați din nou, puteți afișa valori în acel browser timp de cinci minute fără să fiți întrebat iar. Copiază nu golește clipboardul ulterior. Puteți afișa 30 de valori în zece minute. Fiecare Afișează și Copiază este înregistrat în jurnalul de audit. Un membru supravegheat nu poate vedea valori."
+      ]
+    },
+    "editKey": {
+      "title": "Editați o cheie",
+      "steps": [
+        "Apăsați <strong>Editează</strong> pe o cheie pe care o puteți modifica.",
+        "Schimbați-i numele, <strong>Descrierea</strong>, <strong>Numele de utilizator</strong>, <strong>Adresa web</strong> sau <strong>Nota</strong>. Pentru a înlocui valoarea, scrieți-o la <strong>Valoare nouă</strong>; lăsată goală, valoarea rămâne cum este.",
+        "Apăsați <strong>Salvează modificările</strong>."
+      ],
+      "after": [
+        "Integrările caută o cheie după nume. Redenumirea unei chei schimbă acest nume, așa că actualizați tot ce folosește numele vechi."
+      ]
+    },
+    "good": {
+      "title": "Bine de știut",
+      "items": [
+        "Culoarea dvs., cum vă spun agenții și ce vede echipa din calendarul dvs. se aplică într-o organizație. Într-o altă organizație alegeți din nou.",
+        "Un cont Google sau Microsoft aparține echipei în care l-ați conectat."
+      ]
+    }
+  }
+}

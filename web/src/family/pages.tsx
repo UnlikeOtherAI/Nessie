@@ -8,8 +8,9 @@ import { useCopy, type CopyGetter, type Namespace } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { FamilyShell } from './chrome'
 import { FinalCall, HowItWorks, Parents, Price, Questions } from './closing'
-import { startPath } from './content'
+import { helpPath, startPath } from './content'
 import { Features, Helpers } from './features'
+import { FamilyHelp } from './help'
 import { FamilyHero } from './hero'
 import { FamilyStart } from './start'
 
@@ -69,5 +70,11 @@ export const familyPages: FamilyPage[] = [
     head: (get) => get('familyStart').meta,
     namespaces: ['family', 'familyStart'],
     path: startPath,
+  },
+  {
+    Component: FamilyHelp,
+    head: (get) => get('familyHelp').meta,
+    namespaces: ['family', 'familyHelp'],
+    path: helpPath,
   },
 ]

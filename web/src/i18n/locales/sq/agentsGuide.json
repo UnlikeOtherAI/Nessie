@@ -77,11 +77,21 @@
     "notes": [
       "Deri sa Nessie të publikojë metodën e shitjeve me të cilën punon Drejtori i shitjeve, karta e tij thotë <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Deri atëherë nuk mund të punësohet.",
       "Një ekip ka një Drejtor shitjesh. Kur të punësohet, karta thotë <strong>In this team</strong> dhe e hap. Nëse një agjent tjetër i ekipit e ka tashmë emrin e tij, riemërtoni atë agjent dhe punësoni përsëri.",
-      "Punësimi nuk ndez asnjë mjet të mbrojtur. Kërkimin, regjistrimet e klientëve, një shfletues dhe pjesën tjetër i japin ata që i japin gjithmonë.",
+      "Punësimi nuk jep asgjë përtej asaj që liston karta. Kërkimin, të dhënat e klientëve dhe pjesën tjetër të <strong>Për të filluar</strong> i japin personat që i japin gjithmonë.",
       "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri.",
       "Një agjent që ofron Nessie mund të vijë me nën-agjentë të vetët. Karta e tij tregon sa janë, dhe punësimi i tij i krijon të gjithë, të lidhur tashmë me të. I gjeni te skeda <strong>Nën-agjentët</strong> e agjentit.",
       "Një agjent mund të vijë me shënime për fillimin. Kur i ka, biseda juaj me të hapet sapo ta punësoni dhe ai kalon me ju nëpër to: çfarë të lidhni dhe cilët orare të vendosni. Ai vendos një orar vetëm pasi të pajtoheni. Të dyja shënimet mbeten në dokumentet e tij si <strong>INSTALL.md</strong> dhe <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Çfarë kërkon një agjent i punësuar",
+      "intro": "Disa agjentë që ofron Nessie kanë nevojë për më shumë se mjetet e veta: të mbajnë bileta në tabelat e projektit të tyre, të lexojnë kalendarë ashtu si i ndan secili, të ndryshojnë hyrje kalendari për atë që kërkon, të përdorin një shfletues ose të lexojnë emailin e atij që kërkon. Karta e tyre e liston këtë te <strong>Duke e punësuar, i lejoni gjithashtu:</strong> para se të shtypni <strong>Punëso</strong>.",
+      "items": [
+        "<strong>Punëso</strong> jep gjithçka në listë që mund të jepni ju. Biletat në tabelat e projektit mund t’i japë kushdo që mund ta ndryshojë agjentin; për pjesën tjetër duhet një pronar ose administrator i organizatës.",
+        "Ajo që nuk mund ta jepni shënohet <strong>(e jep një pronar ose administrator i ekipit)</strong>. Agjenti hyn pa të, dhe një pronar ose administrator mund ta aktivizojë më vonë te <strong>Për të filluar</strong>, në skedën <strong>Rreth</strong> të agjentit.",
+        "Secila ka çelësin e vet te <strong>Për të filluar</strong> për atë që mund ta japë apo ta heqë."
+      ],
+      "note": "Drejtori i shitjeve nuk kërkon asgjë nga këto."
+    }
   },
   "page": {
     "portrait": "Zgjidhni lapsin te portreti i një agjenti për të ngarkuar një figurë ose për të vizatuar një të re në stilin e portreteve të ekipit tuaj, ose në një stil tjetër vetëm për atë portret. Shikojeni para se ta ruani. Vizatimi i ri i faturohet ekipit.",

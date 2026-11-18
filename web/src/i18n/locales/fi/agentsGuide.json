@@ -77,11 +77,21 @@
     "notes": [
       "Kunnes Nessie on julkaissut myyntimenetelmän, jonka mukaan Myyntijohtaja työskentelee, sen kortissa lukee <strong>Myyntijohtaja ei ole vielä saatavilla. Nessien täytyy ensin julkaista myyntimenetelmänsä.</strong> Sitä ei voi palkata ennen sitä.",
       "Tiimillä on yksi Myyntijohtaja. Kun se on palkattu, kortissa lukee <strong>Tässä tiimissä</strong> ja kortti avaa sen. Jos toisella tiimin agentilla on jo sen nimi, nimeä se agentti uudelleen ja palkkaa uudelleen.",
-      "Palkkaaminen ei kytke päälle mitään suojattua työkalua. Tutkimuksen, asiakastietueet, selaimen ja muun myöntävät ne ihmiset, jotka aina myöntävät ne.",
+      "Palkkaaminen ei anna mitään muuta kuin sen, mitä kortti luettelee. Tutkimuksen, asiakastiedot ja muun kohdasta <strong>Aloittaminen</strong> antavat ne henkilöt, jotka ne aina antavat.",
       "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu.",
       "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä.",
       "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Mitä palkattu agentti pyytää",
+      "intro": "Jotkin Nessien tarjoamat agentit tarvitsevat enemmän kuin omat työkalunsa: tikettien hoitamista projektinsa tauluilla, kalentereiden lukemista sen mukaan, miten kukin ne jakaa, kalenterimerkintöjen muuttamista pyytäjälle, selaimen käyttöä tai pyytäjän sähköpostin lukemista. Niiden kortti luettelee nämä kohdassa <strong>Palkkaamalla annat sen myös:</strong> ennen kuin napautat <strong>Palkkaa</strong>.",
+      "items": [
+        "<strong>Palkkaa</strong> antaa kaiken luettelosta, minkä sinä saat antaa. Tiketit projektin tauluilla voi antaa kuka tahansa, joka saa muuttaa agenttia; muuhun tarvitaan organisaation omistaja tai ylläpitäjä.",
+        "Se, mitä et saa antaa, on merkitty <strong>(tämän antaa tiimin omistaja tai ylläpitäjä)</strong>. Agentti liittyy ilman sitä, ja omistaja tai ylläpitäjä voi ottaa sen käyttöön myöhemmin kohdassa <strong>Aloittaminen</strong> agentin <strong>Tietoja</strong>-välilehdellä.",
+        "Jokaisella niistä on oma kytkimensä kohdassa <strong>Aloittaminen</strong> sille, joka saa antaa tai ottaa sen pois."
+      ],
+      "note": "Myyntijohtaja ei pyydä mitään näistä."
+    }
   },
   "page": {
     "portrait": "Valitse agentin muotokuvan kynä, jos haluat ladata kuvan tai piirtää uuden tiimisi muotokuvatyylissä tai toisessa tyylissä vain tälle yhdelle muotokuvalle. Esikatsele se ennen tallentamista. Uusi piirros laskutetaan tiimille.",

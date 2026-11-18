@@ -1,0 +1,115 @@
+{
+  "intro": "Vos paramètres regroupent ce qui n’appartient qu’à vous : votre apparence, ce que votre équipe voit de votre agenda, les comptes que vous avez connectés et les clés que vous avez enregistrées. Personne d’autre ne peut les modifier à votre place.",
+  "sections": {
+    "where": {
+      "title": "Où le trouver",
+      "text": [
+        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — votre apparence.",
+        "<strong>Comptes connectés</strong> → <strong>E-mail</strong> — vos comptes de messagerie et d’agenda, et ce que votre équipe voit de votre agenda.",
+        "<strong>Notifications</strong> — ce qui arrive dans votre cloche et sur vos appareils.",
+        "<strong>Sécurité</strong> → <strong>Clés d’accès</strong> — les clés et identifiants enregistrés pour les intégrations."
+      ]
+    },
+    "appear": {
+      "title": "Votre apparence",
+      "text": [
+        "Sous <strong>Profil</strong> → <strong>Votre apparence</strong>, choisissez deux choses pour cette organisation :"
+      ],
+      "items": [
+        "<strong>Votre couleur</strong> — vous représente partout où votre équipe est affichée côte à côte, comme dans l’agenda de l’équipe. Elle est enregistrée dès que vous cliquez.",
+        "<strong>Comment les agents vous appellent</strong> — un prénom ou une formule, comme Tom ou Madame Carter, sur une ligne de 60 caractères au plus. Cliquez sur <strong>Enregistrer</strong>. Tous les agents qui travaillent pour vous l’utilisent."
+      ]
+    },
+    "calendar": {
+      "title": "Ce que votre équipe voit de votre agenda",
+      "text": [
+        "Dans <strong>Comptes connectés</strong> → <strong>E-mail</strong>, <strong>Ce que votre équipe voit de votre agenda</strong> définit ce que vos collègues peuvent voir de votre agenda connecté. Le choix est enregistré dès que vous cliquez et vaut pour toutes les équipes de l’organisation."
+      ],
+      "items": [
+        "<strong>Tout</strong> — le titre, l’heure et le lieu de chaque événement. Les événements marqués comme privés apparaissent seulement comme occupés.",
+        "<strong>Occupé seulement</strong> — quand vous êtes occupé, sans rien dire de quoi il s’agit. C’est le réglage de départ pour tout le monde.",
+        "<strong>Rien</strong> — rien de votre agenda."
+      ],
+      "after": [
+        "Vous voyez toujours votre propre agenda en entier. Personne d’autre ne peut élargir ce choix à votre place, pas même un propriétaire ou un administrateur."
+      ]
+    },
+    "microsoft": {
+      "title": "Connecter un agenda Microsoft",
+      "text": [
+        "Votre agenda peut être Google ou Microsoft. Un agenda Google se connecte dans <strong>Agenda et Meet</strong>. Pour Microsoft :"
+      ],
+      "steps": [
+        "Dans <strong>E-mail</strong>, cliquez sur <strong>Connecter la boîte aux lettres</strong>, choisissez <strong>Microsoft</strong> et connectez-vous. Le compte est connecté pour l’e-mail.",
+        "Sous <strong>Ce que votre équipe voit de votre agenda</strong>, cliquez sur <strong>Autoriser l'agenda</strong> à côté du compte et acceptez chez Microsoft.",
+        "Pour que les agents puissent aussi modifier des entrées, cliquez sur <strong>Autoriser les modifications</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Ce que lit un agent ayant accès aux agendas",
+      "text": [
+        "Un agent autorisé à lire les agendas lit votre propre agenda et la semaine de l’équipe. Il ne voit jamais plus que ce que verrait la personne pour qui il travaille."
+      ],
+      "items": [
+        "Il voit les agendas de vos collègues uniquement comme chacun l’a choisi sous <strong>Ce que votre équipe voit de votre agenda</strong>.",
+        "Quand il répond dans une conversation partagée, ce qu’il a lu dans un agenda n’atteint que les personnes qui pourraient le voir elles-mêmes.",
+        "Il ne modifie des entrées que dans l’agenda de la personne qui le demande, et seulement s’il est autorisé à modifier les entrées d’agenda.",
+        "Votre assistant personnel peut lire les agendas. Pour tout autre agent, c’est un propriétaire ou un administrateur de l’organisation qui l’active."
+      ]
+    },
+    "health": {
+      "title": "Quand un compte connecté cesse de fonctionner",
+      "text": [
+        "Quand votre compte Google ou Microsoft, ou une boîte aux lettres connectée avec son mot de passe, cesse de fonctionner, vous recevez une entrée dans votre cloche. Personne d’autre n’est prévenu. L’entrée dit quoi faire :"
+      ],
+      "items": [
+        "<strong>Reconnectez-vous</strong> — le fournisseur a refusé la connexion enregistrée, ou la boîte aux lettres a refusé son mot de passe. Connectez de nouveau le compte ; pour une boîte aux lettres, avec son mot de passe actuel.",
+        "<strong>Autorisez de nouveau l’agenda</strong> — le compte se connecte toujours, mais le fournisseur ne laisse plus Nessie lire son agenda. Cliquez sur <strong>Autoriser l'agenda</strong> à côté."
+      ],
+      "after": [
+        "L’entrée ouvre <strong>Comptes connectés</strong> → <strong>E-mail</strong>, où vous réglez le problème. Elle disparaît dès que le compte fonctionne de nouveau. Un fournisseur lent ou brièvement indisponible n’est pas une panne et n’envoie rien."
+      ]
+    },
+    "keys": {
+      "title": "Clés d’accès",
+      "text": [
+        "<strong>Sécurité</strong> → <strong>Clés d’accès</strong> liste les clés et identifiants enregistrés pour les intégrations : les vôtres, et ceux de l’organisation, de l’équipe dans laquelle vous travaillez et de ses projets. Leurs valeurs restent dans le coffre."
+      ]
+    },
+    "showKey": {
+      "title": "Afficher ou copier une clé",
+      "text": [
+        "Vous pouvez afficher ou copier la valeur d’une clé que vous pouvez modifier : vos propres clés, toutes les clés de la page si vous êtes propriétaire ou administrateur de l’organisation, et les clés d’un projet si le projet est protégé (seuls ses membres peuvent l’ouvrir) et que vous en êtes membre."
+      ],
+      "steps": [
+        "Cliquez sur <strong>Afficher</strong> ou <strong>Copier</strong> sur la ligne de la clé.",
+        "Quand <strong>Reconnectez-vous</strong> s’ouvre, prouvez que c’est bien vous. Avec un compte Nessie, saisissez le code que Nessie vous envoie par e-mail et, si vous en utilisez une, le code de votre application d’authentification. Sur un Nessie que votre organisation héberge sans service de connexion, saisissez votre mot de passe.",
+        "La valeur s’affiche. Elle se masque de nouveau après 30 secondes, ou dès que vous quittez la fenêtre."
+      ],
+      "after": [
+        "Après vous être reconnecté, vous pouvez afficher des valeurs dans ce navigateur pendant cinq minutes sans qu’on vous le redemande. Copier ne vide pas votre presse-papiers ensuite. Vous pouvez afficher 30 valeurs en dix minutes. Chaque Afficher et Copier est consigné dans le journal d’audit. Un membre supervisé ne peut pas voir les valeurs."
+      ]
+    },
+    "editKey": {
+      "title": "Modifier une clé",
+      "steps": [
+        "Cliquez sur <strong>Modifier</strong> sur une clé que vous pouvez modifier.",
+        "Modifiez son nom, la <strong>Description</strong>, le <strong>Nom d'utilisateur</strong>, l’<strong>Adresse web</strong> ou la <strong>Note</strong>. Pour remplacer la valeur, saisissez-la dans <strong>Nouvelle valeur</strong> ; si vous laissez ce champ vide, la valeur reste inchangée.",
+        "Cliquez sur <strong>Enregistrer les modifications</strong>."
+      ],
+      "after": [
+        "Les intégrations retrouvent une clé par son nom. Renommer une clé change ce nom : mettez donc à jour tout ce qui utilise l’ancien."
+      ]
+    },
+    "good": {
+      "title": "Bon à savoir",
+      "items": [
+        "Votre couleur, la façon dont les agents vous appellent et ce que votre équipe voit de votre agenda valent dans une organisation. Dans une autre organisation, vous choisissez de nouveau.",
+        "Un compte Google ou Microsoft appartient à l’équipe dans laquelle vous l’avez connecté."
+      ]
+    }
+  }
+}

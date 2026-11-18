@@ -235,6 +235,8 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
 
       const listed = await listNessieRecruits(prisma, asOwner)
       assert.deepEqual(listed.recruits, [{
+        // The Sales Director's job needs nothing beyond its setup rows.
+        access: [],
         // One agent, as it ships: the shelf shows the app's own translated words.
         agentCount: 1, listing: null,
         available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY, minimumAge: null, offeredTo: 'adults',

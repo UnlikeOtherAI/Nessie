@@ -79,6 +79,10 @@ export const makePrisma = (): PrismaClient =>
     user: {
       findMany: async () => [],
     },
+    // No invitation here was sent as supervised: the team holds no markers.
+    scopedSetting: {
+      findFirst: async () => null,
+    },
     team: {
       findFirst: async ({
         where,

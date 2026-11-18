@@ -66,6 +66,7 @@ type ResponseDeps = Pick<
   authSecret?: string;
   config?: RouteDeps['config'];
   subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
+  secretVault?: RouteDeps['secretVault'];
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
   dashboardCredentials: CredentialStore;
 };
@@ -166,6 +167,7 @@ const prepareResponse = async (
       deps.prisma,
       {
         sourceActor: input.sourceActor,
+        ...(deps.secretVault ? { secretVault: deps.secretVault } : {}),
         browserCloud: {
           ...(deps.browserCloudClientFactory
             ? { clientFactory: deps.browserCloudClientFactory }

@@ -39,7 +39,9 @@ export const useCalendarVisibility = () => {
   const value: CalendarVisibility = setting
     ? parseCalendarVisibility(setting.value, setting.value !== null)
     : DEFAULT_CALENDAR_VISIBILITY
-  return { isLoading: settings.isLoading, isError: settings.isError, value }
+  // Whether the person has pressed a choice, rather than reading the default.
+  const chosen = Boolean(setting && setting.value !== null)
+  return { isLoading: settings.isLoading, isError: settings.isError, value, chosen }
 }
 
 export const useSetCalendarVisibility = () => {

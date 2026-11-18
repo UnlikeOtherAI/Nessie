@@ -236,6 +236,11 @@
       "navLabel": "Personen",
       "title": "Personen in Ihrem Team",
       "summary": "Sehen Sie, wer in Ihrem Team ist, laden Sie neue Personen ein und verwalten Sie alle Personen in der Organisation."
+    },
+    "yourSettings": {
+      "navLabel": "Ihre Einstellungen",
+      "title": "Ihre Einstellungen",
+      "summary": "Wählen Sie, wie Sie erscheinen und was Ihr Team von Ihrem Kalender sieht, und kümmern Sie sich um Ihre verbundenen Konten und Zugriffsschlüssel."
     }
   }
 }

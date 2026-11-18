@@ -56,6 +56,7 @@ import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
 import { SpreadsheetsPage } from './spreadsheets'
 import { TermsPage } from './terms'
+import { YourSettingsPage } from './your-settings'
 
 /**
  * Which header menu a page hangs under. `none` keeps a page out of the top
@@ -383,6 +384,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['peopleGuide'],
     path: '/docs/people',
+  },
+  {
+    Component: YourSettingsPage,
+    copy: pageMetaCopy('yourSettings'),
+    docsCategory: 'connect',
+    group: 'resources',
+    namespaces: ['yourSettings'],
+    path: '/docs/your-settings',
   },
   {
     Component: BillingGuidePage,

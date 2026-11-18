@@ -5,7 +5,7 @@ import {
   TaskLabelRecordSchema,
   UpdateTaskLabelBodySchema,
 } from '@nessie/schemas'
-import { projectOwningTeamId, publishProjectBoardUpdated } from '@nessie/team-admin'
+import { repaintProjectBoards } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -46,13 +46,8 @@ export const registerTaskLabelRoutes = (app: FastifyInstance, deps: RouteDeps): 
     })
   }
 
-  const repaint = async (project: { id: string; organizationId: string }) => {
-    const teamId = await projectOwningTeamId(prisma, project.id)
-    if (!teamId) return
-    await publishProjectBoardUpdated(realtimeHub, {
-      organizationId: project.organizationId, projectId: project.id, teamId,
-    })
-  }
+  const repaint = (project: { id: string; organizationId: string }) =>
+    repaintProjectBoards(prisma, realtimeHub, project)
 
   app.get('/api/projects/:projectId/labels', async (request, reply) => {
     const loaded = await loadProject(request, reply, { modify: false })

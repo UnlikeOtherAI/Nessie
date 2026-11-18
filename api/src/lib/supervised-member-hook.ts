@@ -8,7 +8,8 @@ import { sendApiError } from './api.js'
 /**
  * What a supervised member may not do (docs/standards/member-supervision.md):
  * hire, remove or edit agents; connect an app or an account; invite or remove
- * people; answer an approval card; change supervision. Each is refused on the
+ * people; answer an approval card; see a saved secret's value; change
+ * supervision or anybody's agent rules. Each is refused on the
  * server as a structural fact — which route is called, by whom, in which team
  * — never by reading what anybody wrote.
  *
@@ -67,8 +68,23 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
   approvals: [
     'POST /api/approvals/:approvalId/resolve',
   ],
+  // Seeing a saved secret's value, and proving presence to do it
+  // (docs/secret-management-spec.md → "Showing a secret").
+  secrets: [
+    'POST /api/secrets/reveal-verification/challenge',
+    'POST /api/secrets/reveal-verification',
+    'POST /api/secrets/:reference/reveal',
+  ],
   supervision: [
     'PUT /api/people/:userId/supervision',
+    'POST /api/people/:userId/guidance',
+    'PATCH /api/people/:userId/guidance/:lineId',
+    'DELETE /api/people/:userId/guidance/:lineId',
+    'POST /api/supervision/guidance',
+    'PATCH /api/supervision/guidance/:lineId',
+    'DELETE /api/supervision/guidance/:lineId',
+    'PUT /api/people/:userId/agent-hours',
+    'PUT /api/people/:userId/allowed-agents',
   ],
 } as const satisfies Record<string, readonly string[]>
 
@@ -117,5 +133,8 @@ export const registerSupervisedMemberHook = (app: FastifyInstance, prisma: Prism
     if (!listed && !await pressesAnAction(prisma, request)) return
     sendApiError(reply, 403, 'SUPERVISED_MEMBER',
       "This is for the team's admins. Ask one of them to do it.")
+    // An async hook halts the route only by returning the reply it sent:
+    // without it the handler ran too and answered a second time.
+    return reply
   })
 }

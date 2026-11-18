@@ -1,0 +1,115 @@
+{
+  "intro": "Cilësimet tuaja mbajnë atë që është vetëm e juaja: si dukeni, çfarë sheh ekipi juaj nga kalendari juaj, llogaritë që lidhët dhe çelësat që ruajtët. Askush tjetër nuk mund t’i ndryshojë në vendin tuaj.",
+  "sections": {
+    "where": {
+      "title": "Ku t’i gjeni",
+      "text": [
+        "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong>."
+      ],
+      "items": [
+        "<strong>Profili</strong> — si dukeni.",
+        "<strong>Llogaritë e lidhura</strong> → <strong>Email</strong> — llogaritë tuaja të postës dhe kalendarit, dhe çfarë sheh ekipi juaj nga kalendari juaj.",
+        "<strong>Njoftimet</strong> — çfarë arrin në zilen dhe pajisjet tuaja.",
+        "<strong>Siguria</strong> → <strong>Çelësat e aksesit</strong> — çelësa dhe të dhëna hyrjeje të ruajtura për integrimet."
+      ]
+    },
+    "appear": {
+      "title": "Si dukeni",
+      "text": [
+        "Te <strong>Profili</strong> → <strong>Si dukeni</strong>, zgjidhni dy gjëra për këtë organizatë:"
+      ],
+      "items": [
+        "<strong>Ngjyra juaj</strong> — ju përfaqëson kudo ku ekipi shfaqet krah për krah, për shembull në kalendarin e ekipit. Ruhet kur e shtypni.",
+        "<strong>Si ju thërrasin agjentët</strong> — një emër apo një formë drejtimi, për shembull Tom ose zonja Carter, në një rresht deri në 60 karaktere. Shtypni <strong>Ruaj</strong>. E përdor çdo agjent që punon për ju."
+      ]
+    },
+    "calendar": {
+      "title": "Çfarë sheh ekipi juaj nga kalendari juaj",
+      "text": [
+        "Te <strong>Llogaritë e lidhura</strong> → <strong>Email</strong>, <strong>Çfarë sheh ekipi juaj nga kalendari juaj</strong> përcakton sa nga kalendari juaj i lidhur shohin kolegët. Ruhet kur e shtypni dhe vlen për të gjitha ekipet e organizatës."
+      ],
+      "items": [
+        "<strong>Gjithçka</strong> — titulli, ora dhe vendi i çdo ngjarjeje. Ngjarjet që i shënuat private shfaqen vetëm si të zëna.",
+        "<strong>Vetëm i zënë</strong> — kur jeni i zënë, pa asgjë për çfarë është. Të gjithë nisin nga këtu.",
+        "<strong>Asgjë</strong> — asgjë nga kalendari juaj."
+      ],
+      "after": [
+        "Kalendarin tuaj e shihni gjithmonë të plotë. Askush tjetër nuk mund ta zgjerojë këtë për ju, as një pronar ose administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Lidhni një kalendar Microsoft",
+      "text": [
+        "Kalendari juaj mund të jetë Google ose Microsoft. Një kalendar Google lidhet te <strong>Kalendari dhe Meet</strong>. Për Microsoft:"
+      ],
+      "steps": [
+        "Te <strong>Email</strong>, shtypni <strong>Lidh kutinë postare</strong>, zgjidhni <strong>Microsoft</strong> dhe hyni. Llogaria lidhet për email.",
+        "Te <strong>Çfarë sheh ekipi juaj nga kalendari juaj</strong>, shtypni <strong>Lejo kalendarin</strong> pranë llogarisë dhe pranoni te Microsoft.",
+        "Që agjentët të mund edhe të ndryshojnë hyrjet, shtypni <strong>Lejo ndryshimet</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Çfarë lexon një agjent me akses në kalendar",
+      "text": [
+        "Një agjent që mund të lexojë kalendarë lexon kalendarin tuaj dhe javën e ekipit. Nuk sheh kurrë më shumë se sa do të shihte personi për të cilin punon."
+      ],
+      "items": [
+        "Kalendarët e kolegëve i sheh vetëm ashtu si zgjodhi secili te <strong>Çfarë sheh ekipi juaj nga kalendari juaj</strong>.",
+        "Kur përgjigjet në një bisedë të përbashkët, ajo që lexoi nga një kalendar arrin vetëm te personat që do ta shihnin vetë.",
+        "Ndryshon hyrje vetëm në kalendarin e personit që kërkon, dhe vetëm nëse mund të ndryshojë hyrje kalendari.",
+        "Asistenti juaj personal mund të lexojë kalendarë. Për çdo agjent tjetër, e aktivizon një pronar ose administrator i organizatës."
+      ]
+    },
+    "health": {
+      "title": "Kur një llogari e lidhur ndalon së punuari",
+      "text": [
+        "Kur llogaria juaj Google ose Microsoft, ose një kuti postare e lidhur me fjalëkalim, ndalon së punuari, merrni një hyrje në zile. Askush tjetër nuk e mëson. Hyrja thotë çfarë të bëni:"
+      ],
+      "items": [
+        "<strong>Hyni sërish</strong> — ofruesi refuzoi hyrjen e ruajtur ose kutia postare refuzoi fjalëkalimin. Lidheni sërish llogarinë; për kutinë postare me fjalëkalimin e saj aktual.",
+        "<strong>Lejoni sërish kalendarin</strong> — llogaria ende hyn, por ofruesi nuk e lejon më Nessie të lexojë kalendarin e saj. Shtypni pranë saj <strong>Lejo kalendarin</strong>."
+      ],
+      "after": [
+        "Hyrja hap <strong>Llogaritë e lidhura</strong> → <strong>Email</strong>, ku e rregulloni. Zhduket kur llogaria punon sërish. Një ofrues i ngadaltë ose përkohësisht i padisponueshëm nuk është defekt dhe nuk dërgon asgjë."
+      ]
+    },
+    "keys": {
+      "title": "Çelësat e aksesit",
+      "text": [
+        "<strong>Siguria</strong> → <strong>Çelësat e aksesit</strong> liston çelësat dhe të dhënat e hyrjes të ruajtura për integrimet: tuajat dhe ato të organizatës, të ekipit ku punoni dhe të projekteve të tij. Vlerat e tyre mbeten në kasafortë."
+      ]
+    },
+    "showKey": {
+      "title": "Shfaqni ose kopjoni një çelës",
+      "text": [
+        "Mund të shfaqni ose kopjoni vlerën e një çelësi që mund ta ndryshoni: çelësat tuaj, të gjithë çelësat e faqes nëse jeni pronar ose administrator i organizatës, dhe çelësat e një projekti nëse projekti është i mbrojtur (e hapin vetëm anëtarët e tij) dhe ju jeni një prej tyre."
+      ],
+      "steps": [
+        "Shtypni <strong>Shfaq</strong> ose <strong>Kopjo</strong> në rreshtin e çelësit.",
+        "Kur hapet <strong>Hyni sërish</strong>, provoni se jeni ju. Me një llogari Nessie, shkruani kodin që Nessie ju dërgon me email dhe, nëse e përdorni, kodin e aplikacionit të vërtetimit. Në një Nessie që organizata juaj e strehon pa shërbim hyrjeje, shkruani fjalëkalimin tuaj.",
+        "Vlera shfaqet. Fshihet sërish pas 30 sekondash ose sapo largoheni nga dritarja."
+      ],
+      "after": [
+        "Pasi hyni sërish, mund të shfaqni vlera në atë shfletues për pesë minuta pa ju pyetur përsëri. Kopjo nuk e pastron më pas kujtesën e fragmenteve. Mund të shfaqni 30 vlera në dhjetë minuta. Çdo Shfaq dhe Kopjo regjistrohet në regjistrin e auditimit. Një anëtar nën mbikëqyrje nuk mund të shohë vlera."
+      ]
+    },
+    "editKey": {
+      "title": "Redaktoni një çelës",
+      "steps": [
+        "Shtypni <strong>Redakto</strong> te një çelës që mund ta ndryshoni.",
+        "Ndryshoni emrin, <strong>Përshkrimin</strong>, <strong>Emrin e përdoruesit</strong>, <strong>Adresën web</strong> ose <strong>Shënimin</strong>. Për të zëvendësuar vlerën, shkruajeni te <strong>Vlerë e re</strong>; nëse e lini bosh, vlera mbetet siç është.",
+        "Shtypni <strong>Ruaj ndryshimet</strong>."
+      ],
+      "after": [
+        "Integrimet e gjejnë një çelës sipas emrit. Riemërtimi i një çelësi e ndryshon këtë emër, prandaj përditësoni gjithçka që përdor emrin e vjetër."
+      ]
+    },
+    "good": {
+      "title": "Mirë të dini",
+      "items": [
+        "Ngjyra juaj, si ju thërrasin agjentët dhe çfarë sheh ekipi juaj nga kalendari juaj vlejnë në një organizatë. Në një organizatë tjetër zgjidhni sërish.",
+        "Një llogari Google ose Microsoft i përket ekipit ku e lidhët."
+      ]
+    }
+  }
+}

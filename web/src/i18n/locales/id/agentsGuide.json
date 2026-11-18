@@ -77,11 +77,21 @@
     "notes": [
       "Sampai Nessie menerbitkan metode penjualan yang dipakai Direktur Penjualan, kartunya menyebut <strong>Direktur Penjualan belum tersedia. Nessie perlu menerbitkan metode penjualannya.</strong> Ia belum dapat dipekerjakan sampai saat itu.",
       "Satu tim memiliki satu Direktur Penjualan. Setelah dipekerjakan, kartunya menyebut <strong>Di tim ini</strong> dan membukanya. Jika agen lain di tim sudah memakai namanya, ganti nama agen itu lalu pekerjakan lagi.",
-      "Mempekerjakan tidak mengaktifkan alat terlindungi apa pun. Riset, catatan klien, peramban, dan lainnya diberikan oleh orang yang selalu memberikannya.",
+      "Mempekerjakan tidak memberikan apa pun selain yang tercantum di kartunya. Riset, catatan klien, dan bagian lain dari <strong>Memulai</strong> diberikan oleh orang yang selalu memberikannya.",
       "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi.",
       "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen.",
       "Agen dapat datang dengan catatan untuk memulai. Jika ada, percakapan Anda dengannya langsung terbuka begitu Anda mempekerjakannya, dan agen itu membahas catatan tersebut bersama Anda: apa yang perlu dihubungkan, dan jadwal mana yang perlu diatur. Agen hanya mengatur jadwal setelah Anda setuju. Kedua catatan tetap berada di dokumennya sebagai <strong>INSTALL.md</strong> dan <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Yang diminta agen yang dipekerjakan",
+      "intro": "Beberapa agen yang disediakan Nessie membutuhkan akses di luar alat mereka sendiri: mengelola tiket di papan proyek mereka, membaca kalender sebagaimana setiap orang membagikannya, mengubah entri kalender untuk orang yang meminta, memakai browser, atau membaca email orang yang meminta. Kartunya mencantumkan hal itu di bawah <strong>Dengan mempekerjakannya, Anda juga mengizinkannya:</strong> sebelum Anda menekan <strong>Pekerjakan</strong>.",
+      "items": [
+        "<strong>Pekerjakan</strong> memberikan semua yang ada di daftar yang boleh Anda berikan. Tiket di papan proyek dapat diberikan siapa pun yang boleh mengubah agen; sisanya memerlukan pemilik atau admin organisasi.",
+        "Yang tidak boleh Anda berikan ditandai <strong>(diberikan oleh pemilik atau admin tim)</strong>. Agen bergabung tanpanya, dan pemilik atau admin dapat mengaktifkannya nanti di <strong>Memulai</strong> pada tab <strong>Tentang</strong> milik agen.",
+        "Masing-masing punya sakelar sendiri di <strong>Memulai</strong> bagi yang boleh memberikan atau mencabutnya."
+      ],
+      "note": "Direktur Penjualan tidak meminta satu pun dari ini."
+    }
   },
   "page": {
     "portrait": "Pilih ikon pensil pada potret agen untuk mengunggah gambar atau menggambar yang baru dengan gaya potret tim Anda, atau gaya lain untuk potret itu saja. Pratinjau sebelum menyimpan. Gambar baru dikenakan biaya ke tim.",

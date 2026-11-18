@@ -1,0 +1,115 @@
+{
+  "intro": "Asetuksissasi on se, mikä on vain sinun: miltä näytät, mitä tiimisi näkee kalenteristasi, yhdistämäsi tilit ja tallentamasi avaimet. Kukaan muu ei voi muuttaa niitä puolestasi.",
+  "sections": {
+    "where": {
+      "title": "Mistä löydät sen",
+      "text": [
+        "Avaa tilivalikko → <strong>Asetuksesi</strong>."
+      ],
+      "items": [
+        "<strong>Profiili</strong> — miltä näytät.",
+        "<strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> — sähköposti- ja kalenteritilisi sekä se, mitä tiimisi näkee kalenteristasi.",
+        "<strong>Ilmoitukset</strong> — mitä kelloosi ja laitteisiisi tulee.",
+        "<strong>Suojaus</strong> → <strong>Käyttöavaimet</strong> — integraatioita varten tallennetut avaimet ja kirjautumistiedot."
+      ]
+    },
+    "appear": {
+      "title": "Miltä näytät",
+      "text": [
+        "Valitse kohdassa <strong>Profiili</strong> → <strong>Miltä näytät</strong> kaksi asiaa tälle organisaatiolle:"
+      ],
+      "items": [
+        "<strong>Värisi</strong> — edustaa sinua kaikkialla, missä tiimisi näytetään rinnakkain, kuten tiimin kalenterissa. Tallentuu napautuksella.",
+        "<strong>Miten agentit puhuttelevat sinua</strong> — nimi tai puhuttelu, kuten Tom tai rouva Carter, yhdellä enintään 60 merkin rivillä. Napauta <strong>Tallenna</strong>. Jokainen sinulle työskentelevä agentti käyttää sitä."
+      ]
+    },
+    "calendar": {
+      "title": "Mitä tiimisi näkee kalenteristasi",
+      "text": [
+        "Kohdassa <strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong> asetus <strong>Mitä tiimisi näkee kalenteristasi</strong> määrää, kuinka paljon tiimikaverisi näkevät yhdistetystä kalenteristasi. Se tallentuu napautuksella ja koskee kaikkia organisaation tiimejä."
+      ],
+      "items": [
+        "<strong>Kaikki</strong> — jokaisen tapahtuman otsikko, aika ja paikka. Yksityisiksi merkitsemäsi tapahtumat näkyvät vain varattuna.",
+        "<strong>Vain varattu</strong> — milloin olet varattu, eikä mitään siitä, mitä se on. Kaikki aloittavat tästä.",
+        "<strong>Ei mitään</strong> — ei mitään kalenteristasi."
+      ],
+      "after": [
+        "Näet aina oman kalenterisi kokonaan. Kukaan muu ei voi laajentaa tätä puolestasi, ei omistaja eikä ylläpitäjäkään."
+      ]
+    },
+    "microsoft": {
+      "title": "Yhdistä Microsoft-kalenteri",
+      "text": [
+        "Kalenterisi voi olla Googlen tai Microsoftin. Google-kalenteri yhdistetään kohdassa <strong>Kalenteri ja Meet</strong>. Microsoftille:"
+      ],
+      "steps": [
+        "Napauta kohdassa <strong>Sähköposti</strong> <strong>Yhdistä postilaatikko</strong>, valitse <strong>Microsoft</strong> ja kirjaudu sisään. Tili yhdistetään sähköpostia varten.",
+        "Napauta kohdassa <strong>Mitä tiimisi näkee kalenteristasi</strong> tilin vieressä <strong>Salli kalenteri</strong> ja hyväksy Microsoftilla.",
+        "Jos haluat agenttien voivan myös muuttaa merkintöjä, napauta <strong>Salli muutokset</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Mitä kalenterioikeuden saanut agentti lukee",
+      "text": [
+        "Agentti, joka saa lukea kalentereita, lukee oman kalenterisi ja tiimin viikon. Se ei koskaan näe enempää kuin henkilö, jolle se työskentelee, näkisi."
+      ],
+      "items": [
+        "Se näkee tiimikavereiden kalenterit vain siten kuin kukin heistä on valinnut kohdassa <strong>Mitä tiimisi näkee kalenteristasi</strong>.",
+        "Kun se vastaa jaetussa keskustelussa, kalenterista luettu tieto tavoittaa vain ne, jotka voisivat nähdä sen itsekin.",
+        "Se muuttaa merkintöjä vain pyytäjän kalenterissa, ja vain jos se saa muuttaa kalenterimerkintöjä.",
+        "Henkilökohtainen avustajasi voi lukea kalentereita. Muille agenteille sen ottaa käyttöön organisaation omistaja tai ylläpitäjä."
+      ]
+    },
+    "health": {
+      "title": "Kun yhdistetty tili lakkaa toimimasta",
+      "text": [
+        "Kun Google- tai Microsoft-tilisi tai salasanalla yhdistetty postilaatikko lakkaa toimimasta, saat kelloosi yhden merkinnän. Kukaan muu ei saa tietää. Merkintä kertoo, mitä tehdä:"
+      ],
+      "items": [
+        "<strong>Kirjaudu uudelleen</strong> — palveluntarjoaja hylkäsi tallennetun kirjautumisen, tai postilaatikko hylkäsi salasanan. Yhdistä tili uudelleen; postilaatikon kohdalla sen nykyisellä salasanalla.",
+        "<strong>Salli kalenteri uudelleen</strong> — tili kirjautuu yhä, mutta palveluntarjoaja ei enää anna Nessien lukea sen kalenteria. Napauta sen vieressä <strong>Salli kalenteri</strong>."
+      ],
+      "after": [
+        "Merkintä avaa kohdan <strong>Yhdistetyt tilit</strong> → <strong>Sähköposti</strong>, jossa korjaat asian. Se katoaa, kun tili toimii taas. Hidas tai hetkellisesti tavoittamaton palveluntarjoaja ei ole vika eikä lähetä mitään."
+      ]
+    },
+    "keys": {
+      "title": "Käyttöavaimet",
+      "text": [
+        "<strong>Suojaus</strong> → <strong>Käyttöavaimet</strong> luettelee integraatioita varten tallennetut avaimet ja kirjautumistiedot: omasi sekä organisaation, työtiimisi ja sen projektien omat. Niiden arvot pysyvät holvissa."
+      ]
+    },
+    "showKey": {
+      "title": "Näytä tai kopioi avain",
+      "text": [
+        "Voit näyttää tai kopioida sellaisen avaimen arvon, jota saat muuttaa: omat avaimesi, kaikki sivun avaimet, jos olet organisaation omistaja tai ylläpitäjä, ja projektin avaimet, jos projekti on suojattu (vain sen jäsenet voivat avata sen) ja olet sen jäsen."
+      ],
+      "steps": [
+        "Napauta avaimen rivillä <strong>Näytä</strong> tai <strong>Kopioi</strong>.",
+        "Kun <strong>Kirjaudu uudelleen</strong> avautuu, osoita, että se olet sinä. Nessie-tilillä kirjoita koodi, jonka Nessie lähettää sähköpostiisi, ja jos käytät sellaista, todennussovelluksesi koodi. Nessiessä, jota organisaatiosi ylläpitää ilman kirjautumispalvelua, kirjoita salasanasi.",
+        "Arvo näkyy. Se piiloutuu taas 30 sekunnin kuluttua tai heti, kun poistut ikkunasta."
+      ],
+      "after": [
+        "Kun olet kirjautunut uudelleen, voit näyttää arvoja siinä selaimessa viiden minuutin ajan ilman uutta kysymystä. Kopioi ei tyhjennä leikepöytääsi jälkikäteen. Voit näyttää 30 arvoa kymmenessä minuutissa. Jokainen Näytä ja Kopioi kirjataan valvontalokiin. Valvottu jäsen ei näe arvoja."
+      ]
+    },
+    "editKey": {
+      "title": "Muokkaa avainta",
+      "steps": [
+        "Napauta <strong>Muokkaa</strong> avaimessa, jota saat muuttaa.",
+        "Muuta sen nimeä, <strong>Kuvausta</strong>, <strong>Käyttäjänimeä</strong>, <strong>Verkko-osoitetta</strong> tai <strong>Muistiinpanoa</strong>. Vaihtaaksesi arvon kirjoita se kenttään <strong>Uusi arvo</strong>; tyhjänä arvo pysyy ennallaan.",
+        "Napauta <strong>Tallenna muutokset</strong>."
+      ],
+      "after": [
+        "Integraatiot hakevat avaimen sen nimellä. Avaimen nimeäminen uudelleen muuttaa tämän nimen, joten päivitä kaikki, mikä käyttää vanhaa."
+      ]
+    },
+    "good": {
+      "title": "Hyvä tietää",
+      "items": [
+        "Värisi, se miten agentit puhuttelevat sinua ja se, mitä tiimisi näkee kalenteristasi, ovat voimassa yhdessä organisaatiossa. Toisessa organisaatiossa valitset uudelleen.",
+        "Google- tai Microsoft-tili kuuluu tiimiin, jossa yhdistit sen."
+      ]
+    }
+  }
+}

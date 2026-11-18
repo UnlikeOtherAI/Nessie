@@ -11,6 +11,7 @@
     "parents": "For parents",
     "how": "How it works",
     "price": "Price",
+    "help": "Help",
     "signIn": "Sign in",
     "cta": "Start your family",
     "menu": "Menu"
@@ -193,7 +194,7 @@
       },
       "invite": {
         "title": "Invite everyone",
-        "text": "Add your partner and the children, then invite grandparents, aunts and uncles by email. Children don't need an email address."
+        "text": "Add your partner and the children, then invite grandparents, aunts and uncles. Everyone gets an invitation by email."
       },
       "pick": {
         "title": "Pick your helpers",
@@ -252,7 +253,7 @@
       },
       "email": {
         "q": "Do children need an email address or a phone?",
-        "a": "No. A parent creates the child's sign-in and connects their tablet, phone or computer with a code."
+        "a": "They need an email address to sign in with: a parent sends the invitation there. They don't need a phone; a tablet or computer works too."
       },
       "know": {
         "q": "Does my child know I can read their chats?",
@@ -294,6 +295,7 @@
     "work": "Nessie for work",
     "privacy": "Privacy",
     "terms": "Terms",
-    "cookies": "Cookie preferences"
+    "cookies": "Cookie preferences",
+    "help": "Help"
   }
 }

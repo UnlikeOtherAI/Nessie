@@ -77,11 +77,21 @@
     "notes": [
       "Dopóki Nessie nie opublikuje metody sprzedaży, według której pracuje Dyrektor sprzedaży, jego karta mówi <strong>Dyrektor sprzedaży nie jest jeszcze dostępny. Nessie musi najpierw opublikować jego metodę sprzedaży.</strong> Do tego czasu nie można go zatrudnić.",
       "Zespół ma jednego Dyrektora sprzedaży. Po zatrudnieniu karta mówi <strong>W tym zespole</strong> i go otwiera. Jeśli inny agent w zespole ma już jego nazwę, zmień nazwę tamtego agenta i zatrudnij ponownie.",
-      "Zatrudnienie nie włącza żadnego chronionego narzędzia. Badania, rekordy klientów, przeglądarkę i resztę przyznają ci, którzy zawsze je przyznają.",
+      "Zatrudnienie nie przyznaje niczego ponad to, co wymienia karta. Badania, dane klientów i resztę <strong>Pierwszych kroków</strong> przyznają osoby, które zawsze je przyznają.",
       "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana.",
       "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta.",
       "Agent może przyjść z notatkami na start. Jeśli tak, rozmowa z nim otwiera się zaraz po zatrudnieniu, a on przechodzi z tobą przez te notatki: co połączyć i jakie harmonogramy ustawić. Harmonogram ustawia dopiero wtedy, gdy się zgodzisz. Obie notatki zostają w jego dokumentach jako <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "O co prosi zatrudniony agent",
+      "intro": "Niektórzy agenci od Nessie potrzebują więcej niż własnych narzędzi: prowadzenia zgłoszeń na tablicach swojego projektu, czytania kalendarzy tak, jak każdy je udostępnia, zmiany wpisów w kalendarzu osoby, która o to prosi, korzystania z przeglądarki lub czytania poczty osoby, która o to prosi. Ich karta wymienia to w sekcji <strong>Zatrudnienie pozwala mu też:</strong>, zanim naciśniesz <strong>Zatrudnij</strong>.",
+      "items": [
+        "<strong>Zatrudnij</strong> przyznaje wszystko z listy, co możesz przyznać. Zgłoszenia na tablicach projektu może przyznać każdy, kto może zmieniać agenta; resztę przyznaje właściciel lub administrator organizacji.",
+        "To, czego nie możesz przyznać, jest oznaczone <strong>(przyznaje właściciel lub administrator zespołu)</strong>. Agent dołącza bez tego, a właściciel lub administrator może to włączyć później w <strong>Pierwszych krokach</strong> na karcie <strong>O agencie</strong>.",
+        "Każde z nich ma własny przełącznik w <strong>Pierwszych krokach</strong> dla tego, kto może je przyznać lub odebrać."
+      ],
+      "note": "Dyrektor sprzedaży nie prosi o nic z tego."
+    }
   },
   "page": {
     "portrait": "Wybierz ołówek przy portrecie agenta, aby przesłać obraz lub narysować nowy w stylu portretów twojego zespołu albo w innym stylu tylko dla tego jednego portretu. Obejrzyj podgląd przed zapisaniem. Nowy rysunek jest płatny dla zespołu.",

@@ -236,6 +236,11 @@
       "navLabel": "Persoane",
       "title": "Persoane în echipa dvs.",
       "summary": "Vedeți cine face parte din echipa dvs., invitați o persoană nouă și gestionați toate persoanele din organizație."
+    },
+    "yourSettings": {
+      "navLabel": "Setările dvs.",
+      "title": "Setările dvs.",
+      "summary": "Alegeți cum apăreți și ce vede echipa din calendarul dvs. și îngrijiți-vă de conturile conectate și de cheile de acces."
     }
   }
 }

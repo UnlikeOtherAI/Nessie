@@ -79,12 +79,17 @@ export const createRunLoopLifecycle = (
         if (!tools) throw new Error('The completion review needs the tools of the call it continues.')
         continuation = { tools }
       }
+      // A supervised member's run: the same review also judges whether a
+      // supervisor should know (docs/standards/safeguarding-review.md).
+      const supervision = context.supervision ? await context.supervision.reviewInput() : undefined
       const review = await reviewFollowUp(
         input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide, {
           ...reviewOptions, replyPlacement: replyDestination(context.replyRootMessageId),
           ...(continuation ? { continuation } : {}),
+          ...(supervision ? { supervision } : {}),
         },
       )
+      await context.supervision?.note(review.supervision)
       continuationPending = review.needsFollowUp
       return review
     },

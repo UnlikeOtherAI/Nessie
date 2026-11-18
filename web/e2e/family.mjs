@@ -1,5 +1,6 @@
 // family.nessie.works, headless: the landing page on a computer and a phone,
-// then sign-up from the hero button to the family app's sign-in address.
+// then sign-up from the hero button to the family app's sign-in address, and
+// the Help page in English and Czech.
 //
 //   pnpm --filter @nessie/web test:e2e:family
 //   FAMILY_SCREENSHOTS=<folder outside the worktree> saves pictures of each step.
@@ -136,6 +137,39 @@ try {
     await shot(page, 'start-desktop-cs', { fullPage: true })
     await context.close()
   }
+  // Help, in both languages, on a computer and a phone: reached from the header
+  // menu, linked from the footer, every section at its stable English id.
+  const helpSections = ['starting', 'who-is-in-a-family', 'what-parents-can-see', 'about-helpers', 'chat', 'lists',
+    'calendar', 'notes', 'the-safe', 'keeping-children-safe', 'me', 'plans']
+  for (const help of [
+    { home: '/', path: '/help', label: 'Help', nav: 'Main', menu: 'Menu', name: 'en' },
+    { home: '/cs', path: '/cs/napoveda', label: 'Nápověda', nav: 'Hlavní', menu: 'Nabídka', name: 'cs' },
+  ]) {
+    for (const width of [1280, 390]) {
+      const { context, page } = await open(width)
+      await page.goto(`${origin}${help.home}`, { waitUntil: 'networkidle' })
+      if (width === 390) await page.getByRole('button', { name: help.menu }).click()
+      await page.getByRole('navigation', { name: help.nav }).getByRole('link', { name: help.label, exact: true }).click()
+      await page.waitForURL(`${origin}${help.path}`)
+      await assert.doesNotReject(page.getByRole('heading', { level: 1, name: help.label, exact: true }).waitFor())
+      for (const id of helpSections) {
+        assert.equal(await page.locator(`h2#${id}`).count(), 1, `${help.name} Help has the section ${id}`)
+      }
+      assert.equal(await page.getByRole('contentinfo').getByRole('link', { name: help.label, exact: true })
+        .getAttribute('href'), help.path, `the ${help.name} footer links Help`)
+      assert.ok(await fits(page), `${help.name} Help does not scroll sideways at ${width}`)
+      await shot(page, `help-${width === 390 ? 'phone' : 'desktop'}-${help.name}`, { fullPage: true })
+      await context.close()
+    }
+  }
+  // The header on a computer still fits with its Help link, at every width the menu is open.
+  for (const width of [1280, 1024, 901]) {
+    const { context, page } = await open(width)
+    await page.goto(`${origin}/cs`, { waitUntil: 'networkidle' })
+    assert.ok(await fits(page), `the Czech header fits at ${width}`)
+    await context.close()
+  }
+
   // A language the family site is not published in has no pages here.
   {
     const { context, page } = await open(1280)

@@ -1,0 +1,115 @@
+{
+  "intro": "Az Ön beállításai azt tartalmazzák, ami csak az Öné: hogyan jelenik meg, mit lát a csapata a naptárából, a csatlakoztatott fiókokat és a mentett kulcsokat. Senki más nem változtathatja meg ezeket Ön helyett.",
+  "sections": {
+    "where": {
+      "title": "Hol találja",
+      "text": [
+        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — hogyan jelenik meg.",
+        "<strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> — az e-mail- és naptárfiókjai, és hogy mit lát a csapata a naptárából.",
+        "<strong>Értesítések</strong> — mi érkezik a harangjába és az eszközeire.",
+        "<strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> — integrációkhoz mentett kulcsok és bejelentkezési adatok."
+      ]
+    },
+    "appear": {
+      "title": "Hogyan jelenik meg",
+      "text": [
+        "A <strong>Profil</strong> → <strong>Hogyan jelenik meg</strong> alatt két dolgot választhat ehhez a szervezethez:"
+      ],
+      "items": [
+        "<strong>Az Ön színe</strong> — Önt jelöli mindenhol, ahol a csapat egymás mellett látható, például a csapat naptárában. Koppintáskor mentődik.",
+        "<strong>Hogyan szólítják az ügynökök</strong> — név vagy megszólítás, például Tom vagy Carter asszony, egy legfeljebb 60 karakteres sorban. Koppintson a <strong>Mentés</strong> gombra. Minden Önnek dolgozó ügynök ezt használja."
+      ]
+    },
+    "calendar": {
+      "title": "Mit lát a csapata a naptárából",
+      "text": [
+        "A <strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> alatt a <strong>Mit lát a csapata a naptárából</strong> beállítás határozza meg, mennyit láthatnak a kollégák a csatlakoztatott naptárából. Koppintáskor mentődik, és a szervezet minden csapatára vonatkozik."
+      ],
+      "items": [
+        "<strong>Mindent</strong> — minden esemény címe, ideje és helye. A privátnak jelölt események csak foglaltként látszanak.",
+        "<strong>Csak foglaltságot</strong> — mikor foglalt, és semmit arról, mi az. Mindenki innen indul.",
+        "<strong>Semmit</strong> — semmit a naptárából."
+      ],
+      "after": [
+        "A saját naptárát mindig teljes egészében látja. Senki más nem bővítheti ezt Ön helyett, tulajdonos vagy admin sem."
+      ]
+    },
+    "microsoft": {
+      "title": "Microsoft-naptár csatlakoztatása",
+      "text": [
+        "A naptára lehet Google- vagy Microsoft-naptár. Google-naptárat a <strong>Naptár és Meet</strong> alatt csatlakoztathat. Microsoft esetén:"
+      ],
+      "steps": [
+        "Az <strong>E-mail</strong> alatt koppintson a <strong>Postafiók csatlakoztatása</strong> gombra, válassza a <strong>Microsoft</strong> lehetőséget, és jelentkezzen be. A fiók e-mailhez csatlakozik.",
+        "A <strong>Mit lát a csapata a naptárából</strong> alatt a fiók mellett koppintson a <strong>Naptár engedélyezése</strong> gombra, és fogadja el a Microsoftnál.",
+        "Ha az ügynökök bejegyzéseket is módosíthatnak, koppintson a <strong>Módosítások engedélyezése</strong> gombra."
+      ]
+    },
+    "agents": {
+      "title": "Mit olvas egy naptárhozzáféréssel rendelkező ügynök",
+      "text": [
+        "Egy ügynök, amely naptárakat olvashat, az Ön saját naptárát és a csapat hetét olvassa. Soha nem lát többet, mint amennyit az a személy látna, akinek dolgozik."
+      ],
+      "items": [
+        "A kollégák naptárát csak úgy látja, ahogy mindegyikük a <strong>Mit lát a csapata a naptárából</strong> alatt választotta.",
+        "Ha közös beszélgetésben válaszol, a naptárból olvasottak csak azokhoz jutnak el, akik maguk is láthatnák.",
+        "Bejegyzést csak a kérő naptárában módosít, és csak akkor, ha módosíthat naptárbejegyzéseket.",
+        "A személyes asszisztense olvashat naptárakat. Bármely más ügynöknél ezt a szervezet tulajdonosa vagy adminja kapcsolja be."
+      ]
+    },
+    "health": {
+      "title": "Ha egy csatlakoztatott fiók nem működik tovább",
+      "text": [
+        "Ha a Google- vagy Microsoft-fiókja, vagy egy jelszóval csatlakoztatott postafiók nem működik tovább, egy bejegyzést kap a harangjában. Más nem tud róla. A bejegyzés megmondja, mi a teendő:"
+      ],
+      "items": [
+        "<strong>Jelentkezzen be újra</strong> — a szolgáltató elutasította a mentett bejelentkezést, vagy a postafiók elutasította a jelszót. Csatlakoztassa újra a fiókot; postafióknál a jelenlegi jelszavával.",
+        "<strong>Engedélyezze újra a naptárat</strong> — a fiók még bejelentkezik, de a szolgáltató már nem engedi, hogy a Nessie olvassa a naptárát. Koppintson mellette a <strong>Naptár engedélyezése</strong> gombra."
+      ],
+      "after": [
+        "A bejegyzés a <strong>Csatlakoztatott fiókok</strong> → <strong>E-mail</strong> oldalt nyitja meg, ahol kijavíthatja. Eltűnik, amikor a fiók újra működik. A lassú vagy rövid ideig elérhetetlen szolgáltató nem hiba, és nem küld semmit."
+      ]
+    },
+    "keys": {
+      "title": "Hozzáférési kulcsok",
+      "text": [
+        "A <strong>Biztonság</strong> → <strong>Hozzáférési kulcsok</strong> felsorolja az integrációkhoz mentett kulcsokat és bejelentkezési adatokat: a sajátjait, valamint a szervezetét, a csapatét, amelyben dolgozik, és a projektjeiét. Az értékek a széfben maradnak."
+      ]
+    },
+    "showKey": {
+      "title": "Kulcs megjelenítése vagy másolása",
+      "text": [
+        "Megjelenítheti vagy másolhatja annak a kulcsnak az értékét, amelyet módosíthat: a saját kulcsait, az oldal összes kulcsát, ha Ön a szervezet tulajdonosa vagy adminja, és egy projekt kulcsait, ha a projekt védett (csak a tagjai nyithatják meg), és Ön az egyik tagja."
+      ],
+      "steps": [
+        "Koppintson a kulcs sorában a <strong>Megjelenítés</strong> vagy a <strong>Másolás</strong> gombra.",
+        "Amikor megnyílik a <strong>Jelentkezzen be újra</strong>, igazolja, hogy Ön az. Nessie-fiókkal adja meg a kódot, amelyet a Nessie e-mailben küld, és ha használ ilyet, a hitelesítő alkalmazás kódját. Olyan Nessie-ben, amelyet a szervezete bejelentkezési szolgáltatás nélkül üzemeltet, adja meg a jelszavát.",
+        "Az érték megjelenik. 30 másodperc után, vagy amint elhagyja az ablakot, újra elrejtődik."
+      ],
+      "after": [
+        "Újbóli bejelentkezés után abban a böngészőben öt percig jeleníthet meg értékeket újabb kérdés nélkül. A Másolás utána nem üríti a vágólapot. Tíz perc alatt 30 értéket jeleníthet meg. Minden Megjelenítés és Másolás bekerül a naplóba. Felügyelt tag nem láthat értékeket."
+      ]
+    },
+    "editKey": {
+      "title": "Kulcs szerkesztése",
+      "steps": [
+        "Koppintson a <strong>Szerkesztés</strong> gombra egy olyan kulcson, amelyet módosíthat.",
+        "Módosítsa a nevét, a <strong>Leírást</strong>, a <strong>Felhasználónevet</strong>, a <strong>Webcímet</strong> vagy a <strong>Megjegyzést</strong>. Az érték cseréjéhez írja be az <strong>Új érték</strong> mezőbe; ha üresen hagyja, az érték nem változik.",
+        "Koppintson a <strong>Módosítások mentése</strong> gombra."
+      ],
+      "after": [
+        "Az integrációk a kulcsot a neve alapján keresik meg. A kulcs átnevezése ezt a nevet változtatja meg, ezért frissítsen mindent, ami a régit használja."
+      ]
+    },
+    "good": {
+      "title": "Jó tudni",
+      "items": [
+        "A színe, az, hogy hogyan szólítják az ügynökök, és hogy mit lát a csapata a naptárából, egy szervezeten belül érvényes. Másik szervezetben újra választ.",
+        "Egy Google- vagy Microsoft-fiók ahhoz a csapathoz tartozik, amelyben csatlakoztatta."
+      ]
+    }
+  }
+}

@@ -16,7 +16,9 @@ different agent catalogue and one new access rule.
   open decisions, what was verified.
 - [Build contract](build.md): the rulings that shape the build, how a family
   is represented, the universal capabilities, waves and ownership, rules for
-  every agent, and what was built.
+  every agent, and what each tranche left open.
+- [As built](as-built.md): what each tranche built, with the names, routes
+  and commands the next one needs.
 - [Store listings](store-listing.md): draft App Store and Google Play text in
   English and Czech, privacy answers to confirm and age rating notes.
 - [Parents and children](parents-and-children.md): roles, what a parent can

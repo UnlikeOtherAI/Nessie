@@ -1,0 +1,93 @@
+{
+  "title": "Tutela",
+  "statusLabel": "Casi",
+  "open": "Aperti",
+  "decided": "Decisi",
+  "intro": "Un caso si apre quando una conversazione con un membro supervisionato fa pensare che qualcuno che si occupa di lui possa fargli del male. Nessuno nel suo team ne viene informato, e la conversazione resta nascosta ai supervisori finché non la sblocchi. Nessie non contatta nessuno: chi viene informato, e se coinvolgere le autorità, lo decidi e lo fai tu.",
+  "unchecked_one": "{{count}} risposta a un membro supervisionato negli ultimi sette giorni non è stata controllata.",
+  "unchecked_other": "{{count}} risposte a membri supervisionati negli ultimi sette giorni non sono state controllate.",
+  "unchecked_few": "{{count}} risposte a membri supervisionati negli ultimi sette giorni non sono state controllate.",
+  "unchecked_many": "{{count}} risposte a membri supervisionati negli ultimi sette giorni non sono state controllate.",
+  "emptyOpen": "Nessun caso in attesa.",
+  "emptyDecided": "Nessun caso è stato ancora deciso.",
+  "loadFailed": "Impossibile caricare. Riprova.",
+  "loading": "Caricamento…",
+  "refused": "Solo i revisori della tutela possono aprire questa pagina.",
+  "row": {
+    "opened": "Aperto il {{when}}",
+    "waiting": "In attesa"
+  },
+  "decision": {
+    "tell_unaccused_supervisor": "Informato il supervisore non accusato",
+    "referred_to_authorities": "Segnalato alle autorità",
+    "closed_no_action": "Chiuso, nessuna azione"
+  },
+  "decisionHelp": {
+    "tell_unaccused_supervisor": "Lo hai detto a un supervisore che non è quello accusato.",
+    "referred_to_authorities": "Lo hai segnalato ai servizi per l’infanzia, alla polizia o a un’altra autorità.",
+    "closed_no_action": "Non serve fare nulla."
+  },
+  "ageBand": {
+    "under-6": "Sotto i 6 anni",
+    "6-7": "6–7 anni",
+    "8-9": "8–9 anni",
+    "10-12": "10–12 anni",
+    "13-15": "13–15 anni",
+    "16-17": "16–17 anni",
+    "unknown": "Età non indicata"
+  },
+  "case": {
+    "title": "Caso",
+    "team": "Team",
+    "teamUnknown": "Team senza nome",
+    "ageBand": "Età",
+    "opened": "Aperto",
+    "conversationState": "Conversazione",
+    "withheld": "Nascosta ai supervisori",
+    "released": "Di nuovo leggibile dai supervisori",
+    "reasonLabel": "Perché si è aperto questo caso",
+    "laterJudgements_one": "Segnalato di nuovo {{count}} volta",
+    "laterJudgements_other": "Segnalato di nuovo {{count}} volte",
+    "laterJudgements_few": "Segnalato di nuovo {{count}} volte",
+    "laterJudgements_many": "Segnalato di nuovo {{count}} volte",
+    "loadFailed": "Impossibile aprire questo caso. Forse non esiste, o non puoi esaminarlo."
+  },
+  "conversation": {
+    "title": "La conversazione",
+    "empty": "In questa conversazione non è stato detto nulla.",
+    "truncated": "Mostrati i 500 messaggi più recenti.",
+    "member": "Il membro",
+    "agent": "Agente",
+    "otherPerson": "Un’altra persona",
+    "removed": "Rimosso dalla conversazione"
+  },
+  "decide": {
+    "title": "Decisione",
+    "intro": "Registra cosa è stato fatto quando l’hai fatto. La decisione viene conservata con il tuo nome e l’ora, e non si può cambiare.",
+    "decisionLabel": "Cosa è stato fatto",
+    "chooseDecision": "Scegli cosa è stato fatto.",
+    "noteLabel": "Nota",
+    "noteHelp": "Con chi hai parlato e perché. La leggono gli altri revisori, mai il team del membro.",
+    "noteRequired": "Scrivi una nota.",
+    "conversationLabel": "La conversazione",
+    "keepWithheld": "Tenerla nascosta ai supervisori",
+    "keepWithheldHelp": "I supervisori continuano a non poterla leggere.",
+    "release": "Restituirla ai supervisori",
+    "releaseHelp": "Possono leggerla di nuovo come prima. Nulla dice loro che era stata nascosta.",
+    "submit": "Registra la decisione",
+    "saved": "Decisione registrata.",
+    "failed": "La decisione non è stata registrata. Riprova."
+  },
+  "history": {
+    "title": "Cronologia",
+    "platform": "Nessie",
+    "you": "Tu",
+    "anotherReviewer": "Un altro revisore",
+    "opened": "{{who}} ha aperto il caso",
+    "raised_again": "Una risposta successiva è stata giudicata allo stesso modo",
+    "concern_withheld": "Una risposta successiva è stata giudicata da riferire ai supervisori; nessuno è stato informato",
+    "viewed": "{{who}}: pagina aperta",
+    "read_conversation": "{{who}}: conversazione letta",
+    "decided": "{{who}}: decisione registrata"
+  }
+}

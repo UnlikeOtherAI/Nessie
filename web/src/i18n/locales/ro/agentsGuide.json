@@ -77,11 +77,21 @@
     "notes": [
       "Până când Nessie publică metoda de vânzări după care lucrează Directorul de vânzări, cardul lui spune <strong>Directorul de vânzări nu este încă disponibil. Nessie trebuie să își publice metoda de vânzări.</strong> Până atunci nu poate fi angajat.",
       "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
-      "Angajarea nu activează niciun instrument protejat. Cercetarea, fișele de client, un browser și restul sunt acordate de persoanele care le acordă întotdeauna.",
+      "Angajarea nu acordă nimic în plus față de ce arată cardul. Cercetarea, înregistrările clienților și restul din <strong>Primii pași</strong> le acordă persoanele care le acordă mereu.",
       "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
       "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului.",
       "Un agent poate veni cu note pentru început. Dacă da, conversația dvs. cu el se deschide imediat ce îl angajați, iar el parcurge notele împreună cu dvs.: ce trebuie conectat și ce programe să configurați. Configurează un program doar după ce sunteți de acord. Ambele note rămân în documentele lui, ca <strong>INSTALL.md</strong> și <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Ce cere un agent angajat",
+      "intro": "Unii agenți oferiți de Nessie au nevoie de mai mult decât propriile instrumente: să țină tichete pe panourile proiectului lor, să citească calendare așa cum le partajează fiecare, să modifice intrări din calendar pentru cel care cere, să folosească un browser sau să citească e-mailul celui care cere. Cardul lor arată asta la <strong>Dacă îl angajați, îi permiteți și să:</strong> înainte să apăsați <strong>Angajați</strong>.",
+      "items": [
+        "<strong>Angajați</strong> acordă tot ce puteți acorda din listă. Tichetele de pe panourile proiectului le poate acorda oricine poate modifica agentul; restul necesită un proprietar sau administrator al organizației.",
+        "Ce nu puteți acorda este marcat <strong>(acordat de un proprietar sau administrator al echipei)</strong>. Agentul intră fără asta, iar un proprietar sau administrator îl poate activa mai târziu în <strong>Primii pași</strong>, pe fila <strong>Despre</strong> a agentului.",
+        "Fiecare are propriul comutator în <strong>Primii pași</strong>, pentru cine îl poate acorda sau retrage."
+      ],
+      "note": "Directorul de vânzări nu cere nimic din toate acestea."
+    }
   },
   "page": {
     "portrait": "Selectați creionul de pe portretul unui agent ca să încărcați o imagine sau să desenați una nouă în stilul de portret al echipei dvs., ori într-un alt stil doar pentru acel portret. Previzualizați-l înainte de salvare. Un desen nou se facturează echipei.",

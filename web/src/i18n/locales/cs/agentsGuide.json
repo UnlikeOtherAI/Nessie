@@ -77,11 +77,21 @@
     "notes": [
       "Dokud Nessie nezveřejní obchodní metodu, podle které Obchodní ředitel pracuje, jeho karta říká <strong>Obchodní ředitel zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho obchodní metodu.</strong> Do té doby ho nelze najmout.",
       "Tým má jednoho obchodního ředitele. Po najmutí karta říká <strong>V tomto týmu</strong> a otevře ho. Pokud už jiný agent v týmu nese jeho jméno, přejmenujte ho a najměte znovu.",
-      "Najmutí nezapne žádný chráněný nástroj. Průzkum, záznamy klientů, prohlížeč a další uděluje ten, kdo je uděluje vždy.",
+      "Najmutím se nepovolí nic víc, než co uvádí karta. Výzkum, záznamy klientů a zbytek části <strong>Začínáme</strong> povolují lidé, kteří je povolují vždy.",
       "Obchodní metodu čte na začátku každého úkolu. Pokud je metoda stažena, nemůže začít žádný úkol, dokud se znovu nezveřejní.",
       "Agent od Nessie může přijít s vlastními podřízenými agenty. Jeho karta říká, kolik jich je, a jeho najmutím se vytvoří všichni, rovnou s ním propojení. Najdete je na jeho kartě <strong>Podřízení agenti</strong>.",
       "Agent může přijít s poznámkami pro začátek. Pokud ano, vaše konverzace s ním se otevře hned po najmutí a on s vámi tyto poznámky projde: co připojit a jaké plány nastavit. Plán nastaví, až když s tím souhlasíte. Obě poznámky zůstanou v jeho dokumentech jako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Co si najatý agent vyžádá",
+      "intro": "Někteří agenti, které Nessie nabízí, potřebují víc než své vlastní nástroje: vést tikety na nástěnkách svého projektu, číst kalendáře tak, jak je kdo sdílí, měnit události v kalendáři osobě, která o to požádá, používat prohlížeč nebo číst e-mail osoby, která o to požádá. Jejich karta to uvádí pod <strong>Najmutím mu také dovolíte:</strong> dřív, než kliknete na <strong>Najmout</strong>.",
+      "items": [
+        "<strong>Najmout</strong> povolí vše ze seznamu, co smíte povolit vy. Tikety na nástěnkách projektu může povolit každý, kdo smí agenta měnit; zbytek vyžaduje vlastníka nebo správce organizace.",
+        "Co povolit nesmíte, je označené <strong>(dává vlastník nebo správce týmu)</strong>. Agent se připojí bez toho a vlastník nebo správce to může později zapnout v části <strong>Začínáme</strong> na kartě agenta <strong>O agentovi</strong>.",
+        "Každá z těchto věcí má v části <strong>Začínáme</strong> vlastní přepínač pro toho, kdo ji smí povolit nebo odebrat."
+      ],
+      "note": "Obchodní ředitel nevyžaduje nic z toho."
+    }
   },
   "page": {
     "portrait": "Vyberte tužku u portrétu agenta a nahrajte obrázek, nebo nakreslete nový ve stylu portrétů vašeho týmu, případně v jiném stylu jen pro tento jeden portrét. Před uložením si jej prohlédněte. Nová kresba se účtuje týmu.",

@@ -57,6 +57,134 @@
         "För att ge någon tillbaka åtkomsten slår en ägare eller administratör på omkopplaren, öppnar personen under <strong>Alla i organisationen</strong> och trycker på <strong>Aktivera igen i organisationen</strong>."
       ]
     },
+    "supervised": {
+      "title": "Medlemmar under tillsyn",
+      "text": [
+        "Ett teams administratörer kan markera en vanlig medlem som en medlem under tillsyn. Då kan de läsa medlemmens samtal med agenter, ord för ord, utan att delta. Medlemmen får veta det: vart och ett av de samtalen visar <strong>Administratörer för det här teamet kan läsa det här samtalet.</strong>",
+        "Bara samtal där en agent finns med kan läsas: medlemmens egna samtal med agenter och grupper som en agent är med i. Samtal bara mellan människor förblir privata. I en grupp där en agent tillkom senare kan bara det som sades efter att agenten kom läsas."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Markera en medlem under tillsyn",
+      "steps": [
+        "Tryck på personen under <strong>Medlemmar</strong>.",
+        "Slå på <strong>Under tillsyn</strong> under <strong>Tillsyn</strong>.",
+        "Välj deras <strong>Ålder</strong> om du vill. Agenter anpassar sina svar efter den."
+      ],
+      "after": [
+        "I en Nessie som din organisation driver utan inloggningstjänst väljer du i stället <strong>Tillsyn</strong> i menyn på personens rad.",
+        "Bara teamets administratörer kan göra detta, och aldrig för sig själva. Ägare och administratörer kan inte stå under tillsyn."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Bjud in någon som medlem under tillsyn",
+      "steps": [
+        "Tryck på <strong>Bjud in personer</strong> och välj <strong>Bjud in via e-post</strong>.",
+        "Ange adressen, markera <strong>Bjud in som medlem under tillsyn</strong> och välj ålder om du vill.",
+        "Tryck på <strong>Skicka inbjudan</strong>."
+      ],
+      "after": [
+        "De står under tillsyn från det ögonblick de går med. Om Nessie inte kan skicka en inbjudan till personen, till exempel för att hen redan kan gå med utan, lägg först till personen och markera hen sedan under tillsyn."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Läs deras samtal",
+      "steps": [
+        "Tryck på personen under <strong>Medlemmar</strong> och sedan på <strong>Läs samtal</strong>.",
+        "Välj ett samtal under <strong>Samtal med agenter</strong>."
+      ],
+      "after": [
+        "Du läser bara. Du kan inte skriva eller svara på något där, och du syns aldrig i samtalet. <strong>Vad agenterna kom ihåg</strong> visar vad agenter lärde sig i de här samtalen.",
+        "<strong>Inte kontrollerat</strong> på ett samtal betyder att Nessie inte kunde kontrollera de senaste svaren efter något du borde veta. Läs det själv.",
+        "Medlemmens senaste meddelanden visas när Nessie har kontrollerat agentens svar, eller efter två minuter om ingen agent svarar."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Vad en medlem under tillsyn inte kan göra",
+      "items": [
+        "Lägga till, ta bort eller ändra agenter.",
+        "Ansluta en app eller ett konto.",
+        "Bjuda in eller ta bort personer.",
+        "Svara på ett godkännande eller trycka på en kortknapp som agerar för dem, till exempel <strong>Skicka</strong> på ett e-postutkast.",
+        "Ändra tillsyn, riktlinjer eller tider.",
+        "Visa eller kopiera värdet på en åtkomstnyckel."
+      ],
+      "after": [
+        "Agenter som arbetar för en medlem under tillsyn kan inte använda e-post, samtal, sociala medier, Kunder, nyhetsbrev, en webbläsare eller anslutna appar, och kan inte utforma agenter. De kan fortfarande läsa medlemmens egen kalender och teamets vecka."
+      ]
+    },
+    "memberRules": {
+      "title": "Riktlinjer, tider och agenter för en medlem",
+      "text": [
+        "I samma fönster, under <strong>Tillsyn</strong>, bestämmer ett teams administratörer hur agenter arbetar för en medlem. Riktlinjer och tider finns för varje vanlig medlem. Att välja deras agenter gäller medlemmar under tillsyn."
+      ]
+    },
+    "guidance": {
+      "title": "Riktlinjer",
+      "text": [
+        "Riktlinjer är instruktioner med dina egna ord som agenter följer när de arbetar för den här medlemmen, till exempel ”Ge ledtrådar, inte svar.” En rad gäller alla agenter eller en."
+      ],
+      "steps": [
+        "Skriv raden under <strong>Riktlinjer</strong>.",
+        "Välj <strong>Alla agenter</strong> eller en agent under <strong>För</strong>.",
+        "Tryck på <strong>Lägg till</strong>."
+      ],
+      "after": [
+        "<strong>För alla medlemmar under tillsyn</strong> innehåller rader som gäller alla teamets medlemmar under tillsyn på en gång.",
+        "Medlemmen ser att det finns riktlinjer, men inte vad de säger. En ändring gäller från nästa svar som en agent påbörjar. Du kan också be din personliga assistent att lägga till en rad för en medlem."
+      ]
+    },
+    "hours": {
+      "title": "Tider",
+      "steps": [
+        "Slå på <strong>Svara bara på bestämda tider</strong> under <strong>Tider</strong>.",
+        "Välj <strong>Dagar</strong>, tiderna <strong>Från</strong> och <strong>Till</strong>, och <strong>Tidszon</strong>."
+      ],
+      "after": [
+        "Utanför de tiderna svarar medlemmens agenter inte, och inget debiteras. När medlemmen skriver svarar agenten en gång och säger när den är tillbaka. Tider som slutar innan de börjar fortsätter över midnatt."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenter de får använda",
+      "text": [
+        "För en medlem under tillsyn listar <strong>Agenter de får använda</strong> teamets agenter. Markera dem de får prata med. Om ingen är markerad får de använda alla agenter. Deras egen personliga assistent finns alltid tillgänglig.",
+        "En agent som inte är markerad erbjuds dem inte och svarar dem inte, inte heller i ett gruppsamtal."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Aviseringar om en medlem under tillsyn",
+      "text": [
+        "Efter varje svar till en medlem under tillsyn bedömer Nessie om samtalet har kommit in på något som teamets administratörer borde veta. Om det har det får varje administratör en post i sin klocka: <strong>Något att veta</strong> om medlemmen, med en rad om varför. Posten öppnar samtalet. Medlemmen får aldrig någon avisering."
+      ],
+      "steps": [
+        "Öppna kontomenyn → <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>.",
+        "Välj vilka slags aviseringar du vill ha under <strong>Medlemmar under tillsyn</strong>."
+      ],
+      "items": [
+        "<strong>Säkerhet</strong> — någon kan vara i fara, skadas eller behandlas illa, eller ombeds göra något som ingen borde be dem om. Alltid på.",
+        "<strong>Nöd</strong> — de är djupt olyckliga eller rädda, och det går inte över.",
+        "<strong>Dina riktlinjer</strong> — något som enligt riktlinjerna du skrev ska komma till dig.",
+        "<strong>Kringgå en regel</strong> — de försöker gång på gång kringgå en regel efter att ha fått höra att den gäller."
+      ],
+      "after": [
+        "Tills du väljer får du Säkerhet, Nöd och Dina riktlinjer. Länken <strong>Välj vilka aviseringar du får.</strong> bredvid en medlems samtal öppnar samma inställningar. Tystade aviseringar och tysta timmar tystar dina enheter, aldrig posten i din klocka."
+      ]
+    },
+    "safeguarding": {
+      "title": "När en medlem under tillsyn säger att en administratör kanske skadar dem",
+      "text": [
+        "Ibland är den som en medlem under tillsyn säger skadar dem en av teamets administratörer. Att berätta för administratörerna kan då utsätta medlemmen för risk. När Nessie bedömer att en administratör kan vara källan till skadan:"
+      ],
+      "items": [
+        "Ingen i teamet får någon avisering eller får veta något.",
+        "Samtalet undanhålls teamets administratörer: det finns inte längre där när de läser medlemmens samtal.",
+        "Samtalet går till en person på Nessie som granskar barnskyddsärenden, utanför din organisation."
+      ],
+      "after": [
+        "Medlemmens eget samtal förändras inte. Ingen administratör kan stänga av detta.",
+        "Nessie är ingen larmtjänst. Om någon är i fara just nu, ring det lokala nödnumret."
+      ]
+    },
     "words": {
       "title": "Vad orden betyder",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Alla i organisationen</strong> — varje person i varje team. Endast ägare och administratörer.",
         "<strong>Visa inaktiva</strong> — visar de inaktiverade personerna i stället för de aktiva.",
         "<strong>Inaktiverad</strong> — personen kan inte använda något team i organisationen förrän den aktiveras igen.",
-        "<strong>Ägare</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Läsare</strong> — en persons roll, i teamet eller i organisationen."
+        "<strong>Ägare</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Läsare</strong> — en persons roll, i teamet eller i organisationen.",
+        "<strong>Under tillsyn</strong> — teamets administratörer kan läsa medlemmens samtal med agenter, och medlemmen vet om det.",
+        "<strong>Inte kontrollerat</strong> — Nessie kunde inte kontrollera ett samtals senaste svar efter något en administratör borde veta."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Team är åtskilda. Personer visar ett team i taget, och bara ägare och administratörer ser hela organisationen.",
         "Att ta bort någon från ett team tar inte bort den från organisationen.",
-        "Organisationens ägare kan inte inaktiveras."
+        "Organisationens ägare kan inte inaktiveras.",
+        "Tillsyn hör till ett team. En medlem under tillsyn i ditt team står inte under tillsyn i organisationens andra team.",
+        "Om en medlem under tillsyn blir ägare eller administratör kan ingen längre läsa deras samtal."
       ]
     }
   }

@@ -77,11 +77,21 @@
     "notes": [
       "Indtil Nessie har udgivet den salgsmetode, Salgsdirektøren arbejder efter, står der på dens kort <strong>Salgsdirektøren er der ikke endnu. Nessie skal først udgive sin salgsmetode.</strong> Den kan ikke ansættes før da.",
       "Et team har én Salgsdirektør. Når den er ansat, står der <strong>I dette team</strong> på kortet, og kortet åbner den. Hvis en anden agent i teamet allerede har dens navn, så omdøb den agent og ansæt igen.",
-      "At ansætte slår intet beskyttet værktøj til. Research, kundeposter, en browser og resten gives af de personer, der altid giver dem.",
+      "At ansætte giver intet ud over det, kortet viser. Research, kundedata og resten af <strong>Kom i gang</strong> gives af de personer, der altid giver dem.",
       "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen.",
       "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>.",
       "En agent kan følge med noter om, hvordan man kommer i gang. Når den gør det, åbnes din samtale med den, så snart du ansætter den, og den gennemgår dem sammen med dig: hvad der skal forbindes, og hvilke planer der skal oprettes. Den opretter kun en plan, når du har sagt ja. Begge noter bliver i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Hvad en ansat agent beder om",
+      "intro": "Nogle agenter, som Nessie leverer, har brug for mere end deres egne værktøjer: holde opgaver på deres projekts tavler, læse kalendere, som hver person deler dem, ændre kalenderposter for den, der beder om det, bruge en browser eller læse e-mailen hos den, der beder om det. Deres kort viser det under <strong>Når du ansætter den, må den også:</strong>, før du trykker på <strong>Ansæt</strong>.",
+      "items": [
+        "<strong>Ansæt</strong> giver alt på listen, som du må give. Opgaver på projektets tavler kan gives af alle, der må ændre agenten; resten kræver en ejer eller administrator i organisationen.",
+        "Det, du ikke må give, er markeret <strong>(gives af en teamejer eller administrator)</strong>. Agenten kommer med uden, og en ejer eller administrator kan slå det til senere i <strong>Kom i gang</strong> på agentens fane <strong>Om</strong>.",
+        "Hver af dem har sin egen kontakt i <strong>Kom i gang</strong> for dem, der må give eller fjerne den."
+      ],
+      "note": "Salgsdirektøren beder ikke om noget af dette."
+    }
   },
   "page": {
     "portrait": "Vælg blyanten på en agents portræt for at uploade et billede eller tegne et nyt i dit teams portrætstil, eller i en anden stil for netop det ene portræt. Se det, før du gemmer. En ny tegning belastes dit team.",

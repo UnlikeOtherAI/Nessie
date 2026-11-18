@@ -67,6 +67,8 @@ export const buildContext = (
     ledgerIdentity: null,
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
+      // Nobody here has agent rules (docs/standards/member-agent-rules.md).
+      scopedSetting: { findMany: async () => [], findFirst: async () => null },
       user: { findUnique: async () => ({ uoaSub: null }) },
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       organizationMember: {

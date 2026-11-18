@@ -69,6 +69,7 @@ import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
 import recruits from './recruits.json'
+import safeguarding from './safeguarding.json'
 import computersHome from './computersHome.json'
 import computerPage from './computerPage.json'
 import aiModels from './aiModels.json'
@@ -125,6 +126,7 @@ export default {
   agentSetup,
   agentStore,
   recruits,
+  safeguarding,
   computersHome,
   computerPage,
   aiModels,

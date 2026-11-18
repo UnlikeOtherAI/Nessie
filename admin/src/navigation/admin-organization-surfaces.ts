@@ -7,6 +7,8 @@ import {
   toOrganizationSecurity,
   toTeams,
   toToolRegistry,
+  toPeople,
+  toSafeguarding,
   toSuperUsers,
 } from './surface-parents'
 
@@ -267,6 +269,17 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    // Safeguarding cases, for super users who hold the safeguarding flag: open or decided.
+    fillsViewport: true,
+    depth: 2,
+    intent: { state: ['status'] },
+    parentOf: toSuperUsers,
+    pattern: /^\/admin\/advanced\/safeguarding$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     // The agents Nessie offers every team, for super-admins.
     fillsViewport: true,
     depth: 2,
@@ -277,6 +290,18 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    // One case: its conversation, its decision and who did what.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `safeguarding-case:${match[1]}`,
+    keyScope: () => 'safeguarding-case',
+    parentOf: toSafeguarding,
+    pattern: /^\/admin\/advanced\/safeguarding\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
     // One template: its team, its store text, its safety check and what would change.
     fillsViewport: true,
     depth: 3,
@@ -285,6 +310,19 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     keyScope: () => 'agent-template',
     parentOf: toAgentTemplates,
     pattern: /^\/admin\/advanced\/agent-templates\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
+    // A supervised member's conversations, opened at one: where a supervisor's alert leads.
+    fillsViewport: true,
+    depth: 2,
+    identityOf: (match) => `supervised-conversations:${match[1]}`,
+    intent: { state: ['conversation'] },
+    keyScope: () => 'supervised-conversations',
+    parentOf: toPeople,
+    pattern: /^\/admin\/people\/([^/]+)\/conversations$/,
     root: adminRoot,
     section: 'admin',
     type: 'nested',

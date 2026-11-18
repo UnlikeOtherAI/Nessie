@@ -2,7 +2,7 @@
 
 Creating a family, the one address every family uses and sign-in from the
 family website ([the standard](../../standards/team-hosts.md#a-family-has-no-address-of-its-own),
-[the build contract](../../plans/2026-11-17-family-teams/build.md#as-built)).
+[the build contract](../../plans/2026-11-17-family-teams/as-built.md)).
 Run with `DATABASE_URL` and `TZ=UTC` exported:
 
 ```sh

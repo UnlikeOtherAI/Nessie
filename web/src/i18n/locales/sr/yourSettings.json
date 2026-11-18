@@ -1,0 +1,115 @@
+{
+  "intro": "Vaša podešavanja sadrže ono što je samo vaše: kako izgledate, šta vaš tim vidi iz vašeg kalendara, povezane naloge i sačuvane ključeve. Niko drugi ih ne može promeniti umesto vas.",
+  "sections": {
+    "where": {
+      "title": "Gde to pronaći",
+      "text": [
+        "Otvorite meni naloga → <strong>Vaša podešavanja</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — kako izgledate.",
+        "<strong>Povezani nalozi</strong> → <strong>E-pošta</strong> — vaši nalozi e-pošte i kalendara te ono što vaš tim vidi iz vašeg kalendara.",
+        "<strong>Obaveštenja</strong> — šta stiže u vaše zvono i na vaše uređaje.",
+        "<strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> — ključevi i prijave sačuvani za integracije."
+      ]
+    },
+    "appear": {
+      "title": "Kako izgledate",
+      "text": [
+        "U odeljku <strong>Profil</strong> → <strong>Kako izgledate</strong> izaberite dve stvari za ovu organizaciju:"
+      ],
+      "items": [
+        "<strong>Vaša boja</strong> — predstavlja vas svuda gde je tim prikazan jedan pored drugog, na primer u kalendaru tima. Čuva se kada pritisnete.",
+        "<strong>Kako vam se agenti obraćaju</strong> — ime ili oblik obraćanja, na primer Tom ili gospođa Carter, u jednom redu do 60 znakova. Pritisnite <strong>Sačuvaj</strong>. Koristi ga svaki agent koji radi za vas."
+      ]
+    },
+    "calendar": {
+      "title": "Šta vaš tim vidi iz vašeg kalendara",
+      "text": [
+        "U odeljku <strong>Povezani nalozi</strong> → <strong>E-pošta</strong> podešavanje <strong>Šta vaš tim vidi iz vašeg kalendara</strong> određuje koliko vašeg povezanog kalendara vide kolege. Čuva se kada pritisnete i važi za sve timove organizacije."
+      ],
+      "items": [
+        "<strong>Sve</strong> — naslov, vreme i mesto svakog događaja. Događaji koje ste označili kao privatne prikazuju se samo kao zauzeto.",
+        "<strong>Samo zauzetost</strong> — kada ste zauzeti, i ništa o tome šta je to. Ovde svi počinju.",
+        "<strong>Ništa</strong> — ništa iz vašeg kalendara."
+      ],
+      "after": [
+        "Svoj kalendar uvek vidite u celosti. Niko drugi to ne može proširiti umesto vas, ni vlasnik ni administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Povežite Microsoftov kalendar",
+      "text": [
+        "Vaš kalendar može biti Googleov ili Microsoftov. Googleov kalendar povezuje se u odeljku <strong>Kalendar i Meet</strong>. Za Microsoft:"
+      ],
+      "steps": [
+        "U odeljku <strong>E-pošta</strong> pritisnite <strong>Poveži poštanski sandučić</strong>, izaberite <strong>Microsoft</strong> i prijavite se. Nalog se povezuje za e-poštu.",
+        "U odeljku <strong>Šta vaš tim vidi iz vašeg kalendara</strong> pored naloga pritisnite <strong>Dozvoli kalendar</strong> i pristanite kod Microsofta.",
+        "Da bi agenti mogli i menjati unose, pritisnite <strong>Dozvoli promene</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Šta čita agent s pristupom kalendaru",
+      "text": [
+        "Agent koji sme čitati kalendare čita vaš sopstveni kalendar i nedelju tima. Nikada ne vidi više nego što bi videla osoba za koju radi."
+      ],
+      "items": [
+        "Kalendare kolega vidi samo onako kako je svaki od njih izabrao u odeljku <strong>Šta vaš tim vidi iz vašeg kalendara</strong>.",
+        "Kada odgovara u zajedničkom razgovoru, ono što je pročitao iz kalendara stiže samo do osoba koje bi to i same mogle videti.",
+        "Unose menja samo u kalendaru osobe koja to traži, i samo ako sme menjati unose u kalendaru.",
+        "Vaš lični asistent može čitati kalendare. Za svakog drugog agenta to uključuje vlasnik ili administrator organizacije."
+      ]
+    },
+    "health": {
+      "title": "Kada povezani nalog prestane raditi",
+      "text": [
+        "Kada vaš Google ili Microsoft nalog, ili poštanski sandučić povezan lozinkom, prestane raditi, dobijate jedan unos u zvonu. Niko drugi to ne saznaje. Unos kaže šta uraditi:"
+      ],
+      "items": [
+        "<strong>Ponovo se prijavi</strong> — pružalac usluge odbio je sačuvanu prijavu ili je sandučić odbio lozinku. Ponovo povežite nalog; za sandučić s njegovom trenutnom lozinkom.",
+        "<strong>Ponovo dozvoli kalendar</strong> — nalog se i dalje prijavljuje, ali pružalac usluge više ne dozvoljava Nessieju da čita njegov kalendar. Pritisnite pored njega <strong>Dozvoli kalendar</strong>."
+      ],
+      "after": [
+        "Unos otvara <strong>Povezani nalozi</strong> → <strong>E-pošta</strong>, gde to popravljate. Nestaje kada nalog ponovo radi. Spor ili nakratko nedostupan pružalac usluge nije kvar i ništa ne šalje."
+      ]
+    },
+    "keys": {
+      "title": "Pristupni ključevi",
+      "text": [
+        "<strong>Bezbednost</strong> → <strong>Pristupni ključevi</strong> prikazuje ključeve i prijave sačuvane za integracije: vaše i one organizacije, tima u kojem radite i njegovih projekata. Njihove vrednosti ostaju u trezoru."
+      ]
+    },
+    "showKey": {
+      "title": "Prikažite ili kopirajte ključ",
+      "text": [
+        "Možete prikazati ili kopirati vrednost ključa koji smete menjati: svoje ključeve, sve ključeve na stranici ako ste vlasnik ili administrator organizacije te ključeve projekta ako je projekat zaštićen (otvoriti ga mogu samo njegovi članovi) i vi ste jedan od njih."
+      ],
+      "steps": [
+        "U redu ključa pritisnite <strong>Prikaži</strong> ili <strong>Kopiraj</strong>.",
+        "Kada se otvori <strong>Ponovo se prijavite</strong>, dokažite da ste to vi. S Nessie nalogom unesite kod koji vam Nessie pošalje e-poštom i, ako je koristite, kod iz aplikacije za autentifikaciju. Na Nessieju koji vaša organizacija hostuje bez usluge prijave unesite svoju lozinku.",
+        "Vrednost se prikazuje. Nakon 30 sekundi, ili čim napustite prozor, ponovo se skriva."
+      ],
+      "after": [
+        "Nakon ponovne prijave u tom pregledniku pet minuta možete prikazivati vrednosti bez ponovnog pitanja. Kopiraj nakon toga ne briše međuspremnik. U deset minuta možete prikazati 30 vrednosti. Svako Prikaži i Kopiraj beleži se u revizijski zapisnik. Član pod nadzorom ne može videti vrednosti."
+      ]
+    },
+    "editKey": {
+      "title": "Uredite ključ",
+      "steps": [
+        "Pritisnite <strong>Uredi</strong> na ključu koji smete menjati.",
+        "Promenite njegov naziv, <strong>Opis</strong>, <strong>Korisničko ime</strong>, <strong>Web adresu</strong> ili <strong>Belešku</strong>. Da zamenite vrednost, upišite je u polje <strong>Nova vrednost</strong>; ako ga ostavite praznim, vrednost ostaje ista.",
+        "Pritisnite <strong>Sačuvaj promene</strong>."
+      ],
+      "after": [
+        "Integracije traže ključ po njegovom nazivu. Preimenovanje ključa menja taj naziv, pa ažurirajte sve što koristi stari."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Vaša boja, kako vam se agenti obraćaju i šta vaš tim vidi iz vašeg kalendara važe u jednoj organizaciji. U drugoj organizaciji birate ponovo.",
+        "Google ili Microsoft nalog pripada timu u kojem ste ga povezali."
+      ]
+    }
+  }
+}
