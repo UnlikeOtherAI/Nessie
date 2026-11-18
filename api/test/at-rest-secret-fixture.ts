@@ -27,6 +27,7 @@ export const basePrisma = (
   mailboxConnectionCredential: { findMany: emptyFindMany },
   mcpOAuthSecret: { findMany: emptyFindMany },
   productWebhookSecret: { findMany: emptyFindMany },
+  teamDatabase: { findMany: emptyFindMany },
   uoaAssuranceCredential: { findMany: emptyFindMany },
   uoaSessionCredential,
   ...overrides,

@@ -182,6 +182,11 @@
       "title": "Fuljetti",
       "summary": "Oħloq, importa, editja u esporta spreadsheets li n-nies u l-aġenti jaħdmu fihom fl-istess ħin."
     },
+    "tablesGuide": {
+      "navLabel": "Tabelli",
+      "title": "Tabelli",
+      "summary": "Żomm il-listi tat-tim tiegħek f'tabelli: importahom, iffiltrahom u għoddhom, staqsi b'kelmtek stess, u ħalli l-aġenti jżommuhom aġġornati."
+    },
     "folderSync": {
       "navLabel": "Issinkronizza d-dokumenti mal-kompjuter tiegħek",
       "title": "Issinkronizza d-dokumenti mal-kompjuter tiegħek",

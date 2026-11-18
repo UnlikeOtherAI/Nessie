@@ -7,6 +7,10 @@ import websiteChat from './websiteChat.json'
 import siteAgents from './siteAgents.json'
 import outreachTemplates from './outreachTemplates.json'
 import dev from './dev.json'
+import tables from './tables.json'
+import tablesGrid from './tablesGrid.json'
+import tablesQuery from './tablesQuery.json'
+import tablesTransfer from './tablesTransfer.json'
 import type { LocaleNamespaces } from '../../namespaces'
 // Family namespaces exist in English and Czech only (../../interface-languages.json).
 import familyShell from './family-shell.json'
@@ -139,6 +143,10 @@ export default {
   outreachTemplates,
   dev,
   finance,
+  tables,
+  tablesGrid,
+  tablesQuery,
+  tablesTransfer,
   'family-shell': familyShell,
   'family-home': familyHome,
   'family-chat': familyChat,

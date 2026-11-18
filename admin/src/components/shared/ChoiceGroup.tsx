@@ -56,7 +56,9 @@ type ChoiceGroupProps<T extends string> = {
 
 const cardClass = (selected: boolean, disabled: boolean): string =>
   [
-    'grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 text-left transition-colors',
+    // `relative` holds the visually hidden radio inside its card: positioned against the page instead, a card
+    // far down a scrolling screen made the whole document that much taller.
+    'relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 text-left transition-colors',
     // The radio is visually hidden, so the card carries its focus ring.
     'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
     'has-[:focus-visible]:outline-[color:var(--accent)]',

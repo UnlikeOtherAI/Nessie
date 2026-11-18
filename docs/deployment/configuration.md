@@ -235,7 +235,8 @@ store: UOA refresh credentials, `mcp_oauth_secret` OAuth/MCP/push/browser and
 dashboard references, product webhook secrets, board-source credentials and
 webhook secrets, communications credentials, temporary Clients import staging,
 mailbox passwords, cloud-browser
-session capabilities, and executor command payloads/results. It prints only a
+session capabilities, team database role passwords, and executor command
+payloads/results. It prints only a
 per-store `{rotated, conflicts}` report, never plaintext or root material. A
 conflict exits `2`; authentication/configuration failure exits `1`. There is no
 dry run because the report is a verified result of authenticated conditional
@@ -280,6 +281,32 @@ An upgrade that trips the first one is a start-up failure with the full
 sentence on stderr, not a degraded boot. If a self-hosted install genuinely was
 storing uploads on local disk, copy that directory into the bucket before
 changing the variable — nothing migrates it.
+
+### Team databases (Tables)
+
+Each team's tables live in a Postgres database of its own, created the first
+time the team makes a table or starts an import
+([team tables](../standards/team-tables.md)). A default install and production
+need no new setting: team databases are created beside the main one. The API
+and the worker read the same settings through `@nessie/config`
+(`packages/config/src/team-data-config.ts`); a malformed value stops startup,
+and no error repeats a value, because an admin address carries a password.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `NESSIE_TEAM_DATA` | on | Exactly `on` or `off`. `off` hides the Tables section, answers `not_available` on every `/api/tables` route, withholds the `table_*` agent tools from every run and the `nessie_table_*` MCP tools from every listing (a call that reaches one anyway answers that Tables are not available), and stops the daily purge. Any other value stops startup |
+| `NESSIE_TEAM_DATA_SERVERS` | unset | Optional JSON array, `[{"key":"primary","adminUrl":"postgres://…/postgres"}]`, 1 to 64 servers with distinct keys (`[a-z][a-z0-9_-]{0,39}`). Each `adminUrl` is a `postgres://` or `postgresql://` address whose role may create roles and databases. Unset: one server, `primary`, at `DATABASE_URL` with the database name replaced by `postgres`. It carries passwords, so keep it with the other secrets in the host environment |
+| `NESSIE_TEAM_DATA_NEW_ON` | `primary` | The server key new team databases are created on. Must name a server in the list |
+| `NESSIE_TEAM_DATA_POOL_MAX` | `3` | Team connections one process may hold at once, across every team (1 to 64). Add it to the connection sum in [request timing](request-timing.md#connection-pool-size) |
+| `NESSIE_TEAM_DATA_MAX_TABLES` | `200` | Tables per team |
+| `NESSIE_TEAM_DATA_MAX_COLUMNS` | `300` | Columns per table, at most 1,600 |
+| `NESSIE_TEAM_DATA_MAX_ROWS` | `250000` | Rows per table. Team tables have no column indexes; raise this only with that in mind |
+| `NESSIE_TEAM_DATA_MAX_BYTES` | `2147483648` (2 GiB) | Size of one team database; past it writes are refused and deletes still work |
+
+The admin role must be able to create roles and databases. Production's
+`nessie` role is the cluster superuser, so it can. Each team role's password
+is sealed with the encryption key ring and re-sealed by the at-rest rotation
+below. Backups: [operations](operations.md#team-databases).
 
 ### Graceful shutdown and health probes
 

@@ -182,6 +182,11 @@
       "title": "Fletët llogaritëse",
       "summary": "Krijoni, importoni, redaktoni dhe eksportoni fletë llogaritëse ku njerëzit dhe agjentët punojnë njëkohësisht."
     },
+    "tablesGuide": {
+      "navLabel": "Tabelat",
+      "title": "Tabelat",
+      "summary": "Mbani listat e ekipit në tabela: importojini, filtrojini dhe numërojini, bëni pyetje me fjalët tuaja dhe lërini agjentët t’i mbajnë të përditësuara."
+    },
     "folderSync": {
       "navLabel": "Sinkronizoni dokumentet me kompjuterin",
       "title": "Sinkronizoni dokumentet me kompjuterin",

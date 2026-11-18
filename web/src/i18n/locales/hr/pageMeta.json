@@ -182,6 +182,11 @@
       "title": "Proračunske tablice",
       "summary": "Napravite, uvezite, uređujte i izvezite proračunske tablice na kojima ljudi i agenti rade istovremeno."
     },
+    "tablesGuide": {
+      "navLabel": "Tablice podataka",
+      "title": "Tablice podataka",
+      "summary": "Držite popise vašeg tima u tablicama podataka: uvezite ih, filtrirajte i prebrojite, postavljajte pitanja vlastitim riječima i neka agenti drže tablice ažurnima."
+    },
     "folderSync": {
       "navLabel": "Sinhronizujte dokumente s računarom",
       "title": "Sinhronizujte dokumente s računaloom",

@@ -182,6 +182,11 @@
       "title": "Tabulky",
       "summary": "Vytvářejte, importujte, upravujte a exportujte tabulky, na kterých lidé a agenti pracují současně."
     },
+    "tablesGuide": {
+      "navLabel": "Tabulky",
+      "title": "Tabulky",
+      "summary": "Držte seznamy svého týmu v tabulkách: importujte je, filtrujte a počítejte, ptejte se vlastními slovy a nechte agenty, ať je udržují aktuální."
+    },
     "folderSync": {
       "navLabel": "Synchronizace dokumentů s počítačem",
       "title": "Synchronizace dokumentů s počítačem",

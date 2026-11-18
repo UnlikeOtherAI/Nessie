@@ -228,6 +228,7 @@ export const ICONS = {
   grip: Grip,
   reorder: Menu,
   hand: Hand,
+  hash: Hash,
   health: Activity,
   history: ClockArrowUp,
   home: House,

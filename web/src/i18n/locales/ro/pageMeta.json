@@ -182,6 +182,11 @@
       "title": "Foi de calcul",
       "summary": "Creează, importă, editează și exportă foi de calcul la care oamenii și agenții lucrează simultan."
     },
+    "tablesGuide": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Țineți listele echipei în tabele: importați-le, filtrați-le și numărați-le, puneți întrebări cu propriile cuvinte și lăsați agenții să le țină la zi."
+    },
     "folderSync": {
       "navLabel": "Sincronizează documentele pe computer",
       "title": "Sincronizează documentele pe computer",

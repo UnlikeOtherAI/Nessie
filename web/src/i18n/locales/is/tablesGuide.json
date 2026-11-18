@@ -1,0 +1,154 @@
+{
+  "intro": "Gagnatafla er listi með dálki fyrir hverja staðreynd: viðskiptavini, staði, birgðir, umsækjendur. Þú og umboðsmenn þínir getið síað hana, talið í henni og haldið henni uppfærðri, hversu stór sem hún verður. Gagnatöflur hvers teymis eru geymdar í eigin gagnagrunni teymisins, aðskildar frá gagnagrunnum allra annarra teyma.",
+  "sections": {
+    "find": {
+      "title": "Hvar er þetta",
+      "items": [
+        "Opnaðu <strong>Gagnatöflur</strong> í hliðarstikunni til vinstri, milli Skjöl og Stjórnun. Í síma er þetta undir <strong>Meira</strong>.",
+        "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins töflureiknis, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
+        "Þegar umboðsmaður býr til eða breytir töflu í samtali birtir hann spjald með <strong>Opna töflu</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Gagnatafla eða töflureiknir",
+      "text": [
+        "Notaðu gagnatöflu fyrir lista sem þú síar, telur eða uppfærir línu fyrir línu, og fyrir allt sem umboðsmaður heldur uppfærðu á milli keyrslna. Notaðu <spreadsheets>töflureikni</spreadsheets> fyrir formúlur, sniðmót og frjálst útlit. Hægt er að breyta töflureikni í gagnatöflu og flytja gagnatöflu út í Excel."
+      ]
+    },
+    "create": {
+      "title": "Búa til gagnatöflu",
+      "steps": [
+        "Opnaðu <strong>Gagnatöflur</strong> og ýttu á <strong>Ný tafla</strong>. Í fyrsta skipti ýtirðu á <strong>Byrja á auðri töflu</strong>.",
+        "Skrifaðu <strong>Heiti</strong> og undir <strong>Hvað er ein röð?</strong> segirðu hvað hver röð er, til dæmis „Einn staður sem við gætum selt til“. Umboðsmenn lesa þetta fyrst.",
+        "Undir <strong>Hver getur séð og breytt henni</strong> velurðu <strong>Allt teymið</strong> eða <strong>Aðeins eitt verkefni</strong>.",
+        "Ýttu á <strong>Búa til töflu</strong>. Taflan opnast með þremur dálkum sem þú getur endurnefnt eða fjarlægt: Heiti, Athugasemdir og Lokið."
+      ],
+      "after": [
+        "Fyrsta taflan sem teymið þitt býr til tekur nokkrum sekúndum lengur á meðan Nessie sýnir <strong>Undirbý gagnatöflur fyrir teymið þitt…</strong>. Enginn þarf að ýta á neitt."
+      ]
+    },
+    "import": {
+      "title": "Flytja inn töflureikni eða CSV",
+      "steps": [
+        "Opnaðu <strong>Gagnatöflur</strong> og ýttu á <strong>Flytja inn</strong>, eða notaðu <strong>Búa til töflu úr þessu</strong> á skrá í Skjölum.",
+        "Undir <strong>Hvar er listinn?</strong> velurðu <strong>Hlaða upp skrá</strong> fyrir CSV- eða Excel-skrá, eða <strong>Velja úr Skjölum</strong>. Fyrir Excel-skrá með nokkrum blöðum velurðu eitt undir <strong>Hvaða blað?</strong>.",
+        "Undir <strong>Yfirfara dálkana</strong> skoðarðu hvern dálk: hvort hann skuli fylgja með, heiti hans og gerð, ásamt þremur sýnishornsgildum. Nessie stingur upp á gerð út frá gildunum og segir hvers vegna, til dæmis „Hvert gildi er dagsetning, þannig að hægt er að raða eftir dagsetningu.“ Breyttu öllu sem er rangt. <strong>Hafa alla með</strong>, <strong>Hafa engan með</strong> og <strong>Finna dálk</strong> hjálpa með breiðar skrár. Ef skráin er ekki með fyrirsagnalínu skaltu slökkva á <strong>Fyrsta línan er fyrirsagnirnar</strong>. Fyrsta línan er þá flutt inn sem lína og dálkarnir heita Dálkur 1, Dálkur 2 og svo framvegis þar til þú endurnefnir þá.",
+        "Settu inn <strong>Heiti töflu</strong>, veldu hver getur séð og breytt henni, og ýttu á <strong>Flytja inn</strong>.",
+        "Innflutningurinn keyrir í bakgrunni. Þú getur farið af síðunni; hann heldur áfram."
+      ],
+      "after": [
+        "Þegar honum er lokið segir Nessie hversu margar raðir voru fluttar inn. Röðum þar sem gildi passar ekki í dálkinn sinn er sleppt: <strong>Sjá af hverju</strong> listar hverja þeirra með ástæðunni, og <strong>Sækja sleppt raðir</strong> gefur þær sem skrá til að laga.",
+        "Til að bæta röðum við töflu sem þú átt nú þegar opnarðu hana og velur <strong>Flytja inn raðir</strong> í valmyndinni <strong>Meira</strong>. Hver dálkur skrárinnar er paraður við dálk í töflunni, eða stilltur á <strong>Ekki flytja inn</strong> eða <strong>Nýr dálkur</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Breyta röðum og dálkum",
+      "items": [
+        "<strong>Reitir.</strong> Smelltu á reit til að velja hann. Skrifaðu, ýttu á Enter eða tvísmelltu til að breyta. Enter vistar og fer niður, Tab vistar og fer til hægri, Escape skilur hann eftir óbreyttan. Afrita og líma virkar fyrir einn reit og fyrir reitablokk.",
+        "<strong>Raðir.</strong> <strong>Bæta við röð</strong> bætir við röð og setur bendilinn í fyrsta reit hennar. Hakaðu við raðir í vinstri dálkinum til að eyða þeim eða flytja út saman.",
+        "<strong>Dálkar.</strong> <strong>+</strong> í enda hausins bætir við dálki. Valmynd hvers dálks raðar, síar, felur, setur inn dálk við hliðina á honum, breytir honum eða fjarlægir hann. Dragðu hausinn til að færa dálk, eða jaðarinn til að gera hann breiðari.",
+        "<strong>Gerðir.</strong> Dálkur er Texti, Langur texti, Tala, Heiltala, Já/Nei, Dagsetning, Dagsetning og tími, Val, Netfang, Tengill eða Sími. <strong>Má ekki vera tómur</strong> og <strong>Engin tvítök</strong> eru tveir rofar í stillingum dálksins.",
+        "<strong>Gildi sem passar ekki</strong> heldur reitnum opnum með ástæðunni fyrir neðan, til dæmis „Þetta er ekki tala.“",
+        "<strong>Að breyta gerð dálks</strong> segir þér fyrst hvort hvert gildi umbreytist, eða hversu mörg yrðu tæmd, með <strong>Sýna þessar raðir</strong> til að skoða þær.",
+        "<strong>Einhver annar breytti röðinni fyrst.</strong> Reiturinn sýnir nýjasta gildið og skilaboð segja hver breytti því. <strong>Nota mitt</strong> setur þitt gildi aftur inn."
+      ]
+    },
+    "filter": {
+      "title": "Sía, raða og taka saman",
+      "text": [
+        "Stikan fyrir ofan reitanetið hefur fjóra hnappa. Það sem þeir stilla er það sem reitanetið sýnir og það sem vistuð sýn geymir."
+      ],
+      "items": [
+        "<strong>Sía</strong> heldur þeim röðum sem passa við öll eða eitthvert skilyrða þinna, eins og „Bær er York“ eða „Netfang er útfyllt“. Skilyrði getur líka athugað aðra töflu: <strong>er í dálki annarrar töflu</strong> eða <strong>er ekki í dálki annarrar töflu</strong>, til dæmis til að sleppa aðgöngum sem eru skráðir annars staðar. Textaskilyrði hunsa hástafi nema þú merkir við <strong>Passa hástafi</strong>.",
+        "<strong>Raða</strong> raðar röðunum eftir allt að þremur dálkum.",
+        "<strong>Dálkar</strong> sýnir og felur dálka.",
+        "<strong>Taka saman</strong> flokkar raðirnar eftir einum til þremur dálkum og sýnir fyrir hvern flokk <strong>Fjöldi raða</strong> og, ef þú vilt, samtölur, meðaltöl, lægsta eða hæsta gildi, eða hversu mörg mismunandi gildi dálkur hefur. Smelltu á flokk til að sjá raðir hans.",
+        "<strong>Leita í þessari töflu</strong> finnur raðir þar sem textadálkur inniheldur það sem þú skrifar.",
+        "Línan undir reitanetinu getur sýnt samtölu fyrir hvern dálk: <strong>Bæta við samtölu</strong>, og velja síðan Útfyllt, Autt, Mismunandi gildi, Samtala, Meðaltal, Lægst eða Hæst. Hún telur raðirnar sem sían og leitin sýna."
+      ]
+    },
+    "ask": {
+      "title": "Spyrja spurningar með eigin orðum",
+      "steps": [
+        "Opnaðu töflu og ýttu á <strong>Spyrja spurningar</strong>.",
+        "Skrifaðu það sem þú vilt vita, á hvaða tungumáli sem er, til dæmis „Hversu mörg matsölustaðir í York eru með netfang?“, og ýttu á <strong>Spyrja</strong>.",
+        "Lestu setninguna sem kemur til baka, til dæmis „Þetta telur raðirnar þar sem Flokkur er Matur, Bær er York og Netfang er útfyllt.“ Ekkert hefur verið keyrt enn.",
+        "Ýttu á <strong>Keyra</strong>. Fjölda eða samtölu er svarað í spjaldinu; annað birtist í reitanetinu."
+      ],
+      "after": [
+        "Ef setningin er ekki það sem þú meintir, ýttu á <strong>Breyta henni</strong> og stilltu skilyrðin með smellum. <strong>Byggja handvirkt</strong> opnar sama smið án þess að spyrja neins. Spurning les aðeins töfluna, þannig að hún breytir aldrei röð.",
+        "Nessie notar gervigreindarlíkan teymisins þíns til að breyta spurningunni í fyrirspurn. Líkaninu eru sendir dálkar þessarar töflu og annarra taflna þinna, aldrei raðirnar."
+      ]
+    },
+    "views": {
+      "title": "Vista sýn",
+      "text": [
+        "Þegar sía, röðun eða samantekt er virk birtist <strong>Vista sem sýn</strong> í stikunni. Gefðu sýninni heiti, til dæmis „Á að rannsaka“. Hún birtist sem flipi fyrir ofan reitanetið, við hliðina á <strong>Allar raðir</strong>, fyrir alla sem geta séð töfluna. Valmynd sýnarinnar endurnefnir hana, uppfærir hana með því sem er sýnilegt, eða eyðir henni. Að eyða sýn eyðir aldrei röðum."
+      ]
+    },
+    "export": {
+      "title": "Útflutningur",
+      "steps": [
+        "Opnaðu valmyndina <strong>Meira</strong> á töflunni og veldu <strong>Flytja út</strong>, eða ýttu á <strong>Flytja út þessar raðir</strong> eftir spurningu.",
+        "Veldu raðirnar sem sjást eða alla töfluna, og Excel eða CSV.",
+        "Ýttu á <strong>Flytja út</strong>. Skráin sækist; stór skrá sýnir fyrst <strong>Undirbý skrána…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Hver getur séð töflu",
+      "items": [
+        "Tafla tilheyrir öllu teyminu nema þú takmarkir hana við verkefni. Þá getur hver sem getur séð það verkefni séð hana: öll í teyminu fyrir opið verkefni, meðlimir verkefnisins og eigendur og stjórnendur skipulagsins fyrir varið verkefni.",
+        "Hver sem getur séð töflu getur breytt röðum hennar og dálkum. Saga og afturköllun eru öryggisnetið.",
+        "Til að breyta því hver getur séð töflu opnarðu valmyndina <strong>Meira</strong> á töflunni, velur <strong>Stillingar töflu</strong> og breytir <strong>Hver getur séð og breytt henni</strong>. Að opna töflu verkefnis fyrir öllu teyminu er aðeins boðið þeim sem getur breytt því verkefni, og það getur aðeins manneskja gert, aldrei umboðsmaður.",
+        "Tafla sem einhver getur ekki séð birtist ekki á lista hans. Teymi sjá aldrei töflur annarra teyma."
+      ]
+    },
+    "agents": {
+      "title": "Gagnatöflur og umboðsmenn",
+      "text": [
+        "Biddu umboðsmann í hvaða samtali sem er, til dæmis „Farðu yfir Staðatöfluna og finndu þá sem hafa ekkert netfang.“ Umboðsmaður getur skráð og lýst töflum, síað þær, talið í þeim og tekið þær saman, búið til töflur, bætt við og breytt dálkum og bætt við, breytt og eytt röðum. Hann getur geymt vinnuglósur sínar í töflunni, eins og hvað hann skoðaði og hvenær, svo næsta keyrsla haldi áfram þar sem þessi hætti.",
+        "Umboðsmaður þarf að hafa <strong>Gagnatöflur</strong> kveikt í verkfærum sínum: <strong>Umboðsmenn</strong> → umboðsmaðurinn → <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>. Sjá <agents>umboðsmenn</agents>. Þegar umboðsmaður vinnur að töflu sem þú hefur opna birtist lína fyrir ofan reitanetið sem segir það, með <strong>Sjá hvað breyttist</strong>.",
+        "Umboðsmaður getur ekki afritað eitthvað inn í töflu sem ekki allir sem geta séð töfluna mega lesa. Til dæmis getur hann ekki sett raðir úr skjali varins verkefnis í töflu sem allt teymið getur séð. Manneskja sem getur lesið þá heimild getur bætt röðunum við sjálf.",
+        "Umboðsmaður sem vinnur í opnu samtali verkefnis getur skrifað í töflur þess verkefnis. Í lokuðu samtali getur hann það ekki, því ekki mega allir sem sjá töfluna lesa það samtal.",
+        "AI-forrit sem þú tengir við Nessie, eins og ChatGPT eða Claude, fá sömu töfluverkfæri í gegnum <mcp>MCP-þjón Nessie</mcp>, með aðgangi þínum."
+      ]
+    },
+    "undo": {
+      "title": "Afturköllun og saga",
+      "items": [
+        "Eyddar raðir, fjarlægðir dálkar og eyddar töflur eru geymdar í 30 daga og hægt er að endurheimta þær, hvort sem manneskja eða umboðsmaður eyddi þeim.",
+        "<strong>Saga</strong>, í valmynd <strong>Meira</strong> á töflunni, skráir hverja breytingu, nýjustu fyrst: hver breytti hverju og hvenær. Færsla fyrir eyddar raðir eða fjarlægðan dálk hefur <strong>Endurheimta</strong>.",
+        "<strong>Nýlega eytt</strong>, undir lista Gagnatafla þegar hann hefur eitthvað í sér, skráir eyddar töflur með <strong>Endurheimta</strong>. Eigendur og stjórnendur skipulagsins geta líka <strong>Eytt öllu varanlega</strong>, sem ekki er hægt að afturkalla."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Tafla getur haldið allt að 250.000 röðum og 300 dálkum, og teymi allt að 200 töflum. Sá sem rekur Nessie hjá þér getur breytt þessum mörkum.",
+        "Engar formúlur eru til staðar og engin tengsl eru á milli raða úr ólíkum töflum. Eina uppflettingin milli taflna er síðan <strong>er í dálki annarrar töflu</strong>.",
+        "„Í þessari viku“, „síðasta mánuði“ og „síðustu 30 daga“ eru reiknuð í UTC.",
+        "Töflureiknir sem fluttur er inn úr Skjölum er lesinn eins og hann var síðast vistaður.",
+        "Gagnatafla virkar í símum sem listi: leitaðu, opnaðu röð til að breyta reitum hennar, eða veldu <strong>Sýna sem töflu</strong> fyrir allt reitanetið.",
+        "Ef sá sem rekur Nessie hjá ykkur slekkur á Gagnatöflum hverfur Gagnatöfluhlutinn, og sömuleiðis töfluverkfæri umboðsmanna og tengdra gervigreindarforrita."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Glugginn Ný tafla: heiti, hvað ein lína er og hver getur séð og breytt töflunni.",
+      "caption": "Ný tafla: heiti, hvað ein lína er og hver getur notað hana."
+    },
+    "import": {
+      "alt": "Yfirfara dálkana: hver dálkur skrárinnar með rofa, heiti, tillögu að gerð og þremur gildum.",
+      "caption": "Yfirfarðu dálkana áður en þú flytur inn."
+    },
+    "filter": {
+      "alt": "Sía-glugginn yfir töflu staða, sem heldur þeim sem enn hafa ekki verið kannaðir.",
+      "caption": "Sía þrengir línurnar á meðan þú býrð hana til."
+    },
+    "history": {
+      "alt": "Sagan við hlið töflu: hver breytti hverju og hvenær, með Endurheimta og Sýna þessar línur.",
+      "caption": "Saga: hver breyting, sú nýjasta fyrst."
+    }
+  }
+}

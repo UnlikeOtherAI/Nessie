@@ -323,6 +323,7 @@ export const SpreadsheetPane = ({
       formatBarVisible={formatBarVisible}
       fullscreen={fullscreen}
       onSelect={onAction}
+      pageId={page.id}
       showFormatToggle={phone}
     />
   )

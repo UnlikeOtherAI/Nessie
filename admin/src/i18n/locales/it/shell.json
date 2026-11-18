@@ -84,11 +84,14 @@
       "backOutreach": "Torna a Outreach",
       "backOutbox": "Torna alla posta in uscita",
       "backFinance": "Torna a Finanze",
-      "superUsers": "Super utenti"
+      "superUsers": "Super utenti",
+      "backTables": "Torna a Tabelle",
+      "backTable": "Torna alla tabella"
     },
     "projectsRail": "Progetti",
     "helpAndFeedback": "Aiuto e feedback",
-    "finance": "Finanze"
+    "finance": "Finanze",
+    "tables": "Tabelle"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",

@@ -182,6 +182,11 @@
       "title": "Feuilles de calcul",
       "summary": "Créez, importez, modifiez et exportez des feuilles de calcul que personnes et agents peuvent utiliser simultanément."
     },
+    "tablesGuide": {
+      "navLabel": "Tableaux",
+      "title": "Tableaux",
+      "summary": "Gardez les listes de votre équipe dans des tableaux : importez-les, filtrez-les et comptez-les, posez vos questions dans vos propres mots et laissez les agents les tenir à jour."
+    },
     "folderSync": {
       "navLabel": "Synchroniser les documents sur votre ordinateur",
       "title": "Synchroniser les documents sur votre ordinateur",

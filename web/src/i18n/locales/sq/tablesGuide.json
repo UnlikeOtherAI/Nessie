@@ -1,0 +1,154 @@
+{
+  "intro": "Tabela është një listë me një kolonë për çdo fakt: klientë, vende, stok, kandidatë. Ju dhe agjentët tuaj mund ta filtroni, ta numëroni dhe ta mbani të përditësuar, sado e madhe të bëhet. Tabelat e çdo ekipi mbahen në bazën e të dhënave të atij ekipi, të ndarë nga ato të çdo ekipi tjetër.",
+  "sections": {
+    "find": {
+      "title": "Ku ta gjeni",
+      "items": [
+        "Hapni <strong>Tabelat</strong> te shiriti i majtë, mes Dokumenteve dhe Admin. Në telefon gjendet nën <strong>Më shumë</strong>.",
+        "Te Dokumentet, një fletë llogaritëse, CSV ose Excel e hapur ka <strong>Bëje tabelë nga kjo</strong> te veprimet e saj. Ajo hap importin me atë skedar të zgjedhur.",
+        "Kur një agjent krijon ose ndryshon një tabelë në një bisedë, ai publikon një kartelë me <strong>Hap tabelën</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabelë ose fletë llogaritëse",
+      "text": [
+        "Përdorni tabelë për një listë që filtrohet, numërohet ose përditësohet rresht pas rreshti, dhe për çdo gjë që një agjent e mban të përditësuar mes ekzekutimeve. Përdorni <spreadsheets>fletë llogaritëse</spreadsheets> për formula, formatim dhe paraqitje të lirë. Një fletë llogaritëse mund të kthehet në tabelë, dhe një tabelë mund të eksportohet në Excel."
+      ]
+    },
+    "create": {
+      "title": "Krijoni një tabelë",
+      "steps": [
+        "Hapni <strong>Tabelat</strong> dhe shtypni <strong>Tabelë e re</strong>. Hera e parë, shtypni <strong>Fillo një tabelë bosh</strong>.",
+        "Shkruani një <strong>Emër</strong>, dhe te <strong>Çfarë është një rresht?</strong> thoni çfarë përfaqëson çdo rresht, për shembull “Një vend ku mund t’i shesim diçka”. Agjentët e lexojnë këtë të parët.",
+        "Te <strong>Kush e sheh dhe e ndryshon</strong>, lëreni <strong>Gjithë ekipi</strong> ose zgjidhni <strong>Vetëm një projekt</strong>.",
+        "Shtypni <strong>Krijo tabelën</strong>. Tabela hapet me tre kolona që mund t’i riemëroni ose hiqni: Emri, Shënimet dhe Gati."
+      ],
+      "after": [
+        "Tabela e parë që krijon ekipi juaj merr disa sekonda më shumë, teksa Nessie shfaq <strong>Po përgatiten Tabelat për ekipin tuaj…</strong>. Askush nuk duhet të shtypë asgjë."
+      ]
+    },
+    "import": {
+      "title": "Importoni një fletë llogaritëse ose CSV",
+      "steps": [
+        "Hapni <strong>Tabelat</strong> dhe shtypni <strong>Importo</strong>, ose përdorni <strong>Bëje tabelë nga kjo</strong> te një skedar në Dokumente.",
+        "Te <strong>Ku është lista?</strong>, zgjidhni <strong>Ngarko një skedar</strong> për një CSV ose Excel, ose <strong>Zgjidh nga Dokumentet</strong>. Për një skedar Excel me disa fletë, zgjidhni një te <strong>Cili fletë?</strong>.",
+        "Te <strong>Kontrolloni kolonat</strong>, shikoni çdo kolonë: nëse përfshihet, emrin dhe llojin e saj, me tre vlera shembull. Nessie sugjeron një lloj nga vlerat dhe thotë pse, për shembull “Çdo vlerë është datë, prandaj mund të renditet sipas datës”. Ndryshoni çdo gjë që nuk është e saktë. <strong>Përfshi të gjitha</strong>, <strong>Mos përfshi asnjërën</strong> dhe <strong>Gjej një kolonë</strong> ndihmojnë me skedarët e gjerë. Nëse skedari nuk ka rresht titujsh, çaktivizoni <strong>Rreshti i parë përmban titujt</strong>. Rreshti i parë importohet atëherë si rresht, dhe kolonat quhen Kolona 1, Kolona 2 e kështu me radhë derisa t'i riemërtoni.",
+        "Jepni <strong>Emrin e tabelës</strong>, zgjidhni kush mund ta shohë dhe ta ndryshojë, dhe shtypni <strong>Importo</strong>.",
+        "Importi kryhet në sfond. Mund ta lini faqen; ai vazhdon."
+      ],
+      "after": [
+        "Kur mbaron, Nessie thotë sa rreshta u importuan. Rreshtat me një vlerë që nuk u përshtat me kolonën e tyre anashkalohen: <strong>Shiko arsyen</strong> liston secilin me arsyen, dhe <strong>Shkarko rreshtat e anashkaluar</strong> ua jep si skedar për ta korrigjuar.",
+        "Për të shtuar rreshta në një tabelë ekzistuese, hapeni dhe zgjidhni <strong>Importo rreshta</strong> nga menuja <strong>Më shumë</strong>. Çdo kolonë e skedarit lidhet me një kolonë të tabelës, ose vendoset si <strong>Mos importo</strong> ose <strong>Kolonë e re</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Redaktoni rreshtat dhe kolonat",
+      "items": [
+        "<strong>Qelizat.</strong> Klikoni një qelizë për ta zgjedhur. Shkruani, shtypni Enter ose klikoni dy herë për ta redaktuar. Enter ruan dhe zbret poshtë, Tab ruan dhe kalon djathtas, Escape e lë siç ishte. Kopjimi dhe ngjitja funksionojnë për një qelizë dhe për një bllok qelizash.",
+        "<strong>Rreshtat.</strong> <strong>Shto rresht</strong> shton një rresht dhe vendos kursorin në qelizën e parë. Zgjidhni rreshtat te shiriti i majtë për t’i fshirë ose eksportuar bashkë.",
+        "<strong>Kolonat.</strong> Shenja <strong>+</strong> në fund të titullit shton një kolonë. Menuja e çdo kolone rendit, filtron, fsheh, fut një kolonë pranë saj, e redakton ose e heq. Tërhiqni një titull për ta zhvendosur kolonën, ose skajin e tij për ta zgjeruar.",
+        "<strong>Llojet.</strong> Një kolonë është Tekst, Tekst i gjatë, Numër, Numër i plotë, Po/Jo, Datë, Datë dhe orë, Zgjedhje, Email, Lidhje ose Telefon. <strong>Nuk mund të jetë bosh</strong> dhe <strong>Pa dublikata</strong> janë dy çelësa te cilësimet e kolonës.",
+        "<strong>Një vlerë që nuk përshtatet</strong> e mban qelizën të hapur, me arsyen nën të, për shembull “Ky nuk është numër.”",
+        "<strong>Ndryshimi i llojit të një kolone</strong> ju tregon paraprakisht nëse çdo vlerë konvertohet, ose sa do të zbrazen, me <strong>Shfaq këta rreshta</strong> për t’i parë.",
+        "<strong>Dikush tjetër e ndryshoi rreshtin më parë.</strong> Qeliza shfaq vlerën më të fundit dhe një mesazh tregon kush e ndryshoi. <strong>Përdor timen</strong> e kthen vlerën tuaj."
+      ]
+    },
+    "filter": {
+      "title": "Filtro, rendit dhe përmblidh",
+      "text": [
+        "Shiriti mbi rrjetën ka katër butona. Ajo që vendosin është ajo që shfaq rrjeta, dhe ajo që mban një pamje e ruajtur."
+      ],
+      "items": [
+        "<strong>Filtro</strong> mban rreshtat që përputhen me të gjitha ose me një nga kushtet, si “Qyteti është York” ose “Email është plotësuar”. Një kusht mund të kontrollojë edhe një tabelë tjetër: <strong>është në kolonën e një tabele tjetër</strong> ose <strong>nuk është në kolonën e një tabele tjetër</strong>, për shembull për të larguar llogari të listuara gjetkë. Kushtet me tekst nuk dallojnë shkronjat e mëdha, përveç nëse zgjidhni <strong>Përputh shkronjat e mëdha</strong>.",
+        "<strong>Rendit</strong> i renditë rreshtat sipas deri në tre kolonave.",
+        "<strong>Kolonat</strong> shfaq dhe fsheh kolonat.",
+        "<strong>Përmblidh</strong> grupon rreshtat sipas një deri në tre kolonave dhe shfaq për çdo grup <strong>Numrin e rreshtave</strong> dhe, nëse dëshironi, totale, mesatare, vlerën më të ulët ose më të lartë, ose sa vlera të ndryshme ka një kolonë. Klikoni një grup për të parë rreshtat e tij.",
+        "<strong>Kërko në këtë tabelë</strong> gjen rreshtat ku çdo kolonë tekstuale përmban atë që shkruani.",
+        "Vija nën rrjetë mund të shfaqë një total për çdo kolonë: <strong>Shto një total</strong>, pastaj zgjidhni Të plotësuara, Bosh, Vlera të ndryshme, Totali, Mesatarja, Më e ulëta ose Më e larta. Numëron rreshtat që shfaq filtri dhe kërkimi."
+      ]
+    },
+    "ask": {
+      "title": "Bëni një pyetje me fjalët tuaja",
+      "steps": [
+        "Hapni një tabelë dhe shtypni <strong>Bëj një pyetje</strong>.",
+        "Shkruani çfarë doni të dini, në çdo gjuhë, për shembull “Sa vende ushqimore në York kanë email?”, dhe shtypni <strong>Pyet</strong>.",
+        "Lexoni fjalinë që kthehet, si “Kjo do të numërojë rreshtat ku Kategoria është Ushqim, Qyteti është York dhe Email është plotësuar.” Asgjë nuk është ekzekutuar ende.",
+        "Shtypni <strong>Ekzekuto</strong>. Një numërim ose total përgjigjet në panel; çdo gjë tjetër shfaqet në rrjetë."
+      ],
+      "after": [
+        "Nëse fjalia nuk është ajo që kishit parasysh, shtypni <strong>Ndrysho</strong> dhe rregulloni kushtet me klikime. <strong>Ndërtoje me dorë</strong> hap të njëjtin ndërtues pa pyetur asgjë. Një pyetje vetëm lexon tabelën, prandaj nuk ndryshon kurrë një rresht.",
+        "Nessie përdor modelin e AI-së të ekipit tuaj për ta kthyer pyetjen në një kërkesë. I dërgon modelit kolonat e kësaj tabele dhe të tabelave të tjera, kurrë rreshtat."
+      ]
+    },
+    "views": {
+      "title": "Ruani një pamje",
+      "text": [
+        "Kur një filtër, renditje ose përmbledhje është aktive, te shiriti shfaqet <strong>Ruaje si pamje</strong>. Jepini pamjes një emër, për shembull “Për t’u hulumtuar”. Ajo shfaqet si skedë mbi rrjetë, pranë <strong>Të gjitha rreshtat</strong>, për të gjithë ata që mund ta shohin tabelën. Menuja e një pamjeje e riemëron, e përditëson me atë që shfaqet, ose e fshin. Fshirja e një pamjeje nuk fshin kurrë rreshta."
+      ]
+    },
+    "export": {
+      "title": "Eksporto",
+      "steps": [
+        "Hapni menunë <strong>Më shumë</strong> të tabelës dhe zgjidhni <strong>Eksporto</strong>, ose shtypni <strong>Eksporto këto rreshta</strong> pas një pyetjeje.",
+        "Zgjidhni rreshtat që shfaqen ose të gjithë tabelën, dhe Excel ose CSV.",
+        "Shtypni <strong>Eksporto</strong>. Skedari shkarkohet; një skedar i madh shfaq së pari <strong>Po e përgatis skedarin…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kush mund ta shohë një tabelë",
+      "items": [
+        "Një tabelë i përket gjithë ekipit, përveç nëse e kufizoni në një projekt. Atëherë e sheh kushdo që mund ta shohë atë projekt: gjithë ekipi për një projekt publik; anëtarët e projektit dhe pronarët dhe administratorët e organizatës për një projekt të mbrojtur.",
+        "Kushdo që mund ta shohë një tabelë mund t’i ndryshojë rreshtat dhe kolonat e saj. Historiku dhe zhbërja janë rrjeta sigurie.",
+        "Për të ndryshuar kush mund ta shohë një tabelë, hapni menunë e saj <strong>Më shumë</strong>, zgjidhni <strong>Cilësimet e tabelës</strong> dhe ndryshoni <strong>Kush e sheh dhe e ndryshon</strong>. Hapja e tabelës së një projekti për gjithë ekipin i ofrohet vetëm atij që mund ta ndryshojë atë projekt, dhe vetëm një personi, kurrë një agjenti.",
+        "Një tabelë që dikush nuk mund ta shohë nuk shfaqet në listën e tij. Ekipet kurrë nuk shohin tabelat e njëri-tjetrit."
+      ]
+    },
+    "agents": {
+      "title": "Tabelat dhe agjentët",
+      "text": [
+        "Pyesni një agjent në çdo bisedë, për shembull “Shkoni nëpër tabelën Vendet dhe gjeni ato pa email.” Një agjent mund të listojë dhe përshkruajë tabelat, t’i filtrojë, numërojë e përmbledhë, të krijojë tabela, të shtojë dhe ndryshojë kolona, dhe të shtojë, ndryshojë e fshijë rreshta. Ai mund t’i mbajë shënimet e punës te tabela, si çfarë kontrolloi dhe kur, që ekzekutimi tjetër të vazhdojë nga ku mbeti ky.",
+        "Një agjent duhet të ketë <strong>Tabelat</strong> të ndezur te veglat e tij: <strong>Agjentët</strong> → agjenti → <strong>Të avancuara</strong> → <strong>Qasja</strong>. Shih <agents>agjentët</agents>. Kur një agjent punon me një tabelë që keni hapur, mbi rrjetë shfaqet një rresht që e thotë këtë, me <strong>Shiko çfarë ndryshoi</strong>.",
+        "Një agjent nuk mund të kopjojë diçka në një tabelë që jo të gjithë ata që e shohin tabelën mund ta lexojnë. Për shembull, nuk mund t’i vendosë rreshtat e një dokumenti të një projekti të mbrojtur në një tabelë që e sheh gjithë ekipi. Një person që mund ta lexojë atë burim mund t’i shtojë vetë rreshtat.",
+        "Një agjent që punon në një bisedë publike të një projekti mund të shkruajë në tabelat e atij projekti. Në një bisedë private nuk mundet, sepse jo të gjithë ata që e shohin tabelën lejohen ta lexojnë atë bisedë.",
+        "Programet AI që lidhni me Nessie, si ChatGPT ose Claude, marrin të njëjtat vegla tabelash përmes <mcp>serverit MCP të Nessie</mcp>, me qasjen tuaj."
+      ]
+    },
+    "undo": {
+      "title": "Zhbërja dhe historiku",
+      "items": [
+        "Rreshtat e fshirë, kolonat e hequra dhe tabelat e fshira mbahen 30 ditë dhe mund të rikthehen, qoftë se i fshiu një person ose një agjent.",
+        "<strong>Historiku</strong>, te menuja <strong>Më shumë</strong> e tabelës, liston çdo ndryshim, më i riu i pari: kush ndryshoi çfarë dhe kur. Një hyrje për rreshta të fshirë ose një kolonë të hequr ka <strong>Rikthe</strong>.",
+        "<strong>Të fshira së fundmi</strong>, nën listën e Tabelave kur ka diçka, liston tabelat e fshira me <strong>Rikthe</strong>. Pronarët dhe administratorët e organizatës mund të shtypin gjithashtu <strong>Fshi të gjitha përgjithmonë</strong>, që s’mund të zhbëhet."
+      ]
+    },
+    "good": {
+      "title": "Të dobishme për t’u ditur",
+      "items": [
+        "Një tabelë mban deri në 250 000 rreshta dhe 300 kolona, dhe një ekip deri në 200 tabela. Personi që menaxhon Nessie-n tuaj mund t’i ndryshojë këto kufij.",
+        "Nuk ka formula dhe nuk ka lidhje mes rreshtave të tabelave të ndryshme. I vetmi kërkim mes tabelash është filtri <strong>është në kolonën e një tabele tjetër</strong>.",
+        "“Këtë javë”, “muajin e kaluar” dhe “në 30 ditët e fundit” llogariten në UTC.",
+        "Një fletë llogaritëse e importuar nga Dokumentet lexohet në versionin e fundit të ruajtur.",
+        "Një tabelë funksionon në telefona si listë: kërkim, hapje e një rreshti për të redaktuar fushat e tij, ose zgjidhni <strong>Shfaq si tabelë</strong> për rrjetën e plotë.",
+        "Nëse personi që drejton Nessie-n tuaj çaktivizon Tabelat, zhduket seksioni Tabela, bashkë me mjetet e tabelave për agjentët dhe programet e IA-së të lidhura."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dritarja Tabelë e re: një emër, çfarë është një rresht dhe kush mund ta shohë e ndryshojë tabelën.",
+      "caption": "Tabelë e re: një emër, çfarë është një rresht dhe kush mund ta përdorë."
+    },
+    "import": {
+      "alt": "Kontrolloni kolonat: çdo kolonë e skedarit me çelësin, emrin, llojin e sugjeruar dhe tri vlera.",
+      "caption": "Kontrolloni kolonat para importimit."
+    },
+    "filter": {
+      "alt": "Dritarja Filtro mbi një tabelë vendesh, që mban ato që nuk janë studiuar ende.",
+      "caption": "Një filtër i ngushton rreshtat ndërsa e ndërtoni."
+    },
+    "history": {
+      "alt": "Historiku pranë një tabele: kush ndryshoi çfarë dhe kur, me Rikthe dhe Shfaq këta rreshta.",
+      "caption": "Historiku: çdo ndryshim, më i riu i pari."
+    }
+  }
+}

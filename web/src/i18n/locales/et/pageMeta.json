@@ -182,6 +182,11 @@
       "title": "Arvutustabelid",
       "summary": "Looge, importige, muutke ja eksportige arvutustabeleid, milles inimesed ja agendid töötavad samal ajal."
     },
+    "tablesGuide": {
+      "navLabel": "Andmetabelid",
+      "title": "Andmetabelid",
+      "summary": "Hoia oma meeskonna loendid andmetabelites: impordi need, filtreeri ja loenda, küsi oma sõnadega ning lase agentidel need ajakohasena hoida."
+    },
     "folderSync": {
       "navLabel": "Sünkroonige dokumendid arvutiga",
       "title": "Sünkroonige dokumendid arvutiga",

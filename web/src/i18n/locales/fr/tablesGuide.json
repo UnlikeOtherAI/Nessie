@@ -1,0 +1,154 @@
+{
+  "intro": "Un tableau est une liste avec une colonne pour chaque information : clients, lieux, stock, candidats. Vous et vos agents pouvez le filtrer, le compter et le tenir à jour, quelle que soit sa taille. Les tableaux de chaque équipe sont conservés dans la base de données propre à cette équipe, séparée de celle des autres.",
+  "sections": {
+    "find": {
+      "title": "Où le trouver",
+      "items": [
+        "Ouvrez <strong>Tableaux</strong> dans la barre de gauche, entre Docs et Admin. Sur téléphone, il se trouve sous <strong>Plus</strong>.",
+        "Dans Docs, un tableur, un fichier CSV ou Excel ouvert propose <strong>En faire un tableau</strong> dans ses actions. Cela ouvre l’importation avec ce fichier sélectionné.",
+        "Lorsqu’un agent crée ou modifie un tableau dans une conversation, il publie une carte avec <strong>Ouvrir le tableau</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Un tableau ou un tableur",
+      "text": [
+        "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne, et pour tout ce qu’un agent tient à jour entre deux exécutions. Utilisez un <spreadsheets>tableur</spreadsheets> pour les formules, la mise en forme et une mise en page libre. Un tableur peut être transformé en tableau, et un tableau exporté vers Excel."
+      ]
+    },
+    "create": {
+      "title": "Créer un tableau",
+      "steps": [
+        "Ouvrez <strong>Tableaux</strong> et appuyez sur <strong>Nouveau tableau</strong>. La première fois, appuyez sur <strong>Commencer un tableau vide</strong>.",
+        "Saisissez un <strong>Nom</strong>, puis, sous <strong>Qu’est-ce qu’une ligne ?</strong>, indiquez ce que représente chaque ligne, par exemple « Un lieu à qui nous pourrions vendre ». Les agents lisent cela en premier.",
+        "Sous <strong>Qui peut le voir et le modifier</strong>, gardez <strong>Toute l’équipe</strong> ou choisissez <strong>Un seul projet</strong>.",
+        "Appuyez sur <strong>Créer le tableau</strong>. Le tableau s’ouvre avec trois colonnes que vous pouvez renommer ou supprimer : Nom, Notes et Fait."
+      ],
+      "after": [
+        "Le premier tableau de votre équipe prend quelques secondes de plus, le temps que Nessie affiche <strong>Préparation des tableaux pour votre équipe…</strong>. Personne n’a rien à appuyer."
+      ]
+    },
+    "import": {
+      "title": "Importer un tableur ou un CSV",
+      "steps": [
+        "Ouvrez <strong>Tableaux</strong> et appuyez sur <strong>Importer</strong>, ou utilisez <strong>En faire un tableau</strong> sur un fichier de Docs.",
+        "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
+        "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez.",
+        "Indiquez le <strong>Nom du tableau</strong>, choisissez qui peut le voir et le modifier, puis appuyez sur <strong>Importer</strong>.",
+        "L’importation se fait en arrière-plan. Vous pouvez quitter la page ; elle continue."
+      ],
+      "after": [
+        "Une fois terminée, Nessie indique le nombre de lignes importées. Les lignes dont une valeur ne correspondait pas à sa colonne sont ignorées : <strong>Voir pourquoi</strong> les liste une par une avec la raison, et <strong>Télécharger les lignes ignorées</strong> vous les fournit dans un fichier à corriger.",
+        "Pour ajouter des lignes à un tableau existant, ouvrez-le et choisissez <strong>Importer des lignes</strong> dans son menu <strong>Plus</strong>. Chaque colonne du fichier est associée à une colonne du tableau, ou réglée sur <strong>Ne pas importer</strong> ou <strong>Nouvelle colonne</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Modifier les lignes et les colonnes",
+      "items": [
+        "<strong>Cellules.</strong> Cliquez sur une cellule pour la sélectionner. Tapez, appuyez sur Entrée ou double-cliquez pour la modifier. Entrée enregistre et descend, Tab enregistre et va à droite, Échap la laisse telle quelle. Copier et coller fonctionnent pour une cellule et pour un bloc de cellules.",
+        "<strong>Lignes.</strong> <strong>Ajouter une ligne</strong> ajoute une ligne et place le curseur dans sa première cellule. Cochez des lignes dans la marge de gauche pour les supprimer ou les exporter ensemble.",
+        "<strong>Colonnes.</strong> Le <strong>+</strong> au bout de l’en-tête ajoute une colonne. Le menu de chaque colonne trie, filtre, masque, insère une colonne à côté, la modifie ou la supprime. Faites glisser un en-tête pour déplacer une colonne, ou son bord pour l’élargir.",
+        "<strong>Types.</strong> Une colonne est Texte, Texte long, Nombre, Nombre entier, Oui/Non, Date, Date et heure, Choix, E-mail, Lien ou Téléphone. <strong>Ne peut pas être vide</strong> et <strong>Pas de doublons</strong> sont deux interrupteurs dans les paramètres de la colonne.",
+        "<strong>Une valeur qui ne convient pas</strong> laisse la cellule ouverte avec la raison dessous, par exemple « Ce n’est pas un nombre. »",
+        "<strong>Changer le type d’une colonne</strong> vous indique d’abord si chaque valeur se convertit, ou combien seraient vidées ; <strong>Afficher ces lignes</strong> permet de les voir.",
+        "<strong>Quelqu’un d’autre a modifié la ligne en premier.</strong> La cellule affiche la dernière valeur et un message indique qui l’a changée. <strong>Garder la mienne</strong> remet votre valeur."
+      ]
+    },
+    "filter": {
+      "title": "Filtrer, trier et résumer",
+      "text": [
+        "La barre au-dessus de la grille comporte quatre boutons. Ce que vous réglez est ce que la grille affiche, et ce qu’une vue enregistrée conserve."
+      ],
+      "items": [
+        "<strong>Filtrer</strong> garde les lignes qui correspondent à toutes ou à l’une de vos conditions, comme « Ville est York » ou « E-mail est rempli ». Une condition peut aussi contrôler un autre tableau : <strong>figure dans une colonne d’une autre table</strong> ou <strong>ne figure pas dans une colonne d’une autre table</strong>, par exemple pour écarter des comptes listés ailleurs. Les conditions de texte ignorent les majuscules, sauf si vous cochez <strong>Respecter les majuscules</strong>.",
+        "<strong>Trier</strong> ordonne les lignes selon jusqu’à trois colonnes.",
+        "<strong>Colonnes</strong> affiche et masque des colonnes.",
+        "<strong>Résumer</strong> regroupe les lignes selon une à trois colonnes et affiche, pour chaque groupe, le <strong>Nombre de lignes</strong> et, si vous le voulez, des totaux, des moyennes, la valeur la plus basse ou la plus haute, ou le nombre de valeurs différentes d’une colonne. Cliquez sur un groupe pour voir ses lignes.",
+        "<strong>Rechercher dans ce tableau</strong> trouve les lignes dont une colonne de texte contient ce que vous saisissez.",
+        "La ligne sous la grille peut afficher un total pour chaque colonne : <strong>Ajouter un total</strong>, puis choisissez Rempli, Vide, Valeurs différentes, Total, Moyenne, Le plus bas ou Le plus haut. Elle compte les lignes que montrent le filtre et la recherche."
+      ]
+    },
+    "ask": {
+      "title": "Posez une question avec vos propres mots",
+      "steps": [
+        "Ouvrez un tableau et appuyez sur <strong>Poser une question</strong>.",
+        "Écrivez ce que vous voulez savoir, dans n’importe quelle langue, par exemple « Combien de restaurants à York ont un e-mail ? », puis appuyez sur <strong>Demander</strong>.",
+        "Lisez la phrase qui revient, comme « Ceci comptera les lignes où Catégorie est Restauration, Ville est York et E-mail est rempli. » Rien n’a encore été exécuté.",
+        "Appuyez sur <strong>Lancer</strong>. Un nombre ou un total est donné dans le panneau ; le reste s’affiche dans la grille."
+      ],
+      "after": [
+        "Si la phrase ne correspond pas à ce que vous vouliez, appuyez sur <strong>Modifier</strong> et ajustez les conditions en cliquant. <strong>Construire à la main</strong> ouvre le même éditeur sans rien demander. Une question ne fait que lire le tableau : elle ne modifie jamais une ligne.",
+        "Nessie utilise le modèle d’IA de votre équipe pour transformer la question en requête. Il envoie au modèle les colonnes de ce tableau et de vos autres tableaux, jamais les lignes."
+      ]
+    },
+    "views": {
+      "title": "Enregistrer une vue",
+      "text": [
+        "Lorsqu’un filtre, un tri ou un résumé est actif, <strong>Enregistrer comme vue</strong> apparaît dans la barre. Donnez un nom à la vue, par exemple « À vérifier ». Elle apparaît comme un onglet au-dessus de la grille, à côté de <strong>Toutes les lignes</strong>, pour tous ceux qui peuvent voir le tableau. Le menu d’une vue la renomme, la met à jour avec ce qui est affiché, ou la supprime. Supprimer une vue ne supprime jamais de lignes."
+      ]
+    },
+    "export": {
+      "title": "Exporter",
+      "steps": [
+        "Ouvrez le menu <strong>Plus</strong> du tableau et choisissez <strong>Exporter</strong>, ou appuyez sur <strong>Exporter ces lignes</strong> après une question.",
+        "Choisissez les lignes affichées ou le tableau entier, et Excel ou CSV.",
+        "Appuyez sur <strong>Exporter</strong>. Le fichier se télécharge ; un gros fichier affiche d’abord <strong>Préparation de votre fichier…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Qui peut voir un tableau",
+      "items": [
+        "Un tableau appartient à toute l’équipe, sauf si vous le limitez à un projet. Il est alors visible de ceux qui peuvent voir ce projet : toute l’équipe pour un projet public, les membres du projet ainsi que les propriétaires et administrateurs de l’organisation pour un projet protégé.",
+        "Quiconque peut voir un tableau peut aussi modifier ses lignes et ses colonnes. L’historique et l’annulation sont le filet de sécurité.",
+        "Pour changer qui peut voir un tableau, ouvrez son menu <strong>Plus</strong>, choisissez <strong>Paramètres du tableau</strong> et modifiez <strong>Qui peut le voir et le modifier</strong>. Ouvrir à toute l’équipe le tableau d’un projet n’est proposé qu’à une personne pouvant modifier ce projet, et seule une personne peut le faire, jamais un agent.",
+        "Un tableau que quelqu’un ne peut pas voir n’apparaît pas dans sa liste. Les équipes ne voient jamais les tableaux des autres équipes."
+      ]
+    },
+    "agents": {
+      "title": "Tableaux et agents",
+      "text": [
+        "Demandez à un agent dans n’importe quelle conversation, par exemple « Parcours le tableau Lieux et trouve ceux qui n’ont pas d’e-mail. » Un agent peut lister et décrire des tableaux, les filtrer, les compter et les résumer, en créer, ajouter et modifier des colonnes, et ajouter, modifier et supprimer des lignes. Il peut tenir ses notes de travail dans le tableau, par exemple ce qu’il a vérifié et quand, afin que l’exécution suivante reprenne là où celle-ci s’est arrêtée.",
+        "Un agent a besoin que <strong>Tableaux</strong> soit activé dans ses outils : <strong>Agents</strong> → l’agent → <strong>Avancé</strong> → <strong>Accès</strong>. Voir <agents>agents</agents>. Lorsqu’un agent travaille sur un tableau ouvert, une ligne au-dessus de la grille l’indique, avec <strong>Voir ce qui a changé</strong>.",
+        "Un agent ne peut pas copier dans un tableau une information que tous ceux qui peuvent voir le tableau ne sont pas autorisés à lire. Par exemple, il ne peut pas mettre dans un tableau visible par toute l’équipe des lignes issues d’un document d’un projet protégé. Une personne qui peut lire cette source peut ajouter les lignes elle-même.",
+        "Un agent qui travaille dans une conversation publique d'un projet peut écrire dans les tableaux de ce projet. Dans une conversation privée, il ne le peut pas, car tous ceux qui voient le tableau ne peuvent pas lire cette conversation.",
+        "Les programmes d’IA que vous connectez à Nessie, comme ChatGPT ou Claude, reçoivent les mêmes outils de tableaux via <mcp>le serveur MCP de Nessie</mcp>, avec votre accès."
+      ]
+    },
+    "undo": {
+      "title": "Annulation et historique",
+      "items": [
+        "Les lignes supprimées, les colonnes retirées et les tableaux supprimés sont conservés 30 jours et peuvent être restaurés, qu’une personne ou un agent les ait supprimés.",
+        "<strong>Historique</strong>, dans le menu <strong>Plus</strong> du tableau, liste chaque modification, la plus récente en premier : qui a changé quoi et quand. Une entrée de lignes supprimées ou de colonne retirée a <strong>Restaurer</strong>.",
+        "<strong>Supprimés récemment</strong>, sous la liste des Tableaux quand elle contient quelque chose, liste les tableaux supprimés avec <strong>Restaurer</strong>. Les propriétaires et administrateurs de l’organisation peuvent aussi choisir <strong>Tout supprimer définitivement</strong>, ce qui est irréversible."
+      ]
+    },
+    "good": {
+      "title": "Bon à savoir",
+      "items": [
+        "Un tableau contient jusqu’à 250 000 lignes et 300 colonnes, et une équipe jusqu’à 200 tableaux. La personne qui gère votre Nessie peut modifier ces limites.",
+        "Il n’y a ni formules ni liens entre les lignes de tableaux différents. La seule recherche entre tableaux est le filtre <strong>figure dans une colonne d’une autre table</strong>.",
+        "« Cette semaine », « le mois dernier » et « au cours des 30 derniers jours » sont calculés en UTC.",
+        "Un tableur importé depuis Docs est lu dans sa dernière version enregistrée.",
+        "Sur téléphone, un tableau fonctionne comme une liste : rechercher, ouvrir une ligne pour modifier ses champs, ou choisir <strong>Afficher en tableau</strong> pour la grille complète.",
+        "Si la personne qui gère votre Nessie désactive les Tableaux, la section Tableaux disparaît, ainsi que les outils de tableaux des agents et des programmes d'IA connectés."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "La boîte de dialogue Nouveau tableau : un nom, ce qu'est une ligne, et qui peut voir et modifier le tableau.",
+      "caption": "Nouveau tableau : un nom, ce qu'est une ligne, et qui peut l'utiliser."
+    },
+    "import": {
+      "alt": "Vérifiez les colonnes : chaque colonne du fichier avec son interrupteur, son nom, le type proposé et trois de ses valeurs.",
+      "caption": "Vérifiez les colonnes avant d'importer."
+    },
+    "filter": {
+      "alt": "La fenêtre Filtrer au-dessus d'un tableau de lieux, qui garde ceux qui n'ont pas encore été étudiés.",
+      "caption": "Un filtre réduit les lignes pendant que vous le construisez."
+    },
+    "history": {
+      "alt": "L'Historique à côté d'un tableau : qui a modifié quoi et quand, avec Restaurer et Afficher ces lignes.",
+      "caption": "Historique : chaque modification, la plus récente en premier."
+    }
+  }
+}

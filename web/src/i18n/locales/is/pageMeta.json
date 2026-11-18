@@ -78,6 +78,11 @@
       "title": "Sæktu Nessie",
       "summary": "Nessie-forritið fyrir Mac og Windows og Nessie Computer, sem lætur umboðsmenn þína vinna í tölvu að eigin vali."
     },
+    "tablesGuide": {
+      "navLabel": "Gagnatöflur",
+      "title": "Gagnatöflur",
+      "summary": "Geymdu lista teymisins þíns í gagnatöflum: fluttu þá inn, síaðu og teldu, spurðu spurninga með eigin orðum og láttu umboðsmenn halda þeim uppfærðum."
+    },
     "dictation": {
       "title": "Ókeypis innlestur á ensku",
       "summary": "Lestu inn drög, yfirfarðu textann og sendu þegar þú ert tilbúin. Ekkert mínútugjald.",

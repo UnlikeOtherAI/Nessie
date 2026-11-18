@@ -78,6 +78,32 @@ export const TOOL_CATEGORIES = [
     label: 'Spreadsheets',
   },
   {
+    // The team's own database (docs/plans/2026-11-17-team-databases/access-and-agents.md).
+    // Not effectful, for the reason `spreadsheets` is not: the data is the
+    // team's own, a wrong write is visible and undone, and these are
+    // high-frequency writes.
+    description: 'Keep the team\'s lists in tables with typed columns: filter, count, add and change rows.',
+    discoveryBrief: 'List the team\'s tables and describe one, query them with a filter, count or group-by, '
+      + 'create tables, change their columns, write rows, import a CSV or Excel file, export rows, and save a view. '
+      + 'Deleted rows, columns and tables are kept for 30 days.',
+    operatingGuide: [
+      'Tables hold lists you filter, count and update: one row per thing, one typed column per fact.',
+      'Start with table_list, then table_describe. Use the column keys it gives.',
+      'Ask the table, do not read it. A count, a group-by or a filter is one table_query call. '
+        + 'Never page through a table to count it.',
+      'A spreadsheet too large to read in one call is better imported as a table with table_import: you can then '
+        + 'count, filter and update its rows without reading them all.',
+      'Keep your working state in the table: add a column for what you checked, when, and what you found, '
+        + 'and update the row as you go. The next run picks up where this one stopped.',
+      'To find duplicates, group by the column and keep the groups with a count above 1. '
+        + 'To leave out rows listed elsewhere, use notInTable.',
+      'Before a change by filter, count the rows with the same filter and pass that count.',
+      'When you finish work a person will look at, save it as a view with table_view_save and say its name.',
+    ],
+    id: 'tables',
+    label: 'Tables',
+  },
+  {
     description: 'Searching and fetching from the public web, and deep research.',
     discoveryBrief: 'Search and fetch public web pages or run deeper research. Web results are external information, so inspect source pages before relying on them.',
     operatingGuide: [

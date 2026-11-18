@@ -1,0 +1,259 @@
+{
+  "title": "Tabelle",
+  "actions": {
+    "import": "Importa",
+    "newTable": "Nuova tabella"
+  },
+  "actors": {
+    "someone": "Qualcuno",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Tieni gli elenchi del tuo team in tabelle",
+    "body": "Una tabella è un elenco con una colonna per ogni informazione: clienti, locali, magazzino, candidati. Tu e i tuoi agenti potete filtrarla, contarla e tenerla aggiornata, per quanto lunga diventi.",
+    "import": "Importa un foglio di calcolo o un CSV",
+    "empty": "Inizia una tabella vuota",
+    "canDoTitle": "Cosa puoi farci",
+    "canDo": {
+      "filter": "Filtrare e contare con un clic, o chiedere con parole tue.",
+      "agents": "Gli agenti aggiungono ciò che trovano e spuntano ciò che hanno fatto.",
+      "export": "Esportarla in Excel ogni volta che ti serve."
+    }
+  },
+  "preparing": {
+    "title": "Stiamo preparando le Tabelle per il tuo team…",
+    "body": "Ci vogliono pochi secondi, una volta sola."
+  },
+  "failed": {
+    "title": "Non siamo riusciti a creare la tua tabella",
+    "body": "Non è andato perso nulla. Il problema è nostro. Riprova tra un minuto.",
+    "retry": "Riprova",
+    "operator": "Di’ a chi gestisce questo Nessie: il server del database ha rifiutato di creare un database (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tabelle",
+    "name": "Nome",
+    "rows": "Righe",
+    "audience": "Chi può usarla",
+    "lastChanged": "Ultima modifica",
+    "wholeTeam": "Tutto il team",
+    "aProject": "Un progetto",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} riga",
+    "rowCount_many": "{{formatted}} righe",
+    "rowCount_other": "{{formatted}} righe",
+    "open": "Apri {{name}}",
+    "search": "Trova una tabella per nome",
+    "noMatch": "Nessuna tabella ha questo nel nome.",
+    "recentlyDeleted": "Eliminate di recente",
+    "range": "{{start}}–{{end}} di {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "Che cos’è una tabella",
+      "body": "Un elenco con una colonna per ogni informazione, che tu e i tuoi agenti filtrate, contate e tenete aggiornato."
+    },
+    "spreadsheets": {
+      "title": "Tabelle e fogli di calcolo",
+      "body": "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga. Usa un foglio di calcolo per formule e impaginazione. Un foglio di calcolo può diventare una tabella, e una tabella può essere esportata in Excel."
+    },
+    "who": {
+      "title": "Chi può usare una tabella",
+      "body": "Tutti nel tuo team, a meno che non sia limitata a un progetto. In quel caso, chi può vedere quel progetto. Chi può vedere una tabella può anche modificarla."
+    },
+    "agents": {
+      "title": "Lavorare con un agente",
+      "body": "Chiediglielo in qualsiasi conversazione: «Passa in rassegna la tabella Locali e trova quelli senza email.» Deve avere Tabelle attivato tra i suoi strumenti (Agenti › l’agente › Avanzate › Accesso). Tutto ciò che un agente elimina viene conservato per 30 giorni e si può ripristinare, come quando lo elimina una persona."
+    },
+    "kept": {
+      "title": "Dove è conservata",
+      "body": "Nel database del tuo team, separato da quello di ogni altro team."
+    }
+  },
+  "newTable": {
+    "title": "Nuova tabella",
+    "name": "Nome",
+    "namePlaceholder": "Locali",
+    "description": "Che cos’è una riga?",
+    "descriptionPlaceholder": "Un locale a cui potremmo vendere",
+    "create": "Crea tabella"
+  },
+  "audience": {
+    "label": "Chi può vederla e modificarla",
+    "team": "Tutto il team",
+    "teamHelp": "Tutti nel tuo team, e i loro agenti, possono vederla e modificarla.",
+    "project": "Un solo progetto",
+    "projectHelp": "Solo le persone in quel progetto e i loro agenti.",
+    "projectPicker": "Progetto",
+    "chooseProject": "Scegli un progetto"
+  },
+  "starter": {
+    "name": "Nome",
+    "notes": "Note",
+    "done": "Fatto"
+  },
+  "page": {
+    "addRow": "Aggiungi riga",
+    "ask": "Fai una domanda",
+    "more": "Altro",
+    "importRows": "Importa righe",
+    "export": "Esporta",
+    "history": "Cronologia",
+    "copyLink": "Copia link",
+    "linkCopied": "Link copiato",
+    "settings": "Impostazioni della tabella",
+    "delete": "Elimina tabella",
+    "showAsTable": "Mostra come tabella",
+    "rename": "Rinomina tabella",
+    "openFailed": {
+      "title": "Non siamo riusciti ad aprire questa tabella",
+      "body": "Le Tabelle non sono raggiungibili in questo momento. Riprova tra un minuto.",
+      "retry": "Riprova",
+      "back": "Torna a Tabelle"
+    }
+  },
+  "views": {
+    "label": "Viste",
+    "all": "Tutte le righe",
+    "menu": "Opzioni della vista {{name}}",
+    "rename": "Rinomina",
+    "update": "Aggiorna con ciò che è mostrato",
+    "delete": "Elimina",
+    "renameTitle": "Rinomina questa vista",
+    "name": "Nome",
+    "renameConfirm": "Rinomina",
+    "deleteTitle": "Eliminare la vista {{name}}?",
+    "deleteBody": "Le righe restano nella tabella; sparisce solo questo modo di mostrarle.",
+    "deleteConfirm": "Elimina vista"
+  },
+  "bar": {
+    "filter": "Filtra",
+    "filterCount": "Filtra · {{count}}",
+    "sort": "Ordina",
+    "columns": "Colonne",
+    "summarise": "Riepiloga",
+    "more": "Colonne e Riepiloga",
+    "saveView": "Salva come vista",
+    "search": "Cerca in questa tabella",
+    "clearSearch": "Cancella ricerca",
+    "rows_one": "{{formatted}} riga",
+    "rows_many": "{{formatted}} righe",
+    "rows_other": "{{formatted}} righe",
+    "rowsOf_one": "{{shown}} di {{formatted}} riga",
+    "rowsOf_many": "{{shown}} di {{formatted}} righe",
+    "rowsOf_other": "{{shown}} di {{formatted}} righe",
+    "groups_one": "{{formatted}} gruppo",
+    "groups_many": "{{formatted}} gruppi",
+    "groups_other": "{{formatted}} gruppi",
+    "popover": {
+      "filter": "Filtra",
+      "sort": "Ordina",
+      "columns": "Colonne",
+      "summarise": "Riepiloga",
+      "saveView": "Salva come vista"
+    }
+  },
+  "deleted": {
+    "body": "<strong>Questa tabella è stata eliminata</strong> da {{name}} il {{date}}. Può essere ripristinata fino al {{until}}, poi verrà eliminata definitivamente.",
+    "restore": "Ripristina tabella"
+  },
+  "delete": {
+    "question_one": "Eliminare <strong>{{name}}</strong> e la sua {{formatted}} riga?",
+    "question_many": "Eliminare <strong>{{name}}</strong> e le sue {{formatted}} righe?",
+    "question_other": "Eliminare <strong>{{name}}</strong> e le sue {{formatted}} righe?",
+    "questionEmpty": "Eliminare <strong>{{name}}</strong>?",
+    "restorable": "Può essere ripristinata per 30 giorni da Eliminate di recente."
+  },
+  "settings": {
+    "title": "Impostazioni della tabella",
+    "forAgents": "Per gli agenti",
+    "agentsCall": "Gli agenti chiamano questa tabella <code>{{key}}</code>.",
+    "widenTitle": "Tutti in {{team}} potranno vedere e modificare questa tabella.",
+    "widenConfirm": "Tutto il team",
+    "widenNotAllowed": "Solo chi può modificare {{project}} può aprire questa tabella a tutto il team.",
+    "yourTeam": "il tuo team"
+  },
+  "bin": {
+    "title": "Eliminate di recente",
+    "name": "Nome",
+    "deletedBy": "Eliminata da",
+    "deletedAt": "Eliminata il",
+    "until": "Ripristinabile fino al",
+    "deletedLine": "{{name}} · {{date}} · ripristinabile fino al {{until}}",
+    "restore": "Ripristina",
+    "nothing": "Negli ultimi 30 giorni non è stata eliminata nessuna tabella.",
+    "emptyAll": "Elimina tutto definitivamente",
+    "emptyFirst_one": "Eliminare definitivamente {{count}} tabella?",
+    "emptyFirst_many": "Eliminare definitivamente {{count}} tabelle?",
+    "emptyFirst_other": "Eliminare definitivamente {{count}} tabelle?",
+    "emptyContinue": "Continua",
+    "emptySecond": "Questa operazione non si può annullare.",
+    "emptyConfirm": "Elimina definitivamente"
+  },
+  "import": {
+    "title": "Importa"
+  },
+  "refusals": {
+    "generic": "Non ha funzionato. Riprova tra un momento.",
+    "database_being_created": "Stiamo preparando le Tabelle per il tuo team…",
+    "database_unavailable": "Le Tabelle non sono raggiungibili in questo momento. Riprova tra un minuto.",
+    "database_moving": "Le tabelle del tuo team sono in fase di spostamento. Riprova tra qualche minuto.",
+    "busy": "Le Tabelle sono occupate in questo momento. Riprova tra un momento.",
+    "not_available": "Questa tabella non c’è, oppure non puoi aprirla.",
+    "invalid_document": "Questa domanda non può essere eseguita così com’è.",
+    "unknown_field": "Non c’è una colonna con questo nome. Questa tabella ha: {{alternatives}}.",
+    "unknown_table": "Non c’è una tabella con questo nome.",
+    "operator_not_allowed": "Questo confronto non funziona per questa colonna.",
+    "kind_mismatch": "Questo valore non corrisponde al tipo della colonna.",
+    "too_many_nodes": "Sono troppe condizioni in una volta. Rimuovine alcune e riprova.",
+    "too_deep": "Le condizioni si possono raggruppare solo su un livello.",
+    "too_many_items": "Un gruppo contiene al massimo 16 condizioni.",
+    "too_many_values": "Sono troppi valori in una volta.",
+    "document_too_large": "Questa domanda è troppo lunga per essere eseguita.",
+    "invalid_cursor": "Le righe sono cambiate mentre scorrevi. Ricomincia dall’inizio.",
+    "query_too_slow": "Ci è voluto troppo tempo. Restringi il filtro.",
+    "key_taken": "Un’altra tabella o colonna ha già questo nome.",
+    "reserved_key": "Questo nome è riservato a un dato che ogni riga possiede. Scegline un altro.",
+    "invalid_options": "Queste impostazioni non funzionano per questa colonna.",
+    "choice_in_use": "Alcune righe usano ancora questa scelta. Modificale prima.",
+    "unconvertible_values_one": "{{count}} valore non si può convertire e verrebbe svuotato.",
+    "unconvertible_values_many": "{{count}} valori non si possono convertire e verrebbero svuotati.",
+    "unconvertible_values_other": "{{count}} valori non si possono convertire e verrebbero svuotati.",
+    "empty_required_cells_one": "{{count}} riga ha questa colonna vuota.",
+    "empty_required_cells_many": "{{count}} righe hanno questa colonna vuota.",
+    "empty_required_cells_other": "{{count}} righe hanno questa colonna vuota.",
+    "repeated_values_one": "{{count}} valore compare più di una volta.",
+    "repeated_values_many": "{{count}} valori compaiono più di una volta.",
+    "repeated_values_other": "{{count}} valori compaiono più di una volta.",
+    "required_needs_default": "Indica un valore per le righe che esistono già.",
+    "widen_needs_person": "Solo chi può modificare il progetto può aprire questa tabella a tutto il team.",
+    "unknown_column": "Questa tabella non ha più questa colonna.",
+    "invalid_value": "Questo valore non va bene per questa colonna.",
+    "invalid_value_integer": "Non è un numero intero.",
+    "invalid_value_decimal": "Non è un numero.",
+    "invalid_value_boolean": "Scegli sì o no.",
+    "invalid_value_date": "Non è una data.",
+    "invalid_value_instant": "Non è una data con ora.",
+    "invalid_value_email": "Non è un indirizzo email.",
+    "invalid_value_url": "Non è un link.",
+    "invalid_value_phone": "Non è un numero di telefono.",
+    "unknown_choice": "Scegli una delle opzioni.",
+    "required_value": "Questa colonna non può essere vuota.",
+    "duplicate_value": "Un’altra riga ha già questo valore.",
+    "unknown_row": "Questa riga non c’è più.",
+    "version_conflict": "Qualcuno ha appena modificato questa riga. Ora mostra la versione più recente.",
+    "count_mismatch": "Le righe sono cambiate da quando sono state contate. Contale di nuovo.",
+    "upsert_needs_unique": "Per abbinare le righe serve una colonna senza duplicati.",
+    "limit_tables": "Il tuo team ha tutte le tabelle che può avere. Eliminane una per crearne un’altra.",
+    "limit_columns": "Questa tabella ha tutte le colonne che può avere.",
+    "limit_rows": "Questa tabella ha raggiunto il limite di righe. Elimina delle righe, o inizia un’altra tabella, per aggiungerne altre.",
+    "limit_bytes": "Le tabelle del tuo team sono piene. Elimina righe o tabelle per fare spazio.",
+    "limit_cell_text": "È troppo testo per una sola cella.",
+    "limit_rows_per_write": "Sono troppe righe in una volta. Modificane al massimo 500 alla volta.",
+    "limit_filter_rows": "Questo filtro corrisponde a troppe righe per una sola modifica. Restringilo.",
+    "unsupported_file": "Questo file non è un CSV né un file Excel.",
+    "unreadable_file": "Non siamo riusciti a leggere questo file. Salvalo di nuovo come .xlsx o .csv e riprova.",
+    "import_too_many_rows": "Questo file ha più righe di quante una tabella ne possa contenere. Rimuovi le righe che non ti servono, oppure dividi il file e importa ogni parte in una tabella a sé.",
+    "query_too_slow_unnarrowed": "Ci è voluto troppo tempo. Riprova tra un minuto."
+  }
+}

@@ -1757,6 +1757,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  teamDatabases TeamDatabase[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   sessionSecretSaveClaims SessionSecretSaveClaim[]
   retainedImportGrants ExecutorT3ImportGrant[]
@@ -3073,6 +3074,7 @@ model ProjectMember {
 }
 
 model Team {
+  teamDatabase TeamDatabase?
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -17821,4 +17823,41 @@ model KelpiePresentation {
 
   @@index([requesterUserId, teamId, threadId, clientId, expiresAt], map: "kelpie_presentation_client_expiry")
   @@map("kelpie_presentations")
+}
+
+/// Team databases (docs/plans/2026-11-17-team-databases/storage.md): one row per
+/// team that has a database of its own. Every connection to a team database is
+/// resolved through this row; nothing builds a team database address otherwise.
+enum TeamDatabaseState {
+  provisioning
+  ready
+  failed
+  moving
+  archived
+}
+
+model TeamDatabase {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizationId String            @map("organization_id") @db.Uuid
+  teamId         String            @unique @map("team_id") @db.Uuid
+  serverKey      String            @map("server_key")
+  databaseName   String            @map("database_name")
+  roleName       String            @map("role_name")
+  /// The role's password, sealed with the encryption key ring. Never logged.
+  roleSecret     String            @map("role_secret")
+  state          TeamDatabaseState @default(provisioning)
+  formatVersion  Int               @default(0) @map("format_version")
+  failureCode    String?           @map("failure_code")
+  sizeBytes      BigInt            @default(0) @map("size_bytes")
+  sizeCheckedAt  DateTime?         @map("size_checked_at")
+  readyAt        DateTime?         @map("ready_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  // Restrict, deliberately: nothing deletes a team that still has a database
+  // without going through `dropTeamDatabase`.
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team           Team              @relation(fields: [teamId], references: [id], onDelete: Restrict)
+
+  @@unique([serverKey, databaseName])
+  @@map("team_databases")
 }

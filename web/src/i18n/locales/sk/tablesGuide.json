@@ -1,0 +1,154 @@
+{
+  "intro": "Tabuľka je zoznam so stĺpcom pre každý údaj: zákazníci, prevádzky, zásoby, uchádzači. Vy aj vaši agenti ju môžete filtrovať, počítať a priebežne aktualizovať, nech je akokoľvek dlhá. Tabuľky každého tímu sú uložené v jeho vlastnej databáze, oddelenej od databáz všetkých ostatných tímov.",
+  "sections": {
+    "find": {
+      "title": "Kde ju nájdete",
+      "items": [
+        "Na ľavom paneli otvorte <strong>Tabuľky</strong>, medzi Dokumentmi a Admin. Na telefóne je pod <strong>Viac</strong>.",
+        "V Dokumentoch má otvorená tabuľka, súbor CSV alebo Excel medzi akciami <strong>Vytvoriť z toho tabuľku</strong>. Otvorí sa import s vybraným súborom.",
+        "Keď agent v konverzácii vytvorí alebo zmení tabuľku, zverejní kartu s tlačidlom <strong>Otvoriť tabuľku</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabuľka, alebo tabuľkový súbor",
+      "text": [
+        "Tabuľku použite pre zoznam, ktorý filtrujete, počítate alebo upravujete riadok po riadku, a pre všetko, čo agent udržiava aktuálne medzi jednotlivými behmi. Pre vzorce, formátovanie a voľné rozloženie použite <spreadsheets>tabuľkový súbor</spreadsheets>. Tabuľkový súbor sa dá premeniť na tabuľku a tabuľka sa dá exportovať do Excelu."
+      ]
+    },
+    "create": {
+      "title": "Vytvorte tabuľku",
+      "steps": [
+        "Otvorte <strong>Tabuľky</strong> a stlačte <strong>Nová tabuľka</strong>. Prvýkrát stlačte <strong>Začať prázdnou tabuľkou</strong>.",
+        "Napíšte <strong>Názov</strong> a pod <strong>Čo je jeden riadok?</strong> uveďte, čo je každý riadok, napríklad „Jedna prevádzka, ktorej by sme mohli predávať“. Agenti to čítajú ako prvé.",
+        "Pod <strong>Kto ju môže vidieť a meniť</strong> ponechajte <strong>Celý tím</strong>, alebo zvoľte <strong>Len jeden projekt</strong>.",
+        "Stlačte <strong>Vytvoriť tabuľku</strong>. Tabuľka sa otvorí s tromi stĺpcami, ktoré môžete premenovať alebo odstrániť: Názov, Poznámky a Hotovo."
+      ],
+      "after": [
+        "Prvá tabuľka vášho tímu trvá o pár sekúnd dlhšie, kým Nessie zobrazuje <strong>Pripravujeme Tabuľky pre váš tím…</strong>. Nič netreba stlačiť."
+      ]
+    },
+    "import": {
+      "title": "Importujte tabuľkový súbor alebo CSV",
+      "steps": [
+        "Otvorte <strong>Tabuľky</strong> a stlačte <strong>Importovať</strong>, alebo použite <strong>Vytvoriť z toho tabuľku</strong> pri súbore v Dokumentoch.",
+        "Pod <strong>Kde je zoznam?</strong> zvoľte <strong>Nahrať súbor</strong> pri CSV alebo Exceli, alebo <strong>Vybrať z Dokumentov</strong>. Pri Exceli s viacerými hárkami vyberte jeden pod <strong>Ktorý hárok?</strong>.",
+        "Pod <strong>Skontrolujte stĺpce</strong> prejdite každý stĺpec: či ho zahrnúť, jeho názov a typ, s tromi ukážkovými hodnotami. Nessie navrhne typ podľa hodnôt a uvedie dôvod, napríklad „Všetky hodnoty sú dátumy, takže sa dá triediť podľa dátumu.“ Zmeňte, čo je zle. <strong>Zahrnúť všetky</strong>, <strong>Nezahrnúť žiadne</strong> a <strong>Nájsť stĺpec</strong> pomáhajú pri širokých súboroch. Ak súbor nemá riadok s hlavičkami, vypnite <strong>Prvý riadok obsahuje hlavičky</strong>. Prvý riadok sa potom naimportuje ako riadok a stĺpce sa volajú Stĺpec 1, Stĺpec 2 a tak ďalej, kým ich nepremenujete.",
+        "Zadajte <strong>Názov tabuľky</strong>, zvoľte, kto ju môže vidieť a meniť, a stlačte <strong>Importovať</strong>.",
+        "Import beží na pozadí. Stránku môžete opustiť; import bude pokračovať."
+      ],
+      "after": [
+        "Keď je hotovo, Nessie povie, koľko riadkov sa naimportovalo. Riadky s hodnotou, ktorá sa do stĺpca nezmestila, sa preskočia: <strong>Zobraziť, prečo</strong> vypíše každý s dôvodom a <strong>Stiahnuť preskočené riadky</strong> vám ich dá ako súbor na opravu.",
+        "Riadky k existujúcej tabuľke pridáte tak, že ju otvoríte a v ponuke <strong>Viac</strong> zvolíte <strong>Importovať riadky</strong>. Každý stĺpec súboru sa spáruje so stĺpcom tabuľky, alebo sa nastaví na <strong>Neimportovať</strong> či <strong>Nový stĺpec</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Úprava riadkov a stĺpcov",
+      "items": [
+        "<strong>Bunky.</strong> Kliknutím bunku vyberte. Píšte, stlačte Enter alebo dvakrát kliknite na úpravu. Enter uloží a posunie nadol, Tab uloží a posunie doprava, Escape ponechá pôvodnú hodnotu. Kopírovanie a vkladanie funguje pre jednu bunku aj pre blok buniek.",
+        "<strong>Riadky.</strong> <strong>Pridať riadok</strong> pridá riadok a kurzor umiestni do jeho prvej bunky. Označte riadky v ľavom okraji, aby ste ich mohli odstrániť alebo exportovať spolu.",
+        "<strong>Stĺpce.</strong> <strong>+</strong> na konci hlavičky pridá stĺpec. Ponuka každého stĺpca triedi, filtruje, skrýva, vkladá stĺpec vedľa, upravuje ho alebo odstraňuje. Potiahnite hlavičku na presun stĺpca, alebo jej okraj na rozšírenie.",
+        "<strong>Typy.</strong> Stĺpec je Text, Dlhý text, Číslo, Celé číslo, Áno/Nie, Dátum, Dátum a čas, Výber, E-mail, Odkaz alebo Telefón. <strong>Nesmie byť prázdny</strong> a <strong>Bez duplicít</strong> sú dva prepínače v nastaveniach stĺpca.",
+        "<strong>Hodnota, ktorá sa nezmestí,</strong> nechá bunku otvorenú s dôvodom pod ňou, napríklad „To nie je číslo.“",
+        "<strong>Zmena typu stĺpca</strong> vás najskôr upozorní, či sa každá hodnota prevedie, alebo koľko by sa vyprázdnilo; tlačidlom <strong>Zobraziť tieto riadky</strong> si ich pozriete.",
+        "<strong>Niekto iný zmenil riadok skôr.</strong> Bunka zobrazí najnovšiu hodnotu a správa povie, kto ju zmenil. <strong>Použiť moju</strong> vráti vašu hodnotu."
+      ]
+    },
+    "filter": {
+      "title": "Filtrovanie, zoradenie a zhrnutie",
+      "text": [
+        "Lišta nad mriežkou má štyri tlačidlá. To, čo nastavíte, zobrazuje mriežka, a to, čo si uložené zobrazenie ponechá."
+      ],
+      "items": [
+        "<strong>Filter</strong> ponechá riadky, ktoré zodpovedajú všetkým alebo niektorej z vašich podmienok, napríklad „Mesto je York“ alebo „E-mail je vyplnený“. Podmienka môže skontrolovať aj inú tabuľku: <strong>je v stĺpci inej tabuľky</strong> alebo <strong>nie je v stĺpci inej tabuľky</strong>, napríklad na vynechanie účtov uvedených inde. Textové podmienky ignorujú veľké a malé písmená, pokiaľ nezaškrtnete <strong>Rozlišovať veľké a malé písmená</strong>.",
+        "<strong>Zoradiť</strong> zoradí riadky podľa najviac troch stĺpcov.",
+        "<strong>Stĺpce</strong> zobrazia a skryjú stĺpce.",
+        "<strong>Zhrnúť</strong> zoskupí riadky podľa jedného až troch stĺpcov a pri každej skupine ukáže <strong>Počet riadkov</strong> a podľa potreby súčty, priemery, najnižšiu alebo najvyššiu hodnotu, alebo koľko rôznych hodnôt má stĺpec. Kliknutím na skupinu uvidíte jej riadky.",
+        "<strong>Hľadať v tabuľke</strong> nájde riadky, v ktorých niektorý textový stĺpec obsahuje to, čo napíšete.",
+        "Riadok pod mriežkou môže zobraziť súčet pre každý stĺpec: <strong>Pridať súčet</strong>, potom zvoľte Vyplnené, Prázdne, Rôzne hodnoty, Súčet, Priemer, Najnižšia alebo Najvyššia. Počíta riadky, ktoré zobrazuje filter a hľadanie."
+      ]
+    },
+    "ask": {
+      "title": "Položte otázku vlastnými slovami",
+      "steps": [
+        "Otvorte tabuľku a stlačte <strong>Položiť otázku</strong>.",
+        "Napíšte, čo chcete vedieť, v akomkoľvek jazyku, napríklad „Koľko reštaurácií v Yorku má e-mail?“, a stlačte <strong>Opýtať sa</strong>.",
+        "Prečítajte si vetu, ktorá sa vráti, napríklad „Toto spočíta riadky, kde Kategória je Jedlo, Mesto je York a E-mail je vyplnený.“ Zatiaľ nič nebolo spustené.",
+        "Stlačte <strong>Spustiť</strong>. Počet alebo súčet sa zobrazí v paneli; čokoľvek iné sa ukáže v mriežke."
+      ],
+      "after": [
+        "Ak veta nie je tým, čo ste mysleli, stlačte <strong>Zmeniť</strong> a podmienky upravte kliknutím. <strong>Zostaviť ručne</strong> otvorí ten istý nástroj bez akýchkoľvek otázok. Otázka iba číta tabuľku, takže nikdy nezmení riadok.",
+        "Nessie používa AI model vášho tímu, aby otázku preložil na dopyt. Modelu posiela stĺpce tejto tabuľky a vašich ostatných tabuliek, nikdy riadky."
+      ]
+    },
+    "views": {
+      "title": "Uložte zobrazenie",
+      "text": [
+        "Keď je zapnutý filter, zoradenie alebo zhrnutie, na lište sa objaví <strong>Uložiť ako zobrazenie</strong>. Dajte zobrazeniu názov, napríklad „Na preskúmanie“. Objaví sa ako karta nad mriežkou vedľa <strong>Všetky riadky</strong>, pre všetkých, ktorí tabuľku vidia. Ponuka zobrazenia ho premenuje, aktualizuje podľa toho, čo sa zobrazuje, alebo ho odstráni. Odstránenie zobrazenia nikdy neodstráni riadky."
+      ]
+    },
+    "export": {
+      "title": "Export",
+      "steps": [
+        "Otvorte ponuku <strong>Viac</strong> tabuľky a zvoľte <strong>Exportovať</strong>, alebo po otázke stlačte <strong>Exportovať tieto riadky</strong>.",
+        "Zvoľte zobrazené riadky alebo celú tabuľku, a Excel alebo CSV.",
+        "Stlačte <strong>Exportovať</strong>. Súbor sa stiahne; veľký súbor najskôr zobrazí <strong>Pripravujeme váš súbor…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kto môže vidieť tabuľku",
+      "items": [
+        "Tabuľka patrí celému tímu, pokiaľ ju neobmedzíte na projekt. Potom ju vidí každý, kto vidí daný projekt: celý tím pri verejnom projekte, členovia projektu a vlastníci a správcovia organizácie pri chránenom.",
+        "Každý, kto vidí tabuľku, môže meniť aj jej riadky a stĺpce. História a vrátenie zmien sú poistka.",
+        "Ak chcete zmeniť, kto môže vidieť tabuľku, otvorte jej ponuku <strong>Viac</strong>, zvoľte <strong>Nastavenia tabuľky</strong> a zmeňte <strong>Kto ju môže vidieť a meniť</strong>. Sprístupnenie tabuľky projektu celému tímu sa ponúkne len tomu, kto môže daný projekt meniť, a urobiť to môže len človek, nikdy agent.",
+        "Tabuľka, ktorú niekto nemôže vidieť, sa v jeho zozname neobjaví. Tímy nikdy nevidia tabuľky iných tímov."
+      ]
+    },
+    "agents": {
+      "title": "Tabuľky a agenti",
+      "text": [
+        "Opýtajte sa agenta v ľubovoľnej konverzácii, napríklad „Prejdi tabuľku Prevádzky a nájdi tie, ktoré nemajú e-mail.“ Agent môže tabuľky vypisovať a opisovať, filtrovať, počítať a zhrnúť, vytvárať tabuľky, pridávať a meniť stĺpce a pridávať, meniť a mazať riadky. Svoje pracovné poznámky si môže viesť v tabuľke, napríklad čo skontroloval a kedy, aby ďalší beh pokračoval tam, kde tento skončil.",
+        "Agent potrebuje mať <strong>Tabuľky</strong> zapnuté vo svojich nástrojoch: <strong>Agenti</strong> → agent → <strong>Pokročilé</strong> → <strong>Prístup</strong>. Pozrite si <agents>agentov</agents>. Keď agent pracuje na tabuľke, ktorú máte otvorenú, nad mriežkou sa objaví riadok, ktorý to oznámi, s tlačidlom <strong>Pozrieť, čo sa zmenilo</strong>.",
+        "Agent nemôže skopírovať do tabuľky niečo, čo nemôže čítať každý, kto tabuľku vidí. Napríklad nemôže vložiť riadky z dokumentu chráneného projektu do tabuľky, ktorú vidí celý tím. Osoba, ktorá môže čítať tento zdroj, môže riadky pridať sama.",
+        "Agent, ktorý pracuje vo verejnej konverzácii projektu, môže zapisovať do tabuliek tohto projektu. V súkromnej konverzácii nemôže, pretože nie každý, kto tabuľku vidí, smie túto konverzáciu čítať.",
+        "Programy AI, ktoré pripojíte k Nessie, ako ChatGPT alebo Claude, dostanú rovnaké nástroje pre tabuľky cez <mcp>MCP server Nessie</mcp>, s vaším prístupom."
+      ]
+    },
+    "undo": {
+      "title": "Vrátenie a história",
+      "items": [
+        "Vymazané riadky, odstránené stĺpce a zmazané tabuľky sa uchovávajú 30 dní a dajú sa obnoviť, či ich vymazala osoba alebo agent.",
+        "<strong>História</strong> v ponuke <strong>Viac</strong> tabuľky vypíše každú zmenu, od najnovšej: kto čo zmenil a kedy. Záznam vymazaných riadkov alebo odstráneného stĺpca má <strong>Obnoviť</strong>.",
+        "<strong>Nedávno zmazané</strong> pod zoznamom Tabuliek, keď je tam niečo, vypíše zmazané tabuľky s <strong>Obnoviť</strong>. Vlastníci a správcovia organizácie môžu použiť aj <strong>Zmazať všetko natrvalo</strong>, čo sa nedá vrátiť."
+      ]
+    },
+    "good": {
+      "title": "Dobré vedieť",
+      "items": [
+        "Tabuľka obsahuje až 250 000 riadkov a 300 stĺpcov, tím až 200 tabuliek. Osoba, ktorá spravuje váš Nessie, môže tieto limity zmeniť.",
+        "Nie sú tu vzorce ani prepojenia medzi riadkami rôznych tabuliek. Jediným vyhľadávaním naprieč tabuľkami je filter <strong>je v stĺpci inej tabuľky</strong>.",
+        "„Tento týždeň“, „minulý mesiac“ a „za posledných 30 dní“ sa počítajú v UTC.",
+        "Tabuľkový súbor importovaný z Dokumentov sa číta v poslednej uloženej verzii.",
+        "Na telefóne tabuľka funguje ako zoznam: hľadajte, otvorte riadok a upravte jeho polia, alebo zvoľte <strong>Zobraziť ako tabuľku</strong> pre celú mriežku.",
+        "Ak správca vášho Nessie Tabuľky vypne, zmizne sekcia Tabuľky aj nástroje na tabuľky pre agentov a pripojené programy AI."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialóg Nová tabuľka: názov, čo je jeden riadok a kto môže tabuľku vidieť a meniť.",
+      "caption": "Nová tabuľka: názov, čo je jeden riadok a kto ju môže používať."
+    },
+    "import": {
+      "alt": "Skontrolujte stĺpce: každý stĺpec súboru s prepínačom, názvom, navrhovaným typom a tromi hodnotami.",
+      "caption": "Pred importom skontrolujte stĺpce."
+    },
+    "filter": {
+      "alt": "Okno Filter nad tabuľkou podnikov, ktoré ponechá tie, ktoré ešte neboli preskúmané.",
+      "caption": "Filter zužuje riadky už počas skladania."
+    },
+    "history": {
+      "alt": "História vedľa tabuľky: kto čo a kedy zmenil, s tlačidlami Obnoviť a Zobraziť tieto riadky.",
+      "caption": "História: každá zmena, najnovšia navrchu."
+    }
+  }
+}

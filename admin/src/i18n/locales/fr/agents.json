@@ -784,6 +784,10 @@
         "label": "Feuilles de calcul",
         "description": "Modifier cellules, formules, feuilles, tris et filtres."
       },
+      "tables": {
+        "label": "Tables de données",
+        "description": "Les listes de l’équipe dans des tables à colonnes typées : filtrer, compter, ajouter et modifier des lignes."
+      },
       "web": {
         "label": "Web et recherche",
         "description": "Rechercher sur le Web public et mener des recherches approfondies."

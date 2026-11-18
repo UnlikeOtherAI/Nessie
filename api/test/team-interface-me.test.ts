@@ -84,7 +84,8 @@ databaseTest('a local session lists each membership with its own team interface'
       exp: 1_700_086_400, iat: 1_700_000_000, org: organization.id, proj: project.id,
       providerId: 'local', providerType: 'local-bootstrap', roles: ['owner'], sid: 'session-1', sub: user.id, team: teamId,
     })
-    const config = { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false }, mode: 'local' } as
+    const config = { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
+      teamData: { enabled: false }, mode: 'local' } as
       Parameters<typeof buildMeResponse>[3]
 
     const inFamily = MeResponseSchema.parse(await buildMeResponse(prisma, user, claimsFor(familyTeam!.id), config))

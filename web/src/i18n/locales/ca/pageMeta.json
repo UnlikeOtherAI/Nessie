@@ -182,6 +182,11 @@
       "title": "Fulls de càlcul",
       "summary": "Crea, importa, edita i exporta fulls de càlcul en què persones i agents treballen alhora."
     },
+    "tablesGuide": {
+      "navLabel": "Taules",
+      "title": "Taules",
+      "summary": "Guarda les llistes del teu equip en taules: importa-les, filtra-les i compta-les, fes preguntes amb les teves paraules i deixa que els agents les mantinguin al dia."
+    },
     "folderSync": {
       "navLabel": "Sincronitzar documents amb el teu ordinador",
       "title": "Sincronitzar documents amb el teu ordinador",

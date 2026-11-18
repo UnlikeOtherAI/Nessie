@@ -1,0 +1,154 @@
+{
+  "intro": "Tabela je seznam s stolpcem za vsako dejstvo: stranke, lokacije, zaloga, kandidati. Vi in vaši agenti jo lahko filtrirate, štejete in posodabljate, ne glede na to, kako velika je. Tabele vsake ekipe so shranjene v njeni lastni bazi podatkov, ločeni od baz vseh drugih ekip.",
+  "sections": {
+    "find": {
+      "title": "Kje jo najdete",
+      "items": [
+        "V levi vrstici odprite <strong>Tabele</strong>, med Dokumenti in Admin. Na telefonu je pod <strong>Več</strong>.",
+        "V Dokumentih ima odprta preglednica, datoteka CSV ali Excel med dejanji <strong>Iz tega naredi tabelo</strong>. Odpre se uvoz z izbrano datoteko.",
+        "Ko agent v pogovoru ustvari ali spremeni tabelo, objavi kartico z gumbom <strong>Odpri tabelo</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabela ali preglednica",
+      "text": [
+        "Tabelo uporabite za seznam, ki ga filtrirate, štejete ali posodabljate vrstico za vrstico, in za vse, kar agent med posameznimi zagoni sproti vzdržuje. Za formule, oblikovanje in prosto postavitev uporabite <spreadsheets>preglednico</spreadsheets>. Preglednico lahko spremenite v tabelo, tabelo pa izvozite v Excel."
+      ]
+    },
+    "create": {
+      "title": "Ustvarite tabelo",
+      "steps": [
+        "Odprite <strong>Tabele</strong> in pritisnite <strong>Nova tabela</strong>. Prvič pritisnite <strong>Začni s prazno tabelo</strong>.",
+        "Vpišite <strong>Ime</strong>, pod <strong>Kaj je ena vrstica?</strong> pa povejte, kaj je vsaka vrstica, na primer „Ena lokacija, ki bi ji lahko prodajali“. Agenti to preberejo najprej.",
+        "Pod <strong>Kdo jo lahko vidi in spreminja</strong> pustite <strong>Celotna ekipa</strong> ali izberite <strong>Samo en projekt</strong>.",
+        "Pritisnite <strong>Ustvari tabelo</strong>. Tabela se odpre s tremi stolpci, ki jih lahko preimenujete ali odstranite: Ime, Opombe in Opravljeno."
+      ],
+      "after": [
+        "Prva tabela vaše ekipe vzame nekaj sekund več, medtem ko Nessie prikazuje <strong>Pripravljamo Tabele za vašo ekipo…</strong>. Ničesar vam ni treba pritisniti."
+      ]
+    },
+    "import": {
+      "title": "Uvozite preglednico ali CSV",
+      "steps": [
+        "Odprite <strong>Tabele</strong> in pritisnite <strong>Uvozi</strong> ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
+        "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
+        "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
+        "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite <strong>Uvozi</strong>.",
+        "Uvoz poteka v ozadju. Stran lahko zapustite; uvoz se nadaljuje."
+      ],
+      "after": [
+        "Ko je končano, Nessie pove, koliko vrstic je bilo uvoženih. Vrstice z vrednostjo, ki ni ustrezala stolpcu, so preskočene: <strong>Poglej, zakaj</strong> našteje vsako z razlogom, <strong>Prenesi preskočene vrstice</strong> pa vam jih da v datoteki za popravilo.",
+        "Za dodajanje vrstic obstoječi tabeli jo odprite in v meniju <strong>Več</strong> izberite <strong>Uvozi vrstice</strong>. Vsak stolpec datoteke se ujame s stolpcem tabele ali pa se nastavi na <strong>Ne uvozi</strong> ali <strong>Nov stolpec</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Urejanje vrstic in stolpcev",
+      "items": [
+        "<strong>Celice.</strong> Kliknite celico, da jo izberete. Pišite, pritisnite Enter ali dvakrat kliknite za urejanje. Enter shrani in gre navzdol, Tab shrani in gre desno, Escape pusti vrednost nespremenjeno. Kopiranje in lepljenje delujeta za eno celico in za blok celic.",
+        "<strong>Vrstice.</strong> <strong>Dodaj vrstico</strong> doda vrstico in postavi kazalec v njeno prvo celico. Označite vrstice v levem robu, da jih skupaj izbrišete ali izvozite.",
+        "<strong>Stolpci.</strong> <strong>+</strong> na koncu glave doda stolpec. Meni vsakega stolpca razvršča, filtrira, skriva, vstavi stolpec ob njem, ga ureja ali odstrani. Glavo povlecite za premik stolpca ali njegov rob za širino.",
+        "<strong>Vrste.</strong> Stolpec je Besedilo, Dolgo besedilo, Število, Celo število, Da/Ne, Datum, Datum in čas, Izbira, E-pošta, Povezava ali Telefon. <strong>Ne sme biti prazno</strong> in <strong>Brez dvojnikov</strong> sta dve stikali v nastavitvah stolpca.",
+        "<strong>Vrednost, ki ne ustreza,</strong> pusti celico odprto z razlogom pod njo, na primer „To ni število.“",
+        "<strong>Sprememba vrste stolpca</strong> vas najprej obvesti, ali se vsaka vrednost pretvori, ali koliko jih bo izpraznjenih; z <strong>Prikaži te vrstice</strong> si jih lahko ogledate.",
+        "<strong>Nekdo drug je prej spremenil vrstico.</strong> Celica prikaže najnovejšo vrednost, sporočilo pa pove, kdo jo je spremenil. <strong>Uporabi mojo</strong> vrne vašo vrednost."
+      ]
+    },
+    "filter": {
+      "title": "Filtriranje, razvrščanje in povzetki",
+      "text": [
+        "Vrstica nad mrežo ima štiri gumbe. Kar nastavite, to mreža prikazuje, in kar shranjen pogled ohrani."
+      ],
+      "items": [
+        "<strong>Filter</strong> ohrani vrstice, ki ustrezajo vsem ali kateremukoli od vaših pogojev, na primer „Kraj je York“ ali „E-pošta je izpolnjena“. Pogoj lahko preveri tudi drugo tabelo: <strong>je v stolpcu druge tabele</strong> ali <strong>ni v stolpcu druge tabele</strong>, na primer da izpustite račune, ki so navedeni drugje. Besedilni pogoji ne razlikujejo velikih in malih črk, razen če označite <strong>Razlikuj velike in male črke</strong>.",
+        "<strong>Razvrsti</strong> uredi vrstice po največ treh stolpcih.",
+        "<strong>Stolpci</strong> prikažejo in skrijejo stolpce.",
+        "<strong>Povzemi</strong> združi vrstice po enem do treh stolpcih in za vsako skupino prikaže <strong>Število vrstic</strong> ter, če želite, vsote, povprečja, najnižjo ali najvišjo vrednost ali koliko različnih vrednosti ima stolpec. Kliknite skupino, da vidite njene vrstice.",
+        "<strong>Išči v tej tabeli</strong> najde vrstice, v katerih katerikoli besedilni stolpec vsebuje, kar vpišete.",
+        "Vrstica pod mrežo lahko prikaže vsoto za vsak stolpec: <strong>Dodaj vsoto</strong>, nato izberite Izpolnjeno, Prazno, Različne vrednosti, Skupaj, Povprečje, Najnižja ali Najvišja. Šteje vrstice, ki jih prikazujeta filter in iskanje."
+      ]
+    },
+    "ask": {
+      "title": "Zastavite vprašanje z lastnimi besedami",
+      "steps": [
+        "Odprite tabelo in pritisnite <strong>Zastavi vprašanje</strong>.",
+        "Vpišite, kaj želite vedeti, v katerem koli jeziku, na primer „Koliko restavracij v Yorku ima e-pošto?“, in pritisnite <strong>Vprašaj</strong>.",
+        "Preberite stavek, ki se vrne, na primer „To bo prešteto vrstice, kjer je Kategorija Hrana, Kraj je York in E-pošta je izpolnjena.“ Še nič ni zagnano.",
+        "Pritisnite <strong>Zaženi</strong>. Število ali vsota se odgovori v podoknu; vse drugo se prikaže v mreži."
+      ],
+      "after": [
+        "Če stavek ni to, kar ste mislili, pritisnite <strong>Spremeni</strong> in pogoje prilagodite s klikom. <strong>Sestavi ročno</strong> odpre isti graditelj brez kakršnegakoli vprašanja. Vprašanje le bere tabelo, zato vrstice nikoli ne spremeni.",
+        "Nessie uporablja model AI vaše ekipe, da vprašanje prevede v poizvedbo. Modelu pošlje stolpce te tabele in vaših drugih tabel, nikoli vrstic."
+      ]
+    },
+    "views": {
+      "title": "Shranite pogled",
+      "text": [
+        "Ko je filter, razvrščanje ali povzetek vklopljen, se v vrstici prikaže <strong>Shrani kot pogled</strong>. Pogledu dajte ime, na primer „Za preverit“. Prikaže se kot zavihek nad mrežo ob <strong>Vse vrstice</strong>, za vse, ki lahko vidijo tabelo. Meni pogleda ga preimenuje, posodobi s tem, kar se prikazuje, ali ga izbriše. Brisanje pogleda nikoli ne izbriše vrstic."
+      ]
+    },
+    "export": {
+      "title": "Izvoz",
+      "steps": [
+        "Odprite meni <strong>Več</strong> tabele in izberite <strong>Izvozi</strong>, ali po vprašanju pritisnite <strong>Izvozi te vrstice</strong>.",
+        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV.",
+        "Pritisnite <strong>Izvozi</strong>. Datoteka se prenese; velika datoteka najprej prikaže <strong>Pripravljamo datoteko…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kdo lahko vidi tabelo",
+      "items": [
+        "Tabela pripada celotni ekipi, razen če jo omejite na projekt. Potem jo vidi, kdor lahko vidi ta projekt: vsa ekipa pri javnem projektu, člani projekta ter lastniki in skrbniki organizacije pri zaščitenem.",
+        "Kdor lahko vidi tabelo, lahko spreminja tudi njene vrstice in stolpce. Zgodovina in razveljavitev sta varnostna mreža.",
+        "Če želite spremeniti, kdo lahko vidi tabelo, odprite njen meni <strong>Več</strong>, izberite <strong>Nastavitve tabele</strong> in spremenite <strong>Kdo jo lahko vidi in spreminja</strong>. Odprtje tabele projekta vsej ekipi se ponudi samo osebi, ki lahko spreminja ta projekt, in to lahko naredi samo človek, nikoli agent.",
+        "Tabela, ki je nekdo ne more videti, se v njegovem seznamu ne prikaže. Ekipe nikoli ne vidijo tabel drugih ekip."
+      ]
+    },
+    "agents": {
+      "title": "Tabele in agenti",
+      "text": [
+        "Vprašajte agenta v katerem koli pogovoru, na primer „Preglej tabelo Lokacije in poišči tiste brez e-pošte.“ Agent lahko izpisuje in opisuje tabele, jih filtrira, šteje in povzema, ustvarja tabele, dodaja in spreminja stolpce ter dodaja, spreminja in briše vrstice. Svoje delovne zapiske lahko hrani v tabeli, na primer kaj je preveril in kdaj, da naslednji zagon nadaljuje tam, kjer se je ta ustavil.",
+        "Agent mora imeti <strong>Tabele</strong> vklopljene med svojimi orodji: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Dostop</strong>. Glejte <agents>agente</agents>. Kadar agent dela na tabeli, ki jo imate odprto, nad mrežo vrstica to pove, s <strong>Poglej, kaj se je spremenilo</strong>.",
+        "Agent ne more kopirati v tabelo nečesa, kar ne bi smel brati vsak, ki lahko vidi tabelo. Na primer, ne more vstaviti vrstic iz dokumenta zaščitenega projekta v tabelo, ki jo vidi cela ekipa. Oseba, ki lahko bere ta vir, lahko vrstice doda sama.",
+        "Agent, ki dela v javnem pogovoru projekta, lahko piše v tabele tega projekta. V zasebnem pogovoru ne more, ker vsi, ki vidijo tabelo, ne smejo brati tega pogovora.",
+        "Programi AI, ki jih povežete z Nessie, kot sta ChatGPT ali Claude, dobijo ista orodja za tabele prek <mcp>strežnika MCP Nessie</mcp>, z vašim dostopom."
+      ]
+    },
+    "undo": {
+      "title": "Razveljavitev in zgodovina",
+      "items": [
+        "Izbrisane vrstice, odstranjeni stolpci in izbrisane tabele se hranijo 30 dni in jih je mogoče obnoviti, ne glede na to, ali jih je izbrisala oseba ali agent.",
+        "<strong>Zgodovina</strong> v meniju <strong>Več</strong> tabele izpiše vsako spremembo, najnovejšo najprej: kdo je kaj spremenil in kdaj. Vnos izbrisanih vrstic ali odstranjenega stolpca ima <strong>Obnovi</strong>.",
+        "<strong>Nedavno izbrisano</strong> pod seznamom Tabel, ko je tam kaj, izpiše izbrisane tabele z <strong>Obnovi</strong>. Lastniki in skrbniki organizacije lahko izberejo tudi <strong>Trajno izbriši vse</strong>, kar ni mogoče razveljaviti."
+      ]
+    },
+    "good": {
+      "title": "Dobro je vedeti",
+      "items": [
+        "Tabela obsega do 250.000 vrstic in 300 stolpcev, ekipa pa do 200 tabel. Oseba, ki upravlja vaš Nessie, lahko te omejitve spremeni.",
+        "Formul ni in med vrsticami različnih tabel ni povezav. Edino iskanje med tabelami je filter <strong>je v stolpcu druge tabele</strong>.",
+        "„Ta teden“, „zadnji mesec“ in „v zadnjih 30 dneh“ se računajo v UTC.",
+        "Preglednica, uvožena iz Dokumentov, se bere v zadnji shranjeni različici.",
+        "Na telefonu tabela deluje kot seznam: iščite, odprite vrstico za urejanje njenih polj ali izberite <strong>Prikaži kot tabelo</strong> za celotno mrežo.",
+        "Če oseba, ki upravlja vaš Nessie, izklopi Tabele, izgine razdelek Tabele, z njim pa tudi orodja za tabele za agente in povezane programe UI."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nova tabela: ime, kaj je ena vrstica in kdo lahko vidi in spreminja tabelo.",
+      "caption": "Nova tabela: ime, kaj je ena vrstica in kdo jo lahko uporablja."
+    },
+    "import": {
+      "alt": "Preverite stolpce: vsak stolpec datoteke s stikalom, imenom, predlagano vrsto in tremi vrednostmi.",
+      "caption": "Pred uvozom preverite stolpce."
+    },
+    "filter": {
+      "alt": "Okno Filter nad tabelo prizorišč, ki obdrži tista, ki še niso raziskana.",
+      "caption": "Filter oži vrstice že med sestavljanjem."
+    },
+    "history": {
+      "alt": "Zgodovina ob tabeli: kdo je kaj spremenil in kdaj, z Obnovi in Pokaži te vrstice.",
+      "caption": "Zgodovina: vsaka sprememba, najnovejša na vrhu."
+    }
+  }
+}

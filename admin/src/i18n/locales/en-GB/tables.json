@@ -1,0 +1,250 @@
+{
+  "title": "Tables",
+  "actions": {
+    "import": "Import",
+    "newTable": "New table"
+  },
+  "actors": {
+    "someone": "Someone",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Keep your team's lists in tables",
+    "body": "A table is a list with a column for each fact: customers, venues, stock, applicants. You and your agents can filter it, count it and keep it up to date, however long it gets.",
+    "import": "Import a spreadsheet or CSV",
+    "empty": "Start an empty table",
+    "canDoTitle": "What you can do with one",
+    "canDo": {
+      "filter": "Filter and count in a click, or ask in your own words.",
+      "agents": "Agents add what they find and tick off what they have done.",
+      "export": "Export to Excel whenever you need it."
+    }
+  },
+  "preparing": {
+    "title": "Getting Tables ready for your team…",
+    "body": "This takes a few seconds, once."
+  },
+  "failed": {
+    "title": "We couldn't create your table",
+    "body": "Nothing was lost. This is a problem on our side. Try again in a minute.",
+    "retry": "Try again",
+    "operator": "Tell whoever runs this Nessie: the database server refused to create a database (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tables",
+    "name": "Name",
+    "rows": "Rows",
+    "audience": "Who can use it",
+    "lastChanged": "Last changed",
+    "wholeTeam": "Whole team",
+    "aProject": "A project",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} row",
+    "rowCount_other": "{{formatted}} rows",
+    "open": "Open {{name}}",
+    "search": "Find a table by name",
+    "noMatch": "No table has that in its name.",
+    "recentlyDeleted": "Recently deleted",
+    "range": "{{start}}–{{end}} of {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "What a table is",
+      "body": "A list with a column for each fact, that you and your agents filter, count and keep up to date."
+    },
+    "spreadsheets": {
+      "title": "Tables and spreadsheets",
+      "body": "Use a table for a list you filter, count or update row by row. Use a spreadsheet for formulas and layout. A spreadsheet can be turned into a table, and a table exported to Excel."
+    },
+    "who": {
+      "title": "Who can use a table",
+      "body": "Everyone in your team, unless it is limited to a project. Then whoever can see that project. Anyone who can see a table can change it."
+    },
+    "agents": {
+      "title": "Working with an agent",
+      "body": "Ask it in any conversation: 'Go through the Venues table and find the ones with no email.' It needs Tables switched on in its tools (Agents › the agent › Advanced › Access). Whatever an agent deletes is kept for 30 days and can be restored, as when a person deletes it."
+    },
+    "kept": {
+      "title": "Where it is kept",
+      "body": "In your team's own database, separate from every other team's."
+    }
+  },
+  "newTable": {
+    "title": "New table",
+    "name": "Name",
+    "namePlaceholder": "Venues",
+    "description": "What is one row?",
+    "descriptionPlaceholder": "One venue we might sell to",
+    "create": "Create table"
+  },
+  "audience": {
+    "label": "Who can see and change it",
+    "team": "Whole team",
+    "teamHelp": "Everyone in your team, and their agents, can see and change it.",
+    "project": "Only one project",
+    "projectHelp": "Only people in that project, and their agents.",
+    "projectPicker": "Project",
+    "chooseProject": "Choose a project"
+  },
+  "starter": {
+    "name": "Name",
+    "notes": "Notes",
+    "done": "Done"
+  },
+  "page": {
+    "addRow": "Add row",
+    "ask": "Ask a question",
+    "more": "More",
+    "importRows": "Import rows",
+    "export": "Export",
+    "history": "History",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "settings": "Table settings",
+    "delete": "Delete table",
+    "showAsTable": "Show as a table",
+    "rename": "Rename table",
+    "openFailed": {
+      "title": "We couldn't open this table",
+      "body": "Tables can't be reached just now. Try again in a minute.",
+      "retry": "Try again",
+      "back": "Back to Tables"
+    }
+  },
+  "views": {
+    "label": "Views",
+    "all": "All rows",
+    "menu": "Options for the view {{name}}",
+    "rename": "Rename",
+    "update": "Update with what is showing",
+    "delete": "Delete",
+    "renameTitle": "Rename this view",
+    "name": "Name",
+    "renameConfirm": "Rename",
+    "deleteTitle": "Delete the view {{name}}?",
+    "deleteBody": "The rows stay in the table; only this way of showing them goes.",
+    "deleteConfirm": "Delete view"
+  },
+  "bar": {
+    "filter": "Filter",
+    "filterCount": "Filter · {{count}}",
+    "sort": "Sort",
+    "columns": "Columns",
+    "summarise": "Summarise",
+    "more": "Columns and Summarise",
+    "saveView": "Save as a view",
+    "search": "Search this table",
+    "clearSearch": "Clear search",
+    "rows_one": "{{formatted}} row",
+    "rows_other": "{{formatted}} rows",
+    "rowsOf_one": "{{shown}} of {{formatted}} row",
+    "rowsOf_other": "{{shown}} of {{formatted}} rows",
+    "groups_one": "{{formatted}} group",
+    "groups_other": "{{formatted}} groups",
+    "popover": {
+      "filter": "Filter",
+      "sort": "Sort",
+      "columns": "Columns",
+      "summarise": "Summarise",
+      "saveView": "Save as a view"
+    }
+  },
+  "deleted": {
+    "body": "<strong>This table was deleted</strong> by {{name}} on {{date}}. It can be restored until {{until}}, then it is deleted for good.",
+    "restore": "Restore table"
+  },
+  "delete": {
+    "question_one": "Delete <strong>{{name}}</strong> and its {{formatted}} row?",
+    "question_other": "Delete <strong>{{name}}</strong> and its {{formatted}} rows?",
+    "questionEmpty": "Delete <strong>{{name}}</strong>?",
+    "restorable": "It can be restored for 30 days from Recently deleted."
+  },
+  "settings": {
+    "title": "Table settings",
+    "forAgents": "For agents",
+    "agentsCall": "Agents call this table <code>{{key}}</code>.",
+    "widenTitle": "Everyone in {{team}} will be able to see and change this table.",
+    "widenConfirm": "Whole team",
+    "widenNotAllowed": "Only someone who can change {{project}} can open this table to the whole team.",
+    "yourTeam": "your team"
+  },
+  "bin": {
+    "title": "Recently deleted",
+    "name": "Name",
+    "deletedBy": "Deleted by",
+    "deletedAt": "Deleted",
+    "until": "Can be restored until",
+    "deletedLine": "{{name}} · {{date}} · can be restored until {{until}}",
+    "restore": "Restore",
+    "nothing": "No table has been deleted in the last 30 days.",
+    "emptyAll": "Delete all for good",
+    "emptyFirst_one": "Delete {{count}} table for good?",
+    "emptyFirst_other": "Delete {{count}} tables for good?",
+    "emptyContinue": "Continue",
+    "emptySecond": "This can't be undone.",
+    "emptyConfirm": "Delete for good"
+  },
+  "import": {
+    "title": "Import"
+  },
+  "refusals": {
+    "generic": "That didn't work. Try again in a moment.",
+    "database_being_created": "Getting Tables ready for your team…",
+    "database_unavailable": "Tables can't be reached just now. Try again in a minute.",
+    "database_moving": "Your team's tables are being moved. Try again in a few minutes.",
+    "busy": "Tables are busy right now. Try again in a moment.",
+    "not_available": "This table isn't there, or isn't one you can open.",
+    "invalid_document": "This question can't be run as it is.",
+    "unknown_field": "There is no column with that name. This table has: {{alternatives}}.",
+    "unknown_table": "There is no table with that name.",
+    "operator_not_allowed": "That comparison doesn't work for this column.",
+    "kind_mismatch": "That value doesn't suit this column's type.",
+    "too_many_nodes": "That's too many conditions at once. Remove some and try again.",
+    "too_deep": "Conditions can only be grouped one level deep.",
+    "too_many_items": "A group holds at most 16 conditions.",
+    "too_many_values": "That's too many values to match at once.",
+    "document_too_large": "This question is too long to run.",
+    "invalid_cursor": "The rows changed while you were scrolling. Scroll from the top again.",
+    "query_too_slow": "That took too long. Narrow the filter.",
+    "key_taken": "Another table or column already has that name.",
+    "reserved_key": "That name is kept for something every row has. Choose another.",
+    "invalid_options": "Those settings don't work for this column.",
+    "choice_in_use": "Some rows still use this choice. Change them first.",
+    "unconvertible_values_one": "{{count}} value won't convert and would be emptied.",
+    "unconvertible_values_other": "{{count}} values won't convert and would be emptied.",
+    "empty_required_cells_one": "{{count}} row has this column blank.",
+    "empty_required_cells_other": "{{count}} rows have this column blank.",
+    "repeated_values_one": "{{count}} value appears more than once.",
+    "repeated_values_other": "{{count}} values appear more than once.",
+    "required_needs_default": "Give a value for the rows that already exist.",
+    "widen_needs_person": "Only someone who can change the project can open this table to the whole team.",
+    "unknown_column": "This table has no such column any more.",
+    "invalid_value": "That value doesn't fit this column.",
+    "invalid_value_integer": "That isn't a whole number.",
+    "invalid_value_decimal": "That isn't a number.",
+    "invalid_value_boolean": "Choose yes or no.",
+    "invalid_value_date": "That isn't a date.",
+    "invalid_value_instant": "That isn't a date and time.",
+    "invalid_value_email": "That isn't an email address.",
+    "invalid_value_url": "That isn't a link.",
+    "invalid_value_phone": "That isn't a phone number.",
+    "unknown_choice": "Choose one of the choices.",
+    "required_value": "This column can't be empty.",
+    "duplicate_value": "Another row already has this value.",
+    "unknown_row": "This row isn't there any more.",
+    "version_conflict": "Someone changed this row a moment ago. It now shows the latest.",
+    "count_mismatch": "The rows changed since they were counted. Count them again.",
+    "upsert_needs_unique": "Matching rows needs a column with no duplicates.",
+    "limit_tables": "Your team has as many tables as it can hold. Delete one to make another.",
+    "limit_columns": "This table has as many columns as it can hold.",
+    "limit_rows": "This table has reached its row limit. Delete rows, or start another table, to add more.",
+    "limit_bytes": "Your team's tables are full. Delete rows or tables to make room.",
+    "limit_cell_text": "That's too much text for one cell.",
+    "limit_rows_per_write": "That's too many rows at once. Change at most 500 at a time.",
+    "limit_filter_rows": "That filter matches too many rows to change at once. Narrow it.",
+    "unsupported_file": "This file isn't a CSV or Excel file.",
+    "unreadable_file": "We couldn't read this file. Save it again as .xlsx or .csv and try once more.",
+    "import_too_many_rows": "This file has more rows than a table holds. Remove rows you don't need, or split the file and import each part into its own table.",
+    "query_too_slow_unnarrowed": "That took too long. Try again in a minute."
+  }
+}

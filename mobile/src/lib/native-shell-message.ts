@@ -7,8 +7,8 @@ import type { FamilyTabKey } from './tabs'
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
 
 /** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts), family sections included. */
-export type ScreenSection = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'admin' | 'search'
-  | FamilyTabKey
+export type ScreenSection = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin'
+  | 'search' | FamilyTabKey
 
 /**
  * The `nessie:list-column` bridge message's section — the five shell sections
