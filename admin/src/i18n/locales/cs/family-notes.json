@@ -17,13 +17,15 @@
       "title": "Rodinné poznámky",
       "one": "Rodinná poznámka",
       "who": "Číst a měnit je může celá rodina.",
-      "empty": "Zatím tu nic není. Patří sem to, co potřebují všichni, třeba název Wi-Fi nebo kdy se vyváží popelnice."
+      "empty": "Zatím tu nic není. Patří sem to, co potřebují všichni, třeba název Wi-Fi nebo kdy se vyváží popelnice.",
+      "whoOne": "Tuhle poznámku může číst a měnit celá rodina."
     },
     "mine": {
       "title": "Moje poznámky",
       "one": "Moje poznámka",
       "who": "Vidíte je jen vy.",
-      "empty": "Zatím tu nic není. Patří sem poznámky, které vidíte jen vy."
+      "empty": "Zatím tu nic není. Patří sem poznámky, které vidíte jen vy.",
+      "whoOne": "Tuhle poznámku vidíte jen vy."
     }
   },
   "changed": {
