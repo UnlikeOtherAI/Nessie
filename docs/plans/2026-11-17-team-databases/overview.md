@@ -1,10 +1,11 @@
 # Team databases: Tables
 
-Status, 18 November 2026: built on `t3/team-agent-tables`: storage, tables,
-rows, queries, views, history, import and export, the routes, the interface,
-seven of the nine agent tools and their MCP mirrors. `table_import` and
-`table_export` are being finished. Not merged to `main`, not deployed. The
-standing rule is [team tables](../../standards/team-tables.md).
+Status, 18 November 2026: built and integrated on `t3/team-agent-tables`,
+with `main` merged in: storage, tables, rows, queries, views, history, import
+and export, the routes, the interface, the nine agent tools and their MCP
+mirrors, the docs. Not merged to `main`, not deployed. The standing rule is
+[team tables](../../standards/team-tables.md); what was checked is in
+[the build plan](build.md#how-the-integrated-check-went).
 
 A team gets a database of its own: tables with typed columns that people edit
 like a spreadsheet and that people and agents filter, count and query. This
