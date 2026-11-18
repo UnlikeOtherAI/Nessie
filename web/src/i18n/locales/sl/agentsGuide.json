@@ -77,9 +77,19 @@
     "notes": [
       "Dokler Nessie ne objavi prodajne metode, po kateri dela Direktor prodaje, njegova kartica pravi <strong>Direktor prodaje še ni na voljo. Nessie mora najprej objaviti njegovo prodajno metodo.</strong> Do takrat ga ni mogoče najeti.",
       "Ekipa ima enega direktorja prodaje. Ko je najet, kartica pravi <strong>V tej ekipi</strong> in ga odpre. Če ima drug agent v ekipi že njegovo ime, ga preimenujte in najemite znova.",
-      "Najem ne vklopi nobenega zaščitenega orodja. Raziskave, zapise strank, brskalnik in ostalo dodelijo tisti, ki jih vedno dodelijo.",
+      "Najem ne dodeli ničesar več od tega, kar navaja kartica. Raziskave, zapise o strankah in preostanek razdelka <strong>Prvi koraki</strong> dodeljujejo osebe, ki jih vedno dodeljujejo.",
       "Prodajno metodo prebere na začetku vsake naloge. Če je metoda umaknjena, ne more začeti nobene naloge, dokler ni spet objavljena."
-    ]
+    ],
+    "access": {
+      "title": "Kaj zahteva najeti agent",
+      "intro": "Nekateri agenti, ki jih ponuja Nessie, potrebujejo več kot svoja orodja: vodenje zahtevkov na tablah svojega projekta, branje koledarjev tako, kot jih kdo deli, spreminjanje vnosov v koledarju za tistega, ki prosi, uporabo brskalnika ali branje e-pošte tistega, ki prosi. Njihova kartica to navaja pod <strong>Z najemom mu dovolite tudi:</strong>, preden pritisnete <strong>Najemi</strong>.",
+      "items": [
+        "<strong>Najemi</strong> dodeli vse s seznama, kar smete dodeliti vi. Zahtevke na tablah projekta lahko dodeli vsak, ki sme spreminjati agenta; za preostanek je potreben lastnik ali skrbnik organizacije.",
+        "Kar ne smete dodeliti, je označeno <strong>(to dodeli lastnik ali skrbnik ekipe)</strong>. Agent se pridruži brez tega, lastnik ali skrbnik pa lahko to pozneje vklopi v razdelku <strong>Prvi koraki</strong> na zavihku agenta <strong>O agentu</strong>.",
+        "Vsak od njih ima v razdelku <strong>Prvi koraki</strong> svoje stikalo za tistega, ki ga sme dodeliti ali odvzeti."
+      ],
+      "note": "Direktor prodaje ne zahteva ničesar od tega."
+    }
   },
   "page": {
     "portrait": "Izberite svinčnik na portretu agenta in naložite sliko ali narišite novo v slogu portretov vaše ekipe ali v drugem slogu, samo za ta portret. Pred shranjevanjem si ga oglejte. Nova risba se zaračuna ekipi.",

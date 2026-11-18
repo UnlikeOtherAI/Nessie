@@ -77,9 +77,19 @@
     "notes": [
       "Kým Nessie nezverejní obchodnú metódu, podľa ktorej Obchodný riaditeľ pracuje, jeho karta hovorí <strong>Obchodný riaditeľ zatiaľ nie je k dispozícii. Nessie musí najprv zverejniť jeho obchodnú metódu.</strong> Dovtedy ho nemožno najať.",
       "Tím má jedného obchodného riaditeľa. Po najatí karta hovorí <strong>V tomto tíme</strong> a otvorí ho. Ak už iný agent v tíme nesie jeho meno, premenujte ho a najmite znova.",
-      "Najatie nezapne žiadny chránený nástroj. Výskum, záznamy klientov, prehliadač a ďalšie udeľujú tí, ktorí ich udeľujú vždy.",
+      "Najatie nepovolí nič viac, než uvádza karta. Výskum, záznamy klientov a zvyšok časti <strong>Začíname</strong> povoľujú ľudia, ktorí ich povoľujú vždy.",
       "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní."
-    ]
+    ],
+    "access": {
+      "title": "Čo si najatý agent vyžiada",
+      "intro": "Niektorí agenti, ktorých Nessie ponúka, potrebujú viac než vlastné nástroje: viesť tikety na nástenkách svojho projektu, čítať kalendáre tak, ako ich kto zdieľa, meniť udalosti v kalendári osobe, ktorá o to požiada, používať prehliadač alebo čítať e-mail osoby, ktorá o to požiada. Ich karta to uvádza pod <strong>Najatím mu tiež dovolíte:</strong> skôr, než kliknete na <strong>Najať</strong>.",
+      "items": [
+        "<strong>Najať</strong> povolí všetko zo zoznamu, čo smiete povoliť vy. Tikety na nástenkách projektu môže povoliť každý, kto smie agenta meniť; zvyšok vyžaduje vlastníka alebo správcu organizácie.",
+        "Čo povoliť nesmiete, je označené <strong>(povoľuje vlastník alebo správca tímu)</strong>. Agent sa pripojí bez toho a vlastník alebo správca to môže neskôr zapnúť v časti <strong>Začíname</strong> na karte agenta <strong>Info</strong>.",
+        "Každá z týchto vecí má v časti <strong>Začíname</strong> vlastný prepínač pre toho, kto ju smie povoliť alebo odobrať."
+      ],
+      "note": "Obchodný riaditeľ nevyžaduje nič z toho."
+    }
   },
   "page": {
     "portrait": "Vyberte ceruzku na portréte agenta a nahrajte obrázok alebo nakreslite nový v štýle portrétov vášho tímu, prípadne v inom štýle, ale len pre tento jeden portrét. Pred uložením si ho prezrite. Nová kresba sa účtuje tímu.",
