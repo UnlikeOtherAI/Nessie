@@ -79,7 +79,8 @@
       "Tim ima jednog Direktora prodaje. Kad je unajmljen, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i unajmite ponovno.",
       "Unajmljivanje ne uključuje nijedan zaštićeni alat. Istraživanja, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi.",
-      "Agent kojeg pruža Nessie može doći s vlastitim podagentima. Njegova kartica kaže koliko ih je, a unajmljivanjem se svi stvaraju, već povezani s njim. Pronaći ćete ih na njegovoj kartici <strong>Podagenti</strong>."
+      "Agent kojeg pruža Nessie može doći s vlastitim podagentima. Njegova kartica kaže koliko ih je, a unajmljivanjem se svi stvaraju, već povezani s njim. Pronaći ćete ih na njegovoj kartici <strong>Podagenti</strong>.",
+      "Agent može doći s bilješkama za početak rada. Kad ih ima, vaš razgovor s njim otvara se čim ga unajmite, a on prolazi kroz njih s vama: što povezati i koje rasporede postaviti. Raspored postavlja tek nakon što pristanete. Obje bilješke ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Prenesi vlasništvo na tim</strong> — svatko tko može doći do agenta preko kanala tada može uređivati njegove upute, model, alate i ograničenja. Prikazuje se kao <strong>U vlasništvu tima</strong>.",
       "<strong>Preuzmi vlasništvo</strong> — agenta u vlasništvu tima vraća vama, pa ga mogu uređivati samo vi te vlasnici i administratori organizacije."
     ],
-    "store": "Da drugim timovima dadite kopiju, objavite je u <strong>Agent Store</strong> (<strong>Administracija</strong> → <strong>Agent Store</strong>). Objava stvara pripremljenu kopiju: tko je instalira, dobiva vlastitog neovisnog agenta, a vaš agent i njegov pristup ostaju vaši.",
+    "store": "Da drugim timovima dadite kopiju, objavite je u <strong>Agent Store</strong> (<strong>Administracija</strong> → <strong>Agent Store</strong>). Objava stvara pripremljenu kopiju: tko je instalira, dobiva vlastitog neovisnog agenta, a vaš agent i njegov pristup ostaju vaši. Da agenta spremite kao datoteku, otvorite <strong>Napredno</strong> na njegovoj stranici i odaberite <strong>Preuzmi kao paket</strong>. Datoteka sadrži agenta i njegove podagente s uputama, postavkama, alatima, dokumentima, popisima obaveza, vještinama i slikama, ali ne i ništa što su agent i njegovi podagenti prikupili tijekom rada: nema razgovora, sjećanja, zapisa, prijava ni ključeva.",
     "figureAlt": "Pristup agenta, otvoren iz Naprednog: tko ga smije koristiti, tko ga smije mijenjati i gumb Prenesi vlasništvo na tim",
     "figureCaption": "Pristup: tko smije koristiti agenta i tko ga smije mijenjati."
   },

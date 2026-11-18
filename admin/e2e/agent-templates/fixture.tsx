@@ -19,6 +19,7 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentTemplateAgentPage } from '../../src/pages/admin/AgentTemplateAgentPage'
 import { AgentTemplatePage } from '../../src/pages/admin/AgentTemplatePage'
 import { AgentTemplatesPage } from '../../src/pages/admin/AgentTemplatesPage'
+import { AgentPackageDownload } from '../../src/components/features/agents/page/AgentPackageDownload'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
@@ -310,6 +311,26 @@ window.fetch = async (input, init) => {
       template: detailOf(SALES_TEAM.key),
     } }, { status: 201 })
   }
+  if (/^\/api\/agents\/[^/]+\/package\/summary$/u.test(url.pathname)) {
+    return Response.json({ data: {
+      agents: [
+        { checklists: 1, documents: 3, id: 'sales-lead', lead: true, name: 'Sales lead', picture: true, schedules: 2 },
+        { checklists: 0, documents: 1, id: 'prospect-researcher', lead: false, name: 'Prospect researcher',
+          picture: false, schedules: 0 },
+      ],
+      fileName: 'sales-lead.nessie-agent.zip',
+      key: 'sales-lead',
+      leftOut: [
+        { agent: 'Sales lead', kind: 'document_private_source', name: 'Customer list' },
+        { agent: null, kind: 'sub_agent', name: null },
+      ],
+      skills: ['Sales method'],
+    } })
+  }
+  if (/^\/api\/agents\/[^/]+\/package$/u.test(url.pathname)) {
+    calls.push({ method: 'GET', path: url.pathname })
+    return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
+  }
   if (/^\/api\/agent-templates\/[^/]+\/package$/u.test(url.pathname)) {
     calls.push({ method: 'GET', path: url.pathname })
     return new Response(new Blob(['PK']), { headers: { 'content-type': 'application/zip' } })
@@ -335,6 +356,10 @@ const router = createMemoryRouter([
   { element: framed(<AgentTemplatePage />), path: '/admin/advanced/agent-templates/:key' },
   { element: framed(<AgentTemplateAgentPage />), path: '/admin/advanced/agent-templates/:key/add-agent' },
   { element: framed(<AgentTemplateAgentPage />), path: '/admin/advanced/agent-templates/:key/agents/:memberId' },
+  // The row an agent's Advanced tab has, alone: its page needs far more than this suite stands up.
+  { element: framed(<div className="p-6"><AgentPackageDownload
+    agent={{ id: '60000000-0000-4000-8000-000000000009', name: 'Sales lead' }} /></div>),
+  path: '/fixture/agent-package' },
   { element: framed(<LeftTo />), path: '*' },
 ], { initialEntries: [params.get('at') ?? '/admin/advanced/agent-templates'] })
 Object.assign(window, { __agentTemplatesRouter: router })

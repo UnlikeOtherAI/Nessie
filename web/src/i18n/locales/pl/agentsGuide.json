@@ -79,7 +79,8 @@
       "Zespół ma jednego Dyrektora sprzedaży. Po zatrudnieniu karta mówi <strong>W tym zespole</strong> i go otwiera. Jeśli inny agent w zespole ma już jego nazwę, zmień nazwę tamtego agenta i zatrudnij ponownie.",
       "Zatrudnienie nie włącza żadnego chronionego narzędzia. Badania, rekordy klientów, przeglądarkę i resztę przyznają ci, którzy zawsze je przyznają.",
       "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana.",
-      "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta."
+      "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta.",
+      "Agent może przyjść z notatkami na start. Jeśli tak, rozmowa z nim otwiera się zaraz po zatrudnieniu, a on przechodzi z tobą przez te notatki: co połączyć i jakie harmonogramy ustawić. Harmonogram ustawia dopiero wtedy, gdy się zgodzisz. Obie notatki zostają w jego dokumentach jako <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Przekaż własność zespołowi</strong> — każdy, kto może dotrzeć do agenta przez kanał, może wtedy edytować jego instrukcje, model, narzędzia i limity. Pojawia się jako <strong>Należy do zespołu</strong>.",
       "<strong>Przejmij własność</strong> — przywraca agentowi należącemu do zespołu status twojego, tak że edytować go może tylko ty oraz właściciele i administratorzy organizacji."
     ],
-    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje.",
+    "store": "Aby dać kopię innym zespołom, opublikuj ją w <strong>Sklepie z agentami</strong> (<strong>Administracja</strong> → <strong>Sklep z agentami</strong>). Publikacja tworzy przygotowaną kopię: kto ją zainstaluje, dostaje własnego, niezależnego agenta, a twój agent i jego dostęp pozostają twoje. Aby zachować agenta jako plik, otwórz na jego stronie <strong>Zaawansowane</strong> i wybierz <strong>Pobierz jako pakiet</strong>. Plik zawiera agenta i jego podagentów wraz z ich instrukcjami, ustawieniami, narzędziami, dokumentami, listami kontrolnymi, umiejętnościami i obrazami, ale nie zawiera niczego, co agent i jego podagenci zgromadzili podczas pracy: ani rozmowy, wspomnień, rekordów, loginów ani kluczy.",
     "figureAlt": "Dostęp agenta, otwarty z Zaawansowane: kto może z niego korzystać, kto może go zmieniać oraz przycisk Przekaż własność zespołowi",
     "figureCaption": "Dostęp: kto może korzystać z agenta i kto może go zmieniać."
   },

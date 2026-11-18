@@ -79,7 +79,8 @@
       "A team has one Sales Director. Once it is hired the card says <strong>In this team</strong> and opens it. If another agent in the team already has its name, rename that agent and hire again.",
       "Hiring switches on no protected tool. Research, client records, a browser and the rest are granted by the people who always grant them.",
       "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
-      "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab."
+      "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab.",
+      "An agent can come with notes on getting started. When it does, your conversation with it opens as soon as you hire it, and it goes through them with you: what to connect, and which schedules to set up. It sets up a schedule only after you agree. Both notes stay in its documents as <strong>INSTALL.md</strong> and <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Transfer ownership to team</strong> — everyone who can reach the agent through a channel can then edit its instructions, model, tools and limits. It shows as <strong>Team-owned</strong>.",
       "<strong>Take ownership</strong> — makes a team-owned agent yours again, so that only you and organisation owners and admins can edit it."
     ],
-    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours.",
+    "store": "To give other teams a copy, publish it in the <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publishing makes a prepared copy: whoever installs it gets an independent agent of their own, and your agent and its access stay yours. To keep an agent as a file, open <strong>Advanced</strong> on its page and choose <strong>Download as a package</strong>. The file holds the agent and its sub-agents with their instructions, settings, tools, documents, checklists, skills and pictures, and nothing they gathered while working: no conversation, memory, record, login or key.",
     "figureAlt": "An agent’s Access, opened from Advanced: who may use it, who may change it, and the Transfer ownership to team button",
     "figureCaption": "Access: who may use the agent and who may change it."
   },

@@ -79,7 +79,8 @@
       "Et team har én Salgssjef. Når den er ansatt, står det <strong>I dette teamet</strong> på kortet, og kortet åpner den. Hvis en annen agent i teamet allerede har navnet, gir du den agenten nytt navn og ansetter på nytt.",
       "Å ansette slår ikke på noe beskyttet verktøy. Research, kundeposter, en nettleser og resten gis av de personene som alltid gir dem.",
       "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen.",
-      "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>."
+      "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>.",
+      "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
     ]
   },
   "page": {
@@ -292,7 +293,7 @@
       "<strong>Overfør eierskap til teamet</strong> — alle som kan nå agenten gjennom en kanal, kan da redigere instruksjonene, modellen, verktøyene og grensene. Den vises som <strong>Eid av teamet</strong>.",
       "<strong>Ta eierskap</strong> — gjør en teameid agent til din igjen, slik at bare du og eiere og administratorer i organisasjonen kan redigere den."
     ],
-    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som installerer den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine.",
+    "store": "For å gi andre team en kopi, publiser den i <strong>Agentbutikken</strong> (<strong>Admin</strong> → <strong>Agentbutikken</strong>). Publisering lager en ferdig kopi: den som installerer den, får en egen, uavhengig agent, og din agent og dens tilgang forblir dine. For å beholde en agent som en fil, åpne <strong>Avansert</strong> på siden til agenten og velg <strong>Last ned som pakke</strong>. Filen inneholder agenten og underagentene med instruksjonene, innstillingene, verktøyene, dokumentene, sjekklistene, ferdighetene og bildene, men ikke det agenten og underagentene har samlet inn mens de jobbet: ingen samtaler, minner, poster, innlogginger eller nøkler.",
     "figureAlt": "Agentens tilgang, åpnet fra Avansert: hvem som kan bruke den, hvem som kan endre den, og knappen Overfør eierskap til teamet",
     "figureCaption": "Tilgang: hvem som kan bruke agenten og hvem som kan endre den."
   },
