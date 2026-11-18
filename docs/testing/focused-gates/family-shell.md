@@ -37,8 +37,9 @@ pnpm --filter @nessie/admin test:e2e:family-shell
 ```
 
 It makes the signed-in local team a family, opens every section at 1280 and
-390 px and checks its title, the rail, the tab bar and its More sheet, that
-work routes land on family Home, that an ordinary member (a child or other
+390 px and checks its title (Home's is its greeting), the rail, the tab bar
+and its More sheet, that work routes land on family Home or on the family
+screen they name (`/channels` on Chat), that an ordinary member (a child or other
 grown-up) gets neither Safe nor Parents, that Czech loads, and that the team as
 a work team keeps the work shell with a family route landing on `/channels`.
 It leaves the team a family. Not covered: a native app (its tab parser refuses

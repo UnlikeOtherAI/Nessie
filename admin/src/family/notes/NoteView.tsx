@@ -126,6 +126,8 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
           )}
           page={page}
           pages={[]}
+          // A family writes with bold, italic, headings, lists, quotes and links: no code or page links.
+          plainFormatting
           showChangeComment={false}
           spaceName={t(`shelf.${shelf}.title`)}
           titleError={editor.titleError}

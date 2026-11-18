@@ -61,7 +61,7 @@
       "title": "Felügyelt tagok",
       "text": [
         "Egy csapat adminjai egy átlagos tagot felügyeltnek jelölhetnek. Ezután szóról szóra olvashatják a tag ügynökökkel folytatott beszélgetéseit, anélkül hogy részt vennének bennük. A tag tud róla: minden ilyen beszélgetésben ez látható: <strong>A csapat adminjai olvashatják ezt a beszélgetést.</strong>",
-        "Csak azok a beszélgetések olvashatók, amelyekben ügynök van: a tag saját beszélgetései ügynökökkel, és azok a csoportok, amelyekben ügynök van. A csak emberek közötti beszélgetések privátak maradnak. Egy olyan csoportban, amelyhez később csatlakozott ügynök, csak az olvasható, ami az ügynök érkezése után hangzott el."
+        "Csak azok a beszélgetések olvashatók, amelyekben ügynök van: a tag saját beszélgetései ügynökökkel, és azok a csoportok, amelyekben ügynök van. A csak emberek közötti beszélgetések privátak maradnak. Egy olyan csoportban, amelyhez később csatlakozott ügynök, csak az olvasható, ami az ügynök érkezése után hangzott el. A saját személyes asszisztensével folytatott beszélgetések nem tartoznak ide."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Riasztások egy felügyelt tagról",
       "text": [
-        "Minden felügyelt tagnak adott válasz után a Nessie felméri, hogy a beszélgetés nem fordult-e olyasmi felé, amiről a csapat adminjainak tudniuk kellene. Ha igen, minden admin kap egy bejegyzést a harangjában: <strong>Valami, amiről tudnia kell</strong> a tagról, egy sornyi indoklással. A bejegyzés megnyitja a beszélgetést. Maga a tag sosem kap riasztást."
+        "Minden felügyelt tagnak adott válasz után a Nessie felméri, hogy a beszélgetés nem fordult-e olyasmi felé, amiről a csapat adminjainak tudniuk kellene. Ha igen, minden admin kap egy bejegyzést a harangjában: <strong>Valami, amiről tudnia kell</strong> a tagról, egy sornyi indoklással. A bejegyzés megnyitja a beszélgetést. Maga a tag sosem kap riasztást. Riasztások csak olyan beszélgetésekből érkeznek, amelyeket az adminok olvashatnak."
       ],
       "steps": [
         "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong> → <strong>Értesítések</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Inaktívak megjelenítése</strong> — a deaktivált személyeket mutatja az aktívak helyett.",
         "<strong>Deaktivált</strong> — a személy a szervezet egyik csapatát sem használhatja, amíg újra nem aktiválják.",
         "<strong>Tulajdonos</strong>, <strong>Adminisztrátor</strong>, <strong>Tag</strong>, <strong>Megtekintő</strong> — a személy szerepe, a csapatban vagy a szervezetben.",
-        "<strong>Felügyelt</strong> — a csapat adminjai olvashatják a tag ügynökökkel folytatott beszélgetéseit, és a tag tud róla.",
+        "<strong>Felügyelt</strong> — a csapat adminjai olvashatják a tag ügynökökkel folytatott beszélgetéseit, és a tag tud róla. A saját személyes asszisztensével folytatott beszélgetések nem tartoznak ide.",
         "<strong>Nincs ellenőrizve</strong> — a Nessie nem tudta ellenőrizni egy beszélgetés legutóbbi válaszait, van-e bennük valami, amiről egy adminnak tudnia kellene."
       ]
     },

@@ -111,10 +111,16 @@ type RichTextEditorProps = {
   onBlur?: () => void
   onChange: (html: string) => void
   placeholder?: string
+  /**
+   * The formatting a household writes with: bold, italic, headings, lists,
+   * quotes and links, without code, code blocks or `[[` links to other pages.
+   * A page link already in the text still shows.
+   */
+  plain?: boolean
   value: string
 }
 
-export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTextEditorProps) => {
+export const RichTextEditor = ({ onBlur, onChange, placeholder, plain = false, value }: RichTextEditorProps) => {
   const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: value,
@@ -128,7 +134,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
       Markdown,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
-      WikilinkSuggestion,
+      ...(plain ? [] : [WikilinkSuggestion]),
       // A chip while editing: a live chart fights the cursor.
       WidgetEmbedEditing,
     ],
@@ -156,9 +162,10 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     <div className="kb-editor flex min-h-0 flex-1 flex-col">
       {editor ? (
         <RichTextToolbar
+          code={!plain}
           editor={editor}
           headingLevels={[1, 2]}
-          trailing={(
+          trailing={plain ? undefined : (
             <ToolbarButton
               label="[[ ]]"
               onClick={() => editor.chain().focus().insertContent('[[').run()}
@@ -168,7 +175,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
         />
       ) : null}
       <EditorContent className="min-h-0 flex-1 py-4" editor={editor} />
-      {editor ? <WikilinkSuggestionMenu editor={editor} /> : null}
+      {editor && !plain ? <WikilinkSuggestionMenu editor={editor} /> : null}
     </div>
   )
 }

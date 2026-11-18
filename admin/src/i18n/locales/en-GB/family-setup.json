@@ -53,7 +53,8 @@
     "notHere": "Not available here yet",
     "private": "Your email stays yours. Nobody else in the family can read it, and a helper sends nothing until you say so.",
     "loadFailed": "Your connected accounts didn't load. Try again in a moment.",
-    "startFailed": "That didn't open. Try again."
+    "startFailed": "That didn't open. Try again.",
+    "notConnected": "That account didn't connect. Try again, or choose another."
   },
   "sharing": {
     "title": "What the family sees of your calendar",

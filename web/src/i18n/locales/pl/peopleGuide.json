@@ -61,7 +61,7 @@
       "title": "Członkowie pod nadzorem",
       "text": [
         "Administratorzy zespołu mogą oznaczyć zwykłego członka jako osobę pod nadzorem. Od tej chwili mogą czytać jego rozmowy z agentami, słowo w słowo, nie biorąc w nich udziału. Członek o tym wie: każda z tych rozmów pokazuje <strong>Administratorzy tego zespołu mogą czytać tę rozmowę.</strong>",
-        "Czytać można tylko rozmowy, w których jest agent: własne rozmowy członka z agentami oraz grupy, w których jest agent. Rozmowy wyłącznie między ludźmi pozostają prywatne. W grupie, do której agent dołączył później, można przeczytać tylko to, co padło po jego dołączeniu."
+        "Czytać można tylko rozmowy, w których jest agent: własne rozmowy członka z agentami oraz grupy, w których jest agent. Rozmowy wyłącznie między ludźmi pozostają prywatne. W grupie, do której agent dołączył później, można przeczytać tylko to, co padło po jego dołączeniu. Rozmowy z jej własnym osobistym asystentem nie są tym objęte."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Alerty o osobie pod nadzorem",
       "text": [
-        "Po każdej odpowiedzi dla osoby pod nadzorem Nessie ocenia, czy rozmowa zeszła na coś, o czym administratorzy zespołu powinni wiedzieć. Jeśli tak, każdy administrator dostaje wpis w dzwonku: <strong>Coś, o czym warto wiedzieć</strong> o tym członku, z jednym wierszem wyjaśnienia. Wpis otwiera rozmowę. Sam członek nigdy nie dostaje alertu."
+        "Po każdej odpowiedzi dla osoby pod nadzorem Nessie ocenia, czy rozmowa zeszła na coś, o czym administratorzy zespołu powinni wiedzieć. Jeśli tak, każdy administrator dostaje wpis w dzwonku: <strong>Coś, o czym warto wiedzieć</strong> o tym członku, z jednym wierszem wyjaśnienia. Wpis otwiera rozmowę. Sam członek nigdy nie dostaje alertu. Alerty pochodzą tylko z rozmów, które administratorzy mogą czytać."
       ],
       "steps": [
         "Otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Powiadomienia</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Pokaż nieaktywnych</strong> — zamiast aktywnych pokazuje dezaktywowane osoby.",
         "<strong>Dezaktywowany</strong> — ta osoba nie może korzystać z żadnego zespołu w organizacji, dopóki nie zostanie ponownie aktywowana.",
         "<strong>Właściciel</strong>, <strong>Administrator</strong>, <strong>Członek</strong>, <strong>Czytelnik</strong> — rola osoby w zespole lub w organizacji.",
-        "<strong>Pod nadzorem</strong> — administratorzy zespołu mogą czytać rozmowy tego członka z agentami, a członek o tym wie.",
+        "<strong>Pod nadzorem</strong> — administratorzy zespołu mogą czytać rozmowy tego członka z agentami, a członek o tym wie. Rozmowy z jej własnym osobistym asystentem nie są tym objęte.",
         "<strong>Niesprawdzone</strong> — Nessie nie mogła sprawdzić ostatnich odpowiedzi w rozmowie pod kątem czegoś, o czym administrator powinien wiedzieć."
       ]
     },

@@ -61,7 +61,7 @@
       "title": "Meðlimir undir eftirliti",
       "text": [
         "Stjórnendur teymis geta merkt venjulegan meðlim sem undir eftirliti. Eftir það geta þeir lesið samtöl meðlimsins við umboðsmenn, orð fyrir orð, án þess að taka þátt. Meðlimurinn veit af því: hvert slíkt samtal sýnir <strong>Stjórnendur þessa teymis geta lesið þetta samtal.</strong>",
-        "Aðeins er hægt að lesa samtöl þar sem umboðsmaður er með: eigin samtöl meðlimsins við umboðsmenn og hópa sem umboðsmaður er í. Samtöl eingöngu milli fólks haldast einkamál. Í hópi þar sem umboðsmaður bættist við síðar er aðeins hægt að lesa það sem sagt var eftir að hann kom."
+        "Aðeins er hægt að lesa samtöl þar sem umboðsmaður er með: eigin samtöl meðlimsins við umboðsmenn og hópa sem umboðsmaður er í. Samtöl eingöngu milli fólks haldast einkamál. Í hópi þar sem umboðsmaður bættist við síðar er aðeins hægt að lesa það sem sagt var eftir að hann kom. Samtöl við eigin persónulega aðstoðarmann hans eru ekki talin með."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Viðvaranir um meðlim undir eftirliti",
       "text": [
-        "Eftir hvert svar til meðlims undir eftirliti metur Nessie hvort samtalið hafi snúist að einhverju sem stjórnendur teymisins ættu að vita. Ef svo er fær hver stjórnandi færslu í bjölluna sína: <strong>Eitthvað sem þú ættir að vita</strong> um meðliminn, með einni línu um ástæðuna. Færslan opnar samtalið. Meðlimurinn sjálfur fær aldrei viðvörun."
+        "Eftir hvert svar til meðlims undir eftirliti metur Nessie hvort samtalið hafi snúist að einhverju sem stjórnendur teymisins ættu að vita. Ef svo er fær hver stjórnandi færslu í bjölluna sína: <strong>Eitthvað sem þú ættir að vita</strong> um meðliminn, með einni línu um ástæðuna. Færslan opnar samtalið. Meðlimurinn sjálfur fær aldrei viðvörun. Viðvaranir koma aðeins úr samtölum sem stjórnendur geta lesið."
       ],
       "steps": [
         "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong> → <strong>Tilkynningar</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Sýna óvirka</strong> — sýnir óvirkjaða fólkið í stað þeirra virku.",
         "<strong>Óvirkt</strong> — manneskjan getur ekki notað neitt teymi í stofnuninni fyrr en hún er virkjuð aftur.",
         "<strong>Eigandi</strong>, <strong>Stjórnandi</strong>, <strong>Meðlimur</strong>, <strong>Lesandi</strong> — hlutverk manneskju, í teyminu eða í stofnuninni.",
-        "<strong>Undir eftirliti</strong> — stjórnendur teymisins geta lesið samtöl þessa meðlims við umboðsmenn og meðlimurinn veit af því.",
+        "<strong>Undir eftirliti</strong> — stjórnendur teymisins geta lesið samtöl þessa meðlims við umboðsmenn og meðlimurinn veit af því. Samtöl við eigin persónulega aðstoðarmann hans eru ekki talin með.",
         "<strong>Ekki athugað</strong> — Nessie gat ekki athugað nýjustu svör samtals með tilliti til einhvers sem stjórnandi ætti að vita."
       ]
     },

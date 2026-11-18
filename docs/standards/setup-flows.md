@@ -118,7 +118,32 @@ second home for any of them.
 7. **One doorway to reopen it**: a card on Me (`SetupDoorwayCard`), "Finish
    setting up" while a step waits, "Go through setup again" once all are
    passed. `useSetupProgress` (`admin/src/family/setup/doorway.ts`) is what
-   another screen reads to offer the same.
+   another screen reads to offer the same: family Home shows the card while a
+   step waits.
+
+### Coming back from a consent screen
+
+Google's and Microsoft's consent screens return through
+`GET /api/comms/connections/:provider/callback`, which lands on Settings ›
+Accounts by default (with `connected` or `error` in the address). A step that
+must come back to itself passes `returnTo` to
+`POST /api/comms/connections/:provider/start`: Setup's email step passes its
+own address (`<origin>/<app folder>/family/setup/email`) and says "That account
+didn't connect" when the address comes back with `error`. Settings › Accounts
+passes nothing and keeps its behaviour.
+
+The server keeps `returnTo` only when it sits under the selected team's own
+app address (`api/src/routes/comms/return-address.ts`): the family address
+(`NESSIE_FAMILY_ORIGIN` + `/app`) for a family when the deployment has one,
+otherwise the admin's own origin (`NESSIE_ADMIN_PUBLIC_URL`, both loopback
+spellings locally). The origin must match exactly and the path must be the
+app's folder or inside it; credentials in the address are refused and a
+fragment is dropped. Anything else is `400 RETURN_ADDRESS_REFUSED` before a
+flow starts, so the callback is never an open redirect. The kept address rides
+in the flow's server-held state row; the callback adds the outcome's query to
+it. A work address the person meets anyway (an alert's
+`/settings/accounts?tab=mail`) opens Me in a family
+([navigation → Family shell](../navigation/overview.md#family-shell)).
 
 ## Words
 

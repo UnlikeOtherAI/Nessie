@@ -1,14 +1,7 @@
 /* Family Parents's layout. Every colour, radius and the font come from the
    `:root[data-shell='family']` tokens in admin/src/styles.css; a person's
-   colour is their `--person-<name>` token, chosen by `data-colour`. Class
+   colour is the shell's `--family-person`, chosen by `data-person-colour`. Class
    names start with `fpar-`. */
-
-[data-colour='orange'] { --fpar-person: var(--person-orange); }
-[data-colour='blue'] { --fpar-person: var(--person-blue); }
-[data-colour='green'] { --fpar-person: var(--person-green); }
-[data-colour='violet'] { --fpar-person: var(--person-violet); }
-[data-colour='pink'] { --fpar-person: var(--person-pink); }
-[data-colour='sun'] { --fpar-person: var(--person-sun); }
 
 .fpar-stack { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1040px; }
 .fpar-muted { margin: 0; color: var(--family-muted); font-size: 14px; }
@@ -19,7 +12,7 @@
   flex: none;
   padding: 3px;
   border-radius: var(--family-radius-pill);
-  background: var(--fpar-person, var(--family-loch));
+  background: var(--family-person, var(--family-loch));
 }
 
 /* ── Parents: a card per child ── */

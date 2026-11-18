@@ -76,6 +76,11 @@ export type UpdateMemberSupervisionBody = z.infer<typeof UpdateMemberSupervision
 export const SupervisedConversationAgentSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
+  /**
+   * The member's own Personal Assistant, whose stored name a screen may show
+   * in its own words (a family calls it Nessie). Absent from an older server.
+   */
+  personalAssistant: z.boolean().default(false),
 })
 
 /**

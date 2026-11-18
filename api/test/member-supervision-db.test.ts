@@ -129,6 +129,9 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
     assert.equal(threads.has(rooms.childInTeamTwo.threadId), false)
     assert.equal(list.items.find((item) => item.threadId === rooms.childWithAgent.threadId)?.kind, 'agent')
     assert.equal(list.items.find((item) => item.threadId === rooms.group.threadId)?.kind, 'group')
+    // An ordinary agent is named as itself; only the member's own assistant is flagged for a screen to rename.
+    assert.deepEqual(list.items.flatMap((item) => item.agents.map((agent) => agent.personalAssistant)),
+      list.items.flatMap((item) => item.agents.map(() => false)))
 
     const messages = await call(prisma, actors.admin, 'GET', messagesOf(users.child, rooms.childWithAgent.threadId))
     assert.equal(messages.status, 200)

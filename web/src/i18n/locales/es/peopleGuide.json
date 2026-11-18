@@ -61,7 +61,7 @@
       "title": "Miembros supervisados",
       "text": [
         "Los administradores de un equipo pueden marcar a un miembro normal como supervisado. A partir de ahí pueden leer sus conversaciones con agentes, palabra por palabra, sin participar. El miembro lo sabe: cada una de esas conversaciones muestra <strong>Los administradores de este equipo pueden leer esta conversación.</strong>",
-        "Solo se pueden leer las conversaciones en las que hay un agente: las conversaciones del propio miembro con agentes y los grupos en los que hay un agente. Las conversaciones solo entre personas siguen siendo privadas. En un grupo al que un agente se unió más tarde, solo se puede leer lo que se dijo después de que llegara."
+        "Solo se pueden leer las conversaciones en las que hay un agente: las conversaciones del propio miembro con agentes y los grupos en los que hay un agente. Las conversaciones solo entre personas siguen siendo privadas. En un grupo al que un agente se unió más tarde, solo se puede leer lo que se dijo después de que llegara. Las conversaciones con su propio Asistente personal no se incluyen."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Avisos sobre un miembro supervisado",
       "text": [
-        "Después de cada respuesta a un miembro supervisado, Nessie valora si la conversación ha derivado hacia algo que los administradores del equipo deberían saber. Si es así, cada administrador recibe una entrada en su campana: <strong>Algo que debes saber</strong> sobre el miembro, con una línea que explica por qué. La entrada abre la conversación. El miembro nunca recibe el aviso."
+        "Después de cada respuesta a un miembro supervisado, Nessie valora si la conversación ha derivado hacia algo que los administradores del equipo deberían saber. Si es así, cada administrador recibe una entrada en su campana: <strong>Algo que debes saber</strong> sobre el miembro, con una línea que explica por qué. La entrada abre la conversación. El miembro nunca recibe el aviso. Los avisos solo llegan de conversaciones que los administradores pueden leer."
       ],
       "steps": [
         "Abre el menú de tu cuenta → <strong>Tus ajustes</strong> → <strong>Notificaciones</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Mostrar inactivos</strong> — muestra las personas desactivadas en lugar de las activas.",
         "<strong>Desactivado</strong> — la persona no puede usar ningún equipo de la organización hasta que se reactive.",
         "<strong>Propietario</strong>, <strong>Administrador</strong>, <strong>Miembro</strong>, <strong>Lector</strong> — el rol de una persona, en el equipo o en la organización.",
-        "<strong>Supervisado</strong> — los administradores del equipo pueden leer las conversaciones de este miembro con agentes, y el miembro lo sabe.",
+        "<strong>Supervisado</strong> — los administradores del equipo pueden leer las conversaciones de este miembro con agentes, y el miembro lo sabe. Las conversaciones con su propio Asistente personal no se incluyen.",
         "<strong>Sin revisar</strong> — Nessie no pudo revisar las últimas respuestas de una conversación por si había algo que un administrador debiera saber."
       ]
     },

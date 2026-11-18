@@ -61,7 +61,7 @@
       "title": "Membri taħt superviżjoni",
       "text": [
         "L-amministraturi ta’ tim jistgħu jimmarkaw membru ordinarju bħala taħt superviżjoni. Wara dan jistgħu jaqraw il-konversazzjonijiet tiegħu mal-aġenti, kelma b’kelma, mingħajr ma jieħdu sehem. Il-membru jkun jaf: kull waħda minn dawn il-konversazzjonijiet turi <strong>L-amministraturi ta’ dan it-tim jistgħu jaqraw din il-konversazzjoni.</strong>",
-        "Jistgħu jinqraw biss konversazzjonijiet li fihom hemm aġent: il-konversazzjonijiet tal-membru stess mal-aġenti u gruppi li fihom hemm aġent. Konversazzjonijiet bejn in-nies biss jibqgħu privati. F’grupp fejn aġent daħal aktar tard, jista’ jinqara biss dak li ntqal wara li wasal."
+        "Jistgħu jinqraw biss konversazzjonijiet li fihom hemm aġent: il-konversazzjonijiet tal-membru stess mal-aġenti u gruppi li fihom hemm aġent. Konversazzjonijiet bejn in-nies biss jibqgħu privati. F’grupp fejn aġent daħal aktar tard, jista’ jinqara biss dak li ntqal wara li wasal. Il-konversazzjonijiet mal-assistent personali tiegħu stess mhumiex inklużi."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Twissijiet dwar membru taħt superviżjoni",
       "text": [
-        "Wara kull tweġiba lil membru taħt superviżjoni, Nessie tiġġudika jekk il-konversazzjoni marritx lejn xi ħaġa li l-amministraturi tat-tim għandhom ikunu jafu biha. Jekk iva, kull amministratur jieħu entrata fil-qanpiena tiegħu: <strong>Xi ħaġa li għandek tkun taf</strong> dwar il-membru, b’linja waħda li tgħid għaliex. L-entrata tiftaħ il-konversazzjoni. Il-membru nnifsu qatt ma jieħu twissija."
+        "Wara kull tweġiba lil membru taħt superviżjoni, Nessie tiġġudika jekk il-konversazzjoni marritx lejn xi ħaġa li l-amministraturi tat-tim għandhom ikunu jafu biha. Jekk iva, kull amministratur jieħu entrata fil-qanpiena tiegħu: <strong>Xi ħaġa li għandek tkun taf</strong> dwar il-membru, b’linja waħda li tgħid għaliex. L-entrata tiftaħ il-konversazzjoni. Il-membru nnifsu qatt ma jieħu twissija. It-twissijiet jiġu biss minn konversazzjonijiet li l-amministraturi jistgħu jaqraw."
       ],
       "steps": [
         "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Notifiki</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Uri l-inattivi</strong> — juri n-nies iddiżattivati minflok dawk attivi.",
         "<strong>Iddiżattivat</strong> — il-persuna ma tistax tuża l-ebda tim fl-organizzazzjoni sakemm tiġi attivata mill-ġdid.",
         "<strong>Sid</strong>, <strong>Amministratur</strong>, <strong>Membru</strong>, <strong>Osservatur</strong> — ir-rwol ta’ persuna, fit-tim jew fl-organizzazzjoni.",
-        "<strong>Taħt superviżjoni</strong> — l-amministraturi tat-tim jistgħu jaqraw il-konversazzjonijiet ta’ dan il-membru mal-aġenti, u l-membru jaf.",
+        "<strong>Taħt superviżjoni</strong> — l-amministraturi tat-tim jistgħu jaqraw il-konversazzjonijiet ta’ dan il-membru mal-aġenti, u l-membru jaf. Il-konversazzjonijiet mal-assistent personali tiegħu stess mhumiex inklużi.",
         "<strong>Mhux iċċekkjat</strong> — Nessie ma setgħetx tiċċekkja l-aħħar tweġibiet ta’ konversazzjoni għal xi ħaġa li amministratur għandu jkun jaf."
       ]
     },

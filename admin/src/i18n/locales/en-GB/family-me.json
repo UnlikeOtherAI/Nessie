@@ -51,6 +51,8 @@
     },
     "needsSignIn": "Needs you to sign in again",
     "signInAgain": "Sign in again",
+    "calendarRefused": "Connected, but your calendar isn't allowed any more",
+    "allowCalendar": "Allow calendar",
     "connect": {
       "google": "Connect Google",
       "microsoft": "Connect Microsoft"

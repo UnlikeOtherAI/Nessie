@@ -61,7 +61,7 @@
       "title": "Člani pod nadzorom",
       "text": [
         "Skrbniki ekipe lahko običajnega člana označijo kot člana pod nadzorom. Nato lahko berejo njegove pogovore z agenti, besedo za besedo, ne da bi v njih sodelovali. Član to ve: vsak tak pogovor prikazuje <strong>Skrbniki te ekipe lahko berejo ta pogovor.</strong>",
-        "Brati je mogoče le pogovore, v katerih je agent: članove pogovore z agenti in skupine, v katerih je agent. Pogovori samo med ljudmi ostanejo zasebni. V skupini, ki se ji je agent pridružil pozneje, je mogoče prebrati le, kar je bilo rečeno po njegovem prihodu."
+        "Brati je mogoče le pogovore, v katerih je agent: članove pogovore z agenti in skupine, v katerih je agent. Pogovori samo med ljudmi ostanejo zasebni. V skupini, ki se ji je agent pridružil pozneje, je mogoče prebrati le, kar je bilo rečeno po njegovem prihodu. Pogovori z njegovim lastnim osebnim pomočnikom niso vključeni."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Opozorila o članu pod nadzorom",
       "text": [
-        "Po vsakem odgovoru članu pod nadzorom Nessie presodi, ali se je pogovor obrnil k nečemu, kar bi morali vedeti skrbniki ekipe. Če se je, vsak skrbnik dobi vnos v svojem zvonu: <strong>Nekaj, kar bi morali vedeti</strong> o članu, z eno vrstico razloga. Vnos odpre pogovor. Član sam nikoli ne dobi opozorila."
+        "Po vsakem odgovoru članu pod nadzorom Nessie presodi, ali se je pogovor obrnil k nečemu, kar bi morali vedeti skrbniki ekipe. Če se je, vsak skrbnik dobi vnos v svojem zvonu: <strong>Nekaj, kar bi morali vedeti</strong> o članu, z eno vrstico razloga. Vnos odpre pogovor. Član sam nikoli ne dobi opozorila. Opozorila prihajajo samo iz pogovorov, ki jih skrbniki lahko berejo."
       ],
       "steps": [
         "Odprite meni računa → <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Pokaži neaktivne</strong> — prikaže deaktivirane osebe namesto aktivnih.",
         "<strong>Deaktiviran</strong> — oseba ne more uporabljati nobene ekipe v organizaciji, dokler je ne znova aktivirate.",
         "<strong>Lastnik</strong>, <strong>Skrbnik</strong>, <strong>Član</strong>, <strong>Bralec</strong> — vloga osebe, v ekipi ali v organizaciji.",
-        "<strong>Pod nadzorom</strong> — skrbniki ekipe lahko berejo pogovore tega člana z agenti, član pa to ve.",
+        "<strong>Pod nadzorom</strong> — skrbniki ekipe lahko berejo pogovore tega člana z agenti, član pa to ve. Pogovori z njegovim lastnim osebnim pomočnikom niso vključeni.",
         "<strong>Ni preverjeno</strong> — Nessie ni mogla preveriti zadnjih odgovorov pogovora, ali je v njih kaj, kar bi moral vedeti skrbnik."
       ]
     },

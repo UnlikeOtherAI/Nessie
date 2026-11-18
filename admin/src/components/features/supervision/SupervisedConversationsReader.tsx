@@ -16,6 +16,7 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
+import { shownAgentName, useFamilyAssistantName } from '../../shared/assistant-name'
 import { ChannelMessageFeed } from '../channels/ChannelMessageFeed'
 import { buildFeedItems } from '../channels/channel-feed'
 import { MessageAttachmentSourceContext, type MessageAttachmentSource } from '../../shared/message-attachment-source'
@@ -63,8 +64,9 @@ const ConversationFeed = ({ member, conversation }: {
   const { copy, language } = useSupervisionCopy()
   const { token, me } = useAuthSession()
   const query = useSupervisedConversationMessages(member.userId, conversation.threadId)
-  const identities = useMemo(() => new Map<string, AgentIdentity>(
-    conversation.agents.map((agent) => [agent.id, { id: agent.id, name: agent.name }])), [conversation.agents])
+  const assistantName = useFamilyAssistantName()
+  const identities = useMemo(() => new Map<string, AgentIdentity>(conversation.agents.map((agent) =>
+    [agent.id, { id: agent.id, name: shownAgentName(agent, assistantName) }])), [assistantName, conversation.agents])
   const feedItems = useMemo(() => buildFeedItems(query.messages, language), [query.messages, language])
   const attachments = useMemo(() => attachmentSourceOf(member.userId, conversation.threadId),
     [member.userId, conversation.threadId])
@@ -161,6 +163,7 @@ export const SupervisedConversationsReader = ({
   onSelectionChange?: (selection: SupervisedReaderSelection) => void
 }) => {
   const { copy, language, ready } = useSupervisionCopy()
+  const assistantName = useFamilyAssistantName()
   const { token } = useAuthSession()
   const conversations = useSupervisedConversations(member.userId)
   const [ownSelection, setOwnSelection] = useState<Selection>(
@@ -174,12 +177,14 @@ export const SupervisedConversationsReader = ({
     : null
   const open = selection !== null
 
+  const agentNames = (item: SupervisedConversation): string =>
+    item.agents.map((agent) => shownAgentName(agent, assistantName)).join(', ')
   const titleOf = (item: SupervisedConversation): string =>
-    item.title ?? (item.kind === 'group' ? item.roomLabel : item.agents.map((agent) => agent.name).join(', '))
+    item.title ?? (item.kind === 'group' ? item.roomLabel : agentNames(item))
   const subtitleOf = (item: SupervisedConversation): string => [
     item.kind === 'group'
-      ? copy('reader.group', { agents: item.agents.map((agent) => agent.name).join(', ') })
-      : copy('reader.withAgents', { agents: item.agents.map((agent) => agent.name).join(', ') }),
+      ? copy('reader.group', { agents: agentNames(item) })
+      : copy('reader.withAgents', { agents: agentNames(item) }),
     dateLabel(item.lastMessageAt, language),
   ].join(' · ')
 
@@ -215,7 +220,8 @@ export const SupervisedConversationsReader = ({
                     <Row
                       key={item.threadId}
                       leading={item.agents[0]
-                        ? <AgentAvatar agent={{ id: item.agents[0].id, name: item.agents[0].name }} size="sm" token={token} />
+                        ? <AgentAvatar agent={{ id: item.agents[0].id, name: shownAgentName(item.agents[0], assistantName) }} size="sm"
+                          token={token} />
                         : null}
                       onClick={() => setSelection({ kind: 'conversation', threadId: item.threadId })}
                       selected={chosen?.threadId === item.threadId}

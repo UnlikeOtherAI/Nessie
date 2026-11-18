@@ -151,9 +151,28 @@
 .family-more-row[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
 .family-more-row[aria-current='page'] svg { color: var(--family-blue); }
 
+/* ── A person's colour ──
+   One rule for every section: an element names the person's colour with
+   `data-person-colour` and draws with `--family-person`. The colours are the
+   person palette (`--person-<name>`, docs/standards/person-settings.md);
+   `family` is an entry for the whole family. */
+[data-person-colour='orange'] { --family-person: var(--person-orange); }
+[data-person-colour='blue'] { --family-person: var(--person-blue); }
+[data-person-colour='green'] { --family-person: var(--person-green); }
+[data-person-colour='violet'] { --family-person: var(--person-violet); }
+[data-person-colour='pink'] { --family-person: var(--person-pink); }
+[data-person-colour='sun'] { --family-person: var(--person-sun); }
+[data-person-colour='family'] { --family-person: var(--family-muted); }
+
 /* ── Shared parts: page frame, card, buttons, empty state, portrait ── */
+/* A page is exactly as wide as the frame gives it: never wider, so a title too
+   long for a phone is cut short with an ellipsis by the shared header instead
+   of widening the page past the frame, which clips it on the right. */
 .family-page {
   display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 100%;
   flex-direction: column;
   background: var(--family-paper);
@@ -167,7 +186,8 @@
 
 /* The header block closes with no rule: the paper is the edge. */
 .family-page > header { border-bottom-color: transparent; }
-.family-page > header h1 { font-weight: 800; letter-spacing: -0.02em; }
+.family-page > header { min-width: 0; max-width: 100%; }
+.family-page > header h1 { min-width: 0; font-weight: 800; letter-spacing: -0.02em; }
 /* A root has no Back, so the empty leading lane takes no room beside the title. */
 .family-page > header .page-header-leading:empty { display: none; }
 

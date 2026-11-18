@@ -61,7 +61,7 @@
       "title": "Medlemmar under tillsyn",
       "text": [
         "Ett teams administratörer kan markera en vanlig medlem som en medlem under tillsyn. Då kan de läsa medlemmens samtal med agenter, ord för ord, utan att delta. Medlemmen får veta det: vart och ett av de samtalen visar <strong>Administratörer för det här teamet kan läsa det här samtalet.</strong>",
-        "Bara samtal där en agent finns med kan läsas: medlemmens egna samtal med agenter och grupper som en agent är med i. Samtal bara mellan människor förblir privata. I en grupp där en agent tillkom senare kan bara det som sades efter att agenten kom läsas."
+        "Bara samtal där en agent finns med kan läsas: medlemmens egna samtal med agenter och grupper som en agent är med i. Samtal bara mellan människor förblir privata. I en grupp där en agent tillkom senare kan bara det som sades efter att agenten kom läsas. Samtal med deras egen personliga assistent ingår inte."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Aviseringar om en medlem under tillsyn",
       "text": [
-        "Efter varje svar till en medlem under tillsyn bedömer Nessie om samtalet har kommit in på något som teamets administratörer borde veta. Om det har det får varje administratör en post i sin klocka: <strong>Något att veta</strong> om medlemmen, med en rad om varför. Posten öppnar samtalet. Medlemmen får aldrig någon avisering."
+        "Efter varje svar till en medlem under tillsyn bedömer Nessie om samtalet har kommit in på något som teamets administratörer borde veta. Om det har det får varje administratör en post i sin klocka: <strong>Något att veta</strong> om medlemmen, med en rad om varför. Posten öppnar samtalet. Medlemmen får aldrig någon avisering. Aviseringar kommer bara från samtal som administratörerna kan läsa."
       ],
       "steps": [
         "Öppna kontomenyn → <strong>Dina inställningar</strong> → <strong>Aviseringar</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Visa inaktiva</strong> — visar de inaktiverade personerna i stället för de aktiva.",
         "<strong>Inaktiverad</strong> — personen kan inte använda något team i organisationen förrän den aktiveras igen.",
         "<strong>Ägare</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Läsare</strong> — en persons roll, i teamet eller i organisationen.",
-        "<strong>Under tillsyn</strong> — teamets administratörer kan läsa medlemmens samtal med agenter, och medlemmen vet om det.",
+        "<strong>Under tillsyn</strong> — teamets administratörer kan läsa medlemmens samtal med agenter, och medlemmen vet om det. Samtal med deras egen personliga assistent ingår inte.",
         "<strong>Inte kontrollerat</strong> — Nessie kunde inte kontrollera ett samtals senaste svar efter något en administratör borde veta."
       ]
     },

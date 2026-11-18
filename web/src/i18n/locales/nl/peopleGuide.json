@@ -61,7 +61,7 @@
       "title": "Leden onder toezicht",
       "text": [
         "De beheerders van een team kunnen een gewoon lid onder toezicht plaatsen. Daarna kunnen ze de gesprekken van dat lid met agents woord voor woord lezen, zonder mee te doen. Het lid weet het: elk van die gesprekken toont <strong>Beheerders van dit team kunnen dit gesprek lezen.</strong>",
-        "Alleen gesprekken waarin een agent zit, zijn te lezen: de eigen gesprekken van het lid met agents en groepen waarin een agent zit. Gesprekken tussen alleen mensen blijven privé. In een groep waar later een agent bij kwam, is alleen te lezen wat er na de komst van de agent is gezegd."
+        "Alleen gesprekken waarin een agent zit, zijn te lezen: de eigen gesprekken van het lid met agents en groepen waarin een agent zit. Gesprekken tussen alleen mensen blijven privé. In een groep waar later een agent bij kwam, is alleen te lezen wat er na de komst van de agent is gezegd. Gesprekken met hun eigen persoonlijke assistent horen daar niet bij."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Meldingen over een lid onder toezicht",
       "text": [
-        "Na elk antwoord aan een lid onder toezicht beoordeelt Nessie of het gesprek een wending heeft genomen die de beheerders van het team zouden moeten kennen. Zo ja, dan krijgt elke beheerder een item in de bel: <strong>Iets om te weten</strong> over het lid, met één regel waarom. Het item opent het gesprek. Het lid zelf krijgt nooit een melding."
+        "Na elk antwoord aan een lid onder toezicht beoordeelt Nessie of het gesprek een wending heeft genomen die de beheerders van het team zouden moeten kennen. Zo ja, dan krijgt elke beheerder een item in de bel: <strong>Iets om te weten</strong> over het lid, met één regel waarom. Het item opent het gesprek. Het lid zelf krijgt nooit een melding. Meldingen komen alleen uit gesprekken die de beheerders kunnen lezen."
       ],
       "steps": [
         "Open je accountmenu → <strong>Jouw instellingen</strong> → <strong>Meldingen</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Inactieve tonen</strong> — toont de gedeactiveerde mensen in plaats van de actieve.",
         "<strong>Gedeactiveerd</strong> — de persoon kan geen team in de organisatie gebruiken tot die weer is geactiveerd.",
         "<strong>Eigenaar</strong>, <strong>Admin</strong>, <strong>Lid</strong>, <strong>Kijker</strong> — de rol van een persoon, in het team of in de organisatie.",
-        "<strong>Onder toezicht</strong> — de beheerders van het team kunnen de gesprekken van dit lid met agents lezen, en het lid weet dat.",
+        "<strong>Onder toezicht</strong> — de beheerders van het team kunnen de gesprekken van dit lid met agents lezen, en het lid weet dat. Gesprekken met hun eigen persoonlijke assistent horen daar niet bij.",
         "<strong>Niet gecontroleerd</strong> — Nessie kon de laatste antwoorden van een gesprek niet controleren op iets wat een beheerder zou moeten weten."
       ]
     },
