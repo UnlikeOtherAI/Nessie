@@ -106,7 +106,9 @@
         "clientsRead": "Klientų gautieji, kontaktai, kontaktų sąrašai, naujienlaiškiai ir kontaktų formos",
         "clientsWrite": "Pastabos, pokalbių priėmimas, priskyrimas ir uždarymas, kontaktų sąrašai ir naujienlaiškių ruošimas",
         "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas el. laiškas ar SMS. Niekada nepažymima, nebent žmogus pažymi",
-        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi"
+        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi",
+        "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
+        "agentsWrite": "Agentų kūrimas, jų instrukcijų ir modelio lygio keitimas bei pagalbininkų suteikimas. Niekada nepažymima, nebent žmogus pažymi"
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
       "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."

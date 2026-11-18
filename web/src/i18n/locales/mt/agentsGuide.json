@@ -89,7 +89,7 @@
       "<strong>Dwar</strong> — kull ħaġa li teħtieġ attenzjoni, l-isem u d-deskrizzjoni qasira tiegħu, l-istruzzjonijiet tiegħu, il-mudell tiegħu u fejn jaħdem. Aġent maħdum minn <strong>Ipprovdut minn Nessie</strong> juri hawn ukoll <strong>L-ewwel passi</strong>.",
       "<strong>Ħiliet</strong> — il-ħiliet li jiggwidaw kif jaħdem.",
       "<strong>Kompiti</strong> — checklists li jerġa’ juża u li jaħdem fuqhom, meta l-kompiti jkunu mixgħula.",
-      "<strong>Sub-aġenti</strong> — l-ispeċjalisti li jista’ jgħaddi xogħol lilhom.",
+      "<strong>Sub-aġenti</strong> — l-aġenti li lilhom jista’ jgħaddi xogħol.",
       "<strong>Triggers</strong> — kull ħaġa li tqajjmu: skedi, avvenimenti, webhooks u tnedjiet manwali. Ara <automations>triggers u awtomazzjonijiet</automations>.",
       "<strong>Avvanzat</strong> — dak li tiftaħ bi ftit frekwenza: <strong>Dokumenti</strong> tiegħu, <strong>Memorji</strong> tiegħu, <strong>Aċċess</strong> tiegħu (x’jista’ juża u min jista’ juża) u <strong>Attività</strong> tiegħu (konversazzjonijiet u tmexxijiet li falliet), imbagħad l-iswitch tal-kompiti u t-tħassir tiegħu."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Memorji: aqra, ikkoreġi jew insa dak li tgħallem l-aġent."
   },
   "specialists": {
-    "title": "Agħtih tim ta’ speċjalisti",
-    "intro": "Aġent jista’ jgħaddi partijiet ta’ kompitu lil aġenti oħra: riċerkatur, reviżur, kittieb. Kull speċjalist huwa aġent ordinarju b’mudell, istruzzjonijiet u aċċess tiegħu stess.",
+    "title": "Agħtih sub-aġenti",
+    "intro": "Aġent jista’ jgħaddi partijiet ta’ kompitu lil aġenti oħra, imsejħa s-sub-aġenti tiegħu: riċerkatur, reviżur, kittieb. Kull sub-aġent huwa aġent ordinarju b’livell tal-mudell, istruzzjonijiet u aċċess tiegħu stess.",
     "steps": [
-      "Iftaħ it-tab <strong>Sub-aġenti</strong> tal-aġent li jikkoordina.",
-      "Agħfas <strong>Żid speċjalista</strong> u agħżel l-aġent taħt <strong>Agħżel aġent</strong>.",
-      "Taħt <strong>Responsabbiltà</strong>, għid meta titlob lil dan l-ispeċjalist, x’għandu jirritorna u kif il-koordinatur jivverifikah.",
-      "Agħfas <strong>Żid speċjalista</strong>. Aktar tard, itfi <strong>Disponibbli għad-delegazzjoni</strong> biex tieqaf tgħaddi xogħol lilu, jew agħfas <strong>Neħħi</strong> biex titneħħa mit-tim."
+      "Iftaħ it-tab <strong>Sub-aġenti</strong> tal-aġent.",
+      "Għal wieħed ippreparat, agħfas <strong>Żid Researcher</strong>. Nessie joħloq dan u jqabbad. Ir-Researcher ifittex informazzjoni fuq il-web u jirrapporta lura lill-aġent, bl-aktar livell irħis li tista’ tagħżel.",
+      "Biex tuża aġent li diġà għandek, agħfas <strong>Żid sub-aġent</strong>, jew l-ewwel darba <strong>Uża aġent li diġà għandek</strong>. Agħżel dak l-aġent taħt <strong>Aġent</strong>, għid taħt <strong>X’jagħmel għal dan l-aġent</strong> meta tagħtih xogħol u x’għandu jibgħat lura, u agħfas <strong>Żid dan l-aġent</strong>.",
+      "Aktar tard, agħfas <strong>Editja</strong> biex tibdel x’jagħmel is-sub-aġent jew biex titfi <strong>Disponibbli għad-delegazzjoni</strong>, jew <strong>Neħħi</strong> biex tieqaf tgħaddilu xogħol. Tneħħija żżomm l-aġent innifsu."
     ],
     "notes": [
+      "Tista’ wkoll sempliċiment titlob. Għid lill-aġent juża sub-aġent jew għajnuna irħisa għal xogħol, u jżid ir-Researcher mat-tim tiegħu, jew joħloq sub-aġent għal xogħol ieħor li tiddeskrivi. Dan isir biss għal min jista’ jeditjah.",
       "Id-Disinjatur tal-Aġenti jista’ jfassal it-tim kollu miegħek fil-konversazzjoni tiegħu, u juri d-dijagramma qabel ma jsejvjaha.",
-      "Koordinatur qatt ma jagħti l-aċċess tiegħu stess. Kull speċjalist jaħdem bl-issettjar tiegħu stess u bl-aċċess tal-persuna li staqsiet.",
+      "Ir-Researcher jibda b’tfittxija fuq il-web u qari tal-paġni. Biex jitħalla juża browser jew riċerka fonda, agħtih dan f’<strong>Avvanzat</strong> → <strong>Aċċess</strong> fuq il-paġna tiegħu.",
+      "Aġent qatt ma jagħti l-aċċess tiegħu stess. Kull sub-aġent jaħdem bl-issettjar tiegħu stess u bl-aċċess tal-persuna li talbet.",
+      "Id-dijagramma turi min jgħaddi xogħol lil min. Taħtha, l-ewwel jidhru s-sub-aġenti tal-aġent innifsu, kull wieħed bil-ħidma tiegħu u l-livell tiegħu.",
       "Għal xogħol wieħed, aġent jista’ wkoll jibda għajnuna temporanja. L-għajnuniet jidhru taħt <strong>Avvanzat</strong> → <strong>Attività</strong> → <strong>Għajnuniet li beda</strong> u qatt ma jiġu ssejvjati mat-tim.",
-      "Meta xogħol ikun qed jaħdem, agħżlu fuq id-dijagramma biex tara l-fergħat tiegħu; <strong>Waqqaf ix-xogħol</strong> jwaqqfuh."
+      "Meta xogħol ikun qed jaħdem, agħżlu taħt <strong>Uri</strong> biex tara l-fergħat tiegħu; <strong>Waqqaf ix-xogħol</strong> jwaqqfuh."
     ],
-    "figureAlt": "Tim ta’ speċjalisti miġbud bħala dijagramma: aġent li jikkoordina ma’ maniġer tal-proġett, riċerkatur u reviżur",
-    "figureCaption": "Tim jidher bħala dijagramma qabel ma jsejvja."
+    "figureAlt": "It-tab Sub-aġenti ta’ aġent: dijagramma bl-aġent fuq nett u s-sub-aġenti li lilhom jgħaddi xogħol taħtu",
+    "figureCaption": "Sub-aġenti: id-dijagramma turi min jgħaddi xogħol lil min."
   },
   "delete": {
     "title": "Ħassar aġent",

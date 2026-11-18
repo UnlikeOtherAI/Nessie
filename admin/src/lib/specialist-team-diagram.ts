@@ -7,7 +7,8 @@ export const specialistTeamDiagram = (
 ): TeamDiagramGraph => ({
   nodes: graph.nodes.map((node) => ({
     id: node.agentId,
-    label: `${node.temporary ? `${labels.temporary}: ` : ''}${node.name}${node.role ? `: ${node.role}` : ''}`,
+    label: `${node.temporary ? `${labels.temporary}: ` : ''}${node.name}`,
+    ...(node.role ? { caption: node.role } : {}),
     href: node.temporary && node.runId
       ? `/admin/agents/${graph.rootAgentId}?tab=activity`
       : `/admin/agents/${node.agentId}?tab=sub-agents${node.agentId === graph.rootAgentId && graph.rootRunId

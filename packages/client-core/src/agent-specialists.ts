@@ -1,6 +1,6 @@
 import {
-  AgentSpecialistCandidatesSchema, AgentSpecialistGraphSchema,
-  type AgentSpecialistGraph, type UpsertAgentSpecialistBody,
+  AgentSpecialistCandidatesSchema, AgentSpecialistGraphSchema, SubAgentTemplateAddedSchema, SubAgentTemplatesSchema,
+  type AddSubAgentTemplateBody, type AgentSpecialistGraph, type SubAgentTemplateKey, type UpsertAgentSpecialistBody,
 } from '@nessie/schemas'
 import type { ApiClient } from './api-client.js'
 
@@ -12,6 +12,15 @@ export const createAgentSpecialistsApi = (client: ApiClient) => ({
   },
   candidates: (agentId: string) => client.get(
     `/api/agents/${encodeURIComponent(agentId)}/specialists/candidates`, AgentSpecialistCandidatesSchema,
+  ),
+  /** The ready-made sub-agents this agent can be given. */
+  templates: (agentId: string) => client.get(
+    `/api/agents/${encodeURIComponent(agentId)}/specialists/templates`, SubAgentTemplatesSchema,
+  ),
+  /** Makes a ready-made sub-agent and connects it to this agent. */
+  addTemplate: (agentId: string, key: SubAgentTemplateKey, body: AddSubAgentTemplateBody = {}) => client.post(
+    `/api/agents/${encodeURIComponent(agentId)}/specialists/templates/${encodeURIComponent(key)}`,
+    body, undefined, SubAgentTemplateAddedSchema,
   ),
   upsert: (agentId: string, specialistId: string, body: UpsertAgentSpecialistBody) => client.put(
     `/api/agents/${encodeURIComponent(agentId)}/specialists/${encodeURIComponent(specialistId)}`,

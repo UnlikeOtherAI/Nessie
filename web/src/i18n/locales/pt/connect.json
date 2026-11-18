@@ -36,7 +36,7 @@
     "heading": "O que decide ao ligar",
     "intro": "A aplicação trabalha no Nessie como você, e só alcança o que você consegue alcançar. No ecrã de aprovação, escolhe:",
     "items": [
-      "<strong>O que pode fazer.</strong> Ler e alterar quadros, ler documentos e escrevê-los como rascunhos, ler os Clientes, trabalhar nos Clientes, enviar mensagens a clientes e gerir o site da sua equipa. As mensagens a clientes e a gestão do site ficam desativadas, a menos que as ative. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
+      "<strong>O que pode fazer.</strong> Ler e alterar quadros, ler documentos e escrevê-los como rascunhos, ler os Clientes, trabalhar nos Clientes, enviar mensagens a clientes, gerir o site da sua equipa, ler os seus agentes, e criar e alterar agentes. O envio de mensagens a clientes, a gestão do site e a criação e alteração de agentes ficam desativados, a menos que os ative. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
       "<strong>Quais equipas.</strong> A equipa em que está, e quaisquer outras equipas da sua organização que marque. A aplicação trabalha numa equipa de cada vez e nunca move nada entre elas."
     ],
     "lifetime": "Uma ligação dura 90 dias. Depois disso, volte a ligar a aplicação."

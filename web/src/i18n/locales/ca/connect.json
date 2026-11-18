@@ -36,7 +36,7 @@
     "heading": "Què decideixes en connectar",
     "intro": "L'aplicació treballa a Nessie com tu, i només arriba al que tu hi pots arribar. A la pantalla d'aprovació, tries:",
     "items": [
-      "<strong>Què pot fer.</strong> Llegir i canviar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients, enviar missatges als clients i gestionar el lloc web del teu equip. Enviar missatges als clients i gestionar el lloc web estan desactivats tret que els activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
+      "<strong>Què pot fer.</strong> Llegir i canviar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients, enviar missatges als clients, gestionar el lloc web del teu equip, llegir els teus agents, i crear i canviar agents. Enviar missatges als clients, gestionar el lloc web, i crear i canviar agents estan desactivats tret que els activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
       "<strong>Quins equips.</strong> L'equip en què ets, i qualsevol altre equip de la teva organització que marquis. L'aplicació treballa en un equip alhora i mai no mou res entre ells."
     ],
     "lifetime": "Una connexió dura 90 dies. Després, torna a connectar l'aplicació."

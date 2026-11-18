@@ -22,7 +22,9 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'maths-tutor': 'Product guidance', 'languages-tutor': 'Product guidance',
   'science-tutor': 'Product guidance', 'history-tutor': 'Product guidance', 'study-coach': 'Product guidance',
   'meals-and-shopping': 'Product guidance', 'calendar-keeper': 'Product guidance',
-  'household-paperwork': 'Product guidance' }
+  'household-paperwork': 'Product guidance',
+  // What an agent reads when it is asked to build or run its own team of sub-agents.
+  'design-your-team': 'Product guidance' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 
@@ -66,7 +68,7 @@ for (const [slug, category] of Object.entries(groups)) {
     }
   }
   corpus.push({ slug, name, description, category, documents,
-    ...(slug === 'wireframe-authoring' || slug.startsWith('app-release-')
+    ...(slug === 'wireframe-authoring' || slug === 'design-your-team' || slug.startsWith('app-release-')
       ? { defaultLoadMode: 'available' } : {}) })
 }
 const output = '// Generated from docs/platform-skills by scripts/generate-platform-skills.mjs.\n'

@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import type { TeamDiagramGraph } from '../../lib/team-diagram'
+import type { TeamDiagramGraph, TeamDiagramNode } from '../../lib/team-diagram'
+
+/** A node in words: its name and, when the projection says one, what it does. */
+const nameOf = (node: TeamDiagramNode): string => node.caption ? `${node.label}: ${node.caption}` : node.label
 
 /** The same accessible relationships and evidence beside the thumbnail and expanded canvas. */
 export const TeamDiagramList = ({ graph, title, onNavigate }: {
@@ -16,8 +19,8 @@ export const TeamDiagramList = ({ graph, title, onNavigate }: {
           <li key={node.id}>
             {node.href && onNavigate ? (
               <button className="text-[color:var(--lnk)] hover:underline" type="button"
-                onClick={(event) => { event.stopPropagation(); onNavigate(node.href!) }}>{node.label}</button>
-            ) : <span>{node.label}</span>}
+                onClick={(event) => { event.stopPropagation(); onNavigate(node.href!) }}>{nameOf(node)}</button>
+            ) : <span>{nameOf(node)}</span>}
             {node.detail ? <p className="team-diagram-detail">{node.detail}</p> : null}
             {graph.edges.filter((edge) => edge.from === node.id).map((edge, index) => {
               const target = graph.nodes.find((candidate) => candidate.id === edge.to)

@@ -89,7 +89,7 @@
       "<strong>Apie</strong> — kas reikalauja dėmesio, jo pavadinimas ir trumpas aprašymas, instrukcijos, modelis ir kur jis dirba. Agentas, pasamdytas iš <strong>Teikia Nessie</strong>, čia taip pat rodo <strong>Darbo pradžia</strong>.",
       "<strong>Įgūdžiai</strong> — įgūdžiai, kurie nukreipia, kaip jis dirba.",
       "<strong>Darbai</strong> — pakartotinai naudojami kontroliniai sąrašai, kuriuos jis atlieka, kai darbai įjungti.",
-      "<strong>Pagalbininkai</strong> — specialistai, kuriems jis gali perduoti darbą.",
+      "<strong>Pagalbininkai</strong> — agentai, kuriems jis gali perduoti darbą.",
       "<strong>Paleidikliai</strong> — viskas, kas jį pažadina: tvarkaraščiai, įvykiai, webhook ir rankiniai paleidimai. Žr. <automations>paleidikliai ir automatizavimas</automations>.",
       "<strong>Išplėstinė</strong> — ko atveriate retai: <strong>Dokumentai</strong>, <strong>Atmintis</strong>, <strong>Prieiga</strong> (ką jis gali naudoti ir kas gali juo naudotis) ir <strong>Veikla</strong> (pokalbiai ir nepavykę vykdymai), tada užduočių jungiklis ir agento ištrynimas."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Atmintis: skaitykite, taisykite ar pamirškite tai, ko agentas išmoko."
   },
   "specialists": {
-    "title": "Suteikite jam specialistų komandą",
-    "intro": "Agentas gali perduoti dalį darbo kitiems agentams: tyrėjui, peržiūrėtojui, rašytojui. Kiekvienas specialistas yra įprastas agentas su savo modeliu, instrukcijomis ir prieiga.",
+    "title": "Suteikite jam pagalbininkų",
+    "intro": "Agentas gali perduoti dalį darbo kitiems agentams, vadinamiems jo pagalbininkais: tyrėjui, peržiūrėtojui, rašytojui. Kiekvienas pagalbininkas yra įprastas agentas su savo modelio lygiu, instrukcijomis ir prieiga.",
     "steps": [
-      "Atidarykite koordinuojančio agento skirtuką <strong>Pagalbininkai</strong>.",
-      "Paspauskite <strong>Pridėti specialistą</strong> ir pasirinkite agentą skiltyje <strong>Pasirinkti agentą</strong>.",
-      "Skiltyje <strong>Atsakomybė</strong> nurodykite, kada kreiptis į šį specialistą, ką jis turi grąžinti ir kaip koordinatorius jį tikrina.",
-      "Paspauskite <strong>Pridėti specialistą</strong>. Vėliau, kad nustotumėte jam perduoti darbą, išjunkite <strong>Galimas perduoti darbą</strong>, arba jį <strong>Pašalinkite</strong> iš komandos."
+      "Atidarykite agento skirtuką <strong>Pagalbininkai</strong>.",
+      "Paruoštam pagalbininkui paspauskite <strong>Pridėti Researcher</strong>. Nessie jį sukuria ir prijungia. Researcher ieško informacijos internete ir praneša agentui apie rezultatus pigiausiu jums prieinamu lygiu.",
+      "Jei norite naudoti jau turimą agentą, paspauskite <strong>Pridėti pagalbininką</strong>, o pirmą kartą – <strong>Naudoti jau turimą agentą</strong>. Pasirinkite jį skiltyje <strong>Agentas</strong>, skiltyje <strong>Ką jis daro šiam agentui</strong> nurodykite, kada jam perduoti darbą ir ką jis turi grąžinti, tada paspauskite <strong>Pridėti šį agentą</strong>.",
+      "Vėliau paspauskite <strong>Redaguoti</strong>, jei norite pakeisti, ką pagalbininkas daro, arba išjungti <strong>Šis agentas gali perduoti jam darbą</strong>. Jei norite nebeperduoti jam darbo, paspauskite <strong>Pašalinti</strong>. Pašalinimas palieka patį agentą."
     ],
     "notes": [
+      "Galite ir tiesiog paprašyti. Pasakykite agentui naudoti pagalbininką ar pigesnį darbo padėjėją, ir jis į savo komandą prideda Researcher arba sukuria pagalbininką kitam jūsų aprašytam darbui. Tai daro tik tam, kas gali jį redaguoti.",
       "Agento kūrėjas gali kartu su jumis suprojektuoti visą komandą savo pokalbyje ir parodo schemą prieš išsaugant.",
-      "Koordinatorius niekada neskolina savo prieigos. Kiekvienas specialistas dirba pagal savo nustatymus ir prašančio asmens prieigą.",
+      "Researcher pradeda nuo interneto paieškos ir puslapių skaitymo. Kad galėtų naudoti naršyklę ar gilų tyrimą, suteikite jam šias teises <strong>Išplėstinė</strong> → <strong>Prieiga</strong> puslapyje.",
+      "Agentas niekada neskolina savo prieigos. Kiekvienas pagalbininkas dirba su savo nustatymais ir prašiusio asmens prieiga.",
+      "Schemoje matyti, kas kam perduoda darbą. Po ja pirmiausia rodomi paties agento pagalbininkai, kiekvienas su tuo, ką jis daro, ir su savo lygiu.",
       "Vienam darbui agentas taip pat gali paleisti laikiną pagalbininką. Pagalbininkai rodomi skiltyje <strong>Išplėstinė</strong> → <strong>Veikla</strong> → <strong>Pradėti pagalbininkai</strong> ir niekada neišsaugomi komandai.",
-      "Kai darbas vyksta, jį pasirinkę schemoje pamatysite jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo."
+      "Kai darbas vyksta, pasirinkite jį skiltyje <strong>Rodyti</strong>, kad pamatytumėte jo šakas; <strong>Stabdyti darbą</strong> jį sustabdo."
     ],
-    "figureAlt": "Specialistų komanda pavaizduota schema: koordinuojantis agentas su projektų vadovu, tyrėju ir peržiūrėtoju",
-    "figureCaption": "Komanda rodoma schema prieš ją išsaugant."
+    "figureAlt": "Agento skirtukas Pagalbininkai: schema, kurios viršuje yra agentas, o žemiau – pagalbininkai, kuriems jis perduoda darbą",
+    "figureCaption": "Pagalbininkai: schema rodo, kas kam perduoda darbą."
   },
   "delete": {
     "title": "Ištrinkite agentą",

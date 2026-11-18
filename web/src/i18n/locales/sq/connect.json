@@ -36,7 +36,7 @@
     "heading": "Çfarë vendosni kur lidheni",
     "intro": "Aplikacioni punon në Nessie si ju, dhe arrin vetëm atë që mund të arrini ju. Te ekrani i miratimit zgjidhni:",
     "items": [
-      "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si drafte, të lexojë Klientët, të punojë në Klientët, t’u shkruajë klientëve, dhe të operojë faqen e internetit të ekipit tuaj. T’u shkruhet klientëve dhe operimi i faqes janë të fikura përveç nëse i aktivizoni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
+      "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si drafte, të lexojë Klientët, të punojë në Klientët, t’u shkruajë klientëve, të operojë faqen e internetit të ekipit tuaj, të lexojë agjentët tuaj, dhe të krijojë e ndryshojë agjentë. T’u shkruhet klientëve, operimi i faqes dhe krijimi e ndryshimi i agjentëve janë të fikura përveç nëse i aktivizoni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
       "<strong>Cilët ekipe.</strong> Ekipi ku jeni, dhe çdo ekip tjetër i organizatës suaj që shënoni. Aplikacioni punon në një ekip në të njëjtën kohë dhe nuk zhvendos kurrë asgjë mes tyre."
     ],
     "lifetime": "Një lidhje zgjat 90 ditë. Pas kësaj, lidheni sërish aplikacionin."

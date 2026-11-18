@@ -106,7 +106,9 @@
         "clientsRead": "L-inbox tal-klijenti, il-kuntatti, il-listi tal-kuntatti, in-newsletters u l-formoli tal-kuntatt",
         "clientsWrite": "Noti, ħadd, assenjar u għeluq ta’ konversazzjonijiet, il-listi tal-kuntatti u tħejjija ta’ newsletters",
         "clientsSend": "Kull ħaġa li tirċievi klijent: tweġiba, l-ewwel email jew test. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahx",
-        "websiteTools": "L-għodod tal-paġna tal-websajt reġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahiex"
+        "websiteTools": "L-għodod tal-paġna tal-websajt reġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahiex",
+        "agentsRead": "L-aġenti li tista’ tara, kif kull wieħed huwa ssettjat, u s-sub-aġenti li lilhom jgħaddi xogħol",
+        "agentsWrite": "Il-ħolqien ta’ aġenti, it-tibdil tal-istruzzjonijiet u tal-livell tal-mudell tagħhom, u l-għoti ta’ sub-aġenti. Qatt ma tiġi mmarkata sakemm il-persuna ma timmarkahiex"
       },
       "missingScope": "Sejħa mingħajr l-iskop li teħtieġ tirritorna bħala riżultat tal-għodda li jisemmi l-iskop li għandu jintalab, mhux bħala żball tat-transport, sabiex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova kontra ħajt.",
       "trackers": "M’hemm l-ebda familja separata ta’ għodod għal trackers esterni. Bord huwa bord kemm jekk it-taskijiet tiegħu jibdew f’Nessie kif jekk jiġu rrifletti minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta’ għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: bord rifless minn sors read-only jiċħad kitba bil-kliem, u jgħid lill-aġent li s-sistema l-oħra tiggerixxi l-biljett u li l-irtirar ma jgħinx."
