@@ -139,6 +139,9 @@ test('a scope request only renders for a capability in the catalog', () => {
 const renderScopeCard = async (locale: string, card: Record<string, unknown>): Promise<string> => {
   const localeI18n = i18n.cloneInstance({ lng: locale })
   await localeI18n.changeLanguage(locale)
+  // A static render cannot wait: the card's namespaces must be loaded before it,
+  // or useTranslation suspends and the render throws.
+  await localeI18n.loadNamespaces(['channels', 'settingsConnections'])
   return renderToStaticMarkup(createElement(
     MemoryRouter,
     null,
