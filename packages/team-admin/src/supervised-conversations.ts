@@ -188,6 +188,7 @@ export const listSupervisedMemories = async (
         agent: agentId ? agents.get(agentId) ?? null : null,
         channelId: row.channelId!,
         createdAt: row.createdAt.toISOString(),
+        source: 'nessie' as const,
       }
     }),
     truncated: rows.length > SUPERVISED_MEMORY_LIMIT,

@@ -1,0 +1,178 @@
+/* Family Parents's layout. Every colour, radius and the font come from the
+   `:root[data-shell='family']` tokens in admin/src/styles.css; a person's
+   colour is their `--person-<name>` token, chosen by `data-colour`. Class
+   names start with `fpar-`. */
+
+[data-colour='orange'] { --fpar-person: var(--person-orange); }
+[data-colour='blue'] { --fpar-person: var(--person-blue); }
+[data-colour='green'] { --fpar-person: var(--person-green); }
+[data-colour='violet'] { --fpar-person: var(--person-violet); }
+[data-colour='pink'] { --fpar-person: var(--person-pink); }
+[data-colour='sun'] { --fpar-person: var(--person-sun); }
+
+.fpar-stack { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 1040px; }
+.fpar-muted { margin: 0; color: var(--family-muted); font-size: 14px; }
+.fpar-note { margin: 0; color: var(--family-muted); font-size: 14px; line-height: 1.45; }
+
+.fpar-picture {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: var(--family-radius-pill);
+  background: var(--fpar-person, var(--family-loch));
+}
+
+/* ── Parents: a card per child ── */
+.fpar-children { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+.fpar-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+  color: var(--family-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fpar-child:hover { background: var(--family-soft); }
+.fpar-child:focus-visible, .fpar-link:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.fpar-child[disabled] { cursor: default; opacity: 0.7; }
+.fpar-child-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
+.fpar-child-text b { font-size: 18px; font-weight: 800; }
+.fpar-child-text small { color: var(--family-muted); font-size: 14px; }
+.fpar-child-chat {
+  overflow: hidden;
+  color: var(--family-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fpar-marks { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+.fpar-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-soft);
+  color: var(--family-ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.fpar-tag[data-tone='alert'] { background: var(--family-pink); color: var(--family-on-colour); }
+.fpar-tag[data-tone='warn'] { background: var(--family-sun); color: var(--family-ink); }
+
+.fpar-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.fpar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+  color: var(--family-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fpar-link:hover { background: var(--family-soft); }
+.fpar-link svg { flex: none; color: var(--family-muted); }
+.fpar-link-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
+.fpar-link-text b { font-size: 17px; font-weight: 800; }
+.fpar-link-text small { color: var(--family-muted); font-size: 14px; }
+
+/* ── A child ── */
+.fpar-child-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.fpar-child-head > :last-child { min-width: 0; flex: 1 1 320px; }
+.fpar-chats { display: flex; flex-direction: column; gap: 12px; }
+.fpar-reader {
+  display: flex;
+  min-height: 520px;
+  padding: 14px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+}
+.fpar-reader > * { flex: 1 1 auto; min-width: 0; }
+.fpar-reader[data-layout='single'] { min-height: 0; padding: 10px; }
+.fpar-panels { display: flex; flex-direction: column; gap: 4px; }
+
+.fpar-chat-rule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+}
+.fpar-chat-rule-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.fpar-chat-rule-row > input { min-width: 0; flex: 1 1 240px; }
+.fpar-chat-rule-row > select { flex: 0 1 180px; }
+
+/* ── People ── */
+.fpar-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fpar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--family-soft);
+}
+.fpar-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.fpar-row-text { display: flex; min-width: 0; flex: 1 1 160px; flex-direction: column; gap: 1px; }
+.fpar-row-text b { overflow: hidden; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.fpar-row-text small {
+  overflow: hidden;
+  color: var(--family-muted);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fpar-row-action { flex: none; }
+
+/* ── The invitation forms ── */
+.fpar-form { display: flex; flex-direction: column; gap: 14px; }
+.fpar-legend { margin: 0 0 6px; padding: 0; color: var(--family-ink); font-size: 15px; font-weight: 800; }
+.fpar-choices { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; }
+.fpar-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--family-rule);
+  border-radius: var(--family-radius-item);
+  cursor: pointer;
+}
+.fpar-choice[data-on] { border-color: var(--family-blue); background: var(--family-loch); }
+.fpar-choice input { margin-top: 3px; accent-color: var(--family-blue); }
+.fpar-choice span { display: flex; flex-direction: column; gap: 2px; }
+.fpar-choice b { font-weight: 800; }
+.fpar-choice small { color: var(--family-muted); font-size: 13.5px; line-height: 1.4; }
+.fpar-seat {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--family-radius-item);
+  background: var(--family-soft);
+  color: var(--family-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fpar-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+
+/* ── Plan ── */
+.fpar-plan { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 960px; }
+
+/* ── A phone ── */
+.family-frame[data-navigation='single'] .fpar-children { grid-template-columns: 1fr; }
+.family-frame[data-navigation='single'] .fpar-reader { padding: 8px; }
+.family-frame[data-navigation='single'] .fpar-row-action { min-height: 44px; }

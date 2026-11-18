@@ -1039,7 +1039,9 @@
       "emailInvalid": "Zadejte platnou e-mailovou adresu.",
       "nameOptional": "Jméno (nepovinné)",
       "sending": "Odesílání…",
-      "send": "Odeslat pozvání"
+      "send": "Odeslat pozvání",
+      "supervised": "Pozvat jako člena pod dohledem",
+      "supervisedHint": "Od chvíle, kdy se připojí, mohou správci tohoto týmu číst jeho konverzace s agenty a on o tom v každé z nich uvidí upozornění."
     },
     "invitationDetails": {
       "thisPerson": "tuto osobu",
@@ -1470,7 +1472,8 @@
       "back": "Konverzace",
       "unchecked": "Nezkontrolováno",
       "uncheckedHint": "Nessie nemohla u posledních odpovědí zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si tuto konverzaci sami.",
-      "alertSettings": "Vyberte, která upozornění chcete dostávat."
+      "alertSettings": "Vyberte, která upozornění chcete dostávat.",
+      "memoryServiceUnavailable": "Služba paměti neodpověděla, proto se zobrazuje jen to, co si Nessie uchovává sama."
     }
   },
   "memberRules": {

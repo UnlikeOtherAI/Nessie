@@ -1039,7 +1039,9 @@
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
-      "send": "Einladung senden"
+      "send": "Einladung senden",
+      "supervised": "Als beaufsichtigtes Mitglied einladen",
+      "supervisedHint": "Ab dem Beitritt können die Admins dieses Teams die Unterhaltungen mit Agenten lesen, und die Person sieht in jeder einen Hinweis darauf."
     },
     "invitationDetails": {
       "thisPerson": "diese Person",
@@ -1470,7 +1472,8 @@
       "back": "Unterhaltungen",
       "unchecked": "Nicht geprüft",
       "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
-      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten."
+      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten.",
+      "memoryServiceUnavailable": "Der Gedächtnisdienst hat nicht geantwortet. Gezeigt wird nur, was Nessie selbst speichert."
     }
   },
   "memberRules": {

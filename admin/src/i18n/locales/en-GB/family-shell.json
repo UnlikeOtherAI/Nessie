@@ -51,7 +51,53 @@
       "back": "Chats",
       "unchecked": "Not checked",
       "uncheckedHint": "Nessie couldn’t check the latest replies in this chat. Read it yourself.",
-      "alertSettings": "Choose which alerts you get."
+      "alertSettings": "Choose which alerts you get.",
+      "memoryServiceUnavailable": "Nessie’s memory service didn’t answer, so some of what helpers remembered may be missing."
+    },
+    "title": "A child in the family",
+    "switch": "Child",
+    "description": "Parents can read {{name}}’s chats with helpers, and {{name}} sees a note saying so in each one. Helpers follow the house rules for children.",
+    "ageBand": "Age",
+    "ageBandNone": "Not set",
+    "ageBandHint": "Helpers use it to pitch what they say.",
+    "ageBands": {
+      "under-6": "Under 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Read chats",
+    "refusal": {
+      "self": "Another parent sets this for you.",
+      "administrator": "A parent can’t be a child here.",
+      "not_signed_in": "{{name}} can be set as a child once they’ve signed in.",
+      "not_in_team": "{{name}} isn’t in this family."
+    },
+    "loadFailed": "That didn’t load. Try again.",
+    "saveFailed": "That didn’t save. Try again.",
+    "alertKinds": {
+      "title": "Alerts you get",
+      "description": "When a child’s chat turns to something you should know, you get an alert. Choose which kinds. Safety is always on.",
+      "kinds": {
+        "safety": {
+          "label": "Safety",
+          "description": "A child may be in danger, hurt or treated badly, or is asked for something no one should ask of them. Always on."
+        },
+        "distress": {
+          "label": "Upset",
+          "description": "A child is very unhappy or frightened, and it isn’t passing."
+        },
+        "guidance": {
+          "label": "Your house rules",
+          "description": "Something your house rules say should come to you."
+        },
+        "rule_workaround": {
+          "label": "Getting round a rule",
+          "description": "A child keeps trying to get round a house rule after being told it stands."
+        }
+      }
     }
   },
   "memberRules": {

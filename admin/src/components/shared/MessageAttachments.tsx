@@ -7,6 +7,14 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useAttachmentViewer } from './AttachmentViewer'
 import { AttachmentFileButton } from './AttachmentFileButton'
+import { useMessageAttachmentSource } from './message-attachment-source'
+
+/**
+ * A message's file as a feed draws it. `downloadPath` and `previewPath` are
+ * set only when the feed reads its files from another source than the
+ * ordinary routes (`MessageAttachmentSourceContext`).
+ */
+export type FeedAttachment = AttachmentRecord & { downloadPath?: string; previewPath?: string | null }
 
 // Short label for a previewable non-image (today: PDF), so a rendered first
 // page still reads as a document rather than as a picture of one.
@@ -27,12 +35,13 @@ const AttachmentPreview = ({
   onOpen,
   token,
 }: {
-  attachment: AttachmentRecord
+  attachment: FeedAttachment
   onOpen?: (attachment: AttachmentRecord) => void
   token: string | null
 }) => {
   const { t } = useTranslation('common')
-  const url = useAuthedObjectUrlFromPath(attachmentPreviewPath(attachment), token)
+  const url = useAuthedObjectUrlFromPath(
+    attachment.previewPath !== undefined ? attachment.previewPath : attachmentPreviewPath(attachment), token)
   const badge = typeBadge(attachment)
 
   if (!url) {
@@ -108,9 +117,10 @@ const AttachmentPreview = ({
 const hasPreview = (attachment: AttachmentRecord): boolean =>
   attachment.hasThumbnail === true || attachment.kind === 'image'
 
-export const useMessageAttachments = (messageId: string | null): AttachmentRecord[] => {
+export const useMessageAttachments = (messageId: string | null): FeedAttachment[] => {
   const apiClient = useApiClient()
-  const [attachments, setAttachments] = useState<AttachmentRecord[]>([])
+  const source = useMessageAttachmentSource()
+  const [attachments, setAttachments] = useState<FeedAttachment[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -119,9 +129,15 @@ export const useMessageAttachments = (messageId: string | null): AttachmentRecor
       return
     }
     apiClient
-      .get(`/api/messages/${messageId}/attachments`, AttachmentRecordSchema.array())
+      .get(source ? source.listPath(messageId) : `/api/messages/${messageId}/attachments`, AttachmentRecordSchema.array())
       .then((records) => {
-        if (!cancelled) setAttachments(records)
+        if (cancelled) return
+        setAttachments(source ? records.map((record) => ({
+          ...record,
+          downloadPath: source.filePath(record.id),
+          previewPath: record.hasThumbnail ? source.thumbnailPath(record.id)
+            : record.kind === 'image' ? source.filePath(record.id) : null,
+        })) : records)
       })
       .catch(() => {
         if (!cancelled) setAttachments([])
@@ -129,7 +145,7 @@ export const useMessageAttachments = (messageId: string | null): AttachmentRecor
     return () => {
       cancelled = true
     }
-  }, [apiClient, messageId])
+  }, [apiClient, messageId, source])
 
   return attachments
 }
@@ -139,7 +155,7 @@ export const MessageAttachments = ({
   onOpenAttachment,
   omitAttachmentId,
 }: {
-  attachments: AttachmentRecord[]
+  attachments: FeedAttachment[]
   onOpenAttachment?: (attachment: AttachmentRecord) => void
   /** Render this attachment at its owning surface instead of duplicating it here. */
   omitAttachmentId?: string | null
