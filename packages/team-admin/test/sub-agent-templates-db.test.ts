@@ -6,6 +6,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { MODEL_LEVEL_ACCESS_SETTING_KEY } from '@nessie/schemas'
 
 import {
+  addCustomSubAgent,
   addSubAgentTemplate,
   AgentSpecialistError,
   assertAgentSpecialistInvocation,
@@ -134,6 +135,45 @@ dbTest('each coordinator gets its own researcher, named beside it when the plain
     await assertAgentSpecialistInvocation(prisma, {
       actorContext: owner, coordinatorAgentId: seed.agents.private.id, specialistAgentId: second.agentId,
     })
+  }), removeJobs)
+})
+
+dbTest('a sub-agent made for a job no template covers is an ordinary agent, once per name', async () => {
+  await withPublisher('sub-agent-custom', (prisma, seed) => withDeps(prisma, async (deps) => {
+    const owner = seed.actor(seed.owner.id, 'member', seed.teamA.id)
+    const coordinatorId = seed.agents.steward.id
+    const definition = {
+      instructions: 'Read each contract and list every clause with a deadline.', name: 'Contract reader',
+      purpose: 'Hand it a contract; it returns the deadlines.', role: 'reads contracts',
+    }
+    const added = await addCustomSubAgent(prisma, deps, owner, coordinatorId, definition)
+    assert.deepEqual({ created: added.created, name: added.name }, { created: true, name: 'Contract reader' })
+    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: added.agentId } })
+    assert.deepEqual({
+      owner: agent.ownerUserId, policy: agent.toolPolicy, role: agent.role, template: agent.subAgentTemplate,
+      tier: agent.modelTier, visibility: agent.visibility,
+    }, {
+      owner: seed.owner.id, policy: null, role: 'reads contracts', template: null, tier: 'medium', visibility: 'team',
+    }, 'the ordinary tools, no template marker, the lowest level, as visible as its coordinator')
+    const core = await readCanonicalAgentCore(prisma, deps.files, {
+      agentId: agent.id, organizationId: seed.organization.id,
+    })
+    assert.equal(core?.systemPrompt, definition.instructions)
+    await assertAgentSpecialistInvocation(prisma, {
+      actorContext: owner, coordinatorAgentId: coordinatorId, specialistAgentId: agent.id,
+    })
+
+    // The same request again changes what it does and makes no second agent.
+    const again = await addCustomSubAgent(prisma, deps, owner, coordinatorId,
+      { ...definition, name: 'contract READER', purpose: 'Deadlines and penalties.' })
+    assert.deepEqual({ agentId: again.agentId, created: again.created }, { agentId: agent.id, created: false })
+    assert.equal(again.graph.edges.find((edge) => edge.specialistAgentId === agent.id)?.purpose,
+      'Deadlines and penalties.')
+    // A name another agent holds is not taken over.
+    await assert.rejects(addCustomSubAgent(prisma, deps, owner, coordinatorId, { ...definition, name: 'Private' }),
+      refused('SUB_AGENT_NAME_TAKEN'))
+    await assert.rejects(addCustomSubAgent(prisma, deps, seed.actor(seed.colleague.id, 'member', seed.teamA.id),
+      coordinatorId, { ...definition, name: 'Another' }), refused('SPECIALIST_EDIT_DENIED'))
   }), removeJobs)
 })
 

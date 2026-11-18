@@ -126,17 +126,27 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'agents',
     label: 'Add Ready-Made Specialist to Yourself',
     summary: 'Add a ready-made specialist to your own roster when the person asks for one.',
-    description: 'Add a ready-made specialist to your own roster, acting as the person you are talking to. '
+    description: 'Add a specialist to your own roster, acting as the person you are talking to. '
       + 'Use it when they ask you to use a sub-agent or a cheaper helper and agent_specialist_status shows '
-      + 'none that fits. It stays on your roster for later work. The result gives its agent ID for '
-      + 'agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you.',
+      + 'none that fits. Give `template` for a ready-made one. For a job no template covers give `name`, '
+      + '`role`, `instructions` and `purpose` instead: it gets the ordinary tools and the lowest-cost model '
+      + 'level the person may choose. It stays on your roster for later work. The result gives its agent ID '
+      + 'for agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you.',
     sharedAgentOnly: true,
     requiresLiveRequester: true,
     safe: false,
     parameters: {
       type: 'object',
-      properties: { template, purpose },
-      required: ['template'],
+      properties: {
+        template,
+        purpose,
+        name: { type: 'string', maxLength: 80, description: 'A custom specialist’s name, unique in the team.' },
+        role: { type: 'string', maxLength: 200, description: 'Its job in a few words.' },
+        instructions: {
+          type: 'string', maxLength: 20000,
+          description: 'What it is for and how it works, as plain instructions to a colleague.',
+        },
+      },
     },
   },
   {

@@ -96,6 +96,17 @@ export const AddSubAgentTemplateBodySchema = z.object({
 }).strict()
 export type AddSubAgentTemplateBody = z.infer<typeof AddSubAgentTemplateBodySchema>
 
+/** A sub-agent an agent makes for itself for a job no template covers. */
+export const AddCustomSubAgentBodySchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  /** Its job in a few words, shown beside its name. */
+  role: z.string().trim().min(1).max(200),
+  /** Its `AGENTS.md`. */
+  instructions: z.string().trim().min(1).max(20_000),
+  purpose: z.string().trim().min(1).max(1000),
+}).strict()
+export type AddCustomSubAgentBody = z.infer<typeof AddCustomSubAgentBodySchema>
+
 export const SubAgentTemplateAddedSchema = z.object({
   agentId: z.string().uuid(),
   name: z.string(),

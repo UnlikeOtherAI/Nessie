@@ -3,17 +3,18 @@ import { Link } from 'react-router-dom'
 import type { SubAgentTemplateKey } from '@nessie/schemas'
 import { useAddSubAgentTemplate, useSubAgentTemplates } from '../../../../facades/specialist-teams/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { Section } from '../../../shared/PageBody'
+import { SectionLabel } from '../../../primitives/SectionLabel'
 import { QueryState } from '../../../shared/QueryState'
 
 /**
  * The sub-agents Nessie has ready to add: one press makes the agent and
  * connects it. A template this agent already has opens that sub-agent instead
- * of offering a second one. Shown only to somebody who may add one.
+ * of offering a second one. Shown only to somebody who may add one. The tab's
+ * first-time view and the Add sub-agent dialog both draw it.
  */
 export const ReadyMadeSubAgents = ({ coordinatorAgentId, onAdded }: {
   coordinatorAgentId: string
-  onAdded: () => void
+  onAdded?: () => void
 }) => {
   const { t } = useTranslation('specialistTeams')
   const templates = useSubAgentTemplates(coordinatorAgentId, true)
@@ -22,10 +23,11 @@ export const ReadyMadeSubAgents = ({ coordinatorAgentId, onAdded }: {
   const press = (key: SubAgentTemplateKey) => add.mutate({ coordinatorAgentId, key }, { onSuccess: onAdded })
   if (templates.data && !templates.data.canAdd) return null
   return (
-    <Section title={t('readyMade')}>
+    <div className="grid min-w-0 gap-3" data-testid="ready-made-sub-agents">
+      <SectionLabel size="sm">{t('readyMade')}</SectionLabel>
       <QueryState query={templates} loadingLabel={t('loading')} errorLabel={t('templatesUnavailable')}>
         {() => (
-          <ul className="grid gap-3" data-testid="ready-made-sub-agents">
+          <ul className="grid gap-3">
             {templates.data?.templates.map((template) => (
               <li className="flex flex-wrap items-start justify-between gap-3" key={template.key}>
                 <div className="grid min-w-0 flex-1 gap-1 text-sm">
@@ -49,6 +51,6 @@ export const ReadyMadeSubAgents = ({ coordinatorAgentId, onAdded }: {
       {add.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
         {formErrorMessage(add.error, t('templateAddFailed'))}
       </p> : null}
-    </Section>
+    </div>
   )
 }
