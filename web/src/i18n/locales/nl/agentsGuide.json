@@ -175,35 +175,83 @@
     "title": "Kies zijn model",
     "steps": [
       "Open het tabblad <strong>Info</strong> van de agent en ga naar <strong>Model</strong>.",
-      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau denkt dieper en kost meer voor hetzelfde werk.",
+      "Kies onder <strong>Hoe capabel moet hij zijn?</strong> een niveau, van <strong>Laag</strong> tot <strong>Ultra</strong>. Elk toont het model waarop het draait en ongeveer hoeveel antwoorden of langere taken een aantal credits koopt; een hoger niveau kost meer voor hetzelfde werk. Een niveau dat je niet mag kiezen, is grijs en zegt waarom; zie <levelAccess>Wie een niveau kan kiezen</levelAccess>.",
+      "Laat onder <strong>Nadenken</strong> <strong>Standaard</strong> staan, of kies <strong>Snel</strong> voor snellere antwoorden of <strong>Grondig</strong> voor zorgvuldigere; zie <thinking>Nadenken</thinking>.",
       "Open <strong>Meer opties</strong> om de agent in plaats daarvan op een van je eigen modellen te laten draaien, om <strong>Inspanning</strong> (hoe hard het model denkt) op je eigen model in te stellen, en voor <strong>Werkcontext</strong>, waarmee de agent zelf kan bepalen wat hij bij lange taken onthoudt."
     ],
     "notes": [
       "Je kiest een niveau, nooit een model op naam. De mensen die Nessie beheren kiezen welk model achter elk niveau zit en hoe hard het denkt. Wanneer ze dat wijzigen, gebruikt je agent het nieuwe model vanaf zijn volgende uitvoering.",
       "Claude kan ook bij de laagste instelling voor redeneerinspanning nog nadenken.",
-      "De modellen achter de niveaus hangen ook af van waar je organisatie haar modellen laat draaien; zie <residency>Waar de modellen van je organisatie draaien</residency>.",
+      "Welk model achter een niveau zit, hangt ook af van waar de modellen van je team draaien; zie <residency>Waar modellen draaien</residency>. Draait je team in één regio, dan staat onder het niveau wat daarvoor geldt, bijvoorbeeld „Verwerkt in de Europese Unie.“",
       "Om een agent te laten draaien op een AI-abonnement dat je al betaalt, koppel je hem onder <strong>Gekoppelde accounts</strong>. Een agent kan ook draaien op een model op je eigen computer; zie <localModels>AI-modellen op je eigen computers</localModels>.",
-      "Als er geen model is ingesteld voor waar de modellen van je team mogen draaien, zegt het modelveld dat. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om te wijzigen waar modellen draaien.",
+      "Is er geen model ingesteld voor waar de modellen van je team mogen draaien, dan zegt het modelveld dat en noemt het de plaats. Kies een van je eigen modellen, of vraag een eigenaar of beheerder om een andere plaats te kiezen.",
       "Om hem te laten draaien op een model dat je hostt, met Ollama of een andere modelserver op je eigen computer of lokale netwerk, zie <localModels>AI-modellen op je eigen computers</localModels>. Lokale modellen vallen nooit terug op een cloudprovider."
     ],
-    "residency": {
-      "title": "Waar de modellen van je organisatie draaien",
-      "intro": "Eigenaren en beheerders kiezen waar de modellen van de organisatie mogen draaien. Elke agent op een niveau gebruikt dan alleen modellen die daar worden gehost.",
-      "steps": [
-        "Open <strong>Admin</strong> → <strong>AI-modellen</strong>.",
-        "Kies onder <strong>Waar modellen draaien</strong> <strong>Alleen Europa</strong>, <strong>Europa en Verenigde Staten</strong> of <strong>Overal</strong>. Elke keuze toont de modellen die mensen ermee krijgen.",
-        "Klik op <strong>Wijzigen</strong> om te bevestigen. Agents gebruiken de nieuwe modellen vanaf hun volgende uitvoering.",
-        "Om voor één team iets beperkters te kiezen, schakel je bovenaan de pagina van <strong>Organisatie</strong> naar het team. Zet <strong>Waar modellen draaien vergrendelen voor elk team</strong> aan om te voorkomen dat teams hun eigen keuze maken."
-      ],
+    "thinking": {
+      "title": "Nadenken",
+      "intro": "Nadenken bepaalt hoe lang het model van de agent denkt voor elke stap. Elk niveau is ingesteld om een bepaalde hoeveelheid te denken; met Nadenken wordt de agent sneller of zorgvuldiger dan dat. Het verschijnt onder het modelveld zolang de agent op een niveau staat.",
       "words": [
-        "<strong>Alleen Europa</strong> — modellen die in de Europese Unie worden gehost.",
-        "<strong>Europa en Verenigde Staten</strong> — voegt modellen toe die in de Verenigde Staten worden gehost.",
-        "<strong>Overal</strong> — voegt elke andere provider toe, ook die welke in China worden gehost. Vaak de laagste kosten. Een organisatie die niets heeft gekozen, gebruikt dit.",
-        "<strong>Hiervoor is op deze Nessie geen model ingesteld</strong> — die keuze kan niet worden gekozen. Vraag het aan wie je Nessie beheert."
+        "<strong>Snel</strong> — denkt minder voor elke stap. Antwoorden komen sneller.",
+        "<strong>Standaard</strong> — de hoeveelheid denken waarvoor het niveau is ingesteld. Elke agent begint hier.",
+        "<strong>Grondig</strong> — denkt langer voor elke stap. Antwoorden duren langer, en een uitvoering gebruikt meestal 10–30% meer credits. Waar Grondig op de hoogste instelling van het model draait, voegt het veld toe dat een lange taak 30 minuten of langer kan duren."
       ],
       "notes": [
-        "Een team kan iets beperkters kiezen dan zijn organisatie, nooit iets ruimers.",
+        "Een keuze die het niveau niet biedt, is grijs, en de regel eronder zegt dat.",
+        "De mensen die Nessie beheren bepalen wat Standaard en Grondig op elk niveau betekenen. Je keuze behoudt zijn betekenis als je de agent naar een ander niveau verplaatst.",
+        "Als een niveau de keuze van de agent niet meer aanbiedt, gebruikt de agent Standaard, en zijn modelveld zegt dat.",
+        "Snel of Grondig staat naast het niveau op het tabblad <strong>Info</strong> van de agent en in het agentenpaneel van een kanaal, bijvoorbeeld <strong>Hoog · Grondig nadenken</strong>. Standaard voegt niets toe.",
+        "Bij een van je eigen modellen is er geen regeling voor Nadenken: <strong>Meer opties</strong> houdt <strong>Inspanning</strong> op de schaal van de aanbieder."
+      ]
+    },
+    "residency": {
+      "title": "Waar modellen draaien",
+      "intro": "Eigenaren en beheerders kiezen waar verzoeken aan de modellen van de organisatie worden verwerkt. Elke agent op een niveau draait dan alleen op modellen die daar worden verwerkt. Dit gaat over verwerking: het verandert niet waar Nessie je gegevens opslaat.",
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI-modellen</strong>.",
+        "Kies onder <strong>Waar modellen draaien</strong> <strong>Overal</strong>, <strong>Alleen Verenigde Staten</strong> of <strong>Alleen Europese Unie</strong>. Elke kaart toont de prijs en de modellen waarop de niveaus draaien.",
+        "Lees de dialoog. Die somt op wat verandert: waar verzoeken worden verwerkt, de prijs, en elk niveau dat daar op een ander model draait. Bevestig met de knop die de plaats noemt, zoals <strong>Alleen Europese Unie gebruiken</strong>.",
+        "Wil je dat elk team op deze plaats draait met de niveau-instellingen van de organisatie, zet dan <strong>Deze instellingen voor elk team verplicht stellen</strong> aan. Staat die uit, dan is de plaats alleen een standaard en kan elk team zelf kiezen.",
+        "Wil je voor één team kiezen terwijl de schakelaar uit staat, wissel dan naar dat team. Kies onder <strong>Waar modellen draaien voor</strong> en de naam van het team <strong>Volg de organisatie</strong> of een van de drie plaatsen, en bevestig. De eigenaren en beheerders van het team kunnen dit ook."
+      ],
+      "words": [
+        "<strong>Overal</strong> — elke aanbieder verwerkt een verzoek in een regio die zij zelf kiest. <strong>Standaardprijs</strong>. Een organisatie die niets heeft gekozen, gebruikt dit.",
+        "<strong>Alleen Verenigde Staten</strong> — elk verzoek wordt in de Verenigde Staten verwerkt. <strong>10% meer</strong>.",
+        "<strong>Alleen Europese Unie</strong> — elk verzoek wordt in de Europese Unie verwerkt. <strong>10% meer</strong>.",
+        "<strong>Volg de organisatie</strong> — het team gebruikt de plaats van de organisatie en verandert mee wanneer de organisatie die wijzigt.",
+        "<strong>Niet beschikbaar</strong> — op deze Nessie zijn voor die plaats geen modellen ingesteld, dus kan die niet worden gekozen. Vraag het aan wie je Nessie beheert."
+      ],
+      "notes": [
+        "Een team dat in één regio draait, kost 10% meer dan Overal. De modelaanbieders rekenen dit voor verwerking in één regio. Het geld gaat naar hen, niet naar Nessie.",
+        "Zolang de schakelaar uit staat, kan een team elke plaats kiezen, ook Overal wanneer de organisatie een regio heeft gekozen. Een team dat niets heeft gekozen, volgt de organisatie.",
+        "Zet je de schakelaar aan, dan gaat elk team naar de plaats van de organisatie; de dialoog zegt hoeveel teams verhuizen. Zet je hem weer uit, dan krijgt elk team de plaats terug die het eerder koos.",
+        "Elke agent verandert bij zijn volgende uitvoering. Lopende uitvoeringen eindigen waar ze begonnen. Agenten op het eigen model van een persoon worden niet geraakt.",
+        "Een niveau kan op de ene plaats op een ander model draaien dan op de andere, omdat een model alleen wordt aangeboden waar zijn aanbieder het kan verwerken. <strong>Niveaus waaruit mensen kunnen kiezen</strong> op dezelfde pagina toont wat elk niveau voor het team draait.",
+        "Overal omvat China niet: Nessie biedt geen modellen van Chinese aanbieders aan.",
+        "Alle anderen zien onder <strong>Admin</strong> → <strong>AI-modellen</strong> waar de modellen van hun team draaien, wie dat heeft besloten, de prijs en wie ze kunnen benaderen. De pagina van het team toont het ook, onder <strong>Afwijkingen</strong>.",
         "De keuze geldt voor de modellen waarvoor je organisatie betaalt. Een model op de computer van een persoon blijft voor die persoon beschikbaar; <strong>AI op de computers van mensen</strong> op dezelfde pagina staat die opzet toe of stopt die."
+      ]
+    },
+    "levelAccess": {
+      "title": "Wie een niveau kan kiezen",
+      "intro": "Eigenaren en beheerders bepalen per niveau wie dat niveau voor een agent mag kiezen.",
+      "words": [
+        "<strong>Iedereen</strong> — elk lid dat het model van de agent mag wijzigen. Elk niveau begint zo.",
+        "<strong>Alleen beheerders</strong> — alleen beheerders: de eigenaren en beheerders van de organisatie, en de eigenaren en beheerders van het team van de agent.",
+        "<strong>Niemand</strong> — het niveau wordt niet aangeboden in het modelveld."
+      ],
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI-modellen</strong> en ga naar <strong>Niveaus waaruit mensen kunnen kiezen</strong>.",
+        "Kies aan het eind van de rij van een niveau <strong>Iedereen</strong>, <strong>Alleen beheerders</strong> of <strong>Niemand</strong>. De kolom <strong>Organisatie</strong> geldt voor elk team; de kolom onder de naam van het team geldt alleen voor dat team. De eigenaren en beheerders van het team kunnen de kolom van het team wijzigen.",
+        "Staan er agenten op een niveau dat je op <strong>Niemand</strong> zet, dan zegt een dialoog hoeveel het er zijn en op welk niveau ze gaan draaien. Bevestig met <strong>Niet meer aanbieden</strong> en de naam van het niveau."
+      ],
+      "notes": [
+        "Een team kan een niveau strikter maken dan de organisatie, nooit ruimer. De lijst begint met <strong>Zoals de organisatie</strong>.",
+        "Staat <strong>Deze instellingen voor elk team verplicht stellen</strong> aan, dan gebruikt elk team de instellingen van de organisatie en heeft elk niveau één keuze.",
+        "Een agent op een niveau dat <strong>Alleen beheerders</strong> wordt, houdt het. Wie geen beheerder is, kan het houden of de agent naar een ander niveau verplaatsen, maar kan de agent er niet naartoe verplaatsen.",
+        "Een agent op een niveau dat <strong>Niemand</strong> wordt, draait vanaf zijn volgende uitvoering op het dichtstbijzijnde niveau eronder dat nog wordt aangeboden, of anders op het laagste niveau daarboven. Het niveau blijft als opgeslagen keuze staan, en de agent keert ernaar terug zodra het weer wordt aangeboden.",
+        "Minstens één niveau moet beschikbaar blijven.",
+        "Dit bepaalt wie een niveau voor een agent kan kiezen. Het bepaalt niet wie met een agent kan praten.",
+        "Alle anderen zien op dezelfde pagina welke niveaus alleen beheerders kunnen kiezen en welke niet worden aangeboden."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agents leren terwijl ze werken: hoe je wilt worden aangesproken, de stappen van een klus die goed ging, feiten over je werk. <strong>Geavanceerd</strong> → <strong>Herinneringen</strong> toont wat een agent heeft geleerd.",
     "items": [
       "<strong>Van jou</strong> bevat hoe je wilt worden behandeld en wat de agent met jou heeft geleerd. <strong>Gedeeld met het team</strong> bevat wat hij voor iedereen bewaart.",
+      "Iets wat je terloops over jezelf noemt, zoals een dieet, de uren waarop je weg bent of een bestedingslimiet, wordt los van de taak waar je om vroeg onthouden. De agent houdt er daarna rekening mee wanneer je iets anders vraagt, en alleen wanneer jij het bent die vraagt.",
       "Kies een herinnering om te zien waar die is geleerd. <strong>Corrigeren</strong> bewaart je correctie als concept, en de versie die in gebruik is, blijft in gebruik tot dan. <strong>Vergeten</strong> verwijdert de herinnering voor iedereen voor wie hij bewaard was.",
       "De schakelaar <strong>Herinneringen voor deze agent bewaren</strong> stopt het leren. Bestaande herinneringen blijven leesbaar, zodat je ze nog kunt vergeten.",
       "Wanneer je een agent vertelt dat iets wat hij heeft geleerd is veranderd, zoals een nieuw proces of een nieuwe waarde, houdt hij de nieuwe versie aan en stopt hij met de oude. Om te zien hoe iets vroeger was, vraag je het aan de agent; hij kan de eerdere versies met de data van de wijzigingen weergeven."

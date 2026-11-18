@@ -54,7 +54,8 @@
       "Para impedir que cada equipa a altere por conta própria, ative também <strong>Bloquear IA nos computadores próprios das pessoas para todas as equipas</strong>."
     ],
     "after": [
-      "A linha abaixo, com o nome da equipa em que está a trabalhar, define-o apenas para essa equipa. Para o definir para outra equipa, mude primeiro para essa equipa. Uma equipa não pode ativar o que a organização desativou, e quando a organização bloqueia a definição, a linha da equipa não é apresentada."
+      "A linha abaixo, com o nome da equipa em que está a trabalhar, define-o apenas para essa equipa. Para o definir para outra equipa, mude primeiro para essa equipa. Uma equipa não pode ativar o que a organização desativou, e quando a organização bloqueia a definição, a linha da equipa não é apresentada.",
+      "Se o Nessie não conseguir verificar a definição, o interruptor fica oculto. Tente novamente na mesma linha."
     ]
   },
   "plan": {

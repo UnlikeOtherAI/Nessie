@@ -67,7 +67,7 @@ test('a second exact message translation is served from the durable cache', asyn
   let cached: Record<string, unknown> | null = null
   const prisma = {
     commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 3 }) },
-    // No saved plan and no residency: the built-in plan's Anywhere has no
+    // No saved plan and no place chosen: the built-in plan's Anywhere has no
     // ladder, so the translation tier runs on the deployment's model.
     team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
     installationSetting: { findUnique: async () => null },
@@ -118,15 +118,17 @@ test('a second exact message translation is served from the durable cache', asyn
   assert.deepEqual([first.provider, first.model], ['openai', 'default'])
 })
 
-test('a team whose residency has no model is refused translation, never re-routed', async () => {
+test('a team whose place has no model is refused translation, never re-routed', async () => {
   const prisma = {
     commsTranslationPolicy: { findUnique: async () => ({ enabled: true, modelTier: 'low', revision: 1 }) },
     team: { findUnique: async () => ({ project: { organizationId: 'org-1' } }) },
-    // A saved plan with no European ladder, and a team narrowed to the EU.
+    // A saved plan with no European ladder, and an organisation in European Union only.
     installationSetting: { findUnique: async () => ({ value: {
-      creditsPerUsd: null, referenceCredits: 1000, ladders: { eu: [], eu_us: [], global: [] },
+      creditsPerUsd: null, referenceCredits: 1000, ladders: { eu: [], global: [], us: [] },
     } }) },
-    scopedSetting: { findMany: async () => [{ locked: false, scope: 'organization', teamId: null, value: 'eu' }] },
+    scopedSetting: { findMany: async () => [
+      { key: 'inference.residency', locked: false, scope: 'organization', teamId: null, value: 'eu' },
+    ] },
   } as unknown as PrismaClient
   const config = { baseUrl: 'https://example.test/v1', provider: 'openai' as const, modelName: 'default',
     apiKey: 'test', maxTokens: 2_048, temperature: 0.2, backends: [] }

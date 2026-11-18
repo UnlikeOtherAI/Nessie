@@ -1,10 +1,13 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { ModelResidency } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill } from '../../../primitives/Pill'
+import { RadioMark } from '../../../shared/ChoiceGroup'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { estimateLine } from '../../model-tiers/estimate-copy'
+import { runsOnLine } from '../../model-tiers/tier-copy'
 import { offerRunsOn } from '../../model-tiers/tier-options'
 import { modelOptionLabel } from '../designer/model-options'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
@@ -22,6 +25,8 @@ type CapabilityChoiceProps = {
   onSelect: (option: AgentModelOption) => void
   /** The amount of credits every estimate is stated for; null when none is. */
   referenceCredits: number | null
+  /** Where the team's models run, said under each card in a region. */
+  residency?: ModelResidency | null
   /** The form's selection, which may be none of the levels. */
   selected: AgentModelOption | null
   /** The level the Design Assistant picked, marked even after another is chosen. */
@@ -41,19 +46,6 @@ const cardClass = (selected: boolean, disabled: boolean): string =>
     'has-[:focus-visible]:outline-[color:var(--accent)]',
   ].filter(Boolean).join(' ')
 
-/** The radio's own mark: the selection has to read without relying on colour alone. */
-const RadioMark = ({ selected }: { selected: boolean }) => (
-  <span
-    aria-hidden="true"
-    className={[
-      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
-      selected ? 'border-[color:var(--accent)]' : 'border-[color:var(--border-strong)]',
-    ].join(' ')}
-  >
-    {selected ? <span className="h-2 w-2 rounded-full bg-[color:var(--accent)]" /> : null}
-  </span>
-)
-
 /**
  * "How capable should it be?" — the levels in force as cards, cheapest first.
  *
@@ -71,6 +63,7 @@ export const CapabilityChoice = ({
   onOpenAdvanced,
   onSelect,
   referenceCredits,
+  residency = null,
   selected,
   suggested = null,
 }: CapabilityChoiceProps) => {
@@ -95,22 +88,25 @@ export const CapabilityChoice = ({
           const isSuggested = suggested !== null
             && suggested.provider === choice.option.provider && suggested.model === choice.option.model
           const estimate = estimateLine(choice.offer.estimate, referenceCredits, t, i18n.language)
+          // Only admins can choose it: listed, so it does not read as a level that does not exist.
+          const unavailable = choice.restricted !== null
           return (
             <label
-              className={cardClass(isSelected, disabled)}
+              className={[cardClass(isSelected, disabled || unavailable), unavailable ? 'opacity-60' : ''].join(' ')}
               data-testid={`agent-capability-level-${choice.offer.tier}`}
               key={choice.offer.tier}
             >
               <input
                 checked={isSelected}
                 className="sr-only"
+                disabled={unavailable}
                 name={name}
                 onChange={() => onSelect(choice.option)}
                 type="radio"
                 value={choice.offer.tier}
               />
               <span className="flex min-w-0 items-center gap-2">
-                <RadioMark selected={isSelected} />
+                <RadioMark className="" selected={isSelected} />
                 <CostMeter tier={choice.offer.tier} />
                 <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
                   {choice.option.displayName}
@@ -122,13 +118,17 @@ export const CapabilityChoice = ({
               <span className="text-xs leading-5 text-[color:var(--tx2)]">
                 {choice.option.description}
               </span>
-              {estimate ? (
+              {unavailable ? (
+                <span className="text-xs leading-5 text-[color:var(--tx2)]" data-testid="agent-capability-restricted">
+                  {choice.restricted}
+                </span>
+              ) : estimate ? (
                 <span className="text-xs font-medium leading-5 text-[color:var(--tx)]" data-testid="agent-capability-estimate">
                   {estimate}
                 </span>
               ) : null}
               <span className="text-[10px] leading-4 text-[color:var(--tx3)]">
-                {tiersT('runsOnModel', { model: offerRunsOn(choice.offer) })}
+                {runsOnLine(offerRunsOn(choice.offer), residency, tiersT)}
               </span>
             </label>
           )
@@ -136,7 +136,7 @@ export const CapabilityChoice = ({
         {custom && selected ? (
           <div className={cardClass(true, true)} data-testid="agent-capability-custom">
             <span className="flex min-w-0 items-center gap-2">
-              <RadioMark selected />
+              <RadioMark className="" selected />
               <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">
                 {t('capability.custom')}
               </span>

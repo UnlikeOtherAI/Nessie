@@ -1,23 +1,27 @@
 import { z } from 'zod'
 
 /**
- * The Microsoft 365 capability catalog — the single source of truth for which
- * Microsoft Graph delegated permissions Nessie may request, what each one lets
- * an agent do, and whether a tenant administrator has to approve it. The API
- * builds authorize URLs from it, the worker checks every tool call against it,
- * and the admin renders its permission picker from it. It mirrors the Google
- * catalog (`google-capabilities.ts`, docs/standards/google-workspace.md) and
- * follows docs/standards/microsoft-365.md.
+ * The Microsoft 365 capability catalog: the sibling of
+ * `google-capabilities.ts`, with the same rules, and the only place a Graph
+ * delegated permission is named. A capability is a product concept; a scope is
+ * Microsoft Graph's. The API builds the authorize URL from it, the worker, the
+ * team calendar read and Check access check a connection against it, and the
+ * admin draws its permission picker from it. Never derive a capability from a
+ * raw scope string at a call site, and never hardcode a Graph scope anywhere
+ * else.
  *
- * A capability is a product concept ("post in Teams channels"); a scope is
- * Graph's. Never derive a capability from a raw scope at a call site, and
- * never write a Graph scope anywhere else.
+ * The calendar ids are the Google catalog's own (`calendar.read`,
+ * `calendar.write`), because they name the same thing a person allows; mail is
+ * `mail.read`, since the Google id names Gmail.
+ *
+ * See docs/standards/microsoft-365.md (the whole catalog, admin consent, the
+ * Entra registration) and docs/standards/microsoft-calendar.md (the calendar).
  */
 
 export const MicrosoftCapabilityIdSchema = z.enum([
-  'outlook.mail.read',
-  'outlook.calendar.read',
-  'outlook.calendar.write',
+  'mail.read',
+  'calendar.read',
+  'calendar.write',
   'teams.teams.read',
   'teams.channels.read',
   'teams.channels.send',
@@ -42,10 +46,10 @@ export type MicrosoftProduct =
 export type MicrosoftCapability = {
   id: MicrosoftCapabilityId
   product: MicrosoftProduct
-  /** Every Graph delegated permission that must be granted, all-of. */
+  /** Every Graph scope that must be granted for the capability to be usable. */
   scopes: readonly string[]
   label: string
-  /** One plain sentence, shown on the picker and the in-chat request card. */
+  /** One plain sentence, shown on the consent step. */
   explains: string
   risk: 'read' | 'write' | 'send'
   /**
@@ -61,9 +65,9 @@ export type MicrosoftCapability = {
 }
 
 /**
- * Requested on every authorization. Graph `/me` (User.Read) is the account
- * authority after the code exchange, the OIDC scopes carry the id_token whose
- * tenant and nonce are checked, and offline_access issues the refresh token.
+ * Asked for on every connect. `User.Read` is what lets Graph `/me` prove the
+ * account, so a calendar-only connection can still identify itself, and
+ * `offline_access` is what returns a refresh token.
  */
 export const MICROSOFT_IDENTITY_SCOPES: readonly string[] = [
   'User.Read',
@@ -75,31 +79,35 @@ export const MICROSOFT_IDENTITY_SCOPES: readonly string[] = [
 
 export const MICROSOFT_CAPABILITIES: readonly MicrosoftCapability[] = [
   {
-    id: 'outlook.mail.read',
+    id: 'mail.read',
     product: 'outlook-mail',
     scopes: ['Mail.Read'],
-    label: 'Read your Outlook mail',
-    explains: 'Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted.',
+    label: 'Read your email',
+    explains: 'Import and read the messages in the folders you choose.',
     risk: 'read',
     adminConsent: false,
     workOrSchoolOnly: false,
   },
   {
-    id: 'outlook.calendar.read',
+    id: 'calendar.read',
     product: 'outlook-calendar',
+    // Calendars.Read rather than ReadBasic: ReadBasic leaves out the details
+    // (body, attendees) that the calendar tools read for the person.
     scopes: ['Calendars.Read'],
-    label: 'Read your Outlook calendar',
-    explains: 'List and read your events, and see when you and the people you name are free.',
+    label: 'Read your calendar',
+    explains: 'List your calendars and read event details.',
     risk: 'read',
     adminConsent: false,
     workOrSchoolOnly: false,
   },
   {
-    id: 'outlook.calendar.write',
+    id: 'calendar.write',
     product: 'outlook-calendar',
     scopes: ['Calendars.ReadWrite'],
-    label: 'Create Outlook events',
-    explains: 'Create events in your calendar and invite guests. Nessie asks you before each one.',
+    label: 'Manage calendar events',
+    explains:
+      'Create, update and cancel events, and answer invitations. This also '
+      + 'grants reading event details.',
     risk: 'write',
     adminConsent: false,
     workOrSchoolOnly: false,
@@ -210,29 +218,24 @@ const BY_ID = new Map<MicrosoftCapabilityId, MicrosoftCapability>(
 export const getMicrosoftCapability = (id: MicrosoftCapabilityId): MicrosoftCapability => {
   const capability = BY_ID.get(id)
   if (!capability) {
+    // Unreachable while the enum and the table agree; a loud throw beats a
+    // silent undefined that would widen or narrow a scope request.
     throw new Error(`[microsoft-capabilities] unknown capability ${id}`)
   }
   return capability
 }
 
-/** A first connection that names nothing keeps today's mail-only grant. */
-export const DEFAULT_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] = ['outlook.mail.read']
+/** What an unchanged client asks for: mail import, as before the catalog. */
+export const DEFAULT_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] = ['mail.read']
 
 /** What a first connection's picker selects: everything a person may grant themselves. */
 export const SELF_GRANTABLE_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] =
   MICROSOFT_CAPABILITIES.filter((capability) => !capability.adminConsent).map((capability) => capability.id)
 
-/**
- * Microsoft reports Graph scopes in its token response as short names
- * (`Calendars.Read`) or, for some clients, resource-qualified
- * (`https://graph.microsoft.com/Calendars.Read`), and their case is not
- * guaranteed. Both spellings name the same permission.
- */
-export const normalizeMicrosoftScope = (scope: string): string =>
-  scope.trim().replace(/^https:\/\/graph\.microsoft\.com\//i, '').toLowerCase()
-
-/** Every scope for a capability set, de-duplicated, plus the identity scopes. */
-export const microsoftScopesForCapabilities = (ids: readonly MicrosoftCapabilityId[]): string[] => {
+/** Every scope for a capability set, de-duplicated, plus identity scopes. */
+export const microsoftScopesForCapabilities = (
+  ids: readonly MicrosoftCapabilityId[],
+): string[] => {
   const scopes = new Set<string>(MICROSOFT_IDENTITY_SCOPES)
   for (const id of ids) {
     for (const scope of getMicrosoftCapability(id).scopes) scopes.add(scope)
@@ -240,30 +243,65 @@ export const microsoftScopesForCapabilities = (ids: readonly MicrosoftCapability
   return [...scopes]
 }
 
+const GRAPH_RESOURCE_PREFIX = 'https://graph.microsoft.com/'
+
 /**
- * Whether every permission a capability needs is in what Microsoft granted.
- * All-of, and read from the token response's `scope`, never from what was
- * asked for.
+ * A granted Graph scope in the one form this catalog compares. Microsoft's
+ * token endpoint may answer a scope bare (`Calendars.Read`) or qualified by its
+ * resource (`https://graph.microsoft.com/Calendars.Read`), and Graph scope
+ * names are case-insensitive. Anything qualified by another resource is not a
+ * Graph scope and never matches.
+ */
+export const normalizeMicrosoftScope = (scope: string): string | null => {
+  const trimmed = scope.trim()
+  if (trimmed.length === 0) return null
+  const lower = trimmed.toLowerCase()
+  if (lower.startsWith(GRAPH_RESOURCE_PREFIX)) return lower.slice(GRAPH_RESOURCE_PREFIX.length)
+  if (lower.includes('://') || lower.includes('/')) return null
+  return lower
+}
+
+/**
+ * Whether every scope a capability needs is in `grantedScopes`: all-of, read
+ * from what Microsoft returned, never from what was asked for. A write scope
+ * satisfies its read capability only because the catalog says so, through
+ * `calendar.write` naming `Calendars.ReadWrite`, which Microsoft documents as
+ * a superset; that is the one widening allowed, and it is explicit below.
  */
 export const microsoftCapabilityIsGranted = (
   id: MicrosoftCapabilityId,
   grantedScopes: readonly string[],
 ): boolean => {
-  const granted = new Set(grantedScopes.map(normalizeMicrosoftScope))
-  return getMicrosoftCapability(id).scopes.every((scope) => granted.has(normalizeMicrosoftScope(scope)))
+  const granted = new Set(
+    grantedScopes.map(normalizeMicrosoftScope).filter((scope): scope is string => scope !== null),
+  )
+  const needs = (scope: string) => granted.has(scope.toLowerCase())
+  if (getMicrosoftCapability(id).scopes.every(needs)) return true
+  // Microsoft documents Calendars.ReadWrite and Mail.ReadWrite as including
+  // their read permission, so a person who allowed more is not asked again.
+  if (id === 'calendar.read') return needs('Calendars.ReadWrite')
+  if (id === 'mail.read') return needs('Mail.ReadWrite')
+  return false
 }
 
-/** Granted at Microsoft and not switched off on this connection. */
-export const usableMicrosoftCapabilities = (input: {
-  grantedScopes: readonly string[]
-  disabledCapabilities: readonly MicrosoftCapabilityId[]
-}): MicrosoftCapabilityId[] => {
-  const blocked = new Set(input.disabledCapabilities)
-  return MICROSOFT_CAPABILITIES.filter((capability) =>
-    !blocked.has(capability.id) && microsoftCapabilityIsGranted(capability.id, input.grantedScopes))
+/**
+ * The capabilities a Microsoft connection can exercise: granted at Microsoft
+ * and not switched off on this connection. Microsoft cannot hand back one
+ * permission of a grant, so a local block is enforced here and at the
+ * credential chokepoint, never at Microsoft.
+ */
+export const usableMicrosoftCapabilities = (
+  grantedScopes: readonly string[],
+  disabledCapabilities: readonly string[] = [],
+): MicrosoftCapabilityId[] => {
+  const blocked = new Set(disabledCapabilities)
+  return MICROSOFT_CAPABILITIES
+    .filter((capability) => !blocked.has(capability.id)
+      && microsoftCapabilityIsGranted(capability.id, grantedScopes))
     .map((capability) => capability.id)
 }
 
+/** Parse a caller-supplied capability list, rejecting anything unknown. */
 export const MicrosoftCapabilityListSchema = z
   .array(MicrosoftCapabilityIdSchema)
   .min(1)

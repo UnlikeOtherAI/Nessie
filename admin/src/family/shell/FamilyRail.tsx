@@ -13,7 +13,7 @@ export const FamilyRail = () => {
   return (
     <nav aria-label={t('navigation.main')} className="family-rail">
       <span className="family-rail-mark">
-        <img alt={t('navigation.logo')} height={52} src={familyAsset('logo/mark.png')} width={52} />
+        <img alt={t('navigation.logo')} height={52} src={familyAsset('logo/mark.webp')} width={52} />
       </span>
       {rail.map((item) => (
         <FamilyNavButton active={item.isActive(pathname)} item={item} key={item.id} onSelect={select} />

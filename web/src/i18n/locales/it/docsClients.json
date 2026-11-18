@@ -124,6 +124,23 @@
       "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, inviare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi seguito</strong>. Filtra per <strong>Assegnato a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come fatta</strong>, scegliere una nuova data o impostare un promemoria."
     ]
   },
+  "tickets": {
+    "title": "Trasforma una conversazione in un ticket",
+    "text": [
+      "Quando un cliente segnala un bug o chiede qualcosa che i tuoi sviluppatori devono realizzare, crea un ticket direttamente dalla conversazione. Nessie lo redige partendo da quanto ha scritto il cliente, nello stile e nella lingua dei ticket recenti della bacheca, e tu lo rivedi prima che venga creato."
+    ],
+    "steps": [
+      "Nella conversazione, premi <strong>Altre azioni</strong> e scegli <strong>Crea ticket</strong>. Per partire da un solo messaggio, apri il menu di quel messaggio e scegli <strong>Crea ticket da questo messaggio</strong>.",
+      "Il ticket si apre nel progetto e nella bacheca che hai usato per ultimi, con titolo, riepilogo, descrizione, tipo e priorità già compilati. Se appartiene a un’altra bacheca, scegli quella e premi <strong>Riscrivi la bozza</strong>.",
+      "Seleziona i file della conversazione da allegare al ticket, come gli screenshot. La riga sotto indica chi potrà leggere il ticket.",
+      "Modifica ciò che preferisci e premi <strong>Crea attività</strong>."
+    ],
+    "after": [
+      "Il ticket mostra <strong>Creato da una conversazione in Clienti</strong>, con <strong>Apri conversazione</strong> per chi può leggerla. La conversazione elenca i suoi ticket sotto la propria intestazione.",
+      "I file selezionati vengono copiati nel ticket. Chiunque possa aprire il progetto può leggere il ticket e quei file, anche senza accesso alla conversazione.",
+      "Se la bozza dell’IA non è disponibile o il tuo team non ha più crediti, scrivi il ticket tu stesso nello stesso dialogo. Crearlo non costa nulla."
+    ]
+  },
   "words": {
     "title": "Il significato dei termini",
     "terms": [

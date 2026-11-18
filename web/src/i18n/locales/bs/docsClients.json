@@ -124,6 +124,23 @@
       "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: nazvati u petak, poslati ponudu. Dodajte jednu iz zapisa osobe ili firme s <strong>Sljedeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodijeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Historija</strong> — i otvorite zadatak da <strong>Označite završeno</strong>, izaberete novi datum ili postavite podsjetnik."
     ]
   },
+  "tickets": {
+    "title": "Pretvorite razgovor u tiket",
+    "text": [
+      "Kada kupac prijavi grešku ili zatraži nešto što vaši programeri trebaju izraditi, napravite tiket direktno iz razgovora. Nessie ga nacrta iz onoga što je kupac napisao, u stilu i jeziku nedavnih tiketa na tabli, a vi ga pregledate prije nego što se bilo šta kreira."
+    ],
+    "steps": [
+      "U razgovoru pritisnite <strong>Više radnji</strong> i izaberite <strong>Kreiraj tiket</strong>. Da počnete od jedne poruke, otvorite meni te poruke i izaberite <strong>Kreiraj tiket iz ove poruke</strong>.",
+      "Tiket se otvara u projektu i na tabli koje ste zadnje koristili, s popunjenim naslovom, sažetkom, opisom, vrstom i prioritetom. Ako pripada drugoj tabli, izaberite tu tablu i pritisnite <strong>Napiši nacrt ponovo</strong>.",
+      "Označite datoteke iz razgovora koje treba priložiti tiketu, kao što su snimci ekrana. Red ispod njih kaže ko će moći čitati tiket.",
+      "Promijenite šta god želite i pritisnite <strong>Kreiraj zadatak</strong>."
+    ],
+    "after": [
+      "Tiket prikazuje <strong>Kreirano iz razgovora u Klijentima</strong>, a ljudima koji ga mogu čitati nudi i <strong>Otvori razgovor</strong>. Razgovor navodi svoje tikete ispod svog zaglavlja.",
+      "Označene datoteke kopiraju se u tiket. Svi koji mogu otvoriti projekt mogu čitati tiket i te datoteke, čak i bez pristupa razgovoru.",
+      "Ako je AI nacrt nedostupan ili vaš tim nema više kredita, napišite tiket sami u istom dijalogu. Kreiranje ne košta ništa."
+    ]
+  },
   "words": {
     "title": "Šta znače riječi",
     "terms": [

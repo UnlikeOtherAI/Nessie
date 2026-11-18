@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Nessie Family: chat, calendar, helpers and supervision",
+  "changes": [
+    "A family has a Chat section: the family chat, group chats and one-to-one chats with people and helpers, started from New chat.",
+    "A family has a Calendar: everyone's week on one page. Each person chooses what their team sees of their connected calendar: everything, only busy or nothing. Work teams set the same choice under Settings, Connected accounts.",
+    "Microsoft calendars connect beside Google ones, and agents' calendar tools work on them.",
+    "A family has a Helpers section with eight helpers to add, each showing its job and who it is for. Family helpers and work agents stay in their own stores.",
+    "A team's admins can mark a member as supervised and then read, without taking part, that member's conversations with agents. Everyone in such a conversation sees a notice. The setting is in Admin, People.",
+    "A new family starts with its family chat, a Shopping list, a To do list, a parents' project and a notes space.",
+    "The Nessie Family mobile app signs in with its own return address, opens the family address directly and shows the family sign-in screen.",
+    "The family website shows the helpers' portraits."
+  ]
+}

@@ -51,7 +51,7 @@ const level = (value: number | string, provider: string, model: string) =>
   ({ label: null, level: value, model, provider })
 const ladder = (...tiers: unknown[]) => ({ enabled: true, tiers })
 
-dbTest('the migration converts agents, private choices, translation, the default ladder and hosting regions', async () => {
+dbTest('the migrations convert agents, private choices, translation, the default ladder, hosting regions and places', async () => {
   const client = new Client({ connectionString: process.env.DATABASE_URL })
   await client.connect()
   const schema = `tier_migration_${randomUUID().replace(/-/gu, '')}`
@@ -229,6 +229,29 @@ dbTest('the migration converts agents, private choices, translation, the default
     assert.deepEqual(residency(orgC, null), [{ locked: false, value: 'eu' }])
     assert.deepEqual(residency(orgD, null), [{ locked: false, value: 'global' }])
     assert.equal(settingRows.length, 7, 'the personal and the older duplicate row are gone')
+
+    // h. Places, levels and Thinking: "Europe and United States" becomes European Union only, the
+    // organisation's switch (the row's lock) kept as it was; the plan's eu_us ladder is dropped.
+    await client.query(`UPDATE "installation_settings"
+      SET "value" = jsonb_set("value", '{ladders,eu_us}', '[]'::jsonb) WHERE "key" = 'inference.modelTierPlan'`)
+    await client.query(await readFile(new URL(
+      '../prisma/migrations/20261117170000_places_levels_thinking/migration.sql', import.meta.url,
+    ), 'utf8'))
+    const { rows: placeRows } = await client.query<{ locked: boolean; organization_id: string;
+      team_id: string | null; value: unknown }>('SELECT "organization_id", "team_id", "value", "locked" FROM "scoped_settings"')
+    const place = (organizationId: string, teamId: string | null) =>
+      placeRows.filter((row) => row.organization_id === organizationId && row.team_id === teamId)
+        .map((row) => ({ locked: row.locked, value: row.value }))
+    assert.deepEqual(place(orgA, null), [{ locked: true, value: 'eu' }])
+    assert.deepEqual(place(orgA, teamA1), [{ locked: false, value: 'eu' }])
+    assert.deepEqual(place(orgA, teamA2), [{ locked: false, value: 'eu' }])
+    assert.deepEqual(place(orgB, null), [{ locked: false, value: 'global' }])
+    assert.ok(placeRows.every((row) => row.value !== 'eu_us'))
+    const { rows: [planAfter] } = await client.query<{ value: { ladders: Record<string, unknown> } }>(
+      `SELECT "value" FROM "installation_settings" WHERE "key" = 'inference.modelTierPlan'`)
+    assert.deepEqual(Object.keys(planAfter!.value.ladders), ['global'])
+    const { rows: thinking } = await client.query<{ thinking: string | null }>('SELECT "thinking" FROM "agents"')
+    assert.ok(thinking.length > 0 && thinking.every((row) => row.thinking === null), 'every agent starts on Standard')
   } finally {
     await client.query('ROLLBACK')
     await client.end()

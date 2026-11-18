@@ -10,7 +10,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { agentListingVisibleWhere, agentStoreViewerOf } from '../visibility.js'
+import { agentListingVisibleWhere, readAgentStoreReader, type AgentStoreReader } from '../visibility.js'
 import { LISTING_RECORD_SELECT, presentListingSummary, type ListingRecordRow } from './presenter.js'
 import { listingsInstalledInTeam } from './reader.js'
 import { searchAgentListings } from './search.js'
@@ -109,7 +109,7 @@ const loadSearchPage = async (
   prisma: PrismaClient,
   where: Prisma.AgentListingWhereInput,
   input: {
-    actor: AuthorizedActionContext
+    viewer: AgentStoreReader
     audience: AgentStoreAudience | null
     category?: AgentStoreCategory
     text: string
@@ -120,7 +120,7 @@ const loadSearchPage = async (
     ...(input.category ? { category: input.category } : {}),
     limit: AGENT_STORE_SEARCH_LIMIT,
     query: input.text,
-    viewer: agentStoreViewerOf(input.actor),
+    viewer: input.viewer,
   })
   const categories = toCategoryCounts(found.countsByCategory)
   if (found.ids.length === 0) return { categories, rows: [] }
@@ -138,7 +138,7 @@ export const listAgentListings = async (
   actor: AuthorizedActionContext,
   query: AgentStoreListQuery,
 ): Promise<AgentStoreListResponse> => {
-  const viewer = agentStoreViewerOf(actor)
+  const viewer = await readAgentStoreReader(prisma, actor)
   const visible = agentListingVisibleWhere(viewer)
   const audience = query.audience === 'all' ? null : query.audience
   // The audience strip narrows on the server; the category narrows the slice
@@ -149,7 +149,7 @@ export const listAgentListings = async (
     countAudiences(prisma, visible),
     text.length > 0
       ? loadSearchPage(prisma, narrowed, {
-        actor, audience, ...(query.category ? { category: query.category } : {}), text,
+        audience, ...(query.category ? { category: query.category } : {}), text, viewer,
       })
       : query.category
         ? loadCategoryPage(prisma, narrowed, query.category, query)

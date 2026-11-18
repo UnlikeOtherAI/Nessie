@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Signing in",
-    "intro": "Nessie authenticates people through UnlikeOtherAI, which also manages the organisation and team structure. The admin login page shows a single “Login / Register” button.",
+    "intro": "Nessie authenticates people through UnlikeOtherAI, which also manages the organisation and team structure. The admin login page shows a single “Login / Register” button. If Nessie opens on your phone and asks you to sign in, use your existing account.",
     "flow": "The integration is a config-JWT flow rather than standard OIDC: the API serves a signed RS256 config document at <code>GET /api/auth/sso/config</code> and the matching JWKS at <code>GET /.well-known/jwks.json</code>, both on the API host. Standing it up is a one-time sequence — generate an RSA-2048 keypair and set <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> and <code>UOA_CONTACT_EMAIL</code>; click the button once, which raises an integration request; have it approved, which sends a one-time link to the contact address carrying the client secret; set <code>UOA_CLIENT_SECRET</code> and restart the API. The <code>kid</code> must be unique per domain.",
     "switchHeading": "Switching teams",
     "switchSteps": "Select the team icon in Nessie, then choose a team from the list.",

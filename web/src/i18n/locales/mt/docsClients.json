@@ -124,6 +124,23 @@
       "<strong>Kompiti</strong> jelenka l-azzjonijiet li t-tim wiegħed lil klijent: ċempel nhar il-Ġimgħa, ibgħat il-quotation. Żid waħda minn rekord ta’ persuna jew negozju b’<strong>Passi li jmiss</strong> jew <strong>Żid segwitu</strong>. Ifiltra skont <strong>Assenjat lil</strong> u <strong>Uri</strong> — <strong>Miftuħ</strong>, <strong>Skadut</strong> jew <strong>Storja</strong> — u iftaħ task biex <strong>Immarka bħala lest</strong>, tagħżel data ġdida jew tissettja tfakkira."
     ]
   },
+  "tickets": {
+    "title": "Ibdel konverżazzjoni f’tiket",
+    "text": [
+      "Meta klijent jirrapporta bug jew jitlob xi ħaġa li l-iżviluppaturi tiegħek jeħtieġu jibnu, oħloq tiket direttament mill-konverżazzjoni. Nessie tfassal it-tiket minn dak li kiteb il-klijent, fl-istil u fil-lingwa tat-tikketi reċenti tal-bord, u int tirrevedih qabel ma jinħoloq xejn."
+    ],
+    "steps": [
+      "Fil-konverżazzjoni, agħfas <strong>Aktar</strong> u agħżel <strong>Oħloq tiket</strong>. Biex tibda minn messaġġ wieħed, iftaħ il-menu ta’ dak il-messaġġ u agħżel <strong>Oħloq tiket minn dan il-messaġġ</strong>.",
+      "It-tiket jinfetaħ fuq il-proġett u l-bord li użajt l-aħħar, bit-titlu, is-sommarju, id-deskrizzjoni, it-tip u l-prijorità mimlija. Jekk għandu jmur fuq bord ieħor, agħżel dak il-bord u agħfas <strong>Abbozza mill-ġdid</strong>.",
+      "Immarka l-fajls mill-konverżazzjoni li għandhom imorru mat-tiket, bħal screenshots. Il-linja ta’ taħthom tgħid min se jkun jista’ jaqra t-tiket.",
+      "Ibdel dak li tixtieq u agħfas <strong>Oħloq kompitu</strong>."
+    ],
+    "after": [
+      "It-tiket juri <strong>Maħluq minn konverżazzjoni ta’ Clients</strong>, b’<strong>Iftaħ il-konverżazzjoni</strong> għall-persuni li jistgħu jaqrawha. Il-konverżazzjoni tlista t-tikketi tagħha taħt l-intestatura tagħha.",
+      "Il-fajls immarkati jiġu kkupjati fit-tiket. Kulħadd li jista’ jiftaħ il-proġett jista’ jaqra t-tiket u dawk il-fajls, anke mingħajr aċċess għall-konverżazzjoni.",
+      "Jekk l-abbozz tal-AI ma jkunx disponibbli jew it-tim tiegħek ma jkollux kreditu rimanenti, ikteb it-tiket int innifsek fl-istess dialogu. Il-ħolqien ma jiswa xejn."
+    ]
+  },
   "words": {
     "title": "X’ifissru l-kliem",
     "terms": [

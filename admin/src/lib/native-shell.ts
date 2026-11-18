@@ -9,6 +9,10 @@
  * that turn these facts into a layout live in `navigation/mobile-shell.ts`.
  */
 
+import {
+  INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, TeamInterfaceSchema, type InterfaceApp,
+} from '@nessie/schemas/team-interface'
+
 import { readDesktopPlatform } from './desktop'
 
 export type NativeShellInfo = {
@@ -25,6 +29,10 @@ export type NativeShellInfo = {
   /** Bounded byte export to the operating system save/share sheet. */
   fileExport?: boolean
   linkShare?: boolean
+  /** This installed app's own sign-in return; absent on shells older than Nessie Family's sign-in. */
+  authCallbackUrl?: string
+  /** Which installed app this is (`nessie` or `family`, its build variant); absent on older shells. */
+  app?: string
 }
 
 type NativeShellWindow = Window & {
@@ -77,4 +85,16 @@ export const readNativePendingPushPath = (): string | null => {
 export const readNativeShellInfo = (): NativeShellInfo | null => {
   if (typeof window === 'undefined') return null
   return (window as NativeShellWindow).__nessieNativeShell ?? null
+}
+
+/**
+ * The interface app an installed app is: Nessie Family is the family
+ * address's app, served from its folder, wherever its WebView's document came
+ * from (the address itself, the cached release or the dev server). Nessie,
+ * and shells that name no app, are null.
+ */
+export const nativeInterfaceApp = (info: NativeShellInfo | null = readNativeShellInfo()): InterfaceApp | null => {
+  const parsed = TeamInterfaceSchema.safeParse(info?.app)
+  return parsed.success && INTERFACE_NATIVE_APP_SCHEMES[parsed.data]
+    ? { interface: parsed.data, basePath: INTERFACE_APP_BASE_PATH } : null
 }

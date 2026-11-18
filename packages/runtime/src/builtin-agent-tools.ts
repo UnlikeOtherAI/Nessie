@@ -32,7 +32,12 @@ import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
  * shared `canEditAgent` predicate the PUT route uses, so a conversation and a
  * form cannot disagree about who may rewrite an agent.
  */
-import { AGENT_MODEL_TIERS, AGENT_TOOL_POLICY_BATCH_LIMIT, AGENT_TRIGGER_INPUT_TYPES } from '@nessie/schemas'
+import {
+  AGENT_MODEL_TIERS,
+  AGENT_THINKING,
+  AGENT_TOOL_POLICY_BATCH_LIMIT,
+  AGENT_TRIGGER_INPUT_TYPES,
+} from '@nessie/schemas'
 
 /** The organisation's models are chosen by level; a person's own model by its exact pair. */
 const modelTierParameter = {
@@ -40,6 +45,14 @@ const modelTierParameter = {
   enum: [...AGENT_MODEL_TIERS],
   description: 'Level of the organisation\'s models, from the levels in your catalogue. '
     + 'Never sent with provider or model.',
+}
+
+/** Thinking on a level, relative to its standard; only an option the catalogue lists for that level. */
+const thinkingParameter = {
+  type: 'string',
+  enum: [...AGENT_THINKING],
+  description: 'How long the agent thinks on its level: quick, standard (the level\'s own setting) or deep, '
+    + 'as your catalogue lists for the level. Only with a level of the organisation\'s models.',
 }
 
 import { AGENT_TRIGGER_CONFIG_PROSE, LIFECYCLE_TOOL_DEFINITIONS } from './builtin-agent-lifecycle-tools.js'
@@ -111,6 +124,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'The standing instructions that define how this agent works.',
         },
         modelTier: modelTierParameter,
+        thinking: thinkingParameter,
         model: {
           type: 'string',
           description: 'One of the person\'s own linked plans\' models, as your catalogue lists it. '
@@ -216,6 +230,7 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'Replacement standing instructions, in full.',
         },
         modelTier: modelTierParameter,
+        thinking: thinkingParameter,
         model: {
           type: 'string',
           description: 'One of the owner\'s own linked plans\' models, as your catalogue lists it. '

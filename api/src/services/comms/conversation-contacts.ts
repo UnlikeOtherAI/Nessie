@@ -9,7 +9,9 @@ export type ContactStreams = {
 }
 
 /** The conversation's contact: its team, its name and its linked record's stage key. */
-export type ConversationContact = { id: string; teamId: string; label: string; stage: string | null }
+export type ConversationContact = {
+  id: string; teamId: string; label: string; stage: string | null; company: string | null
+}
 
 /**
  * Each conversation's contact, through the identity of its first stream by
@@ -37,6 +39,7 @@ export const loadConversationContacts = async (
     const known = facts.get(contactId)
     return [row.id, {
       id: contactId, teamId: teamOf.get(contactId) ?? '', label: known?.label ?? '', stage: known?.stage ?? null,
+      company: known?.company ?? null,
     }]
   }))
 }

@@ -255,7 +255,10 @@ export type CommsConnectionListResponse = z.infer<
  * body keeps the pre-catalog behaviour: the provider's default capability set.
  */
 export const CommsConnectionStartRequestSchema = z.object({
-  /** Capability ids to request, validated against the provider's own catalog by the route. */
+  /**
+   * Capability ids to request, from the provider's catalog: Google's or
+   * Microsoft's. The route parses them against the one for its provider.
+   */
   capabilities: z.union([GoogleCapabilityListSchema, MicrosoftCapabilityListSchema]).optional(),
   /**
    * The address the person entered before provider discovery. It is advisory

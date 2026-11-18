@@ -124,6 +124,23 @@
       "<strong>Ülesanded</strong> loetleb toimingud, mille sinu meeskond on kliendile lubanud: helista reede tagasi, saada pakkumine. Lisa üks inimese või ettevõtte kirjelt nupuga <strong>Järgmised sammud</strong> või <strong>Lisa järelkontakt</strong>. Filtreeri <strong>Määratud</strong> järgi ja <strong>Näita</strong> — <strong>Avatud</strong>, <strong>Tähtaja ületanud</strong> või <strong>Ajalugu</strong> — ning ava ülesanne, et <strong>Märgi tehtuks</strong>, vali uus kuupäev või seadista meeldetuletus."
     ]
   },
+  "tickets": {
+    "title": "Vestluse muutmine ticketiks",
+    "text": [
+      "Kui klient teatab veast või palub midagi, mida arendajad peavad ehitama, loo ticket otse vestlusest. Nessie koostab selle kliendi sõnumi põhjal, tahvli hiljutiste ticketite stiilis ja keeles, ning sina vaatad selle enne üle, kui midagi luuakse."
+    ],
+    "steps": [
+      "Vestluses vajuta <strong>Veel</strong> ja vali <strong>Loo ticket</strong>. Ühest sõnumist alustamiseks ava selle sõnumi menüü ja vali <strong>Loo ticket sellest sõnumist</strong>.",
+      "Ticket avaneb viimati kasutatud projektis ja tahvlil, pealkiri, kokkuvõte, kirjeldus, tüüp ja prioriteet on juba täidetud. Kui see kuulub mõnda teise tahvlisse, vali see tahvel ja vajuta <strong>Koosta uuesti</strong>.",
+      "Märgi vestlusest failid, mis peaksid ticketiga kaasas olema, näiteks ekraanitõmmised. Nende all olev rida ütleb, kes ticketit lugeda saavad.",
+      "Muuda, mida soovid, ja vajuta <strong>Loo ülesanne</strong>."
+    ],
+    "after": [
+      "Ticketil on märge <strong>Loodud Clients-vestlusest</strong> ja neile, kes seda lugeda saavad, nupp <strong>Ava vestlus</strong>. Vestlus loetleb oma ticketid päise all.",
+      "Märgitud failid kopeeritakse ticketisse. Kõik, kes projekti avada saavad, saavad ticketit ja neid faile lugeda, isegi ilma juurdepääsuta vestlusele.",
+      "Kui AI-mustand pole saadaval või meeskonnal pole krediite, kirjuta ticket ise samas dialoogis. Loomine ei maksa midagi."
+    ]
+  },
   "words": {
     "title": "Mida sõnad tähendavad",
     "terms": [

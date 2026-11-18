@@ -62,6 +62,14 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
+    'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
+  'facades/team-calendar/hooks.ts':
+    'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
+    + 'CalendarVisibilityChoice, which shows it under the control.',
+  'family/chat/useFamilyChatActions.ts':
+    'Every action returns its promise to the screen that asked: FamilyNewChatPage and FamilyChatManage read the '
+    + 'rejection in the second argument of `.then` and show "could not" beside the action.',
   'pages/admin/CloudBrowserSettingsPage.tsx':
     'Disconnect keeps its confirmation open on failure and renders disconnect.isError through FormError beside the connection.',
   'layouts/admin-shell/ProjectsSidebarNav.tsx':

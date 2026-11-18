@@ -29,3 +29,15 @@ for names from generated Expo configs. Run the local headless
 check both names on the recovery screen. Check the update prompt and recovery
 screen in each native variant on devices when available; a pure test pass does
 not establish native visual verification.
+
+## Native family tabs
+
+With `DATABASE_URL` exported, run `pnpm exec turbo run test:appearance-navigation
+--filter=@nessie/mobile` for the closed work/family lists, icons, translated
+titles, member omissions, refused payloads, home fallback and phone overflow.
+The cases live in `mobile/src/lib/navigation-tabs.test.ts`, beside the existing
+bridge, native shell and compact-tab tests selected by that gate. Run mobile
+lint and typecheck too. On iOS and Android, open a family team as a parent and
+as a member, select direct tabs and More destinations, and switch back to a
+work team. These checks require the native runtime; parser tests alone do not
+establish native visual verification.

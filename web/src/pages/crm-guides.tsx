@@ -43,6 +43,7 @@ const clientsSections: GuideSectionSpec<Keys<'docsClients'>>[] = [
   { id: 'translation', key: 'translate' },
   { id: 'saved-replies', key: 'savedReplies' },
   { id: 'tasks', key: 'tasks' },
+  { id: 'create-a-ticket', key: 'tickets' },
   { id: 'what-the-words-mean', key: 'words' },
   { id: 'good-to-know', key: 'good' },
 ]

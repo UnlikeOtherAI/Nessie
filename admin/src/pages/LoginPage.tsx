@@ -35,7 +35,10 @@ import {
   readFamilySignUpAnswers,
 } from '../lib/family-sign-up'
 import { FamilyEntryStep } from './login/FamilyEntrySteps'
-import { LoginLogo } from './login/LoginLogo'
+import { FamilyLoginLogo, LoginLogo } from './login/LoginLogo'
+import { FamilySignInHeadline } from './login/FamilySignInHeadline'
+import { useSignInBrand } from './login/sign-in-brand'
+import { interfaceLanguages } from '../i18n/interface-languages'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
 const LOCAL_DEMO_PASSWORD = 'Password123!'
@@ -117,6 +120,10 @@ export const LoginPage = () => {
   // on the first screen as an unfinished app (guideline 2.2).
   const insideAppShell = isDesktopApp() || isReactNativeWebView()
   const showDownloads = !insideAppShell
+  // The family address is Nessie Family's doorway (login/sign-in-brand.ts):
+  // its logo, welcome lines and two languages, and no work team's address.
+  const family = useSignInBrand() === 'family'
+  const { t: tFamily } = useTranslation('family-sign-in', { useSuspense: false })
   // Already signed in somewhere on this browser: the teams to go back to, or
   // the accounts to continue as. An organisation's link, an invitation and a
   // team choice each name their own destination, so they list nothing else.
@@ -124,7 +131,7 @@ export const LoginPage = () => {
     accountsEnabled: sessionState === 'unauthenticated' && !enterpriseEntry,
     // The ended sign-in's slot is kept beside the cleared bearer.
     hiddenSlot: refused ? loadStoredAccountSlot() : undefined,
-    teamsEnabled: !insideAppShell && !enterpriseEntry && !refused && !invitation && !choosingTeam,
+    teamsEnabled: !family && !insideAppShell && !enterpriseEntry && !refused && !invitation && !choosingTeam,
   })
 
   // The API only advertises a `local-bootstrap` provider when running in local
@@ -291,16 +298,17 @@ export const LoginPage = () => {
         aside={aside}
         footerLabel={t('footer.label')}
         // The mobile shell opens no outside page, so it has no link to offer.
-        footerLinks={isReactNativeWebView() ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
-        languageControl={<LoginLanguageControl />}
-        logo={<LoginLogo />}
-        productName="Nessie"
+        // The links are the work app's download and documentation.
+        footerLinks={isReactNativeWebView() || family ? undefined : <LoginFooterLinks showDownloads={showDownloads} />}
+        languageControl={<LoginLanguageControl languages={family ? interfaceLanguages('family') : undefined} />}
+        logo={family ? <FamilyLoginLogo name={tFamily('brand', { defaultValue: 'Nessie Family' })} /> : <LoginLogo />}
+        productName={family ? '' : 'Nessie'}
         // The session import below floats in the bottom-right corner, over the
         // footer's band: the footer ends before it, in a browser and in a shell.
         reserveCornerControl={!enterpriseEntry}
         reserveWindowControls={isDesktopApp()}
         signInLabel={t('surface.signInRegion')}
-        title={addingAccount ? t('accounts.addTitle') : <SignInHeadline />}
+        title={addingAccount ? t('accounts.addTitle') : family ? <FamilySignInHeadline /> : <SignInHeadline />}
         lede={addingAccount && me ? t('accounts.addLede', { email: me.user.email }) : undefined}
       >
         {signedOutReason ? (

@@ -175,35 +175,83 @@
     "title": "Zvolte jeho model",
     "steps": [
       "Otevřete kartu <strong>O agentovi</strong> agenta a přejděte na <strong>Model</strong>.",
-      "Pod <strong>Jak schopný má být?</strong> zvolte úroveň od <strong>Nízká</strong> po <strong>Ultra</strong>. Každá ukazuje model, na kterém běží, a zhruba kolik odpovědí nebo delších úkolů se za daný počet kreditů koupí; vyšší úroveň víc přemýšlí a za stejnou práci stojí víc.",
+      "Pod <strong>Jak schopný má být?</strong> zvolte úroveň od <strong>Nízká</strong> po <strong>Ultra</strong>. Každá ukazuje model, na kterém běží, a zhruba kolik odpovědí nebo delších úkolů se za určitý počet kreditů koupí; vyšší úroveň stojí za stejnou práci víc. Úroveň, kterou nesmíte zvolit, je šedá a říká proč; viz <levelAccess>Kdo může zvolit úroveň</levelAccess>.",
+      "Pod <strong>Přemýšlení</strong> ponechte <strong>Standardní</strong>, nebo zvolte <strong>Rychlé</strong> pro rychlejší odpovědi, případně <strong>Hluboké</strong> pro pečlivější; viz <thinking>Přemýšlení</thinking>.",
       "Otevřete <strong>Další možnosti</strong>, chcete-li místo toho spustit agenta na jednom z vlastních modelů, nastavit jeho <strong>Úsilí</strong> (jak tvrdě model přemýšlí) u vlastního modelu a <strong>Pracovní kontext</strong>, který může nechat agenta rozhodnout, co si má pamatovat u dlouhých úkolů."
     ],
     "notes": [
-      "Vybíráte úroveň, nikdy model podle názvu. Lidé, kteří Nessie provozují, volí model za každou úrovní a to, jak tvrdě přemýšlí. Když to změní, váš agent použije nový model od svého dalšího běhu.",
+      "Vybíráte úroveň, nikdy model podle názvu. Lidé, kteří provozují Nessie, volí model za každou úrovní a to, kolik přemýšlí. Když to změní, váš agent použije nový model od svého dalšího běhu.",
       "Claude může přemýšlet i při nejnižším nastavení úsilí.",
-      "Modely za úrovněmi také závisí na tom, kde vaše organizace dovolí svým modelům běžet; viz <residency>Kde běží modely vaší organizace</residency>.",
+      "Model za úrovní může záviset i na tom, kde běží modely vašeho týmu; viz <residency>Kde modely běží</residency>. Když tým běží v jednom regionu, řádek pod úrovní to uvede, například „Zpracováno v Evropské unii.“",
       "Chcete-li běh agenta na tarifu AI, který již platíte, propojte jej v <strong>Připojených účtech</strong>. Agent může běžet i na modelu ve vašem počítači; viz <localModels>AI modely na vašich počítačích</localModels>.",
-      "Pokud pro místo, kde mohou běžet modely vašeho týmu, není nastaven žádný model, pole modelu to řekne. Zvolte jeden ze svých vlastních modelů, nebo požádejte vlastníka či správce, aby změnil, kde modely běží.",
+      "Pokud pro místo, kde běží modely vašeho týmu, není nastaven žádný model, pole modelu to řekne a uvede místo. Zvolte jeden ze svých vlastních modelů, nebo požádejte vlastníka či správce, aby zvolil jiné místo.",
       "Chcete-li jej spustit na modelu, který hostujete, s Ollamou nebo jiným serverem modelů na svém počítači nebo v místní síti, viz <localModels>AI modely na vašich počítačích</localModels>. Místní modely se nikdy nepřepnou na cloudového poskytovatele."
     ],
+    "thinking": {
+      "title": "Přemýšlení",
+      "intro": "Přemýšlení určuje, jak dlouho model agenta přemýšlí před každým krokem. Každá úroveň je nastavena na určité množství přemýšlení a Přemýšlení dělá agenta rychlejším nebo pečlivějším, než je tato úroveň. Zobrazuje se pod polem modelu, dokud je agent na úrovni.",
+      "words": [
+        "<strong>Rychlé</strong> — přemýšlí před každým krokem méně. Odpovědi přicházejí dříve.",
+        "<strong>Standardní</strong> — tolik přemýšlení, na kolik je úroveň nastavena. Každý agent začíná zde.",
+        "<strong>Hluboké</strong> — přemýšlí před každým krokem déle. Odpovědi jsou pomalejší a běh obvykle spotřebuje o 10–30 % více kreditů. Pokud Hluboké běží na nejvyšším nastavení modelu, pole doplní, že dlouhý úkol může trvat 30 minut nebo déle."
+      ],
+      "notes": [
+        "Volba, kterou úroveň nenabízí, je šedá a řádek pod ní to řekne.",
+        "Lidé, kteří provozují Nessie, rozhodují, co Standardní a Hluboké znamenají na každé úrovni. Vaše volba si zachová svůj význam, když přesunete agenta na jinou úroveň.",
+        "Pokud úroveň přestane nabízet volbu agenta, použije agent Standardní a pole jeho modelu to uvede.",
+        "Rychlé nebo Hluboké se zobrazí vedle úrovně na kartě <strong>O agentovi</strong> agenta a v panelu agenta v kanálu, například <strong>Vysoká · Hluboké přemýšlení</strong>. Standardní nic nepřidává.",
+        "U vlastního modelu není ovládání Přemýšlení: <strong>Další možnosti</strong> ponechají <strong>Úsilí</strong> na škále poskytovatele."
+      ]
+    },
     "residency": {
-      "title": "Kde běží modely vaší organizace",
+      "title": "Kde modely běží",
       "intro": "Vlastníci a správci volí, kde mohou modely organizace běžet. Každý agent na dané úrovni pak používá jen modely hostované tam.",
       "steps": [
         "Otevřete <strong>Admin</strong> → <strong>Modely AI</strong>.",
-        "Pod <strong>Kde modely běží</strong> zvolte <strong>Jen Evropa</strong>, <strong>Evropa a Spojené státy</strong> nebo <strong>Kdekoli</strong>. Každá volba vypisuje modely, které s ní lidé dostanou.",
-        "Stiskněte <strong>Změnit</strong> pro potvrzení. Agenti použijí nové modely od svého dalšího běhu.",
-        "Chcete-li pro jeden tým zvolit užší místo, přepněte z <strong>Organizace</strong> na tým nahoře na stránce. Zapněte <strong>Zamknout, kde modely běží, pro všechny týmy</strong>, aby týmy nemohly volit vlastní."
+        "Pod <strong>Kde modely běží</strong> zvolte <strong>Pouze Evropská unie</strong>, <strong>Pouze Spojené státy</strong> nebo <strong>Kdekoli</strong>. Každá karta ukazuje svou cenu a modely, na kterých běží její úrovně.",
+        "Přečtěte si dialog. Vypisuje, co se změní: kde se žádosti zpracují, cena a každá úroveň, která na tomto místě běží na jiném modelu. Potvrďte tlačítkem s názvem místa, například <strong>Použít pouze Evropskou unii</strong>.",
+        "Chcete-li, aby každý tým běžel na tomto místě s nastaveními úrovní organizace, zapněte <strong>Vyžadovat tato nastavení pro každý tým</strong>. Pokud je vypnuto, místo je jen výchozí a každý tým si může zvolit vlastní.",
+        "Chcete-li zvolit místo pro jeden tým, zatímco je přepínač vypnutý, přepněte na daný tým. Pod <strong>Kde modely běží pro</strong> a názvem týmu zvolte <strong>Podle organizace</strong> nebo jedno ze tří míst a potvrďte. Vlastníci a správci týmu to mohou udělat také."
       ],
       "words": [
-        "<strong>Jen Evropa</strong> — modely hostované v Evropské unii.",
-        "<strong>Evropa a Spojené státy</strong> — přidává modely hostované ve Spojených státech.",
-        "<strong>Kdekoli</strong> — přidává všechny ostatní poskytovatele, včetně těch hostovaných v Číně. Často nejnižší cena. Organizace, která nic nezvolila, používá tuto možnost.",
-        "<strong>Pro toto na této Nessie není nastaven žádný model</strong> — tuto volbu nelze vybrat. Zeptejte se toho, kdo vaši Nessie provozuje."
+        "<strong>Kdekoli</strong> — každý poskytovatel zpracuje žádost v kterémkoli ze svých regionů, který zvolí. <strong>Standardní cena</strong>. Organizace, která nic nezvolila, používá tuto možnost.",
+        "<strong>Pouze Spojené státy</strong> — každá žádost se zpracuje ve Spojených státech. <strong>O 10 % více</strong>.",
+        "<strong>Pouze Evropská unie</strong> — každá žádost se zpracuje v Evropské unii. <strong>O 10 % více</strong>.",
+        "<strong>Podle organizace</strong> — tým používá místo organizace a mění se, když ji organizace změní.",
+        "<strong>Není k dispozici</strong> — pro toto místo na tomto Nessie nejsou nastaveny žádné modely, takže je nelze vybrat. Zeptejte se lidí, kteří provozují váš Nessie."
       ],
       "notes": [
-        "Tým může zvolit užší místo, než je jeho organizace, nikdy širší.",
+        "Tým, který běží v jednom regionu, stojí o 10 % více než Kdekoli. Poskytovatelé modelů to účtují za zpracování v jednom regionu. Peníze jdou jim, ne Nessie.",
+        "Dokud je přepínač vypnutý, může tým zvolit libovolné místo, včetně Kdekoli, i když organizace zvolila region. Tým, který nic nezvolil, následuje organizaci.",
+        "Zapnutí přepínače přesune každý tým na místo organizace; dialog uvede, kolik týmů se přesune. Vypnutí vrátí každému týmu místo, které si zvolil dříve.",
+        "Každý agent se změní při svém dalším běhu. Běhy, které právě probíhají, doběhnou tam, kde začaly. Agenti na vlastním modelu osoby nejsou ovlivněni.",
+        "Úroveň může na jednom místě běžet na jiném modelu než na jiném, protože model je nabízen jen tam, kde ho jeho poskytovatel může zpracovat. <strong>Úrovně, ze kterých lidé volí</strong> na téže stránce ukazuje, na čem každá úroveň pro tým běží.",
+        "Kdekoli nezahrnuje Čínu: Nessie nenabízí modely čínských poskytovatelů.",
+        "Ostatní vidí v <strong>Admin</strong> → <strong>Modely AI</strong>, kde běží modely jejich týmu, kdo to rozhodl, jaká je cena a koho se zeptat. Stránka týmu to ukazuje také, pod <strong>Přepsáním</strong>.",
         "Volba se vztahuje na modely, které vaše organizace platí. Model na počítači člověka zůstává jemu dostupný; <strong>AI na počítačích lidí</strong> na téže stránce toto nastavení povoluje nebo zastavuje."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kdo může zvolit úroveň",
+      "intro": "Vlastníci a správci rozhodují, úroveň po úrovni, kdo smí danou úroveň u agenta zvolit.",
+      "words": [
+        "<strong>Všichni</strong> — každý člen, který může změnit model agenta. Každá úroveň začíná zde.",
+        "<strong>Jen správci</strong> — jen správci: vlastníci a správci organizace a vlastníci a správci týmu agenta.",
+        "<strong>Nikdo</strong> — úroveň se v poli modelu nenabízí."
+      ],
+      "steps": [
+        "Otevřete <strong>Admin</strong> → <strong>Modely AI</strong> a přejděte na <strong>Úrovně, ze kterých lidé volí</strong>.",
+        "Na konci řádku úrovně zvolte <strong>Všichni</strong>, <strong>Jen správci</strong> nebo <strong>Nikdo</strong>. Sloupec <strong>Organizace</strong> platí pro všechny týmy; sloupec pod názvem týmu platí jen pro tento tým. Vlastníci a správci týmu mohou změnit sloupec svého týmu.",
+        "Pokud jsou agenti na úrovni, kterou nastavíte na <strong>Nikdo</strong>, dialog uvede, kolik jich je a na které úrovni poběží. Potvrďte tlačítkem <strong>Přestat nabízet</strong> a názvem úrovně."
+      ],
+      "notes": [
+        "Tým může úroveň zpřísnit oproti organizaci, nikdy ji uvolnit. Jeho seznam začíná na <strong>Stejné jako organizace</strong>.",
+        "Při zapnutém <strong>Vyžadovat tato nastavení pro každý tým</strong> používá každý tým nastavení organizace a každá úroveň má jednu volbu.",
+        "Agent, který je už na úrovni, jež se změní na <strong>Jen správci</strong>, si ji ponechá. Někdo, kdo není správce, ji může ponechat nebo přesunout agenta na jinou úroveň, ale nemůže na ni agenta přesunout.",
+        "Agent na úrovni, která se změní na <strong>Nikdo</strong>, běží od svého dalšího běhu na nejbližší nižší úrovni, která je ještě nabízena, nebo na nejnižší z vyšších úrovní. Úroveň si ponechá jako uloženou volbu a vrátí se k ní, pokud bude znovu nabízena.",
+        "Alespoň jedna úroveň musí zůstat dostupná.",
+        "Toto rozhoduje, kdo může u agenta zvolit úroveň. Nerozhoduje, kdo s agentem smí mluvit.",
+        "Ostatní na téže stránce vidí, které úrovně mohou zvolit jen správci a které se nenabízejí."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenti se učí při práci: jak chcete být oslovováni, kroky úkolu, který zvládli dobře, fakta o vaší práci. <strong>Pokročilé</strong> → <strong>Paměť</strong> ukazuje, co se agent naučil.",
     "items": [
       "<strong>Vaše</strong> obsahuje, jak si přejete být brán, a to, co se agent naučil s vámi. <strong>Sdíleno s týmem</strong> obsahuje to, co si agent uchovává pro všechny.",
+      "Co o sobě zmíníte mimochodem, například stravovací omezení, hodiny, kdy nejste k zastižení, nebo limit útraty, si agent zapamatuje zvlášť, odděleně od úkolu, na který jste se ptali. Pak na to myslí, když se ptáte na něco jiného, a jen tehdy, když se ptáte vy.",
       "Vyberte položku paměti a uvidíte, kde se naučila. <strong>Opravit</strong> uloží vaši opravu jako koncept, a dokud se nepoužije, zůstane v platnosti verze, která se používá. <strong>Zapomenout</strong> ji odstraní pro všechny, pro koho byla uchována.",
       "Přepínač <strong>Uchovávat paměti pro tohoto agenta</strong> zastaví jeho učení. Existující paměti zůstanou čitelné, takže je stále můžete zapomenout.",
       "Když agentovi řeknete, že se něco, co se naučil, změnilo, například nový postup nebo nová hodnota, ponechá novou verzi a přestane používat starou. Abyste viděli, jak něco dříve vypadalo, zeptejte se agenta; dokáže vypsat dřívější verze s daty změn."

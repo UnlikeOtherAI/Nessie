@@ -57,8 +57,8 @@ export const executePersonalSmsReply = async (deps: {
   // the client cannot reach another service, and nothing falls back.
   const modelConfig = loadConfig().model
   const tierModel = isOrganisationModelLane(agent) ? await resolveOrganisationModel(prisma, {
-    config: modelConfig, organizationId: endpoint.organizationId,
-    teamId: agent.teamId ?? endpoint.teamId, tier: agent.modelTier,
+    config: modelConfig, levelAccess: 'apply', organizationId: endpoint.organizationId,
+    teamId: agent.teamId ?? endpoint.teamId, thinking: agent.thinking, tier: agent.modelTier,
   }) : null
   if (tierModel && (tierModel.kind === 'unavailable'
     || tierModel.provider !== (modelConfig.serviceId ?? modelConfig.provider))) {

@@ -1,6 +1,19 @@
-const AUTH_CALLBACK_URL = 'nessie://auth/callback'
-const CANCEL_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=access_denied`
-const ERROR_CALLBACK_URL = `${AUTH_CALLBACK_URL}?error=native_auth_error`
+// The callbacks are passed in so this module stays pure: the running app's own
+// is `AUTH_CALLBACK_URL` (app-variant.ts).
+
+/** What every page older than per-app sign-in asks the provider to return to. */
+export const OLDER_PAGE_AUTH_CALLBACK_URL = 'nessie://auth/callback'
+
+/**
+ * The return a sign-in the page started waits for: the one the page asked the
+ * provider for, so the system browser hands back what the provider sends.
+ * A page that names none predates per-app sign-in and asked for Nessie's. A
+ * page may name only this app's own; anything else is refused (null).
+ */
+export const externalAuthSessionCallbackUrl = (requested: unknown, own: string): string | null => {
+  if (requested === undefined) return OLDER_PAGE_AUTH_CALLBACK_URL
+  return requested === own ? own : null
+}
 
 export type ExternalAuthTerminalResult =
   | { callbackUrl: string; kind: 'callback' }
@@ -20,17 +33,35 @@ const withLaunchState = (value: string, state?: string): string => {
 
 export const mapExternalAuthSessionResult = (
   result: { type: string; url?: string },
+  callbackUrl: string,
   state?: string,
 ): ExternalAuthTerminalResult => {
   if (result.type === 'success' && result.url) {
     return { callbackUrl: withLaunchState(result.url, state), kind: 'callback' }
   }
-  if (result.type === 'cancel' || result.type === 'dismiss') {
-    const suffix = state ? `&state=${encodeURIComponent(state)}` : ''
-    return { callbackUrl: `${CANCEL_CALLBACK_URL}${suffix}`, kind: 'cancelled' }
-  }
   const suffix = state ? `&state=${encodeURIComponent(state)}` : ''
-  return { callbackUrl: `${ERROR_CALLBACK_URL}${suffix}`, kind: 'error' }
+  if (result.type === 'cancel' || result.type === 'dismiss') {
+    return { callbackUrl: `${callbackUrl}?error=access_denied${suffix}`, kind: 'cancelled' }
+  }
+  return { callbackUrl: `${callbackUrl}?error=native_auth_error${suffix}`, kind: 'error' }
+}
+
+/**
+ * Whether an address the operating system opened this app with is this app's
+ * own sign-in return: exactly `<scheme>://auth/callback`, with a query and
+ * nothing else. Android delivers it this way when the system browser finishes
+ * after the app was restarted behind it.
+ */
+export const isNativeAuthCallbackUrl = (value: string, callbackUrl: string): boolean => {
+  if (value !== callbackUrl && !value.startsWith(`${callbackUrl}?`)) return false
+  try {
+    const url = new URL(value)
+    const expected = new URL(callbackUrl)
+    return url.protocol === expected.protocol && url.host === expected.host
+      && url.pathname === expected.pathname && url.hash === ''
+  } catch {
+    return false
+  }
 }
 
 export type NativeExternalAuthDelivery = { id: number; url: string }
@@ -89,5 +120,5 @@ export const flushNativeExternalAuthDelivery = (
   return true
 }
 
-export const externalAuthErrorResult = (state?: string): ExternalAuthTerminalResult =>
-  mapExternalAuthSessionResult({ type: 'error' }, state)
+export const externalAuthErrorResult = (callbackUrl: string, state?: string): ExternalAuthTerminalResult =>
+  mapExternalAuthSessionResult({ type: 'error' }, callbackUrl, state)

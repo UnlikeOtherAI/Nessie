@@ -101,7 +101,9 @@ class DictationKeyboard : InputMethodService() {
     }
 
     private fun openApp(microphone: Boolean = false) {
-        val scheme = if (packageName == "com.unlikeotherai.dictation") "nessie-dictation" else "nessie"
+        // Each app built with this keyboard owns its own scheme (plugins/with-dictation-keyboard.js).
+        val scheme = packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA)
+            .metaData?.getString("works.nessie.app-scheme") ?: return
         val query = if (microphone) "?request=microphone" else ""
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://dictation$query"))
             .setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

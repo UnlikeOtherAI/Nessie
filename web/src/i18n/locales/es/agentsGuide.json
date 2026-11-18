@@ -175,35 +175,83 @@
     "title": "Elige su modelo",
     "steps": [
       "Abre la pestaña <strong>Acerca de</strong> del agente y ve a <strong>Modelo</strong>.",
-      "En <strong>¿Qué capacidad debe tener?</strong>, elige un nivel, de <strong>Bajo</strong> a <strong>Ultra</strong>. Cada uno muestra el modelo en el que se ejecuta y aproximadamente cuántas respuestas o tareas más largas compra un número de créditos; un nivel superior piensa con más profundidad y cuesta más por el mismo trabajo.",
+      "En <strong>¿Qué capacidad debe tener?</strong>, elige un nivel, de <strong>Bajo</strong> a <strong>Ultra</strong>. Cada uno muestra el modelo en el que se ejecuta y aproximadamente cuántas respuestas o tareas más largas compra un número de créditos; un nivel más alto cuesta más por el mismo trabajo. Un nivel que no puedes elegir aparece en gris y explica por qué; consulta <levelAccess>Quién puede elegir un nivel</levelAccess>.",
+      "En <strong>Pensamiento</strong>, deja <strong>Estándar</strong>, o elige <strong>Rápido</strong> para respuestas más rápidas o <strong>Profundo</strong> para respuestas más cuidadosas; consulta <thinking>Pensamiento</thinking>.",
       "Abre <strong>Más opciones</strong> para ejecutar el agente en uno de tus propios modelos, para ajustar el <strong>Esfuerzo</strong> (cuánto piensa el modelo) en tu propio modelo, y para el <strong>Contexto de trabajo</strong>, que puede permitir que el agente decida qué mantener presente en tareas largas."
     ],
     "notes": [
       "Eliges un nivel, nunca un modelo por su nombre. Quienes gestionan Nessie eligen el modelo que hay detrás de cada nivel y cuánto piensa. Cuando lo cambian, tu agente usa el modelo nuevo desde su próxima ejecución.",
       "Claude puede pensar incluso con el nivel más bajo de esfuerzo de razonamiento.",
-      "Los modelos detrás de los niveles también dependen de dónde permita tu organización que se ejecuten sus modelos; consulta <residency>Dónde se ejecutan los modelos de tu organización</residency>.",
+      "El modelo detrás de un nivel también puede depender de dónde se ejecutan los modelos de tu equipo; consulta <residency>Dónde funcionan los modelos</residency>. Cuando tu equipo funciona en una sola región, la línea bajo el nivel lo indica, por ejemplo «Procesado en la Unión Europea».",
       "Para ejecutar un agente con un plan de IA que ya pagas, conéctalo en <strong>Cuentas conectadas</strong>. Un agente también puede ejecutarse en un modelo de tu propio ordenador; consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
-      "Si no hay ningún modelo configurado para el lugar donde pueden ejecutarse los modelos de tu equipo, el campo de modelo lo indica. Elige uno de tus propios modelos o pide a un propietario o administrador que cambie dónde se ejecutan los modelos.",
+      "Si no hay ningún modelo configurado para el lugar donde se ejecutan los modelos de tu equipo, el campo de modelo lo indica y nombra ese lugar. Elige uno de tus propios modelos, o pide a un propietario o administrador que elija otro lugar.",
       "Para ejecutarlo en un modelo que alojas tú, con Ollama u otro servidor de modelos en tu propio ordenador o en tu red local, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>. Los modelos locales nunca recurren a un proveedor en la nube."
     ],
-    "residency": {
-      "title": "Dónde se ejecutan los modelos de tu organización",
-      "intro": "Los propietarios y administradores eligen dónde pueden ejecutarse los modelos de la organización. Cada agente de un nivel usa entonces solo los modelos alojados allí.",
-      "steps": [
-        "Abre <strong>Admin</strong> → <strong>Modelos de IA</strong>.",
-        "En <strong>Dónde se ejecutan los modelos</strong>, elige <strong>Solo Europa</strong>, <strong>Europa y Estados Unidos</strong> o <strong>Cualquier lugar</strong>. Cada opción muestra los modelos que las personas obtienen con ella.",
-        "Pulsa <strong>Cambiar</strong> para confirmar. Los agentes usan los modelos nuevos desde su próxima ejecución.",
-        "Para elegir un lugar más restringido para un equipo, cambia de <strong>Organización</strong> al equipo en la parte superior de la página. Activa <strong>Bloquear dónde se ejecutan los modelos para cada equipo</strong> para impedir que los equipos elijan los suyos."
-      ],
+    "thinking": {
+      "title": "Pensamiento",
+      "intro": "Pensamiento indica cuánto tiempo piensa el modelo del agente antes de cada paso. Cada nivel está configurado para pensar una cantidad determinada, y Pensamiento hace que el agente responda más rápido o con más cuidado que eso. Aparece debajo del campo de modelo mientras el agente está en un nivel.",
       "words": [
-        "<strong>Solo Europa</strong> — modelos alojados en la Unión Europea.",
-        "<strong>Europa y Estados Unidos</strong> — añade modelos alojados en Estados Unidos.",
-        "<strong>Cualquier lugar</strong> — añade todos los demás proveedores, incluidos los alojados en China. Suele ser el coste más bajo. Una organización que no ha elegido nada usa esta opción.",
-        "<strong>No hay ningún modelo configurado para esto en este Nessie</strong> — esa opción no puede elegirse. Pregunta a quien gestione tu Nessie."
+        "<strong>Rápido</strong> — piensa menos antes de cada paso. Las respuestas llegan antes.",
+        "<strong>Estándar</strong> — la cantidad de pensamiento para la que está configurado el nivel. Todos los agentes empiezan aquí.",
+        "<strong>Profundo</strong> — piensa más tiempo antes de cada paso. Las respuestas son más lentas y una ejecución suele usar un 10–30 % más de créditos. Cuando Profundo funciona con el ajuste más alto del modelo, el campo añade que una tarea larga puede tardar 30 minutos o más."
       ],
       "notes": [
-        "Un equipo puede elegir un lugar más restringido que su organización, nunca más amplio.",
+        "Una opción que el nivel no ofrece aparece en gris, y la línea debajo indica por qué.",
+        "Quienes gestionan Nessie deciden qué significan Estándar y Profundo en cada nivel. Tu elección mantiene su significado cuando cambias el agente a otro nivel.",
+        "Si un nivel deja de ofrecer la elección del agente, el agente usa Estándar, y su campo de modelo lo indica.",
+        "Rápido o Profundo aparece junto al nivel en la pestaña <strong>Acerca de</strong> del agente y en el panel de agentes de un canal, por ejemplo <strong>Alto · Pensamiento profundo</strong>. Estándar no añade nada.",
+        "En uno de tus propios modelos no hay control de Pensamiento: <strong>Más opciones</strong> conserva <strong>Esfuerzo</strong>, en la escala del proveedor."
+      ]
+    },
+    "residency": {
+      "title": "Dónde funcionan los modelos",
+      "intro": "Los propietarios y administradores eligen dónde se procesan las solicitudes a los modelos de la organización. Cada agente de un nivel usa entonces solo modelos procesados allí. Esto afecta al procesamiento: no cambia dónde Nessie almacena tus datos.",
+      "steps": [
+        "Abre <strong>Admin</strong> → <strong>Modelos de IA</strong>.",
+        "En <strong>Dónde funcionan los modelos</strong>, elige <strong>En cualquier lugar</strong>, <strong>Solo Estados Unidos</strong> o <strong>Solo la Unión Europea</strong>. Cada tarjeta muestra su precio y los modelos en los que se ejecutan sus niveles.",
+        "Lee el diálogo. Enumera lo que cambia: dónde se procesan las solicitudes, el precio y cualquier nivel que se ejecute en otro modelo allí. Confirma con el botón que nombra el lugar, como <strong>Usar solo la Unión Europea</strong>.",
+        "Para que todos los equipos se ejecuten en este lugar con los ajustes de nivel de la organización, activa <strong>Exigir estos ajustes en todos los equipos</strong>. Con el interruptor desactivado, el lugar es solo un valor predeterminado, y cada equipo puede elegir el suyo.",
+        "Para elegir para un solo equipo mientras el interruptor está desactivado, cambia a ese equipo. En <strong>Dónde funcionan los modelos para</strong> y el nombre del equipo, elige <strong>Seguir a la organización</strong> o uno de los tres lugares, y confirma. Los propietarios y administradores del equipo también pueden hacerlo."
+      ],
+      "words": [
+        "<strong>En cualquier lugar</strong> — cada proveedor procesa una solicitud en la región que elija. <strong>Precio estándar</strong>. Una organización que no ha elegido nada usa esta opción.",
+        "<strong>Solo Estados Unidos</strong> — cada solicitud se procesa en Estados Unidos. <strong>10 % más</strong>.",
+        "<strong>Solo la Unión Europea</strong> — cada solicitud se procesa en la Unión Europea. <strong>10 % más</strong>.",
+        "<strong>Seguir a la organización</strong> — el equipo usa el lugar de la organización y cambia cuando la organización lo cambia.",
+        "<strong>No disponible</strong> — en este Nessie no hay modelos configurados para ese lugar, así que no puede elegirse. Pregunta a quienes gestionan tu Nessie."
+      ],
+      "notes": [
+        "Un equipo que se ejecuta en una sola región cuesta un 10 % más que «En cualquier lugar». Los proveedores de modelos cobran esto por procesar en una sola región. Va a ellos, no a Nessie.",
+        "Con el interruptor desactivado, un equipo puede elegir cualquier lugar, incluido «En cualquier lugar» cuando la organización eligió una región. Un equipo que no ha elegido sigue a la organización.",
+        "Activar el interruptor traslada a todos los equipos al lugar de la organización; el diálogo indica cuántos equipos se trasladan. Desactivarlo de nuevo devuelve a cada equipo el lugar que había elegido antes.",
+        "Cada agente cambia en su próxima ejecución. Las ejecuciones en curso terminan donde empezaron. Los agentes con el modelo propio de una persona no se ven afectados.",
+        "Un nivel puede ejecutarse en un modelo distinto según el lugar, porque un modelo solo se ofrece donde su proveedor puede procesarlo. <strong>Niveles que eligen las personas</strong> en la misma página muestra en qué se ejecuta cada nivel para el equipo.",
+        "«En cualquier lugar» no incluye China: Nessie no ofrece modelos de proveedores chinos.",
+        "Los demás ven en <strong>Admin</strong> → <strong>Modelos de IA</strong> dónde se ejecutan los modelos de su equipo, quién lo decidió, su precio y a quién preguntar. La página del equipo también lo muestra, en <strong>Excepciones</strong>.",
         "La elección cubre los modelos que paga tu organización. Un modelo en el ordenador de una persona sigue disponible para ella; <strong>La IA en los ordenadores de las personas</strong> en la misma página permite o detiene esa configuración."
+      ]
+    },
+    "levelAccess": {
+      "title": "Quién puede elegir un nivel",
+      "intro": "Los propietarios y administradores deciden, nivel por nivel, quién puede elegir ese nivel para un agente.",
+      "words": [
+        "<strong>Todos</strong> — cualquier miembro que pueda cambiar el modelo del agente. Todos los niveles empiezan aquí.",
+        "<strong>Solo administradores</strong> — solo administradores: los propietarios y administradores de la organización, y los propietarios y administradores del equipo del agente.",
+        "<strong>Nadie</strong> — el nivel no se ofrece en el campo de modelo."
+      ],
+      "steps": [
+        "Abre <strong>Admin</strong> → <strong>Modelos de IA</strong> y ve a <strong>Niveles que eligen las personas</strong>.",
+        "Al final de la fila de un nivel, elige <strong>Todos</strong>, <strong>Solo administradores</strong> o <strong>Nadie</strong>. La columna <strong>Organización</strong> abarca todos los equipos; la columna bajo el nombre del equipo solo abarca ese equipo. Los propietarios y administradores del equipo pueden cambiar la columna del equipo.",
+        "Si hay agentes en un nivel que has puesto en <strong>Nadie</strong>, un diálogo indica cuántos son y en qué nivel se ejecutarán. Confirma con <strong>Dejar de ofrecer</strong> y el nombre del nivel."
+      ],
+      "notes": [
+        "Un equipo puede hacer un nivel más restrictivo que la organización, nunca más permisivo. Su lista empieza con <strong>Igual que la organización</strong>.",
+        "Con <strong>Exigir estos ajustes en todos los equipos</strong> activado, todos los equipos usan los ajustes de la organización, y cada nivel tiene una sola opción.",
+        "Un agente que ya está en un nivel que pasa a <strong>Solo administradores</strong> lo conserva. Quien no es administrador puede mantenerlo o trasladar el agente a otro nivel, pero no puede trasladarlo a él.",
+        "Un agente en un nivel que pasa a <strong>Nadie</strong> se ejecuta en el nivel inmediatamente inferior que siga ofreciéndose, o en el más bajo de los superiores, desde su próxima ejecución. Conserva el nivel como elección guardada y vuelve a él si el nivel se ofrece de nuevo.",
+        "Siempre debe quedar disponible al menos un nivel.",
+        "Esto decide quién puede elegir un nivel para un agente. No decide quién puede hablar con un agente.",
+        "Los demás ven en la misma página qué niveles solo pueden elegir los administradores y cuáles no se ofrecen."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Los agentes aprenden mientras trabajan: cómo te gusta que te traten, los pasos de un trabajo que hicieron bien, datos sobre tu trabajo. <strong>Avanzado</strong> → <strong>Recuerdos</strong> muestra lo que ha aprendido un agente.",
     "items": [
       "<strong>Tuyos</strong> recoge cómo te gusta que te traten y lo que el agente aprendió contigo. <strong>Compartidos con el equipo</strong> recoge lo que guarda para todos.",
+      "Algo que mencionas de pasada sobre ti, como una dieta, las horas en que no estás o un límite de gasto, se recuerda aparte de la tarea por la que preguntabas. Después el agente lo tiene presente cuando preguntas por otra cosa, y solo cuando eres tú quien pregunta.",
       "Elige un recuerdo para ver dónde se aprendió. <strong>Corregir</strong> guarda tu corrección como borrador, y la versión en uso sigue en uso hasta entonces. <strong>Olvidar</strong> lo elimina para todas las personas para las que se guardó.",
       "El interruptor <strong>Guardar recuerdos de este agente</strong> impide que aprenda. Los recuerdos existentes siguen siendo legibles, así que aún puedes olvidarlos.",
       "Cuando le dices a un agente que algo que aprendió ha cambiado, como un proceso nuevo o un valor nuevo, conserva la versión nueva y deja de usar la anterior. Para ver cómo era algo antes, pregunta al agente; puede enumerar las versiones anteriores con las fechas en que cambiaron."

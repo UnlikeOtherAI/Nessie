@@ -124,6 +124,23 @@
       "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse."
     ]
   },
+  "tickets": {
+    "title": "Gör en konversation till en uppgift",
+    "text": [
+      "När en kund rapporterar ett fel eller ber om något som dina utvecklare behöver bygga, skapa en uppgift direkt från konversationen. Nessie skriver ett utkast utifrån det kunden skrev, i stil och språk med de senaste uppgifterna på tavlan, och du granskar det innan något skapas."
+    ],
+    "steps": [
+      "I konversationen trycker du på <strong>Mer</strong> och väljer <strong>Skapa uppgift</strong>. För att börja från ett meddelande öppnar du det meddelandets meny och väljer <strong>Skapa uppgift från det här meddelandet</strong>.",
+      "Uppgiften öppnas i projektet och på tavlan du använde senast, med titel, sammanfattning, beskrivning, typ och prioritet ifyllda. Om den hör hemma på en annan tavla väljer du den tavlan och trycker på <strong>Skriv utkast igen</strong>.",
+      "Markera filerna från konversationen som ska följa med uppgiften, till exempel skärmbilder. Raden under dem säger vem som kommer att kunna läsa uppgiften.",
+      "Ändra det du vill och tryck på <strong>Skapa uppgift</strong>."
+    ],
+    "after": [
+      "Uppgiften visar <strong>Skapad från en konversation i Clients</strong>, med <strong>Öppna konversation</strong> för personer som kan läsa den. Konversationen listar sina uppgifter under sin rubrik.",
+      "Markerade filer kopieras till uppgiften. Alla som kan öppna projektet kan läsa uppgiften och filerna, även utan åtkomst till konversationen.",
+      "Om AI-utkastet inte är tillgängligt eller ditt team har slut på krediter skriver du uppgiften själv i samma dialogruta. Att skapa den kostar ingenting."
+    ]
+  },
   "words": {
     "title": "Vad orden betyder",
     "terms": [

@@ -175,35 +175,83 @@
     "title": "Vyberte jeho model",
     "steps": [
       "Otvorte kartu <strong>Info</strong> agenta a prejdite na <strong>Model</strong>.",
-      "Pri <strong>Aký schopný má byť?</strong> vyberte úroveň, od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne, koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň viac premýšľa a pri rovnakej práci stojí viac.",
+      "V časti <strong>Aký schopný má byť?</strong> vyberte úroveň od <strong>Nízka</strong> po <strong>Ultra</strong>. Každá zobrazuje model, na ktorom beží, a približne koľko odpovedí alebo dlhších úloh kúpi určitý počet kreditov; vyššia úroveň stojí pri rovnakej práci viac. Úroveň, ktorú nemôžete vybrať, je sivá a uvádza dôvod; pozri <levelAccess>Kto môže vybrať úroveň</levelAccess>.",
+      "V časti <strong>Premýšľanie</strong> ponechajte <strong>Štandardné</strong>, alebo vyberte <strong>Rýchle</strong> pre rýchlejšie odpovede alebo <strong>Hlboké</strong> pre dôkladnejšie; pozri <thinking>Premýšľanie</thinking>.",
       "Otvorte <strong>Ďalšie možnosti</strong>, ak chcete agenta spustiť na jednom zo svojich vlastných modelov, nastaviť <strong>Úsilie</strong> (ako tvrdo model premýšľa) na svojom vlastnom modeli a <strong>Pracovný kontext</strong>, ktorý môže agentovi dovoliť rozhodnúť, čo si má pamätať pri dlhých úlohách."
     ],
     "notes": [
-      "Vyberiete úroveň, nikdy model podľa mena. Ľudia, ktorí prevádzkujú Nessie, vyberajú model za každou úrovňou a to, ako tvrdo premýšľa. Keď ho zmenia, váš agent použije nový model od svojho ďalšieho behu.",
+      "Vyberiete úroveň, nikdy model podľa mena. Ľudia, ktorí prevádzkujú Nessie, vyberajú model za každou úrovňou a to, ako veľmi premýšľa. Keď ho zmenia, váš agent použije nový model od svojho ďalšieho behu.",
       "Claude môže premýšľať aj pri najnižšom nastavení úsilia pri uvažovaní.",
-      "Modely za úrovňami tiež závisia od toho, kde vaša organizácia nechá svoje modely bežať; pozri <residency>Kde bežia modely vašej organizácie</residency>.",
+      "Model za úrovňou môže závisieť aj od toho, kde bežia modely vašej organizácie; pozri <residency>Kde bežia modely</residency>. Keď tím beží v jednom regióne, riadok pod úrovňou to uvedie, napríklad „Spracované v Európskej únii.“",
       "Aby agent bežal na AI pláne, ktorý už platíte, prepojte ho v <strong>Pripojených účtoch</strong>. Agent môže bežať aj na modeli vo vašom vlastnom počítači; pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
-      "Ak nie je nastavený žiadny model pre miesto, kde môžu bežať modely vášho tímu, pole modelu to povie. Vyberte si jeden zo svojich vlastných modelov alebo požiadajte vlastníka či správcu, aby zmenil, kde modely bežia.",
+      "Ak pre miesto, kde môžu bežať modely vášho tímu, nie je nastavený žiadny model, pole modelu to povie a uvedie miesto. Vyberte si jeden zo svojich vlastných modelov alebo požiadajte vlastníka či správcu, aby vybral iné miesto.",
       "Ak ho chcete spustiť na modeli, ktorý hostujete cez Ollama alebo iný server modelov vo vašom počítači či lokálnej sieti, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>. Lokálne modely nikdy nepreskakujú na cloudového poskytovateľa."
     ],
+    "thinking": {
+      "title": "Premýšľanie",
+      "intro": "Premýšľanie určuje, ako dlho model agenta premýšľa pred každým krokom. Každá úroveň je nastavená na určité množstvo premýšľania a Premýšľanie robí agenta rýchlejšieho alebo dôkladnejšieho, než je táto úroveň. Zobrazuje sa pod poľom modelu, kým je agent na úrovni.",
+      "words": [
+        "<strong>Rýchle</strong> — pred každým krokom premýšľa menej. Odpovede prichádzajú skôr.",
+        "<strong>Štandardné</strong> — toľko premýšľania, na koľko je úroveň nastavená. Každý agent začína tu.",
+        "<strong>Hlboké</strong> — pred každým krokom premýšľa dlhšie. Odpovede sú pomalšie a jeden beh zvyčajne spotrebuje o 10–30 % viac kreditov. Ak Hlboké beží na najvyššom nastavení modelu, pole pridá, že dlhá úloha môže trvať 30 minút alebo viac."
+      ],
+      "notes": [
+        "Voľbu, ktorú úroveň neponúka, je sivá a riadok pod ňou to povie.",
+        "Ľudia, ktorí prevádzkujú Nessie, rozhodujú, čo Štandardné a Hlboké znamenajú na každej úrovni. Vaša voľba si zachová svoj význam, keď agenta presuniete na inú úroveň.",
+        "Ak úroveň prestane ponúkať voľbu agenta, agent použije Štandardné a jeho pole modelu to uvedie.",
+        "Rýchle alebo Hlboké sa zobrazí vedľa úrovne na karte <strong>Info</strong> agenta a v paneli agenta v kanáli, napríklad <strong>Vysoká · Hlboké premýšľanie</strong>. Štandardné nič nepridáva.",
+        "Pri vlastnom modeli nie je ovládanie Premýšľania: <strong>Ďalšie možnosti</strong> ponechá <strong>Úsilie</strong> na škále poskytovateľa."
+      ]
+    },
     "residency": {
-      "title": "Kde bežia modely vašej organizácie",
+      "title": "Kde bežia modely",
       "intro": "Vlastníci a správcovia vyberajú, kde môžu bežať modely organizácie. Každý agent na úrovni potom používa iba modely hostované tam.",
       "steps": [
         "Otvorte <strong>Admin</strong> → <strong>Modely AI</strong>.",
-        "Pod <strong>Kde bežia modely</strong> vyberte <strong>Iba Európa</strong>, <strong>Európa a Spojené štáty</strong> alebo <strong>Kdekoľvek</strong>. Každá voľba uvádza modely, ktoré s ňou ľudia dostanú.",
-        "Stlačte <strong>Zmeniť</strong> na potvrdenie. Agenti použijú nové modely od svojho ďalšieho behu.",
-        "Ak chcete vybrať užšie miesto pre jeden tím, prepnite z <strong>Organizácia</strong> na tím v hornej časti stránky. Zapnite <strong>Uzamknúť, kde bežia modely pre každý tím</strong>, aby tímy nemohli vybrať vlastné."
+        "Pod <strong>Kde bežia modely</strong> vyberte <strong>Iba Európska únia</strong>, <strong>Iba Spojené štáty</strong> alebo <strong>Kdekoľvek</strong>. Každá karta zobrazuje svoju cenu a modely, na ktorých bežia jej úrovne.",
+        "Prečítajte si dialóg. Uvádza, čo sa zmení: kde sa žiadosti spracujú, cena a každá úroveň, ktorá na tomto mieste beží na inom modeli. Potvrďte tlačidlom s názvom miesta, napríklad <strong>Použiť iba Európsku úniu</strong>.",
+        "Ak chcete, aby každý tím bežal na tomto mieste s nastaveniami úrovní organizácie, zapnite <strong>Vyžadovať tieto nastavenia pre každý tím</strong>. Keď je vypnuté, miesto je len predvolené a každý tím si môže vybrať vlastné.",
+        "Ak chcete vybrať miesto len pre jeden tím pri vypnutom prepínači, prepnite na daný tím. Pod <strong>Kde bežia modely pre</strong> a názvom tímu vyberte <strong>Podľa organizácie</strong> alebo jedno z troch miest a potvrďte. Vlastníci a správcovia tímu to môžu urobiť tiež."
       ],
       "words": [
-        "<strong>Iba Európa</strong> — modely hostované v Európskej únii.",
-        "<strong>Európa a Spojené štáty</strong> — pridáva modely hostované v Spojených štátoch.",
-        "<strong>Kdekoľvek</strong> — pridáva každého ďalšieho poskytovateľa vrátane tých, ktorí sú hostovaní v Číne. Často najnižšie náklady. Organizácia, ktorá nič nevybrala, používa túto možnosť.",
-        "<strong>Pre túto možnosť nie je na tomto Nessie nastavený žiadny model</strong> — túto voľbu nie je možné vybrať. Opýtajte sa toho, kto spravuje váš Nessie."
+        "<strong>Kdekoľvek</strong> — každý poskytovateľ spracuje žiadosť v ktoromkoľvek svojom regióne, ktorý si zvolí. <strong>Štandardná cena</strong>. Organizácia, ktorá nič nevybrala, používa túto možnosť.",
+        "<strong>Iba Spojené štáty</strong> — každá žiadosť sa spracuje v Spojených štátoch. <strong>O 10 % viac</strong>.",
+        "<strong>Iba Európska únia</strong> — každá žiadosť sa spracuje v Európskej únii. <strong>O 10 % viac</strong>.",
+        "<strong>Podľa organizácie</strong> — tím používa miesto organizácie a mení sa, keď ho organizácia zmení.",
+        "<strong>Nedostupné</strong> — na tomto Nessie nie sú pre toto miesto nastavené žiadne modely, takže ho nemožno vybrať. Opýtajte sa ľudí, ktorí prevádzkujú váš Nessie."
       ],
       "notes": [
-        "Tím môže vybrať užšie miesto ako jeho organizácia, nikdy širšie.",
+        "Tím, ktorý beží v jednom regióne, stojí o 10 % viac ako Kdekoľvek. Poskytovatelia modelov to účtujú za spracovanie v jednom regióne. Ide im, nie Nessie.",
+        "Pokiaľ je prepínač vypnutý, môže tím vybrať ľubovoľné miesto, vrátane Kdekoľvek, aj keď organizácia zvolila región. Tím, ktorý nič nevybral, nasleduje organizáciu.",
+        "Zapnutie prepínača presunie každý tím na miesto organizácie; dialóg uvedie, koľko tímov sa presunie. Vypnutie každému tímu vráti miesto, ktoré si predtým zvolil.",
+        "Každý agent sa zmení pri svojom ďalšom behu. Prebiehajúce behy dokončia tam, kde začali. Agenti na vlastnom modeli osoby nie sú ovplyvnení.",
+        "Úroveň môže na jednom mieste bežať na inom modeli než na inom, pretože model je ponúkaný len tam, kde ho jeho poskytovateľ môže spracovať. <strong>Úrovne, z ktorých ľudia vyberajú</strong> na tej istej stránke ukazuje, na čo každá úroveň beží pre tím.",
+        "Kdekoľvek nezahŕňa Čínu: Nessie neponúka modely čínskych poskytovateľov.",
+        "Ostatní na <strong>Admin</strong> → <strong>Modely AI</strong> vidia, kde bežia modely ich tímu, kto to rozhodol, jeho cenu a koho sa opýtať. Stránka tímu to zobrazuje tiež, pod <strong>Prepísaniami</strong>.",
         "Voľba sa vzťahuje na modely, za ktoré vaša organizácia platí. Model na počítači osoby zostáva pre ňu dostupný; <strong>AI na počítačoch ľudí</strong> na tej istej stránke povoľuje alebo zastavuje toto nastavenie."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kto môže vybrať úroveň",
+      "intro": "Vlastníci a správcovia rozhodujú, úroveň po úrovni, kto môže pre agenta vybrať danú úroveň.",
+      "words": [
+        "<strong>Všetci</strong> — každý člen, ktorý môže zmeniť model agenta. Každá úroveň začína tu.",
+        "<strong>Iba správcovia</strong> — iba správcovia: vlastníci a správcovia organizácie a vlastníci a správcovia tímu agenta.",
+        "<strong>Nikto</strong> — úroveň sa v poli modelu neponúka."
+      ],
+      "steps": [
+        "Otvorte <strong>Admin</strong> → <strong>Modely AI</strong> a prejdite na <strong>Úrovne, z ktorých ľudia vyberajú</strong>.",
+        "Na konci riadka úrovne vyberte <strong>Všetci</strong>, <strong>Iba správcovia</strong> alebo <strong>Nikto</strong>. Stĺpec <strong>Organizácia</strong> platí pre všetky tímy; stĺpec pod názvom tímu platí len pre tento tím. Vlastníci a správcovia tímu môžu zmeniť stĺpec svojho tímu.",
+        "Ak sú agenti na úrovni, ktorú nastavíte na <strong>Nikto</strong>, dialóg uvedie, koľko ich je a na ktorej úrovni budú bežať. Potvrďte tlačidlom <strong>Prestať ponúkať</strong> a názvom úrovne."
+      ],
+      "notes": [
+        "Tím môže úroveň sprísniť oproti organizácii, nikdy ju uvoľniť. Jeho zoznam začína na <strong>Rovnaké ako organizácia</strong>.",
+        "Pri zapnutom <strong>Vyžadovať tieto nastavenia pre každý tím</strong> používa každý tím nastavenia organizácie a každá úroveň má jednu voľbu.",
+        "Agent, ktorý je už na úrovni, ktorá sa stane <strong>Iba správcovia</strong>, si ju ponechá. Ten, kto nie je správca, ju môže ponechať alebo presunúť agenta na inú úroveň, ale nemôže naň agenta presunúť.",
+        "Agent na úrovni, ktorá sa stane <strong>Nikto</strong>, beží od svojho ďalšieho behu na najbližšej nižšej úrovni, ktorá je ešte ponúkaná, alebo na najnižšej z vyšších. Úroveň si ponechá ako uloženú voľbu a vráti sa k nej, ak bude znovu ponúkaná.",
+        "Aspoň jedna úroveň musí zostať dostupná.",
+        "Toto rozhoduje, kto môže pre agenta vybrať úroveň. Nerozhoduje, kto s agentom môže hovoriť.",
+        "Ostatní na tej istej stránke vidia, ktoré úrovne môžu vybrať len správcovia a ktoré sa neponúkajú."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenti sa učia pri práci: ako chcete, aby ste boli oslovovaní, kroky úlohy, ktorú zvládli dobre, a fakty o vašej práci. <strong>Rozšírené</strong> → <strong>Spomienky</strong> ukazuje, čo sa agent naučil.",
     "items": [
       "<strong>Vaše</strong> obsahuje, ako chcete, aby sa s vami zaobchádzalo, a čo sa agent naučil s vami. <strong>Zdieľané s tímom</strong> obsahuje to, čo si uchováva pre všetkých.",
+      "Čo o sebe spomeniete mimochodom, napríklad stravovacie obmedzenie, hodiny, keď nie ste k dispozícii, alebo limit výdavkov, si agent zapamätá osobitne, oddelene od úlohy, na ktorú ste sa pýtali. Potom na to myslí, keď sa pýtate na niečo iné, a iba vtedy, keď sa pýtate vy.",
       "Vyberte spomienku a uvidíte, kde sa naučila. <strong>Opraviť</strong> uloží vašu opravu ako koncept a verzia v používaní zostane v platnosti, kým sa to nestane. <strong>Zabudnúť</strong> ju odstráni pre všetkých, pre ktorých bola uchovaná.",
       "Prepínač <strong>Uchovávať spomienky pre tohto agenta</strong> zastaví jeho učenie. Existujúce spomienky zostanú čitateľné, takže ich stále môžete zabudnúť.",
       "Keď agentovi poviete, že sa niečo, čo sa naučil, zmenilo, napríklad nový postup alebo nová hodnota, ponechá si novú verziu a prestane používať starú. Ak chcete vidieť, ako to bolo predtým, opýtajte sa agenta; môže vypísať predchádzajúce verzie s dátumami zmien."

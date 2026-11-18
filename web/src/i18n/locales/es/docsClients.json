@@ -124,6 +124,23 @@
       "<strong>Tareas</strong> enumera las acciones que tu equipo prometió a un cliente: llamar el viernes, enviar el presupuesto. Añade una desde el registro de una persona o de una empresa con <strong>Próximos pasos</strong> o <strong>Añadir seguimiento</strong>. Filtra por <strong>Asignado a</strong> y <strong>Mostrar</strong> —<strong>Abiertas</strong>, <strong>Vencidas</strong> o <strong>Historial</strong>— y abre una tarea para <strong>Marcar como hecha</strong>, elegir una nueva fecha o fijar un recordatorio."
     ]
   },
+  "tickets": {
+    "title": "Convierte una conversación en un ticket",
+    "text": [
+      "Cuando un cliente informe de un error o pida algo que tus desarrolladores tengan que construir, crea un ticket directamente desde la conversación. Nessie lo redacta a partir de lo que escribió el cliente, con el estilo y el idioma de los tickets recientes del tablero, y tú lo revisas antes de que se cree nada."
+    ],
+    "steps": [
+      "En la conversación, pulsa <strong>Más acciones</strong> y elige <strong>Crear ticket</strong>. Para partir de un solo mensaje, abre el menú de ese mensaje y elige <strong>Crear ticket a partir de este mensaje</strong>.",
+      "El ticket se abre en el proyecto y el tablero que usaste por última vez, con el título, el resumen, la descripción, el tipo y la prioridad rellenados. Si debe ir en otro tablero, elige ese tablero y pulsa <strong>Redactar de nuevo</strong>.",
+      "Marca los archivos de la conversación que deban acompañar al ticket, como capturas de pantalla. La línea de debajo indica quién podrá leer el ticket.",
+      "Cambia lo que quieras y pulsa <strong>Crear tarea</strong>."
+    ],
+    "after": [
+      "El ticket muestra <strong>Creado a partir de una conversación de Clientes</strong>, con <strong>Abrir conversación</strong> para quien pueda leerla. La conversación enumera sus tickets bajo su encabezado.",
+      "Los archivos marcados se copian en el ticket. Todas las personas que pueden abrir el proyecto pueden leer el ticket y esos archivos, incluso sin acceso a la conversación.",
+      "Si el borrador de IA no está disponible o tu equipo no tiene créditos, escribe el ticket tú mismo en el mismo diálogo. Crearlo no cuesta nada."
+    ]
+  },
   "words": {
     "title": "Qué significan las palabras",
     "terms": [
