@@ -8,6 +8,7 @@ import {
 } from './mock-data'
 import { installQueryApi, type QueryFixtureSwitches } from './mock-query'
 import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } from './mock-rows'
+import { installTransferApi, type TransferFixtureSwitches } from './mock-transfer'
 
 /**
  * `/api/tables` in its own wire shapes, over a stubbed `fetch`, so the real
@@ -25,6 +26,7 @@ export type TablesFixtureSwitches = {
   full: boolean
   grid: GridFixtureSwitches
   query: QueryFixtureSwitches
+  transfer: TransferFixtureSwitches
 }
 
 type Json = Record<string, unknown> | unknown[]
@@ -65,6 +67,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   }
   let creates = 0
   const query = installQueryApi(switches.query)
+  const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
   // Scout, at work: each announced change ticks Researched on one Venues row first.
   query.installSocket(TABLE_ID.venues, () => {
     const row = grids.get(TABLE_ID.venues)?.rows.find((candidate) => candidate.id === 'r-2')
@@ -82,6 +85,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   })
 
   const answer = (method: string, path: string, body: unknown): Response => {
+    const moved = transfer.answer(method, path, body, detail)
+    if (moved) {
+      return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
+    }
     if (path === '/api/projects') return ok(PROJECTS)
     if (path === '/api/teams') return ok([TEAM_RECORD])
     if (path === '/api/tables' && method === 'GET') return ok(listResponse())
@@ -209,6 +216,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   }) as typeof window.fetch
   return {
     creates: () => creates,
+    transfer,
     /** The row writes the grid sent to a table, oldest first, for a journey to check. */
     writes: (tableId: string) => grids.get(tableId)?.writes ?? [],
     row: (tableId: string, rowId: string) => grids.get(tableId)?.rows.find((row) => row.id === rowId) ?? null,

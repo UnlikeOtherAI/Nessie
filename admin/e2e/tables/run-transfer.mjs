@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+
+/**
+ * The import, export, history and card half of the Tables pictures and
+ * journeys (UI3b), over ./mock-transfer.ts: screens at 1280 and 390 px, then
+ * an import from upload to Open table with skipped rows and the refusals, an
+ * export, the History drawer with a restore, the card in its forms, and the
+ * section absent when Tables are off.
+ */
+const VENUES = '7b000000-0000-4000-8000-000000000001'
+const CREATED = '7b000000-0000-4000-8000-000000000007'
+const VIEW = '7c000000-0000-4000-8000-000000000001'
+/** The fixture page, set by `transferJourneys`. */
+let fixture = ''
+
+export const TRANSFER_SCREENS = [
+  { name: 'import-source', query: 'page=import', words: ['Where is the list?', 'Upload a file',
+    'Drop a CSV or Excel file here, or choose one', 'Choose from Documents'] },
+  { name: 'import-columns', query: 'page=import&upload=1', words: ['Check the columns', 'We read', '4,340 rows',
+    'Venues master.csv', '6 of 6 columns', 'will be imported.', 'Include all', 'Include none',
+    "Only 6 different values, so you'll pick from a list.", 'Every value is a whole number, so it can be added up.',
+    'Every value is a date, so it can be sorted by date.', 'Every value is an email address.', 'Table name',
+    'Who can see and change it', 'Import 4,340 rows'], placeholder: 'Find a column' },
+  { name: 'import-sheet', query: 'page=import&upload=1&file=workbook', words: ['Which sheet?', 'Venues', 'Notes'] },
+  { name: 'import-too-many', query: 'page=import&upload=1&file=tooMany', words: ['This file has 310,000 rows; a table '
+    + "holds up to 250,000. Remove rows you don't need, or split the file and import each part into its own table."] },
+  { name: 'import-unsupported', query: 'page=import&upload=1&file=unsupported',
+    words: ["This file isn't a CSV or Excel file.", 'Where is the list?'] },
+  { name: 'import-unreadable', query: 'page=import&upload=1&file=unreadable',
+    words: ["We couldn't read this file. Save it again as .xlsx or .csv and try once more."] },
+  { name: 'import-into', query: 'page=import&into=1&upload=1', words: ['Adding rows to', 'Venues', "Don't import",
+    'Import 4,340 rows'] },
+  { name: 'card-table', query: 'page=card&card=table', words: ['Venues', '4,340 rows · Whole team', 'Open table'] },
+  { name: 'card-view', query: 'page=card&card=view', words: ['View: To research', 'Open table'] },
+  { name: 'card-project', query: 'page=card&card=project', words: ['This table is only for the', 'Public sector',
+    'project. Ask someone in it to add you.'] },
+  { name: 'card-deleted', query: 'page=card&card=deleted', words: ['This table was deleted.'] },
+  { name: 'tables-off', query: 'page=list&tables=off', words: ['404'] },
+]
+
+const look = (page, text) => page.getByText(text, { exact: false }).locator('visible=true').first()
+  .waitFor({ timeout: 60_000 })
+const upload = (page, name, mimeType = 'text/csv') => page.locator('input[type="file"]').setInputFiles({
+  name, mimeType, buffer: Buffer.from('Venue,Town\nThe Copper Kettle,Hollowmere\n'),
+})
+const transfer = (page) => page.evaluate(() => {
+  const fixture = window.tablesFixture.transfer
+  return { starts: fixture.started(), exports: fixture.exports(), restoredColumns: fixture.restoredColumns() }
+})
+
+/** From an upload to Open table, with the team's first import, a rename, a type change and skipped rows. */
+const importJourney = async (page, output, width) => {
+  await page.goto(`${fixture}?page=import&run=skipped&firstImport=1`)
+  await upload(page, 'notes.pdf', 'application/pdf')
+  await look(page, "This file isn't a CSV or Excel file.")
+  await upload(page, 'Venues master.csv')
+  await look(page, 'Check the columns')
+  await page.getByRole('button', { name: 'Include none' }).click()
+  await look(page, '0 of 6 columns')
+  await page.getByRole('button', { name: 'Include all' }).click()
+  await page.getByPlaceholder('Find a column').fill('sea')
+  assert.equal(await page.getByTestId('import-column').count(), 1)
+  await page.getByPlaceholder('Find a column').fill('')
+  await page.getByRole('switch', { name: 'Import Notes' }).click()
+  await look(page, '5 of 6 columns')
+  await page.getByLabel('Name for Venue').fill('Name')
+  await page.getByLabel('Type of Opened').selectOption('text')
+  if (width === 390) {
+    await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'import-cards-390.png') })
+  }
+  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await look(page, 'Getting Tables ready for your team…')
+  await look(page, 'Importing…')
+  await look(page, 'You can leave this page; the import carries on.')
+  await look(page, 'of 4,340 rows')
+  await page.locator('main[data-fixture-search*="import="]').waitFor()
+  await look(page, '4,318 rows imported')
+  await look(page, 'into Venues master.')
+  await look(page, '22 rows were skipped')
+  await page.getByRole('button', { name: 'See why' }).click()
+  await look(page, 'about 40')
+  await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `import-done-${width}.png`) })
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download the skipped rows' }).click()
+  assert.equal((await download).suggestedFilename(), 'Venues master skipped rows.csv')
+  const { starts } = await transfer(page)
+  const mapping = starts.at(-1).mapping
+  assert.equal(starts.length, 3, 'two starts met the database being made; the third went through')
+  assert.equal(starts.at(-1).name, 'Venues master')
+  assert.deepEqual(mapping.map((entry) => entry.heading), ['Venue', 'Town', 'Seats', 'Opened', 'Email'])
+  assert.deepEqual(mapping[0].column, { name: 'Name', kind: 'text', options: { format: 'plain' } })
+  assert.equal(mapping[3].column.kind, 'text')
+  await page.getByRole('button', { name: 'Open table' }).click()
+  await page.locator(`main[data-fixture-path="/tables/${CREATED}"]`).waitFor()
+}
+
+/** A workbook asks which sheet, rows into a table that exists match its columns, and a stopped import says so. */
+const importChoices = async (page) => {
+  await page.goto(`${fixture}?page=import&upload=1&file=workbook`)
+  await page.getByRole('button', { name: 'Notes' }).click()
+  await page.locator('main[data-fixture-search*="sheet=Notes"]').waitFor()
+  await look(page, 'Check the columns')
+  await page.goto(`${fixture}?page=import&into=1&upload=1`)
+  await look(page, 'Adding rows to')
+  await page.getByLabel('Where Email goes').selectOption({ label: 'Email' })
+  await page.getByLabel('Where Notes goes').selectOption({ label: 'New column' })
+  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await look(page, 'rows imported')
+  const { starts } = await transfer(page)
+  assert.equal(starts.at(-1).intoTable, VENUES)
+  assert.deepEqual(starts.at(-1).mapping.map((entry) => entry.into ?? entry.column.name), ['town', 'email', 'Notes'])
+  await page.goto(`${fixture}?page=import&upload=1&run=failed`)
+  await page.getByRole('button', { name: 'Import 4,340 rows' }).click()
+  await look(page, "We couldn't read this file.")
+  await look(page, '3,000 rows were imported before it stopped; they stay in the table.')
+}
+
+/** Export from More, from Export these rows beside the count, and from the grid's Export selected. */
+const exportJourney = async (page, output, width) => {
+  await page.goto(`${fixture}?page=table&open=More&then=Export`)
+  await look(page, 'The whole table')
+  await page.screenshot({ animations: 'disabled', path: resolve(output, `export-${width}.png`) })
+  await page.getByText('CSV', { exact: true }).click()
+  let download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  await download
+  assert.deepEqual((await transfer(page)).exports.at(-1), { format: 'csv' })
+  await page.goto(`${fixture}?page=table&view=${VIEW}`)
+  await page.getByRole('button', { name: 'Export these rows' }).click()
+  await look(page, 'The rows showing (')
+  download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  await download
+  const showing = (await transfer(page)).exports.at(-1)
+  assert.equal(showing.format, 'xlsx')
+  assert.deepEqual(showing.query.where, { kind: 'predicate', field: 'researched', op: 'eq', value: false })
+  if (width === 390) return
+  await page.goto(`${fixture}?page=table`)
+  // The row's tick shows on hover; a click on the box itself is what a person's pointer makes.
+  for (const label of ['Select row 1', 'Select row 2']) {
+    await page.getByLabel(label, { exact: true }).evaluate((box) => box.click())
+  }
+  await page.getByRole('button', { name: 'Export selected' }).click()
+  await look(page, 'The ticked rows (2)')
+  download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export', exact: true }).click()
+  await download
+  assert.deepEqual((await transfer(page)).exports.at(-1).query.where,
+    { kind: 'predicate', field: 'id', op: 'in', values: ['r-1', 'r-2'] })
+}
+
+/** History names each change in a sentence; Show these rows filters the grid; Restore puts a column back. */
+const historyJourney = async (page, output, width) => {
+  await page.goto(`${fixture}?page=table&history=full&open=More&then=History`)
+  for (const words of ['Asha Vellacott changed Category of', 'The Copper Kettle', 'Food → Drink',
+    'Scout changed Researched in', '120 rows', 'Scout deleted 14 rows', 'Scout removed the column Fax',
+    'Miro Tannick imported 4,318 rows']) await look(page, words)
+  await page.screenshot({ animations: 'disabled', path: resolve(output, `history-${width}.png`) })
+  await page.getByTestId('history-entry').filter({ hasText: 'removed the column Fax' })
+    .getByRole('button', { name: 'Restore' }).click()
+  await look(page, 'Restored.')
+  assert.equal((await transfer(page)).restoredColumns, 1)
+  await page.getByTestId('history-entry').filter({ hasText: '120 rows' })
+    .getByRole('button', { name: 'Show these rows' }).click()
+  await look(page, 'Filter · 1')
+  await page.goto(`${fixture}?page=table&history=full&open=More&then=History`)
+  await page.getByRole('button', { name: 'The Copper Kettle', exact: true }).click()
+  await page.locator(`main[data-fixture-path="/tables/${VENUES}/rows/r-1"]`).waitFor()
+}
+
+/** Switched off, the section's routes are not found and the card shows nothing. */
+const offJourney = async (page) => {
+  await page.goto(`${fixture}?page=import&tables=off`)
+  await look(page, '404')
+  await page.goto(`${fixture}?page=card&tables=off`)
+  await page.locator('main[data-fixture-path="/card"]').waitFor()
+  assert.equal(await page.getByTestId('table-card').count(), 0)
+}
+
+export const transferJourneys = async (browser, { fixturePage, output }) => {
+  fixture = fixturePage
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ acceptDownloads: true, hasTouch: width === 390, locale: 'en-GB',
+      viewport: { height: width === 390 ? 844 : 900, width } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    await importJourney(page, output, width)
+    await importChoices(page)
+    await exportJourney(page, output, width)
+    await historyJourney(page, output, width)
+    await offJourney(page)
+    assert.deepEqual(errors, [], `page errors in the transfer journeys at ${width}px`)
+    await context.close()
+  }
+}

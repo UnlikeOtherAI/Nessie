@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentType } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TableRowSlot } from '../components/features/tables/grid/TableRowSlot'
@@ -16,7 +16,7 @@ import { NotFoundPage } from './NotFoundPage'
 // docs/plans/2026-11-17-team-databases/interface.md
 
 /** With Tables switched off (`features.tables`), every route of the section is the shared not-found page. */
-const whenTablesOn = (Page: () => ReactNode) => {
+const whenTablesOn = (Page: ComponentType) => {
   const Gated = () => useTablesEnabled() ? <Page /> : <NotFoundPage />
   return Gated
 }

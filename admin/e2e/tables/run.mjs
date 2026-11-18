@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { TRANSFER_SCREENS, transferJourneys } from './run-transfer.mjs'
 
 /**
  * Pictures of Tables over mock data (./fixture.tsx), in every state of every
@@ -12,7 +13,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * states and its help rail, New table, Table settings, Recently deleted,
  * the table page's frame, the grid, and the bar's popovers, Ask a question
  * and live changes. Each screen must draw its key words without a page
- * error; then the journeys a person makes through them are clicked through.
+ * error; then the journeys a person makes through them are clicked through,
+ * the import, export, history and card ones in ./run-transfer.mjs.
  * Run with `pnpm --filter @nessie/admin test:e2e:tables`; it is not run in CI.
  * A built preview needs `NESSIE_TABLES_E2E_FIXTURE=1` at build time.
  */
@@ -89,6 +91,8 @@ const SCREENS = [
   { name: 'query-ask', query: 'page=table&open=Ask a question', words: ['Ask in your own words', 'Build it by hand'],
     placeholder: 'How many food venues in York have an email?' },
   { name: 'query-live', query: 'page=table&live=agent', words: ['Scout is updating this table', 'See what changed'] },
+  // Import, export, history and the conversation card (UI3b): ./run-transfer.mjs.
+  ...TRANSFER_SCREENS,
 ]
 
 const cell = (page, row, col) => page.locator(`[role="gridcell"][data-row="${row}"][data-col="${col}"]`)
@@ -375,6 +379,7 @@ try {
   await context.close()
   await phoneJourneys(browser)
   await phoneQueryJourneys(browser)
+  await transferJourneys(browser, { fixturePage: FIXTURE, output })
   console.log(`Tables pictures taken: ${output}`)
 } finally {
   await browser.close()
