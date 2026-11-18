@@ -7,6 +7,8 @@ import { JSDOM } from 'jsdom'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider } from '@nessie/client-core'
 import { initializeTestLocalization } from './support/localization-assertions.js'
 
 import {
@@ -47,6 +49,10 @@ const secret: SecretRecord = {
   scopeType: 'personal',
   status: 'active',
   updatedAt: '2026-08-31T12:00:00.000Z',
+  userName: null,
+  webAddress: null,
+  note: null,
+  viewerMayManage: true,
 }
 
 const organizationSecret: SecretRecord = {
@@ -55,6 +61,7 @@ const organizationSecret: SecretRecord = {
   reference: 'secret_org',
   scopeId: 'org-1',
   scopeType: 'organization',
+  viewerMayManage: false,
 }
 
 const project: ProjectRecord = {
@@ -85,14 +92,18 @@ const tableElement = ({
   secrets = [secret],
   tab = 'active',
 }: TableCase = {}) =>
-  createElement(SecretMetadataTable, {
-    isLoading,
-    onRevoke: () => undefined,
-    revokingReference,
-    rows: resolveSecretRows(secrets, precedenceContext)
-      .filter((row) => secretMatchesTab(row, tab)),
-    tab,
-  })
+  // Show and Copy read the API client and the query client, as on the page.
+  createElement(QueryClientProvider, { client: new QueryClient() },
+    createElement(ApiClientProvider, { client: {} as never },
+      createElement(SecretMetadataTable, {
+        isLoading,
+        onEdit: () => undefined,
+        onRevoke: () => undefined,
+        revokingReference,
+        rows: resolveSecretRows(secrets, precedenceContext)
+          .filter((row) => secretMatchesTab(row, tab)),
+        tab,
+      })))
 
 const renderTable = (props: TableCase = {}): string => renderToStaticMarkup(tableElement(props))
 
@@ -102,7 +113,7 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   // `max(…, 100%)`: the scroll viewport's own `min-width: 100%` is a stylesheet
   // rule an inline `min-width` outranks, which left the table narrower than the
   // frame drawn around it.
-  assert.match(html, /<table class="admin-table w-full border-collapse" style="min-width:max\(46rem, 100%\)">/)
+  assert.match(html, /<table class="admin-table w-full border-collapse" style="min-width:max\(62rem, 100%\)">/)
   assert.match(html, /<caption class="sr-only">Secrets table<\/caption>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Secret key<\/span><\/th>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
@@ -111,6 +122,25 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   assert.match(html, /aria-label="Copy Secret key"/)
   assert.match(html, /aria-label="Copy Reference"/)
   assert.match(html, /type="button"[^>]*>Revoke<\/button>/)
+  // The value is behind Show and Copy, in private DOM, for a key the viewer may manage.
+  assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Value<\/span><\/th>/)
+  assert.match(html, /data-nessie-private="secret-value"/)
+  assert.match(html, /aria-label="Show the value of STRIPE_API_KEY"/)
+  assert.match(html, /aria-label="Copy the value of STRIPE_API_KEY"/)
+  assert.match(html, /aria-label="Edit STRIPE_API_KEY"/)
+})
+
+test('a key the viewer may not manage offers no Show, Copy or Edit', () => {
+  const html = renderTable({ secrets: [organizationSecret] })
+  assert.doesNotMatch(html, /data-nessie-private="secret-value"/)
+  assert.doesNotMatch(html, />Show</)
+  assert.doesNotMatch(html, />Edit</)
+  assert.match(html, />Revoke</, 'Revoke stays: the server decides it')
+})
+
+test('a key\'s login details sit under its name', () => {
+  const html = renderTable({ secrets: [{ ...secret, userName: 'ops@example.com', webAddress: 'https://dash.example' }] })
+  assert.match(html, /ops@example\.com · https:\/\/dash\.example/)
 })
 
 test('the table is never wrapped in a card of its own', () => {
