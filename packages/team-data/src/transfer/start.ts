@@ -27,6 +27,8 @@ export type StartImportInput = {
   source: TableImportSource
   /** A workbook's sheet; its first when absent. */
   sheet?: string
+  /** False for a file without a heading row: its first row is data. True when absent. */
+  firstRowIsHeadings?: boolean
   mapping: readonly TableImportMappingEntry[]
   /** A new table's name, or `intoTable`: the table to add to, by key or id. */
   name?: string
@@ -51,8 +53,18 @@ const jobActorOf = (viewer: TableViewer, input: StartImportInput): TeamDataImpor
   throw new Error('[team-data] an import is started by a person or an agent')
 }
 
+/**
+ * Every mapped file column is in the file. With a heading row it is named by
+ * its heading in its place; without one, by its place alone.
+ */
 const assertHeadings = (scan: SourceScan, mapping: readonly TableImportMappingEntry[]): void => {
   for (const [index, entry] of mapping.entries()) {
+    if (!scan.firstRowIsHeadings) {
+      if (entry.source < scan.headings.length) continue
+      throw refuse('unknown_column', pointer('mapping', index, 'source'),
+        `The file has ${scan.headings.length} columns, so it has no column ${entry.source + 1}. `
+          + 'Preview the file again.')
+    }
     if (scan.headings[entry.source] !== entry.heading.trim()) {
       throw refuse('unknown_column', pointer('mapping', index, 'heading'),
         `The file has no column "${entry.heading.slice(0, 200)}" in that place. Preview the file again.`,
@@ -141,7 +153,8 @@ export const startImport = async (
   if ((input.name === undefined) === (input.intoTable === undefined)) {
     throw refuse('invalid_document', '', 'Name a new table, or the table to add the rows to, not both.')
   }
-  const scan = await scanSource(input.source, input.sheet, deps.teamData.settings.limits, { sampleRows: 0 })
+  const scan = await scanSource(input.source, input.sheet, deps.teamData.settings.limits,
+    { sampleRows: 0, firstRowIsHeadings: input.firstRowIsHeadings ?? true })
   assertHeadings(scan, input.mapping)
   await ensureTeamDatabase(deps.teamData, viewer.teamId)
   const target = input.intoTable !== undefined
@@ -150,7 +163,7 @@ export const startImport = async (
   const at = nowOf(deps)
   const record = {
     id: randomUUID(), tableId: target.tableId, state: 'queued' as const,
-    source: { ...input.source.reference, sheet: scan.sheet },
+    source: { ...input.source.reference, sheet: scan.sheet, firstRowIsHeadings: scan.firstRowIsHeadings },
     mapping: { columns: target.columns }, failure: null,
     rowsTotal: scan.rowCount, rowsDone: 0, rowsSkipped: 0, skipped: [],
     createdBy: tableActorRef(viewer.actor), createdAt: at,

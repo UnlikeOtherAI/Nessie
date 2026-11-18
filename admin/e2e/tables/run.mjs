@@ -27,7 +27,8 @@ const TOWN_MENU = encodeURIComponent('Options for the column Town')
 
 const SCREENS = [
   { name: 'list-first', query: 'list=first', words: ["Keep your team's lists in tables", 'Import a spreadsheet or CSV',
-    'Start an empty table', 'What you can do with one', 'Export to Excel whenever you need it.'] },
+    'Start an empty table', 'What you can do with one', 'Export to Excel whenever you need it.'],
+  absent: ['Recently deleted'] },
   { name: 'list-first-deleted', query: 'list=firstDeleted', words: ['Start an empty table', 'Recently deleted'] },
   { name: 'list-returning', query: 'list=returning', words: ['Venues', 'One venue we might sell to', '4,340',
     'Whole team', 'Riverside events', 'Scout ·', 'Recently deleted'], wideWords: ['Who can use it', 'Last changed'] },
@@ -293,7 +294,8 @@ const phoneJourneys = async (browser) => {
 
 const admin = await startAdmin({ reuseExisting: true })
 const browser = await launchBrowser()
-const see = (page, text) => page.locator('main').getByText(text, { exact: false }).locator('visible=true').first()
+// Dialogs, sheets and toasts are drawn in a portal outside `main`, so the whole page is read.
+const see = (page, text) => page.locator('body').getByText(text, { exact: false }).locator('visible=true').first()
   .waitFor({ timeout: 60_000 })
 try {
   await mkdir(output, { recursive: true })

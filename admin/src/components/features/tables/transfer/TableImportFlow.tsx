@@ -49,9 +49,13 @@ export const TableImportFlow = ({ intoTableId }: { intoTableId: string | null })
   if (proposal.sheets.length > 1 && !address.sheet) {
     return <ImportSheetChoice onPick={(sheet) => address.set({ sheet })} sheets={proposal.sheets} />
   }
-  const started = (importId: string) => address.set({ import: importId, upload: null, document: null, sheet: null })
+  const started = (importId: string) => address.set({ import: importId, upload: null, document: null, sheet: null,
+    headings: null })
+  const headings = (firstRowIsHeadings: boolean) => address.set({ headings: firstRowIsHeadings ? null : 'no' })
   const source = address.source
   return into.data
-    ? <ImportIntoStep detail={into.data} key={preview.key} onStarted={started} proposal={proposal} source={source} />
-    : <ImportColumnsStep key={preview.key} maxRows={maxRows} onStarted={started} proposal={proposal} source={source} />
+    ? <ImportIntoStep detail={into.data} key={preview.key} onHeadings={headings} onStarted={started} proposal={proposal}
+      source={source} />
+    : <ImportColumnsStep key={preview.key} maxRows={maxRows} onHeadings={headings} onStarted={started}
+      proposal={proposal} source={source} />
 }

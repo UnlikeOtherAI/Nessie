@@ -1,7 +1,7 @@
 import { isSelectedTeam } from '@nessie/db'
 import {
-  TABLE_COLUMN_KINDS, TableCreateToolInputSchema, TableImportMappingEntrySchema,
-  TableImportSourceRequestSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
+  TABLE_COLUMN_KINDS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TableCreateToolInputSchema, TableImportMappingEntrySchema,
+  TableImportFileRequestSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
@@ -142,9 +142,10 @@ export const tableTools = (): McpToolDefinition[] => [
     + '"intoTable" to add to, and any corrected "columns". Calling with the "importId" reports progress and any '
     + 'skipped rows.',
     {
-      source: z.union([TableImportSourceRequestSchema, inlineTableFileSchema]).optional(),
+      source: z.union([TableImportFileRequestSchema, inlineTableFileSchema]).optional(),
       importId: z.string().uuid().optional(),
       start: z.boolean().optional(),
+      firstRowIsHeadings: z.boolean().optional().describe(TABLE_IMPORT_FIRST_ROW_DESCRIPTION),
       name: z.string().optional(),
       intoTable: z.string().optional(),
       columns: z.array(TableImportMappingEntrySchema).optional(),

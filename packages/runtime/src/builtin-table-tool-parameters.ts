@@ -1,4 +1,6 @@
-import { TABLE_COLUMN_KINDS, TABLE_FIXED_LIMITS, TABLE_QUERY_LIMITS, TABLE_TEXT_FORMATS } from '@nessie/schemas'
+import {
+  TABLE_COLUMN_KINDS, TABLE_FIXED_LIMITS, TABLE_IMPORT_FIRST_ROW_DESCRIPTION, TABLE_QUERY_LIMITS, TABLE_TEXT_FORMATS,
+} from '@nessie/schemas'
 
 // The JSON Schema the model is offered for each `table_*` tool, written to
 // match the shared zod shapes in `@nessie/schemas` (`team-data/tools.ts`),
@@ -144,6 +146,7 @@ export const importParameters = {
   },
   importId: { type: 'string', description: 'An import this call reports on.' },
   start: { type: 'boolean', description: 'Start the import, with the source, after checking the proposal.' },
+  firstRowIsHeadings: { type: 'boolean', description: TABLE_IMPORT_FIRST_ROW_DESCRIPTION },
   name: { type: 'string', description: 'The new table\'s name.' },
   intoTable: { ...key, description: 'Add the rows to this table instead, by its key.' },
   columns: {

@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { TableImportProposal } from '@nessie/schemas'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Input } from '../../../shared/FormControls'
+import { InlineSwitch } from '../../../shared/InlineSwitch'
 import { formatCount } from '../present'
 
 /** "We read 4,340 rows and 147 columns from Venues master.xlsx." */
@@ -20,6 +21,25 @@ export const ImportReadLine = ({ proposal }: { proposal: TableImportProposal }) 
         }} />
     </p>
   )
+}
+
+/**
+ * "The first row is the headings", on by default. Turning it off reads the
+ * file again with its first row as data, and the columns named by place.
+ */
+export const ImportHeadingsSwitch = ({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) => {
+  const { t } = useTranslation('tablesTransfer')
+  return (
+    <div data-testid="import-headings">
+      <InlineSwitch checked={checked} label={t('import.columns.firstRowIsHeadings')} onChange={onChange} />
+    </div>
+  )
+}
+
+/** "Column 3" in the person's language: a column's name in a file without a heading row. */
+export const usePlaceName = (): ((number: number) => string) => {
+  const { t } = useTranslation('tablesTransfer')
+  return (number) => t('import.columns.placeName', { number: formatCount(number) })
 }
 
 /** Find a column, and the count of columns that will be imported. */

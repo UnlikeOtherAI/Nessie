@@ -44,8 +44,10 @@ export const registerTableTransferRoutes = (
     reply.header('Cache-Control', 'no-store')
     try {
       const file = await resolveTableImportSource(source, call.actor, call.teamId, body)
-      return createApiResponse(await previewImport(call.teamData, file,
-        body.sheet === undefined ? {} : { sheet: body.sheet }))
+      return createApiResponse(await previewImport(call.teamData, file, {
+        ...(body.sheet !== undefined ? { sheet: body.sheet } : {}),
+        ...(body.firstRowIsHeadings !== undefined ? { firstRowIsHeadings: body.firstRowIsHeadings } : {}),
+      }))
     } catch (error) { return failTable(reply, error) }
   })
 
@@ -59,6 +61,8 @@ export const registerTableTransferRoutes = (
       const started = await startImport(call.teamData, call.viewer, {
         source: file, mapping: body.mapping,
         ...(body.source.sheet !== undefined ? { sheet: body.source.sheet } : {}),
+        ...(body.source.firstRowIsHeadings !== undefined
+          ? { firstRowIsHeadings: body.source.firstRowIsHeadings } : {}),
         ...(body.name !== undefined ? { name: body.name } : {}),
         ...(body.description !== undefined ? { description: body.description } : {}),
         ...(body.projectId !== undefined ? { projectId: body.projectId } : {}),

@@ -6,7 +6,8 @@ import { sourceSummary, type TableImportSource } from './source.js'
 import { proposeColumn } from './suggest.js'
 
 // Preview: read the heading row and up to 200 rows, and propose a name, a
-// key and a type for each column. It stores nothing and creates no database:
+// key and a type for each column. A file without a heading row proposes
+// Column 1, Column 2 and so on, by place. It stores nothing and creates no database:
 // looking at a file is not using Tables.
 // docs/plans/2026-11-17-team-databases/data-and-queries.md → "Import"
 
@@ -16,10 +17,12 @@ import { proposeColumn } from './suggest.js'
  * sheets. A file past a table's row limit is refused with its row count.
  */
 export const previewImport = async (
-  deps: Pick<TeamDataDeps, 'teamData'>, source: TableImportSource, options: { sheet?: string } = {},
+  deps: Pick<TeamDataDeps, 'teamData'>, source: TableImportSource,
+  options: { sheet?: string; firstRowIsHeadings?: boolean } = {},
 ): Promise<TableImportProposal> => {
   const { limits } = deps.teamData.settings
-  const scan = await scanSource(source, options.sheet, limits)
+  const scan = await scanSource(source, options.sheet, limits,
+    options.firstRowIsHeadings === undefined ? {} : { firstRowIsHeadings: options.firstRowIsHeadings })
   if (scan.rowCount > limits.maxRows) throw tooManyRows(scan.rowCount, limits.maxRows)
   const taken = new Set<string>()
   const columns = scan.headings.map((heading, index) =>
@@ -30,5 +33,6 @@ export const previewImport = async (
     sheet: scan.sheet,
     columns,
     rowCount: scan.rowCount,
+    firstRowIsHeadings: scan.firstRowIsHeadings,
   })
 }

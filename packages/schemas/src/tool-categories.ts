@@ -87,6 +87,8 @@ export const TOOL_CATEGORIES = [
       'Start with table_list, then table_describe. Use the column keys it gives.',
       'Ask the table, do not read it. A count, a group-by or a filter is one table_query call. '
         + 'Never page through a table to count it.',
+      'A spreadsheet too large to read in one call is better imported as a table with table_import: you can then '
+        + 'count, filter and update its rows without reading them all.',
       'Keep your working state in the table: add a column for what you checked, when, and what you found, '
         + 'and update the row as you go. The next run picks up where this one stopped.',
       'To find duplicates, group by the column and keep the groups with a count above 1. '
