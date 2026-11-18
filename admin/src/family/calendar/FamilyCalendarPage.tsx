@@ -14,7 +14,7 @@ import { DayView } from './DayView'
 import { PeopleCard } from './PeopleCard'
 import { WeekGrid } from './WeekGrid'
 import { YourCalendarCard } from './YourCalendarCard'
-import { addDays, dayKey, layoutWeek, personColours, startOfWeek, weekDays } from './week'
+import { addDays, dayKey, entryPeopleOf, layoutWeek, personColours, startOfWeek, weekDays } from './week'
 import './family-calendar.css'
 
 /**
@@ -40,9 +40,7 @@ export const FamilyCalendarPage = () => {
   const week = useTeamCalendarWeek(teamId, from, to)
   const people = useMemo(() => week.data?.people ?? [], [week.data])
   const colours = useMemo(() => personColours(people), [people])
-  const entryPeople = useMemo(() => new Map<string, EntryPerson>(people.map((person) => [
-    person.userId, { userId: person.userId, displayName: person.displayName, colour: colours.get(person.userId)! },
-  ])), [people, colours])
+  const entryPeople = useMemo<Map<string, EntryPerson>>(() => entryPeopleOf(people), [people])
   const laidOut = useMemo(() => layoutWeek(week.data, days), [week.data, days])
 
   const locale = i18n.language

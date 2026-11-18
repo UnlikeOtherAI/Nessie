@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { shownAgentName, useFamilyAssistantName } from '../../components/shared/assistant-name'
 import { useAlerts } from '../../facades/alerts/hooks'
 import { useSupervisedConversations } from '../../facades/supervision/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
@@ -26,7 +27,8 @@ export const ChildCard = ({ child }: { child: FamilyMember }) => {
   const unchecked = items.some((item) => item.unchecked)
   const alerted = (alerts.data ?? []).some((alert) => alert.kind === 'supervisor_concern'
     && alert.supervisorConcern?.memberUserId === child.userId)
-  const helpers = newest ? newest.agents.map((agent) => agent.name).join(', ') : ''
+  const assistantName = useFamilyAssistantName()
+  const helpers = newest ? newest.agents.map((agent) => shownAgentName(agent, assistantName)).join(', ') : ''
   const when = newest ? new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' })
     .format(new Date(newest.lastMessageAt)) : ''
 

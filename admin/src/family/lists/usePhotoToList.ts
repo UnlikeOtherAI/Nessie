@@ -4,10 +4,10 @@ import type { ChannelRecord } from '@nessie/schemas'
 
 import { useStartChannelConversation } from '../../facades/channels/hooks'
 import { useSendMessageToThread, useUploadAttachment } from '../../facades/messages/hooks'
-import { usePersonalAssistant, usePersonalAssistantBootstrap } from '../../facades/personal-assistant/hooks'
 import { useNessieRecruits } from '../../facades/recruits/hooks'
 import { claimError } from '../../lib/claimed-errors'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useAssistantChat } from '../chat/useAssistantChat'
 import { familyConversationPath } from '../helpers/useHelperChat'
 import { photoHelper, type FamilyList } from './list-model'
 
@@ -23,8 +23,7 @@ export type PhotoState = 'idle' | 'sending' | 'failed'
 export const usePhotoToList = (list: FamilyList) => {
   const { t } = useTranslation('family-lists')
   const recruits = useNessieRecruits()
-  const assistant = usePersonalAssistant()
-  const bootstrap = usePersonalAssistantBootstrap()
+  const assistant = useAssistantChat()
   const startConversation = useStartChannelConversation()
   const upload = useUploadAttachment()
   const send = useSendMessageToThread()
@@ -34,8 +33,7 @@ export const usePhotoToList = (list: FamilyList) => {
 
   const conversation = async (): Promise<ChannelRecord> => {
     if (helper.kind === 'helper') return startConversation.mutateAsync({ agentIds: [helper.agentId] })
-    // The assistant's chat is its home; only a read that found none makes one.
-    return assistant.data?.channel ?? (await bootstrap.mutateAsync()).channel
+    return assistant.conversation()
   }
 
   const sendPhoto = async (file: File) => {
@@ -57,7 +55,7 @@ export const usePhotoToList = (list: FamilyList) => {
 
   return {
     // Which helper gets it is known only once the shelf and the assistant have answered.
-    ready: recruits.isSuccess && assistant.isFetched,
+    ready: recruits.isSuccess && assistant.ready,
     sendPhoto,
     state,
   }

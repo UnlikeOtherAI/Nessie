@@ -1,0 +1,67 @@
+import { useTranslation } from 'react-i18next'
+
+import { shownAgentName, useFamilyAssistantName } from '../../components/shared/assistant-name'
+import { useSupervisedConversations } from '../../facades/supervision/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { MemberPicture } from '../parents/MemberPicture'
+import { familyChildPath } from '../parents/paths'
+import { useFamilyMembers, type FamilyMember } from '../parents/useFamilyMembers'
+import { HomeCard } from './HomeCard'
+import { childChatLine } from './home-model'
+
+/** One child: their picture, name, one line about today's chats and Read, which opens their page. */
+const ChildRow = ({ child, now }: { child: FamilyMember & { userId: string }; now: Date }) => {
+  const { t, i18n } = useTranslation('family-home')
+  const openRoute = useOpenRoute()
+  const assistantName = useFamilyAssistantName()
+  const conversations = useSupervisedConversations(child.userId)
+  const line = conversations.data ? childChatLine(conversations.data.items, now) : null
+  const helpers = line ? new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
+    .format(line.lastWith.map((agent) => shownAgentName(agent, assistantName))) : ''
+  const said = conversations.isError ? t('children.failed')
+    : conversations.isPending ? ' '
+      : !line ? t('children.none')
+        : line.today > 0
+          ? t('children.today', { count: line.today, helpers })
+          : t('children.lastWith', { helpers })
+  return (
+    <li className="fhome-child">
+      <MemberPicture member={child} size={40} />
+      <span className="fhome-row-text">
+        <b>{child.name}</b>
+        <small>{said}</small>
+      </span>
+      <button aria-label={t('children.readNamed', { name: child.name })} className="fhome-read" data-testid="fhome-child-read"
+        onClick={() => void openRoute(familyChildPath(child.userId))} type="button">
+        {t('children.read')}
+      </button>
+    </li>
+  )
+}
+
+/**
+ * Children, for parents only: a row per child with how their chats with
+ * helpers went today, from the conversations a parent may already read (the
+ * Parents section's own reads). With no children the card is not shown.
+ */
+export const ChildrenCard = ({ now }: { now: Date }) => {
+  const { t } = useTranslation('family-home')
+  const members = useFamilyMembers()
+  const children = members.children.flatMap((child) => (child.userId ? [{ ...child, userId: child.userId }] : []))
+  const pending = members.query.isPending || members.supervisionPending
+  if (!members.query.isError && !pending && children.length === 0) return null
+  return (
+    <HomeCard
+      action={<span className="fhome-card-note">{t('children.onlyParents')}</span>}
+      failed={members.query.isError}
+      loading={pending && children.length === 0}
+      onRetry={() => void members.query.refetch()}
+      testId="fhome-children"
+      title={t('children.title')}
+    >
+      <ul className="fhome-rows">
+        {children.map((child) => <ChildRow child={child} key={child.key} now={now} />)}
+      </ul>
+    </HomeCard>
+  )
+}

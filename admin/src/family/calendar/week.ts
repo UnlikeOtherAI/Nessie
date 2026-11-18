@@ -50,6 +50,16 @@ export const personColours = (
   ]))
 }
 
+/** Each person on the week with the colour they are drawn in, as an entry names its owner. */
+export const entryPeopleOf = (
+  people: readonly Pick<TeamCalendarPerson, 'userId' | 'colour' | 'displayName'>[],
+): Map<string, { userId: string; displayName: string | null; colour: PersonColour }> => {
+  const colours = personColours(people)
+  return new Map(people.map((person) => [
+    person.userId, { userId: person.userId, displayName: person.displayName, colour: colours.get(person.userId)! },
+  ]))
+}
+
 export type WeekEntry = {
   key: string
   kind: 'event' | 'item'

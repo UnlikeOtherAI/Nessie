@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   ChannelSupervision,
   MemberSupervision,
@@ -89,14 +89,34 @@ export const useSupervisedMemories = (userId: string, enabled = true) => {
   })
 }
 
+const channelSupervisionQuery = (api: ReturnType<typeof useApiClient>, teamId: string, channelId: string) => ({
+  enabled: Boolean(teamId && channelId),
+  queryKey: supervisionKeys.channel(teamId, channelId),
+  queryFn: () => api.get<ChannelSupervision>(`/api/channels/${encodeURIComponent(channelId)}/supervision`),
+  staleTime: 60_000,
+})
+
 /** Whether the room on screen is one its team's supervisors can read: what draws the notice. */
 export const useChannelSupervision = (channelId: string | null | undefined) => {
   const api = useApiClient()
   const teamId = useSessionTeamId()
-  return useQuery<ChannelSupervision>({
-    enabled: Boolean(teamId && channelId),
-    queryKey: supervisionKeys.channel(teamId, channelId ?? ''),
-    queryFn: () => api.get(`/api/channels/${encodeURIComponent(channelId ?? '')}/supervision`),
-    staleTime: 60_000,
+  return useQuery<ChannelSupervision>(channelSupervisionQuery(api, teamId, channelId ?? ''))
+}
+
+/**
+ * The same answer for several rooms at once, sharing each room's cache with
+ * the notice: whether any agent in any of them follows guidance written for
+ * the reader (`guidanceForYou`), for a screen that names no single room.
+ */
+export const useGuidanceForYouIn = (channelIds: readonly string[]) => {
+  const api = useApiClient()
+  const teamId = useSessionTeamId()
+  const answers = useQueries({
+    queries: channelIds.map((channelId) => channelSupervisionQuery(api, teamId, channelId)),
   })
+  return {
+    guidance: answers.some((answer) => answer.data?.guidanceForYou === true),
+    isError: answers.some((answer) => answer.isError),
+    isPending: answers.some((answer) => answer.isPending),
+  }
 }

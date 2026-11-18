@@ -1,0 +1,214 @@
+/* Family Home's layout. Every colour, radius and the font come from the
+   `:root[data-shell='family']` tokens in admin/src/styles.css. Class names
+   start with `fhome-`. */
+
+.fhome { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
+.fhome-top { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
+.fhome-top:empty { display: none; }
+
+/* A computer: the day and the helpers, then the lists and the children. */
+.fhome-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.fhome-column { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
+.fhome-card-slot { min-width: 0; }
+.fhome-card { min-width: 0; }
+
+.fhome-quiet { margin: 0; color: var(--family-muted); font-size: 15px; line-height: 1.45; }
+.fhome-error { margin: 8px 0 0; color: var(--family-pink); font-size: 14px; font-weight: 700; }
+
+.fhome-card-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* A heading's link: a word in the family blue, at the heading's end. */
+.fhome-card-link {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--family-blue);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fhome-card-note {
+  margin-left: auto;
+  color: var(--family-muted);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fhome-card-link:focus-visible,
+.fhome-line-button:focus-visible,
+.fhome-row:focus-visible,
+.fhome-helper:focus-visible,
+.fhome-read:focus-visible,
+.fhome-ask input:focus-visible {
+  outline: 3px solid var(--family-blue);
+  outline-offset: 2px;
+}
+
+/* One line that is a doorway: "Connect your calendar", "Add a helper". */
+.fhome-line-button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--family-soft);
+  background: none;
+  color: var(--family-blue);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* ── Ask Nessie ── */
+.fhome-ask-slot { max-width: 640px; }
+
+.fhome-ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 4px 6px 4px 18px;
+  border: 2px solid var(--family-rule);
+  border-radius: var(--family-radius-pill);
+  background: var(--family-card);
+}
+
+.fhome-ask input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--family-ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.fhome-ask input::placeholder { color: var(--family-muted); }
+.fhome-ask input:focus-visible { outline-offset: 6px; }
+
+/* ── The rules line ── */
+.fhome-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  padding: 6px 8px 6px 18px;
+  border-radius: var(--family-radius-item);
+  background: var(--family-loch);
+  color: var(--family-ink);
+}
+
+.fhome-notice p { margin: 0; font-size: 15px; font-weight: 700; }
+
+/* ── Today ── */
+.fhome-today-entries .fcal-entry { padding: 9px 10px; }
+.fhome-today-entries .fcal-entry-title { font-size: 15px; }
+.fhome-today-entries .fcal-entry-when { font-size: 13px; }
+
+/* ── Rows: a picture, a name and a line ── */
+.fhome-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fhome-rows > li { border-bottom: 1px solid var(--family-soft); }
+.fhome-rows > li:last-child { border-bottom: 0; }
+
+.fhome-row {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.fhome-row-text { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: 2px; }
+.fhome-row-text b { font-size: 15.5px; font-weight: 800; }
+
+.fhome-row-text small {
+  overflow: hidden;
+  color: var(--family-muted);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fhome-child { display: flex; min-height: 60px; align-items: center; gap: 12px; padding: 8px 0; }
+
+.fhome-read {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--family-radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--family-ink);
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fhome-read:hover { background: var(--family-soft); }
+
+/* ── A child's helpers ── */
+.fhome-helper-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fhome-helper {
+  display: flex;
+  width: 100%;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 8px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-item);
+  background: var(--family-paper);
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: center;
+}
+
+.fhome-helper:hover { background: var(--family-soft); }
+.fhome-helper:disabled { cursor: default; opacity: 0.6; }
+.fhome-helper b { margin-top: 4px; font-size: 16px; font-weight: 800; }
+.fhome-helper small { color: var(--family-muted); font-size: 13px; }
+
+/* ── Lists ── */
+.fhome-list-items { margin-bottom: 4px; }
+.fhome-list .flist-add { margin-top: 6px; }
+
+/* ── A phone: one column, the left first ── */
+.family-frame[data-navigation='single'] .fhome { gap: 14px; }
+.family-frame[data-navigation='single'] .fhome-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.family-frame[data-navigation='single'] .fhome-column { gap: 14px; }
+.family-frame[data-navigation='single'] .fhome-helper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.family-frame[data-navigation='single'] .fhome-ask { padding-left: 14px; }

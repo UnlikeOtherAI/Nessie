@@ -17,6 +17,7 @@ import {
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import type { AgentAvatarSource } from '../../shared/AgentAvatar'
+import { useFamilyAssistantName } from '../../shared/assistant-name'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
@@ -226,8 +227,10 @@ export const ChannelMessageFeed = ({
   // no generic "agent" pill, "thinking" rather than "running".
   const isDedicatedAgentConversation =
     isPersonalAssistantConversation || isExternalAgentConversation
+  // A family calls the assistant Nessie whatever its row is named.
+  const familyAssistantName = useFamilyAssistantName()
   const assistantFallbackName = isPersonalAssistantConversation
-    ? t('child.personalAssistantName')
+    ? familyAssistantName ?? t('child.personalAssistantName')
     : isExternalAgentConversation
       ? externalAgentDisplayName ?? t('child.genericAgent')
       : t('child.genericAgent')

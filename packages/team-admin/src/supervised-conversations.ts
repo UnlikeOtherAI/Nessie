@@ -30,7 +30,7 @@ type ReadableRoom = {
   id: string
   label: string
   readableFrom: Date
-  agents: { id: string; name: string }[]
+  agents: { id: string; name: string; personalAssistant: boolean }[]
   otherPeople: number
 }
 
@@ -41,7 +41,7 @@ export const listSupervisedRooms = async (db: SupervisionDb, scope: SupervisedSc
     select: {
       id: true,
       label: true,
-      agentBindings: { select: { createdAt: true, agent: { select: { id: true, name: true } } } },
+      agentBindings: { select: { createdAt: true, agent: { select: { id: true, name: true, agentKind: true } } } },
       members: { select: { userId: true } },
     },
   })
@@ -49,12 +49,14 @@ export const listSupervisedRooms = async (db: SupervisionDb, scope: SupervisedSc
     const from = room.agentBindings.reduce<Date | null>(
       (earliest, binding) => (!earliest || binding.createdAt < earliest ? binding.createdAt : earliest), null)
     if (!from) return []
-    const agents = new Map(room.agentBindings.map((binding) => [binding.agent.id, binding.agent.name]))
+    const agents = new Map(room.agentBindings.map((binding) => [binding.agent.id, {
+      name: binding.agent.name, personalAssistant: binding.agent.agentKind === 'personal_assistant',
+    }]))
     return [{
       id: room.id,
       label: room.label,
       readableFrom: from,
-      agents: [...agents].map(([id, name]) => ({ id, name })),
+      agents: [...agents].map(([id, agent]) => ({ id, ...agent })),
       otherPeople: room.members.filter((member) => member.userId !== scope.memberUserId).length,
     }]
   })
@@ -177,8 +179,10 @@ export const listSupervisedMemories = async (
   }))]
   const agents = new Map((agentIds.length > 0
     ? await db.agent.findMany({ where: { id: { in: agentIds }, organizationId: scope.organizationId },
-      select: { id: true, name: true } })
-    : []).map((agent) => [agent.id, agent]))
+      select: { id: true, name: true, agentKind: true } })
+    : []).map((agent) => [agent.id, {
+    id: agent.id, name: agent.name, personalAssistant: agent.agentKind === 'personal_assistant',
+  }]))
   return {
     items: rows.slice(0, SUPERVISED_MEMORY_LIMIT).map((row) => {
       const agentId = row.privateToAgentId ?? (row.ownerType === 'agent' ? row.ownerId : null)

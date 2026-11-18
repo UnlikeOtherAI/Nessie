@@ -1,4 +1,71 @@
 {
   "title": "Domů",
-  "placeholder": "Najdete tu dnešní plány, nákupní seznam, svoje úkoly a to, co pro vás udělali pomocníci."
+  "greeting": {
+    "morning": "Dobré ráno, {{name}}",
+    "afternoon": "Dobré odpoledne, {{name}}",
+    "evening": "Dobrý večer, {{name}}"
+  },
+  "greetingAlone": {
+    "morning": "Dobré ráno",
+    "afternoon": "Dobré odpoledne",
+    "evening": "Dobrý večer"
+  },
+  "subtitle": "{{date}} · {{family}}",
+  "card": {
+    "loading": "Chystáme to…",
+    "failed": "Tohle se nenačetlo.",
+    "retry": "Zkusit znovu"
+  },
+  "ask": {
+    "label": "Zeptat se Nessie",
+    "placeholder": "Zeptejte se Nessie na cokoli…",
+    "button": "Zeptat se",
+    "failed": "Nessie zprávu nedostala. Zkuste to znovu."
+  },
+  "rules": {
+    "line": "Rodiče nastavili pomocníkům pár pravidel.",
+    "dismiss": "Rozumím"
+  },
+  "today": {
+    "title": "Dnes",
+    "week": "Celý týden",
+    "empty": "Dnes nic není.",
+    "connect": "Připojte si kalendář a uvidíte tu svoje plány."
+  },
+  "helpers": {
+    "title": "Od pomocníků",
+    "none": "Přidejte si pomocníka na vaření, plánování nebo úkoly do školy."
+  },
+  "childHelpers": {
+    "title": "Tvoji pomocníci",
+    "nessie": "Na všechno ostatní",
+    "failed": "{{name}} se neotevřel. Zkus to znovu."
+  },
+  "lists": {
+    "shopping": "Nákupní seznam",
+    "toDo": "Úkoly",
+    "open": "Otevřít",
+    "all": "Všechny seznamy",
+    "add": "Přidat něco…",
+    "shoppingEmpty": "Nic nechybí.",
+    "toDoEmpty": "Žádné úkoly.",
+    "refused": {
+      "tick": "„{{title}}“ se nepodařilo odškrtnout. Zkuste to znovu.",
+      "untick": "„{{title}}“ se nepodařilo vrátit na seznam. Zkuste to znovu.",
+      "add": "„{{title}}“ se nepřidalo. Zkuste to znovu."
+    }
+  },
+  "children": {
+    "title": "Děti",
+    "onlyParents": "Vidí jen rodiče",
+    "today_one": "Dnes {{count}} chat · poslední: {{helpers}}",
+    "today_few": "Dnes {{count}} chaty · poslední: {{helpers}}",
+    "today_many": "Dnes {{count}} chatu · poslední: {{helpers}}",
+    "today_other": "Dnes {{count}} chatů · poslední: {{helpers}}",
+    "lastWith": "Poslední chat: {{helpers}}",
+    "none": "Zatím žádný chat s pomocníky",
+    "failed": "Chaty se nenačetly.",
+    "read": "Číst",
+    "readNamed": "Číst chaty – {{name}}"
+  }
 }
