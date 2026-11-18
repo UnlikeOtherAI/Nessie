@@ -17,7 +17,7 @@
     "title": "Zanim zaczniesz",
     "items": [
       "Logowanie przez Microsoft musi być skonfigurowane w Twoim Nessie. Jeśli strona informuje, że Microsoft nie jest skonfigurowany, zapytaj administratora.",
-      "Teams, SharePoint, wolny czas i Excel wymagają konta służbowego lub szkolnego. Osobiste konto Microsoft może korzystać z Outlooka i OneDrive.",
+      "Teams, SharePoint i Excel wymagają konta służbowego lub szkolnego. Osobiste konto Microsoft może korzystać z Outlooka i OneDrive.",
       "Czytanie wiadomości w kanałach Teams wymaga, by administrator Microsoft 365 zatwierdził Nessie dla Twojej organizacji. Niektóre organizacje wymagają takiego zatwierdzenia dla każdego uprawnienia."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Co agenci mogą robić w każdej aplikacji",
     "items": [
-      "<strong>Outlook Calendar</strong>: wyświetlać i czytać wydarzenia, sprawdzać, kiedy Ty i wskazani współpracownicy jesteście zajęci, oraz tworzyć wydarzenie z gośćmi.",
+      "<strong>Outlook Calendar</strong>: wyświetlać i czytać wydarzenia, sprawdzać, kiedy masz zajęty czas, tworzyć, zmieniać i odwoływać wydarzenia oraz odpowiadać na zaproszenia.",
       "<strong>Microsoft Teams</strong>: wyświetlać czaty, zespoły i kanały, czytać ich najnowsze wiadomości oraz wysyłać wiadomość na czacie lub w kanale. Twój osobisty asystent może też utworzyć link do spotkania w Teams lub rozpocząć nim połączenie.",
       "<strong>OneDrive</strong>: przeszukiwać OneDrive, wyświetlać foldery i czytać dokument, PDF, arkusz kalkulacyjny lub plik tekstowy.",
       "<strong>SharePoint</strong>: znajdować witryny, które możesz otworzyć, wyświetlać ich biblioteki dokumentów i czytać pliki.",

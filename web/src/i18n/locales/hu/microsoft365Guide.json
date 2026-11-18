@@ -17,7 +17,7 @@
     "title": "Mielőtt hozzákezd",
     "items": [
       "A Microsoft-bejelentkezésnek beállítva kell lennie az Ön Nessie-jében. Ha az oldal szerint a Microsoft nincs beállítva, kérdezzen meg egy rendszergazdát.",
-      "A Teamshez, a SharePointhoz, a szabad időkhöz és az Excelhez munkahelyi vagy iskolai fiók kell. Személyes Microsoft-fiókkal az Outlook és a OneDrive használható.",
+      "A Teamshez, a SharePointhoz és az Excelhez munkahelyi vagy iskolai fiók kell. Személyes Microsoft-fiókkal az Outlook és a OneDrive használható.",
       "A Teams-csatornák üzeneteinek olvasásához a Microsoft 365 rendszergazdájának jóvá kell hagynia a Nessie-t a szervezete számára. Egyes szervezetek minden engedélyhez megkövetelik ezt a jóváhagyást."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Mit tehetnek az ügynökök az egyes alkalmazásokban",
     "items": [
-      "<strong>Outlook Calendar</strong>: listázhatják és olvashatják eseményeit, láthatják, mikor foglalt Ön és az Ön által megnevezett kollégák, és vendégekkel együtt eseményt hozhatnak létre.",
+      "<strong>Outlook Calendar</strong>: listázhatják és olvashatják eseményeit, láthatják, mikor foglalt, eseményeket hozhatnak létre, módosíthatnak és mondhatnak le, és válaszolhatnak a meghívásokra.",
       "<strong>Microsoft Teams</strong>: listázhatják csevegéseit, csapatait és csatornáit, olvashatják legutóbbi üzeneteiket, és üzenetet küldhetnek egy csevegésbe vagy csatornára. Személyes asszisztense Teams-értekezlet hivatkozását is létrehozhatja, vagy hívást indíthat vele.",
       "<strong>OneDrive</strong>: kereshetnek a OneDrive-ján, listázhatják a mappáit, és elolvashatnak egy dokumentumot, PDF-et, táblázatot vagy szövegfájlt.",
       "<strong>SharePoint</strong>: megtalálhatják a webhelyeket, amelyeket megnyithat, listázhatják dokumentumtáraikat, és olvashatják a fájljaikat.",

@@ -17,7 +17,7 @@
     "title": "Prieš pradėdami",
     "items": [
       "Jūsų Nessie turi būti nustatytas prisijungimas per Microsoft. Jei puslapyje parašyta, kad Microsoft nenustatytas, kreipkitės į administratorių.",
-      "Teams, SharePoint, laisvas laikas ir Excel reikalauja darbo arba mokymo įstaigos paskyros. Asmeninė Microsoft paskyra gali naudoti Outlook ir OneDrive.",
+      "Teams, SharePoint ir Excel reikalauja darbo arba mokymo įstaigos paskyros. Asmeninė Microsoft paskyra gali naudoti Outlook ir OneDrive.",
       "Norint skaityti Teams kanalų žinutes, jūsų Microsoft 365 administratorius turi patvirtinti Nessie jūsų organizacijai. Kai kurios organizacijos reikalauja tokio patvirtinimo kiekvienam leidimui."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Ką agentai gali kiekvienoje programoje",
     "items": [
-      "<strong>Outlook Calendar</strong>: rodyti ir skaityti jūsų įvykius, matyti, kada jūs ir jūsų nurodyti kolegos esate užimti, ir sukurti įvykį su svečiais.",
+      "<strong>Outlook Calendar</strong>: rodyti ir skaityti jūsų įvykius, matyti, kada esate užimti, kurti, keisti ir atšaukti įvykius bei atsakyti į kvietimus.",
       "<strong>Microsoft Teams</strong>: rodyti jūsų pokalbius, komandas ir kanalus, skaityti naujausias jų žinutes ir siųsti žinutę į pokalbį ar kanalą. Jūsų asmeninis asistentas taip pat gali sukurti Teams susitikimo nuorodą arba ja pradėti skambutį.",
       "<strong>OneDrive</strong>: ieškoti jūsų OneDrive, rodyti jo aplankus ir skaityti dokumentą, PDF, skaičiuoklę ar tekstinį failą.",
       "<strong>SharePoint</strong>: rasti svetaines, kurias galite atidaryti, rodyti jų dokumentų bibliotekas ir skaityti jų failus.",

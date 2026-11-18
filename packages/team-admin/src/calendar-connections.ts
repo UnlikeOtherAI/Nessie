@@ -9,12 +9,8 @@ import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessi
 import { listEvents, type CalendarEvent } from '@nessie/comms-google'
 import { listMicrosoftEvents } from '@nessie/comms-microsoft'
 
-import {
-  CommsCredentialCoordinatorError,
-  loadCommsSyncCredential,
-  loadUserGoogleCommsCredential,
-  selectUserGoogleConnection,
-} from './comms-credential-coordinator.js'
+import { CommsCredentialCoordinatorError, loadCommsSyncCredential } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential, selectUserGoogleConnection } from './comms-account-selection.js'
 
 /**
  * A person's connected calendar, whichever provider holds it. Google and
@@ -40,21 +36,23 @@ const strings = (value: Prisma.JsonValue | undefined): string[] =>
 
 /**
  * Whether one connection row can exercise a calendar capability: granted at the
- * provider, all of its scopes, and for Google not switched off here. Microsoft
- * has no free/busy scope of its own; it reads availability from the events.
+ * provider, all of its scopes, and not switched off here — each provider's
+ * local block names its own catalog's id. Microsoft has no free/busy scope of
+ * its own; it reads availability from the events, so `calendar.read` decides.
  */
 export const calendarCapabilityUsable = (
   row: CalendarConnectionRow,
   capability: CalendarCapabilityId,
 ): boolean => {
   const scopes = strings(row.grantedScopes)
+  const blocked = strings(row.disabledCapabilities)
   if (row.provider === 'google') {
-    const blocked = strings(row.disabledCapabilities)
-      .filter((id) => GoogleCapabilityIdSchema.safeParse(id).success)
-    return capabilityIsGranted(capability, scopes) && !blocked.includes(capability)
+    const googleBlocked = blocked.filter((id) => GoogleCapabilityIdSchema.safeParse(id).success)
+    return capabilityIsGranted(capability, scopes) && !googleBlocked.includes(capability)
   }
   if (row.provider === 'microsoft') {
-    return microsoftCapabilityIsGranted(capability === 'calendar.write' ? 'calendar.write' : 'calendar.read', scopes)
+    const microsoft = capability === 'calendar.write' ? 'calendar.write' : 'calendar.read'
+    return microsoftCapabilityIsGranted(microsoft, scopes) && !blocked.includes(microsoft)
   }
   return false
 }
@@ -82,7 +80,7 @@ export const selectUserCalendarConnection = async (
       provider: 'microsoft', status: { not: 'disconnected' },
     },
     orderBy: { updatedAt: 'desc' },
-    select: { id: true, status: true, provider: true, grantedScopes: true },
+    select: { id: true, status: true, provider: true, grantedScopes: true, disabledCapabilities: true },
   })
   const capable = microsoft.filter((row) => calendarCapabilityUsable(row, input.capabilityId))
   const usable = capable.filter((row) => row.status === 'active')

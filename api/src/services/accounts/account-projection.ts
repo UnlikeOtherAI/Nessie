@@ -2,7 +2,6 @@ import {
   GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
   MICROSOFT_CAPABILITIES,
-  MicrosoftCapabilityIdSchema,
   formatAccountId,
   usableCapabilities,
   usableMicrosoftCapabilities,
@@ -87,13 +86,7 @@ export const microsoftCapabilityLabels = (input: {
   disabledCapabilities: readonly string[]
   grantedScopes: readonly string[]
 }): string[] => {
-  const usable = new Set(usableMicrosoftCapabilities({
-    grantedScopes: input.grantedScopes,
-    disabledCapabilities: input.disabledCapabilities.flatMap((id) => {
-      const parsed = MicrosoftCapabilityIdSchema.safeParse(id)
-      return parsed.success ? [parsed.data] : []
-    }),
-  }))
+  const usable = new Set(usableMicrosoftCapabilities(input.grantedScopes, input.disabledCapabilities))
   return MICROSOFT_CAPABILITIES.filter((capability) => usable.has(capability.id))
     .map((capability) => capability.label)
 }

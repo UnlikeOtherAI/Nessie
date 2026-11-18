@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Číst poštu v Outlooku",
       "description": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Číst kalendář Outlooku",
-      "description": "Vypsat a číst vaše události a zjistit, kdy máte vy a lidé, které jmenujete, volno."
+      "description": "Zobrazit kalendáře a podrobnosti událostí."
     },
-    "outlook.calendar.write": {
-      "label": "Vytvářet události v Outlooku",
-      "description": "Vytvářet události ve vašem kalendáři a zvát hosty. Nessie se vás před každou zeptá."
+    "calendar.write": {
+      "label": "Spravovat události kalendáře",
+      "description": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
     },
     "teams.teams.read": {
       "label": "Vidět vaše týmy a kanály",

@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Leer tu correo de Outlook",
       "description": "Importar el correo nuevo para que tu asistente lo revise al llegar. No se envía, mueve ni elimina nada."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Leer tu calendario de Outlook",
-      "description": "Listar y leer tus eventos y ver cuándo estáis libres tú y las personas que nombres."
+      "description": "Ver tus calendarios y consultar los detalles de los eventos."
     },
-    "outlook.calendar.write": {
-      "label": "Crear eventos de Outlook",
-      "description": "Crear eventos en tu calendario e invitar a otras personas. Nessie te pregunta antes de cada uno."
+    "calendar.write": {
+      "label": "Gestionar eventos del calendario",
+      "description": "Crear, actualizar y cancelar eventos e invitar a otras personas. Este permiso también permite leer los detalles de los eventos."
     },
     "teams.teams.read": {
       "label": "Ver tus equipos y canales",

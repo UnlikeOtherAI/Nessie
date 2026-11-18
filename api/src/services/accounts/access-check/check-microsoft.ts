@@ -8,6 +8,7 @@ import {
   type AuthorizedActionContext,
   type MicrosoftCapabilityId,
 } from '@nessie/schemas'
+import { MICROSOFT_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { CommsCredentialCoordinatorError, selectUserMicrosoftConnection } from '@nessie/team-admin'
 
 import { microsoftToolsState } from '../account-grants-read.js'
@@ -64,9 +65,8 @@ export const checkMicrosoft = async (
     return parsed.success ? [parsed.data] : []
   })
   // Mail import is not an agent's reach; what agents may use is everything else.
-  const usable: MicrosoftCapabilityId[] = usableMicrosoftCapabilities({
-    disabledCapabilities: disabled, grantedScopes: strings(row.grantedScopes),
-  }).filter((id) => id !== 'outlook.mail.read')
+  const usable: MicrosoftCapabilityId[] = usableMicrosoftCapabilities(strings(row.grantedScopes), disabled)
+    .filter((id) => id !== 'mail.read')
   const steps: AccessCheckStep[] = [accountStep(account, true)]
 
   const labels = MICROSOFT_CAPABILITIES.filter((capability) => usable.includes(capability.id))
@@ -118,12 +118,19 @@ export const checkMicrosoft = async (
     }
   }
 
-  const writes = usable.some((id) => MICROSOFT_CAPABILITIES.find((entry) => entry.id === id)?.risk !== 'read')
+  // Calendar changes follow the calendar tools' own rules (docs/standards/microsoft-calendar.md);
+  // every other Microsoft 365 write is approved call by call.
+  const writes = usable.some((id) => {
+    const entry = MICROSOFT_CAPABILITIES.find((capability) => capability.id === id)
+    return entry?.risk !== 'read' && entry?.product !== 'outlook-calendar'
+  })
+  const readTool = MICROSOFT_TOOL_DEFINITIONS.find((tool) =>
+    tool.safe && tool.microsoftCapability !== undefined && usable.includes(tool.microsoftCapability))
   steps.push(await policyStep(prisma, actor, {
     agent,
     context,
-    readToolId: 'outlook_calendar_events_list',
-    send: writes ? { outcome: 'warn', sentence: 'Each event, message and workbook change waits for your approval.' } : null,
+    readToolId: readTool?.id ?? 'calendar_events_list',
+    send: writes ? { outcome: 'warn', sentence: 'Each message and workbook change waits for your approval.' } : null,
   }))
   return steps
 }

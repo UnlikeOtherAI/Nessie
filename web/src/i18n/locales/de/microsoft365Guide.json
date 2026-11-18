@@ -17,7 +17,7 @@
     "title": "Bevor Sie beginnen",
     "items": [
       "Die Microsoft-Anmeldung muss in Ihrem Nessie eingerichtet sein. Steht auf der Seite, dass Microsoft nicht eingerichtet ist, wenden Sie sich an einen Administrator.",
-      "Teams, SharePoint, freie Zeiten und Excel brauchen ein Geschäfts- oder Schulkonto. Ein privates Microsoft-Konto kann Outlook und OneDrive nutzen.",
+      "Teams, SharePoint und Excel brauchen ein Geschäfts- oder Schulkonto. Ein privates Microsoft-Konto kann Outlook und OneDrive nutzen.",
       "Zum Lesen von Teams-Kanalnachrichten muss Ihr Microsoft-365-Administrator Nessie für Ihre Organisation freigeben. Manche Organisationen verlangen diese Freigabe für jede Berechtigung."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Was Agenten in jeder App tun können",
     "items": [
-      "<strong>Outlook Calendar</strong>: Ihre Termine auflisten und lesen, sehen, wann Sie und die von Ihnen genannten Kollegen beschäftigt sind, und einen Termin mit Gästen erstellen.",
+      "<strong>Outlook Calendar</strong>: Ihre Termine auflisten und lesen, sehen, wann Sie beschäftigt sind, Termine erstellen, ändern und absagen und auf Einladungen antworten.",
       "<strong>Microsoft Teams</strong>: Ihre Chats, Teams und Kanäle auflisten, ihre aktuellen Nachrichten lesen und eine Nachricht in einem Chat oder Kanal senden. Ihr persönlicher Assistent kann außerdem einen Teams-Besprechungslink erstellen oder damit einen Anruf starten.",
       "<strong>OneDrive</strong>: Ihr OneDrive durchsuchen, seine Ordner auflisten und ein Dokument, eine PDF, eine Tabelle oder eine Textdatei lesen.",
       "<strong>SharePoint</strong>: die Websites finden, die Sie öffnen können, ihre Dokumentbibliotheken auflisten und ihre Dateien lesen.",

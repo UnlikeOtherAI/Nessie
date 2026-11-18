@@ -17,7 +17,7 @@
     "title": "Para se të fillosh",
     "items": [
       "Hyrja me Microsoft duhet të jetë e konfiguruar në Nessie-n tënde. Nëse faqja thotë se Microsoft nuk është konfiguruar, pyet një administrator.",
-      "Teams, SharePoint, koha e lirë dhe Excel kërkojnë llogari pune ose shkolle. Një llogari personale Microsoft mund të përdorë Outlook dhe OneDrive.",
+      "Teams, SharePoint dhe Excel kërkojnë llogari pune ose shkolle. Një llogari personale Microsoft mund të përdorë Outlook dhe OneDrive.",
       "Për të lexuar mesazhet në kanalet e Teams, administratori i Microsoft 365 duhet ta miratojë Nessie-n për organizatën tënde. Disa organizata e kërkojnë këtë miratim për çdo leje."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Çfarë mund të bëjnë agjentët në çdo aplikacion",
     "items": [
-      "<strong>Outlook Calendar</strong>: të listojnë dhe lexojnë ngjarjet e tua, të shohin kur ti dhe kolegët që përmend jeni të zënë, dhe të krijojnë një ngjarje me të ftuar.",
+      "<strong>Outlook Calendar</strong>: të listojnë dhe lexojnë ngjarjet e tua, të shohin kur ke kohë të zënë, të krijojnë, ndryshojnë dhe anulojnë ngjarje, dhe t’u përgjigjen ftesave.",
       "<strong>Microsoft Teams</strong>: të listojnë bisedat, ekipet dhe kanalet e tua, të lexojnë mesazhet e fundit dhe të dërgojnë një mesazh në një bisedë ose kanal. Asistenti yt personal mund të krijojë edhe një lidhje takimi Teams ose të nisë një telefonatë me të.",
       "<strong>OneDrive</strong>: të kërkojnë në OneDrive-in tënd, të listojnë dosjet dhe të lexojnë një dokument, PDF, fletë llogaritëse ose skedar teksti.",
       "<strong>SharePoint</strong>: të gjejnë sajtet që mund të hapësh, të listojnë bibliotekat e tyre të dokumenteve dhe të lexojnë skedarët e tyre.",

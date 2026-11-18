@@ -17,7 +17,7 @@
     "title": "Pirms sākat",
     "items": [
       "Jūsu Nessie jābūt iestatītai pierakstīšanās ar Microsoft. Ja lapā rakstīts, ka Microsoft nav iestatīts, jautājiet administratoram.",
-      "Teams, SharePoint, brīvajam laikam un Excel vajag darba vai mācību iestādes kontu. Personiskais Microsoft konts var izmantot Outlook un OneDrive.",
+      "Teams, SharePoint un Excel vajag darba vai mācību iestādes kontu. Personiskais Microsoft konts var izmantot Outlook un OneDrive.",
       "Lai lasītu Teams kanālu ziņojumus, jūsu Microsoft 365 administratoram jāapstiprina Nessie jūsu organizācijai. Dažas organizācijas pieprasa šo apstiprinājumu katrai atļaujai."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Ko aģenti var katrā lietotnē",
     "items": [
-      "<strong>Outlook Calendar</strong>: rādīt un lasīt jūsu notikumus, redzēt, kad jūs un jūsu nosauktie kolēģi esat aizņemti, un izveidot notikumu ar viesiem.",
+      "<strong>Outlook Calendar</strong>: rādīt un lasīt jūsu notikumus, redzēt, kad esat aizņemti, izveidot, mainīt un atcelt notikumus un atbildēt uz ielūgumiem.",
       "<strong>Microsoft Teams</strong>: rādīt jūsu tērzēšanas, komandas un kanālus, lasīt to jaunākos ziņojumus un nosūtīt ziņojumu tērzēšanā vai kanālā. Jūsu personiskais asistents var arī izveidot Teams sapulces saiti vai ar to sākt zvanu.",
       "<strong>OneDrive</strong>: meklēt jūsu OneDrive, rādīt tā mapes un lasīt dokumentu, PDF, izklājlapu vai teksta failu.",
       "<strong>SharePoint</strong>: atrast vietnes, kuras varat atvērt, rādīt to dokumentu bibliotēkas un lasīt to failus.",

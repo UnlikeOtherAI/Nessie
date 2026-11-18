@@ -17,7 +17,7 @@
     "title": "始める前に",
     "items": [
       "あなたの Nessie で Microsoft のサインインが設定されている必要があります。ページに Microsoft が設定されていないと表示される場合は、管理者に問い合わせてください。",
-      "Teams、SharePoint、空き時間、Excel には職場または学校のアカウントが必要です。個人用の Microsoft アカウントでは Outlook と OneDrive を使えます。",
+      "Teams、SharePoint、Excel には職場または学校のアカウントが必要です。個人用の Microsoft アカウントでは Outlook と OneDrive を使えます。",
       "Teams のチャネルのメッセージを読むには、Microsoft 365 の管理者が組織として Nessie を承認する必要があります。組織によっては、すべてのアクセス許可にこの承認が必要です。"
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "各アプリでエージェントができること",
     "items": [
-      "<strong>Outlook Calendar</strong>：予定の一覧表示と閲覧、あなたと指定した同僚が予定ありの時間の確認、ゲスト付きの予定の作成。",
+      "<strong>Outlook Calendar</strong>：予定の一覧表示と閲覧、予定ありの時間の確認、予定の作成・変更・キャンセル、招待への返信。",
       "<strong>Microsoft Teams</strong>：チャット、チーム、チャネルの一覧表示、最近のメッセージの閲覧、チャットやチャネルへのメッセージ送信。パーソナル アシスタントは Teams 会議のリンクを作成したり、それで通話を始めたりもできます。",
       "<strong>OneDrive</strong>：OneDrive の検索、フォルダーの一覧表示、ドキュメント、PDF、スプレッドシート、テキスト ファイルの閲覧。",
       "<strong>SharePoint</strong>：開けるサイトの検索、そのドキュメント ライブラリの一覧表示、ファイルの閲覧。",

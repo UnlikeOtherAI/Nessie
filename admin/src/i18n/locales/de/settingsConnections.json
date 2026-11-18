@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Ihre Outlook-E-Mails lesen",
       "description": "Neue E-Mails importieren, damit Ihr Assistent sie bei Eingang prüfen kann. Es wird nichts gesendet, verschoben oder gelöscht."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Ihren Outlook-Kalender lesen",
-      "description": "Ihre Termine auflisten und lesen und sehen, wann Sie und die von Ihnen genannten Personen frei sind."
+      "description": "Kalender auflisten und Termindetails lesen."
     },
-    "outlook.calendar.write": {
-      "label": "Outlook-Termine erstellen",
-      "description": "Termine in Ihrem Kalender erstellen und Gäste einladen. Nessie fragt Sie vor jedem einzelnen."
+    "calendar.write": {
+      "label": "Kalendertermine verwalten",
+      "description": "Termine erstellen, bearbeiten und absagen sowie Gäste einladen. Dazu gehört auch das Lesen von Termindetails."
     },
     "teams.teams.read": {
       "label": "Ihre Teams und Kanäle sehen",
