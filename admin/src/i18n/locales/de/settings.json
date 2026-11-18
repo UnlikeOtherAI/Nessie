@@ -93,6 +93,28 @@
     "removeConfirmation": "Dadurch wird {{title}} entfernt.",
     "removeConfirmationTitle": "Foto entfernen?"
   },
+  "personSettings": {
+    "title": "Wie Sie erscheinen",
+    "description": "Ihre Farbe und wie Agenten Sie ansprechen, in dieser Organisation.",
+    "colour": "Ihre Farbe",
+    "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird, etwa im Teamkalender.",
+    "colourFailed": "Ihre Farbe wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "formOfAddress": "Wie Agenten Sie ansprechen",
+    "formOfAddressLabel": "Name oder Anrede",
+    "formOfAddressHint": "Jeder Agent, der für Sie arbeitet, verwendet sie, zum Beispiel Tom oder Frau Carter.",
+    "formOfAddressPlaceholder": "z. B. Tom",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "formOfAddressFailed": "Nicht gespeichert. Verwenden Sie eine Zeile mit höchstens 60 Zeichen.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Blau",
+      "green": "Grün",
+      "violet": "Violett",
+      "pink": "Pink",
+      "sun": "Gelb"
+    }
+  },
   "notifications": {
     "title": "Benachrichtigungen",
     "focusMode": "Fokusmodus",

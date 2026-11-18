@@ -874,3 +874,43 @@ writes in `@nessie/team-admin` (`readMemberRunRules`, `addGuidanceLine`,
 (`timeZone`), filled from the admin's device. The away line is posted only
 when the member wrote the message that started the run; a wake or trigger
 outside hours posts nothing. The age is the band, read as "8 to 9".
+
+### Wave 2: Me
+
+Branch `family/w2-me`, built on Maxis. Rules in
+[person settings](../../standards/person-settings.md); gates in
+[family Me](../../testing/focused-gates/family-me.md).
+
+**Two personal-only settings, for every team.** `person.colour`
+(`PERSON_COLOUR_SETTING_KEY`, one of `PERSON_COLOURS`: orange, blue, green,
+violet, pink, sun) and `person.formOfAddress` (`FORM_OF_ADDRESS_SETTING_KEY`,
+one line of up to 60 characters), in `@nessie/schemas` `person-settings.ts`.
+Nothing existing did either: the memory card's `form_of_address` slot is
+learned, not set. The writer and `PUT /api/settings/scoped/:key` now consult
+one list, `personal-only-settings.ts`, which also holds
+`calendar.teamVisibility`; the route also refuses a `userId` naming anybody
+else. Readers `readPersonColours` and `readFormOfAddress` (`@nessie/team-admin`)
+share `readPersonalSettingRows` with the calendar visibility reader.
+
+**Who reads them.** The team's week gives each person on the roster `colour`
+(null for none). A run sets up `loadFormOfAddress` for the person whose
+authority it carries and `buildModelPrompt` adds one system sentence behind
+the clock (`worker/src/run/execute/form-of-address.ts`).
+
+**Admin.** `usePersonSettings`, `useSetPersonColour`, `useSetFormOfAddress`
+(`facades/person-settings/`); one `PersonColourChoice` and one
+`FormOfAddressField` (`components/features/person-settings/`), drawn by
+Settings › Profile (`PersonSettingsSection`, seven languages) and Me. The
+picture's save moved from `AvatarPanel` into `useMyAvatar`
+(`facades/auth/avatar.ts`), which both call; a portrait is drawn to PNG and
+saved through it. No route writes a name, so Me shows it, as Profile does.
+The palette is `--person-<name>` in `styles.css`: an edit outside this
+tranche's folders, made because the work doorway needs the swatches too.
+
+**Me** (`admin/src/family/me/`): picture card, colour, what helpers call
+you, language (`useLocalization`), email and calendar (`ConnectionsCard`, with
+`CalendarVisibilityChoice`), and the account card (the existing `TeamSwitcher`
+for somebody with a work team, Sign out). `viewer.ts` holds the one
+supervised-member check (`showsOwnConnections`). Calendar: `personColours`
+uses the chosen colour, else the family's turn, skipping chosen colours.
+Journey: `FAMILY_ME_EVIDENCE_DIR=… pnpm --filter @nessie/admin test:e2e:family-me`.

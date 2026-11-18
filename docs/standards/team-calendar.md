@@ -36,7 +36,9 @@ draws it as its Calendar; it is a capability of every team
 `readTeamCalendarWeek` (`api/src/services/team-calendar-week.ts`). `from` and
 `to` are instants, at most 31 days apart (`TeamCalendarQuerySchema`). The
 answer (`TeamCalendarWeekSchema`) is the selected team's people and its dated
-tickets.
+tickets. Each person carries the colour they chose (`colour`, null for none),
+read from their own row whatever they show of their calendar
+([person settings](person-settings.md)).
 
 This is a path by which one person's connected data reaches another person.
 Every rule below exists for that reason.
