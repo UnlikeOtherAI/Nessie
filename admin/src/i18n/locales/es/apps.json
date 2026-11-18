@@ -644,5 +644,16 @@
       "help": "Solo si accedes a la cuenta a través de una cuenta de administrador: el ID de esa cuenta, por ejemplo {{example}}.",
       "invalid": "Escribe el ID de la cuenta de administrador, por ejemplo {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Crea una aplicación web en el portal de desarrolladores de {{app}} con la URI de redirección de abajo y pega aquí su ID de cliente y su secreto.",
+    "serviceAccountDetail": "Crea una cuenta de servicio en {{app}} para Nessie y pega aquí su ID de cliente y su secreto. Nessie inicia sesión con ella por sí mismo; no se abre ninguna ventana de inicio de sesión.",
+    "redirectUri": "URI de redirección",
+    "clientId": "ID de cliente",
+    "clientSecret": "Secreto de cliente",
+    "secretNote": "Nessie guarda el secreto cifrado y no vuelve a mostrarlo.",
+    "secretNoteAgent": "{{name}} nunca ve el secreto y no se guarda en este chat.",
+    "save": "Guardar y conectar",
+    "saving": "Guardando…"
   }
 }

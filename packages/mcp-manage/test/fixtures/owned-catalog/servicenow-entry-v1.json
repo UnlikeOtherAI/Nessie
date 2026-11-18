@@ -57,15 +57,17 @@
         "method": "oauth2",
         "headerName": null,
         "valuePrefix": null,
-        "hint": "An administrator registers Nessie as an OAuth client in ServiceNow; ServiceNow offers no dynamic client registration.",
-        "scopes": []
+        "hint": "Register Nessie as an OAuth application in your ServiceNow instance with the redirect URI Nessie shows, then enter its client ID and secret; ServiceNow offers no dynamic client registration.",
+        "scopes": [],
+        "authorizationUrl": "https://{instance}.service-now.com/oauth_auth.do",
+        "tokenUrl": "https://{instance}.service-now.com/oauth_token.do"
       },
       "version": null
     }
   ],
   "packages": [],
   "lifecycle": "active",
-  "materialDigest": "554b707ce27eea175ede890e95612d5f8e98a4d196fd4d9d3383d7abfe949dd6",
+  "materialDigest": "57b032038fcf9eb250385d6bc34a683939d250fc35fb6374c1264d6ab04c5e64",
   "nessieApproved": false,
   "madeByNessie": false,
   "approval": null,

@@ -342,6 +342,73 @@ try {
     assert.equal(await different.count(), 1)
     await capture(page, `servicenow-card-different-${width}`)
 
+    // ServiceNow registers no client for Nessie: Apps asks for the person's own app after the
+    // address, with the redirect URI to register and the address already filled in.
+    const OWN_CLIENT_DETAIL = 'Create a web app in ServiceNow’s developer portal with the redirect URI below, then '
+      + 'paste its client ID and secret here.'
+    await page.goto(`${fixture}?view=connect&connector=servicenow&ownClient=1`)
+    await snInstance.fill('acme')
+    await snServer.fill('now-assist-mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    const ownClient = page.getByTestId('app-connect-own-client')
+    await ownClient.waitFor()
+    await page.getByText(OWN_CLIENT_DETAIL, { exact: true }).waitFor()
+    await ownClient.getByText('https://api.nessie.works/api/mcp/oauth/callback').waitFor()
+    assert.equal(await ownClient.getByLabel(labelled('ServiceNow subdomain')).inputValue(), 'acme')
+    assert.equal(await ownClient.getByLabel(labelled('ServiceNow MCP server name')).inputValue(), 'now-assist-mcp')
+    await ownClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    assert.equal(await ownClient.getByText('Required', { exact: false }).count() > 0, true)
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/client')), false)
+    await ownClient.getByLabel(labelled('Client ID')).fill('synthetic-servicenow-client')
+    await ownClient.getByLabel(labelled('Client secret')).fill('synthetic-servicenow-secret')
+    assert.equal(await ownClient.getByLabel(labelled('Client secret')).getAttribute('type'), 'password')
+    await page.getByText('Nessie keeps the secret encrypted and never shows it again.', { exact: true }).waitFor()
+    await capture(page, `own-client-dialog-${width}`)
+    await ownClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')),
+      { path: '/api/app-connections/33333333-3333-3333-3333-333333333333/client', body: {
+        clientId: 'synthetic-servicenow-client', clientSecret: 'synthetic-servicenow-secret',
+        connectionFields: SERVICENOW_FIELDS } })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/acme\.service-now\.com\/oauth_auth\.do/)
+    assert.equal(await page.getByText('synthetic-servicenow-secret', { exact: true }).count(), 0)
+
+    // MongoDB Atlas signs in with a service account: the same form, no redirect URI, no sign-in window.
+    await page.goto(`${fixture}?view=connect&connector=mongodb-atlas`)
+    await page.getByTestId('app-connect-confirm').click()
+    const atlasClient = page.getByTestId('app-connect-own-client')
+    await atlasClient.waitFor()
+    await page.getByText('Create a service account in MongoDB Atlas for Nessie, then paste its client ID and secret '
+      + 'here. Nessie signs in with it by itself; no sign-in window opens.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('app-setup-redirect-uri').count(), 0)
+    await atlasClient.getByLabel(labelled('Client ID')).fill('mdb_sa_id_synthetic')
+    await atlasClient.getByLabel(labelled('Client secret')).fill('mdb_sa_sk_synthetic')
+    await capture(page, `service-account-dialog-${width}`)
+    await atlasClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body,
+      { clientId: 'mdb_sa_id_synthetic', clientSecret: 'mdb_sa_sk_synthetic' })
+
+    // The card asks for the same app in the same form, its words naming the agent.
+    await page.goto(`${fixture}?view=request&connector=servicenow&ownClient=1`)
+    const cardClient = page.getByTestId('app-setup-own-app')
+    await cardClient.waitFor()
+    await page.getByText(OWN_CLIENT_DETAIL, { exact: true }).waitFor()
+    await page.getByTestId('app-setup-redirect-uri').waitFor()
+    await cardClient.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await cardClient.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await cardClient.getByLabel(labelled('Client ID')).fill('synthetic-servicenow-client')
+    await cardClient.getByLabel(labelled('Client secret')).fill('synthetic-servicenow-secret')
+    await cardClient.getByText('Fixture researcher never sees the secret and it is not kept in this chat.',
+      { exact: true }).waitFor()
+    await capture(page, `own-client-card-${width}`)
+    await cardClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/client')))
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body, {
+      clientId: 'synthetic-servicenow-client', clientSecret: 'synthetic-servicenow-secret',
+      connectionFields: SERVICENOW_FIELDS })
+
     // n8n signs in with a key: its address is asked first, then shown filled beside the key.
     await page.goto(`${fixture}?view=connect&connector=n8n`)
     await page.getByLabel(labelled('n8n server name')).fill('Automation.Example.com')

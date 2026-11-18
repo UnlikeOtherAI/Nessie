@@ -30,6 +30,7 @@ supplied is [services.json](services.json).
 - This overview: the goal, the three kinds of supported app, and the order of work.
 - [The 100 services](services.md): the kind, address, sign-in and catalogue state chosen for each service.
 - [Remotes at the customer's own address](templated-remotes.md): the catalogue wire shape for an address template and its fields, with a complete ServiceNow entry.
+- [Sign-in clients](sign-in-clients.md): the person's own registered client in Apps and the card, and which services it unblocks.
 
 ## Goal
 
@@ -176,10 +177,12 @@ Many vendors only let a registered application sign people in. Nessie already
 has three ways to supply one (`fixed-oauth-client.ts`): a client the vendor
 registers on request, a client the operator configures
 (`NESSIE_MCP_OAUTH_CLIENTS`), and a client the person enters in the card
-("your own API app"). Until UnlikeOtherAI holds a client at a vendor, that
-service connects through the person's own client or a key. The vendors that
-need one are the rows in [services.md](services.md) whose sign-in names a
-registered app, an admin step, an allowlist or a pilot. Registering them is
+("your own API app", in the card and the Apps connect dialog alike). Until
+UnlikeOtherAI holds a client at a vendor, that service connects through the
+person's own client or a key. Which of the rows in [services.md](services.md)
+whose sign-in names a registered app, an admin step, an allowlist or a pilot
+the person's own client unblocks, and why the rest it does not, is in
+[sign-in clients](sign-in-clients.md). Registering Nessie's own clients is
 account work at each vendor, not code.
 
 ## A person's way in
@@ -209,9 +212,10 @@ account work at each vendor, not code.
    Odoo moved onto them, Basic, OAuth and credential-in-the-address sign-in,
    nested bodies and lists, and five definitions: Brave Search (key, read
    only), Discord (bot token), Freshdesk (subdomain, Basic), Zendesk
-   (subdomain, OAuth) and Telegram (token in the address). Still open: an
-   own-client form in the Apps connect dialog (the chat card has one), and
-   choosing a resource after an API app's sign-in.
+   (subdomain, OAuth) and Telegram (token in the address). The own-client
+   form is in the Apps connect dialog too (2026-11-17,
+   [sign-in clients](sign-in-clients.md)). Still open: choosing a resource
+   after an API app's sign-in.
 2. The other ten API definitions. Built in a third tranche: fixed values (and
    Discord's mentions turned off with them), query parameter names, numbers,
    listed objects, a Basic half from a connection field, the `username` and

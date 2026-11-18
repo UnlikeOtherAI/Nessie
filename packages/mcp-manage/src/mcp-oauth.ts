@@ -1,6 +1,9 @@
 import { captureOAuthAuthority } from './mcp-oauth-authority.js'
-import { resolveFixedOAuthClient } from './fixed-oauth-client.js'
-import { dynamicOAuthConnectionFields, resolveStaticOAuthDestination } from './oauth-connection-destination.js'
+import { readOwnOAuthClient, resolveFixedOAuthClient } from './fixed-oauth-client.js'
+import {
+  dynamicOAuthConnectionFields, fillSignInScopes, ownClientForSignIn, resolveStaticOAuthDestination,
+} from './oauth-connection-destination.js'
+import { connectionFieldSetOfTransport } from './connection-fields.js'
 import { clientForStrategy } from './mcp-oauth-dynamic-client.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type {
@@ -84,6 +87,9 @@ export type OAuthSecretInput = {
   tokenEndpoint?: string; clientId?: string; clientSecret?: string; resource?: string
   /** The connection fields the token was issued for, sealed with it (`connection-fields.ts`). */
   connectionFields?: Record<string, string>
+  /** A service account's token: renewed by the client-credentials grant, with `scope`, not a refresh token. */
+  grant?: 'client_credentials'
+  scope?: string
 }
 export type SecretStore = {
   put: (input: OAuthSecretInput) => Promise<string>
@@ -223,6 +229,10 @@ export const startOAuth = async (
     catalogEntry.authConfig,
   ) as McpOAuth2AuthConfig
 
+  if (parsed.grant === 'client_credentials') {
+    // No browser sign-in: Apps and the card connect a service account (`client-credentials.ts`).
+    throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.NOT_OAUTH2, 'This app connects with a service account in Apps.')
+  }
   const authority = await captureOAuthAuthority(prisma, actorContext, instance)
   const token = generateState()
 
@@ -280,8 +290,8 @@ export const startOAuth = async (
     if (resource) {
       authUrl.searchParams.set('resource', resource)
     }
-    if (parsed.scopes.length > 0) {
-      authUrl.searchParams.set('scope', parsed.scopes.join(' '))
+    if (destination.scopes.length > 0) {
+      authUrl.searchParams.set('scope', destination.scopes.join(' '))
     }
     // The reviewed definition's own parameters, last: they replace anything a stored address carries.
     for (const [name, value] of Object.entries(destination.authorizationParams)) authUrl.searchParams.set(name, value)
@@ -296,10 +306,12 @@ export const startOAuth = async (
       'Dynamic OAuth requires an HTTP/SSE remote endpoint',
     )
   }
+  const ownClient = await readOwnOAuthClient(instance.transportConfig, input.secretResolver)
   const connectionFields = await dynamicOAuthConnectionFields({
     catalogTransport: catalogEntry.defaultTransportConfig, instanceTransport: instance.transportConfig,
-    requested: input.connectionFields, urlSafety: { resolveHost: input.resolveHost },
+    requested: input.connectionFields ?? ownClient?.connectionFields, urlSafety: { resolveHost: input.resolveHost },
   })
+  const own = ownClientForSignIn(ownClient, connectionFields)
   const config = await discoverOAuthServerConfig(transport.url, {
     ...input.discovery,
     resolveHost: input.resolveHost ?? input.discovery?.resolveHost,
@@ -319,7 +331,9 @@ export const startOAuth = async (
   }
 
   // Tiers 2–4: only now do we know what this authorization server supports.
+  // The person's own registered client comes first, as a pre-registered one.
   const strategy = resolveOAuthClientStrategy({
+    ...(own ? { preRegistered: { clientId: own.clientId, clientSecret: own.clientSecret } } : {}),
     server: {
       issuer: config.issuer,
       registrationEndpoint: config.registrationEndpoint,
@@ -366,8 +380,13 @@ export const startOAuth = async (
   // RFC 8707: bind the token to the MCP server so an AS serving several
   // resources can't be tricked into minting a token for the wrong one.
   authUrl.searchParams.set('resource', config.resource)
-  if (config.scopesSupported.length > 0) {
-    authUrl.searchParams.set('scope', config.scopesSupported.join(' '))
+  // Scopes the catalogue names (filled per connection) win over the server's advertised list.
+  const scopes = parsed.scopes.length
+    ? fillSignInScopes(parsed.scopes, connectionFieldSetOfTransport(catalogEntry.defaultTransportConfig),
+      connectionFields)
+    : config.scopesSupported
+  if (scopes.length > 0) {
+    authUrl.searchParams.set('scope', scopes.join(' '))
   }
   return { authorizationUrl: authUrl.toString(), state: token, mode: 'dynamic' }
 }

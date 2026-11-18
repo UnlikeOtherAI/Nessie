@@ -639,18 +639,9 @@
       "actionFailed": "The action did not finish. Your routines remain paused; check the connection and try again.",
       "saveKey": "Save and verify key",
       "needsOwnApp": "Needs your API app",
-      "needsOwnAppDetail": "Create a web app in {{app}}’s developer portal, then paste its details here.",
       "failedFixableDetail": "The connection did not finish.",
       "tryAgain": "Try again",
       "chooseResource": "Choose which organisation {{name}} should work in.",
-      "ownApp": {
-        "redirectUri": "Redirect URI",
-        "clientId": "Client ID",
-        "clientSecret": "Client secret",
-        "secretNote": "{{name}} never sees the secret and it is not kept in this chat.",
-        "save": "Save and connect",
-        "saving": "Saving…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} did not accept that client ID and secret.",
         "oauth_redirect_mismatch": "The redirect URI in your {{app}} app does not match. Copy the one below into it, then try again.",
