@@ -111,8 +111,10 @@ test('Setup speaks English and Czech with the same keys, in family words', () =>
   }
 })
 
-test('the Add your family step holds a named slot for the Parents section\'s invitation forms', () => {
+test('the Add your family step places the Parents section\'s invitation forms and builds none', () => {
   const slot = readFileSync(new URL('../src/family/setup/FamilyInvitationsSlot.tsx', import.meta.url), 'utf8')
-  assert.match(slot, /PLACEHOLDER for the Parents section's invitation forms/u)
-  assert.match(slot, /\/family\/parents\/people/u)
+  for (const part of ['AddChildDialog', 'InviteGrownUpDialog', 'invitations', 'useFamilyMembers']) {
+    assert.ok(slot.includes(`from '../parents/${part}'`), part)
+  }
+  assert.doesNotMatch(slot, /useInviteMember|<form|<input/u)
 })

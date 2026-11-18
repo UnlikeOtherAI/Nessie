@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isAdminRole, type TeamInvitationRecord } from '@nessie/schemas'
+import type { TeamInvitationRecord } from '@nessie/schemas'
 
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormError } from '../../components/shared/FormActions'
@@ -12,6 +12,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { FamilyButton, FamilyCard, FamilyPage } from '../shell'
 import { AddChildDialog } from './AddChildDialog'
 import { InviteGrownUpDialog } from './InviteGrownUpDialog'
+import { grownUpSeats, invitationPending, invitationRole } from './invitations'
 import { useAgeBandLabel } from './age-band'
 import { MemberPicture } from './MemberPicture'
 import { INCLUDED_GROWN_UPS } from './SeatNotice'
@@ -19,12 +20,6 @@ import { useFamilyMembers, type FamilyMember, type FamilyRole } from './useFamil
 import './family-parents.css'
 
 const GROUPS: FamilyRole[] = ['parent', 'grown-up', 'child']
-
-/** Who an invitation will make: a child when it was sent supervised, a parent when it asks for an admin. */
-const invitationRole = (invitation: TeamInvitationRecord): FamilyRole =>
-  invitation.supervision ? 'child' : isAdminRole(invitation.teamRole) ? 'parent' : 'grown-up'
-
-const pending = (invitation: TeamInvitationRecord): boolean => (invitation.status ?? 'pending') === 'pending'
 
 /**
  * Parents › People (`mockups/i-people.html`): everyone in the family as a
@@ -45,9 +40,8 @@ export const FamilyPeoplePage = () => {
   const removeMember = useRemoveTeamMember(teamId)
   const deactivate = useSetUserDeactivated()
   const invitationAction = useMemberInvitationAction('team', teamId)
-  const waiting = family.invitations.filter(pending)
-  const adults = family.members.filter((member) => member.role !== 'child').length
-  const waitingAdults = waiting.filter((invitation) => invitationRole(invitation) !== 'child').length
+  const waiting = family.invitations.filter(invitationPending)
+  const { invited: waitingAdults, joined: adults } = grownUpSeats(family.members, waiting)
   const extra = Math.max(0, adults - INCLUDED_GROWN_UPS)
   const extraLater = Math.max(0, adults + waitingAdults - INCLUDED_GROWN_UPS) - extra
   const provider = family.source === 'provider'

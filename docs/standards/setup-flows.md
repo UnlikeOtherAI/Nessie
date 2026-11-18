@@ -113,8 +113,8 @@ second home for any of them.
    start the existing consent (`useAuthorizeCommsConnection`) or the existing
    mailbox form (`MailboxConnectionForm`); helpers are hired through the
    shelf's own hire; a section that owns a form provides it as a component,
-   and until it does the step holds a named placeholder that opens that
-   section (`FamilyInvitationsSlot`).
+   and the step places it and builds none (`FamilyInvitationsSlot` places
+   the Parents section's `InviteGrownUpDialog` and `AddChildDialog`).
 7. **One doorway to reopen it**: a card on Me (`SetupDoorwayCard`), "Finish
    setting up" while a step waits, "Go through setup again" once all are
    passed. `useSetupProgress` (`admin/src/family/setup/doorway.ts`) is what

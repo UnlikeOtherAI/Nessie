@@ -87,10 +87,13 @@
   },
   "people": {
     "title": "Add your family",
-    "lede": "Parents and other grown-ups get an invitation by email. Children get a code to type on their own device.",
+    "lede": "Everyone gets an invitation by email. Your plan includes two grown-ups and all your children.",
     "slotTitle": "Who's in your family",
-    "slotBody": "Invite a parent, another grown-up or a child from People in Parents.",
-    "open": "Open People",
+    "roles": {
+      "parent": "Parent",
+      "grown-up": "Grown-up",
+      "child": "Child"
+    },
     "supervision": "Parents can read children's chats with helpers and set their rules. Children are told."
   },
   "done": {

@@ -118,6 +118,10 @@
 
 .fsetup-sharing { display: grid; gap: 10px; }
 
+/* Add your family: who is in so far, then the two ways to add somebody. */
+.fsetup-invite { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.fsetup-invite > * { flex: 1 1 180px; min-height: 48px; }
+
 /* The way on: Back beside Continue, and "Do this later" under them. */
 .fsetup-actions {
   display: flex;
