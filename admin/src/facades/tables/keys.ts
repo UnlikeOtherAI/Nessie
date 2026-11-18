@@ -16,6 +16,9 @@ export const tableKeys = {
   rows: (tableId: string) => ['tables', 'rows', tableId] as const,
   query: (tableId: string, query: TableQuery | string) => ['tables', 'rows', tableId, query] as const,
   pages: (tableId: string, query: TableQuery | string) => ['tables', 'rows', tableId, 'pages', query] as const,
+  /** What changing a column's type would empty; under the rows, so a row write asks again. */
+  typePreview: (tableId: string, columnId: string, to: unknown) =>
+    ['tables', 'rows', tableId, 'type-preview', columnId, to] as const,
   history: (tableId: string) => ['tables', 'history', tableId] as const,
   import: (importId: string) => ['tables', 'imports', importId] as const,
 }

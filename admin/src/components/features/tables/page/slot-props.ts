@@ -23,7 +23,7 @@ export type TableGridSlotProps = {
 /** The rows Export selected names: rows ticked by id, or every row a filter and search match, with the count shown. */
 export type TableExportRowsTarget =
   | { kind: 'ids'; ids: string[] }
-  | { kind: 'where'; where: TablePredicate; count: number }
+  | { kind: 'where'; where: TablePredicate; search?: string; count: number }
 
 /** `query/TableQueryPanelSlot.tsx`: Ask a question, above the grid (a full-height sheet on a phone). */
 export type TableQueryPanelSlotProps = {

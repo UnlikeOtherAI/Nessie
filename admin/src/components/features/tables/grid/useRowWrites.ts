@@ -6,7 +6,7 @@ import {
 } from '@nessie/schemas'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { tableRefusalMessage, useWriteTableRows } from '../api'
-import { formatCount } from '../present'
+import { actorName, formatCount } from '../present'
 import type { GridColumn } from './column-types'
 import { outcomeRefusalSentence } from './value-refusals'
 
@@ -24,6 +24,7 @@ export type CellSaveResult =
 
 export const useRowWrites = (detail: TableDetailResponse) => {
   const { t } = useTranslation('tablesGrid')
+  const { t: tq } = useTranslation('tablesQuery')
   const { pushToast } = useToasts()
   const write = useWriteTableRows(detail.table.id)
   const tableKey = detail.table.key
@@ -53,7 +54,9 @@ export const useRowWrites = (detail: TableDetailResponse) => {
     if (refusal?.code === 'version_conflict' && outcome.current) {
       const current = outcome.current
       pushToast({
-        title: t('conflict.title'), body: '', actionLabel: t('conflict.useMine'),
+        // Who changed it first, named when the answer is served; "Someone" only when the name is gone.
+        title: outcome.currentBy ? tq('conflict.named', { name: actorName(outcome.currentBy) }) : t('conflict.title'),
+        body: '', actionLabel: t('conflict.useMine'),
         onOpen: () => {
           void sendCell(current, column, value).then((again) => {
             if ('failed' in again) pushToast({ title: again.failed, body: '' })
@@ -66,7 +69,7 @@ export const useRowWrites = (detail: TableDetailResponse) => {
       return { kind: 'conflict' }
     }
     return { kind: 'refused', sentence: refusal ? outcomeRefusalSentence(refusal, column) : t('save.noAnswer') }
-  }, [pushToast, sendCell, t])
+  }, [pushToast, sendCell, t, tq])
 
   /** A new empty row; null when it was refused, after saying why. */
   const addRow = useCallback(async (): Promise<TableRow | null> => {

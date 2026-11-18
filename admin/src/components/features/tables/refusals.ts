@@ -5,6 +5,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 import i18n from '../../../i18n/i18n'
+import { claimError } from '../../../lib/claimed-errors'
 
 // A refusal from `/api/tables` arrives in the API's one error envelope: the
 // refusal's `code` is the envelope's code and its other parts (`path`,
@@ -61,8 +62,11 @@ const targetKey = (target: TableValueTarget): string =>
  * One translated sentence for a failed table request. A known code has its
  * own; a failure with no table code — the network, a sign-in that lapsed —
  * says to try again. `target` names the column a refused value was meant for.
+ * Whoever asks for the sentence shows it, so the error is claimed and the
+ * app-wide mutation toast does not say it a second time.
  */
 export const tableRefusalMessage = (error: unknown, target?: TableValueTarget): string => {
+  claimError(error)
   const refusal = tableRefusal(error)
   const code = refusal?.code
   if (!code) return i18n.t('tables:refusals.generic')
