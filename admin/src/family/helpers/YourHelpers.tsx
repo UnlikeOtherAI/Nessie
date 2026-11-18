@@ -5,17 +5,16 @@ import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { useAgents } from '../../facades/agents/hooks'
 import { useDeleteAgent } from '../../facades/agents/mutations'
-import { usePersonalAssistant, usePersonalAssistantBootstrap } from '../../facades/personal-assistant/hooks'
 import { useNessieRecruits } from '../../facades/recruits/hooks'
 import type { AgentRecord } from '../../lib/api-client'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/auth-session-context'
 import { FamilyButton, FamilyEmptyState, HelperPortrait } from '../shell'
 import { HelperAccess } from './HelperAccess'
 import { HelperCard } from './HelperCard'
 import { HelperRenameDialog } from './HelperRenameDialog'
 import { helperCopy, isFamilyRecruitKey, type FamilyRecruitKey } from './helper-copy'
-import { familyConversationPath, useHelperChat } from './useHelperChat'
+import { useAssistantChat } from '../chat/useAssistantChat'
+import { useHelperChat } from './useHelperChat'
 
 type FamilyHelper = { agent: AgentRecord; recruitKey: FamilyRecruitKey | null }
 
@@ -32,25 +31,17 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
   const { t: shellT } = useTranslation('family-shell')
   const { token } = useAuthSession()
   const chat = useHelperChat()
-  const navigate = useOpenRoute()
-  const assistant = usePersonalAssistant()
-  const bootstrap = usePersonalAssistantBootstrap()
+  const assistant = useAssistantChat()
   const remove = useDeleteAgent()
   const [renaming, setRenaming] = useState<AgentRecord | null>(null)
   const [removing, setRemoving] = useState<AgentRecord | null>(null)
   const [error, setError] = useState<string | null>(null)
   const nessieName = shellT('helpers.nessie')
 
-  // The assistant's conversation is its home; only an assistant read that found none bootstraps one.
   const openNessie = () => {
     setError(null)
-    if (!assistant.isSuccess) return
-    const channelId = assistant.data?.channel?.id
-    if (channelId) return void navigate(familyConversationPath(channelId))
-    bootstrap.mutate(undefined, {
-      onError: () => setError(t('card.chatFailed', { name: nessieName })),
-      onSuccess: (response) => { void navigate(familyConversationPath(response.channel.id)) },
-    })
+    if (!assistant.ready) return
+    assistant.open().catch(() => setError(t('card.chatFailed', { name: nessieName })))
   }
   const openHelper = (agent: AgentRecord) => {
     setError(null)
@@ -59,7 +50,7 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
 
   const chatButton = (name: string, onClick: () => void, testId: string, ready = true) => (
     <FamilyButton aria-label={t('card.chatWith', { name })} data-testid={testId}
-      disabled={!ready || chat.isPending || bootstrap.isPending} onClick={onClick}>
+      disabled={!ready || chat.isPending || assistant.pending} onClick={onClick}>
       {t('card.chat')}
     </FamilyButton>
   )
@@ -69,7 +60,7 @@ export const YourHelpers = ({ helpers, parent }: { helpers: readonly FamilyHelpe
       {error ? <p className="family-helpers-error" role="alert">{error}</p> : null}
       <ul className="family-helper-grid" aria-label={t('tabs.mine')}>
         <HelperCard
-          actions={chatButton(nessieName, openNessie, 'family-helper-chat-nessie', !assistant.isPending)}
+          actions={chatButton(nessieName, openNessie, 'family-helper-chat-nessie', assistant.ready)}
           job={t('nessie.job')}
           name={nessieName}
           portrait={<HelperPortrait helper="nessie" label={nessieName} size={72} />}

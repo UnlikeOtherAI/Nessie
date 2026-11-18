@@ -53,7 +53,8 @@
     "notHere": "Tady zatím není k dispozici",
     "private": "Váš e-mail zůstává váš. Nikdo jiný z rodiny ho číst nemůže a pomocník nic neodešle, dokud to neschválíte.",
     "loadFailed": "Připojené účty se nenačetly. Zkuste to za chvíli znovu.",
-    "startFailed": "Neotevřelo se to. Zkuste to znovu."
+    "startFailed": "Neotevřelo se to. Zkuste to znovu.",
+    "notConnected": "Účet se nepřipojil. Zkuste to znovu, nebo vyberte jiný."
   },
   "sharing": {
     "title": "Co rodina uvidí z vašeho kalendáře",

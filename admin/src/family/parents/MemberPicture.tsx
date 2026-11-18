@@ -6,7 +6,7 @@ import type { FamilyMember } from './useFamilyMembers'
 export const MemberPicture = ({ member, size }: { member: FamilyMember; size: number }) => {
   const { token } = useAuthSession()
   return (
-    <span className="fpar-picture" data-colour={member.colour}>
+    <span className="fpar-picture" data-person-colour={member.colour}>
       <UserAvatar
         avatarUrl={member.avatarUrl ?? undefined}
         displayName={member.name}

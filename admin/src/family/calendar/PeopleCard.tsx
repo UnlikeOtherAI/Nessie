@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../components/shared/UserAvatar'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { FamilyCard } from '../shell'
+import { FamilyCard, FamilyPicture } from '../shell'
 import { personLine, type PersonColour } from './week'
 
 /**
@@ -30,7 +30,9 @@ export const PeopleCard = ({ people, colours }: {
           return (
             <li className="fcal-person" data-person-colour={colours.get(person.userId)} key={person.userId}>
               <span className="fcal-person-face">
-                <UserAvatar displayName={person.displayName} size={36} token={token} userId={person.userId} />
+                {/* The reader's own picture as they set it; everyone else's through the shared avatar. */}
+                {person.self ? <FamilyPicture size={36} />
+                  : <UserAvatar displayName={person.displayName} size={36} token={token} userId={person.userId} />}
               </span>
               <span className="fcal-person-text">
                 <span className="fcal-person-name">{name}</span>
