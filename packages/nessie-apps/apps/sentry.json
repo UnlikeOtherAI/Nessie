@@ -1,0 +1,43 @@
+{
+  "catalogId": "fc78287c-5fb5-4c7c-9051-e4ba8040b132",
+  "slug": "sentry",
+  "kind": "connector",
+  "name": "nessie-sentry",
+  "metadata": {
+    "name": "sentry",
+    "displayName": "Sentry",
+    "description": "Query issues, events and projects in Sentry.",
+    "vendor": "Sentry",
+    "websiteUrl": null,
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.sentry.io/product/sentry-mcp/",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Sentry account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Sentry account when prompted.",
+    "aliases": [
+      "sentry",
+      "errors",
+      "crashes",
+      "exceptions"
+    ]
+  }
+}

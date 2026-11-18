@@ -1,0 +1,45 @@
+{
+  "catalogId": "346a32c3-79de-4c78-a9ee-8f91b7cc51c9",
+  "slug": "gitlab",
+  "kind": "connector",
+  "name": "nessie-gitlab",
+  "metadata": {
+    "name": "gitlab",
+    "displayName": "GitLab",
+    "description": "Read GitLab projects, issues, merge requests and pipelines and call GitLab APIs within your permissions.",
+    "vendor": "GitLab",
+    "websiteUrl": "https://about.gitlab.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.gitlab.com/user/model_context_protocol/mcp_server/",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://gitlab.com/api/v4/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your GitLab account. MCP access must be allowed for the top-level group.",
+        "scopes": [
+          "mcp"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your GitLab account. MCP access must be allowed for the top-level group.",
+    "aliases": [
+      "gitlab",
+      "git",
+      "merge requests",
+      "pipelines"
+    ]
+  }
+}

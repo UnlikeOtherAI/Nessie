@@ -241,11 +241,17 @@ export type McpWsTransportConfig = z.infer<typeof McpWsTransportConfigSchema>
 
 /**
  * The providers whose tools are Nessie's own code, dispatched in-process.
- * `api` serves any reviewed API app definition (`@nessie/api-apps`), which its
- * transport names; the others are hand-written providers.
+ * `api` serves any reviewed API app definition (`@nessie/nessie-apps`), which
+ * its transport carries; the others are hand-written providers.
  */
 export const McpFirstPartyProviderSchema = z.enum(['xero', 'odoo', 'google-analytics', 'api'])
 export type McpFirstPartyProvider = z.infer<typeof McpFirstPartyProviderSchema>
+/**
+ * Catalogue ids code names directly. Each is also its row's `catalogId` in
+ * Nessie's app manifest (`@nessie/nessie-apps`), which a test holds equal.
+ */
+export const DEEPCRM_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000003'
+export const XERO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000004'
 export const ODOO_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000005'
 export const GOOGLE_ANALYTICS_CATALOG_ID = 'b0c7e6d2-7e2a-4f1a-9c3e-000000000006'
 
@@ -271,10 +277,17 @@ export const McpFirstPartyTransportConfigSchema = z.object({
   provider: McpFirstPartyProviderSchema,
   /**
    * The API app definition's slug: present exactly when `provider` is `api`.
-   * The pairing and the slug's existence are checked by the one reader,
-   * `firstPartySourceOf` (`@nessie/mcp-manage`).
+   * The pairing is checked by the one reader, `firstPartySourceOf`
+   * (`@nessie/mcp-manage`).
    */
   definition: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).optional(),
+  /**
+   * The reviewed API app definition itself, present with `definition`: the
+   * deploy-time manifest sync writes it from `@nessie/nessie-apps`, and
+   * `firstPartySourceOf` parses it with the definition schema. Nobody else
+   * writes a first-party transport (`assertUserAuthoredMcpTransportSafe`).
+   */
+  app: z.record(z.string(), z.unknown()).optional(),
 })
 export type McpFirstPartyTransportConfig = z.infer<typeof McpFirstPartyTransportConfigSchema>
 

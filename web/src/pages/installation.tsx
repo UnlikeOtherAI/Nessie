@@ -192,8 +192,7 @@ bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose
 $COMPOSE up -d nessie-postgres
 $COMPOSE build nessie-api nessie-admin nessie-web
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
 $COMPOSE up -d`}</Sample>
       <p>{copy.compose.lint}</p>

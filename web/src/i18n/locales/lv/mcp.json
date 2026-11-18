@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
     "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
+    "supported": {
+      "heading": "Visas lietotnes, ko atbalsta Nessie",
+      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",

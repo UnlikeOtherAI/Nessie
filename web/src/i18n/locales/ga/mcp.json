@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
     "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business agus Google Ads.",
+    "supported": {
+      "heading": "Gach aip a dtacaíonn Nessie léi",
+      "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",

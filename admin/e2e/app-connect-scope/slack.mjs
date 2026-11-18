@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 /**
  * Slack in the connector journey: the agent's card opens the Slack page, and
  * until the operator enables posting (`NESSIE_SLACK_POSTING_ENABLED`, sent as
- * `slackPosting` on `GET /api/comms/providers`) the card, the page and the
- * shelf say posting is not available yet.
+ * `slackPosting` on `GET /api/comms/providers`) the page and its Verified card
+ * say posting is not available yet. The card's catalogue copy is true either way.
  */
 export const checkSlack = async (page, { capture, fixture, openIntegration, width }) => {
   // Slack is built in too: its card opens the Slack page, where the person signs in.
   await page.goto(`${fixture}?view=builtin&connector=odoo&builtin=slack`)
   await openIntegration.waitFor()
   assert.equal((await openIntegration.innerText()).trim(), 'Connect Slack')
-  await page.getByText('Posting is not available yet.', { exact: false }).waitFor()
+  await page.getByText('once posting is switched on and you approve.', { exact: false }).waitFor()
   await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
   await capture(page, `slack-builtin-card-${width}`)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

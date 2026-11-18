@@ -1,0 +1,42 @@
+{
+  "catalogId": "6adb979d-7684-4c62-a0e6-420363a03e20",
+  "slug": "clickup",
+  "kind": "connector",
+  "name": "nessie-clickup",
+  "metadata": {
+    "name": "clickup",
+    "displayName": "ClickUp",
+    "description": "Create and update ClickUp tasks, docs, comments and time entries, and search a workspace.",
+    "vendor": "ClickUp",
+    "websiteUrl": "https://clickup.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.clickup.com/docs/connect-an-ai-assistant-to-clickups-mcp-server",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.clickup.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your ClickUp account. Personal API keys are not accepted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your ClickUp account. Personal API keys are not accepted.",
+    "aliases": [
+      "clickup",
+      "tasks",
+      "projects"
+    ]
+  }
+}

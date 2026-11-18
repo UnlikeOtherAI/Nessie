@@ -234,7 +234,7 @@ const DEFAULT_LOCAL_DATABASE_URL =
 
 const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
-  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
+  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL, slackPostingEnabled: false },
   shutdownTimeoutMs: 25_000,
   slowRequestMs: 500,
   auth: {
