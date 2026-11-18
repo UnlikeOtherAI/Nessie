@@ -644,7 +644,9 @@ Private-source content never enters that shared row. Private template authoring
 belongs to the home owner, while shared template administration retains its
 existing admin gate.
 Private prompt facts and tool receipts stamp the principal's user disclosure
-scope. Agent-authored personal templates may reuse only that owner's user scope
+scope; an empty inventory shows nothing of theirs and stamps nothing, so a
+Personal Assistant with no checklist can still write where its team reads
+(`todoFactsShowItems`). Agent-authored personal templates may reuse only that owner's user scope
 and exact home channel, with private conversation sources authored by the owner
 there. Other scoped material and unknown authors refuse the write. Shared
 agent templates continue to refuse all scoped sources. The activity socket
