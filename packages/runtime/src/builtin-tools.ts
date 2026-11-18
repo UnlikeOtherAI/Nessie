@@ -56,6 +56,8 @@ import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
 import { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
 export { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
+/** The query document's grammar, as `table_query` offers it; a person's question is drafted against it too. */
+export { queryParameter as TABLE_QUERY_DOCUMENT_SCHEMA } from './builtin-table-tool-parameters.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
 import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'

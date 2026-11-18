@@ -284,8 +284,11 @@ model for a query document and returns it; nothing runs.
   and the selected team, the way the Clients import's column suggestions are
   ([`customer-import/model.ts`](../../../api/src/services/comms/customer-import/model.ts)).
 - The model is given the instructions below, the table's columns (key, name,
-  kind, description, choices) and the keys and columns of the other tables
-  the person may read. It is given no rows.
+  kind, description, choices), the keys and columns of the other tables
+  the person may read, and the query document's grammar as `table_query`
+  offers it to agents (`TABLE_QUERY_DOCUMENT_SCHEMA`). It is given no rows.
+  Without the grammar a real model guessed a condition's shape and failed
+  both rounds.
 - The answer is parsed with the query schema and validated against the
   table. An invalid answer is sent back once with its errors for the model
   to repair. A second failure answers `{ state: "unavailable" }` and the
