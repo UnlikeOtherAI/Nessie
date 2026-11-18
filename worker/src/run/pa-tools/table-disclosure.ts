@@ -47,12 +47,13 @@ export const assertTableWriteShareable = async (
   if (!sources) throw new Error('This run keeps no record of what it read, so nothing was written.')
   const teamId = resolveRunTeamId(context)
   const projectId = audience.scopeType === 'project' ? audience.scopeId : undefined
-  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, withAlsoRead(sources, alsoRead), {
-    organizationId: context.channel.organizationId, teamId, ...(projectId ? { projectId } : {}) })
+  const { blocking, privateConversation } = await teamAudienceBeyondTeamReadable(context.prisma,
+    withAlsoRead(sources, alsoRead), {
+      organizationId: context.channel.organizationId, teamId, ...(projectId ? { projectId } : {}) })
+  const readers = projectId ? { readers: 'Everyone who reads this table’s project' } : {}
   if (blocking.length > 0) {
     throw new Error(teamAudienceRefusal(blocking, 'this table', 'nothing was written', {
-      ...(projectId ? { readers: 'Everyone who reads this table’s project' } : {}),
-      instead: 'A person who may read that source can add it to the table themselves.',
+      ...readers, instead: 'A person who may read that source can add it to the table themselves.',
     }))
   }
   if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
@@ -63,7 +64,10 @@ export const assertTableWriteShareable = async (
     organizationId: context.channel.organizationId, teamId, toolCallId: context.toolCallId ?? '',
     toolName: call.toolName, args: call.args, sources,
   })) {
-    throw new Error('This run read private messages, so this table change needs an exact request from the person '
-      + 'who wrote all of them. Nothing was written.')
+    // A private room's members are fewer than the table's readers: what was said there is not the agent's to publish.
+    const rooms = privateConversation.length > 0 ? privateConversation : [{ scopeType: 'channel', scopeId: '' }]
+    throw new Error(teamAudienceRefusal(rooms, 'this table', 'nothing was written', {
+      ...readers, instead: 'A person in that conversation can add the rows themselves.',
+    }))
   }
 }
