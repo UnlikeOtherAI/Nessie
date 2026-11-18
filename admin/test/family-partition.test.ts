@@ -49,5 +49,6 @@ test('an invitation link opened in the wrong app asks where it opens before ente
   const asked = entry.indexOf('fetchInvitationApp(')
   assert.ok(asked > 0, 'it asks')
   assert.ok(asked < entry.indexOf('switchUoaTeam({ organizationId, teamId'), 'before the switch into the team')
-  assert.match(entry, /if \(elsewhere\) \{\n\s+if \(isCurrent\(\)\) depart\(elsewhere, \{ replace: true \}\)\n\s+return/u)
+  const leaves = /if \(elsewhere\) \{\n\s+if \(isCurrent\(\)\) depart\(elsewhere, \{ replace: true \}\)\n\s+return/u
+  assert.match(entry, leaves, 'and leaves for the other app without switching')
 })
