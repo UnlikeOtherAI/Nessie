@@ -51,6 +51,11 @@ const shot = async (page, name) => {
   await page.screenshot({ animations: 'disabled', path: resolve(output, `real-${name}-1280.png`) })
 }
 const cell = (page, row, col) => page.locator(`[role="gridcell"][data-row="${row}"][data-col="${col}"]`)
+/** The grid has drawn its rows, and is not showing that it could not load them. */
+const rowsShown = async (page, label) => {
+  await cell(page, 0, 0).waitFor({ timeout: 60_000 })
+  assert.equal(await page.getByText("We couldn't load these rows.").count(), 0, `${label}: the grid's rows load`)
+}
 
 const signIn = async (api) => {
   const bootstrapToken = readBootstrapToken(api)
@@ -177,11 +182,15 @@ const journey = async (page, token, steps) => {
     await page.getByTestId('history-entry').filter({ hasText: 'deleted 1 row' })
       .getByRole('button', { name: 'Restore' }).click()
     await see(page, 'Restored.')
+    await page.keyboard.press('Escape')
+    await rowsShown(page, 'after a restore')
+    await shot(page, 'restored')
     const after = (await tables()).tables.find((table) => table.id === venues.id)
     assert.equal(after.rowCount, ROWS, 'the row is back')
   })
   await step('export', async () => {
     await open()
+    await rowsShown(page, 'before export')
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Export' }).click()
     await see(page, 'The whole table')
@@ -194,6 +203,7 @@ const journey = async (page, token, steps) => {
   })
   await step('history', async () => {
     await open()
+    await rowsShown(page, 'before history')
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'History' }).click()
     for (const words of ['Asha Vellacott imported 300 rows', 'Asha Vellacott deleted 1 row',
