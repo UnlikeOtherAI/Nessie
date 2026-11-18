@@ -77,10 +77,20 @@
     "notes": [
       "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie prvo mora objaviti njegovu prodajnu metodu.</strong> Do tada ga nije moguće angažovati.",
       "Tim ima jednog Direktora prodaje. Kad je angažovan, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i angažujte ponovo.",
-      "Angažovanje ne uključuje nijedan zaštićeni alat. Istraživanje, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
+      "Angažovanje ne daje ništa osim onoga što kartica navodi. Istraživanje, zapise o klijentima i ostatak odjeljka <strong>Prvi koraci</strong> daju osobe koje ih uvijek daju.",
       "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovo ne objavi.",
       "Agent kojeg obezbjeđuje Nessie može doći sa vlastitim pod-agentima. Njegova kartica kaže koliko ih je, a angažovanje ih sve kreira, već povezane s njim. Naći ćete ih na njegovoj kartici <strong>Pod-agenti</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Šta angažovani agent traži",
+      "intro": "Neki agenti koje nudi Nessie trebaju više od vlastitih alata: vođenje zadataka na pločama svog projekta, čitanje kalendara onako kako ih ko dijeli, mijenjanje unosa u kalendaru za onoga ko traži, korištenje preglednika ili čitanje e-pošte onoga ko traži. Njihova kartica to navodi pod <strong>Angažovanjem mu dopuštate i:</strong> prije nego što pritisnete <strong>Angažuj</strong>.",
+      "items": [
+        "<strong>Angažuj</strong> daje sve s liste što smijete dati vi. Zadatke na pločama projekta može dati svako ko smije mijenjati agenta; za ostalo treba vlasnik ili administrator organizacije.",
+        "Ono što ne smijete dati označeno je <strong>(to daje vlasnik ili administrator tima)</strong>. Agent se pridružuje bez toga, a vlasnik ili administrator to kasnije može uključiti u odjeljku <strong>Prvi koraci</strong> na kartici agenta <strong>O agentu</strong>.",
+        "Svako od toga ima vlastiti prekidač u odjeljku <strong>Prvi koraci</strong> za onoga ko ga smije dati ili oduzeti."
+      ],
+      "note": "Direktor prodaje ne traži ništa od toga."
+    }
   },
   "page": {
     "portrait": "Odaberite olovku na portretu agenta da prenesete sliku ili nacrtate novu u stilu portreta vašeg tima, ili u drugom stilu za taj jedan portret. Pregledajte ga prije spremanja. Novi crtež se naplaćuje timu.",

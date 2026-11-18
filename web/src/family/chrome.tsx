@@ -1,6 +1,6 @@
 // The family site's header and footer. A family arrives to be shown one
-// thing and to start, so the header carries four section links and one button,
-// not the work site's menus.
+// thing and to start, so the header carries four section links, Help and one
+// button, not the work site's menus.
 
 import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -11,7 +11,7 @@ import { openCookieEvent } from '../home/ui'
 import { useCopy } from '../i18n/catalog'
 import { LanguagePicker } from '../i18n/LanguagePicker'
 import { LocalLink } from '../i18n/paths'
-import { familySignInUrl, privacyUrl, startPath, termsUrl, workSiteUrl } from './content'
+import { familySignInUrl, helpPath, privacyUrl, startPath, termsUrl, workSiteUrl } from './content'
 
 const sections = [
   { href: '#helpers', key: 'helpers' },
@@ -35,6 +35,7 @@ export function FamilyHeader() {
               {copy[section.key]}
             </LocalLink>
           ))}
+          <LocalLink onClick={() => setOpen(false)} to={helpPath}>{copy.help}</LocalLink>
           <a className="f-nav-signin" href={familySignInUrl}>{copy.signIn}</a>
         </nav>
         <div className="f-header-actions">
@@ -62,6 +63,7 @@ export function FamilyFooter() {
           <p>{copy.maker}</p>
         </div>
         <nav>
+          <LocalLink to={helpPath}>{copy.help}</LocalLink>
           <a href={workSiteUrl}>{copy.work}</a>
           <a href={privacyUrl}>{copy.privacy}</a>
           <a href={termsUrl}>{copy.terms}</a>

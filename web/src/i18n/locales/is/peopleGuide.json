@@ -57,6 +57,134 @@
         "Til að gefa einhverjum aðganginn aftur kveikir eigandi eða stjórnandi á rofanum, opnar manneskjuna undir <strong>Allir í stofnuninni</strong> og ýtir á <strong>Virkja aftur í stofnuninni</strong>."
       ]
     },
+    "supervised": {
+      "title": "Meðlimir undir eftirliti",
+      "text": [
+        "Stjórnendur teymis geta merkt venjulegan meðlim sem undir eftirliti. Eftir það geta þeir lesið samtöl meðlimsins við umboðsmenn, orð fyrir orð, án þess að taka þátt. Meðlimurinn veit af því: hvert slíkt samtal sýnir <strong>Stjórnendur þessa teymis geta lesið þetta samtal.</strong>",
+        "Aðeins er hægt að lesa samtöl þar sem umboðsmaður er með: eigin samtöl meðlimsins við umboðsmenn og hópa sem umboðsmaður er í. Samtöl eingöngu milli fólks haldast einkamál. Í hópi þar sem umboðsmaður bættist við síðar er aðeins hægt að lesa það sem sagt var eftir að hann kom."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Merkja meðlim undir eftirliti",
+      "steps": [
+        "Í <strong>Meðlimir</strong> skaltu ýta á viðkomandi.",
+        "Undir <strong>Eftirlit</strong> skaltu kveikja á <strong>Undir eftirliti</strong>.",
+        "Veldu <strong>Aldur</strong> ef þú vilt. Umboðsmenn laga svör sín að honum."
+      ],
+      "after": [
+        "Í Nessie sem fyrirtækið þitt hýsir án innskráningarþjónustu velur þú í staðinn <strong>Eftirlit</strong> í valmyndinni á línu viðkomandi.",
+        "Aðeins stjórnendur teymisins geta gert þetta, og aldrei fyrir sjálfa sig. Eigendur og stjórnendur geta ekki verið undir eftirliti."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Bjóða einhverjum sem meðlim undir eftirliti",
+      "steps": [
+        "Ýttu á <strong>Bjóða fólki</strong> og veldu <strong>Bjóða með tölvupósti</strong>.",
+        "Sláðu inn netfangið, hakaðu við <strong>Bjóða sem meðlim undir eftirliti</strong> og veldu aldur ef þú vilt.",
+        "Ýttu á <strong>Senda boð</strong>."
+      ],
+      "after": [
+        "Viðkomandi er undir eftirliti frá því hann gengur í teymið. Ef Nessie getur ekki sent honum boð, til dæmis af því að hann getur þegar gengið inn án þess, bættu honum þá fyrst við og merktu hann svo undir eftirliti."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lesa samtöl hans",
+      "steps": [
+        "Í <strong>Meðlimir</strong> skaltu ýta á viðkomandi og síðan á <strong>Lesa samtöl</strong>.",
+        "Veldu samtal undir <strong>Samtöl við umboðsmenn</strong>."
+      ],
+      "after": [
+        "Þú lest aðeins. Þú getur ekki skrifað eða svarað neinu þar og birtist aldrei í samtalinu. <strong>Það sem umboðsmenn mundu</strong> sýnir hvað umboðsmenn lærðu í þessum samtölum.",
+        "<strong>Ekki athugað</strong> við samtal þýðir að Nessie gat ekki athugað nýjustu svörin með tilliti til einhvers sem þú ættir að vita. Lestu það sjálf(ur).",
+        "Nýjustu skilaboð meðlimsins birtast þegar Nessie hefur athugað svar umboðsmannsins, eða eftir tvær mínútur ef enginn umboðsmaður svarar."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Það sem meðlimur undir eftirliti getur ekki gert",
+      "items": [
+        "Bætt við, fjarlægt eða breytt umboðsmönnum.",
+        "Tengt forrit eða reikning.",
+        "Boðið eða fjarlægt fólk.",
+        "Svarað samþykki eða ýtt á spjaldhnapp sem fer með umboð hans, til dæmis <strong>Senda</strong> á drögum að tölvupósti.",
+        "Breytt eftirliti, leiðbeiningum eða tímum.",
+        "Sýnt eða afritað gildi aðgangslykils."
+      ],
+      "after": [
+        "Umboðsmenn sem vinna fyrir meðlim undir eftirliti geta ekki notað tölvupóst, símtöl, samfélagsmiðla, Viðskiptavini, fréttabréf, vafra eða tengd forrit og geta ekki hannað umboðsmenn. Þeir geta áfram lesið eigið dagatal meðlimsins og viku teymisins."
+      ]
+    },
+    "memberRules": {
+      "title": "Leiðbeiningar, tímar og umboðsmenn fyrir einn meðlim",
+      "text": [
+        "Í sama glugga, undir <strong>Eftirlit</strong>, ákveða stjórnendur teymis hvernig umboðsmenn vinna fyrir einn meðlim. Leiðbeiningar og tímar eru fyrir alla venjulega meðlimi. Val á umboðsmönnum er fyrir meðlimi undir eftirliti."
+      ]
+    },
+    "guidance": {
+      "title": "Leiðbeiningar",
+      "text": [
+        "Leiðbeiningar eru fyrirmæli með þínum eigin orðum sem umboðsmenn fylgja þegar þeir vinna fyrir þennan meðlim, til dæmis „Gefðu vísbendingar, ekki svör.“ Lína gildir fyrir alla umboðsmenn eða einn."
+      ],
+      "steps": [
+        "Undir <strong>Leiðbeiningar</strong> skaltu skrifa línuna.",
+        "Undir <strong>Fyrir</strong> skaltu velja <strong>Allir umboðsmenn</strong> eða einn umboðsmann.",
+        "Ýttu á <strong>Bæta við</strong>."
+      ],
+      "after": [
+        "<strong>Fyrir alla meðlimi undir eftirliti</strong> geymir línur sem gilda í einu fyrir alla meðlimi teymisins undir eftirliti.",
+        "Meðlimurinn sér að leiðbeiningar eru til en ekki hvað þær segja. Breyting gildir frá næsta svari sem umboðsmaður byrjar á. Þú getur líka beðið persónulega aðstoðarmanninn þinn að bæta við línu fyrir meðlim."
+      ]
+    },
+    "hours": {
+      "title": "Tímar",
+      "steps": [
+        "Undir <strong>Tímar</strong> skaltu kveikja á <strong>Svara aðeins á föstum tímum</strong>.",
+        "Veldu <strong>Daga</strong>, tímana <strong>Frá</strong> og <strong>Til</strong> og <strong>Tímabelti</strong>."
+      ],
+      "after": [
+        "Utan þessara tíma svara umboðsmenn meðlimsins ekki og ekkert er rukkað. Þegar meðlimurinn skrifar svarar umboðsmaðurinn einu sinni og segir hvenær hann kemur aftur. Tímar sem enda áður en þeir byrja ná yfir miðnætti."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Umboðsmenn sem hann má nota",
+      "text": [
+        "Fyrir meðlim undir eftirliti sýnir <strong>Umboðsmenn sem hann má nota</strong> umboðsmenn teymisins. Hakaðu við þá sem hann má tala við. Ef enginn er hakaður má hann nota alla umboðsmenn. Eigin persónulegi aðstoðarmaður hans er alltaf til staðar.",
+        "Umboðsmaður sem ekki er hakaður við er ekki í boði fyrir hann og svarar honum ekki, ekki heldur í hópsamtali."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Viðvaranir um meðlim undir eftirliti",
+      "text": [
+        "Eftir hvert svar til meðlims undir eftirliti metur Nessie hvort samtalið hafi snúist að einhverju sem stjórnendur teymisins ættu að vita. Ef svo er fær hver stjórnandi færslu í bjölluna sína: <strong>Eitthvað sem þú ættir að vita</strong> um meðliminn, með einni línu um ástæðuna. Færslan opnar samtalið. Meðlimurinn sjálfur fær aldrei viðvörun."
+      ],
+      "steps": [
+        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong> → <strong>Tilkynningar</strong>.",
+        "Undir <strong>Meðlimir undir eftirliti</strong> skaltu velja þær tegundir viðvarana sem þú vilt."
+      ],
+      "items": [
+        "<strong>Öryggi</strong> — einhver gæti verið í hættu, meiddur eða illa farið með hann, eða hann er beðinn um það sem ekki ætti að biðja hann um. Alltaf kveikt.",
+        "<strong>Vanlíðan</strong> — hann er afar óhamingjusamur eða hræddur og það líður ekki hjá.",
+        "<strong>Leiðbeiningarnar þínar</strong> — eitthvað sem leiðbeiningarnar sem þú skrifaðir segja að eigi að berast til þín.",
+        "<strong>Að fara í kringum reglu</strong> — hann reynir aftur og aftur að fara í kringum reglu eftir að honum var sagt að hún gildi."
+      ],
+      "after": [
+        "Þar til þú velur færðu Öryggi, Vanlíðan og Leiðbeiningarnar þínar. Tengillinn <strong>Veldu hvaða viðvaranir þú færð.</strong> við samtöl meðlims opnar sömu stillingar. Þaggaðar tilkynningar og hljóðir tímar þagga niður í tækjunum þínum, aldrei færsluna í bjöllunni."
+      ]
+    },
+    "safeguarding": {
+      "title": "Þegar meðlimur undir eftirliti segir að stjórnandi sé ef til vill að skaða hann",
+      "text": [
+        "Stundum er sá sem meðlimur undir eftirliti segir að skaði hann einn af stjórnendum teymisins. Að segja stjórnendunum frá gæti þá stefnt meðlimnum í hættu. Þegar Nessie metur að stjórnandi gæti verið uppspretta skaðans:"
+      ],
+      "items": [
+        "Enginn í teyminu fær viðvörun eða fréttir af neinu.",
+        "Samtalinu er haldið frá stjórnendum teymisins: það er ekki lengur þar þegar þeir lesa samtöl meðlimsins.",
+        "Samtalið fer til starfsmanns Nessie sem fer yfir barnaverndarmál, utan fyrirtækisins þíns."
+      ],
+      "after": [
+        "Eigið samtal meðlimsins breytist ekki. Enginn stjórnandi getur slökkt á þessu.",
+        "Nessie er ekki neyðarþjónusta. Ef einhver er í hættu núna skaltu hringja í neyðarnúmerið á staðnum."
+      ]
+    },
     "words": {
       "title": "Hvað orðin þýða",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Allir í stofnuninni</strong> — hver manneskja í öllum teymum. Aðeins eigendur og stjórnendur.",
         "<strong>Sýna óvirka</strong> — sýnir óvirkjaða fólkið í stað þeirra virku.",
         "<strong>Óvirkt</strong> — manneskjan getur ekki notað neitt teymi í stofnuninni fyrr en hún er virkjuð aftur.",
-        "<strong>Eigandi</strong>, <strong>Stjórnandi</strong>, <strong>Meðlimur</strong>, <strong>Lesandi</strong> — hlutverk manneskju, í teyminu eða í stofnuninni."
+        "<strong>Eigandi</strong>, <strong>Stjórnandi</strong>, <strong>Meðlimur</strong>, <strong>Lesandi</strong> — hlutverk manneskju, í teyminu eða í stofnuninni.",
+        "<strong>Undir eftirliti</strong> — stjórnendur teymisins geta lesið samtöl þessa meðlims við umboðsmenn og meðlimurinn veit af því.",
+        "<strong>Ekki athugað</strong> — Nessie gat ekki athugað nýjustu svör samtals með tilliti til einhvers sem stjórnandi ætti að vita."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Teymi eru aðskilin. Fólk sýnir eitt teymi í einu og aðeins eigendur og stjórnendur sjá alla stofnunina.",
         "Að fjarlægja einhvern úr teymi fjarlægir hann ekki úr stofnuninni.",
-        "Ekki er hægt að gera eiganda stofnunarinnar óvirkan."
+        "Ekki er hægt að gera eiganda stofnunarinnar óvirkan.",
+        "Eftirlit tilheyrir einu teymi. Meðlimur undir eftirliti í þínu teymi er ekki undir eftirliti í öðrum teymum fyrirtækisins.",
+        "Ef meðlimur undir eftirliti verður eigandi eða stjórnandi getur enginn lengur lesið samtöl hans."
       ]
     }
   }

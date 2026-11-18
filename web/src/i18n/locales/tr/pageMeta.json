@@ -2,53 +2,221 @@
   "docs": {
     "sidebar": "Belgeler",
     "categories": {
-      "agents": {"label":"Ajanlar","summary":"Ajan oluşturun, onlarla konuşun ve zamanlamalar ile olaylarla çalışmalarını sağlayın."},
-      "projects": {"label":"Projeler ve panolar","summary":"İşi projelere, panolara ve görevlere düzenleyin; gösterge panellerinde takip edin."},
-      "documents": {"label":"Belgeler","summary":"Belgeleri ve elektronik tabloları insanlar ve ajanlarla yazın, paylaşın ve eşitleyin."},
-      "clients": {"label":"Müşteriler ve satış","summary":"Her kanalda müşterilere yanıt verin, CRM’i yönetin ve listelere ulaşın."},
-      "computers": {"label":"Bilgisayarlar","summary":"Ajanlara gerçek bir bilgisayar verin ve zaten sahip olduğunuz yapay zekâ modellerinde çalıştırın."},
-      "connect": {"label":"Kurulum ve bağlantı","summary":"Nessie’yi kurun, API’sini kullanın ve ChatGPT, Claude ile MCP araçlarını bağlayın."}
+      "agents": {
+        "label": "Ajanlar",
+        "summary": "Ajan oluşturun, onlarla konuşun ve zamanlamalar ile olaylarla çalışmalarını sağlayın."
+      },
+      "projects": {
+        "label": "Projeler ve panolar",
+        "summary": "İşi projelere, panolara ve görevlere düzenleyin; gösterge panellerinde takip edin."
+      },
+      "documents": {
+        "label": "Belgeler",
+        "summary": "Belgeleri ve elektronik tabloları insanlar ve ajanlarla yazın, paylaşın ve eşitleyin."
+      },
+      "clients": {
+        "label": "Müşteriler ve satış",
+        "summary": "Her kanalda müşterilere yanıt verin, CRM’i yönetin ve listelere ulaşın."
+      },
+      "computers": {
+        "label": "Bilgisayarlar",
+        "summary": "Ajanlara gerçek bir bilgisayar verin ve zaten sahip olduğunuz yapay zekâ modellerinde çalıştırın."
+      },
+      "connect": {
+        "label": "Kurulum ve bağlantı",
+        "summary": "Nessie’yi kurun, API’sini kullanın ve ChatGPT, Claude ile MCP araçlarını bağlayın."
+      }
     },
-    "menu": {"expand":"{{category}} sayfalarını göster"},
-    "search": {"label":"Belgelerde ara","placeholder":"Belgelerde ara","noResults":"Belgelerde “{{query}}” ile eşleşen bir içerik yok."}
+    "menu": {
+      "expand": "{{category}} sayfalarını göster"
+    },
+    "search": {
+      "label": "Belgelerde ara",
+      "placeholder": "Belgelerde ara",
+      "noResults": "Belgelerde “{{query}}” ile eşleşen bir içerik yok."
+    }
   },
   "pages": {
-    "sales": {"navLabel":"Satış departmanı","title":"İşleri üstlenen ajanlarla satış departmanınız","summary":"Ajanlar potansiyel müşteri listelerini hazırlar, ilk iletişimi kurar ve tüm takipleri yapar. Satış ekibiniz ilgilenen kişilerle konuşur."},
-    "crm": {"navLabel":"CRM ve müşteri kanalları","title":"Ajanlarınızla paylaşılan bir CRM ve tüm müşteri kanalları","summary":"İnsanlar ve ajanlar için tek bir CRM; web sitesi sohbeti, metin mesajları, Facebook, Instagram, ortak posta kutuları, bültenler ve sosyal medya."},
-    "employees": {"navLabel":"Dijital çalışanlar","title":"Kendi yazılımınızın içindeki dijital çalışanlar","summary":"Tek bir kod parçacığı, Nessie ajanını ekibinizin zaten kullandığı web uygulamasına veya yönetim paneline yerleştirir."},
-    "browsers": {"navLabel":"Tarayıcı kullanan ajanlar","title":"Herkes gibi tarayıcı kullanan ajanlar","summary":"Bir hesapta bir kez oturum açın; ajanlar entegrasyon olsun ya da olmasın işletmenizin kullandığı tüm web sitelerinde çalışsın."},
-    "docs": {"navLabel":"Genel bakış","title":"Nessie belgeleri","summary":"Nessie ve ajanlarıyla çalışma, kurulumu ve kullandığınız araçlara bağlama."},
-    "installation": {"navLabel":"Kurulum","title":"Nessie'yi kurma","summary":"Nessie'yi tek bir makineden yönetilen buluta kadar seçtiğiniz altyapıda çalıştırın."},
-    "api": {"navLabel":"API","title":"API","summary":"Tüm Nessie istemcilerinin kullandığı HTTP API'si ve kimlik doğrulama yöntemi."},
-    "connect": {"navLabel":"ChatGPT ve Claude'u bağlama","title":"ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın","summary":"Nessie'yi ChatGPT'ye, Claude'a, Claude Code'a veya herhangi bir MCP istemcisine ekleyin ve sizin adınıza neler yapabileceğini seçin."},
-    "mcp": {"navLabel":"MCP","title":"MCP ve bağlı araçlar","summary":"Nessie'yi MCP sunucularına bağlayın ve dışarıdaki bir ajanı eşleyerek sizin gibi Nessie'de çalışmasını sağlayın."},
-    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Microsoft 365'i bağlayın","summary":"Ajanlarınızın sizin adınıza Outlook, Teams, OneDrive, SharePoint ve Excel ile çalışmasına izin verin ve neler yapabileceklerini seçin."},
-    "executors": {"navLabel":"Nessie Computer","title":"Nessie Computer","summary":"Bir ajana Linux, macOS veya Windows üzerinde çalışabileceği gerçek bir bilgisayar verin."},
-    "executorSetup": {"navLabel":"Nessie Computer'ı kurma","title":"Nessie Computer'ı ayarlama","summary":"Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleyin ve yönetin."},
-    "browsersGuide": {"navLabel":"Tarayıcılar","title":"Bir ajanın tarayıcısıyla birlikte çalışın","summary":"Ajanın tarayıcısını konuşmadan izleyin, ayrı bir pencerede açık tutun ve gerektiğinde kontrolü devralın."},
-    "docsClients": {"navLabel":"Müşteriler gelen kutusu","title":"Müşteriler gelen kutusunda müşterileri yanıtlayın","summary":"Ajanlarınız yanınızdayken tüm kanallardaki müşteri konuşmalarını yanıtlayın, atayın ve sonuçlandırın."},
-    "docsCrm": {"navLabel":"Kişiler ve CRM","title":"Kişiler ve CRM","summary":"Hizmet verdiğiniz kişi ve işletmelerin kayıtları üzerinde çalışın; kişileri ekleyin, içe aktarın ve listeler oluşturun."},
-    "docsChannels": {"navLabel":"Müşteri kanalları","title":"Müşteri kanallarını bağlayın","summary":"Web sitesi sohbetini, Facebook'u, Instagram'ı, ortak e-postayı ve metin mesajlarını Müşteriler'e taşıyın; kimlerin yanıtlayacağını seçin."},
-    "docsNewsletters": {"navLabel":"Bültenler ve formlar","title":"Bültenler, kayıt formları ve iletişim formları","summary":"Bir kişi listesine bülten hazırlayıp gönderin, performansını görün ve web sitenizde kayıtları ve mesajları toplayın."},
-    "docsOutreach": {"navLabel":"Toplu iletişim ve giden kutusu","title":"Toplu iletişim ve giden kutusu","summary":"Bir listeye SMS veya e-postayla tek mesaj gönderin ve ajanların hazırladığı iletileri gönderilmeden önce kontrol edin."},
-    "projectManagement": {"navLabel":"Proje yönetimi","title":"Ajanların da yer aldığı panolarla proje yönetimi","summary":"İnsanların ve ajanların yan yana çalıştığı panolar ve işler; her görev görünür, her kural anlaşılır."},
-    "projectsGuide": {"navLabel":"Projeler","title":"Projeler","summary":"Bir proje oluşturun, kimlerin görebileceğini seçin ve işlerini, belgelerini ve konuşmalarını tek yerde tutun."},
-    "boardsGuide": {"navLabel":"Panolar ve işler","title":"Panolar ve işler","summary":"Projenizin işlerini panolara, sütunlara ve işlere ayırın; işleri kişilere veya ajanlara atayın."},
-    "boardSourcesGuide": {"navLabel":"Bağlı kaynaklar","title":"GitHub, Jira, Linear veya Trello'yu bağlayın","summary":"GitHub, Jira, Linear veya Trello'daki işleri proje panosuna aktarın ve Nessie'nin bunları değiştirip değiştiremeyeceğini seçin."},
-    "dashboardsGuide": {"navLabel":"Panolar","title":"Panolar","summary":"Görmek istediklerinizi tarif ederek bir projenin bağlı hizmetlerinden ve işlerinden güncel verileri gösterin."},
-    "agents": {"navLabel":"Yapay zekâ ajanları","title":"İş arkadaşları gibi çalışan ve size hesap veren ajanlar","summary":"Bir konuşmada ajanı tanımlayın, yalnızca gereken erişimi verin ve çalışırken kontrolü elinizde tutun."},
-    "agentsGuide": {"navLabel":"Ajanlar","title":"Ajanlar","summary":"Bir ajan oluşturun, ne yapacağını söyleyin, neleri kullanabileceğini ve kiminle çalışabileceğini seçin."},
-    "agentConversations": {"navLabel":"Bir ajanla çalışma","title":"Bir ajanla çalışma","summary":"Ajanlarla konuşmalarda ve kanallarda sohbet edin, çalışmalarını yönlendirin veya durdurun ve sorularını yanıtlayın."},
-    "agentAutomations": {"navLabel":"Tetikleyiciler ve otomasyonlar","title":"Tetikleyiciler ve otomasyonlar","summary":"Bir ajana zamanlama atayın veya e-posta geldiğinde, iş taşındığında ya da belge kaydedildiğinde çalışmasını sağlayın."},
-    "documents": {"navLabel":"Belgeler","title":"Belgeler","summary":"İnsanlar ve ajanlar birlikte çalışırken belgeleri ve dosyaları düzenleyin, yazın, paylaşın ve gözden geçirin."},
-    "spreadsheets": {"navLabel":"Elektronik tablolar","title":"Elektronik tablolar","summary":"İnsanların ve ajanların aynı anda çalışabileceği tablolar oluşturun, içe aktarın, düzenleyin ve dışa aktarın."},
-    "folderSync": {"navLabel":"Belgeleri bilgisayarınızla eşitleme","title":"Belgeleri bilgisayarınızla eşitleme","summary":"Ekibinizin belgelerinin iki yönlü güncel bir kopyasını kendi bilgisayarınızdaki klasörde tutun."},
-    "sharedDocuments": {"navLabel":"Paylaşılan belgeler","title":"Ajanlarınızın çalışabileceği paylaşılan belgeler","summary":"Aynı erişim kuralları altında ajanların yanınızda okuyup yazabildiği ekip belgeleri, tabloları ve dosyaları için tek yer."},
-    "development": {"navLabel":"Yazılım geliştirme","title":"CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme","summary":"Bir ajan işleri yazar ve Claude Code veya Codex ile bilgisayarlarınızda geliştirir; Dev'den her kodlama oturumunu yanıtlayabilirsiniz."},
-    "developmentGuide": {"navLabel":"Geliştirme","title":"Geliştirme","summary":"CTO ajanını kurun, işleri bilgisayarlarınıza gönderin ve Dev'de kodlama oturumlarını izleyip yanıtlayın."},
-    "localAi": {"navLabel":"Kendi yapay zekâ modelleriniz","title":"Ajanlarınızı zaten sahip olduğunuz yapay zekâyla çalıştırın","summary":"Sahip olduğunuz herhangi bir ajan için kendi Codex veya Claude Code planınızı ya da kendi donanımınızda çalışan bir modeli kullanın."},
-    "salesAgentGuide": {"navLabel":"Satış araştırma ajanı","title":"Satış araştırma ajanı kurma","summary":"Ajanınıza şirket listenizi verin, her şirketi araştırıp bulguları CRM'e kaydetmesini sağlayın ve gönderilmeden önce hazırladığı her mesajı inceleyin."},
-    "localModelsGuide": {"navLabel":"Bilgisayarlarınızdaki yapay zekâ modelleri","title":"Kendi bilgisayarlarınızdaki yapay zekâ modelleri","summary":"Bir ajanı kendi planınızla Codex veya Claude Code'da ya da Ollama veya OpenAI uyumlu başka bir sunucuda barındırdığınız modelle çalıştırın."},
+    "sales": {
+      "navLabel": "Satış departmanı",
+      "title": "İşleri üstlenen ajanlarla satış departmanınız",
+      "summary": "Ajanlar potansiyel müşteri listelerini hazırlar, ilk iletişimi kurar ve tüm takipleri yapar. Satış ekibiniz ilgilenen kişilerle konuşur."
+    },
+    "crm": {
+      "navLabel": "CRM ve müşteri kanalları",
+      "title": "Ajanlarınızla paylaşılan bir CRM ve tüm müşteri kanalları",
+      "summary": "İnsanlar ve ajanlar için tek bir CRM; web sitesi sohbeti, metin mesajları, Facebook, Instagram, ortak posta kutuları, bültenler ve sosyal medya."
+    },
+    "employees": {
+      "navLabel": "Dijital çalışanlar",
+      "title": "Kendi yazılımınızın içindeki dijital çalışanlar",
+      "summary": "Tek bir kod parçacığı, Nessie ajanını ekibinizin zaten kullandığı web uygulamasına veya yönetim paneline yerleştirir."
+    },
+    "browsers": {
+      "navLabel": "Tarayıcı kullanan ajanlar",
+      "title": "Herkes gibi tarayıcı kullanan ajanlar",
+      "summary": "Bir hesapta bir kez oturum açın; ajanlar entegrasyon olsun ya da olmasın işletmenizin kullandığı tüm web sitelerinde çalışsın."
+    },
+    "docs": {
+      "navLabel": "Genel bakış",
+      "title": "Nessie belgeleri",
+      "summary": "Nessie ve ajanlarıyla çalışma, kurulumu ve kullandığınız araçlara bağlama."
+    },
+    "installation": {
+      "navLabel": "Kurulum",
+      "title": "Nessie'yi kurma",
+      "summary": "Nessie'yi tek bir makineden yönetilen buluta kadar seçtiğiniz altyapıda çalıştırın."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "Tüm Nessie istemcilerinin kullandığı HTTP API'si ve kimlik doğrulama yöntemi."
+    },
+    "connect": {
+      "navLabel": "ChatGPT ve Claude'u bağlama",
+      "title": "ChatGPT, Claude ve diğer yapay zekâ uygulamalarını bağlayın",
+      "summary": "Nessie'yi ChatGPT'ye, Claude'a, Claude Code'a veya herhangi bir MCP istemcisine ekleyin ve sizin adınıza neler yapabileceğini seçin."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP ve bağlı araçlar",
+      "summary": "Nessie'yi MCP sunucularına bağlayın ve dışarıdaki bir ajanı eşleyerek sizin gibi Nessie'de çalışmasını sağlayın."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365'i bağlayın",
+      "summary": "Ajanlarınızın sizin adınıza Outlook, Teams, OneDrive, SharePoint ve Excel ile çalışmasına izin verin ve neler yapabileceklerini seçin."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Bir ajana Linux, macOS veya Windows üzerinde çalışabileceği gerçek bir bilgisayar verin."
+    },
+    "executorSetup": {
+      "navLabel": "Nessie Computer'ı kurma",
+      "title": "Nessie Computer'ı ayarlama",
+      "summary": "Nessie ajanlarıyla çalışan bir bilgisayarı kurun, eşleyin ve yönetin."
+    },
+    "browsersGuide": {
+      "navLabel": "Tarayıcılar",
+      "title": "Bir ajanın tarayıcısıyla birlikte çalışın",
+      "summary": "Ajanın tarayıcısını konuşmadan izleyin, ayrı bir pencerede açık tutun ve gerektiğinde kontrolü devralın."
+    },
+    "docsClients": {
+      "navLabel": "Müşteriler gelen kutusu",
+      "title": "Müşteriler gelen kutusunda müşterileri yanıtlayın",
+      "summary": "Ajanlarınız yanınızdayken tüm kanallardaki müşteri konuşmalarını yanıtlayın, atayın ve sonuçlandırın."
+    },
+    "docsCrm": {
+      "navLabel": "Kişiler ve CRM",
+      "title": "Kişiler ve CRM",
+      "summary": "Hizmet verdiğiniz kişi ve işletmelerin kayıtları üzerinde çalışın; kişileri ekleyin, içe aktarın ve listeler oluşturun."
+    },
+    "docsChannels": {
+      "navLabel": "Müşteri kanalları",
+      "title": "Müşteri kanallarını bağlayın",
+      "summary": "Web sitesi sohbetini, Facebook'u, Instagram'ı, ortak e-postayı ve metin mesajlarını Müşteriler'e taşıyın; kimlerin yanıtlayacağını seçin."
+    },
+    "docsNewsletters": {
+      "navLabel": "Bültenler ve formlar",
+      "title": "Bültenler, kayıt formları ve iletişim formları",
+      "summary": "Bir kişi listesine bülten hazırlayıp gönderin, performansını görün ve web sitenizde kayıtları ve mesajları toplayın."
+    },
+    "docsOutreach": {
+      "navLabel": "Toplu iletişim ve giden kutusu",
+      "title": "Toplu iletişim ve giden kutusu",
+      "summary": "Bir listeye SMS veya e-postayla tek mesaj gönderin ve ajanların hazırladığı iletileri gönderilmeden önce kontrol edin."
+    },
+    "projectManagement": {
+      "navLabel": "Proje yönetimi",
+      "title": "Ajanların da yer aldığı panolarla proje yönetimi",
+      "summary": "İnsanların ve ajanların yan yana çalıştığı panolar ve işler; her görev görünür, her kural anlaşılır."
+    },
+    "projectsGuide": {
+      "navLabel": "Projeler",
+      "title": "Projeler",
+      "summary": "Bir proje oluşturun, kimlerin görebileceğini seçin ve işlerini, belgelerini ve konuşmalarını tek yerde tutun."
+    },
+    "boardsGuide": {
+      "navLabel": "Panolar ve işler",
+      "title": "Panolar ve işler",
+      "summary": "Projenizin işlerini panolara, sütunlara ve işlere ayırın; işleri kişilere veya ajanlara atayın."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Bağlı kaynaklar",
+      "title": "GitHub, Jira, Linear veya Trello'yu bağlayın",
+      "summary": "GitHub, Jira, Linear veya Trello'daki işleri proje panosuna aktarın ve Nessie'nin bunları değiştirip değiştiremeyeceğini seçin."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Panolar",
+      "title": "Panolar",
+      "summary": "Görmek istediklerinizi tarif ederek bir projenin bağlı hizmetlerinden ve işlerinden güncel verileri gösterin."
+    },
+    "agents": {
+      "navLabel": "Yapay zekâ ajanları",
+      "title": "İş arkadaşları gibi çalışan ve size hesap veren ajanlar",
+      "summary": "Bir konuşmada ajanı tanımlayın, yalnızca gereken erişimi verin ve çalışırken kontrolü elinizde tutun."
+    },
+    "agentsGuide": {
+      "navLabel": "Ajanlar",
+      "title": "Ajanlar",
+      "summary": "Bir ajan oluşturun, ne yapacağını söyleyin, neleri kullanabileceğini ve kiminle çalışabileceğini seçin."
+    },
+    "agentConversations": {
+      "navLabel": "Bir ajanla çalışma",
+      "title": "Bir ajanla çalışma",
+      "summary": "Ajanlarla konuşmalarda ve kanallarda sohbet edin, çalışmalarını yönlendirin veya durdurun ve sorularını yanıtlayın."
+    },
+    "agentAutomations": {
+      "navLabel": "Tetikleyiciler ve otomasyonlar",
+      "title": "Tetikleyiciler ve otomasyonlar",
+      "summary": "Bir ajana zamanlama atayın veya e-posta geldiğinde, iş taşındığında ya da belge kaydedildiğinde çalışmasını sağlayın."
+    },
+    "documents": {
+      "navLabel": "Belgeler",
+      "title": "Belgeler",
+      "summary": "İnsanlar ve ajanlar birlikte çalışırken belgeleri ve dosyaları düzenleyin, yazın, paylaşın ve gözden geçirin."
+    },
+    "spreadsheets": {
+      "navLabel": "Elektronik tablolar",
+      "title": "Elektronik tablolar",
+      "summary": "İnsanların ve ajanların aynı anda çalışabileceği tablolar oluşturun, içe aktarın, düzenleyin ve dışa aktarın."
+    },
+    "folderSync": {
+      "navLabel": "Belgeleri bilgisayarınızla eşitleme",
+      "title": "Belgeleri bilgisayarınızla eşitleme",
+      "summary": "Ekibinizin belgelerinin iki yönlü güncel bir kopyasını kendi bilgisayarınızdaki klasörde tutun."
+    },
+    "sharedDocuments": {
+      "navLabel": "Paylaşılan belgeler",
+      "title": "Ajanlarınızın çalışabileceği paylaşılan belgeler",
+      "summary": "Aynı erişim kuralları altında ajanların yanınızda okuyup yazabildiği ekip belgeleri, tabloları ve dosyaları için tek yer."
+    },
+    "development": {
+      "navLabel": "Yazılım geliştirme",
+      "title": "CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme",
+      "summary": "Bir ajan işleri yazar ve Claude Code veya Codex ile bilgisayarlarınızda geliştirir; Dev'den her kodlama oturumunu yanıtlayabilirsiniz."
+    },
+    "developmentGuide": {
+      "navLabel": "Geliştirme",
+      "title": "Geliştirme",
+      "summary": "CTO ajanını kurun, işleri bilgisayarlarınıza gönderin ve Dev'de kodlama oturumlarını izleyip yanıtlayın."
+    },
+    "localAi": {
+      "navLabel": "Kendi yapay zekâ modelleriniz",
+      "title": "Ajanlarınızı zaten sahip olduğunuz yapay zekâyla çalıştırın",
+      "summary": "Sahip olduğunuz herhangi bir ajan için kendi Codex veya Claude Code planınızı ya da kendi donanımınızda çalışan bir modeli kullanın."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Satış araştırma ajanı",
+      "title": "Satış araştırma ajanı kurma",
+      "summary": "Ajanınıza şirket listenizi verin, her şirketi araştırıp bulguları CRM'e kaydetmesini sağlayın ve gönderilmeden önce hazırladığı her mesajı inceleyin."
+    },
+    "localModelsGuide": {
+      "navLabel": "Bilgisayarlarınızdaki yapay zekâ modelleri",
+      "title": "Kendi bilgisayarlarınızdaki yapay zekâ modelleri",
+      "summary": "Bir ajanı kendi planınızla Codex veya Claude Code'da ya da Ollama veya OpenAI uyumlu başka bir sunucuda barındırdığınız modelle çalıştırın."
+    },
     "download": {
       "navLabel": "İndirme",
       "title": "Nessie’yi indirin",
@@ -68,6 +236,11 @@
       "navLabel": "Kişiler",
       "title": "Ekibinizdeki kişiler",
       "summary": "Ekibinizde kimlerin olduğunu görün, yeni birini davet edin ve kuruluştaki herkesi yönetin."
+    },
+    "yourSettings": {
+      "navLabel": "Ayarlarınız",
+      "title": "Ayarlarınız",
+      "summary": "Nasıl göründüğünüzü ve ekibinizin takviminizden ne gördüğünü seçin; bağlı hesaplarınızla ve erişim anahtarlarınızla ilgilenin."
     }
   }
 }

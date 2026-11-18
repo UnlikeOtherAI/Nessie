@@ -57,6 +57,134 @@
         "Për t’i kthyer qasjen dikujt, një pronar ose administrator ndez çelësin, hap personin te <strong>Të gjithë në organizatë</strong> dhe shtyp <strong>Riaktivizo në organizatë</strong>."
       ]
     },
+    "supervised": {
+      "title": "Anëtarët nën mbikëqyrje",
+      "text": [
+        "Administratorët e një ekipi mund ta shënojnë një anëtar të zakonshëm si të mbikëqyrur. Pas kësaj mund t’i lexojnë bisedat e tij me agjentët, fjalë për fjalë, pa marrë pjesë. Anëtari e di këtë: çdo bisedë e tillë tregon <strong>Administratorët e këtij ekipi mund ta lexojnë këtë bisedë.</strong>",
+        "Lexohen vetëm bisedat ku ka një agjent: bisedat e vetë anëtarit me agjentët dhe grupet ku ndodhet një agjent. Bisedat vetëm mes njerëzve mbeten private. Në një grup ku një agjent hyri më vonë, lexohet vetëm ajo që u tha pasi ai erdhi."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Shënoni një anëtar si të mbikëqyrur",
+      "steps": [
+        "Te <strong>Anëtarët</strong>, shtypni personin.",
+        "Te <strong>Mbikëqyrja</strong>, aktivizoni <strong>I mbikëqyrur</strong>.",
+        "Nëse dëshironi, zgjidhni <strong>Mosha</strong>. Agjentët i përshtatin përgjigjet sipas saj."
+      ],
+      "after": [
+        "Në një Nessie që organizata juaj e strehon pa shërbim hyrjeje, zgjidhni në vend të kësaj <strong>Mbikëqyrja</strong> në menynë e rreshtit të personit.",
+        "Këtë mund ta bëjnë vetëm administratorët e ekipit, dhe kurrë për veten. Pronarët dhe administratorët nuk mund të jenë nën mbikëqyrje."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Ftoni dikë si anëtar nën mbikëqyrje",
+      "steps": [
+        "Shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto me email</strong>.",
+        "Shkruani adresën, shënoni <strong>Fto si anëtar nën mbikëqyrje</strong> dhe, nëse dëshironi, zgjidhni moshën.",
+        "Shtypni <strong>Dërgo ftesën</strong>."
+      ],
+      "after": [
+        "Personi është nën mbikëqyrje që nga çasti kur hyn. Nëse Nessie nuk mund t’i dërgojë ftesë, për shembull sepse mund të hyjë edhe pa të, shtojeni së pari dhe më pas shënojeni si të mbikëqyrur."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lexoni bisedat e tij",
+      "steps": [
+        "Te <strong>Anëtarët</strong>, shtypni personin dhe më pas <strong>Lexo bisedat</strong>.",
+        "Zgjidhni një bisedë te <strong>Bisedat me agjentët</strong>."
+      ],
+      "after": [
+        "Ju vetëm lexoni. Nuk mund të shkruani apo t’i përgjigjeni asgjëje atje dhe nuk shfaqeni kurrë në bisedë. <strong>Çfarë mbajtën mend agjentët</strong> tregon çfarë mësuan agjentët në këto biseda.",
+        "<strong>E pakontrolluar</strong> te një bisedë do të thotë se Nessie nuk mundi t’i kontrollojë përgjigjet e fundit për diçka që duhet ta dini. Lexojeni vetë.",
+        "Mesazhet më të reja të anëtarit shfaqen kur Nessie të ketë kontrolluar përgjigjen e agjentit, ose pas dy minutash nëse asnjë agjent nuk përgjigjet."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Çfarë nuk mund të bëjë një anëtar nën mbikëqyrje",
+      "items": [
+        "Të shtojë, heqë apo ndryshojë agjentë.",
+        "Të lidhë një aplikacion apo një llogari.",
+        "Të ftojë apo heqë persona.",
+        "T’i përgjigjet një miratimi apo të shtypë një buton karte që vepron në emër të tij, për shembull <strong>Dërgo</strong> në një draft emaili.",
+        "Të ndryshojë mbikëqyrjen, udhëzimet apo oraret.",
+        "Të shfaqë apo kopjojë vlerën e një çelësi aksesi."
+      ],
+      "after": [
+        "Agjentët që punojnë për një anëtar nën mbikëqyrje nuk mund të përdorin emailin, thirrjet, rrjetet sociale, Klientët, buletinet, një shfletues apo aplikacionet e lidhura, dhe nuk mund të krijojnë agjentë. Mund të vazhdojnë të lexojnë kalendarin e vetë anëtarit dhe javën e ekipit."
+      ]
+    },
+    "memberRules": {
+      "title": "Udhëzime, orare dhe agjentë për një anëtar",
+      "text": [
+        "Në të njëjtën dritare, nën <strong>Mbikëqyrja</strong>, administratorët e një ekipi përcaktojnë si punojnë agjentët për një anëtar. Udhëzimet dhe oraret janë për çdo anëtar të zakonshëm. Zgjedhja e agjentëve është për anëtarët nën mbikëqyrje."
+      ]
+    },
+    "guidance": {
+      "title": "Udhëzimet",
+      "text": [
+        "Udhëzimet janë instruksione me fjalët tuaja që agjentët i ndjekin kur punojnë për këtë anëtar, për shembull „Jep sugjerime, jo përgjigje.” Një rresht vlen për të gjithë agjentët ose për një."
+      ],
+      "steps": [
+        "Te <strong>Udhëzimet</strong>, shkruani rreshtin.",
+        "Te <strong>Për</strong>, zgjidhni <strong>Të gjithë agjentët</strong> ose një agjent.",
+        "Shtypni <strong>Shto</strong>."
+      ],
+      "after": [
+        "<strong>Për të gjithë anëtarët nën mbikëqyrje</strong> përmban rreshta që vlejnë njëkohësisht për të gjithë anëtarët nën mbikëqyrje të ekipit.",
+        "Anëtari e sheh që ka udhëzime, por jo çfarë thonë. Një ndryshim vlen nga përgjigja e radhës që nis një agjent. Mund t’i kërkoni edhe asistentit tuaj personal të shtojë një rresht për një anëtar."
+      ]
+    },
+    "hours": {
+      "title": "Oraret",
+      "steps": [
+        "Te <strong>Oraret</strong>, aktivizoni <strong>Përgjigju vetëm në orë të caktuara</strong>.",
+        "Zgjidhni <strong>Ditët</strong>, orët <strong>Nga</strong> dhe <strong>Deri</strong>, si dhe <strong>Zonën orare</strong>."
+      ],
+      "after": [
+        "Jashtë këtyre orëve agjentët e anëtarit nuk përgjigjen dhe nuk tarifohet asgjë. Kur anëtari shkruan, agjenti përgjigjet një herë për të thënë kur kthehet. Oraret që mbarojnë para se të fillojnë vazhdojnë pas mesnatës."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agjentët që mund të përdorë",
+      "text": [
+        "Për një anëtar nën mbikëqyrje, <strong>Agjentët që mund të përdorë</strong> liston agjentët e ekipit. Shënoni ata me të cilët mund të flasë. Nëse nuk shënoni asnjë, mund t’i përdorë të gjithë. Asistenti i tij personal është gjithmonë i disponueshëm.",
+        "Një agjent i pashënuar nuk i ofrohet dhe nuk i përgjigjet, as në një bisedë grupi."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Sinjalizime për një anëtar nën mbikëqyrje",
+      "text": [
+        "Pas çdo përgjigjeje për një anëtar nën mbikëqyrje, Nessie vlerëson nëse biseda u kthye drejt diçkaje që administratorët e ekipit duhet ta dinë. Nëse po, çdo administrator merr një hyrje në zilen e vet: <strong>Diçka që duhet ta dini</strong> për anëtarin, me një rresht arsyeje. Hyrja hap bisedën. Vetë anëtari nuk merr kurrë sinjalizim."
+      ],
+      "steps": [
+        "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>.",
+        "Te <strong>Anëtarët nën mbikëqyrje</strong>, zgjidhni llojet e sinjalizimeve që dëshironi."
+      ],
+      "items": [
+        "<strong>Siguria</strong> — dikush mund të jetë në rrezik, i lënduar apo i trajtuar keq, ose i kërkohet diçka që nuk duhet t’i kërkohet. Gjithmonë aktiv.",
+        "<strong>Ankthi</strong> — është thellësisht i pakënaqur apo i frikësuar dhe nuk i kalon.",
+        "<strong>Udhëzimet tuaja</strong> — diçka që, sipas udhëzimeve që shkruat, duhet të vijë te ju.",
+        "<strong>Anashkalimi i një rregulli</strong> — përpiqet vazhdimisht të anashkalojë një rregull pasi i është thënë se vlen."
+      ],
+      "after": [
+        "Derisa të zgjidhni, merrni Siguria, Ankthi dhe Udhëzimet tuaja. Lidhja <strong>Zgjidhni cilat sinjalizime merrni.</strong> pranë bisedave të një anëtari hap të njëjtat cilësime. Njoftimet e heshtura dhe orët e qeta heshtin pajisjet tuaja, kurrë hyrjen në zile."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kur një anëtar nën mbikëqyrje thotë se mund ta dëmtojë një administrator",
+      "text": [
+        "Ndonjëherë, personi që sipas anëtarit nën mbikëqyrje po e dëmton është një nga administratorët e ekipit. Njoftimi i administratorëve atëherë mund ta vinte anëtarin në rrezik. Kur Nessie gjykon se burimi i dëmit mund të jetë një administrator:"
+      ],
+      "items": [
+        "Askush në ekip nuk merr sinjalizim dhe nuk mëson asgjë.",
+        "Biseda fshihet nga administratorët e ekipit: nuk është më aty kur lexojnë bisedat e anëtarit.",
+        "Biseda shkon te një person në Nessie që shqyrton raste të mbrojtjes së fëmijëve, jashtë organizatës suaj."
+      ],
+      "after": [
+        "Biseda e vetë anëtarit nuk ndryshon. Asnjë administrator nuk mund ta çaktivizojë këtë.",
+        "Nessie nuk është shërbim urgjence. Nëse dikush është në rrezik tani, telefononi numrin vendor të urgjencës."
+      ]
+    },
     "words": {
       "title": "Çfarë do të thotë secila fjalë",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Të gjithë në organizatë</strong> — çdo person në çdo ekipë. Vetëm pronarët dhe administratorët.",
         "<strong>Shfaq joaktivët</strong> — tregon personat e çaktivizuar në vend të atyre aktivë.",
         "<strong>I çaktivizuar</strong> — personi nuk mund të përdorë asnjë ekipë në organizatë deri sa të riaktivizohet.",
-        "<strong>Pronar</strong>, <strong>Administrator</strong>, <strong>Anëtar</strong>, <strong>Shikues</strong> — roli i personit, në ekipë ose në organizatë."
+        "<strong>Pronar</strong>, <strong>Administrator</strong>, <strong>Anëtar</strong>, <strong>Shikues</strong> — roli i personit, në ekipë ose në organizatë.",
+        "<strong>I mbikëqyrur</strong> — administratorët e ekipit mund të lexojnë bisedat e këtij anëtari me agjentët, dhe anëtari e di.",
+        "<strong>E pakontrolluar</strong> — Nessie nuk mundi të kontrollojë përgjigjet e fundit të një bisede për diçka që duhet ta dijë një administrator."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Ekipat janë të ndara. Njerëzit tregon një ekipë në një kohë, dhe vetëm pronarët dhe administratorët e shohin të gjithë organizatën.",
         "Heqja e dikujt nga një ekip nuk e heq nga organizata.",
-        "Pronari i organizatës nuk mund të çaktivizohet."
+        "Pronari i organizatës nuk mund të çaktivizohet.",
+        "Mbikëqyrja i përket një ekipi. Një anëtar nën mbikëqyrje në ekipin tuaj nuk është nën mbikëqyrje në ekipet e tjera të organizatës.",
+        "Nëse një anëtar nën mbikëqyrje bëhet pronar ose administrator, askush nuk mund t’i lexojë më bisedat e tij."
       ]
     }
   }

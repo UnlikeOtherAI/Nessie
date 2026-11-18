@@ -57,6 +57,134 @@
         "Ak chce vlastník alebo správca niekomu vrátiť prístup, zapne prepínač, otvorí danú osobu na <strong>Všetci v organizácii</strong> a stlačí <strong>Znovu aktivovať v organizácii</strong>."
       ]
     },
+    "supervised": {
+      "title": "Členovia pod dohľadom",
+      "text": [
+        "Správcovia tímu môžu bežného člena označiť ako člena pod dohľadom. Potom môžu čítať jeho konverzácie s agentmi, slovo po slove, bez toho, aby sa ich zúčastnili. Člen o tom vie: každá taká konverzácia zobrazuje <strong>Správcovia tohto tímu môžu čítať túto konverzáciu.</strong>",
+        "Čítať sa dajú iba konverzácie, v ktorých je agent: vlastné konverzácie člena s agentmi a skupiny, v ktorých je agent. Konverzácie iba medzi ľuďmi zostávajú súkromné. V skupine, do ktorej agent pribudol neskôr, sa dá čítať iba to, čo zaznelo po jeho príchode."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Označiť člena ako člena pod dohľadom",
+      "steps": [
+        "V časti <strong>Členovia</strong> kliknite na danú osobu.",
+        "V časti <strong>Dohľad</strong> zapnite <strong>Pod dohľadom</strong>.",
+        "Ak chcete, vyberte <strong>Vek</strong>. Agenti podľa neho prispôsobujú odpovede."
+      ],
+      "after": [
+        "V Nessie, ktorú vaša organizácia prevádzkuje bez služby prihlasovania, namiesto toho zvoľte <strong>Dohľad</strong> v ponuke na riadku danej osoby.",
+        "Môžu to urobiť iba správcovia tímu, a nikdy sami pre seba. Vlastníci a správcovia nemôžu byť pod dohľadom."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pozvať niekoho ako člena pod dohľadom",
+      "steps": [
+        "Kliknite na <strong>Pozvať ľudí</strong> a zvoľte <strong>Pozvať e-mailom</strong>.",
+        "Zadajte adresu, začiarknite <strong>Pozvať ako člena pod dohľadom</strong> a ak chcete, vyberte vek.",
+        "Kliknite na <strong>Odoslať pozvánku</strong>."
+      ],
+      "after": [
+        "Pod dohľadom je od chvíle, keď sa pripojí. Ak Nessie danej osobe nemôže poslať pozvánku, napríklad preto, že sa už môže pripojiť aj bez nej, najprv ju pridajte a potom ju označte ako člena pod dohľadom."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Čítať jeho konverzácie",
+      "steps": [
+        "V časti <strong>Členovia</strong> kliknite na danú osobu a potom na <strong>Čítať konverzácie</strong>.",
+        "Vyberte konverzáciu v časti <strong>Konverzácie s agentmi</strong>."
+      ],
+      "after": [
+        "Iba čítate. Nemôžete tam nič napísať ani na nič odpovedať a v konverzácii sa nikdy neobjavíte. <strong>Čo si agenti zapamätali</strong> ukazuje, čo sa agenti v týchto konverzáciách dozvedeli.",
+        "<strong>Neskontrolované</strong> pri konverzácii znamená, že Nessie nemohla v posledných odpovediach skontrolovať, či v nich nie je niečo, o čom by ste mali vedieť. Prečítajte si ju sami.",
+        "Najnovšie správy člena sa zobrazia, keď Nessie skontroluje odpoveď agenta, alebo po dvoch minútach, ak žiadny agent neodpovie."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Čo člen pod dohľadom nemôže",
+      "items": [
+        "Pridávať, odstraňovať ani meniť agentov.",
+        "Pripojiť aplikáciu ani účet.",
+        "Pozývať ani odstraňovať ľudí.",
+        "Odpovedať na schválenie ani stlačiť tlačidlo karty, ktoré koná v jeho mene, napríklad <strong>Odoslať</strong> pri koncepte e-mailu.",
+        "Meniť dohľad, pokyny ani časy.",
+        "Zobraziť ani skopírovať hodnotu prístupového kľúča."
+      ],
+      "after": [
+        "Agenti, ktorí pracujú pre člena pod dohľadom, nemôžu používať e-mail, hovory, sociálne siete, Klientov, newslettre, prehliadač ani pripojené aplikácie a nemôžu navrhovať agentov. Stále však môžu čítať vlastný kalendár člena a týždeň tímu."
+      ]
+    },
+    "memberRules": {
+      "title": "Pokyny, časy a agenti pre jedného člena",
+      "text": [
+        "V tom istom okne, pod <strong>Dohľadom</strong>, správcovia tímu určujú, ako agenti pracujú pre jedného člena. Pokyny a časy sú pre každého bežného člena. Výber agentov je pre členov pod dohľadom."
+      ]
+    },
+    "guidance": {
+      "title": "Pokyny",
+      "text": [
+        "Pokyny sú inštrukcie vašimi vlastnými slovami, ktorými sa agenti riadia, keď pracujú pre tohto člena, napríklad „Dávaj nápovedy, nie odpovede.“ Riadok platí pre všetkých agentov alebo pre jedného."
+      ],
+      "steps": [
+        "V časti <strong>Pokyny</strong> napíšte riadok.",
+        "V poli <strong>Pre</strong> zvoľte <strong>Všetci agenti</strong> alebo jedného agenta.",
+        "Kliknite na <strong>Pridať</strong>."
+      ],
+      "after": [
+        "<strong>Pre všetkých členov pod dohľadom</strong> obsahuje riadky, ktoré platia naraz pre všetkých členov tímu pod dohľadom.",
+        "Člen vidí, že pokyny existujú, ale nie, čo v nich je. Zmena platí od ďalšej odpovede, ktorú agent začne. Riadok pre člena môžete pridať aj tak, že o to požiadate svojho osobného asistenta."
+      ]
+    },
+    "hours": {
+      "title": "Časy",
+      "steps": [
+        "V časti <strong>Časy</strong> zapnite <strong>Odpovedať iba v nastavenom čase</strong>.",
+        "Vyberte <strong>Dni</strong>, časy <strong>Od</strong> a <strong>Do</strong> a <strong>Časové pásmo</strong>."
+      ],
+      "after": [
+        "Mimo tohto času agenti člena neodpovedajú a nič sa neúčtuje. Keď člen napíše, agent raz odpovie, kedy bude späť. Časy, ktoré končia skôr, než začínajú, pokračujú cez polnoc."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti, ktorých smie používať",
+      "text": [
+        "Pri členovi pod dohľadom ukazuje <strong>Agenti, ktorých smie používať</strong> agentov tímu. Začiarknite tých, s ktorými smie hovoriť. Ak nie je začiarknutý žiadny, môže používať všetkých agentov. Jeho vlastný osobný asistent je k dispozícii vždy.",
+        "Agent, ktorý nie je začiarknutý, sa mu neponúka a neodpovedá mu, ani v skupinovej konverzácii."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Upozornenia na člena pod dohľadom",
+      "text": [
+        "Po každej odpovedi členovi pod dohľadom Nessie posúdi, či sa konverzácia nestočila k niečomu, o čom by mali správcovia tímu vedieť. Ak áno, každý správca dostane položku vo svojom zvončeku: <strong>Niečo, o čom by ste mali vedieť</strong> o členovi, s jedným riadkom dôvodu. Položka otvorí konverzáciu. Samotný člen upozornenie nikdy nedostane."
+      ],
+      "steps": [
+        "Otvorte ponuku účtu → <strong>Vaše nastavenia</strong> → <strong>Upozornenia</strong>.",
+        "V časti <strong>Členovia pod dohľadom</strong> vyberte, aké upozornenia chcete."
+      ],
+      "items": [
+        "<strong>Bezpečnosť</strong> — niekomu môže hroziť nebezpečenstvo, niekto mu ubližuje alebo s ním zle zaobchádza, alebo od neho chce, čo by od neho nemal chcieť. Vždy zapnuté.",
+        "<strong>Trápenie</strong> — je veľmi nešťastný alebo vystrašený a neprechádza to.",
+        "<strong>Vaše pokyny</strong> — niečo, o čom vaše pokyny hovoria, že sa to má dostať k vám.",
+        "<strong>Obchádzanie pravidla</strong> — opakovane sa snaží obísť pravidlo, aj keď vie, že platí."
+      ],
+      "after": [
+        "Kým nevyberiete, dostávate Bezpečnosť, Trápenie a Vaše pokyny. Odkaz <strong>Vyberte, aké upozornenia dostávate.</strong> pri konverzáciách člena otvorí rovnaké nastavenia. Stlmené upozornenia a čas pokoja stíšia vaše zariadenia, nikdy nie položku vo zvončeku."
+      ]
+    },
+    "safeguarding": {
+      "title": "Keď člen pod dohľadom povie, že mu možno ubližuje správca",
+      "text": [
+        "Niekedy je tým, kto podľa člena pod dohľadom ubližuje, jeden zo správcov tímu. Keby sa to správcovia dozvedeli, mohlo by to člena ohroziť. Keď Nessie usúdi, že zdrojom ublíženia môže byť správca:"
+      ],
+      "items": [
+        "Nikto v tíme nedostane upozornenie ani sa nič nedozvie.",
+        "Konverzácia sa správcom tímu skryje: keď čítajú konverzácie člena, už v nich nie je.",
+        "Konverzáciu dostane na posúdenie pracovník Nessie pre ochranu detí, ktorý nepatrí do vašej organizácie."
+      ],
+      "after": [
+        "Vlastná konverzácia člena sa nemení. Žiadny správca to nemôže vypnúť.",
+        "Nessie nie je tiesňová služba. Ak je niekto práve v nebezpečenstve, volajte miestnu tiesňovú linku."
+      ]
+    },
     "words": {
       "title": "Čo znamenajú tieto pojmy",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Všetci v organizácii</strong> — každý človek v každom tíme. Iba vlastníci a správcovia.",
         "<strong>Zobraziť neaktívnych</strong> — namiesto aktívnych ukáže deaktivovaných ľudí.",
         "<strong>Deaktivovaný</strong> — táto osoba nemôže používať žiadny tím v organizácii, kým nebude znova aktivovaná.",
-        "<strong>Vlastník</strong>, <strong>Správca</strong>, <strong>Člen</strong>, <strong>Čitateľ</strong> — rola osoby v tíme alebo v organizácii."
+        "<strong>Vlastník</strong>, <strong>Správca</strong>, <strong>Člen</strong>, <strong>Čitateľ</strong> — rola osoby v tíme alebo v organizácii.",
+        "<strong>Pod dohľadom</strong> — správcovia tímu môžu čítať konverzácie tohto člena s agentmi a člen o tom vie.",
+        "<strong>Neskontrolované</strong> — Nessie nemohla v posledných odpovediach konverzácie skontrolovať, či v nich nie je niečo, o čom by mal správca vedieť."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Tímy sú oddelené. Ľudia ukazujú vždy jeden tím naraz a celú organizáciu vidia iba vlastníci a správcovia.",
         "Odobratie niekoho z tímu ho neodoberie z organizácie.",
-        "Vlastníka organizácie nemožno deaktivovať."
+        "Vlastníka organizácie nemožno deaktivovať.",
+        "Dohľad patrí jednému tímu. Člen pod dohľadom vo vašom tíme nie je pod dohľadom v ostatných tímoch organizácie.",
+        "Ak sa člen pod dohľadom stane vlastníkom alebo správcom, jeho konverzácie už nikto čítať nemôže."
       ]
     }
   }

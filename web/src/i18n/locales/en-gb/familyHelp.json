@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "title": "Help — Nessie Family",
+    "description": "How Nessie Family works: starting your family, who can see what, helpers, the Safe and how children are kept safe."
+  },
+  "title": "Help",
+  "lede": "How Nessie Family works, from the first sign-in to keeping children safe.",
+  "contents": "On this page",
+  "sections": {
+    "starting": {
+      "title": "Starting",
+      "text": [
+        "Make your family here on this website. Press <strong>Start your family</strong>, say a little about your family and sign in. You then go through <strong>First steps</strong>, which take a couple of minutes:"
+      ],
+      "steps": [
+        "<strong>Your email and calendar.</strong> Connect Google, Microsoft or another email address, so helpers can find that email from school and put things in your calendar. Then choose what the family sees of your calendar.",
+        "<strong>Pick your first helpers.</strong> Add the ones you want.",
+        "<strong>Add your family.</strong> Invite the other parent, the other grown-ups and your children."
+      ],
+      "after": [
+        "Any step can wait: press <strong>Do this later</strong>. What you leave waits in <strong>Me</strong>, under <strong>Setting up</strong>. The people you invite only go through their own part: a grown-up connects their own email and calendar, and a child just gets a welcome.",
+        "To come back, press <strong>Sign in</strong> at the top of this website."
+      ]
+    },
+    "who": {
+      "title": "Who is in a family",
+      "items": [
+        "<strong>Parents</strong> run the family. They invite people, choose helpers, set the house rules and read children’s chats with helpers. Whoever starts the family is its first parent.",
+        "<strong>Other grown-ups</strong>, such as grandparents, aunts and uncles, chat, share the lists and see the calendar. They see nothing of a child’s chats with helpers.",
+        "<strong>Children</strong> chat with the family and with the helpers their parents chose."
+      ],
+      "after": [
+        "Everyone is invited by email. A parent opens <strong>Parents</strong> → <strong>People and invitations</strong> and presses <strong>Invite a grown-up</strong>, choosing <strong>A parent</strong> or <strong>Another grown-up</strong>, or <strong>Add a child</strong>. A child is a child from the moment they join.",
+        "Your plan includes two grown-ups and all your children. Each further grown-up adds a paid seat from when they join, and the invitation tells you before you send it."
+      ]
+    },
+    "parents": {
+      "title": "What parents can see",
+      "text": [
+        "In <strong>Parents</strong>, each child has a card. Open it and, under <strong>Chats</strong>, read every chat the child has had with a helper, word for word. You only read: nothing you do shows in the chat. A family chat counts too when a helper and the child are both in it. <strong>What helpers remembered</strong> shows what helpers learned in those chats.",
+        "Children are told. Every chat a child has with a helper says at the top who can read it, such as “Mum and Dad can read this chat”.",
+        "Parents cannot read messages between people, such as a child’s chat with their brother or with the other parent.",
+        "Parents also set, for each child:"
+      ],
+      "items": [
+        "<strong>House rules</strong> — what helpers stick to with this child, in your own words, such as “Give hints, not answers.” A rule can be for one helper or all of them, and <strong>For every child</strong> holds rules for all your children. Your child can see that there are house rules, but not what they say.",
+        "<strong>Helpers and hours</strong> — which helpers the child can chat with, and the times helpers answer them. Their own Nessie is always there. Outside those times, a helper says once when it will be back.",
+        "<strong>Child and alerts</strong> — the child’s age, which helpers use to pitch what they say, and which alerts you get."
+      ],
+      "after": [
+        "Other grown-ups cannot see any of this or read a child’s chats with helpers."
+      ]
+    },
+    "helpers": {
+      "title": "Helpers",
+      "text": [
+        "Helpers are friendly AI helpers, each good at one job. Everyone has their own Nessie, a helper for everything. Tutors help with maths, languages, science, history and revision. Basil plans the meals and the shopping, Tick keeps the calendar and Clip the paperwork."
+      ],
+      "steps": [
+        "Open <strong>Helpers</strong> → <strong>Add a helper</strong>.",
+        "Press <strong>Add</strong> on the helper you want.",
+        "Before it is added, you see what it will be able to do, such as <strong>Keep the family’s lists</strong> or <strong>Use websites for you in a browser</strong>. Confirm to add it."
+      ],
+      "after": [
+        "Any grown-up can add a helper. Some things only a parent can allow: a grown-up who is not a parent adds the helper without them. Each helper’s card shows what it may do, such as <strong>What Basil may do</strong>, and a parent can switch each one on or off there.",
+        "The helpers you pick during First steps start with using websites switched off. A parent can switch it on later on the helper’s card.",
+        "Only parents rename or remove a helper. Children cannot add helpers."
+      ]
+    },
+    "chat": {
+      "title": "Chat",
+      "text": [
+        "<strong>Chat</strong> holds the <strong>Family chat</strong>, where everyone talks, and your other chats with people and helpers. Press <strong>New chat</strong>, choose who is in it and, if you want, <strong>Add a helper</strong>."
+      ]
+    },
+    "lists": {
+      "title": "Lists",
+      "text": [
+        "<strong>Lists</strong> starts with <strong>Shopping</strong> and <strong>To do</strong>. Add an item, tick it off when it is done, and press <strong>New list</strong> for another list. On Shopping, <strong>Add from a photo</strong> sends a picture, of the fridge for example, to Basil, or to your own Nessie if you have not added Basil, to add what you need."
+      ]
+    },
+    "calendar": {
+      "title": "Calendar",
+      "text": [
+        "<strong>Calendar</strong> shows the whole family’s week. What the family sees of your calendar is your choice, and nobody can change it for you:"
+      ],
+      "items": [
+        "<strong>Everything</strong> — what is on, when and where. Anything you marked private still shows only as busy.",
+        "<strong>Only busy</strong> — when you are busy, and nothing about what it is.",
+        "<strong>Nothing</strong> — nothing of your calendar. You still see your own week."
+      ],
+      "after": [
+        "Press <strong>Add</strong> to put something on the family calendar. It is kept on the To do list with its date."
+      ]
+    },
+    "notes": {
+      "title": "Notes",
+      "text": [
+        "<strong>Notes</strong> has <strong>Family notes</strong>, which everyone in the family can read and change, such as the Wi-Fi name or bin days, and <strong>My notes</strong>, which only you can see."
+      ]
+    },
+    "safe": {
+      "title": "The Safe",
+      "text": [
+        "The <strong>Safe</strong> keeps logins and important papers, such as the broadband login or a passport scan. Parents can always open it. Under <strong>Who can open it</strong>, a parent lets other grown-ups in and can take them out again. Children can never open the Safe.",
+        "To see a password, press <strong>Show</strong>. You are asked to sign in again first, and the password hides again after 30 seconds."
+      ]
+    },
+    "safety": {
+      "title": "Keeping children safe",
+      "text": [
+        "After each helper reply to a child, Nessie checks whether the chat has turned to something a parent should know. If it has, the parents get an alert that opens the chat. Parents choose which kinds they get in <strong>Parents</strong> → the child → <strong>Child and alerts</strong>: <strong>Safety</strong>, <strong>Upset</strong>, <strong>Your house rules</strong> and <strong>Getting round a rule</strong>. Safety is always on.",
+        "Sometimes a child says that a parent may be the one hurting them. Then the parents are not told. Nobody in the family gets an alert, the chat no longer shows in Parents, and it goes to a safeguarding reviewer at Nessie. No parent can switch this off.",
+        "Nessie is not an emergency service. If a child is in danger, call your local emergency number."
+      ]
+    },
+    "me": {
+      "title": "Me",
+      "text": [
+        "In <strong>Me</strong>, choose your picture, your colour on the family calendar, what helpers call you and your language. Everyone in the family sees your picture. Your email and calendar are there too."
+      ]
+    },
+    "plans": {
+      "title": "Plans",
+      "text": [
+        "Every plan covers the whole family. The plans and what they cost are under <price>Price</price>. A parent changes the plan or tops up in <strong>Parents</strong> → <strong>Plan and payment</strong>."
+      ]
+    }
+  }
+}
