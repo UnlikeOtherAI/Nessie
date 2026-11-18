@@ -124,6 +124,9 @@ export const rowsParameters = {
   ids: { type: 'array', items: { type: 'string' }, maxItems: TABLE_FIXED_LIMITS.maxRowsPerWrite,
     description: 'delete, restore: the rows\' ids.' },
   where: predicateParameter,
+  search: { type: 'string', maxLength: TABLE_QUERY_LIMITS.maxSearchLength,
+    description: 'With updateWhere or deleteWhere: also keep only rows where any text column contains this, '
+      + 'whatever the capitals.' },
   set: { ...values, description: 'updateWhere: the columns to set on every matching row.' },
   expectedCount: { type: 'integer', minimum: 0, maximum: TABLE_FIXED_LIMITS.maxRowsPerFilterWrite,
     description: 'updateWhere, deleteWhere: the number of rows you counted with the same filter.' },

@@ -129,6 +129,8 @@ export const tableTools = (): McpToolDefinition[] => [
       on: z.string().optional(),
       ids: z.array(z.string()).optional(),
       where: loose,
+      search: z.string().optional().describe('With updateWhere or deleteWhere: also keep only rows where any text '
+        + 'column contains this, whatever the capitals.'),
       set: z.record(z.unknown()).optional(),
       expectedCount: z.number().int().optional(),
       idempotencyKey: z.string().optional(),
