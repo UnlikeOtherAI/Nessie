@@ -114,6 +114,17 @@ const client = {
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Microsoft 365 when you ask.' }
       : []
     if (url.pathname === '/api/apps') return answerApps(url.searchParams.get('query') ?? '')
+    // The account page's other sections, answered as the server does for a person's own mailbox.
+    if (path === '/api/accounts/comms%3Ams-fixture/mail-automation') return { canManage: true,
+      defaultAction: 'none', folderActions: {}, agents: [],
+      folders: [{ id: 'inbox', name: 'Inbox', excluded: false }, { id: 'junk', name: 'Junk Email', excluded: true }] }
+    if (path === '/api/accounts/comms%3Ams-fixture/mail-sync') return { canManage: true,
+      defaultPollIntervalMinutes: 10, pollIntervalMinutes: null }
+    if (path === '/api/email-signature') return {
+      template: { bodyMarkdown: '**{FULL_NAME}**', updatedAt: null }, fields: [], canManage: false }
+    if (path === '/api/accounts/comms%3Ams-fixture/signature') return {
+      enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null }
+    if (path === '/api/accounts/access-check-capability') return { allowed: false }
     if (path === '/api/gmail/send-grants') return { grants: [] }
     if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/personal-assistant') return { agent: null }
