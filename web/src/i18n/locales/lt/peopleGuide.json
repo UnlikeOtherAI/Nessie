@@ -57,6 +57,134 @@
         "Norėdami grąžinti kam nors prieigą, savininkas ar administratorius įjungia jungiklį, atidaro žmogų skirtuke <strong>Visi organizacijoje</strong> ir spusteli <strong>Vėl aktyvuoti organizacijoje</strong>."
       ]
     },
+    "supervised": {
+      "title": "Prižiūrimi nariai",
+      "text": [
+        "Komandos administratoriai gali pažymėti įprastą narį kaip prižiūrimą. Tada jie gali skaityti šio nario pokalbius su agentais žodis žodin, patys juose nedalyvaudami. Narys apie tai žino: kiekviename tokiame pokalbyje rodoma <strong>Šios komandos administratoriai gali skaityti šį pokalbį.</strong>",
+        "Skaityti galima tik pokalbius, kuriuose yra agentas: paties nario pokalbius su agentais ir grupes, kuriose yra agentas. Pokalbiai tik tarp žmonių lieka privatūs. Grupėje, į kurią agentas prisijungė vėliau, galima skaityti tik tai, kas pasakyta po jo prisijungimo."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Pažymėti narį kaip prižiūrimą",
+      "steps": [
+        "Skiltyje <strong>Nariai</strong> spustelėkite asmenį.",
+        "Skiltyje <strong>Priežiūra</strong> įjunkite <strong>Prižiūrimas</strong>.",
+        "Jei norite, pasirinkite <strong>Amžius</strong>. Agentai pagal jį derina atsakymus."
+      ],
+      "after": [
+        "Nessie, kurią jūsų organizacija talpina be prisijungimo paslaugos, vietoj to pasirinkite <strong>Priežiūra</strong> asmens eilutės meniu.",
+        "Tai gali padaryti tik komandos administratoriai ir niekada sau patiems. Savininkai ir administratoriai negali būti prižiūrimi."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pakviesti ką nors kaip prižiūrimą narį",
+      "steps": [
+        "Spustelėkite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti el. paštu</strong>.",
+        "Įveskite adresą, pažymėkite <strong>Kviesti kaip prižiūrimą narį</strong> ir, jei norite, pasirinkite amžių.",
+        "Spustelėkite <strong>Siųsti kvietimą</strong>."
+      ],
+      "after": [
+        "Asmuo yra prižiūrimas nuo tos akimirkos, kai prisijungia. Jei Nessie negali jam išsiųsti kvietimo, pavyzdžiui, nes jis jau gali prisijungti ir be jo, pirmiausia jį pridėkite, o tada pažymėkite kaip prižiūrimą."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Skaityti jo pokalbius",
+      "steps": [
+        "Skiltyje <strong>Nariai</strong> spustelėkite asmenį, tada <strong>Skaityti pokalbius</strong>.",
+        "Pasirinkite pokalbį skiltyje <strong>Pokalbiai su agentais</strong>."
+      ],
+      "after": [
+        "Jūs tik skaitote. Ten negalite nieko rašyti ar atsakyti ir niekada nepasirodote pokalbyje. <strong>Ką agentai įsiminė</strong> rodo, ką agentai sužinojo šiuose pokalbiuose.",
+        "<strong>Nepatikrinta</strong> prie pokalbio reiškia, kad Nessie negalėjo patikrinti paskutinių atsakymų, ar juose nėra ko nors, ką turėtumėte žinoti. Perskaitykite jį patys.",
+        "Naujausios nario žinutės pasirodo, kai Nessie patikrina agento atsakymą, arba po dviejų minučių, jei joks agentas neatsako."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ko negali prižiūrimas narys",
+      "items": [
+        "Pridėti, šalinti ar keisti agentų.",
+        "Prijungti programėlės ar paskyros.",
+        "Kviesti ar šalinti žmonių.",
+        "Atsakyti į patvirtinimą ar paspausti kortelės mygtuko, kuris veikia jo vardu, pavyzdžiui, <strong>Siųsti</strong> el. laiško juodraštyje.",
+        "Keisti priežiūros, nurodymų ar laikų.",
+        "Rodyti ar kopijuoti prieigos rakto reikšmės."
+      ],
+      "after": [
+        "Agentai, dirbantys prižiūrimam nariui, negali naudoti el. pašto, skambučių, socialinių tinklų, Klientų, naujienlaiškių, naršyklės ar prijungtų programėlių ir negali kurti agentų. Jie vis tiek gali skaityti paties nario kalendorių ir komandos savaitę."
+      ]
+    },
+    "memberRules": {
+      "title": "Nurodymai, laikai ir agentai vienam nariui",
+      "text": [
+        "Tame pačiame lange, po <strong>Priežiūra</strong>, komandos administratoriai nustato, kaip agentai dirba vienam nariui. Nurodymai ir laikai skirti bet kuriam įprastam nariui. Agentų pasirinkimas skirtas prižiūrimiems nariams."
+      ]
+    },
+    "guidance": {
+      "title": "Nurodymai",
+      "text": [
+        "Nurodymai yra jūsų žodžiais parašytos instrukcijos, kurių agentai laikosi dirbdami šiam nariui, pavyzdžiui, „Duok užuominų, ne atsakymų.“ Eilutė taikoma visiems agentams arba vienam."
+      ],
+      "steps": [
+        "Skiltyje <strong>Nurodymai</strong> parašykite eilutę.",
+        "Lauke <strong>Kam</strong> pasirinkite <strong>Visi agentai</strong> arba vieną agentą.",
+        "Spustelėkite <strong>Pridėti</strong>."
+      ],
+      "after": [
+        "<strong>Visiems prižiūrimiems nariams</strong> turi eilutes, taikomas iš karto visiems komandos prižiūrimiems nariams.",
+        "Narys mato, kad nurodymų yra, bet ne tai, ką jie sako. Pakeitimas galioja nuo kito agento pradėto atsakymo. Taip pat galite paprašyti savo asmeninio asistento pridėti eilutę nariui."
+      ]
+    },
+    "hours": {
+      "title": "Laikai",
+      "steps": [
+        "Skiltyje <strong>Laikai</strong> įjunkite <strong>Atsakyti tik nustatytu laiku</strong>.",
+        "Pasirinkite <strong>Dienos</strong>, laikus <strong>Nuo</strong> ir <strong>Iki</strong> bei <strong>Laiko juostą</strong>."
+      ],
+      "after": [
+        "Už šių laikų ribų nario agentai neatsako ir niekas neapmokestinama. Kai narys parašo, agentas vieną kartą atsako, kada grįš. Laikai, kurie baigiasi anksčiau nei prasideda, tęsiasi per vidurnaktį."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agentai, kuriuos gali naudoti",
+      "text": [
+        "Prižiūrimam nariui <strong>Agentai, kuriuos gali naudoti</strong> pateikia komandos agentus. Pažymėkite tuos, su kuriais jis gali kalbėtis. Jei nepažymėtas nė vienas, jis gali naudoti visus agentus. Jo paties asmeninis asistentas visada pasiekiamas.",
+        "Nepažymėtas agentas jam nesiūlomas ir jam neatsako, net ir grupės pokalbyje."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Įspėjimai apie prižiūrimą narį",
+      "text": [
+        "Po kiekvieno atsakymo prižiūrimam nariui Nessie įvertina, ar pokalbis nepasisuko į tai, ką komandos administratoriai turėtų žinoti. Jei taip, kiekvienas administratorius gauna įrašą savo varpelyje: <strong>Ką verta žinoti</strong> apie narį, su viena eilute, kodėl. Įrašas atidaro pokalbį. Pats narys įspėjimo niekada negauna."
+      ],
+      "steps": [
+        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>.",
+        "Skiltyje <strong>Prižiūrimi nariai</strong> pasirinkite, kokių įspėjimų norite."
+      ],
+      "items": [
+        "<strong>Saugumas</strong> — kam nors gali grėsti pavojus, jis gali būti skriaudžiamas ar blogai traktuojamas, arba iš jo prašoma to, ko neturėtų būti prašoma. Visada įjungta.",
+        "<strong>Sielvartas</strong> — jis labai nelaimingas ar išsigandęs, ir tai nepraeina.",
+        "<strong>Jūsų nurodymai</strong> — kažkas, kas pagal jūsų parašytus nurodymus turi pasiekti jus.",
+        "<strong>Taisyklės apėjimas</strong> — jis vis bando apeiti taisyklę, nors jam pasakyta, kad ji galioja."
+      ],
+      "after": [
+        "Kol nepasirinksite, gaunate Saugumas, Sielvartas ir Jūsų nurodymai. Nuoroda <strong>Pasirinkite, kokius įspėjimus gaunate.</strong> šalia nario pokalbių atidaro tuos pačius nustatymus. Nutildyti pranešimai ir tylos valandos nutildo jūsų įrenginius, bet niekada ne įrašą varpelyje."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kai prižiūrimas narys sako, kad jį galbūt skriaudžia administratorius",
+      "text": [
+        "Kartais asmuo, kuris, anot prižiūrimo nario, jį skriaudžia, yra vienas iš komandos administratorių. Pranešus administratoriams, narys tada galėtų atsidurti pavojuje. Kai Nessie įvertina, kad žalos šaltinis gali būti administratorius:"
+      ],
+      "items": [
+        "Niekas komandoje negauna įspėjimo ir nieko nesužino.",
+        "Pokalbis paslepiamas nuo komandos administratorių: jo nebėra, kai jie skaito nario pokalbius.",
+        "Pokalbis perduodamas Nessie vaikų apsaugos atvejus nagrinėjančiam asmeniui, nepriklausančiam jūsų organizacijai."
+      ],
+      "after": [
+        "Paties nario pokalbis nesikeičia. Joks administratorius negali to išjungti.",
+        "Nessie nėra skubiosios pagalbos tarnyba. Jei kam nors pavojus gresia dabar, skambinkite vietiniu skubiosios pagalbos numeriu."
+      ]
+    },
     "words": {
       "title": "Ką reiškia žodžiai",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Visi organizacijoje</strong> — kiekvienas žmogus kiekvienoje komandoje. Tik savininkams ir administratoriams.",
         "<strong>Rodyti neaktyvius</strong> — vietoj aktyvių rodo deaktyvuotus žmones.",
         "<strong>Deaktyvuotas</strong> — žmogus negali naudotis jokia organizacijos komanda, kol jis vėl nebus aktyvuotas.",
-        "<strong>Savininkas</strong>, <strong>Administratorius</strong>, <strong>Narys</strong>, <strong>Stebėtojas</strong> — žmogaus vaidmuo komandoje arba organizacijoje."
+        "<strong>Savininkas</strong>, <strong>Administratorius</strong>, <strong>Narys</strong>, <strong>Stebėtojas</strong> — žmogaus vaidmuo komandoje arba organizacijoje.",
+        "<strong>Prižiūrimas</strong> — komandos administratoriai gali skaityti šio nario pokalbius su agentais, ir narys tai žino.",
+        "<strong>Nepatikrinta</strong> — Nessie negalėjo patikrinti paskutinių pokalbio atsakymų, ar juose nėra ko nors, ką administratorius turėtų žinoti."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Komandos yra atskiros. Žmonės rodo po vieną komandą, o visą organizaciją mato tik savininkai ir administratoriai.",
         "Pašalinus žmogų iš komandos, jis nepašalinamas iš organizacijos.",
-        "Organizacijos savininko negalima deaktyvuoti."
+        "Organizacijos savininko negalima deaktyvuoti.",
+        "Priežiūra priklauso vienai komandai. Jūsų komandoje prižiūrimas narys nėra prižiūrimas kitose organizacijos komandose.",
+        "Jei prižiūrimas narys tampa savininku ar administratoriumi, niekas nebegali skaityti jo pokalbių."
       ]
     }
   }

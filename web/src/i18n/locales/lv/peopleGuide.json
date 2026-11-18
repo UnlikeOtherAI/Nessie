@@ -57,6 +57,134 @@
         "Lai atjaunotu kādam piekļuvi, īpašnieks vai administrators ieslēdz slēdzi, atver cilvēku sadaļā <strong>Visi organizācijā</strong> un nospiež <strong>Reaktivizēt organizācijā</strong>."
       ]
     },
+    "supervised": {
+      "title": "Uzraudzīti dalībnieki",
+      "text": [
+        "Komandas administratori var atzīmēt parastu dalībnieku kā uzraudzītu. Pēc tam viņi var lasīt šī dalībnieka sarunas ar aģentiem vārds vārdā, tajās nepiedaloties. Dalībnieks to zina: katrā šādā sarunā redzams <strong>Šīs komandas administratori var lasīt šo sarunu.</strong>",
+        "Lasīt var tikai sarunas, kurās ir aģents: dalībnieka paša sarunas ar aģentiem un grupas, kurās ir aģents. Sarunas tikai starp cilvēkiem paliek privātas. Grupā, kurai aģents pievienojās vēlāk, var lasīt tikai to, kas teikts pēc aģenta pievienošanās."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Atzīmēt dalībnieku kā uzraudzītu",
+      "steps": [
+        "Sadaļā <strong>Dalībnieki</strong> nospiediet uz personas.",
+        "Sadaļā <strong>Uzraudzība</strong> ieslēdziet <strong>Uzraudzīts</strong>.",
+        "Ja vēlaties, izvēlieties <strong>Vecums</strong>. Aģenti pēc tā pielāgo atbildes."
+      ],
+      "after": [
+        "Nessie, ko jūsu organizācija mitina bez pierakstīšanās pakalpojuma, tā vietā izvēlieties <strong>Uzraudzība</strong> personas rindas izvēlnē.",
+        "To var darīt tikai komandas administratori un nekad sev. Īpašnieki un administratori nevar būt uzraudzīti."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Uzaicināt kādu kā uzraudzītu dalībnieku",
+      "steps": [
+        "Nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt pa e-pastu</strong>.",
+        "Ievadiet adresi, atzīmējiet <strong>Uzaicināt kā uzraudzītu dalībnieku</strong> un, ja vēlaties, izvēlieties vecumu.",
+        "Nospiediet <strong>Nosūtīt uzaicinājumu</strong>."
+      ],
+      "after": [
+        "Persona ir uzraudzīta no brīža, kad pievienojas. Ja Nessie nevar nosūtīt uzaicinājumu, piemēram, tāpēc, ka persona jau var pievienoties bez tā, vispirms pievienojiet to un pēc tam atzīmējiet kā uzraudzītu."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lasīt viņa sarunas",
+      "steps": [
+        "Sadaļā <strong>Dalībnieki</strong> nospiediet uz personas un pēc tam uz <strong>Lasīt sarunas</strong>.",
+        "Izvēlieties sarunu sadaļā <strong>Sarunas ar aģentiem</strong>."
+      ],
+      "after": [
+        "Jūs tikai lasāt. Tur nevar neko rakstīt vai atbildēt, un jūs sarunā nekad neparādāties. <strong>Ko aģenti atcerējās</strong> rāda, ko aģenti šajās sarunās uzzināja.",
+        "<strong>Nav pārbaudīts</strong> pie sarunas nozīmē, ka Nessie nevarēja pārbaudīt pēdējās atbildes, vai tajās nav kaut kas, kas jums būtu jāzina. Izlasiet to paši.",
+        "Dalībnieka jaunākās ziņas parādās, kad Nessie ir pārbaudījusi aģenta atbildi, vai pēc divām minūtēm, ja neviens aģents neatbild."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ko uzraudzīts dalībnieks nevar darīt",
+      "items": [
+        "Pievienot, noņemt vai mainīt aģentus.",
+        "Savienot lietotni vai kontu.",
+        "Uzaicināt vai noņemt cilvēkus.",
+        "Atbildēt uz apstiprinājumu vai nospiest kartītes pogu, kas rīkojas viņa vārdā, piemēram, <strong>Sūtīt</strong> e-pasta melnrakstā.",
+        "Mainīt uzraudzību, norādījumus vai laikus.",
+        "Parādīt vai kopēt piekļuves atslēgas vērtību."
+      ],
+      "after": [
+        "Aģenti, kas strādā uzraudzītam dalībniekam, nevar izmantot e-pastu, zvanus, sociālos tīklus, Klientus, jaunumu vēstules, pārlūku vai savienotās lietotnes un nevar veidot aģentus. Viņi joprojām var lasīt dalībnieka paša kalendāru un komandas nedēļu."
+      ]
+    },
+    "memberRules": {
+      "title": "Norādījumi, laiki un aģenti vienam dalībniekam",
+      "text": [
+        "Tajā pašā logā, zem <strong>Uzraudzība</strong>, komandas administratori nosaka, kā aģenti strādā vienam dalībniekam. Norādījumi un laiki ir jebkuram parastam dalībniekam. Aģentu izvēle ir uzraudzītiem dalībniekiem."
+      ]
+    },
+    "guidance": {
+      "title": "Norādījumi",
+      "text": [
+        "Norādījumi ir instrukcijas jūsu pašu vārdiem, kurām aģenti seko, strādājot šim dalībniekam, piemēram, “Dod mājienus, nevis atbildes.” Rinda attiecas uz visiem aģentiem vai uz vienu."
+      ],
+      "steps": [
+        "Sadaļā <strong>Norādījumi</strong> uzrakstiet rindu.",
+        "Laukā <strong>Kam</strong> izvēlieties <strong>Visi aģenti</strong> vai vienu aģentu.",
+        "Nospiediet <strong>Pievienot</strong>."
+      ],
+      "after": [
+        "<strong>Visiem uzraudzītajiem dalībniekiem</strong> satur rindas, kas vienlaikus attiecas uz visiem komandas uzraudzītajiem dalībniekiem.",
+        "Dalībnieks redz, ka norādījumi ir, bet ne to saturu. Izmaiņas darbojas no nākamās atbildes, ko aģents sāk. Varat arī palūgt savam personīgajam asistentam pievienot rindu dalībniekam."
+      ]
+    },
+    "hours": {
+      "title": "Laiki",
+      "steps": [
+        "Sadaļā <strong>Laiki</strong> ieslēdziet <strong>Atbildēt tikai noteiktos laikos</strong>.",
+        "Izvēlieties <strong>Dienas</strong>, laikus <strong>No</strong> un <strong>Līdz</strong> un <strong>Laika joslu</strong>."
+      ],
+      "after": [
+        "Ārpus šiem laikiem dalībnieka aģenti neatbild, un nekas netiek iekasēts. Kad dalībnieks raksta, aģents vienreiz atbild, kad būs atpakaļ. Laiki, kas beidzas pirms sākuma, turpinās pāri pusnaktij."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Aģenti, kurus drīkst izmantot",
+      "text": [
+        "Uzraudzītam dalībniekam <strong>Aģenti, kurus drīkst izmantot</strong> uzskaita komandas aģentus. Atzīmējiet tos, ar kuriem viņš drīkst runāt. Ja neviens nav atzīmēts, viņš drīkst izmantot visus aģentus. Viņa paša personīgais asistents ir pieejams vienmēr.",
+        "Neatzīmēts aģents viņam netiek piedāvāts un viņam neatbild, arī grupas sarunā ne."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Brīdinājumi par uzraudzītu dalībnieku",
+      "text": [
+        "Pēc katras atbildes uzraudzītam dalībniekam Nessie novērtē, vai saruna ir pievērsusies kaut kam, kas komandas administratoriem būtu jāzina. Ja tā, katrs administrators saņem ierakstu savā zvaniņā: <strong>Kaut kas, kas jāzina</strong> par dalībnieku, ar vienu rindu par iemeslu. Ieraksts atver sarunu. Pats dalībnieks brīdinājumu nekad nesaņem."
+      ],
+      "steps": [
+        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong> → <strong>Paziņojumi</strong>.",
+        "Sadaļā <strong>Uzraudzīti dalībnieki</strong> izvēlieties, kādus brīdinājumus vēlaties."
+      ],
+      "items": [
+        "<strong>Drošība</strong> — kāds var būt briesmās, cietis vai slikti apieties, vai no viņa prasa to, ko nevajadzētu prasīt. Vienmēr ieslēgts.",
+        "<strong>Ciešanas</strong> — viņš ir dziļi nelaimīgs vai nobijies, un tas nepāriet.",
+        "<strong>Jūsu norādījumi</strong> — kaut kas, kam pēc jūsu rakstītajiem norādījumiem jānonāk pie jums.",
+        "<strong>Noteikuma apiešana</strong> — viņš atkal un atkal mēģina apiet noteikumu, lai gan viņam teikts, ka tas ir spēkā."
+      ],
+      "after": [
+        "Kamēr neizvēlaties, saņemat Drošība, Ciešanas un Jūsu norādījumi. Saite <strong>Izvēlieties, kādus brīdinājumus saņemat.</strong> pie dalībnieka sarunām atver tos pašus iestatījumus. Izslēgti paziņojumi un klusās stundas apklusina jūsu ierīces, bet nekad ne ierakstu zvaniņā."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kad uzraudzīts dalībnieks saka, ka viņam varbūt kaitē administrators",
+      "text": [
+        "Dažreiz tas, par ko uzraudzīts dalībnieks saka, ka viņam kaitē, ir viens no komandas administratoriem. Administratoru informēšana tad varētu dalībnieku apdraudēt. Kad Nessie spriež, ka kaitējuma avots varētu būt administrators:"
+      ],
+      "items": [
+        "Neviens komandā nesaņem brīdinājumu un neko neuzzina.",
+        "Saruna tiek paslēpta no komandas administratoriem: tās vairs nav, kad viņi lasa dalībnieka sarunas.",
+        "Saruna nonāk pie Nessie bērnu aizsardzības lietu izskatītāja, kas nav no jūsu organizācijas."
+      ],
+      "after": [
+        "Dalībnieka paša saruna nemainās. Neviens administrators to nevar izslēgt.",
+        "Nessie nav ārkārtas dienests. Ja kāds ir briesmās tieši tagad, zvaniet vietējam ārkārtas numuram."
+      ]
+    },
     "words": {
       "title": "Ko nozīmē vārdi",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Visi organizācijā</strong> — katrs cilvēks katrā komandā. Tikai īpašniekiem un administratoriem.",
         "<strong>Rādīt neaktīvos</strong> — rāda deaktivizētos cilvēkus aktīvo vietā.",
         "<strong>Deaktivizēts</strong> — cilvēks nevar izmantot nevienu organizācijas komandu, kamēr viņš nav reaktivizēts.",
-        "<strong>Īpašnieks</strong>, <strong>Administrators</strong>, <strong>Dalībnieks</strong>, <strong>Skatītājs</strong> — cilvēka loma komandā vai organizācijā."
+        "<strong>Īpašnieks</strong>, <strong>Administrators</strong>, <strong>Dalībnieks</strong>, <strong>Skatītājs</strong> — cilvēka loma komandā vai organizācijā.",
+        "<strong>Uzraudzīts</strong> — komandas administratori var lasīt šī dalībnieka sarunas ar aģentiem, un dalībnieks to zina.",
+        "<strong>Nav pārbaudīts</strong> — Nessie nevarēja pārbaudīt sarunas pēdējās atbildes, vai tajās nav kaut kas, kas administratoram būtu jāzina."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Komandas ir nošķirtas. Cilvēki rāda vienu komandu vienlaikus, un tikai īpašnieki un administratori redz visu organizāciju.",
         "Cilvēka noņemšana no komandas neizņem viņu no organizācijas.",
-        "Organizācijas īpašnieku nevar deaktivizēt."
+        "Organizācijas īpašnieku nevar deaktivizēt.",
+        "Uzraudzība pieder vienai komandai. Dalībnieks, kas ir uzraudzīts jūsu komandā, nav uzraudzīts citās organizācijas komandās.",
+        "Ja uzraudzīts dalībnieks kļūst par īpašnieku vai administratoru, neviens vairs nevar lasīt viņa sarunas."
       ]
     }
   }

@@ -77,9 +77,19 @@
     "notes": [
       "Kuni Nessie pole müügimeetodit avaldanud, mille järgi Müügidirektor töötab, ütleb tema kaart <strong>Müügidirektor pole veel saadaval. Nessie peab oma müügimeetodi avaldama.</strong> Seni teda palgata ei saa.",
       "Meeskonnal on üks Müügidirektor. Pärast palkamist ütleb kaart <strong>Selles meeskonnas</strong> ja avab ta. Kui mõnel teisel meeskonna agendil on juba see nimi, nimeta too agent ümber ja palka uuesti.",
-      "Palkamine ei lülita sisse ühtegi kaitstud tööriista. Uuringud, kliendikirjed, brauseri ja muu annavad need, kes seda alati annavad.",
+      "Palkamine ei anna midagi peale selle, mida kaart loetleb. Uuringud, kliendiandmed ja ülejäänu jaotisest <strong>Alustamine</strong> annavad need inimesed, kes neid alati annavad.",
       "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud."
-    ]
+    ],
+    "access": {
+      "title": "Mida palgatud agent küsib",
+      "intro": "Mõni Nessie pakutav agent vajab rohkem kui oma tööriistu: oma projekti tahvlitel piletite pidamist, kalendrite lugemist nii, nagu igaüks neid jagab, küsija kalendrikirjete muutmist, brauseri kasutamist või küsija e-kirjade lugemist. Nende kaart loetleb selle jaotises <strong>Palgates lubad tal ka:</strong>, enne kui vajutad <strong>Palka</strong>.",
+      "items": [
+        "<strong>Palka</strong> annab kõik loetelust, mida sina tohid anda. Projekti tahvlite pileteid võib anda igaüks, kes tohib agenti muuta; ülejäänu vajab organisatsiooni omanikku või administraatorit.",
+        "See, mida sa anda ei tohi, on märgitud <strong>(selle annab tiimi omanik või administraator)</strong>. Agent liitub ilma selleta ja omanik või administraator saab selle hiljem sisse lülitada jaotises <strong>Alustamine</strong> agendi vahekaardil <strong>Teave</strong>.",
+        "Igaühel neist on jaotises <strong>Alustamine</strong> oma lüliti sellele, kes tohib selle anda või ära võtta."
+      ],
+      "note": "Müügidirektor ei küsi midagi sellest."
+    }
   },
   "page": {
     "portrait": "Vali agendi portreel pliiats, et laadida üles pilt või joonistada uus oma meeskonna portreestiilis või selle ühe portree jaoks mõnes muus stiilis. Vaata enne salvestamist eelvaadet. Uue joonise eest tasutakse meeskonna arvelt.",

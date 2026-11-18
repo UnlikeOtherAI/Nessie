@@ -77,9 +77,19 @@
     "notes": [
       "Kamēr Nessie nav publicējusi pārdošanas metodi, pēc kuras strādā Pārdošanas direktors, tā kartītē rakstīts <strong>Pārdošanas direktors vēl nav pieejams. Nessie jāpublicē sava pārdošanas metode.</strong> Līdz tam to nevar pieņemt darbā.",
       "Komandai ir viens Pārdošanas direktors. Kad tas pieņemts darbā, kartītē rakstīts <strong>Šajā komandā</strong>, un tā to atver. Ja citam komandas aģentam jau ir tāds nosaukums, pārdēvējiet to aģentu un pieņemiet darbā vēlreiz.",
-      "Pieņemšana darbā neieslēdz nevienu aizsargātu rīku. Izpēti, klientu ierakstus, pārlūkprogrammu un pārējo piešķir tie, kas to piešķir vienmēr.",
+      "Pieņemšana darbā nepiešķir neko vairāk par to, ko uzskaita kartīte. Izpēti, klientu ierakstus un pārējo sadaļā <strong>Darba sākšana</strong> piešķir cilvēki, kas tos piešķir vienmēr.",
       "Savu pārdošanas metodi tas lasa katra uzdevuma sākumā. Ja metode ir atsaukta, tas nevar sākt uzdevumu, kamēr tā netiek publicēta atkal."
-    ]
+    ],
+    "access": {
+      "title": "Ko pieprasa darbā pieņemts aģents",
+      "intro": "Dažiem Nessie piedāvātajiem aģentiem vajag vairāk nekā savus rīkus: vest biļetes sava projekta dēļos, lasīt kalendārus tā, kā katrs tos koplieto, mainīt kalendāra ierakstus tam, kurš lūdz, izmantot pārlūku vai lasīt tā e-pastu, kurš lūdz. Viņu kartīte to uzskaita sadaļā <strong>Pieņemot darbā, tas drīkstēs arī:</strong>, pirms nospiežat <strong>Pieņemt darbā</strong>.",
+      "items": [
+        "<strong>Pieņemt darbā</strong> piešķir visu sarakstā, ko drīkstat piešķirt jūs. Biļetes projekta dēļos var piešķirt ikviens, kas drīkst mainīt aģentu; pārējam vajag organizācijas īpašnieku vai administratoru.",
+        "Tas, ko nedrīkstat piešķirt, ir atzīmēts <strong>(to piešķir komandas īpašnieks vai administrators)</strong>. Aģents pievienojas bez tā, un īpašnieks vai administrators to vēlāk var ieslēgt sadaļā <strong>Darba sākšana</strong> aģenta cilnē <strong>Par</strong>.",
+        "Katram no tiem ir savs slēdzis sadaļā <strong>Darba sākšana</strong> tam, kas drīkst to piešķirt vai atņemt."
+      ],
+      "note": "Pārdošanas direktors neko no tā nepieprasa."
+    }
   },
   "page": {
     "portrait": "Noklikšķiniet uz zīmuļa aģenta portretā, lai augšupielādētu attēlu vai uzzīmētu jaunu jūsu komandas portreta stilā vai citā stilā tikai šim portretam. Pirms saglabāšanas to apskatiet. Jauns zīmējums tiek izrakstīts komandai.",
