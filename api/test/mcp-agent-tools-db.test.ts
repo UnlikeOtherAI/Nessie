@@ -5,7 +5,7 @@ import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
-import { isAgentAccessibleToActor } from '@nessie/runtime'
+import { createUoaHumanAdmission, isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
@@ -73,7 +73,11 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
       const context = {
         actorContext, agents, checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
         encryptionKeyRing: { activeVersion: 'test', keys: { test: 'synthetic-agent-tools-key' } },
-        getTask: async () => null, isProjectAccessibleToActor: async () => true, knowledge: null, prisma, scopes,
+        getTask: async () => null,
+        // The endpoint's own admission: an MCP call carries no request receipt
+        // of its own, so each agent tool prepares one from it.
+        humanAuthority: createUoaHumanAdmission(prisma, { uoaConfigured: false }),
+        isProjectAccessibleToActor: async () => true, knowledge: null, prisma, scopes,
         spreadsheet: null,
       } satisfies McpToolContext
       const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
