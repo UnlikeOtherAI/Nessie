@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "Cosa vede il tuo team del tuo calendario",
-    "description": "I tuoi colleghi vedono il tuo calendario collegato nel calendario del team come scegli qui. Tu vedi sempre il tuo per intero.",
+    "description": "I tuoi colleghi e gli agenti che lavorano per loro vedono il tuo calendario collegato come scegli qui. Tu vedi sempre il tuo per intero.",
     "everything": "Tutto",
     "busy": "Solo occupato",
     "nothing": "Niente",

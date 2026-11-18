@@ -97,7 +97,7 @@
     "title": "Come appari",
     "description": "Il tuo colore e come ti chiamano gli agenti, in questa organizzazione.",
     "colour": "Il tuo colore",
-    "colourHint": "Ti rappresenta ovunque il tuo team sia mostrato fianco a fianco, come nel calendario del team.",
+    "colourHint": "Ti rappresenta ovunque il tuo team sia mostrato fianco a fianco.",
     "colourFailed": "Il colore non è stato salvato. Riprova.",
     "formOfAddress": "Come ti chiamano gli agenti",
     "formOfAddressLabel": "Nome o appellativo",

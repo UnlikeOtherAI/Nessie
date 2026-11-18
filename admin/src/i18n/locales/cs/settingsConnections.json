@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "Co z vašeho kalendáře vidí tým",
-    "description": "Kolegové vidí váš připojený kalendář v kalendáři týmu tak, jak zde zvolíte. Vy svůj vidíte vždy celý.",
+    "description": "Kolegové a agenti, kteří pro ně pracují, vidí váš připojený kalendář tak, jak zde zvolíte. Vy svůj vidíte vždy celý.",
     "everything": "Všechno",
     "busy": "Jen obsazené časy",
     "nothing": "Nic",

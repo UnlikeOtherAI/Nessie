@@ -97,7 +97,7 @@
     "title": "Jak vás vidí ostatní",
     "description": "Vaše barva a oslovení, které používají agenti, v této organizaci.",
     "colour": "Vaše barva",
-    "colourHint": "Zastupuje vás všude, kde je tým zobrazený vedle sebe, například v týmovém kalendáři.",
+    "colourHint": "Zastupuje vás všude, kde je tým zobrazený vedle sebe.",
     "colourFailed": "Barvu se nepodařilo uložit. Zkuste to znovu.",
     "formOfAddress": "Jak vás oslovují agenti",
     "formOfAddressLabel": "Jméno nebo oslovení",

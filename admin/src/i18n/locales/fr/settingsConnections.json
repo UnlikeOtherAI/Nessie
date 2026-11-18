@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "Ce que votre équipe voit de votre agenda",
-    "description": "Vos collègues voient votre agenda connecté dans l'agenda de l'équipe selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
+    "description": "Vos collègues et les agents qui travaillent pour eux voient votre agenda connecté selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
     "everything": "Tout",
     "busy": "Occupé seulement",
     "nothing": "Rien",

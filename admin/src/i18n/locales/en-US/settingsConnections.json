@@ -975,7 +975,7 @@
   },
   "calendarSharing": {
     "title": "What your team sees of your calendar",
-    "description": "Your teammates see your connected calendar in the team's calendar as you choose here. You always see your own in full.",
+    "description": "Your teammates and the agents working for them see your connected calendar as you choose here. You always see your own in full.",
     "everything": "Everything",
     "busy": "Only busy",
     "nothing": "Nothing",

@@ -97,7 +97,7 @@
     "title": "How you appear",
     "description": "Your color and what agents call you, in this organization.",
     "colour": "Your color",
-    "colourHint": "Stands for you wherever your team is shown side by side, such as the team calendar.",
+    "colourHint": "Stands for you wherever your team is shown side by side.",
     "colourFailed": "Your color didn't save. Try again.",
     "formOfAddress": "What agents call you",
     "formOfAddressLabel": "Name or form of address",
