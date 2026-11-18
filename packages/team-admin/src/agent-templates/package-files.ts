@@ -17,8 +17,8 @@ import { formatChecklistItemText, parseChecklistItemText } from '../agent-store/
  * A package as files (docs/standards/agent-templates.md → "As files and as a
  * ZIP"): one `package.json` for everything structured, and every text a
  * person reads and edits as a Markdown file of its own. Skill files and
- * pictures sit beside them and are not part of the package: `isBesideThePackage`
- * tells them apart. This module never touches an archive.
+ * pictures sit beside them and are not part of the package: `isSkillFile` and
+ * `parsePortraitPath` tell them apart. This module never touches an archive.
  */
 
 export const AGENT_PACKAGE_MANIFEST = 'package.json'
@@ -46,8 +46,11 @@ const SKILL_FILE = /^skills\/([a-z][a-z0-9-]{0,79})\/(.+)$/u
 const PORTRAIT_FILE = /^agents\/([a-z0-9-]{1,30})\/portrait\/([a-z-]+)\.(png|webp|jpg|jpeg)$/u
 const SKILL_MANIFEST = 'skill.json'
 
-/** A file of the ZIP that is a skill's or a picture: read by its own reader, never as part of the package. */
-export const isBesideThePackage = (path: string): boolean => SKILL_FILE.test(path) || PORTRAIT_FILE.test(path)
+/** A file of the ZIP that is a skill's: read by the skills' own reader, never as part of the package. */
+export const isSkillFile = (path: string): boolean => SKILL_FILE.test(path)
+
+/** A file in an agent's picture folder, whatever it is called: only `parsePortraitPath` says whether it is a picture. */
+export const isInPortraitFolder = (path: string): boolean => /^agents\/[^/]+\/portrait\//u.test(path)
 
 /** The agent, the style and the type a picture's path names; null when the path is not a picture's. */
 export const parsePortraitPath = (path: string): {
