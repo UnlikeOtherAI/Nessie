@@ -4,7 +4,7 @@ import type { ConnectionField } from './connection-fields.js'
 import { CapabilityPurposeDescriptorSchema } from '@nessie/executor-protocol/capability-purpose'
 
 import { IntegrationSlugSchema } from './integration-pages.js'
-import { GoogleCapabilityIdSchema } from './google-capabilities.js'
+import { GoogleCapabilityIdSchema } from './google-capability-ids.js'
 
 /**
  * MCP universal client + connector plugin system — type contracts (Slice B).

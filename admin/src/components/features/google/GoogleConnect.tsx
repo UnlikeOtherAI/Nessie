@@ -1,4 +1,4 @@
-import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { useTranslation } from 'react-i18next'
 
 import { CapabilityPicker } from '../comms/CapabilityPicker'

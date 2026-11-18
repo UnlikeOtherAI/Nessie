@@ -1,10 +1,6 @@
-import {
-  GOOGLE_CAPABILITIES,
-  GoogleCapabilityIdSchema,
-  MicrosoftCapabilityIdSchema,
-  selfGrantableMicrosoftCapabilities,
-  type CommsCapabilityId,
-} from '@nessie/schemas'
+import { GoogleCapabilityIdSchema, MicrosoftCapabilityIdSchema, type CommsCapabilityId } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
+import { selfGrantableMicrosoftCapabilities } from '@nessie/schemas/microsoft-capabilities'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {

@@ -6,11 +6,11 @@ import {
   DEFAULT_MICROSOFT_CAPABILITIES,
   GoogleCapabilityListSchema,
   MicrosoftCapabilityListSchema,
-  microsoftScopesForCapabilities,
-  scopesForCapabilities,
   type CommsProvider,
   type GoogleCapabilityId,
 } from '@nessie/schemas'
+import { scopesForCapabilities } from '@nessie/schemas/google-capabilities'
+import { microsoftScopesForCapabilities } from '@nessie/schemas/microsoft-capabilities'
 import { hasConnector } from '@nessie/comms-connect'
 import { approvedGoogleCapabilities } from '@nessie/team-admin'
 

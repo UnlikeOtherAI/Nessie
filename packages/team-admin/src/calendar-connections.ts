@@ -1,10 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  capabilityIsGranted,
-  getGoogleCapability,
-  GoogleCapabilityIdSchema,
-  microsoftCapabilityIsGranted,
-} from '@nessie/schemas'
+import { GoogleCapabilityIdSchema } from '@nessie/schemas'
+import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
 import { listEvents, type CalendarEvent } from '@nessie/comms-google'
 import { listMicrosoftEvents } from '@nessie/comms-microsoft'

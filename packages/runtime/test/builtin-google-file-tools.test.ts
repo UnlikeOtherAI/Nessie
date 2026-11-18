@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { EFFECTFUL_BUILTIN_TOOL_IDS } from '../src/builtin-effect-scope.js'
 import {

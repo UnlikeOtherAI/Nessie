@@ -1,5 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS, type ToolCatalog } from '@nessie/runtime'
-import { getGoogleCapability, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError, listReachableMailboxes, selectUserGoogleConnection, selectUserMicrosoftConnection,
 } from '@nessie/team-admin'

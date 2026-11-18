@@ -1,13 +1,12 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  MICROSOFT_CAPABILITIES,
   MicrosoftCapabilityIdSchema,
-  usableMicrosoftCapabilities,
   type AccessCheckStep,
   type AccountRecord,
   type AuthorizedActionContext,
   type MicrosoftCapabilityId,
 } from '@nessie/schemas'
+import { MICROSOFT_CAPABILITIES, usableMicrosoftCapabilities } from '@nessie/schemas/microsoft-capabilities'
 import { MICROSOFT_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { CommsCredentialCoordinatorError, selectUserMicrosoftConnection } from '@nessie/team-admin'
 

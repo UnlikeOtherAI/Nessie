@@ -7,7 +7,8 @@ import {
   type PreparedGmailDraft,
   updatePreparedGmailDraft,
 } from '@nessie/comms-google'
-import { getGoogleCapability, type GoogleCapabilityId } from '@nessie/schemas'
+import { type GoogleCapabilityId } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'

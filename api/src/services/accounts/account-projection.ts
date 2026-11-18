@@ -1,10 +1,6 @@
 import {
-  GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
-  MICROSOFT_CAPABILITIES,
   formatAccountId,
-  usableCapabilities,
-  usableMicrosoftCapabilities,
   type AccountAction,
   type AccountOwner,
   type AccountRecord,
@@ -12,6 +8,8 @@ import {
   type IntegrationSlug,
   type McpServerLifecycleState,
 } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, usableCapabilities } from '@nessie/schemas/google-capabilities'
+import { MICROSOFT_CAPABILITIES, usableMicrosoftCapabilities } from '@nessie/schemas/microsoft-capabilities'
 
 import {
   aiPlanAccountStatus,

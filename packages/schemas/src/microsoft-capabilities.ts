@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import type { MicrosoftCapability, MicrosoftCapabilityId } from './microsoft-capability-ids.js'
 
 /**
  * The Microsoft 365 capability catalog: the sibling of
@@ -18,51 +18,7 @@ import { z } from 'zod'
  * Entra registration) and docs/standards/microsoft-calendar.md (the calendar).
  */
 
-export const MicrosoftCapabilityIdSchema = z.enum([
-  'mail.read',
-  'calendar.read',
-  'calendar.write',
-  'teams.teams.read',
-  'teams.channels.read',
-  'teams.channels.send',
-  'teams.chats.read',
-  'teams.chats.send',
-  'teams.meetings.create',
-  'onedrive.read',
-  'sharepoint.read',
-  'excel.write',
-])
-export type MicrosoftCapabilityId = z.infer<typeof MicrosoftCapabilityIdSchema>
-
-/** The Microsoft 365 product a capability belongs to, as Apps lists it. */
-export type MicrosoftProduct =
-  | 'outlook-mail'
-  | 'outlook-calendar'
-  | 'microsoft-teams'
-  | 'onedrive'
-  | 'sharepoint'
-  | 'microsoft-excel'
-
-export type MicrosoftCapability = {
-  id: MicrosoftCapabilityId
-  product: MicrosoftProduct
-  /** Every Graph scope that must be granted for the capability to be usable. */
-  scopes: readonly string[]
-  label: string
-  /** One plain sentence, shown on the consent step. */
-  explains: string
-  risk: 'read' | 'write' | 'send'
-  /**
-   * Microsoft marks the delegated permission "admin consent required": a
-   * person who is not a tenant administrator cannot grant it, and Microsoft
-   * stops the sign-in until an administrator approves Nessie for the
-   * organisation. A tenant's own consent policy can require approval for the
-   * others too; this flag records Microsoft's default, not that policy.
-   */
-  adminConsent: boolean
-  /** Graph answers this only for a work or school account, never a personal one. */
-  workOrSchoolOnly: boolean
-}
+export * from './microsoft-capability-ids.js'
 
 /**
  * Asked for on every connect. `User.Read` is what lets Graph `/me` prove the
@@ -211,8 +167,6 @@ export const MICROSOFT_CAPABILITIES: readonly MicrosoftCapability[] = [
   },
 ]
 
-// Looked up when asked, never at module load: the admin entry loads this module
-// through the schemas index, and a table built at load keeps the whole catalog there.
 export const getMicrosoftCapability = (id: MicrosoftCapabilityId): MicrosoftCapability => {
   const capability = MICROSOFT_CAPABILITIES.find((entry) => entry.id === id)
   if (!capability) {
@@ -222,9 +176,6 @@ export const getMicrosoftCapability = (id: MicrosoftCapabilityId): MicrosoftCapa
   }
   return capability
 }
-
-/** What an unchanged client asks for: mail import, as before the catalog. */
-export const DEFAULT_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] = ['mail.read']
 
 /** What a first connection's picker selects: everything a person may grant themselves. */
 export const selfGrantableMicrosoftCapabilities = (): MicrosoftCapabilityId[] =>
@@ -298,10 +249,3 @@ export const usableMicrosoftCapabilities = (
       && microsoftCapabilityIsGranted(capability.id, grantedScopes))
     .map((capability) => capability.id)
 }
-
-/** Parse a caller-supplied capability list, rejecting anything unknown. */
-export const MicrosoftCapabilityListSchema = z
-  .array(MicrosoftCapabilityIdSchema)
-  .min(1)
-  // The enum names every catalog entry once; counting it keeps the catalog itself out of module load.
-  .max(MicrosoftCapabilityIdSchema.options.length)

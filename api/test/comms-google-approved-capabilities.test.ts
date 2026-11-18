@@ -5,8 +5,8 @@ import {
   approvedGoogleCapabilitiesFrom,
   DEFAULT_GOOGLE_CAPABILITIES,
   GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES,
-  scopesForCapabilities,
 } from '@nessie/schemas'
+import { scopesForCapabilities } from '@nessie/schemas/google-capabilities'
 
 import { resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
 

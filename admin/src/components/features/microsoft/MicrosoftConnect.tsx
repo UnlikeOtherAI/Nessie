@@ -1,7 +1,4 @@
-import {
-  MICROSOFT_CAPABILITIES,
-  selfGrantableMicrosoftCapabilities,
-} from '@nessie/schemas'
+import { MICROSOFT_CAPABILITIES, selfGrantableMicrosoftCapabilities } from '@nessie/schemas/microsoft-capabilities'
 import { useTranslation } from 'react-i18next'
 
 import { Pill } from '../../primitives/Pill'

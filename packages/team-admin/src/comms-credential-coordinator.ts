@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { capabilityIsGranted, microsoftCapabilityIsGranted } from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
   AT_REST_SECRET_PURPOSE,
   computeScopeHash,

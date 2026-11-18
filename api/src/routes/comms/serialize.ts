@@ -1,17 +1,15 @@
 import type { Prisma } from '@prisma/client'
 import {
-  GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
-  MICROSOFT_CAPABILITIES,
   MicrosoftCapabilityIdSchema,
-  capabilityIsGranted,
-  microsoftCapabilityIsGranted,
   type CommsCapabilityState,
   type CommsConnectionDetail,
   type CommsConnectionSummary,
   type CommsResourceRecord,
   type CommsSyncJobRecord,
 } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { MICROSOFT_CAPABILITIES, microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
 /**
  * Response mappers for the communications connector surface. These translate

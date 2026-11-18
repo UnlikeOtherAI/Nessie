@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { markMailboxMessagesRead, parseMailboxThreadToken } from '@nessie/agent-mail'
 import { GmailApiError, markGmailMessagesRead } from '@nessie/comms-google'
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { safeFetch } from '@nessie/runtime'
 
 import { ConnectedMailError, mailboxForActor, readConnectedMailConversation,

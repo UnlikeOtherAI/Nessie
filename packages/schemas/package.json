@@ -12,6 +12,14 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./google-capabilities": {
+      "types": "./src/google-capabilities.ts",
+      "default": "./dist/google-capabilities.js"
+    },
+    "./microsoft-capabilities": {
+      "types": "./src/microsoft-capabilities.ts",
+      "default": "./dist/microsoft-capabilities.js"
+    },
     "./owned-catalog-wire": {
       "types": "./src/owned-catalog-wire.ts",
       "default": "./dist/owned-catalog-wire.js"

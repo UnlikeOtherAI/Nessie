@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { Prisma } from '@prisma/client'
 import type { NessieBuiltinAppEntry } from '@nessie/nessie-apps'
 import { loadNessieAppManifest } from '@nessie/nessie-apps/load'
-import { MICROSOFT_CAPABILITIES } from '@nessie/schemas'
+import { MICROSOFT_CAPABILITIES } from '@nessie/schemas/microsoft-capabilities'
 
 import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from '../src/routes/comms/oauth-config.js'
 import { isProviderCapability, serializeCapabilities } from '../src/routes/comms/serialize.js'
