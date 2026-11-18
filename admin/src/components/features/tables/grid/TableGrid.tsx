@@ -25,8 +25,15 @@ import { useGridLayout } from './useGridLayout'
 import { useAddRowRequest, type GridRows } from './useGridRows'
 import { useOpenView } from './useOpenView'
 import { useRowWrites } from './useRowWrites'
+import { useCellFlash, type TableLive } from '../query/live/useTableLiveChanges'
 
-type TableGridProps = TableGridSlotProps & { data: GridRows; locale: string; yesNo: { yes: string; no: string } }
+type TableGridProps = TableGridSlotProps & {
+  data: GridRows; locale: string; yesNo: { yes: string; no: string }
+  /** The last Add row press already answered (see `useAddRowRequest`). */
+  addRowHandled: number
+  /** Live changes from other people and agents: which cells to flash. */
+  live: TableLive
+}
 
 /**
  * The grid a person edits a table in: rows read 200 at a time as they scroll,
@@ -35,7 +42,7 @@ type TableGridProps = TableGridSlotProps & { data: GridRows; locale: string; yes
  * the spreadsheet widget. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
  */
 export const TableGrid = ({
-  addRowRequest, data, detail, locale, onExportRows, onImportRows, state, yesNo,
+  addRowHandled, addRowRequest, data, detail, live, locale, onExportRows, onImportRows, state, yesNo,
 }: TableGridProps) => {
   const { t } = useTranslation('tablesGrid')
   const { pushToast } = useToasts()
@@ -99,7 +106,8 @@ export const TableGrid = ({
     data.addLocal(row)
     setEditRowId(row.id)
   }
-  useAddRowRequest(addRowRequest, () => void addRow())
+  useAddRowRequest(addRowRequest, () => void addRow(), addRowHandled)
+  const flashing = useCellFlash(rows, live)
 
   const latest = useRef({ controller, selection, rows })
   latest.current = { controller, selection, rows }
@@ -169,7 +177,8 @@ export const TableGrid = ({
                     <GridRow canEdit={canEdit} checked={selection.kind === 'all' || selection.ids.has(row.id)}
                       columns={columns} cursor={controller.range?.anchor.row === item.index
                         ? controller.range.anchor.col : null}
-                      editing={editing} events={events} height={ROW} index={item.index} key={row.id} locale={locale}
+                      editing={editing} events={events} flashing={flashing} height={ROW} index={item.index}
+                      key={row.id} locale={locale}
                       row={row} selected={inRows && box ? [box.left, box.left + box.cols - 1] : null} top={item.start}
                       widths={widths} yesNo={yesNo} />
                   )
@@ -192,7 +201,7 @@ export const TableGrid = ({
               rowsQuery={state.query} shown={total} tableId={detail.table.id} widths={widths} yesNo={yesNo} />
           ) : null}
         </div>
-        <GridBulkBar columns={allColumns} detail={detail} onClear={() => setSelection(NO_SELECTION)}
+        <GridBulkBar detail={detail} onClear={() => setSelection(NO_SELECTION)}
           onExportRows={onExportRows} search={state.parts.search} selection={selection} where={state.parts.where} />
       </div>
       <GridColumnMenu detail={detail} onClose={() => setMenu(null)} onDialog={setDialog} open={menu} state={state} />

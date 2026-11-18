@@ -2,7 +2,6 @@ import {
   TABLE_FIXED_LIMITS, TABLE_QUERY_LIMITS,
   type TablePredicate, type TableWriteRowsRequest,
 } from '@nessie/schemas'
-import type { GridColumn } from './column-types'
 
 // Rows picked in the gutter, and the one write that deletes them: by id for
 // rows a person ticked, by filter (`deleteWhere` with the count shown) for
@@ -28,35 +27,19 @@ export const toggleRow = (selection: RowSelection, id: string, loadedIds: readon
   return { kind: 'ids', ids }
 }
 
-/**
- * Search as a condition a filter write can carry: any text column contains
- * the words, whatever the capitals. It is what `search` does on a read; null
- * when the table has no text column or too many to name in one group.
- */
-export const searchPredicate = (search: string, columns: readonly GridColumn[]): TablePredicate | null => {
-  const words = search.trim().slice(0, TABLE_QUERY_LIMITS.maxSearchLength)
-  if (!words) return null
-  const text = columns.filter((column) => column.kind === 'text')
-  if (text.length === 0 || text.length > TABLE_QUERY_LIMITS.maxBooleanItems) return null
-  const items: TablePredicate[] = text.map((column) => ({
-    kind: 'predicate', field: column.key, op: 'contains', value: words, caseInsensitive: true,
-  }))
-  return items.length === 1 ? items[0] as TablePredicate : { kind: 'or', items }
-}
-
 /** Every live row: the condition a filter write needs when nothing narrows the rows. */
 const EVERY_ROW: TablePredicate = { kind: 'predicate', field: 'id', op: 'isNotNull' }
 
-/** The filter and the search as one condition; null when the search cannot be said as one. */
-export const matchingPredicate = (
-  where: TablePredicate | null, search: string, columns: readonly GridColumn[],
-): TablePredicate | null => {
-  const searching = search.trim() !== ''
-  const searched = searching ? searchPredicate(search, columns) : null
-  if (searching && !searched) return null
-  const parts = [where, searched].filter((part): part is TablePredicate => part !== null)
-  if (parts.length === 0) return EVERY_ROW
-  return parts.length === 1 ? parts[0] as TablePredicate : { kind: 'and', items: parts }
+/**
+ * What a write by filter carries for the rows the bar shows: the filter (every
+ * live row when there is none) and the search, which the write matches exactly
+ * as the read did.
+ */
+export type FilterTarget = { where: TablePredicate; search?: string }
+
+export const filterTarget = (where: TablePredicate | null, search: string): FilterTarget => {
+  const words = search.trim().slice(0, TABLE_QUERY_LIMITS.maxSearchLength)
+  return { where: where ?? EVERY_ROW, ...(words ? { search: words } : {}) }
 }
 
 /**
@@ -70,13 +53,12 @@ export const deleteRequests = (input: {
   tableKey: string
   where: TablePredicate | null
   search: string
-  columns: readonly GridColumn[]
 }): TableWriteRowsRequest[] | null => {
   const { selection, tableKey } = input
   if (selection.kind === 'all') {
-    const where = matchingPredicate(input.where, input.search, input.columns)
-    if (!where || selection.count > TABLE_FIXED_LIMITS.maxRowsPerFilterWrite) return null
-    return [{ table: tableKey, mode: 'deleteWhere', where, expectedCount: selection.count }]
+    if (selection.count > TABLE_FIXED_LIMITS.maxRowsPerFilterWrite) return null
+    return [{ table: tableKey, mode: 'deleteWhere', ...filterTarget(input.where, input.search),
+      expectedCount: selection.count }]
   }
   const ids = [...selection.ids]
   if (ids.length === 0) return []

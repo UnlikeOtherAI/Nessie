@@ -68,6 +68,8 @@ dbTest('update with ifVersion refuses a row that moved on and answers it as it i
   assert.equal(stale.outcomes[0]!.error?.code, 'version_conflict')
   assert.equal(stale.outcomes[0]!.current?.values.name, 'Anna')
   assert.equal(stale.outcomes[0]!.current?.version, 2)
+  assert.match(String(stale.outcomes[0]!.current?.values.updated_by), /^(user|agent):|^system$/,
+    'the current row says who changed it, as the reserved field reads')
   assert.equal(stale.outcomes[1]!.error?.code, 'unknown_row')
   assert.equal(stale.seq, null)
   const history = await readTableHistory(f.deps, f.viewer, 'contacts')

@@ -9,8 +9,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 /**
  * Pictures of Tables over mock data (./fixture.tsx), in every state of every
  * screen the section tranche built, at 1280 and 390 px: the list's four
- * states and its help rail, New table, Table settings, Recently deleted and
- * the table page's frame. Each screen must draw its key words without a page
+ * states and its help rail, New table, Table settings, Recently deleted,
+ * the table page's frame, the grid, and the bar's popovers, Ask a question
+ * and live changes. Each screen must draw its key words without a page
  * error; then the journeys a person makes through them are clicked through.
  * Run with `pnpm --filter @nessie/admin test:e2e:tables`; it is not run in CI.
  * A built preview needs `NESSIE_TABLES_E2E_FIXTURE=1` at build time.
@@ -77,6 +78,17 @@ const SCREENS = [
   { name: 'grid-column-remove', query: `page=table&open=${TOWN_MENU}&then=Remove column`, desktopOnly: true,
     words: ['Its values are kept for 30 days and can be restored from History.', 'Keep'] },
   { name: 'row-page', query: 'page=row', words: ['The Copper Kettle', 'Town', 'Capacity', 'Researched'] },
+  // Queries (UI3a): the bar's popovers, the question panel, live changes.
+  { name: 'query-filter', query: 'page=table&open=Filter', words: ['Show rows that match', 'of these',
+    'No conditions yet: every row shows.', 'Add a condition', 'Add a group'] },
+  { name: 'query-filter-view', query: `page=table&view=${VIEW}&open=Filter · 1`, words: ['Researched', 'is no'] },
+  { name: 'query-sort', query: 'page=table&open=Sort', words: ['Not sorted', 'Add a sort'] },
+  { name: 'query-columns', query: 'page=table&open=Columns', desktopOnly: true, words: ['Show all', 'Capacity'] },
+  { name: 'query-summarise', query: 'page=table&open=Summarise', desktopOnly: true, words: ['Group rows by',
+    'Show for each group', 'Number of rows', 'Add a column to group by'] },
+  { name: 'query-ask', query: 'page=table&open=Ask a question', words: ['Ask in your own words', 'Build it by hand'],
+    placeholder: 'How many food venues in York have an email?' },
+  { name: 'query-live', query: 'page=table&live=agent', words: ['Scout is updating this table', 'See what changed'] },
 ]
 
 const cell = (page, row, col) => page.locator(`[role="gridcell"][data-row="${row}"][data-col="${col}"]`)
@@ -149,6 +161,110 @@ const gridJourneys = async (page) => {
   await page.getByRole('switch', { name: 'No duplicates' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await see(page, '12 values appear more than once.')
+}
+
+/** Ask a question as far as Run, through the fixture's `draft=` outcome. */
+const ask = async (page, draft, question = 'How many food venues have an email?') => {
+  await page.goto(`${FIXTURE}?page=table&draft=${draft}`)
+  await page.getByRole('button', { name: 'Ask a question' }).locator('visible=true').first().click()
+  await page.getByLabel('Your question').fill(question)
+  await page.getByTestId('ask-submit').click()
+}
+
+/** The bar's popovers, saving a view and every outcome of a question, at 1280 px. */
+const queryJourneys = async (page) => {
+  // A filter built by clicking narrows the grid as it is made, and can be kept as a view.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a condition' }).first().click()
+  await page.getByLabel('Column', { exact: true }).selectOption('town')
+  await page.getByLabel('Value', { exact: true }).fill('Hollowmere')
+  await see(page, 'Match capitals')
+  await see(page, '1,085 of 4,340 rows')
+  await see(page, 'Filter · 1')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Save as a view' }).click()
+  await see(page, 'It keeps this filter for you and your team.')
+  await page.getByTestId('save-view').getByLabel('Name').fill('Hollowmere venues')
+  await page.getByTestId('save-view').getByRole('button', { name: 'Save as a view' }).click()
+  await page.getByRole('tab', { name: 'Hollowmere venues', selected: true }).waitFor()
+  await page.locator('main[data-fixture-search*="view="]').waitFor()
+  // A summary groups the rows and names its measure in Summarise's words.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Summarise', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a column to group by' }).click()
+  await page.getByLabel('Group by', { exact: true }).selectOption('town')
+  await see(page, 'Showing a summary.')
+  await see(page, 'Saltwick')
+  await see(page, '4 groups')
+  // A count: read back first, nothing on the grid moves before Run, and the answer stays in the panel.
+  await ask(page, 'count')
+  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
+  await see(page, '4,340 rows')
+  assert.equal(await page.getByRole('button', { name: 'Filter', exact: true }).count(), 1)
+  await page.getByTestId('ask-run').click()
+  await see(page, '1,157 rows where Category is Food and Email is filled in.')
+  await see(page, '4,340 rows')
+  // Rows: Run shows them in the grid; Change it opens the builder on the same plan.
+  await ask(page, 'rows')
+  await see(page, 'This will show the rows where Town is hollowmere. Sorted by Capacity, largest first.')
+  await page.getByRole('button', { name: 'Change it' }).click()
+  for (const words of ['Rows where', 'Summarise by', 'Show columns']) await see(page, words)
+  await page.getByTestId('builder-run').click()
+  await see(page, '1,085 of 4,340 rows')
+  await see(page, 'Filter · 1')
+  // The model's reason, the builder untouched; no answer, the builder open.
+  await ask(page, 'cannot', 'When does it open?')
+  await see(page, 'There is no column for opening hours.')
+  await see(page, 'Rows where')
+  await ask(page, 'unavailable')
+  await see(page, "We couldn't work this out just now. Build it by hand instead.")
+  await see(page, 'Rows where')
+  // Too deep for the builder: it stays as code; Edit as code says what is wrong in sentences.
+  await ask(page, 'deep')
+  await page.getByRole('button', { name: 'Change it' }).click()
+  await see(page, 'It stays as code')
+  await page.getByRole('button', { name: 'More for this question' }).click()
+  await page.getByRole('menuitem', { name: 'Edit as code (advanced)' }).click()
+  await page.getByTestId('code-editor').locator('textarea').fill(JSON.stringify({ version: '0', mode: 'records',
+    from: 'venues', take: 200, where: { kind: 'predicate', field: 'emial', op: 'isNull' } }))
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await see(page, 'There is no column called “emial”')
+  // Build it by hand without asking anything.
+  await page.goto(`${FIXTURE}?page=table&open=Ask a question`)
+  await page.getByRole('button', { name: 'Build it by hand' }).click()
+  await see(page, 'This will show the rows.')
+  // A type change says what it would empty before it is saved.
+  await page.goto(`${FIXTURE}?page=table&preview=empties&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByText('Whole number', { exact: true }).click()
+  await see(page, "38 values aren't whole numbers and will be emptied.")
+  await page.getByRole('button', { name: 'Change and empty 38 values' }).waitFor()
+  await page.goto(`${FIXTURE}?page=table&preview=converts&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByText('Whole number', { exact: true }).click()
+  await see(page, 'All 4,340 values convert.')
+  // An agent at work: the line names it, and See what changed is the way to History.
+  await page.goto(`${FIXTURE}?page=table&live=agent`)
+  await see(page, 'Scout is updating this table')
+  await page.getByRole('button', { name: 'See what changed' }).click()
+}
+
+/** Ask a question in its full-height sheet, and a filter in the bar, at 390 px. */
+const phoneQueryJourneys = async (browser) => {
+  const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
+  const page = await context.newPage()
+  await ask(page, 'count')
+  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
+  await page.getByTestId('ask-run').click()
+  await see(page, '1,157 rows where Category is Food and Email is filled in.')
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-answer-390.png') })
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a condition' }).first().click()
+  await page.getByLabel('Column', { exact: true }).selectOption('researched')
+  await page.getByLabel('How it compares').selectOption('isNo')
+  await see(page, 'Filter · 1')
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-filter-built-390.png') })
+  await context.close()
 }
 
 /** The phone's list of rows and a row's own page, at 390 px. */
@@ -255,8 +371,10 @@ try {
   await page.getByRole('button', { name: 'Restore table' }).click()
   await page.getByTestId('table-screen').waitFor()
   await gridJourneys(page)
+  await queryJourneys(page)
   await context.close()
   await phoneJourneys(browser)
+  await phoneQueryJourneys(browser)
   console.log(`Tables pictures taken: ${output}`)
 } finally {
   await browser.close()
