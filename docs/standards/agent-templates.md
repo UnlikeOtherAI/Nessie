@@ -202,7 +202,10 @@ on every write, so no screen can leave a template half-edited.
 
 A skill is the installation's, never a package's
 ([platform skills](platform-skills.md)). A downloaded package carries the
-files of every skill its agents were set to use, read from the library. An
+files of every skill its agents were set to use, read from the library: the
+published version, and for a superuser's download of a template also a draft
+nobody has published. A team member's download of their own agent never
+carries a draft, which is a superuser's working copy. An
 upload puts them back the way every other import does (`importPackageSkills`):
 a slug that is new here becomes an **unpublished draft** with its own check
 and publishing still ahead, and a slug already here is **never changed**,

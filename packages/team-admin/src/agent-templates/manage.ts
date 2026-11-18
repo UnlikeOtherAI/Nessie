@@ -430,6 +430,6 @@ export const exportAgentTemplate = async (
   return {
     package: pkg,
     portraits: row ? await readTemplatePortraits(prisma, deps.files, row.id, pkg) : [],
-    skills: await readPackageSkills(prisma, pkg),
+    skills: await readPackageSkills(prisma, pkg, { drafts: true }),
   }
 }

@@ -379,7 +379,8 @@ export const exportAgentPackage = async (
       issue.path.length > 0 ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
   }
   const pkg: AgentPackage = parsed.data
-  const skills = await readPackageSkills(prisma, pkg)
+  // Whoever may change an agent is not thereby a superuser: only what is published goes with it.
+  const skills = await readPackageSkills(prisma, pkg, { drafts: false })
   const portraits = collected.flatMap((item) => (item.portrait ? [item.portrait] : []))
   return {
     package: pkg,
