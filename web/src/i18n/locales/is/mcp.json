@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Tengdu þinn eigin Slack-reikning svo að fulltrúarnir sem þú talar við geti leitað í Slack-skilaboðunum sem Nessie flytur inn fyrir þig og lesið heila þræði.",
+      "purpose": "Tengdu þinn eigin Slack-reikning svo að fulltrúarnir sem þú talar við geti leitað í Slack-skilaboðunum sem Nessie flytur inn fyrir þig, lesið heila þræði og birt í þínu nafni þegar þú hefur samþykkt það.",
       "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Slack. Connect opnar Slack-síðuna, þar sem þú skráir þig inn.",
       "before": "Hver og einn tengir sinn eigin Slack-reikning. Stjórnandi Slack-vinnusvæðisins gæti fyrst þurft að leyfa Slack-forrit Nessie.",
       "steps": [
         "Veldu <strong>Connect Slack</strong>, skráðu þig inn á Slack í glugganum sem opnast og leyfðu aðgang.",
         "Í <strong>Accounts</strong> skaltu opna Slack-reikninginn og kveikja á hverri rás eða beinum skilaboðum sem Nessie á að flytja inn. Rásir eru í upphafi á, bein skilaboð af."
       ],
-      "goodToKnow": "Fulltrúar lesa aðeins það sem Nessie flutti inn, og aðeins þegar þú spyrð eða samkvæmt tímaáætlun sem þú settir upp. Persónulegi aðstoðarmaðurinn þinn getur notað þetta strax; annar fulltrúi þarf að hafa kveikt á Slack-verkfærunum sínum. Fulltrúar geta ekki birt, brugðist við né breytt neinu í Slack."
+      "goodToKnow": "Fulltrúar lesa aðeins það sem Nessie flutti inn, og aðeins þegar þú spyrð eða samkvæmt tímaáætlun sem þú settir upp. Persónulegi aðstoðarmaðurinn þinn getur notað þetta strax; annar fulltrúi þarf að hafa kveikt á Slack-verkfærunum sínum. Áður en fulltrúi birtir í þínu nafni sýnir hann þér nákvæman texta og ekkert er birt fyrr en þú samþykkir. Reikning sem var tengdur áður en birtingum var bætt við þarf fyrst að tengja aftur. Fulltrúar geta ekki brugðist við, breytt né eytt neinu í Slack."
     },
     "twilio": {
       "heading": "Twilio",

@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Conecta tu propia cuenta de Slack para que los agentes con los que hablas puedan buscar los mensajes de Slack que Nessie importa para ti y leer hilos completos.",
+      "purpose": "Conecta tu propia cuenta de Slack para que los agentes con los que hablas puedan buscar los mensajes de Slack que Nessie importa para ti, leer hilos completos y publicar en tu nombre cuando lo apruebes.",
       "where": "Abre <strong>Apps</strong>, elige <strong>Store público</strong> y busca Slack. Su botón Conectar abre la página de Slack, donde inicias sesión.",
       "before": "Cada persona conecta su propia cuenta de Slack. Puede que un administrador del espacio de trabajo de Slack tenga que permitir primero la app de Slack de Nessie.",
       "steps": [
         "Elige <strong>Conectar Slack</strong>, inicia sesión en Slack en la ventana que se abre y permite el acceso.",
         "En <strong>Cuentas</strong>, abre la cuenta de Slack y activa cada canal o mensaje directo que Nessie deba importar. Los canales empiezan activados y los mensajes directos, desactivados."
       ],
-      "goodToKnow": "Los agentes solo leen lo que Nessie importó, y solo cuando lo pides o según una programación que tú configures. Tu asistente personal puede usarlo enseguida; otro agente necesita tener activadas sus herramientas de Slack. Los agentes no pueden publicar, reaccionar ni cambiar nada en Slack."
+      "goodToKnow": "Los agentes solo leen lo que Nessie importó, y solo cuando lo pides o según una programación que tú configures. Tu asistente personal puede usarlo enseguida; otro agente necesita tener activadas sus herramientas de Slack. Antes de publicar en tu nombre, el agente te muestra el texto exacto, y no se publica nada hasta que lo apruebas. Una cuenta conectada antes de que existiera la publicación debe conectarse de nuevo primero. Los agentes no pueden reaccionar, editar ni borrar nada en Slack."
     },
     "twilio": {
       "heading": "Twilio",

@@ -10,7 +10,8 @@ Status: plan, 2026-11-17. Built so far:
   built-ins ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
   Calendar, Google Meet, Outlook Mail and Slack are built-in rows beside Xero
-  and Google Analytics; agents read a person's imported Slack messages.
+  and Google Analytics; agents read a person's imported Slack messages and post
+  as the person after approval.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. For the six with a customer's own address, Nessie
   accepts a remote whose address is a template filled from connection fields

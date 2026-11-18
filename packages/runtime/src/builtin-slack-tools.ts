@@ -12,13 +12,17 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  * run's disclosure sink with the person's own scope, so an answer built from
  * their Slack is restricted to them unless they share it in their own turn.
  *
- * There is no posting tool: the Slack app's user token is requested without
- * `chat:write` (`api/src/routes/comms/oauth-config.ts`).
+ * `slack_message_post` posts as the person with the user token's
+ * `chat:write` scope. It carries `requiresApproval`, so every post waits for
+ * the person to approve its exact conversation, thread and text; the approval
+ * is bound to those arguments, and a connection made before the scope was
+ * requested is refused before Slack is called.
  */
 
 export const SLACK_CONVERSATIONS_LIST_TOOL_ID = 'slack_conversations_list'
 export const SLACK_MESSAGES_SEARCH_TOOL_ID = 'slack_messages_search'
 export const SLACK_THREAD_READ_TOOL_ID = 'slack_thread_read'
+export const SLACK_MESSAGE_POST_TOOL_ID = 'slack_message_post'
 
 export const SLACK_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
@@ -73,6 +77,29 @@ export const SLACK_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         threadId: { type: 'string', description: 'The thread id, which is the first message’s id.' },
       },
       required: ['conversationId', 'threadId'],
+    },
+  },
+  {
+    id: SLACK_MESSAGE_POST_TOOL_ID,
+    category: 'email-calendar',
+    summary: 'Post a Slack message as the requesting person, after they approve it.',
+    label: 'Post Slack Message',
+    requiresExplicitGrant: true,
+    requiresApproval: true,
+    safe: false,
+    description:
+      'Post a message to a Slack channel or direct message as the requesting person, or reply in a thread when '
+      + '`threadId` is given. The person is asked to approve the exact text first, and nothing is posted until they '
+      + 'do. Use a conversation id from slack_conversations_list and a thread id from slack_messages_search. Slack '
+      + 'notifies the members of that conversation as it would for any message the person writes.',
+    parameters: {
+      type: 'object',
+      properties: {
+        conversationId: { type: 'string', description: 'The channel or direct message to post in.' },
+        text: { type: 'string', description: 'The message, up to 4000 characters, in Slack’s own formatting.' },
+        threadId: { type: 'string', description: 'Reply in this thread instead of the conversation itself.' },
+      },
+      required: ['conversationId', 'text'],
     },
   },
 ]

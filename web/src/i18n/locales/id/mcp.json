@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Hubungkan akun Slack Anda sendiri agar agen yang Anda ajak bicara dapat mencari pesan Slack yang diimpor Nessie untuk Anda dan membaca seluruh utas.",
+      "purpose": "Hubungkan akun Slack Anda sendiri agar agen yang Anda ajak bicara dapat mencari pesan Slack yang diimpor Nessie untuk Anda, membaca seluruh utas, dan memposting atas nama Anda setelah Anda menyetujuinya.",
       "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Slack. Tombol Connect-nya membuka halaman Slack, tempat Anda masuk.",
       "before": "Setiap orang menghubungkan akun Slack-nya sendiri. Admin workspace Slack mungkin harus mengizinkan aplikasi Slack Nessie terlebih dahulu.",
       "steps": [
         "Pilih <strong>Connect Slack</strong>, masuk ke Slack di jendela yang terbuka, lalu izinkan akses.",
         "Di <strong>Accounts</strong>, buka akun Slack dan aktifkan setiap kanal atau pesan langsung yang harus diimpor Nessie. Kanal awalnya aktif, pesan langsung nonaktif."
       ],
-      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Agen tidak dapat memposting, bereaksi, atau mengubah apa pun di Slack."
+      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Sebelum memposting atas nama Anda, agen menunjukkan teks persisnya, dan tidak ada yang diposting sampai Anda menyetujuinya. Akun yang dihubungkan sebelum fitur posting ada harus dihubungkan ulang terlebih dahulu. Agen tidak dapat bereaksi, mengedit, atau menghapus apa pun di Slack."
     },
     "twilio": {
       "heading": "Twilio",
