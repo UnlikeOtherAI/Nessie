@@ -59,7 +59,7 @@ children, invites a grown-up as a parent (the request asks for `admin`, the
 seat notice shows first) and adds a child (the request carries
 `supervision.ageBand`); the plan opens. Another grown-up and the child are
 refused by every server route behind it (`403`) and sent away from
-`/family/parents`; the child's New chat offers Digit and not Lingo; the
+`/family/parents`; the child's New chat never offers Lingo; the
 Calendar's For offers Tom. This install has no sign-in provider, so the
 team's roster as UOA answers it and its invitations are controlled responses
 built from the real local roster; the server's invitation path is the API
