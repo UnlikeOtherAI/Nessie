@@ -19,7 +19,7 @@ import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handof
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
 import { useSharedTeamOpening } from '../admin-shell/TeamOpeningProvider'
 import type { TeamDeparture } from '../admin-shell/useTeamOpening'
-import { TenantBrandFrame, TenantSignInButton } from './tenant-brand'
+import { TenantBrandFrame, TenantEntrySignIn, TenantSignInButton } from './tenant-brand'
 import { tenantTeamSwitchNeeded } from './tenant-team-switch'
 
 /**
@@ -37,10 +37,10 @@ import { tenantTeamSwitchNeeded } from './tenant-team-switch'
  *   internal structure. Somebody with exactly one team here does not see this
  *   page at all: `TenantHostGate` opens that team at this address instead.
  *
- * Sign-in itself happens on the product's canonical origin: UOA matches
- * redirect URLs byte-for-byte and tenant hostnames are created at runtime, so
- * they can never be registered redirect targets. The visitor is handed off and
- * returned here.
+ * Sign-in starts here: the button opens the provider for this organisation,
+ * and the code comes back to the address of the team that was signed into
+ * (`TenantEntrySignIn`). Choosing or creating a team, and signing in again
+ * after a refused switch, still go through the product's canonical origin.
  */
 
 export const OrgPortal = ({
@@ -154,7 +154,9 @@ export const OrgPortal = ({
   return (
     <TenantBrandFrame organisation={organisation}>
       {!signedIn ? (
-        <EntryCardActions><TenantSignInButton signInOrigin={signInOrigin} /></EntryCardActions>
+        <EntryCardActions>
+          <TenantEntrySignIn organisation={organisation} signInOrigin={signInOrigin} />
+        </EntryCardActions>
       ) : teams.length === 0 ? (
         <>
           <p className="team-opening__message">{t('tenantPortal.noTeams', { name: organisation.name })}</p>

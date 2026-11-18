@@ -78,7 +78,8 @@
       "Fins que Nessie no publiqui el mètode de vendes amb què treballa el Director de vendes, la seva targeta diu <strong>El Director de vendes encara no està disponible. Nessie ha de publicar el seu mètode de vendes.</strong> Fins llavors no es pot contractar.",
       "Un equip té un sol Director de vendes. Un cop contractat, la targeta diu <strong>En aquest equip</strong> i l'obre. Si un altre agent de l'equip ja té el seu nom, canvia el nom d'aquell agent i torna a contractar.",
       "Contractar no activa cap eina protegida. La recerca, els registres de clients, un navegador i la resta els concedeixen les persones que sempre els concedeixen.",
-      "Llegeix el seu mètode de vendes a l'inici de cada tasca. Si el mètode es retira, no pot començar cap tasca fins que es torni a publicar."
+      "Llegeix el seu mètode de vendes a l'inici de cada tasca. Si el mètode es retira, no pot començar cap tasca fins que es torni a publicar.",
+      "Un agent que ofereix Nessie pot venir amb subagents propis. La seva targeta diu quants en té, i en contractar-lo es creen tots, ja connectats amb ell. Els trobaràs a la pestanya <strong>Subagents</strong> de l'agent."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Quant a</strong> — què requereix atenció, el seu nom i una descripció curta, les seves instruccions, el seu model i on treballa. Un agent contractat des de <strong>Proporcionat per Nessie</strong> també hi mostra <strong>Primers passos</strong>.",
       "<strong>Habilitats</strong> — les habilitats que guien com treballa.",
       "<strong>Tasques pendents</strong> — llistes de comprovació reutilitzables que treballa, quan les tasques pendents estan activades.",
-      "<strong>Subagents</strong> — els especialistes a qui pot delegar feina.",
+      "<strong>Subagents</strong> — els agents a qui pot delegar feina.",
       "<strong>Disparadors</strong> — tot el que el desperta: programacions, esdeveniments, webhooks i inicis manuals. Consulta <automations>disparadors i automatitzacions</automations>.",
       "<strong>Avançat</strong> — el que s’obre poques vegades: els seus <strong>Documents</strong>, les seves <strong>Memòries</strong>, el seu <strong>Accés</strong> (què pot fer servir i qui el pot fer servir) i la seva <strong>Activitat</strong> (converses i execucions que han fallat), després l’interruptor de tasques pendents i l’eliminació."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Memòries: llegeix, corregeix o oblida el que ha après l'agent."
   },
   "specialists": {
-    "title": "Dona-li un equip d'especialistes",
-    "intro": "Un agent pot passar parts d'una feina a altres agents: un investigador, un revisor, un redactor. Cada especialista és un agent normal amb el seu propi model, les seves instruccions i el seu accés.",
+    "title": "Dona-li subagents",
+    "intro": "Un agent pot delegar parts d'una feina en altres agents, anomenats els seus subagents: un investigador, un revisor, un redactor. Cada subagent és un agent normal amb el seu propi nivell de model, instruccions i accés.",
     "steps": [
-      "Obre la pestanya <strong>Subagents</strong> de l'agent coordinador.",
-      "Prem <strong>Afegeix un especialista</strong> i tria l'agent a <strong>Tria un agent</strong>.",
-      "A <strong>Responsabilitat</strong>, indica quan cal demanar feina a aquest especialista, què ha de retornar i com la revisa el coordinador.",
-      "Prem <strong>Afegeix un especialista</strong>. Més tard, desactiva <strong>Disponible per a delegar</strong> per deixar de passar-li feina, o <strong>Treu</strong>-lo de l'equip."
+      "Obre la pestanya <strong>Subagents</strong> de l'agent.",
+      "Per a un investigador ja fet, prem <strong>Afegeix Researcher</strong>. Nessie el crea i el connecta. El Researcher busca informació al web i informa l'agent, amb el nivell més barat que pots triar.",
+      "Per fer servir un agent que ja tens, prem <strong>Afegeix subagent</strong>, o <strong>Fes servir un agent que ja tens</strong> la primera vegada. Tria'l a <strong>Agent</strong>, escriu a <strong>Què fa per a aquest agent</strong> quan cal delegar-li feina i què ha de retornar, i prem <strong>Afegeix aquest agent</strong>.",
+      "Més tard, prem <strong>Edita</strong> per canviar què fa un subagent o per desactivar <strong>Aquest agent pot delegar-li feina</strong>, o <strong>Treu</strong> per deixar de delegar-li feina. Treure'l no elimina l'agent."
     ],
     "notes": [
+      "També pots demanar-ho directament. Digues a un agent que faci servir un subagent o un ajudant més barat per a una feina, i afegirà Researcher al seu propi equip, o crearà un subagent per a una altra feina que li descriguis. Només ho fa per a algú que pot editar-lo.",
       "L'Agent Dissenyador pot dissenyar tot l'equip amb tu a la seva conversa, i mostra el diagrama abans de desar-lo.",
-      "Un coordinador mai no cedeix el seu propi accés. Cada especialista treballa amb la seva pròpia configuració i amb l'accés de la persona que ho ha demanat.",
+      "El Researcher comença amb cerca web i lectura de pàgines. Per deixar-lo usar un navegador o la recerca profunda, concedeix-li-ho a la pàgina <strong>Avançat</strong> → <strong>Accés</strong>.",
+      "Un agent mai no cedeix el seu propi accés. Cada subagent treballa amb la seva pròpia configuració i amb l'accés de la persona que ho ha demanat.",
+      "El diagrama mostra qui delega feina a qui. Sota, els subagents de l'agent apareixen primer, cadascun amb què fa i el seu nivell.",
       "Per a una sola feina, un agent també pot iniciar un ajudant temporal. Els ajudants apareixen a <strong>Avançat</strong> → <strong>Activitat</strong> → <strong>Ajudants que ha iniciat</strong> i mai no es desen a l’equip.",
-      "Quan una feina està en curs, selecciona-la al diagrama per veure'n les branques; <strong>Atura la feina</strong> la deté."
+      "Quan una feina està en curs, tria-la a <strong>Mostra</strong> per veure'n les branques; <strong>Atura la feina</strong> la deté."
     ],
-    "figureAlt": "Un equip d'especialistes dibuixat com a diagrama: un agent coordinador amb un gestor de projectes, un investigador i un revisor",
-    "figureCaption": "Un equip es mostra com a diagrama abans de desar-lo."
+    "figureAlt": "La pestanya Subagents d'un agent: un diagrama amb l'agent a dalt i els subagents a qui delega feina a sota",
+    "figureCaption": "Subagents: el diagrama mostra qui delega feina a qui."
   },
   "delete": {
     "title": "Suprimeix un agent",

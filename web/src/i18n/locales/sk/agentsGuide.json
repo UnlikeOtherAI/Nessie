@@ -78,7 +78,8 @@
       "Kým Nessie nezverejní obchodnú metódu, podľa ktorej Obchodný riaditeľ pracuje, jeho karta hovorí <strong>Obchodný riaditeľ zatiaľ nie je k dispozícii. Nessie musí najprv zverejniť jeho obchodnú metódu.</strong> Dovtedy ho nemožno najať.",
       "Tím má jedného obchodného riaditeľa. Po najatí karta hovorí <strong>V tomto tíme</strong> a otvorí ho. Ak už iný agent v tíme nesie jeho meno, premenujte ho a najmite znova.",
       "Najatie nezapne žiadny chránený nástroj. Výskum, záznamy klientov, prehliadač a ďalšie udeľujú tí, ktorí ich udeľujú vždy.",
-      "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní."
+      "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní.",
+      "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Info</strong> — čokoľvek, čo si vyžaduje pozornosť, jeho meno a krátky popis, jeho pokyny, jeho model a kde pracuje. Pri agentovi najatom z police <strong>Poskytuje Nessie</strong> je tu aj <strong>Začíname</strong>.",
       "<strong>Zručnosti</strong> — zručnosti, ktoré usmerňujú, ako pracuje.",
       "<strong>Zoznamy úloh</strong> — opakovane použiteľné kontrolné zoznamy, podľa ktorých pracuje, keď sú zoznamy úloh zapnuté.",
-      "<strong>Podagenti</strong> — špecialisti, ktorým môže odovzdať prácu.",
+      "<strong>Podagenti</strong> — agenti, ktorým môže odovzdávať prácu.",
       "<strong>Spúšťače</strong> — všetko, čo ho prebudí: plány, udalosti, webhooky a spustenia ručne. Pozri <automations>spúšťače a automatizácie</automations>.",
       "<strong>Rozšírené</strong> — to, čo otvárate zriedka: jeho <strong>Dokumenty</strong>, jeho <strong>Spomienky</strong>, jeho <strong>Prístup</strong> (čo smie používať a kto ho môže používať) a jeho <strong>Aktivita</strong> (konverzácie a neúspešné behy), potom prepínač zoznamov úloh a vymazanie."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Spomienky: čítajte, opravujte alebo zabúdajte, čo sa agent naučil."
   },
   "specialists": {
-    "title": "Dajte mu tím špecialistov",
-    "intro": "Agent môže odovzdať časti úlohy iným agentom: výskumníkovi, recenzentovi, pisárovi. Každý špecialista je bežný agent s vlastným modelom, pokynmi a prístupom.",
+    "title": "Dajte mu podagentov",
+    "intro": "Agent môže odovzdať časti úlohy iným agentom, ktorým hovoríme jeho podagenti: výskumníkovi, recenzentovi, pisárovi. Každý podagent je bežný agent s vlastnou úrovňou modelu, pokynmi a prístupom.",
     "steps": [
-      "Otvorte kartu <strong>Podagenti</strong> koordinujúceho agenta.",
-      "Stlačte <strong>Pridať špecialistu</strong> a vyberte agenta pri <strong>Vyberte agenta</strong>.",
-      "Pri <strong>Zodpovednosti</strong> napíšte, kedy sa má tento špecialista opýtať, čo má vrátiť a ako ho koordinátor skontroluje.",
-      "Stlačte <strong>Pridať špecialistu</strong>. Neskôr vypnite <strong>Dostupné na delegovanie</strong>, ak mu už nemá odovzdávať prácu, alebo ho <strong>Odstráňte</strong> z tímu."
+      "Otvorte kartu <strong>Podagenti</strong> agenta.",
+      "Pre hotového stlačte <strong>Pridať Researcher</strong>. Nessie ho vytvorí a pripojí. Researcher vyhľadáva informácie na webe a hlási výsledky agentovi na najlacnejšej úrovni, akú smiete vybrať.",
+      "Ak chcete použiť agenta, ktorého už máte, stlačte <strong>Pridať podagenta</strong>, alebo pri prvom použití <strong>Použiť existujúceho agenta</strong>. Vyberte ho pri <strong>Agent</strong>, pri <strong>Čo pre tohto agenta robí</strong> napíšte, kedy mu má odovzdať prácu a čo má vrátiť, a stlačte <strong>Pridať tohto agenta</strong>.",
+      "Neskôr stlačte <strong>Upraviť</strong>, ak chcete zmeniť, čo podagent robí, alebo vypnúť <strong>Tento agent mu smie odovzdávať prácu</strong>. Ak mu už nemá odovzdávať prácu, stlačte <strong>Odstrániť</strong>. Pri odstránení zostáva samotný agent."
     ],
     "notes": [
-      "Dizajnér agentov môže s vami navrhnúť celý tím vo svojej konverzácii a pred uložením ukáže diagram.",
-      "Koordinátor nikdy nepožičiava svoj vlastný prístup. Každý špecialista pracuje s vlastným nastavením a s prístupom osoby, ktorá požiadala.",
+      "Môžete aj jednoducho požiadať. Povedzte agentovi, aby na úlohu použil podagenta alebo lacnejšieho pomocníka, a pridá Researcher do svojho tímu alebo vytvorí podagenta na inú úlohu, ktorú opíšete. Robí to iba pre osobu, ktorá ho smie upravovať.",
+      "Agent Designer môže s vami navrhnúť celý tím vo svojej konverzácii a pred uložením ukáže diagram.",
+      "Researcher začína vyhľadávaním na webe a čítaním stránok. Ak mu chcete povoliť prehliadač alebo hlboký výskum, udeľte ich na stránke <strong>Rozšírené</strong> → <strong>Prístup</strong>.",
+      "Agent nikdy nepožičiava svoj prístup. Každý podagent pracuje s vlastným nastavením a s prístupom osoby, ktorá požiadala.",
+      "Diagram ukazuje, kto komu odovzdáva prácu. Pod ním sú najprv podagenti daného agenta, každý s tým, čo robí, a svojou úrovňou.",
       "Na jednu úlohu môže agent spustiť aj dočasného pomocníka. Pomocníci sa zobrazujú v <strong>Rozšírené</strong> → <strong>Aktivita</strong> → <strong>Pomocníci, ktorých spustil</strong> a nikdy sa neukladajú do tímu.",
-      "Keď úloha beží, vyberte ju na diagrame a uvidíte jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví."
+      "Keď úloha beží, vyberte ju v časti <strong>Zobraziť</strong>, aby ste videli jej vetvy; <strong>Zastaviť úlohu</strong> ju zastaví."
     ],
-    "figureAlt": "Tím špecialistov nakreslený ako diagram: koordinujúci agent s projektovým manažérom, výskumníkom a recenzentom",
-    "figureCaption": "Tím sa zobrazuje ako diagram ešte predtým, než sa uloží."
+    "figureAlt": "Karta Podagenti agenta: diagram s agentom hore a podagentmi, ktorým odovzdáva prácu, pod ním",
+    "figureCaption": "Podagenti: diagram ukazuje, kto komu odovzdáva prácu."
   },
   "delete": {
     "title": "Odstráňte agenta",

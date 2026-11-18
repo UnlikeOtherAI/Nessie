@@ -36,7 +36,7 @@
     "heading": "Mitä päätät yhdistäessäsi",
     "intro": "Sovellus toimii Nessiessä sinun nimissäsi ja yltää vain siihen, mihin sinä yltät. Hyväksyntänäytössä valitset:",
     "items": [
-      "<strong>Mitä se saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa, viestiä asiakkaille ja hoitaa tiimisi verkkosivustoa. Asiakkaiden viestittely ja verkkosivuston hoitaminen ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
+      "<strong>Mitä se saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa, viestiä asiakkaille, hoitaa tiimisi verkkosivustoa, lukea agenttejasi sekä luoda ja muuttaa agentteja. Asiakkaiden viestittely, verkkosivuston hoitaminen sekä agenttien luominen ja muuttaminen ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
       "<strong>Mitkä tiimit.</strong> Tiimi, jossa olet, ja muut organisaatiosi tiimit, jotka valitset. Sovellus toimii kerrallaan yhdessä tiimissä eikä siirrä mitään niiden välillä."
     ],
     "lifetime": "Yhteys on voimassa 90 päivää. Sen jälkeen yhdistä sovellus uudelleen."

@@ -751,7 +751,9 @@
       "separator": ", ",
       "websiteTools": "strumenti dei siti web",
       "codingSessionsRead": "Leggere le conversazioni di programmazione",
-      "codingSessionsExecute": "Controllare i lavori di programmazione"
+      "codingSessionsExecute": "Controllare i lavori di programmazione",
+      "agentsRead": "Leggere gli agenti",
+      "agentsWrite": "Creare e modificare agenti"
     },
     "pair": "Associa un agente",
     "title": "Agenti associati",
@@ -842,6 +844,14 @@
       "coding_sessions_execute": {
         "label": "Controllare i lavori di programmazione",
         "detail": "Creare conversazioni di programmazione, inviare istruzioni e controllare i lavori per cui hai l’autorizzazione. Questo può modificare file o eseguire comandi. La lettura della cronologia richiede un’autorizzazione separata."
+      },
+      "agents_read": {
+        "label": "Leggere gli agenti",
+        "detail": "Visualizzare gli agenti che puoi vedere, come è configurato ciascuno e a quali sottoagenti affida del lavoro."
+      },
+      "agents_write": {
+        "label": "Creare e modificare agenti",
+        "detail": "Creare agenti di tua proprietà, modificare le istruzioni e il livello del modello degli agenti che puoi modificare e assegnare loro sottoagenti. Disattivato finché non lo attivi."
       }
     },
     "revokedAt": "revocato il {{date}}",
@@ -863,7 +873,8 @@
     "openingTeam": "Apertura di {{team}}…",
     "teamBlocked": "Non è stato possibile aprire {{team}} senza accedervi di nuovo.",
     "continueWithout": "Continua senza {{team}}",
-    "cancelConnecting": "Annulla"
+    "cancelConnecting": "Annulla",
+    "superUserTemplates": "Come superutente della piattaforma, gli permetti anche di salvare le copie di lavoro dei modelli di agente di Nessie. La pubblicazione resta a te, nell’admin."
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",

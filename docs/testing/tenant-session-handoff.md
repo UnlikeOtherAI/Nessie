@@ -58,10 +58,27 @@ sign-in may ask for and a code may be exchanged with) and
 `api/test/auth-login-team-arrival.test.ts` (the exchange route answers the team
 and no handoff) on the server, and `admin/test/team-sign-in-arrival.test.ts`
 with the `sign-in` cases of `incoming-session-restoration.test.ts` in the
-admin. The browser journey's `team-arrival`, `team-arrival-return` and
-`team-arrival-fallback` scenarios drive it through the real login screen: one
-document from the provider to the team, the exchange sent from the team's
-address with that address, and no handoff, team or address request.
+admin. The browser journey's `team-arrival`, `team-arrival-return`,
+`team-arrival-another` and `team-arrival-fallback` scenarios drive it through
+the real login screen: one document from the provider to the team, the
+exchange sent from the team's address with that address, and no handoff, team
+or address request.
+
+`team-arrival-return` is also the journey for
+[a sign-in that starts on the address a person opened](../standards/team-hosts.md#sign-in-starts-on-the-address-a-person-opened):
+signed out on a team screen, Sign in opens the provider with nothing between,
+the authorize request is sent from the team's address naming its organisation
+and its team, and the code comes back to the screen that was asked for.
+`team-arrival-held` is the same screen in a browser already signed in to that
+organisation: the door lists the sign-in, Continue carries it to the address
+with one slot refresh, and the screen opens in the same document with no
+authorize request, exchange, handoff or other document. `team-arrival-another`
+presses Add another account beside it: the authorize request carries
+`prompt=select_account`, and the completed sign-in ends no other
+(`DELETE /api/auth/session` is never sent). The unit cases are the two "a
+tenant address …" tests in `admin/test/team-sign-in-arrival.test.ts`, the
+account lists in `admin/test/signed-in-teams.test.ts`, and signing out of every
+sign-in a person holds in `admin/test/account-slots.test.ts`.
 
 The local headless browser journey is:
 

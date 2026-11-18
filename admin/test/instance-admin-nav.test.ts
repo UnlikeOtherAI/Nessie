@@ -87,6 +87,7 @@ test('organisation controls stay owner-scoped while private metering is instance
   // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
   for (const path of [
     '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
+    '/admin/advanced/agent-templates',
     '/admin/advanced/tool-feedback', '/admin/advanced/skills', '/admin/advanced/access-rules',
   ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
@@ -109,6 +110,7 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
       ['/admin/advanced/tool-feedback', 'System tool feedback'],
+      ['/admin/advanced/agent-templates', 'Agent templates'],
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],

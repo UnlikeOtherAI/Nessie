@@ -426,7 +426,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
   working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
   that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
-  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first. Adding sub-agents on that tab, in conversation and over MCP follows [sub-agent checks](focused-gates/sub-agents.md).
 - A conversation with one agent has no Agent section: its header's **Open agent page** action is
   pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
   `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the

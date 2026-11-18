@@ -343,6 +343,7 @@
     "shots:restore": "node e2e/marketing-shots/snapshot.mjs restore",
     "test:e2e:designer-capabilities": "node --import tsx e2e/designer-capabilities/run.mjs",
     "test:e2e:specialist-teams": "node e2e/specialist-teams/run.mjs",
+    "test:e2e:agent-templates": "node e2e/agent-templates/run.mjs",
     "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
     "test:e2e:todo-doorway": "node --import tsx e2e/todo-progress/doorway.mjs",
     "test:e2e:todo-private-visibility": "node --import tsx e2e/todo-progress/private-visibility.mjs",

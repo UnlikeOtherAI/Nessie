@@ -36,7 +36,7 @@
     "heading": "Hva du bestemmer når du kobler til",
     "intro": "Appen jobber i Nessie som deg, og når bare det du kan nå. På godkjenningsskjermen velger du:",
     "items": [
-      "<strong>Hva den får lov til.</strong> Lese og endre tavler, lese dokumenter og skrive dem som utkast, lese Clients, jobbe i Clients, sende meldinger til kunder, og drive teamets nettside. Å sende meldinger til kunder og drive nettsiden er av med mindre du slår det på. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
+      "<strong>Hva den får lov til.</strong> Lese og endre tavler, lese dokumenter og skrive dem som utkast, lese Clients, jobbe i Clients, sende meldinger til kunder, drive teamets nettside, lese agentene dine, og opprette og endre agenter. Å sende meldinger til kunder, drive nettsiden og opprette og endre agenter er av med mindre du slår det på. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
       "<strong>Hvilke team.</strong> Teamet du er i, og eventuelle andre team i organisasjonen din som du huker av. Appen jobber i ett team om gangen og flytter aldri noe mellom dem."
     ],
     "lifetime": "En kobling varer i 90 dager. Etter det må du koble appen til på nytt."

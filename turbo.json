@@ -10,6 +10,8 @@
   "tasks": {
     "test:model-ladder": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:agent-portraits": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:sub-agent-templates": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:agent-templates": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     // Drawer checks import source modules and React only; no workspace build outputs.
     "@nessie/admin#test:help-persistence": { "dependsOn": [], "cache": false },
     "@nessie/admin#test:ui:help-persistence": { "dependsOn": [], "cache": false },

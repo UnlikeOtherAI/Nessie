@@ -751,7 +751,9 @@
       "separator": ", ",
       "websiteTools": "website tools",
       "codingSessionsRead": "Read coding conversations",
-      "codingSessionsExecute": "Control coding work"
+      "codingSessionsExecute": "Control coding work",
+      "agentsRead": "Read agents",
+      "agentsWrite": "Create and change agents"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -842,6 +844,14 @@
       "coding_sessions_execute": {
         "label": "Control coding work",
         "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+      },
+      "agents_read": {
+        "label": "Read agents",
+        "detail": "See the agents you can see, how each is set up, and which sub-agents it hands work to."
+      },
+      "agents_write": {
+        "label": "Create and change agents",
+        "detail": "Create agents that you own, change the instructions and model level of agents you can edit, and give them sub-agents. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -863,7 +873,8 @@
     "openingTeam": "Opening {{team}}…",
     "teamBlocked": "{{team}} could not be opened without signing in to it again.",
     "continueWithout": "Continue without {{team}}",
-    "cancelConnecting": "Cancel"
+    "cancelConnecting": "Cancel",
+    "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin."
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

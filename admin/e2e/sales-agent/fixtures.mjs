@@ -93,8 +93,8 @@ export const ALERTS = [
 ]
 
 export const recruits = (mood = 'hire') => ({ recruits: [{
-  available: true, canHire: true, hiredAgentId: mood === 'hired' ? salesIds.salesDirector : null,
-  key: 'sales-director', skillReview: null,
+  agentCount: 1, available: true, canHire: true, hiredAgentId: mood === 'hired' ? salesIds.salesDirector : null,
+  key: 'sales-director', listing: null, skillReview: null,
 }] })
 
 export const json = (route, data, status = 200) => route.fulfill({

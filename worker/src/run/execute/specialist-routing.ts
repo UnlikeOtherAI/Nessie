@@ -3,6 +3,8 @@ export type SpecialistRoutingFacts = {
   hasHistoryLookup: boolean
   hasSpawnSubtask: boolean
   hasSpecialistDelegate: boolean
+  /** Resolved only on a live person's turn, for an agent that may add to its own roster. */
+  hasSpecialistHire?: boolean
   hasSpecialistStatus: boolean
 }
 
@@ -22,6 +24,10 @@ export const buildSpecialistRoutingBlock = (facts: SpecialistRoutingFacts): stri
         + 'ask a specialist to manually delegate back. Resolve failures or ask the person only when '
         + 'their input is needed. Delegation preserves permissions and shares the task budget.',
     )
+    if (facts.hasSpecialistHire) {
+      lines.push('When the person asks you to use a sub-agent or a cheaper helper and your roster has none '
+        + 'that fits, agent_specialist_hire adds a ready-made one that stays on your roster.')
+    }
   }
   if (facts.hasDelegate) {
     lines.push('Temporary workers: delegate starts a disposable discovery branch. Use it for focused '
