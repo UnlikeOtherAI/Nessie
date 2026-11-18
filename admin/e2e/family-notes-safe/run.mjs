@@ -97,10 +97,17 @@ try {
     })
     await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
     await context.route('**/api/auth/me', async (route) => {
-      const response = await route.fetch()
-      const json = await response.json()
-      if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
-      await route.fulfill({ json, response })
+      // The page polls /me in the background; a poll still in flight when the
+      // context closes must not fail the journey.
+      try {
+        const response = await route.fetch()
+        const json = await response.json()
+        if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
+        await route.fulfill({ json, response })
+      } catch (error) {
+        if (!context.pages().length || /disposed|closed/i.test(String(error))) return
+        throw error
+      }
     })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
@@ -268,11 +275,12 @@ try {
     await page.getByRole('heading', { level: 1, name: 'Safe' }).waitFor()
     assert.ok((await navLabels(page)).includes('family-safe'), 'the Safe is in Gran\'s menu')
     assert.equal(await page.getByRole('tab', { name: 'Who can open it' }).count(), 0, 'only a parent decides who')
-    assert.equal(await page.getByRole('button', { name: 'Add a login' }).count(), 0, 'only a parent writes logins')
+    // A protected project's members keep its logins too.
+    await page.getByRole('button', { name: 'Add a login' }).waitFor()
     await page.getByRole('tab', { name: 'Documents' }).click()
     await page.locator('.fsafe-row', { hasText: `Passport ${run}` }).waitFor()
     await shot(page, '1280-en-gran-safe')
-    check('Gran, let in, opens the Safe and reads its documents')
+    check('Gran, let in, opens the Safe, may add a login, and reads its documents')
     assert.deepEqual(errors, [])
     await context.close()
   }

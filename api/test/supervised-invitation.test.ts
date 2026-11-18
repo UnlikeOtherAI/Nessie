@@ -196,11 +196,19 @@ databaseTest('a supervised invitation marks its person when they join, once', as
   await t.test('the acceptance route\'s own application is idempotent with the entry check', async () => {
     await prisma.$transaction((tx) => recordSupervisedInvitation(tx, {
       ...scope, inviteId: 'inv_again', ageBand: '6-7', invitedByUserId: parent }))
+    // A mark that arrives by invitation takes its person out of the team's protected projects too.
+    const parents = await prisma.project.create({ data: { name: `si-parents-${suffix}`, organizationId: organization.id,
+      teamId: team.id, visibility: 'protected' } })
+    await prisma.projectMember.create({ data: { projectId: parents.id, role: 'member', userId: grownUp } })
     const once = await prisma.$transaction((tx) => applySupervisedInvitationInTransaction(tx, {
       ...scope, userId: grownUp, inviteId: 'inv_again', requestId: `si-${suffix}` }))
     const twice = await prisma.$transaction((tx) => applySupervisedInvitationInTransaction(tx, {
       ...scope, userId: grownUp, inviteId: 'inv_again', requestId: `si-${suffix}` }))
     assert.deepEqual([once, twice], [true, false])
-    assert.equal((await marks()).filter((row) => row.resourceId === grownUp).length, 1)
+    const grownUpMarks = (await marks()).filter((row) => row.resourceId === grownUp)
+    assert.equal(grownUpMarks.length, 1)
+    assert.equal(await prisma.projectMember.count({ where: { projectId: parents.id, userId: grownUp } }), 0)
+    assert.deepEqual((grownUpMarks[0]?.metadata as { removedFromProtectedProjectIds?: string[] })
+      .removedFromProtectedProjectIds, [parents.id])
   })
 })

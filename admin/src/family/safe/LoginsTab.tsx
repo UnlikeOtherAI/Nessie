@@ -1,26 +1,48 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faKey } from '@fortawesome/free-solid-svg-icons'
+import { SECRET_REVEAL_HIDE_AFTER_SECONDS } from '@nessie/schemas'
 
+import { SecretValueReveal } from '../../components/features/secrets/SecretValueReveal'
+import type { SecretRevealCopy } from '../../components/features/secrets/secret-reveal-copy'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { useRevokeSecret } from '../../facades/secrets/hooks'
 import { claimError } from '../../lib/claimed-errors'
 import { FamilyButton, FamilyEmptyState } from '../shell'
 import { LoginDialog } from './LoginDialog'
-import { loginHref } from './login-record'
-import { useSafeLogins, type SafeLogin } from './useFamilySafe'
+import { loginHref, type SafeLogin } from './safe-model'
+import { useSafeLogins } from './useFamilySafe'
+
+/** The shared Show and Copy, in the Safe's words. */
+const revealCopy = (t: TFunction, login: string): SecretRevealCopy => ({
+  copied: t('reveal.copied'), copy: t('reveal.copy'), copyFailed: t('reveal.copyFailed'),
+  copyLabel: t('reveal.copyLabel', { login }), denied: t('reveal.denied'), failed: t('reveal.failed'),
+  hiddenValue: t('logins.hidden'), hide: t('reveal.hide'), hideLabel: t('reveal.hideLabel', { login }),
+  hidesItself: t('reveal.hidesItself', { seconds: SECRET_REVEAL_HIDE_AFTER_SECONDS }),
+  rateLimited: t('reveal.rateLimited'), show: t('reveal.show'), showLabel: t('reveal.showLabel', { login }),
+  verify: {
+    cancel: t('reveal.verify.cancel'), confirm: t('reveal.verify.confirm'), failed: t('reveal.verify.failed'),
+    intro: t('reveal.verify.intro'), password: t('reveal.verify.password'), title: t('reveal.verify.title'),
+    unavailable: t('reveal.verify.unavailable'), wrongCode: t('reveal.verify.wrongCode'),
+    wrongPassword: t('reveal.verify.wrongPassword'),
+    code: {
+      authenticator: t('reveal.verify.authenticator'), code: t('reveal.verify.code'),
+      describe: t('reveal.verify.codeDescribe'), resend: t('reveal.verify.resend'), sent: t('reveal.verify.codeSent'),
+    },
+  },
+})
 
 /**
  * Logins: one row per secret of the parents' project. A row shows what the
- * login is for, the user name, the web address and the note; the password is
- * always hidden. Nessie has no route that returns a secret's value to a person
- * (docs/secret-management-spec.md → "reveal … not implemented"), so there is
- * no Show or Copy here until one exists. A parent adds, changes the password
- * of and removes a login; anyone else who opens the Safe reads the rows,
- * because only an owner or admin may write a project's secrets.
+ * login is for, the user name, the web address and the note; the password
+ * stays hidden until the person presses Show (or Copy) and signs in again, and
+ * hides itself again. Whoever can open the Safe may add, edit and remove its
+ * logins: the parents, and every grown-up a parent let in, since the members
+ * of a protected project manage its secrets.
  */
-export const LoginsTab = ({ canManage, projectId }: { canManage: boolean; projectId: string }) => {
+export const LoginsTab = ({ projectId }: { projectId: string }) => {
   const { t } = useTranslation('family-safe')
   const { isError, isPending, logins, refetch } = useSafeLogins(projectId)
   const revoke = useRevokeSecret()
@@ -40,20 +62,18 @@ export const LoginsTab = ({ canManage, projectId }: { canManage: boolean; projec
 
   return (
     <div className="fsafe-tab">
-      {canManage ? (
-        <div className="fsafe-tab-actions">
-          <FamilyButton onClick={() => setEditing('new')}>{t('logins.add')}</FamilyButton>
-        </div>
-      ) : null}
+      <div className="fsafe-tab-actions">
+        <FamilyButton onClick={() => setEditing('new')}>{t('logins.add')}</FamilyButton>
+      </div>
       {error ? <p className="fsafe-error" role="alert">{error}</p> : null}
       {logins.length === 0 ? (
-        <FamilyEmptyState body={t(canManage ? 'logins.emptyParent' : 'logins.empty')} helper="clip" />
+        <FamilyEmptyState body={t('logins.emptyParent')} helper="clip" />
       ) : (
         <ul aria-label={t('logins.label')} className="fsafe-rows">
           {logins.map((login) => {
-            const href = login.url ? loginHref(login.url) : null
+            const href = login.webAddress ? loginHref(login.webAddress) : null
             return (
-              <li className="fsafe-row" key={login.reference}>
+              <li className="fsafe-row" data-login-reference={login.reference} key={login.reference}>
                 <span aria-hidden="true" className="fsafe-row-icon"><FontAwesomeIcon icon={faKey} /></span>
                 <div className="fsafe-row-main">
                   <span className="fsafe-row-title">{login.for}</span>
@@ -61,22 +81,29 @@ export const LoginsTab = ({ canManage, projectId }: { canManage: boolean; projec
                     {login.userName ? (
                       <div><dt>{t('login.userName')}</dt><dd>{login.userName}</dd></div>
                     ) : null}
-                    <div>
-                      <dt>{t('login.password')}</dt>
-                      <dd><span aria-label={t('logins.hidden')} className="fsafe-hidden" role="img">••••••••</span></dd>
-                    </div>
-                    {login.url ? (
+                    {login.webAddress ? (
                       <div>
                         <dt>{t('login.url')}</dt>
-                        <dd>{href ? <a href={href} rel="noopener noreferrer" target="_blank">{login.url}</a> : login.url}</dd>
+                        <dd>{href ? <a href={href} rel="noopener noreferrer" target="_blank">{login.webAddress}</a> : login.webAddress}</dd>
                       </div>
                     ) : null}
+                    <div className="fsafe-login-password">
+                      <dt>{t('login.password')}</dt>
+                      <dd>
+                        {login.viewerMayManage ? (
+                          <SecretValueReveal button={FamilyButton} className="fsafe-reveal"
+                            copy={revealCopy(t, login.for)} reference={login.reference} />
+                        ) : <span aria-label={t('logins.hidden')} className="fsafe-hidden" role="img">••••••••</span>}
+                      </dd>
+                    </div>
                   </dl>
                   {login.note ? <p className="fsafe-row-note">{login.note}</p> : null}
                 </div>
-                {canManage ? (
+                {login.viewerMayManage ? (
                   <div className="fsafe-row-actions">
-                    <FamilyButton onClick={() => setEditing(login)} tone="quiet">{t('logins.change')}</FamilyButton>
+                    <FamilyButton aria-label={t('logins.editOne', { login: login.for })} onClick={() => setEditing(login)} tone="quiet">
+                      {t('logins.edit')}
+                    </FamilyButton>
                     <FamilyButton aria-label={t('logins.removeOne', { login: login.for })} onClick={() => setRemoving(login)} tone="quiet">
                       {t('logins.remove')}
                     </FamilyButton>

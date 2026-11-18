@@ -756,7 +756,8 @@ protected project (`403 SUPERVISED_MEMBER_PROTECTED_PROJECT`).
 **Missing routes, not added.** No route returns a secret's value to a person
 (the spec's step-up `reveal`), so there is no Show or Copy; no route rewrites a
 secret's description, so only the password changes after a login is saved.
-Locally there is no vault: Save login answers `503 SECRETS_NOT_CONFIGURED`.
+Locally there is no vault: Save login answers `503 SECRETS_NOT_CONFIGURED`. All three are closed by
+[Wave 3: Safe secrets](#wave-3-safe-secrets).
 
 ## Wave 3: Parents
 
@@ -839,3 +840,44 @@ with the Helpers section's `HelperCard` and `HelperAccess`; Add hires with
 `recordCommsConnectionHealth`, `markMailboxNeedsReauthorizationWithHealth`,
 `noteCalendarFailure`; `healthReason` on the connection list; words `inbox` →
 `alertRow.connectionHealth.*`, opening `/settings/accounts?tab=mail`.
+
+## Wave 3: Safe secrets
+
+Branch `family/w3-safe-secrets`, built on Maxis. Rules in
+[the secret spec](../../secret-management-spec.md#showing-a-secret) (showing,
+login details, editing) and [member supervision](../../standards/member-supervision.md#the-mark);
+gates in [family Safe secrets](../../testing/focused-gates/family-safe-secrets.md).
+
+**Showing a value**, for every team: `POST /api/secrets/:reference/reveal` →
+`{ value, hideAfterSeconds: 30 }`, `no-store`, audited `secret.revealed` first.
+Proof of presence: `GET|POST /api/secrets/reveal-verification` and
+`POST …/reveal-verification/challenge`; password on an unbound install, the
+sign-in service's code (`verifyUoaHumanAction`) on a bound one; five minutes per
+session (`SECRET_REVEAL_FRESHNESS_SECONDS`), table `secret_reveal_verifications`.
+Codes: `SECRET_REVEAL_PERSON_ONLY`, `SUPERVISED_MEMBER`, `SECRET_REVEAL_DENIED`,
+`SECRET_REVEAL_VERIFICATION_REQUIRED` (`details.method`),
+`…_VERIFICATION_FAILED` (403), `…_VERIFICATION_UNAVAILABLE`,
+`SECRET_REVEAL_RATE_LIMITED` (bucket `secretRevealAccount`). Server code in
+`api/src/routes/secret-reveal.ts` and `services/secret-reveal-verification.ts`.
+
+**Login details**: `userName`, `webAddress`, `note` on `secrets` and
+`SecretRecord` (with `viewerMayManage`); `SecretLoginFieldsInputSchema`,
+`normalizeWebAddress`. `PATCH /api/secrets/:reference` (`secret-update.ts`)
+edits name, description and details, audited `secret.updated`. Migration
+`20261118120000_secret_login_fields_and_reveal` moved the Safe's labelled
+lines; `login-record.ts` is gone (`loginSecretName`, `loginHref` are in
+`safe-model.ts`).
+
+**A protected project's members manage its secrets** (`projectSecretManagerWhere`,
+visibility read at each request; a public project's members do not), so a grown-up
+let in keeps the Safe's logins and can let others in (`POST …/members`, equal
+rights). **Supervision**: the mark removes the member from the team's protected
+projects (`removeFromProtectedProjectsInTransaction`). **Admin**: one control, `SecretValueReveal` + `SecretRevealVerificationDialog`
+(`components/features/secrets/`), facade `facades/secrets/reveal.ts`,
+`useUpdateSecret`; `SignInCodeFields` (shared, the executor's fields wrap it).
+Work: Access keys (`EditSecretDialog`, details and fields in the create form).
+Family: Logins' Show, Copy and Edit, `LoginDialog` for every field.
+
+**Local vault**: `NESSIE_MODE=local` + `NESSIE_LOCAL_SECRETS_MEMORY=1` keeps
+values in the API's memory (`selectSecretVault`); the journey switches it on.
+Error reports no longer attach request bodies (`api/src/lib/sentry-options.ts`).

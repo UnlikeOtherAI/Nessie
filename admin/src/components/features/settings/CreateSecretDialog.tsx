@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SecretScopeType } from '@nessie/schemas'
+import { SECRET_FIELD_LIMITS, isHttpUrl, normalizeWebAddress, type SecretScopeType } from '@nessie/schemas'
 
 import type { ProjectRecord } from '../../../lib/api-client'
 import { secretScopeWritable } from '../../../lib/secret-scopes'
@@ -10,7 +10,7 @@ import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
-import { Input, Select } from '../../shared/FormControls'
+import { Input, Select, Textarea } from '../../shared/FormControls'
 import { Switch } from '../../primitives/Switch'
 
 type CreateSecretDialogProps = {
@@ -45,8 +45,12 @@ type SecretFormValues = {
   scopeId: string
   scopeType: SecretScopeType
   value: string
+  /** Optional login details (docs/secret-management-spec.md → "Login details"). */
+  note?: string
+  userName?: string
+  webAddress?: string
 }
-type SecretFieldErrors = Partial<Record<'name' | 'project' | 'value', string>>
+type SecretFieldErrors = Partial<Record<'name' | 'project' | 'value' | 'webAddress', string>>
 
 const secretNameIsValid = (name: string): boolean => /^[A-Z][A-Z0-9_]*$/.test(name)
 
@@ -60,13 +64,18 @@ export const scopeCanLock = (scopeType: SecretScopeType): boolean => scopeType !
 export const buildSecretCreateInput = ({
   locked,
   name,
+  note = '',
   scopeId,
   scopeType,
+  userName = '',
   value,
+  webAddress = '',
 }: SecretFormValues): CreateSecretInput | null => {
   const normalizedName = name.trim().toUpperCase()
   const scopeIdRequired = scopeType !== 'personal'
-  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId)) {
+  const address = normalizeWebAddress(webAddress)
+  if (!secretNameIsValid(normalizedName) || !value || (scopeIdRequired && !scopeId)
+    || (address && !isHttpUrl(address))) {
     return null
   }
   return {
@@ -75,6 +84,9 @@ export const buildSecretCreateInput = ({
     scopeType,
     ...(scopeIdRequired ? { scopeId } : {}),
     ...(locked && scopeCanLock(scopeType) ? { locked: true } : {}),
+    ...(userName.trim() ? { userName: userName.trim() } : {}),
+    ...(address ? { webAddress: address } : {}),
+    ...(note.trim() ? { note: note.trim() } : {}),
   }
 }
 
@@ -112,6 +124,9 @@ export const CreateSecretDialog = ({
   const [scopeType, setScopeType] = useState<SecretScopeType>(defaultScope)
   const [projectId, setProjectId] = useState('')
   const [locked, setLocked] = useState(false)
+  const [userName, setUserName] = useState('')
+  const [webAddress, setWebAddress] = useState('')
+  const [note, setNote] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<SecretFieldErrors>({})
 
@@ -127,6 +142,9 @@ export const CreateSecretDialog = ({
     setScopeType(defaultScope)
     setProjectId('')
     setLocked(false)
+    setUserName('')
+    setWebAddress('')
+    setNote('')
     setFormError(null)
     setFieldErrors({})
   }
@@ -144,9 +162,11 @@ export const CreateSecretDialog = ({
     else if (!secretNameIsValid(normalizedName)) errors.name = t('secrets.keyInvalid')
     if (!value) errors.value = t('secrets.valueRequired')
     if (scopeType === 'project' && !projectId) errors.project = t('secrets.projectRequired')
+    const address = normalizeWebAddress(webAddress)
+    if (address && !isHttpUrl(address)) errors.webAddress = t('secrets.webAddressInvalid')
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
-    const input = buildSecretCreateInput({ locked, name, scopeId, scopeType, value })
+    const input = buildSecretCreateInput({ locked, name, note, scopeId, scopeType, userName, value, webAddress })
     if (!input) return
 
     setFormError(null)
@@ -202,6 +222,23 @@ export const CreateSecretDialog = ({
             type="password"
             value={value}
           />
+        </FormField>
+
+        <FormField label={t('secrets.userName')}>
+          <Input autoComplete="off" maxLength={SECRET_FIELD_LIMITS.userName}
+            onChange={(event) => setUserName(event.target.value)} value={userName} />
+        </FormField>
+        <FormField error={fieldErrors.webAddress} label={t('secrets.webAddress')}>
+          <Input inputMode="url" maxLength={SECRET_FIELD_LIMITS.webAddress}
+            onChange={(event) => {
+              setWebAddress(event.target.value)
+              setFieldErrors((current) => ({ ...current, webAddress: undefined }))
+            }}
+            placeholder="example.com" value={webAddress} />
+        </FormField>
+        <FormField label={t('secrets.note')}>
+          <Textarea maxLength={SECRET_FIELD_LIMITS.note} onChange={(event) => setNote(event.target.value)} rows={2}
+            value={note} />
         </FormField>
 
         {scopes.length > 1 ? (

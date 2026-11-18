@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 import {
   MEMBER_SUPERVISION_SETTING_KEY,
   MemberSupervisionEntrySchema,
@@ -120,4 +121,29 @@ export const writeMemberSupervision = async (
       "updated_at" = NOW()
   `
   return entry
+}
+
+/**
+ * Takes a member just marked supervised out of every protected (admin-only)
+ * project of that team — the parents' project behind a family's Safe is one —
+ * in the transaction that writes the mark, and answers which projects they
+ * left so the mark's audit row can name them. Adding them back is refused
+ * (`POST /api/projects/:projectId/members`), so the two together keep a
+ * supervised member out of every protected project, whichever came first.
+ */
+export const removeFromProtectedProjectsInTransaction = async (
+  tx: Prisma.TransactionClient,
+  target: MemberSupervisionTarget,
+): Promise<string[]> => {
+  const memberships = await tx.projectMember.findMany({
+    where: { userId: target.userId, project: { organizationId: target.organizationId, visibility: 'protected',
+      AND: [projectInTeamWhere(target.teamId)] } },
+    select: { projectId: true },
+    orderBy: { projectId: 'asc' },
+  })
+  const projectIds = memberships.map((membership) => membership.projectId)
+  if (projectIds.length > 0) {
+    await tx.projectMember.deleteMany({ where: { userId: target.userId, projectId: { in: projectIds } } })
+  }
+  return projectIds
 }

@@ -45,10 +45,23 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   16–17) is optional and is what the supervision layer for agents
   ([helper instructions](../plans/2026-11-17-family-teams/helper-instructions.md#the-supervision-layer))
   reads as the person's age. No birth date is stored.
+- **Out of the admin-only projects.** Marking a member supervised takes them
+  out of every protected project of that team they belong to — the parents'
+  project behind a family's Safe is one — in the same transaction as the mark
+  (`removeFromProtectedProjectsInTransaction`, called by
+  `changeMemberSupervisionInTransaction`, `@nessie/team-admin`, so a mark made
+  by hand and one that arrives by a supervised invitation both do it), and ends
+  any machine access they gave those projects' triggers, as a removal does.
+  Adding them back is refused (`POST /api/projects/:projectId/members`,
+  `403 SUPERVISED_MEMBER_PROTECTED_PROJECT`), so a supervised member is in no
+  protected project whichever came first. Another team's projects are that
+  team's business, and unmarking adds nobody back.
 - **Audit.** `member.supervision.marked` and `member.supervision.unmarked`,
   resource `member_supervision`, the member's id, written by
   `writeAuditEntryInTransaction` in the same transaction as the change, with
-  the age band and what it replaced. A failed audit rolls the change back.
+  the age band and what it replaced; a mark also names the protected projects
+  it took them out of (`removedFromProtectedProjectIds`). A failed audit rolls
+  the change back.
 - **The one read.** `readMemberSupervision(db, { organizationId, teamId,
   userId })` answers "is this person supervised in this team" for every
   server path; `readSupervisedMemberIds` asks it of several people at once.
@@ -216,8 +229,10 @@ team — by `registerSupervisedMemberHook` (`api/src/lib/supervised-member-hook.
 from one registry of route templates grouped by capability:
 `SUPERVISED_MEMBER_REFUSED_ROUTES` — hire, remove or edit agents (`agents`),
 connect an app (`apps`) or an account (`accounts`), invite or remove people
-(`people`), answer an approval (`approvals`), change supervision
-(`supervision`). An agent card is answered by pressing it, and most presses
+(`people`), answer an approval (`approvals`), see a saved secret's value or
+prove presence to see one (`secrets`,
+[showing a secret](../secret-management-spec.md#showing-a-secret)), change
+supervision (`supervision`). An agent card is answered by pressing it, and most presses
 are a choice; a press that runs a prepared tool call, and Send on a mail
 draft, are approvals in all but name and are refused too. Every other member
 setting is an admin's already. The answer is `403 SUPERVISED_MEMBER`.
