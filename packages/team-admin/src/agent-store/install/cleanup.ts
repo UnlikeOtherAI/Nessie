@@ -15,7 +15,8 @@ export const removeUnfinishedAgentInstall = async (
     attribution: LedgerAttribution
     homeChannelId: string | null
     organizationId: string
-    teamId: string
+    /** Null only for an agent made in an installation with no team. */
+    teamId: string | null
   },
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
