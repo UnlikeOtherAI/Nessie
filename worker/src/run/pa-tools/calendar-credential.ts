@@ -1,4 +1,4 @@
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError,
   loadUserCalendarCredential,

@@ -1,4 +1,5 @@
-import { getGoogleCapability, type GoogleCapabilityId, type GoogleScopeRequestRemedy } from '@nessie/schemas'
+import { type GoogleCapabilityId, type GoogleScopeRequestRemedy } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { CommsCredentialCoordinatorError, GmailDraftError, loadUserGoogleCommsCredential } from '@nessie/team-admin'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'

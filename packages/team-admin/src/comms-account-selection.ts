@@ -1,10 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  GoogleCapabilityIdSchema,
-  microsoftCapabilityIsGranted,
-  type GoogleCapabilityId,
-  type MicrosoftCapabilityId,
-} from '@nessie/schemas'
+import { GoogleCapabilityIdSchema, type GoogleCapabilityId, type MicrosoftCapabilityId } from '@nessie/schemas'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import type { CommunicationsConnector, ConnectorConnectionContext } from '@nessie/comms-connect'
 
 import { CommsCredentialCoordinatorError, loadSelectedCommsCredential } from './comms-credential-coordinator.js'

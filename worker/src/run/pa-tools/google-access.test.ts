@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { GOOGLE_CAPABILITIES, getGoogleCapability, parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { GmailDraftError } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'

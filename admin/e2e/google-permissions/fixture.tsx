@@ -1,4 +1,5 @@
-import { GOOGLE_CAPABILITIES, GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES, type AccountRecord } from '@nessie/schemas'
+import { GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES, type AccountRecord } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'

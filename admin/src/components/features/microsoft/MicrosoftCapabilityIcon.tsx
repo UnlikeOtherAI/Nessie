@@ -8,7 +8,8 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { getMicrosoftCapability, type MicrosoftCapabilityId, type MicrosoftProduct } from '@nessie/schemas'
+import { type MicrosoftCapabilityId, type MicrosoftProduct } from '@nessie/schemas'
+import { getMicrosoftCapability } from '@nessie/schemas/microsoft-capabilities'
 
 /**
  * Which Microsoft 365 product a permission opens, as a plain product glyph

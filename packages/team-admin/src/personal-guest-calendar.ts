@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { queryFreeBusy } from '@nessie/comms-google'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'

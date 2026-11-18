@@ -13,16 +13,15 @@ import {
 import type { sendFromMailbox } from '@nessie/agent-mail'
 import { safeFetch } from '@nessie/runtime'
 import {
-  capabilityIsGranted,
   ConnectedMailConversationSchema,
   ConnectedMailPageSchema,
   ConnectedMailThreadSummarySchema,
-  getGoogleCapability,
   type ConnectedMailAccountRecord,
   type ConnectedMailConversation,
   type ConnectedMailSource,
   type ConnectedMailThreadSummary,
 } from '@nessie/schemas'
+import { capabilityIsGranted, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import {
   CommsCredentialCoordinatorError,

@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import type { GoogleCapability, GoogleCapabilityId } from './google-capability-ids.js'
 
 /**
  * The Google capability catalog — the single source of truth for which OAuth
@@ -14,44 +14,7 @@ import { z } from 'zod'
  * See docs/plans/2026-08-31-google-workspace-email-calendar.md §3.
  */
 
-export const GoogleCapabilityIdSchema = z.enum([
-  'gmail.read',
-  'gmail.compose',
-  'gmail.send',
-  'gmail.modify',
-  'calendar.read',
-  'calendar.freebusy',
-  'calendar.write',
-  'meet.create',
-  'contacts.read',
-  'drive.read',
-  'docs.read',
-  'docs.write',
-  'sheets.read',
-  'sheets.write',
-  'slides.read',
-])
-export type GoogleCapabilityId = z.infer<typeof GoogleCapabilityIdSchema>
-
-/**
- * Google's own verification tiers. `restricted` scopes require a CASA security
- * assessment for a public OAuth client; the internal-use exception applies only
- * when every user belongs to the same Team/Cloud Identity organization,
- * the Cloud project is owned by that organization, AND the consent screen is
- * Internal — not merely because the deployment is self-hosted.
- */
-export type GoogleScopeTier = 'basic' | 'sensitive' | 'restricted'
-
-export type GoogleCapability = {
-  id: GoogleCapabilityId
-  /** Every scope that must be granted for the capability to be usable. */
-  scopes: readonly string[]
-  label: string
-  /** One plain sentence, shown verbatim on the consent and scope-request cards. */
-  explains: string
-  risk: 'read' | 'write' | 'send'
-  tier: GoogleScopeTier
-}
+export * from './google-capability-ids.js'
 
 /**
  * Identity scopes are requested on every connect so the account can be
@@ -221,8 +184,6 @@ export const GOOGLE_CAPABILITIES: readonly GoogleCapability[] = [
   },
 ]
 
-// Looked up when asked, never at module load: the admin entry loads this module
-// through the schemas index, and a table built at load keeps the whole catalog there.
 export const getGoogleCapability = (
   id: GoogleCapabilityId,
 ): GoogleCapability => {
@@ -233,53 +194,6 @@ export const getGoogleCapability = (
     throw new Error(`[google-capabilities] unknown capability ${id}`)
   }
   return capability
-}
-
-/**
- * The default set when a caller names none — today's behaviour before the
- * catalog existed, so an unchanged client connects byte-identically.
- */
-export const DEFAULT_GOOGLE_CAPABILITIES: readonly GoogleCapabilityId[] = [
-  'gmail.read',
-  'meet.create',
-]
-
-/**
- * The capabilities a Google sign-in client was verified for before Drive,
- * Docs, Sheets and Slides existed: what an installation offers when its
- * operator has not said otherwise (`NESSIE_GOOGLE_APPROVED_CAPABILITIES`).
- * Requesting a scope the client's consent screen does not list shows every
- * person Google's unverified-app warning, Gmail-only people included, so a new
- * capability stays off until an operator lists it.
- */
-export const GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES: readonly GoogleCapabilityId[] = [
-  'gmail.read',
-  'gmail.compose',
-  'gmail.send',
-  'gmail.modify',
-  'calendar.read',
-  'calendar.freebusy',
-  'calendar.write',
-  'meet.create',
-  'contacts.read',
-]
-
-/**
- * The approved set from the operator's list, or the registration default when
- * there is none. An id the catalog does not know is a misconfiguration and
- * stops the process rather than silently approving less (or more).
- */
-export const approvedGoogleCapabilitiesFrom = (
-  configured: readonly string[] | undefined,
-): ReadonlySet<GoogleCapabilityId> => {
-  if (!configured) return new Set(GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES)
-  return new Set(configured.map((id) => {
-    const parsed = GoogleCapabilityIdSchema.safeParse(id)
-    if (!parsed.success) {
-      throw new Error(`[google-capabilities] NESSIE_GOOGLE_APPROVED_CAPABILITIES names unknown capability "${id}"`)
-    }
-    return parsed.data
-  }))
 }
 
 /** Every scope for a capability set, de-duplicated, plus identity scopes. */
@@ -328,20 +242,3 @@ export const usableCapabilities = (input: {
       && capabilityIsGranted(capability.id, input.grantedScopes),
   ).map((capability) => capability.id)
 }
-
-/** Parse a caller-supplied capability list, rejecting anything unknown. */
-export const GoogleCapabilityListSchema = z
-  .array(GoogleCapabilityIdSchema)
-  .min(1)
-  // The enum names every catalog entry once; counting it keeps the catalog itself out of module load.
-  .max(GoogleCapabilityIdSchema.options.length)
-
-/**
- * What the in-chat `google_scope_request` card asks of the person: `connect`
- * when they have no usable Google connection yet, so there is no account to
- * grant a permission on, and `grant` when their account lacks the capability.
- * The worker writes it from the typed credential failure; a card written
- * before the field existed reads as `grant`.
- */
-export const GoogleScopeRequestRemedySchema = z.enum(['connect', 'grant'])
-export type GoogleScopeRequestRemedy = z.infer<typeof GoogleScopeRequestRemedySchema>

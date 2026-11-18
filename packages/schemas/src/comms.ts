@@ -3,11 +3,11 @@ import { z } from 'zod'
 import {
   GoogleCapabilityIdSchema,
   GoogleCapabilityListSchema,
-} from './google-capabilities.js'
+} from './google-capability-ids.js'
 import {
   MicrosoftCapabilityIdSchema,
   MicrosoftCapabilityListSchema,
-} from './microsoft-capabilities.js'
+} from './microsoft-capability-ids.js'
 
 /** A capability of either provider catalog; each route checks it against its provider's. */
 export const CommsCapabilityIdSchema = z.union([GoogleCapabilityIdSchema, MicrosoftCapabilityIdSchema])
