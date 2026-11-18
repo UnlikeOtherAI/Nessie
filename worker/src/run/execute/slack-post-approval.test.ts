@@ -27,7 +27,7 @@ for (const [label, rawPolicyDecision] of [
 ] as const) {
   test(`a Slack post asks the person ${label}`, async () => {
     const result = await applyToolStandingConsent({
-      prisma: {} as never, context: {} as never,
+      prisma: {} as never, context: { channel: { organizationId: 'org-1' }, agent: { id: 'agent-1' } } as never,
       toolActorContext: { actionContext: { effectiveUserId: 'jana' } } as never,
       auth: { resumeState: { interactive: true } } as never,
       toolName: 'slack_message_post', args: post, verifiedApprovalId: undefined,
