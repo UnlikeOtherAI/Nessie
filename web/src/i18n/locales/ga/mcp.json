@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Ceangail do chuntas Slack féin ionas gur féidir leis na gníomhairí a labhraíonn tú leo cuardach a dhéanamh sna teachtaireachtaí Slack a iompórtálann Nessie duit agus snáitheanna iomlána a léamh.",
+      "purpose": "Ceangail do chuntas Slack féin ionas gur féidir leis na gníomhairí a labhraíonn tú leo cuardach a dhéanamh sna teachtaireachtaí Slack a iompórtálann Nessie duit, snáitheanna iomlána a léamh, agus postáil ar do shon nuair a cheadaíonn tú é.",
       "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Slack. Osclaíonn a Connect leathanach Slack, áit a sínítear isteach thú.",
       "before": "Ceanglaíonn gach duine a chuntas Slack féin. B'fhéidir go gcaithfidh riarthóir an spáis oibre Slack cead a thabhairt ar dtús d'aip Slack Nessie.",
       "steps": [
         "Roghnaigh <strong>Connect Slack</strong>, sínigh isteach i Slack san fhuinneog a osclaíonn agus tabhair rochtain.",
         "In <strong>Accounts</strong>, oscail an cuntas Slack agus cas air gach cainéal nó teachtaireacht dhíreach ar cheart do Nessie a iompórtáil. Bíonn cainéil ar siúl ar dtús agus teachtaireachtaí díreacha múchta."
       ],
-      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Ní féidir le gníomhairí aon rud a phostáil, freagairt ná athrú in Slack."
+      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Sula bpostálann gníomhaire ar do shon, taispeánann sé an téacs cruinn duit, agus ní phostáiltear aon rud go dtí go gceadaíonn tú é. Ní mór cuntas a ceanglaíodh sular cuireadh postáil leis a cheangal arís ar dtús. Ní féidir le gníomhairí freagairt, eagarthóireacht ná scriosadh a dhéanamh ar aon rud in Slack."
     },
     "twilio": {
       "heading": "Twilio",

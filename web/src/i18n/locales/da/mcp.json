@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Forbind din egen Slack-konto, så de agenter, du taler med, kan søge i de Slack-beskeder, Nessie importerer for dig, og læse hele tråde.",
+      "purpose": "Forbind din egen Slack-konto, så de agenter, du taler med, kan søge i de Slack-beskeder, Nessie importerer for dig, læse hele tråde og poste som dig, når du har godkendt det.",
       "where": "Åbn <strong>Apps</strong>, vælg <strong>Public store</strong>, og søg efter Slack. Dens Connect åbner Slack-siden, hvor du logger ind.",
       "before": "Hver person forbinder sin egen Slack-konto. En administrator af Slack-arbejdsområdet skal måske først tillade Nessies Slack-app.",
       "steps": [
         "Vælg <strong>Connect Slack</strong>, log ind på Slack i det vindue, der åbner, og giv adgang.",
         "Åbn Slack-kontoen under <strong>Accounts</strong>, og slå hver kanal eller direkte besked til, som Nessie skal importere. Kanaler er slået til fra start, direkte beskeder fra."
       ],
-      "goodToKnow": "Agenter læser kun det, Nessie har importeret, og kun når du spørger eller efter en tidsplan, du har sat op. Din personlige assistent kan bruge det med det samme; en anden agent skal have sine Slack-værktøjer slået til. Agenter kan ikke poste, reagere eller ændre noget i Slack."
+      "goodToKnow": "Agenter læser kun det, Nessie har importeret, og kun når du spørger eller efter en tidsplan, du har sat op. Din personlige assistent kan bruge det med det samme; en anden agent skal have sine Slack-værktøjer slået til. Før en agent poster som dig, viser den dig den præcise tekst, og intet postes, før du godkender. En konto, der blev forbundet, før det blev muligt at poste, skal først forbindes igen. Agenter kan ikke reagere på, redigere eller slette noget i Slack."
     },
     "twilio": {
       "heading": "Twilio",

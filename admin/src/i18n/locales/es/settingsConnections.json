@@ -770,7 +770,7 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Nessie importa tus mensajes de Slack para que los agentes con los que hablas puedan buscarlos y leerlos. No publica nada en Slack.",
+        "about": "Nessie importa tus mensajes de Slack para que los agentes con los que hablas puedan buscarlos y leerlos. Solo publican en tu nombre después de que apruebes cada mensaje.",
         "community": "La aplicación comunitaria de Slack también está en Todas las aplicaciones. No la necesitas para una cuenta conectada aquí.",
         "company": "Aún no está disponible: cada persona conecta su propia cuenta de Slack.",
         "project": "No disponible: una cuenta de Slack pertenece a una persona.",

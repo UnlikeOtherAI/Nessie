@@ -228,9 +228,9 @@ file is the rule**.
   Slack page, and the agents a person talks to search and read the messages
   their own Slack account imported (`slack_conversations_list`,
   `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
-  the Gmail tools, each read stamping the person's own scope). They cannot
-  post: the Slack app's user token is requested without `chat:write`
-  ([communications connector](comms-connector.md)). Not listed, and why:
+  the Gmail tools, each read stamping the person's own scope), and post as the
+  person with `slack_message_post`, each post after the person approves its
+  exact text ([communications connector](comms-connector.md)). Not listed, and why:
   Google Drive, Docs, Sheets and Slides (no Drive or document scope or tool);
   Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft
   is `Mail.Read` only, and a Teams meeting link reports not configured).

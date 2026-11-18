@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Povežite svoj Slack račun kako bi agenti s kojima razgovarate mogli pretraživati Slack poruke koje Nessie uvozi za vas i čitati cijele niti.",
+      "purpose": "Povežite svoj Slack račun kako bi agenti s kojima razgovarate mogli pretraživati Slack poruke koje Nessie uvozi za vas, čitati cijele niti i objavljivati u vaše ime nakon vašeg odobrenja.",
       "where": "Otvorite <strong>Apps</strong>, izaberite <strong>Public store</strong> i potražite Slack. Njegovo dugme Connect otvara stranicu Slacka, gdje se prijavljujete.",
       "before": "Svako povezuje svoj Slack račun. Možda će administrator Slack radnog prostora prvo morati dozvoliti Nessiejevu Slack aplikaciju.",
       "steps": [
         "Izaberite <strong>Connect Slack</strong>, prijavite se u Slack u prozoru koji se otvori i dozvolite pristup.",
         "U <strong>Accounts</strong> otvorite Slack račun i uključite svaki kanal ili direktnu poruku koju Nessie treba uvoziti. Kanali su na početku uključeni, direktne poruke isključene."
       ],
-      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i to samo kad pitate ili po rasporedu koji ste postavili. Vaš lični asistent to može odmah koristiti; drugi agent mora imati uključene Slack alate. Agenti u Slacku ne mogu ništa objaviti, reagovati niti promijeniti."
+      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i to samo kad pitate ili po rasporedu koji ste postavili. Vaš lični asistent to može odmah koristiti; drugi agent mora imati uključene Slack alate. Prije nego što objavi u vaše ime, agent vam pokaže tačan tekst i ništa se ne objavljuje dok ne odobrite. Račun povezan prije nego što je dodano objavljivanje mora se prvo ponovo povezati. Agenti u Slacku ne mogu reagovati, uređivati ni brisati ništa."
     },
     "twilio": {
       "heading": "Twilio",
