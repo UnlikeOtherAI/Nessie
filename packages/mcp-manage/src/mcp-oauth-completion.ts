@@ -383,6 +383,7 @@ export const completeOAuth = async (
     clientId: exchangeParams.clientId,
     clientSecret: exchangeParams.clientSecret,
     resource: record.resource,
+    ...(record.connectionFields ? { connectionFields: record.connectionFields } : {}),
   })
 
   const catalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)

@@ -116,8 +116,8 @@ file is the rule**.
   `requiresLiveRequester`: adding a board reshapes nothing somebody else set
   up, which is what the live-turn rule on the column verbs protects. A PA
   schedule holds the explicit-grant builtins too (it runs as the person who set
-  it up, on their own instruction): `send_message` posts as them, Gmail and
-  Calendar act on their account, and the sends each tool declares
+  it up, on their own instruction): `send_message` posts as them, Gmail,
+  Calendar and Microsoft 365 act on their account, and the sends each tool declares
   `requiresApproval` still wait for their approval.
   Pinned by `packages/runtime/test/personal-assistant-toolset.test.ts`,
   `worker/test/tool-policy.test.ts`, `worker/test/db/personal-assistant-board-create.test.ts`

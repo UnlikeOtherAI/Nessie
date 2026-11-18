@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": [
+      "Connect your Microsoft 365 account, and the agents you talk to can work with Outlook, Teams, OneDrive, SharePoint and Excel as you: read your calendar and find free time, read your chats and channels, find and read files, and read workbooks. When an agent wants to create an event, send a message or change a workbook, Nessie asks you first."
+    ]
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: sign in and choose what agents may do. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Microsoft Excel on <strong>Apps</strong> open the same page.",
+      "Your account’s own page, from the list on that page or from <strong>Your settings</strong> → <strong>Connected accounts</strong>: its <strong>Permissions</strong>.",
+      "In a conversation: when an agent needs a permission you have not granted, it posts a card with a button to the Microsoft 365 page."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "Microsoft sign-in has to be set up on your Nessie. If the page says Microsoft is not set up, ask an administrator.",
+      "Teams, SharePoint and Excel need a work or school account. A personal Microsoft account can use Outlook and OneDrive.",
+      "Reading Teams channel messages needs your Microsoft 365 administrator to approve Nessie for your organisation. Some organisations require that approval for every permission."
+    ]
+  },
+  "connect": {
+    "title": "Connect your account",
+    "steps": [
+      "Open <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Switch on the permissions you want. Those marked <strong>Needs administrator approval</strong> start switched off.",
+      "Choose <strong>Grant selected permissions</strong>, or <strong>Grant all you can grant yourself</strong>.",
+      "Sign in at Microsoft and accept. You come back to Nessie, and your account is listed under <strong>Accounts</strong>."
+    ],
+    "after": [
+      "To add a permission later, open the account and choose <strong>Grant</strong> beside it. <strong>Block</strong> switches one off in Nessie."
+    ]
+  },
+  "products": {
+    "title": "What agents can do in each app",
+    "items": [
+      "<strong>Outlook Calendar</strong>: list and read your events, see when you are busy, create, change and cancel events, and answer invitations.",
+      "<strong>Microsoft Teams</strong>: list your chats, teams and channels, read their recent messages, and send a message in a chat or a channel. Your Personal Assistant can also make a Teams meeting link or start a call with one.",
+      "<strong>OneDrive</strong>: search your OneDrive, list its folders and read a document, PDF, spreadsheet or text file.",
+      "<strong>SharePoint</strong>: find the sites you can open, list their document libraries and read their files.",
+      "<strong>Microsoft Excel</strong>: read cells in a workbook, add rows and change cells."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie asks before anything changes",
+    "text": [
+      "Creating an Outlook event, sending a Teams message, posting in a channel, adding rows and changing cells each wait for your approval. The card shows what will be sent or written, and approving runs exactly that. If you decline, or the request expires, nothing is sent or changed."
+    ]
+  },
+  "words": {
+    "title": "What the words mean",
+    "terms": [
+      {
+        "term": "Granted",
+        "meaning": "Microsoft allows it, and agents can use it."
+      },
+      {
+        "term": "Blocked here",
+        "meaning": "Microsoft allows it, but you switched it off in Nessie. To remove it at Microsoft too, disconnect the account and remove Nessie from your Microsoft account."
+      },
+      {
+        "term": "Needs administrator approval",
+        "meaning": "Your Microsoft 365 administrator has to approve Nessie before you can grant it."
+      },
+      {
+        "term": "Not granted by Microsoft",
+        "meaning": "Nessie asked for it and Microsoft did not grant it. Choose Ask again, or ask your administrator."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "Your account is used only in your own conversations, when you ask, or on a schedule you set up yourself. What an agent reads from it is shown only to you.",
+      "Files are read, not copied into Nessie, and a file over 20 MB is not read.",
+      "Agents change workbooks in your OneDrive only. Workbooks in SharePoint can be read but not changed.",
+      "Nessie reads your Outlook mail but never sends, moves or deletes it."
+    ]
+  }
+}

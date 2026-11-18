@@ -157,7 +157,9 @@
     "grant": "Concedi",
     "requestError": "Impossibile avviare la richiesta di autorizzazione. Per favore riprova.",
     "blockedDescription": "Bloccato in Nessie. Google non consente di revocare una singola autorizzazione. Disconnetti questo account per revocare l’accesso anche da Google.",
-    "rowLabel": "Autorizzazioni"
+    "rowLabel": "Autorizzazioni",
+    "notAvailable": "Non ancora disponibile",
+    "notEnabled": "L’operatore di questa installazione di Nessie deve abilitare questa autorizzazione prima che possa essere concessa."
   },
   "google": {
     "dialogDescription": "Scegli solo ciò che desideri che i tuoi agenti utilizzino. Ciò non garantisce l'accesso a Gmail.",
@@ -336,6 +338,80 @@
     "contacts.read": {
       "label": "Cercare i contatti",
       "description": "Associare un nome menzionato a un indirizzo email usando i tuoi contatti e la directory dell’organizzazione."
+    },
+    "drive.read": {
+      "label": "Trovare e leggere i tuoi file di Google Drive",
+      "description": "Cercare nel tuo Drive, vedere i dettagli dei file e leggerne il testo. In Drive non viene modificato nulla."
+    },
+    "docs.read": {
+      "label": "Leggere i tuoi Documenti Google",
+      "description": "Leggere il testo di un documento che nomini o di cui dai il link."
+    },
+    "docs.write": {
+      "label": "Creare Documenti Google e aggiungervi testo",
+      "description": "Creare documenti e aggiungervi testo. Questo permesso include anche la lettura dei tuoi documenti; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "sheets.read": {
+      "label": "Leggere i tuoi Fogli Google",
+      "description": "Leggere celle e schede di un foglio di calcolo che nomini o di cui dai il link."
+    },
+    "sheets.write": {
+      "label": "Aggiungere e modificare righe nei tuoi Fogli Google",
+      "description": "Aggiungere righe a un foglio di calcolo e sostituire i valori di un intervallo. Questo permesso include anche la lettura dei tuoi fogli; Nessie ti chiede conferma prima di ogni modifica."
+    },
+    "slides.read": {
+      "label": "Leggere le tue Presentazioni Google",
+      "description": "Leggere il testo e le note del relatore di una presentazione che nomini o di cui dai il link."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Leggere la posta di Outlook",
+      "description": "Importare la nuova posta così che il tuo assistente la esamini all’arrivo. Niente viene inviato, spostato o eliminato."
+    },
+    "calendar.read": {
+      "label": "Leggere il calendario di Outlook",
+      "description": "Elencare i calendari e leggere i dettagli degli eventi."
+    },
+    "calendar.write": {
+      "label": "Gestire gli eventi del calendario",
+      "description": "Creare, aggiornare e annullare eventi e invitare ospiti. Questo permesso include anche la lettura dei dettagli degli eventi."
+    },
+    "teams.teams.read": {
+      "label": "Vedere i tuoi team e canali",
+      "description": "Elencare i team di Teams di cui fai parte e i loro canali. Non i loro messaggi."
+    },
+    "teams.channels.read": {
+      "label": "Leggere i messaggi dei canali",
+      "description": "Leggere i messaggi recenti dei canali di Teams di cui fai parte."
+    },
+    "teams.channels.send": {
+      "label": "Pubblicare nei canali",
+      "description": "Pubblicare un messaggio a tuo nome in un canale di Teams. Nessie ti chiede conferma prima di ciascuno."
+    },
+    "teams.chats.read": {
+      "label": "Leggere le tue chat",
+      "description": "Elencare le tue chat di Teams e leggerne i messaggi recenti."
+    },
+    "teams.chats.send": {
+      "label": "Inviare messaggi in chat",
+      "description": "Inviare un messaggio a tuo nome in una chat di Teams. Nessie ti chiede conferma prima di ciascuno."
+    },
+    "teams.meetings.create": {
+      "label": "Creare link di riunioni Teams",
+      "description": "Creare una riunione Teams così che si possa avviare una chiamata per te."
+    },
+    "onedrive.read": {
+      "label": "Leggere i file di OneDrive",
+      "description": "Cercare, elencare e leggere i file del tuo OneDrive, cartelle di lavoro Excel comprese."
+    },
+    "sharepoint.read": {
+      "label": "Leggere i siti SharePoint",
+      "description": "Trovare i siti SharePoint che puoi aprire, elencarne le raccolte documenti e leggerne i file."
+    },
+    "excel.write": {
+      "label": "Modificare le cartelle di lavoro Excel",
+      "description": "Aggiungere righe e modificare celle nelle cartelle di lavoro del tuo OneDrive. Microsoft consente così di modificare qualsiasi file del tuo OneDrive; Nessie scrive solo celle e ti chiede conferma prima di ogni modifica."
     }
   },
   "userTabs": {
@@ -747,7 +823,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "La tua posta, il calendario e Meet di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
+        "about": "La tua posta, il calendario, Meet, Drive, Documenti, Fogli e Presentazioni di Google per i tuoi agenti, con autorizzazioni concesse separatamente.",
         "community": "L’app Gmail della community è anche in Tutte le app. Non serve per un account Google collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Google appartiene a una persona e si usa solo su sua richiesta.",
@@ -762,7 +838,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "La posta Microsoft viene importata per permettere alle automazioni e al tuo Chief of Staff di usarla.",
+        "about": "Il tuo account Microsoft 365 per i tuoi agenti: posta e calendario di Outlook, Teams, OneDrive, SharePoint ed Excel.",
         "community": "L’app Outlook della community potrebbe essere in Tutte le app. Non serve per un account collegato qui.",
         "company": "Una casella condivisa si collega come casella condivisa in Connessioni aziendali.",
         "project": "Non disponibile: un account Microsoft appartiene a una persona.",
@@ -770,7 +846,8 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "I messaggi Slack vengono importati per le automazioni e il tuo Chief of Staff.",
+        "about": "Nessie importa i tuoi messaggi Slack perché gli agenti con cui parli possano cercarli e leggerli. Pubblicano a tuo nome solo dopo che hai approvato ogni messaggio.",
+        "aboutPostingOff": "Nessie importa i tuoi messaggi Slack perché gli agenti con cui parli possano cercarli e leggerli. La pubblicazione a tuo nome non è ancora disponibile: prima deve attivarla l’operatore di Nessie.",
         "community": "L’app Slack della community è anche in Tutte le app. Non serve per un account collegato qui.",
         "company": "Non ancora disponibile: ogni persona collega il proprio account Slack.",
         "project": "Non disponibile: un account Slack appartiene a una persona.",
@@ -813,9 +890,22 @@
     "back": "Torna a Google",
     "grantAll": "Concedi tutte le autorizzazioni",
     "grantSelected": "Concedi le autorizzazioni selezionate",
-    "description": "Collega Gmail, Calendar, Meet e Contatti e scegli a cosa può accedere Nessie.",
+    "description": "Collega Gmail, Calendar, Meet, Contatti, Drive, Documenti, Fogli e Presentazioni e scegli a cosa può accedere Nessie.",
     "localBlocks": "Le autorizzazioni bloccate in Nessie restano bloccate dopo il consenso Google. Sbloccale singolarmente qui sotto.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Collega Microsoft",
+    "manage": "Gestisci Microsoft 365",
+    "grantAll": "Concedi tutto ciò che puoi concedere tu",
+    "adminApproval": "Serve l’approvazione dell’amministratore",
+    "adminApprovalNote": "Un’autorizzazione segnata con Serve l’approvazione dell’amministratore funziona solo dopo che l’amministratore di Microsoft 365 ha approvato Nessie per la tua organizzazione; fino ad allora Microsoft blocca l’accesso che la richiede. La tua organizzazione può richiedere l’approvazione anche per altre.",
+    "description": "Scegli cosa possono usare i tuoi agenti in Outlook, Teams, OneDrive, SharePoint ed Excel. Puoi cambiarlo in seguito nella pagina dell’account.",
+    "manageBelow": "Apri il tuo account qui sotto per concedere o bloccare ogni autorizzazione.",
+    "connectAnother": "Accedi con un altro account Microsoft",
+    "declined": "Non concesso da Microsoft",
+    "blockedDescription": "Bloccato in Nessie. Microsoft non può revocare una singola autorizzazione: scollega questo account e rimuovi Nessie dal tuo account Microsoft per revocarla lì.",
+    "localBlocks": "Le autorizzazioni bloccate in Nessie restano bloccate anche dopo un nuovo accesso a Microsoft. Sbloccale una per una qui sotto."
   },
   "funding": {
     "failed": "Impossibile caricare o salvare l’assegnazione del modello."

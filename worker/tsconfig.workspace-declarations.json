@@ -67,6 +67,9 @@
       "@nessie/schemas/*": [
         "../packages/schemas/dist/*.d.ts"
       ],
+      "@nessie/nessie-apps/load": [
+        "../packages/nessie-apps/dist/load.d.ts"
+      ],
       "@nessie/spreadsheet/*": [
         "../packages/spreadsheet/dist/*.d.ts"
       ],

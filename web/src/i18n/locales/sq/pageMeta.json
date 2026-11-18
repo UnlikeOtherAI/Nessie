@@ -82,6 +82,11 @@
       "title": "MCP dhe mjetet e lidhura",
       "summary": "Lidheni Nessie me serverë MCP dhe çiftoni një agjent të jashtëm që të punojë në Nessie në emrin tuaj."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Lidh Microsoft 365",
+      "summary": "Lëri agjentët e tu të punojnë në emrin tënd me Outlook, Teams, OneDrive, SharePoint dhe Excel, dhe zgjidh çfarë mund të bëjnë."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

@@ -6,11 +6,13 @@ import {
   DEFAULT_MICROSOFT_CAPABILITIES,
   GoogleCapabilityListSchema,
   MicrosoftCapabilityListSchema,
-  microsoftScopesForCapabilities,
-  scopesForCapabilities,
   type CommsProvider,
+  type GoogleCapabilityId,
 } from '@nessie/schemas'
+import { scopesForCapabilities } from '@nessie/schemas/google-capabilities'
+import { microsoftScopesForCapabilities } from '@nessie/schemas/microsoft-capabilities'
 import { hasConnector } from '@nessie/comms-connect'
+import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { localAdminOrigin } from '../../lib/local-admin.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
@@ -98,9 +100,26 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
   },
 }
 
+/** The Slack user scope that lets agents post as the person (`slack_message_post`). */
+export const SLACK_POSTING_SCOPE = 'chat:write'
+
+/**
+ * Operator settings that change what a sign-in asks for. Required, so no start
+ * can forget one: Slack refuses a sign-in that asks for a scope its app
+ * registration does not list, so `chat:write` is asked for only once the
+ * operator has said the registration lists it
+ * (docs/standards/comms-connector.md → "Posting to Slack").
+ */
+export type CommsOAuthGates = { slackPostingEnabled: boolean }
+
 export const getCommsOAuthConfig = (
   provider: CommsProvider,
-): CommsOAuthProviderConfig | undefined => COMMS_OAUTH_CONFIG[provider]
+  gates: CommsOAuthGates,
+): CommsOAuthProviderConfig | undefined => {
+  const config = COMMS_OAUTH_CONFIG[provider]
+  if (!config || provider !== 'slack' || !gates.slackPostingEnabled) return config
+  return { ...config, scopes: [...config.scopes, SLACK_POSTING_SCOPE] }
+}
 
 /**
  * Whether this deployment can carry a connect for `provider` all the way
@@ -114,7 +133,7 @@ export const getCommsOAuthConfig = (
  * refuses on deployment config, and the refusal reads as a fault.
  */
 export const isCommsProviderConnectable = (provider: CommsProvider): boolean => {
-  const config = getCommsOAuthConfig(provider)
+  const config = COMMS_OAUTH_CONFIG[provider]
   if (!config) return false
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
 }
@@ -126,16 +145,21 @@ export const isCommsProviderConnectable = (provider: CommsProvider): boolean => 
  * unchanged client keeps the config's default mail scopes. A provider naming
  * another's capabilities, or any for a provider without a catalog, is refused.
  * `scopes` is what the named capabilities need, before the union with what an
- * existing connection already holds.
+ * existing connection already holds. A Google capability the installation's
+ * Google sign-in is not approved for is refused too (`notApproved`): asking
+ * Google for a scope its consent screen does not list shows the person the
+ * unverified-app warning.
  */
 export const resolveStartCapabilities = (
   provider: CommsProvider,
   named: readonly string[] | undefined,
-): { ok: false } | { ok: true; capabilities?: string[]; scopes?: string[] } => {
+  approvedGoogle: ReadonlySet<GoogleCapabilityId> = approvedGoogleCapabilities(),
+): { ok: false; notApproved?: true } | { ok: true; capabilities?: string[]; scopes?: string[] } => {
   if (provider === 'google') {
     const parsed = named ? GoogleCapabilityListSchema.safeParse(named) : null
     if (parsed && !parsed.success) return { ok: false }
     const capabilities = parsed?.success ? parsed.data : [...DEFAULT_GOOGLE_CAPABILITIES]
+    if (!capabilities.every((id) => approvedGoogle.has(id))) return { ok: false, notApproved: true }
     return { ok: true, capabilities, scopes: scopesForCapabilities(capabilities) }
   }
   if (!named) return { ok: true }
@@ -199,8 +223,8 @@ export type BuildAuthorizeUrlInput = {
   nonce?: string
   /**
    * The exact scopes to request. Overrides the provider's static list, which
-   * remains the default for providers with no capability catalog. Google is
-   * driven from `@nessie/schemas` `scopesForCapabilities`.
+   * remains the default when a request names no capabilities. Google and
+   * Microsoft are driven from their `@nessie/schemas` capability catalogs.
    */
   scopes?: readonly string[]
   /**

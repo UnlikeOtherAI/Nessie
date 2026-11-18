@@ -7,6 +7,7 @@ import { Section } from '../../../components/shared/PageBody'
 import { SettingsPanel } from '../../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
 import { useAccounts } from '../../../facades/accounts/hooks'
+import { useSlackPostingEnabled } from '../../../facades/connections/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useTranslation } from 'react-i18next'
 import { IntegrationConnect } from './IntegrationConnect'
@@ -74,6 +75,7 @@ export const IntegrationPage = () => {
   const mine = useAccounts('me', integration !== null && HAS_ACCOUNTS(integration))
   // The company's own cloud browser account is an owner's or admin's to see.
   const company = useAccounts('organisation', isManager && integration?.slug === 'cloud-browser')
+  const enabled = { slackPosting: useSlackPostingEnabled() }
   const back = () => void navigate('/admin/apps')
 
   if (!integration) {
@@ -90,6 +92,8 @@ export const IntegrationPage = () => {
     .filter((account) => account.integration === integration.slug)
   const isTicketProvider = ['jira', 'linear', 'github', 'trello'].includes(integration.slug)
   const integrationName = isTicketProvider ? integration.name : t(`integrations.services.${integration.slug}.name`)
+  const gated = integration.aboutUntilEnabled
+  const about = gated && !enabled[gated.setting] ? gated.about : integration.about
   const communityNote = integration.communityNote
     ? t(`integrations.${integration.communityNote}`, { service: integrationName })
     : null
@@ -99,7 +103,7 @@ export const IntegrationPage = () => {
       backLabel={t('integrations.back')}
       eyebrow={`${t('integrations.eyebrow')} · ${t(`integrations.purpose.${integration.purpose}`)}`}
       onBack={back}
-      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`integrations.${integration.about}`, { service: integrationName })}</p>}
+      subtitle={<p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t(`integrations.${about}`, { service: integrationName })}</p>}
       title={integrationName}
     >
       <div className="grid gap-8" data-testid={`integration-${integration.slug}`}>

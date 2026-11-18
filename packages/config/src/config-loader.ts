@@ -22,6 +22,8 @@ export const ConfigEnvMap = {
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
   NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
   NESSIE_GLAMA_CLAIM: 'integrations.glamaClaim',
+  NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'integrations.googleApprovedCapabilities',
+  NESSIE_SLACK_POSTING_ENABLED: 'integrations.slackPostingEnabled',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -235,7 +237,7 @@ const DEFAULT_LOCAL_DATABASE_URL =
 
 const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
-  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
+  integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL, slackPostingEnabled: false },
   shutdownTimeoutMs: 25_000,
   slowRequestMs: 500,
   auth: {

@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Til hvers þetta er",
+    "text": [
+      "Tengdu Microsoft 365-reikninginn þinn og þá geta umboðsmennirnir sem þú talar við unnið með Outlook, Teams, OneDrive, SharePoint og Excel fyrir þína hönd: lesið dagatalið þitt og fundið lausan tíma, lesið spjöll og rásir, fundið og lesið skrár og lesið vinnubækur. Þegar umboðsmaður vill búa til viðburð, senda skilaboð eða breyta vinnubók spyr Nessie þig fyrst."
+    ]
+  },
+  "where": {
+    "title": "Hvar þú finnur þetta",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: skráðu þig inn og veldu hvað umboðsmenn mega gera. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint og Microsoft Excel undir <strong>Apps</strong> opna sömu síðu.",
+      "Síða reikningsins þíns, af listanum á þeirri síðu eða úr <strong>Þínar stillingar</strong> → <strong>Tengdir reikningar</strong>: <strong>Heimildir</strong> hans.",
+      "Í samtali: þegar umboðsmaður þarf heimild sem þú hefur ekki veitt birtir hann spjald með hnappi á Microsoft 365-síðuna."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Innskráning með Microsoft þarf að vera uppsett í Nessie hjá ykkur. Ef síðan segir að Microsoft sé ekki uppsett skaltu spyrja kerfisstjóra.",
+      "Teams, SharePoint og Excel krefjast vinnu- eða skólareiknings. Persónulegur Microsoft-reikningur getur notað Outlook og OneDrive.",
+      "Til að lesa skilaboð á Teams-rásum þarf Microsoft 365-kerfisstjórinn þinn að samþykkja Nessie fyrir fyrirtækið þitt. Sum fyrirtæki krefjast þess samþykkis fyrir hverja heimild."
+    ]
+  },
+  "connect": {
+    "title": "Tengdu reikninginn þinn",
+    "steps": [
+      "Opnaðu <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Kveiktu á heimildunum sem þú vilt. Þær sem merktar eru <strong>Þarf samþykki kerfisstjóra</strong> eru slökktar í byrjun.",
+      "Veldu <strong>Veita valdar heimildir</strong> eða <strong>Veita allt sem þú getur veitt sjálf(ur)</strong>.",
+      "Skráðu þig inn hjá Microsoft og samþykktu. Þú kemur aftur í Nessie og reikningurinn þinn birtist undir <strong>Reikningar</strong>."
+    ],
+    "after": [
+      "Til að bæta við heimild síðar opnarðu reikninginn og velur <strong>Veita</strong> við hana. <strong>Loka</strong> slekkur á henni í Nessie."
+    ]
+  },
+  "products": {
+    "title": "Hvað umboðsmenn geta gert í hverju forriti",
+    "items": [
+      "<strong>Outlook Calendar</strong>: sýna og lesa viðburðina þína, sjá hvenær þú ert ekki laus, búa til, breyta og aflýsa viðburðum og svara boðum.",
+      "<strong>Microsoft Teams</strong>: sýna spjöll, teymi og rásir, lesa nýleg skilaboð þeirra og senda skilaboð í spjall eða rás. Persónulegi aðstoðarmaðurinn þinn getur líka búið til Teams-fundartengil eða hafið símtal með honum.",
+      "<strong>OneDrive</strong>: leita í OneDrive, sýna möppur og lesa skjal, PDF, töflureikni eða textaskrá.",
+      "<strong>SharePoint</strong>: finna vefsvæðin sem þú getur opnað, sýna skjalasöfn þeirra og lesa skrár þeirra.",
+      "<strong>Microsoft Excel</strong>: lesa reiti í vinnubók, bæta við línum og breyta reitum."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie spyr áður en nokkru er breytt",
+    "text": [
+      "Að búa til Outlook-viðburð, senda Teams-skilaboð, skrifa á rás, bæta við línum og breyta reitum bíður hvert um sig samþykkis þíns. Spjaldið sýnir hvað verður sent eða skrifað og samþykkið framkvæmir nákvæmlega það. Ef þú hafnar, eða beiðnin rennur út, er ekkert sent eða breytt."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "Veitt",
+        "meaning": "Microsoft leyfir þetta og umboðsmenn geta notað það."
+      },
+      {
+        "term": "Lokað hér",
+        "meaning": "Microsoft leyfir þetta en þú slökktir á því í Nessie. Til að fjarlægja það líka hjá Microsoft aftengirðu reikninginn og fjarlægir Nessie úr Microsoft-reikningnum þínum."
+      },
+      {
+        "term": "Þarf samþykki kerfisstjóra",
+        "meaning": "Microsoft 365-kerfisstjórinn þinn þarf að samþykkja Nessie áður en þú getur veitt þetta."
+      },
+      {
+        "term": "Ekki veitt af Microsoft",
+        "meaning": "Nessie bað um þetta og Microsoft veitti það ekki. Veldu Biðja aftur eða spurðu kerfisstjórann."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Reikningurinn þinn er aðeins notaður í þínum eigin samtölum, þegar þú biður um það, eða samkvæmt áætlun sem þú settir sjálf(ur) upp. Það sem umboðsmaður les úr honum sérð aðeins þú.",
+      "Skrár eru lesnar, ekki afritaðar í Nessie, og skrá sem er stærri en 20 MB er ekki lesin.",
+      "Umboðsmenn breyta aðeins vinnubókum í OneDrive. Vinnubækur í SharePoint má lesa en ekki breyta.",
+      "Nessie les Outlook-póstinn þinn en sendir hann aldrei, færir eða eyðir."
+    ]
+  }
+}

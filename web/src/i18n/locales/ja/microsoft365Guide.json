@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "何のためのものか",
+    "text": [
+      "Microsoft 365 アカウントを接続すると、あなたが話しているエージェントが、あなたとして Outlook、Teams、OneDrive、SharePoint、Excel を扱えるようになります。予定表を読んで空き時間を探す、チャットやチャネルを読む、ファイルを探して読む、ブックを読む、といったことです。エージェントが予定を作成する、メッセージを送る、ブックを変更する前には、Nessie が必ずあなたに確認します。"
+    ]
+  },
+  "where": {
+    "title": "どこにあるか",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>：サインインして、エージェントに許可することを選びます。<strong>Apps</strong> の Outlook Calendar、Microsoft Teams、OneDrive、SharePoint、Microsoft Excel も同じページを開きます。",
+      "アカウント自体のページ（そのページの一覧、または <strong>あなたの設定</strong> → <strong>接続済みアカウント</strong> から）：その <strong>アクセス許可</strong>。",
+      "会話の中：あなたが付与していないアクセス許可が必要になると、エージェントは Microsoft 365 ページへのボタンが付いたカードを投稿します。"
+    ]
+  },
+  "before": {
+    "title": "始める前に",
+    "items": [
+      "あなたの Nessie で Microsoft のサインインが設定されている必要があります。ページに Microsoft が設定されていないと表示される場合は、管理者に問い合わせてください。",
+      "Teams、SharePoint、Excel には職場または学校のアカウントが必要です。個人用の Microsoft アカウントでは Outlook と OneDrive を使えます。",
+      "Teams のチャネルのメッセージを読むには、Microsoft 365 の管理者が組織として Nessie を承認する必要があります。組織によっては、すべてのアクセス許可にこの承認が必要です。"
+    ]
+  },
+  "connect": {
+    "title": "アカウントを接続する",
+    "steps": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong> を開きます。",
+      "必要なアクセス許可をオンにします。<strong>管理者の承認が必要</strong> と表示されたものは、最初はオフです。",
+      "<strong>選択したアクセス許可を付与</strong> または <strong>自分で付与できるものをすべて付与</strong> を選びます。",
+      "Microsoft でサインインして同意します。Nessie に戻ると、アカウントが <strong>アカウント</strong> に表示されます。"
+    ],
+    "after": [
+      "あとからアクセス許可を追加するには、アカウントを開いて横の <strong>付与</strong> を選びます。<strong>ブロック</strong> を選ぶと Nessie でオフになります。"
+    ]
+  },
+  "products": {
+    "title": "各アプリでエージェントができること",
+    "items": [
+      "<strong>Outlook Calendar</strong>：予定の一覧表示と閲覧、予定ありの時間の確認、予定の作成・変更・キャンセル、招待への返信。",
+      "<strong>Microsoft Teams</strong>：チャット、チーム、チャネルの一覧表示、最近のメッセージの閲覧、チャットやチャネルへのメッセージ送信。パーソナル アシスタントは Teams 会議のリンクを作成したり、それで通話を始めたりもできます。",
+      "<strong>OneDrive</strong>：OneDrive の検索、フォルダーの一覧表示、ドキュメント、PDF、スプレッドシート、テキスト ファイルの閲覧。",
+      "<strong>SharePoint</strong>：開けるサイトの検索、そのドキュメント ライブラリの一覧表示、ファイルの閲覧。",
+      "<strong>Microsoft Excel</strong>：ブックのセルの閲覧、行の追加、セルの変更。"
+    ]
+  },
+  "approvals": {
+    "title": "何かを変える前に Nessie が確認します",
+    "text": [
+      "Outlook の予定の作成、Teams メッセージの送信、チャネルへの投稿、行の追加、セルの変更は、どれもあなたの承認を待ちます。カードには送信または書き込まれる内容が表示され、承認するとそのとおりに実行されます。拒否した場合や依頼の期限が切れた場合は、何も送信も変更もされません。"
+    ]
+  },
+  "words": {
+    "title": "用語の意味",
+    "terms": [
+      {
+        "term": "付与済み",
+        "meaning": "Microsoft が許可しており、エージェントが使えます。"
+      },
+      {
+        "term": "ここでブロック",
+        "meaning": "Microsoft は許可していますが、あなたが Nessie でオフにしています。Microsoft 側でも取り消すには、アカウントの接続を解除し、Microsoft アカウントから Nessie を削除してください。"
+      },
+      {
+        "term": "管理者の承認が必要",
+        "meaning": "あなたが付与する前に、Microsoft 365 の管理者が Nessie を承認する必要があります。"
+      },
+      {
+        "term": "Microsoft が付与しませんでした",
+        "meaning": "Nessie が要求しましたが、Microsoft は付与しませんでした。「もう一度依頼」を選ぶか、管理者に問い合わせてください。"
+      }
+    ]
+  },
+  "good": {
+    "title": "知っておくと便利なこと",
+    "items": [
+      "アカウントが使われるのは、あなた自身の会話であなたが頼んだとき、またはあなた自身が設定したスケジュールのときだけです。エージェントがそこから読んだ内容は、あなたにだけ表示されます。",
+      "ファイルは読み取られるだけで Nessie にはコピーされず、20 MB を超えるファイルは読み取られません。",
+      "エージェントが変更するのは OneDrive のブックだけです。SharePoint のブックは読めますが、変更はできません。",
+      "Nessie は Outlook のメールを読みますが、送信、移動、削除は決してしません。"
+    ]
+  }
+}

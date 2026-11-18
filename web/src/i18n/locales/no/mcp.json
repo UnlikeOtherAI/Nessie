@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Offisielle koblinger",
-    "intro": "Nessie tilbyr offisielle koblinger til noen tjenester. Finn og administrer dem i <strong>Apps</strong>; disse trinnene gjelder Odoo og Google Analytics.",
+    "intro": "Nessie tilbyr offisielle koblinger for noen tjenester. Du finner og administrerer dem i <strong>Apps</strong>; disse trinnene dekker Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
+    "supported": {
+      "heading": "Alle apper Nessie støtter",
+      "body": "Åpne <strong>Apps</strong> og velg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søke i alle tjenester Nessie kobler til; <strong>Load more</strong> viser resten av listen. <strong>Made by Nessie</strong> markerer en app Nessie kjører selv, <strong>Built into Nessie</strong> en av Nessies egne koblinger, og <strong>Reviewed by Nessie</strong> en leverandørs egen kobling: Nessie har sjekket at leverandøren publiserer den og hvordan du logger inn, men har ikke prøvd den med en ekte konto."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koble til en Odoo-konto slik at en agent kan lese oppføringer som kontakter, produkter og salgsordrer. Tilkoblingen er skrivebeskyttet, og tilgangen følger tillatelsene til Odoo-kontoen.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "Skriv bare inn API-nøkkelen i det maskerte feltet, aldri i en samtale. Agenter kan lese oppføringer som kontakter, produkter og salgsordrer i henhold til tillatelsene til Odoo-kontoen, men kan ikke endre Odoo-oppføringer. Under <strong>Accounts</strong> kan du koble til kontoen på nytt, oppdatere eller koble den fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets og Slides",
+      "purpose": "Koble til Google-kontoen din, så agentene du snakker med kan jobbe med Gmail, Google Calendar, Meet, kontaktene, Drive, Docs, Sheets og Slides. Du velger hver tillatelse selv, og agenter bruker kontoen din bare i dine egne samtaler.",
+      "where": "Velg <strong>Google</strong> i innstillingene. I <strong>Apps</strong> fører Gmail, Google Drive, Google Docs, Google Sheets og Google Slides også dit: velg <strong>Connect</strong> og deretter <strong>Manage Google services</strong>.",
+      "before": "Bruk din egen Google-konto. I en Google Workspace-organisasjon bestemmer administratoren hvilke tillatelser folk kan gi.",
+      "steps": [
+        "Under <strong>Permissions</strong> slår du på det agenter kan gjøre, for eksempel <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> eller <strong>Add and change rows in your Google Sheets</strong>.",
+        "Velg <strong>Grant selected permissions</strong>, eller <strong>Grant all permissions</strong> for hele listen.",
+        "Godkjenn tillatelsene på Googles samtykkeskjerm. Du kommer tilbake til Nessie, der kontoen din står i listen.",
+        "For å legge til en tillatelse senere åpner du kontoen og velger <strong>Grant</strong> ved siden av den. For å stoppe én uten å koble fra velger du <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenter jobber som deg og ser bare det Google-kontoen din kan åpne. Før en agent oppretter et Google-dokument, legger til tekst i et eller endrer et Google-regneark, viser Nessie deg den nøyaktige teksten eller hver celle og venter på godkjenningen din. Agenter endrer, flytter, deler eller sletter ikke filer i Drive. Trenger en agent en tillatelse du ikke har gitt, legger den en knapp til Google-innstillingene dine i samtalen din med den personlige assistenten. En tillatelse merket <strong>Not available yet</strong> er ennå ikke slått på i Nessie-installasjonen din; den som driver den, kan slå den på."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Koble til Google Analytics 4 slik at en agent kan lese egenskapsdetaljer, rapporter og aktivitet i sanntid. Nessie ber bare om lesetilgang.",
@@ -161,6 +178,216 @@
         "Når Nessie har kontrollert tilkoblingen, er den klar for målgruppen du valgte."
       ],
       "goodToKnow": "Tilkoblingen kan ikke endre Analytics-innstillinger eller data. Under <strong>Accounts</strong> kan du oppdatere tilgangen eller koble fra. En personlig tilkobling er tilgjengelig for agenter i dine kjøringer med mindre tilgangen er avslått. For en prosjekt- eller kanalkobling gir du hver agent tilgang under <strong>Agents with access</strong>. En prosjekt- eller kanalkobling deler ikke Google-påloggingen din; hver person hvis kjøringer bruker den, må koble til sin egen Google-konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koble til en Brave Search API-nøkkel slik at en agent kan søke på nettet, i nyheter og i bilder. Tilkoblingen leser bare søkeresultater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Brave Search. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en API-nøkkel i Brave Search API-dashbordet. Hvert søk, også kontrollen av tilkoblingen, telles i Brave-abonnementet ditt.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Brave Search. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koble til en Discord-bot slik at en agent kan liste opp serverne og kanalene boten ser, lese nylige meldinger og publisere meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Discord. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en applikasjon med en bot i Discord Developer Portal, og kopier bot-tokenet. Inviter boten til serveren din med tillatelse til å se kanaler, lese meldingshistorikk og sende meldinger. Slå på botens Message Content intent for at den skal kunne lese meldingstekst.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. For en prosjekt- eller kanaltilkobling velger du <strong>Shared key</strong>, slik at agenter med tilgang kan bruke den. En <strong>Personal key</strong> fungerer bare i kjøringer som handler på dine vegne. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Discord. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent publiserer en melding, spør den deg i samtalen, og meldingen publiseres først etter at du har godkjent den. Dette gjelder uansett agentens egne godkjenningsinnstillinger. Skriv inn nøkkelen bare i det maskerte skjemaet, aldri i en samtale. En personlig tilkobling kan brukes i samtalene dine av agentene du snakker med, med mindre de er nektet tilgang. En prosjekt- eller kanaltilkobling kan bare brukes av agenter som jobber der, etter at de har fått tilgang i <strong>Agents with access</strong>. I <strong>Accounts</strong> kan du koble kontoen til på nytt, oppdatere den eller koble den fra."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Koble til en Freshdesk-konto slik at en agent kan lese saker, samtalene deres og kontakter, svare kunder og legge til private notater.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Freshdesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Freshdesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.freshdesk.com. Kopier API-nøkkelen fra profilinnstillingene dine i Freshdesk. Agenten jobber med tillatelsene til Freshdesk-brukeren som eier nøkkelen.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>Freshdesk subdomain</strong>. Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Freshdesk. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent svarer en kunde eller legger til et notat, spør den deg i samtalen, og ingenting sendes før du godkjenner det. En Freshdesk-nøkkel er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen. Skriv nøkkelen bare inn i det maskerte skjemaet, aldri i en samtale."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Koble til en Zendesk-konto slik at en agent kan lese og søke i saker, kommentarene deres og brukere, og legge til et offentlig svar eller et internt notat i en sak.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Zendesk. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha Zendesk-underdomenet ditt klart: den første delen av adressen din, for eksempel yourcompany i yourcompany.zendesk.com. Zendesk logger deg inn med OAuth. Hvis Nessie ber om din egen OAuth-klient, oppretter en Zendesk-administrator en i Admin Center under Apps and integrations → APIs → OAuth clients med omdirigeringsadressen Nessie viser.",
+      "steps": [
+        "Skriv inn <strong>Zendesk subdomain</strong> og velg <strong>Connect Zendesk</strong>.",
+        "Logg inn på Zendesk i vinduet som åpnes, og gi tilgang. Når Zendesk sender deg tilbake, er tilkoblingen klar.",
+        "Hvis Nessie trenger din egen OAuth-klient, kobler du til fra en samtale i stedet: Når en agent tilbyr Zendesk, velg <strong>Connect Zendesk</strong>, skriv inn underdomenet, velg <strong>Continue to Zendesk sign-in</strong>, og skriv deretter inn klientens ID og hemmelighet."
+      ],
+      "goodToKnow": "Før en agent legger til en kommentar, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Agenten jobber med tillatelsene til Zendesk-brukeren som logget inn. I <strong>Accounts</strong> kan du koble kontoen til på nytt eller koble den fra."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Koble til en Telegram-bot slik at en agent kan lese meldingene folk sender boten, slå opp en chat og sende meldinger som boten.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Telegram. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne @BotFather i Telegram, lag en bot med /newbot, og kopier tokenet du får. Legg boten til i gruppene eller kanalene den skal jobbe i. Nessie leser oppdateringene som venter på boten, så boten kan ikke ha en webhook.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Telegram. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner det. Telegram lagrer en bots oppdateringer i 24 timer, og lesing markerer dem ikke som håndtert. Et bot-token er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget. Skriv tokenet bare inn i det maskerte skjemaet, aldri i en samtale."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Koble til WordPress.com slik at en agent kan lese innlegg og sider på nettstedene dine, skrive nye utkast og publisere et utkast.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WordPress.com. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med WordPress.com-kontoen som administrerer nettstedet. Nettsteder som er koblet til WordPress.com via Jetpack, fungerer også; et selvdrevet nettsted uten Jetpack gjør det ikke.",
+      "steps": [
+        "Velg <strong>Connect WordPress.com</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "En agent kan lagre et utkast uten å spørre, fordi ingen ser et utkast før det er publisert. Før den publiserer, spør den deg i samtalen, og ingenting publiseres før du godkjenner det."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Koble til en WooCommerce-butikk slik at en agent kan lese bestillinger, notatene deres, produkter og kunder og legge til et notat på en bestilling.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WooCommerce. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne brukerprofilen din i WordPress, og lag et applikasjonspassord. Ha domenet til butikken klart, for eksempel shop.example.com, og WordPress-brukernavnet ditt. Agenten jobber med rettighetene til den brukeren.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>Store domain</strong> og <strong>WooCommerce user name</strong>. Lim inn applikasjonspassordet i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til WooCommerce. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent legger til et notat, spør den deg i samtalen, og ingenting legges til før du godkjenner det. Et kundenotat sender WooCommerce til kunden på e-post. Passordet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Koble til en Shopify-butikk slik at en agent kan lese bestillinger, produkter og kunder og erstatte notatet på en bestilling.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Shopify. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha butikkens underdomene klart: delen før .myshopify.com. Inntil Nessie har sin egen Shopify-app, lager butikkeieren en app i Shopify Dev Dashboard med omdirigeringsadressen Nessie viser, og skriver inn klient-ID-en og hemmeligheten når en agent tilbyr Shopify i en samtale.",
+      "steps": [
+        "Skriv inn <strong>Shopify subdomain</strong> og velg <strong>Connect Shopify</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Før en agent endrer notatet på en bestilling, spør den deg i samtalen, og ingenting endres før du godkjenner det. Det nye notatet erstatter det gamle."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Koble til Square slik at en agent kan lese lokasjonene, betalingene, bestillingene, kundene og fakturaene dine, opprette en bestilling og lage et fakturautkast for den.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Square. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Åpne applikasjonen din i Square Developer Console, velg Production og kopier tilgangstokenet. Tokenet gir tilgang til hele Square-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Square. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent oppretter en bestilling, spør den deg i samtalen. Den kan lage et fakturautkast uten å spørre, fordi Square ikke sender noe til kunden før du publiserer fakturaen i Square. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Koble til QuickBooks Online slik at en agent kan slå opp kunder, fakturaer, inngående fakturaer og andre poster, kjøre resultatregnskap, balanse og kontantstrømoppstilling og opprette en faktura.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter QuickBooks Online. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha QuickBooks-firma-ID-en din klar; QuickBooks viser den i kontoinnstillingene for firmaet ditt. Inntil Nessie har sin egen Intuit-app, bruker du en app fra Intuit Developer-portalen med omdirigeringsadressen Nessie viser.",
+      "steps": [
+        "Skriv inn <strong>QuickBooks Online company ID</strong>, og velg <strong>Connect QuickBooks Online</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "QuickBooks har ingen fakturautkast, så en godkjent faktura går rett inn i regnskapet. Før en agent oppretter en, spør den deg i samtalen, og Nessie sender den aldri på e-post."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Koble til Mailchimp slik at en agent kan lese målgruppene, kontaktene og kampanjeresultatene dine og legge til en kontakt i en målgruppe.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Mailchimp. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Lag en API-nøkkel i delen API Keys på Mailchimp-kontoen din. Nøkkelen gir tilgang til hele Mailchimp-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Mailchimp. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent legger til en kontakt, spør den deg i samtalen, og ingenting legges til før du godkjenner det. En kontakt som legges til som pending, får en e-post fra Mailchimp for å bekrefte. Nøkkelen er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Koble til Vercel slik at en agent kan lese teamene, prosjektene, utrullingene og byggloggene dine og rulle ut en eksisterende utrulling på nytt.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Vercel. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Lag et tilgangstoken i Vercel-kontoinnstillingene dine, med tilgang til teamene agenten skal se.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Vercel. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent ruller ut på nytt, spør den deg i samtalen, og ingenting bygges før du godkjenner det. En ny utrulling til produksjon endrer det de besøkende ser. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Koble til BambooHR slik at en agent kan lese firmakatalogen, opplysningene om en ansatt, fraværsforespørsler og hvem som er borte.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter BambooHR. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Ha firmadomenet klart: delen før .bamboohr.com i BambooHR-adressen din. For å lage en API-nøkkel velger du navnet ditt i BambooHR og deretter API Keys. Agenten ser bare det den brukeren har lov til å se.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn <strong>BambooHR subdomain</strong>. Lim inn nøkkelen i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til BambooHR. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Tilkoblingen bare leser: agenter kan ikke endre noe i BambooHR. Nøkkelen er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sin egen."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Koble til LinkedIn slik at en agent kan lese bedriftssidene du administrerer og innleggene deres, og publisere et innlegg.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter LinkedIn. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med LinkedIn-kontoen som administrerer sidene. LinkedIn må godkjenne appen Nessie logger inn med før den gir tilgang til sider; inntil da avviser LinkedIn påloggingen.",
+      "steps": [
+        "Velg <strong>Connect LinkedIn</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Før en agent publiserer et innlegg, spør den deg i samtalen, og ingenting legges ut før du godkjenner det. LinkedIn har ingen utkast, så et godkjent innlegg er offentlig med en gang."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koble til din egen Slack-konto, slik at agentene du snakker med, kan søke i Slack-meldingene Nessie importerer for deg, lese hele tråder og poste som deg når du har godkjent det.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Slack. Connect åpner Slack-siden, der du logger inn.",
+      "before": "Hver person kobler til sin egen Slack-konto. En administrator for Slack-arbeidsområdet må kanskje først tillate Nessies Slack-app.",
+      "steps": [
+        "Velg <strong>Connect Slack</strong>, logg inn på Slack i vinduet som åpnes, og gi tilgang.",
+        "Åpne Slack-kontoen under <strong>Accounts</strong>, og slå på hver kanal eller direktemelding Nessie skal importere. Kanaler er på fra start, direktemeldinger av."
+      ],
+      "goodToKnow": "Agenter leser bare det Nessie har importert, og bare når du spør eller etter en tidsplan du har satt opp. Din personlige assistent kan bruke det med en gang; en annen agent må ha Slack-verktøyene slått på. Før en agent poster som deg, viser den deg den nøyaktige teksten, og ingenting postes før du godkjenner. En konto som ble koblet til før posting kom på plass, må først kobles til på nytt. Agenter kan ikke reagere på, redigere eller slette noe i Slack. Publisering må først slås på av Nessie-operatøren; fram til da står det på Slack-siden at det ikke er tilgjengelig ennå."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koble til din egen Twilio-konto, slik at en agent kan lese meldingene, samtalene og telefonnumrene, sende en SMS og ringe.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Twilio. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Kopier Account SID og Auth Token fra kontooversikten i Twilio Console. Tokenet gir tilgang til hele Twilio-kontoen din.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn Account SID, som starter med AC, i <strong>Twilio account ID</strong>. Lim inn Auth Token i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Twilio. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en SMS eller ringer, spør den deg i samtalen, og ingenting sendes før du godkjenner. Twilio belaster kontoen din for hver av dem. En samtale følger TwiML-instruksjonene på adressen agenten oppgir. Nessies egne telefonnumre for agenter bruker ikke denne kontoen. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koble til et WhatsApp Business-nummer gjennom Metas Cloud API, slik at en agent kan lese nummerets detaljer og meldingsmalene dine og sende WhatsApp-meldinger.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter WhatsApp Business. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Opprett en systembruker for WhatsApp Business-kontoen din i Meta Business Settings, og generer tokenet med tillatelsene whatsapp_business_messaging og whatsapp_business_management. Kopier telefonnummer-ID-en og WhatsApp Business-konto-ID-en fra appens side WhatsApp API Setup.",
+      "steps": [
+        "Velg <strong>Add the key</strong>.",
+        "Skriv inn de to ID-ene i <strong>WhatsApp Business phone number ID</strong> og <strong>WhatsApp Business account ID</strong>. Lim inn tokenet i <strong>API key or token</strong>. Velg <strong>Save key</strong>.",
+        "Nessie kontrollerer nøkkelen med én forespørsel til Meta. Når kontrollen lykkes, er tilkoblingen klar for målgruppen du valgte."
+      ],
+      "goodToKnow": "Før en agent sender en melding, spør den deg i samtalen, og ingenting sendes før du godkjenner. En godkjent mal kan sendes når som helst; fri tekst når bare frem innen 24 timer etter personens siste melding til deg. Meta belaster kontoen din for meldinger. Dette legger ikke WhatsApp til i <strong>Clients</strong>, der det ennå ikke er tilgjengelig. Tokenet er personlig: på en prosjekt- eller kanaltilkobling legger hver person til sitt eget."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koble til Google Ads, slik at en agent kan vise annonsekontoene du har tilgang til, og rapportere om kampanjer, søkeord, budsjetter og resultatene deres. Tilkoblingen leser bare.",
+      "where": "Åpne <strong>Apps</strong>, velg <strong>Public store</strong> og søk etter Google Ads. Åpne appen, og velg deretter <strong>Connect for you</strong> eller <strong>Connect for a project or channel</strong>.",
+      "before": "Logg inn med Google-kontoen som styrer annonsene dine. Hvis du når kontoen gjennom en administratorkonto, skriver du først inn den 10-sifrede ID-en i <strong>Google Ads manager account ID</strong>. Google svarer for ekte annonsekontoer bare når Google-prosjektet bak Nessies innlogging har Explorer-tilgang eller høyere til Google Ads API.",
+      "steps": [
+        "Velg <strong>Connect Google Ads</strong>.",
+        "Logg inn i vinduet som åpnes, og gi tilgang. Når du er tilbake i Nessie, er tilkoblingen klar."
+      ],
+      "goodToKnow": "Agenter kan ikke endre en kampanje, et bud eller et budsjett, og Google bruker tillatelsene til kontoen som logget inn. Si hvilke datoer og kampanjer du mener, for eksempel klikk og kostnad per kampanje de siste 30 dagene."
     }
   }
 }

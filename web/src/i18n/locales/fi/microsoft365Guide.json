@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Mihin se on",
+    "text": [
+      "Yhdistä Microsoft 365 -tilisi, niin agentit, joiden kanssa keskustelet, voivat työskennellä puolestasi Outlookissa, Teamsissa, OneDrivessa, SharePointissa ja Excelissä: lukea kalenteriasi ja etsiä vapaata aikaa, lukea keskustelujasi ja kanaviasi, etsiä ja lukea tiedostoja sekä lukea työkirjoja. Kun agentti haluaa luoda tapahtuman, lähettää viestin tai muuttaa työkirjaa, Nessie kysyy sinulta ensin."
+    ]
+  },
+  "where": {
+    "title": "Mistä sen löytää",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: kirjaudu sisään ja valitse, mitä agentit saavat tehdä. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint ja Microsoft Excel kohdassa <strong>Apps</strong> avaavat saman sivun.",
+      "Tilisi oma sivu, sen sivun luettelosta tai kohdasta <strong>Omat asetukset</strong> → <strong>Yhdistetyt tilit</strong>: sen <strong>Käyttöoikeudet</strong>.",
+      "Keskustelussa: kun agentti tarvitsee käyttöoikeuden, jota et ole antanut, se lähettää kortin, jossa on painike Microsoft 365 -sivulle."
+    ]
+  },
+  "before": {
+    "title": "Ennen kuin aloitat",
+    "items": [
+      "Microsoft-kirjautumisen on oltava määritetty Nessiessäsi. Jos sivulla lukee, ettei Microsoftia ole määritetty, kysy järjestelmänvalvojalta.",
+      "Teams, SharePoint ja Excel vaativat työpaikan tai oppilaitoksen tilin. Henkilökohtaisella Microsoft-tilillä voi käyttää Outlookia ja OneDrivea.",
+      "Teams-kanavien viestien lukeminen edellyttää, että Microsoft 365 -järjestelmänvalvojasi hyväksyy Nessien organisaatiollesi. Jotkin organisaatiot vaativat hyväksynnän jokaiselle käyttöoikeudelle."
+    ]
+  },
+  "connect": {
+    "title": "Yhdistä tilisi",
+    "steps": [
+      "Avaa <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Ota käyttöön haluamasi käyttöoikeudet. Merkinnällä <strong>Vaatii järjestelmänvalvojan hyväksynnän</strong> merkityt ovat aluksi pois päältä.",
+      "Valitse <strong>Myönnä valitut käyttöoikeudet</strong> tai <strong>Myönnä kaikki, minkä voit myöntää itse</strong>.",
+      "Kirjaudu Microsoftiin ja hyväksy. Palaat Nessieen, ja tilisi näkyy kohdassa <strong>Tilit</strong>."
+    ],
+    "after": [
+      "Jos haluat lisätä käyttöoikeuden myöhemmin, avaa tili ja valitse sen vierestä <strong>Myönnä</strong>. <strong>Estä</strong> poistaa sen käytöstä Nessiessä."
+    ]
+  },
+  "products": {
+    "title": "Mitä agentit voivat tehdä kussakin sovelluksessa",
+    "items": [
+      "<strong>Outlook Calendar</strong>: luetella ja lukea tapahtumiasi, nähdä milloin olet varattu, luoda, muuttaa ja perua tapahtumia sekä vastata kutsuihin.",
+      "<strong>Microsoft Teams</strong>: luetella keskustelusi, tiimisi ja kanavasi, lukea niiden viimeisimmät viestit ja lähettää viestin keskusteluun tai kanavalle. Henkilökohtainen avustajasi voi myös luoda Teams-kokouslinkin tai aloittaa sillä puhelun.",
+      "<strong>OneDrive</strong>: hakea OneDrivestasi, luetella sen kansiot ja lukea asiakirjan, PDF:n, laskentataulukon tai tekstitiedoston.",
+      "<strong>SharePoint</strong>: löytää sivustot, jotka voit avata, luetella niiden tiedostokirjastot ja lukea niiden tiedostoja.",
+      "<strong>Microsoft Excel</strong>: lukea työkirjan soluja, lisätä rivejä ja muuttaa soluja."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie kysyy ennen kuin mitään muutetaan",
+    "text": [
+      "Outlook-tapahtuman luominen, Teams-viestin lähettäminen, kanavalle kirjoittaminen, rivien lisääminen ja solujen muuttaminen odottavat kukin hyväksyntääsi. Kortti näyttää, mitä lähetetään tai kirjoitetaan, ja hyväksyntä tekee juuri sen. Jos hylkäät pyynnön tai se vanhenee, mitään ei lähetetä eikä muuteta."
+    ]
+  },
+  "words": {
+    "title": "Mitä sanat tarkoittavat",
+    "terms": [
+      {
+        "term": "Myönnetty",
+        "meaning": "Microsoft sallii sen, ja agentit voivat käyttää sitä."
+      },
+      {
+        "term": "Estetty täällä",
+        "meaning": "Microsoft sallii sen, mutta olet poistanut sen käytöstä Nessiessä. Jos haluat poistaa sen myös Microsoftilta, katkaise tilin yhteys ja poista Nessie Microsoft-tililtäsi."
+      },
+      {
+        "term": "Vaatii järjestelmänvalvojan hyväksynnän",
+        "meaning": "Microsoft 365 -järjestelmänvalvojasi on hyväksyttävä Nessie, ennen kuin voit myöntää sen."
+      },
+      {
+        "term": "Microsoft ei myöntänyt",
+        "meaning": "Nessie pyysi sitä, eikä Microsoft myöntänyt sitä. Valitse Pyydä uudelleen tai kysy järjestelmänvalvojalta."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Tiliäsi käytetään vain omissa keskusteluissasi, kun pyydät, tai itse määrittämäsi aikataulun mukaan. Sen, mitä agentti siitä lukee, näet vain sinä.",
+      "Tiedostot luetaan, niitä ei kopioida Nessieen, eikä yli 20 Mt:n tiedostoa lueta.",
+      "Agentit muuttavat vain OneDrivesi työkirjoja. SharePointin työkirjoja voi lukea mutta ei muuttaa.",
+      "Nessie lukee Outlook-sähköpostisi, mutta ei koskaan lähetä, siirrä tai poista sitä."
+    ]
+  }
+}

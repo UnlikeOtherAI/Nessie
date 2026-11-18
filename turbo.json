@@ -1289,6 +1289,13 @@
     // `pnpm -r --if-present test` already produces in CI.
     // The worker's real executor bridge fixture imports this runtime package.
     // It is outside the worker's package dependency graph, so build it explicitly.
+    // The coverage test reads the supported-services list beside its plan, so
+    // a change there re-runs it rather than replaying a pass over the old list.
+    "@nessie/nessie-apps#test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/plans/2026-11-17-supported-apps/services.json"]
+    },
     "@nessie/worker#test": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "outputs": [],

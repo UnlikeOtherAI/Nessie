@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "공식 커넥터",
-    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있습니다. 이 안내에서는 Odoo와 Google Analytics를 설명합니다.",
+    "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, Google Ads을 다룹니다.",
+    "supported": {
+      "heading": "Nessie가 지원하는 모든 앱",
+      "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "API 키는 마스킹된 입력란에만 입력하고 대화에는 절대 보내지 마세요. 에이전트는 Odoo 계정 권한에 따라 연락처, 제품, 판매 주문 등의 레코드를 읽을 수 있지만 Odoo 레코드를 변경할 수는 없습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, Slides",
+      "purpose": "Google 계정을 연결하면 대화하는 에이전트가 Gmail, Google Calendar, Meet, 연락처, Drive, Docs, Sheets, Slides로 작업할 수 있습니다. 권한은 하나씩 직접 선택하며, 에이전트는 내 계정을 내 대화에서만 사용합니다.",
+      "where": "설정에서 <strong>Google</strong>을 선택합니다. <strong>Apps</strong>의 Gmail, Google Drive, Google Docs, Google Sheets, Google Slides에서도 같은 곳으로 갑니다. <strong>Connect</strong>를 선택한 다음 <strong>Manage Google services</strong>를 선택하세요.",
+      "before": "본인의 Google 계정을 사용하세요. Google Workspace 조직에서는 관리자가 부여할 수 있는 권한을 정합니다.",
+      "steps": [
+        "<strong>Permissions</strong>에서 에이전트가 할 수 있는 일을 켭니다. 예: <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, <strong>Add and change rows in your Google Sheets</strong>.",
+        "<strong>Grant selected permissions</strong>를 선택하거나, 목록 전체에 대해 <strong>Grant all permissions</strong>를 선택합니다.",
+        "Google 동의 화면에서 권한을 승인합니다. Nessie로 돌아오면 계정이 목록에 표시됩니다.",
+        "나중에 권한을 추가하려면 계정을 열고 옆의 <strong>Grant</strong>를 선택합니다. 연결을 끊지 않고 하나를 중지하려면 <strong>Block</strong>를 선택합니다."
+      ],
+      "goodToKnow": "에이전트는 사용자로서 작업하며 내 Google 계정이 열 수 있는 것만 봅니다. 에이전트가 Google 문서를 만들거나 텍스트를 추가하거나 Google 스프레드시트를 변경하기 전에 Nessie가 정확한 텍스트나 모든 셀을 보여 주고 승인을 기다립니다. 에이전트는 Drive의 파일을 변경, 이동, 공유, 삭제하지 않습니다. 부여하지 않은 권한이 필요하면 에이전트가 개인 비서와의 대화에 Google 설정으로 가는 버튼을 넣습니다. <strong>Not available yet</strong>로 표시된 권한은 아직 이 Nessie 설치에서 켜져 있지 않습니다. 설치를 운영하는 사람이 켤 수 있습니다."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Google Analytics 4를 연결하면 에이전트가 속성 세부 정보, 보고서, 실시간 활동을 읽을 수 있습니다. Nessie는 읽기 전용 권한을 요청합니다.",
@@ -161,6 +178,216 @@
         "Nessie가 연결을 확인하면 선택한 대상에서 사용할 수 있습니다."
       ],
       "goodToKnow": "연결을 통해 Analytics 설정이나 데이터를 변경할 수 없습니다. <strong>Accounts</strong>에서 접근 권한을 새로 고치거나 연결을 해제할 수 있습니다. 개인 연결은 접근이 거부되지 않는 한 사용자의 실행에 포함된 에이전트가 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 에이전트별로 접근 권한을 부여하세요. 프로젝트 또는 채널 연결은 Google 로그인 정보를 공유하지 않습니다. 연결을 사용하는 각 실행의 사용자는 자신의 Google 계정을 연결해야 합니다."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API 키를 연결하면 에이전트가 웹, 뉴스, 이미지를 검색할 수 있습니다. 이 연결은 검색 결과만 읽습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Brave Search 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Brave Search API 대시보드에서 API 키를 만드세요. 연결 확인을 포함한 모든 검색은 Brave 요금제에 포함되어 계산됩니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. 프로젝트 또는 채널 연결에서는 액세스 권한을 받은 에이전트가 사용할 수 있도록 <strong>Shared key</strong>를 선택하세요. <strong>Personal key</strong>는 나를 대신하는 실행에서만 작동합니다. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Brave Search에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "키는 마스킹된 양식에만 입력하고 대화에는 절대 입력하지 마세요. 개인 연결은 액세스가 거부되지 않는 한 내가 대화하는 에이전트가 내 대화에서 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 액세스 권한을 받은 뒤 그곳에서 일하는 에이전트만 사용할 수 있습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결 해제할 수 있습니다."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord 봇을 연결하면 에이전트가 봇이 볼 수 있는 서버와 채널 목록을 보고, 최근 메시지를 읽고, 봇으로 메시지를 게시할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Discord 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Discord Developer Portal에서 봇이 있는 애플리케이션을 만들고 봇 토큰을 복사하세요. 채널 보기, 메시지 기록 읽기, 메시지 보내기 권한으로 봇을 서버에 초대하세요. 메시지 본문을 읽으려면 봇의 Message Content intent를 켜세요.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. 프로젝트 또는 채널 연결에서는 액세스 권한을 받은 에이전트가 사용할 수 있도록 <strong>Shared key</strong>를 선택하세요. <strong>Personal key</strong>는 나를 대신하는 실행에서만 작동합니다. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Discord에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메시지를 게시하기 전에 대화에서 먼저 묻고, 승인한 뒤에만 메시지를 게시합니다. 이는 에이전트 자체의 승인 설정과 관계없이 적용됩니다. 키는 마스킹된 양식에만 입력하고 대화에는 절대 입력하지 마세요. 개인 연결은 액세스가 거부되지 않는 한 내가 대화하는 에이전트가 내 대화에서 사용할 수 있습니다. 프로젝트 또는 채널 연결은 <strong>Agents with access</strong>에서 액세스 권한을 받은 뒤 그곳에서 일하는 에이전트만 사용할 수 있습니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 새로 고치거나 연결 해제할 수 있습니다."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk 계정을 연결하면 에이전트가 티켓과 대화, 연락처를 읽고, 고객에게 답장하고, 비공개 메모를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Freshdesk 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Freshdesk 하위 도메인을 준비하세요. 주소의 첫 부분으로, 예를 들어 yourcompany.freshdesk.com의 yourcompany입니다. API 키는 Freshdesk 프로필 설정에서 복사합니다. 에이전트는 사용하는 키의 주인인 Freshdesk 사용자의 권한으로 작업합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "<strong>Freshdesk subdomain</strong>을(를) 입력합니다. 키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Freshdesk에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 고객에게 답장하거나 메모를 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 보내지 않습니다. Freshdesk 키는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 키를 추가합니다. 키는 가려진 양식에만 입력하고 대화에는 절대 입력하지 마세요."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk 계정을 연결하면 에이전트가 티켓과 댓글, 사용자를 읽고 검색하며, 티켓에 공개 답변이나 내부 메모를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Zendesk 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Zendesk 하위 도메인을 준비하세요. 주소의 첫 부분으로, 예를 들어 yourcompany.zendesk.com의 yourcompany입니다. Zendesk는 OAuth로 로그인합니다. Nessie가 자체 OAuth 클라이언트를 요청하면 Zendesk 관리자가 Admin Center의 Apps and integrations → APIs → OAuth clients에서 Nessie가 보여 주는 리디렉션 주소로 클라이언트를 만듭니다.",
+      "steps": [
+        "<strong>Zendesk subdomain</strong>을(를) 입력하고 <strong>Connect Zendesk</strong>을(를) 선택합니다.",
+        "열린 창에서 Zendesk에 로그인하고 접근을 허용합니다. Zendesk가 다시 돌려보내면 연결이 준비됩니다.",
+        "Nessie에 자체 OAuth 클라이언트가 필요하면 대화에서 연결하세요. 에이전트가 Zendesk를 제안하면 <strong>Connect Zendesk</strong>을(를) 선택하고, 하위 도메인을 입력한 뒤 <strong>Continue to Zendesk sign-in</strong>을(를) 선택하고, 클라이언트 식별자와 시크릿을 입력합니다."
+      ],
+      "goodToKnow": "에이전트는 댓글을 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 보내지 않습니다. 에이전트는 로그인한 Zendesk 사용자의 권한으로 작업합니다. <strong>Accounts</strong>에서 계정을 다시 연결하거나 연결을 끊을 수 있습니다."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram 봇을 연결하면 에이전트가 사람들이 봇에 보낸 메시지를 읽고, 채팅을 확인하고, 봇으로 메시지를 보낼 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Telegram 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Telegram에서 @BotFather를 열고 /newbot으로 봇을 만든 뒤 받은 토큰을 복사합니다. 봇이 작업할 그룹이나 채널에 봇을 추가합니다. Nessie는 봇에 대기 중인 업데이트를 읽으므로 봇에 웹훅이 설정되어 있으면 안 됩니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Telegram에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메시지를 보내기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 보내지 않습니다. Telegram은 봇의 업데이트를 24시간 보관하며, 읽어도 처리된 것으로 표시되지 않습니다. 봇 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다. 토큰은 가려진 양식에만 입력하고 대화에는 절대 입력하지 마세요."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com을 연결하면 에이전트가 사이트의 글과 페이지를 읽고, 새 초안을 쓰고, 초안을 발행할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 WordPress.com 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "사이트를 관리하는 WordPress.com 계정으로 로그인하세요. Jetpack으로 WordPress.com에 연결된 사이트도 됩니다. Jetpack이 없는 자체 호스팅 사이트는 안 됩니다.",
+      "steps": [
+        "<strong>Connect WordPress.com</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "초안은 발행되기 전까지 아무도 볼 수 없으므로 에이전트는 묻지 않고 초안을 저장할 수 있습니다. 발행하기 전에는 대화에서 확인을 요청하며, 승인할 때까지 아무것도 발행하지 않습니다."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce 스토어를 연결하면 에이전트가 주문과 그 메모, 상품, 고객을 읽고 주문에 메모를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 WooCommerce 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "WordPress에서 사용자 프로필을 열고 애플리케이션 비밀번호를 만드세요. shop.example.com 같은 스토어 도메인과 WordPress 사용자 이름을 준비하세요. 에이전트는 그 사용자의 권한으로 작업합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "<strong>Store domain</strong>과(와) <strong>WooCommerce user name</strong>을(를) 입력하세요. 애플리케이션 비밀번호를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>을(를) 선택하세요.",
+        "Nessie는 WooCommerce에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메모를 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 추가하지 않습니다. 고객용 메모는 WooCommerce가 고객에게 이메일로 보냅니다. 비밀번호는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 비밀번호를 추가합니다."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify 스토어를 연결하면 에이전트가 주문, 상품, 고객을 읽고 주문의 메모를 바꿀 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Shopify 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "스토어 하위 도메인(.myshopify.com 앞부분)을 준비하세요. Nessie 자체 Shopify 앱이 생기기 전까지는 스토어 소유자가 Nessie가 보여 주는 리디렉션 주소로 Shopify Dev Dashboard에서 앱을 만들고, 에이전트가 대화에서 Shopify를 제안하면 그 앱의 클라이언트 ID와 시크릿을 입력합니다.",
+      "steps": [
+        "<strong>Shopify subdomain</strong>을(를) 입력하고 <strong>Connect Shopify</strong>을(를) 선택합니다.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 주문 메모를 바꾸기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 바뀌지 않습니다. 새 메모가 이전 메모를 대체합니다."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square를 연결하면 에이전트가 매장 위치, 결제, 주문, 고객, 인보이스를 읽고, 주문을 만들고 그 주문의 인보이스 초안을 준비할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Square 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Square Developer Console에서 애플리케이션을 열고 Production을 선택한 다음 액세스 토큰을 복사하세요. 이 토큰은 Square 계정 전체에 액세스합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Square에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 주문을 만들기 전에 대화에서 확인을 요청합니다. 인보이스 초안은 묻지 않고 준비할 수 있습니다. Square에서 인보이스를 게시하기 전까지 Square는 고객에게 아무것도 보내지 않기 때문입니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online을 연결하면 에이전트가 고객, 인보이스, 매입 청구서 등의 기록을 찾고, 손익계산서, 대차대조표, 현금흐름표를 실행하고, 인보이스를 만들 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 QuickBooks Online 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "QuickBooks 회사 ID를 준비하세요. QuickBooks는 회사 계정 설정에서 이를 보여 줍니다. Nessie 자체 Intuit 앱이 생기기 전까지는 Nessie가 보여 주는 리디렉션 주소로 Intuit Developer 포털의 앱을 사용하세요.",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong>을(를) 입력하고 <strong>Connect QuickBooks Online</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "QuickBooks에는 인보이스 초안이 없으므로 승인된 인보이스는 바로 장부에 들어갑니다. 에이전트는 인보이스를 만들기 전에 대화에서 확인을 요청하며, Nessie는 인보이스를 이메일로 보내지 않습니다."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp를 연결하면 에이전트가 오디언스, 연락처, 캠페인 결과를 읽고 오디언스에 연락처를 추가할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Mailchimp 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Mailchimp 계정의 API Keys 섹션에서 API 키를 만드세요. 이 키는 Mailchimp 계정 전체에 액세스합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Mailchimp에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 연락처를 추가하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 추가하지 않습니다. pending으로 추가된 연락처는 확인을 위해 Mailchimp에서 이메일을 받습니다. 키는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 키를 추가합니다."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel을 연결하면 에이전트가 팀, 프로젝트, 배포, 빌드 로그를 읽고 기존 배포를 다시 배포할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Vercel 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Vercel 계정 설정에서 에이전트가 봐야 할 팀에 액세스할 수 있는 액세스 토큰을 만드세요.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 Vercel에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 다시 배포하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 빌드하지 않습니다. 프로덕션으로 다시 배포하면 방문자가 보는 내용이 바뀝니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR를 연결하면 에이전트가 회사 직원 명부, 직원 정보, 휴가 요청, 부재자를 읽을 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 BambooHR 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "회사 도메인(BambooHR 주소에서 .bamboohr.com 앞부분)을 준비하세요. API 키를 만들려면 BambooHR에서 이름을 선택한 다음 API Keys를 선택하세요. 에이전트는 그 사용자가 볼 수 있는 것만 봅니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "<strong>BambooHR subdomain</strong>을(를) 입력합니다. 키를 <strong>API key or token</strong>에 붙여 넣으세요. <strong>Save key</strong>를 선택하세요.",
+        "Nessie는 BambooHR에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "이 연결은 읽기만 합니다. 에이전트는 BambooHR에서 아무것도 바꿀 수 없습니다. 키는 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 키를 추가합니다."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn을 연결하면 에이전트가 관리하는 회사 페이지와 그 게시물을 읽고 게시물을 발행할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 LinkedIn 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "페이지를 관리하는 LinkedIn 계정으로 로그인하세요. LinkedIn이 페이지 액세스를 허용하려면 Nessie가 로그인에 사용하는 앱을 LinkedIn이 승인해야 합니다. 그 전까지 LinkedIn은 로그인을 거부합니다.",
+      "steps": [
+        "<strong>Connect LinkedIn</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 게시물을 발행하기 전에 대화에서 확인을 요청하며, 승인할 때까지 아무것도 게시하지 않습니다. LinkedIn에는 초안이 없으므로 승인된 게시물은 바로 공개됩니다."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "자신의 Slack 계정을 연결하면 대화하는 에이전트가 Nessie가 대신 가져온 Slack 메시지를 검색하고, 스레드 전체를 읽고, 승인하면 본인으로서 게시할 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>를 선택한 뒤 Slack을 검색합니다. Connect를 누르면 Slack 페이지가 열리고 거기서 로그인합니다.",
+      "before": "각자 자신의 Slack 계정을 연결합니다. Slack 워크스페이스 관리자가 먼저 Nessie의 Slack 앱을 허용해야 할 수도 있습니다.",
+      "steps": [
+        "<strong>Connect Slack</strong>를 선택하고, 열리는 창에서 Slack에 로그인한 뒤 접근을 허용합니다.",
+        "<strong>Accounts</strong>에서 Slack 계정을 열고 Nessie가 가져올 채널이나 DM을 각각 켭니다. 처음에는 채널이 켜져 있고 DM은 꺼져 있습니다."
+      ],
+      "goodToKnow": "에이전트는 Nessie가 가져온 것만 읽으며, 요청하거나 직접 설정한 일정에 따를 때만 읽습니다. 개인 비서는 바로 사용할 수 있고, 다른 에이전트는 Slack 도구를 켜야 합니다. 에이전트는 본인으로서 게시하기 전에 정확한 텍스트를 보여 주며, 승인하기 전에는 아무것도 게시되지 않습니다. 게시 기능이 추가되기 전에 연결한 계정은 먼저 다시 연결해야 합니다. 에이전트는 Slack에서 반응, 수정, 삭제를 할 수 없습니다. 게시 기능은 먼저 Nessie 운영자가 켜야 합니다. 그 전까지는 Slack 페이지에 아직 사용할 수 없다고 표시됩니다."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "자신의 Twilio 계정을 연결하면 에이전트가 그 계정의 메시지, 통화, 전화번호를 읽고 SMS를 보내고 전화를 걸 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Twilio 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Twilio Console의 계정 대시보드에서 Account SID와 Auth Token을 복사합니다. 이 토큰은 Twilio 계정 전체에 접근할 수 있습니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "AC로 시작하는 Account SID를 <strong>Twilio account ID</strong>에 입력합니다. Auth Token을 <strong>API key or token</strong>에 붙여넣습니다. <strong>Save key</strong>를 선택합니다.",
+        "Nessie는 Twilio에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 SMS를 보내거나 전화를 걸기 전에 대화에서 확인을 요청하며, 승인하기 전에는 아무것도 나가지 않습니다. Twilio는 각각의 요금을 계정에 청구합니다. 통화는 에이전트가 지정한 주소의 TwiML 지침을 따릅니다. Nessie 자체의 에이전트 전화번호는 이 계정을 사용하지 않습니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta의 Cloud API를 통해 WhatsApp Business 번호를 연결하면 에이전트가 번호 정보와 메시지 템플릿을 읽고 WhatsApp 메시지를 보낼 수 있습니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 WhatsApp Business 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "Meta Business Settings에서 WhatsApp Business 계정용 시스템 사용자를 만들고 whatsapp_business_messaging 및 whatsapp_business_management 권한으로 토큰을 생성합니다. 앱의 WhatsApp API Setup 페이지에서 전화번호 ID와 WhatsApp Business 계정 ID를 복사합니다.",
+      "steps": [
+        "<strong>Add the key</strong>를 선택하세요.",
+        "두 ID를 <strong>WhatsApp Business phone number ID</strong>과 <strong>WhatsApp Business account ID</strong>에 입력합니다. 토큰을 <strong>API key or token</strong>에 붙여넣습니다. <strong>Save key</strong>를 선택합니다.",
+        "Nessie는 Meta에 요청을 한 번 보내 키를 확인합니다. 확인에 성공하면 선택한 대상에게 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 메시지를 보내기 전에 대화에서 확인을 요청하며, 승인하기 전에는 아무것도 나가지 않습니다. 승인된 템플릿은 언제든 보낼 수 있지만, 자유 형식 텍스트는 상대가 마지막으로 보낸 메시지로부터 24시간 이내에만 전달됩니다. Meta는 메시지 요금을 계정에 청구합니다. 이것으로 <strong>Clients</strong>에 WhatsApp이 추가되지는 않으며, 그곳에서는 아직 사용할 수 없습니다. 토큰은 개인용입니다. 프로젝트나 채널 연결에서는 각자 자신의 토큰을 추가합니다."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads를 연결하면 에이전트가 접근 가능한 광고 계정을 나열하고 캠페인, 키워드, 예산과 그 성과를 보고할 수 있습니다. 이 연결은 읽기만 합니다.",
+      "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>을 선택한 다음 Google Ads 앱을 검색하세요. 앱을 열고 <strong>Connect for you</strong> 또는 <strong>Connect for a project or channel</strong>을 선택하세요.",
+      "before": "광고를 관리하는 Google 계정으로 로그인합니다. 관리자 계정을 통해 계정에 접근한다면 먼저 그 10자리 ID를 <strong>Google Ads manager account ID</strong>에 입력합니다. Nessie 로그인 뒤의 Google 프로젝트가 Google Ads API에 대해 Explorer 이상의 접근 권한을 가진 경우에만 Google이 실제 광고 계정에 응답합니다.",
+      "steps": [
+        "<strong>Connect Google Ads</strong>을(를) 선택하세요.",
+        "열리는 창에서 로그인하고 액세스를 허용하세요. Nessie로 돌아오면 연결이 준비됩니다."
+      ],
+      "goodToKnow": "에이전트는 캠페인, 입찰가, 예산을 바꿀 수 없으며, Google은 로그인한 계정의 권한을 적용합니다. 원하는 기간과 캠페인을 말해 주세요. 예: 최근 30일간 캠페인별 클릭 수와 비용."
     }
   }
 }

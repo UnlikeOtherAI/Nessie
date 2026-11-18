@@ -1,4 +1,4 @@
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError,
   loadUserCalendarCredential,
@@ -56,6 +56,10 @@ export const calendarCredentialFor = async (
       throw new Error(error.code === 'NEEDS_REAUTHORIZATION'
         ? 'Your Microsoft calendar needs signing in again. Reconnect it under Settings › '
           + 'Connected accounts › Email (/settings/accounts?tab=mail), then ask me again.'
+        : error.code === 'CAPABILITY_BLOCKED'
+          ? `You switched off ${capabilityId === 'calendar.write' ? 'calendar changes' : 'the calendar'} for your `
+            + 'Microsoft account in Nessie. Unblock it under the account\'s Permissions '
+            + `(/settings/accounts/comms:${error.connectionId}), then ask me again.`
         : capabilityId === 'calendar.write'
           ? 'I cannot change events in your Microsoft calendar yet. Under Settings › Connected accounts › '
             + 'Email (/settings/accounts?tab=mail), allow its calendar and its changes, then ask me again.'

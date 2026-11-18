@@ -188,6 +188,24 @@ export const NessieConfigSchema = z.object({
     // would hand every self-hosted install to one Glama account. Public by
     // nature; absent, that path answers 404.
     glamaClaim: z.string().trim().regex(/^glama_claim_[A-Za-z0-9_-]{32}$/).optional(),
+    // The Google capabilities this deployment's Google sign-in client is
+    // approved for (scopes on its consent screen, verified by Google). Only
+    // these are offered and requested; the rest show as not available yet and
+    // their tools refuse. Unset means the set verified before Drive, Docs,
+    // Sheets and Slides existed (`@nessie/schemas`
+    // `GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES`), so a new capability never
+    // reaches Google's consent screen until an operator lists it. Capability
+    // ids, comma separated in `NESSIE_GOOGLE_APPROVED_CAPABILITIES`.
+    googleApprovedCapabilities: z.preprocess(
+      (value) => (typeof value === 'string' ? value.split(/[\s,]+/).filter(Boolean) : value),
+      z.array(z.string().regex(/^[a-z]+\.[a-z]+$/)).min(1),
+    ).optional(),
+    // Whether Slack sign-in asks for the `chat:write` user scope and agents may
+    // post as the person (`slack_message_post`). Off until the operator has
+    // added that scope to the Slack app registration, because Slack refuses a
+    // sign-in that asks for a scope the app does not list
+    // (docs/standards/comms-connector.md → "Posting to Slack").
+    slackPostingEnabled: z.boolean().default(false),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls

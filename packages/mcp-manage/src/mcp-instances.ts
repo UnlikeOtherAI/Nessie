@@ -19,6 +19,7 @@ import {
   assertUserAuthoredMcpTransportSafe,
 } from './mcp-security.js'
 import { firstPartyProviderOf } from './first-party-providers.js'
+import { builtinIntegrationOf } from './apps/app-builtin-integration.js'
 import {
   MCP_INSTANCE_ERROR_CODES,
   McpInstanceError,
@@ -28,6 +29,8 @@ import {
   isManagedIntegrationCatalogEntry,
 } from './managed-products.js'
 import { isOperatorEnvSecretRef } from './secret-resolver.js'
+import { admitRemoteAddress, remoteAddressConfigOf, remoteAddressTransport } from './remote-address.js'
+import type { McpUrlSafetyOptions } from './mcp-security.js'
 
 export {
   MCP_INSTANCE_ERROR_CODES,
@@ -102,6 +105,15 @@ export type CreateInstanceInput = {
    * agents already using them.
    */
   requiresExplicitToolGrant?: boolean
+  /**
+   * A person's values for a templated remote's fields (`remote-address.ts`):
+   * its connection's address is built from them and from nothing else, so a
+   * supplied `transportConfig` is refused for such a row. Refused on any
+   * other row.
+   */
+  connectionFields?: unknown
+  /** Test seam for the address check; request bodies never supply it. */
+  urlSafety?: McpUrlSafetyOptions
 }
 
 const toRecord = (value: unknown): Record<string, unknown> =>
@@ -268,6 +280,10 @@ export const createInstance = async (
       'This first-party connector is provisioned by its product and uses Nessie SSO.',
     )
   }
+  if (builtinIntegrationOf(catalogEntry.defaultTransportConfig)) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.BUILTIN_APP,
+      'This app connects on its own page in Nessie, not as a connector.')
+  }
   if (catalogEntry.ownedCatalogId && (catalogEntry.ownedCatalogLifecycle !== 'active'
     || catalogEntry.trustLevel === 'blocked' || catalogEntry.moderationState === 'hidden')) {
     throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.CATALOG_ENTRY_NOT_FOUND,
@@ -306,15 +322,28 @@ export const createInstance = async (
 
   await assertScopeIdInOrganization(prisma, organizationId, input.scopeType, input.scopeId)
 
+  const remote = remoteAddressConfigOf(catalogEntry.defaultTransportConfig)
+  if (!remote && input.connectionFields !== undefined) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+      'This app takes no connection details here.')
+  }
+  if (remote && input.transportConfig && Object.keys(input.transportConfig).length > 0) {
+    throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+      'This app\'s address comes from its connection details.')
+  }
+  // A templated remote's connection holds the address its fields fill, checked by the URL guard.
+  const transportConfig = remote
+    ? remoteAddressTransport(remote, (await admitRemoteAddress(remote, input.connectionFields, input.urlSafety)).url)
+    : input.transportConfig
   try {
     // A first-party entry's transport is Nessie's own seed, not a person's,
     // and its connection may not carry one of its own.
     if (firstPartyProviderOf(catalogEntry.defaultTransportConfig)) {
-      assertFirstPartyInstanceTransport(input.transportConfig)
-    } else {
+      assertFirstPartyInstanceTransport(transportConfig)
+    } else if (!remote) {
       await assertUserAuthoredMcpTransportSafe(catalogEntry.defaultTransportConfig)
     }
-    await assertUserAuthoredMcpTransportSafe(input.transportConfig)
+    await assertUserAuthoredMcpTransportSafe(transportConfig, input.urlSafety)
   } catch (error) {
     mapSecurityError(error)
   }
@@ -327,7 +356,7 @@ export const createInstance = async (
         scopeType: input.scopeType,
         scopeId: input.scopeId,
         credentialRef: input.credentialRef ?? null,
-        transportConfig: toRecord(input.transportConfig) as object,
+        transportConfig: toRecord(transportConfig) as object,
         discoveredTools: [] as object,
         lifecycleState: 'pending_setup',
         healthFailureCount: 0,

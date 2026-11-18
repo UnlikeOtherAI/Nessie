@@ -6,6 +6,11 @@ export type FetchResponse = {
   status: number
   json: () => Promise<unknown>
   text: () => Promise<string>
+  /**
+   * The body as bytes, refusing a body over `maxBytes`. Only a transport that
+   * downloads files supplies it; the mail connector never reads raw bytes.
+   */
+  bytes?: (maxBytes: number) => Promise<Uint8Array>
 }
 
 export type FetchLike = (
@@ -124,6 +129,27 @@ export const requestJson = async (
     authorizationBlocked: code !== undefined && BLOCKED_CODES.has(code),
   })
 }
+
+/** A Graph call with a JSON body: one place that sets the bearer and content type. */
+export const graphJson = (
+  fetchImpl: FetchLike,
+  operation: string,
+  accessToken: string,
+  url: string,
+  init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+): Promise<{ status: number; body: unknown }> => requestJson(fetchImpl, operation, url, {
+  method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
+  headers: {
+    authorization: `Bearer ${accessToken}`,
+    ...(init.body === undefined ? {} : { 'content-type': 'application/json' }),
+    ...init.headers,
+  },
+  ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+})
+
+/** OData string literal: a single quote is doubled, then the whole is URL-encoded. */
+export const odataString = (value: string): string =>
+  encodeURIComponent(`'${value.replaceAll("'", "''")}'`)
 
 export const encodeForm = (fields: Record<string, string>): string =>
   Object.entries(fields)

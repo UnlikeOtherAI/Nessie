@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Officiële connectors",
-    "intro": "Nessie biedt officiële connectors voor sommige diensten. Je vindt en beheert ze bij <strong>Apps</strong>; deze stappen gaan over Odoo en Google Analytics.",
+    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business en Google Ads.",
+    "supported": {
+      "heading": "Elke app die Nessie ondersteunt",
+      "body": "Open <strong>Apps</strong> en kies <strong>Verified by Nessie</strong>. Onder <strong>Every app Nessie supports</strong> zoek je elke dienst die Nessie koppelt; <strong>Load more</strong> toont de rest van de lijst. <strong>Made by Nessie</strong> staat voor een app die Nessie zelf uitvoert, <strong>Built into Nessie</strong> voor een van Nessies eigen connectoren en <strong>Reviewed by Nessie</strong> voor de eigen connector van een leverancier: Nessie heeft gecontroleerd dat de leverancier die publiceert en hoe je inlogt, maar heeft hem niet met een echt account geprobeerd."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "Voer de API-sleutel alleen in het gemaskeerde veld in, nooit in een gesprek. Agents kunnen records zoals contacten, producten en verkooporders lezen volgens de rechten van het Odoo-account, maar kunnen Odoo-records niet wijzigen. Bij <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets en Slides",
+      "purpose": "Koppel je Google-account zodat de agents met wie je praat kunnen werken met je Gmail, Google Calendar, Meet, contacten, Drive, Docs, Sheets en Slides. Je kiest elke toestemming zelf, en agents gebruiken je account alleen in je eigen gesprekken.",
+      "where": "Kies in je instellingen <strong>Google</strong>. In <strong>Apps</strong> leiden Gmail, Google Drive, Google Docs, Google Sheets en Google Slides er ook naartoe: kies <strong>Connect</strong> en daarna <strong>Manage Google services</strong>.",
+      "before": "Gebruik je eigen Google-account. In een Google Workspace-organisatie bepaalt je beheerder welke toestemmingen mensen mogen geven.",
+      "steps": [
+        "Zet onder <strong>Permissions</strong> aan wat agents mogen doen, bijvoorbeeld <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> of <strong>Add and change rows in your Google Sheets</strong>.",
+        "Kies <strong>Grant selected permissions</strong>, of <strong>Grant all permissions</strong> voor de hele lijst.",
+        "Keur de toestemmingen goed op het toestemmingsscherm van Google. Je komt terug in Nessie, waar je account in de lijst staat.",
+        "Wil je later een toestemming toevoegen, open dan het account en kies <strong>Grant</strong> ernaast. Wil je er een stoppen zonder de koppeling te verbreken, kies dan <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agents werken als jou en zien alleen wat je Google-account kan openen. Voordat een agent een Google-document maakt, er tekst aan toevoegt of een Google-spreadsheet wijzigt, laat Nessie je de exacte tekst of elke cel zien en wacht op je goedkeuring. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Heeft een agent een toestemming nodig die je niet hebt gegeven, dan zet hij een knop naar je Google-instellingen in je gesprek met je persoonlijke assistent. Een toestemming gemarkeerd als <strong>Not available yet</strong> staat nog niet aan in je Nessie-installatie; wie die beheert, kan haar inschakelen."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Koppel Google Analytics 4 zodat een agent propertygegevens, rapporten en realtime activiteit kan lezen. Nessie vraagt alleen-lezen toegang.",
@@ -161,6 +178,216 @@
         "Nadat Nessie de verbinding heeft gecontroleerd, is deze klaar voor de doelgroep die je hebt gekozen."
       ],
       "goodToKnow": "De verbinding kan Analytics-instellingen of -gegevens niet wijzigen. Bij <strong>Accounts</strong> kun je de toegang vernieuwen of de verbinding verbreken. Een persoonlijke verbinding is beschikbaar voor agents in je eigen runs, tenzij toegang is geweigerd. Geef bij een project- of kanaalverbinding elke agent toegang via <strong>Agents with access</strong>. Een project- of kanaalverbinding deelt je Google-aanmelding niet. Iedereen wiens runs de verbinding gebruiken, moet het eigen Google-account koppelen."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Koppel een Brave Search API-sleutel zodat een agent op het web, in het nieuws en in afbeeldingen kan zoeken. De verbinding leest alleen zoekresultaten.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Brave Search. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak een API-sleutel aan in het Brave Search API-dashboard. Elke zoekopdracht, ook de controle van de verbinding, telt mee voor je Brave-abonnement.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Brave Search. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Koppel een Discord-bot zodat een agent de servers en kanalen kan opsommen die de bot ziet, recente berichten kan lezen en berichten kan plaatsen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Discord. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in het Discord Developer Portal een applicatie met een bot en kopieer het bottoken. Nodig de bot uit op je server met toestemming om kanalen te zien, de berichtgeschiedenis te lezen en berichten te sturen. Zet de Message Content intent van de bot aan om berichttekst te kunnen lezen.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Kies voor een project- of kanaalverbinding <strong>Shared key</strong>, zodat agents met toegang hem kunnen gebruiken. Een <strong>Personal key</strong> werkt alleen in runs die namens jou handelen. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Discord. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht plaatst, vraagt hij het je in het gesprek, en het bericht wordt pas geplaatst nadat je het hebt goedgekeurd. Dat geldt ongeacht de eigen goedkeuringsinstellingen van de agent. Voer de sleutel alleen in het gemaskeerde formulier in, nooit in een gesprek. Een persoonlijke verbinding kunnen agents met wie je praat in jouw gesprekken gebruiken, tenzij hun toegang is geweigerd. Een project- of kanaalverbinding kunnen alleen agents gebruiken die daar werken, nadat ze toegang hebben gekregen in <strong>Agents with access</strong>. In <strong>Accounts</strong> kun je het account opnieuw verbinden, vernieuwen of ontkoppelen."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Verbind een Freshdesk-account zodat een agent tickets, hun gesprekken en contacten kan lezen, klanten kan antwoorden en privénotities kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Freshdesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Freshdesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.freshdesk.com. Kopieer je API-sleutel uit je Freshdesk-profielinstellingen. De agent werkt met de rechten van de Freshdesk-gebruiker van wie je de sleutel gebruikt.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul je <strong>Freshdesk subdomain</strong> in. Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Freshdesk. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een klant antwoordt of een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Een Freshdesk-sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe. Vul de sleutel alleen in het afgeschermde formulier in, nooit in een gesprek."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Verbind een Zendesk-account zodat een agent tickets, hun opmerkingen en gebruikers kan lezen en doorzoeken, en een openbaar antwoord of interne notitie aan een ticket kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Zendesk. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je Zendesk-subdomein bij de hand: het eerste deel van je adres, zoals yourcompany in yourcompany.zendesk.com. Zendesk meldt je aan met OAuth. Vraagt Nessie om je eigen OAuth-client, dan maakt een Zendesk-beheerder er een in Admin Center onder Apps and integrations → APIs → OAuth clients, met het doorstuuradres dat Nessie toont.",
+      "steps": [
+        "Vul je <strong>Zendesk subdomain</strong> in en kies <strong>Connect Zendesk</strong>.",
+        "Meld je aan bij Zendesk in het venster dat opent en sta toegang toe. Als Zendesk je terugstuurt, is de verbinding klaar.",
+        "Heeft Nessie je eigen OAuth-client nodig, verbind dan vanuit een gesprek: als een agent Zendesk aanbiedt, kies <strong>Connect Zendesk</strong>, vul het subdomein in, kies <strong>Continue to Zendesk sign-in</strong> en vul daarna de id en het geheim van je client in."
+      ],
+      "goodToKnow": "Voordat een agent een opmerking toevoegt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. De agent werkt met de rechten van de aangemelde Zendesk-gebruiker. In <strong>Accounts</strong> kun je het account opnieuw verbinden of loskoppelen."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Verbind een Telegram-bot zodat een agent de berichten kan lezen die mensen naar de bot sturen, een chat kan opzoeken en berichten kan sturen als de bot.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Telegram. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in Telegram @BotFather, maak een bot met /newbot en kopieer het token dat je krijgt. Voeg de bot toe aan de groepen of kanalen waarin hij moet werken. Nessie leest de updates die op de bot wachten, dus de bot mag geen webhook hebben.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Telegram. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er wordt niets verstuurd voordat je het goedkeurt. Telegram bewaart de updates van een bot 24 uur, en lezen markeert ze niet als afgehandeld. Een bot-token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe. Vul het token alleen in het afgeschermde formulier in, nooit in een gesprek."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Verbind WordPress.com zodat een agent de berichten en pagina’s van je sites kan lezen, nieuwe concepten kan schrijven en een concept kan publiceren.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WordPress.com. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Meld je aan met het WordPress.com-account dat de site beheert. Sites die via Jetpack met WordPress.com verbonden zijn werken ook; een zelf gehoste site zonder Jetpack niet.",
+      "steps": [
+        "Kies <strong>Connect WordPress.com</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Een agent mag een concept zonder te vragen opslaan, want niemand ziet een concept tot het gepubliceerd is. Voordat hij publiceert, vraagt hij het je in het gesprek, en er wordt niets gepubliceerd voordat je het goedkeurt."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Verbind een WooCommerce-winkel zodat een agent bestellingen, hun notities, producten en klanten kan lezen en een notitie aan een bestelling kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WooCommerce. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in WordPress je gebruikersprofiel en maak een applicatiewachtwoord aan. Houd het domein van je winkel bij de hand, zoals shop.example.com, en je WordPress-gebruikersnaam. De agent werkt met de rechten van die gebruiker.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul <strong>Store domain</strong> en <strong>WooCommerce user name</strong> in. Plak het applicatiewachtwoord in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan WooCommerce. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een klantnotitie mailt WooCommerce naar de klant. Het wachtwoord is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen wachtwoord toe."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Verbind een Shopify-winkel zodat een agent bestellingen, producten en klanten kan lezen en de notitie van een bestelling kan vervangen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Shopify. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd het subdomein van je winkel bij de hand: het deel vóór .myshopify.com. Zolang Nessie geen eigen Shopify-app heeft, maakt de eigenaar van de winkel een app in het Shopify Dev Dashboard met het omleidingsadres dat Nessie toont, en vult de client-ID en het geheim in wanneer een agent Shopify in een gesprek aanbiedt.",
+      "steps": [
+        "Vul je <strong>Shopify subdomain</strong> in en kies <strong>Connect Shopify</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Voordat een agent de notitie van een bestelling wijzigt, vraagt hij het je in het gesprek, en er verandert niets voordat je het goedkeurt. De nieuwe notitie vervangt de oude."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Verbind Square zodat een agent je locaties, betalingen, bestellingen, klanten en facturen kan lezen, een bestelling kan aanmaken en er een conceptfactuur voor kan maken.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Square. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Open in de Square Developer Console je applicatie, kies Production en kopieer het toegangstoken. Het token geeft toegang tot je hele Square-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Square. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bestelling aanmaakt, vraagt hij het je in het gesprek. Een conceptfactuur mag hij zonder te vragen maken, want Square stuurt de klant niets tot je de factuur in Square publiceert. Het token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Verbind QuickBooks Online zodat een agent klanten, facturen, inkoopfacturen en andere gegevens kan opzoeken, de winst-en-verliesrekening, balans en kasstroom kan opvragen en een factuur kan maken.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar QuickBooks Online. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je QuickBooks-bedrijfs-ID bij de hand; QuickBooks toont die in de accountinstellingen van je bedrijf. Zolang Nessie geen eigen Intuit-app heeft, gebruik je een app uit het Intuit Developer-portaal met het omleidingsadres dat Nessie toont.",
+      "steps": [
+        "Vul <strong>QuickBooks Online company ID</strong> in en kies <strong>Connect QuickBooks Online</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "QuickBooks kent geen conceptfacturen, dus een goedgekeurde factuur komt meteen in je boekhouding. Voordat een agent er een maakt, vraagt hij het je in het gesprek, en Nessie mailt hem nooit."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Verbind Mailchimp zodat een agent je doelgroepen, contacten en campagneresultaten kan lezen en een contact aan een doelgroep kan toevoegen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Mailchimp. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak een API-sleutel aan in het onderdeel API Keys van je Mailchimp-account. De sleutel geeft toegang tot je hele Mailchimp-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Mailchimp. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een contact toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een contact dat als pending wordt toegevoegd, krijgt van Mailchimp een e-mail om te bevestigen. De sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Verbind Vercel zodat een agent je teams, projecten, deployments en buildlogs kan lezen en een bestaande deployment opnieuw kan uitrollen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Vercel. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in je Vercel-accountinstellingen een toegangstoken aan met toegang tot de teams die de agent moet zien.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Vercel. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent opnieuw uitrolt, vraagt hij het je in het gesprek, en er wordt niets gebouwd voordat je het goedkeurt. Opnieuw uitrollen naar productie verandert wat je bezoekers zien. Het token is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen token toe."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Verbind BambooHR zodat een agent je bedrijfsgids, de gegevens van een medewerker, verlofaanvragen en wie er afwezig is kan lezen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar BambooHR. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Houd je bedrijfsdomein bij de hand: het deel vóór .bamboohr.com in je BambooHR-adres. Kies in BambooHR je naam en daarna API Keys om een API-sleutel te maken. De agent ziet alleen wat die gebruiker mag zien.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul je <strong>BambooHR subdomain</strong> in. Plak de sleutel in <strong>API key or token</strong>. Selecteer <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan BambooHR. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "De verbinding leest alleen: agents kunnen niets wijzigen in BambooHR. De sleutel is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen sleutel toe."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Verbind LinkedIn zodat een agent de bedrijfspagina’s die je beheert en hun berichten kan lezen en een bericht kan publiceren.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar LinkedIn. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Meld je aan met het LinkedIn-account dat de pagina’s beheert. LinkedIn moet de app waarmee Nessie zich aanmeldt goedkeuren voor toegang tot pagina’s; tot dan weigert LinkedIn de aanmelding.",
+      "steps": [
+        "Kies <strong>Connect LinkedIn</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Voordat een agent een bericht publiceert, vraagt hij het je in het gesprek, en er wordt niets geplaatst voordat je het goedkeurt. LinkedIn kent geen concepten, dus een goedgekeurd bericht is meteen openbaar."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koppel je eigen Slack-account, zodat de agents met wie je praat kunnen zoeken in de Slack-berichten die Nessie voor je importeert, hele threads kunnen lezen en namens jou kunnen posten zodra je akkoord geeft.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek op Slack. De knop Connect opent de Slack-pagina, waar je inlogt.",
+      "before": "Iedereen koppelt een eigen Slack-account. Mogelijk moet een beheerder van de Slack-werkruimte de Slack-app van Nessie eerst toestaan.",
+      "steps": [
+        "Kies <strong>Connect Slack</strong>, log in bij Slack in het venster dat opent en geef toegang.",
+        "Open bij <strong>Accounts</strong> het Slack-account en zet elk kanaal of direct bericht aan dat Nessie moet importeren. Kanalen staan eerst aan, directe berichten uit."
+      ],
+      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Voordat een agent namens jou post, laat hij je de exacte tekst zien, en er wordt niets geplaatst tot je akkoord geeft. Een account dat gekoppeld is voordat posten erbij kwam, moet eerst opnieuw gekoppeld worden. Agents kunnen in Slack nergens op reageren en niets bewerken of verwijderen. Plaatsen moet eerst door de beheerder van Nessie worden ingeschakeld; tot die tijd staat op de Slack-pagina dat het nog niet beschikbaar is."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koppel je eigen Twilio-account, zodat een agent de berichten, gesprekken en telefoonnummers ervan kan lezen, een sms kan sturen en kan bellen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Twilio. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Kopieer in de Twilio Console de Account SID en de Auth Token vanaf het dashboard van je account. De token geeft toegang tot je hele Twilio-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de Account SID, die met AC begint, in bij <strong>Twilio account ID</strong>. Plak de Auth Token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Twilio. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een sms stuurt of belt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Twilio brengt elk ervan in rekening op je account. Een gesprek volgt de TwiML-instructies op het adres dat de agent opgeeft. De eigen telefoonnummers van agents in Nessie gebruiken dit account niet. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koppel een WhatsApp Business-nummer via de Cloud API van Meta, zodat een agent de gegevens van het nummer en je berichtsjablonen kan lezen en WhatsApp-berichten kan sturen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WhatsApp Business. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in Meta Business Settings een systeemgebruiker voor je WhatsApp Business-account en genereer de token met de machtigingen whatsapp_business_messaging en whatsapp_business_management. Kopieer de telefoonnummer-ID en de WhatsApp Business-account-ID van de pagina WhatsApp API Setup van je app.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de twee ID's in bij <strong>WhatsApp Business phone number ID</strong> en <strong>WhatsApp Business account ID</strong>. Plak de token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Meta. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Een goedgekeurd sjabloon kan altijd worden verstuurd; vrije tekst bereikt iemand alleen binnen 24 uur na diens laatste bericht aan jou. Meta brengt berichten in rekening op je account. Dit voegt WhatsApp niet toe aan <strong>Clients</strong>, waar het nog niet beschikbaar is. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koppel Google Ads, zodat een agent de advertentieaccounts kan tonen waar je bij kunt en kan rapporteren over campagnes, zoekwoorden, budgetten en hun resultaten. De koppeling leest alleen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Google Ads. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Log in met het Google-account dat je advertenties beheert. Bereik je het account via een beheerdersaccount, vul dan eerst de 10-cijferige ID daarvan in bij <strong>Google Ads manager account ID</strong>. Google antwoordt voor echte advertentieaccounts alleen als het Google-project achter de login van Nessie Explorer-toegang of hoger heeft tot de Google Ads API.",
+      "steps": [
+        "Kies <strong>Connect Google Ads</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Agents kunnen geen campagne, bod of budget wijzigen, en Google past de rechten toe van het account dat is ingelogd. Zeg welke datums en campagnes je bedoelt, bijvoorbeeld klikken en kosten per campagne over de afgelopen 30 dagen."
     }
   }
 }

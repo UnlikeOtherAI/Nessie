@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": [
+      "Ligue a sua conta Microsoft 365 e os agentes com quem fala podem trabalhar em seu nome com o Outlook, Teams, OneDrive, SharePoint e Excel: ler o seu calendário e encontrar tempo livre, ler os seus chats e canais, encontrar e ler ficheiros e ler livros do Excel. Quando um agente quer criar um evento, enviar uma mensagem ou alterar um livro, a Nessie pergunta-lhe primeiro."
+    ]
+  },
+  "where": {
+    "title": "Onde encontrar",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: inicie sessão e escolha o que os agentes podem fazer. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint e Microsoft Excel em <strong>Apps</strong> abrem a mesma página.",
+      "A página da sua conta, a partir da lista dessa página ou de <strong>As suas definições</strong> → <strong>Contas ligadas</strong>: as suas <strong>Permissões</strong>.",
+      "Numa conversa: quando um agente precisa de uma permissão que não concedeu, publica um cartão com um botão para a página do Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "O início de sessão com a Microsoft tem de estar configurado na sua Nessie. Se a página disser que a Microsoft não está configurada, pergunte a um administrador.",
+      "O Teams, o SharePoint e o Excel precisam de uma conta escolar ou profissional. Uma conta Microsoft pessoal pode usar o Outlook e o OneDrive.",
+      "Para ler mensagens dos canais do Teams, o administrador do Microsoft 365 tem de aprovar a Nessie para a sua organização. Algumas organizações exigem essa aprovação para cada permissão."
+    ]
+  },
+  "connect": {
+    "title": "Ligar a sua conta",
+    "steps": [
+      "Abra <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Ative as permissões que quiser. As marcadas com <strong>Requer aprovação do administrador</strong> começam desativadas.",
+      "Escolha <strong>Conceder as permissões selecionadas</strong> ou <strong>Conceder tudo o que pode conceder sozinho</strong>.",
+      "Inicie sessão na Microsoft e aceite. Volta à Nessie e a sua conta aparece em <strong>Contas</strong>."
+    ],
+    "after": [
+      "Para adicionar uma permissão mais tarde, abra a conta e escolha <strong>Conceder</strong> ao lado dela. <strong>Bloquear</strong> desativa-a na Nessie."
+    ]
+  },
+  "products": {
+    "title": "O que os agentes podem fazer em cada aplicação",
+    "items": [
+      "<strong>Outlook Calendar</strong>: listar e ler os seus eventos, ver quando está ocupado, criar, alterar e cancelar eventos e responder a convites.",
+      "<strong>Microsoft Teams</strong>: listar os seus chats, equipas e canais, ler as mensagens recentes e enviar uma mensagem num chat ou num canal. O seu assistente pessoal também pode criar uma ligação para uma reunião do Teams ou iniciar uma chamada com ela.",
+      "<strong>OneDrive</strong>: pesquisar no seu OneDrive, listar as pastas e ler um documento, PDF, folha de cálculo ou ficheiro de texto.",
+      "<strong>SharePoint</strong>: encontrar os sites que pode abrir, listar as respetivas bibliotecas de documentos e ler os ficheiros.",
+      "<strong>Microsoft Excel</strong>: ler células de um livro, adicionar linhas e alterar células."
+    ]
+  },
+  "approvals": {
+    "title": "A Nessie pergunta antes de alterar seja o que for",
+    "text": [
+      "Criar um evento no Outlook, enviar uma mensagem no Teams, publicar num canal, adicionar linhas e alterar células esperam a sua aprovação. O cartão mostra o que vai ser enviado ou escrito, e aprovar executa exatamente isso. Se recusar, ou o pedido expirar, nada é enviado nem alterado."
+    ]
+  },
+  "words": {
+    "title": "O que significam os termos",
+    "terms": [
+      {
+        "term": "Concedida",
+        "meaning": "A Microsoft permite-o e os agentes podem usá-lo."
+      },
+      {
+        "term": "Bloqueada aqui",
+        "meaning": "A Microsoft permite-o, mas desativou-o na Nessie. Para o retirar também na Microsoft, desligue a conta e remova a Nessie da sua conta Microsoft."
+      },
+      {
+        "term": "Requer aprovação do administrador",
+        "meaning": "O administrador do Microsoft 365 tem de aprovar a Nessie antes de a poder conceder."
+      },
+      {
+        "term": "Não concedida pela Microsoft",
+        "meaning": "A Nessie pediu-a e a Microsoft não a concedeu. Escolha Pedir novamente ou fale com o seu administrador."
+      }
+    ]
+  },
+  "good": {
+    "title": "É bom saber",
+    "items": [
+      "A sua conta só é usada nas suas próprias conversas, quando pede, ou num agendamento que configurou. O que um agente lê dela só é mostrado a si.",
+      "Os ficheiros são lidos, não copiados para a Nessie, e um ficheiro com mais de 20 MB não é lido.",
+      "Os agentes só alteram livros no seu OneDrive. Os livros no SharePoint podem ser lidos, mas não alterados.",
+      "A Nessie lê o seu correio do Outlook, mas nunca o envia, move ou elimina."
+    ]
+  }
+}
