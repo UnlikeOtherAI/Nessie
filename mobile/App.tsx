@@ -29,23 +29,25 @@ import {
 import { MobileAdminWebView } from './src/components/MobileAdminWebView'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
-  DEFAULT_NATIVE_SHELL_PRESENTATION,
+  nativeShellPresentationFor,
   reduceNativeShellPresentation,
 } from './src/components/native-shell-presentation'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
-import {
-  ADMIN_URL,
-  CALL_JITSI_DOMAIN,
-} from './src/config'
+import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
+import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
 import { openAllowedCallExternalUrl, webViewNavigationDisposition } from './src/lib/call-external-url'
 import { openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
   createNativeExternalAuthDeliveryQueue,
+  externalAuthErrorResult,
+  externalAuthSessionCallbackUrl,
   flushNativeExternalAuthDelivery,
+  isNativeAuthCallbackUrl,
 } from './src/lib/external-auth-delivery'
 import { completeExternalAuth } from './src/lib/external-auth-session'
+import { adminDocumentUrl } from './src/lib/variant-identity'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
 import {
@@ -127,7 +129,8 @@ const Shell = (): React.JSX.Element => {
   const screenActiveRef = useRef(false)
   const [presentation, dispatchPresentation] = useReducer(
     reduceNativeShellPresentation,
-    DEFAULT_NATIVE_SHELL_PRESENTATION,
+    APP_VARIANT.chrome,
+    nativeShellPresentationFor,
   )
   const [dismissCreationMenuVersion, dismissNativeMenus] = useReducer(
     (version: number) => version + 1,
@@ -217,12 +220,14 @@ const Shell = (): React.JSX.Element => {
       voiceCall: isNativeVoiceCallAvailable(),
       connectorAuthorizationAcknowledgement: true,
       fileExport: isNativeFileExportAvailable(),
+      authCallbackUrl: AUTH_CALLBACK_URL,
+      app: APP_VARIANT.id,
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
-      const url = new URL(bootRecovery.reloadPath ?? '/', ADMIN_URL)
+      const url = adminDocumentUrl(ADMIN_URL, bootRecovery.reloadPath ?? '/')
       url.searchParams.set('__boot', String(bootRecovery.reloadNonce))
       return url.toString()
     })()
@@ -312,8 +317,27 @@ const Shell = (): React.JSX.Element => {
   const nativeActions = useMemo(() => createNativeWebviewActions(runScript), [runScript])
   const onScreenBarTransitionEnd = useCallback(() => dispatchScreenBar({ kind: 'transition-end' }), [])
 
-  const runExternalAuth = async (authorizeUrl: string, state?: string): Promise<void> => {
-    const terminal = await completeExternalAuth(authorizeUrl, state)
+  // A sign-in return the operating system opens the app with outside the
+  // auth session: Android restarts the app behind Custom Tabs under memory
+  // pressure, and the page still holds the sign-in it launched. The admin
+  // drops a callback it has already completed, so a second copy of one the
+  // session also returned is harmless.
+  useEffect(() => {
+    const receive = (url: string | null): void => {
+      if (!url || !isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)) return
+      externalAuthDeliveries.current.enqueue(url)
+      flushExternalAuthDelivery()
+    }
+    void Linking.getInitialURL().then(receive).catch(() => undefined)
+    const subscription = Linking.addEventListener('url', ({ url }) => receive(url))
+    return () => subscription.remove()
+  }, [flushExternalAuthDelivery])
+
+  const runExternalAuth = async (authorizeUrl: string, state?: string, requestedCallback?: unknown): Promise<void> => {
+    const callbackUrl = externalAuthSessionCallbackUrl(requestedCallback, AUTH_CALLBACK_URL)
+    const terminal = callbackUrl
+      ? await completeExternalAuth(authorizeUrl, callbackUrl, state)
+      : externalAuthErrorResult(AUTH_CALLBACK_URL, state)
     externalAuthDeliveries.current.enqueue(terminal.callbackUrl)
     flushExternalAuthDelivery()
   }

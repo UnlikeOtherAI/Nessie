@@ -1,0 +1,221 @@
+import { useMemo, useState } from 'react'
+
+import type { SupervisedConversation } from '@nessie/schemas'
+
+import {
+  useSupervisedConversationMessages,
+  useSupervisedConversations,
+  useSupervisedMemories,
+} from '../../../facades/supervision/hooks'
+import type { AgentRecord } from '../../../lib/api-client'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Notice } from '../../primitives/Notice'
+import { AgentAvatar } from '../../shared/AgentAvatar'
+import type { AgentIdentity } from '../../shared/agent-identity'
+import { QueryState } from '../../shared/QueryState'
+import { Row, RowList } from '../../shared/RowList'
+import { ChannelMessageFeed } from '../channels/ChannelMessageFeed'
+import { buildFeedItems } from '../channels/channel-feed'
+import { useSupervisionCopy } from './supervision-copy'
+
+/**
+ * The supervisors' read of one supervised member
+ * (docs/standards/member-supervision.md): the member's conversations with
+ * agents on one side, the chosen one on the other, read-only, and what agents
+ * remembered about the member. One component, taking the member: the work
+ * doorway (Admin › People) opens it in a dialog, and the family's Parents
+ * section can place it on its own page, so nothing here assumes a shell —
+ * its words follow the team's interface, its layout follows the width it is
+ * given. It writes nothing: the feed is the chat feed in its read-only mode.
+ */
+
+export type SupervisedMember = { userId: string; name: string }
+
+type Selection = { kind: 'conversation'; threadId: string } | { kind: 'memories' } | null
+
+const noAction = () => undefined
+const plainText = (text: string) => text
+const noAgents = new Map<string, AgentRecord>()
+
+const dateLabel = (iso: string, language: string): string =>
+  new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
+
+const ConversationFeed = ({ member, conversation }: {
+  member: SupervisedMember
+  conversation: SupervisedConversation
+}) => {
+  const { copy, language } = useSupervisionCopy()
+  const { token, me } = useAuthSession()
+  const query = useSupervisedConversationMessages(member.userId, conversation.threadId)
+  const identities = useMemo(() => new Map<string, AgentIdentity>(
+    conversation.agents.map((agent) => [agent.id, { id: agent.id, name: agent.name }])), [conversation.agents])
+  const feedItems = useMemo(() => buildFeedItems(query.messages, language), [query.messages, language])
+  return (
+    <QueryState
+      emptyLabel={copy('reader.noMessages')}
+      errorLabel={copy('reader.loadFailed')}
+      isEmpty={query.isSuccess && query.messages.length === 0}
+      loadingLabel={copy('reader.loading')}
+      loadingVariant="feed"
+      query={query}
+    >
+      {() => (
+        <>
+          {query.hasNextPage ? (
+            <div className="flex justify-center py-2">
+              <button className="admin-button admin-button-secondary" disabled={query.isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()} type="button">
+                {copy('reader.earlier')}
+              </button>
+            </div>
+          ) : null}
+          <ChannelMessageFeed follow={false} scopeKey={conversation.threadId}
+            readOnly authorIdentities={identities}
+            channelId={null}
+            agentById={noAgents} agentMap={noAgents}
+            editingContent="" editingMessageId={null}
+            feedItems={feedItems}
+            isPersonalAssistantConversation={false}
+            meAvatar={{}} meDisplayName={me?.user.displayName ?? ''} meUserId={me?.user.id ?? ''}
+            optimisticMessages={[]} pendingMessages={[]}
+            renderContent={plainText} token={token} updatePending={false}
+            onAddReaction={noAction} onCancelEdit={noAction} onChangeEditingContent={noAction}
+            onConfirmDelete={noAction} onStartEdit={noAction} onSubmitEdit={noAction}
+          />
+        </>
+      )}
+    </QueryState>
+  )
+}
+
+const Memories = ({ member }: { member: SupervisedMember }) => {
+  const { copy, language } = useSupervisionCopy()
+  const query = useSupervisedMemories(member.userId)
+  const items = query.data?.items ?? []
+  return (
+    <QueryState
+      emptyLabel={copy('reader.memoriesEmpty', { name: member.name })}
+      errorLabel={copy('reader.loadFailed')}
+      isEmpty={query.isSuccess && items.length === 0}
+      loadingLabel={copy('reader.loading')}
+      query={query}
+    >
+      {() => (
+        <ul className="divide-y divide-[color:var(--sep)] px-4" data-testid="supervised-memories">
+          {items.map((memory) => (
+            <li className="py-3" key={memory.id}>
+              <p className="whitespace-pre-wrap text-sm text-[color:var(--tx)]">{memory.text}</p>
+              <p className="mt-1 text-xs text-[color:var(--tx3)]">
+                {memory.agent ? `${memory.agent.name} · ` : ''}{dateLabel(memory.createdAt, language)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </QueryState>
+  )
+}
+
+export const SupervisedConversationsReader = ({ member }: { member: SupervisedMember }) => {
+  const { copy, language, ready } = useSupervisionCopy()
+  const { token } = useAuthSession()
+  const conversations = useSupervisedConversations(member.userId)
+  const [selection, setSelection] = useState<Selection>(null)
+  const items = conversations.data?.items ?? []
+  const chosen = selection?.kind === 'conversation'
+    ? items.find((item) => item.threadId === selection.threadId) ?? null
+    : null
+  const open = selection !== null
+
+  const titleOf = (item: SupervisedConversation): string =>
+    item.title ?? (item.kind === 'group' ? item.roomLabel : item.agents.map((agent) => agent.name).join(', '))
+  const subtitleOf = (item: SupervisedConversation): string => [
+    item.kind === 'group'
+      ? copy('reader.group', { agents: item.agents.map((agent) => agent.name).join(', ') })
+      : copy('reader.withAgents', { agents: item.agents.map((agent) => agent.name).join(', ') }),
+    dateLabel(item.lastMessageAt, language),
+  ].join(' · ')
+
+  if (!ready) return null
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-3" data-testid="supervised-reader">
+      <Notice data-testid="supervised-reader-read-only" tone="info">
+        {copy('reader.readOnly', { name: member.name })}
+      </Notice>
+      <div className="flex min-h-0 flex-1 gap-4">
+        <nav aria-label={copy('reader.conversations')}
+          className={`${open ? 'hidden md:flex' : 'flex'} min-h-0 w-full shrink-0 flex-col gap-2 md:w-72`}>
+          <QueryState
+            className="py-2"
+            emptyLabel={copy('reader.empty', { name: member.name })}
+            errorLabel={copy('reader.loadFailed')}
+            isEmpty={conversations.isSuccess && items.length === 0}
+            loadingLabel={copy('reader.loading')}
+            query={conversations}
+          >
+            {() => (
+              <div className="min-h-0 overflow-y-auto">
+                <RowList label={copy('reader.conversations')}>
+                  {items.map((item) => (
+                    <Row
+                      key={item.threadId}
+                      leading={item.agents[0]
+                        ? <AgentAvatar agent={{ id: item.agents[0].id, name: item.agents[0].name }} size="sm" token={token} />
+                        : null}
+                      onClick={() => setSelection({ kind: 'conversation', threadId: item.threadId })}
+                      selected={chosen?.threadId === item.threadId}
+                      subtitle={subtitleOf(item)}
+                      title={titleOf(item)}
+                    />
+                  ))}
+                </RowList>
+                {conversations.data?.truncated ? (
+                  <p className="px-1 pt-2 text-xs text-[color:var(--tx3)]">{copy('reader.truncated')}</p>
+                ) : null}
+              </div>
+            )}
+          </QueryState>
+          <RowList>
+            <Row
+              onClick={() => setSelection({ kind: 'memories' })}
+              selected={selection?.kind === 'memories'}
+              subtitle={copy('reader.memoriesHint', { name: member.name })}
+              title={copy('reader.memories')}
+            />
+          </RowList>
+        </nav>
+        <section
+          aria-label={chosen ? titleOf(chosen) : copy('reader.memories')}
+          className={`${open ? 'flex' : 'hidden md:flex'} min-h-0 min-w-0 flex-1 flex-col rounded-lg border border-[color:var(--bd)]`}
+          data-testid="supervised-reader-detail"
+        >
+          {open ? (
+            // A phone has room for Back and the read-only mark on one row and the
+            // title on the next; a desk has the list beside it, so no Back.
+            <div className="flex flex-wrap items-center gap-2 border-b border-[color:var(--bd)] px-3 py-2">
+              <div className="md:hidden">
+                <button className="admin-button admin-button-secondary" onClick={() => setSelection(null)}
+                  type="button">
+                  {copy('reader.back')}
+                </button>
+              </div>
+              <span className="order-last w-full min-w-0 truncate text-sm font-medium text-[color:var(--tx)]
+                md:order-none md:w-auto md:flex-1">
+                {chosen ? titleOf(chosen) : copy('reader.memories')}
+              </span>
+              <span className="ml-auto shrink-0 rounded-full border border-[color:var(--bd)] px-2 py-0.5 text-xs
+                text-[color:var(--tx2)]">
+                {copy('reader.readOnlyBadge')}
+              </span>
+            </div>
+          ) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto py-2">
+            {chosen ? <ConversationFeed conversation={chosen} member={member} />
+              : selection?.kind === 'memories' ? <Memories member={member} />
+              : <p className="px-4 py-6 text-sm text-[color:var(--tx2)]">{copy('reader.choose')}</p>}
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}

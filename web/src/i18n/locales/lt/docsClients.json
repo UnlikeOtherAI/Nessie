@@ -52,6 +52,47 @@
       "Paspauskite <strong>Perimti</strong>, kad atsakytumėte patys; agentas tame pokalbyje nebeatsako. Paspauskite <strong>Tęsti automatinius atsakymus</strong>, kad grąžintumėte jam, arba <strong>Tęsti rengimą</strong> el. paštu. Juodraštis, laukiantis jūsų, turi <strong>Peržiūrėti</strong>. <strong>Agento veikla</strong> rodo viską, ką agentas padarė kanale."
     ]
   },
+  "records": {
+    "title": "Ką agentas užrašo pasikalbėjęs su klientu",
+    "text": [
+      "Kai agentas atsako klientui, jis gali užrašyti, kaip stovi pokalbis. Kiekvienas įrašas yra eilutė po kliento žinute su agento vardu, ir jūsų komanda mato ją pokalbyje."
+    ],
+    "items": [
+      "<strong>Rezultatas</strong> — domina, ne dabar, netinka, nori skambučio, laimėta, skundas, šlamštas arba kita.",
+      "<strong>Pastaba</strong> — trumpa vidinė pastaba iki 500 ženklų, kurią mato tik jūsų komanda.",
+      "<strong>Laikas sugrįžti</strong> — ne vėliau kaip po 30 dienų agentas dar kartą pažiūrės į pokalbį. Jei klientas parašys anksčiau, agentas atsakys į tą žinutę. „Facebook“ ir „Instagram“ jis nebegrįžta, kai 24 valandos atsakyti jau praėjo.",
+      "<strong>Įspėjimas</strong> — karštas pirkėjas, skundas arba pokalbis, į kurį reikia pažvelgti. Jis patenka į <strong>Įspėjimus</strong> to, kam pokalbis priskirtas, o jei niekam — kanalo vadovų. Automatiniai atsakymai tęsiasi."
+    ]
+  },
+  "approval": {
+    "title": "Patvirtinkite etapo pakeitimą arba kitą žingsnį",
+    "text": [
+      "Agentas nekeičia kliento įrašo pagal kliento žinutę. Jis siūlo pakeitimą, o sprendžia žmogus, atsakantis kanale. Jis gali pasiūlyti du dalykus: perkelti klientą į kitą gyvavimo ciklo etapą arba kitą žingsnį su pavadinimu, asmeniu, kuriam jis skirtas, ir terminu."
+    ],
+    "steps": [
+      "Pasiūlymas yra eilutė po kliento žinute su žyma <strong>Agento pasiūlymas pagal kliento žinutę.</strong> Joje nurodytas klientas ir visas pakeitimas: dabartinis ir siūlomas etapas arba kitas žingsnis, kam jis skirtas ir koks terminas. Kortelė su tuo pačiu pasiūlymu yra kanalo skiltyje <strong>Agento veikla</strong>.",
+      "Jei pirmiausia norite patikrinti įrašą, paspauskite <strong>Atidaryti kliento įrašą</strong>.",
+      "Paspauskite <strong>Patvirtinti</strong>, kad pakeitimą atliktumėte savo vardu, arba <strong>Atšaukti</strong>."
+    ],
+    "after": [
+      "Spręsti gali tik žmogus, atsakantis kanale. Kiti mato <strong>Laukia žmogaus, kuris atsako šiame kanale</strong>. Jei galite spręsti, bet negalite atidaryti kanalo veiklos, kortelė ateina ir į jūsų pokalbį su Asmeniniu asistentu.",
+      "Pasiūlymas, dėl kurio niekas nenusprendžia per parą, nustoja galioti ir rodo <strong>Niekas nenusprendė laiku</strong>. Niekas nekeičiama, pokalbis tęsiasi.",
+      "Jei pokalbis dabar rodo į kitą kliento įrašą arba CRM pakeitimą atmeta, eilutė rodo <strong>Nepavyko pritaikyti</strong> su priežastimi, ir niekas nekeičiama.",
+      "Svetainės pokalbio lankytojas neturi kliento įrašo, todėl ten agentas užrašo tik rezultatus, pastabas, laikus sugrįžti ir įspėjimus."
+    ]
+  },
+  "flagged": {
+    "title": "Žinutės, kurios bando duoti nurodymų agentui",
+    "text": [
+      "Kanale, kuriame agentas atsako automatiškai, Nessie patikrina kiekvieną naują kliento žinutę, prieš išeinant agento atsakymui. Žinutė, kuri atrodo kaip nurodymai agentui arba bando išgauti privačią informaciją, slaptažodžius ar spustelėjimą ant abejotinos nuorodos, po savimi gauna eilutę: <strong>Patikrinkite šią žinutę prieš atsakydami. Joje gali būti agentui skirtų nurodymų.</strong>",
+      "Agento atsakymas tame pokalbyje tada laukia kaip juodraštis žmogui, užuot buvęs išsiųstas. Tas, kam pokalbis priskirtas, o jei niekam — kanalo vadovai, gauna įspėjimą: <strong>Žinutė nuo … neatrodė kaip įprasta kliento žinutė</strong>. Agentas negali pasiūlyti etapo pakeitimo ar kito žingsnio pagal tą žinutę."
+    ],
+    "after": [
+      "Automatinis atsakymas išeina tik tada, kai kiekviena žinutė, į kurią jis atsako, patikrinta ir atrodė kaip įprasta kliento žinutė. Kai patikra negali įvykti arba trunka per ilgai, atsakymas taip pat laukia kaip juodraštis.",
+      "Automatinis atsakymas su nuoroda į bet kurią kitą svetainę nei jūsų organizacijos patvirtinti el. pašto domenai ir jūsų svetainės pokalbių <strong>Leidžiamos svetainės</strong> taip pat laukia kaip juodraštis.",
+      "Kanalas patikrina iki 300 žinučių per dieną. Po to agento atsakymai laukia žmogaus iki kitos dienos, ir įspėjimas apie tai praneša."
+    ]
+  },
   "email": {
     "title": "Parašyti el. laišką",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Sekite tolesnius veiksmus Užduotyse",
     "text": [
       "<strong>Užduotys</strong> išvardija veiksmus, kuriuos jūsų komanda pažadėjo klientui: perskambinti penktadienį, išsiųsti pasiūlymą. Pridėkite vieną iš asmens ar įmonės įrašo su <strong>Tolesni veiksmai</strong> ar <strong>Pridėti tolesnį veiksmą</strong>. Filtruokite pagal <strong>Priskirta</strong> ir <strong>Rodyti</strong> — <strong>Atviros</strong>, <strong>Pradelstos</strong> ar <strong>Istorija</strong> — ir atverkite užduotį, kad <strong>Pažymėti atlikta</strong>, pasirinktumėte naują datą ar nustatytumėte priminimą."
+    ]
+  },
+  "tickets": {
+    "title": "Pokalbį paverskite užduotimi",
+    "text": [
+      "Kai klientas praneša apie klaidą arba paprašo ko nors, ką jūsų kūrėjams reikia sukurti, sukurkite užduotį tiesiai iš pokalbio. Nessie ją parengia pagal tai, ką parašė klientas, atsižvelgdama į naujausių lentos užduočių stilių ir kalbą. Prieš bet kam sukuriant, ją peržiūrite jūs."
+    ],
+    "steps": [
+      "Pokalbyje paspauskite <strong>Daugiau</strong> ir pasirinkite <strong>Sukurti užduotį</strong>. Jei norite pradėti nuo vienos žinutės, atidarykite tos žinutės meniu ir pasirinkite <strong>Sukurti užduotį iš šios žinutės</strong>.",
+      "Užduotis atsidaro projekte ir lentoje, kuriuos naudojote paskutinį kartą, su užpildytu pavadinimu, santrauka, aprašymu, tipu ir prioritetu. Jei ji priklauso kitai lentai, pasirinkite tą lentą ir paspauskite <strong>Parengti iš naujo</strong>.",
+      "Pažymėkite pokalbio failus, kurie turi būti su užduotimi, pavyzdžiui, ekrano nuotraukas. Eilutėje žemiau nurodoma, kas galės skaityti užduotį.",
+      "Pakeiskite, ką norite, ir paspauskite <strong>Sukurti užduotį</strong>."
+    ],
+    "after": [
+      "Užduotyje rodoma <strong>Sukurta iš klientų pokalbio</strong>, o žmonėms, kurie gali jį skaityti, – <strong>Atidaryti pokalbį</strong>. Pokalbio antraštėje išvardytos jo užduotys.",
+      "Pažymėti failai nukopijuojami į užduotį. Visi, kurie gali atidaryti projektą, gali skaityti užduotį ir tuos failus, net neturėdami prieigos prie pokalbio.",
+      "Jei DI juodraštis nepasiekiamas arba jūsų komandai nebeliko kreditų, parašykite užduotį patys tame pačiame dialogo lange. Jos sukūrimas nieko nekainuoja."
     ]
   },
   "words": {

@@ -52,6 +52,47 @@
       "Appuyez sur <strong>Prendre le relais</strong> pour répondre vous-même ; l’agent cesse de répondre dans cette conversation. Appuyez sur <strong>Reprendre les réponses automatiques</strong> pour la lui rendre, ou sur <strong>Reprendre la rédaction</strong> pour l’e-mail. Un brouillon qui vous attend porte la mention <strong>Relire</strong>. <strong>Activité de l’agent</strong> affiche tout ce que l’agent a fait sur le canal."
     ]
   },
+  "records": {
+    "title": "Ce que l’agent consigne après avoir parlé à un client",
+    "text": [
+      "Quand un agent répond à un client, il peut consigner où en est la conversation. Chaque entrée est une ligne sous le message du client, avec le nom de l’agent, et votre équipe la voit dans la conversation."
+    ],
+    "items": [
+      "<strong>Le résultat</strong> — intéressé, pas maintenant, pas adapté, veut un appel, gagné, réclamation, spam ou autre.",
+      "<strong>Une note</strong> — une courte note interne, jusqu’à 500 caractères, que seule votre équipe voit.",
+      "<strong>Un moment pour y revenir</strong> — jusqu’à 30 jours à l’avance, l’agent regarde de nouveau la conversation. Si le client écrit avant, l’agent répond à ce message à la place. Sur Facebook et Instagram, il n’y revient pas une fois les 24 heures de délai de réponse écoulées.",
+      "<strong>Une alerte</strong> — un prospect chaud, une réclamation ou une conversation qui mérite un coup d’œil. Elle va dans <strong>Alertes</strong> de la personne à qui la conversation est attribuée, ou sinon des responsables du canal. Les réponses automatiques continuent."
+    ]
+  },
+  "approval": {
+    "title": "Approuver un changement d’étape ou une prochaine étape",
+    "text": [
+      "Un agent ne modifie pas une fiche client à partir du message d’un client. Il propose le changement, et une personne qui répond sur le canal décide. Il peut proposer deux choses : faire passer le client à une autre étape du cycle de vie, ou une prochaine étape avec un titre, la personne concernée et une échéance."
+    ],
+    "steps": [
+      "La proposition est une ligne sous le message du client, marquée <strong>Suggestion de l’agent d’après le message du client.</strong> Elle nomme le client et le changement complet : l’étape actuelle et l’étape proposée, ou la prochaine étape, pour qui et pour quand. Une carte avec la même proposition se trouve dans <strong>Activité de l’agent</strong> du canal.",
+      "Pour vérifier d’abord la fiche, appuyez sur <strong>Ouvrir la fiche client</strong>.",
+      "Appuyez sur <strong>Approuver</strong> pour faire le changement en votre nom, ou sur <strong>Annuler</strong>."
+    ],
+    "after": [
+      "Seule une personne qui répond sur le canal peut décider. Les autres voient <strong>En attente d’une personne qui répond sur ce canal</strong>. Si vous pouvez décider mais pas ouvrir l’activité du canal, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
+      "Une proposition que personne ne tranche en un jour expire et affiche <strong>Personne n’a décidé à temps</strong>. Rien ne change et la conversation continue.",
+      "Si la conversation renvoie désormais à une autre fiche client, ou si le CRM refuse le changement, la ligne affiche <strong>N’a pas pu être appliqué</strong> avec la raison, et rien n’est modifié.",
+      "Un visiteur d’un chat de site web n’a pas de fiche client : l’agent y consigne donc seulement des résultats, des notes, des moments pour y revenir et des alertes."
+    ]
+  },
+  "flagged": {
+    "title": "Messages qui tentent de donner des ordres à l’agent",
+    "text": [
+      "Sur un canal où un agent répond automatiquement, Nessie vérifie chaque nouveau message de client avant que la réponse de l’agent ne parte. Un message qui ressemble à des instructions pour l’agent, ou qui cherche à obtenir des informations privées, des mots de passe ou un clic sur un lien douteux, reçoit une ligne : <strong>Vérifiez ce message avant de répondre. Il peut contenir des instructions destinées à l’agent.</strong>",
+      "La réponse de l’agent dans cette conversation attend alors comme brouillon qu’une personne la traite, au lieu d’être envoyée. La personne à qui la conversation est attribuée, ou sinon les responsables du canal, reçoivent une alerte : <strong>Un message de … ne ressemble pas à un message client ordinaire</strong>. L’agent ne peut pas proposer de changement d’étape ni de prochaine étape à partir de ce message."
+    ],
+    "after": [
+      "Une réponse automatique ne part que si chaque message auquel elle répond a été vérifié et jugé comme un message client ordinaire. Quand la vérification ne peut pas avoir lieu ou prend trop de temps, la réponse attend aussi comme brouillon.",
+      "Une réponse automatique contenant un lien vers un site autre que les domaines e-mail vérifiés de votre organisation et les <strong>Sites web autorisés</strong> de vos chats de site web attend aussi comme brouillon.",
+      "Un canal vérifie jusqu’à 300 messages par jour. Au-delà, les réponses de l’agent attendent une personne jusqu’au lendemain, et une alerte le signale."
+    ]
+  },
   "email": {
     "title": "Écrire un e-mail",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Suivre les relances dans Tâches",
     "text": [
       "<strong>Tâches</strong> liste les actions que votre équipe a promises à un client : rappeler vendredi, envoyer le devis. Ajoutez-en une depuis la fiche d’une personne ou d’une entreprise avec <strong>Prochaines étapes</strong> ou <strong>Ajouter une relance</strong>. Filtrez par <strong>Assignée à</strong> et <strong>Afficher</strong> — <strong>Ouvertes</strong>, <strong>En retard</strong> ou <strong>Historique</strong> — et ouvrez une tâche pour la <strong>Marquer comme faite</strong>, choisir une nouvelle date ou définir un rappel."
+    ]
+  },
+  "tickets": {
+    "title": "Transformer une conversation en ticket",
+    "text": [
+      "Lorsqu’un client signale un bogue ou demande quelque chose que vos développeurs doivent réaliser, créez un ticket directement depuis la conversation. Nessie le rédige à partir de ce qu’a écrit le client, dans le style et la langue des tickets récents du tableau, et vous le relisez avant toute création."
+    ],
+    "steps": [
+      "Dans la conversation, appuyez sur <strong>Plus d’actions</strong> et choisissez <strong>Créer un ticket</strong>. Pour partir d’un seul message, ouvrez le menu de ce message et choisissez <strong>Créer un ticket à partir de ce message</strong>.",
+      "Le ticket s’ouvre dans le projet et le tableau que vous avez utilisés en dernier, avec le titre, le résumé, la description, le type et la priorité renseignés. S’il doit figurer sur un autre tableau, choisissez-le et appuyez sur <strong>Rédiger à nouveau</strong>.",
+      "Cochez les fichiers de la conversation à joindre au ticket, comme des captures d’écran. La ligne en dessous indique qui pourra lire le ticket.",
+      "Modifiez ce que vous voulez et appuyez sur <strong>Créer la tâche</strong>."
+    ],
+    "after": [
+      "Le ticket affiche <strong>Créé à partir d’une conversation Clients</strong>, avec <strong>Ouvrir la conversation</strong> pour les personnes qui peuvent la lire. La conversation liste ses tickets sous son en-tête.",
+      "Les fichiers cochés sont copiés dans le ticket. Toute personne pouvant ouvrir le projet peut lire le ticket et ces fichiers, même sans accès à la conversation.",
+      "Si le brouillon IA est indisponible ou si votre équipe n’a plus de crédits, rédigez le ticket vous-même dans le même dialogue. Le créer ne coûte rien."
     ]
   },
   "words": {

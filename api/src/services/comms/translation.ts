@@ -5,7 +5,6 @@ import type { ModelConfig } from '@nessie/config'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import {
   ClientLanguageTagSchema,
-  reasoningEffortForAgentEffort,
   type AgentEffort,
   type AuthorizedActionContext,
   type CommsConversationTranslationState,
@@ -15,13 +14,12 @@ import {
 import type { LedgerAttribution } from '@nessie/runtime'
 import {
   attributionFromActorContext,
-  createModelClient,
-  isLedgerEndpoint,
+  type createModelClient,
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import { z } from 'zod'
 
-import { recordModelUsage } from '../model-usage-recorder.js'
+import { organisationChatJson } from '../organisation-model-call.js'
 
 const detectedLanguage = (value: string): string => value === 'root' ? 'und' : value
 
@@ -65,7 +63,9 @@ export const resolveTranslationModel = async (
   ])
   if (!policy?.enabled || !policy.modelTier || !team) return 'disabled'
   const resolution = await resolveOrganisationModel(prisma, {
-    config: input.config, organizationId: team.project.organizationId, teamId: input.teamId, tier: policy.modelTier,
+    // A team's translation is the team's own choice of level, not an agent's.
+    config: input.config, levelAccess: 'ignore', organizationId: team.project.organizationId, teamId: input.teamId,
+    tier: policy.modelTier,
   })
   if (resolution.kind === 'unavailable') return 'unavailable'
   return {
@@ -93,7 +93,7 @@ export const sendableTranslationPolicy = async (
     throw new CommsTranslationError(
       409,
       'TRANSLATION_MODEL_UNAVAILABLE',
-      'No AI model is set up for where this team’s models may run.',
+      'No AI model is set up for where this team’s models run.',
     )
   }
   return model
@@ -153,39 +153,19 @@ type TranslateTextInput = {
 
 /** Shared exact-model translation primitive for an already-authorized product action. */
 export const translateCommsText = async (input: TranslateTextInput) => {
-  const signer = isLedgerEndpoint(input.config.baseUrl) && input.ledgerIdentity
-    ? input.ledgerIdentity
-    : null
-  const client = (input.createClient ?? createModelClient)(
-    { ...input.config, modelName: input.model, serviceId: input.provider },
-    {
-      recordUsage: (invocations, attribution) =>
-        recordModelUsage(input.prisma, input.logger, invocations, attribution),
-      ...(signer ? {
-        requestHeaders: (
-          attribution: Parameters<LedgerIdentityService['requestHeaders']>[0],
-        ) => signer.requestHeaders(attribution, { requireUoaIdentity: true }),
-      } : {}),
-      systemComponent: 'clients-translation',
-    },
-  )
   try {
-    const answer = await client.chatJson<unknown>([
-      { role: 'system', content: TRANSLATION_INSTRUCTIONS },
-      { role: 'user', content: JSON.stringify({
-        targetLanguage: input.targetLanguage,
-        text: input.sourceText,
-      }) },
-    ], {
+    const answer = await organisationChatJson({
+      ...input,
+      systemComponent: 'clients-translation',
+      messages: [
+        { role: 'system', content: TRANSLATION_INSTRUCTIONS },
+        { role: 'user', content: JSON.stringify({
+          targetLanguage: input.targetLanguage,
+          text: input.sourceText,
+        }) },
+      ],
       maxTokens: 8_000,
-      model: input.model,
-      reasoningEffort: reasoningEffortForAgentEffort(input.effort),
       temperature: 0,
-      usage: {
-        ...input.attribution,
-        systemComponent: 'clients-translation',
-        teamId: input.teamId,
-      },
     })
     const parsed = TranslationAnswerSchema.safeParse(answer)
     if (!parsed.success) {
@@ -203,8 +183,6 @@ export const translateCommsText = async (input: TranslateTextInput) => {
       'TRANSLATION_FAILED',
       'The translation model could not translate this message. Try again.',
     )
-  } finally {
-    client.close()
   }
 }
 

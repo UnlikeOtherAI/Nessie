@@ -1,0 +1,185 @@
+/* Family Calendar's layout. Colours come only from the `--family-*` tokens;
+   each person's colour is one of them, chosen by `data-person-colour`. */
+
+[data-person-colour='blue'] { --fcal-person: var(--family-blue); }
+[data-person-colour='pink'] { --fcal-person: var(--family-pink); }
+[data-person-colour='green'] { --fcal-person: var(--family-green); }
+[data-person-colour='sun'] { --fcal-person: var(--family-sun); }
+[data-person-colour='family'] { --fcal-person: var(--family-muted); }
+
+.fcal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fcal-arrow { min-width: 44px; padding: 0 14px; font-size: 22px; line-height: 1; }
+.fcal-range { margin: 0; min-width: 0; font-size: 18px; font-weight: 800; }
+.fcal-today-button { margin-left: auto; }
+.fcal-quiet { margin: 0 0 10px; color: var(--family-muted); font-size: 15px; }
+
+/* ── The week: seven columns ── */
+.fcal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fcal-day {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 260px;
+  padding: 10px 8px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+}
+
+.fcal-day[data-today] { border-color: var(--family-blue); box-shadow: inset 0 0 0 1px var(--family-blue); }
+
+.fcal-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 24px; }
+.fcal-day-name { font-size: 13px; font-weight: 800; color: var(--family-ink); }
+/* A weekday starts the heading; only its first letter is raised (Czech month names stay lower case). */
+.fcal-day-name::first-letter { text-transform: uppercase; }
+.fcal-day[data-today] .fcal-day-name { color: var(--family-blue); }
+
+.fcal-today-tag,
+.fcal-day-clashes,
+.fcal-clash-tag {
+  border-radius: var(--family-radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.fcal-today-tag { background: var(--family-blue); color: var(--family-on-colour); }
+.fcal-day-clashes,
+.fcal-clash-tag { background: var(--family-sun); color: var(--family-ink); }
+
+.fcal-day-empty { margin: 2px 2px 0; color: var(--family-muted); font-size: 13px; }
+.fcal-day-entries { display: flex; flex-direction: column; gap: 6px; }
+
+/* ── One entry, in its person's colour ── */
+.fcal-entry {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 6px 7px;
+  border-left: 4px solid var(--fcal-person);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fcal-person) 16%, var(--family-card));
+  color: var(--family-ink);
+}
+
+.fcal-entry[data-busy] {
+  background: repeating-linear-gradient(135deg,
+    color-mix(in srgb, var(--fcal-person) 12%, var(--family-card)) 0 6px,
+    color-mix(in srgb, var(--fcal-person) 22%, var(--family-card)) 6px 12px);
+}
+
+.fcal-entry[data-kind='item'] { border-left-style: dashed; }
+.fcal-entry[data-done] .fcal-entry-title { color: var(--family-muted); text-decoration: line-through; }
+.fcal-entry[data-clash] { outline: 2px solid var(--family-ink); outline-offset: -1px; }
+
+.fcal-entry-face { flex: none; margin-top: 1px; }
+
+.fcal-entry-family {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-muted);
+  color: var(--family-on-colour);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.fcal-entry-text { display: flex; min-width: 0; flex-direction: column; gap: 1px; }
+.fcal-entry-when { color: var(--family-muted); font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fcal-entry-title { font-size: 13px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.fcal-entry-where { color: var(--family-muted); font-size: 12px; overflow-wrap: anywhere; }
+.fcal-clash-tag { align-self: flex-start; margin-top: 3px; }
+
+/* ── The cards under the week ── */
+.fcal-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.fcal-people-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fcal-person { display: flex; align-items: center; gap: 12px; }
+
+.fcal-person-face {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--family-radius-pill);
+  box-shadow: 0 0 0 3px var(--fcal-person);
+}
+
+.fcal-person-text { display: flex; min-width: 0; flex-direction: column; }
+.fcal-person-name { font-size: 15.5px; font-weight: 700; }
+.fcal-person-note { color: var(--family-muted); font-size: 13.5px; }
+
+.fcal-yours-body { display: flex; flex-direction: column; gap: 12px; }
+.fcal-yours-line { margin: 0; color: var(--family-muted); font-size: 15px; line-height: 1.45; }
+.fcal-yours-step { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.fcal-yours-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.fcal-yours-sharing { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--family-soft); }
+.fcal-yours-subtitle { margin: 0; font-size: 16px; font-weight: 800; }
+
+/* ── The phone: a week strip, then one day ── */
+.fcal-phone { display: flex; flex-direction: column; gap: 12px; }
+
+.fcal-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fcal-strip-day {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 0 6px;
+  border: 1px solid var(--family-line);
+  border-radius: 14px;
+  background: var(--family-card);
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.fcal-strip-day[aria-checked='true'] { border-color: var(--family-blue); background: var(--family-loch); color: var(--family-blue); }
+.fcal-strip-day[data-today] .fcal-strip-date { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fcal-strip-day:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.fcal-strip-weekday { color: var(--family-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.fcal-strip-date { font-size: 17px; font-weight: 800; }
+.fcal-strip-dots { display: flex; gap: 2px; min-height: 6px; }
+.fcal-strip-dot { width: 6px; height: 6px; border-radius: var(--family-radius-pill); background: var(--fcal-person); }
+
+.fcal-phone .fcal-day { min-height: 0; padding: 12px; }
+.fcal-phone .fcal-day-name { font-size: 16px; }
+.fcal-phone .fcal-entry { padding: 9px 10px; }
+.fcal-phone .fcal-entry-title { font-size: 15px; }
+.fcal-phone .fcal-entry-when { font-size: 13px; }
+
+.family-frame[data-navigation='single'] .fcal-cards { grid-template-columns: minmax(0, 1fr); }
+.family-frame[data-navigation='single'] .fcal-toolbar { gap: 8px; }
+.family-frame[data-navigation='single'] .fcal-range { flex: 1 1 auto; font-size: 16px; text-align: center; }
+.family-frame[data-navigation='single'] .fcal-today-button { min-height: 40px; padding: 0 12px; font-size: 14px; }
+
+/* ── Add to the family calendar ── */
+.fcal-add-form { display: grid; gap: 16px; }
+.fcal-add-when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.fcal-add-note { margin: 0; color: var(--family-muted); font-size: 14px; }
+.fcal-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }

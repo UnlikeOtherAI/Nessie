@@ -175,35 +175,83 @@
     "title": "Choisir son modèle",
     "steps": [
       "Ouvrez l’onglet <strong>À propos</strong> de l’agent et rendez-vous dans <strong>Modèle</strong>.",
-      "Sous <strong>Quel niveau de capacité doit-il avoir ?</strong>, choisissez un niveau, de <strong>Faible</strong> à <strong>Ultra</strong>. Chacun indique le modèle sur lequel il fonctionne et à peu près combien de réponses ou de tâches plus longues un certain nombre de crédits permet d’obtenir ; un niveau plus élevé réfléchit davantage et coûte plus cher pour le même travail.",
+      "Sous <strong>Quel niveau de capacité doit-il avoir ?</strong>, choisissez un niveau, de <strong>Faible</strong> à <strong>Ultra</strong>. Chacun indique le modèle sur lequel il fonctionne et à peu près combien de réponses ou de tâches plus longues un certain nombre de crédits permet d’obtenir ; un niveau plus élevé coûte plus cher pour le même travail. Un niveau que vous ne pouvez pas choisir est grisé et indique pourquoi ; voir <levelAccess>Qui peut choisir un niveau</levelAccess>.",
+      "Sous <strong>Réflexion</strong>, gardez <strong>Standard</strong>, ou choisissez <strong>Rapide</strong> pour des réponses plus rapides ou <strong>Approfondie</strong> pour des réponses plus soignées ; voir <thinking>Réflexion</thinking>.",
       "Ouvrez <strong>Plus d’options</strong> pour faire fonctionner l’agent sur l’un de vos propres modèles à la place, pour régler <strong>Effort</strong> (l’intensité de la réflexion du modèle) sur votre propre modèle, et pour le <strong>Contexte de travail</strong>, qui peut permettre à l’agent de décider de ce qu’il garde en mémoire lors de longues tâches."
     ],
     "notes": [
-      "Vous choisissez un niveau, jamais un modèle par son nom. Les personnes qui exploitent Nessie choisissent le modèle derrière chaque niveau et son niveau de réflexion. Lorsqu’elles le changent, votre agent utilise le nouveau modèle à partir de sa prochaine exécution.",
+      "Vous choisissez un niveau, jamais un modèle par son nom. Les personnes qui exploitent Nessie choisissent le modèle derrière chaque niveau et son intensité de réflexion. Lorsqu’elles le changent, votre agent utilise le nouveau modèle à partir de sa prochaine exécution.",
       "Claude peut encore réfléchir au niveau d’effort de raisonnement le plus bas.",
-      "Les modèles derrière les niveaux dépendent aussi de l’endroit où votre organisation autorise ses modèles à fonctionner ; voir <residency>Où fonctionnent les modèles de votre organisation</residency>.",
+      "Le modèle derrière un niveau dépend aussi de l’endroit où fonctionnent les modèles de votre équipe ; voir <residency>Où fonctionnent les modèles</residency>. Lorsque votre équipe fonctionne dans une seule région, la ligne sous le niveau l’indique, par exemple « Traité dans l’Union européenne ».",
       "Pour faire fonctionner un agent avec une offre d’IA que vous payez déjà, reliez-la dans <strong>Comptes connectés</strong>. Un agent peut aussi fonctionner avec un modèle installé sur votre propre ordinateur ; voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>.",
-      "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de modifier l’endroit où les modèles fonctionnent.",
+      "Si aucun modèle n’est configuré pour l’endroit où les modèles de votre équipe peuvent fonctionner, le champ de modèle l’indique et nomme cet endroit. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou administrateur de choisir un autre endroit.",
       "Pour le faire fonctionner avec un modèle que vous hébergez, avec Ollama ou un autre serveur de modèles sur votre propre ordinateur ou votre réseau local, voir <localModels>modèles d’IA sur vos propres ordinateurs</localModels>. Les modèles locaux ne basculent jamais vers un fournisseur cloud."
     ],
-    "residency": {
-      "title": "Où fonctionnent les modèles de votre organisation",
-      "intro": "Les propriétaires et administrateurs choisissent où les modèles de l’organisation peuvent fonctionner. Chaque agent sur un niveau n’utilise alors que des modèles hébergés à cet endroit.",
-      "steps": [
-        "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong>.",
-        "Sous <strong>Où fonctionnent les modèles</strong>, choisissez <strong>Europe uniquement</strong>, <strong>Europe et États-Unis</strong> ou <strong>Partout</strong>. Chaque choix énumère les modèles auxquels il donne accès.",
-        "Appuyez sur <strong>Modifier</strong> pour confirmer. Les agents utilisent les nouveaux modèles à partir de leur prochaine exécution.",
-        "Pour choisir un endroit plus restreint pour une équipe, passez de <strong>Organisation</strong> à l’équipe en haut de la page. Activez <strong>Verrouiller l’endroit où fonctionnent les modèles pour toutes les équipes</strong> pour empêcher les équipes de choisir le leur."
-      ],
+    "thinking": {
+      "title": "Réflexion",
+      "intro": "La réflexion fixe la durée pendant laquelle le modèle de l’agent réfléchit avant chaque étape. Chaque niveau est configuré pour réfléchir une certaine quantité, et la réflexion rend l’agent plus rapide ou plus soigneux que cela. Elle apparaît sous le champ de modèle lorsque l’agent est sur un niveau.",
       "words": [
-        "<strong>Europe uniquement</strong> — modèles hébergés dans l’Union européenne.",
-        "<strong>Europe et États-Unis</strong> — ajoute les modèles hébergés aux États-Unis.",
-        "<strong>Partout</strong> — ajoute tous les autres fournisseurs, y compris ceux hébergés en Chine. Souvent le coût le plus bas. Une organisation qui n’a rien choisi utilise cette option.",
-        "<strong>Aucun modèle n’est configuré pour cela sur ce Nessie</strong> — ce choix ne peut pas être sélectionné. Demandez à la personne qui gère votre Nessie."
+        "<strong>Rapide</strong> — réfléchit moins avant chaque étape. Les réponses arrivent plus tôt.",
+        "<strong>Standard</strong> — la quantité de réflexion prévue pour le niveau. Chaque agent commence ici.",
+        "<strong>Approfondie</strong> — réfléchit plus longtemps avant chaque étape. Les réponses sont plus lentes, et une exécution consomme en général 10–30 % de crédits en plus. Lorsque l’option Approfondie fonctionne au réglage le plus élevé du modèle, le champ précise qu’une longue tâche peut prendre 30 minutes ou plus."
       ],
       "notes": [
-        "Une équipe peut choisir un endroit plus restreint que son organisation, jamais plus large.",
+        "Un choix que le niveau n’offre pas est grisé, et la ligne sous celui-ci l’indique.",
+        "Les personnes qui exploitent Nessie décident de ce que signifient Standard et Approfondie sur chaque niveau. Votre choix garde son sens lorsque vous changez l’agent de niveau.",
+        "Si un niveau cesse d’offrir le choix de l’agent, l’agent utilise Standard, et son champ de modèle l’indique.",
+        "Rapide ou Approfondie s’affiche à côté du niveau dans l’onglet <strong>À propos</strong> de l’agent et dans le panneau des agents d’un canal, par exemple <strong>Élevé · Réflexion approfondie</strong>. Standard n’ajoute rien.",
+        "Sur l’un de vos propres modèles, il n’y a pas de commande de Réflexion : <strong>Plus d’options</strong> conserve <strong>Effort</strong>, sur l’échelle du fournisseur."
+      ]
+    },
+    "residency": {
+      "title": "Où fonctionnent les modèles",
+      "intro": "Les propriétaires et administrateurs choisissent où les demandes adressées aux modèles de l’organisation sont traitées. Chaque agent d’un niveau n’utilise alors que des modèles qui traitent les demandes à cet endroit. Il s’agit du traitement : cela ne change pas l’endroit où Nessie stocke vos données.",
+      "steps": [
+        "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong>.",
+        "Sous <strong>Où fonctionnent les modèles</strong>, choisissez <strong>Partout</strong>, <strong>États-Unis uniquement</strong> ou <strong>Union européenne uniquement</strong>. Chaque carte affiche son prix et les modèles sur lesquels fonctionnent ses niveaux.",
+        "Lisez la boîte de dialogue. Elle indique ce qui change : où les demandes sont traitées, le prix et tout niveau qui fonctionnerait sur un autre modèle à cet endroit. Confirmez avec le bouton qui nomme l’endroit, comme <strong>Utiliser l’Union européenne uniquement</strong>.",
+        "Pour que toutes les équipes fonctionnent à cet endroit avec les réglages de niveau de l’organisation, activez <strong>Imposer ces réglages à toutes les équipes</strong>. Désactivé, l’endroit n’est qu’une valeur par défaut, et chaque équipe peut choisir le sien.",
+        "Pour choisir pour une seule équipe lorsque l’option est désactivée, passez à cette équipe. Sous <strong>Où fonctionnent les modèles pour</strong> et le nom de l’équipe, choisissez <strong>Suivre l’organisation</strong> ou l’un des trois endroits, puis confirmez. Les propriétaires et administrateurs de l’équipe peuvent aussi le faire."
+      ],
+      "words": [
+        "<strong>Partout</strong> — chaque fournisseur traite une demande dans la région de son choix. <strong>Tarif standard</strong>. Une organisation qui n’a rien choisi utilise cette option.",
+        "<strong>États-Unis uniquement</strong> — chaque demande est traitée aux États-Unis. <strong>10 % de plus</strong>.",
+        "<strong>Union européenne uniquement</strong> — chaque demande est traitée dans l’Union européenne. <strong>10 % de plus</strong>.",
+        "<strong>Suivre l’organisation</strong> — l’équipe utilise l’endroit de l’organisation et change lorsque celle-ci le modifie.",
+        "<strong>Non disponible</strong> — aucun modèle n’est configuré pour cet endroit sur ce Nessie, il ne peut donc pas être choisi. Demandez aux personnes qui exploitent votre Nessie."
+      ],
+      "notes": [
+        "Une équipe qui fonctionne dans une seule région coûte 10 % de plus que Partout. Les fournisseurs de modèles facturent cela pour un traitement dans une seule région. Ce montant leur revient, pas à Nessie.",
+        "Lorsque l’option est désactivée, une équipe peut choisir n’importe quel endroit, y compris Partout lorsque l’organisation a choisi une région. Une équipe qui n’a pas choisi suit l’organisation.",
+        "Activer l’option déplace toutes les équipes vers l’endroit de l’organisation ; la boîte de dialogue indique combien d’équipes sont déplacées. La désactiver à nouveau rend à chaque équipe l’endroit qu’elle avait choisi auparavant.",
+        "Chaque agent change à sa prochaine exécution. Les exécutions en cours se terminent là où elles ont commencé. Les agents qui utilisent le modèle propre d’une personne ne sont pas concernés.",
+        "Un niveau peut fonctionner sur un modèle différent selon l’endroit, car un modèle n’est proposé que là où son fournisseur peut le traiter. <strong>Niveaux proposés aux personnes</strong>, sur la même page, montre sur quoi fonctionne chaque niveau pour l’équipe.",
+        "Partout n’inclut pas la Chine : Nessie ne propose aucun modèle de fournisseurs chinois.",
+        "Les autres personnes voient, dans <strong>Admin</strong> → <strong>Modèles d’IA</strong>, où fonctionnent les modèles de leur équipe, qui l’a décidé, son prix et à qui s’adresser. La page de l’équipe l’affiche aussi, sous <strong>Exceptions</strong>.",
         "Ce choix couvre les modèles que votre organisation paie. Un modèle installé sur l’ordinateur d’une personne reste disponible pour elle ; <strong>IA sur les ordinateurs des personnes</strong> sur la même page autorise ou interdit cette configuration."
+      ]
+    },
+    "levelAccess": {
+      "title": "Qui peut choisir un niveau",
+      "intro": "Les propriétaires et administrateurs décident, niveau par niveau, qui peut choisir ce niveau pour un agent.",
+      "words": [
+        "<strong>Tout le monde</strong> — tout membre pouvant modifier le modèle de l’agent. Chaque niveau commence ici.",
+        "<strong>Administrateurs seulement</strong> — seuls les administrateurs : les propriétaires et administrateurs de l’organisation, et les propriétaires et administrateurs de l’équipe de l’agent.",
+        "<strong>Personne</strong> — le niveau n’est pas proposé dans le champ de modèle."
+      ],
+      "steps": [
+        "Ouvrez <strong>Admin</strong> → <strong>Modèles d’IA</strong> et rendez-vous dans <strong>Niveaux proposés aux personnes</strong>.",
+        "À la fin de la ligne d’un niveau, choisissez <strong>Tout le monde</strong>, <strong>Administrateurs seulement</strong> ou <strong>Personne</strong>. La colonne <strong>Organisation</strong> couvre toutes les équipes ; la colonne sous le nom de l’équipe ne couvre que cette équipe. Les propriétaires et administrateurs de l’équipe peuvent modifier la colonne de l’équipe.",
+        "Si des agents se trouvent sur un niveau que vous avez réglé sur <strong>Personne</strong>, une boîte de dialogue indique combien ils sont et sur quel niveau ils fonctionneront. Confirmez avec <strong>Arrêter de proposer</strong> et le nom du niveau."
+      ],
+      "notes": [
+        "Une équipe peut rendre un niveau plus strict que l’organisation, jamais plus souple. Sa liste commence par <strong>Identique à l’organisation</strong>.",
+        "Lorsque <strong>Imposer ces réglages à toutes les équipes</strong> est activé, toutes les équipes utilisent les réglages de l’organisation, et chaque niveau n’a qu’un seul choix.",
+        "Un agent déjà sur un niveau qui passe à <strong>Administrateurs seulement</strong> le conserve. Une personne qui n’est pas administratrice peut le garder ou déplacer l’agent vers un autre niveau, mais ne peut pas y déplacer un agent.",
+        "Un agent placé sur un niveau qui passe à <strong>Personne</strong> fonctionne, à partir de sa prochaine exécution, sur le niveau immédiatement inférieur encore proposé, ou sur le plus bas des niveaux supérieurs. Il garde ce niveau comme choix enregistré et y revient si le niveau est de nouveau proposé.",
+        "Au moins un niveau doit rester disponible.",
+        "Cela décide qui peut choisir un niveau pour un agent. Cela ne décide pas qui peut parler à un agent.",
+        "Les autres personnes voient sur la même page quels niveaux seuls les administrateurs peuvent choisir et lesquels ne sont pas proposés."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Les agents apprennent en travaillant : la façon dont vous souhaitez être appelé, les étapes d’un travail réussi, des faits sur votre activité. <strong>Avancé</strong> → <strong>Souvenirs</strong> montre ce qu’un agent a appris.",
     "items": [
       "<strong>Les vôtres</strong> regroupe la façon dont vous souhaitez être traité et ce que l’agent a appris avec vous. <strong>Partagés avec l’équipe</strong> regroupe ce qu’il conserve pour tout le monde.",
+      "Ce que vous mentionnez en passant à votre sujet, par exemple un régime alimentaire, les heures où vous êtes absent ou un plafond de dépenses, est retenu à part de la tâche sur laquelle portait votre demande. L’agent en tient ensuite compte lorsque vous demandez autre chose, et seulement lorsque c’est vous qui demandez.",
       "Choisissez un souvenir pour voir où il a été appris. <strong>Corriger</strong> enregistre votre correction comme brouillon, et la version en usage reste en usage jusque-là. <strong>Oublier</strong> le supprime pour toutes les personnes pour lesquelles il était conservé.",
       "L’interrupteur <strong>Conserver les souvenirs de cet agent</strong> l’empêche d’apprendre. Les souvenirs existants restent consultables, ce qui vous permet toujours de les faire oublier.",
       "Lorsque vous dites à un agent qu’un élément appris a changé, par exemple une nouvelle procédure ou une nouvelle valeur, il conserve la nouvelle version et cesse d’utiliser l’ancienne. Pour voir comment une chose se présentait auparavant, demandez-le à l’agent ; il peut énumérer les versions précédentes avec les dates de modification."

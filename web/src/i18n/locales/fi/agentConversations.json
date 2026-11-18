@@ -3,6 +3,9 @@
   "where": {
     "title": "Mistä sen löytää",
     "items": [
+      "Avaa <strong>Kanavat</strong>-näkymässä <strong>Lukemattomat viestit</strong>, niin näet välilehden laskuriin sisältyvät viestit.",
+      "Kohdassa <strong>Kanavat</strong> kukin suljettu osio näyttää, montako lukematonta kohdetta siinä on.",
+      "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
@@ -28,6 +31,22 @@
       "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön.",
       "Kun agentti mainitsee sinut <strong>@</strong>-merkillä tai julkaisee kortin, joka nimeää sinut vastaajaksi, saat merkinnän kelloosi ja saman ilmoituksen laitteisiisi kuin silloin, kun ihminen mainitsee sinut. <strong>Asetukset › Ilmoitukset › Maininnat</strong> kytkee laitteiden ilmoituksen päälle tai pois. Myös kanavan mykistäminen pysäyttää sen; merkintä kellossasi säilyy."
+    ]
+  },
+  "direct": {
+    "title": "Puhu jaetun agentin kanssa kahden kesken",
+    "intro": "Oma keskustelusi jaetun agentin kanssa, jonka avaat sen sivulla painikkeella <strong>Avaa keskustelu</strong>, on yksityinen sinulle. Siellä agentti voi käyttää sitä, mitä itsekin saisit käyttää, kunhan kaikki siellä lukemansa yksityinen tuli sinulta.",
+    "items": [
+      "<strong>Tutkimus.</strong> Se voi aloittaa tutkimuksen kirjoittamasi perusteella, jos se saa tehdä tutkimusta. Raportin voivat lukea vain ihmiset, jotka saavat lukea sen, mihin tutkimus perustui.",
+      "<strong>Asiakastietueet.</strong> Jos se saa käyttää asiakastietueita, se lukee ne sinuna ja voi tallentaa puolestasi tietueen seurannan. Se muuttaa tietuetta vain, kun pyysit juuri sitä muutosta.",
+      "<strong>Dokumentit, tiketit ja seuraavat vaiheet.</strong> Kun pyydät juuri sitä, se voi kommentoida dokumenttia, luoda tai päivittää tiketin, lisätä asiakkaalle seuraavan vaiheen tai valmistella viestejä Lähtevissä."
+    ],
+    "notes": [
+      "Se, mitä agentti kirjoittaa siellä, on sinun, kunnes jaat sen. Keskustelustasi tehdyn luonnoksen tai raportin voit lukea sinä, ei muu tiimi.",
+      "Se ei lähetä sähköpostia sieltä. Lähetä se itse tai pyydä agenttia projektin keskustelussa.",
+      "Se ei käytä sieltä tiimin selainta.",
+      "Aikataulu, jonka se tekee siellä, raportoi takaisin siihen keskusteluun.",
+      "Yksityisellä kanavalla tai ryhmäkeskustelussa ajossa voi olla jonkun toisen yksityisiä sanoja. Silloin agentti pitää ne siellä, minne ne kirjoitettiin, eikä edellä sanottu päde."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agentit käyttävät kortteja kaikkeen, mistä sinun pitää päättää tai mitä sinun pitää täyttää: lähetettävä sähköpostiluonnos, valinta vaihtoehtojen välillä tai hyväksyttävä suunnitelma.",
       "Kortin painikkeen painaminen kirjoittaa keskusteluun tavallisen viestin sinulta, joten kaikki näkevät, mistä päätettiin ja kuka päätti.",
-      "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa."
+      "Kun verkkosivusto tai palvelu tarvitsee salasanan tai koodin, agentti lähettää suojatun syöttökortin. Kirjoittamasi menee suoraan sinne, missä sitä tarvitaan; agentti ei näe sitä eikä se näy keskustelussa.",
+      "Kun agentti ei voi avata jotakin, koska siihen tarvitaan tili, esimerkiksi linkkiä yksityisen repositorion tiedostoon, se tarjoaa yhteyttä kortilla. Valitse sovellus ja kirjaudu sisään suoraan kortilla; vain sinä voit käyttää sitä. Jos pyyntösi tarvitsee tämän yhteyden, agentti jatkaa heti, kun yhteys toimii.",
+      "Kortti ehdottaa sovelluksia, jotka Nessie on tehnyt tai tarkistanut, organisaatiosi omia sovelluksia ja sovelluksia, jotka olet jo yhdistänyt. Sovellusta, jota Nessie ei ole tarkistanut, ehdotetaan vain, kun palvelun oma tekijä julkaisee sen, ja agentti kertoo sinulle, ettei Nessie ole tarkistanut sitä."
     ]
   },
   "files": {

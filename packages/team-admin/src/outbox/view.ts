@@ -38,15 +38,11 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
 /**
  * `sendable` holds the channels the reader may send from, `answerable` the
  * items they may change (`outboxAnswerableItems`); an item in neither is
- * theirs to read only. `canChange` is sent only with `emitCanChange`: the
- * previous admin's strict reader rejects it, so it waits for the writers release.
+ * theirs to read only.
  */
 export const outboxItemView = (
   row: OutboxItemRow,
-  input: {
-    names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string>
-    emitCanChange?: boolean
-  },
+  input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string> },
 ): OutboxItem => {
   const channel = row.channel === 'sms' ? 'sms' : 'email'
   const sentBack = mark(row.sentBackAt, row.sentBackByUserId, input.names)
@@ -83,6 +79,6 @@ export const outboxItemView = (
     ...(row.status === 'skipped' ? { skipped: mark(row.skippedAt, row.skippedByUserId, input.names) } : {}),
     ...(failure.success && row.failedAt ? { failure: { at: iso(row.failedAt), code: failure.data } } : {}),
     canSend: input.sendable.has(row.endpointId) && row.endpoint.status === 'active',
-    ...(input.emitCanChange ? { canChange: input.answerable.has(row.id) } : {}),
+    canChange: input.answerable.has(row.id),
   }
 }

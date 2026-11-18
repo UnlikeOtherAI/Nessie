@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Nessie Family používá fotoaparát, abyste mohli vyfotit něco do chatu nebo profilovou fotografii, a k naskenování párovacího kódu počítače.",
+    "NSMicrophoneUsageDescription": "Nessie Family používá mikrofon k hlasovému diktování a hovorům s vaším asistentem.",
+    "NSPhotoLibraryUsageDescription": "Nessie Family potřebuje přístup k vašim fotkám, abyste mohli přidat fotku do chatu nebo vybrat profilovou fotografii.",
+    "NSLocalNetworkUsageDescription": "Nessie Family najde ve vaší místní síti počítače, se kterými aplikaci spárujete, aby na nich mohla psát váš diktát."
+  }
+}

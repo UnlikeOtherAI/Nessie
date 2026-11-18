@@ -8,7 +8,8 @@
   "seats": {
     "title": "Platser och inbjudningar",
     "text": [
-      "Nya organisationer och de som går från gratis till betalt får 7 dagars gratis platser för sina nuvarande medlemmar. Att bjuda in en ny person avslutar perioden: alla platser, även den nya, måste betalas innan inbjudan skickas. Med en betald plan debiteras den nya platsen när inbjudan skickas. Skicka en stoppad inbjudan igen efter betalningen. Acceptansen debiteras inte igen."
+      "Nya organisationer och de som går från gratis till betalt får 7 dagars gratis platser för sina nuvarande medlemmar. Att bjuda in en ny person avslutar perioden: alla platser, även den nya, måste betalas innan inbjudan skickas. Med en betald plan debiteras den nya platsen när inbjudan skickas. Skicka en stoppad inbjudan igen efter betalningen. Acceptansen debiteras inte igen.",
+      "Om det krävs betalning för att skicka en inbjudan igen förblir dialogrutan öppen och visar nästa steg. En organisationsägare eller administratör kan öppna Krediter och fakturering, betala och återvända för att skicka inbjudan igen."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Återställ åtkomst",
     "text": [
-      "När något behöver göras visas en påminnelse under det övre fältet. Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd."
+      "När något behöver göras visas en påminnelse under det övre fältet. Faktureringsansvariga ser betalningsuppgifter och tidsfrister; andra medlemmar ombeds kontakta organisationens administratör. Efter tidsfristen kan ingen i organisationen använda Nessie förrän platserna är betalda. Fakturering och utloggning är fortfarande tillgängliga. Betala, kontrollera igen och upprepa din ursprungliga åtgärd.",
+      "Även när åtkomsten är pausad kan du öppna eller ladda om teamets adress för att nå meddelandet och Krediter och fakturering."
     ]
   }
 }

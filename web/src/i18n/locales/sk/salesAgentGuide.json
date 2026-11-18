@@ -242,7 +242,7 @@
       "<strong>Skontrolovať prístup</strong> na karte <strong>Prístup</strong> agenta jednoducho povie, čo môže dosiahnuť a prečo.",
       "Výskum agenta beží na jeho modeli a používa kredity vášho tímu, pokiaľ jeho model nebeží na vašom počítači: pozri <localModels>Modely AI na vašich vlastných počítačoch</localModels>.",
       "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>.",
-      "Agent číta Odchádzajúce svojich kanálov vo všetkých zoznamoch, vrátane toho, čo bolo odoslané, či to dorazilo a či zákazník odpovedal. Jeho plánovaná práca môže čítať aj Clients, takže týždenná kontrola nepotrebuje nikoho pri tom.",
+      "Agent číta Odchádzajúce svojich kanálov vo všetkých zoznamoch, vrátane toho, čo bolo odoslané, či to dorazilo a či zákazník odpovedal. Jeho plánovaná práca môže čítať aj Clients, takže týždenná kontrola nepotrebuje nikoho pri tom. Záznamy klientov sa v plánovanej práci čítajú ako osoba, ktorá plán vytvorila.",
       "Odchádzajúce obsahujú e-maily a textové správy. Prvá správa firme na Facebooku alebo Instagrame odchádza namiesto toho z prehliadača tímu, kým ste s agentom v konverzácii projektu. Agent vám ukáže účet aj presné slová a odošle ich, až keď súhlasíte. Nessie sa pred odoslaním nepýta znova, preto si slová prečítajte, skôr než súhlasíte. Posiela jednu správu po druhej, nikdy hromadne ani podľa plánu. Prehliadač tímu potrebuje oprávnenie od vlastníka alebo správcu: pozri <browsers>Agenti s prehliadačmi</browsers>."
     ]
   }

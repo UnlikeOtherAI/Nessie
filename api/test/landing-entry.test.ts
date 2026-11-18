@@ -12,6 +12,7 @@ import { registerAuthRefreshRoute } from '../src/routes/auth-refresh.js'
 import { deriveRefreshTokenSuccessor, hashRefreshToken } from '../src/services/refresh-token-crypto.js'
 import { REFRESH_TOKEN_REPLAY_GRACE_MS } from '../src/services/refresh-token-family.js'
 import type { SignedInScope } from '../src/services/signed-in-scope.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 const SECRET = 'landing-entry-evaluation-secret'
 const CANONICAL = 'https://nessie.works'
@@ -38,6 +39,8 @@ function fixture() {
   const user = () => ({ tokenVersion, organizationMembers: [{ organizationId: ORG, role: 'owner' }],
     projectMembers: [{ projectId: PROJECT }], teamMembers: [{ teamId: TEAM }] })
   const prisma = {
+    // `/me`'s memberships carry each team's interface; every team here is work.
+    ...withTeamInterfaces({}),
     refreshToken: {
       findUnique: async ({ where }: { where: { tokenHash: string } }) => where.tokenHash === row.tokenHash ? row : null,
       findFirst: async () => row.revokedAt ? null : row,
@@ -48,6 +51,7 @@ function fixture() {
     projectMember: { findMany: async () => [{ projectId: PROJECT, project: { id: PROJECT, name: 'Project', organizationId: ORG } }] },
     teamMember: { findMany: async () => [{ teamId: TEAM, team: { id: TEAM, name: 'Team',
       project: { id: PROJECT, teamId: null }, projects: [] } }] },
+    scopedSetting: { findMany: async () => [] },
   } as unknown as PrismaClient
   return { prisma, row, revoke: () => { revoked = true }, resetEpoch: () => { tokenVersion += 1 } }
 }

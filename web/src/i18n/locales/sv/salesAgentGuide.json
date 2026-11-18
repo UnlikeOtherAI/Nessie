@@ -242,7 +242,7 @@
       "<strong>Kontrollera åtkomst</strong> på agentens flik <strong>Åtkomst</strong> säger med enkla ord vad den kan nå och varför.",
       "Agentens research körs på dess modell och använder ditt teams krediter, om inte dess modell körs på en dator du äger: se <localModels>AI-modeller på dina egna datorer</localModels>.",
       "Utkorgsmeddelanden är till en person i taget. För att skicka samma meddelande till en hel lista, använd ett utskicksbatch: se <outreach>Utskick och utkorgen</outreach>.",
-      "Agenten läser Utkorgen för sina kanaler i varje lista, även vad som skickades, om det kom fram och om kunden svarade. Dess schemalagda arbete kan också läsa Clients, så en veckogranskning kräver att ingen är närvarande.",
+      "Agenten läser Utkorgen för sina kanaler i varje lista, även vad som skickades, om det kom fram och om kunden svarade. Dess schemalagda arbete kan också läsa Clients, så en veckogranskning kräver att ingen är närvarande. Kundposter läses i schemalagt arbete som den person som skapade schemat.",
       "Utkorgen innehåller e-post och sms. Ett första meddelande till ett företag på Facebook eller Instagram går i stället från teamets webbläsare, medan du är med agenten i projektets konversation. Agenten visar dig kontot och de exakta orden och skickar först när du går med på det. Nessie frågar inte igen innan det skickas, så läs orden innan du går med på det. Den skickar ett meddelande i taget, aldrig i bulk eller enligt schema. Teamets webbläsare behöver ett tillstånd från en ägare eller administratör: se <browsers>Agenter med webbläsare</browsers>."
     ]
   }

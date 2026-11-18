@@ -52,6 +52,47 @@
       "Trykk på <strong>Ta over</strong> for å svare selv; agenten slutter å svare i den samtalen. Trykk på <strong>Gjenoppta automatiske svar</strong> for å gi den tilbake, eller <strong>Gjenoppta utkast</strong> på e-post. Et utkast som venter på deg, har <strong>Gjennomgå</strong>. <strong>Agentaktivitet</strong> viser alt agenten har gjort på kanalen."
     ]
   },
+  "records": {
+    "title": "Hva agenten registrerer etter å ha snakket med en kunde",
+    "text": [
+      "Når en agent svarer en kunde, kan den registrere hvordan samtalen står. Hver registrering er en linje under kundens melding, med agentens navn, og teamet ditt ser den i samtalen."
+    ],
+    "items": [
+      "<strong>Utfallet</strong> — interessert, ikke nå, passer ikke, vil ha en samtale, vunnet, klage, spam eller annet.",
+      "<strong>Et notat</strong> — et kort internt notat på opptil 500 tegn som bare teamet ditt ser.",
+      "<strong>Et tidspunkt å komme tilbake</strong> — opptil 30 dager frem ser agenten på samtalen igjen. Skriver kunden først, svarer agenten på den meldingen i stedet. På Facebook og Instagram kommer den ikke tilbake etter at de 24 timene til å svare er gått.",
+      "<strong>Et varsel</strong> — en het lead, en klage eller en samtale som trenger et blikk. Det går til <strong>Varsler</strong> hos personen samtalen er tildelt, ellers hos kanalens ledere. Automatiske svar fortsetter."
+    ]
+  },
+  "approval": {
+    "title": "Godkjenn et trinnbytte eller et neste steg",
+    "text": [
+      "En agent endrer ikke en kundepost ut fra en kundes melding. Den foreslår endringen, og en person som besvarer kanalen, avgjør. Den kan foreslå to ting: å flytte kunden til et annet trinn i livssyklusen, eller et neste steg med en tittel, personen det er til, og en forfallsdato."
+    ],
+    "steps": [
+      "Forslaget er en linje under kundens melding, merket <strong>Agentens forslag basert på kundens melding.</strong> Den nevner kunden og hele endringen: nåværende og foreslått trinn, eller neste steg, hvem det er til og når det forfaller. Et kort med samme forslag ligger i kanalens <strong>Agentaktivitet</strong>.",
+      "For å se på posten først, trykk på <strong>Åpne kundeposten</strong>.",
+      "Trykk på <strong>Godkjenn</strong> for å gjøre endringen som deg selv, eller på <strong>Avbryt</strong>."
+    ],
+    "after": [
+      "Bare en person som besvarer kanalen, kan avgjøre. Alle andre ser <strong>Venter på en person som besvarer denne kanalen</strong>. Kan du avgjøre, men ikke åpne kanalens aktivitet, kommer kortet også til samtalen din med din Personal Assistant.",
+      "Et forslag ingen avgjør innen et døgn, utløper og viser <strong>Ingen rakk å avgjøre</strong>. Ingenting endres, og samtalen fortsetter.",
+      "Peker samtalen nå på en annen kundepost, eller avviser CRM-et endringen, viser linjen <strong>Kunne ikke gjennomføres</strong> med årsaken, og ingenting endres.",
+      "En besøkende i en nettsidechat har ingen kundepost, så der registrerer en agent bare utfall, notater, tidspunkter å komme tilbake og varsler."
+    ]
+  },
+  "flagged": {
+    "title": "Meldinger som prøver å gi agenten ordre",
+    "text": [
+      "På en kanal der en agent svarer automatisk, sjekker Nessie hver nye kundemelding før agentens svar går ut. En melding som høres ut som instruksjoner til agenten, eller prøver å få ut privat informasjon, passord eller et klikk på en tvilsom lenke, får en linje under seg: <strong>Sjekk denne meldingen før du svarer. Den kan inneholde instruksjoner rettet mot agenten.</strong>",
+      "Agentens svar i den samtalen venter da som utkast på en person i stedet for å bli sendt. Personen samtalen er tildelt, ellers kanalens ledere, får et varsel: <strong>En melding fra … så ikke ut som en vanlig kundemelding</strong>. Agenten kan ikke foreslå et trinnbytte eller et neste steg ut fra den meldingen."
+    ],
+    "after": [
+      "Et automatisk svar går bare ut når hver melding det besvarer, er sjekket og så ut som en vanlig kundemelding. Kan ikke sjekken kjøres eller tar den for lang tid, venter svaret også som utkast.",
+      "Et automatisk svar med en lenke til en annen nettside enn organisasjonens verifiserte e-postdomener og nettsidechattenes <strong>Tillatte nettsteder</strong> venter også som utkast.",
+      "En kanal sjekker opptil 300 meldinger om dagen. Etter det venter agentens svar på en person til neste dag, og et varsel sier det."
+    ]
+  },
   "email": {
     "title": "Skriv en e-post",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Hold oversikt over oppfølginger i Oppgaver",
     "text": [
       "<strong>Oppgaver</strong> lister det teamet lovet en kunde: ring tilbake på fredag, send tilbudet. Legg til en fra en persons eller virksomhets post med <strong>Neste steg</strong> eller <strong>Legg til oppfølging</strong>. Filtrer etter <strong>Tildelt</strong> og <strong>Vis</strong> – <strong>Åpen</strong>, <strong>Forfalt</strong> eller <strong>Historikk</strong> – og åpne en oppgave for å <strong>Merk som ferdig</strong>, velge en ny dato eller sette en påminnelse."
+    ]
+  },
+  "tickets": {
+    "title": "Gjør en samtale om til en sak",
+    "text": [
+      "Når en kunde melder om en feil eller ber om noe utviklerne må bygge, opprett en sak direkte fra samtalen. Nessie lager et utkast av det kunden skrev, i stilen og språket til boardets nylige saker, og du går gjennom det før noe opprettes."
+    ],
+    "steps": [
+      "I samtalen trykker du på <strong>Mer</strong> og velger <strong>Opprett sak</strong>. For å starte fra én melding åpner du menyen til meldingen og velger <strong>Opprett sak fra denne meldingen</strong>.",
+      "Saken åpnes i prosjektet og boardet du brukte sist, med tittel, sammendrag, beskrivelse, type og prioritet fylt inn. Hører den hjemme på et annet board, velger du det boardet og trykker <strong>Lag nytt utkast</strong>.",
+      "Kryss av filene fra samtalen som skal følge saken, for eksempel skjermbilder. Linjen under dem sier hvem som kan lese saken.",
+      "Endre det du vil og trykk <strong>Opprett oppgave</strong>."
+    ],
+    "after": [
+      "Saken viser <strong>Opprettet fra en Clients-samtale</strong>, med <strong>Åpne samtalen</strong> for personer som kan lese den. Samtalen lister sakene sine under overskriften.",
+      "Avkryssede filer kopieres inn i saken. Alle som kan åpne prosjektet, kan lese saken og filene, selv uten tilgang til samtalen.",
+      "Hvis KI-utkastet ikke er tilgjengelig, eller teamet ditt er tomt for kreditter, skriv saken selv i samme dialog. Det koster ingenting å opprette den."
     ]
   },
   "words": {

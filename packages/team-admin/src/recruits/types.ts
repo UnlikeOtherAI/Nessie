@@ -1,0 +1,42 @@
+import type {
+  NessieRecruitKey,
+  NessieRecruitOfferedTo,
+  NessieRecruitSetupKind,
+  TeamInterface,
+  ToolCategoryId,
+} from '@nessie/schemas'
+
+/*
+ * A recruit: an agent definition in code that a team hires
+ * (docs/standards/nessie-recruits.md). Hiring one makes an ordinary shared
+ * agent of the hirer's team through `createAgentRecord`, which the team then
+ * owns and edits like any other. Its instructions are the exported strings,
+ * used as written.
+ */
+export type NessieRecruit = {
+  /** `AGENTS.md` of the hired agent. */
+  instructions: string
+  /** The interface it is offered in: a team is offered only its own interface's recruits. */
+  interface: TeamInterface
+  key: NessieRecruitKey
+  /** The youngest age it is meant for, shown in the store; null when it names none. Not enforced. */
+  minimumAge: number | null
+  name: string
+  /** Who it is meant for, shown in the store. Not enforced. */
+  offeredTo: NessieRecruitOfferedTo
+  /** `personality.md` of the hired agent. */
+  personality: string
+  role: string
+  /** The platform skill the agent reads at the start of every task. */
+  skillSlug: string
+  /** The skills holding the pages that skill's index names. The agent reads them on demand. */
+  pageSkillSlugs: readonly string[]
+  /** The rows of its setup list besides the skill's own (`setup.ts`). */
+  setupSteps: readonly Exclude<NessieRecruitSetupKind, 'skill_published'>[]
+  /**
+   * The tool categories a hire keeps; every other default builtin starts
+   * switched off. Absent: the ordinary defaults, with no tool policy written.
+   * Either way a hire never grants an explicit-grant tool.
+   */
+  toolCategories?: readonly ToolCategoryId[]
+}

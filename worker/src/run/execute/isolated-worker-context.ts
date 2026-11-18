@@ -79,7 +79,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     return result.outputText
   }
   const retainResult = async (toolCallId: string, result: AgenticToolResult) => {
-    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma, runId: parent.run.id, contextKey,
+    const evidenceRef = await retainContextEvidence({ prisma: deps.prisma,
+      allowanceBytes: deps.contextEvidenceAllowanceBytes, runId: parent.run.id, contextKey,
       payload: { toolCallId, output: redactToolOriginalOutput(result.output),
         originalOutputs: result.originalOutputs ?? [],
         ...('imageRefs' in result ? { imageRefs: result.imageRefs } : {}) },
@@ -89,7 +90,7 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     return { ...presentation, evidenceRef }
   }
   const evidenceReceipt = async () => {
-    const where = { runId: parent.run.id, contextKey }
+    const where = { runId: parent.run.id, contextKey, retiredAt: null }
     const [rows, count] = await Promise.all([
       deps.prisma.runContextEvidence.findMany({ where, orderBy: { createdAt: 'desc' }, take: 16,
         select: { id: true } }), deps.prisma.runContextEvidence.count({ where }),

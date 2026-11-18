@@ -3,9 +3,18 @@ import test from 'node:test'
 
 import {
   createExternalAuthCallbackHub,
+  nativeAuthRedirectUri,
   parseNativeAuthCallbackUrl,
   parseWebAuthCallbackUrl,
+  type ExternalAuthCallbackEnvelope,
 } from '../src/lib/external-auth-callback.js'
+
+const withNativeShell = async (shell: Record<string, unknown> | null, run: () => Promise<void> | void) => {
+  const scope = globalThis as { window?: unknown }
+  const before = scope.window
+  scope.window = shell ? { ReactNativeWebView: {}, __nessieNativeShell: shell } : undefined
+  try { await run() } finally { scope.window = before }
+}
 
 test('native and web parsers accept code, cancellation and provider errors', () => {
   assert.deepEqual(
@@ -63,6 +72,35 @@ test('strict callback parsers reject malformed and duplicated parameters', () =>
   ]) {
     assert.equal(parseNativeAuthCallbackUrl(url), null, url)
   }
+})
+
+test('the native return is the installed app\'s own, and an older shell is the Nessie app', async () => {
+  await withNativeShell(null, () => assert.equal(nativeAuthRedirectUri(), 'nessie://auth/callback'))
+  await withNativeShell({ platform: 'ios' }, () => assert.equal(nativeAuthRedirectUri(), 'nessie://auth/callback'))
+  await withNativeShell({ authCallbackUrl: 'nessie-family://auth/callback' }, () =>
+    assert.equal(nativeAuthRedirectUri(), 'nessie-family://auth/callback'))
+  for (const bad of ['https://evil.example/login', 'nessie-family://auth/callback?x=1', 'Nessie://auth/callback', 42]) {
+    await withNativeShell({ authCallbackUrl: bad }, () =>
+      assert.equal(nativeAuthRedirectUri(), 'nessie://auth/callback', String(bad)))
+  }
+})
+
+test('the family app\'s callback is accepted only on its own scheme and exchanged with it', async () => {
+  assert.deepEqual(
+    parseNativeAuthCallbackUrl('nessie-family://auth/callback?code=abc&state=s', 'nessie-family://auth/callback'),
+    { code: 'abc', kind: 'code', state: 's' },
+  )
+  assert.equal(parseNativeAuthCallbackUrl('nessie://auth/callback?code=abc', 'nessie-family://auth/callback'), null)
+  assert.equal(parseNativeAuthCallbackUrl('nessie-family://auth/callback?code=abc'), null)
+  await withNativeShell({ authCallbackUrl: 'nessie-family://auth/callback' }, async () => {
+    const seen: ExternalAuthCallbackEnvelope[] = []
+    const hub = createExternalAuthCallbackHub(async (envelope) => { seen.push(envelope); return true })
+    hub.setReady(true)
+    await hub.handleNativeUrl('nessie-family://auth/callback?code=one&state=s1')
+    assert.deepEqual(seen, [{
+      callback: { code: 'one', kind: 'code', state: 's1' }, redirectUri: 'nessie-family://auth/callback',
+    }])
+  })
 })
 
 test('hub buffers until ready and serializes completions', async () => {

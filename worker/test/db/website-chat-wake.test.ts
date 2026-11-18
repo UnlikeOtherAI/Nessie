@@ -60,6 +60,7 @@ runDatabaseTest('a visitor\'s message wakes the agent, told only the folders tha
       'Answers from: Help centre, Ceník',
       'Answer only from these folders (kb_search, kb_list, kb_page_read) and from what the visitor tells you.',
       'If they do not answer the question, or the visitor asks for a person, use clients_handover.',
+      'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.',
     ].join('\n'))
     assert.ok(!kickoff.content.includes('předplatné'), 'the kickoff never carries the visitor\'s words')
 

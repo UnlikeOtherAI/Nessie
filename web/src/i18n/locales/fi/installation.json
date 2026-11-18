@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Kirjautuminen",
-    "intro": "Nessie tunnistaa käyttäjät UnlikeOtherAI:n kautta, joka hallinnoi myös organisaatio- ja tiimirakennetta. Hallintaosan kirjautumissivulla on yksi painike: ”Login / Register”.",
+    "intro": "Nessie tunnistaa käyttäjät UnlikeOtherAI:n kautta, joka hallinnoi myös organisaatio- ja tiimirakennetta. Hallintaosan kirjautumissivulla on yksi painike: ”Login / Register”. Jos Nessie pyytää kirjautumaan, kun avaat sovelluksen puhelimella, käytä nykyistä tiliäsi.",
     "flow": "Integraatio käyttää config-JWT-virtaa tavanomaisen OIDC:n sijaan: rajapinta tarjoaa allekirjoitetun RS256-määritysasiakirjan osoitteessa <code>GET /api/auth/sso/config</code> ja sitä vastaavan JWKS:n osoitteessa <code>GET /.well-known/jwks.json</code>, molemmat API-isännässä. Käyttöönotto tehdään kerran: luo RSA-2048-avainpari ja aseta <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> ja <code>UOA_CONTACT_EMAIL</code>; napsauta painiketta kerran, jolloin integraatiopyyntö lähetetään; pyydä sen hyväksyntä, minkä jälkeen yhteyshenkilön osoitteeseen lähetetään kertakäyttöinen linkki, joka sisältää asiakassalaisuuden; aseta <code>UOA_CLIENT_SECRET</code> ja käynnistä rajapinta uudelleen. <code>kid</code>-arvon täytyy olla yksilöllinen kullekin verkkotunnukselle.",
     "switchHeading": "Tiimin vaihtaminen",
     "switchSteps": "Valitse Nessien tiimikuvake ja valitse sitten tiimi luettelosta.",

@@ -10,7 +10,6 @@ import {
   type ModelTierChoice,
   type ModelTierLadder,
   type ModelTierOffer,
-  type ModelTierOffers,
   type ModelTierPlan,
 } from '@nessie/schemas'
 
@@ -18,7 +17,7 @@ import { modelPairKey } from './inference-model-availability.js'
 import { estimateModelPairs, type ModelTierPriceSource } from './model-tier-estimates.js'
 
 /**
- * The tiers people are offered under one residency, from the installation's
+ * The tiers a place offers, from the installation's
  * plan: each assignment of the residency's ladder in tier order, named from
  * the live catalogue and estimated at today's prices.
  *
@@ -58,6 +57,13 @@ export const deploymentDefaultAssignment = (
     ? { ...deploymentDefault, effort: 'medium', tier: DEFAULT_AGENT_MODEL_TIER }
     : null
 
+/** The tiers one place offers, before who may choose them is taken into account. */
+export type PlaceModelTierOffers = {
+  referenceCredits: number | null
+  residency: ModelResidency
+  tiers: ModelTierOffer[]
+}
+
 export type ModelTierOfferSources = {
   /** The live catalogue, or null when it could not be read: names then fall back to the ids. */
   catalogue: ReadonlyArray<ModelTierChoice> | null
@@ -72,6 +78,7 @@ const namedOffer = (
 ): Omit<ModelTierOffer, 'estimate'> => {
   const choice = listed?.get(modelPairKey(assignment.provider, assignment.model))
   return {
+    ...(assignment.deepEffort ? { deepEffort: assignment.deepEffort } : {}),
     displayName: choice?.displayName ?? assignment.model,
     effort: assignment.effort,
     model: assignment.model,
@@ -83,15 +90,15 @@ const namedOffer = (
 
 /**
  * The offers of one ladder. An assignment the readable catalogue no longer
- * lists is not offered; with the catalogue unreadable nothing is dropped. The
- * deployment default is offered whether or not the catalogue lists it, as it
- * has always run.
+ * lists is not offered; an unreadable catalogue keeps the admitted assignments.
+ * Hosting rules apply to stored plans too. Only an originally empty ladder
+ * offers the admitted deployment default, whether or not the catalogue lists it.
  */
 const offersOfLadder = async (
   residency: ModelResidency,
   ladder: ModelTierLadder,
   sources: ModelTierOfferSources,
-): Promise<Omit<ModelTierOffers, 'residency'>> => {
+): Promise<Omit<PlaceModelTierOffers, 'residency'>> => {
   const listed = sources.catalogue
     ? new Map(sources.catalogue.map((choice) => [modelPairKey(choice.provider, choice.model), choice]))
     : null
@@ -100,6 +107,7 @@ const offersOfLadder = async (
   const offered = fallback
     ? [namedOffer(fallback, listed)]
     : sorted
+      .filter((assignment) => isHostAllowedForResidency(residency, assignment.provider))
       .filter((assignment) => !listed || listed.has(modelPairKey(assignment.provider, assignment.model)))
       .map((assignment) => namedOffer(assignment, listed))
   const tiers = await estimateModelPairs(offered, sources.plan, sources.prices)
@@ -109,11 +117,11 @@ const offersOfLadder = async (
   }
 }
 
-/** The tiers one residency's people are offered. */
+/** The tiers one place offers. */
 export const composeModelTierOffers = async (
   residency: ModelResidency,
   sources: ModelTierOfferSources,
-): Promise<ModelTierOffers> => ({
+): Promise<PlaceModelTierOffers> => ({
   residency,
   ...await offersOfLadder(residency, sources.plan.ladders[residency], sources),
 })

@@ -1,6 +1,7 @@
 import type { PortableAgentSkillPolicy } from '@nessie/knowledge'
-import type { NessieRecruitKey } from '@nessie/schemas'
+import type { TeamInterface } from '@nessie/schemas'
 
+import { FAMILY_RECRUITS } from './family/registry.js'
 import {
   SALES_DIRECTOR_INSTRUCTIONS,
   SALES_DIRECTOR_NAME,
@@ -9,43 +10,39 @@ import {
   SALES_DIRECTOR_ROLE,
   SALES_DIRECTOR_SKILL_SLUG,
 } from './sales-director-instructions.js'
+import type { NessieRecruit } from './types.js'
+
+export type { NessieRecruit } from './types.js'
 
 /*
  * The agents Nessie provides for a team to hire (docs/standards/nessie-recruits.md).
- * A recruit is a definition, not an agent: hiring one makes an ordinary shared
- * agent of the hirer's team through `createAgentRecord`, which the team then
- * owns and edits like any other. Its instructions are the exported strings,
- * used as written.
+ * Each names the interface it is offered in: a work team is offered the work
+ * recruits, a family the family's helpers.
  */
-
-export type NessieRecruit = {
-  /** `AGENTS.md` of the hired agent. */
-  instructions: string
-  key: NessieRecruitKey
-  name: string
-  /** `personality.md` of the hired agent. */
-  personality: string
-  role: string
-  /** The platform skill the agent reads at the start of every task. */
-  skillSlug: string
-  /** The skills holding the pages that skill's index names. The agent reads them on demand. */
-  pageSkillSlugs: readonly string[]
-}
 
 export const NESSIE_RECRUITS: readonly NessieRecruit[] = [
   {
     instructions: SALES_DIRECTOR_INSTRUCTIONS,
+    interface: 'work',
     key: 'sales-director',
+    minimumAge: null,
     name: SALES_DIRECTOR_NAME,
+    offeredTo: 'adults',
     personality: SALES_DIRECTOR_PERSONALITY,
     role: SALES_DIRECTOR_ROLE,
     skillSlug: SALES_DIRECTOR_SKILL_SLUG,
     pageSkillSlugs: SALES_DIRECTOR_PAGE_SKILL_SLUGS,
+    setupSteps: ['project_channel', 'clients_role', 'research', 'client_records_connected', 'client_records'],
   },
+  ...FAMILY_RECRUITS,
 ]
 
 export const findNessieRecruit = (key: string): NessieRecruit | null =>
   NESSIE_RECRUITS.find((recruit) => recruit.key === key) ?? null
+
+/** The recruits a team of this interface is offered, in shelf order. */
+export const nessieRecruitsOfferedIn = (teamInterface: TeamInterface): readonly NessieRecruit[] =>
+  NESSIE_RECRUITS.filter((recruit) => recruit.interface === teamInterface)
 
 /**
  * The hired agent's skill choices: every published skill as usual, and the

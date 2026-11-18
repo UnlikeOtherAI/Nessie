@@ -8,7 +8,8 @@
   "seats": {
     "title": "Postijiet u stediniet",
     "text": [
-      "Organizzazzjonijiet ġodda u dawk li jgħaddu minn pjan b’xejn għal wieħed bi ħlas jingħataw 7 ijiem ta’ postijiet b’xejn għall-membri attwali. Stedina lil persuna ġdida ttemm dan il-perjodu: il-postijiet kollha, inkluż il-ġdid, iridu jitħallsu qabel tintbagħat l-istedina. Fuq pjan bi ħlas, il-post il-ġdid jiġi ċċarġjat meta tintbagħat l-istedina. Wara li tħallas għal stedina miżmuma, erġa’ ibgħatha. L-aċċettazzjoni ma tiġix iċċarġjata mill-ġdid."
+      "Organizzazzjonijiet ġodda u dawk li jgħaddu minn pjan b’xejn għal wieħed bi ħlas jingħataw 7 ijiem ta’ postijiet b’xejn għall-membri attwali. Stedina lil persuna ġdida ttemm dan il-perjodu: il-postijiet kollha, inkluż il-ġdid, iridu jitħallsu qabel tintbagħat l-istedina. Fuq pjan bi ħlas, il-post il-ġdid jiġi ċċarġjat meta tintbagħat l-istedina. Wara li tħallas għal stedina miżmuma, erġa’ ibgħatha. L-aċċettazzjoni ma tiġix iċċarġjata mill-ġdid.",
+      "Jekk biex terġa’ tibgħat stedina hemm bżonn ħlas, id-djalogu jibqa’ miftuħ u juri l-pass li jmiss. Sid jew amministratur tal-organizzazzjoni jista’ jiftaħ Krediti u kontijiet, iħallas, jerġa’ lura u jibgħat l-istedina mill-ġdid."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Restawr tal-aċċess",
     "text": [
-      "Meta tkun meħtieġa azzjoni, tidher tfakkira taħt l-istrixxa ta’ fuq. Il-maniġers tal-kontijiet jaraw id-dettalji tal-ħlas u l-iskadenzi; membri oħra jintalbu jikkuntattjaw lill-amministratur tal-organizzazzjoni. Wara l-iskadenza, ħadd fl-organizzazzjoni ma jista’ juża Nessie sakemm jitħallsu l-postijiet. Il-kontijiet u l-ħruġ jibqgħu disponibbli. Ħallas, erġa’ ċċekkja u rrepeti l-azzjoni oriġinali."
+      "Meta tkun meħtieġa azzjoni, tidher tfakkira taħt l-istrixxa ta’ fuq. Il-maniġers tal-kontijiet jaraw id-dettalji tal-ħlas u l-iskadenzi; membri oħra jintalbu jikkuntattjaw lill-amministratur tal-organizzazzjoni. Wara l-iskadenza, ħadd fl-organizzazzjoni ma jista’ juża Nessie sakemm jitħallsu l-postijiet. Il-kontijiet u l-ħruġ jibqgħu disponibbli. Ħallas, erġa’ ċċekkja u rrepeti l-azzjoni oriġinali.",
+      "Anke meta l-aċċess ikun sospiż, il-ftuħ jew it-tagħbija mill-ġdid tal-indirizz tat-tim jippermetti aċċess għall-avviż u għal Krediti u kontijiet."
     ]
   }
 }

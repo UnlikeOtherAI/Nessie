@@ -10,7 +10,6 @@ import {
   runGmailThreadReadTool,
 } from './pa-tools/gmail-tools.js'
 import {
-  runCalendarEventRespondTool,
   runContactsSearchTool,
   runGmailAttachmentReadTool,
   runGmailAttachmentSaveTool,
@@ -20,6 +19,7 @@ import {
 import {
   runCalendarEventCancelTool,
   runCalendarEventCreateTool,
+  runCalendarEventRespondTool,
   runCalendarEventUpdateTool,
   runCalendarEventsListTool,
   runCalendarFreeBusyTool,

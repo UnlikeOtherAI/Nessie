@@ -9,7 +9,7 @@ import { threadKeys } from './keys'
 export const invalidateThreadReadProjections = (
   queryClient: QueryClient, threadId: string, rootMessageId?: string,
   refreshUnread: () => void = () => {
-    void queryClient.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+    void queryClient.invalidateQueries({ queryKey: threadKeys.unreadMessages })
   },
 ): void => {
   void queryClient.invalidateQueries({ queryKey: channelKeys.all })

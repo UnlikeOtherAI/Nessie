@@ -2,7 +2,7 @@ import { DictationComposerFixture, installDictationFixture } from './dictation-f
 import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MODEL_RESIDENCIES, type ModelResidency, type ModelTierPlanSettings } from '@nessie/schemas'
+import { type ModelTierPlanSettings } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom'
@@ -16,6 +16,7 @@ import { VoiceAudioHome } from '../../src/components/features/inference-models/h
 import type {
   LevelsPolicy, ModelsHomeData, ModelsTeam, OwnComputersPolicy, ResidencyPolicy,
 } from '../../src/components/features/inference-models/home/models-home-model'
+import type { AccessChange } from '../../src/components/features/inference-models/home/level-access-model'
 import {
   filterCatalogue, modelId, pageOf, type ModelTest,
 } from '../../src/components/features/model-tiers/tier-plan-catalogue'
@@ -26,7 +27,9 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { SiteAgentDrawerContext, type SiteAgentDrawerContextValue } from '../../src/providers/site-agent-context'
-import { CHOICES, offersOf, planSettings, residencySettings, type ResidencySeed } from './fixture-data'
+import {
+  CHOICES, offersFor, planSettings, previewOf, residencySettings, seedFromSearch, type ResidencySeed,
+} from './fixture-data'
 import { pricedRow } from './pricing-data'
 import '../../src/styles.css'
 
@@ -39,18 +42,21 @@ import '../../src/styles.css'
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
  *   globalRail=1              installed site agent with Help in the shared shell rail
  * home (Admin › AI models): one page for the organisation and the working team
- *   viewer=manager|reader     an owner or admin, who chooses, or anybody else, who reads
+ *   viewer=manager|teamAdmin|reader   an organisation owner or admin, the team's own owner or admin, or a member
  *   contacts=0                a reader with no owner or admin in their team to name
  *   noteam=1                  a session with no team: the organisation's side alone
- *   org=eu|eu_us|global       the organisation's choice; absent, it has chosen nothing
- *   orglock=1                 the organisation fixed its choice for every team
- *   own=eu|eu_us              the team's own choice
- *   without=eu|eu_us|global   a residency this Nessie has no model for
- *   residency=loading|failed  the choice is being read, or could not be
+ *   org=global|us|eu          the organisation's place; absent, it has chosen nothing
+ *   required=1                "Require these settings for every team" is on
+ *   own=global|us|eu          the team's own place
+ *   without=global|us|eu      a place this Nessie has no model for
+ *   access=ultra:admins,...   the organisation's level access; teamaccess= the team's stricter values
+ *   elsewhere=, stricter=, ownplace=, agents=ultra:4   the counts the confirms read
+ *   superuser=1               a super user, pointed at Super users › AI models from an empty place
+ *   residency=loading|failed  the read is in flight, or could not be made
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
  *   ownlock=1                 the organisation locked that policy for every team
  * plan (Super users › Models and levels):
- *   tab=eu|eu_us|global|models
+ *   tab=global|us|eu|models
  *   state=saved|builtin|nocatalogue|withdrawn
  *   test=ok|failed|testing    a test on the second row of All models
  *   prices=<state>            the price disclosure's state on All models (pricing-data.ts)
@@ -59,23 +65,8 @@ import '../../src/styles.css'
  *   editor=new|<profile id>   with its editor open
  */
 
-const TEAM: ModelsTeam = { id: '70000000-0000-4000-8000-000000000001', name: 'Product' }
+const TEAM: ModelsTeam = { id: '70000000-0000-4000-8000-000000000001', name: 'Studio' }
 const CONTACTS = ['Olivia Owner', 'Adam Admin']
-
-const residencyParam = (value: string | null): ModelResidency | null =>
-  MODEL_RESIDENCIES.find((residency) => residency === value) ?? null
-
-/** What the address says about where models run. */
-const seedOf = (search: string): ResidencySeed => {
-  const params = new URLSearchParams(search)
-  return {
-    organisation: residencyParam(params.get('org')),
-    organisationLocked: params.get('orglock') === '1',
-    scope: 'organisation',
-    team: residencyParam(params.get('own')),
-    without: residencyParam(params.get('without')),
-  }
-}
 
 type OwnComputers = ModelsHomeData['ownComputers']
 
@@ -98,15 +89,6 @@ const policyOf = (search: string): OwnComputers => {
   const params = new URLSearchParams(search)
   return ownComputers(params.get('standing'), params.get('ownlock') === '1', params.get('noteam') !== '1')
 }
-
-const levelsOf = (residency: ResidencyPolicy): LevelsPolicy => residency.state !== 'ready'
-  ? residency
-  : {
-    offers: residency.settings.ladders[residency.settings.effective],
-    referenceCredits: residency.settings.referenceCredits,
-    residency: residency.settings.effective,
-    state: 'ready',
-  }
 
 const profile = (
   id: string, name: string, status: ProfileRow['status'], pair: ProfileModelOption, guidance: string,
@@ -142,7 +124,7 @@ const PlanFixture = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) => {
   const navigate = useNavigate()
   const params = new URLSearchParams(location.search)
   const state = params.get('state')
-  const tab = TIER_PLAN_TABS.find((entry) => entry === params.get('tab')) ?? 'eu'
+  const tab = TIER_PLAN_TABS.find((entry) => entry === params.get('tab')) ?? 'global'
   const test = params.get('test')
   const [settings, setSettings] = useState<ModelTierPlanSettings>(() => planSettings(state))
   const [query, setQuery] = useState('')
@@ -197,7 +179,7 @@ const PlanFixture = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) => {
       onSave={(plan) => {
         setSettings((current) => ({
           ...current,
-          preview: { eu: offersOf(plan, 'eu'), eu_us: offersOf(plan, 'eu_us'), global: offersOf(plan, 'global') },
+          preview: previewOf(plan),
           saved: true,
           value: plan,
         }))
@@ -218,16 +200,16 @@ const Fixture = () => {
   const page = params.get('page') ?? 'home'
   const help = params.get('help')
   const initialHelpOpen = help === '0' ? false : help === '1' ? true : undefined
-  const canManage = params.get('viewer') !== 'reader'
-  const team = params.get('noteam') === '1' ? null : TEAM
   const [policy, setPolicy] = useState<OwnComputers>(() => policyOf(location.search))
-  const [seed, setSeed] = useState<ResidencySeed>(() => seedOf(location.search))
+  const [seed, setSeed] = useState<ResidencySeed>(() => seedFromSearch(location.search))
   // The address is the only input that changes these.
   const search = location.search
   useEffect(() => {
     setPolicy(policyOf(search))
-    setSeed(seedOf(search))
+    setSeed(seedFromSearch(search))
   }, [search])
+  const canManage = seed.viewer === 'manager'
+  const team = seed.noTeam ? null : TEAM
 
   const go = (next: Record<string, string | null>) => {
     const target = new URLSearchParams(location.search)
@@ -238,20 +220,37 @@ const Fixture = () => {
     navigate(`${location.pathname}?${target.toString()}`)
   }
 
-  const residencyAt = (scope: ResidencySeed['scope']): ResidencyPolicy => params.get('residency') === 'loading'
-    ? { state: 'loading' }
-    : params.get('residency') === 'failed'
-      ? { message: 'Where models run could not be loaded.', state: 'failed' }
-      : { settings: residencySettings({ ...seed, scope }), state: 'ready' }
+  const residency: ResidencyPolicy | null = seed.viewer === 'member' ? null
+    : params.get('residency') === 'loading' ? { state: 'loading' }
+      : params.get('residency') === 'failed'
+        ? { message: 'Where models run could not be loaded.', state: 'failed' }
+        : { settings: residencySettings(seed), state: 'ready' }
+  const offers = offersFor(seed, false)
+  const levels: LevelsPolicy | null = seed.viewer !== 'member' || !team ? null : {
+    offers: offers.tiers,
+    referenceCredits: offers.referenceCredits,
+    residency: offers.residency,
+    residencySource: offers.residencySource,
+    state: 'ready',
+    surchargePercent: offers.surchargePercent,
+  }
   const data: ModelsHomeData = {
     canManage,
-    contacts: canManage || params.get('contacts') === '0' ? [] : CONTACTS,
-    levels: levelsOf(residencyAt(team ? 'team' : 'organisation')),
-    organisation: canManage ? residencyAt('organisation') : null,
+    contacts: seed.viewer !== 'member' || params.get('contacts') === '0' ? [] : CONTACTS,
+    levels,
     ownComputers: policy,
+    residency,
+    superUser: params.get('superuser') === '1',
     team,
-    teamResidency: canManage && team ? residencyAt('team') : null,
   }
+  // A write lands in the seed, as the server would answer it.
+  const access = (change: AccessChange) => setSeed((current) => {
+    const key = change.level === 'team' ? 'teamAccess' : 'organisationAccess'
+    const next = { ...current[key] }
+    if (change.access) next[change.tier] = change.access
+    else delete next[change.tier]
+    return { ...current, [key]: next }
+  })
 
   const main = page === 'dictation' ? <DictationComposerFixture /> : page === 'plan' ? (
     <PlanFixture {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })} />
@@ -281,10 +280,11 @@ const Fixture = () => {
           ? { ...current.organisation, lockedForTeams } : current.organisation,
         team: current.team?.standing === 'allowed' ? { ...current.team, canEdit: !lockedForTeams } : current.team,
       }))}
-      onResidencyChange={(level, choice) => setSeed((current) => level === 'team'
-        ? { ...current, team: choice === 'inherit' ? null : choice }
-        : { ...current, organisation: choice === 'inherit' ? null : choice })}
-      onResidencyLockChange={(organisationLocked) => setSeed((current) => ({ ...current, organisationLocked }))}
+      onAccessChange={access}
+      onPlaceChange={(level, value) => setSeed((current) => level === 'team'
+        ? { ...current, team: value }
+        : { ...current, organisation: value })}
+      onRequireChange={(required) => setSeed((current) => ({ ...current, required }))}
     />
   )
 

@@ -3,6 +3,9 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
+      "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña.",
+      "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
+      "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",
@@ -28,6 +31,22 @@
       "Mientras trabaja a partir de un mensaje, ese mensaje lleva una reacción 👀.",
       "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Cómo responden los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento.",
       "Cuando un agente te menciona con <strong>@</strong>, o publica una tarjeta que te nombra para que respondas, recibes una entrada en tu campana y la misma notificación en tus dispositivos que cuando te menciona una persona. <strong>Configuración › Notificaciones › Menciones</strong> activa o desactiva la notificación en los dispositivos. Silenciar el canal también la detiene; la entrada en tu campana se queda."
+    ]
+  },
+  "direct": {
+    "title": "Hablar a solas con un agente compartido",
+    "intro": "Tu propia conversación con un agente compartido, que se abre con <strong>Abrir conversación</strong> en su página, es privada para ti. Allí el agente puede usar lo que tú mismo podrías usar, siempre que todo lo privado que lea allí venga de ti.",
+    "items": [
+      "<strong>Investigación.</strong> Puede iniciar una investigación a partir de lo que escribiste, si puede hacer investigaciones. Solo pueden leer el informe las personas que pueden leer aquello en lo que se basó la investigación.",
+      "<strong>Registros de clientes.</strong> Si puede usar registros de clientes, los lee como tú y puede guardar por ti una vigilancia sobre un registro. Solo cambia un registro cuando pediste exactamente ese cambio.",
+      "<strong>Documentos, tickets y próximos pasos.</strong> Cuando lo pides exactamente, puede comentar un documento, crear o actualizar un ticket, añadir un próximo paso de un cliente o preparar mensajes en la Bandeja de salida."
+    ],
+    "notes": [
+      "Lo que el agente escribe allí es tuyo hasta que lo compartas. Un borrador o informe hecho a partir de tu conversación puedes leerlo tú, no el resto del equipo.",
+      "Desde allí no envía correo. Envíalo tú, o pídeselo al agente en la conversación de un proyecto.",
+      "Desde allí no usa el navegador del equipo.",
+      "Una programación que hace allí informa a esa conversación.",
+      "En un canal privado o una conversación de grupo puede haber palabras privadas de otra persona en la ejecución. Entonces el agente las mantiene donde se escribieron, y lo anterior no se aplica."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Los agentes usan tarjetas para todo lo que debes decidir o completar: un borrador de correo para enviar, una elección entre opciones, un plan que aprobar.",
       "Al pulsar un botón de una tarjeta se escribe un mensaje normal tuyo en la conversación, de modo que todos pueden ver qué se decidió y quién lo decidió.",
-      "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación."
+      "Cuando una web o un servicio necesita una contraseña o un código, el agente publica una tarjeta de entrada segura. Lo que escribes va directamente a donde se necesita; el agente nunca lo ve y nunca aparece en la conversación.",
+      "Cuando un agente no puede abrir algo porque necesita una cuenta, como un enlace a un archivo de un repositorio privado, te ofrece la conexión en una tarjeta. Elige la aplicación e inicia sesión dentro de la tarjeta; solo tú puedes usarla. Si tu petición necesita esa conexión, el agente continúa en cuanto funciona.",
+      "La tarjeta sugiere aplicaciones creadas o revisadas por Nessie, las aplicaciones propias de tu organización y las que ya has conectado. Una aplicación que Nessie no ha revisado solo se sugiere cuando la publica el propio creador del servicio, y el agente te dice que Nessie no la ha revisado."
     ]
   },
   "files": {

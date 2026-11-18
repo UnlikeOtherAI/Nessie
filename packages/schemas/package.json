@@ -12,6 +12,10 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./team-interface": {
+      "types": "./src/team-interface.ts",
+      "default": "./dist/team-interface.js"
+    },
     "./t3-session": {
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"
@@ -42,6 +46,7 @@
     }
   },
   "scripts": {
+    "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/google-capabilities.test.ts",
     "test:issue-triage": "node --test --import tsx src/__tests__/internal-events.test.ts src/__tests__/trigger-configs.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx src/__tests__/comms-crm-lifecycle.test.ts",
     "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx src/__tests__/t3-catalog-tools.test.ts",
@@ -61,6 +66,7 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts",
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
+    "test:family-chat": "node --test --import tsx src/__tests__/team-starting-set.test.ts",
     "test:email-attachments": "node --test --import tsx src/__tests__/connected-mail.test.ts",
     "test:mail-product": "node --test --import tsx src/__tests__/mail-automation-settings.test.ts",
     "test:outreach": "node --test --import tsx src/__tests__/outreach.test.ts src/__tests__/approval-records.test.ts",

@@ -21,7 +21,12 @@ import {
 import { OPEN_VERSION_STATUSES } from '../catalogue/manage.js'
 import { listingAvatarPath } from '../catalogue/presenter.js'
 import { AGENT_STORE_AGENT_NOT_FOUND, AgentStoreError } from '../errors.js'
-import { agentListingManageCandidatesWhere, agentListingVisibleWhere, agentStoreViewerOf } from '../visibility.js'
+import {
+  agentListingManageCandidatesWhere,
+  agentListingVisibleWhere,
+  agentStoreViewerOf,
+  readAgentStoreReader,
+} from '../visibility.js'
 import { gateItemsOf } from './findings.js'
 import { loadGateRows } from './gate.js'
 import { readAgentStoreOrigin } from './origin.js'
@@ -137,7 +142,9 @@ export const getAgentStorePublication = async (
   const manages = standing.manages && listing?.teamId === viewer.teamId
   const [visible, open, origin] = await Promise.all([
     listing && !manages
-      ? prisma.agentListing.count({ where: { AND: [agentListingVisibleWhere(viewer), { id: listing.id }] } })
+      ? prisma.agentListing.count({
+        where: { AND: [agentListingVisibleWhere(await readAgentStoreReader(prisma, actor)), { id: listing.id }] },
+      })
       : 0,
     listing && manages
       ? prisma.agentListingVersion.findFirst({

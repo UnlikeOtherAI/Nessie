@@ -52,6 +52,47 @@
       "Stiskněte <strong>Převzít</strong>, chcete-li odpovídat sami; agent v té konverzaci přestane odpovídat. Stiskněte <strong>Obnovit automatické odpovědi</strong>, abyste ji vrátili, nebo u e-mailu <strong>Obnovit psaní konceptů</strong>. Koncept čekající na vás má <strong>Zkontrolovat</strong>. <strong>Činnost agenta</strong> ukazuje vše, co agent na kanálu udělal."
     ]
   },
+  "records": {
+    "title": "Co agent zaznamená po rozhovoru se zákazníkem",
+    "text": [
+      "Když agent odpoví zákazníkovi, může zaznamenat, jak konverzace stojí. Každý záznam je řádek pod zprávou zákazníka se jménem agenta a váš tým ho vidí v konverzaci."
+    ],
+    "items": [
+      "<strong>Výsledek</strong> — zájem, teď ne, nevhodné, chce hovor, získáno, stížnost, spam nebo jiné.",
+      "<strong>Poznámka</strong> — krátká interní poznámka, až 500 znaků, kterou vidí jen váš tým.",
+      "<strong>Čas, kdy se vrátit</strong> — až 30 dní dopředu se agent na konverzaci znovu podívá. Pokud zákazník napíše dřív, agent odpoví na tuto zprávu. Na Facebooku a Instagramu se nevrací, jakmile uplynulo 24 hodin na odpověď.",
+      "<strong>Upozornění</strong> — horký zájemce, stížnost nebo konverzace, na kterou je třeba se podívat. Přijde do <strong>Upozornění</strong> osobě, které je konverzace přidělena, jinak správcům kanálu. Automatické odpovědi pokračují."
+    ]
+  },
+  "approval": {
+    "title": "Schvalte změnu fáze nebo další krok",
+    "text": [
+      "Agent nemění záznam klienta na základě zprávy zákazníka. Změnu navrhne a rozhodne člověk, který na kanálu odpovídá. Může navrhnout dvě věci: přesunout klienta do jiné fáze životního cyklu, nebo další krok s názvem, osobou, které je určen, a termínem."
+    ],
+    "steps": [
+      "Návrh je řádek pod zprávou zákazníka označený <strong>Návrh agenta podle zprávy zákazníka.</strong> Jmenuje klienta a celou změnu: dosavadní a navrhovanou fázi, nebo další krok, komu je určen a kdy je termín. Karta se stejným návrhem je v <strong>Aktivitě agenta</strong> kanálu.",
+      "Chcete-li nejdřív zkontrolovat záznam, stiskněte <strong>Otevřít záznam klienta</strong>.",
+      "Stiskněte <strong>Schválit</strong>, aby se změna provedla vaším jménem, nebo <strong>Zrušit</strong>."
+    ],
+    "after": [
+      "Rozhodnout může jen člověk, který na kanálu odpovídá. Ostatním se zobrazí <strong>Čeká na člověka, který odpovídá v tomto kanálu</strong>. Pokud můžete rozhodnout, ale nemůžete otevřít aktivitu kanálu, karta přijde také do vaší konverzace s Osobním asistentem.",
+      "Návrh, o kterém nikdo nerozhodne do jednoho dne, vyprší a zobrazí <strong>Nikdo včas nerozhodl</strong>. Nic se nezmění a konverzace pokračuje.",
+      "Pokud konverzace nyní ukazuje na jiný záznam klienta nebo CRM změnu odmítne, řádek zobrazí <strong>Nepodařilo se použít</strong> s důvodem a nic se nezmění.",
+      "Návštěvník chatu na webu nemá záznam klienta, proto tam agent zaznamenává jen výsledky, poznámky, časy návratu a upozornění."
+    ]
+  },
+  "flagged": {
+    "title": "Zprávy, které se agenta snaží instruovat",
+    "text": [
+      "Na kanálu, kde agent odpovídá automaticky, Nessie zkontroluje každou novou zprávu zákazníka dřív, než odpověď agenta odejde. Zpráva, která zní jako pokyny pro agenta nebo se snaží získat soukromé informace, hesla či klik na pochybný odkaz, dostane pod sebe řádek: <strong>Než odpovíte, zkontrolujte tuto zprávu. Může obsahovat pokyny určené agentovi.</strong>",
+      "Odpověď agenta v té konverzaci pak čeká jako koncept na člověka, místo aby se odeslala. Osobě, které je konverzace přidělena, jinak správcům kanálu, přijde upozornění: <strong>Neobvyklá zpráva v konverzaci – …</strong>. Agent z té zprávy nemůže navrhnout změnu fáze ani další krok."
+    ],
+    "after": [
+      "Automatická odpověď odejde, jen když byla každá zpráva, na kterou odpovídá, zkontrolována a vypadala jako běžná zpráva zákazníka. Když kontrola nemůže proběhnout nebo trvá příliš dlouho, odpověď také čeká jako koncept.",
+      "Automatická odpověď s odkazem na jiný web než ověřené e-mailové domény vaší organizace a <strong>Povolené weby</strong> vašich chatů na webu také čeká jako koncept.",
+      "Kanál zkontroluje až 300 zpráv denně. Poté odpovědi agenta čekají na člověka do dalšího dne a upozornění to oznámí."
+    ]
+  },
   "email": {
     "title": "Napsat e-mail",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Hlídejte navazující kroky v Úkolech",
     "text": [
       "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku."
+    ]
+  },
+  "tickets": {
+    "title": "Převeďte konverzaci na tiket",
+    "text": [
+      "Když zákazník nahlásí chybu nebo požádá o něco, co mají vaši vývojáři postavit, vytvořte tiket přímo z konverzace. Nessie ho navrhne podle toho, co zákazník napsal, ve stylu a jazyce nedávných tiketů na nástěnce. Než se cokoli vytvoří, tiket zkontrolujete vy."
+    ],
+    "steps": [
+      "V konverzaci stiskněte <strong>Další akce</strong> a zvolte <strong>Vytvořit tiket</strong>. Chcete-li vycházet z jedné zprávy, otevřete nabídku této zprávy a zvolte <strong>Vytvořit tiket z této zprávy</strong>.",
+      "Tiket se otevře v projektu a na nástěnce, které jste použili naposledy, s vyplněným názvem, shrnutím, popisem, typem a prioritou. Patří-li jinam, vyberte jinou nástěnku a stiskněte <strong>Navrhnout znovu</strong>.",
+      "Zaškrtněte soubory z konverzace, které mají k tiketu patřit, například snímky obrazovky. Řádek pod nimi říká, kdo bude moci tiket číst.",
+      "Upravte, co chcete, a stiskněte <strong>Vytvořit úkol</strong>."
+    ],
+    "after": [
+      "Tiket ukazuje <strong>Vytvořeno z konverzace v sekci Klienti</strong> a lidem, kteří ji mohou číst, nabízí <strong>Otevřít konverzaci</strong>. Konverzace pod svou hlavičkou vypisuje své tikety.",
+      "Zaškrtnuté soubory se zkopírují do tiketu. Každý, kdo může otevřít projekt, může tiket a tyto soubory číst, i bez přístupu ke konverzaci.",
+      "Pokud není návrh AI k dispozici nebo váš tým nemá žádné kredity, napište tiket sami ve stejném dialogu. Vytvoření nic nestojí."
     ]
   },
   "words": {

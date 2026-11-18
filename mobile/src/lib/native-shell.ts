@@ -1,6 +1,6 @@
 import type { AppIconVariant } from '../../modules/nessie-app-icon'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
-import { TABS } from './tabs'
+import { SCREEN_SECTIONS } from './navigation-tabs'
 
 export type NativeShellInfo = {
   /**
@@ -23,6 +23,13 @@ export type NativeShellInfo = {
   /** This shell reports whether the OS accepted a hosted authorization URL. */
   connectorAuthorizationAcknowledgement: boolean
   fileExport: boolean
+  /**
+   * This app's own sign-in return (`AUTH_CALLBACK_URL`). The admin asks the
+   * provider to return there, since each app owns only its own scheme.
+   */
+  authCallbackUrl: string
+  /** Which app this build is (`APP_VARIANT.id`: `nessie` or `family`); the family app's page routes under `/app`. */
+  app: string
 }
 
 /**
@@ -50,7 +57,7 @@ window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
-}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify([...TABS.map((tab) => tab.key), 'finance', 'dev', 'tables'])} };
+}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;
 ${info.appIcon ? `window.__nessieNativeAppIcon = ${JSON.stringify(info.appIcon)};` : ''}
 window.__nessiePushSurfaceClientId = ${JSON.stringify(info.clientId)};

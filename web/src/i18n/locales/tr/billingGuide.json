@@ -8,7 +8,8 @@
   "seats": {
     "title": "Koltuklar ve davetler",
     "text": [
-      "Yeni kuruluşlar ve ücretsizden ücretli plana geçenler, mevcut üyeleri için 7 gün ücretsiz koltuk alır. Yeni birini davet etmek bu süreyi bitirir: davet gönderilmeden önce yeni koltuk dahil tüm koltuklar ödenmelidir. Ücretli planda yeni koltuk, daveti gönderdiğinizde ücretlendirilir. Bekletilen davetin ödemesinden sonra daveti yeniden gönderin. Kabul edildiğinde tekrar ücret alınmaz."
+      "Yeni kuruluşlar ve ücretsizden ücretli plana geçenler, mevcut üyeleri için 7 gün ücretsiz koltuk alır. Yeni birini davet etmek bu süreyi bitirir: davet gönderilmeden önce yeni koltuk dahil tüm koltuklar ödenmelidir. Ücretli planda yeni koltuk, daveti gönderdiğinizde ücretlendirilir. Bekletilen davetin ödemesinden sonra daveti yeniden gönderin. Kabul edildiğinde tekrar ücret alınmaz.",
+      "Bir daveti yeniden göndermek ödeme gerektiriyorsa iletişim kutusu açık kalır ve sonraki adımı gösterir. Kuruluş sahibi veya yöneticisi Krediler ve faturalandırma bölümünü açıp ödeme yaptıktan sonra geri dönerek daveti yeniden gönderebilir."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Erişimi geri açma",
     "text": [
-      "İşlem gerektiğinde üst çubuğun altında bir hatırlatma görünür. Faturalandırma yöneticileri ödeme ayrıntılarını ve son tarihleri görür; diğer üyeler kuruluş yöneticisine yönlendirilir. Son tarihten sonra koltuklar ödenene kadar kuruluştaki hiç kimse Nessie’yi kullanamaz. Faturalandırma ve çıkış kullanılabilir kalır. Ödemeyi tamamlayın, tekrar kontrol edin ve ilk işleminizi yeniden deneyin."
+      "İşlem gerektiğinde üst çubuğun altında bir hatırlatma görünür. Faturalandırma yöneticileri ödeme ayrıntılarını ve son tarihleri görür; diğer üyeler kuruluş yöneticisine yönlendirilir. Son tarihten sonra koltuklar ödenene kadar kuruluştaki hiç kimse Nessie’yi kullanamaz. Faturalandırma ve çıkış kullanılabilir kalır. Ödemeyi tamamlayın, tekrar kontrol edin ve ilk işleminizi yeniden deneyin.",
+      "Erişim duraklatılmış olsa bile ekip adresini açmak veya yeniden yüklemek bildirime ve Krediler ve faturalandırma bölümüne ulaşmanızı sağlar."
     ]
   }
 }

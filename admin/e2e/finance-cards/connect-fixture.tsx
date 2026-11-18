@@ -47,6 +47,7 @@ const card = (overrides: Partial<AppSetupCardPresenter>): AppSetupCardPresenter 
       iconUrl: null,
       shortDescription: 'Read your Xero books, prepare draft supplier bills and attach receipts.',
       trustLevel: 'nessie',
+      trust: 'made',
     }],
     detail: null,
     expiresAt: '2026-10-05T14:00:00.000Z',

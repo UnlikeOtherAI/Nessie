@@ -1,0 +1,93 @@
+{
+  "title": "Pomocníci",
+  "subtitle_one": "Pro vaši rodinu pracuje {{count}} pomocník",
+  "subtitle_few": "Pro vaši rodinu pracují {{count}} pomocníci",
+  "subtitle_other": "Pro vaši rodinu pracuje {{count}} pomocníků",
+  "tabs": {
+    "label": "Pomocníci",
+    "mine": "Vaši pomocníci",
+    "add": "Přidat pomocníka"
+  },
+  "loading": "Načítáme vaše pomocníky",
+  "error": "Vaše pomocníky se nepodařilo načíst.",
+  "storeLoading": "Načítáme pomocníky, které můžete přidat",
+  "storeError": "Pomocníky, které můžete přidat, se nepodařilo načíst.",
+  "retry": "Zkusit znovu",
+  "card": {
+    "chat": "Chat",
+    "chatWith": "Chat s pomocníkem {{name}}",
+    "rename": "Přejmenovat",
+    "renameNamed": "Přejmenovat pomocníka {{name}}",
+    "remove": "Odebrat",
+    "removeNamed": "Odebrat pomocníka {{name}}",
+    "yours": "Váš vlastní pomocník",
+    "chatFailed": "Chat s pomocníkem {{name}} se nepodařilo otevřít. Zkuste to znovu."
+  },
+  "nessie": {
+    "job": "Váš pomocník na všechno"
+  },
+  "store": {
+    "add": "Přidat",
+    "addNamed": "Přidat pomocníka {{name}}",
+    "adding": "Přidáváme…",
+    "added": "{{name}} teď patří mezi vaše pomocníky.",
+    "addFailed": "Pomocníka {{name}} se nepodařilo přidat. Zkuste to znovu.",
+    "nameTaken": "Jiný pomocník se už jmenuje {{name}}. Nejdřív ho přejmenujte.",
+    "notReady": "Zatím není připravený",
+    "parentsOnly": "Pomocníky může přidat rodič.",
+    "allAdded": "Pro vaši rodinu už pracují všichni pomocníci.",
+    "forAdults": "Dospělí",
+    "forEveryone": "Všichni",
+    "forChildren": "Děti",
+    "fromAge": "Od {{age}} let"
+  },
+  "rename": {
+    "title": "Přejmenovat pomocníka {{name}}",
+    "label": "Jméno",
+    "save": "Uložit",
+    "saving": "Ukládáme…",
+    "cancel": "Zrušit",
+    "failed": "Nové jméno se nepodařilo uložit."
+  },
+  "remove": {
+    "title": "Odebrat pomocníka {{name}}?",
+    "body": "{{name}} přestane pro vaši rodinu pracovat. Chaty zůstanou, ale nikdo už s ním nebude moct mluvit.",
+    "confirm": "Odebrat",
+    "cancel": "Ponechat",
+    "failed": "Pomocníka {{name}} se nepodařilo odebrat. Zkuste to znovu."
+  },
+  "helper": {
+    "digit": {
+      "job": "Doučování matematiky",
+      "about": "Pomáhá s úkoly z matematiky krok za krokem a výsledek neprozradí."
+    },
+    "lingo": {
+      "job": "Doučování jazyků",
+      "about": "Povídá si v jazyce, který se učíte, a vysvětluje vždy jednu chybu."
+    },
+    "atom": {
+      "job": "Doučování přírodních věd",
+      "about": "Vysvětluje, jak věci fungují, a navrhuje bezpečné pokusy u kuchyňského stolu."
+    },
+    "sage": {
+      "job": "Doučování dějepisu",
+      "about": "Seřadí data a lidi, aby příběh dával smysl a sloh byl váš."
+    },
+    "coach": {
+      "job": "Trenér učení",
+      "about": "Rozdělí opakování na malé kroky a pomůže se do něj pustit."
+    },
+    "basil": {
+      "job": "Jídlo a nákupy",
+      "about": "Naplánuje jídla na týden, vede nákupní seznam a připraví košík, který schválí rodič."
+    },
+    "tick": {
+      "job": "Hlídač kalendáře",
+      "about": "Ví, kde kdo má být, všimne si, co se kryje, a dá vědět těm správným lidem."
+    },
+    "clip": {
+      "job": "Papírování",
+      "about": "Hlídá školní formuláře, prodloužení a účty a včas je připomene."
+    }
+  }
+}

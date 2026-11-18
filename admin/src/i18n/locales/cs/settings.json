@@ -503,6 +503,11 @@
       "ownerModels": "Modely organizace vybírá jen její vlastník nebo správce.",
       "ownerKeys": "Klíče spravuje jen vlastník nebo správce organizace.",
       "adminsConnections": "Firemní připojení spravují jen vlastníci a správci organizace.",
+      "residency": {
+        "follows": "{{residency}} · Řídí se organizací",
+        "chosen": "{{residency}} · Zvoleno pro tento tým",
+        "required": "{{residency}} · Vyžaduje organizace"
+      },
       "agentsGroup": "Agenti",
       "portraitTitle": "Styl portrétů agentů",
       "portraitCustom": "Vlastní: {{description}}"
@@ -965,7 +970,7 @@
       "accessProblem": "Pozvánka nebyla odeslána",
       "contactAdministrator": "Požádejte správce organizace o pomoc a zkuste to znovu.",
       "paymentRequired": "Dokončete platbu za místa",
-      "paymentRecovery": "Dokončete platbu za místa v Kreditech a fakturaci a poté pozvánku odešlete znovu. Během 14 bezplatných dní platba pokrývá všechna stávající místa i to nové.",
+      "paymentRecovery": "Dokončete platbu za místa v sekci Kredity a fakturace a poté pozvánku odešlete znovu. Během zkušebního období platba pokryje všechna stávající místa i nové místo.",
       "seatsFull": "Všechna místa jsou obsazena",
       "seatRecovery": "Zrušte nepoužitou pozvánku, abyste uvolnili místo, nebo požádejte podporu o přidání míst.",
       "supportRecovery": "Požádejte podporu o obnovení přístupu a poté zkuste pozvánku znovu.",
@@ -1375,5 +1380,50 @@
     },
     "teamLocked": "Všechny týmy používají styl organizace.",
     "lockedAbove": "Styl organizace platí pro všechny týmy. Vypněte níže „Stejný styl pro všechny týmy“ a tým {{team}} si bude moci vybrat."
+  },
+  "supervision": {
+    "title": "Dohled",
+    "switch": "Pod dohledem",
+    "description": "Když je zapnuto, mohou správci tohoto týmu číst, aniž by se jich účastnili, všechny konverzace, ve kterých je s osobou {{name}} agent, a {{name}} v každé z nich vidí upozornění.",
+    "ageBand": "Věk",
+    "ageBandNone": "Nenastaveno",
+    "ageBandHint": "Agenti podle něj volí, jak odpovídat.",
+    "ageBands": {
+      "under-6": "Méně než 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Číst konverzace",
+    "refusal": {
+      "self": "Sami sebe pod dohled dát nemůžete.",
+      "administrator": "Vlastníci a správci nemohou být pod dohledem.",
+      "not_signed_in": "Pod dohled půjde dát, až se {{name}} poprvé přihlásí.",
+      "not_in_team": "{{name}} není v tomto týmu."
+    },
+    "loadFailed": "Dohled se nepodařilo načíst. Zkuste to znovu.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "notice": "Správci tohoto týmu mohou tuto konverzaci číst.",
+    "reader": {
+      "title": "Konverzace – {{name}}",
+      "readOnly": "Pouze čtete: nic, co tu uděláte, se v konverzacích neobjeví. {{name}} vidí upozornění, že je správci tohoto týmu mohou číst.",
+      "readOnlyBadge": "Jen ke čtení",
+      "conversations": "Konverzace s agenty",
+      "empty": "Zatím žádné konverzace s agenty.",
+      "loading": "Načítání…",
+      "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
+      "choose": "Vyberte konverzaci, kterou chcete číst.",
+      "withAgents": "Agenti: {{agents}}",
+      "group": "Skupina, agenti: {{agents}}",
+      "earlier": "Zobrazit starší zprávy",
+      "noMessages": "Zatím tu není co číst.",
+      "memories": "Co si agenti zapamatovali",
+      "memoriesHint": "Z konverzací s agenty",
+      "memoriesEmpty": "Agenti si z těchto konverzací zatím nic nezapamatovali.",
+      "truncated": "Zobrazuje se 100 nejnovějších konverzací.",
+      "back": "Konverzace"
+    }
   }
 }

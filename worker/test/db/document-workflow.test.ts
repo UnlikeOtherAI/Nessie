@@ -106,7 +106,8 @@ runDatabaseTest('document cache resumes PDF pages, searches literal text and rec
   const context = { prisma, agentId: randomUUID(), channel: { organizationId: org.id },
     run: { id: randomUUID(), threadId: randomUUID() }, actorContext: {
       actionContext: { effectiveUserId: principal }, actor: { actorId: principal, actorType: 'user' },
-    }, documentUtility: async (messages: Array<{ content?: unknown }>) => {
+    }, lowCostHelper: async (work: string, messages: Array<{ content?: unknown }>) => {
+      assert.equal(work, 'document-research')
       const evidence = String(messages[1]!.content)
       const ranges = [...evidence.matchAll(/\[sections (\d+)–(\d+)\]/g)]
       mapRanges.push(ranges.map(match => `${match[1]}-${match[2]}`).join(','))

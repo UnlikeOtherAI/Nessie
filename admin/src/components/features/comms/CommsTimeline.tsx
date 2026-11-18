@@ -27,11 +27,14 @@ export const CommsTimeline = ({
   latestMessages,
   nextMessagesCursor,
   translation,
+  onCreateTicket,
 }: {
   conversation: CommsConversationDetail['conversation']
   latestMessages: CommsMessage[]
   nextMessagesCursor?: string
   translation?: CommsConversationDetail['translation']
+  /** Starts a ticket around one message; absent where the reader may not create one. */
+  onCreateTicket?: (messageId: string) => void
 }) => {
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
@@ -161,6 +164,7 @@ export const CommsTimeline = ({
             showMeta={item.first}
             showAvatar={item.last}
             onDisposition={(message) => void disposition(message)}
+            onCreateTicket={onCreateTicket}
             serviceRequestsByMessage={serviceRequestsByMessage}
             recordsByMessage={recordsByMessage}
             flaggedMessageIds={flaggedMessageIds}

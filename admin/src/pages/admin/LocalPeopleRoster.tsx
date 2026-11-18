@@ -167,6 +167,7 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
               {roster.items.map((person) => (
                 <LocalPersonRow
                   canManage={permissions?.changeRole === true}
+                  canSupervise={scope === 'team' && isOrganizationAdmin && team?.id === me.context.teamId}
                   canTransferOwnership={permissions?.transferOwnership === true}
                   isSelf={person.userId === me.user.id}
                   key={person.userId}

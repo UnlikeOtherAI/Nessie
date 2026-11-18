@@ -54,7 +54,8 @@
       "Ca niciuna dintre echipe să nu o schimbe pentru sine, activați și <strong>Blochează AI pe computerele oamenilor pentru fiecare echipă</strong>."
     ],
     "after": [
-      "Rândul de dedesubt, denumit după echipa în care lucrați, o setează doar pentru acea echipă. Pentru a o seta pentru altă echipă, treceți mai întâi la acea echipă. O echipă nu poate activa ce a dezactivat organizația, iar când organizația blochează setarea, rândul echipei nu este afișat."
+      "Rândul de dedesubt, denumit după echipa în care lucrați, o setează doar pentru acea echipă. Pentru a o seta pentru altă echipă, treceți mai întâi la acea echipă. O echipă nu poate activa ce a dezactivat organizația, iar când organizația blochează setarea, rândul echipei nu este afișat.",
+      "Dacă Nessie nu poate verifica setarea, comutatorul este ascuns. Încearcă din nou din același rând."
     ]
   },
   "plan": {

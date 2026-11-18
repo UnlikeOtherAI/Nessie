@@ -9,6 +9,7 @@ import type {
   CommsResourceToggle,
   GoogleCapabilityId,
 } from '../../lib/api-client'
+import type { MicrosoftCapabilityId } from '@nessie/schemas'
 import { commsKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -62,8 +63,8 @@ export type StartCommsConnectionInput = {
   provider: CommsProvider
   /** Pre-fills the provider account chooser after mailbox discovery. */
   loginHint?: string
-  /** Google capability ids to request. Omitted → the provider default set. */
-  capabilities?: GoogleCapabilityId[]
+  /** Capability ids from the provider's catalog. Omitted → the provider default set. */
+  capabilities?: GoogleCapabilityId[] | MicrosoftCapabilityId[]
   /**
    * Widen this existing connection instead of creating one. The server asks
    * Google for the union of its current scopes and the new ones.

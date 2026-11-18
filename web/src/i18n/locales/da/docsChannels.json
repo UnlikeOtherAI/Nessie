@@ -80,8 +80,8 @@
     "title": "Vælg hvem der svarer",
     "text": [
       "På en kanals side lister <strong>Hvem kan svare</strong> personerne: en <strong>Responder</strong> læser og svarer, en <strong>Manager</strong> bestemmer også, hvem der har adgang, og hvordan kanalen er sat op. Tryk på <strong>Tilføj en person</strong>, vælg en <strong>Rolle</strong>, og tryk på <strong>Tilføj adgang</strong>.",
-      "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong>, vælger dens rolle og trykker på <strong>Tilføj agent</strong>. Én agent pr. kanal udkaster eller svarer. Alle i teamet kan når som helst overtage en samtale fra den.",
-      "Hver agent på en kanal kan læse den: kanalens samtaler, dens beskeder i hver liste i Udbakken, også de sendte, og dens outreach-serier. Den læser dem, når nogen beder om det, og i sit planlagte arbejde.",
+      "Under <strong>Agenter</strong> trykker du på <strong>Vælg en agent</strong>, vælger dens rolle og trykker på <strong>Tilføj agent</strong>. Én agent pr. kanal udkaster eller svarer; andre agenter på den hjælper, når der bliver bedt om det, eller læser kun. Alle i teamet kan når som helst overtage en samtale fra den.",
+      "Hver agent på en kanal kan læse den: kanalens samtaler, dens beskeder i hver liste i Udbakken, også de sendte, og dens outreach-serier. Den læser dem, når nogen beder om det, og i sit planlagte arbejde. En agent med <strong>Kun læsning</strong> stopper dér. De andre roller hjælper også, udkaster eller svarer.",
       "Når ingen på kanalen udkaster eller svarer, tilbyder agentvælgeren <strong>Eller ansæt den Salgsdirektør, Nessie leverer</strong>. Se <hire>Ansæt en agent, som Nessie leverer</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Skal genforbindes",
         "meaning": "Tjenesten har holdt op med at acceptere Nessies adgang. Tryk på <strong>Forbind igen</strong>."
+      },
+      {
+        "term": "Kun læsning",
+        "meaning": "Agenten læser kanalens samtaler, dens beskeder i Udbakken og dens outreach. Den svarer, udkaster eller forbereder aldrig beskeder."
       }
     ]
   },

@@ -3,6 +3,9 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
+      "Apri <strong>Messaggi non letti</strong> in <strong>Canali</strong> per vedere i messaggi inclusi nel conteggio della scheda.",
+      "In <strong>Canali</strong>, ogni sezione compressa mostra il numero totale di elementi non letti al suo interno.",
+      "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
@@ -28,6 +31,22 @@
       "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀.",
       "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Come rispondono gli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up.",
       "Quando un agente ti menziona con <strong>@</strong>, o pubblica una scheda che indica te per la risposta, ricevi una voce nella tua campanella e la stessa notifica sui tuoi dispositivi di quando ti menziona una persona. <strong>Impostazioni › Notifiche › Menzioni</strong> attiva o disattiva la notifica sui dispositivi. Anche silenziare il canale la ferma; la voce nella campanella resta."
+    ]
+  },
+  "direct": {
+    "title": "Parlare da solo con un agente condiviso",
+    "intro": "La tua conversazione con un agente condiviso, aperta con <strong>Apri conversazione</strong> sulla sua pagina, è privata per te. Lì l’agente può usare ciò che potresti usare tu, purché tutto ciò che legge di privato venga da te.",
+    "items": [
+      "<strong>Ricerca.</strong> Può avviare una ricerca da ciò che hai scritto, se può fare ricerche. Solo chi può leggere ciò su cui si basa la ricerca può leggere il rapporto.",
+      "<strong>Schede clienti.</strong> Se può usare le schede clienti, le legge come te e può salvare per te un controllo su una scheda. Modifica una scheda solo se hai chiesto proprio quella modifica.",
+      "<strong>Documenti, ticket e prossimi passi.</strong> Quando lo chiedi in modo preciso, può commentare un documento, creare o aggiornare un ticket, aggiungere un prossimo passo per un cliente o preparare messaggi nell’Outbox."
+    ],
+    "notes": [
+      "Ciò che l’agente scrive lì è tuo finché non lo condividi. Una bozza o un rapporto fatti dalla tua conversazione li legge solo tu, non il resto del team.",
+      "Da lì non invia email. Inviala tu, oppure chiedilo all’agente nella conversazione di un progetto.",
+      "Da lì non usa il browser del team.",
+      "Una pianificazione che crea lì riferisce a quella conversazione.",
+      "In un canale privato o in una conversazione di gruppo nell’esecuzione possono esserci parole private di qualcun altro. Allora l’agente le tiene dove sono state scritte, e quanto sopra non vale."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Gli agenti usano le schede per tutto ciò che devi decidere o compilare: una bozza di email da inviare, una scelta tra opzioni, un piano da approvare.",
       "Premere un pulsante su una scheda scrive nella conversazione un normale messaggio da parte tua, così tutti possono vedere che cosa è stato deciso e da chi.",
-      "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione."
+      "Quando un sito o un servizio richiede una password o un codice, l’agente pubblica una scheda di inserimento sicuro. Ciò che digiti va direttamente dove serve; l’agente non lo vede e non compare mai nella conversazione.",
+      "Quando un agente non riesce ad aprire qualcosa perché serve un account, ad esempio un link a un file in un repository privato, ti propone la connessione in una scheda. Scegli l’app e accedi direttamente nella scheda; solo tu puoi usarla. Se la tua richiesta ha bisogno di quella connessione, l’agente riprende appena funziona.",
+      "La scheda suggerisce le app create o verificate da Nessie, le app proprie della tua organizzazione e quelle che hai già collegato. Un’app che Nessie non ha verificato viene suggerita solo quando la pubblica lo stesso produttore del servizio, e l’agente ti dice che Nessie non l’ha verificata."
     ]
   },
   "files": {

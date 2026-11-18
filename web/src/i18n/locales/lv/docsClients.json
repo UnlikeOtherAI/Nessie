@@ -52,6 +52,47 @@
       "Nospiediet <strong>Pārņemt</strong>, lai atbildētu pats; aģents šajā sarunā pārtrauc atbildēt. Nospiediet <strong>Atsākt automātiskās atbildes</strong>, lai to atdotu atpakaļ, vai e-pastā <strong>Atsākt melnrakstus</strong>. Melnraksts, kas gaida jūs, ir ar <strong>Pārskatīt</strong>. <strong>Aģenta aktivitāte</strong> rāda visu, ko aģents darījis kanālā."
     ]
   },
+  "records": {
+    "title": "Ko aģents ieraksta pēc sarunas ar klientu",
+    "text": [
+      "Kad aģents atbild klientam, tas var ierakstīt, kā sarunai klājas. Katrs ieraksts ir rinda zem klienta ziņas ar aģenta vārdu, un jūsu komanda to redz sarunā."
+    ],
+    "items": [
+      "<strong>Iznākums</strong> — ieinteresēts, ne tagad, nederīgs, vēlas zvanu, uzvarēts, sūdzība, surogātpasts vai cits.",
+      "<strong>Piezīme</strong> — īsa iekšēja piezīme līdz 500 rakstzīmēm, ko redz tikai jūsu komanda.",
+      "<strong>Laiks atgriezties</strong> — ne vēlāk kā pēc 30 dienām aģents atkal apskatīs sarunu. Ja klients uzrakstīs agrāk, aģents atbildēs uz to ziņu. Facebook un Instagram tas neatgriežas, kad 24 stundas atbildei ir pagājušas.",
+      "<strong>Brīdinājums</strong> — karsts potenciālais klients, sūdzība vai saruna, kurai jāpievērš uzmanība. Tas nonāk <strong>Brīdinājumos</strong> tam, kam saruna piešķirta, bet citādi kanāla pārvaldniekiem. Automātiskās atbildes turpinās."
+    ]
+  },
+  "approval": {
+    "title": "Apstipriniet posma maiņu vai nākamo soli",
+    "text": [
+      "Aģents nemaina klienta ierakstu pēc klienta ziņas. Tas piedāvā izmaiņu, un lemj cilvēks, kas atbild kanālā. Tas var piedāvāt divas lietas: pārcelt klientu uz citu dzīves cikla posmu vai nākamo soli ar nosaukumu, personu, kam tas paredzēts, un termiņu."
+    ],
+    "steps": [
+      "Priekšlikums ir rinda zem klienta ziņas ar atzīmi <strong>Aģenta priekšlikums pēc klienta ziņas.</strong> Tajā nosaukts klients un visa izmaiņa: pašreizējais un piedāvātais posms vai nākamais solis, kam tas paredzēts un kad termiņš. Kartīte ar to pašu priekšlikumu ir kanāla sadaļā <strong>Aģenta darbība</strong>.",
+      "Lai vispirms pārbaudītu ierakstu, nospiediet <strong>Atvērt klienta ierakstu</strong>.",
+      "Nospiediet <strong>Apstiprināt</strong>, lai veiktu izmaiņu savā vārdā, vai <strong>Atcelt</strong>."
+    ],
+    "after": [
+      "Lemt var tikai cilvēks, kas atbild kanālā. Pārējie redz <strong>Gaida cilvēku, kas atbild šajā kanālā</strong>. Ja varat lemt, bet nevarat atvērt kanāla darbību, kartīte nonāk arī jūsu sarunā ar Personīgo asistentu.",
+      "Priekšlikums, par kuru neviens nenolemj vienas dienas laikā, beidzas un rāda <strong>Neviens nenolēma laikā</strong>. Nekas nemainās, un saruna turpinās.",
+      "Ja saruna tagad norāda uz citu klienta ierakstu vai CRM izmaiņu noraida, rinda rāda <strong>Nevarēja piemērot</strong> ar iemeslu, un nekas netiek mainīts.",
+      "Vietnes tērzēšanas apmeklētājam nav klienta ieraksta, tāpēc tur aģents ieraksta tikai iznākumus, piezīmes, laikus atgriezties un brīdinājumus."
+    ]
+  },
+  "flagged": {
+    "title": "Ziņas, kas mēģina dot norādījumus aģentam",
+    "text": [
+      "Kanālā, kur aģents atbild automātiski, Nessie pārbauda katru jaunu klienta ziņu, pirms aģenta atbilde tiek nosūtīta. Ziņa, kas izskatās pēc norādījumiem aģentam vai mēģina iegūt privātu informāciju, paroles vai klikšķi uz aizdomīgas saites, zem sevis saņem rindu: <strong>Pārbaudiet šo ziņu, pirms atbildat. Tajā var būt aģentam adresēti norādījumi.</strong>",
+      "Aģenta atbilde tajā sarunā tad gaida kā melnraksts cilvēkam, nevis tiek nosūtīta. Tas, kam saruna piešķirta, bet citādi kanāla pārvaldnieki, saņem brīdinājumu: <strong>Ziņa no … neizskatījās pēc parastas klienta ziņas</strong>. Aģents nevar piedāvāt posma maiņu vai nākamo soli pēc šīs ziņas."
+    ],
+    "after": [
+      "Automātiskā atbilde tiek nosūtīta tikai tad, kad katra ziņa, uz kuru tā atbild, ir pārbaudīta un izskatījās pēc parastas klienta ziņas. Kad pārbaudi nevar veikt vai tā aizņem pārāk ilgi, atbilde arī gaida kā melnraksts.",
+      "Automātiskā atbilde ar saiti uz jebkuru tīmekļa vietni, kas nav jūsu organizācijas verificētie e-pasta domēni un jūsu vietnes tērzēšanu <strong>Atļautās tīmekļa vietnes</strong>, arī gaida kā melnraksts.",
+      "Kanāls pārbauda līdz 300 ziņām dienā. Pēc tam aģenta atbildes gaida cilvēku līdz nākamajai dienai, un brīdinājums to paziņo."
+    ]
+  },
   "email": {
     "title": "Uzrakstīt e-pastu",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Sekojiet turpmākajiem soļiem sadaļā Uzdevumi",
     "text": [
       "<strong>Uzdevumi</strong> uzskaita darbības, ko jūsu komanda apsolīja klientam: piezvanīt piektdien, nosūtīt piedāvājumu. Pievienojiet vienu no personas vai uzņēmuma ieraksta ar <strong>Nākamie soļi</strong> vai <strong>Pievienot turpmāko soli</strong>. Filtrējiet pēc <strong>Piešķirts</strong> un <strong>Rādīt</strong> — <strong>Atvērts</strong>, <strong>Nokavēts</strong> vai <strong>Vēsture</strong> — un atveriet uzdevumu, lai <strong>Atzīmēt kā pabeigtu</strong>, izvēlētos jaunu datumu vai iestatītu atgādinājumu."
+    ]
+  },
+  "tickets": {
+    "title": "Pārvērst sarunu uzdevumā",
+    "text": [
+      "Kad klients ziņo par kļūdu vai lūdz kaut ko, kas jūsu izstrādātājiem jāizveido, izveidojiet uzdevumu tieši no sarunas. Nessie to sagatavo pēc tā, ko rakstījis klients, ievērojot dēļa nesenāko uzdevumu stilu un valodu, un jūs to pārskatāt, pirms kaut kas tiek izveidots."
+    ],
+    "steps": [
+      "Sarunā nospiediet <strong>Vairāk</strong> un izvēlieties <strong>Izveidot uzdevumu</strong>. Lai sāktu no vienas ziņas, atveriet šīs ziņas izvēlni un izvēlieties <strong>Izveidot uzdevumu no šīs ziņas</strong>.",
+      "Uzdevums atveras projektā un dēlī, ko pēdējo reizi izmantojāt, ar aizpildītu nosaukumu, kopsavilkumu, aprakstu, tipu un prioritāti. Ja tam jāatrodas citā dēlī, izvēlieties šo dēli un nospiediet <strong>Izveidot melnrakstu vēlreiz</strong>.",
+      "Atzīmējiet sarunas failus, kuriem jāpievienojas uzdevumam, piemēram, ekrānuzņēmumus. Rindā zem tiem norādīts, kas varēs lasīt uzdevumu.",
+      "Mainiet, ko vēlaties, un nospiediet <strong>Izveidot uzdevumu</strong>."
+    ],
+    "after": [
+      "Uzdevumā redzams <strong>Izveidots no klientu sarunas</strong>, un cilvēkiem, kuri to var lasīt, – <strong>Atvērt sarunu</strong>. Sarunas galvenē uzskaitīti tās uzdevumi.",
+      "Atzīmētie faili tiek nokopēti uzdevumā. Ikviens, kas var atvērt projektu, var lasīt uzdevumu un šos failus pat tad, ja nav piekļuves sarunai.",
+      "Ja DI melnraksts nav pieejams vai jūsu komandai vairs nav kredītu, uzrakstiet uzdevumu pats tajā pašā dialogā. Uzdevuma izveide nemaksā neko."
     ]
   },
   "words": {

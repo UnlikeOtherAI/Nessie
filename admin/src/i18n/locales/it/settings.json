@@ -503,6 +503,11 @@
       "ownerModels": "Solo il proprietario o amministratore dell’organizzazione sceglie i suoi modelli.",
       "ownerKeys": "Solo il proprietario o amministratore dell’organizzazione gestisce le chiavi.",
       "adminsConnections": "Solo proprietari e amministratori dell’organizzazione gestiscono le connessioni aziendali.",
+      "residency": {
+        "follows": "{{residency}} · Segue l’organizzazione",
+        "chosen": "{{residency}} · Scelto per questo team",
+        "required": "{{residency}} · Imposto dall’organizzazione"
+      },
       "agentsGroup": "Agenti",
       "portraitTitle": "Stile dei ritratti degli agenti",
       "portraitCustom": "Personalizzato: {{description}}"
@@ -965,7 +970,7 @@
       "accessProblem": "Questo invito non è stato inviato",
       "contactAdministrator": "Chiedi aiuto all’amministratore della tua organizzazione, poi riprova.",
       "paymentRequired": "Completa il pagamento dei posti",
-      "paymentRecovery": "Completa il pagamento dei posti in Crediti e fatturazione, poi invia di nuovo l’invito. Durante i 14 giorni gratuiti, il pagamento copre tutti i posti attuali e quello nuovo.",
+      "paymentRecovery": "Completa il pagamento dei posti in Crediti e fatturazione, poi invia di nuovo l’invito. Durante la prova gratuita, il pagamento copre tutti i posti attuali e quello nuovo.",
       "seatsFull": "Tutti i posti sono occupati",
       "seatRecovery": "Annulla un invito inutilizzato per liberare un posto oppure contatta l’assistenza per aggiungerne altri.",
       "supportRecovery": "Contatta l’assistenza per ripristinare l’accesso, poi prova a inviare di nuovo l’invito.",
@@ -1375,5 +1380,50 @@
     },
     "teamLocked": "Tutti i team usano lo stile dell’organizzazione.",
     "lockedAbove": "Lo stile dell’organizzazione vale per tutti i team. Disattiva qui sotto «Lo stesso stile per tutti i team» per lasciar scegliere {{team}}."
+  },
+  "supervision": {
+    "title": "Supervisione",
+    "switch": "Supervisionato",
+    "description": "Quando è attivo, gli amministratori di questo team possono leggere, senza partecipare, qualsiasi conversazione di {{name}} che includa un agente, e {{name}} vede un avviso in ciascuna.",
+    "ageBand": "Età",
+    "ageBandNone": "Non impostata",
+    "ageBandHint": "Gli agenti la usano per calibrare le risposte.",
+    "ageBands": {
+      "under-6": "Meno di 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Leggi le conversazioni",
+    "refusal": {
+      "self": "Non puoi supervisionare te stesso.",
+      "administrator": "Proprietari e amministratori non possono essere supervisionati.",
+      "not_signed_in": "{{name}} potrà essere supervisionato dopo aver effettuato l’accesso.",
+      "not_in_team": "{{name}} non fa parte di questo team."
+    },
+    "loadFailed": "Impossibile caricare la supervisione. Riprova.",
+    "saveFailed": "Impossibile salvare. Riprova.",
+    "notice": "Gli amministratori di questo team possono leggere questa conversazione.",
+    "reader": {
+      "title": "Conversazioni di {{name}}",
+      "readOnly": "Stai solo leggendo: niente di ciò che fai qui compare in queste conversazioni. {{name}} vede un avviso che gli amministratori di questo team possono leggerle.",
+      "readOnlyBadge": "Sola lettura",
+      "conversations": "Conversazioni con agenti",
+      "empty": "{{name}} non ha ancora conversazioni con agenti.",
+      "loading": "Caricamento…",
+      "loadFailed": "Impossibile caricare. Riprova.",
+      "choose": "Scegli una conversazione da leggere.",
+      "withAgents": "Con {{agents}}",
+      "group": "Gruppo con {{agents}}",
+      "earlier": "Mostra messaggi precedenti",
+      "noMessages": "Ancora niente da leggere.",
+      "memories": "Cosa hanno ricordato gli agenti",
+      "memoriesHint": "Dalle conversazioni di {{name}}",
+      "memoriesEmpty": "Gli agenti non hanno ancora ricordato nulla dalle conversazioni di {{name}}.",
+      "truncated": "Vengono mostrate le 100 conversazioni più recenti.",
+      "back": "Conversazioni"
+    }
   }
 }

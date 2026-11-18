@@ -175,35 +175,83 @@
     "title": "Izaberite njegov model",
     "steps": [
       "Otvorite karticu <strong>O agentu</strong> i idite na <strong>Model</strong>.",
-      "Pod <strong>Koliko treba da bude sposoban?</strong>, izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo više razmišlja i košta više za isti posao.",
+      "Pod <strong>Koliko treba da bude sposoban?</strong> izaberite nivo, od <strong>Nizak</strong> do <strong>Ultra</strong>. Svaki prikazuje model na kome radi i otprilike koliko odgovora ili dužih zadataka kupuje određeni broj kredita; viši nivo košta više za isti posao. Nivo koji ne smete da izaberete je zasivljen i kaže zašto; pogledajte <levelAccess>Ko može da bira nivo</levelAccess>.",
+      "Pod <strong>Razmišljanje</strong> zadržite <strong>Standardno</strong> ili izaberite <strong>Brzo</strong> za brže odgovore ili <strong>Duboko</strong> za pažljivije; pogledajte <thinking>Razmišljanje</thinking>.",
       "Otvorite <strong>Više opcija</strong> da agent pokrenete na nekom od svojih modela, da podesite <strong>Napor</strong> (koliko model naporno razmišlja) na svom modelu, i za <strong>Radni kontekst</strong>, koji agentu može dozvoliti da sam odlučuje šta da zadrži u vidu na dugim zadacima."
     ],
     "notes": [
       "Birate nivo, nikada model po imenu. Ljudi koji vode Nessie biraju model iza svakog nivoa i koliko naporno razmišlja. Kada ga promene, vaš agent koristi novi model od sledećeg izvršavanja.",
       "Claude може да размишља и уз најниже подешавање напора при закључивању.",
-      "Modeli iza nivoa zavise i od toga gde vaša organizacija dozvoljava da modeli rade; pogledajte <residency>Gde rade modeli vaše organizacije</residency>.",
+      "Model iza nivoa može zavisiti i od toga gde rade modeli vašeg tima; pogledajte <residency>Gde rade modeli</residency>. Kada tim radi u jednom regionu, red ispod nivoa to kaže, na primer „Obrađuje se u Evropskoj uniji.“",
       "Da agent radi na AI planu koji već plaćate, povežite ga pod <strong>Povezani nalozi</strong>. Agent može raditi i na modelu na vašem sopstvenom računaru; pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>.",
-      "Ako nijedan model nije podešen za mesto gde modeli vašeg tima smeju da rade, polje modela to kaže. Izaberite jedan od svojih modela ili zamolite vlasnika ili administratora da promeni gde modeli rade.",
+      "Ako nijedan model nije podešen za mesto gde modeli vašeg tima smeju da rade, polje modela to kaže i navodi mesto. Izaberite jedan od svojih modela ili zamolite vlasnika ili administratora da izabere drugo mesto.",
       "Da ga pokrenete na modelu koji hostujete, sa Ollama-om ili drugim serverom modela na sopstvenom računaru ili u lokalnoj mreži, pogledajte <localModels>AI modeli na sopstvenim računarima</localModels>. Lokalni modeli nikada ne prelaze na provajdera u oblaku."
     ],
-    "residency": {
-      "title": "Gde rade modeli vaše organizacije",
-      "intro": "Vlasnici i administratori biraju gde modeli organizacije smeju da rade. Svaki agent na nivou tada koristi samo modele hostovane tamo.",
-      "steps": [
-        "Otvorite <strong>Admin</strong> → <strong>AI modeli</strong>.",
-        "Pod <strong>Gde rade modeli</strong>, izaberite <strong>Samo Evropa</strong>, <strong>Evropa i Sjedinjene Američke Države</strong> ili <strong>Bilo gde</strong>. Svaki izbor navodi modele koje ljudi dobijaju uz njega.",
-        "Pritisnite <strong>Promeni</strong> da potvrdite. Agenti koriste nove modele od svog sledećeg izvršavanja.",
-        "Da izaberete uže mesto za jedan tim, prebacite se sa <strong>Organizacija</strong> na tim na vrhu stranice. Uključite <strong>Zaključaj gde rade modeli za svaki tim</strong> da timovi ne biraju svoje."
-      ],
+    "thinking": {
+      "title": "Razmišljanje",
+      "intro": "Razmišljanje određuje koliko dugo model agenta razmišlja pre svakog koraka. Svaki nivo je podešen da razmišlja određenu količinu, a Razmišljanje agenta čini bržim ili pažljivijim od toga. Prikazuje se ispod polja modela dok je agent na nivou.",
       "words": [
-        "<strong>Samo Evropa</strong> — modeli hostovani u Evropskoj uniji.",
-        "<strong>Evropa i Sjedinjene Američke Države</strong> — dodaje modele hostovane u Sjedinjenim Američkim Državama.",
-        "<strong>Bilo gde</strong> — dodaje svakog drugog provajdera, uključujući one hostovane u Kini. Često najniži trošak. Organizacija koja nije ništa izabrala koristi ovo.",
-        "<strong>Za ovo na ovom Nessie-ju nije podešen nijedan model</strong> — taj izbor ne može da se odabere. Pitajte onoga ko vodi vaš Nessie."
+        "<strong>Brzo</strong> — razmišlja manje pre svakog koraka. Odgovori stižu brže.",
+        "<strong>Standardno</strong> — onoliko razmišljanja koliko je nivo podešen. Svaki agent počinje ovde.",
+        "<strong>Duboko</strong> — razmišlja duže pre svakog koraka. Odgovori su sporiji, a izvršavanje obično troši 10–30% više kredita. Kada Duboko radi na najvišem podešavanju modela, polje dodaje da dugi zadatak može trajati 30 minuta ili duže."
       ],
       "notes": [
-        "Tim može izabrati uže mesto od svoje organizacije, nikada šire.",
+        "Izbor koji nivo ne nudi je zasivljen, a red ispod njega to kaže.",
+        "Ljudi koji vode Nessie odlučuju šta Standardno i Duboko znače na svakom nivou. Vaš izbor zadržava svoje značenje kada agenta prebacite na drugi nivo.",
+        "Ako nivo prestane da nudi izbor agenta, agent koristi Standardno, a njegovo polje modela to kaže.",
+        "Brzo ili Duboko se prikazuje pored nivoa na kartici <strong>O agentu</strong> i u panelu agenta u kanalu, na primer <strong>Visoko · Duboko razmišljanje</strong>. Standardno ne dodaje ništa.",
+        "Na jednom od sopstvenih modela nema kontrole za Razmišljanje: <strong>Više opcija</strong> zadržava <strong>Napor</strong>, na skali samog pružaoca."
+      ]
+    },
+    "residency": {
+      "title": "Gde rade modeli",
+      "intro": "Vlasnici i administratori biraju gde se obrađuju zahtevi ka modelima organizacije. Svaki agent na nivou tada radi samo na modelima koji se obrađuju tamo. Ovo se odnosi na obradu: ne menja gde Nessie čuva vaše podatke.",
+      "steps": [
+        "Otvorite <strong>Admin</strong> → <strong>AI modeli</strong>.",
+        "Pod <strong>Gde rade modeli</strong> izaberite <strong>Bilo gde</strong>, <strong>Samo Sjedinjene Američke Države</strong> ili <strong>Samo Evropska unija</strong>. Svaka kartica prikazuje svoju cenu i modele na kojima rade njeni nivoi.",
+        "Pročitajte dijalog. On navodi šta se menja: gde se obrađuju zahtevi, cena i svaki nivo koji tamo radi na drugom modelu. Potvrdite dugmetom koje imenuje mesto, na primer <strong>Koristi samo Evropsku uniju</strong>.",
+        "Da bi svaki tim radio na ovom mestu sa podešavanjima nivoa organizacije, uključite <strong>Zahtevaj ova podešavanja za svaki tim</strong>. Kada je isključeno, mesto je samo podrazumevano i svaki tim može izabrati svoje.",
+        "Da biste izabrali za jedan tim dok je prekidač isključen, prebacite se na taj tim. Pod <strong>Gde rade modeli za</strong> i imenom tima izaberite <strong>Prati organizaciju</strong> ili jedno od tri mesta i potvrdite. Vlasnici i administratori samog tima to takođe mogu."
+      ],
+      "words": [
+        "<strong>Bilo gde</strong> — svaki pružalac obrađuje zahtev u bilo kom od svojih regiona koji izabere. <strong>Standardna cena</strong>. Organizacija koja nije ništa izabrala koristi ovo.",
+        "<strong>Samo Sjedinjene Američke Države</strong> — svaki zahtev se obrađuje u Sjedinjenim Američkim Državama. <strong>10% više</strong>.",
+        "<strong>Samo Evropska unija</strong> — svaki zahtev se obrađuje u Evropskoj uniji. <strong>10% više</strong>.",
+        "<strong>Prati organizaciju</strong> — tim koristi mesto organizacije i menja se kada ga organizacija promeni.",
+        "<strong>Nije dostupno</strong> — za to mesto na ovom Nessie-ju nisu podešeni modeli, pa se ne može izabrati. Pitajte ljude koji vode vaš Nessie."
+      ],
+      "notes": [
+        "Tim koji radi u jednom regionu plaća 10% više nego za „Bilo gde“. Pružaoci modela naplaćuju to za obradu u jednom regionu. Taj iznos ide njima, a ne Nessie-ju.",
+        "Dok je prekidač isključen, tim može izabrati bilo koje mesto, uključujući „Bilo gde“ kada je organizacija izabrala region. Tim koji nije ništa izabrao prati organizaciju.",
+        "Uključivanje prekidača premešta svaki tim na mesto organizacije; dijalog kaže koliko timova će se premestiti. Isključivanje ponovo vraća svakom timu mesto koje je ranije izabrao.",
+        "Svaki agent se menja pri sledećem izvršavanju. Izvršavanja u toku završavaju tamo gde su počela. Agenti na ličnom modelu osobe nisu pogođeni.",
+        "Nivo na jednom mestu može raditi na drugom modelu nego na nekom drugom mestu, jer se model nudi samo tamo gde ga pružalac može obraditi. <strong>Nivoi iz kojih ljudi biraju</strong> na istoj stranici pokazuje šta svaki nivo radi za tim.",
+        "„Bilo gde“ ne uključuje Kinu: Nessie ne nudi modele kineskih pružalaca.",
+        "Ostali na <strong>Admin</strong> → <strong>AI modeli</strong> vide gde rade modeli njihovog tima, ko je to odlučio, cenu i koga da pitaju. Stranica tima to takođe prikazuje, pod <strong>Izuzeci</strong>.",
         "Izbor obuhvata modele koje vaša organizacija plaća. Model na računaru neke osobe ostaje dostupan njoj; <strong>AI na sopstvenim računarima ljudi</strong> na istoj stranici dozvoljava ili zaustavlja to podešavanje."
+      ]
+    },
+    "levelAccess": {
+      "title": "Ko može da bira nivo",
+      "intro": "Vlasnici i administratori odlučuju, nivo po nivo, ko sme da izabere taj nivo za agenta.",
+      "words": [
+        "<strong>Svi</strong> — svaki član koji sme da menja model agenta. Svaki nivo počinje ovde.",
+        "<strong>Samo administratori</strong> — samo administratori: vlasnici i administratori organizacije i vlasnici i administratori tima agenta.",
+        "<strong>Niko</strong> — nivo se ne nudi u polju modela."
+      ],
+      "steps": [
+        "Otvorite <strong>Admin</strong> → <strong>AI modeli</strong> i idite na <strong>Nivoi iz kojih ljudi biraju</strong>.",
+        "Na kraju reda nivoa izaberite <strong>Svi</strong>, <strong>Samo administratori</strong> ili <strong>Niko</strong>. Kolona <strong>Organizacija</strong> obuhvata svaki tim; kolona ispod imena tima obuhvata samo taj tim. Vlasnici i administratori samog tima mogu da menjaju kolonu tima.",
+        "Ako su agenti na nivou koji ste podesili na <strong>Niko</strong>, dijalog kaže koliko ih je i na kom nivou će raditi. Potvrdite dugmetom <strong>Prestani da nudiš</strong> i imenom nivoa."
+      ],
+      "notes": [
+        "Tim može da učini nivo strožim od organizacije, nikada labavijim. Njegova lista počinje sa <strong>Isto kao organizacija</strong>.",
+        "Kada je uključeno <strong>Zahtevaj ova podešavanja za svaki tim</strong>, svaki tim koristi podešavanja organizacije, a svaki nivo ima jedan izbor.",
+        "Agent koji je već na nivou koji postaje <strong>Samo administratori</strong> ga zadržava. Neko ko nije administrator može ga zadržati ili premestiti agenta na drugi nivo, ali ne može premestiti agenta na njega.",
+        "Agent na nivou koji postaje <strong>Niko</strong> radi na najbližem nižem nivou koji se i dalje nudi, ili na najnižem višem, od sledećeg izvršavanja. Nivo zadržava kao sačuvani izbor i vraća se na njega ako se ponovo ponudi.",
+        "Bar jedan nivo mora ostati dostupan.",
+        "Ovo odlučuje ko može da izabere nivo za agenta. Ne odlučuje ko može da razgovara sa agentom.",
+        "Ostali na istoj stranici vide koje nivoe mogu da biraju samo administratori i koji se ne nude."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenti uče dok rade: kako volite da budete oslovljavani, koraci posla koji su dobro obavili, činjenice o vašem radu. <strong>Napredno</strong> → <strong>Sećanja</strong> prikazuje šta je agent naučio.",
     "items": [
       "<strong>Vaša</strong> sadrži kako želite da budete tretirani i šta je agent naučio s vama. <strong>Deljeno sa timom</strong> sadrži ono što čuva za sve.",
+      "Nešto što usput pomenete o sebi, na primer način ishrane, sate kada niste tu ili ograničenje potrošnje, pamti se odvojeno od zadatka o kojem ste pitali. Agent to zatim ima na umu kada pitate o nečemu drugom, i to samo kada pitate vi.",
       "Izaberite sećanje da vidite gde je naučeno. <strong>Ispravi</strong> čuva vašu ispravku kao nacrt, a verzija koja je u upotrebi ostaje u upotrebi dok se ne sačuva. <strong>Zaboravi</strong> ga uklanja za sve za koje je bilo sačuvano.",
       "Prekidač <strong>Čuvaj sećanja za ovog agenta</strong> zaustavlja učenje. Postojeća sećanja ostaju čitljiva, pa ih i dalje možete zaboraviti.",
       "Kada agentu kažete da se nešto što je naučio promenilo, na primer novi postupak ili nova vrednost, on zadržava novu verziju i prestaje da koristi staru. Da vidite kako je nešto ranije bilo, pitajte agenta; može da izlista ranije verzije sa datumima kada su se promenile."

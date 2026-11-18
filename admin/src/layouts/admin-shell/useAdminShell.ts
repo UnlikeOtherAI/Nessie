@@ -3,6 +3,7 @@ import { useExecutorRealtime } from '../../facades/executors/realtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAgentRealtime } from '../../facades/agents/hooks';
+import { countUnreadChannelMessages } from '../../facades/channels/unread-count';
 import { useNavigateToDm } from '../../providers/useDirectConversationNavigation';
 import { useSetFavorite } from '../../facades/favorites/hooks';
 import { useProductSurfaces } from '../../facades/integrations/useProductSurfaces';
@@ -491,6 +492,7 @@ export const useAdminShell = () => {
     toggleStar,
     toggleStarredCollapsed,
     unreadCountByChannelId,
+    unreadMessageCount: countUnreadChannelMessages(channels),
     visibleSidebarProjects,
     visibleStarredEntries,
     standaloneChannels,

@@ -80,8 +80,8 @@
     "title": "Izaberite ko odgovara",
     "text": [
       "Na stranici kanala, <strong>Ko može da odgovara</strong> navodi osobe: <strong>Odgovarač</strong> čita i odgovara, a <strong>Menadžer</strong> takođe odlučuje ko ima pristup i kako je kanal podešen. Pritisnite <strong>Dodaj osobu</strong>, izaberite <strong>Ulogu</strong> i pritisnite <strong>Dodaj pristup</strong>.",
-      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara. Svako u timu može u bilo kom trenutku da preuzme razgovor od njega.",
-      "Svaki agent na kanalu može da ga čita: razgovore kanala, njegove poruke u svim listama Odlazne pošte, uključujući poslane, i njegove serije masovnih poruka. Čita ih kada ga neko zamoli i u svom planiranom radu.",
+      "Pod <strong>Agenti</strong>, pritisnite <strong>Izaberi agenta</strong>, izaberite njegovu ulogu i pritisnite <strong>Dodaj agenta</strong>. Jedan agent po kanalu priprema nacrte ili odgovara; ostali agenti na njemu pomažu kada se zatraži ili samo čitaju. Svako u timu može u bilo kom trenutku da preuzme razgovor od agenta.",
+      "Svaki agent na kanalu može da ga čita: razgovore kanala, njegove poruke u svim listama Odlazne pošte, uključujući poslane, i njegove serije masovnih poruka. Čita ih kada ga neko zamoli i u svom planiranom radu. Agent sa ulogom <strong>Samo čita</strong> tu staje. Ostale uloge takođe pomažu, pripremaju nacrte ili odgovaraju.",
       "Kada na kanalu niko ne priprema nacrte niti odgovara, izbornik agenata nudi <strong>Ili angažujte Direktora prodaje koga obezbeđuje Nessie</strong>. Pogledajte <hire>Angažujte agenta koga obezbeđuje Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Potrebno ponovo povezivanje",
         "meaning": "Usluga je prestala da prihvata Nessie-jev pristup. Pritisnite <strong>Ponovo povežite</strong>."
+      },
+      {
+        "term": "Samo čita",
+        "meaning": "Agent čita razgovore kanala, njegove poruke u Odlaznoj pošti i njegove masovne poruke. Nikada ne odgovara niti priprema nacrte ili poruke."
       }
     ]
   },

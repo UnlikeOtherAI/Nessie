@@ -12,6 +12,7 @@ import {
   agentListingManageCandidatesWhere,
   agentListingVisibleWhere,
   agentStoreViewerOf,
+  readAgentStoreReader,
 } from '../visibility.js'
 
 /**
@@ -63,7 +64,7 @@ export const findVisibleListing = async (
   slug: string,
 ): Promise<ListingFacts | null> => prisma.agentListing.findFirst({
   select: LISTING_FACTS_SELECT,
-  where: { AND: [agentListingVisibleWhere(agentStoreViewerOf(actor)), { slug }] },
+  where: { AND: [agentListingVisibleWhere(await readAgentStoreReader(prisma, actor)), { slug }] },
 })
 
 export type ReadableListing = {

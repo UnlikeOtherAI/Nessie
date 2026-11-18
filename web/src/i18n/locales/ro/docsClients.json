@@ -52,6 +52,47 @@
       "Apăsați <strong>Preia</strong> ca să răspundeți singur; agentul încetează să mai răspundă în acea conversație. Apăsați <strong>Reia răspunsurile automate</strong> ca să i-o predați înapoi sau <strong>Reia redactarea</strong> la e-mail. O ciornă care vă așteaptă are <strong>Revizuire</strong>. <strong>Activitatea agentului</strong> arată tot ce a făcut agentul pe canal."
     ]
   },
+  "records": {
+    "title": "Ce notează agentul după ce vorbește cu un client",
+    "text": [
+      "Când un agent răspunde unui client, poate nota cum stă conversația. Fiecare notare este o linie sub mesajul clientului, cu numele agentului, iar echipa dvs. o vede în conversație."
+    ],
+    "items": [
+      "<strong>Rezultatul</strong> — interesat, nu acum, nu se potrivește, vrea un apel, câștigat, reclamație, spam sau altceva.",
+      "<strong>O notă</strong> — o notă internă scurtă, de până la 500 de caractere, pe care o vede doar echipa dvs.",
+      "<strong>Un moment pentru a reveni</strong> — cu până la 30 de zile înainte, agentul se uită din nou la conversație. Dacă clientul scrie mai devreme, agentul răspunde la acel mesaj. Pe Facebook și Instagram nu revine după ce au trecut cele 24 de ore pentru răspuns.",
+      "<strong>O alertă</strong> — un contact foarte interesat, o reclamație sau o conversație care merită o privire. Ajunge la <strong>Alerte</strong> ale persoanei căreia îi este atribuită conversația sau, altfel, ale managerilor canalului. Răspunsurile automate continuă."
+    ]
+  },
+  "approval": {
+    "title": "Aprobați o schimbare de etapă sau un pas următor",
+    "text": [
+      "Un agent nu modifică o fișă de client din mesajul unui client. Propune schimbarea, iar o persoană care răspunde pe canal decide. Poate propune două lucruri: mutarea clientului la altă etapă a ciclului de viață sau un pas următor cu un titlu, persoana căreia îi revine și un termen."
+    ],
+    "steps": [
+      "Propunerea este o linie sub mesajul clientului, marcată <strong>Sugestie a agentului pe baza mesajului clientului.</strong> Numește clientul și întreaga schimbare: etapa de acum și cea propusă sau pasul următor, pentru cine și până când. Un card cu aceeași propunere este în <strong>Activitatea agentului</strong> a canalului.",
+      "Ca să verificați mai întâi fișa, apăsați <strong>Deschideți fișa clientului</strong>.",
+      "Apăsați <strong>Aprobați</strong> ca să faceți schimbarea în numele dvs. sau <strong>Anulați</strong>."
+    ],
+    "after": [
+      "Doar o persoană care răspunde pe canal poate decide. Ceilalți văd <strong>Se așteaptă o persoană care răspunde pe acest canal</strong>. Dacă puteți decide, dar nu puteți deschide activitatea canalului, cardul ajunge și în conversația dvs. cu Asistentul personal.",
+      "O propunere pe care nimeni nu o decide într-o zi expiră și arată <strong>Nimeni nu a decis la timp</strong>. Nu se schimbă nimic, iar conversația continuă.",
+      "Dacă conversația trimite acum la altă fișă de client sau CRM-ul refuză schimbarea, linia arată <strong>Nu a putut fi aplicată</strong> cu motivul, iar nimic nu se modifică.",
+      "Un vizitator al unui chat de site web nu are fișă de client, deci acolo agentul notează doar rezultate, note, momente pentru a reveni și alerte."
+    ]
+  },
+  "flagged": {
+    "title": "Mesaje care încearcă să dea ordine agentului",
+    "text": [
+      "Pe un canal unde un agent răspunde automat, Nessie verifică fiecare mesaj nou de la client înainte să plece răspunsul agentului. Un mesaj care pare instrucțiuni pentru agent sau care încearcă să obțină informații private, parole ori un clic pe un link îndoielnic primește o linie sub el: <strong>Verificați acest mesaj înainte de a răspunde. Poate conține instrucțiuni adresate agentului.</strong>",
+      "Răspunsul agentului în acea conversație așteaptă apoi ca ciornă pentru o persoană, în loc să fie trimis. Persoana căreia îi este atribuită conversația sau, altfel, managerii canalului primesc o alertă: <strong>Un mesaj de la … nu a părut un mesaj obișnuit de la un client</strong>. Agentul nu poate propune o schimbare de etapă sau un pas următor din acel mesaj."
+    ],
+    "after": [
+      "Un răspuns automat pleacă doar când fiecare mesaj la care răspunde a fost verificat și a părut un mesaj obișnuit de la un client. Când verificarea nu poate rula sau durează prea mult, răspunsul așteaptă și el ca ciornă.",
+      "Un răspuns automat cu un link către orice site în afara domeniilor de e-mail verificate ale organizației dvs. și a <strong>Site-urilor permise</strong> ale chaturilor dvs. de site web așteaptă și el ca ciornă.",
+      "Un canal verifică până la 300 de mesaje pe zi. După aceea, răspunsurile agentului așteaptă o persoană până a doua zi, iar o alertă spune asta."
+    ]
+  },
   "email": {
     "title": "Scrieți un e-mail",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Țineți evidența urmăririlor în Sarcini",
     "text": [
       "<strong>Sarcini</strong> listează acțiunile pe care echipa dvs. le-a promis unui client: să sune înapoi vineri, să trimită oferta. Adăugați una din fișa unei persoane sau a unei firme cu <strong>Pașii următori</strong> sau <strong>Adăugați urmărire</strong>. Filtrați după <strong>Atribuit către</strong> și <strong>Afișați</strong> — <strong>Deschide</strong>, <strong>Întârziat</strong> sau <strong>Istoric</strong> — și deschideți o sarcină ca să <strong>Marchează ca gata</strong>, alegeți o dată nouă sau puneți un memento."
+    ]
+  },
+  "tickets": {
+    "title": "Transformați o conversație într-un tichet",
+    "text": [
+      "Când un client raportează o eroare sau cere ceva ce dezvoltatorii trebuie să construiască, creați un tichet direct din conversație. Nessie îl redactează din ce a scris clientul, în stilul și limba tichetelor recente de pe tablou, iar dvs. îl verificați înainte ca ceva să fie creat."
+    ],
+    "steps": [
+      "În conversație, apăsați <strong>Mai multe</strong> și alegeți <strong>Creați tichet</strong>. Pentru a porni de la un singur mesaj, deschideți meniul mesajului și alegeți <strong>Creați tichet din acest mesaj</strong>.",
+      "Tichetul se deschide în proiectul și tabloul pe care le-ați folosit ultima dată, cu titlul, rezumatul, descrierea, tipul și prioritatea completate. Dacă aparține altui tablou, alegeți tabloul respectiv și apăsați <strong>Redactați din nou</strong>.",
+      "Bifați fișierele din conversație care trebuie să însoțească tichetul, de exemplu capturi de ecran. Rândul de sub ele arată cine va putea citi tichetul.",
+      "Modificați ce doriți și apăsați <strong>Creați sarcină</strong>."
+    ],
+    "after": [
+      "Tichetul arată <strong>Creat dintr-o conversație Clienți</strong>, cu <strong>Deschideți conversația</strong> pentru persoanele care o pot citi. Conversația își listează tichetele sub antet.",
+      "Fișierele bifate sunt copiate în tichet. Toți cei care pot deschide proiectul pot citi tichetul și fișierele, chiar fără acces la conversație.",
+      "Dacă redactarea cu AI nu este disponibilă sau echipa dvs. nu mai are credite, scrieți tichetul singur, în aceeași fereastră. Crearea lui nu costă nimic."
     ]
   },
   "words": {

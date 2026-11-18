@@ -11,7 +11,20 @@ import tables from './tables.json'
 import tablesGrid from './tablesGrid.json'
 import tablesQuery from './tablesQuery.json'
 import tablesTransfer from './tablesTransfer.json'
-import type { TranslationNamespace } from '../../namespaces'
+import type { LocaleNamespaces } from '../../namespaces'
+// Family namespaces exist in English and Czech only (../../interface-languages.json).
+import familyShell from './family-shell.json'
+import familyHome from './family-home.json'
+import familyChat from './family-chat.json'
+import familyLists from './family-lists.json'
+import familyCalendar from './family-calendar.json'
+import familyNotes from './family-notes.json'
+import familyHelpers from './family-helpers.json'
+import familySafe from './family-safe.json'
+import familyParents from './family-parents.json'
+import familyMe from './family-me.json'
+import familySetup from './family-setup.json'
+import familySignIn from './family-sign-in.json'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
 import shell from './shell.json'
@@ -134,4 +147,16 @@ export default {
   tablesGrid,
   tablesQuery,
   tablesTransfer,
-} satisfies Record<TranslationNamespace, unknown>
+  'family-shell': familyShell,
+  'family-home': familyHome,
+  'family-chat': familyChat,
+  'family-lists': familyLists,
+  'family-calendar': familyCalendar,
+  'family-notes': familyNotes,
+  'family-helpers': familyHelpers,
+  'family-safe': familySafe,
+  'family-parents': familyParents,
+  'family-me': familyMe,
+  'family-setup': familySetup,
+  'family-sign-in': familySignIn,
+} satisfies LocaleNamespaces

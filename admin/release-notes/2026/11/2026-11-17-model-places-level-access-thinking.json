@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Choose where each team's models run, who can choose each level, and how long an agent thinks",
+  "changes": [
+    "Admin › AI models now offers three places for the organisation's models: Anywhere, United States only and European Union only. Europe and United States is no longer offered.",
+    "The organisation's place is a default. Each team can choose its own place, including Anywhere, or follow the organisation. Switch on Require these settings for every team to make every team use the organisation's place and level settings. A team's own choice comes back when the switch is turned off again.",
+    "A team that runs in one region costs 10% more than Anywhere. Every place shows Standard price or 10% more. The model providers charge this for processing in one region, and it goes to them, not to Nessie.",
+    "Every change of place asks first and lists what changes: where requests are processed, the price, and any level that runs on a different model there. Agents move on their next run; runs in progress finish where they started.",
+    "Each level can be open to Everyone, Admins only or No one. The organisation sets it, and a team can make a level stricter, never looser. Admins are the organisation's owners and admins and the owners and admins of the agent's team. An agent on a level that becomes No one runs on the nearest level still offered and returns when the level is offered again.",
+    "An agent on a level now has Thinking: Quick, Standard or Deep. Standard is the level's own setting. Deep is slower and a run usually uses 10–30% more credits. The agent's page shows Quick thinking or Deep thinking beside its level.",
+    "In Super users › AI models, each level has a Standard thinking and an optional Deep thinking value, set separately for each place.",
+    "The nessie.works Agents guide explains the three places, the switch, the price, who can choose a level and Thinking, in every language."
+  ]
+}

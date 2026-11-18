@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { memoryIndexParts } from './memory-index.js'
+import { memoryIndexEntry, memoryIndexParts } from './memory-index.js'
 import { packMemorySection } from './memory-budget.js'
 
 const memory = (state = 'candidate', relevanceSimilarity: number | null = 0.8) => ({
@@ -48,3 +48,14 @@ test('an unknown or invalid cosine cannot satisfy the automatic procedure floor'
     assert.equal(packed.omitted[0]?.reason, 'floor')
   }
 })
+
+test('a standing fact says whom it is about and carries no score for a floor to read', () => {
+  const fact = { id: '00000000-0000-4000-8000-000000000003', content: ' Is away from 15:00 to 17:00 every day. ',
+    similarity: 1, relevanceSimilarity: 0.1 as number | null, standing: true as const }
+  assert.deepEqual(memoryIndexEntry(fact), { id: fact.id, reference: `[memory ${fact.id}]`,
+    text: 'About the person asking: Is away from 15:00 to 17:00 every day.' })
+  const packed = packMemorySection({ budgetTokens: 240, cards: [], learned: [], procedures: [], thoughts: [],
+    standing: [memoryIndexEntry(fact)], thoughtFloor: 0.6 })
+  assert.equal(packed.selected.thoughts.length, 1)
+})
+

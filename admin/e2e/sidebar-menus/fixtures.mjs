@@ -176,7 +176,8 @@ const boards = {
   [ids.research]: [board(ids.researchBoard, ids.research, 'Research board')],
 }
 
-const me = {
+// Exported for journeys that answer a sign-in exchange before the first `/api/auth/me`.
+export const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
   context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.delivery, teamId: ids.team },
   session: { issuedAt: at, sessionId: uuid(900) },
@@ -312,6 +313,8 @@ export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
   navigationStyle = 'tree',
   session = (account) => account,
+  unreadByChannel = {},
+  unreadMessages = [],
 } = {}) => {
   const calls = []
   const conversationQueries = []
@@ -355,7 +358,8 @@ export const createSidebarMenuFixtures = ({
     }
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channelList
+    if (path === '/api/channels') return channelList.map((channel) =>
+      unreadByChannel[channel.id] === undefined ? channel : { ...channel, unreadCount: unreadByChannel[channel.id] })
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {
@@ -376,7 +380,11 @@ export const createSidebarMenuFixtures = ({
       }
     }
     if (path === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
-    if (path === '/api/direct-messages/unread') return { items: [] }
+    if (path === '/api/channels/unread') return { items: unreadMessages }
+    if (path === '/api/direct-messages/unread') return {
+      items: unreadMessages.filter((item) => channelList.some((channel) =>
+        channel.id === item.channelId && channel.type === 'dm')),
+    }
     if (path === '/api/news') return { articles: [], notificationsMuted: false, unreadCount: 0 }
     if (path === '/api/voice/capability') return { available: false }
     if (path === '/api/announcements/banner') return null

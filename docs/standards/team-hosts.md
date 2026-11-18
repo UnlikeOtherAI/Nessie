@@ -319,6 +319,12 @@ it never renders another team beneath the previous team's URL.
 ### Installed native shells
 
 Installed native shells retain their pinned frontend origin and in-app routes.
+On a phone, an unmatched route waits for session restoration. If the person
+is signed out, it follows the ordinary Channels entry to sign-in or local
+bootstrap. Signed-in people still see the missing-page screen for broken links.
+On a hosted app address under `/app`, an installed shell can identify just
+its origin. The admin resolves that address before starting the router so a
+signed-out launch opens sign-in under the same folder.
 The legacy host remains served for them and for cached clients. They do not
 follow browser team addresses or use browser cookie handoffs. Removing their
 origin requires a separate native release and IPC/deep-link verification.
@@ -339,6 +345,108 @@ Hosted Compose sets `NESSIE_ADMIN_PUBLIC_URL=https://nessie.works` and
 signed configuration uses that exact redirect. The apex joins the credentialed
 CORS allowlist because it now hosts sign-in. The legacy native origin remains
 allowed. Tenant admission and the single API origin do not change.
+
+## A family has no address of its own
+
+Every family lives at one address, `NESSIE_FAMILY_ORIGIN`
+(`https://family.nessie.works`). The family website is that host's root and
+the app is its `/app` folder (`INTERFACE_APP_BASE_PATH`, `@nessie/schemas`).
+They stay two components, the static site and the admin, and the web server
+routes between them (`infrastructure/docker/web-nginx.conf`). Ruling of 17
+November 2026: thousands of families would exhaust what on-demand
+certificates allow, so no family ever has `<family>.<base>` or a team path.
+
+**What a family is here.** An organisation with exactly one team, because UOA
+needs both, whose team's interface is `family`
+([team model](team-model/family.md)).
+`POST /api/teams/organizations` with `interface: "family"` creates it; the
+organisation's label is generated there (`family-` and 20 random base32
+characters, `generated-organisation-address.ts`), sent to UOA once and never
+chosen, stored, shown or served. A `slug` with a family is refused
+(`400 ADDRESS_NOT_CHOSEN`).
+
+**Never a tenant host.** One function pair decides it,
+`organisationHasTenantHost` and `teamHasTenantHost`
+(`api/src/services/team-app-address.ts`), reading the team interface:
+
+- `/api/hosts/tls-check` answers `404` for a family's organisation or team
+  hostname, so no certificate is ever requested for it;
+- `/api/hosts/resolve` answers `{ kind: null }`, as for a label nobody holds;
+- `/api/hosts/team` answers `team: null` and `/api/hosts/address?orgId=`
+  answers `url: null`;
+- a handoff naming a family's hostname is an unavailable target.
+
+`family` is a product label (`PRODUCT_RESERVED_LABELS`), so the family address
+is never a tenant either. One window is known: the local team, and with it the
+interface, is born on the creator's first switch, a moment after UOA creates
+the organisation. Until then the generated label would resolve like any
+organisation's. It is 100 random bits that only its creator's directory
+holds, so nobody can ask for it, and the issuance-rate gap under "Known, and
+not closed" is unchanged by it.
+
+**Where a family opens.** `resolveTeamAppUrl` answers `<family origin>/app`
+for a family and the path address for every other team. `/api/hosts/address`,
+the switch's and the shared entry's handoffs (`issueTeamAddressHandoff`) and
+the landing's tiles and entries use it, so switching to a family in the team
+menu goes to the family address and switching from a family to a work team
+goes to that team's address, both through the existing handoff. Without
+`NESSIE_FAMILY_ORIGIN` a family's address is `null`, and the app opens it
+where the person already is (a local install).
+
+**The admin under `/app`.** `/api/hosts/resolve` answers the family host with
+`interfaceApp: { interface: "family", basePath: "/app" }` and
+`signInOrigin: <family origin>`, matched by exact hostname. The bootstrap
+takes `basePath` as the router's basename, exactly as it takes a team path, so
+`appDocumentPath`, `appRoutePath`, the service worker's scope (`/app/`) and its
+notification links follow without code of their own. The document's manifest
+is swapped for `/family.webmanifest` (`start_url` and `scope` `/app/`), so an
+installed app never claims the website. The family host is not the shared
+entry: a sign-in there stays there (no `activeTeamHandoff`), and
+`HostedBrowserEntry` keeps a session whose team is a family and sends a work
+team's session to that team's address. On `nessie.works` a family session is
+sent to the family address the same way.
+
+**Origins, compared exactly.** The family origin joins the CORS allowlist and
+the stream CORS headers as a listed origin, and `<family origin>/app/login`
+joins the signed config's `redirect_urls`. Neither is a suffix test:
+`evil-family.nessie.works` and `family.nessie.works.evil.test` are refused
+(`api/test/family-address.test.ts`). Refresh cookies and multiple accounts are
+unchanged: the API's cookies are on its own origin, the family origin is one
+more admitted origin, and a handoff carries the selected slot across as it
+does between tenant addresses.
+
+**Sign-up from the family website.** The website opens
+`/app/login?launch=sso&intent=family&family=<name>&adults=<n>&children=<n>&help=<list>`.
+The sign-in screen keeps those answers in this origin's `sessionStorage`
+(`nessie.admin.family-sign-up`, `admin/src/lib/family-sign-up.ts`), never in a
+cookie, which the API on the same site would receive. The launch returns to
+`/login?intent=family`, so the code comes back to `<family origin>/app/login`.
+Signed in, a person with a family opens it, and anybody else gets a family
+named as they told the website, opened on its setup route (`/setup`), where
+the answers wait for the setup screen. Only a sign-in this tab launched
+creates the family without asking (the kept answers are marked `launched`
+when the person presses sign in); somebody already signed in who opens a
+sign-up link is shown the name and creates nothing until they press Create
+family, so a crafted link cannot found a family by being visited. A person whose exchange created their
+account (`firstSignIn` on `POST /api/auth/session`) and who came through no
+other doorway is asked "What will you use Nessie for?" on
+`/login?intent=choose-use` before they are taken anywhere.
+
+**The edge.** Caddy's `family.nessie.works` block proxies to `nessie-web` and
+carries `tls force_automate { key_type p256 }` like every one-label host of
+ours ([the runbook](../deployment/team-hosts.md#the-family-address)). nginx
+sends `/app` and everything under it, `/admin-assets/`, `/illustrations/`,
+`/family/` and the admin's root scripts, manifest and icons to the admin
+container, and the rest to the static site; the work site's block stays the
+default server.
+
+The sign-in screen on the family address is Nessie Family's own doorway
+(`admin/src/lib/sign-in-brand.ts`): the family logo, a welcome line from the
+`family-sign-in` catalogue, the two family languages, and no list of work
+teams, download link or documentation link. The layout, the button and the
+sign-in itself are the same as everywhere else. The tab's icons and the
+installed app's manifest are the family's too (`admin/src/lib/interface-app.ts`,
+`admin/public/family.webmanifest`).
 
 ## Existing edge compatibility
 

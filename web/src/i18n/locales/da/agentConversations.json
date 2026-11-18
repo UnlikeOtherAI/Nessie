@@ -3,6 +3,9 @@
   "where": {
     "title": "Sådan finder du den",
     "items": [
+      "Åbn <strong>Ulæste beskeder</strong> under <strong>Kanaler</strong> for at se beskederne bag tallet på fanen.",
+      "Under <strong>Kanaler</strong> viser hver sammenfoldet sektion det samlede antal ulæste elementer i sektionen.",
+      "Tryk på <strong>Mere</strong> i den nederste navigationslinje i mobilappen. Plusknappen er skjult, mens menuen er åben.",
       "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale.",
       "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
       "På en agents side: <strong>Åbn samtale</strong>.",
@@ -28,6 +31,22 @@
       "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion.",
       "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde.",
       "Når en agent nævner dig med <strong>@</strong> eller sender et kort, der udpeger dig til at svare, får du et punkt i din klokke og den samme notifikation på dine enheder, som når en person nævner dig. <strong>Indstillinger › Notifikationer › Omtaler</strong> slår notifikationen på dine enheder til eller fra. Den stopper også, hvis du slår lyden fra for kanalen; punktet i din klokke bliver stående."
+    ]
+  },
+  "direct": {
+    "title": "Tal med en delt agent på tomandshånd",
+    "intro": "Din egen samtale med en delt agent, åbnet med <strong>Åbn samtale</strong> på dens side, er privat for dig. Dér kan agenten bruge det, du selv kunne bruge, så længe alt privat, den læste dér, kom fra dig.",
+    "items": [
+      "<strong>Research.</strong> Den kan starte research ud fra det, du skrev, hvis den må køre research. Kun personer, der må læse det, researchen byggede på, kan læse rapporten.",
+      "<strong>Kundeposter.</strong> Hvis den må bruge kundeposter, læser den dem som dig og kan gemme en overvågning af en post for dig. Den ændrer en post kun, når du bad om netop den ændring.",
+      "<strong>Dokumenter, tickets og næste skridt.</strong> Når du beder om netop det, kan den kommentere et dokument, oprette eller opdatere en ticket, tilføje et næste skridt til en kunde eller forberede beskeder i Udbakken."
+    ],
+    "notes": [
+      "Det, agenten skriver dér, er dit, indtil du deler det. Et udkast eller en rapport fra din samtale kan du læse, men resten af teamet kan ikke.",
+      "Den sender ikke mail derfra. Send den selv, eller bed agenten i et projekts samtale.",
+      "Den bruger ikke teamets browser derfra.",
+      "En tidsplan, den laver dér, melder tilbage til den samtale.",
+      "I en privat kanal eller gruppesamtale kan en andens private ord være med i kørslen. Så beholder agenten dem, hvor de blev skrevet, og ovenstående gælder ikke."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenter bruger kort til alt, du bør beslutte eller udfylde: et mailudkast, der skal sendes, et valg mellem muligheder, en plan der skal godkendes.",
       "Når du trykker på en knap på et kort, skriver det en almindelig besked fra dig i samtalen, så alle kan se, hvad der blev besluttet, og af hvem.",
-      "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen."
+      "Når en hjemmeside eller en tjeneste kræver et kodeord eller en kode, sender agenten et sikkert indtastningskort. Det du skriver, går direkte derhen, hvor det skal bruges; agenten ser det aldrig, og det vises aldrig i samtalen.",
+      "Når en agent ikke kan åbne noget, fordi det kræver en konto, for eksempel et link til en fil i et privat repository, tilbyder den forbindelsen i et kort. Vælg appen, og log ind direkte i kortet; kun du kan bruge det. Hvis din anmodning kræver forbindelsen, fortsætter agenten, så snart den virker.",
+      "Kortet foreslår apps, som Nessie har lavet eller gennemgået, din organisations egne apps og apps, du allerede har forbundet. En app, som Nessie ikke har gennemgået, foreslås kun, når tjenestens egen udvikler udgiver den, og agenten fortæller dig, at Nessie ikke har gennemgået den."
     ]
   },
   "files": {

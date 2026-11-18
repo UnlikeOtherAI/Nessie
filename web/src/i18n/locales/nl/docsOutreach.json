@@ -78,7 +78,7 @@
     "after": [
       "Niet goed? <strong>Terugsturen naar agent…</strong> vraagt om een herschrijving met jouw notitie, die voor elk bericht van hetzelfde verzoek kan gelden. <strong>Overslaan</strong> legt er één opzij; <strong>Opnieuw beoordelen</strong> haalt het terug.",
       "Om een agent in te stellen die een lijst bedrijven onderzoekt en voor elk een bericht voorbereidt, zie <salesAgent>Een verkooponderzoeksagent instellen</salesAgent>.",
-      "Iedereen in het team kan de Outbox lezen. Een bericht versturen vraagt een persoon die op zijn kanaal antwoordt.",
+      "Iedereen in het team kan de Outbox lezen. Een bericht versturen vraagt een persoon die op zijn kanaal antwoordt. Bewerken, overslaan en terugsturen vragen hetzelfde, of dat jij de agent om de berichten hebt gevraagd. Iedereen anders ziet elk bericht met de regel <strong>Je kunt deze berichten lezen. Iemand die dit kanaal beantwoordt, kan ze wijzigen en versturen.</strong>",
       "Een agent op het kanaal leest de Outbox ook, in elke lijst: wat op beoordeling wacht, wat is ingepland, wat is verzonden en wat is overgeslagen. Bij een verzonden bericht ziet hij of het is bezorgd en gelezen, en of de klant sindsdien heeft geschreven."
     ],
     "figure": {

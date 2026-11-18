@@ -503,6 +503,11 @@
       "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
       "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
       "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
+      "residency": {
+        "follows": "{{residency}} · Suit l’organisation",
+        "chosen": "{{residency}} · Choisi pour cette équipe",
+        "required": "{{residency}} · Imposé par l’organisation"
+      },
       "agentsGroup": "Agents",
       "portraitTitle": "Style des portraits des agents",
       "portraitCustom": "Personnalisé : {{description}}"
@@ -965,7 +970,7 @@
       "accessProblem": "Cette invitation n’a pas été envoyée",
       "contactAdministrator": "Demandez de l’aide à l’administrateur de votre organisation, puis réessayez.",
       "paymentRequired": "Régler le paiement des places",
-      "paymentRecovery": "Effectuez le paiement des places dans Crédits et facturation, puis renvoyez l’invitation. Pendant les 14 jours gratuits, le paiement couvre toutes les places actuelles ainsi que la nouvelle.",
+      "paymentRecovery": "Effectuez le paiement des places dans Crédits et facturation, puis renvoyez l’invitation. Pendant la période d’essai, le paiement couvre toutes les places existantes ainsi que la nouvelle.",
       "seatsFull": "Toutes les places sont occupées",
       "seatRecovery": "Annulez une invitation inutilisée pour libérer une place, ou contactez l’assistance pour en ajouter.",
       "supportRecovery": "Contactez l’assistance pour rétablir l’accès, puis réessayez d’envoyer l’invitation.",
@@ -1375,5 +1380,50 @@
     },
     "teamLocked": "Toutes les équipes utilisent le style de l’organisation.",
     "lockedAbove": "Le style de l’organisation s’applique à toutes les équipes. Désactivez « Le même style pour toutes les équipes » ci-dessous pour laisser {{team}} choisir."
+  },
+  "supervision": {
+    "title": "Supervision",
+    "switch": "Supervisé",
+    "description": "Lorsque c’est activé, les administrateurs de cette équipe peuvent lire, sans y participer, toute conversation de {{name}} qui inclut un agent, et {{name}} voit un avis le signalant dans chacune.",
+    "ageBand": "Âge",
+    "ageBandNone": "Non renseigné",
+    "ageBandHint": "Les agents s’en servent pour adapter leurs réponses.",
+    "ageBands": {
+      "under-6": "Moins de 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Lire les conversations",
+    "refusal": {
+      "self": "Vous ne pouvez pas vous superviser vous-même.",
+      "administrator": "Les propriétaires et les administrateurs ne peuvent pas être supervisés.",
+      "not_signed_in": "{{name}} pourra être supervisé une fois connecté.",
+      "not_in_team": "{{name}} ne fait pas partie de cette équipe."
+    },
+    "loadFailed": "Impossible de charger la supervision. Réessayez.",
+    "saveFailed": "Enregistrement impossible. Réessayez.",
+    "notice": "Les administrateurs de cette équipe peuvent lire cette conversation.",
+    "reader": {
+      "title": "Conversations de {{name}}",
+      "readOnly": "Vous lisez seulement : rien de ce que vous faites ici n’apparaît dans ces conversations. {{name}} voit un avis indiquant que les administrateurs de cette équipe peuvent les lire.",
+      "readOnlyBadge": "Lecture seule",
+      "conversations": "Conversations avec des agents",
+      "empty": "{{name}} n’a encore aucune conversation avec un agent.",
+      "loading": "Chargement…",
+      "loadFailed": "Chargement impossible. Réessayez.",
+      "choose": "Choisissez une conversation pour la lire.",
+      "withAgents": "Avec {{agents}}",
+      "group": "Groupe avec {{agents}}",
+      "earlier": "Afficher les messages précédents",
+      "noMessages": "Rien à lire pour l’instant.",
+      "memories": "Ce que les agents ont retenu",
+      "memoriesHint": "Des conversations de {{name}}",
+      "memoriesEmpty": "Les agents n’ont encore rien retenu des conversations de {{name}}.",
+      "truncated": "Affichage des 100 conversations les plus récentes.",
+      "back": "Conversations"
+    }
   }
 }

@@ -52,6 +52,47 @@
       "Pritisnite <strong>Prevzemi</strong>, če želite odgovoriti sami; agent v tem pogovoru preneha odgovarjati. Pritisnite <strong>Nadaljuj samodejne odgovore</strong>, da mu ga vrnete, ali <strong>Nadaljuj pripravljanje</strong> pri e-pošti. Osnutek, ki čaka na vas, ima <strong>Pregled</strong>. <strong>Dejavnost agenta</strong> prikazuje vse, kar je agent naredil na kanalu."
     ]
   },
+  "records": {
+    "title": "Kaj agent zabeleži po pogovoru s stranko",
+    "text": [
+      "Ko agent odgovori stranki, lahko zabeleži, kako pogovor poteka. Vsak vnos je vrstica pod strankinim sporočilom z agentovim imenom, vaša ekipa pa jo vidi v pogovoru."
+    ],
+    "items": [
+      "<strong>Izid</strong> — zainteresirana, zdaj ne, ne ustreza, želi klic, pridobljena, pritožba, vsiljena pošta ali drugo.",
+      "<strong>Opomba</strong> — kratka notranja opomba, do 500 znakov, ki jo vidi samo vaša ekipa.",
+      "<strong>Čas za vrnitev</strong> — do 30 dni vnaprej se agent na pogovor ponovno ozre. Če stranka napiše prej, agent odgovori na to sporočilo. Na Facebooku in Instagramu se ne vrne, ko je preteklo 24 ur za odgovor.",
+      "<strong>Opozorilo</strong> — vroč potencialni kupec, pritožba ali pogovor, ki ga je treba pogledati. Prispe v <strong>Opozorila</strong> osebe, ki ji je pogovor dodeljen, sicer upravljavcev kanala. Samodejni odgovori se nadaljujejo."
+    ]
+  },
+  "approval": {
+    "title": "Odobrite spremembo faze ali naslednji korak",
+    "text": [
+      "Agent ne spreminja zapisa stranke na podlagi strankinega sporočila. Spremembo predlaga, odloči pa oseba, ki odgovarja na kanalu. Predlaga lahko dvoje: premik stranke v drugo fazo življenjskega cikla ali naslednji korak z naslovom, osebo, ki ji je namenjen, in rokom."
+    ],
+    "steps": [
+      "Predlog je vrstica pod strankinim sporočilom z oznako <strong>Predlog agenta na podlagi strankinega sporočila.</strong> Poimenuje stranko in celotno spremembo: sedanjo in predlagano fazo ali naslednji korak, komu je namenjen in kdaj je rok. Kartica z istim predlogom je v <strong>Dejavnosti agenta</strong> kanala.",
+      "Če želite najprej preveriti zapis, pritisnite <strong>Odpri zapis stranke</strong>.",
+      "Pritisnite <strong>Odobri</strong>, da spremembo naredite kot vi, ali <strong>Prekliči</strong>."
+    ],
+    "after": [
+      "Odločiti sme samo oseba, ki odgovarja na kanalu. Drugi vidijo <strong>Čaka na osebo, ki odgovarja na tem kanalu</strong>. Če lahko odločite, a ne morete odpreti dejavnosti kanala, kartica prispe tudi v vaš pogovor z Osebnim pomočnikom.",
+      "Predlog, o katerem nihče ne odloči v enem dnevu, poteče in prikaže <strong>Nihče ni odločil pravočasno</strong>. Nič se ne spremeni, pogovor pa se nadaljuje.",
+      "Če pogovor zdaj kaže na drug zapis stranke ali CRM spremembo zavrne, vrstica prikaže <strong>Ni bilo mogoče uporabiti</strong> z razlogom in nič se ne spremeni.",
+      "Obiskovalec klepeta na spletnem mestu nima zapisa stranke, zato tam agent beleži samo izide, opombe, čase za vrnitev in opozorila."
+    ]
+  },
+  "flagged": {
+    "title": "Sporočila, ki poskušajo agentu dajati navodila",
+    "text": [
+      "Na kanalu, kjer agent odgovarja samodejno, Nessie preveri vsako novo strankino sporočilo, preden agentov odgovor odide. Sporočilo, ki se bere kot navodila agentu ali poskuša pridobiti zasebne podatke, gesla ali klik na dvomljivo povezavo, dobi pod seboj vrstico: <strong>Preverite to sporočilo, preden odgovorite. Morda vsebuje navodila, namenjena agentu.</strong>",
+      "Agentov odgovor v tem pogovoru nato čaka kot osnutek za osebo, namesto da bi bil poslan. Oseba, ki ji je pogovor dodeljen, sicer upravljavci kanala, prejmejo opozorilo: <strong>Sporočilo od … se ni zdelo navadno strankino sporočilo</strong>. Agent iz tega sporočila ne more predlagati spremembe faze ali naslednjega koraka."
+    ],
+    "after": [
+      "Samodejni odgovor odide samo, če je bilo vsako sporočilo, na katero odgovarja, preverjeno in se je zdelo navadno strankino sporočilo. Kadar preverjanje ne more teči ali traja predolgo, odgovor prav tako čaka kot osnutek.",
+      "Samodejni odgovor s povezavo na kateri koli drug spletni naslov kot preverjene e-poštne domene vaše organizacije in <strong>Dovoljena spletna mesta</strong> vaših klepetov na spletnem mestu prav tako čaka kot osnutek.",
+      "Kanal preveri do 300 sporočil na dan. Potem agentovi odgovori čakajo na osebo do naslednjega dne, opozorilo pa to sporoči."
+    ]
+  },
   "email": {
     "title": "Napišite e-pošto",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Spremljajte naknadna opravila v Nalogah",
     "text": [
       "<strong>Naloge</strong> našteva dejanja, ki jih je ekipa obljubila stranki: pokličite v petek, pošljite ponudbo. Dodajte jo iz zapisa osebe ali podjetja z <strong>Naslednji koraki</strong> ali <strong>Dodaj naknadno opravilo</strong>. Filtrirajte po <strong>Dodeljeno</strong> in <strong>Prikaži</strong> – <strong>Odprto</strong>, <strong>Zamujeno</strong> ali <strong>Zgodovina</strong> – in odprite nalogo, da jo <strong>Označite kot opravljeno</strong>, izberete nov datum ali nastavite opomnik."
+    ]
+  },
+  "tickets": {
+    "title": "Pogovor pretvorite v nalogo",
+    "text": [
+      "Ko stranka prijavi napako ali zahteva nekaj, kar morajo razvijalci izdelati, ustvarite nalogo neposredno iz pogovora. Nessie jo pripravi iz tistega, kar je napisala stranka, v slogu in jeziku nedavnih nalog na tabli, vi pa jo pregledate, preden se kaj ustvari."
+    ],
+    "steps": [
+      "V pogovoru pritisnite <strong>Več</strong> in izberite <strong>Ustvari nalogo</strong>. Če želite začeti pri enem sporočilu, odprite meni tega sporočila in izberite <strong>Ustvari nalogo iz tega sporočila</strong>.",
+      "Naloga se odpre v projektu in na tabli, ki ste ju nazadnje uporabili, z izpolnjenim naslovom, povzetkom, opisom, vrsto in prednostjo. Če spada na drugo tablo, izberite to tablo in pritisnite <strong>Pripravi znova</strong>.",
+      "Označite datoteke iz pogovora, ki naj gredo k nalogi, na primer posnetke zaslona. Vrstica pod njimi pove, kdo bo lahko bral nalogo.",
+      "Spremenite, kar želite, in pritisnite <strong>Ustvari nalogo</strong>."
+    ],
+    "after": [
+      "Naloga prikazuje <strong>Ustvarjeno iz pogovora v Clients</strong>, osebam, ki jo lahko berejo, pa <strong>Odpri pogovor</strong>. Pogovor pod svojo glavo navaja svoje naloge.",
+      "Označene datoteke se skopirajo v nalogo. Vsi, ki lahko odprejo projekt, lahko berejo nalogo in te datoteke, tudi brez dostopa do pogovora.",
+      "Če osnutek UI ni na voljo ali vaša ekipa nima več kreditov, nalogo napišite sami v istem pogovornem oknu. Ustvarjanje ne stane nič."
     ]
   },
   "words": {

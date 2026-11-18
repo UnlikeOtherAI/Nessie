@@ -94,7 +94,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     token: null,
     touch: false,
     unreadCountByChannelId: new Map(),
-    unreadDirectMessageCount: 0,
+    unreadMessageCount: 0,
     visibleSidebarProjects: [],
     visibleStarredEntries: [],
     ...overrides,
@@ -768,6 +768,33 @@ test('unread counts come from the room each row opens', () => {
   assert.equal(row(model, 'dms', 'agent:cto').unread, 5)
   assert.equal(row(model, 'dms', 'group:dm-group').unread, 1)
   assert.equal(row(model, 'dms', 'user:new').unread, 0)
+})
+
+test('collapsed categories count their own rows, including rooms hidden under projects and agents', () => {
+  const starredRoom = channel('dm-cto', { type: 'dm', unreadCount: 5 })
+  const input: Partial<ChannelsMenuInput> = {
+    ...directMessages,
+    attentionCountByProjectId: new Map([['delivery', 2]]),
+    personalAssistantUnreadCount: 1,
+    standaloneChannels: [channel('general', { unreadCount: 4 })],
+    starredAgentIds: new Set(['cto']),
+    starredChannelIds: new Set(['dm-cto']),
+    unreadCountByChannelId: new Map([['dm-cto', 5], ['dm-designer', 2], ['dm-group', 3]]),
+    visibleSidebarProjects: [project('delivery', [channel('design', { unreadCount: 3 })])],
+    visibleStarredEntries: [
+      { agent: agent('cto'), type: 'agent' },
+      { channel: starredRoom, type: 'channel' },
+      { agent: agent('designer', { homeChannelId: 'dm-designer' as never }), type: 'agent' },
+      { channels: [channel('findings', { unreadCount: 2 })], project: project('research'), starred: true, type: 'project' },
+    ],
+  }
+  for (const collapsedProjectIds of [new Set<string>(), new Set(['delivery'])]) {
+    const model = build({ ...input, collapsedProjectIds })
+    assert.deepEqual(model.groups.map((held) => held.header?.unreadWhenCollapsed?.text),
+      [undefined, '9', '5', '4', '4'])
+    assert.equal(group(model, 'projects').header?.unreadWhenCollapsed?.label, 'Unread (5)')
+  }
+  assert.ok(build().groups.every((held) => held.header?.unreadWhenCollapsed === undefined))
 })
 
 test('row ids are the menu’s own, so no two rows share one', () => {

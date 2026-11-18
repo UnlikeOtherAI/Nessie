@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto'
 
-import { clientsWritersEnabled } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -15,11 +14,6 @@ import { isJsonRecord } from './trigger-core.js'
  * or change the schedule themself, on their own request. Anybody else may
  * still change the schedule, and it keeps running, but it carries nobody
  * until a person sets it again with their own authority (Reauthorize).
- *
- * Until the writers release (`NESSIE_CLIENTS_WRITERS`, docs/deployment/configuration.md)
- * nothing stores the digest and nothing trusts one: the previous build's API
- * does not own the key, so a stored digest is not yet safe to believe, and a
- * carried read asks for Reauthorize as it does for a schedule nobody approved.
  */
 
 export const CARRIED_AUTHORITY_CONFIG_KEY = 'carriedAuthority'
@@ -44,18 +38,13 @@ export const carriedAuthorityDigest = (userId: string, config: unknown, work: Ca
 /** The config with the approval of `userId` over its current instructions and this destination. */
 export const stampCarriedAuthority = (
   config: Record<string, unknown>, userId: string, work: CarriedWork,
-): Record<string, unknown> => {
-  if (!clientsWritersEnabled()) {
-    const unstamped = { ...config }
-    delete unstamped[CARRIED_AUTHORITY_CONFIG_KEY]
-    return unstamped
-  }
-  return { ...config, [CARRIED_AUTHORITY_CONFIG_KEY]: { userId, digest: carriedAuthorityDigest(userId, config, work) } }
-}
+): Record<string, unknown> => ({
+  ...config,
+  [CARRIED_AUTHORITY_CONFIG_KEY]: { userId, digest: carriedAuthorityDigest(userId, config, work) },
+})
 
 /** Whether `userId` approved exactly the instructions and destination the schedule holds now. */
 export const carriedAuthorityHolds = (config: unknown, userId: string, work: CarriedWork): boolean => {
-  if (!clientsWritersEnabled()) return false
   const stored = CarriedAuthoritySchema.safeParse(isJsonRecord(config)
     ? config[CARRIED_AUTHORITY_CONFIG_KEY] : undefined)
   return stored.success && stored.data.userId === userId

@@ -8,7 +8,8 @@
   "seats": {
     "title": "Plazas e invitaciones",
     "text": [
-      "Las organizaciones nuevas y las que pasan de gratis a pago reciben 7 días de plazas gratis para sus miembros actuales. Invitar a alguien nuevo termina el periodo gratuito: todas las plazas, incluida la nueva, deben pagarse antes de enviar la invitación. En un plan de pago, la nueva plaza se cobra al enviar la invitación. Tras pagar una invitación retenida, envíala de nuevo. Aceptarla no genera otro cobro."
+      "Las organizaciones nuevas y las que pasan de gratis a pago reciben 7 días de plazas gratis para sus miembros actuales. Invitar a alguien nuevo termina el periodo gratuito: todas las plazas, incluida la nueva, deben pagarse antes de enviar la invitación. En un plan de pago, la nueva plaza se cobra al enviar la invitación. Tras pagar una invitación retenida, envíala de nuevo. Aceptarla no genera otro cobro.",
+      "Si reenviar una invitación requiere un pago, el diálogo permanece abierto e indica el siguiente paso. Un propietario o administrador de la organización puede abrir Créditos y facturación desde allí, completar el pago y volver a enviar la invitación."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Recuperar el acceso",
     "text": [
-      "Cuando se necesita actuar, aparece un recordatorio debajo de la barra superior. Los responsables de facturación ven los detalles de pago y los plazos; a los demás miembros se les pide que contacten con el administrador de su organización. Tras la fecha límite, nadie en la organización puede usar Nessie hasta pagar las plazas. Créditos y facturación y Cerrar sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite tu acción original."
+      "Cuando se necesita actuar, aparece un recordatorio debajo de la barra superior. Los responsables de facturación ven los detalles de pago y los plazos; a los demás miembros se les pide que contacten con el administrador de su organización. Tras la fecha límite, nadie en la organización puede usar Nessie hasta pagar las plazas. Créditos y facturación y Cerrar sesión siguen disponibles. Completa el pago, comprueba de nuevo y repite tu acción original.",
+      "Aunque el acceso esté suspendido, al abrir o recargar la dirección del equipo podrás acceder al aviso y a Créditos y facturación."
     ]
   }
 }

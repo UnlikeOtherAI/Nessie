@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { CLIENTS_CARRIED_PERSON_REFUSED, type CommsContactAgentRequest } from '@nessie/schemas'
-import { carriedAuthorityDigest, stampCarriedAuthority } from '@nessie/team-admin'
+import { stampCarriedAuthority } from '@nessie/team-admin'
 
 import { carriedClientsReader } from '../src/services/comms/clients-carried-reader.js'
 
@@ -45,12 +45,4 @@ test('another person’s instructions or a schedule nobody approved carry nobody
   const elsewhere = stampCarriedAuthority({ prompt: 'Review my pipeline', ...identity }, ALICE,
     { targetChannelId: 'another-room', targetThreadId: THREAD })
   await assert.rejects(read(elsewhere), refusedForReauthorization, 'a moved destination is not the approved one')
-})
-
-test('with the Clients writers held back, even a digest that matches is not trusted', async () => {
-  const work = { targetChannelId: ROOM, targetThreadId: THREAD }
-  const config = { prompt: 'Review my pipeline', cron: '0 9 * * 1', ...identity }
-  const forged = { ...config, carriedAuthority: { userId: ALICE, digest: carriedAuthorityDigest(ALICE, config, work) } }
-  await assert.rejects(read(forged), refusedForReauthorization, 'the read asks for Reauthorize')
-  assert.equal('carriedAuthority' in stampCarriedAuthority(forged, ALICE, work), false, 'nothing stores a digest')
 })

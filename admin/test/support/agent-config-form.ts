@@ -17,6 +17,7 @@ export const designerActions: AgentDesignerActions = {
   setRole: noop,
   setSpeakingStyle: noop,
   setSystemPrompt: noop,
+  setThinking: noop,
   setTodosEnabled: noop,
   setVisibility: noop,
   setVoiceName: noop,
@@ -35,6 +36,7 @@ export const designerState = (overrides: Partial<AgentFormState> = {}): AgentFor
   speakingStyle: '',
   streamingField: null,
   systemPrompt: 'You check lists.',
+  thinking: 'standard',
   todosEnabled: false,
   tools: {},
   visibility: 'team',
@@ -53,6 +55,7 @@ const fieldEdits = {
   role: noop,
   speakingStyle: noop,
   systemPrompt: noop,
+  thinking: noop,
   voiceName: noop,
 }
 

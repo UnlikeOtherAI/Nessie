@@ -22,12 +22,14 @@ import { renderFieldError } from './FormFieldError'
  */
 
 export type ChoiceOption<T extends string> = {
-  /** A second line explaining the option; only the `card` variant renders it. */
-  description?: string
+  /** What follows the label, explaining the option; only the `card` variant renders it. */
+  description?: ReactNode
   disabled?: boolean
   /** Leading icon shown beside the label; only the `card` variant renders it. */
   icon?: ReactNode
   label: string
+  /** Drawn at the end of the title line — a price tag; only the `card` variant renders it. */
+  trailing?: ReactNode
   value: T
 }
 
@@ -56,13 +58,34 @@ const cardClass = (selected: boolean, disabled: boolean): string =>
   [
     // `relative` holds the visually hidden radio inside its card: positioned against the page instead, a card
     // far down a scrolling screen made the whole document that much taller.
-    'relative block rounded-md border p-3 text-left transition-colors',
+    'relative grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 rounded-md border p-3 text-left transition-colors',
+    // The radio is visually hidden, so the card carries its focus ring.
+    'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
+    'has-[:focus-visible]:outline-[color:var(--accent)]',
     // An option that cannot be chosen reads as unavailable, and says why in its own description.
     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
     selected
       ? 'border-[color:var(--accent)] bg-[color:var(--accent-soft)]'
       : disabled ? 'border-[color:var(--sep)]' : 'border-[color:var(--sep)] hover:bg-[color:var(--overlay-weak)]',
   ].join(' ')
+
+/**
+ * The radio's own mark. Selection used to be border and tint alone, which is
+ * weak in the grey themes and for a reader who does not see the colour. The
+ * level cards draw the same mark.
+ */
+export const RadioMark = ({ className, selected }: { className?: string; selected: boolean }) => (
+  <span
+    aria-hidden="true"
+    className={[
+      className ?? 'mt-0.5',
+      'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+      selected ? 'border-[color:var(--accent)]' : 'border-[color:var(--border-strong)]',
+    ].join(' ')}
+  >
+    {selected ? <span className="h-2 w-2 rounded-full bg-[color:var(--accent)]" /> : null}
+  </span>
+)
 
 export const ChoiceGroup = <T extends string>({
   className,
@@ -117,23 +140,27 @@ export const ChoiceGroup = <T extends string>({
                   type="radio"
                   value={option.value}
                 />
-                <span className="flex items-center gap-2">
-                  {option.icon ? (
-                    <span
-                      className={[
-                        'flex h-3.5 w-3.5 items-center justify-center',
-                        selected ? 'text-[color:var(--accent)]' : 'text-[color:var(--tx3)]',
-                      ].join(' ')}
-                    >
-                      {option.icon}
+                <RadioMark selected={selected} />
+                <span className="flex min-w-0 items-baseline justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2">
+                    {option.icon ? (
+                      <span
+                        className={[
+                          'flex h-3.5 w-3.5 items-center justify-center',
+                          selected ? 'text-[color:var(--accent)]' : 'text-[color:var(--tx3)]',
+                        ].join(' ')}
+                      >
+                        {option.icon}
+                      </span>
+                    ) : null}
+                    <span className="block text-sm font-semibold text-[color:var(--tx)]">
+                      {option.label}
                     </span>
-                  ) : null}
-                  <span className="block text-sm font-semibold text-[color:var(--tx)]">
-                    {option.label}
                   </span>
+                  {option.trailing ? <span className="shrink-0">{option.trailing}</span> : null}
                 </span>
                 {option.description ? (
-                  <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">
+                  <span className="col-start-2 mt-0.5 block text-xs text-[color:var(--tx3)]">
                     {option.description}
                   </span>
                 ) : null}

@@ -71,7 +71,7 @@
       "ownComputersText": "Permite a la gente usar un modelo instalado en su propio ordenador, por ejemplo un Ollama local. Solo permite la configuración; cada persona sigue eligiendo su ordenador y su modelo. Bloquear para todos los equipos impide que un equipo lo cambie para sí mismo.",
       "words": "Qué significan las palabras",
       "residency": "Dónde funcionan los modelos",
-      "residencyText": "Cada modelo funciona en los ordenadores de su proveedor. Solo Europa mantiene los modelos de la organización en la Unión Europea. Europa y Estados Unidos añade los proveedores alojados en Estados Unidos. En cualquier lugar añade todos los demás proveedores, incluidos los alojados en China. Las dos opciones más restringidas solo usan proveedores cuya ubicación conoce Nessie.",
+      "residencyText": "Una solicitud a un modelo se procesa en los ordenadores del proveedor. En cualquier lugar deja que cada proveedor elija la región. En cualquier lugar no incluye China: Nessie no ofrece modelos de proveedores chinos. En un equipo con Solo Estados Unidos o Solo Unión Europea, cada solicitud se procesa allí. Se trata del procesamiento. No cambia dónde guarda Nessie los documentos o las conversaciones.",
       "levels": "Niveles",
       "levelsText": "Nadie elige un modelo por su nombre. Se elige uno de hasta seis niveles, de Bajo a Ultra, y el nivel decide el modelo y con cuánto esfuerzo piensa. El modelo que hay detrás de un nivel puede cambiar sin que nadie edite un agente.",
       "level": "Nivel",
@@ -80,7 +80,17 @@
       "runsOnMeaning": "el modelo que responde aquí por un nivel.",
       "ownModel": "Modelo propio de una persona",
       "ownModelMeaning": "un modelo en el ordenador de alguien, o un plan de IA que esa persona paga por su cuenta. La organización ni lo elige ni lo paga.",
-      "whoDecidesText": "Quien gestiona este Nessie elige el modelo que hay detrás de cada nivel. Los propietarios y los administradores de la organización eligen dónde pueden funcionar esos modelos y, para el equipo en el que están trabajando, pueden elegir un lugar más restringido, nunca más amplio. Para cambiar la elección de otro equipo, cambia a ese equipo."
+      "whoDecidesText": "Quienes gestionan esta Nessie eligen el modelo detrás de cada nivel. Los propietarios y administradores de la organización eligen el lugar de la organización. Pueden exigirlo a todos los equipos, o dejarlo como predeterminado y elegir otro lugar para el equipo en el que trabajan. Para elegir por otro equipo, cambia a ese equipo.",
+      "require": "Exigir la configuración",
+      "requireText": "Con «Exigir esta configuración a todos los equipos» activado, cada equipo funciona donde dice la organización, estén donde estén sus personas, con la configuración de niveles de la organización. Desactivado, un equipo puede funcionar en otro lugar, incluido En cualquier lugar, y puede hacer los niveles más estrictos.",
+      "surcharge": "Por qué una región cuesta más",
+      "surchargeText": "OpenAI, Anthropic y Amazon cobran cada uno un {{percent}} % más por procesar solicitudes en una sola región. Nessie repercute ese recargo y no se queda nada. Solo lo pagan los equipos que funcionan en una sola región.",
+      "differences": "Por qué los modelos cambian entre lugares",
+      "differencesText": "Un modelo se ofrece en un lugar solo donde su proveedor puede procesarlo allí. Por eso un nivel puede funcionar con un modelo distinto en la Unión Europea que en otros sitios. «Niveles entre los que se elige» muestra lo que se aplica ahora a este equipo.",
+      "access": "Quién puede elegir un nivel",
+      "accessText": "Cada nivel está abierto a Todos, a Solo administradores o a Nadie. Los administradores son los propietarios y administradores de la organización y los propietarios y administradores del propio equipo. Un agente que ya está en un nivel lo conserva cuando el nivel pasa a Solo administradores. Cuando un nivel pasa a Nadie, sus agentes funcionan con el nivel inferior más cercano que siga ofreciéndose.",
+      "thinking": "Razonamiento",
+      "thinkingText": "Cada nivel razona un tiempo fijado antes de cada paso. Una persona puede poner un agente en Rápido o Profundo. Más razonamiento es más lento y usa algo más de créditos."
     },
     "plan": {
       "words": "Qué significan las palabras",
@@ -88,12 +98,14 @@
       "what": "Qué es un nivel",
       "whatText": "Para un agente se elige un nivel, nunca un modelo. Cada nivel es un modelo y el esfuerzo con el que funciona. Un mismo modelo puede servir a varios niveles con esfuerzos distintos. Un nivel sin modelo no se ofrece, y un agente que ya está en él funciona con el nivel inferior más cercano que tenga uno. Donde ningún nivel tiene modelo, los agentes funcionan con el modelo predeterminado de este Nessie si está alojado donde ese lugar lo permite.",
       "residency": "Dónde funcionan los modelos",
-      "residencyText": "Una organización elige Solo Europa, Europa y Estados Unidos o En cualquier lugar, y sus agentes usan los niveles de esa pestaña. Una pestaña solo muestra los modelos alojados donde lo permite. Un modelo cuya región Nessie no conoce solo sirve para En cualquier lugar.",
-      "effort": "Esfuerzo",
-      "effortText": "Con cuánto esfuerzo piensa el modelo antes de responder. Más esfuerzo es más lento y cuesta más. Desactivado apaga el razonamiento donde el modelo lo permite. Un modelo que no ofrece un ajuste usa el más cercano que tiene.",
+      "residencyText": "Cada equipo funciona en un lugar: En cualquier lugar, Solo Estados Unidos o Solo Unión Europea, y sus agentes usan los niveles de esa pestaña. Una pestaña solo muestra modelos que pueden procesarse donde ella permite. Un modelo cuya región Nessie no conoce solo encaja en En cualquier lugar.",
+      "effort": "Razonamiento",
+      "effortText": "El razonamiento es el ajuste de esfuerzo del proveedor: cuánto tiempo piensa el modelo antes de cada paso. Más es más lento y usa más créditos. Cada nivel tiene un valor Estándar y puede tener un valor Profundo que las personas pueden elegir para un agente.",
       "notOfferedMeaning": "el nivel no tiene modelo aquí, así que nadie puede elegirlo.",
       "usedByMeaning": "los niveles por los que responde un modelo.",
-      "regionUnknownMeaning": "Nessie no puede saber dónde está alojado el proveedor, así que el modelo solo sirve para En cualquier lugar."
+      "regionUnknownMeaning": "Nessie no puede saber dónde está alojado el proveedor, así que el modelo solo sirve para En cualquier lugar.",
+      "surcharge": "Por qué una región cuesta más",
+      "surchargeText": "Los endpoints limitados a una región cuestan un {{percent}} % más en OpenAI, Anthropic y Amazon. A los equipos de una región se les indica, y también que el recargo es para los proveedores."
     }
   },
   "profiles": {
@@ -219,59 +231,181 @@
     "catalogueUnavailable": "No se pudo leer el catálogo de modelos, así que ahora mismo no se pueden elegir modelos.",
     "removeTier": "Dejar de ofrecer {{name}}",
     "title": "Modelos y niveles",
-    "intro": "Elige el modelo que hay detrás de cada uno de los seis niveles entre los que se elige, y con cuánto esfuerzo piensa. Cada lugar donde pueden funcionar los modelos tiene sus propios niveles. Un cambio se aplica desde la próxima ejecución de cada agente.",
+    "intro": "Elige el modelo detrás de cada uno de los seis niveles y cuánto razona. Cada lugar tiene sus propios niveles. Un cambio se aplica desde la próxima ejecución de cada agente.",
     "tabsLabel": "Dónde funcionan los modelos",
     "builtIn": "Estos son los modelos iniciales de Nessie. Se guardan con tu primer cambio.",
     "emptyRunsOnDefault": "Aquí no hay ningún nivel definido. Los agentes funcionan con el modelo predeterminado de este Nessie, {{model}}.",
-    "emptyUnavailable": "Aquí no hay ningún nivel definido, así que las organizaciones no pueden elegir {{residency}} y los agentes de las organizaciones que ya lo usan no pueden funcionar.",
+    "emptyUnavailable": "Aquí no hay ningún nivel configurado, así que ningún equipo puede funcionar en {{residency}} y los agentes de los equipos que ya están allí no pueden funcionar.",
     "columns": {
       "tier": "Nivel",
       "model": "Modelo",
-      "effort": "Esfuerzo"
+      "standard": "Razonamiento estándar",
+      "deep": "Razonamiento profundo"
     },
     "ladderLabel": "Niveles, del más barato al más capaz",
-    "effortFor": "Esfuerzo para {{name}}",
-    "efforts": {
-      "none": "Desactivado",
-      "low": "Bajo",
-      "medium": "Medio",
-      "high": "Alto",
-      "xhigh": "Muy alto",
-      "max": "Máximo"
-    },
     "modelUnavailable": "{{model}} ya no está en la lista de modelos, así que no se ofrece {{name}}. Elige otro modelo o quítalo.",
     "saveFailed": "No se pudieron guardar los modelos. No se cambió nada.",
     "loading": "Cargando los modelos…",
     "loadFailed": "No se pudieron cargar los modelos.",
-    "catalogueStillWorks": "Los niveles ya guardados siguen funcionando."
+    "catalogueStillWorks": "Los niveles ya guardados siguen funcionando.",
+    "place": {
+      "global": "Los proveedores procesan las solicitudes en cualquiera de sus regiones. Los equipos aquí pagan el precio estándar.",
+      "us": "Solo modelos servidos desde endpoints de Estados Unidos. A los equipos aquí se les indica que cuesta un {{percent}} % más, cobrado por los proveedores.",
+      "eu": "Solo modelos procesados en la Unión Europea. A los equipos aquí se les indica que cuesta un {{percent}} % más, cobrado por los proveedores."
+    },
+    "standardFor": "Razonamiento estándar para {{name}}",
+    "deepFor": "Razonamiento profundo para {{name}}",
+    "deepNotOffered": "No se ofrece",
+    "thinkingNote": "Estándar es aquello con lo que funciona un nivel. Profundo es hasta dónde una persona puede subirlo. Rápido está un paso por debajo de Estándar y nunca desactiva el razonamiento. Un modelo que no tiene un ajuste usa el más cercano que tenga.",
+    "deepLongNote": "A quienes eligen Profundo en {{name}} se les indica que una tarea larga puede tardar 30 minutos o más."
   },
   "residency": {
     "title": "Dónde funcionan los modelos",
     "intro": {
-      "organisation": "Los agentes que usan los modelos de la organización solo emplean modelos alojados en el lugar que elijas. Un equipo puede elegir un lugar más restringido, nunca más amplio.",
-      "team": "{{team}} puede elegir un lugar más restringido que la organización, nunca más amplio."
+      "organisation": "Elige dónde se procesan las solicitudes a los modelos de IA. Los equipos usan este lugar salvo que elijan el suyo. No cambia dónde guarda Nessie tus datos.",
+      "team": "{{team}} puede seguir a la organización o elegir su propio lugar. Los demás equipos no se ven afectados.",
+      "organisationRequired": "Elige dónde se procesan las solicitudes a los modelos de IA. Todos los equipos usan este lugar. No cambia dónde guarda Nessie tus datos."
     },
     "models": "Modelos: {{models}}.",
-    "unavailable": "En este Nessie no hay ningún modelo configurado para esta opción. Pregunta a quien lo gestiona.",
-    "sameAsOrganisation": "Igual que la organización ({{residency}})",
-    "lock": "Bloquear dónde funcionan los modelos para todos los equipos",
-    "lockDetail": "Si está desactivado, un propietario o administrador puede elegir un lugar más restringido para un equipo.",
-    "saved": "Se ha guardado dónde funcionan los modelos.",
+    "unavailable": "No hay modelos configurados para este lugar en esta Nessie. Pregunta a quienes la gestionan.",
+    "saved": "Ahora se aplica {{residency}}. Cada agente cambia en su próxima ejecución.",
     "saveFailed": "No se pudo guardar dónde funcionan los modelos. No se cambió nada.",
     "loadFailed": "No se pudo cargar dónde funcionan los modelos.",
-    "confirmTitle": "¿Usar {{residency}}?",
-    "confirmBodyOrganisation": "Desde su próxima ejecución, cada agente que usa los modelos de la organización emplea los modelos de esta opción. Los equipos que eligieron un lugar más restringido conservan su elección. Los agentes que usan el modelo propio de una persona no se ven afectados.",
-    "confirmBodyTeam": "Desde su próxima ejecución, cada agente del equipo {{team}} que usa los modelos de la organización emplea los modelos de esta opción. Los agentes que usan el modelo propio de una persona no se ven afectados.",
-    "confirm": "Cambiar",
-    "notChosen": "Todavía no se ha elegido nada, así que se aplica {{residency}}.",
+    "notChosen": "Nadie ha elegido todavía, así que se aplica En cualquier lugar.",
     "teamTitle": "Dónde funcionan los modelos de {{team}}",
-    "inForce": "{{team}} usa: {{residency}}."
+    "surchargeNote": "Un equipo que funciona en una sola región cuesta un {{percent}} % más que En cualquier lugar. Los proveedores de modelos cobran este recargo por procesar en una sola región. Es para ellos, no para Nessie.",
+    "unavailableSetUp": "Configurar en Superusuarios › Modelos de IA",
+    "require": "Exigir esta configuración a todos los equipos",
+    "requireDetail": {
+      "off": "Desactivado: son los valores predeterminados. Cada equipo puede elegir su propio lugar y hacer los niveles más estrictos.",
+      "on": "Activado: todos los equipos funcionan en {{residency}} con la configuración de niveles de la organización, y ningún equipo puede cambiarla."
+    },
+    "requireSaved": "Ahora todos los equipos usan la configuración de la organización.",
+    "releaseSaved": "Ahora cada equipo puede elegir su propio lugar y hacer los niveles más estrictos.",
+    "follow": {
+      "name": "Seguir a la organización ({{residency}})",
+      "description": "{{team}} cambia cuando la organización cambia su lugar."
+    },
+    "teamRequired": "{{team}} funciona en {{residency}}. {{description}}",
+    "teamRequiredBy": "La organización exige este lugar a todos los equipos. Para que los equipos elijan, desactiva «Exigir esta configuración a todos los equipos» arriba.",
+    "inForceAnywhere": "{{team}} funciona En cualquier lugar. Cada proveedor procesa una solicitud en la región que elija.",
+    "inForceRegion": "{{team}} funciona en {{residency}}. {{description}} Cuesta un {{percent}} % más que En cualquier lugar; lo cobran los proveedores de modelos, no Nessie.",
+    "decidedBy": {
+      "required": "Tu organización exige este lugar a todos los equipos.",
+      "default": "Es el lugar predeterminado de tu organización. {{team}} no ha elegido el suyo.",
+      "team": "Elegido para {{team}}."
+    },
+    "refusedUnavailable": "No hay modelos configurados para {{residency}} en esta Nessie. No se ha cambiado nada.",
+    "refusedRequired": "La organización exige {{residency}} a todos los equipos, así que {{team}} no puede elegir. No se ha cambiado nada.",
+    "confirm": {
+      "title": "¿Usar {{residency}}?",
+      "action": "Usar {{residency}}",
+      "where": {
+        "us": "Las solicitudes se procesan en Estados Unidos.",
+        "eu": "Las solicitudes se procesan en la Unión Europea.",
+        "global": {
+          "fromUs": "Las solicitudes pueden procesarse fuera de Estados Unidos.",
+          "fromEu": "Las solicitudes pueden procesarse fuera de la Unión Europea."
+        }
+      },
+      "teams": {
+        "default": "Los equipos que siguen a la organización cambian con ella. Los equipos que eligieron su propio lugar lo mantienen.",
+        "required": "Todos los equipos pasan a {{residency}}."
+      },
+      "cost": {
+        "added": "Un equipo que funciona en una sola región cuesta un {{percent}} % más que En cualquier lugar. Los proveedores de modelos lo cobran por procesar en una sola región. Es para ellos, no para Nessie.",
+        "removed": "Los equipos que cambian dejan de pagar el recargo regional del {{percent}} %.",
+        "same": "El precio no cambia: un {{percent}} % más que En cualquier lugar."
+      },
+      "require": {
+        "title": "¿Exigir esta configuración a todos los equipos?",
+        "action": "Exigir a todos los equipos",
+        "teams_one": "1 equipo funciona en otro lugar y pasará a {{residency}}.",
+        "teams_other": "{{count}} equipos funcionan en otro lugar y pasarán a {{residency}}.",
+        "levels_one": "1 equipo ha hecho los niveles más estrictos y volverá a la configuración de niveles de la organización.",
+        "levels_other": "{{count}} equipos han hecho los niveles más estrictos y volverán a la configuración de niveles de la organización.",
+        "noChoice": "Ningún equipo podrá elegir su propio lugar ni cambiar quién puede elegir un nivel.",
+        "cost": {
+          "added": "Un equipo que funciona en una sola región cuesta un {{percent}} % más que En cualquier lugar. Lo cobran los proveedores de modelos. Es para ellos, no para Nessie.",
+          "removed": "Los equipos que salen de una región dejan de pagar el recargo regional del {{percent}} %. Sus solicitudes pueden procesarse fuera de esa región."
+        },
+        "teams_many": "{{count}} equipos funcionan en otro lugar y pasarán a {{residency}}.",
+        "levels_many": "{{count}} equipos han hecho los niveles más estrictos y volverán a la configuración de niveles de la organización."
+      },
+      "release": {
+        "title": "¿Dejar que los equipos elijan su propio lugar?",
+        "action": "Dejar que los equipos elijan",
+        "teams_one": "1 equipo vuelve al lugar que eligió antes.",
+        "teams_other": "{{count}} equipos vuelven al lugar que eligieron antes.",
+        "levels": "Los equipos que habían hecho los niveles más estrictos recuperan esa configuración.",
+        "rest": "Todos los demás equipos siguen a la organización.",
+        "teams_many": "{{count}} equipos vuelven al lugar que eligieron antes."
+      },
+      "team": {
+        "title": "¿Usar {{residency}} para {{team}}?",
+        "titleFollow": "¿Debe {{team}} seguir a la organización?",
+        "action": "Usar {{residency}}",
+        "actionFollow": "Seguir a la organización",
+        "where": {
+          "us": "Cada solicitud de {{team}} se procesa en Estados Unidos.",
+          "eu": "Cada solicitud de {{team}} se procesa en la Unión Europea.",
+          "global": "Las solicitudes de {{team}} pueden procesarse en cualquier región."
+        },
+        "follows": "{{team}} cambiará cada vez que la organización cambie su lugar.",
+        "cost": {
+          "added": "Cuesta un {{percent}} % más que En cualquier lugar. Los proveedores de modelos lo cobran por procesar en una sola región. Es para ellos, no para Nessie.",
+          "removed": "El recargo regional del {{percent}} % ya no se aplica a {{team}}."
+        },
+        "only": "Solo cambia {{team}}. Los demás equipos no se ven afectados."
+      },
+      "levelModel": "En {{residency}}, {{level}} funciona con {{model}} en lugar de {{previous}}.",
+      "levelGone": "En {{residency}}, {{level}} no se ofrece. Los agentes en {{level}} funcionarán con {{fallback}}.",
+      "when": "Cada agente cambia en su próxima ejecución. Las ejecuciones en curso terminan donde empezaron.",
+      "ownModels": "Los agentes que usan el modelo propio de una persona no se ven afectados.",
+      "cancel": "Cancelar"
+    }
   },
   "levels": {
     "title": "Niveles entre los que se elige",
-    "intro": "Con qué funciona cada nivel con {{residency}}. Se elige un nivel al configurar un agente.",
-    "none": "Este Nessie todavía no tiene un modelo para esta opción, así que aquí los agentes no pueden funcionar con los modelos de la organización. Elige otro lugar o pregunta a quien gestiona este Nessie.",
-    "notOffered": "No se ofrece aquí."
+    "intro": "Con qué funciona cada nivel en {{team}}, con {{residency}}, y quién puede elegirlo para un agente.",
+    "none": "No hay modelos configurados para {{residency}} en esta Nessie, así que los agentes no pueden funcionar aquí con los modelos de la organización. Elige otro lugar o pregunta a quienes gestionan esta Nessie.",
+    "notOffered": "No se ofrece aquí.",
+    "introNoTeam": "Con qué funciona cada nivel con {{residency}}, y quién puede elegirlo para un agente.",
+    "access": {
+      "column": {
+        "organisation": "Organización",
+        "team": "{{team}}"
+      },
+      "forOrganisation": "Quién puede elegir {{level}} en la organización",
+      "forTeam": "Quién puede elegir {{level}} en {{team}}",
+      "everyone": "Todos",
+      "admins": "Solo administradores",
+      "none": "Nadie",
+      "follow": "Igual que la organización",
+      "teamRule": "{{team}} puede hacer un nivel más estricto que la organización, nunca más permisivo.",
+      "adminsMeans": "Los administradores son los propietarios y administradores de la organización, y los propietarios y administradores de {{team}}.",
+      "whatItControls": "Esto decide quién puede elegir un nivel para un agente. No decide quién puede hablar con un agente.",
+      "required": "La organización exige esta configuración a todos los equipos.",
+      "saved": "{{level}}: {{access}}.",
+      "savedTeam": "{{level}} en {{team}}: {{access}}.",
+      "lastLevel": "Al menos un nivel debe seguir disponible. No se ha cambiado nada.",
+      "looser": "{{team}} puede hacer un nivel más estricto que la organización, nunca más permisivo. No se ha cambiado nada.",
+      "saveFailed": "No se ha podido guardar quién puede elegir este nivel. No se ha cambiado nada.",
+      "row": {
+        "admins": "Solo los administradores pueden elegir este nivel.",
+        "none": "No se ofrece aquí."
+      },
+      "stop": {
+        "title": "¿Dejar de ofrecer {{level}}?",
+        "titleTeam": "¿Dejar de ofrecer {{level}} en {{team}}?",
+        "action": "Dejar de ofrecer {{level}}",
+        "agents_one": "1 agente está en {{level}}. Funcionará con {{fallback}} desde su próxima ejecución.",
+        "agents_other": "{{count}} agentes están en {{level}}. Funcionarán con {{fallback}} desde su próxima ejecución.",
+        "keeps": "Cada agente conserva {{level}} como elección guardada y vuelve a él si {{level}} se ofrece de nuevo.",
+        "picker": "Nadie verá {{level}} al elegir un nivel.",
+        "agents_many": "{{count}} agentes están en {{level}}. Funcionarán con {{fallback}} desde su próxima ejecución."
+      }
+    }
   },
   "catalogue": {
     "title": "Todos los modelos",

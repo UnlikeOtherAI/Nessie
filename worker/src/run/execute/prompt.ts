@@ -206,9 +206,11 @@ export const buildModelPrompt = (
   const alwaysSkillPages = Boolean(options.hasPlatformSkills
     && context.alwaysSkillDocuments?.some(document => document.references.length > 0))
   const systemParts = [
-    `You are ${context.agent.name}.`,
+    `You are ${context.interfaceInstructions?.name ?? context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
     coreInstructionBlock(context),
+    // A family's Personal Assistant: the household addendum follows its own instructions.
+    context.interfaceInstructions?.addendum ?? '',
     `Your agent ID is ${context.agent.id}. Use it when an available tool needs your own agentId.`,
     context.channel.dashboardId
       ? `This is the permanent shared conversation for dashboard ${context.channel.dashboardId} `

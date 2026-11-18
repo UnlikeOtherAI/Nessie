@@ -1,5 +1,5 @@
 import { createApiClient } from '@nessie/client-core'
-import type { OrganizationTheme } from '@nessie/schemas'
+import type { InterfaceApp, OrganizationTheme } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
 
 export type TenantOrganisation = {
@@ -26,7 +26,17 @@ export type TenantTeam = {
 }
 
 export type TenantHost =
-  | { kind: null; teamHostBaseDomain?: string; signInOrigin?: string | null }
+  | {
+      kind: null
+      teamHostBaseDomain?: string
+      signInOrigin?: string | null
+      /**
+       * Present on an interface's own address (the family address): which
+       * interface lives here and the folder the app is served from. Sign-in
+       * happens on this origin itself (`signInOrigin`).
+       */
+      interfaceApp?: InterfaceApp
+    }
   | {
       /** `organisation` is a tenant's portal; `team` is a team inside one. */
       kind: 'organisation' | 'team'

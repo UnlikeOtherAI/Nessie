@@ -237,6 +237,8 @@ export type SidebarMenuGroup = {
      */
     menu?: { items: SidebarMenuAction[]; label: string }
     startsCollapsed?: boolean
+    /** Unread items hidden while the group is collapsed. */
+    unreadWhenCollapsed?: SidebarMenuCount
   }
   id: string
   items: SidebarMenuChildren

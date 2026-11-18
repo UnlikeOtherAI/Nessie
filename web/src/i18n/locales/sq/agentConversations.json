@@ -3,6 +3,9 @@
   "where": {
     "title": "Ku e gjeni",
     "items": [
+      "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë.",
+      "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
+      "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
@@ -28,6 +31,22 @@
       "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀.",
       "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese.",
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
+    ]
+  },
+  "direct": {
+    "title": "Flisni vetëm me një agjent të përbashkët",
+    "intro": "Biseda juaj me një agjent të përbashkët, e hapur me <strong>Hap bisedën</strong> te faqja e tij, është private për ju. Aty agjenti mund të përdorë çfarë mund të përdorni edhe ju vetë, për sa kohë që çdo gjë private që ka lexuar aty ka ardhur nga ju.",
+    "items": [
+      "<strong>Kërkimi.</strong> Mund të nisë një kërkim nga ajo që keni shkruar, nëse i lejohet të kryejë kërkime. Raportin mund ta lexojnë vetëm personat që mund të lexojnë atë mbi të cilën u bazua kërkimi.",
+      "<strong>Regjistrimet e klientëve.</strong> Nëse mund të përdorë regjistrime klientësh, i lexon si ju dhe mund të ruajë për ju një vëzhgim mbi një regjistrim. E ndryshon një regjistrim vetëm kur keni kërkuar pikërisht atë ndryshim.",
+      "<strong>Dokumentet, biletat dhe hapat e radhës.</strong> Kur e kërkoni pikërisht këtë, mund të komentojë një dokument, të krijojë ose përditësojë një biletë, të shtojë një hap të radhës për klientin ose të përgatisë mesazhe në Kutinë e daljes."
+    ],
+    "notes": [
+      "Ajo që shkruan agjenti aty është e juaja derisa ta ndani. Një draft ose raport i bërë nga biseda juaj lexohet nga ju, jo nga pjesa tjetër e ekipit.",
+      "Nga aty nuk dërgon email. Dërgojeni vetë ose kërkojani agjentit në bisedën e një projekti.",
+      "Nga aty nuk përdor shfletuesin e ekipit.",
+      "Një orar që krijon aty raporton te ajo bisedë.",
+      "Në një kanal privat ose një bisedë grupi, në ekzekutim mund të ketë fjalët private të dikujt tjetër. Atëherë agjenti i mban aty ku janë shkruar dhe këto nuk vlejnë."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agjentët përdorin kartela për çdo gjë që duhet ta vendosni ose plotësoni ju: një draft emaili për ta dërguar, një zgjedhje midis opsionesh, një plan për ta miratuar.",
       "Shtypja e një butoni në një kartelë shkruan një mesazh të zakonshëm nga ju në bisedë, që të gjithë ta shohin çfarë u vendos dhe nga kush.",
-      "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë."
+      "Kur një faqe interneti ose shërbim kërkon një fjalëkalim ose kod, agjenti publikon një kartelë hyrjeje të sigurt. Ajo që shkruani shkon drejt e aty ku nevojitet; agjenti nuk e sheh kurrë dhe nuk shfaqet në bisedë.",
+      "Kur një agjent nuk mund të hapë diçka sepse i duhet një llogari, për shembull një lidhje te një skedar në një depo private, ai ofron lidhjen në një kartelë. Zgjidhni aplikacionin dhe hyni drejtpërdrejt te kartela; vetëm ju mund ta përdorni. Nëse kërkesa juaj ka nevojë për këtë lidhje, agjenti vazhdon sapo ajo të funksionojë.",
+      "Kartela sugjeron aplikacione të krijuara ose të shqyrtuara nga Nessie, aplikacionet e vetë organizatës suaj dhe aplikacione që i keni lidhur tashmë. Një aplikacion që Nessie nuk e ka shqyrtuar sugjerohet vetëm kur e publikon vetë krijuesi i shërbimit, dhe agjenti ju thotë se Nessie nuk e ka shqyrtuar."
     ]
   },
   "files": {

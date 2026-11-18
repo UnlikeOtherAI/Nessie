@@ -175,35 +175,83 @@
     "title": "Tria el seu model",
     "steps": [
       "Obre la pestanya <strong>Quant a</strong> de l’agent i ves a <strong>Model</strong>.",
-      "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt pensa més i costa més per a la mateixa feina.",
+      "Sota <strong>Quant de capaç ha de ser?</strong>, tria un nivell, de <strong>Baix</strong> a <strong>Ultra</strong>. Cada nivell mostra el model en què funciona i, aproximadament, quantes respostes o tasques més llargues compra un nombre de crèdits; un nivell més alt costa més per a la mateixa feina. Un nivell que no pots triar apareix en gris i explica per què; consulta <levelAccess>Qui pot triar un nivell</levelAccess>.",
+      "Sota <strong>Pensament</strong>, mantén <strong>Estàndard</strong>, o tria <strong>Ràpid</strong> per a respostes més ràpides o <strong>Profund</strong> per a respostes més curoses; consulta <thinking>Pensament</thinking>.",
       "Obre <strong>Més opcions</strong> per executar l’agent en un dels teus propis models, per configurar el seu <strong>Esforç</strong> (quant pensa el model) amb el teu propi model, i per al <strong>Context de treball</strong>, que pot fer que l’agent decideixi què recordar en tasques llargues."
     ],
     "notes": [
       "Tries un nivell, mai un model pel seu nom. Les persones que executen Nessie trien el model que hi ha darrere de cada nivell i com de fort pensa. Quan el canvien, el teu agent fa servir el model nou des de la seva propera execució.",
       "Claude pot continuar pensant fins i tot amb el nivell més baix d’esforç de raonament.",
-      "Els models darrere dels nivells també depenen d’on permet la teva organització que s’executin els seus models; consulta <residency>On s’executen els models de la teva organització</residency>.",
+      "Els models darrere dels nivells també depenen d’on s’executen els models del teu equip; consulta <residency>On s’executen els models</residency>. Quan el teu equip funciona en una sola regió, la línia sota el nivell ho indica, per exemple «Processat a la Unió Europea».",
       "Per executar un agent amb un pla d’IA que ja pagues, enllaça’l a <strong>Comptes connectats</strong>. Un agent també pot executar-se en un model del teu propi ordinador; consulta <localModels>Models d’IA als teus ordinadors</localModels>.",
-      "Si no hi ha cap model configurat per al lloc on poden executar-se els models del teu equip, el camp de model ho indica. Tria un dels teus propis models, o demana a un propietari o administrador que canviï on s’executen els models.",
+      "Si no hi ha cap model configurat per al lloc on s’executen els models del teu equip, el camp de model ho indica i en nomena el lloc. Tria un dels teus propis models, o demana a un propietari o administrador que triï un altre lloc.",
       "Per executar-lo en un model que allotges tu, amb Ollama o un altre servidor de models al teu ordinador o a la xarxa local, consulta <localModels>Models d’IA als teus ordinadors</localModels>. Els models locals mai no passen a un proveïdor al núvol."
     ],
-    "residency": {
-      "title": "On s’executen els models de la teva organització",
-      "intro": "Els propietaris i els administradors trien on poden executar-se els models de l’organització. Cada agent d’un nivell només fa servir llavors models allotjats allà.",
-      "steps": [
-        "Obre <strong>Admin</strong> → <strong>Models d’IA</strong>.",
-        "Sota <strong>On s’executen els models</strong>, tria <strong>Només Europa</strong>, <strong>Europa i Estats Units</strong> o <strong>Qualsevol lloc</strong>. Cada opció mostra els models que obtenen les persones amb ella.",
-        "Prem <strong>Canvia</strong> per confirmar. Els agents fan servir els models nous des de la seva propera execució.",
-        "Per triar un lloc més restringit per a un equip, passa de <strong>Organització</strong> a l’equip, a la part superior de la pàgina. Activa <strong>Bloqueja on s’executen els models per a tots els equips</strong> per impedir que els equips triïn el seu propi."
-      ],
+    "thinking": {
+      "title": "Pensament",
+      "intro": "Pensament indica quant de temps pensa el model de l’agent abans de cada pas. Cada nivell està configurat per pensar una quantitat determinada, i Pensament fa que l’agent sigui més ràpid o més curós que això. Apareix sota el camp de model mentre l’agent està en un nivell.",
       "words": [
-        "<strong>Només Europa</strong> — models allotjats a la Unió Europea.",
-        "<strong>Europa i Estats Units</strong> — afegeix models allotjats als Estats Units.",
-        "<strong>Qualsevol lloc</strong> — afegeix qualsevol altre proveïdor, inclosos els allotjats a la Xina. Sovint és el cost més baix. Una organització que no n’ha triat cap fa servir aquesta opció.",
-        "<strong>No hi ha cap model configurat per a això en aquest Nessie</strong> — aquesta opció no es pot triar. Demana-ho a qui executi el teu Nessie."
+        "<strong>Ràpid</strong> — pensa menys abans de cada pas. Les respostes arriben abans.",
+        "<strong>Estàndard</strong> — la quantitat de pensament per a la qual està configurat el nivell. Tots els agents comencen aquí.",
+        "<strong>Profund</strong> — pensa més temps abans de cada pas. Les respostes són més lentes i una execució sol fer servir un 10–30 % més de crèdits. Quan Profund s’executa amb el paràmetre més alt del model, el camp afegeix que una tasca llarga pot trigar 30 minuts o més."
       ],
       "notes": [
-        "Un equip pot triar un lloc més restringit que la seva organització, mai un de més ampli.",
+        "Una opció que el nivell no ofereix apareix en gris, i la línia de sota ho indica.",
+        "Les persones que executen Nessie decideixen què volen dir Estàndard i Profund a cada nivell. La teva elecció conserva el seu significat quan canvies l’agent de nivell.",
+        "Si un nivell deixa d’oferir l’elecció de l’agent, l’agent fa servir Estàndard, i el seu camp de model ho indica.",
+        "Ràpid o Profund apareix al costat del nivell a la pestanya <strong>Quant a</strong> de l’agent i al calaix d’agents d’un canal, per exemple <strong>Alt · Pensament profund</strong>. Estàndard no hi afegeix res.",
+        "En un dels teus propis models no hi ha control de Pensament: <strong>Més opcions</strong> manté <strong>Esforç</strong>, a l’escala del proveïdor."
+      ]
+    },
+    "residency": {
+      "title": "On s’executen els models",
+      "intro": "Els propietaris i els administradors trien on es processen les sol·licituds als models de l’organització. Cada agent d’un nivell només fa servir llavors models processats allà. Això és sobre el processament: no canvia on Nessie emmagatzema les teves dades.",
+      "steps": [
+        "Obre <strong>Admin</strong> → <strong>Models d’IA</strong>.",
+        "Sota <strong>On s’executen els models</strong>, tria <strong>Qualsevol lloc</strong>, <strong>Només Estats Units</strong> o <strong>Només la Unió Europea</strong>. Cada targeta mostra el seu preu i els models en què s’executen els seus nivells.",
+        "Llegeix el diàleg. Enumera el que canvia: on es processen les sol·licituds, el preu i qualsevol nivell que s’executi en un altre model allà. Confirma amb el botó que nomena el lloc, com <strong>Usa només la Unió Europea</strong>.",
+        "Perquè tots els equips s’executin en aquest lloc amb la configuració de nivells de l’organització, activa <strong>Exigeix aquests ajustos a tots els equips</strong>. Amb l’interruptor desactivat, el lloc només és un valor per defecte, i cada equip pot triar el seu.",
+        "Per triar per a un equip mentre l’interruptor està desactivat, canvia a aquest equip. Sota <strong>On s’executen els models per a</strong> i el nom de l’equip, tria <strong>Segueix l’organització</strong> o un dels tres llocs, i confirma. Els propietaris i administradors de l’equip també ho poden fer."
+      ],
+      "words": [
+        "<strong>Qualsevol lloc</strong> — cada proveïdor processa una sol·licitud en la regió que triï. <strong>Preu estàndard</strong>. Una organització que no n’ha triat cap fa servir aquesta opció.",
+        "<strong>Només Estats Units</strong> — cada sol·licitud es processa als Estats Units. <strong>10 % més</strong>.",
+        "<strong>Només la Unió Europea</strong> — cada sol·licitud es processa a la Unió Europea. <strong>10 % més</strong>.",
+        "<strong>Segueix l’organització</strong> — l’equip fa servir el lloc de l’organització i canvia quan l’organització el canvia.",
+        "<strong>No disponible</strong> — en aquest Nessie no hi ha models configurats per a aquest lloc, així que no es pot triar. Demana-ho a qui executi el teu Nessie."
+      ],
+      "notes": [
+        "Un equip que funciona en una sola regió costa un 10 % més que Qualsevol lloc. Els proveïdors de models cobren això per processar en una sola regió. Va a ells, no a Nessie.",
+        "Amb l’interruptor desactivat, un equip pot triar qualsevol lloc, inclòs Qualsevol lloc quan l’organització ha triat una regió. Un equip que no ha triat segueix l’organització.",
+        "Activar l’interruptor trasllada tots els equips al lloc de l’organització; el diàleg indica quants equips es traslladen. Desactivar-lo de nou torna a cada equip el lloc que havia triat abans.",
+        "Cada agent canvia en la seva propera execució. Les execucions en curs acaben on van començar. Els agents en el model propi d’una persona no es veuen afectats.",
+        "Un nivell pot executar-se en un model diferent segons el lloc, perquè un model només s’ofereix on el seu proveïdor el pot processar. <strong>Nivells que trien les persones</strong> a la mateixa pàgina mostra en què s’executa cada nivell per a l’equip.",
+        "Qualsevol lloc no inclou la Xina: Nessie no ofereix models de proveïdors xinesos.",
+        "La resta veu a <strong>Admin</strong> → <strong>Models d’IA</strong> on s’executen els models del seu equip, qui ho va decidir, el preu i a qui preguntar. La pàgina de l’equip també ho mostra, sota <strong>Excepcions</strong>.",
         "L’elecció cobreix els models que paga la teva organització. Un model de l’ordinador d’una persona continua disponible per a ella; <strong>IA als ordinadors de les persones</strong> a la mateixa pàgina permet o atura aquesta configuració."
+      ]
+    },
+    "levelAccess": {
+      "title": "Qui pot triar un nivell",
+      "intro": "Els propietaris i els administradors decideixen, nivell per nivell, qui pot triar aquest nivell per a un agent.",
+      "words": [
+        "<strong>Tothom</strong> — qualsevol membre que pugui canviar el model de l’agent. Tots els nivells comencen aquí.",
+        "<strong>Només administradors</strong> — només administradors: els propietaris i administradors de l’organització, i els propietaris i administradors de l’equip de l’agent.",
+        "<strong>Ningú</strong> — el nivell no s’ofereix al camp de model."
+      ],
+      "steps": [
+        "Obre <strong>Admin</strong> → <strong>Models d’IA</strong> i ves a <strong>Nivells que trien les persones</strong>.",
+        "Al final de la fila d’un nivell, tria <strong>Tothom</strong>, <strong>Només administradors</strong> o <strong>Ningú</strong>. La columna <strong>Organització</strong> cobreix tots els equips; la columna sota el nom de l’equip només cobreix aquell equip. Els propietaris i administradors de l’equip poden canviar la columna de l’equip.",
+        "Si hi ha agents en un nivell que has posat a <strong>Ningú</strong>, un diàleg indica quants són i en quin nivell s’executaran. Confirma amb <strong>Deixa d’oferir</strong> i el nom del nivell."
+      ],
+      "notes": [
+        "Un equip pot fer un nivell més restrictiu que l’organització, mai més permissiu. La seva llista comença amb <strong>Igual que l’organització</strong>.",
+        "Amb <strong>Exigeix aquests ajustos a tots els equips</strong> activat, tots els equips fan servir els ajustos de l’organització, i cada nivell té una sola opció.",
+        "Un agent que ja és en un nivell que passa a <strong>Només administradors</strong> el conserva. Qui no és administrador el pot mantenir o traslladar l’agent a un altre nivell, però no pot traslladar-lo a aquest.",
+        "Un agent en un nivell que passa a <strong>Ningú</strong> s’executa des de la seva propera execució en el nivell immediatament inferior que encara s’ofereixi, o en el més baix dels superiors. Conserva el nivell com a elecció desada i hi torna si el nivell es torna a oferir.",
+        "Sempre ha de quedar disponible com a mínim un nivell.",
+        "Això decideix qui pot triar un nivell per a un agent. No decideix qui pot parlar amb un agent.",
+        "La resta veu a la mateixa pàgina quins nivells només poden triar els administradors i quins no s’ofereixen."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Els agents aprenen mentre treballen: com vols que et diguin, els passos d’una feina que van fer bé, fets sobre la teva feina. <strong>Avançat</strong> → <strong>Memòries</strong> mostra el que un agent ha après.",
     "items": [
       "<strong>Teves</strong> conté com t'agrada que et tractin i el que l'agent ha après amb tu. <strong>Compartides amb l'equip</strong> conté el que guarda per a tothom.",
+      "Una cosa que esmentes de passada sobre tu, com ara una dieta, les hores en què no hi ets o un límit de despesa, es recorda a part de la tasca que demanaves. Després l’agent ho té present quan preguntes per una altra cosa, i només quan ets tu qui pregunta.",
       "Tria una memòria per veure on es va aprendre. <strong>Corregeix</strong> desa la teva correcció com a esborrany, i la versió en ús es manté en ús fins llavors. <strong>Oblida</strong> l'elimina per a totes les persones per a qui es guardava.",
       "L'interruptor <strong>Guarda memòries per a aquest agent</strong> atura l'aprenentatge. Les memòries existents continuen sent llegibles, de manera que encara les pots oblidar.",
       "Quan li dius a un agent que una cosa que ha après ha canviat, com ara un procés nou o un valor nou, conserva la versió nova i deixa d’usar la vella. Per veure com era abans, pregunta-li a l’agent; pot llistar les versions anteriors amb les dates en què van canviar."

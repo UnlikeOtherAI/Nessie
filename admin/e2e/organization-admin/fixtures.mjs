@@ -71,15 +71,28 @@ export const administrationFixture = (role, { source = 'local', rejectTransfer =
     if (path === '/api/inference/residency') {
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
       const team = new URL(request.url()).searchParams.get('scope') === 'team'
+      const everyone = Object.fromEntries(['low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((tier) => [tier, 'everyone']))
       return json({
-        scope: team ? 'team' : 'organization', teamId: team ? ids.team : null, own: { value: null, locked: false },
-        effective: 'global', organisation: team ? { value: 'global', locked: false } : null,
-        ladders: { eu: [level('Mistral Small 4')], eu_us: [level('GPT-5 mini')], global: [level('DeepSeek V4 Flash')] },
+        scope: team ? 'team' : 'organization', teamId: team ? ids.team : null,
+        organisation: { value: 'global', chosen: false, required: false, levelAccess: everyone },
+        team: team ? {
+          value: null, effective: 'global', source: 'organisation_default', levelAccess: {}, effectiveLevelAccess: everyone,
+        } : null,
+        ladders: { eu: [level('Claude Opus 5.5')], us: [level('GPT-6.1 Terra')], global: [level('Claude Haiku 5.5')] },
+        surchargePercent: { global: 0, us: 10, eu: 10 },
         referenceCredits: null,
+        impact: { teamsElsewhere: 0, teamsStricterLevels: 0, teamsWithOwnPlace: 0, agentsOnLevel: {} },
+        teamAgentsOnLevel: team ? {} : null,
+        canEdit: { organisation: true, team: true },
       })
     }
     // What the working team's people are offered: anybody in the team may read it.
-    if (path === '/api/inference/tiers') return json({ residency: 'global', tiers: [level('DeepSeek V4 Flash')], referenceCredits: null })
+    if (path === '/api/inference/tiers') {
+      return json({
+        residency: 'global', residencySource: 'organisation_default', surchargePercent: 0,
+        tiers: [{ ...level('Claude Haiku 5.5'), access: 'everyone', selectable: true }], referenceCredits: null,
+      })
+    }
     if (path === '/api/accounts') {
       if (!manager) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } } })
       const scope = new URL(request.url()).searchParams.get('scope')

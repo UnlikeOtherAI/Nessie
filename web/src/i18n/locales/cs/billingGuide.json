@@ -8,7 +8,8 @@
   "seats": {
     "title": "Místa a pozvánky",
     "text": [
-      "Nové organizace i ty, které přecházejí z bezplatného na placený tarif, mají 7 dní míst zdarma pro stávající členy. Pozváním dalšího člověka bezplatné období končí: před odesláním pozvánky musí být zaplacena všechna místa včetně nového. Na placeném tarifu se nové místo účtuje při odeslání pozvánky. Po zaplacení zadržené pozvánky ji odešlete znovu. Přijetí pozvánky se znovu neúčtuje."
+      "Nové organizace i ty, které přecházejí z bezplatného na placený tarif, mají 7 dní míst zdarma pro stávající členy. Pozváním dalšího člověka bezplatné období končí: před odesláním pozvánky musí být zaplacena všechna místa včetně nového. Na placeném tarifu se nové místo účtuje při odeslání pozvánky. Po zaplacení zadržené pozvánky ji odešlete znovu. Přijetí pozvánky se znovu neúčtuje.",
+      "Pokud opětovné odeslání pozvánky vyžaduje platbu, dialog zůstane otevřený a ukáže další krok. Vlastník nebo správce organizace z něj může otevřít Kredity a fakturaci, dokončit platbu, vrátit se a pozvánku odeslat znovu."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Obnovení přístupu",
     "text": [
-      "Když je potřeba něco vyřešit, zobrazí se pod horní lištou připomínka. Správci fakturace vidí podrobnosti plateb a termíny; ostatní členové mají kontaktovat správce organizace. Po termínu úhrady míst nemůže Nessie používat nikdo z organizace, dokud nejsou místa zaplacena. Kredity a fakturace i odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a zopakujte původní akci."
+      "Když je potřeba něco vyřešit, zobrazí se pod horní lištou připomínka. Správci fakturace vidí podrobnosti plateb a termíny; ostatní členové mají kontaktovat správce organizace. Po termínu úhrady míst nemůže Nessie používat nikdo z organizace, dokud nejsou místa zaplacena. Kredity a fakturace i odhlášení zůstávají dostupné. Dokončete platbu, znovu ověřte stav a zopakujte původní akci.",
+      "I při pozastaveném přístupu se po otevření nebo obnovení adresy týmu dostanete k upozornění a do sekce Kredity a fakturace."
     ]
   }
 }

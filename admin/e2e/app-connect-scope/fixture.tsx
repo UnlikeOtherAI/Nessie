@@ -118,12 +118,32 @@ const connectorCard: AppSetupCardPresenter = {
   action: 'none', agent: { id: app.id, name: 'Fixture researcher' },
   candidates: [{
     authMethod: connectorApp.authMethod, capabilityCount: connectorTools.length,
-    catalogEntryId: connectorApp.id, trustLevel: 'nessie',
+    catalogEntryId: connectorApp.id, trustLevel: 'nessie', trust: 'made',
     displayName: connectorApp.displayName, iconUrl: null, shortDescription: 'Read permitted business records.',
   }],
   detail: null, expiresAt: '2026-11-17T00:00:00.000Z', failureCode: null,
   requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
   selectedCatalogEntryId: connectorApp.id, status: 'needs_secret',
+}
+
+// `?view=offer`: a link the agent could not open answered 404, so it offers a
+// reviewed app and one kept from the unreviewed catalogue, with its own reason.
+const privateSourceReason = 'I could not open that file: it is in a private GitHub repository, so the link '
+  + 'answers 404 without your sign-in. Connect GitHub and I will read it from there.'
+const privateSourceCard: AppSetupCardPresenter = {
+  action: 'begin', agent: { id: app.id, name: 'Fixture researcher' },
+  candidates: [{
+    authMethod: 'oauth2', capabilityCount: 26, catalogEntryId: '12121212-1212-4121-8121-121212121212',
+    displayName: 'GitHub', iconUrl: null, shortDescription: 'Repositories, files, issues and pull requests.',
+    trust: 'reviewed', trustLevel: 'verified',
+  }, {
+    authMethod: 'api_key', capabilityCount: 9, catalogEntryId: '13131313-1313-4131-8131-131313131313',
+    displayName: 'RepoReader fixture', iconUrl: null, shortDescription: 'Reads files from Git hosting accounts.',
+    trust: 'notReviewed', trustLevel: 'community',
+  }],
+  detail: null, expiresAt: '2030-01-01T00:00:00.000Z', failureCode: null,
+  requestId: app.id, scope: { label: 'Just you', scopeType: 'user' },
+  selectedCatalogEntryId: null, status: 'offered',
 }
 
 const calls: Array<{ body: unknown; path: string }> = []
@@ -145,7 +165,7 @@ const apiClient = {
   get: async (path: string) => {
     if (path === `/api/agent-app-connection-requests/${app.id}`) {
       calls.push({ body: null, path })
-      return connectorCard
+      return connectorView === 'offer' ? privateSourceCard : connectorCard
     }
     if (path === `/api/apps/${connector}`) return { ...connectorApp, connections: secretSaved ? [
       { ...recoveryConnection, id: '33333333-3333-3333-3333-333333333333', status: 'connected' },
@@ -231,10 +251,11 @@ const Fixture = () => {
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={apiClient}><BrowserRouter><ToastProvider>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
-        {connectorView === 'request' || connectorView === 'ordinary' ? <ChannelMessageBody readOnly
-          message={{ id: app.id, threadId: app.id, role: 'assistant', content: 'A read-only connection for your work.',
+        {connectorView === 'request' || connectorView === 'ordinary' || connectorView === 'offer' ? <ChannelMessageBody readOnly
+          message={{ id: app.id, threadId: app.id, role: 'assistant',
+            content: connectorView === 'offer' ? privateSourceReason : 'A read-only connection for your work.',
             attachmentCount: 0, createdAt: '2026-11-16T00:00:00.000Z',
-            metadata: connectorView === 'request' ? { appSetupCard: { card: {
+            metadata: connectorView !== 'ordinary' ? { appSetupCard: { card: {
               kind: 'app_connect_request', requestId: app.id, schemaVersion: 1,
             } } } : {},
           }}

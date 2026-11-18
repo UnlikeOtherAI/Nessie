@@ -13,6 +13,7 @@ import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 import { TeamNavigationPreferencesSchema } from './navigation-preferences.js'
+import { TeamInterfaceFieldSchema } from './team-interface.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
   'oidc',
@@ -210,6 +211,13 @@ export const MeContextSchema = z.object({
   organizationId: OrganizationIdSchema,
   projectId: ProjectIdSchema,
   teamId: TeamIdSchema,
+  // The session's team's interface, so the admin picks its shell before first
+  // paint in every sign-in mode (a UOA session lists no local memberships).
+  teamInterface: TeamInterfaceFieldSchema,
+  // Whether the signed-in person is a supervised member of the session's team
+  // (docs/standards/member-supervision.md). Absent from an older answer, which
+  // reads as not supervised.
+  supervised: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
 })
@@ -237,6 +245,8 @@ export const MeMembershipSchema = z.object({
       // Everyone in the organisation is in this team. It is entered through
       // `switch-context` even from a UOA session (docs/standards/team-model.md).
       organizationWide: z.boolean().optional(),
+      // `work` or `family`; absent (an older server or snapshot) reads as work.
+      interface: TeamInterfaceFieldSchema,
     })),
   })),
 })
@@ -265,6 +275,9 @@ export const UoaTeamDirectoryEntrySchema = z.object({
   // missing slug must degrade to the app-wide link rather than hide the row.
   teamSlug: z.string().min(1).optional(),
   orgSlug: z.string().min(1).optional(),
+  // The interface of the local team that mirrors this UOA team; `work` when
+  // there is none yet or an older server omits it.
+  interface: TeamInterfaceFieldSchema,
   active: z.boolean(),
 })
 export type UoaTeamDirectoryEntry = z.infer<typeof UoaTeamDirectoryEntrySchema>

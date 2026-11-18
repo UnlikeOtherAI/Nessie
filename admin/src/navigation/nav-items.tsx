@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { matchSurface } from './surfaces';
 import { CircleDollarSign } from 'lucide-react';
+import type { FamilySurfaceSection } from './family-sections';
 
 // Your settings — the pages about the person reading them, reached from the
 // avatar menu rather than the rail. No rail item is active there: the sidebar
@@ -19,7 +20,7 @@ export const matchesAdminRoute = (pathname: string): boolean =>
 export const matchesSettingsRoute = (pathname: string): boolean =>
   matchesPrefixes(SETTINGS_ROUTE_PREFIXES, pathname);
 
-export type NavSectionId =
+export type WorkNavSectionId =
   | 'channels'
   | 'comms'
   | 'finance'
@@ -29,6 +30,9 @@ export type NavSectionId =
   | 'tables'
   | 'admin'
   | 'search';
+
+/** A work section, or one of a family team's own (`family-sections.ts`). */
+export type NavSectionId = WorkNavSectionId | FamilySurfaceSection;
 
 export type NavItem = {
   id: NavSectionId;

@@ -1,5 +1,5 @@
 import type { Dispatch } from 'react'
-import type { AgentContextStrategy, AgentEffort } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentEffort, AgentThinking } from '@nessie/schemas'
 import type { AgentModelOption } from '../../lib/api-client'
 
 /**
@@ -41,6 +41,8 @@ export type AgentFormState = {
   speakingStyle: string
   streamingField: string | null
   systemPrompt: string
+  /** Thinking on the organisation's models, relative to the level; ignored on a person's own model. */
+  thinking: AgentThinking
   todosEnabled: boolean
   tools: Record<string, boolean>
   visibility: AgentVisibilityValue
@@ -53,6 +55,7 @@ export type AgentDesignerAction =
   | { field: string; type: 'clear_streaming' }
   | { field: string; type: 'set_streaming' }
   | { effort: AgentEffortValue; type: 'set_effort' }
+  | { thinking: AgentThinking; type: 'set_thinking' }
   | { value: AgentContextStrategy; type: 'set_context_strategy' }
   // Model and provider are one decision: the form resolves its selection by
   // matching both, so a half-applied pair reads as no model at all.
@@ -82,6 +85,7 @@ export type AgentDesignerActions = {
   setRole: (role: string) => void
   setSpeakingStyle: (style: string) => void
   setSystemPrompt: (prompt: string) => void
+  setThinking: (thinking: AgentThinking) => void
   setTodosEnabled: (enabled: boolean) => void
   setVoiceName: (voiceName: string) => void
   toggleTool: (toolId: string, enabled: boolean) => void

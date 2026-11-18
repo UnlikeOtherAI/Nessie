@@ -3,6 +3,9 @@
   "where": {
     "title": "Gdzie to znaleźć",
     "items": [
+      "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie.",
+      "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
+      "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
       "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
@@ -28,6 +31,22 @@
       "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀.",
       "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy.",
       "Gdy agent wspomni cię przez <strong>@</strong> albo opublikuje kartę, która wskazuje ciebie jako osobę mającą odpowiedzieć, dostajesz wpis w dzwonku i takie samo powiadomienie na swoich urządzeniach jak wtedy, gdy wspomni cię człowiek. <strong>Ustawienia › Powiadomienia › Wzmianki</strong> włącza lub wyłącza powiadomienie na urządzeniach. Wyciszenie kanału też je zatrzymuje; wpis w dzwonku zostaje."
+    ]
+  },
+  "direct": {
+    "title": "Rozmawiaj ze wspólnym agentem sam",
+    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać z tego, z czego sam możesz korzystać, o ile wszystko prywatne, co tam przeczytał, pochodzi od ciebie.",
+    "items": [
+      "<strong>Badania.</strong> Może rozpocząć badanie na podstawie tego, co napisałeś, jeśli wolno mu prowadzić badania. Raport mogą czytać tylko osoby, które mogą czytać to, na czym badanie się opierało.",
+      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Rekord zmienia tylko wtedy, gdy poprosiłeś dokładnie o tę zmianę.",
+      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy poprosisz dokładnie o to, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
+    ],
+    "notes": [
+      "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
+      "Nie wysyła stamtąd e-maili. Wyślij je sam albo poproś agenta w rozmowie projektu.",
+      "Nie korzysta stamtąd z przeglądarki zespołu.",
+      "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
+      "W kanale prywatnym lub rozmowie grupowej w uruchomieniu mogą znaleźć się cudze prywatne słowa. Agent zostawia je wtedy tam, gdzie zostały napisane, a powyższe nie obowiązuje."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenci używają kart do wszystkiego, co powinieneś rozstrzygnąć lub uzupełnić: szkicu e-maila do wysłania, wyboru między opcjami, planu do zatwierdzenia.",
       "Naciśnięcie przycisku na karcie zapisuje w rozmowie zwykłą wiadomość od ciebie, dzięki czemu wszyscy widzą, co zostało ustalone i przez kogo.",
-      "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia."
+      "Gdy strona internetowa lub usługa wymaga hasła albo kodu, agent publikuje bezpieczną kartę wprowadzania danych. To, co wpiszesz, trafia prosto tam, gdzie jest potrzebne; agent tego nie widzi, a w rozmowie się to nie pojawia.",
+      "Gdy agent nie może czegoś otworzyć, bo potrzebne jest konto, na przykład linku do pliku w prywatnym repozytorium, proponuje połączenie na karcie. Wybierz aplikację i zaloguj się bezpośrednio na karcie; tylko ty możesz z niej skorzystać. Jeśli twoja prośba wymaga tego połączenia, agent kontynuuje, gdy tylko zacznie ono działać.",
+      "Karta proponuje aplikacje stworzone lub sprawdzone przez Nessie, własne aplikacje twojej organizacji i aplikacje, które już połączyłeś. Aplikacja niesprawdzona przez Nessie jest proponowana tylko wtedy, gdy publikuje ją sam twórca usługi, a agent mówi ci, że Nessie jej nie sprawdzała."
     ]
   },
   "files": {

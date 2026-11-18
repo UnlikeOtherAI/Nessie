@@ -52,6 +52,47 @@
       "Agħfas <strong>Ħu l-kontroll</strong> biex twieġeb int stess; l-aġent jieqaf jwieġeb f’dik il-konversazzjoni. Agħfas <strong>Erġa’ tibda t-tweġibiet awtomatiċi</strong> biex tagħtih lura, jew <strong>Erġa’ tibda l-abbozzar</strong> fuq l-email. Abbozz li jistenna lilek għandu <strong>Irrevedi</strong>. <strong>Attività tal-aġent</strong> juri kull ma għamel l-aġent fuq il-kanal."
     ]
   },
+  "records": {
+    "title": "X’jirreġistra l-aġent wara li jkellem klijent",
+    "text": [
+      "Meta aġent iwieġeb klijent, jista’ jirreġistra kif inhi l-konversazzjoni. Kull daħla hija linja taħt il-messaġġ tal-klijent, bl-isem tal-aġent, u t-tim tiegħek jarah fil-konversazzjoni."
+    ],
+    "items": [
+      "<strong>Ir-riżultat</strong> — interessat, mhux issa, ma jaqbilx, irid sejħa, rebaħna, ilment, spam jew ieħor.",
+      "<strong>Nota</strong> — nota interna qasira, sa 500 karattru, li jarah biss it-tim tiegħek.",
+      "<strong>Ħin biex terġa’ lura</strong> — sa 30 jum ’il quddiem, l-aġent jerġa’ jħares lejn il-konversazzjoni. Jekk il-klijent jikteb qabel, l-aġent iwieġeb dak il-messaġġ minflok. Fuq Facebook u Instagram ma jerġax lura wara li jgħaddu l-24 siegħa biex iwieġeb.",
+      "<strong>Twissija</strong> — lead sħun, ilment, jew konversazzjoni li jixraqilha ħarsa. Tmur għat-<strong>Twissijiet</strong> tal-persuna li l-konversazzjoni hija assenjata lilha, jew inkella tal-maniġers tal-kanal. It-tweġibiet awtomatiċi jkomplu."
+    ]
+  },
+  "approval": {
+    "title": "Approva bidla ta’ stadju jew pass li jmiss",
+    "text": [
+      "Aġent ma jibdilx rekord ta’ klijent minn messaġġ ta’ klijent. Jipproponi l-bidla, u persuna li twieġeb fuq il-kanal tiddeċiedi. Jista’ jipproponi żewġ affarijiet: ixaqleb il-klijent għal stadju ieħor taċ-ċiklu tal-ħajja, jew pass li jmiss b’titlu, il-persuna li huwa għaliha u data ta’ skadenza."
+    ],
+    "steps": [
+      "Il-proposta hija linja taħt il-messaġġ tal-klijent, immarkata <strong>Suġġeriment tal-aġent ibbażat fuq il-messaġġ tal-klijent.</strong> Issemmi l-klijent u l-bidla kollha: l-istadju bħalissa u l-proposta, jew il-pass li jmiss, għal min u sa meta. Kartuna bl-istess proposta tinsab fl-<strong>Attività tal-aġent</strong> tal-kanal.",
+      "Biex tiċċekkja r-rekord l-ewwel, agħfas <strong>Iftaħ ir-rekord tal-klijent</strong>.",
+      "Agħfas <strong>Approva</strong> biex tagħmel il-bidla f’ismek, jew <strong>Ikkanċella</strong>."
+    ],
+    "after": [
+      "Persuna li twieġeb fuq il-kanal biss tista’ tiddeċiedi. Oħrajn jaraw <strong>Jistenna persuna li twieġeb fuq dan il-kanal</strong>. Jekk tista’ tiddeċiedi imma ma tistax tiftaħ l-attività tal-kanal, il-kartuna tasal ukoll fil-konversazzjoni tiegħek mal-Assistent Personali.",
+      "Proposta li ħadd ma jiddeċiedi fi żmien jum tiskadi u turi <strong>Ħadd ma ddeċieda fil-ħin</strong>. Xejn ma jinbidel u l-konversazzjoni tkompli.",
+      "Jekk il-konversazzjoni issa tipponta lejn rekord ta’ klijent ieħor, jew is-CRM jirrifjuta l-bidla, il-linja turi <strong>Ma setgħetx tiġi applikata</strong> bir-raġuni, u xejn ma jinbidel.",
+      "Viżitatur ta’ chat tas-sit m’għandux rekord ta’ klijent, għalhekk hemm l-aġent jirreġistra biss riżultati, noti, ħinijiet biex jerġa’ lura u twissijiet."
+    ]
+  },
+  "flagged": {
+    "title": "Messaġġi li jippruvaw jagħtu ordnijiet lill-aġent",
+    "text": [
+      "Fuq kanal fejn aġent iwieġeb awtomatikament, Nessie jiċċekkja kull messaġġ ġdid ta’ klijent qabel ma titlaq it-tweġiba tal-aġent. Messaġġ li jidher bħal struzzjonijiet għall-aġent, jew li jipprova jikseb informazzjoni privata, passwords jew klikk fuq rabta dubjuża, jingħata linja taħtu: <strong>Iċċekkja dan il-messaġġ qabel twieġeb. Jista’ jkun fih struzzjonijiet immirati lill-aġent.</strong>",
+      "It-tweġiba tal-aġent f’dik il-konversazzjoni mbagħad tistenna bħala abbozz għal persuna minflok tinbagħat. Il-persuna li l-konversazzjoni hija assenjata lilha, jew inkella l-maniġers tal-kanal, jirċievu twissija: <strong>Messaġġ minn … ma deherx messaġġ ordinarju ta’ klijent</strong>. L-aġent ma jistax jipproponi bidla ta’ stadju jew pass li jmiss minn dak il-messaġġ."
+    ],
+    "after": [
+      "Tweġiba awtomatika titlaq biss meta kull messaġġ li twieġeb għalih ikun ġie ċċekkjat u deher messaġġ ordinarju ta’ klijent. Meta l-iċċekkjar ma jistax isir jew idum wisq, it-tweġiba tistenna wkoll bħala abbozz.",
+      "Tweġiba awtomatika b’rabta lejn kwalunkwe sit minbarra d-dominji tal-email ivverifikati tal-organizzazzjoni tiegħek u s-<strong>Siti permessi</strong> tal-chats tas-sit tiegħek tistenna wkoll bħala abbozz.",
+      "Kanal jiċċekkja sa 300 messaġġ kuljum. Wara dan, it-tweġibiet tal-aġent jistennew persuna sa għada, u twissija tgħid hekk."
+    ]
+  },
   "email": {
     "title": "Ikteb email",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Żomm track tas-segwitu f’Kompiti",
     "text": [
       "<strong>Kompiti</strong> jelenka l-azzjonijiet li t-tim wiegħed lil klijent: ċempel nhar il-Ġimgħa, ibgħat il-quotation. Żid waħda minn rekord ta’ persuna jew negozju b’<strong>Passi li jmiss</strong> jew <strong>Żid segwitu</strong>. Ifiltra skont <strong>Assenjat lil</strong> u <strong>Uri</strong> — <strong>Miftuħ</strong>, <strong>Skadut</strong> jew <strong>Storja</strong> — u iftaħ task biex <strong>Immarka bħala lest</strong>, tagħżel data ġdida jew tissettja tfakkira."
+    ]
+  },
+  "tickets": {
+    "title": "Ibdel konverżazzjoni f’tiket",
+    "text": [
+      "Meta klijent jirrapporta bug jew jitlob xi ħaġa li l-iżviluppaturi tiegħek jeħtieġu jibnu, oħloq tiket direttament mill-konverżazzjoni. Nessie tfassal it-tiket minn dak li kiteb il-klijent, fl-istil u fil-lingwa tat-tikketi reċenti tal-bord, u int tirrevedih qabel ma jinħoloq xejn."
+    ],
+    "steps": [
+      "Fil-konverżazzjoni, agħfas <strong>Aktar</strong> u agħżel <strong>Oħloq tiket</strong>. Biex tibda minn messaġġ wieħed, iftaħ il-menu ta’ dak il-messaġġ u agħżel <strong>Oħloq tiket minn dan il-messaġġ</strong>.",
+      "It-tiket jinfetaħ fuq il-proġett u l-bord li użajt l-aħħar, bit-titlu, is-sommarju, id-deskrizzjoni, it-tip u l-prijorità mimlija. Jekk għandu jmur fuq bord ieħor, agħżel dak il-bord u agħfas <strong>Abbozza mill-ġdid</strong>.",
+      "Immarka l-fajls mill-konverżazzjoni li għandhom imorru mat-tiket, bħal screenshots. Il-linja ta’ taħthom tgħid min se jkun jista’ jaqra t-tiket.",
+      "Ibdel dak li tixtieq u agħfas <strong>Oħloq kompitu</strong>."
+    ],
+    "after": [
+      "It-tiket juri <strong>Maħluq minn konverżazzjoni ta’ Clients</strong>, b’<strong>Iftaħ il-konverżazzjoni</strong> għall-persuni li jistgħu jaqrawha. Il-konverżazzjoni tlista t-tikketi tagħha taħt l-intestatura tagħha.",
+      "Il-fajls immarkati jiġu kkupjati fit-tiket. Kulħadd li jista’ jiftaħ il-proġett jista’ jaqra t-tiket u dawk il-fajls, anke mingħajr aċċess għall-konverżazzjoni.",
+      "Jekk l-abbozz tal-AI ma jkunx disponibbli jew it-tim tiegħek ma jkollux kreditu rimanenti, ikteb it-tiket int innifsek fl-istess dialogu. Il-ħolqien ma jiswa xejn."
     ]
   },
   "words": {

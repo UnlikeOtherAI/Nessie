@@ -3,6 +3,9 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
+      "Open <strong>Ongelezen berichten</strong> in <strong>Kanalen</strong> om te zien welke berichten meetellen op het tabblad.",
+      "In <strong>Kanalen</strong> toont elke ingeklapte sectie het totale aantal ongelezen items in die sectie.",
+      "Tik in de mobiele app op <strong>Meer</strong> in de onderste navigatiebalk. De plusknop is verborgen zolang het menu open is.",
       "<strong>Personal Assistant</strong> in het linkermenu is het gesprek met je eigen assistent.",
       "Elke agent met wie je praat, heeft zijn gesprekken onder zijn naam in het menu. <strong>Nieuw gesprek</strong> start een nieuw gesprek.",
       "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
@@ -28,6 +31,22 @@
       "Terwijl hij aan de hand van een bericht werkt, krijgt dat bericht een 👀-reactie.",
       "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht een agent nodig heeft. <strong>Details</strong> → <strong>Hoe agents reageren</strong> stelt die keuzes voor het kanaal in: welke reacties agents mogen gebruiken en welke beslissingen leiden tot vervolgwerk.",
       "Wanneer een agent je noemt met <strong>@</strong>, of een kaart plaatst waarop jij moet antwoorden, krijg je een item in je bel en dezelfde melding op je apparaten als wanneer een persoon je noemt. Met <strong>Instellingen › Meldingen › Vermeldingen</strong> zet je de melding op je apparaten aan of uit. Als je het kanaal dempt, stopt die melding ook; het item in je bel blijft staan."
+    ]
+  },
+  "direct": {
+    "title": "Zelf met een gedeelde agent praten",
+    "intro": "Je eigen gesprek met een gedeelde agent, geopend met <strong>Gesprek openen</strong> op zijn pagina, is alleen voor jou zichtbaar. Daar kan de agent gebruiken wat jij zelf zou mogen gebruiken, zolang alles wat hij daar privé las van jou kwam.",
+    "items": [
+      "<strong>Onderzoek.</strong> Hij kan onderzoek starten op basis van wat je schreef, als hij onderzoek mag doen. Alleen mensen die mogen lezen waarop het onderzoek was gebaseerd, kunnen het rapport lezen.",
+      "<strong>Klantrecords.</strong> Als hij klantrecords mag gebruiken, leest hij ze als jou en kan hij voor jou een bewaking op een record opslaan. Een record wijzigt hij alleen als je precies die wijziging vroeg.",
+      "<strong>Documenten, tickets en volgende stappen.</strong> Als je precies dat vraagt, kan hij commentaar op een document geven, een ticket maken of bijwerken, een volgende stap voor een klant toevoegen of berichten voorbereiden in de Outbox."
+    ],
+    "notes": [
+      "Wat de agent daar schrijft, is van jou tot je het deelt. Een concept of rapport uit jouw gesprek kun jij lezen, de rest van het team niet.",
+      "Hij verstuurt vanaf daar geen e-mail. Verstuur hem zelf, of vraag het de agent in het gesprek van een project.",
+      "Hij gebruikt vanaf daar de browser van het team niet.",
+      "Een schema dat hij daar maakt, rapporteert terug in dat gesprek.",
+      "In een privékanaal of groepsgesprek kunnen privéwoorden van iemand anders in de run zitten. Dan houdt de agent ze waar ze zijn geschreven, en gelden deze regels niet."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agents gebruiken kaarten voor alles wat je moet beslissen of invullen: een concept-e-mail om te versturen, een keuze tussen opties, een plan om goed te keuren.",
       "Op een knop op een kaart drukken zet een gewoon bericht van jou in het gesprek, zodat iedereen kan zien wat er is besloten en door wie.",
-      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek."
+      "Wanneer een website of dienst een wachtwoord of code nodig heeft, plaatst de agent een kaart voor veilige invoer. Wat je typt, gaat rechtstreeks naar waar het nodig is; de agent ziet het nooit en het verschijnt nooit in het gesprek.",
+      "Als een agent iets niet kan openen omdat er een account voor nodig is, zoals een link naar een bestand in een privérepository, biedt hij de koppeling aan in een kaart. Kies de app en meld je direct in de kaart aan; alleen jij kunt hem gebruiken. Heeft je verzoek die koppeling nodig, dan gaat de agent verder zodra die werkt.",
+      "De kaart stelt apps voor die Nessie heeft gemaakt of beoordeeld, de eigen apps van je organisatie en apps die je al hebt gekoppeld. Een app die Nessie niet heeft beoordeeld, wordt alleen voorgesteld als de maker van de dienst hem zelf publiceert, en de agent vertelt je dat Nessie hem niet heeft beoordeeld."
     ]
   },
   "files": {

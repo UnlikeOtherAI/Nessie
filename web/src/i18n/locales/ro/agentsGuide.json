@@ -175,35 +175,83 @@
     "title": "Alegeți modelul",
     "steps": [
       "Deschideți fila <strong>Despre</strong> a agentului și mergeți la <strong>Model</strong>.",
-      "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt gândește mai mult și costă mai mult pentru aceeași muncă.",
+      "Sub <strong>Cât de capabil ar trebui să fie?</strong>, alegeți un nivel, de la <strong>Scăzut</strong> la <strong>Ultra</strong>. Fiecare arată modelul pe care rulează și aproximativ câte răspunsuri sau sarcini mai lungi cumpără un anumit număr de credite; un nivel mai înalt costă mai mult pentru aceeași muncă. Un nivel pe care nu îl puteți alege apare estompat și spune de ce; vedeți <levelAccess>Cine poate alege un nivel</levelAccess>.",
+      "Sub <strong>Gândire</strong>, păstrați <strong>Standard</strong> sau alegeți <strong>Rapid</strong> pentru răspunsuri mai rapide ori <strong>Profund</strong> pentru unele mai atente; vedeți <thinking>Gândire</thinking>.",
       "Deschideți <strong>Mai multe opțiuni</strong> ca să rulați agentul pe unul dintre propriile modele, ca să setați <strong>Efortul</strong> (cât de mult gândește modelul) pentru modelul propriu și <strong>Contextul de lucru</strong>, care poate lăsa agentul să decidă ce să țină minte la sarcinile lungi."
     ],
     "notes": [
       "Alegeți un nivel, niciodată un model după nume. Cei care administrează Nessie aleg modelul din spatele fiecărui nivel și cât de mult gândește. Când îl schimbă, agentul dvs. folosește noul model de la rularea următoare.",
       "Claude poate gândi chiar și la cea mai mică setare a efortului de raționament.",
-      "Modelele din spatele nivelurilor depind și de locul în care organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele organizației dvs.</residency>.",
+      "Modelele din spatele nivelurilor depind și de locul unde organizația dvs. permite rularea modelelor; vedeți <residency>Unde rulează modelele</residency>. Când echipa dvs. rulează într-o singură regiune, rândul de sub nivel o spune, de exemplu „Procesat în Uniunea Europeană.“",
       "Pentru a rula un agent pe un abonament AI pe care îl plătiți deja, conectați-l în <strong>Conturi conectate</strong>. Un agent poate rula și pe un model de pe propriul computer; vedeți <localModels>modelele AI de pe propriile computere</localModels>.",
-      "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să schimbe locul în care rulează modelele.",
+      "Dacă nu este configurat niciun model pentru locul în care pot rula modelele echipei dvs., câmpul pentru model o spune și numește locul. Alegeți unul dintre propriile modele sau cereți unui proprietar ori administrator să aleagă alt loc.",
       "Pentru a-l rula pe un model pe care îl găzduiți, cu Ollama sau alt server de modele pe propriul computer ori în rețeaua locală, vedeți <localModels>modelele AI de pe propriile computere</localModels>. Modelele locale nu trec niciodată la un furnizor din cloud."
     ],
+    "thinking": {
+      "title": "Gândire",
+      "intro": "Gândirea stabilește cât timp gândește modelul agentului înainte de fiecare pas. Fiecare nivel este setat să gândească o anumită cantitate, iar Gândirea face agentul mai rapid sau mai atent decât atât. Apare sub câmpul modelului cât timp agentul este pe un nivel.",
+      "words": [
+        "<strong>Rapid</strong> — gândește mai puțin înainte de fiecare pas. Răspunsurile sosesc mai repede.",
+        "<strong>Standard</strong> — cantitatea de gândire pentru care este setat nivelul. Fiecare agent pornește de aici.",
+        "<strong>Profund</strong> — gândește mai mult înainte de fiecare pas. Răspunsurile sunt mai lente, iar o rulare consumă de obicei cu 10–30% mai multe credite. Acolo unde Profund rulează la cea mai înaltă setare a modelului, câmpul adaugă că o sarcină lungă poate dura 30 de minute sau mai mult."
+      ],
+      "notes": [
+        "O alegere pe care nivelul nu o oferă apare estompată, iar rândul de sub ea o spune.",
+        "Cei care administrează Nessie decid ce înseamnă Standard și Profund pentru fiecare nivel. Alegerea dvs. își păstrează sensul când mutați agentul pe alt nivel.",
+        "Dacă un nivel nu mai oferă alegerea agentului, agentul folosește Standard, iar câmpul modelului o spune.",
+        "Rapid sau Profund apare lângă nivel pe fila <strong>Despre</strong> a agentului și în panoul agentului dintr-un canal, de exemplu <strong>Ridicat · Gândire profundă</strong>. Standard nu adaugă nimic.",
+        "Pe un model propriu nu există control pentru Gândire: <strong>Mai multe opțiuni</strong> păstrează <strong>Efortul</strong>, pe scala furnizorului."
+      ]
+    },
     "residency": {
-      "title": "Unde rulează modelele organizației dvs.",
+      "title": "Unde rulează modelele",
       "intro": "Proprietarii și administratorii aleg unde pot rula modelele organizației. Fiecare agent de pe un nivel folosește apoi doar modele găzduite acolo.",
       "steps": [
         "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong>.",
-        "Sub <strong>Unde rulează modelele</strong>, alegeți <strong>Doar Europa</strong>, <strong>Europa și Statele Unite</strong> sau <strong>Oriunde</strong>. Fiecare alegere arată modelele pe care le primesc oamenii odată cu ea.",
-        "Apăsați <strong>Schimbă</strong> pentru confirmare. Agenții folosesc noile modele de la rularea următoare.",
-        "Ca să alegeți un loc mai restrâns pentru o singură echipă, comutați de la <strong>Organizație</strong> la echipa din partea de sus a paginii. Activați <strong>Blochează locul de rulare a modelelor pentru fiecare echipă</strong> ca să împiedicați echipele să își aleagă singure."
+        "Sub <strong>Unde rulează modelele</strong>, alegeți <strong>Doar Uniunea Europeană</strong>, <strong>Doar Statele Unite</strong> sau <strong>Oriunde</strong>. Fiecare card arată prețul și modelele pe care rulează nivelurile sale.",
+        "Citiți dialogul. Enumeră ce se schimbă: unde sunt procesate cererile, prețul și orice nivel care rulează pe alt model acolo. Confirmați cu butonul care numește locul, de exemplu <strong>Folosește doar Uniunea Europeană</strong>.",
+        "Ca fiecare echipă să ruleze în acest loc cu setările de nivel ale organizației, activați <strong>Cere aceste setări pentru fiecare echipă</strong>. Dacă este dezactivat, locul este doar implicit, iar fiecare echipă își poate alege propriul.",
+        "Ca să alegeți pentru o singură echipă cât timp comutatorul este dezactivat, comutați la acea echipă. Sub <strong>Unde rulează modelele pentru</strong> și numele echipei, alegeți <strong>Urmează organizația</strong> sau unul dintre cele trei locuri și confirmați. Proprietarii și administratorii echipei pot face și ei asta."
       ],
       "words": [
-        "<strong>Doar Europa</strong> — modele găzduite în Uniunea Europeană.",
-        "<strong>Europa și Statele Unite</strong> — adaugă modele găzduite în Statele Unite.",
-        "<strong>Oriunde</strong> — adaugă orice alt furnizor, inclusiv cei găzduiți în China. Adesea cel mai mic cost. O organizație care nu a ales nimic folosește această opțiune.",
-        "<strong>Niciun model nu este configurat pentru aceasta pe acest Nessie</strong> — această alegere nu poate fi selectată. Întrebați cine administrează Nessie-ul dvs."
+        "<strong>Oriunde</strong> — fiecare furnizor procesează cererea în oricare dintre regiunile pe care le alege. <strong>Preț standard</strong>. O organizație care n-a ales nimic folosește această opțiune.",
+        "<strong>Doar Statele Unite</strong> — fiecare cerere este procesată în Statele Unite. <strong>10% mai mult</strong>.",
+        "<strong>Doar Uniunea Europeană</strong> — fiecare cerere este procesată în Uniunea Europeană. <strong>10% mai mult</strong>.",
+        "<strong>Urmează organizația</strong> — echipa folosește locul organizației și se schimbă când organizația îl schimbă.",
+        "<strong>Indisponibil</strong> — pe acest Nessie nu sunt configurate modele pentru acest loc, deci nu poate fi ales. Întrebați persoanele care administrează Nessie-ul dvs."
       ],
       "notes": [
-        "O echipă poate alege un loc mai restrâns decât organizația sa, niciodată mai larg.",
+        "O echipă care rulează într-o singură regiune costă cu 10% mai mult decât Oriunde. Furnizorii de modele taxează asta pentru procesarea într-o singură regiune. Banii merg la ei, nu la Nessie.",
+        "Cât timp comutatorul este dezactivat, o echipă poate alege orice loc, inclusiv Oriunde, chiar dacă organizația a ales o regiune. O echipă care n-a ales nimic urmează organizația.",
+        "Activarea comutatorului mută fiecare echipă în locul organizației; dialogul spune câte echipe se mută. Dezactivarea îi returnează fiecărei echipe locul pe care îl alesese înainte.",
+        "Fiecare agent se schimbă la următoarea rulare. Rulările în curs se termină acolo unde au început. Agenții pe modelul propriu al unei persoane nu sunt afectați.",
+        "Un nivel poate rula pe un model diferit într-un loc față de altul, deoarece un model este oferit doar acolo unde furnizorul său îl poate procesa. <strong>Niveluri din care aleg oamenii</strong> de pe aceeași pagină arată pe ce rulează fiecare nivel pentru echipă.",
+        "Oriunde nu include China: Nessie nu oferă modele de la furnizori chinezi.",
+        "Ceilalți văd în <strong>Admin</strong> → <strong>Modele AI</strong> unde rulează modelele echipei lor, cine a decis, prețul și pe cine să întrebe. Pagina echipei o arată și ea, sub <strong>Suprascrieri</strong>.",
         "Alegerea acoperă modelele pe care organizația dvs. le plătește. Un model de pe calculatorul unei persoane rămâne disponibil pentru ea; <strong>AI pe calculatoarele oamenilor</strong> de pe aceeași pagină permite sau oprește această configurare."
+      ]
+    },
+    "levelAccess": {
+      "title": "Cine poate alege un nivel",
+      "intro": "Proprietarii și administratorii decid, nivel cu nivel, cine poate alege acel nivel pentru un agent.",
+      "words": [
+        "<strong>Toată lumea</strong> — orice membru care poate schimba modelul agentului. Fiecare nivel pornește de aici.",
+        "<strong>Doar administratorii</strong> — doar administratorii: proprietarii și administratorii organizației și proprietarii și administratorii echipei agentului.",
+        "<strong>Nimeni</strong> — nivelul nu este oferit în câmpul modelului."
+      ],
+      "steps": [
+        "Deschideți <strong>Admin</strong> → <strong>Modele AI</strong> și mergeți la <strong>Niveluri din care aleg oamenii</strong>.",
+        "La capătul rândului unui nivel, alegeți <strong>Toată lumea</strong>, <strong>Doar administratorii</strong> sau <strong>Nimeni</strong>. Coloana <strong>Organizație</strong> acoperă fiecare echipă; coloana de sub numele echipei acoperă doar acea echipă. Proprietarii și administratorii echipei pot schimba coloana echipei.",
+        "Dacă agenții sunt pe un nivel pe care l-ați setat la <strong>Nimeni</strong>, un dialog spune câți sunt și pe ce nivel vor rula. Confirmați cu <strong>Încetează oferirea</strong> și numele nivelului."
+      ],
+      "notes": [
+        "O echipă poate face un nivel mai strict decât organizația, niciodată mai permisiv. Lista ei începe cu <strong>La fel ca organizația</strong>.",
+        "Cu <strong>Cere aceste setări pentru fiecare echipă</strong> activat, fiecare echipă folosește setările organizației, iar fiecare nivel are o singură alegere.",
+        "Un agent deja pe un nivel care devine <strong>Doar administratorii</strong> îl păstrează. Cineva care nu este administrator îl poate păstra sau muta agentul pe alt nivel, dar nu îl poate muta pe acesta.",
+        "Un agent pe un nivel care devine <strong>Nimeni</strong> rulează, de la următoarea rulare, pe cel mai apropiat nivel inferior încă oferit sau pe cel mai de jos dintre cele de deasupra. Păstrează nivelul ca alegere salvată și revine la el dacă nivelul este oferit din nou.",
+        "Cel puțin un nivel trebuie să rămână disponibil.",
+        "Asta decide cine poate alege un nivel pentru un agent. Nu decide cine poate vorbi cu un agent.",
+        "Ceilalți văd pe aceeași pagină ce niveluri pot alege doar administratorii și care nu sunt oferite."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenții învață pe parcurs: cum doriți să fiți adresat, pașii unei sarcini pe care i-au făcut bine, fapte despre munca dvs. <strong>Avansat</strong> → <strong>Amintiri</strong> arată ce a învățat un agent.",
     "items": [
       "<strong>Ale dvs.</strong> conține cum doriți să fiți tratat și ce a învățat agentul împreună cu dvs. <strong>Partajat cu echipa</strong> conține ce păstrează pentru toată lumea.",
+      "Ceva ce menționați în treacăt despre dumneavoastră, de exemplu o dietă, orele în care lipsiți sau o limită de cheltuieli, este ținut minte separat de sarcina despre care întrebați. Agentul ține apoi cont de asta când întrebați despre altceva și numai când întrebați dumneavoastră.",
       "Alegeți o amintire ca să vedeți unde a fost învățată. <strong>Corect</strong> salvează corecția dvs. ca ciornă, iar versiunea în uz rămâne în uz până atunci. <strong>Uită</strong> o elimină pentru toți cei pentru care a fost păstrată.",
       "Comutatorul <strong>Păstrează amintirile acestui agent</strong> oprește învățarea. Amintirile existente rămân lizibile, așa că le puteți uita în continuare.",
       "Când îi spuneți unui agent că ceva ce a învățat s-a schimbat, de exemplu un proces nou sau o valoare nouă, el păstrează versiunea nouă și încetează să o folosească pe cea veche. Ca să vedeți cum era ceva înainte, întrebați agentul; el poate enumera versiunile anterioare, cu datele la care s-au schimbat."

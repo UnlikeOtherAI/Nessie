@@ -1,0 +1,62 @@
+{
+  "title": "Chat",
+  "newChat": "Nový chat",
+  "familyChat": "Rodinný chat",
+  "nessie": "Nessie",
+  "nessieRole": "Váš rodinný pomocník",
+  "you": "Vy",
+  "someone": "Někdo",
+  "listSeparator": ", ",
+  "listLabel": "Vaše chaty",
+  "lastLine": {
+    "mine": "Vy: {{text}}",
+    "theirs": "{{name}}: {{text}}",
+    "file": "Soubor",
+    "none": "Zatím žádné zprávy"
+  },
+  "unread_one": "{{count}} nová zpráva",
+  "unread_few": "{{count}} nové zprávy",
+  "unread_many": "{{count}} nových zpráv",
+  "unread_other": "{{count}} nových zpráv",
+  "loading": "Načítám vaše chaty…",
+  "error": "Vaše chaty se nepodařilo načíst.",
+  "pick": "Vyberte chat vlevo, nebo začněte nový.",
+  "everyone": "Celá rodina",
+  "missing": "Tento chat už tu není.",
+  "backToChats": "Zpět na chaty",
+  "manage": {
+    "menu": "Možnosti chatu",
+    "rename": "Přejmenovat",
+    "addPeople": "Přidat lidi",
+    "leave": "Odejít",
+    "renameTitle": "Přejmenovat chat",
+    "nameLabel": "Název",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "addTitle": "Přidat do chatu",
+    "add": "Přidat",
+    "nobodyToAdd": "Celá rodina už v tomto chatu je.",
+    "leaveTitle": "Odejít z chatu?",
+    "leaveBody": "Přestanou vám chodit jeho zprávy. Kdokoli, kdo v něm zůstane, vás může přidat zpátky.",
+    "leaveConfirm": "Odejít z chatu",
+    "failed": "Nepovedlo se to. Zkuste to znovu."
+  },
+  "new": {
+    "title": "Nový chat",
+    "who": "Kdo v něm bude?",
+    "helpers": "Přidat pomocníka",
+    "name": "Název",
+    "nameHint": "(pokud chcete)",
+    "namePlaceholder": "Fotbalový víkend",
+    "start": "Začít chat",
+    "starting": "Začínám…",
+    "cancel": "Zrušit",
+    "nobody": "V rodině zatím nikdo další není.",
+    "oneToOneOnly": "{{name}} si povídá jen ve dvou. Začněte s {{name}} chat samostatně.",
+    "failed": "Chat se nepodařilo začít. Zkuste to znovu."
+  },
+  "composer": {
+    "family": "Napište rodině. Pomocníka oslovíte přes @",
+    "chat": "Zpráva – {{name}}"
+  }
+}

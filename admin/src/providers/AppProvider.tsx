@@ -9,6 +9,7 @@ import { useTenantHost } from '../facades/team/tenant-host'
 import { appRoutePath, configureTeamPath, teamPathSegment } from '../lib/team-path'
 import { isNativeShell } from '../lib/tenant-navigation'
 import { registerServiceWorker } from '../lib/web-push'
+import { applyInterfaceManifest } from '../lib/interface-app'
 import { ApiClientProvider } from './ApiClientProvider'
 import { AuthSessionProvider, useOptionalAuthSession } from './AuthSessionProvider'
 import { EntryHold, EntryStageProvider } from './EntryStageProvider'
@@ -74,6 +75,12 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
     const timer = window.setTimeout(() => setExpired(true), 30_000)
     return () => window.clearTimeout(timer)
   }, [host.isLoading])
+  // The app's folder is the document's, in a native shell too: Nessie Family
+  // loads the family address under `/app` (useTenantHost).
+  const interfaceApp = host.data?.kind === null ? host.data.interfaceApp : undefined
+  useEffect(() => {
+    if (interfaceApp) applyInterfaceManifest(interfaceApp)
+  }, [interfaceApp])
   const receiptBasename = teamArchiveReceiptBasename(window.location.pathname)
   if (receiptBasename !== null) return <RoutedProviders basename={receiptBasename}
     entryOrigin={null} routerSlot={router} />
@@ -89,15 +96,17 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
   if (host.isLoading) return <EntryHold wordless />
   const segment = host.data?.kind === 'organisation' && !isNativeShell()
     ? teamPathSegment(window.location.pathname) : null
-  return <RoutedProviders basename={segment ? `/${segment}` : '/'} entryOrigin={host.data?.signInOrigin ?? null}
-    routerSlot={router} />
+  // The family address serves the app from a folder (`/app`): the website is
+  // that host's root. The folder is the router's basename, as a team path is.
+  return <RoutedProviders basename={interfaceApp?.basePath ?? (segment ? `/${segment}` : '/')}
+    entryOrigin={host.data?.signInOrigin ?? null} interfaceFolder={Boolean(interfaceApp)} routerSlot={router} />
 }
 
-const RoutedProviders = ({ basename, entryOrigin, routerSlot }: {
-  basename: string; entryOrigin: string | null; routerSlot: RouterSlot
+const RoutedProviders = ({ basename, entryOrigin, interfaceFolder = false, routerSlot }: {
+  basename: string; entryOrigin: string | null; interfaceFolder?: boolean; routerSlot: RouterSlot
 }) => {
   const [router] = useState(() => {
-    configureTeamPath(basename, entryOrigin)
+    configureTeamPath(basename, entryOrigin, { interfaceFolder })
     return createAppRouter(basename)
   })
   useEffect(() => {

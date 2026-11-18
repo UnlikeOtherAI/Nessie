@@ -43,6 +43,29 @@ Decoded evidence has a concurrent, aggregate 32 MB run allowance. A result alrea
 shortened inside an upstream reader cannot be reconstructed by this boundary;
 reader-level evidence retention must be verified separately.
 
+The allowance bounds what a run keeps, never how much work it does. When a new
+original would pass it, the same transaction retires the run's oldest retained
+originals until it fits (`retireOldestContextEvidence`): payload emptied, bytes
+zeroed, `retired_at` set. A retired row keeps its id, content hash and source
+receipts, so the run's disclosure basis and every working view's receipts are
+unchanged, and its receipts no longer count against the allowance. Never retired:
+what a current working view of the run can still expand — the archives of the
+groups still in its blocks, and evidence reads the model asked for (`format:
+'json'` spans) — and originals younger than ten minutes, which the model has just
+been handed. A `block:` span outlives its block once compaction or an edit evicts
+it, and the edit validator rejects it from then on, so it protects nothing
+(`isExpandableSpan`); without this, every group a long run ever admitted would stay
+protected and the run would still stop. Reading a retired original still checks its sources first, then
+answers `ContextEvidenceRetiredError` — an ordinary tool answer saying the original
+is no longer kept and the shortened copy in the conversation is what remains; the
+same bytes arriving again are retained again. The evidence directory and worker
+receipts list retained originals only. Only when retirement cannot make room — one
+original larger than the allowance, or only referenced and recent originals left —
+does the run end, with `ContextEvidenceCapacityError`: the notice key
+`context_evidence_capacity` names the archive limit and tells the person to
+continue in a new message (a new run has a fresh allowance), and the queue does
+not retry it, because a retry rebuilds the same archive and fails the same way.
+
 Tool-result preview caps include their generated truncation notice. A literal
 notice inside source text grants no exemption: every oversized result is cut,
 including a previously shortened result passed through a smaller cap. The
@@ -139,7 +162,9 @@ second customer credit authority.
 ### Recalled memories
 
 A Standard run carries its recalled memory as one block, which the compactor
-shortens with the rest of the view. An Agent-managed run carries the same
+shortens with the rest of the view. The asking person's standing facts are
+thoughts in that block, after the ranked ones
+([agent memories](agent-memories.md#standing-facts-about-the-person-asking)). An Agent-managed run carries the same
 entries as one group per memory (`renderMemoryBlocks`,
 `worker/src/run/execute/memory-budget.ts`), because its edits retain whole
 groups: with one block the agent could keep every memory or none. The card
@@ -224,8 +249,8 @@ Binary response bodies and credential envelopes are not collected.
 Temporary root reservation contention uses the existing delayed queue/lease
 retry without consuming failure attempts or completing the owner. Tool batches
 preserve this control signal. Cancellation during admission is rechecked after
-the reservation lock, before any effect. Evidence exceeding its finite durable
-allowance is a fatal execution condition; it cannot become an ordinary tool error.
+the reservation lock, before any effect. Evidence that retirement cannot fit in its finite
+durable allowance is a fatal execution condition; it cannot become an ordinary tool error.
 Policy training revalidation compares frozen hashes against newly admitted exact
 fixture receipts, without treating stored audit hashes as caller input.
 

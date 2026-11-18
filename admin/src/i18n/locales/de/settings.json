@@ -503,6 +503,11 @@
       "ownerModels": "Nur der Eigentümer oder Administrator der Organisation wählt ihre Modelle aus.",
       "ownerKeys": "Nur der Eigentümer oder Administrator der Organisation verwaltet Schlüssel.",
       "adminsConnections": "Nur Eigentümer und Administratoren der Organisation verwalten Firmenverbindungen.",
+      "residency": {
+        "follows": "{{residency}} · Folgt der Organisation",
+        "chosen": "{{residency}} · Für dieses Team gewählt",
+        "required": "{{residency}} · Von der Organisation vorgeschrieben"
+      },
       "agentsGroup": "Agenten",
       "portraitTitle": "Stil der Agentenporträts",
       "portraitCustom": "Eigener Stil: {{description}}"
@@ -965,7 +970,7 @@
       "accessProblem": "Diese Einladung wurde nicht gesendet",
       "contactAdministrator": "Bitten Sie die Administration Ihrer Organisation um Hilfe und versuchen Sie es dann erneut.",
       "paymentRequired": "Zahlung für die Plätze abschließen",
-      "paymentRecovery": "Schließen Sie die Zahlung für die Plätze unter Guthaben und Abrechnung ab und senden Sie die Einladung erneut. Während der 14 kostenlosen Tage umfasst die Zahlung alle bisherigen Plätze und den neuen.",
+      "paymentRecovery": "Schließen Sie die Zahlung für die Plätze unter Guthaben und Abrechnung ab und senden Sie die Einladung erneut. Während der Testphase deckt die Zahlung alle bestehenden Plätze und den neuen Platz ab.",
       "seatsFull": "Alle Plätze sind belegt",
       "seatRecovery": "Stornieren Sie eine ungenutzte Einladung, um einen Platz freizugeben, oder wenden Sie sich für weitere Plätze an den Support.",
       "supportRecovery": "Wenden Sie sich an den Support, um den Zugriff wiederherzustellen, und versuchen Sie die Einladung dann erneut.",
@@ -1375,5 +1380,50 @@
     },
     "teamLocked": "Alle Teams verwenden den Stil der Organisation.",
     "lockedAbove": "Der Stil der Organisation gilt für alle Teams. Schalten Sie unten „Derselbe Stil für alle Teams“ aus, damit {{team}} wählen kann."
+  },
+  "supervision": {
+    "title": "Aufsicht",
+    "switch": "Unter Aufsicht",
+    "description": "Wenn aktiviert, können die Admins dieses Teams jede Unterhaltung von {{name}} mit einem Agenten lesen, ohne daran teilzunehmen, und {{name}} sieht in jeder davon einen Hinweis darauf.",
+    "ageBand": "Alter",
+    "ageBandNone": "Nicht festgelegt",
+    "ageBandHint": "Agenten passen ihre Antworten daran an.",
+    "ageBands": {
+      "under-6": "Unter 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Unterhaltungen lesen",
+    "refusal": {
+      "self": "Sie können sich nicht selbst unter Aufsicht stellen.",
+      "administrator": "Inhaber und Admins können nicht unter Aufsicht stehen.",
+      "not_signed_in": "{{name}} kann unter Aufsicht gestellt werden, sobald die Person sich angemeldet hat.",
+      "not_in_team": "{{name}} ist nicht in diesem Team."
+    },
+    "loadFailed": "Die Aufsicht konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+    "notice": "Die Admins dieses Teams können diese Unterhaltung lesen.",
+    "reader": {
+      "title": "Unterhaltungen von {{name}}",
+      "readOnly": "Sie lesen nur: Nichts, was Sie hier tun, erscheint in diesen Unterhaltungen. {{name}} sieht einen Hinweis, dass die Admins dieses Teams sie lesen können.",
+      "readOnlyBadge": "Nur lesen",
+      "conversations": "Unterhaltungen mit Agenten",
+      "empty": "{{name}} hat noch keine Unterhaltungen mit Agenten.",
+      "loading": "Wird geladen…",
+      "loadFailed": "Laden fehlgeschlagen. Versuchen Sie es erneut.",
+      "choose": "Wählen Sie eine Unterhaltung, um sie zu lesen.",
+      "withAgents": "Mit {{agents}}",
+      "group": "Gruppe mit {{agents}}",
+      "earlier": "Frühere Nachrichten anzeigen",
+      "noMessages": "Hier gibt es noch nichts zu lesen.",
+      "memories": "Was sich Agenten gemerkt haben",
+      "memoriesHint": "Aus den Unterhaltungen von {{name}}",
+      "memoriesEmpty": "Agenten haben sich aus den Unterhaltungen von {{name}} noch nichts gemerkt.",
+      "truncated": "Die 100 neuesten Unterhaltungen werden angezeigt.",
+      "back": "Unterhaltungen"
+    }
   }
 }

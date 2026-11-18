@@ -491,14 +491,6 @@ export const NessieConfigSchema = z.object({
       enabled: z.boolean().default(false),
     })
     .default({}),
-  // Temporary rollout switches (docs/deployment/configuration.md#rollout-switches).
-  // `clientsWriters` holds back every writer of a Clients value the previous
-  // build rejects until the release after the one that ships its readers.
-  rollout: z
-    .object({
-      clientsWriters: z.boolean().default(false),
-    })
-    .default({}),
   // Team databases (docs/plans/2026-11-17-team-databases/storage.md).
   teamData: TeamDataConfigSchema.default({}),
 })

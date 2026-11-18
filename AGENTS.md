@@ -145,11 +145,8 @@ Board creation, settings and `ticket_board_create` have no style option; board s
 
 ## Ports
 
-**Defaults: API `5454`, admin `5455`; a worktree may take its own pair with
-`NESSIE_API_PORT` / `NESSIE_ADMIN_PORT`, resolved in one place
-([`scripts/dev-ports.mjs`](scripts/dev-ports.mjs)), and never takes a port
-another worktree is on.** Read [local dev ports](docs/standards/dev-ports.md)
-before changing a port, a resolver or a dev script.
+Local API/admin defaults, worktree overrides and server ownership follow
+[local dev ports](docs/standards/dev-ports.md); read it before changing a port, resolver or dev script.
 
 ## Dev mode (hot reload)
 
@@ -528,7 +525,7 @@ when one changes, the same turn updates it, not this section.
   they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
   Private conversation directory output and search follow the same
-  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here.
+  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here. Its one exception, a team's admins reading a supervised member's conversations with agents (the member is told), follows [member supervision](docs/standards/member-supervision.md).
 - **Agent ownership, visibility and edit authority.** An agent belongs to a
   person, the org tree is a read-time JOIN, and ownership — not the org-owner
   role — decides who may edit which field.
@@ -715,11 +712,12 @@ when one changes, the same turn updates it, not this section.
 - User-authored MCP connectors may use HTTP/SSE remote endpoints only. Cloud-side stdio process execution is disabled at catalog, instance, dispatch, and worker boundaries; HTTP/SSE/OAuth URLs must pass the SSRF guard. Use remote MCP runners for private networks or local machines.
 - Custom-app transport correction keeps the saved endpoint and credentials fixed; its owner/admin rule and shared SSRF check are in [MCP connector management](docs/standards/mcp-connectors.md) and [the App Store](docs/standards/app-store.md).
 - **Model levels and where models run.** Super users map six tiers to a
-  model and an effort per residency; an organisation chooses only the
-  residency, which a team may narrow; an agent on the organisation's models
-  stores a tier, never a model. One resolver answers every picker and every
-  run and fails closed, and a person's own model (their plan, their computer)
-  is outside all of it.
+  model, a Standard and a Deep effort per place; an organisation chooses its
+  place and who may choose each level, as defaults or required for every
+  team; an agent on the organisation's models stores a tier and its Thinking,
+  never a model. One resolver answers every picker and every run and fails
+  closed, and a person's own model (their plan, their computer) is outside
+  all of it.
   Read [`docs/standards/inference-model-availability.md`](docs/standards/inference-model-availability.md)
   before writing code here.
 - Production chat defaults to DeepSeek's own inference (`deepseek/deepseek-flash`) through Ledger in both API and worker; route configuration follows [inference and embeddings](docs/deployment/inference-and-embeddings.md).
@@ -804,7 +802,7 @@ when one changes, the same turn updates it, not this section.
   capability in one catalog and every check on it fails closed; an approval
   over provider content binds the content, not its handle.
   Read [`docs/standards/google-workspace.md`](docs/standards/google-workspace.md)
-  before writing code here.
+  before writing code here; Microsoft's sibling catalog and calendar follow [Microsoft calendar](docs/standards/microsoft-calendar.md), and what teammates see of a person's calendar follows [the team calendar](docs/standards/team-calendar.md).
 - Executor terminal sessions are built in: the agent names the program, the computer's command rules decide whether it starts, and they use tmux on Mac/Linux and ConPTY on Windows; agent writes send exact text or a named key; read [the session guide](docs/executor-protocol/terminal-sessions.md) for the launch rules, sharing, agent tools and native verification.
 - Live coding sessions — the daemon doorbell socket and its wake triggers, `executor.session.changed` to a session's watchers, the owner's `executor_session` alerts and sealed request answers — follow [live sessions](docs/executor-protocol/live-sessions.md).
 - **Dev** is the section below Projects: every piece of coding work running on the computers a reader can reach, updated the moment a session changes. A session's owner can send it input and answer what it asks — approvals, questions and secrets — from cards on its page; people it is shared with only read. `/dev/:computer/:task` and `/admin/computers/:id/sessions/:sid` render one component. Read [the Dev section](docs/standards/dev-section.md) before changing it.

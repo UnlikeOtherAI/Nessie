@@ -8,9 +8,12 @@ import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
+import { useTranslation } from 'react-i18next'
+import { isLanguage } from '../../i18n/languages'
 import {
   BILLING_ORGANIZATION_CREATED_PATH, BILLING_REGION_UNSET_PATH, postBillingRegion, type BillingRegionV1,
 } from '../billing/region'
+import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 
 /**
  * Creating an organisation or a team without leaving Nessie.
@@ -55,6 +58,16 @@ type CreateInput = {
   /** An organisation only: its billing region, set once UOA has created it. */
   region?: BillingRegionV1
 }
+
+/**
+ * How a creation flow differs from founding a work organisation: what it
+ * adds to the request and where the new team opens. A family is an
+ * organisation whose one team has the `family` interface; it opens on the
+ * family's setup and its address is the family address, not a tenant host.
+ */
+// `sendsLanguage`: a new organisation's team is created with its starting set,
+// whose names are written in the creator's language (the API's ledger keeps it).
+type ProvisionFlow = { extraBody?: { interface: 'family' }; landingPath?: string; sendsLanguage?: boolean }
 
 /** Why UOA will not accept an address, in UOA's own vocabulary. */
 export type SlugUnavailableReason =
@@ -108,15 +121,19 @@ export const useSlugAvailability = (input: {
   })
 }
 
-const useProvisionAndSwitch = (path: string) => {
+const useProvisionAndSwitch = (path: string, flow: ProvisionFlow = {}) => {
   const apiClient = useApiClient()
   const landInTeam = useTeamSwitchNavigation()
   const { me, readCurrentToken, switchUoaTeam } = useAuthSession()
   const { signInTheme } = useTheme()
+  const { i18n } = useTranslation()
+  const language = isLanguage(i18n.language) ? i18n.language : undefined
 
   return useMutation({
     mutationFn: async ({ region, ...input }: CreateInput) => {
-      const created = await apiClient.post<ProvisionedTeam>(path, input)
+      const created = await apiClient.post<ProvisionedTeam>(path, {
+        ...input, ...flow.extraBody, ...(flow.sendsLanguage && language ? { language } : {}),
+      })
       const target = {
         organizationId: created.externalOrgId,
         teamId: created.externalTeamId,
@@ -156,8 +173,9 @@ const useProvisionAndSwitch = (path: string) => {
         createApiClient(readCurrentToken()), region).then(() => true, () => false)
       // The new team may have an address of its own, and on a tenant host the
       // current one is certainly wrong (providers/useTeamSwitchNavigation.ts).
-      const billingPath = regionUnset ? BILLING_REGION_UNSET_PATH : BILLING_ORGANIZATION_CREATED_PATH
-      await landInTeam(created.externalTeamId, region === undefined ? undefined : billingPath)
+      const billingPath = regionUnset ? BILLING_REGION_UNSET_PATH
+        : flow.landingPath ?? BILLING_ORGANIZATION_CREATED_PATH
+      await landInTeam(created.externalTeamId, region === undefined ? flow.landingPath : billingPath)
       return created
     },
   })
@@ -165,7 +183,16 @@ const useProvisionAndSwitch = (path: string) => {
 
 /** Found a new UOA organisation, owned by the signed-in person. */
 export const useCreateOrganization = () =>
-  useProvisionAndSwitch('/api/teams/organizations')
+  useProvisionAndSwitch('/api/teams/organizations', { sendsLanguage: true })
+
+/**
+ * Make a family: an organisation with one team in the family interface. The
+ * person names the family and nothing else; the organisation is never shown.
+ */
+export const useCreateFamily = () =>
+  useProvisionAndSwitch('/api/teams/organizations', {
+    extraBody: { interface: 'family' }, landingPath: FAMILY_SETUP_PATH, sendsLanguage: true,
+  })
 
 /** Add a team to the organisation the person is currently in. */
 export const useCreateTeamTeam = () =>

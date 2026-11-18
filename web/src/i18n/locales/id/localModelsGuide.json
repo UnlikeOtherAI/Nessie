@@ -54,7 +54,8 @@
       "Agar setiap tim tidak mengubahnya untuk dirinya sendiri, aktifkan juga <strong>Kunci AI di komputer milik orang untuk setiap tim</strong>."
     ],
     "after": [
-      "Baris di bawahnya, dinamai sesuai tim tempat Anda bekerja, mengaturnya hanya untuk tim itu. Untuk mengaturnya bagi tim lain, beralihlah dulu ke tim tersebut. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan ketika organisasi mengunci pengaturan, baris tim tidak ditampilkan."
+      "Baris di bawahnya, dinamai sesuai tim tempat Anda bekerja, mengaturnya hanya untuk tim itu. Untuk mengaturnya bagi tim lain, beralihlah dulu ke tim tersebut. Sebuah tim tidak dapat menyalakan apa yang dimatikan organisasi, dan ketika organisasi mengunci pengaturan, baris tim tidak ditampilkan.",
+      "Jika Nessie tidak dapat memeriksa pengaturan, sakelar disembunyikan. Coba lagi dari baris yang sama."
     ]
   },
   "plan": {

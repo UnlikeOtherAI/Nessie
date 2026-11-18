@@ -50,7 +50,7 @@ type Input = {
   openExternalUrl: (url: string) => void
   reconcileNativeAttention: (total: number) => Promise<void>
   replayPendingPushPath: () => string | null
-  runExternalAuth: (url: string, state?: string) => Promise<void>
+  runExternalAuth: (url: string, state?: string, callbackUrl?: unknown) => Promise<void>
   runScript: (script: string) => void
   setAppIcon: (icon: AppIconVariant) => void
   setNativeVoiceCallMuted: (muted: boolean) => void
@@ -149,7 +149,11 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     return
   }
   if (message.type === 'nessie:external-auth' && typeof message.url === 'string') {
-    void input.runExternalAuth(message.url, typeof message.state === 'string' ? message.state : undefined)
+    void input.runExternalAuth(
+      message.url,
+      typeof message.state === 'string' ? message.state : undefined,
+      message.callbackUrl,
+    )
     return
   }
   if (message.type === 'nessie:external-auth-ready') {

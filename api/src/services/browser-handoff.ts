@@ -4,12 +4,13 @@ import type { UoaSessionIdentity } from '@nessie/schemas'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import type { AppConfig } from '../lib/server-context.js'
 import type { BrowserSessionBinding } from './browser-session-proof.js'
-import { isPathAddressableTeamSlug, soleTeamInOrganisation, tenantTeamPathUrl } from './tenant-host-address.js'
+import { isPathAddressableTeamSlug, soleTeamInOrganisation } from './tenant-host-address.js'
+import { organisationHasTenantHost, resolveTeamAppUrl, teamHasTenantHost } from './team-app-address.js'
 import { LEGAL_TENANT_LABEL, parseTenantHost } from './tenant-host-parser.js'
 import { readActorUoaTeams } from './tenant-host-team-access.js'
 import { issueTenantSessionHandoff, tenantHandoffUrl, type HandoffTeam } from './tenant-session-handoff.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
-import { resolveUoaOrgHost, resolveUoaTeamAddress, resolveUoaTeamHost, UoaRosterUnavailableError,
+import { resolveUoaOrgHost, resolveUoaTeamHost, UoaRosterUnavailableError,
   type UoaRosterDeps } from './uoa-org-roster.js'
 
 /**
@@ -92,12 +93,14 @@ export const verifyHandoffTarget = async (
   const teamSlug = tenant.kind === 'team' ? tenant.teamSlug : segment
   if (teamSlug) {
     const team = await resolveUoaTeamHost({ orgSlug: tenant.orgSlug, teamSlug }, deps.rosterDeps)
-    return team && holds(teams, team)
+    // A family's generated address is never a destination (team-app-address.ts).
+    return team && holds(teams, team) && await teamHasTenantHost(deps.prisma, team.externalTeamId)
       ? { held: true, team: { externalOrgId: team.externalOrgId, externalTeamId: team.externalTeamId } }
       : unavailable
   }
   const organisation = await resolveUoaOrgHost({ orgSlug: tenant.orgSlug }, deps.rosterDeps)
-  if (!organisation || !teams.some((entry) => entry.organizationId === organisation.externalOrgId)) {
+  if (!organisation || !teams.some((entry) => entry.organizationId === organisation.externalOrgId)
+    || !await organisationHasTenantHost(deps.prisma, organisation.externalOrgId)) {
     return unavailable
   }
   return { held: true, team: pathTeam ? soleTeamInOrganisation(teams, organisation.externalOrgId) : null }
@@ -143,7 +146,8 @@ export const issueBrowserHandoffFor = async (
 
 /**
  * The answer to "where does this session's team live": the team's path address
- * on `/channels`, as `GET /api/hosts/address?shape=path` names it, with a
+ * on `/channels`, as `GET /api/hosts/address?shape=path` names it (for a
+ * family, the family address's `/app/channels`), with a
  * proof for the session just issued. A completed UOA team switch asks with
  * `browserHandoff: true` and a UOA code exchange with `activeTeamHandoff`; in
  * both the team is the one UOA's own answer selected, which is the proof that
@@ -153,12 +157,8 @@ export const issueTeamAddressHandoff = async (
   input: { session: BrowserSessionBinding; team: HandoffTeam },
   deps: BrowserHandoffDeps,
 ): Promise<{ url: string } | null> => {
-  if (!deps.teamHostBaseDomain) return null
   try {
-    const address = await resolveUoaTeamAddress({ teamId: input.team.externalTeamId }, deps.rosterDeps)
-    const teamUrl = address
-      ? tenantTeamPathUrl({ baseDomain: deps.teamHostBaseDomain, orgSlug: address.orgSlug, teamSlug: address.teamSlug })
-      : null
+    const teamUrl = await resolveTeamAppUrl(deps, input.team.externalTeamId)
     const target = teamUrl ? readHandoffTarget(`${teamUrl}/channels`, deps, { originOnly: false }) : null
     return target ? handoffAddress(target, input.session, input.team, deps) : null
   } catch (error) {

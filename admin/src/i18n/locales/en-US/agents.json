@@ -494,7 +494,9 @@
     },
     "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in",
     "localReselect": "The agent can’t answer on this model until you choose it again.",
-    "localReselectAction": "Choose again"
+    "localReselectAction": "Choose again",
+    "modelUnavailableIn": "No models are set up for {{residency}}, where this team’s models run. Choose one of your own models, or ask an owner or admin to choose another place.",
+    "modelUnavailableInAdmin": "No models are set up for {{residency}}, where this team’s models run. Choose another place in"
   },
   "email": {
     "loading": "Loading email…",
@@ -1003,5 +1005,24 @@
       "write_denied": "You need permission to change this agent.",
       "retired": "This version has been retired."
     }
+  },
+  "thinking": {
+    "label": "Thinking",
+    "quick": {
+      "name": "Quick",
+      "hint": "Thinks less before each step. Replies arrive sooner.",
+      "notOffered": "Quick is not offered on {{level}}."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "The amount of thinking {{level}} is set up for."
+    },
+    "deep": {
+      "name": "Deep",
+      "hint": "Thinks longer before each step. Replies are slower, and a run usually uses 10–30% more credits.",
+      "hintLong": "A long task can take 30 minutes or more.",
+      "notOffered": "Deep is not offered on {{level}}."
+    },
+    "fellBack": "{{choice}} is no longer offered on {{level}}, so this agent uses Standard."
   }
 }

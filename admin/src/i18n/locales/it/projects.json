@@ -344,7 +344,9 @@
     "typeLeavesEpicAndSprint": "Lascerà “{{title}}” e il suo sprint",
     "typeLeavesSprint": "Lascerà il suo sprint",
     "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone.",
-    "titleRequired": "Un ticket ha bisogno di un titolo. Fino ad allora mantiene quello precedente."
+    "titleRequired": "Un ticket ha bisogno di un titolo. Fino ad allora mantiene quello precedente.",
+    "fromConversation": "Creato da una conversazione in Clienti",
+    "openConversation": "Apri conversazione"
   },
   "comments": {
     "connectionOwner": "il proprietario della connessione",

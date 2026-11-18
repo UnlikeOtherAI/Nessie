@@ -342,9 +342,6 @@ const DEFAULT_CONFIG: NessieConfig = {
   automaticMembership: {
     enabled: false,
   },
-  rollout: {
-    clientsWriters: false,
-  },
   teamData: DEFAULT_TEAM_DATA_CONFIG,
 }
 
@@ -439,11 +436,6 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
   const keyRing = parseEncryptionKeyRingEnv(env.NESSIE_ENCRYPTION_KEY_RING)
   if (keyRing) setByPath(overrides, 'encryption.keys', keyRing)
   applyTeamDataEnv(env, (path, value) => setByPath(overrides, path, value))
-
-  // A temporary rollout switch: exactly `on` enables it, and anything else is off.
-  if (env.NESSIE_CLIENTS_WRITERS !== undefined) {
-    setByPath(overrides, 'rollout.clientsWriters', env.NESSIE_CLIENTS_WRITERS === 'on')
-  }
 
   if (
     (env.NESSIE_DB_URL === undefined || env.NESSIE_DB_URL === '') &&
@@ -598,12 +590,4 @@ let gateMode: NessieMode | undefined
  * The mode is fixed for the life of a container — it comes from the environment
  * the container was started with — so there is nothing to invalidate.
  */
-/**
- * Whether this deployment writes the Clients values the previous build cannot
- * read (`NESSIE_CLIENTS_WRITERS=on`). Read at call time, never cached, so a test
- * passes its own `env`; the release after the readers removes the switch.
- */
-export const clientsWritersEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  loadConfig({ env }).rollout.clientsWriters
-
 export const localOnlyGateMode = (): NessieMode => (gateMode ??= loadConfig().mode)
