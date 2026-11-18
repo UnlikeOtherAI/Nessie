@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
 import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
 
@@ -64,6 +65,8 @@ export const PairingDecision = ({
   // Whose data the program gets: the person, in the team selected now. A
   // person with several teams cannot otherwise tell which one they are lending.
   const team = activeTeam(me)?.label
+  // For a platform superuser the agents permission reaches one thing more, so the screen says so.
+  const superUser = useIsSuperAdmin()
   return (
     <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
       <div className="grid gap-1">
@@ -88,7 +91,9 @@ export const PairingDecision = ({
         {SCOPE_ORDER.filter((scope) => requested.includes(scope)).map((scope) => (
           <Checkbox
             checked={granted.includes(scope)}
-            description={t(`pairedAgents.scopes.${scope}.detail`)}
+            description={scope === 'agents_write' && superUser
+              ? `${t('pairedAgents.scopes.agents_write.detail')} ${t('pairedAgents.superUserTemplates')}`
+              : t(`pairedAgents.scopes.${scope}.detail`)}
             key={scope}
             label={t(`pairedAgents.scopes.${scope}.label`)}
             onChange={(checked) =>

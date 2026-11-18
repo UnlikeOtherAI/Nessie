@@ -6,10 +6,11 @@ import {
 } from '@nessie/schemas'
 import {
   AgentSpecialistError, SpecialistAuthorityUnavailableError, addSubAgentTemplate,
-  ledgerAgentModelCatalogRequestHeaders, listAgentSpecialistCandidates, listSubAgentTemplates,
+  listAgentSpecialistCandidates, listSubAgentTemplates,
   loadAgentSpecialistGraph, removeAgentSpecialist, upsertAgentSpecialist,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { agentModelTierSourcesFor } from '../services/agent-model-tier-sources.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { sendAgentManagementError, sendProtectedPolicyError } from './agent-route-errors.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
@@ -84,13 +85,7 @@ export const registerAgentSpecialistRoutes = (app: FastifyInstance, deps: RouteD
         },
         files: deps.fileService,
         knowledge: createKnowledgeAccess(deps).provider,
-        models: {
-          config: deps.config.model,
-          ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
-          requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
-            actorContext: context, ledgerIdentity: deps.ledgerIdentity,
-          }),
-        },
+        models: agentModelTierSourcesFor(deps, context),
       }, context, params.agentId, params.key, body)
       return reply.code(added.created ? 201 : 200).send(createApiResponse(SubAgentTemplateAddedSchema.parse(added)))
     } catch (error) {

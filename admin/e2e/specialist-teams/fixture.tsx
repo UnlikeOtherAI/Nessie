@@ -115,6 +115,8 @@ const client = {
     if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
     if (path.endsWith('/templates')) return { canAdd: true, templates: [{
       key: 'researcher', addedAgentId: addedResearcher(path.includes(id(100)) ? lone : current),
+      // The definition that ships: one agent, in the app's own translated words.
+      agentCount: 1, appCopy: true, name: 'Researcher', summary: 'Looks things up on the web.',
     }] }
     if (path.includes(`/agents/${id(100)}/specialists`)) return structuredClone(lone)
     if (path.includes('revision=')) return project(snapshot)
