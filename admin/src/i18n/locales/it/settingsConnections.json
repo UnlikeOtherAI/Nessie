@@ -157,7 +157,9 @@
     "grant": "Concedi",
     "requestError": "Impossibile avviare la richiesta di autorizzazione. Per favore riprova.",
     "blockedDescription": "Bloccato in Nessie. Google non consente di revocare una singola autorizzazione. Disconnetti questo account per revocare l’accesso anche da Google.",
-    "rowLabel": "Autorizzazioni"
+    "rowLabel": "Autorizzazioni",
+    "notAvailable": "Non ancora disponibile",
+    "notEnabled": "L’operatore di questa installazione di Nessie deve abilitare questa autorizzazione prima che possa essere concessa."
   },
   "google": {
     "dialogDescription": "Scegli solo ciò che desideri che i tuoi agenti utilizzino. Ciò non garantisce l'accesso a Gmail.",

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import {
+  approvedGoogleCapabilitiesFrom,
   DEFAULT_GOOGLE_CAPABILITIES,
+  GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES,
   GOOGLE_CAPABILITIES,
   GOOGLE_IDENTITY_SCOPES,
   GoogleCapabilityListSchema,
@@ -114,6 +116,20 @@ describe('google capability catalog', () => {
         ['sheets.read', 'sensitive'], ['sheets.write', 'sensitive'], ['slides.read', 'sensitive']],
     )
     assert.deepEqual(getGoogleCapability('drive.read').scopes, ['https://www.googleapis.com/auth/drive.readonly'])
+  })
+
+  it('approves only the registration default until an operator lists more, and refuses an unknown id', () => {
+    const fileIds = ['drive.read', 'docs.read', 'docs.write', 'sheets.read', 'sheets.write', 'slides.read']
+    const byDefault = approvedGoogleCapabilitiesFrom(undefined)
+    assert.deepEqual([...byDefault], [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES])
+    for (const id of fileIds) assert.equal(byDefault.has(id as never), false, id)
+    // Everything the catalog had before the file products is approved by default.
+    assert.deepEqual(
+      GOOGLE_CAPABILITIES.map(({ id }) => id).filter((id) => !fileIds.includes(id)),
+      [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES],
+    )
+    assert.deepEqual([...approvedGoogleCapabilitiesFrom(['gmail.read', 'drive.read'])], ['gmail.read', 'drive.read'])
+    assert.throws(() => approvedGoogleCapabilitiesFrom(['gmail.read', 'drive.write']), /unknown capability "drive.write"/)
   })
 
   it('rejects an unknown capability id', () => {

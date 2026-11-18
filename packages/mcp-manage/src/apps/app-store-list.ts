@@ -15,7 +15,9 @@ import {
 import { loadCatalogLocks, type CatalogLock } from '../mcp-catalog-effective-lock.js'
 import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
-import { builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses } from './app-builtin-integration.js'
+import {
+  builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
+} from './app-builtin-integration.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
   presentAppSummary,
@@ -175,7 +177,7 @@ const presentRows = (
   unreachable: ReadonlySet<string>,
   locks: ReadonlyMap<string, CatalogLock[]>,
   classifications: ReadonlyMap<string, AppSummaryRecord['classification']>,
-  integrationPaths: ReadonlyMap<string, string>,
+  builtin: { integrationPaths: ReadonlyMap<string, string>; notEnabled: ReadonlySet<string> },
 ): AppSummaryRecord[] =>
   rows.map((row) =>
     presentAppSummary(row, {
@@ -183,7 +185,8 @@ const presentRows = (
       connectionStatuses: statuses.get(row.id) ?? [],
       locks: locks.get(row.id) ?? [],
       serverUnreachable: unreachable.has(row.id),
-      integrationPath: integrationPaths.get(row.id) ?? null,
+      integrationPath: builtin.integrationPaths.get(row.id) ?? null,
+      operatorNotEnabled: builtin.notEnabled.has(row.id),
     }),
   )
 
@@ -443,7 +446,9 @@ export const listStoreApps = async (
   const builtinApps = await loadBuiltinApps(prisma, storeWhere)
   const statuses = mergeStatuses(groupConnectionsByApp(instances),
     await loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps))
-  const integrationPaths = builtinIntegrationPaths(builtinApps)
+  const builtin = {
+    integrationPaths: builtinIntegrationPaths(builtinApps), notEnabled: builtinAppsNotEnabled(builtinApps),
+  }
   const connectedIds = [...statuses.keys()]
 
   const connectedWhere = and(storeWhere, { id: { in: connectedIds } })
@@ -471,11 +476,11 @@ export const listStoreApps = async (
   ])
 
   return {
-    apps: presentRows(page.rows, statuses, unreachable, locks, classifications, integrationPaths),
+    apps: presentRows(page.rows, statuses, unreachable, locks, classifications, builtin),
     // Drawn from everything visible, so the strip survives a search or a
     // category filter narrowing the grid to nothing.
     featured: orderFeatured(
-      presentRows(featured.rows, statuses, unreachable, locks, classifications, integrationPaths),
+      presentRows(featured.rows, statuses, unreachable, locks, classifications, builtin),
       featured.curated,
     ),
     categories: page.categories,

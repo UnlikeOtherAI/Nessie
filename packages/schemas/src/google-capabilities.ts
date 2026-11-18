@@ -246,6 +246,44 @@ export const DEFAULT_GOOGLE_CAPABILITIES: readonly GoogleCapabilityId[] = [
   'meet.create',
 ]
 
+/**
+ * The capabilities a Google sign-in client was verified for before Drive,
+ * Docs, Sheets and Slides existed: what an installation offers when its
+ * operator has not said otherwise (`NESSIE_GOOGLE_APPROVED_CAPABILITIES`).
+ * Requesting a scope the client's consent screen does not list shows every
+ * person Google's unverified-app warning, Gmail-only people included, so a new
+ * capability stays off until an operator lists it.
+ */
+export const GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES: readonly GoogleCapabilityId[] = [
+  'gmail.read',
+  'gmail.compose',
+  'gmail.send',
+  'gmail.modify',
+  'calendar.read',
+  'calendar.freebusy',
+  'calendar.write',
+  'meet.create',
+  'contacts.read',
+]
+
+/**
+ * The approved set from the operator's list, or the registration default when
+ * there is none. An id the catalog does not know is a misconfiguration and
+ * stops the process rather than silently approving less (or more).
+ */
+export const approvedGoogleCapabilitiesFrom = (
+  configured: readonly string[] | undefined,
+): ReadonlySet<GoogleCapabilityId> => {
+  if (!configured) return new Set(GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES)
+  return new Set(configured.map((id) => {
+    const parsed = GoogleCapabilityIdSchema.safeParse(id)
+    if (!parsed.success) {
+      throw new Error(`[google-capabilities] NESSIE_GOOGLE_APPROVED_CAPABILITIES names unknown capability "${id}"`)
+    }
+    return parsed.data
+  }))
+}
+
 /** Every scope for a capability set, de-duplicated, plus identity scopes. */
 export const scopesForCapabilities = (
   ids: readonly GoogleCapabilityId[],

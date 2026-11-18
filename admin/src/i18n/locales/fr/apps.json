@@ -103,7 +103,9 @@
     "account_few": "{{count}} comptes",
     "statusNeedsSignIn": "doit se reconnecter",
     "statusCouldNotReach": "n’a pas pu être contacté",
-    "capability": "{{count}} fonctionnalités"
+    "capability": "{{count}} fonctionnalités",
+    "notAvailableYet": "Pas encore disponible",
+    "operatorNotEnabled": "L’opérateur de cette installation Nessie doit activer ce service Google avant qu’il puisse être connecté."
   },
   "detail": {
     "back": "Retour aux applications",

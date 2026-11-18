@@ -157,7 +157,9 @@
     "grant": "Grant",
     "requestError": "Could not start the permission request. Please try again.",
     "blockedDescription": "Blocked in Nessie. Google cannot hand back a single permission — disconnect this account to revoke it at Google.",
-    "rowLabel": "Permissions"
+    "rowLabel": "Permissions",
+    "notAvailable": "Not available yet",
+    "notEnabled": "The operator of this Nessie installation has to enable this permission before it can be granted."
   },
   "google": {
     "dialogDescription": "Choose only what you want your agents to use. This does not grant Gmail access.",

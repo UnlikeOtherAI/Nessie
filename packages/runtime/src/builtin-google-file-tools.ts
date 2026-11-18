@@ -46,7 +46,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DRIVE_SEARCH_TOOL_ID,
     googleCapability: 'drive.read',
-    category: 'google-drive',
+    category: 'files',
     summary: "Search the requesting person's Google Drive.",
     label: 'Search Google Drive',
     requiresExplicitGrant: true,
@@ -75,7 +75,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DRIVE_FILE_INFO_TOOL_ID,
     googleCapability: 'drive.read',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Read the details of one Google Drive file.',
     label: 'Read File Details',
     requiresExplicitGrant: true,
@@ -92,16 +92,16 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DRIVE_FILE_READ_TOOL_ID,
     googleCapability: 'drive.read',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Read the text of a Google Drive file.',
     label: 'Read Drive File',
     requiresExplicitGrant: true,
     safe: true,
     description:
-      'Read a Drive file as text, a range of characters at a time. A Google Doc or Slides file reads as plain '
-      + 'text and a Google Sheet as CSV of its first tab (use google_sheets_read for other tabs). A text file reads '
-      + 'as it is. A PDF, Word or other uploaded document answers with its size: save it with '
-      + 'google_drive_file_save and read it with attachment_read.',
+      'Read a Drive file as text, a range of characters at a time, and its details. A Google Doc or Slides file '
+      + 'reads as plain text and a Google Sheet as CSV of its first tab (use google_sheets_read for other tabs). '
+      + 'A PDF reads page by page; Word, Excel, PowerPoint and other documents and text files read as text, up to '
+      + '20 MiB. Images and other binary files answer with their details only. Nothing is stored.',
     parameters: {
       type: 'object',
       properties: { file: fileReference('file'), ...textRange },
@@ -111,7 +111,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DRIVE_FILE_SAVE_TOOL_ID,
     googleCapability: 'drive.read',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Save a Google Drive file as a Nessie file.',
     label: 'Save Drive File',
     requiresExplicitGrant: true,
@@ -120,9 +120,9 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
     description:
       'Save an uploaded Drive file — a PDF, a Word or Excel file, an image — as a file the requesting person owns, '
-      + 'named and typed as Drive has it, and return its attachment id. Read it with attachment_read (a PDF and '
-      + 'Office documents read as text), or send it with send_message attachmentIds. A file over 25 MiB is not '
-      + 'saved, and a Google Doc, Sheet or Slides file is read with google_drive_file_read instead.',
+      + 'named and typed as Drive has it, and return its attachment id, to send it with send_message attachmentIds. '
+      + 'To read a file, use google_drive_file_read; saving is not needed for that. A file over 25 MiB is not saved, '
+      + 'and a Google Doc, Sheet or Slides file cannot be saved this way.',
     parameters: {
       type: 'object',
       properties: { file: fileReference('file') },
@@ -132,7 +132,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DOCS_READ_TOOL_ID,
     googleCapability: 'docs.read',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Read a Google Doc as text.',
     label: 'Read Google Doc',
     requiresExplicitGrant: true,
@@ -149,7 +149,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DOCS_CREATE_TOOL_ID,
     googleCapability: 'docs.write',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Create a Google Doc in the requesting person’s Drive.',
     label: 'Create Google Doc',
     requiresExplicitGrant: true,
@@ -170,7 +170,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_DOCS_APPEND_TOOL_ID,
     googleCapability: 'docs.write',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Add text to the end of a Google Doc.',
     label: 'Add to Google Doc',
     requiresExplicitGrant: true,
@@ -191,7 +191,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_SHEETS_READ_TOOL_ID,
     googleCapability: 'sheets.read',
-    category: 'google-drive',
+    category: 'spreadsheets',
     summary: 'Read a Google Sheet’s tabs or a range of its cells.',
     label: 'Read Google Sheet',
     requiresExplicitGrant: true,
@@ -211,7 +211,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_SHEETS_APPEND_TOOL_ID,
     googleCapability: 'sheets.write',
-    category: 'google-drive',
+    category: 'spreadsheets',
     summary: 'Add rows to a Google Sheet.',
     label: 'Add Sheet Rows',
     requiresExplicitGrant: true,
@@ -234,7 +234,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_SHEETS_UPDATE_TOOL_ID,
     googleCapability: 'sheets.write',
-    category: 'google-drive',
+    category: 'spreadsheets',
     summary: 'Replace the values in a range of a Google Sheet.',
     label: 'Update Sheet Range',
     requiresExplicitGrant: true,
@@ -256,7 +256,7 @@ export const GOOGLE_FILE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: GOOGLE_SLIDES_READ_TOOL_ID,
     googleCapability: 'slides.read',
-    category: 'google-drive',
+    category: 'files',
     summary: 'Read the text of a Google Slides presentation.',
     label: 'Read Google Slides',
     requiresExplicitGrant: true,

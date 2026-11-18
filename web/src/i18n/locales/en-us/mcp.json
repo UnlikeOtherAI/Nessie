@@ -160,7 +160,7 @@
         "Approve the permissions on Google’s consent screen. You come back to Nessie, where your account is listed.",
         "To add a permission later, open the account and select <strong>Grant</strong> next to it. To stop one without disconnecting, select <strong>Block</strong>."
       ],
-      "goodToKnow": "Agents work as you and see only what your Google account can open. Before an agent creates a Google Doc, adds text to one, or changes a Google Sheet, Nessie shows you the exact text or every cell and waits for your approval. Agents do not change, move, share, or delete files in Drive. If an agent needs a permission you have not granted, it puts a button to your Google settings in your conversation with your Personal Assistant."
+      "goodToKnow": "Agents work as you and see only what your Google account can open. Before an agent creates a Google Doc, adds text to one, or changes a Google Sheet, Nessie shows you the exact text or every cell and waits for your approval. Agents do not change, move, share, or delete files in Drive. If an agent needs a permission you have not granted, it puts a button to your Google settings in your conversation with your Personal Assistant. A permission marked <strong>Not available yet</strong> is not turned on for your Nessie installation yet; whoever runs it can enable it."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

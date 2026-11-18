@@ -160,7 +160,7 @@
         "Samþykktu heimildirnar á samþykkisskjá Google. Þú kemur aftur í Nessie, þar sem reikningurinn þinn er á listanum.",
         "Til að bæta við heimild síðar opnarðu reikninginn og velur <strong>Grant</strong> við hliðina á henni. Til að stöðva eina án þess að aftengja velurðu <strong>Block</strong>."
       ],
-      "goodToKnow": "Fulltrúar vinna sem þú og sjá aðeins það sem Google-reikningurinn þinn getur opnað. Áður en fulltrúi býr til Google-skjal, bætir texta við það eða breytir Google-töflureikni sýnir Nessie þér nákvæman texta eða hvert hólf og bíður eftir samþykki þínu. Fulltrúar breyta hvorki, færa, deila né eyða skrám í Drive. Ef fulltrúi þarf heimild sem þú hefur ekki veitt setur hann hnapp á Google-stillingarnar þínar í samtalið þitt við persónulega aðstoðarmanninn."
+      "goodToKnow": "Fulltrúar vinna sem þú og sjá aðeins það sem Google-reikningurinn þinn getur opnað. Áður en fulltrúi býr til Google-skjal, bætir texta við það eða breytir Google-töflureikni sýnir Nessie þér nákvæman texta eða hvert hólf og bíður eftir samþykki þínu. Fulltrúar breyta hvorki, færa, deila né eyða skrám í Drive. Ef fulltrúi þarf heimild sem þú hefur ekki veitt setur hann hnapp á Google-stillingarnar þínar í samtalið þitt við persónulega aðstoðarmanninn. Heimild merkt <strong>Not available yet</strong> er ekki enn virk í Nessie-uppsetningunni þinni; sá sem rekur hana getur virkjað hana."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

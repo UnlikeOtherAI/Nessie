@@ -9,7 +9,7 @@ import {
 
 import { hashJsonValue, summarizeToolInput } from '../tool-util.js'
 import { createAgentMessage } from './agent-message.js'
-import { describeGoogleFileWrite } from './google-file-approval.js'
+import { describeProviderWrite } from './provider-write-approval.js'
 import type { RunContext } from './types.js'
 
 // Thirty minutes when the run is simply parked; a day when the tool acts as
@@ -31,18 +31,6 @@ const mailboxSendAudience = (args: Record<string, unknown>): string => {
     : `${recipientCount} recipients will receive it`
 }
 
-/** The Microsoft 365 writes; each card shows the exact arguments the approval runs. */
-const MICROSOFT_GATED_ACTIONS: Readonly<Record<string, { headline: string; audience: string }>> = {
-  outlook_calendar_event_create: { headline: 'Create an Outlook event', audience: 'Nobody outside is contacted' },
-  teams_chat_message_send: { headline: 'Send a Teams chat message as you', audience: 'The people in the chat will see it' },
-  teams_channel_message_send: { headline: 'Post in a Teams channel as you', audience: 'Members of the channel will see it' },
-  excel_rows_append: { headline: 'Add rows to an Excel workbook', audience: 'Anyone with the workbook will see them' },
-  excel_range_update: { headline: 'Change cells in an Excel workbook', audience: 'Anyone with the workbook will see them' },
-}
-
-/** Enough of the exact arguments for the person to approve what will run, not a 200-character glimpse. */
-const MICROSOFT_APPROVAL_SUMMARY_CHARS = 2_000
-
 const describeGatedAction = (
   toolName: string,
   args: Record<string, unknown>,
@@ -52,8 +40,8 @@ const describeGatedAction = (
     ? `${guests} ${guests === 1 ? 'guest' : 'guests'} will be emailed`
     : 'Nobody outside is contacted'
   const title = typeof args.title === 'string' ? args.title : null
-  const googleFile = describeGoogleFileWrite(toolName, args)
-  if (googleFile) return googleFile
+  const providerWrite = describeProviderWrite(toolName, args)
+  if (providerWrite) return providerWrite
 
   if (toolName === 'calendar_event_create') {
     return { headline: title ? `Create “${title}”` : 'Create a calendar event', audience: guestLine }
@@ -69,12 +57,6 @@ const describeGatedAction = (
   }
   if (toolName === 'gmail_draft_send') {
     return { headline: 'Send an email as you', audience: 'The recipients will receive it' }
-  }
-  const microsoft = MICROSOFT_GATED_ACTIONS[toolName]
-  if (microsoft) {
-    return toolName === 'outlook_calendar_event_create'
-      ? { headline: title ? `Create “${title}” in Outlook` : microsoft.headline, audience: guests > 0 ? guestLine : microsoft.audience }
-      : microsoft
   }
   if (toolName === 'mailbox_send') {
     return { audience: mailboxSendAudience(args), headline: 'Send an email from a connected mailbox' }
@@ -209,8 +191,7 @@ export const createToolApprovalRequest = async (
         : {
           approvalActionType: input.approvalActionType ?? null,
           boundaryReason: input.boundaryReason ?? null,
-          inputSummary: summarizeToolInput(input.args,
-            MICROSOFT_GATED_ACTIONS[input.toolName] ? MICROSOFT_APPROVAL_SUMMARY_CHARS : undefined),
+          inputSummary: summarizeToolInput(input.args),
           policyRuleId: input.policyRuleId ?? null,
           toolName: input.toolName,
           ...describeGatedAction(input.toolName, input.args),

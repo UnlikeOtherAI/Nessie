@@ -247,6 +247,12 @@ export const AppSummaryRecordSchema = z.object({
    * Optional so a bundle meets an older server without failing.
    */
   integrationPath: IntegrationPathSchema.nullable().optional(),
+  /**
+   * A built-in Google product none of whose permissions the operator has
+   * approved for this installation's Google sign-in: it is not offered yet,
+   * and the row says so instead of offering Connect.
+   */
+  operatorNotEnabled: z.literal(true).optional(),
 })
 export type AppSummaryRecord = z.infer<typeof AppSummaryRecordSchema>
 

@@ -160,7 +160,7 @@
         "Odobrite dozvole na Google ekranu za saglasnost. Vraćate se u Nessie, gde je vaš nalog na listi.",
         "Da biste kasnije dodali dozvolu, otvorite nalog i izaberite <strong>Grant</strong> pored nje. Da biste zaustavili jednu bez prekidanja veze, izaberite <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenti rade u vaše ime i vide samo ono što vaš Google nalog može da otvori. Pre nego što agent napravi Google dokument, doda tekst u njega ili promeni Google tabelu, Nessie vam pokaže tačan tekst ili svaku ćeliju i čeka vaše odobrenje. Agenti ne menjaju, ne premeštaju, ne dele i ne brišu datoteke na Driveu. Ako agentu treba dozvola koju niste dali, on stavlja dugme ka vašim Google podešavanjima u vaš razgovor sa ličnim asistentom."
+      "goodToKnow": "Agenti rade u vaše ime i vide samo ono što vaš Google nalog može da otvori. Pre nego što agent napravi Google dokument, doda tekst u njega ili promeni Google tabelu, Nessie vam pokaže tačan tekst ili svaku ćeliju i čeka vaše odobrenje. Agenti ne menjaju, ne premeštaju, ne dele i ne brišu datoteke na Driveu. Ako agentu treba dozvola koju niste dali, on stavlja dugme ka vašim Google podešavanjima u vaš razgovor sa ličnim asistentom. Dozvola označena sa <strong>Not available yet</strong> još nije uključena u vašoj Nessie instalaciji; onaj ko je vodi može da je omogući."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

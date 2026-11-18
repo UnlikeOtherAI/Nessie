@@ -3,9 +3,10 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
-import { useCommsProviders } from '../../../facades/connections/hooks'
+import { useCapabilityApproved, useCommsProviders } from '../../../facades/connections/hooks'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
+import { Pill } from '../../primitives/Pill'
 import { Switch } from '../../primitives/Switch'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
@@ -44,10 +45,15 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
 }) => {
   const { t } = useTranslation('settingsConnections')
   const providers = useCommsProviders()
+  const { isApproved } = useCapabilityApproved(provider)
   const start = useAuthorizeCommsConnection()
   const [selected, setSelected] = useState<Id[]>([...initiallySelected])
   const [error, setError] = useState<string | null>(null)
   const available = providers.data?.providers.some((entry) => entry.provider === provider && entry.available) === true
+  // A permission the operator has not approved for this installation's sign-in
+  // is shown, but never requested: asking the provider for it would show
+  // everyone its unverified-app warning.
+  const approvedOnly = (ids: readonly Id[]): Id[] => ids.filter((id) => isApproved(id))
 
   const connect = async (ids: Id[]) => {
     setError(null)
@@ -65,13 +71,21 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
         <SettingsGroup title={t('permissions.title')}>
           {capabilities.map(({ description, icon, id, label }) => (
             <SettingsRow
-              description={<span className="flex items-start gap-2">{icon}{description}</span>}
+              description={<span className="flex items-start gap-2">{icon}<span>{description}{isApproved(id) ? null : (
+                <span className="mt-1 block text-[color:var(--tx3)]" data-testid={`capability-not-enabled-${id}`}>
+                  {t('permissions.notEnabled')}
+                </span>
+              )}</span></span>}
               key={id}
-              title={label}
+              title={isApproved(id) ? label : (
+                <span className="flex flex-wrap items-center gap-2">{label}
+                  <Pill radius="chip" size="sm" tone="muted" uppercase={false}>{t('permissions.notAvailable')}</Pill>
+                </span>
+              )}
             >
               <Switch
-                checked={selected.includes(id)}
-                disabled={!available || start.isPending}
+                checked={isApproved(id) && selected.includes(id)}
+                disabled={!available || start.isPending || !isApproved(id)}
                 label={label}
                 onChange={(on) => setSelected((current) => on
                   ? [...current.filter((entry) => entry !== id), id] : current.filter((entry) => entry !== id))}
@@ -85,13 +99,13 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
           <button
             className="admin-button admin-button-primary"
             disabled={!available || start.isPending}
-            onClick={() => void connect(grantAll ? [...grantAll.ids] : capabilities.map(({ id }) => id))}
+            onClick={() => void connect(approvedOnly(grantAll ? grantAll.ids : capabilities.map(({ id }) => id)))}
             type="button"
           >{start.isPending ? t('google.opening') : grantAll?.label ?? t('googlePage.grantAll')}</button>
           <button
             className="admin-button admin-button-secondary"
-            disabled={!available || start.isPending || selected.length === 0}
-            onClick={() => void connect(selected)}
+            disabled={!available || start.isPending || approvedOnly(selected).length === 0}
+            onClick={() => void connect(approvedOnly(selected))}
             type="button"
           >{t('googlePage.grantSelected')}</button>
         </div>

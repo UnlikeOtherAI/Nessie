@@ -157,7 +157,9 @@
     "grant": "Erteilen",
     "requestError": "Die Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
     "blockedDescription": "In Nessie blockiert. Google kann keine einzelne Berechtigung entziehen. Trennen Sie dieses Konto, um den Zugriff auch bei Google zu widerrufen.",
-    "rowLabel": "Berechtigungen"
+    "rowLabel": "Berechtigungen",
+    "notAvailable": "Noch nicht verfügbar",
+    "notEnabled": "Der Betreiber dieser Nessie-Installation muss diese Berechtigung erst freischalten, bevor sie erteilt werden kann."
   },
   "google": {
     "dialogDescription": "Wählen Sie nur das aus, was Ihre Agenten verwenden sollen. Dadurch wird kein Gmail-Zugriff gewährt.",

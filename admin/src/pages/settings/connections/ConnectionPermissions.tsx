@@ -17,7 +17,7 @@ import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
-import { useUpdateCommsCapabilities } from '../../../facades/connections/hooks'
+import { useCapabilityApproved, useUpdateCommsCapabilities } from '../../../facades/connections/hooks'
 
 /** A capability's mark: Google's product marks, or a Microsoft 365 product glyph. */
 const CapabilityIcon = ({ id }: { id: CommsCapabilityId }) => {
@@ -63,12 +63,15 @@ const RISK_LABEL_KEY: Record<CommsCapabilityState['risk'], string> = {
 }
 
 const CapabilityRow = ({
+  approved,
   capability,
   connection,
   disabledCapabilities,
   busy,
   onBlockChange,
 }: {
+  /** Whether the operator has approved this permission for the installation's sign-in. */
+  approved: boolean
   capability: CommsCapabilityState
   connection: CommsConnectionSummary
   disabledCapabilities: CommsCapabilityId[]
@@ -126,6 +129,11 @@ const CapabilityRow = ({
               {t(connection.provider === 'microsoft' ? 'microsoftPage.declined' : 'permissions.declined')}
             </Pill>
           ) : null}
+          {approved ? null : (
+            <Pill radius="chip" size="sm" tone="muted" uppercase={false}>
+              {t('permissions.notAvailable')}
+            </Pill>
+          )}
           {capability.adminConsent && !capability.granted ? (
             <Pill radius="chip" size="sm" tone="warning" uppercase={false}>
               {t('microsoftPage.adminApproval')}
@@ -134,7 +142,7 @@ const CapabilityRow = ({
         </span>
       }
       trailing={
-        capability.granted ? (
+        !approved ? null : capability.granted ? (
           <button
             className="admin-button admin-button-secondary"
             disabled={busy}
@@ -162,6 +170,11 @@ const CapabilityRow = ({
       <p className="mt-1 text-xs leading-5 text-[color:var(--tx2)]">
         {t(`${copy}.description`)}
       </p>
+      {approved ? null : (
+        <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]" data-testid={`capability-not-enabled-${capability.id}`}>
+          {t('permissions.notEnabled')}
+        </p>
+      )}
       {capability.blocked ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
           {t(connection.provider === 'microsoft' ? 'microsoftPage.blockedDescription' : 'permissions.blockedDescription')}
@@ -182,6 +195,7 @@ export const ConnectionPermissions = ({
   const { t } = useTranslation('settingsConnections')
   const update = useUpdateCommsCapabilities()
   const start = useAuthorizeCommsConnection()
+  const approval = useCapabilityApproved(connection.provider)
   const [error, setError] = useState<string | null>(null)
 
   const grantAll = async () => {
@@ -189,7 +203,8 @@ export const ConnectionPermissions = ({
     try {
       await start.authorize({
         provider: connection.provider, connectionId: connection.id,
-        capabilities: grantAllIds(connection.provider),
+        // Never a permission the operator has not approved for the sign-in.
+        capabilities: grantAllIds(connection.provider).filter((id) => approval.isApproved(id)),
       })
     } catch {
       setError(t('permissions.requestError'))
@@ -209,7 +224,7 @@ export const ConnectionPermissions = ({
       <div className="mb-4 grid gap-2">
         <div><button
           className="admin-button admin-button-primary"
-          disabled={start.isPending}
+          disabled={start.isPending || !approval.ready}
           onClick={() => void grantAll()}
           type="button"
         >{start.isPending ? t('google.opening')
@@ -220,6 +235,7 @@ export const ConnectionPermissions = ({
       <RowList label={t('permissions.rowLabel')}>
         {capabilities.map((capability) => (
           <CapabilityRow
+            approved={approval.isApproved(capability.id)}
             busy={update.isPending}
             capability={capability}
             connection={connection}

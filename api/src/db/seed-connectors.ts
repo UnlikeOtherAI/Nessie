@@ -5,6 +5,7 @@ import {
   McpOAuth2AuthConfigSchema,
   ODOO_CATALOG_ID,
   GOOGLE_ANALYTICS_CATALOG_ID,
+  type GoogleCapabilityId,
   type IntegrationSlug,
   type McpFirstPartyProvider,
   type McpOAuth2AuthConfig,
@@ -74,6 +75,8 @@ type SeedConnector = {
    * the named Integrations page. It has no tools and is never dialled.
    */
   builtin?: IntegrationSlug
+  /** A built-in Google product's permissions, written on its transport for the Apps row's availability. */
+  builtinGoogleCapabilities?: readonly GoogleCapabilityId[]
   /** Informational for a first-party or built-in entry; nothing dials by it. */
   protocol: 'http' | 'sse'
   locked?: boolean
@@ -178,6 +181,7 @@ const SEED_CONNECTORS: SeedConnector[] = [
     id: app.id, name: app.name, label: app.displayName, description: app.shortDescription,
     authMethod: app.authMethod, vendor: app.vendor, sourceUrl: app.websiteUrl,
     builtin: app.integration, protocol: 'http',
+    ...(app.googleCapabilities ? { builtinGoogleCapabilities: app.googleCapabilities } : {}),
   })),
 ]
 
@@ -218,7 +222,12 @@ const authConfigFor = (connector: SeedConnector): Prisma.InputJsonObject => {
 const transportConfigFor = (connector: SeedConnector, url: string | undefined): Prisma.InputJsonObject => {
   if (connector.apiApp) return { transport: 'first_party', provider: 'api', definition: connector.apiApp.slug }
   if (connector.firstParty) return { transport: 'first_party', provider: connector.firstParty }
-  if (connector.builtin) return { transport: 'builtin', integration: connector.builtin }
+  if (connector.builtin) {
+    return {
+      transport: 'builtin', integration: connector.builtin,
+      ...(connector.builtinGoogleCapabilities ? { googleCapabilities: [...connector.builtinGoogleCapabilities] } : {}),
+    }
+  }
   return url
     ? { transport: connector.protocol, url, ...(connector.statelessMcp ? { statelessMcp: true } : {}) }
     : {}

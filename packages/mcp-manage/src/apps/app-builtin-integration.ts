@@ -1,11 +1,12 @@
 import type { CommsProvider, Prisma, PrismaClient } from '@prisma/client'
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
-import { listOwnedCommsConnectionStates } from '@nessie/team-admin'
+import { approvedGoogleCapabilities, listOwnedCommsConnectionStates } from '@nessie/team-admin'
 import {
   integrationPath,
   McpBuiltinTransportConfigSchema,
   type AppConnectionStatus,
   type AuthorizedActionContext,
+  type GoogleCapabilityId,
   type IntegrationSlug,
 } from '@nessie/schemas'
 
@@ -21,6 +22,11 @@ import {
 export const builtinIntegrationOf = (defaultTransportConfig: unknown): IntegrationSlug | null => {
   const parsed = McpBuiltinTransportConfigSchema.safeParse(defaultTransportConfig)
   return parsed.success ? parsed.data.integration : null
+}
+
+const googleCapabilitiesOf = (defaultTransportConfig: unknown): readonly GoogleCapabilityId[] => {
+  const parsed = McpBuiltinTransportConfigSchema.safeParse(defaultTransportConfig)
+  return parsed.success ? parsed.data.googleCapabilities ?? [] : []
 }
 
 /**
@@ -45,7 +51,12 @@ const COMMS_CONNECTION_STATUS: Record<string, AppConnectionStatus | null> = {
   disconnected: null,
 }
 
-export type BuiltinApp = { id: string; integration: IntegrationSlug }
+export type BuiltinApp = {
+  id: string
+  integration: IntegrationSlug
+  /** A Google product's capabilities, from its seeded transport; absent or empty for any other app. */
+  googleCapabilities?: readonly GoogleCapabilityId[]
+}
 
 /**
  * The built-in rows inside `where`. Only an instance-wide row may name an
@@ -62,7 +73,9 @@ export const loadBuiltinApps = async (
   })
   return rows.flatMap((row) => {
     const integration = builtinIntegrationOf(row.defaultTransportConfig)
-    return integration ? [{ id: row.id, integration }] : []
+    return integration
+      ? [{ id: row.id, integration, googleCapabilities: googleCapabilitiesOf(row.defaultTransportConfig) }]
+      : []
   })
 }
 
@@ -99,3 +112,17 @@ export const loadBuiltinConnectionStatuses = async (
 /** The page a built-in app's Connect opens, Nessie-relative. */
 export const builtinIntegrationPaths = (apps: readonly BuiltinApp[]): Map<string, string> =>
   new Map(apps.map((app) => [app.id, integrationPath(app.integration)]))
+
+/**
+ * The built-in Google products none of whose capabilities the operator has
+ * approved for this installation's Google sign-in
+ * (`approvedGoogleCapabilities`): their rows say not available yet instead of
+ * offering Connect, because every permission they would ask for is refused.
+ */
+export const builtinAppsNotEnabled = (
+  apps: readonly BuiltinApp[],
+  approved: ReadonlySet<GoogleCapabilityId> = approvedGoogleCapabilities(),
+): Set<string> => new Set(apps
+  .filter((app) => (app.googleCapabilities?.length ?? 0) > 0
+    && !app.googleCapabilities?.some((id) => approved.has(id)))
+  .map((app) => app.id))

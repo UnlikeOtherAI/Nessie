@@ -43,6 +43,20 @@ export const useCommsProviders = () => {
   })
 }
 
+/**
+ * Whether a provider permission can be offered on this installation: the
+ * operator's approved list where the provider has one (Google), every
+ * permission otherwise. Nothing is offered until the providers have loaded.
+ */
+export const useCapabilityApproved = (provider: string) => {
+  const providers = useCommsProviders()
+  const approved = providers.data?.providers.find((entry) => entry.provider === provider)?.approvedCapabilities
+  return {
+    ready: providers.isSuccess,
+    isApproved: (id: string): boolean => providers.isSuccess && (!approved || approved.includes(id)),
+  }
+}
+
 export const useCommsConnection = (id: string | null) => {
   const apiClient = useApiClient()
   return useQuery<CommsConnectionDetail>({

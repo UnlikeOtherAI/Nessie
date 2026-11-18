@@ -160,7 +160,7 @@
         "Approva l-permessi fuq l-iskrin tal-kunsens ta’ Google. Terġa’ lura f’Nessie, fejn jidher il-kont tiegħek.",
         "Biex iżżid permess aktar tard, iftaħ il-kont u agħżel <strong>Grant</strong> ħdejh. Biex twaqqaf wieħed mingħajr ma tiskonnettja, agħżel <strong>Block</strong>."
       ],
-      "goodToKnow": "L-aġenti jaħdmu f’ismek u jaraw biss dak li jista’ jiftaħ il-kont Google tiegħek. Qabel ma aġent joħloq Google Doc, iżid test miegħu jew ibiddel Google Sheet, Nessie juruk it-test eżatt jew kull ċellula u jistenna l-approvazzjoni tiegħek. L-aġenti ma jbiddlux, ma jċaqilqux, ma jaqsmux u ma jħassrux fajls f’Drive. Jekk aġent ikollu bżonn permess li ma tajtx, ipoġġi buttuna għas-settings ta’ Google tiegħek fil-konversazzjoni tiegħek mal-Assistent Personali."
+      "goodToKnow": "L-aġenti jaħdmu f’ismek u jaraw biss dak li jista’ jiftaħ il-kont Google tiegħek. Qabel ma aġent joħloq Google Doc, iżid test miegħu jew ibiddel Google Sheet, Nessie juruk it-test eżatt jew kull ċellula u jistenna l-approvazzjoni tiegħek. L-aġenti ma jbiddlux, ma jċaqilqux, ma jaqsmux u ma jħassrux fajls f’Drive. Jekk aġent ikollu bżonn permess li ma tajtx, ipoġġi buttuna għas-settings ta’ Google tiegħek fil-konversazzjoni tiegħek mal-Assistent Personali. Permess immarkat <strong>Not available yet</strong> għadu mhux mixgħul fl-installazzjoni tiegħek ta’ Nessie; min imexxiha jista’ jattivah."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -8,6 +8,7 @@ import {
 import type { CommunicationsConnector, ConnectorConnectionContext } from '@nessie/comms-connect'
 
 import { CommsCredentialCoordinatorError, loadSelectedCommsCredential } from './comms-credential-coordinator.js'
+import { approvedGoogleCapabilities } from './google-registration.js'
 
 /**
  * Which of a person's own provider accounts a call uses. Every agent tool, the
@@ -183,18 +184,25 @@ export const selectOwnedCommsConnection = async (
 export const selectUserGoogleConnection = async (
   prisma: PrismaClient,
   input: SelectUserGoogleConnectionInput,
-): Promise<{ id: string }> => selectOwnedCommsConnection(prisma, {
-  provider: 'google',
-  organizationId: input.organizationId,
-  teamId: input.teamId,
-  userId: input.userId,
-  ...(input.connectionId ? { connectionId: input.connectionId } : {}),
-  ...(input.capabilityId ? { capabilityId: input.capabilityId } : {}),
-  grants: (grantedScopes) => {
-    const granted = new Set(grantedScopes)
-    return input.requiredScopes.every((scope) => granted.has(scope))
-  },
-})
+): Promise<{ id: string }> => {
+  // Before any account is read: a capability the operator has not approved
+  // for the Google sign-in is no one's to use, whatever a token holds.
+  if (input.capabilityId && !approvedGoogleCapabilities().has(input.capabilityId)) {
+    throw new CommsCredentialCoordinatorError('CAPABILITY_NOT_APPROVED')
+  }
+  return selectOwnedCommsConnection(prisma, {
+    provider: 'google',
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+    userId: input.userId,
+    ...(input.connectionId ? { connectionId: input.connectionId } : {}),
+    ...(input.capabilityId ? { capabilityId: input.capabilityId } : {}),
+    grants: (grantedScopes) => {
+      const granted = new Set(grantedScopes)
+      return input.requiredScopes.every((scope) => granted.has(scope))
+    },
+  })
+}
 
 /**
  * Load the one active Google account satisfying every required scope, decrypt

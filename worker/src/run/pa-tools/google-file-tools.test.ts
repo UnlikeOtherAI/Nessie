@@ -135,19 +135,22 @@ test('a Google Doc in Drive is exported as text and read one range at a time', a
   const result = await runGoogleDriveFileReadTool(context, { file: FILE, limit: 4, offset: 2 }, deps(fetchImpl, []))
 
   assert.equal(calls[1]?.url.searchParams.get('mimeType'), 'text/plain')
-  assert.equal(result.outputPreview, 'Plan (application/vnd.google-apps.document)\n'
-    + 'content (offset=2, characters=4, more available; continue with offset=6):\ncdef')
+  assert.equal(result.outputPreview, `fileId=${FILE}\nname=Plan\nmime=application/vnd.google-apps.document\n`
+    + 'sizeBytes=unknown\ncontent (offset=2, characters=4, more available; continue with offset=6):\ncdef')
 })
 
-test('a PDF in Drive is never downloaded to be read; the agent is sent to save it', async () => {
-  const { consumed, context } = makeContext()
-  const { calls, fetchImpl } = google(consumed, () =>
-    json({ id: FILE, mimeType: 'application/pdf', name: 'Contract.pdf', size: '2048' }))
-
-  const result = await runGoogleDriveFileReadTool(context, { file: FILE }, deps(fetchImpl, []))
-
-  assert.equal(calls.length, 1, 'details only')
-  assert.match(result.outputPreview, /Save it with google_drive_file_save and read the saved file with attachment_read/)
+test('an image or an oversized file is answered from its details, before any download', async () => {
+  for (const [file, expected] of [
+    [{ id: FILE, mimeType: 'image/png', name: 'logo.png', size: '2048' }, 'content=(binary file; metadata only)'],
+    [{ id: FILE, mimeType: 'application/pdf', name: 'Huge.pdf', size: String(30 * 1024 * 1024) },
+      'content=(larger than 20971520 bytes; open it in Google Drive)'],
+  ] as const) {
+    const { consumed, context } = makeContext()
+    const { calls, fetchImpl } = google(consumed, () => json(file))
+    const result = await runGoogleDriveFileReadTool(context, { file: FILE }, deps(fetchImpl, []))
+    assert.equal(calls.length, 1, 'details only')
+    assert.ok(result.outputPreview.endsWith(expected), result.outputPreview)
+  }
 })
 
 test('an uploaded text file is read as it is', async () => {
@@ -158,7 +161,8 @@ test('an uploaded text file is read as it is', async () => {
   const result = await runGoogleDriveFileReadTool(context, { file: FILE }, deps(fetchImpl, []))
 
   assert.equal(calls[1]?.url.searchParams.get('alt'), 'media')
-  assert.equal(result.outputPreview, 'notes.md (text/markdown)\ncontent:\nline one\nline two')
+  assert.equal(result.outputPreview, `fileId=${FILE}\nname=notes.md\nmime=text/markdown\nsizeBytes=unknown\n`
+    + 'content:\nline one\nline two')
 })
 
 test('saving refuses a Google file, a file its owner will not let out, and one over 25 MiB — before any download', async () => {

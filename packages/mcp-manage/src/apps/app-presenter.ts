@@ -168,6 +168,8 @@ export type AppPresentationContext = {
   serverUnreachable: boolean
   /** A built-in app's Integrations page (`loadBuiltinApps`); absent for every other app. */
   integrationPath?: string | null
+  /** A built-in Google product the operator has not enabled (`builtinAppsNotEnabled`). */
+  operatorNotEnabled?: boolean
 }
 
 /** Where the icon bytes are served from once one has been cached locally. */
@@ -237,6 +239,7 @@ export const presentAppSummary = (
       context.connectionStatuses,
     ),
     ...(row.distribution === 'builtin' && context.integrationPath ? { integrationPath: context.integrationPath } : {}),
+    ...(row.distribution === 'builtin' && context.operatorNotEnabled ? { operatorNotEnabled: true as const } : {}),
   }
 }
 

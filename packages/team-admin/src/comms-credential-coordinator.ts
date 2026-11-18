@@ -25,6 +25,8 @@ export type CommsCredentialCoordinatorErrorCode =
   | 'CAPABILITY_BLOCKED'
   /** Two of the caller's accounts qualify; the caller must name one. */
   | 'AMBIGUOUS_ACCOUNT'
+  /** The installation's Google sign-in is not approved for this capability yet; nobody can grant it. */
+  | 'CAPABILITY_NOT_APPROVED'
 
 export class CommsCredentialCoordinatorError extends Error {
   readonly code: CommsCredentialCoordinatorErrorCode

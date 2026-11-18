@@ -160,7 +160,7 @@
         "Miratoni lejet në ekranin e pëlqimit të Google. Ktheheni në Nessie, ku llogaria juaj shfaqet në listë.",
         "Për të shtuar një leje më vonë, hapni llogarinë dhe zgjidhni <strong>Grant</strong> pranë saj. Për të ndalur një pa e shkëputur llogarinë, zgjidhni <strong>Block</strong>."
       ],
-      "goodToKnow": "Agjentët punojnë në emrin tuaj dhe shohin vetëm atë që mund të hapë llogaria juaj Google. Para se një agjent të krijojë një dokument Google, t’i shtojë tekst ose të ndryshojë një fletë Google, Nessie ju tregon tekstin e saktë ose çdo qelizë dhe pret miratimin tuaj. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Nëse një agjent ka nevojë për një leje që nuk e keni dhënë, vendos një buton për te cilësimet tuaja Google në bisedën tuaj me Asistentin personal."
+      "goodToKnow": "Agjentët punojnë në emrin tuaj dhe shohin vetëm atë që mund të hapë llogaria juaj Google. Para se një agjent të krijojë një dokument Google, t’i shtojë tekst ose të ndryshojë një fletë Google, Nessie ju tregon tekstin e saktë ose çdo qelizë dhe pret miratimin tuaj. Agjentët nuk ndryshojnë, nuk zhvendosin, nuk ndajnë dhe nuk fshijnë skedarë në Drive. Nëse një agjent ka nevojë për një leje që nuk e keni dhënë, vendos një buton për te cilësimet tuaja Google në bisedën tuaj me Asistentin personal. Një leje e shënuar <strong>Not available yet</strong> nuk është aktivizuar ende në instalimin tuaj të Nessie; ai që e drejton mund ta aktivizojë."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

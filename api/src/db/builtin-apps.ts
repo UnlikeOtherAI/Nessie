@@ -1,5 +1,5 @@
 import type { McpAppCategory } from '@prisma/client'
-import type { IntegrationSlug } from '@nessie/schemas'
+import type { GoogleCapabilityId, IntegrationSlug } from '@nessie/schemas'
 
 /**
  * Built-in apps: one catalogue row per product that one of Nessie's own
@@ -25,6 +25,12 @@ export type BuiltinAppListing = {
   displayName: string
   vendor: string
   integration: IntegrationSlug
+  /**
+   * A Google product's permissions. When the operator has approved none of
+   * them for the Google sign-in, the row says not available yet instead of
+   * offering Connect (docs/standards/google-workspace.md → "Approved capabilities").
+   */
+  googleCapabilities?: readonly GoogleCapabilityId[]
   /** How the Integrations page signs the person in; the card says it before Connect. */
   authMethod: 'oauth2'
   shortDescription: string
@@ -45,6 +51,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Gmail',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['gmail.read', 'gmail.compose', 'gmail.send', 'gmail.modify'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. '
@@ -65,6 +72,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Calendar',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['calendar.read', 'calendar.freebusy', 'calendar.write'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents read your Google Calendar, find free time and manage your events.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. '
@@ -84,6 +92,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Meet',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['meet.create'],
     authMethod: 'oauth2',
     shortDescription: 'Your Personal Assistant creates Google Meet links and starts calls with them.',
     longDescription: 'Connect your Google account on the Google Workspace page and allow it to create Meet '
@@ -103,12 +112,13 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Drive',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['drive.read'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
     longDescription: 'Connect your Google account on the Google Workspace page and allow Drive. The agents you talk '
       + 'to can then search your Drive and shared drives, see a file\'s details and read the text of Google Docs, '
-      + 'Sheets, Slides and text files. They can save a PDF or an Office file into Nessie to read it. They do not '
-      + 'change, move, share or delete anything in Drive.\n\n'
+      + 'Sheets, Slides and text files, PDFs and Office documents included. They do not change, move, share or '
+      + 'delete anything in Drive.\n\n'
       + 'Your account is used only in your own conversations, when you ask.',
     websiteUrl: 'https://drive.google.com',
     primaryCategory: 'files_documents',
@@ -123,6 +133,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Docs',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['docs.read', 'docs.write'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents read your Google Docs, create new ones and add to them. Nessie asks before each change.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. With '
@@ -143,6 +154,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Sheets',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['sheets.read', 'sheets.write'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents read your Google Sheets and add or change rows. Nessie asks before each change.',
     longDescription: 'Connect your Google account on the Google Workspace page and choose what agents may do. With '
@@ -163,6 +175,7 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     displayName: 'Google Slides',
     vendor: 'Google',
     integration: 'google-workspace',
+    googleCapabilities: ['slides.read'],
     authMethod: 'oauth2',
     shortDescription: 'Your agents read the text and speaker notes of your Google Slides.',
     longDescription: 'Connect your Google account on the Google Workspace page and allow Slides. The agents you talk '

@@ -181,16 +181,26 @@ const makeContext = (
   return { cardBasis, cards, consumed: () => sink.list(), context, homeCards, published }
 }
 
+const EVERY_CAPABILITY = GOOGLE_CAPABILITIES.map(({ id }) => id).join(',')
+
 // The coordinator resolves the worker's at-rest key ring before it reads
 // anything; without a secret that throws and every case would test that instead.
-const withAuthSecret = async (work: () => Promise<void>) => {
+// These cases are about cards, so every capability is approved for the
+// installation's Google sign-in unless a case says otherwise (null: the
+// operator's default, which leaves Drive, Docs, Sheets and Slides off).
+const withAuthSecret = async (work: () => Promise<void>, approved: string | null = EVERY_CAPABILITY) => {
   const original = process.env.NESSIE_AUTH_SECRET
+  const originalApproved = process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
   process.env.NESSIE_AUTH_SECRET = 'google-access-test-secret'
+  if (approved === null) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+  else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = approved
   try {
     await work()
   } finally {
     if (original === undefined) delete process.env.NESSIE_AUTH_SECRET
     else process.env.NESSIE_AUTH_SECRET = original
+    if (originalApproved === undefined) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+    else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = originalApproved
   }
 }
 
@@ -334,6 +344,27 @@ test('every Gmail, Calendar, Meet and Contacts permission grants no Drive, Docs,
     assert.deepEqual(consumed(), [OWNER_SCOPE])
   }
 }))
+
+/**
+ * The operator guard: until the installation's Google sign-in is approved for
+ * a file product, its tools refuse before any account is read — no card,
+ * because there is nothing to connect or grant — even for a person whose
+ * token holds the scope.
+ */
+test('an operator who has not approved a file product keeps its tools off, with no card', () => withAuthSecret(async () => {
+  const everyScope = GOOGLE_CAPABILITIES.flatMap(({ scopes }) => scopes)
+  for (const [capabilityId, ask, run] of FILE_TOOLS_WITHOUT_THEIR_PERMISSION) {
+    const { cards, consumed, context, homeCards } = makeContext([connectionWith(everyScope)])
+
+    const message = await rejectionOf(run(context))
+
+    assert.equal(message, `I cannot ${ask} yet: the operator of this Nessie installation has to enable that `
+      + 'Google permission first. There is nothing for you to connect or grant until they do.', capabilityId)
+    assert.deepEqual(cards, [])
+    assert.deepEqual(homeCards, [])
+    assert.deepEqual(consumed(), [])
+  }
+}, null))
 
 test('with no conversation the owner alone reads, no card is posted anywhere', () => withAuthSecret(async () => {
   for (const ownersHomeMembers of [null, [USER, 'someone-else']]) {

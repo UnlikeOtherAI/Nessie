@@ -160,7 +160,7 @@
         "Aprova els permisos a la pantalla de consentiment de Google. Tornes a Nessie, on apareix el teu compte.",
         "Per afegir un permís més endavant, obre el compte i selecciona <strong>Grant</strong> al costat. Per aturar-ne un sense desconnectar, selecciona <strong>Block</strong>."
       ],
-      "goodToKnow": "Els agents actuen en nom teu i només veuen el que pot obrir el teu compte de Google. Abans que un agent creï un document de Google, hi afegeixi text o canviï un full de càlcul de Google, Nessie et mostra el text exacte o cada cel·la i espera la teva aprovació. Els agents no canvien, mouen, comparteixen ni eliminen fitxers a Drive. Si un agent necessita un permís que no has concedit, posa un botó a la teva configuració de Google a la conversa amb el teu Assistent personal."
+      "goodToKnow": "Els agents actuen en nom teu i només veuen el que pot obrir el teu compte de Google. Abans que un agent creï un document de Google, hi afegeixi text o canviï un full de càlcul de Google, Nessie et mostra el text exacte o cada cel·la i espera la teva aprovació. Els agents no canvien, mouen, comparteixen ni eliminen fitxers a Drive. Si un agent necessita un permís que no has concedit, posa un botó a la teva configuració de Google a la conversa amb el teu Assistent personal. Un permís marcat com a <strong>Not available yet</strong> encara no està activat a la teva instal·lació de Nessie; qui la gestiona el pot habilitar."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -232,6 +232,7 @@ export const appUnavailableExplanation = (
     }
   }
   if (app.locked) return { text: appText('app.managed'), link: null }
+  if (app.operatorNotEnabled) return { text: appText('app.operatorNotEnabled'), link: null }
 
   // Gated on the two action-less states rather than on the underlying flags, so
   // a verdict can never be worded over an app that is connected and working.
@@ -261,6 +262,13 @@ export const appUnavailableExplanation = (
  * and the page does it.
  */
 const builtinIntegrationAction = (app: AppSummaryRecord, href: string): AppCardAction => {
+  // Every permission it would ask for is one the operator has not approved for
+  // this installation's sign-in: say so, rather than open a page that cannot
+  // grant anything.
+  if (app.operatorNotEnabled) {
+    return { kind: 'disabled', label: appText('app.notAvailableYet'), title: appText('app.operatorNotEnabled'),
+      tone: 'primary' }
+  }
   switch (app.state) {
     case 'available':
       return { kind: 'open', href, label: appText('app.connect'), tone: 'primary' }

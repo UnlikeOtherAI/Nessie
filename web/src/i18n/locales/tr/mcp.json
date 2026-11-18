@@ -160,7 +160,7 @@
         "İzinleri Google onay ekranında onaylayın. Hesabınızın listelendiği Nessie’ye geri dönersiniz.",
         "Daha sonra izin eklemek için hesabı açın ve yanındaki <strong>Grant</strong> öğesini seçin. Bağlantıyı kesmeden birini durdurmak için <strong>Block</strong> öğesini seçin."
       ],
-      "goodToKnow": "Ajanlar sizin adınıza çalışır ve yalnızca Google hesabınızın açabildiklerini görür. Bir ajan Google dokümanı oluşturmadan, ona metin eklemeden veya bir Google e-tablosunu değiştirmeden önce Nessie size tam metni ya da her hücreyi gösterir ve onayınızı bekler. Ajanlar Drive’daki dosyaları değiştirmez, taşımaz, paylaşmaz veya silmez. Bir ajanın vermediğiniz bir izne ihtiyacı olursa, Kişisel Asistanınızla olan konuşmanıza Google ayarlarınıza giden bir düğme koyar."
+      "goodToKnow": "Ajanlar sizin adınıza çalışır ve yalnızca Google hesabınızın açabildiklerini görür. Bir ajan Google dokümanı oluşturmadan, ona metin eklemeden veya bir Google e-tablosunu değiştirmeden önce Nessie size tam metni ya da her hücreyi gösterir ve onayınızı bekler. Ajanlar Drive’daki dosyaları değiştirmez, taşımaz, paylaşmaz veya silmez. Bir ajanın vermediğiniz bir izne ihtiyacı olursa, Kişisel Asistanınızla olan konuşmanıza Google ayarlarınıza giden bir düğme koyar. <strong>Not available yet</strong> olarak işaretlenen bir izin Nessie kurulumunuzda henüz açık değil; kurulumu yöneten kişi bunu etkinleştirebilir."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

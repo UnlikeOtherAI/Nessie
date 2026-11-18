@@ -794,10 +794,6 @@
         "label": "E-Mail und Kalender",
         "description": "Postfach, Kalender und Kontakte der Person lesen und bearbeiten."
       },
-      "google-drive": {
-        "label": "Google Drive, Docs, Tabellen und Präsentationen",
-        "description": "Google Drive-Dateien der Person finden und lesen sowie in ihren Google Docs, Tabellen und Präsentationen arbeiten."
-      },
       "agent-mailbox": {
         "label": "Agentenpostfach",
         "description": "E-Mails von und an die eigene Agentenadresse lesen."

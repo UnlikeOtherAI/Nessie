@@ -12,6 +12,7 @@ import {
   type MicrosoftCapabilityId,
 } from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
+import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { localAdminOrigin } from '../../lib/local-admin.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
@@ -125,16 +126,20 @@ type RequestedCapabilities =
  * The capability list this start asks for, checked against the provider's own
  * catalog: an empty body keeps each provider's default, and a list that names
  * another provider's capability, or any for a provider with no catalog, is
- * refused.
+ * refused. A Google capability the installation's Google sign-in is not
+ * approved for is refused too (`not_approved`): asking Google for a scope its
+ * consent screen does not list shows the person the unverified-app warning.
  */
 export const capabilitiesFor = (
   provider: CommsProvider,
   requested: readonly string[] | undefined,
-): RequestedCapabilities | undefined | 'invalid' => {
+  approvedGoogle: ReadonlySet<GoogleCapabilityId> = approvedGoogleCapabilities(),
+): RequestedCapabilities | undefined | 'invalid' | 'not_approved' => {
   if (provider === 'google') {
-    if (!requested) return { provider, ids: [...DEFAULT_GOOGLE_CAPABILITIES] }
-    const parsed = GoogleCapabilityListSchema.safeParse(requested)
-    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
+    const ids = requested ? GoogleCapabilityListSchema.safeParse(requested) : undefined
+    if (ids && !ids.success) return 'invalid'
+    const capabilities = ids?.data ?? [...DEFAULT_GOOGLE_CAPABILITIES]
+    return capabilities.every((id) => approvedGoogle.has(id)) ? { provider, ids: capabilities } : 'not_approved'
   }
   if (provider === 'microsoft') {
     if (!requested) return { provider, ids: [...DEFAULT_MICROSOFT_CAPABILITIES] }

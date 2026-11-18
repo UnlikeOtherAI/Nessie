@@ -794,10 +794,6 @@
         "label": "E-mail et calendrier",
         "description": "Lire et modifier la messagerie, le calendrier et les contacts."
       },
-      "google-drive": {
-        "label": "Google Drive, Docs, Sheets et Slides",
-        "description": "Trouver et lire les fichiers Google Drive de la personne, et travailler dans ses Google Docs, Sheets et Slides."
-      },
       "agent-mailbox": {
         "label": "Messagerie de l’agent",
         "description": "Envoyer et lire les e-mails de l’adresse propre à l’agent."

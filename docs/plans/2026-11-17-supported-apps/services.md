@@ -129,15 +129,18 @@ against Google's documented responses and local stand-ins.
 
 | Service | Capability and scope | Google class | Reads | Writes (each approved) |
 | --- | --- | --- | --- | --- |
-| Google Drive | `drive.read`: `drive.readonly` | restricted | search, file details, a file's text, save a file for `attachment_read` | none |
+| Google Drive | `drive.read`: `drive.readonly` | restricted | search, file details, a file's text (PDF and Office included), save a file to send it | none |
 | Google Docs | `docs.read`: `documents.readonly`; `docs.write`: `documents` | sensitive | a document's text | create a document, add text to the end |
 | Google Sheets | `sheets.read`: `spreadsheets.readonly`; `sheets.write`: `spreadsheets` | sensitive | tabs, a range | add rows, replace a range |
 | Google Slides | `slides.read`: `presentations.readonly` | sensitive | each slide's text and speaker notes | none |
 
-Before real accounts can grant them, the UnlikeOtherAI Google Cloud project
-enables the Drive, Docs, Sheets and Slides APIs and its consent screen lists
-the six scopes for verification; `drive.readonly` also needs the restricted
-scope review and CASA assessment the Gmail scopes already have.
+They stay off until the operator lists their capabilities in
+`NESSIE_GOOGLE_APPROVED_CAPABILITIES`; until then the picker, the four rows
+and the tools say they are not available yet. Before that, the UnlikeOtherAI
+Google Cloud project enables the Drive, Docs, Sheets and Slides APIs and its
+consent screen lists the six scopes for verification; `drive.readonly` also
+needs the restricted scope review and CASA assessment the Gmail scopes already
+have ([approved capabilities](../../standards/google-workspace.md#approved-capabilities)).
 
 ## API apps as built
 

@@ -160,7 +160,7 @@
         "Patvirtinkite leidimus Google sutikimo ekrane. Grįžtate į Nessie, kur jūsų paskyra rodoma sąraše.",
         "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia pasirinkite <strong>Grant</strong>. Norėdami sustabdyti vieną neatsijungdami, pasirinkite <strong>Block</strong>."
       ],
-      "goodToKnow": "Agentai veikia jūsų vardu ir mato tik tai, ką gali atidaryti jūsų Google paskyra. Prieš agentui sukuriant Google dokumentą, pridedant į jį teksto ar keičiant Google skaičiuoklę, Nessie parodo tikslų tekstą arba kiekvieną langelį ir laukia jūsų patvirtinimo. Agentai nekeičia, neperkelia, nebendrina ir netrina failų Drive. Jei agentui reikia leidimo, kurio nesuteikėte, jis įdeda mygtuką į jūsų Google nustatymus pokalbyje su asmeniniu asistentu."
+      "goodToKnow": "Agentai veikia jūsų vardu ir mato tik tai, ką gali atidaryti jūsų Google paskyra. Prieš agentui sukuriant Google dokumentą, pridedant į jį teksto ar keičiant Google skaičiuoklę, Nessie parodo tikslų tekstą arba kiekvieną langelį ir laukia jūsų patvirtinimo. Agentai nekeičia, neperkelia, nebendrina ir netrina failų Drive. Jei agentui reikia leidimo, kurio nesuteikėte, jis įdeda mygtuką į jūsų Google nustatymus pokalbyje su asmeniniu asistentu. Leidimas, pažymėtas <strong>Not available yet</strong>, jūsų Nessie diegime dar neįjungtas; jį valdantis asmuo gali jį įjungti."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

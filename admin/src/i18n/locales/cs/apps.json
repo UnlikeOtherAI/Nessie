@@ -103,7 +103,9 @@
     "account_few": "{{count}} účet",
     "statusNeedsSignIn": "je nutné se znovu přihlásit",
     "statusCouldNotReach": "se nepodařilo kontaktovat",
-    "capability": "{{count}} funkcí"
+    "capability": "{{count}} funkcí",
+    "notAvailableYet": "Zatím není k dispozici",
+    "operatorNotEnabled": "Provozovatel této instalace Nessie musí tuto službu Google nejdřív povolit, než ji půjde připojit."
   },
   "detail": {
     "back": "Zpět na aplikace",

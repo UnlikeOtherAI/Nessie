@@ -160,7 +160,7 @@
         "Keur de toestemmingen goed op het toestemmingsscherm van Google. Je komt terug in Nessie, waar je account in de lijst staat.",
         "Wil je later een toestemming toevoegen, open dan het account en kies <strong>Grant</strong> ernaast. Wil je er een stoppen zonder de koppeling te verbreken, kies dan <strong>Block</strong>."
       ],
-      "goodToKnow": "Agents werken als jou en zien alleen wat je Google-account kan openen. Voordat een agent een Google-document maakt, er tekst aan toevoegt of een Google-spreadsheet wijzigt, laat Nessie je de exacte tekst of elke cel zien en wacht op je goedkeuring. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Heeft een agent een toestemming nodig die je niet hebt gegeven, dan zet hij een knop naar je Google-instellingen in je gesprek met je persoonlijke assistent."
+      "goodToKnow": "Agents werken als jou en zien alleen wat je Google-account kan openen. Voordat een agent een Google-document maakt, er tekst aan toevoegt of een Google-spreadsheet wijzigt, laat Nessie je de exacte tekst of elke cel zien en wacht op je goedkeuring. Agents wijzigen, verplaatsen, delen of verwijderen geen bestanden in Drive. Heeft een agent een toestemming nodig die je niet hebt gegeven, dan zet hij een knop naar je Google-instellingen in je gesprek met je persoonlijke assistent. Een toestemming gemarkeerd als <strong>Not available yet</strong> staat nog niet aan in je Nessie-installatie; wie die beheert, kan haar inschakelen."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

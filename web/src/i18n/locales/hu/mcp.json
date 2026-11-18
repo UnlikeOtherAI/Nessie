@@ -160,7 +160,7 @@
         "Hagyd jóvá az engedélyeket a Google hozzájárulási képernyőjén. Visszakerülsz a Nessie-be, ahol megjelenik a fiókod.",
         "Ha később engedélyt adnál hozzá, nyisd meg a fiókot, és válaszd mellette a <strong>Grant</strong> lehetőséget. Ha egyet a kapcsolat bontása nélkül állítanál le, válaszd a <strong>Block</strong> lehetőséget."
       ],
-      "goodToKnow": "Az ügynökök a nevedben dolgoznak, és csak azt látják, amit a Google-fiókod meg tud nyitni. Mielőtt egy ügynök Google-dokumentumot hoz létre, szöveget ad hozzá, vagy módosít egy Google-táblázatot, a Nessie megmutatja a pontos szöveget vagy minden cellát, és megvárja a jóváhagyásodat. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-on. Ha egy ügynöknek olyan engedélyre van szüksége, amelyet nem adtál meg, gombot tesz a Google-beállításaidhoz a személyes asszisztenseddel folytatott beszélgetésbe."
+      "goodToKnow": "Az ügynökök a nevedben dolgoznak, és csak azt látják, amit a Google-fiókod meg tud nyitni. Mielőtt egy ügynök Google-dokumentumot hoz létre, szöveget ad hozzá, vagy módosít egy Google-táblázatot, a Nessie megmutatja a pontos szöveget vagy minden cellát, és megvárja a jóváhagyásodat. Az ügynökök nem módosítanak, nem helyeznek át, nem osztanak meg és nem törölnek fájlokat a Drive-on. Ha egy ügynöknek olyan engedélyre van szüksége, amelyet nem adtál meg, gombot tesz a Google-beállításaidhoz a személyes asszisztenseddel folytatott beszélgetésbe. A <strong>Not available yet</strong> jelölésű engedély még nincs bekapcsolva a Nessie-telepítésedben; aki üzemelteti, engedélyezheti."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

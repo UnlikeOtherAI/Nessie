@@ -160,7 +160,7 @@
         "Schváľte povolenia na obrazovke súhlasu Google. Vrátite sa do Nessie, kde je váš účet v zozname.",
         "Ak chcete neskôr pridať povolenie, otvorte účet a vedľa neho vyberte <strong>Grant</strong>. Ak chcete jedno zastaviť bez odpojenia účtu, vyberte <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenti pracujú vo vašom mene a vidia len to, čo dokáže otvoriť váš účet Google. Skôr než agent vytvorí dokument Google, pridá doň text alebo zmení tabuľku Google, Nessie vám ukáže presný text alebo každú bunku a počká na vaše schválenie. Agenti nemenia, nepresúvajú, nezdieľajú ani nemažú súbory na Drive. Ak agent potrebuje povolenie, ktoré ste neudelili, vloží tlačidlo do nastavení Google do vašej konverzácie s osobným asistentom."
+      "goodToKnow": "Agenti pracujú vo vašom mene a vidia len to, čo dokáže otvoriť váš účet Google. Skôr než agent vytvorí dokument Google, pridá doň text alebo zmení tabuľku Google, Nessie vám ukáže presný text alebo každú bunku a počká na vaše schválenie. Agenti nemenia, nepresúvajú, nezdieľajú ani nemažú súbory na Drive. Ak agent potrebuje povolenie, ktoré ste neudelili, vloží tlačidlo do nastavení Google do vašej konverzácie s osobným asistentom. Povolenie označené <strong>Not available yet</strong> ešte nie je vo vašej inštalácii Nessie zapnuté; môže ho povoliť ten, kto ju prevádzkuje."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

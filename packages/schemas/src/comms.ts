@@ -306,6 +306,12 @@ export type CommsResourcesPatchRequest = z.infer<
 export const CommsProviderAvailabilitySchema = z.object({
   provider: CommsProviderSchema,
   available: z.boolean(),
+  /**
+   * The capabilities this installation's sign-in client is approved for, when
+   * the provider has an operator-approved list (Google). A capability absent
+   * from it is shown as not available yet and is never requested.
+   */
+  approvedCapabilities: z.array(z.string()).optional(),
 })
 export type CommsProviderAvailability = z.infer<
   typeof CommsProviderAvailabilitySchema

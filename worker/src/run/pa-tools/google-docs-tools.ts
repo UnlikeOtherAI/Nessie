@@ -13,7 +13,7 @@ import { googleFetch } from './google-fetch.js'
 import {
   callGoogle,
   fileIdFrom,
-  textRangeLines,
+  textLines,
   type GoogleFileProduct,
   type GoogleFileToolDependencies,
 } from './google-file-common.js'
@@ -75,7 +75,7 @@ export const runGoogleDocsReadTool = async (
   const document = await callGoogle(context, docs.scope, () => readGoogleDoc(docs.fetchImpl, docs.token, documentId))
   return {
     inputSummary: `document=${documentId}`,
-    outputPreview: [`Google Doc: ${document.title || documentId}`, ...await textRangeLines(document.text, args)]
+    outputPreview: [`Google Doc: ${document.title || documentId}`, ...await textLines(context, document.text, args)]
       .join('\n'),
     toolName: 'google_docs_read',
   }
@@ -127,7 +127,7 @@ export const runGoogleSlidesReadTool = async (
     inputSummary: `presentation=${presentationId}`,
     outputPreview: [
       `Google Slides: ${deck.title || presentationId} (${deck.slideCount} slides)`,
-      ...await textRangeLines(deck.text, args),
+      ...await textLines(context, deck.text, args),
     ].join('\n'),
     toolName: 'google_slides_read',
   }

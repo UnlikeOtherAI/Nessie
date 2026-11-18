@@ -191,3 +191,13 @@ test('NESSIE_STORAGE_PUBLIC_ASSET_URL feeds storage.publicAssetUrl and stays uns
     'https://assets.nessie.works/nessie',
   )
 })
+
+test('the approved Google capabilities are read from a comma-separated list, and unset by default', () => {
+  assert.equal(load({}).integrations.googleApprovedCapabilities, undefined)
+  assert.deepEqual(
+    load({ NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'gmail.read, drive.read,docs.read' }).integrations
+      .googleApprovedCapabilities,
+    ['gmail.read', 'drive.read', 'docs.read'],
+  )
+  assert.throws(() => load({ NESSIE_GOOGLE_APPROVED_CAPABILITIES: 'Drive' }))
+})

@@ -352,3 +352,15 @@ test('a built-in app with an Integrations page connects there, in every state', 
   // A built-in with nothing to connect keeps its old shape.
   assert.equal(appCardAction(app({ distribution: 'builtin' })).kind, 'link')
 })
+
+test('a built-in Google product the operator has not enabled says so instead of offering Connect', () => {
+  const page = '/admin/apps/integrations/google-workspace'
+  const drive = app({ distribution: 'builtin', integrationPath: page, operatorNotEnabled: true, slug: 'google-drive' })
+  const why = 'The operator of this Nessie installation has to enable this Google service before it can be connected.'
+  assert.deepEqual(appCardAction(drive), { kind: 'disabled', label: 'Not available yet', title: why, tone: 'primary' })
+  // The detail hero says the same sentence beside the greyed button.
+  assert.deepEqual(appUnavailableExplanation(drive), { link: null, text: why })
+  // Once the operator enables it, the same row connects on its Integrations page again.
+  assert.deepEqual(appCardAction({ ...drive, operatorNotEnabled: undefined }),
+    { kind: 'open', href: page, label: 'Connect', tone: 'primary' })
+})
