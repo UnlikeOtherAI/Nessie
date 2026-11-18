@@ -210,7 +210,11 @@ export class CalendarRangeTooLargeError extends Error {
  * account's health changes and its owner is told once. Any other failure (a
  * timeout, a rate limit, an outage) changes nothing.
  */
-export const noteCalendarFailure = async (prisma: PrismaClient, connectionId: string, error: unknown): Promise<void> => {
+export const noteCalendarFailure = async (
+  prisma: PrismaClient,
+  connectionId: string,
+  error: unknown,
+): Promise<void> => {
   const reason = classifyCalendarFailure(error)
   if (reason === 'sign_in_again') await markCommsConnectionNeedsReauthorization(prisma, connectionId)
   else if (reason) await recordCommsConnectionHealth(prisma, { connectionId, reason })
