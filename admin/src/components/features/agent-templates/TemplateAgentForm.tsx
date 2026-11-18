@@ -196,8 +196,8 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
       ) : null}
 
       {problems.length > 0 ? (
-        <ul className="grid list-disc gap-1 pl-5 text-sm text-[color:var(--danger-text)]" data-testid="template-problems"
-          role="alert">
+        <ul className="grid list-disc gap-1 pl-5 text-sm text-[color:var(--danger-text)]"
+          data-testid="template-problems" role="alert">
           {problems.map((problem) => <li key={problem}>{problem}</li>)}
         </ul>
       ) : null}
