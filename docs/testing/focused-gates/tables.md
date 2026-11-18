@@ -1,0 +1,71 @@
+# Tables
+
+The focused checks for Tables and team databases
+([the standard](../../standards/team-tables.md)). Run each package's tests
+through Turbo, never `tsx --test` alone, so the package's own test glob and
+build order apply.
+
+## Database-backed suites
+
+Export `DATABASE_URL` for every run below. Unset, each Postgres-backed test
+skips and the run is green with no database coverage. These tests create real
+team databases, so the role in `DATABASE_URL` must be allowed to create roles
+and databases (`CREATEROLE` and `CREATEDB`, or a superuser such as the local
+compose `nessie` role). Each test makes its own team ids and drops the
+databases and roles it created. Use a throwaway or isolated migrated database,
+not one another worktree is using.
+
+```sh
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/team-data --concurrency=1
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/api --concurrency=1
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test --filter=@nessie/runtime --filter=@nessie/schemas --filter=@nessie/config
+```
+
+What each covers:
+
+| Package | Files | Covers |
+| --- | --- | --- |
+| `@nessie/team-data` | `packages/team-data/test/*.test.ts` | Names and settings; creation once under ten concurrent calls, retry, adoption, drop; a team database closed to every other login; the main database untouched (`main-database-access-db.test.ts`); read-only queries; the connection cap; tables, columns, type changes, quotas; every row write mode, `ifVersion`, `expectedCount`, idempotency; the validator, the compiler and its hostile-string cases, queries against a real database; views; history, the bin and the purge; import preview, start, resume and skipped rows; export round trips; each tool against a real database |
+| `@nessie/api` | `api/test/tables-*.test.ts`, `api/test/mcp-table-tools.test.ts`, `api/test/team-database-secret-rotation.test.ts` | Every route's answers and refusal statuses; another team's table not found; project access; the bin; the off switch; `table.changed`; the plain-language draft with a fake model; import and export routes; the MCP mirrors' titles, effects and scopes; key rotation of team database passwords |
+| `@nessie/worker` | `worker/src/run/pa-tools/table-tools.test.ts` (unit), `worker/test/db/table-tools.test.ts` (database) | The disclosure checks on reads and writes, the run's viewer, the wakes that hold no table tools, the tools against a real team database |
+| `@nessie/runtime` | `packages/runtime/test/builtin-table-tools.test.ts` | The builtin definitions: category, which tools are safe, summaries and parameters |
+| `@nessie/schemas` | `packages/schemas/src/__tests__/team-data*.test.ts` | The wire shapes, row ids in refusals, tool arguments, import and export shapes |
+| `@nessie/config` | `packages/config/test/team-data-config.test.ts` | The settings parser and its refusals |
+
+## Admin unit tests
+
+The admin's ordinary `test` command is unit-only and runs the Tables files
+under `admin/test/tables-*.test.ts` (cards, grid cells, columns and keys,
+queries, history, navigation, the query builder, sentence and code editor,
+live changes, refusals, import and export):
+
+```sh
+pnpm exec turbo run test --filter=@nessie/admin
+```
+
+## Browser journey (local only)
+
+`pnpm --filter @nessie/admin test:e2e:tables` runs `admin/e2e/tables/run.mjs`
+headless over mock data (`admin/e2e/tables/fixture.tsx` and its `mock-*.ts`
+files). It draws every state of every Tables screen at 1280 and 390 px and
+fails when a screen's key words are missing or the page logs an error: the
+list's four states and its help rail, New table, Table settings, Recently
+deleted, the table page, the grid, the Filter, Sort, Columns and Summarise
+popovers, Ask a question and live changes. It then clicks through the
+journeys a person makes, including import, export, history and the
+conversation card (`admin/e2e/tables/run-transfer.mjs`).
+
+- It starts the admin's Vite dev server, or reuses one already on the admin
+  port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
+- A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs
+  `NESSIE_TABLES_E2E_FIXTURE=1` at build time; ordinary bundles leave the
+  fixture out.
+- Pictures go to `TABLES_SHOTS_DIR`, by default `~/.nessie/testing/tables`,
+  outside the checkout.
+- It uses no API and no model. It does not prove a real database, a real
+  import or a real model draft.
+
+This journey does not run in CI, like every browser suite
+([testing standard](../../standards/testing.md)). Run it locally when the
+Tables interface changes.
