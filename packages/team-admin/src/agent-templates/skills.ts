@@ -52,13 +52,18 @@ export const packageLeadSkillSlug = (pkg: AgentPackage): string | null => {
   return lead.skill ?? lead.skillPolicy?.selections.find((row) => row.loadMode === 'always')?.slug ?? null
 }
 
-/** One skill's files as this installation holds them: what is published, else its draft. Null when it is not here. */
-const readLibrarySkill = async (db: Db, slug: string): Promise<AgentPackageSkill | null> => {
+/**
+ * One skill's files as this installation holds them: what is published, else,
+ * for a reader who may see one, its draft. Null when it is not here, or when
+ * only a draft is and the reader may not see drafts.
+ */
+const readLibrarySkill = async (db: Db, slug: string, drafts: boolean): Promise<AgentPackageSkill | null> => {
   const skill = await db.platformSkill.findUnique({ select: { id: true, publishedReleaseId: true }, where: { slug } })
   if (!skill) return null
   const release = skill.publishedReleaseId
     ? await db.platformSkillRelease.findFirst({ where: { id: skill.publishedReleaseId, revokedAt: null } })
     : null
+  if (!release && !drafts) return null
   const snapshot = release
     ? await publishedPlatformSkillSnapshot(db, slug, release)
     : (await draftPlatformSkillSnapshot(db, skill.id)).snapshot
@@ -73,11 +78,20 @@ const readLibrarySkill = async (db: Db, slug: string): Promise<AgentPackageSkill
   return parsed.success ? parsed.data : null
 }
 
-/** The files of every skill a package's agents use, for the ZIP. A skill this installation lacks is left out. */
-export const readPackageSkills = async (db: Db, pkg: AgentPackage): Promise<AgentPackageSkill[]> => {
+/**
+ * The files of every skill a package's agents use, for the ZIP. A skill this
+ * installation lacks is left out. A skill nobody has published is a platform
+ * superuser's working copy: it goes only into a superuser's download
+ * (`drafts`), never into a team member's.
+ */
+export const readPackageSkills = async (
+  db: Db,
+  pkg: AgentPackage,
+  options: { drafts: boolean },
+): Promise<AgentPackageSkill[]> => {
   const skills: AgentPackageSkill[] = []
   for (const slug of packageCarriedSkillSlugs(pkg).slice(0, AGENT_PACKAGE_MAX_SKILLS)) {
-    const skill = await readLibrarySkill(db, slug)
+    const skill = await readLibrarySkill(db, slug, options.drafts)
     if (skill) skills.push(skill)
   }
   return skills
@@ -113,7 +127,7 @@ export const importPackageSkills = async (
 
   const report: AgentPackageImportReport['skills'] = []
   for (const skill of skills) {
-    const here = await readLibrarySkill(prisma, skill.slug)
+    const here = await readLibrarySkill(prisma, skill.slug, true)
     if (!here) {
       try {
         await ensureInitialPlatformSkills(prisma, [{

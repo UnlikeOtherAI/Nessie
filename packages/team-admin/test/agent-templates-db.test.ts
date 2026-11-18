@@ -10,6 +10,7 @@ import {
   checkAgentTemplate,
   discardAgentTemplate,
   exportAgentPackage,
+  exportAgentTemplate,
   findBuiltInAgentPackage,
   hireNessieRecruit,
   importAgentTemplate,
@@ -396,13 +397,18 @@ dbTest('a full package is checked in parts, hired with everything it carries, an
         agents: exported.package.agents.length, checklists: lead.checklists?.map((item) => item.name),
         documents: lead.documents?.map((document) => document.path).sort(), key: exported.package.key,
         links: exported.package.team.length, off: lead.tools?.off, pictures: exported.portraits.map((row) => row.style),
-        settings: lead.settings, skills: exported.skills.map((row) => row.slug),
+        settings: lead.settings, skillPolicy: lead.skillPolicy?.selections, skills: exported.skills.map((row) => row.slug),
       }, {
         agents: 2, checklists: ['Weekly review'],
         documents: ['IMPORT.md', 'INSTALL.md', 'Procedures/Refunds.md'], key,
         links: 1, off: ['web_search'], pictures: ['own'],
-        settings: { effort: 'high', todosEnabled: true, voiceName: 'Kore' }, skills: [skill],
+        settings: { effort: 'high', todosEnabled: true, voiceName: 'Kore' },
+        // The skill is named, and its files stay behind: nobody published it, so it is a superuser's draft.
+        skillPolicy: [{ loadMode: 'available', slug: skill }], skills: [],
       }, 'the hired agent is the package again')
+      const download = await exportAgentTemplate(prisma, { files: deps.files }, owner, key)
+      assert.deepEqual({ pictures: download.portraits.map((row) => [row.agentId, row.style]), skills: download.skills.map((row) => row.slug) },
+        { pictures: [['desk', 'own']], skills: [skill] }, 'a superuser's download carries the draft skill and the picture')
       assert.equal(exported.summary.agents.find((agent) => agent.lead)?.picture, true)
     } finally {
       await removeTemplates(prisma, [key])
