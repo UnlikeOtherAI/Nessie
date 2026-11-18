@@ -150,7 +150,7 @@ try {
   const login = (page, what) => page.locator('.fsafe-row', { hasText: what })
 
   /** Sign in again in the dialog the row opened, with these words. */
-  const signInAgain = async (page, { confirm, intro, password, title }) => {
+  const signInAgain = async (page, { intro, password, title }) => {
     const dialog = page.getByRole('dialog', { name: title })
     await dialog.waitFor()
     await dialog.getByText(intro).waitFor()
