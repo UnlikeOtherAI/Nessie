@@ -3,6 +3,7 @@ import { buildOAuthCallbackUrl } from './mcp/oauth.js'
 import { submitAppConnectionClient, selectAppConnectionResource } from '../services/app-connection-client-actions.js'
 import { AppConnectionRequestClientSchema, AppConnectionRequestResourceSchema, AppConnectionRequestSecretSchema, BeginAppConnectionRequestSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
+import { isClientCredentialsConfig } from '@nessie/mcp-manage'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -44,8 +45,15 @@ export const registerAppConnectionRequestRoutes = (app: FastifyInstance, deps: R
       sendApiError(reply, 404, 'APP_CONNECTION_REQUEST_NOT_FOUND', 'App connection request not found')
       return reply
     }
-    return createApiResponse({ ...presenter, redirectUri: ['needs_client', 'failed'].includes(presenter.status)
-      ? buildOAuthCallbackUrl(request, deps.config) : null })
+    const waitsForClient = ['needs_client', 'failed'].includes(presenter.status)
+    // A service account has no redirect URI to register; read only that one fact of the chosen app's sign-in.
+    const chosen = waitsForClient && presenter.selectedCatalogEntryId ? await prisma.mcpCatalogEntry.findUnique({
+      where: { id: presenter.selectedCatalogEntryId }, select: { authConfig: true },
+    }) : null
+    const serviceAccount = isClientCredentialsConfig(chosen?.authConfig)
+    return createApiResponse({ ...presenter,
+      redirectUri: waitsForClient && !serviceAccount ? buildOAuthCallbackUrl(request, deps.config) : null,
+      ...(serviceAccount ? { serviceAccount: true } : {}) })
   })
 
   for (const action of ['client', 'resource'] as const) {

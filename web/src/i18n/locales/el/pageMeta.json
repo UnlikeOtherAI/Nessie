@@ -82,6 +82,11 @@
       "title": "MCP και συνδεδεμένα εργαλεία",
       "summary": "Συνδέστε το Nessie με διακομιστές MCP και συνδέστε έναν εξωτερικό πράκτορα ώστε να εργάζεται στο Nessie εκ μέρους σας."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Σύνδεση Microsoft 365",
+      "summary": "Αφήστε τους πράκτορές σας να δουλεύουν για λογαριασμό σας με Outlook, Teams, OneDrive, SharePoint και Excel, και επιλέξτε τι επιτρέπεται να κάνουν."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

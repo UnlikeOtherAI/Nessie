@@ -21,6 +21,7 @@ PostgreSQL, route and Infisical adapter regressions; export `TZ=UTC` and the
 standard hosted encryption fixture inputs. Registration does not claim it passed.
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
@@ -35,6 +36,7 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
   checks the server registry against the public protocol after a pin update,
   including operations that require server authority before they can be offered.
@@ -552,7 +554,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
 - Product validation residuals use local headless `test:e2e:agent-store` plus `test:e2e:product-validation-residual`. The Agent Store journey asserts remove-reason, review-note, rejection-reason and install-model errors, their field associations, and no mutation on blank submissions. The residual fixture covers channel-creation rejection, a UOA address-unavailable response, and the hidden personal-plan model-error ARIA boundary. Run these on the base and final checkouts for paired screenshots; no database is required.
 
-- Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
+- Public MCP discovery, evidence-backed flags, atomic refresh and remotes at the customer's own address (address templates, connect at the filled address, credentials sealed with that address) and a person's own sign-in client (`own-oauth-client.test.ts`) use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the ServiceNow and n8n field journeys and the own-client form in Apps and the card run in the local headless `@nessie/admin test:e2e:verified-connectors`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.

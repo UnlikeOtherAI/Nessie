@@ -216,10 +216,17 @@ export const AppSummaryRecordSchema = z.object({
   /**
    * What connecting asks for besides the credential, when the app lives at the
    * customer's own address (a Freshdesk subdomain, an Odoo server). Declared
-   * by reviewed code; the words for each field come from the admin by kind.
-   * Absent means none.
+   * by reviewed code or the signed owned catalogue; the words for each field
+   * come from the admin by kind. Absent means none.
    */
   connectionFields: ConnectionFieldsSchema.optional(),
+  /**
+   * The fields are asked before connecting, whatever the sign-in: they build
+   * the address of a remote MCP server at the customer's own address, which
+   * the connection is created with. Absent, an OAuth app asks them before its
+   * sign-in and a key app beside its key.
+   */
+  fieldsBeforeConnect: z.literal(true).optional(),
   appSource: AppSourceSchema,
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),

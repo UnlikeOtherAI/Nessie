@@ -7,8 +7,8 @@ import type {
   CommsProvider,
   CommsProvidersResponse,
   CommsResourceToggle,
-  GoogleCapabilityId,
 } from '../../lib/api-client'
+import type { CommsCapabilityId } from '@nessie/schemas'
 import { commsKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -62,11 +62,11 @@ export type StartCommsConnectionInput = {
   provider: CommsProvider
   /** Pre-fills the provider account chooser after mailbox discovery. */
   loginHint?: string
-  /** Google capability ids to request. Omitted → the provider default set. */
-  capabilities?: GoogleCapabilityId[]
+  /** Capability ids from the provider's own catalog. Omitted → the provider default set. */
+  capabilities?: CommsCapabilityId[]
   /**
    * Widen this existing connection instead of creating one. The server asks
-   * Google for the union of its current scopes and the new ones.
+   * the provider for the union of its current scopes and the new ones.
    */
   connectionId?: string
 }
@@ -90,15 +90,15 @@ export const useStartCommsConnection = () => {
 }
 
 /**
- * Switch capabilities off locally. This is not a revocation at Google — a
- * provider grant can only be revoked whole — so the copy says "blocked" and
+ * Switch capabilities off locally. This is not a revocation at the provider —
+ * a provider grant can only be revoked whole — so the copy says "blocked" and
  * the server enforces it when a tool asks for a credential.
  */
 export const useUpdateCommsCapabilities = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; disabledCapabilities: GoogleCapabilityId[] }) =>
+    mutationFn: (input: { id: string; disabledCapabilities: CommsCapabilityId[] }) =>
       apiClient.patch<CommsConnectionDetail>(
         `/api/comms/connections/${input.id}/capabilities`,
         { disabledCapabilities: input.disabledCapabilities },

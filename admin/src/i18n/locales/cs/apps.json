@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "Nepodařilo se zaregistrovat Nessie u aplikace {{app}}. Zkuste to znovu — pokud problém přetrvá, požádejte poskytovatele aplikace o povolení přihlášení třetích stran.",
     "clientApprovalRequired": "Aplikace {{app}} přijímá jen předem schválené přihlašovací klienty. Požádejte jejího poskytovatele o schválení Nessie a pak ji připojte znovu.",
     "connectionFailed": "Při připojování k aplikaci {{app}} se něco pokazilo. Nic se neuložilo. Zkuste to znovu.",
-    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu."
+    "connectionFieldsInvalid": "Nessie nemůže použít tuto adresu služby {{app}}. Zavřete okno, zkontrolujte adresu a připojte se znovu.",
+    "connectionAddressDifferent": "Služba {{app}} je tu už připojená na jiné adrese. Pokud chcete použít tuto, odeberte v Aplikacích to připojení a připojte se znovu."
   },
   "locked": {
     "title": "Uzamčené aplikace",
@@ -393,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Zprávy a kanály z vašeho pracovního prostoru Slack."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku."
       },
       "jira": {
         "name": "Jira",
@@ -607,6 +608,53 @@
       "label": "ID firmy v {{app}}",
       "help": "Číslo, které {{app}} uvádí jako ID vaší firmy, například {{example}}.",
       "invalid": "Zadejte jen ID firmy, například {{example}}."
+    },
+    "different": "Služba {{app}} je tu už připojená na jiné adrese. Zadejte tu adresu, nebo nejdřív v Aplikacích odeberte druhé připojení.",
+    "mcp_url": {
+      "label": "Adresa MCP serveru služby {{app}}",
+      "help": "Zkopírujte celou adresu MCP serveru, kterou {{app}} ukazuje. Začíná https://.",
+      "invalid": "Zadejte celou adresu https://, kterou {{app}} ukazuje, bez hesla, ? a #."
+    },
+    "server_name": {
+      "label": "Název MCP serveru v {{app}}",
+      "help": "Název MCP serveru, který jste v {{app}} nastavili, například {{example}}.",
+      "invalid": "Zadejte jen název serveru, například {{example}}, bez mezer a lomítek."
+    },
+    "database_name": {
+      "label": "Databáze v {{app}}",
+      "help": "Databáze, ve které MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název databáze, například {{example}}, bez mezer a lomítek."
+    },
+    "schema_name": {
+      "label": "Schéma v {{app}}",
+      "help": "Schéma, ve kterém MCP server je, například {{example}}.",
+      "invalid": "Zadejte jen název schématu, například {{example}}, bez mezer a lomítek."
+    },
+    "account_id": {
+      "label": "ID účtu v {{app}}",
+      "help": "ID, které {{app}} uvádí u vašeho účtu, například {{example}}.",
+      "invalid": "Zadejte jen ID účtu, například {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID telefonního čísla v {{app}}",
+      "help": "ID, které {{app}} uvádí u telefonního čísla, ne samotné číslo, například {{example}}.",
+      "invalid": "Zadejte jen ID telefonního čísla, například {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID manažerského účtu v {{app}}",
+      "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
+      "invalid": "Zadejte ID manažerského účtu, například {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} s adresou přesměrování níže a vložte sem její ID klienta a tajný klíč.",
+    "serviceAccountDetail": "Vytvořte ve službě {{app}} servisní účet pro Nessie a vložte sem jeho ID klienta a tajný klíč. Nessie se s ním přihlásí sama, žádné přihlašovací okno se neotevře.",
+    "redirectUri": "Adresa přesměrování (Redirect URI)",
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "secretNote": "Nessie tajný klíč uloží zašifrovaný a už ho nikdy nezobrazí.",
+    "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…"
   }
 }

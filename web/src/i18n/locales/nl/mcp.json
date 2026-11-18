@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Officiële connectors",
-    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR en LinkedIn.",
+    "intro": "Nessie biedt officiële connectors voor een aantal diensten. Je vindt en beheert ze in <strong>Apps</strong>; deze stappen gaan over Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business en Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Koppel een Odoo-account zodat een agent records zoals contacten, producten en verkooporders kan lezen. De verbinding is alleen-lezen en de toegang volgt de rechten van het Odoo-account.",
@@ -336,6 +336,52 @@
         "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
       ],
       "goodToKnow": "Voordat een agent een bericht publiceert, vraagt hij het je in het gesprek, en er wordt niets geplaatst voordat je het goedkeurt. LinkedIn kent geen concepten, dus een goedgekeurd bericht is meteen openbaar."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Koppel je eigen Slack-account, zodat de agents met wie je praat kunnen zoeken in de Slack-berichten die Nessie voor je importeert en hele threads kunnen lezen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek op Slack. De knop Connect opent de Slack-pagina, waar je inlogt.",
+      "before": "Iedereen koppelt een eigen Slack-account. Mogelijk moet een beheerder van de Slack-werkruimte de Slack-app van Nessie eerst toestaan.",
+      "steps": [
+        "Kies <strong>Connect Slack</strong>, log in bij Slack in het venster dat opent en geef toegang.",
+        "Open bij <strong>Accounts</strong> het Slack-account en zet elk kanaal of direct bericht aan dat Nessie moet importeren. Kanalen staan eerst aan, directe berichten uit."
+      ],
+      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Agents kunnen in Slack niets plaatsen, op niets reageren en niets wijzigen."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Koppel je eigen Twilio-account, zodat een agent de berichten, gesprekken en telefoonnummers ervan kan lezen, een sms kan sturen en kan bellen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Twilio. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Kopieer in de Twilio Console de Account SID en de Auth Token vanaf het dashboard van je account. De token geeft toegang tot je hele Twilio-account.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de Account SID, die met AC begint, in bij <strong>Twilio account ID</strong>. Plak de Auth Token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Twilio. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een sms stuurt of belt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Twilio brengt elk ervan in rekening op je account. Een gesprek volgt de TwiML-instructies op het adres dat de agent opgeeft. De eigen telefoonnummers van agents in Nessie gebruiken dit account niet. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Koppel een WhatsApp Business-nummer via de Cloud API van Meta, zodat een agent de gegevens van het nummer en je berichtsjablonen kan lezen en WhatsApp-berichten kan sturen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar WhatsApp Business. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Maak in Meta Business Settings een systeemgebruiker voor je WhatsApp Business-account en genereer de token met de machtigingen whatsapp_business_messaging en whatsapp_business_management. Kopieer de telefoonnummer-ID en de WhatsApp Business-account-ID van de pagina WhatsApp API Setup van je app.",
+      "steps": [
+        "Kies <strong>Add the key</strong>.",
+        "Vul de twee ID's in bij <strong>WhatsApp Business phone number ID</strong> en <strong>WhatsApp Business account ID</strong>. Plak de token in <strong>API key or token</strong>. Kies <strong>Save key</strong>.",
+        "Nessie controleert de sleutel met één verzoek aan Meta. Als de controle slaagt, is de verbinding klaar voor het publiek dat je hebt gekozen."
+      ],
+      "goodToKnow": "Voordat een agent een bericht stuurt, vraagt hij het je in het gesprek, en er gaat niets weg tot je akkoord geeft. Een goedgekeurd sjabloon kan altijd worden verstuurd; vrije tekst bereikt iemand alleen binnen 24 uur na diens laatste bericht aan jou. Meta brengt berichten in rekening op je account. Dit voegt WhatsApp niet toe aan <strong>Clients</strong>, waar het nog niet beschikbaar is. De token is persoonlijk: bij een project- of kanaalkoppeling voegt iedereen een eigen token toe."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Koppel Google Ads, zodat een agent de advertentieaccounts kan tonen waar je bij kunt en kan rapporteren over campagnes, zoekwoorden, budgetten en hun resultaten. De koppeling leest alleen.",
+      "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek naar Google Ads. Open de app en kies daarna <strong>Connect for you</strong> of <strong>Connect for a project or channel</strong>.",
+      "before": "Log in met het Google-account dat je advertenties beheert. Bereik je het account via een beheerdersaccount, vul dan eerst de 10-cijferige ID daarvan in bij <strong>Google Ads manager account ID</strong>. Google antwoordt voor echte advertentieaccounts alleen als het Google-project achter de login van Nessie Explorer-toegang of hoger heeft tot de Google Ads API.",
+      "steps": [
+        "Kies <strong>Connect Google Ads</strong>.",
+        "Meld je aan in het venster dat opent en geef toegang. Zodra je terug bent in Nessie, is de verbinding klaar."
+      ],
+      "goodToKnow": "Agents kunnen geen campagne, bod of budget wijzigen, en Google past de rechten toe van het account dat is ingelogd. Zeg welke datums en campagnes je bedoelt, bijvoorbeeld klikken en kosten per campagne over de afgelopen 30 dagen."
     }
   }
 }

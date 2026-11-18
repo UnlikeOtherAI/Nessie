@@ -130,6 +130,25 @@ file is the rule**.
   connections without an override use the corrected catalogue transport when
   next probed or reconnected. Registry and managed product entries have no
   correction control here.
+- **A remote at the customer's own address is connected at the address its
+  fields fill.** A ServiceNow, Dataverse, Snowflake, Databricks, n8n or Zoho CRM
+  row from the owned catalogue declares connection fields for its address
+  template ([mcp-connectors.md](mcp-connectors.md) → "Remotes at the
+  customer's own address"). The Apps connect dialog and the chat card ask for
+  them before connecting (`fieldsBeforeConnect`), with the same
+  `ConnectionFieldInputs` the API apps use; the connection is created at the
+  filled address, and a later connect, key or sign-in at that scope must name
+  the same address. Like the custom-app correction above, no flow changes an
+  existing connection's address. A refusal names the field: an invalid value,
+  an address Nessie cannot reach, or a different address than the existing
+  connection's.
+- **A person's own sign-in client is asked for wherever a sign-in is.** When a
+  vendor registers no client for Nessie (`needs_client`), the Apps connect
+  dialog shows the same `AppOwnClientForm` as the chat card: the redirect URI
+  to register, the app's connection fields already filled, then the client id
+  and a masked secret, saved through the one `storeOwnOAuthClient`
+  ([mcp-connectors.md](mcp-connectors.md) → "A person's own sign-in client").
+  Only a personal connection takes one.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent
@@ -194,8 +213,9 @@ file is the rule**.
   the agent what the result is and what to do next. Nothing in the search reads
   the words of the query or a listing; the model judges them.
 - **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
-  Google Meet, Google Drive, Google Docs, Google Sheets, Google Slides and
-  Outlook Mail are catalogue rows with `distribution: 'builtin'`
+  Google Meet, Google Drive, Google Docs, Google Sheets, Google Slides,
+  Outlook Mail, Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and
+  Microsoft Excel are catalogue rows with `distribution: 'builtin'`
   and the `builtin` transport (`{ transport: 'builtin', integration }`), seeded
   from the one typed list in `api/src/db/builtin-apps.ts` by both seeds. Each
   is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
@@ -213,14 +233,22 @@ file is the rule**.
   `app_connect_request` that offers a built-in app never parks the run, because
   nothing on the Integrations page tells a waiting run when it is done; the
   result carries a `note` saying so. A product is listed only when its
-  connector does something for it today; the Google file products' tools and
-  scopes are in [Google Workspace](google-workspace.md#drive-docs-sheets-and-slides).
-  Not listed, and why: Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Excel (Microsoft is
-  `Mail.Read` only, and a Teams meeting link reports not configured); Slack
-  (messages are imported, but no tool, trigger or page reads them); WhatsApp
-  Business (Clients shows it as not available yet); Twilio (Nessie's own
-  operator account sends SMS and places calls, and nobody connects a Twilio
-  account).
+  connector does something for it today. Slack is one: its row opens the
+  Slack page, and the agents a person talks to search and read the messages
+  their own Slack account imported (`slack_conversations_list`,
+  `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
+  the Gmail tools, each read stamping the person's own scope). They cannot
+  post: the Slack app's user token is requested without `chat:write`
+  ([communications connector](comms-connector.md)). The five Microsoft 365
+  products' tools and permissions follow [Microsoft 365](microsoft-365.md);
+  the four Google file products' follow
+  [Google Workspace](google-workspace.md#drive-docs-sheets-and-slides). A
+  Google row whose capabilities the operator has not approved for the Google
+  sign-in says so instead of offering Connect
+  ([approved capabilities](google-workspace.md#approved-capabilities)). Twilio
+  and WhatsApp Business are API apps on the person's own account
+  ([API apps](api-apps.md)), apart from Nessie's operator telephone stack and
+  from the Clients WhatsApp channel, which still shows as not available yet.
 - **A private source is a reason to connect.** A `web_fetch` that answers 401,
   403 or 404 carries a note pointing at `app_search` and `app_connect_request`
   when the run is the requesting person's live turn and both tools are

@@ -362,6 +362,56 @@
       "description": "Lire le texte et les notes du présentateur d’une présentation que vous nommez ou dont vous donnez le lien."
     }
   },
+  "microsoftCapability": {
+    "outlook.mail.read": {
+      "label": "Lire vos e-mails Outlook",
+      "description": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
+    },
+    "outlook.calendar.read": {
+      "label": "Lire votre calendrier Outlook",
+      "description": "Lister et lire vos événements, et voir quand vous et les personnes que vous nommez êtes disponibles."
+    },
+    "outlook.calendar.write": {
+      "label": "Créer des événements Outlook",
+      "description": "Créer des événements dans votre calendrier et inviter des participants. Nessie vous demande avant chacun."
+    },
+    "teams.teams.read": {
+      "label": "Voir vos équipes et canaux",
+      "description": "Lister les équipes Teams dont vous faites partie et leurs canaux. Pas leurs messages."
+    },
+    "teams.channels.read": {
+      "label": "Lire les messages des canaux",
+      "description": "Lire les messages récents des canaux Teams dont vous faites partie."
+    },
+    "teams.channels.send": {
+      "label": "Publier dans les canaux",
+      "description": "Publier un message en votre nom dans un canal Teams. Nessie vous demande avant chacun."
+    },
+    "teams.chats.read": {
+      "label": "Lire vos conversations",
+      "description": "Lister vos conversations Teams et lire leurs messages récents."
+    },
+    "teams.chats.send": {
+      "label": "Envoyer des messages de conversation",
+      "description": "Envoyer un message en votre nom dans une conversation Teams. Nessie vous demande avant chacun."
+    },
+    "teams.meetings.create": {
+      "label": "Créer des liens de réunion Teams",
+      "description": "Créer une réunion Teams pour qu’un appel puisse être lancé pour vous."
+    },
+    "onedrive.read": {
+      "label": "Lire vos fichiers OneDrive",
+      "description": "Rechercher, lister et lire les fichiers de votre OneDrive, classeurs Excel compris."
+    },
+    "sharepoint.read": {
+      "label": "Lire les sites SharePoint",
+      "description": "Trouver les sites SharePoint que vous pouvez ouvrir, lister leurs bibliothèques de documents et lire leurs fichiers."
+    },
+    "excel.write": {
+      "label": "Modifier vos classeurs Excel",
+      "description": "Ajouter des lignes et modifier des cellules dans les classeurs de votre OneDrive. Microsoft autorise ainsi la modification de n’importe quel fichier de votre OneDrive ; Nessie n’écrit que des cellules et vous demande avant chaque modification."
+    }
+  },
   "userTabs": {
     "sectionsLabel": "Sections des paramètres du compte",
     "profile": "Profil",
@@ -786,7 +836,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Votre messagerie Microsoft est importée pour vos automatisations et votre Chief of Staff.",
+        "about": "Votre compte Microsoft 365 pour vos agents : e-mail et calendrier Outlook, Teams, OneDrive, SharePoint et Excel.",
         "community": "L’application communautaire Outlook peut aussi figurer dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
         "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
         "project": "Non proposé : un compte Microsoft appartient à une personne.",
@@ -794,7 +844,7 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Vos messages Slack sont importés pour vos automatisations et votre Chief of Staff.",
+        "about": "Nessie importe vos messages Slack pour que les agents avec qui vous parlez puissent les rechercher et les lire. Rien n’est publié dans Slack.",
         "community": "L’application communautaire Slack figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
         "company": "Pas encore disponible : chaque personne connecte son propre compte Slack.",
         "project": "Non proposé : un compte Slack appartient à une personne.",
@@ -840,6 +890,19 @@
     "description": "Connectez Gmail, Agenda, Meet, Contacts, Drive, Docs, Sheets et Slides et choisissez les accès de Nessie.",
     "localBlocks": "Les autorisations bloquées dans Nessie le restent après le consentement Google. Débloquez-les individuellement ci-dessous.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Connecter Microsoft",
+    "manage": "Gérer Microsoft 365",
+    "grantAll": "Accorder tout ce que vous pouvez accorder vous-même",
+    "adminApproval": "Approbation de l’administrateur requise",
+    "adminApprovalNote": "Une autorisation marquée Approbation de l’administrateur requise ne fonctionne qu’une fois que votre administrateur Microsoft 365 a approuvé Nessie pour votre organisation ; d’ici là, Microsoft arrête toute connexion qui la demande. Votre organisation peut aussi exiger une approbation pour d’autres.",
+    "description": "Choisissez ce que vos agents peuvent utiliser dans Outlook, Teams, OneDrive, SharePoint et Excel. Vous pourrez le changer plus tard sur la page du compte.",
+    "manageBelow": "Ouvrez votre compte ci-dessous pour accorder ou bloquer chaque autorisation.",
+    "connectAnother": "Se connecter avec un autre compte Microsoft",
+    "declined": "Non accordé par Microsoft",
+    "blockedDescription": "Bloqué dans Nessie. Microsoft ne peut pas retirer une seule autorisation : déconnectez ce compte et retirez Nessie de votre compte Microsoft pour la révoquer là-bas.",
+    "localBlocks": "Les autorisations bloquées dans Nessie restent bloquées après une nouvelle connexion à Microsoft. Débloquez-les une par une ci-dessous."
   },
   "funding": {
     "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."

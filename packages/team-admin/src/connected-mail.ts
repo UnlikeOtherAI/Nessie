@@ -26,9 +26,9 @@ import {
 
 import {
   CommsCredentialCoordinatorError,
-  loadUserGoogleCommsCredential,
   markCommsConnectionNeedsReauthorization,
 } from './comms-credential-coordinator.js'
+import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import {
   MailboxCredentialMissingError,
   mailboxDialOptions,

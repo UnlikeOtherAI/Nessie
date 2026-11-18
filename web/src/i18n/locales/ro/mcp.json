@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Conectori oficiali",
-    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR și LinkedIn.",
+    "intro": "Nessie oferă conectori oficiali pentru unele servicii. Îi puteți găsi și gestiona în <strong>Apps</strong>; acești pași acoperă Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business și Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Conectează un cont Odoo pentru ca un agent să poată citi înregistrări precum contacte, produse și comenzi de vânzare. Conexiunea este doar pentru citire, iar accesul respectă permisiunile contului Odoo.",
@@ -336,6 +336,52 @@
         "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
       ],
       "goodToKnow": "Înainte să publice o postare, agentul vă întreabă în conversație și nu se publică nimic până nu aprobați. LinkedIn nu are ciorne, așa că o postare aprobată devine publică imediat."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Conectați-vă propriul cont Slack, ca agenții cu care vorbiți să poată căuta în mesajele Slack pe care Nessie le importă pentru dvs. și să citească fire întregi.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Slack. Butonul Connect deschide pagina Slack, unde vă conectați.",
+      "before": "Fiecare persoană își conectează propriul cont Slack. Poate fi nevoie ca un administrator al spațiului de lucru Slack să permită mai întâi aplicația Slack a Nessie.",
+      "steps": [
+        "Alegeți <strong>Connect Slack</strong>, conectați-vă la Slack în fereastra care se deschide și permiteți accesul.",
+        "În <strong>Accounts</strong>, deschideți contul Slack și activați fiecare canal sau mesaj direct pe care Nessie trebuie să-l importe. Canalele pornesc activate, mesajele directe dezactivate."
+      ],
+      "goodToKnow": "Agenții citesc doar ce a importat Nessie și doar când întrebați sau după un program pe care l-ați setat. Asistentul dvs. personal îl poate folosi imediat; alt agent trebuie să aibă instrumentele Slack activate. Agenții nu pot publica, reacționa sau schimba nimic în Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Conectați-vă propriul cont Twilio, ca un agent să poată citi mesajele, apelurile și numerele de telefon ale acestuia, să trimită un SMS și să inițieze un apel.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Twilio. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În Twilio Console, copiați Account SID și Auth Token din tabloul de bord al contului. Tokenul are acces la tot contul dvs. Twilio.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Introduceți Account SID, care începe cu AC, în <strong>Twilio account ID</strong>. Lipiți Auth Token în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Twilio. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să trimită un SMS sau să inițieze un apel, agentul vă întreabă în conversație și nimic nu pleacă până nu aprobați. Twilio vă taxează contul pentru fiecare. Un apel urmează instrucțiunile TwiML de la adresa dată de agent. Numerele de telefon proprii ale agenților Nessie nu folosesc acest cont. Tokenul este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Conectați un număr WhatsApp Business prin Cloud API de la Meta, ca un agent să poată citi detaliile numărului și șabloanele dvs. de mesaje și să trimită mesaje WhatsApp.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați WhatsApp Business. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "În Meta Business Settings, creați un utilizator de sistem pentru contul dvs. WhatsApp Business și generați-i tokenul cu permisiunile whatsapp_business_messaging și whatsapp_business_management. Copiați ID-ul numărului de telefon și ID-ul contului WhatsApp Business din pagina WhatsApp API Setup a aplicației dvs.",
+      "steps": [
+        "Alegeți <strong>Add the key</strong>.",
+        "Introduceți cele două ID-uri în <strong>WhatsApp Business phone number ID</strong> și <strong>WhatsApp Business account ID</strong>. Lipiți tokenul în <strong>API key or token</strong>. Selectați <strong>Save key</strong>.",
+        "Nessie verifică cheia cu o singură cerere către Meta. Când verificarea reușește, conexiunea este pregătită pentru publicul ales."
+      ],
+      "goodToKnow": "Înainte să trimită un mesaj, agentul vă întreabă în conversație și nimic nu pleacă până nu aprobați. Un șablon aprobat poate fi trimis oricând; un text liber ajunge la cineva doar în 24 de ore de la ultimul său mesaj către dvs. Meta vă taxează contul pentru mesaje. Asta nu adaugă WhatsApp în <strong>Clients</strong>, unde încă nu este disponibil. Tokenul este personal: la o conexiune de proiect sau canal, fiecare persoană îl adaugă pe al său."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Conectați Google Ads, ca un agent să poată lista conturile de publicitate la care aveți acces și să raporteze despre campanii, cuvinte cheie, bugete și rezultatele lor. Conexiunea doar citește.",
+      "where": "Deschideți <strong>Apps</strong>, alegeți <strong>Public store</strong> și căutați Google Ads. Deschideți aplicația, apoi alegeți <strong>Connect for you</strong> sau <strong>Connect for a project or channel</strong>.",
+      "before": "Conectați-vă cu contul Google care vă administrează anunțurile. Dacă ajungeți la cont printr-un cont de administrator, introduceți mai întâi ID-ul său de 10 cifre în <strong>Google Ads manager account ID</strong>. Google răspunde pentru conturi de publicitate reale doar când proiectul Google din spatele conectării Nessie are acces Explorer sau mai mare la Google Ads API.",
+      "steps": [
+        "Alegeți <strong>Connect Google Ads</strong>.",
+        "Conectați-vă în fereastra care se deschide și permiteți accesul. Când reveniți în Nessie, conexiunea este gata."
+      ],
+      "goodToKnow": "Agenții nu pot schimba o campanie, o licitație sau un buget, iar Google aplică permisiunile contului conectat. Spuneți ce date și campanii aveți în vedere, de exemplu clicuri și cost pe campanie în ultimele 30 de zile."
     }
   }
 }

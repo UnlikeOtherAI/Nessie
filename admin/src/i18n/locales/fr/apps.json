@@ -317,7 +317,8 @@
     "clientRegistrationFailed": "Impossible d’enregistrer Nessie auprès de {{app}} pour vous connecter. Réessayez — si le problème persiste, demandez au fournisseur si la connexion par des services tiers est activée.",
     "clientApprovalRequired": "{{app}} accepte uniquement les clients de connexion préapprouvés. Demandez au fournisseur d’autoriser Nessie, puis reconnectez l’application.",
     "connectionFailed": "Une erreur s’est produite lors de la connexion à {{app}}. Rien n’a été enregistré. Réessayez.",
-    "connectionFieldsInvalid": "Nessie ne peut pas utiliser cette adresse {{app}}. Fermez cette fenêtre, vérifiez l’adresse et reconnectez-vous."
+    "connectionFieldsInvalid": "Nessie ne peut pas utiliser cette adresse {{app}}. Fermez cette fenêtre, vérifiez l’adresse et reconnectez-vous.",
+    "connectionAddressDifferent": "{{app}} est déjà connecté ici à une autre adresse. Pour utiliser celle-ci, supprimez cette connexion dans Applications, puis reconnectez-vous."
   },
   "locked": {
     "title": "Applications verrouillées",
@@ -393,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Messages et canaux de votre espace de travail Slack."
+        "description": "Les agents recherchent et lisent vos messages Slack importés."
       },
       "jira": {
         "name": "Jira",
@@ -606,6 +607,53 @@
       "label": "ID d’entreprise {{app}}",
       "help": "Le numéro que {{app}} affiche comme ID de votre entreprise, par exemple {{example}}.",
       "invalid": "Saisissez seulement l’ID d’entreprise, par exemple {{example}}."
+    },
+    "different": "{{app}} est déjà connecté ici à une autre adresse. Saisissez cette adresse, ou supprimez d’abord l’autre connexion dans Applications.",
+    "mcp_url": {
+      "label": "Adresse du serveur MCP {{app}}",
+      "help": "Copiez l’adresse complète que {{app}} affiche pour son serveur MCP. Elle commence par https://.",
+      "invalid": "Saisissez l’adresse https:// complète affichée par {{app}}, sans mot de passe, ? ni #."
+    },
+    "server_name": {
+      "label": "Nom du serveur MCP {{app}}",
+      "help": "Le nom du serveur MCP que vous avez configuré dans {{app}}, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom du serveur, par exemple {{example}}, sans espaces ni barres obliques."
+    },
+    "database_name": {
+      "label": "Base de données {{app}}",
+      "help": "La base de données qui contient le serveur MCP, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom de la base de données, par exemple {{example}}, sans espaces ni barres obliques."
+    },
+    "schema_name": {
+      "label": "Schéma {{app}}",
+      "help": "Le schéma qui contient le serveur MCP, par exemple {{example}}.",
+      "invalid": "Saisissez seulement le nom du schéma, par exemple {{example}}, sans espaces ni barres obliques."
+    },
+    "account_id": {
+      "label": "ID de compte {{app}}",
+      "help": "L’ID que {{app}} affiche pour votre compte, par exemple {{example}}.",
+      "invalid": "Saisissez seulement l’ID de compte, par exemple {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID du numéro de téléphone {{app}}",
+      "help": "L’ID que {{app}} affiche pour le numéro de téléphone, pas le numéro lui-même, par exemple {{example}}.",
+      "invalid": "Saisissez seulement l’ID du numéro de téléphone, par exemple {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID du compte administrateur {{app}}",
+      "help": "Seulement si vous accédez au compte via un compte administrateur : l’ID de ce compte, par exemple {{example}}.",
+      "invalid": "Saisissez l’ID du compte administrateur, par exemple {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Créez une application web dans le portail développeur de {{app}} avec l’URI de redirection ci-dessous, puis collez ici son ID client et son secret.",
+    "serviceAccountDetail": "Créez un compte de service dans {{app}} pour Nessie, puis collez ici son ID client et son secret. Nessie se connecte avec lui tout seul ; aucune fenêtre de connexion ne s’ouvre.",
+    "redirectUri": "URI de redirection",
+    "clientId": "ID client",
+    "clientSecret": "Secret client",
+    "secretNote": "Nessie conserve le secret chiffré et ne l’affiche plus jamais.",
+    "secretNoteAgent": "{{name}} ne voit jamais le secret et il n’est pas conservé dans cette conversation.",
+    "save": "Enregistrer et connecter",
+    "saving": "Enregistrement…"
   }
 }

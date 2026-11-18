@@ -146,6 +146,10 @@ export const McpPage = () => {
       <ConnectorGuide copy={copy.officialConnectors.vercel} id="vercel" />
       <ConnectorGuide copy={copy.officialConnectors.bamboohr} id="bamboohr" />
       <ConnectorGuide copy={copy.officialConnectors.linkedin} id="linkedin" />
+      <ConnectorGuide copy={copy.officialConnectors.slack} id="slack" />
+      <ConnectorGuide copy={copy.officialConnectors.twilio} id="twilio" />
+      <ConnectorGuide copy={copy.officialConnectors.whatsappBusiness} id="whatsapp-business" />
+      <ConnectorGuide copy={copy.officialConnectors.googleAds} id="google-ads" />
 
       <hr />
 

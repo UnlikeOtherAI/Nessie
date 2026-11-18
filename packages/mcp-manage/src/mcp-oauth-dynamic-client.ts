@@ -45,11 +45,10 @@ export const ensureDynamicClient = async (
       // Can't re-register; reuse and hope the provider accepts the redirect.
       return { clientId: existing.clientId, clientSecretRef: existing.clientSecretRef }
     }
-    throw new McpOAuthError(
-      MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
-      'Authorization server does not support dynamic client registration; '
-        + 'configure a static OAuth client on the catalog entry instead',
-    )
+    // No registration and no client yet: the person registers their own app at
+    // the vendor and enters it (`needs_client`), as for a static entry.
+    throw new McpOAuthError('oauth_needs_client',
+      'This authorization server does not register clients; this app needs your own OAuth client.')
   }
 
   let registration

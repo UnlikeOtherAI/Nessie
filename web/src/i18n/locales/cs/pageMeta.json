@@ -82,6 +82,11 @@
       "title": "MCP a připojené nástroje",
       "summary": "Propojte Nessie se servery MCP a spárujte externího agenta, aby mohl pracovat v Nessie vaším jménem."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Připojení Microsoftu 365",
+      "summary": "Nechte své agenty pracovat vaším jménem s Outlookem, Teams, OneDrivem, SharePointem a Excelem a vyberte, co smějí dělat."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

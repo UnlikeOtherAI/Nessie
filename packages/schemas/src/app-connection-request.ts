@@ -104,6 +104,8 @@ export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend
   integrationPath: IntegrationPathSchema.optional(),
   /** The app's declared connection fields, which the card asks for beside its credential. Absent means none. */
   connectionFields: ConnectionFieldsSchema.optional(),
+  /** The fields build the address the connection is created with, so the card asks them before connecting. */
+  fieldsBeforeConnect: z.literal(true).optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 
@@ -221,6 +223,11 @@ export const AppSetupCardPresenterSchema = z.object({
    * the request needs a client, and after a redirect mismatch.
    */
   redirectUri: z.string().url().nullable().optional(),
+  /**
+   * The app signs in with a service account (the client-credentials grant):
+   * the client the person enters is its id and secret, with no redirect URI.
+   */
+  serviceAccount: z.literal(true).optional(),
   /**
    * What the person chooses between while the request is
    * `selecting_resources` — a Xero connection that authorised several

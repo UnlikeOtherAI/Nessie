@@ -12,6 +12,7 @@ import {
 
 import { sealConnectionCredential } from './connection-fields.js'
 import { assertMcpUrlSafe, pinnedMcpFetch } from './mcp-security.js'
+import { requestClientCredentialsToken } from './client-credentials.js'
 import type { SecretStore } from './mcp-oauth.js'
 import {
   createLayeredSecretResolver,
@@ -54,6 +55,9 @@ type StoredBundle = {
   resource?: string
   /** The connection fields the token was issued for (an app at the customer's own address). */
   connectionFields?: Record<string, string>
+  /** A service account's token, renewed by the client-credentials grant (`client-credentials.ts`). */
+  grant?: 'client_credentials'
+  scope?: string
 }
 
 type StoredSecretRow = {
@@ -125,6 +129,8 @@ export const createPgSecretStore = (
       clientSecret: input.clientSecret,
       resource: input.resource,
       ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
+      ...(input.grant ? { grant: input.grant } : {}),
+      ...(input.scope ? { scope: input.scope } : {}),
     }
     const { ciphertext, iv, authTag } = encryptWithKeyRing(
       keyRing,
@@ -163,8 +169,9 @@ const purposeForStoredRef = (ref: string): string => {
 const shouldRefresh = (bundle: StoredBundle): boolean =>
   typeof bundle.expiresAt === 'number'
   && Date.now() >= bundle.expiresAt - REFRESH_SKEW_MS
-  && typeof bundle.refreshToken === 'string'
-  && bundle.refreshToken.length > 0
+  && (bundle.grant === 'client_credentials'
+    ? typeof bundle.clientSecret === 'string' && bundle.clientSecret.length > 0
+    : typeof bundle.refreshToken === 'string' && bundle.refreshToken.length > 0)
   && typeof bundle.tokenEndpoint === 'string'
   && bundle.tokenEndpoint.length > 0
   && typeof bundle.clientId === 'string'
@@ -180,6 +187,14 @@ const refreshBundle = async (
   bundle: StoredBundle,
   fetchImpl: typeof fetch,
 ): Promise<StoredBundle | null> => {
+  if (bundle.grant === 'client_credentials') {
+    // A service account has no refresh token: it asks for a new token with its own client.
+    const token = await requestClientCredentialsToken({ tokenUrl: bundle.tokenEndpoint as string,
+      clientId: bundle.clientId as string, clientSecret: bundle.clientSecret as string,
+      ...(bundle.scope ? { scope: bundle.scope } : {}), fetchImpl }).catch(() => null)
+    return token ? { ...bundle, accessToken: token.accessToken, expiresIn: token.expiresIn,
+      expiresAt: typeof token.expiresIn === 'number' ? Date.now() + token.expiresIn * 1000 : undefined } : null
+  }
   try {
     await assertMcpUrlSafe(bundle.tokenEndpoint as string)
     const body = new URLSearchParams({

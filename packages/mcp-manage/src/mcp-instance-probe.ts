@@ -7,6 +7,7 @@ import {
 import { applyAuthSecretToTransport } from './auth-apply.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
+import { credentialForRemoteAddress } from './remote-address.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 
@@ -108,7 +109,8 @@ export const resolveProbeTransport = async (
     return transport
   }
   const secret = await secretResolver.resolve(instance.credentialRef)
-  return applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
+  return applyAuthSecretToTransport(transport, catalogEntry.authConfig,
+    credentialForRemoteAddress(catalogEntry.defaultTransportConfig, transport, secret))
 }
 
 /**

@@ -4,6 +4,14 @@ import {
   GoogleCapabilityIdSchema,
   GoogleCapabilityListSchema,
 } from './google-capabilities.js'
+import {
+  MicrosoftCapabilityIdSchema,
+  MicrosoftCapabilityListSchema,
+} from './microsoft-capabilities.js'
+
+/** A capability of either provider catalog; each route checks it against its provider's. */
+export const CommsCapabilityIdSchema = z.union([GoogleCapabilityIdSchema, MicrosoftCapabilityIdSchema])
+export type CommsCapabilityId = z.infer<typeof CommsCapabilityIdSchema>
 
 /**
  * Queue topics for the Individual Communications Connector sync pipeline. The
@@ -186,7 +194,7 @@ export type CommsSyncJobRecord = z.infer<typeof CommsSyncJobRecordSchema>
 
 /** One capability row as the Permissions section renders it. */
 export const CommsCapabilityStateSchema = z.object({
-  id: GoogleCapabilityIdSchema,
+  id: CommsCapabilityIdSchema,
   label: z.string(),
   explains: z.string(),
   risk: z.enum(['read', 'write', 'send']),
@@ -196,12 +204,14 @@ export const CommsCapabilityStateSchema = z.object({
   declined: z.boolean(),
   /** Switched off locally; the provider scope may still be live. */
   blocked: z.boolean(),
+  /** Microsoft: a tenant administrator must approve it before a person can grant it. */
+  adminConsent: z.boolean().optional(),
 })
 export type CommsCapabilityState = z.infer<typeof CommsCapabilityStateSchema>
 
 export const CommsCapabilitiesPatchRequestSchema = z.object({
   /** The complete set of locally blocked capability ids after this change. */
-  disabledCapabilities: z.array(GoogleCapabilityIdSchema).max(32),
+  disabledCapabilities: z.array(CommsCapabilityIdSchema).max(32),
 }).strict()
 export type CommsCapabilitiesPatchRequest = z.infer<
   typeof CommsCapabilitiesPatchRequestSchema
@@ -245,8 +255,8 @@ export type CommsConnectionListResponse = z.infer<
  * body keeps the pre-catalog behaviour: the provider's default capability set.
  */
 export const CommsConnectionStartRequestSchema = z.object({
-  /** Google capability ids to request. Validated against the catalog. */
-  capabilities: GoogleCapabilityListSchema.optional(),
+  /** Capability ids to request, validated against the provider's own catalog by the route. */
+  capabilities: z.union([GoogleCapabilityListSchema, MicrosoftCapabilityListSchema]).optional(),
   /**
    * The address the person entered before provider discovery. It is advisory
    * only and becomes an OAuth `login_hint` for a first connection; the callback

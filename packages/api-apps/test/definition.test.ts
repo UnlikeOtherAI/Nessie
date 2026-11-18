@@ -40,7 +40,7 @@ test('a valid definition parses, and every shipped definition does', () => {
   assert.equal(ApiAppDefinitionSchema.safeParse(valid()).success, true)
   assert.deepEqual(API_APP_DEFINITIONS.map((definition) => definition.slug), [
     'brave-search', 'discord', 'freshdesk', 'zendesk', 'telegram', 'wordpress', 'woocommerce', 'shopify', 'square',
-    'quickbooks-online', 'mailchimp', 'vercel', 'bamboohr', 'linkedin',
+    'quickbooks-online', 'mailchimp', 'vercel', 'bamboohr', 'linkedin', 'twilio', 'whatsapp-business', 'google-ads',
   ])
   assert.equal(findApiAppDefinition('discord')?.auth.method, 'api_key')
   assert.equal(findApiAppDefinition('nope'), null)

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "官方连接器",
-    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR 和 LinkedIn。",
+    "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business 和 Google Ads。",
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",
@@ -336,6 +336,52 @@
         "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
       ],
       "goodToKnow": "代理在发布帖子前会在对话中询问你，在你批准之前不会发布任何内容。LinkedIn 没有草稿，因此获批的帖子会立即公开。"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "连接你自己的 Slack 帐号，让与你交谈的代理能搜索 Nessie 为你导入的 Slack 消息，并阅读完整的讨论串。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Slack。它的 Connect 会打开 Slack 页面，你在那里登录。",
+      "before": "每个人连接自己的 Slack 帐号。Slack 工作区管理员可能需要先允许 Nessie 的 Slack 应用。",
+      "steps": [
+        "选择 <strong>Connect Slack</strong>，在打开的窗口中登录 Slack 并允许访问。",
+        "在 <strong>Accounts</strong> 中打开 Slack 帐号，为每个需要 Nessie 导入的频道或私信打开开关。频道默认打开，私信默认关闭。"
+      ],
+      "goodToKnow": "代理只读取 Nessie 已导入的内容，并且只在你提问时或按你自己设置的计划读取。你的个人助理可以马上使用；其他代理需要打开其 Slack 工具。代理不能在 Slack 中发帖、回应或更改任何内容。"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "连接你自己的 Twilio 帐号，让代理能读取它的短信、通话和电话号码，发送短信并拨打电话。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Twilio。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Twilio Console 的帐号仪表板中复制 Account SID 和 Auth Token。该令牌可访问你的整个 Twilio 帐号。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "在 <strong>Twilio account ID</strong> 中输入以 AC 开头的 Account SID。将 Auth Token 粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Twilio 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送短信或拨打电话前会在对话中询问你，你批准之前不会发出任何内容。Twilio 会为每一条向你的帐号收费。通话会按照代理提供的地址上的 TwiML 指令进行。Nessie 自己的代理电话号码不使用这个帐号。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "通过 Meta 的 Cloud API 连接 WhatsApp Business 号码，让代理能读取号码详情和你的消息模板，并发送 WhatsApp 消息。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 WhatsApp Business。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "在 Meta Business Settings 中为你的 WhatsApp Business 帐号创建系统用户，并用 whatsapp_business_messaging 和 whatsapp_business_management 权限生成其令牌。从你的应用的 WhatsApp API Setup 页面复制电话号码 ID 和 WhatsApp Business 帐号 ID。",
+      "steps": [
+        "选择 <strong>Add the key</strong>。",
+        "在 <strong>WhatsApp Business phone number ID</strong> 和 <strong>WhatsApp Business account ID</strong> 中输入这两个 ID。将令牌粘贴到 <strong>API key or token</strong>。选择 <strong>Save key</strong>。",
+        "Nessie 会向 Meta 发送一次请求来检查密钥。检查成功后，连接即可供你选择的对象使用。"
+      ],
+      "goodToKnow": "代理在发送消息前会在对话中询问你，你批准之前不会发出任何内容。已批准的模板随时都能发送；自由文本只有在对方最后一次给你发消息后的 24 小时内才能送达。Meta 会为消息向你的帐号收费。这不会把 WhatsApp 加入 <strong>Clients</strong>，那里目前仍不可用。令牌是个人的：在项目或频道连接中，每个人添加自己的令牌。"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "连接 Google Ads，让代理能列出你可访问的广告帐号，并报告广告系列、关键字、预算及其效果。此连接只读。",
+      "where": "打开 <strong>Apps</strong>，选择 <strong>Public store</strong> 并搜索 Google Ads。打开它，然后选择 <strong>Connect for you</strong> 或 <strong>Connect for a project or channel</strong>。",
+      "before": "使用管理你广告的 Google 帐号登录。如果你通过经理帐号访问该帐号，请先在 <strong>Google Ads manager account ID</strong> 中输入其 10 位 ID。只有当 Nessie 登录背后的 Google 项目拥有 Google Ads API 的 Explorer 或更高权限时，Google 才会对真实广告帐号作出响应。",
+      "steps": [
+        "选择 <strong>Connect Google Ads</strong>。",
+        "在打开的窗口中登录并允许访问。回到 Nessie 后，连接即可使用。"
+      ],
+      "goodToKnow": "代理无法更改广告系列、出价或预算，Google 会应用登录帐号的权限。说明你想看的日期和广告系列，例如过去 30 天每个广告系列的点击次数和费用。"
     }
   }
 }

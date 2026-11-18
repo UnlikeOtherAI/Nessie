@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Connecteurs officiels",
-    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR et LinkedIn.",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business et Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
@@ -336,6 +336,52 @@
         "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
       ],
       "goodToKnow": "Un agent vous demande dans la conversation avant de publier un post, et rien n’est publié tant que vous n’avez pas approuvé. LinkedIn n’a pas de brouillons : un post approuvé est public immédiatement."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connectez votre propre compte Slack pour que les agents avec qui vous parlez puissent rechercher les messages Slack que Nessie importe pour vous et lire des fils entiers.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Slack. Son bouton Connecter ouvre la page Slack, où vous vous connectez.",
+      "before": "Chaque personne connecte son propre compte Slack. Un administrateur de l’espace de travail Slack devra peut-être d’abord autoriser l’app Slack de Nessie.",
+      "steps": [
+        "Choisissez <strong>Connecter Slack</strong>, connectez-vous à Slack dans la fenêtre qui s’ouvre et autorisez l’accès.",
+        "Dans <strong>Comptes</strong>, ouvrez le compte Slack et activez chaque canal ou message direct que Nessie doit importer. Les canaux sont activés au départ, les messages directs désactivés."
+      ],
+      "goodToKnow": "Les agents ne lisent que ce que Nessie a importé, et seulement quand vous le demandez ou selon une planification que vous avez créée. Votre assistant personnel peut s’en servir tout de suite ; un autre agent doit avoir ses outils Slack activés. Les agents ne peuvent rien publier, réagir ni modifier dans Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connectez votre propre compte Twilio pour qu’un agent puisse lire ses messages, appels et numéros de téléphone, envoyer un SMS et passer un appel.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Twilio. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Twilio Console, copiez l’Account SID et l’Auth Token depuis le tableau de bord de votre compte. Le jeton donne accès à tout votre compte Twilio.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez l’Account SID, qui commence par AC, dans <strong>ID de compte Twilio</strong>. Collez l’Auth Token dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Twilio. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un SMS ou de passer un appel, et rien ne part tant que vous n’avez pas approuvé. Twilio facture chacun à votre compte. Un appel suit les instructions TwiML à l’adresse que l’agent indique. Les numéros de téléphone des agents de Nessie n’utilisent pas ce compte. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connectez un numéro WhatsApp Business via la Cloud API de Meta pour qu’un agent puisse lire les informations du numéro et vos modèles de messages, et envoyer des messages WhatsApp.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WhatsApp Business. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans Meta Business Settings, créez un utilisateur système pour votre compte WhatsApp Business et générez son jeton avec les autorisations whatsapp_business_messaging et whatsapp_business_management. Copiez l’ID du numéro de téléphone et l’ID du compte WhatsApp Business depuis la page WhatsApp API Setup de votre app.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez les deux ID dans <strong>ID du numéro de téléphone WhatsApp Business</strong> et <strong>ID de compte WhatsApp Business</strong>. Collez le jeton dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Meta. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien ne part tant que vous n’avez pas approuvé. Un modèle approuvé peut être envoyé à tout moment ; un texte libre n’arrive à quelqu’un que dans les 24 heures qui suivent son dernier message. Meta facture les messages à votre compte. Cela n’ajoute pas WhatsApp à <strong>Clients</strong>, où il n’est pas encore disponible. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connectez Google Ads pour qu’un agent puisse lister les comptes publicitaires auxquels vous avez accès et rendre compte des campagnes, mots clés, budgets et de leurs résultats. La connexion ne fait que lire.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Google Ads. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte Google qui gère vos annonces. Si vous accédez au compte via un compte administrateur, saisissez d’abord son ID à 10 chiffres dans <strong>ID du compte administrateur Google Ads</strong>. Google ne répond pour de vrais comptes publicitaires que si le projet Google derrière la connexion de Nessie a un accès Explorer ou supérieur à la Google Ads API.",
+      "steps": [
+        "Choisissez <strong>Connecter Google Ads</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Les agents ne peuvent modifier ni une campagne, ni une enchère, ni un budget, et Google applique les autorisations du compte connecté. Précisez les dates et les campagnes voulues, par exemple les clics et le coût par campagne sur les 30 derniers jours."
     }
   }
 }
