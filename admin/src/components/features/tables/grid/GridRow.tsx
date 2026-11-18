@@ -9,6 +9,7 @@ import { GUTTER_WIDTH, stickyStyle } from './grid-geometry'
 import type { GridCell } from './grid-keys'
 import { GridCellView } from './GridCellView'
 import type { GridEditing } from './useGridController'
+import { cellKey } from '../query/live/live-changes'
 
 /** What a row does with a press; one stable object for every row, so a row redraws only when its own cells change. */
 export type GridRowEvents = {
@@ -36,11 +37,14 @@ type GridRowProps = {
   locale: string
   yesNo: { yes: string; no: string }
   events: GridRowEvents
+  /** Cells someone else just changed, lit once (`cellKey`). */
+  flashing: ReadonlySet<string>
 }
 
 /** One row: its number (a tick on hover), then each cell, the first fixed while the rest scroll sideways. */
 export const GridRow = memo(({
-  canEdit, checked, columns, cursor, editing, events, height, index, locale, row, selected, top, widths, yesNo,
+  canEdit, checked, columns, cursor, editing, events, flashing, height, index, locale, row, selected, top, widths,
+  yesNo,
 }: GridRowProps) => {
   const { t } = useTranslation('tablesGrid')
   const number = index + 1
@@ -64,13 +68,15 @@ export const GridRow = memo(({
         const isCursor = cursor === col
         const isEditing = editing?.cell.col === col
         const type = columnType(column)
+        const lit = flashing.has(cellKey(row.id, column.key))
         return (
           <div aria-selected={inSelection || undefined}
             className={`relative flex shrink-0 items-center overflow-visible border-b border-r border-[color:var(--sep)]
               px-2 text-sm text-[color:var(--tx)]
               ${isNumericType(type) ? 'justify-end' : type === 'boolean' ? 'justify-center' : ''}
-              ${inSelection && !isCursor ? 'bg-[color:var(--accent-soft)]' : checked ? 'bg-[color:var(--panel-soft)]'
-                : 'bg-[color:var(--panel)]'}
+              transition-colors duration-700
+              ${lit || (inSelection && !isCursor) ? 'bg-[color:var(--accent-soft)]'
+                : checked ? 'bg-[color:var(--panel-soft)]' : 'bg-[color:var(--panel)]'}
               ${isCursor ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''}`}
             data-col={col} data-row={index} key={column.id}
             onDoubleClick={() => events.doubleClick({ row: index, col })}

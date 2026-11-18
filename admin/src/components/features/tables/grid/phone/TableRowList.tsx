@@ -16,7 +16,11 @@ import { SkeletonBlock } from '../../../../primitives/Skeleton'
 
 const ITEM_HEIGHT = 64
 
-type TableRowListProps = TableGridSlotProps & { data: GridRows; locale: string; yesNo: { yes: string; no: string } }
+type TableRowListProps = TableGridSlotProps & {
+  data: GridRows; locale: string; yesNo: { yes: string; no: string }
+  /** The last Add row press already answered (see `useAddRowRequest`). */
+  addRowHandled: number
+}
 
 /** A row's title and the line under it: the first column, then the next two. */
 export const rowSummary = (
@@ -36,7 +40,7 @@ export const rowSummary = (
  * docs/plans/2026-11-17-team-databases/interface.md → "Phones"
  */
 export const TableRowList = ({
-  addRowRequest, data, detail, locale, onImportRows, state, yesNo,
+  addRowHandled, addRowRequest, data, detail, locale, onImportRows, state, yesNo,
 }: TableRowListProps) => {
   const { t } = useTranslation('tablesGrid')
   const openRoute = useOpenRoute()
@@ -62,7 +66,7 @@ export const TableRowList = ({
     const row = await writes.addRow()
     if (row) open(row.id)
   }
-  useAddRowRequest(addRowRequest, () => void addRow())
+  useAddRowRequest(addRowRequest, () => void addRow(), addRowHandled)
 
   const empty = !data.loading && !data.error && data.total === 0
   return (
