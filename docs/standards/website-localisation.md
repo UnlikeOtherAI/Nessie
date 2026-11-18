@@ -29,6 +29,9 @@ captions. Image and video pixels remain unchanged. Existing route maps keep
 their published segments; a missing segment retains its English spelling.
 Each language has its own canonical address, hreflang alternates and sitemap
 entry. Missing catalogs are errors, never a reason to fall back to English.
+`pnpm --filter @nessie/web test:e2e:docs-sections` (local and headless, never
+CI) checks that the supervision, hiring-access and Your settings sections keep
+their stable ids in English and Czech and fit a phone.
 
 ## Docs search
 
@@ -110,7 +113,11 @@ pages are listed in `web/src/family/pages.tsx` and written by the prerender to
 `data-site`, and its canonical address, `hreflang` links and sitemap use its
 own origin. The dev server serves the family site with
 `VITE_NESSIE_SITE=family`. Its headless journey is
-`pnpm --filter @nessie/web test:e2e:family`.
+`pnpm --filter @nessie/web test:e2e:family`; it also opens the Help page
+(`web/src/family/help.tsx`, `/help` and `/cs/napoveda`, catalog `familyHelp`)
+from the header in both languages. Help is written for a parent: it names the
+family app's own labels and never says team, organisation, agent, channel,
+board, project, member or secret.
 
 A site may be published in fewer languages than the package has. The family
 site is in British English and Czech. `web/src/i18n/site-languages.json`
