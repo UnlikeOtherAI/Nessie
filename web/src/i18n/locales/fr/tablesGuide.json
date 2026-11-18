@@ -32,7 +32,7 @@
       "steps": [
         "Ouvrez <strong>Tableaux</strong> et appuyez sur <strong>Importer</strong>, ou utilisez <strong>En faire un tableau</strong> sur un fichier de Docs.",
         "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
-        "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges.",
+        "Sous <strong>Vérifiez les colonnes</strong>, examinez chaque colonne : inclure ou non, son nom et son type, avec trois exemples de valeurs. Nessie propose un type d’après les valeurs et en donne la raison, par exemple « Toutes les valeurs sont des dates, elle peut donc être triée par date ». Modifiez ce qui ne va pas. <strong>Tout inclure</strong>, <strong>Ne rien inclure</strong> et <strong>Trouver une colonne</strong> aident avec les fichiers larges. Si le fichier n'a pas de ligne d'en-têtes, désactivez <strong>La première ligne contient les en-têtes</strong>. La première ligne est alors importée comme une ligne, et les colonnes s'appellent Colonne 1, Colonne 2 et ainsi de suite jusqu'à ce que vous les renommiez.",
         "Indiquez le <strong>Nom du tableau</strong>, choisissez qui peut le voir et le modifier, puis appuyez sur <strong>Importer</strong>.",
         "L’importation se fait en arrière-plan. Vous pouvez quitter la page ; elle continue."
       ],
@@ -109,6 +109,7 @@
         "Demandez à un agent dans n’importe quelle conversation, par exemple « Parcours le tableau Lieux et trouve ceux qui n’ont pas d’e-mail. » Un agent peut lister et décrire des tableaux, les filtrer, les compter et les résumer, en créer, ajouter et modifier des colonnes, et ajouter, modifier et supprimer des lignes. Il peut tenir ses notes de travail dans le tableau, par exemple ce qu’il a vérifié et quand, afin que l’exécution suivante reprenne là où celle-ci s’est arrêtée.",
         "Un agent a besoin que <strong>Tableaux</strong> soit activé dans ses outils : <strong>Agents</strong> → l’agent → <strong>Avancé</strong> → <strong>Accès</strong>. Voir <agents>agents</agents>. Lorsqu’un agent travaille sur un tableau ouvert, une ligne au-dessus de la grille l’indique, avec <strong>Voir ce qui a changé</strong>.",
         "Un agent ne peut pas copier dans un tableau une information que tous ceux qui peuvent voir le tableau ne sont pas autorisés à lire. Par exemple, il ne peut pas mettre dans un tableau visible par toute l’équipe des lignes issues d’un document d’un projet protégé. Une personne qui peut lire cette source peut ajouter les lignes elle-même.",
+        "Un agent qui travaille dans une conversation publique d'un projet peut écrire dans les tableaux de ce projet. Dans une conversation privée, il ne le peut pas, car tous ceux qui voient le tableau ne peuvent pas lire cette conversation.",
         "Les programmes d’IA que vous connectez à Nessie, comme ChatGPT ou Claude, reçoivent les mêmes outils de tableaux via <mcp>le serveur MCP de Nessie</mcp>, avec votre accès."
       ]
     },
@@ -127,8 +128,27 @@
         "Il n’y a ni formules ni liens entre les lignes de tableaux différents. La seule recherche entre tableaux est le filtre <strong>figure dans une colonne d’une autre table</strong>.",
         "« Cette semaine », « le mois dernier » et « au cours des 30 derniers jours » sont calculés en UTC.",
         "Un tableur importé depuis Docs est lu dans sa dernière version enregistrée.",
-        "Sur téléphone, un tableau fonctionne comme une liste : rechercher, ouvrir une ligne pour modifier ses champs, ou choisir <strong>Afficher en tableau</strong> pour la grille complète."
+        "Sur téléphone, un tableau fonctionne comme une liste : rechercher, ouvrir une ligne pour modifier ses champs, ou choisir <strong>Afficher en tableau</strong> pour la grille complète.",
+        "Si la personne qui gère votre Nessie désactive les Tableaux, la section Tableaux disparaît, ainsi que les outils de tableaux des agents et des programmes d'IA connectés."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "La boîte de dialogue Nouveau tableau : un nom, ce qu'est une ligne, et qui peut voir et modifier le tableau.",
+      "caption": "Nouveau tableau : un nom, ce qu'est une ligne, et qui peut l'utiliser."
+    },
+    "import": {
+      "alt": "Vérifiez les colonnes : chaque colonne du fichier avec son interrupteur, son nom, le type proposé et trois de ses valeurs.",
+      "caption": "Vérifiez les colonnes avant d'importer."
+    },
+    "filter": {
+      "alt": "La fenêtre Filtrer au-dessus d'un tableau de lieux, qui garde ceux qui n'ont pas encore été étudiés.",
+      "caption": "Un filtre réduit les lignes pendant que vous le construisez."
+    },
+    "history": {
+      "alt": "L'Historique à côté d'un tableau : qui a modifié quoi et quand, avec Restaurer et Afficher ces lignes.",
+      "caption": "Historique : chaque modification, la plus récente en premier."
     }
   }
 }

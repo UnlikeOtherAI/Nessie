@@ -32,7 +32,7 @@
       "steps": [
         "Buka <strong>Tabel</strong> dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
-        "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar.",
+        "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
         "Isi <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan <strong>Impor</strong>.",
         "Impor berjalan di latar belakang. Anda dapat meninggalkan halaman; proses tetap berjalan."
       ],
@@ -109,6 +109,7 @@
         "Minta agen dalam percakapan mana pun, misalnya “Periksa tabel Lokasi dan temukan yang tidak punya email.” Agen dapat mendaftar dan mendeskripsikan tabel, memfilter, menghitung, dan meringkasnya, membuat tabel, menambah dan mengubah kolom, serta menambah, mengubah, dan menghapus baris. Agen dapat menyimpan catatan kerjanya di tabel, seperti apa yang diperiksa dan kapan, sehingga eksekusi berikutnya melanjutkan dari tempat eksekusi ini berhenti.",
         "Agen memerlukan <strong>Tabel</strong> yang diaktifkan di alatnya: <strong>Agen</strong> → agen → <strong>Lanjutan</strong> → <strong>Akses</strong>. Lihat <agents>agen</agents>. Saat agen bekerja pada tabel yang sedang Anda buka, sebuah baris di atas kisi menyebutkannya, dengan <strong>Lihat apa yang berubah</strong>.",
         "Agen tidak dapat menyalin sesuatu ke dalam tabel yang tidak boleh dibaca semua orang yang dapat melihat tabel tersebut. Misalnya, agen tidak dapat memasukkan baris dari dokumen proyek yang dilindungi ke dalam tabel yang dapat dilihat seluruh tim. Orang yang dapat membaca sumber itu dapat menambahkan barisnya sendiri.",
+        "Agen yang bekerja di percakapan publik sebuah proyek dapat menulis ke tabel proyek itu. Di percakapan pribadi tidak bisa, karena tidak semua orang yang melihat tabel boleh membaca percakapan itu.",
         "Program AI yang Anda hubungkan ke Nessie, seperti ChatGPT atau Claude, mendapatkan alat tabel yang sama melalui <mcp>server MCP Nessie</mcp>, dengan akses Anda."
       ]
     },
@@ -127,8 +128,27 @@
         "Tidak ada rumus dan tidak ada tautan antarbaris dari tabel yang berbeda. Satu-satunya pencarian lintas tabel adalah filter <strong>ada di kolom tabel lain</strong>.",
         "“Minggu ini”, “bulan lalu”, dan “dalam 30 hari terakhir” dihitung dalam UTC.",
         "Lembar kerja yang diimpor dari Dokumen dibaca pada versi tersimpan terakhirnya.",
-        "Tabel berfungsi di ponsel sebagai daftar: cari, buka baris untuk mengedit kolomnya, atau pilih <strong>Tampilkan sebagai tabel</strong> untuk kisi lengkap."
+        "Tabel berfungsi di ponsel sebagai daftar: cari, buka baris untuk mengedit kolomnya, atau pilih <strong>Tampilkan sebagai tabel</strong> untuk kisi lengkap.",
+        "Jika orang yang mengelola Nessie Anda mematikan Tabel, bagian Tabel menghilang, begitu juga alat tabel untuk agen dan program AI yang terhubung."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Jendela Tabel baru: nama, apa itu satu baris, dan siapa yang dapat melihat dan mengubah tabel.",
+      "caption": "Tabel baru: nama, apa itu satu baris, dan siapa yang dapat memakainya."
+    },
+    "import": {
+      "alt": "Periksa kolom: setiap kolom file dengan sakelar, nama, jenis yang disarankan, dan tiga nilainya.",
+      "caption": "Periksa kolom sebelum mengimpor."
+    },
+    "filter": {
+      "alt": "Jendela Filter di atas tabel tempat, yang menyisakan yang belum diteliti.",
+      "caption": "Filter mempersempit baris saat Anda menyusunnya."
+    },
+    "history": {
+      "alt": "Riwayat di samping tabel: siapa mengubah apa dan kapan, dengan Pulihkan dan Tampilkan baris ini.",
+      "caption": "Riwayat: setiap perubahan, yang terbaru di atas."
     }
   }
 }

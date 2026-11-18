@@ -395,7 +395,9 @@ name, `4,340 rows · Whole team`, the view's name when the card points at
 one, and **Open table**. For a viewer who cannot use a project's table:
 "This table is only for the **Public sector** project. Ask someone in it to
 add you." (A protected project's name is one of the facts a non-member may
-read.) For a table that is gone: "This table was deleted."
+read.) For a table in the viewer's Recently deleted: "This table was
+deleted." For any other table the viewer cannot read: "You can't open this
+table."
 
 ## Phones (390 px)
 

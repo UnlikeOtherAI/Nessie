@@ -7,7 +7,8 @@
     "view": "Vista: {{name}}",
     "open": "Abrir la tabla",
     "projectOnly": "Esta tabla es solo para el proyecto <strong>{{project}}</strong>. Pide a alguien del proyecto que te añada.",
-    "deleted": "Esta tabla se eliminó."
+    "deleted": "Esta tabla se eliminó.",
+    "cantOpen": "No puedes abrir esta tabla."
   },
   "documents": {
     "makeTable": "Convertir en una tabla"
@@ -57,11 +58,15 @@
       "tableDelete": "{{actor}} eliminó la tabla",
       "tableRestore": "{{actor}} restauró la tabla",
       "columnAdd": "{{actor}} añadió la columna {{column}}",
+      "columnAddUnnamed": "{{actor}} añadió una columna",
       "columnRename": "{{actor}} cambió el nombre de la columna {{before}} a {{after}}",
       "columnUpdate": "{{actor}} cambió la columna {{column}}",
+      "columnUpdateUnnamed": "{{actor}} cambió una columna",
       "columnOrder": "{{actor}} reordenó las columnas",
       "columnRemove": "{{actor}} quitó la columna {{column}}",
+      "columnRemoveUnnamed": "{{actor}} quitó una columna",
       "columnRestore": "{{actor}} restauró la columna {{column}}",
+      "columnRestoreUnnamed": "{{actor}} restauró una columna",
       "cellChange": "{{actor}} cambió {{column}} de <row>{{row}}</row>: {{before}} → {{after}}",
       "rowChange": "{{actor}} cambió <row>{{row}}</row>",
       "rowAdd": "{{actor}} añadió <row>{{row}}</row>",
@@ -110,9 +115,11 @@
     "columns": {
       "title": "Revisa las columnas",
       "read": "Hemos leído <strong>{{rows}}</strong> y <strong>{{columns}}</strong> de <em>{{file}}</em>.",
+      "firstRowIsHeadings": "La primera fila contiene los encabezados",
       "includeAll": "Incluir todas",
       "includeNone": "No incluir ninguna",
       "find": "Buscar una columna",
+      "clearFind": "Borrar búsqueda",
       "count_one": "Se importará <strong>{{shown}} de {{formatted}} columna</strong>.",
       "count_many": "Se importarán <strong>{{shown}} de {{formatted}} columnas</strong>.",
       "count_other": "Se importarán <strong>{{shown}} de {{formatted}} columnas</strong>.",
@@ -124,7 +131,8 @@
       "nameMissing": "Pon un nombre a esta columna.",
       "nameRepeated": "Otra columna ya tiene este nombre.",
       "noneIncluded": "Elige al menos una columna para importar.",
-      "tableName": "Nombre de la tabla"
+      "tableName": "Nombre de la tabla",
+      "placeName": "Columna {{number}}"
     },
     "reason": {
       "every_value_decimal": "Todos los valores son números, así que se pueden sumar.",

@@ -63,8 +63,36 @@ conversation card (`admin/e2e/tables/run-transfer.mjs`).
   fixture out.
 - Pictures go to `TABLES_SHOTS_DIR`, by default `~/.nessie/testing/tables`,
   outside the checkout.
+- Every screen and journey runs even when an earlier one fails; the run
+  ends with the list of failures, and each failure leaves
+  `<name>-failed.png` beside the pictures.
 - It uses no API and no model. It does not prove a real database, a real
-  import or a real model draft.
+  import or a real model draft: the real journey below does.
+
+## Real journey (local only)
+
+`pnpm --filter @nessie/admin test:e2e:tables:real` runs
+`admin/e2e/tables/run-real.mjs` against this checkout's own API (with its
+embedded worker, so build the worker first: the import job runs there), the
+admin and `@nessie/mock-llm`, which drafts the "Ask a question" query. One
+person signs in on a fresh database and makes the team's first table, which
+creates the team database; imports a 300-row CSV and a 40-row CSV with no
+heading row (its first row must be in the table); filters; summarises; asks
+a question and runs the draft; edits a cell; deletes a row and restores it
+from History; exports the table as CSV (301 lines); and reads the history.
+
+- `DATABASE_URL` names a fresh migrated database the run may own (`prisma
+  migrate deploy` makes it). Its role must create databases and roles,
+  because team databases are made on the same server. The run refuses a
+  database that already has a person.
+- Set free `NAV_E2E_API_PORT`, `NAV_E2E_ADMIN_PORT` and
+  `TABLES_REAL_MOCK_PORT`; the run never adopts a server it did not start,
+  and it stops what it started.
+- It writes `real-created.json` beside its pictures: the main database and
+  each team database and role it made. Drop exactly those, by name, when it
+  is done; never by pattern.
+
+It does not run in CI.
 
 This journey does not run in CI, like every browser suite
 ([testing standard](../../standards/testing.md)). Run it locally when the

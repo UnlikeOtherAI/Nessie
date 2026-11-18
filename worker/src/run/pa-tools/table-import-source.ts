@@ -2,7 +2,7 @@ import {
   openTableImportAttachment, resolveKnowledgeFileVersionSource, tableImportFormatOf, TaskSetSourceError,
   type TableImportFileFormat,
 } from '@nessie/knowledge'
-import type { TableImportSourceRequest } from '@nessie/schemas'
+import type { TableImportFileRequest } from '@nessie/schemas'
 import { TeamDataRefusalError, type TableImportSource, type TableImportSourceReference } from '@nessie/team-data'
 
 import { fileServiceFor } from '../file-service.js'
@@ -87,7 +87,7 @@ const fromPage = async (context: BuiltinToolRuntimeContext, pageId: string): Pro
 
 /** The source a call names, read as this run may read it, its read recorded in `context.consumedSources`. */
 export const resolveRunImportSource = async (
-  context: BuiltinToolRuntimeContext, request: TableImportSourceRequest,
+  context: BuiltinToolRuntimeContext, request: TableImportFileRequest,
 ): Promise<TableImportSource> => {
   const reference = 'attachmentId' in request
     ? await fromAttachment(context, request.attachmentId)

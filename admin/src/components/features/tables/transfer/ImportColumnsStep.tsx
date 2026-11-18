@@ -12,13 +12,17 @@ import { importFailureMessage } from './import-failure'
 import {
   draftProblems, draftsFromProposal, newTableMapping, tableNameFromFile, type ImportColumnDraft,
 } from './import-mapping'
-import { ImportColumnTools, ImportReadLine, matchesFind, useCardList } from './ImportReadLine'
+import {
+  ImportColumnTools, ImportHeadingsSwitch, ImportReadLine, matchesFind, useCardList, usePlaceName,
+} from './ImportReadLine'
 
 type ImportColumnsStepProps = {
   proposal: TableImportProposal
   source: TableImportSourceRequest
   maxRows: number
   onStarted: (importId: string) => void
+  /** Read the file again with the first row as the headings, or as data. */
+  onHeadings: (firstRowIsHeadings: boolean) => void
 }
 
 /**
@@ -26,12 +30,13 @@ type ImportColumnsStepProps = {
  * its switch, name, type and samples; then Table name, Who can see and change
  * it, and Import N rows. docs/plans/2026-11-17-team-databases/interface.md → "6. Import"
  */
-export const ImportColumnsStep = ({ maxRows, onStarted, proposal, source }: ImportColumnsStepProps) => {
+export const ImportColumnsStep = ({ maxRows, onHeadings, onStarted, proposal, source }: ImportColumnsStepProps) => {
   const { t } = useTranslation('tablesTransfer')
   const { t: common } = useTranslation('common')
   const card = useCardList()
   const start = useStartTableImport()
-  const [drafts, setDrafts] = useState<ImportColumnDraft[]>(() => draftsFromProposal(proposal))
+  const placeName = usePlaceName()
+  const [drafts, setDrafts] = useState<ImportColumnDraft[]>(() => draftsFromProposal(proposal, placeName))
   const [find, setFind] = useState('')
   const [name, setName] = useState(() => tableNameFromFile(proposal.source.name))
   const [audience, setAudience] = useState<TableAudience>({ kind: 'team' })
@@ -51,7 +56,7 @@ export const ImportColumnsStep = ({ maxRows, onStarted, proposal, source }: Impo
       projectId: audienceProjectId(audience) }, { onError: claimError, onSuccess: (started) => onStarted(started.id) })
   }
   const gettingReady = start.isPending && start.failureCount > 0
-  const shown = drafts.filter((draft) => matchesFind(find, draft.heading, draft.name))
+  const shown = drafts.filter((draft) => matchesFind(find, draft.label, draft.name))
 
   return (
     <section aria-labelledby="table-import-columns" className="grid gap-4" data-testid="import-columns">
@@ -59,6 +64,7 @@ export const ImportColumnsStep = ({ maxRows, onStarted, proposal, source }: Impo
         {t('import.columns.title')}
       </h2>
       <ImportReadLine proposal={proposal} />
+      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} onChange={onHeadings} />
       <ImportColumnTools find={find} included={included} onFind={setFind} total={drafts.length}>
         <button className="admin-button admin-button-secondary" onClick={() => includeEvery(true)} type="button">
           {t('import.columns.includeAll')}

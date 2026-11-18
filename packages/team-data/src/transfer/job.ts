@@ -139,7 +139,7 @@ const insertAll = async (
   let position = 0
   let done = record.rowsDone
   let batch: Batch = []
-  for await (const row of dataRows(source, record.source.sheet)) {
+  for await (const row of dataRows(source, record.source.sheet, record.source.firstRowIsHeadings)) {
     position += 1
     if (position <= done) continue
     batch.push(row)

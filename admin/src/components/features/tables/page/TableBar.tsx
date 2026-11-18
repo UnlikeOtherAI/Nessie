@@ -1,11 +1,13 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
+import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Icon, type IconName } from '../../../primitives/icons'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { Popover } from '../../../overlays/Popover'
+import { Sheet } from '../../../overlays/Sheet'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
-import { Input } from '../../../shared/FormControls'
+import { CatalogueSearchInput } from '../../../shared/catalogue/CatalogueSearchInput'
 import { formatCount } from '../present'
 import { TableBarPopoverSlot } from '../query/TableBarPopoverSlot'
 import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
@@ -20,15 +22,14 @@ type TableBarProps = {
 type BarButtonProps = {
   buttonRef: RefObject<HTMLButtonElement | null>
   children: ReactNode
-  className?: string
   icon: IconName
   onPress: () => void
   pressed: boolean
 }
 
-const BarButton = ({ buttonRef, children, className = '', icon, onPress, pressed }: BarButtonProps) => (
+const BarButton = ({ buttonRef, children, icon, onPress, pressed }: BarButtonProps) => (
   <button aria-expanded={pressed} aria-haspopup="dialog"
-    className={`admin-button admin-button-secondary inline-flex items-center gap-1.5 ${className}`}
+    className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
     onClick={onPress} ref={buttonRef} type="button">
     <Icon name={icon} size="sm" />
     {children}
@@ -53,22 +54,24 @@ export const useTableCount = (detail: TableDetailResponse, state: TableQueryStat
 export const TableSearchField = ({ className = '', state }: { className?: string; state: TableQueryState }) => {
   const { t } = useTranslation('tables')
   return (
-    <Input aria-label={t('bar.search')} className={`admin-input-search ${className}`}
-      onChange={(event) => state.setSearch(event.target.value)} placeholder={t('bar.search')} type="search"
-      value={state.parts.search} />
+    <div className={className}>
+      <CatalogueSearchInput ariaLabel={t('bar.search')} clearLabel={t('bar.clearSearch')} onChange={state.setSearch}
+        placeholder={t('bar.search')} testIdPrefix="table" value={state.parts.search} />
+    </div>
   )
 }
 
 /**
  * Filter, Sort, Columns and Summarise, each opening a popover anchored to its
  * own button; Save as a view while something is set; then the search and the
- * count. On a phone Columns and Summarise sit behind one ⋯ and the search is
+ * count. On a phone Columns and Summarise sit behind one ⋯, each opens as a bottom sheet, and the search is
  * drawn above the bar, beside Ask a question.
  * docs/plans/2026-11-17-team-databases/interface.md → "3. A table" and "Phones"
  */
 export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
   const { t } = useTranslation('tables')
   const { t: transfer } = useTranslation('tablesTransfer')
+  const phone = useNavigationLayout() === 'single'
   const anchors = {
     filter: useRef<HTMLButtonElement>(null),
     sort: useRef<HTMLButtonElement>(null),
@@ -78,15 +81,15 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
   }
   const moreRef = useRef<HTMLButtonElement>(null)
   const [more, setMore] = useState<ContextMenuAnchor | null>(null)
-  // A popover opened from the phone's ⋯ hangs off the ⋯, which is the button on screen there.
-  const [fromMore, setFromMore] = useState(false)
   const count = useTableCount(detail, state)
   const open = state.openPopover
   const toggle = (popover: TableBarPopover) => {
-    setFromMore(false)
     state.setOpenPopover(open === popover ? null : popover)
   }
-  const anchor = open && fromMore ? moreRef : open ? anchors[open] : moreRef
+  // A phone opens each one in a sheet, so a popover always hangs off its own button.
+  const anchor = open ? anchors[open] : anchors.filter
+  const panel = open ? <TableBarPopoverSlot detail={detail} onClose={() => state.setOpenPopover(null)} popover={open}
+    state={state} /> : null
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2" data-testid="table-bar">
@@ -97,18 +100,25 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         pressed={open === 'sort'}>
         {t('bar.sort')}
       </BarButton>
-      <BarButton buttonRef={anchors.columns} className="hidden sm:inline-flex" icon="columns"
-        onPress={() => toggle('columns')} pressed={open === 'columns'}>
-        {t('bar.columns')}
-      </BarButton>
-      <BarButton buttonRef={anchors.summarise} className="hidden sm:inline-flex" icon="pieChart"
-        onPress={() => toggle('summarise')} pressed={open === 'summarise'}>
-        {t('bar.summarise')}
-      </BarButton>
-      <button aria-label={t('bar.more')} className="admin-button admin-button-secondary inline-flex items-center sm:hidden"
-        onClick={() => setMore({ kind: 'element', ref: moreRef })} ref={moreRef} type="button">
-        <Icon name="ellipsis" size="sm" />
-      </button>
+      {/* `.admin-button` sets its own display outside Tailwind's layers, so a phone's bar is chosen here, not by
+          a `hidden` class the button would override. */}
+      {phone ? (
+        <button aria-label={t('bar.more')} className="admin-button admin-button-secondary inline-flex items-center"
+          onClick={() => setMore({ kind: 'element', ref: moreRef })} ref={moreRef} type="button">
+          <Icon name="ellipsis" size="sm" />
+        </button>
+      ) : (
+        <>
+          <BarButton buttonRef={anchors.columns} icon="columns" onPress={() => toggle('columns')}
+            pressed={open === 'columns'}>
+            {t('bar.columns')}
+          </BarButton>
+          <BarButton buttonRef={anchors.summarise} icon="pieChart" onPress={() => toggle('summarise')}
+            pressed={open === 'summarise'}>
+            {t('bar.summarise')}
+          </BarButton>
+        </>
+      )}
       {state.refined ? (
         <button aria-expanded={open === 'saveView'} className="admin-button admin-button-tinted inline-flex items-center
           gap-1.5" onClick={() => toggle('saveView')} ref={anchors.saveView} type="button">
@@ -117,7 +127,7 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         </button>
       ) : null}
       <div className="ml-auto flex min-w-0 items-center gap-3">
-        <TableSearchField className="hidden w-56 sm:block" state={state} />
+        {phone ? null : <TableSearchField className="w-56" state={state} />}
         <span aria-live="polite" className="whitespace-nowrap text-sm tabular-nums text-[color:var(--tx2)]"
           data-testid="table-count">
           {count}
@@ -134,19 +144,32 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         anchor={more}
         items={[
           { iconName: 'columns', id: 'columns', kind: 'item', label: t('bar.columns'),
-            onSelect: () => { setFromMore(true); state.setOpenPopover('columns') } },
+            onSelect: () => state.setOpenPopover('columns') },
           { iconName: 'pieChart', id: 'summarise', kind: 'item', label: t('bar.summarise'),
-            onSelect: () => { setFromMore(true); state.setOpenPopover('summarise') } },
+            onSelect: () => state.setOpenPopover('summarise') },
         ]}
         label={t('bar.more')}
         onClose={() => setMore(null)}
         returnFocusRef={moreRef}
       />
-      <Popover anchorRef={anchor} label={open ? t(`bar.popover.${open}`) : t('bar.more')}
-        onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
-        {open ? <TableBarPopoverSlot detail={detail} onClose={() => state.setOpenPopover(null)} popover={open}
-          state={state} /> : null}
-      </Popover>
+      {/* A phone opens each one as a bottom sheet; elsewhere a popover hangs off its button. The panel's surface
+          is the caller's, as elsewhere in the admin. */}
+      {phone ? (
+        <Sheet onClose={() => state.setOpenPopover(null)} open={open !== null} side="bottom" size="auto"
+          title={open ? t(`bar.popover.${open}`) : t('bar.more')}>
+          <div className="max-h-[80vh] overflow-y-auto rounded-t-[var(--radius-lg)] border-t
+            border-[color:var(--sep)] bg-[color:var(--panel)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {panel}
+          </div>
+        </Sheet>
+      ) : (
+        <Popover anchorRef={anchor}
+          className="overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
+          label={open ? t(`bar.popover.${open}`) : t('bar.more')}
+          onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
+          {panel}
+        </Popover>
+      )}
     </div>
   )
 }

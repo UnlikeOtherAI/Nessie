@@ -32,7 +32,7 @@
       "steps": [
         "Otevřete <strong>Tabulky</strong> a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dok.",
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
-        "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>.",
+        "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
         "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může vidět a měnit, a stiskněte <strong>Importovat</strong>.",
         "Import běží na pozadí. Stránku můžete opustit; import pokračuje."
       ],
@@ -109,6 +109,7 @@
         "Zeptejte se agenta v libovolné konverzaci, například „Projdi tabulku Provozovny a najdi ty, které nemají e-mail.“ Agent může tabulky vypsat a popsat, filtrovat, počítat a shrnovat, vytvářet tabulky, přidávat a měnit sloupce a přidávat, měnit a mazat řádky. Může si pracovní poznámky vést přímo v tabulce, například co zkontroloval a kdy, aby další běh navázal tam, kde tento skončil.",
         "Agent potřebuje mít <strong>Tabulky</strong> zapnuté ve svých nástrojích: <strong>Agenti</strong> → agent → <strong>Pokročilé</strong> → <strong>Přístup</strong>. Viz <agents>agenti</agents>. Když agent pracuje na tabulce, kterou máte otevřenou, nad mřížkou se objeví řádek, který to oznámí, s tlačítkem <strong>Zobrazit změny</strong>.",
         "Agent nemůže zkopírovat do tabulky nic, co nesmí číst každý, kdo tabulku vidí. Nemůže například vložit řádky z dokumentu chráněného projektu do tabulky, kterou vidí celý tým. Osoba, která může tento zdroj číst, může řádky přidat sama.",
+        "Agent, který pracuje ve veřejné konverzaci projektu, může zapisovat do tabulek tohoto projektu. V soukromé konverzaci nemůže, protože ne každý, kdo tabulku vidí, smí tuto konverzaci číst.",
         "Programy AI, které k Nessie připojíte, jako ChatGPT nebo Claude, dostanou stejné nástroje pro tabulky přes <mcp>MCP server Nessie</mcp>, s vaším přístupem."
       ]
     },
@@ -127,8 +128,27 @@
         "Vzorce nejsou a mezi řádky různých tabulek nejsou žádné odkazy. Jediné vyhledávání napříč tabulkami je filtr <strong>je ve sloupci jiné tabulky</strong>.",
         "„Tento týden“, „minulý měsíc“ a „za posledních 30 dní“ se počítají v UTC.",
         "Tabulkový soubor importovaný z Dok. se čte v poslední uložené verzi.",
-        "Na telefonu tabulka funguje jako seznam: vyhledejte, otevřete řádek a upravte jeho pole, nebo zvolte <strong>Zobrazit jako tabulku</strong> pro celou mřížku."
+        "Na telefonu tabulka funguje jako seznam: vyhledejte, otevřete řádek a upravte jeho pole, nebo zvolte <strong>Zobrazit jako tabulku</strong> pro celou mřížku.",
+        "Když správce vašeho Nessie Tabulky vypne, zmizí sekce Tabulky i nástroje pro tabulky, které mají agenti a připojené AI programy."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialog Nová tabulka: název, co je jeden řádek a kdo může tabulku vidět a měnit.",
+      "caption": "Nová tabulka: název, co je jeden řádek a kdo ji může používat."
+    },
+    "import": {
+      "alt": "Zkontrolujte sloupce: každý sloupec souboru s přepínačem, názvem, navrženým typem a třemi hodnotami.",
+      "caption": "Před importem zkontrolujte sloupce."
+    },
+    "filter": {
+      "alt": "Okno Filtr nad tabulkou podniků, které ponechá ty, kde Prozkoumáno je ne.",
+      "caption": "Filtr zužuje řádky už během skládání."
+    },
+    "history": {
+      "alt": "Panel Historie vedle tabulky: kdo co a kdy změnil, s tlačítky Obnovit a Zobrazit tyto řádky.",
+      "caption": "Historie: každá změna, nejnovější nahoře."
     }
   }
 }

@@ -32,7 +32,7 @@
       "steps": [
         "Åbn <strong>Tabeller</strong> og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
-        "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer.",
+        "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
         "Skriv et <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på <strong>Importér</strong>.",
         "Importen kører i baggrunden. Du kan forlade siden; den fortsætter."
       ],
@@ -109,6 +109,7 @@
         "Bed en agent i en vilkårlig samtale, for eksempel «Gennemgå tabellen Steder og find dem uden e-mail». En agent kan liste og beskrive tabeller, filtrere, tælle og opsummere dem, lave tabeller, tilføje og ændre kolonner og tilføje, ændre og slette rækker. Den kan gemme sine arbejdsnoter i tabellen, for eksempel hvad den har tjekket og hvornår, så den næste kørsel fortsætter, hvor denne slap.",
         "En agent skal have <strong>Tabeller</strong> slået til i sine værktøjer: <strong>Agenter</strong> → agenten → <strong>Avanceret</strong> → <strong>Adgang</strong>. Se <agents>agenter</agents>. Når en agent arbejder på en tabel, du har åben, siger en linje over gitteret det, med <strong>Se hvad der ændrede sig</strong>.",
         "En agent kan ikke kopiere noget ind i en tabel, som ikke alle, der kan se tabellen, må læse. For eksempel kan den ikke lægge rækker fra et dokument i et beskyttet projekt over i en tabel, hele teamet kan se. En person, der kan læse kilden, kan selv tilføje rækkerne.",
+        "En agent, der arbejder i en offentlig samtale i et projekt, kan skrive i projektets tabeller. I en privat samtale kan den ikke, fordi ikke alle, der kan se tabellen, må læse samtalen.",
         "AI-programmer, du forbinder til Nessie, som ChatGPT eller Claude, får de samme tabelværktøjer gennem <mcp>Nessies MCP-server</mcp>, med din adgang."
       ]
     },
@@ -127,8 +128,27 @@
         "Der er ingen formler og ingen forbindelser mellem rækker i forskellige tabeller. Det eneste opslag på tværs af tabeller er filteret <strong>er i en anden tabels kolonne</strong>.",
         "«Denne uge», «sidste måned» og «de seneste 30 dage» beregnes i UTC.",
         "Et regneark importeret fra Docs læses i sin sidst gemte version.",
-        "En tabel fungerer på telefoner som en liste: søg, åbn en række for at redigere dens felter, eller vælg <strong>Vis som tabel</strong> for det fulde gitter."
+        "En tabel fungerer på telefoner som en liste: søg, åbn en række for at redigere dens felter, eller vælg <strong>Vis som tabel</strong> for det fulde gitter.",
+        "Hvis den, der driver jeres Nessie, slår Tabeller fra, forsvinder afsnittet Tabeller, og det samme gør tabelværktøjerne for agenter og tilsluttede AI-programmer."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabel: et navn, hvad én række er, og hvem der kan se og ændre tabellen.",
+      "caption": "Ny tabel: et navn, hvad én række er, og hvem der kan bruge den."
+    },
+    "import": {
+      "alt": "Tjek kolonnerne: hver kolonne i filen med sin kontakt, sit navn, den foreslåede type og tre af dens værdier.",
+      "caption": "Tjek kolonnerne, før du importerer."
+    },
+    "filter": {
+      "alt": "Filter-vinduet over en tabel med steder, der beholder dem, der endnu ikke er undersøgt.",
+      "caption": "Et filter indsnævrer rækkerne, mens du bygger det."
+    },
+    "history": {
+      "alt": "Historikken ved siden af en tabel: hvem der ændrede hvad og hvornår, med Gendan og Vis disse rækker.",
+      "caption": "Historik: hver ændring, den nyeste først."
     }
   }
 }

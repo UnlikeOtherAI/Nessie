@@ -128,6 +128,7 @@
     "more": "Spalten und Zusammenfassen",
     "saveView": "Als Ansicht speichern",
     "search": "Diese Tabelle durchsuchen",
+    "clearSearch": "Suche löschen",
     "rows_one": "{{formatted}} Zeile",
     "rows_other": "{{formatted}} Zeilen",
     "rowsOf_one": "{{shown}} von {{formatted}} Zeile",

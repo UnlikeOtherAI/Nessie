@@ -32,7 +32,7 @@
       "steps": [
         "Open <strong>Tables</strong> and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
         "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
-        "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files.",
+        "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
         "Give the <strong>Table name</strong>, choose who can see and change it, and press <strong>Import</strong>.",
         "The import runs in the background. You can leave the page; it carries on."
       ],
@@ -109,6 +109,7 @@
         "Ask an agent in any conversation, for example “Go through the Venues table and find the ones with no email.” An agent can list and describe tables, filter, count and summarise them, make tables, add and change columns, and add, change and delete rows. It can keep its working notes in the table, such as what it checked and when, so the next run picks up where this one stopped.",
         "An agent needs <strong>Tables</strong> switched on in its tools: <strong>Agents</strong> → the agent → <strong>Advanced</strong> → <strong>Access</strong>. See <agents>agents</agents>. When an agent is working on a table you have open, a line above the grid says so, with <strong>See what changed</strong>.",
         "An agent cannot copy something into a table that not everyone who can see the table may read. For example, it cannot put rows from a protected project's document into a table the whole team can see. A person who can read that source can add the rows themselves.",
+        "An agent working in a public conversation of a project can write that project's tables. In a private conversation it cannot, because not everyone who can see the table may read that conversation.",
         "AI programs you connect to Nessie, such as ChatGPT or Claude, get the same table tools through <mcp>Nessie's MCP server</mcp>, with your access."
       ]
     },
@@ -127,8 +128,27 @@
         "There are no formulas and no links between rows of different tables. The one lookup across tables is the filter <strong>is in another table's column</strong>.",
         "“This week”, “last month” and “in the last 30 days” are worked out in UTC.",
         "A spreadsheet imported from Docs is read at its last saved version.",
-        "A table works on phones as a list: search, open a row to edit its fields, or choose <strong>Show as a table</strong> for the full grid."
+        "A table works on phones as a list: search, open a row to edit its fields, or choose <strong>Show as a table</strong> for the full grid.",
+        "If the person who runs your Nessie switches Tables off, the Tables section disappears, and so do the table tools for agents and for connected AI programs."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "The New table dialog: a name, what one row is, and who can see and change the table.",
+      "caption": "New table: a name, what one row is, and who can use it."
+    },
+    "import": {
+      "alt": "Check the columns: each column of the file with its switch, its name, the suggested type and three of its values.",
+      "caption": "Check the columns before you import."
+    },
+    "filter": {
+      "alt": "The Filter popover over a table of venues, keeping the ones where Researched is no.",
+      "caption": "A filter narrows the rows as you build it."
+    },
+    "history": {
+      "alt": "The History panel beside a table: who changed what and when, with Restore and Show these rows.",
+      "caption": "History: every change, newest first."
     }
   }
 }

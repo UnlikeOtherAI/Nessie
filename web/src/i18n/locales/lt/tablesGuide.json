@@ -32,7 +32,7 @@
       "steps": [
         "Atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
         "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
-        "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>.",
+        "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
         "Įveskite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas ją gali matyti ir keisti, ir paspauskite <strong>Importuoti</strong>.",
         "Importas vyksta fone. Galite palikti puslapį; jis tęsiasi."
       ],
@@ -109,6 +109,7 @@
         "Paprašykite agento bet kuriame pokalbyje, pavyzdžiui: „Peržiūrėk lentelę Vietos ir raskite tas, kurių nėra el. pašto.“ Agentas gali išvardyti ir aprašyti lenteles, filtruoti, skaičiuoti ir apibendrinti jas, kurti lenteles, pridėti ir keisti stulpelius bei pridėti, keisti ir trinti eilutes. Jis gali laikyti darbo pastabas lentelėje, pavyzdžiui, ką patikrino ir kada, kad kitas paleidimas tęstų ten, kur šis baigėsi.",
         "Agentui turi būti įjungtos <strong>Lentelės</strong> jo įrankiuose: <strong>Agentai</strong> → agentas → <strong>Išplėstinės</strong> → <strong>Prieiga</strong>. Žr. <agents>agentus</agents>. Kai agentas dirba su jūsų atverta lentele, virš tinklelio rodoma eilutė apie tai, su <strong>Žiūrėti, kas pasikeitė</strong>.",
         "Agentas negali nukopijuoti į lentelę to, ko ne visi, kas gali matyti lentelę, gali perskaityti. Pavyzdžiui, jis negali įdėti eilučių iš apsaugoto projekto dokumento į lentelę, kurią mato visa komanda. Asmuo, galintis perskaityti šaltinį, gali eilutes pridėti pats.",
+        "Agentas, dirbantis viešame projekto pokalbyje, gali rašyti į to projekto lenteles. Privačiame pokalbyje negali, nes ne visi, kurie mato lentelę, gali skaityti tą pokalbį.",
         "DI programos, prijungtos prie Nessie, pavyzdžiui „ChatGPT“ ar „Claude“, gauna tuos pačius lentelių įrankius per <mcp>Nessie MCP serverį</mcp>, su jūsų prieiga."
       ]
     },
@@ -127,8 +128,27 @@
         "Formulių nėra, ir nėra ryšių tarp skirtingų lentelių eilučių. Vienintelis paieškos tarp lentelių būdas – filtras <strong>yra kitos lentelės stulpelyje</strong>.",
         "„Ši savaitė“, „praeitas mėnuo“ ir „per paskutines 30 dienų“ skaičiuojami UTC laiku.",
         "Skaičiuoklė, importuota iš Docs, skaitoma pagal paskutinę išsaugotą versiją.",
-        "Telefone lentelė veikia kaip sąrašas: ieškokite, atidarykite eilutę laukams redaguoti arba pasirinkite <strong>Rodyti kaip lentelę</strong> pilnam tinkleliui."
+        "Telefone lentelė veikia kaip sąrašas: ieškokite, atidarykite eilutę laukams redaguoti arba pasirinkite <strong>Rodyti kaip lentelę</strong> pilnam tinkleliui.",
+        "Jei jūsų Nessie prižiūrintis asmuo išjungia Lenteles, dingsta skiltis Lentelės, o kartu ir lentelių įrankiai agentams bei prijungtoms DI programoms."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Langas Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali matyti bei keisti lentelę.",
+      "caption": "Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali ja naudotis."
+    },
+    "import": {
+      "alt": "Patikrinkite stulpelius: kiekvienas failo stulpelis su jungikliu, pavadinimu, siūlomu tipu ir trimis reikšmėmis.",
+      "caption": "Prieš importuodami patikrinkite stulpelius."
+    },
+    "filter": {
+      "alt": "Filtro langas virš vietų lentelės, paliekantis dar neištirtas.",
+      "caption": "Filtras siaurina eilutes jau jį kuriant."
+    },
+    "history": {
+      "alt": "Istorija šalia lentelės: kas ką ir kada pakeitė, su Atkurti ir Rodyti šias eilutes.",
+      "caption": "Istorija: kiekvienas pakeitimas, naujausias viršuje."
     }
   }
 }

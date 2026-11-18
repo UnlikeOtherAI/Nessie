@@ -32,7 +32,7 @@
       "steps": [
         "Obre <strong>Taules</strong> i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
-        "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis.",
+        "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom.",
         "Escriu el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar, i prem <strong>Importa</strong>.",
         "La importació es fa en segon pla. Pots sortir de la pàgina; continuarà."
       ],
@@ -109,6 +109,7 @@
         "Demana-ho a un agent en qualsevol conversa, per exemple «Revisa la taula de Locals i troba els que no tenen correu». Un agent pot llistar i descriure taules, filtrar-les, comptar-les i resumir-les, crear taules, afegir i canviar columnes, i afegir, canviar i esborrar files. Pot guardar les seves notes de treball a la taula, com què ha revisat i quan, perquè la següent execució continuï on ha acabat aquesta.",
         "Un agent necessita tenir <strong>Taules</strong> activades a les seves eines: <strong>Agents</strong> → l'agent → <strong>Avançat</strong> → <strong>Accés</strong>. Vegeu <agents>agents</agents>. Quan un agent treballa en una taula que tens oberta, una línia sobre la graella ho indica, amb <strong>Mira què ha canviat</strong>.",
         "Un agent no pot copiar res a una taula que no tothom que la pot veure pugui llegir. Per exemple, no pot posar files d'un document d'un projecte protegit en una taula que tot l'equip pot veure. Una persona que pugui llegir l'origen pot afegir les files ella mateixa.",
+        "Un agent que treballa en una conversa pública d'un projecte pot escriure a les taules d'aquest projecte. En una conversa privada no pot, perquè no tothom qui veu la taula pot llegir aquella conversa.",
         "Els programes d'IA que connectes a Nessie, com ChatGPT o Claude, reben les mateixes eines de taules a través del <mcp>servidor MCP de Nessie</mcp>, amb el teu accés."
       ]
     },
@@ -127,8 +128,27 @@
         "No hi ha fórmules ni enllaços entre files de taules diferents. L'única cerca entre taules és el filtre <strong>està a una columna d'una altra taula</strong>.",
         "«Aquesta setmana», «el mes passat» i «en els últims 30 dies» es calculen en UTC.",
         "Un full de càlcul importat des de Docs es llegeix a l'última versió desada.",
-        "Una taula funciona al telèfon com una llista: cerca, obre una fila per editar-ne els camps, o tria <strong>Mostra com a taula</strong> per a la graella completa."
+        "Una taula funciona al telèfon com una llista: cerca, obre una fila per editar-ne els camps, o tria <strong>Mostra com a taula</strong> per a la graella completa.",
+        "Si qui gestiona el teu Nessie desactiva les Taules, desapareix la secció Taules, i també les eines de taules dels agents i dels programes d'IA connectats."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "El diàleg Nova taula: un nom, què és una fila i qui pot veure i canviar la taula.",
+      "caption": "Nova taula: un nom, què és una fila i qui la pot fer servir."
+    },
+    "import": {
+      "alt": "Revisa les columnes: cada columna del fitxer amb el seu interruptor, el nom, el tipus suggerit i tres dels seus valors.",
+      "caption": "Revisa les columnes abans d'importar."
+    },
+    "filter": {
+      "alt": "La finestra Filtra sobre una taula de locals, que deixa els que encara no s'han investigat.",
+      "caption": "Un filtre redueix les files mentre el construeixes."
+    },
+    "history": {
+      "alt": "L'Historial al costat d'una taula: qui ha canviat què i quan, amb Restaura i Mostra aquestes files.",
+      "caption": "Historial: cada canvi, el més recent primer."
     }
   }
 }

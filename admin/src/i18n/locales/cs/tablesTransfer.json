@@ -8,7 +8,8 @@
     "view": "Pohled: {{name}}",
     "open": "Otevřít tabulku",
     "projectOnly": "Tato tabulka je jen pro projekt <strong>{{project}}</strong>. Požádejte někoho z něj, ať vás přidá.",
-    "deleted": "Tato tabulka byla smazána."
+    "deleted": "Tato tabulka byla smazána.",
+    "cantOpen": "Tuto tabulku nemůžete otevřít."
   },
   "documents": {
     "makeTable": "Udělat z toho tabulku"
@@ -62,11 +63,15 @@
       "tableDelete": "{{actor}} smazal(a) tabulku",
       "tableRestore": "{{actor}} obnovil(a) tabulku",
       "columnAdd": "{{actor}} přidal(a) sloupec {{column}}",
+      "columnAddUnnamed": "{{actor}} přidal(a) sloupec",
       "columnRename": "{{actor}} přejmenoval(a) sloupec {{before}} na {{after}}",
       "columnUpdate": "{{actor}} změnil(a) sloupec {{column}}",
+      "columnUpdateUnnamed": "{{actor}} změnil(a) sloupec",
       "columnOrder": "{{actor}} změnil(a) pořadí sloupců",
       "columnRemove": "{{actor}} odebral(a) sloupec {{column}}",
+      "columnRemoveUnnamed": "{{actor}} odebral(a) sloupec",
       "columnRestore": "{{actor}} obnovil(a) sloupec {{column}}",
+      "columnRestoreUnnamed": "{{actor}} obnovil(a) sloupec",
       "cellChange": "{{actor}} změnil(a) {{column}} u <row>{{row}}</row>: {{before}} → {{after}}",
       "rowChange": "{{actor}} změnil(a) <row>{{row}}</row>",
       "rowAdd": "{{actor}} přidal(a) <row>{{row}}</row>",
@@ -124,9 +129,11 @@
     "columns": {
       "title": "Zkontrolujte sloupce",
       "read": "Přečetli jsme <strong>{{rows}}</strong> a <strong>{{columns}}</strong> ze souboru <em>{{file}}</em>.",
+      "firstRowIsHeadings": "První řádek obsahuje názvy sloupců",
       "includeAll": "Zahrnout vše",
       "includeNone": "Nezahrnout nic",
       "find": "Najít sloupec",
+      "clearFind": "Vymazat hledání",
       "count_one": "Importuje se <strong>{{shown}} z {{formatted}} sloupce</strong>.",
       "count_few": "Importuje se <strong>{{shown}} ze {{formatted}} sloupců</strong>.",
       "count_many": "Importuje se <strong>{{shown}} z {{formatted}} sloupce</strong>.",
@@ -139,7 +146,8 @@
       "nameMissing": "Pojmenujte tento sloupec.",
       "nameRepeated": "Tento název už má jiný sloupec.",
       "noneIncluded": "Vyberte aspoň jeden sloupec k importu.",
-      "tableName": "Název tabulky"
+      "tableName": "Název tabulky",
+      "placeName": "Sloupec {{number}}"
     },
     "reason": {
       "every_value_decimal": "Každá hodnota je číslo, takže se dá sečíst.",

@@ -32,7 +32,7 @@
       "steps": [
         "Ava <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
         "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
-        "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega.",
+        "Jaotises <strong>Kontrolli veerge</strong> vaata iga veergu: kas see lisada, selle nimi ja tüüp, koos kolme näidisväärtusega. Nessie soovitab väärtuste põhjal tüübi ja selgitab miks, näiteks „Kõik väärtused on kuupäevad, nii et neid saab kuupäeva järgi sortida“. Muuda valesti olevat. <strong>Lisa kõik</strong>, <strong>Ära lisa ühtegi</strong> ja <strong>Leia veerg</strong> aitavad laiade failidega. Kui failil pole päiserida, lülita välja <strong>Esimene rida on päised</strong>. Siis imporditakse esimene rida reana ja veergude nimed on Veerg 1, Veerg 2 ja nii edasi, kuni need ümber nimetad.",
         "Sisesta <strong>Andmetabeli nimi</strong>, vali, kes seda näha ja muuta saab, ning vajuta <strong>Impordi</strong>.",
         "Import töötab taustal. Võid lehe sulgeda; see jätkub."
       ],
@@ -109,6 +109,7 @@
         "Palu agendilt mis tahes vestluses, näiteks „Vaata läbi tabel Kohad ja leia need, millel pole e-posti“. Agent saab loetleda ja kirjeldada andmetabeleid, filtreerida, loendada ja koondada neid, teha andmetabeleid, lisada ja muuta veerge ning lisada, muuta ja kustutada ridu. Ta saab hoida oma töömärkmeid andmetabelis, näiteks mida ta kontrollis ja millal, et järgmine käivitus jätkaks sealt, kus eelmine pooleli jäi.",
         "Agendil peavad <strong>Andmetabelid</strong> olema tema tööriistades sisse lülitatud: <strong>Agendid</strong> → agent → <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>. Vaata <agents>agendid</agents>. Kui agent töötab andmetabeli kallal, mis sul on avatud, ütleb sellest rida ruudustiku kohal koos nupuga <strong>Vaata, mis muutus</strong>.",
         "Agent ei saa kopeerida midagi andmetabelisse, mida kõik andmetabeli nägijad ei tohi lugeda. Näiteks ei saa ta panna kaitstud projekti dokumendi ridu andmetabelisse, mida kogu meeskond näeb. Inimene, kes saab allikat lugeda, saab read ise lisada.",
+        "Projekti avalikus vestluses töötav agent saab kirjutada selle projekti tabelitesse. Privaatses vestluses ei saa, sest kõik, kes tabelit näevad, ei tohi seda vestlust lugeda.",
         "Nessiega ühendatud AI-programmid, nagu ChatGPT või Claude, saavad samad andmetabelite tööriistad läbi <mcp>Nessie MCP-serveri</mcp>, sinu juurdepääsuga."
       ]
     },
@@ -127,8 +128,27 @@
         "Valemeid ei ole ega ole linke erinevate andmetabelite ridade vahel. Ainus andmetabelitevaheline otsing on filter <strong>on teise andmetabeli veerus</strong>.",
         "„See nädal“, „eelmine kuu“ ja „viimase 30 päeva jooksul“ arvutatakse UTC järgi.",
         "Dokumentidest imporditud arvutustabelit loetakse viimase salvestatud versiooni järgi.",
-        "Andmetabel töötab telefonidel loendina: otsi, ava rida, et muuta selle välju, või vali <strong>Näita tabelina</strong> täieliku ruudustiku jaoks."
+        "Andmetabel töötab telefonidel loendina: otsi, ava rida, et muuta selle välju, või vali <strong>Näita tabelina</strong> täieliku ruudustiku jaoks.",
+        "Kui teie Nessie haldaja lülitab Andmetabelid välja, kaob jaotis Andmetabelid ning koos sellega agentide ja ühendatud tehisintellektiprogrammide tabelitööriistad."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Aken Uus andmetabel: nimi, mis on üks rida ja kes saab tabelit näha ja muuta.",
+      "caption": "Uus andmetabel: nimi, mis on üks rida ja kes saab seda kasutada."
+    },
+    "import": {
+      "alt": "Kontrolli veerge: faili iga veerg oma lüliti, nime, soovitatud tüübi ja kolme väärtusega.",
+      "caption": "Kontrolli veerge enne importimist."
+    },
+    "filter": {
+      "alt": "Filtri aken kohtade tabeli kohal, mis jätab alles need, mida pole veel uuritud.",
+      "caption": "Filter kitsendab ridu juba seda koostades."
+    },
+    "history": {
+      "alt": "Ajalugu tabeli kõrval: kes mida ja millal muutis, nuppudega Taasta ja Näita neid ridu.",
+      "caption": "Ajalugu: iga muudatus, uusim eespool."
     }
   }
 }

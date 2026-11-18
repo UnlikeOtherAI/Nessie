@@ -3,7 +3,10 @@ import { isTableNotAvailable } from '../refusals'
 
 // What the table card in a conversation shows, decided from the viewer's own
 // read of the table right now: the table, the project it is limited to when
-// this viewer is not in it, or that it is gone.
+// this viewer is not in it, that it was deleted (the server reads a table
+// in the viewer's Recently deleted with `deletedAt`), or that this viewer
+// cannot open it: a table they may not read is never called deleted,
+// because nothing says it is.
 // docs/plans/2026-11-17-team-databases/interface.md → "10. The table card in a conversation"
 
 export type TableCardForm =
@@ -21,6 +24,8 @@ export type TableCardForm =
   /** The viewer cannot use a project's table: which project it is for. */
   | { kind: 'projectOnly'; projectName: string }
   | { kind: 'deleted' }
+  /** Not readable, live or deleted: nothing says it was deleted. */
+  | { kind: 'cantOpen' }
   /** The read failed for another reason: the refusal's own sentence. */
   | { kind: 'failed'; error: unknown }
 
@@ -51,7 +56,7 @@ export const tableCardForm = (input: CardInput): TableCardForm => {
     if (pointer.projectId && projectsPending) return { kind: 'loading' }
     // A project the viewer's list does not name says nothing about the table existing.
     const project = pointer.projectId ? projects.find((candidate) => candidate.id === pointer.projectId) : undefined
-    return project ? { kind: 'projectOnly', projectName: project.name } : { kind: 'deleted' }
+    return project ? { kind: 'projectOnly', projectName: project.name } : { kind: 'cantOpen' }
   }
   return { kind: 'failed', error }
 }

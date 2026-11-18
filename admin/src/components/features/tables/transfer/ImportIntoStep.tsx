@@ -8,13 +8,17 @@ import { liveColumns } from '../grid/column-types'
 import { formatCount } from '../present'
 import { importFailureMessage } from './import-failure'
 import { defaultTargets, draftsFromProposal, intoTableMapping, type ImportTarget } from './import-mapping'
-import { ImportColumnTools, ImportReadLine, matchesFind, useCardList } from './ImportReadLine'
+import {
+  ImportColumnTools, ImportHeadingsSwitch, ImportReadLine, matchesFind, useCardList, usePlaceName,
+} from './ImportReadLine'
 
 type ImportIntoStepProps = {
   proposal: TableImportProposal
   source: TableImportSourceRequest
   detail: TableDetailResponse
   onStarted: (importId: string) => void
+  /** Read the file again with the first row as the headings, or as data. */
+  onHeadings: (firstRowIsHeadings: boolean) => void
 }
 
 const targetValue = (target: ImportTarget | undefined): string =>
@@ -30,12 +34,13 @@ const readTarget = (value: string): ImportTarget => {
  * import and New column as choices.
  * docs/plans/2026-11-17-team-databases/interface.md → "6. Import"
  */
-export const ImportIntoStep = ({ detail, onStarted, proposal, source }: ImportIntoStepProps) => {
+export const ImportIntoStep = ({ detail, onHeadings, onStarted, proposal, source }: ImportIntoStepProps) => {
   const { t } = useTranslation('tablesTransfer')
   const card = useCardList()
   const start = useStartTableImport()
   const columns = liveColumns(detail.columns)
-  const [drafts] = useState(() => draftsFromProposal(proposal))
+  const placeName = usePlaceName()
+  const [drafts] = useState(() => draftsFromProposal(proposal, placeName))
   const [targets, setTargets] = useState(() => defaultTargets(drafts, columns))
   const [find, setFind] = useState('')
   const [tried, setTried] = useState(false)
@@ -59,20 +64,21 @@ export const ImportIntoStep = ({ detail, onStarted, proposal, source }: ImportIn
         <Trans components={{ strong: <strong className="font-semibold text-[color:var(--tx)]" /> }}
           i18nKey="import.into.adding" ns="tablesTransfer" values={{ name: detail.table.name }} />
       </p>
+      <ImportHeadingsSwitch checked={proposal.firstRowIsHeadings} onChange={onHeadings} />
       <ImportColumnTools find={find} included={mapping.length} onFind={setFind} total={drafts.length} />
       {tried && mapping.length === 0 ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('import.columns.noneIncluded')}</p>
       ) : null}
       <ul aria-label={t('import.columns.list')} className={card ? 'grid gap-3'
         : 'max-h-[min(60vh,36rem)] overflow-y-auto border-t border-[color:var(--sep)]'}>
-        {drafts.filter((draft) => matchesFind(find, draft.heading)).map((draft) => {
+        {drafts.filter((draft) => matchesFind(find, draft.label)).map((draft) => {
           const current = targets.get(draft.source)
           return (
             <li className={card ? 'grid gap-2 rounded-[var(--surface-radius)] border border-[color:var(--sep)] p-3'
               : 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)] items-center gap-3 border-b '
               + 'border-[color:var(--sep)] py-2'} data-testid="import-match" key={draft.source}>
-              <span className="min-w-0 truncate text-sm font-medium text-[color:var(--tx)]">{draft.heading}</span>
-              <Select aria-label={t('import.into.target', { heading: draft.heading })}
+              <span className="min-w-0 truncate text-sm font-medium text-[color:var(--tx)]">{draft.label}</span>
+              <Select aria-label={t('import.into.target', { heading: draft.label })}
                 onChange={(event) => {
                   const next = readTarget(event.target.value)
                   setTargets((previous) => new Map(previous).set(draft.source, next))

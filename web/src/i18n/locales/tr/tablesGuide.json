@@ -32,7 +32,7 @@
       "steps": [
         "<strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
-        "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır.",
+        "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
         "<strong>Tablo adı</strong>nı yazın, kimlerin görebileceğini ve değiştirebileceğini seçin ve <strong>İçe aktar</strong>’a basın.",
         "İçe aktarma arka planda çalışır. Sayfadan ayrılabilirsiniz; devam eder."
       ],
@@ -109,6 +109,7 @@
         "Herhangi bir konuşmada bir ajana sorun, örneğin “Mekânlar tablosuna bakın ve e-postası olmayanları bulun.” Bir ajan tabloları listeleyebilir ve açıklayabilir, filtreleyebilir, sayabilir ve özetleyebilir, tablo oluşturabilir, sütun ekleyip değiştirebilir, satır ekleyip değiştirebilir ve silebilir. Çalışma notlarını tabloda tutabilir, örneğin neyi ne zaman kontrol ettiğini; böylece bir sonraki çalıştırma bu çalıştırmanın durduğu yerden devam eder.",
         "Bir ajanın araçlarında <strong>Tablolar</strong>’ın açık olması gerekir: <strong>Ajanlar</strong> → ajan → <strong>Gelişmiş</strong> → <strong>Erişim</strong>. Bkz. <agents>ajanlar</agents>. Bir ajan açık olan bir tablo üzerinde çalışırken, ızgaranın üstünde bunu söyleyen bir satır belirir ve <strong>Neyin değiştiğini gör</strong> bağlantısı yer alır.",
         "Bir ajan, tabloyu görebilen herkesin okuyamayacağı bir şeyi bir tabloya kopyalayamaz. Örneğin korumalı bir projenin belgesindeki satırları tüm ekibin görebildiği bir tabloya koyamaz. Kaynağı okuyabilen bir kişi satırları kendisi ekleyebilir.",
+        "Bir projenin herkese açık görüşmesinde çalışan bir ajan, o projenin tablolarına yazabilir. Özel bir görüşmede yazamaz, çünkü tabloyu gören herkes o görüşmeyi okuyamaz.",
         "ChatGPT ya da Claude gibi Nessie’ye bağladığınız yapay zekâ programları, aynı tablo araçlarını <mcp>Nessie’nin MCP sunucusu</mcp> üzerinden, sizin erişiminizle alır."
       ]
     },
@@ -127,8 +128,27 @@
         "Formül yoktur ve farklı tabloların satırları arasında bağlantı yoktur. Tablolar arasındaki tek arama, <strong>başka bir tablonun sütununda var</strong> filtresidir.",
         "“Bu hafta”, “geçen ay” ve “son 30 günde” UTC’ye göre hesaplanır.",
         "Belgeler’den içe aktarılan bir elektronik tablo, en son kaydedilmiş sürümüne göre okunur.",
-        "Bir tablo telefonlarda liste olarak çalışır: arama yapın, alanlarını düzenlemek için bir satır açın ya da tam ızgara için <strong>Tablo olarak göster</strong>’i seçin."
+        "Bir tablo telefonlarda liste olarak çalışır: arama yapın, alanlarını düzenlemek için bir satır açın ya da tam ızgara için <strong>Tablo olarak göster</strong>’i seçin.",
+        "Nessie'nizi yöneten kişi Tabloları kapatırsa Tablolar bölümü kaybolur, ajanların ve bağlı yapay zekâ programlarının tablo araçları da kaybolur."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Yeni tablo penceresi: bir ad, bir satırın ne olduğu ve tabloyu kimlerin görüp değiştirebileceği.",
+      "caption": "Yeni tablo: bir ad, bir satırın ne olduğu ve kimlerin kullanabileceği."
+    },
+    "import": {
+      "alt": "Sütunları kontrol edin: dosyanın her sütunu, anahtarı, adı, önerilen türü ve üç değeriyle.",
+      "caption": "İçe aktarmadan önce sütunları kontrol edin."
+    },
+    "filter": {
+      "alt": "Mekânlar tablosunun üzerindeki Filtre penceresi; henüz araştırılmamış olanları tutar.",
+      "caption": "Filtre, siz kurarken satırları daraltır."
+    },
+    "history": {
+      "alt": "Tablonun yanındaki Geçmiş: kimin neyi ne zaman değiştirdiği, Geri yükle ve Bu satırları göster ile.",
+      "caption": "Geçmiş: her değişiklik, en yenisi önce."
     }
   }
 }

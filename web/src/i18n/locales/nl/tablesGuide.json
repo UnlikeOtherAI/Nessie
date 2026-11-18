@@ -32,7 +32,7 @@
       "steps": [
         "Open <strong>Tabellen</strong> en druk op <strong>Importeren</strong>, of gebruik <strong>Maak hiervan een tabel</strong> bij een bestand in Docs.",
         "Kies onder <strong>Waar staat de lijst?</strong> <strong>Bestand uploaden</strong> voor een CSV- of Excel-bestand, of <strong>Kies uit Documenten</strong>. Voor een Excel-bestand met meerdere werkbladen kies je één onder <strong>Welk werkblad?</strong>.",
-        "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden.",
+        "Bekijk onder <strong>Controleer de kolommen</strong> elke kolom: of hij wordt opgenomen, de naam en het type, met drie voorbeeldwaarden. Nessie stelt een type voor op basis van de waarden en legt uit waarom, bijvoorbeeld “Elke waarde is een datum, dus het kan op datum worden gesorteerd.” Wijzig wat niet klopt. <strong>Alles opnemen</strong>, <strong>Niets opnemen</strong> en <strong>Een kolom zoeken</strong> helpen bij brede bestanden. Heeft het bestand geen kopregel, zet dan <strong>De eerste rij bevat de kolomnamen</strong> uit. De eerste rij wordt dan als rij geïmporteerd en de kolommen heten Kolom 1, Kolom 2 enzovoort tot je ze hernoemt.",
         "Geef de <strong>Tabelnaam</strong>, kies wie hem kan zien en wijzigen, en druk op <strong>Importeren</strong>.",
         "De import draait op de achtergrond. Je kunt de pagina verlaten; hij gaat door."
       ],
@@ -109,6 +109,7 @@
         "Vraag een agent in elk gesprek, bijvoorbeeld “Ga de tabel Locaties na en zoek de locaties zonder e-mail.” Een agent kan tabellen weergeven en beschrijven, filteren, tellen en samenvatten, tabellen maken, kolommen toevoegen en wijzigen, en rijen toevoegen, wijzigen en verwijderen. Hij kan zijn werknotities in de tabel bewaren, zoals wat hij heeft gecontroleerd en wanneer, zodat de volgende run verdergaat waar deze stopte.",
         "Een agent heeft <strong>Tabellen</strong> nodig die aan staan in zijn tools: <strong>Agents</strong> → de agent → <strong>Geavanceerd</strong> → <strong>Toegang</strong>. Zie <agents>agents</agents>. Wanneer een agent werkt aan een tabel die jij open hebt, zegt een regel boven het raster dat, met <strong>Zie wat er veranderd is</strong>.",
         "Een agent kan niets in een tabel kopiëren wat niet iedereen die de tabel kan zien mag lezen. Hij kan bijvoorbeeld geen rijen uit een document van een beschermd project in een tabel zetten die het hele team kan zien. Een persoon die de bron mag lezen, kan de rijen zelf toevoegen.",
+        "Een agent die in een openbaar gesprek van een project werkt, kan in de tabellen van dat project schrijven. In een privégesprek kan dat niet, omdat niet iedereen die de tabel ziet dat gesprek mag lezen.",
         "AI-programma's die je aan Nessie koppelt, zoals ChatGPT of Claude, krijgen dezelfde tabeltools via <mcp>Nessie's MCP-server</mcp>, met jouw toegang."
       ]
     },
@@ -127,8 +128,27 @@
         "Er zijn geen formules en geen koppelingen tussen rijen van verschillende tabellen. De enige opzoeking tussen tabellen is het filter <strong>staat in een kolom van een andere tabel</strong>.",
         "“Deze week”, “vorige maand” en “in de afgelopen 30 dagen” worden in UTC berekend.",
         "Een spreadsheet die uit Docs is geïmporteerd, wordt gelezen op de laatst opgeslagen versie.",
-        "Een tabel werkt op telefoons als lijst: zoek, open een rij om de velden te bewerken, of kies <strong>Als tabel tonen</strong> voor het volledige raster."
+        "Een tabel werkt op telefoons als lijst: zoek, open een rij om de velden te bewerken, of kies <strong>Als tabel tonen</strong> voor het volledige raster.",
+        "Als degene die je Nessie beheert Tabellen uitzet, verdwijnt het onderdeel Tabellen, en ook de tabeltools voor agents en voor gekoppelde AI-programma's."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Het venster Nieuwe tabel: een naam, wat één rij is, en wie de tabel kan zien en wijzigen.",
+      "caption": "Nieuwe tabel: een naam, wat één rij is, en wie hem kan gebruiken."
+    },
+    "import": {
+      "alt": "Controleer de kolommen: elke kolom van het bestand met zijn schakelaar, naam, voorgesteld type en drie waarden.",
+      "caption": "Controleer de kolommen voordat je importeert."
+    },
+    "filter": {
+      "alt": "Het venster Filter boven een tabel met locaties, dat de nog niet onderzochte overhoudt.",
+      "caption": "Een filter beperkt de rijen terwijl je hem opbouwt."
+    },
+    "history": {
+      "alt": "De Geschiedenis naast een tabel: wie wat wanneer wijzigde, met Herstellen en Deze rijen tonen.",
+      "caption": "Geschiedenis: elke wijziging, de nieuwste eerst."
     }
   }
 }

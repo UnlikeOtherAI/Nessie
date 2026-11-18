@@ -32,7 +32,7 @@
       "steps": [
         "Avaa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
-        "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa.",
+        "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen.",
         "Anna <strong>Tietotaulun nimi</strong>, valitse kuka sen voi nähdä ja muuttaa, ja paina <strong>Tuo</strong>.",
         "Tuonti käy taustalla. Voit poistua sivulta; se jatkuu."
       ],
@@ -109,6 +109,7 @@
         "Pyydä agenttia missä tahansa keskustelussa, esimerkiksi ”Käy läpi Paikat-taulu ja etsi ne, joilla ei ole sähköpostia”. Agentti voi listata ja kuvata tietotauluja, suodattaa, laskea ja tehdä yhteenvetoja, luoda tietotauluja, lisätä ja muuttaa sarakkeita sekä lisätä, muuttaa ja poistaa rivejä. Se voi pitää työmuistiinpanonsa tietotaulussa, esimerkiksi mitä se tarkisti ja milloin, jotta seuraava ajo jatkaa siitä, mihin tämä jäi.",
         "Agentilla pitää olla <strong>Tietotaulut</strong> päällä työkaluissaan: <strong>Agentit</strong> → agentti → <strong>Lisäasetukset</strong> → <strong>Käyttö</strong>. Katso <agents>agentit</agents>. Kun agentti työskentelee avaamasi tietotaulun parissa, ruudukon yläpuolella oleva rivi kertoo siitä, ja siinä on <strong>Näytä, mitä muuttui</strong>.",
         "Agentti ei voi kopioida mitään tietotauluun, jota kaikki sen näkijät eivät saa lukea. Se ei esimerkiksi voi laittaa suojatun projektin dokumentin rivejä tietotauluun, jonka koko tiimi näkee. Henkilö, joka voi lukea lähteen, voi lisätä rivit itse.",
+        "Projektin julkisessa keskustelussa työskentelevä agentti voi kirjoittaa projektin tietotauluihin. Yksityisessä keskustelussa se ei voi, koska kaikki tietotaulun näkevät eivät saa lukea sitä keskustelua.",
         "Nessieen yhdistämäsi tekoälyohjelmat, kuten ChatGPT tai Claude, saavat samat tietotaulutyökalut <mcp>Nessien MCP-palvelimen</mcp> kautta omilla käyttöoikeuksillasi."
       ]
     },
@@ -127,8 +128,27 @@
         "Kaavoja ei ole, eikä rivien välillä ole linkkejä eri tietotaulujen välillä. Ainoa hakutoiminto tietotaulujen välillä on suodatin <strong>on toisen tietotaulun sarakkeessa</strong>.",
         "”Tällä viikolla”, ”viime kuussa” ja ”viimeisen 30 päivän aikana” lasketaan UTC-ajassa.",
         "Docsista tuotua taulukkoa luetaan viimeksi tallennetussa versiossa.",
-        "Tietotaulu toimii puhelimella luettelona: hae, avaa rivi muokataksesi sen kenttiä, tai valitse <strong>Näytä taulukkona</strong> koko ruudukkoa varten."
+        "Tietotaulu toimii puhelimella luettelona: hae, avaa rivi muokataksesi sen kenttiä, tai valitse <strong>Näytä taulukkona</strong> koko ruudukkoa varten.",
+        "Jos Nessien ylläpitäjä kytkee Tietotaulut pois, Tietotaulut-osio katoaa, samoin agenttien ja yhdistettyjen tekoälyohjelmien tietotaulutyökalut."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Uusi tietotaulu -ikkuna: nimi, mitä yksi rivi on ja kuka voi nähdä ja muuttaa taulua.",
+      "caption": "Uusi tietotaulu: nimi, mitä yksi rivi on ja kuka voi käyttää sitä."
+    },
+    "import": {
+      "alt": "Tarkista sarakkeet: jokainen tiedoston sarake kytkimineen, nimineen, ehdotettuine tyyppeineen ja kolmine arvoineen.",
+      "caption": "Tarkista sarakkeet ennen tuontia."
+    },
+    "filter": {
+      "alt": "Suodatin-ikkuna paikkojen taulun päällä: siinä pysyvät ne, joita ei ole vielä selvitetty.",
+      "caption": "Suodatin rajaa rivejä jo sitä rakentaessa."
+    },
+    "history": {
+      "alt": "Historia taulun vieressä: kuka muutti mitä ja milloin, ja Palauta sekä Näytä nämä rivit.",
+      "caption": "Historia: jokainen muutos, uusin ensin."
     }
   }
 }

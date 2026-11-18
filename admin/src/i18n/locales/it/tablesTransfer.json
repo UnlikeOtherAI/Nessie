@@ -7,7 +7,8 @@
     "view": "Vista: {{name}}",
     "open": "Apri la tabella",
     "projectOnly": "Questa tabella è solo per il progetto <strong>{{project}}</strong>. Chiedi a qualcuno del progetto di aggiungerti.",
-    "deleted": "Questa tabella è stata eliminata."
+    "deleted": "Questa tabella è stata eliminata.",
+    "cantOpen": "Non puoi aprire questa tabella."
   },
   "documents": {
     "makeTable": "Creane una tabella"
@@ -57,11 +58,15 @@
       "tableDelete": "{{actor}} ha eliminato la tabella",
       "tableRestore": "{{actor}} ha ripristinato la tabella",
       "columnAdd": "{{actor}} ha aggiunto la colonna {{column}}",
+      "columnAddUnnamed": "{{actor}} ha aggiunto una colonna",
       "columnRename": "{{actor}} ha rinominato la colonna {{before}} in {{after}}",
       "columnUpdate": "{{actor}} ha cambiato la colonna {{column}}",
+      "columnUpdateUnnamed": "{{actor}} ha cambiato una colonna",
       "columnOrder": "{{actor}} ha riordinato le colonne",
       "columnRemove": "{{actor}} ha rimosso la colonna {{column}}",
+      "columnRemoveUnnamed": "{{actor}} ha rimosso una colonna",
       "columnRestore": "{{actor}} ha ripristinato la colonna {{column}}",
+      "columnRestoreUnnamed": "{{actor}} ha ripristinato una colonna",
       "cellChange": "{{actor}} ha cambiato {{column}} di <row>{{row}}</row>: {{before}} → {{after}}",
       "rowChange": "{{actor}} ha cambiato <row>{{row}}</row>",
       "rowAdd": "{{actor}} ha aggiunto <row>{{row}}</row>",
@@ -110,9 +115,11 @@
     "columns": {
       "title": "Controlla le colonne",
       "read": "Abbiamo letto <strong>{{rows}}</strong> e <strong>{{columns}}</strong> da <em>{{file}}</em>.",
+      "firstRowIsHeadings": "La prima riga contiene le intestazioni",
       "includeAll": "Includi tutte",
       "includeNone": "Non includere nessuna",
       "find": "Trova una colonna",
+      "clearFind": "Cancella ricerca",
       "count_one": "Verrà importata <strong>{{shown}} di {{formatted}} colonna</strong>.",
       "count_many": "Verranno importate <strong>{{shown}} di {{formatted}} colonne</strong>.",
       "count_other": "Verranno importate <strong>{{shown}} di {{formatted}} colonne</strong>.",
@@ -124,7 +131,8 @@
       "nameMissing": "Dai un nome a questa colonna.",
       "nameRepeated": "Un’altra colonna ha già questo nome.",
       "noneIncluded": "Scegli almeno una colonna da importare.",
-      "tableName": "Nome della tabella"
+      "tableName": "Nome della tabella",
+      "placeName": "Colonna {{number}}"
     },
     "reason": {
       "every_value_decimal": "Ogni valore è un numero, quindi si possono sommare.",

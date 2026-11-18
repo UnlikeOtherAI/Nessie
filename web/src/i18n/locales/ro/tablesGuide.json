@@ -32,7 +32,7 @@
       "steps": [
         "Deschideți <strong>Tabele</strong> și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
-        "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late.",
+        "Sub <strong>Verificați coloanele</strong>, uitați-vă la fiecare coloană: dacă să fie inclusă, numele și tipul ei, cu trei valori exemplu. Nessie propune un tip din valori și explică de ce, de exemplu „Toate valorile sunt date, deci poate fi sortată după dată.” Modificați ce nu este corect. <strong>Includeți toate</strong>, <strong>Nu includeți nicio</strong> și <strong>Găsiți o coloană</strong> ajută la fișierele late. Dacă fișierul nu are un rând de antete, dezactivați <strong>Primul rând conține antetele</strong>. Primul rând este atunci importat ca rând, iar coloanele se numesc Coloana 1, Coloana 2 și așa mai departe, până le redenumiți.",
         "Dați <strong>Numele tabelei</strong>, alegeți cine o poate vedea și modifica, și apăsați <strong>Importă</strong>.",
         "Importul rulează în fundal. Puteți părăsi pagina; el continuă."
       ],
@@ -109,6 +109,7 @@
         "Cereți unui agent, în orice conversație, de exemplu „Parcurge tabela Locații și găsește-le pe cele fără e-mail.” Un agent poate enumera și descrie tabele, le poate filtra, număra și sumariza, crea tabele, adăuga și modifica coloane, și adăuga, modifica și șterge rânduri. Își poate păstra notițele de lucru în tabelă, de exemplu ce a verificat și când, ca rularea următoare să continue de unde a rămas aceasta.",
         "Un agent trebuie să aibă <strong>Tabele</strong> activate în uneltele sale: <strong>Agenți</strong> → agentul → <strong>Avansat</strong> → <strong>Acces</strong>. Vedeți <agents>agenții</agents>. Când un agent lucrează la o tabelă pe care o aveți deschisă, o linie deasupra grilei o spune, cu <strong>Vezi ce s-a schimbat</strong>.",
         "Un agent nu poate copia într-o tabelă ceva ce nu toți cei care pot vedea tabela au voie să citească. De exemplu, nu poate pune rânduri dintr-un document al unui proiect protejat într-o tabelă pe care o vede toată echipa. O persoană care poate citi sursa poate adăuga singură rândurile.",
+        "Un agent care lucrează într-o conversație publică a unui proiect poate scrie în tabelele acelui proiect. Într-o conversație privată nu poate, pentru că nu toți cei care văd tabelul au voie să citească acea conversație.",
         "Programele AI conectate la Nessie, precum ChatGPT sau Claude, primesc aceleași unelte pentru tabele prin <mcp>serverul MCP al Nessie</mcp>, cu accesul dumneavoastră."
       ]
     },
@@ -127,8 +128,27 @@
         "Nu există formule și nu există legături între rândurile unor tabele diferite. Singura căutare între tabele este filtrul <strong>este într-o coloană dintr-o altă tabelă</strong>.",
         "„Săptămâna aceasta”, „luna trecută” și „în ultimele 30 de zile” se calculează în UTC.",
         "O foaie de calcul importată din Documente este citită la ultima versiune salvată.",
-        "Pe telefon, o tabelă funcționează ca o listă: căutați, deschideți un rând ca să editați câmpurile lui, sau alegeți <strong>Arată ca tabelă</strong> pentru grila completă."
+        "Pe telefon, o tabelă funcționează ca o listă: căutați, deschideți un rând ca să editați câmpurile lui, sau alegeți <strong>Arată ca tabelă</strong> pentru grila completă.",
+        "Dacă persoana care administrează Nessie dezactivează Tabelele, secțiunea Tabele dispare, la fel și instrumentele pentru tabele ale agenților și ale programelor AI conectate."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Fereastra Tabelă nouă: un nume, ce este un rând și cine poate vedea și modifica tabela.",
+      "caption": "Tabelă nouă: un nume, ce este un rând și cine o poate folosi."
+    },
+    "import": {
+      "alt": "Verificați coloanele: fiecare coloană a fișierului cu comutatorul, numele, tipul propus și trei valori.",
+      "caption": "Verificați coloanele înainte de import."
+    },
+    "filter": {
+      "alt": "Fereastra Filtru peste o tabelă de localuri, care le păstrează pe cele încă necercetate.",
+      "caption": "Un filtru restrânge rândurile pe măsură ce îl construiți."
+    },
+    "history": {
+      "alt": "Istoricul lângă o tabelă: cine a schimbat ce și când, cu Restaurează și Arată aceste rânduri.",
+      "caption": "Istoric: fiecare schimbare, cea mai nouă prima."
     }
   }
 }

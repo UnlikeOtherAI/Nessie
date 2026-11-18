@@ -1,6 +1,6 @@
 import {
   TableColumnDefinitionSchema, type TableExportToolInput, type TableImportMappingEntry, type TableImportProposal,
-  type TableImportSourceRequest, type TableImportToolInput,
+  type TableImportFileRequest, type TableImportToolInput,
 } from '@nessie/schemas'
 
 import { getTable } from '../catalog/tables.js'
@@ -21,7 +21,7 @@ import { tableAudience, type TableAudience } from './plan.js'
 
 export type TableToolTransfer = {
   /** The file a call names, as the caller may read it. Throws a refusal for one they may not. */
-  importSource: (request: TableImportSourceRequest) => Promise<TableImportSource>
+  importSource: (request: TableImportFileRequest) => Promise<TableImportSource>
   /** An agent's import: the project of its run's room, which the job may also reach. */
   roomProjectId?: string | null
 }
@@ -69,15 +69,18 @@ export const runImportTool = async (
   }
   const source = await transfer.importSource(input.source)
   const sheet = input.source.sheet
+  const reading = {
+    ...(sheet !== undefined ? { sheet } : {}),
+    ...(input.firstRowIsHeadings !== undefined ? { firstRowIsHeadings: input.firstRowIsHeadings } : {}),
+  }
   if (!input.start) {
-    const proposal = await previewImport(deps, source, sheet === undefined ? {} : { sheet })
+    const proposal = await previewImport(deps, source, reading)
     return { result: { proposal }, reads: [], card: null }
   }
   const mapping = input.columns ?? await proposedMapping(deps, viewer,
-    await previewImport(deps, source, sheet === undefined ? {} : { sheet }), input.intoTable)
+    await previewImport(deps, source, reading), input.intoTable)
   const started = await startImport(deps, viewer, {
-    source, mapping, roomProjectId: transfer.roomProjectId ?? null,
-    ...(sheet !== undefined ? { sheet } : {}),
+    source, mapping, roomProjectId: transfer.roomProjectId ?? null, ...reading,
     ...(input.name !== undefined ? { name: input.name } : {}),
     ...(input.intoTable !== undefined ? { intoTable: input.intoTable } : {}),
   })

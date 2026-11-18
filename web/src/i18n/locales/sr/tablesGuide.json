@@ -32,7 +32,7 @@
       "steps": [
         "Otvorite <strong>Tabele</strong> i pritisnite <strong>Uvezi</strong>, ili upotrebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gde je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku sa više listova izaberite jedan pod <strong>Koji list?</strong>.",
-        "Pod <strong>Proverite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primera vrednosti. Nessie predlaže tip na osnovu vrednosti i kaže zašto, na primer „Sve vrednosti su datumi, pa može da se sortira po datumu“. Promenite sve što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključi nijednu</strong> i <strong>Nađi kolonu</strong> pomažu kod širokih datoteka.",
+        "Pod <strong>Proverite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primera vrednosti. Nessie predlaže tip na osnovu vrednosti i kaže zašto, na primer „Sve vrednosti su datumi, pa može da se sortira po datumu“. Promenite sve što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključi nijednu</strong> i <strong>Nađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
         "Unesite <strong>Naziv tabele</strong>, izaberite ko može da je vidi i menja, i pritisnite <strong>Uvezi</strong>.",
         "Uvoz se izvršava u pozadini. Možete da napustite stranicu; on nastavlja."
       ],
@@ -109,6 +109,7 @@
         "Pitajte agenta u bilo kom razgovoru, na primer „Prođite kroz tabelu „Lokacije“ i nađite one bez imejla.“ Agent može da izlista i opiše tabele, filtrira ih, prebroji i sažme, pravi tabele, dodaje i menja kolone, a dodaje, menja i briše redove. Može da čuva radne beleške u tabeli, na primer šta je proverio i kada, da sledeće pokretanje nastavi tamo gde je ovo stalo.",
         "Agentu mora da bude uključena <strong>Tabele</strong> među alatima: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Pristup</strong>. Pogledajte <agents>agente</agents>. Kada agent radi na tabeli koju imate otvorenu, iznad mreže se pojavljuje red koji to kaže, sa <strong>Vidi šta je promenjeno</strong>.",
         "Agent ne može da kopira nešto u tabelu koju svi koji vide tabelu ne smeju da čitaju. Na primer, ne može da stavi redove iz dokumenta zaštićenog projekta u tabelu koju vidi ceo tim. Osoba koja može da čita taj izvor može sama da doda redove.",
+        "Agent koji radi u javnom razgovoru projekta može da piše u tabele tog projekta. U privatnom razgovoru ne može, jer ne smeju svi koji vide tabelu da čitaju taj razgovor.",
         "AI programi koje povezujete sa Nessie, kao što su ChatGPT ili Claude, dobijaju iste alate za tabele preko <mcp>Nessie MCP servera</mcp>, sa vašim pristupom."
       ]
     },
@@ -127,8 +128,27 @@
         "Nema formula i nema veza između redova različitih tabela. Jedino traženje preko tabela je filter <strong>je u koloni druge tabele</strong>.",
         "„Ove nedelje“, „prošlog meseca“ i „u poslednjih 30 dana“ računaju se u UTC.",
         "Tabelarna datoteka uvezena iz Dokumenata čita se po poslednjoj sačuvanoj verziji.",
-        "Tabela radi na telefonima kao lista: pretraga, otvaranje reda za izmenu polja, ili izaberite <strong>Prikaži kao tabelu</strong> za punu mrežu."
+        "Tabela radi na telefonima kao lista: pretraga, otvaranje reda za izmenu polja, ili izaberite <strong>Prikaži kao tabelu</strong> za punu mrežu.",
+        "Ako osoba koja vodi vaš Nessie isključi Tabele, nestaje odeljak Tabele, a sa njim i alati za tabele za agente i povezane AI programe."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Prozor Nova tabela: naziv, šta je jedan red i ko može da vidi i menja tabelu.",
+      "caption": "Nova tabela: naziv, šta je jedan red i ko može da je koristi."
+    },
+    "import": {
+      "alt": "Proverite kolone: svaka kolona datoteke sa prekidačem, nazivom, predloženim tipom i tri vrednosti.",
+      "caption": "Proverite kolone pre uvoza."
+    },
+    "filter": {
+      "alt": "Prozor Filter iznad tabele lokala, koji zadržava one koji još nisu istraženi.",
+      "caption": "Filter sužava redove dok ga pravite."
+    },
+    "history": {
+      "alt": "Istorija pored tabele: ko je šta i kada promenio, uz Vrati i Prikaži ove redove.",
+      "caption": "Istorija: svaka promena, najnovija na vrhu."
     }
   }
 }

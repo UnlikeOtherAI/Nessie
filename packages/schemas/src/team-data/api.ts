@@ -220,10 +220,29 @@ export const TableBinResponseSchema = z.object({
 }).strict()
 export type TableBinResponse = z.infer<typeof TableBinResponseSchema>
 
-/** Where an import reads from: an upload, or a document already in Documents. `sheet` picks a workbook's sheet. */
+/** The file an import reads: an upload, or a document already in Documents. `sheet` picks a workbook's sheet. */
+const importFile = { sheet: z.string().min(1).max(200).optional() }
+export const TableImportFileRequestSchema = z.union([
+  z.object({ attachmentId: z.string().uuid(), ...importFile }).strict(),
+  z.object({ pageId: z.string().uuid(), ...importFile }).strict(),
+])
+export type TableImportFileRequest = z.infer<typeof TableImportFileRequestSchema>
+
+/**
+ * Whether the file's first row holds its column names. True when absent; when
+ * false the first row is data and the columns are named by place.
+ */
+export const TableImportFirstRowIsHeadingsSchema = z.boolean()
+
+/**
+ * Where an import reads from and how: the file, and whether its first row is
+ * the headings. `POST /api/tables/imports/preview` takes it as its body and
+ * `POST /api/tables/imports` as its `source`.
+ */
+const firstRow = { firstRowIsHeadings: TableImportFirstRowIsHeadingsSchema.optional() }
 export const TableImportSourceRequestSchema = z.union([
-  z.object({ attachmentId: z.string().uuid(), sheet: z.string().min(1).max(200).optional() }).strict(),
-  z.object({ pageId: z.string().uuid(), sheet: z.string().min(1).max(200).optional() }).strict(),
+  z.object({ attachmentId: z.string().uuid(), ...importFile, ...firstRow }).strict(),
+  z.object({ pageId: z.string().uuid(), ...importFile, ...firstRow }).strict(),
 ])
 export type TableImportSourceRequest = z.infer<typeof TableImportSourceRequestSchema>
 
@@ -277,8 +296,10 @@ export const TableImportProposalSchema = z.object({
   sheets: z.array(z.string().max(200)).max(200),
   sheet: z.string().max(200).nullable(),
   columns: z.array(TableImportProposedColumnSchema).max(1_000),
-  /** Rows below the heading row that hold anything. */
+  /** Rows that hold anything: below the heading row, or every one when the first row is not the headings. */
   rowCount: z.number().int().nonnegative(),
+  /** Whether the first row was read as the headings. */
+  firstRowIsHeadings: z.boolean(),
 }).strict()
 export type TableImportProposal = z.infer<typeof TableImportProposalSchema>
 
@@ -329,7 +350,10 @@ export const TableImportSchema = z.object({
   id: z.string().uuid(),
   state: TableImportStateSchema,
   tableId: z.string().uuid(),
-  source: TableImportSourceSummarySchema.extend({ sheet: z.string().max(200).nullable() }).strict(),
+  source: TableImportSourceSummarySchema.extend({
+    sheet: z.string().max(200).nullable(),
+    firstRowIsHeadings: z.boolean(),
+  }).strict(),
   rowsTotal: z.number().int().nonnegative(),
   rowsDone: z.number().int().nonnegative(),
   rowsSkipped: z.number().int().nonnegative(),

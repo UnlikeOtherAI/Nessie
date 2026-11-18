@@ -32,7 +32,7 @@
       "steps": [
         "Atveriet <strong>Tabulas</strong> un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam Dokumentos.",
         "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
-        "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem.",
+        "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem. Ja failam nav virsrakstu rindas, izslēdziet <strong>Pirmā rinda ir virsraksti</strong>. Tad pirmā rinda tiek importēta kā rinda, un kolonnas sauc Kolonna 1, Kolonna 2 un tā tālāk, līdz tās pārdēvējat.",
         "Ievadiet <strong>Tabulas nosaukumu</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet <strong>Importēt</strong>.",
         "Imports notiek fonā. Varat aiziet no lapas; tas turpinās."
       ],
@@ -109,6 +109,7 @@
         "Lūdziet aģentam jebkurā sarunā, piemēram: „Apskati tabulu Norises vietas un atrodi tās, kurām nav e-pasta.“ Aģents var uzskaitīt un aprakstīt tabulas, filtrēt, skaitīt un apkopot tās, veidot tabulas, pievienot un mainīt kolonnas, kā arī pievienot, mainīt un dzēst rindas. Tas var glabāt savas darba piezīmes tabulā, piemēram, ko pārbaudīja un kad, lai nākamā palaišana turpinātu, kur šī apstājās.",
         "Aģentam savos rīkos jābūt ieslēgtām <strong>Tabulām</strong>: <strong>Aģenti</strong> → aģents → <strong>Papildu</strong> → <strong>Piekļuve</strong>. Skatiet <agents>aģentus</agents>. Kad aģents strādā ar jūsu atvērtu tabulu, virs režģa parādās rinda par to ar <strong>Skatīt, kas mainījās</strong>.",
         "Aģents nevar nokopēt tabulā kaut ko tādu, ko ne visi, kas var redzēt tabulu, drīkst izlasīt. Piemēram, tas nevar ielikt aizsargāta projekta dokumenta rindas tabulā, ko redz visa komanda. Persona, kas var izlasīt avotu, var pievienot rindas pati.",
+        "Aģents, kas strādā projekta publiskā sarunā, var rakstīt šī projekta tabulās. Privātā sarunā tas to nevar, jo ne visi, kas redz tabulu, drīkst lasīt šo sarunu.",
         "DI lietotnes, kas pieslēgtas Nessie, piemēram, ChatGPT vai Claude, saņem tos pašus tabulu rīkus caur <mcp>Nessie MCP serveri</mcp>, ar jūsu piekļuvi."
       ]
     },
@@ -127,8 +128,27 @@
         "Formulu nav, un nav saišu starp dažādu tabulu rindām. Vienīgā meklēšana starp tabulām ir filtrs <strong>ir cita tabulas kolonnā</strong>.",
         "„Šonedēļ“, „pagājušajā mēnesī“ un „pēdējo 30 dienu laikā“ tiek aprēķināti UTC laikā.",
         "Izklājlapa, importēta no Dokumentiem, tiek nolasīta pēc pēdējās saglabātās versijas.",
-        "Tālrunī tabula darbojas kā saraksts: meklējiet, atveriet rindu, lai rediģētu tās laukus, vai izvēlieties <strong>Rādīt kā tabulu</strong> pilnam režģim."
+        "Tālrunī tabula darbojas kā saraksts: meklējiet, atveriet rindu, lai rediģētu tās laukus, vai izvēlieties <strong>Rādīt kā tabulu</strong> pilnam režģim.",
+        "Ja jūsu Nessie uzturētājs izslēdz Tabulas, pazūd sadaļa Tabulas, kā arī tabulu rīki aģentiem un pievienotajām MI programmām."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Logs Jauna tabula: nosaukums, kas ir viena rinda, un kas var tabulu redzēt un mainīt.",
+      "caption": "Jauna tabula: nosaukums, kas ir viena rinda, un kas to var izmantot."
+    },
+    "import": {
+      "alt": "Pārbaudiet kolonnas: katra faila kolonna ar slēdzi, nosaukumu, ieteikto tipu un trim vērtībām.",
+      "caption": "Pirms importēšanas pārbaudiet kolonnas."
+    },
+    "filter": {
+      "alt": "Filtra logs virs vietu tabulas, kas atstāj tās, kas vēl nav izpētītas.",
+      "caption": "Filtrs sašaurina rindas, kamēr to veidojat."
+    },
+    "history": {
+      "alt": "Vēsture blakus tabulai: kas ko un kad mainīja, ar Atjaunot un Rādīt šīs rindas.",
+      "caption": "Vēsture: katra izmaiņa, jaunākā augšā."
     }
   }
 }

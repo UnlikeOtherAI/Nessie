@@ -98,12 +98,15 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
           <p className="truncate text-sm text-[color:var(--tx2)]" data-testid="table-description">{table.description}</p>
         ) : null}
         <TableViewsStrip columns={columns} detail={detail} onSelect={selectTab} selected={view} state={state} />
-        <div className="flex items-center gap-2 sm:hidden">
-          <TableSearchField className="min-w-0 flex-1" state={state} />
-          <button className="admin-button admin-button-secondary shrink-0" onClick={() => setAsking(true)} type="button">
-            {t('page.ask')}
-          </button>
-        </div>
+        {phone ? (
+          <div className="flex items-center gap-2">
+            <TableSearchField className="min-w-0 flex-1" state={state} />
+            <button className="admin-button admin-button-secondary shrink-0" onClick={() => setAsking(true)}
+              type="button">
+              {t('page.ask')}
+            </button>
+          </div>
+        ) : null}
         <TableBar detail={detail} onExport={() => openExport(null)} state={state} />
         <TableQueryPanelSlot detail={detail} onClose={() => setAsking(false)} onExportRows={openExport} open={asking}
           state={state} />

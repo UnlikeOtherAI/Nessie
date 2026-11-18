@@ -30,12 +30,23 @@ export const HIDDEN_TABLE = '7b000000-0000-4000-8000-0000000000ff'
 const ROWS = 4_340
 const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
-const proposal = (switches: TransferFixtureSwitches, sheet: string | undefined): TableImportProposal => {
+/** The preview: read with the first row as the headings, or, with the switch off, as data. */
+type PreviewRequest = { sheet?: string; firstRowIsHeadings?: boolean } | undefined
+const proposal = (switches: TransferFixtureSwitches, request: PreviewRequest): TableImportProposal => {
+  const read = readProposal(switches, request?.sheet)
+  if (request?.firstRowIsHeadings !== false) return read
+  return { ...read, firstRowIsHeadings: false, rowCount: read.rowCount + 1, columns: read.columns.map((column) => ({
+    ...column, heading: '', name: `Column ${column.source + 1}`, key: `column_${column.source + 1}`,
+    samples: [column.heading, ...column.samples].slice(0, 3) })) }
+}
+
+const readProposal = (switches: TransferFixtureSwitches, sheet: string | undefined): TableImportProposal => {
   const workbook = switches.file === 'workbook'
   return {
     source: { kind: 'attachment', id: UPLOAD, name: workbook ? 'Venues master.xlsx' : 'Venues master.csv',
       format: workbook ? 'xlsx' : 'csv' },
     sheets: workbook ? ['Venues', 'Notes'] : [], sheet: workbook ? sheet ?? 'Venues' : null, rowCount: ROWS,
+    firstRowIsHeadings: true,
     columns: [
       { source: 0, heading: 'Venue', name: 'Venue', key: 'venue', kind: 'text', options: { format: 'plain' },
         reason: 'text', samples: ['The Copper Kettle', 'Gull & Anchor', 'Saltwick Hall'] },
@@ -87,7 +98,7 @@ export const installTransferApi = (
 ) => {
   let starts = 0
   let reads = 0
-  let started: { into: boolean; name: string } | null = null
+  let started: { into: boolean; name: string; firstRowIsHeadings: boolean } | null = null
   let restoredColumns = 0
   const exports: unknown[] = []
   const startBodies: unknown[] = []
@@ -101,7 +112,8 @@ export const installTransferApi = (
     return {
       id: IMPORT, state: failed ? 'failed' : finished ? 'done' : 'running',
       tableId: started?.into ? TABLE_ID.venues : TABLE_ID.created,
-      source: { kind: 'attachment', id: UPLOAD, name: 'Venues master.csv', format: 'csv', sheet: null },
+      source: { kind: 'attachment', id: UPLOAD, name: 'Venues master.csv', format: 'csv', sheet: null,
+        firstRowIsHeadings: started?.firstRowIsHeadings ?? true },
       rowsTotal: ROWS, rowsDone: failed ? 3_000 : done, rowsSkipped: skipped, skipped: skippedRows(skipped),
       failure: failed ? { code: 'unreadable_file', path: '', message: 'Refused by the Tables fixture' } : null,
       createdAt: at(1), updatedAt: at(0),
@@ -122,14 +134,15 @@ export const installTransferApi = (
       if (switches.file === 'tooMany') {
         return { refuse: { status: 422, code: 'import_too_many_rows', details: { count: 310_000 } } }
       }
-      return { ok: proposal(switches, (body as { sheet?: string } | undefined)?.sheet) }
+      return { ok: proposal(switches, body as PreviewRequest) }
     }
     if (path === '/api/tables/imports' && method === 'POST') {
       starts += 1
       startBodies.push(body)
       if (switches.firstImport && starts < 3) return { refuse: { status: 409, code: 'database_being_created' } }
       const request = body as TableImportStartRequest
-      started = { into: Boolean(request.intoTable), name: request.name ?? '' }
+      started = { into: Boolean(request.intoTable), name: request.name ?? '',
+        firstRowIsHeadings: request.source.firstRowIsHeadings ?? true }
       if (!started.into) {
         addTable(item({ id: TABLE_ID.created, key: 'venues_master', name: started.name, rows: ROWS - 22, by: ASHA,
           minutes: 0 }))

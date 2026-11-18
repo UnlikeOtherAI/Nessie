@@ -3,10 +3,12 @@ import { describe, it } from 'node:test'
 
 import {
   TableExportRequestSchema,
+  TableImportFileRequestSchema,
   TableImportProposalSchema,
   TableImportSchema,
   TableImportSourceRequestSchema,
   TableImportStartRequestSchema,
+  TableImportToolInputSchema,
   TeamDataImportJobPayloadSchema,
 } from '../team-data.js'
 
@@ -25,13 +27,23 @@ describe('import and export shapes', () => {
     assert.equal(TableImportSourceRequestSchema.safeParse({}).success, false)
   })
 
+  it('says whether the first row is the headings, on the request and not on the tool\'s file', () => {
+    assert.equal(TableImportSourceRequestSchema.parse({ ...source, firstRowIsHeadings: false })
+      .firstRowIsHeadings, false)
+    assert.equal(TableImportSourceRequestSchema.safeParse({ ...source, firstRowIsHeadings: 'no' }).success, false)
+    assert.ok(TableImportFileRequestSchema.parse({ pageId: ID, sheet: 'Venues' }))
+    assert.equal(TableImportFileRequestSchema.safeParse({ ...source, firstRowIsHeadings: false }).success, false,
+      'the tool takes it beside its source, once')
+    assert.equal(TableImportToolInputSchema.parse({ source, firstRowIsHeadings: false }).firstRowIsHeadings, false)
+  })
+
   it('answers a preview with columns, reasons, samples and the row count', () => {
     const proposal = TableImportProposalSchema.parse({
       source: { kind: 'attachment', id: ID, name: 'venues.xlsx', format: 'xlsx' },
       sheets: ['Venues', 'Notes'], sheet: 'Venues',
       columns: [{ source: 0, heading: 'Seats', name: 'Seats', key: 'seats', kind: 'integer', options: {},
         reason: 'every_value_integer', samples: ['120', '80', '300'] }],
-      rowCount: 3,
+      rowCount: 3, firstRowIsHeadings: true,
     })
     assert.equal(proposal.columns[0]!.reason, 'every_value_integer')
     assert.equal(TableImportProposalSchema.safeParse({ ...proposal, stage: 'staged' }).success, false)
@@ -56,7 +68,7 @@ describe('import and export shapes', () => {
   it('reports an import with its skipped rows and why it stopped', () => {
     const view = TableImportSchema.parse({
       id: ID, state: 'failed', tableId: ID,
-      source: { kind: 'page', id: ID, name: 'Venues', format: 'xlsx', sheet: 'Venues' },
+      source: { kind: 'page', id: ID, name: 'Venues', format: 'xlsx', sheet: 'Venues', firstRowIsHeadings: true },
       rowsTotal: 10, rowsDone: 4, rowsSkipped: 1,
       skipped: [{ row: 3, column: 'seats', value: 'many', reason: 'invalid_value' }],
       failure: { code: 'limit_rows', path: '', message: 'A table holds at most 5 rows.' },
