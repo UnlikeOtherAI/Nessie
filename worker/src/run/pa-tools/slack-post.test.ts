@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import type { SlackFetchLike } from '@nessie/comms-providers'
+
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runSlackMessagePostTool, SLACK_POST_SCOPE } from './slack-post.js'
 
@@ -60,7 +62,7 @@ const setup = (connection: Partial<Connection> = {}) => {
     sent.push({ url: String(input), authorization: headers.get('authorization'),
       body: new URLSearchParams(String(init?.body ?? '')) })
     return answer()
-  }) as typeof fetch
+  }) as SlackFetchLike
   const loaded: string[] = []
   const deps = {
     fetchImpl,
