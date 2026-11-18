@@ -72,6 +72,7 @@ import { commsLifecycleReaderFor, commsStagesReaderFor, registerCommsOverviewRou
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
+import { registerCommsConversationTicketRoutes } from './routes/comms/conversation-tickets.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerCommsOutboxRoutes } from './routes/comms/outbox.js'
 import { registerCommsOutreachRoutes } from './routes/comms/outreach.js'
@@ -125,6 +126,7 @@ import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
 import { registerModelTierRoutes } from './routes/model-tiers.js'
 import { registerModelTierPlanRoutes } from './routes/model-tier-plan.js'
+import { registerModelResidencyRoutes } from './routes/model-residency-routes.js'
 import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
@@ -289,6 +291,7 @@ export const registerApiRoutes = (
   registerCommsContactRoutes(app, deps)
   registerCommsContactAgentRoute(app, deps)
   registerCommsTranslationRoutes(app, deps)
+  registerCommsConversationTicketRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
   registerNewsletterEmbedRoute(app)
@@ -448,6 +451,7 @@ export const registerApiRoutes = (
   registerTeamCalendarRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerModelTierPlanRoutes(app, deps)
+  registerModelResidencyRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
   registerAgentSkillRoutes(app, deps)
   registerPlatformSkillImportRoutes(app, deps)

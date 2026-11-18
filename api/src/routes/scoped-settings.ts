@@ -17,6 +17,7 @@ import {
 
 import {
   MODEL_HOSTING_REGIONS_SETTING_KEY,
+  MODEL_LEVEL_ACCESS_SETTING_KEY,
   MODEL_RESIDENCY_SETTING_KEY,
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
@@ -47,9 +48,11 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
   [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
-  // A team may only narrow its organisation's residency, and only to one this
-  // installation has models for.
+  // A place must be one this installation has models for, a team's only while
+  // its organisation's switch is off, and the switch locks both keys at once.
   [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/inference/residency'],
+  // A team may only make a level stricter, and one level must stay open.
+  [MODEL_LEVEL_ACCESS_SETTING_KEY, 'PUT /api/inference/level-access'],
   [THEME_CATALOG_KEY, '/api/themes'],
   // A team admin marks one member, never themselves or another admin, and the
   // change is audited (docs/standards/member-supervision.md).

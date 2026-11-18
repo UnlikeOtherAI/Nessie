@@ -9,8 +9,9 @@ import type { PrismaClient } from '@prisma/client'
 // analysis and the worker's own judges (contact names, CRM facts, record
 // watches, memory extraction) do not need a headline model. On the
 // organisation's models they run on the Low tier of the team the work is for,
-// resolved through the same installation plan and residency as every run, so
-// a helper can never reach a host the residency excludes. A run on a person's
+// resolved through the same installation plan and place as every run, so a
+// helper can never reach a host the place excludes; who may choose a level
+// does not govern it. A run on a person's
 // own model has no utility model: every helper call stays on that model and
 // its purse.
 
@@ -35,7 +36,10 @@ export const resolveUtilityModel = async (
   target: UtilityModelTarget,
   deploymentEffort: AgentEffort,
 ): Promise<UtilityModel | null> => {
-  const resolution = await resolveOrganisationModel(prisma, { ...target, config: deploymentModelConfig, tier: 'low' })
+  // Who may choose a level governs agents, not what a run picks for itself.
+  const resolution = await resolveOrganisationModel(prisma, {
+    ...target, config: deploymentModelConfig, levelAccess: 'ignore', tier: 'low',
+  })
   if (resolution.kind === 'unavailable') return null
   return {
     effort: resolution.kind === 'assigned' ? resolution.effort : deploymentEffort,

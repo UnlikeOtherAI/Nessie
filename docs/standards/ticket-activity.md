@@ -191,6 +191,11 @@ reads say who made the change and how the call was authenticated.
   link does not take; `ticket_attachment_add` links a file the run already
   uploaded with `attachment_upload`. The only other writer of
   `Attachment.taskId` is the sync's provider-file store (below).
+- A ticket created from a Clients conversation takes that conversation's files
+  by **copy, then link**: `FileService.copy` stores each ticked file as the
+  person's own unlinked upload and `createHumanTask` links it like any other.
+  The conversation's file keeps its `commsMessageId` readers; the copy answers
+  to the ticket's. See [Clients conversation tickets](clients-conversation-tickets.md).
 - **`Attachment.taskId` / `taskCommentId` are app-enforced, like `messageId`.**
   `canAccessAttachment` (`packages/dashboard/src/services/attachment-access.ts`) has a `taskId` arm,
   after `messageId` and `emailMessageId` and before the knowledge-page denial

@@ -503,6 +503,11 @@
       "ownerModels": "Seul le propriétaire ou administrateur de l’organisation choisit ses modèles.",
       "ownerKeys": "Seul le propriétaire ou administrateur de l’organisation gère les clés.",
       "adminsConnections": "Seuls les propriétaires et administrateurs de l’organisation gèrent les connexions de l’entreprise.",
+      "residency": {
+        "follows": "{{residency}} · Suit l’organisation",
+        "chosen": "{{residency}} · Choisi pour cette équipe",
+        "required": "{{residency}} · Imposé par l’organisation"
+      },
       "agentsGroup": "Agents",
       "portraitTitle": "Style des portraits des agents",
       "portraitCustom": "Personnalisé : {{description}}"

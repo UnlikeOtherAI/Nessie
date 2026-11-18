@@ -317,7 +317,7 @@ export const ChannelAgentInfoDrawer = ({
                       {agent.status}
                     </span>
                     <AgentModelChip agentId={agent.id} model={agent.model} modelTier={agent.modelTier}
-                      provider={agent.provider}
+                      provider={agent.provider} thinking={agent.thinking}
                       privateConversation={activeChannel?.type === 'dm' && activeChannel.dmUserId === meUserId
                         && !activeChannel.isGroupDm} systemManaged={agent.systemManaged} />
                   </div>

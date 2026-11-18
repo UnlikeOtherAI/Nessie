@@ -12,13 +12,7 @@ import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
-import {
-  type CreateTaskInput,
-  type TaskRecord,
-  useCreateTask,
-  useTransitionTask,
-  useUpdateTask,
-} from '../../../../facades/tasks/hooks'
+import { type TaskRecord, useTransitionTask, useUpdateTask } from '../../../../facades/tasks/hooks'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { isArchivedStatus } from './kanban-config'
@@ -28,13 +22,14 @@ import { TaskAttachmentsSection } from './TaskAttachmentsSection'
 import { TaskCommentsSection } from './TaskCommentsSection'
 import { TaskDescriptionField } from './TaskDescriptionField'
 import { TaskDocuments } from './TaskDocuments'
+import { TaskClientConversationLine } from './TaskClientConversationLine'
 import { TaskChecklistTab } from './TaskChecklistTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
-import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
-import { taskAssignmentError } from './task-assignment-errors'
+import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { displayedTaskAssignee, type TaskDraft } from './task-dialog-draft'
-import { fromDateInputValue, toDateInputValue } from './task-meta'
+import { toDateInputValue } from './task-meta'
+import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreate'
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
 import { TabBar } from '../../../primitives/TabBar'
 
@@ -60,6 +55,8 @@ type TaskDialogProps = {
   parentTaskId?: string
   /** Create mode: the ticket the server just made, before the dialog closes. */
   onCreated?: (task: TaskRecord) => void
+  /** Create mode: started from something else, which seeds and sends it. */
+  source?: TaskDialogSource
 }
 
 export const TaskDialog = (props: TaskDialogProps) =>
@@ -75,6 +72,7 @@ const TaskDialogEditor = ({
   iterationId,
   parentTaskId,
   onCreated,
+  source,
 }: TaskDialogProps) => {
   const { t } = useTranslation('projects')
   const { data: projects = [] } = useProjects()
@@ -82,7 +80,7 @@ const TaskDialogEditor = ({
   const location = useLocation()
   const pickDestination = !task && !projectId
   const destination = useTicketDestination(open && pickDestination)
-  const createTask = useCreateTask()
+  const createTask = useTaskDialogCreate()
   // Unarchive only: an open ticket's fields save through `useTaskDialogAutosave`.
   const updateTask = useUpdateTask()
   const transition = useTransitionTask()
@@ -151,7 +149,8 @@ const TaskDialogEditor = ({
   // open ticket keeps none: each field saves as it is finished.
   const taskDraft = useDraft<TaskDraft>(
     open && !task
-      ? draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')
+      ? draftKey('task', source ? source.draftScope
+        : pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')
       : null,
     { initial: baseline },
   )
@@ -245,50 +244,15 @@ const TaskDialogEditor = ({
   const canSubmit = canEdit && !pending && (!pickDestination || destination.ready)
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
-  const handleSubmit = async () => {
-    setAttemptedCreate(true)
-    setError(null)
-    setFieldRefusal(null)
-    const trimmedTitle = title.trim()
-    if (!trimmedTitle) return
-    const trimmedPurpose = purpose.trim()
-    const trimmedDetail = detail.trim()
-    try {
-      const assigneeUserId = assignee?.kind === 'user' ? assignee.id : null
-      const assigneeAgentId = assignee?.kind === 'agent' ? assignee.id : null
-      const create: CreateTaskInput = {
-        title: trimmedTitle,
-        purpose: trimmedPurpose || undefined,
-        detail: trimmedDetail || undefined,
-        projectId: fieldsProjectId ?? undefined,
-        // Only meaningful together with the project it belongs to.
-        ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
-        // An epic is created into no sprint (H8): the board's active one stays behind.
-        iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
-        priority,
-        dueDate: fromDateInputValue(due),
-        assigneeUserId: assigneeUserId ?? undefined,
-        assigneeAgentId: assigneeAgentId ?? undefined,
-        ...(labelIds.length > 0 ? { labelIds } : {}),
-        ...(typeId ? { typeId } : {}),
-        ...(draftParentId ? { parentTaskId: draftParentId } : {}),
-        ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
-      }
-      // Created first, then announced: an optional call short-circuits its
-      // arguments, so awaiting the create inside `onCreated?.(…)` never
-      // created anything for a caller with no `onCreated` — the board's New
-      // task and Add ticket.
-      const created = await createTask.mutateAsync(create)
-      onCreated?.(created)
-      taskDraft.clear()
-      onClose()
-    } catch (cause) {
-      const refusal = taskHierarchyRefusal(cause, t)
-      if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') setFieldRefusal(refusal)
-      else setError(refusal?.message ?? taskAssignmentError(cause, t)
-        ?? formErrorMessage(cause, t('taskDialog.unknownError')))
-    }
-  }
+  const handleSubmit = () => createTask.submit({
+    draft: { ...taskDraft.draft, assignee, labelIds, typeId, parentTaskId: draftParentId, pendingAttachmentIds },
+    destination: { projectId: fieldsProjectId, boardId: homeBoardId },
+    draftIsEpic: hierarchy.draftIsEpic, iterationId, source, t, onCreated,
+    onDone: () => { taskDraft.clear(); onClose() },
+    setAttempted: setAttemptedCreate, setError, setFieldRefusal,
+  })
+  const sourceView = source && !isEdit
+    ? { projectId: fieldsProjectId, boardId: homeBoardId, draft: taskDraft.draft, patchDraft } : null
 
   const handleStatus = async (status: TaskRecord['status']) => {
     if (!task) return
@@ -336,6 +300,8 @@ const TaskDialogEditor = ({
       ) : null}
 
       {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab taskId={task.id} /> : null}
+
+      {sourceView ? source?.header(sourceView) : null}
 
       <form
         className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
@@ -420,6 +386,7 @@ const TaskDialogEditor = ({
           />
           {isEdit && task ? (
             <>
+              <TaskClientConversationLine taskId={task.id} />
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               {task.type?.role === 'epic' ? (
                 <TaskEpicChildrenSection
@@ -451,6 +418,8 @@ const TaskDialogEditor = ({
           catch blocks clears the message before its await and writes it only
           on failure, so it announces once per rejected action.
         */}
+        {sourceView ? source?.footer(sourceView) : null}
+
         {error ? (
           <Notice role="alert" size="sm" tone="danger">
             {error}

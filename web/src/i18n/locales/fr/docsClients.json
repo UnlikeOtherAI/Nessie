@@ -124,6 +124,23 @@
       "<strong>Tâches</strong> liste les actions que votre équipe a promises à un client : rappeler vendredi, envoyer le devis. Ajoutez-en une depuis la fiche d’une personne ou d’une entreprise avec <strong>Prochaines étapes</strong> ou <strong>Ajouter une relance</strong>. Filtrez par <strong>Assignée à</strong> et <strong>Afficher</strong> — <strong>Ouvertes</strong>, <strong>En retard</strong> ou <strong>Historique</strong> — et ouvrez une tâche pour la <strong>Marquer comme faite</strong>, choisir une nouvelle date ou définir un rappel."
     ]
   },
+  "tickets": {
+    "title": "Transformer une conversation en ticket",
+    "text": [
+      "Lorsqu’un client signale un bogue ou demande quelque chose que vos développeurs doivent réaliser, créez un ticket directement depuis la conversation. Nessie le rédige à partir de ce qu’a écrit le client, dans le style et la langue des tickets récents du tableau, et vous le relisez avant toute création."
+    ],
+    "steps": [
+      "Dans la conversation, appuyez sur <strong>Plus d’actions</strong> et choisissez <strong>Créer un ticket</strong>. Pour partir d’un seul message, ouvrez le menu de ce message et choisissez <strong>Créer un ticket à partir de ce message</strong>.",
+      "Le ticket s’ouvre dans le projet et le tableau que vous avez utilisés en dernier, avec le titre, le résumé, la description, le type et la priorité renseignés. S’il doit figurer sur un autre tableau, choisissez-le et appuyez sur <strong>Rédiger à nouveau</strong>.",
+      "Cochez les fichiers de la conversation à joindre au ticket, comme des captures d’écran. La ligne en dessous indique qui pourra lire le ticket.",
+      "Modifiez ce que vous voulez et appuyez sur <strong>Créer la tâche</strong>."
+    ],
+    "after": [
+      "Le ticket affiche <strong>Créé à partir d’une conversation Clients</strong>, avec <strong>Ouvrir la conversation</strong> pour les personnes qui peuvent la lire. La conversation liste ses tickets sous son en-tête.",
+      "Les fichiers cochés sont copiés dans le ticket. Toute personne pouvant ouvrir le projet peut lire le ticket et ces fichiers, même sans accès à la conversation.",
+      "Si le brouillon IA est indisponible ou si votre équipe n’a plus de crédits, rédigez le ticket vous-même dans le même dialogue. Le créer ne coûte rien."
+    ]
+  },
   "words": {
     "title": "Le sens des termes",
     "terms": [
