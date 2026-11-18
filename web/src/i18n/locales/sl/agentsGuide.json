@@ -89,7 +89,7 @@
       "<strong>O agentu</strong> — vse, kar potrebuje pozornost, njegovo ime in kratek opis, njegova navodila, njegov model in kje dela. Pri agentu, najetem s police <strong>Zagotavlja Nessie</strong>, je tu tudi <strong>Prvi koraki</strong>.",
       "<strong>Veščine</strong> — veščine, ki vodijo, kako dela.",
       "<strong>Opravila</strong> — ponovno uporabni kontrolni seznami, ki jih obdeluje, kadar so opravila vklopljena.",
-      "<strong>Podagenti</strong> — specialisti, ki jim lahko preda delo.",
+      "<strong>Podagenti</strong> — agenti, ki jim lahko preda delo.",
       "<strong>Sprožilci</strong> — vse, kar ga prebudi: urniki, dogodki, webhooki in ročni zagoni. Glejte <automations>sprožilce in avtomatizacije</automations>.",
       "<strong>Napredno</strong> — kar odprete redko: njegovi <strong>Dokumenti</strong>, njegovi <strong>Spomini</strong>, njegov <strong>Dostop</strong> (kaj sme uporabljati in kdo ga sme uporabljati) ter njegova <strong>Dejavnost</strong> (pogovori in neuspeli zagoni), nato stikalo za opravila in brisanje."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Spomini: preberite, popravite ali pozabite, kar se je agent naučil."
   },
   "specialists": {
-    "title": "Dajte mu ekipo specialistov",
-    "intro": "Agent lahko dele naloge preda drugim agentom: raziskovalcu, recenzentu, piscu. Vsak specialist je običajen agent z lastnim modelom, navodili in dostopom.",
+    "title": "Dajte mu podagente",
+    "intro": "Agent lahko dele naloge preda drugim agentom, ki se imenujejo njegovi podagenti: raziskovalcu, recenzentu, piscu. Vsak podagent je običajen agent z lastno ravnjo modela, navodili in dostopom.",
     "steps": [
-      "Odprite zavihek <strong>Podagenti</strong> usklajevalnega agenta.",
-      "Pritisnite <strong>Dodaj specialista</strong> in izberite agenta pod <strong>Izberite agenta</strong>.",
-      "Pod <strong>Odgovornost</strong> povejte, kdaj vprašati tega specialista, kaj naj vrne in kako ga usklajevalec preveri.",
-      "Pritisnite <strong>Dodaj specialista</strong>. Kasneje izklopite <strong>Na voljo za dodeljevanje</strong>, da mu ne predajate več dela, ali ga <strong>Odstranite</strong> iz ekipe."
+      "Odprite zavihek <strong>Podagenti</strong> agenta.",
+      "Za pripravljenega pritisnite <strong>Dodaj Researcher</strong>. Nessie ga ustvari in poveže. Researcher išče podatke na spletu in poroča agentu na najcenejši ravni, ki jo smete izbrati.",
+      "Če želite uporabiti agenta, ki ga že imate, pritisnite <strong>Dodaj podagenta</strong> ali pa ob prvi uporabi <strong>Uporabi obstoječega agenta</strong>. Izberite ga pod <strong>Agent</strong>, pod <strong>Kaj za tega agenta počne</strong> povejte, kdaj mu naj preda delo in kaj naj vrne, ter pritisnite <strong>Dodaj tega agenta</strong>.",
+      "Kasneje pritisnite <strong>Uredi</strong>, če želite spremeniti, kaj podagent počne, ali izklopiti <strong>Ta agent mu sme predajati delo</strong>, ali <strong>Odstrani</strong>, da mu nehate predajati delo. Pri odstranitvi ostane sam agent."
     ],
     "notes": [
-      "Oblikovalec agentov lahko z vami v svojem pogovoru oblikuje celotno ekipo in pokaže diagram, preden ga shrani.",
-      "Usklajevalec nikoli ne posoja lastnega dostopa. Vsak specialist dela s svojo nastavitvijo in dostopom osebe, ki je vprašala.",
+      "Lahko tudi preprosto prosite. Povejte agentu, naj za nalogo uporabi podagenta ali cenejšega pomočnika, in ta bo Researcherja dodal v svojo ekipo ali ustvaril podagenta za drugo nalogo, ki jo opišete. To naredi le za osebo, ki ga sme urejati.",
+      "Agent Designer lahko z vami v svojem pogovoru oblikuje celotno ekipo in pokaže diagram, preden ga shrani.",
+      "Researcher začne z iskanjem na spletu in branjem strani. Če mu želite dovoliti brskalnik ali poglobljeno raziskovanje, mu ju odobrite na strani <strong>Napredno</strong> → <strong>Dostop</strong>.",
+      "Agent nikoli ne posoja svojega dostopa. Vsak podagent dela z lastno nastavitvijo in z dostopom osebe, ki je prosila.",
+      "Diagram prikazuje, kdo komu preda delo. Pod njim so najprej podagenti tega agenta, vsak z opisom dela in svojo ravnjo.",
       "Za eno nalogo lahko agent zažene tudi začasnega pomočnika. Pomočniki se prikažejo pod <strong>Napredno</strong> → <strong>Dejavnost</strong> → <strong>Pomočniki, ki jih je zagnal</strong> in se nikoli ne shranijo v ekipo.",
-      "Ko naloga teče, jo na diagramu izberite, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."
+      "Ko naloga teče, jo izberite pod <strong>Prikaži</strong>, da vidite njene veje; <strong>Ustavi nalogo</strong> jo ustavi."
     ],
-    "figureAlt": "Ekipa specialistov, narisana kot diagram: usklajevalni agent z vodjo projekta, raziskovalcem in recenzentom",
-    "figureCaption": "Ekipa je pred shranjevanjem prikazana kot diagram."
+    "figureAlt": "Zavihek Podagenti agenta: diagram z agentom zgoraj in podagenti, ki jim preda delo, spodaj",
+    "figureCaption": "Podagenti: diagram prikazuje, kdo komu preda delo."
   },
   "delete": {
     "title": "Izbrišite agenta",

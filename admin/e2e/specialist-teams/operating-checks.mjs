@@ -20,7 +20,7 @@ export const checkOperatingProposal = async (page, screenshots) => {
   await page.keyboard.press('Enter')
   await page.getByRole('dialog', { name: 'Proposed operating plan' }).locator('.team-diagram-svg svg').waitFor()
   assert.equal(await page.getByTestId('card-responses').textContent(), '0', 'expanding never accepts the proposal')
-  await page.getByRole('dialog').getByRole('button', { name: 'Fit', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Fit to screen', exact: true }).click()
   assert.equal(await page.getByRole('dialog').locator('.team-diagram-viewport').evaluate((element) =>
     element.scrollHeight <= element.clientHeight), true, 'Fit contains the complete graph vertically')
   await page.getByRole('dialog').screenshot({ path: resolve(screenshots, 'operating-proposal-expanded.png') })

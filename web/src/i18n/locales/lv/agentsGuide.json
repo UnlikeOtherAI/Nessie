@@ -89,7 +89,7 @@
       "<strong>Par</strong> — kas prasa uzmanību, tā nosaukums un īss apraksts, norādījumi, modelis un vieta, kur tas strādā. Aģents, kas pieņemts darbā no <strong>Nodrošina Nessie</strong>, šeit rāda arī <strong>Darba sākšana</strong>.",
       "<strong>Prasmes</strong> — prasmes, kas vada tā darbu.",
       "<strong>Uzdevumi</strong> — atkārtoti izmantojami kontrolsaraksti, caur kuriem tas iet, kad uzdevumi ir ieslēgti.",
-      "<strong>Apakšaģenti</strong> — specialisti, kuriem tas var nodot darbu.",
+      "<strong>Apakšaģenti</strong> — aģenti, kuriem tas var nodot darbu.",
       "<strong>Trigeri</strong> — viss, kas to pamodina: grafiki, notikumi, webhook un manuālas palaišanas. Skatiet <automations>trigerus un automatizāciju</automations>.",
       "<strong>Papildu</strong> — ko atverat reti: <strong>Dokumenti</strong>, <strong>Atmiņas</strong>, <strong>Piekļuve</strong> (ko tas drīkst lietot un kas drīkst to lietot) un <strong>Aktivitāte</strong> (sarunas un neizdevušās izpildes), tad uzdevumu slēdzis un aģenta dzēšana."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Atmiņas: lasiet, labojiet vai aizmirstiet to, ko aģents iemācījās."
   },
   "specialists": {
-    "title": "Dodiet tam specialistu komandu",
-    "intro": "Aģents var nodot daļas no darba citiem aģentiem: pētniekam, recenzentam, rakstniekam. Katrs specialists ir parasts aģents ar savu modeli, norādījumiem un piekļuvi.",
+    "title": "Dodiet tam apakšaģentus",
+    "intro": "Aģents var nodot daļu darba citiem aģentiem, ko sauc par apakšaģentiem: pētniekam, recenzentam, rakstniekam. Katrs apakšaģents ir parasts aģents ar savu modeļa līmeni, norādījumiem un piekļuvi.",
     "steps": [
-      "Atveriet koordinējošā aģenta cilni <strong>Apakšaģenti</strong>.",
-      "Nospiediet <strong>Pievienot specialistu</strong> un zem <strong>Izvēlieties aģentu</strong> izvēlieties aģentu.",
-      "Sadaļā <strong>Atbildība</strong> pasakiet, kad jājautā šim specialistam, ko tam jāatgriež un kā koordinators to pārbauda.",
-      "Nospiediet <strong>Pievienot specialistu</strong>. Vēlāk izslēdziet <strong>Pieejams deleģēšanai</strong>, lai pārtrauktu tam nodot darbu, vai <strong>Noņemt</strong> to no komandas."
+      "Atveriet aģenta cilni <strong>Apakšaģenti</strong>.",
+      "Gatavam apakšaģentam nospiediet <strong>Pievienot Researcher</strong>. Nessie to izveido un savieno. Researcher meklē informāciju tīmeklī un ziņo aģentam, darbojoties lētākajā līmenī, ko drīkstat izvēlēties.",
+      "Lai izmantotu jau esošu aģentu, nospiediet <strong>Pievienot apakšaģentu</strong> vai pirmajā reizē <strong>Izmantot jau esošu aģentu</strong>. Izvēlieties to sadaļā <strong>Aģents</strong>, sadaļā <strong>Ko tas dara šim aģentam</strong> norādiet, kad tam nodot darbu un ko tam jāatgriež, un nospiediet <strong>Pievienot šo aģentu</strong>.",
+      "Vēlāk nospiediet <strong>Rediģēt</strong>, lai mainītu, ko apakšaģents dara, vai izslēdziet <strong>Pieejams deleģēšanai</strong>. Lai pārtrauktu tam nodot darbu, nospiediet <strong>Noņemt</strong>. Noņemot aģents paliek."
     ],
     "notes": [
+      "Varat arī vienkārši lūgt. Pasakiet aģentam izmantot apakšaģentu vai lētāku palīgu darbam, un tas pievieno savai komandai Researcher vai izveido apakšaģentu citam aprakstītam darbam. To dara tikai persona, kam ir tiesības to rediģēt.",
       "Aģentu dizainers var kopā ar jums izveidot visu komandu savā sarunā un parāda diagrammu, pirms to saglabāt.",
-      "Koordinators nekad neaizdod savu piekļuvi. Katrs specialists strādā ar savu iestatījumu un ar tā cilvēka piekļuvi, kas lūdza.",
+      "Researcher sākas ar tīmekļa meklēšanu un lapu lasīšanu. Lai tas varētu izmantot pārlūkprogrammu vai dziļo izpēti, piešķiriet tam šīs tiesības tā lapā <strong>Papildu</strong> → <strong>Piekļuve</strong>.",
+      "Aģents nekad neaizdod savu piekļuvi. Katrs apakšaģents strādā ar savu iestatījumu un ar tā cilvēka piekļuvi, kas lūdza.",
+      "Diagrammā redzams, kas kam nodod darbu. Zem tās vispirms redzami paša aģenta apakšaģenti, katrs ar to, ko tas dara, un savu līmeni.",
       "Vienam darbam aģents var arī palaist pagaidu palīgu. Palīgi parādās zem <strong>Papildu</strong> → <strong>Aktivitāte</strong> → <strong>Palīgi, ko tas sācis</strong> un nekad netiek saglabāti komandai.",
-      "Kad darbs noris, atlasiet to diagrammā, lai redzētu tā atzarojumus; <strong>Apturēt darbu</strong> to aptur."
+      "Kad darbs notiek, izvēlieties to zem <strong>Rādīt</strong>, lai redzētu tā atzarojumus; <strong>Apturēt darbu</strong> to aptur."
     ],
-    "figureAlt": "Specialistu komanda, zīmēta kā diagramma: koordinējošais aģents ar projektu vadītāju, pētnieku un recenzentu",
-    "figureCaption": "Komanda tiek parādīta kā diagramma, pirms tā tiek saglabāta."
+    "figureAlt": "Aģenta cilne Apakšaģenti: diagramma, kur augšā ir aģents, bet zemāk apakšaģenti, kuriem tas nodod darbu",
+    "figureCaption": "Apakšaģenti: diagramma rāda, kas kam nodod darbu."
   },
   "delete": {
     "title": "Dzēst aģentu",

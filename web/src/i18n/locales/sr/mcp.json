@@ -106,7 +106,9 @@
         "clientsRead": "Inbox kupaca, kontakti, liste kontakata, biltene i obrasce za kontakt",
         "clientsWrite": "Beleške, preuzimanje, dodeljivanje i zatvaranje razgovora, liste kontakata i pripremanje biltena",
         "clientsSend": "Sve što kupac primi: odgovor, prvi imejl ili tekstualnu poruku. Nikada se ne štikira osim ako to osoba ne štikira",
-        "websiteTools": "Alati stranice registrovanog sajta vašeg tima, koji rade u pregledaču u oblaku kojim smete da upravljate. Nikada se ne štikira osim ako to osoba ne štikira"
+        "websiteTools": "Alati stranice registrovanog sajta vašeg tima, koji rade u pregledaču u oblaku kojim smete da upravljate. Nikada se ne štikira osim ako to osoba ne štikira",
+        "agentsRead": "Agenti koje vidite, kako je svaki podešen i kojim podagentima svaki predaje posao",
+        "agentsWrite": "Pravljenje agenata, menjanje njihovih uputstava i nivoa modela i dodeljivanje podagenata. Nikada se ne štikira osim ako to osoba ne štikira"
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može da prijavi nešto korisno umesto da ponavlja pokušaje u zid.",
       "trackers": "Ne postoji zasebna porodica alata za spoljne pratioce. Tabla je tabla bez obzira na to da li zadaci nastaju u Nessie-ju ili se preslikavaju iz Linear-a, Jira-e, GitHub-a ili Trello-a, pa jedan skup alata pokriva oba, a svaki zadatak kaže koji je. Razlika je u pisanju: tabla preslikana iz izvora samo za čitanje odbija pisanje rečima, kažući agentu da drugi sistem poseduje zadatak i da ponavljanje neće pomoći."

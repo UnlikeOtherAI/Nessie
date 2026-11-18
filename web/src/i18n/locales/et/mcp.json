@@ -106,7 +106,9 @@
         "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
         "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",
         "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või tekstisõnum. Ei ole kunagi märgitud, kui inimene seda ei märgi",
-        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi"
+        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
+        "agentsWrite": "Agentide loomine, nende juhiste ja mudelitaseme muutmine ning alamagentide andmine. Ei ole kunagi märgitud, kui inimene seda ei märgi"
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."

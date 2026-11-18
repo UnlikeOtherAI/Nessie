@@ -89,7 +89,7 @@
       "<strong>Névjegy</strong> — ami figyelmet igényel, a neve és rövid leírása, az utasításai, a modellje, és hogy hol dolgozik. Az <strong>A Nessie biztosítja</strong> polcról felvett ügynöknél itt az <strong>Első lépések</strong> is látszik.",
       "<strong>Készségek</strong> — azok a készségek, amelyek a működését irányítják.",
       "<strong>Teendők</strong> — újrahasználható ellenőrzőlisták, amelyeken végigmegy, ha a teendők be vannak kapcsolva.",
-      "<strong>Al-ügynökök</strong> — a szakértők, akiknek munkát adhat át.",
+      "<strong>Al-ügynökök</strong> — azok az ügynökök, akiknek munkát adhat át.",
       "<strong>Triggerek</strong> — minden, ami felébreszti: ütemezések, események, webhookok és kézi indítások. Lásd: <automations>triggerek és automatizálás</automations>.",
       "<strong>Speciális</strong> — ritkán megnyitott dolgok: a <strong>Dokumentumok</strong>, az <strong>Emlékek</strong>, a <strong>Hozzáférés</strong> (mit használhat és ki használhatja) és az <strong>Aktivitás</strong> (beszélgetések és sikertelen futtatások), majd a teendők kapcsolója és az ügynök törlése."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Emlékek: olvassa, javítsa vagy felejtesse el, amit az ügynök tanult."
   },
   "specialists": {
-    "title": "Adjon neki szakértőkből álló csapatot",
-    "intro": "Egy ügynök át tud adni a munka részeit más ügynököknek: egy kutatónak, egy lektornak, egy szerzőnek. Minden szakértő egy szokásos ügynök saját modellel, utasításokkal és hozzáféréssel.",
+    "title": "Adjon neki al-ügynököket",
+    "intro": "Egy ügynök át tud adni a munka egyes részeit más ügynököknek, amelyeket al-ügynököknek hívunk: egy kutatónak, egy lektornak, egy szerzőnek. Minden al-ügynök egy szokásos ügynök, saját modellszinttel, utasításokkal és hozzáféréssel.",
     "steps": [
-      "Nyissa meg a koordináló ügynök <strong>Al-ügynökök</strong> lapját.",
-      "Nyomja meg a <strong>Szakértő hozzáadása</strong> gombot, és a <strong>Válasszon ügynököt</strong> alatt válassza ki az ügynököt.",
-      "A <strong>Felelősség</strong> alatt írja le, mikor kérje ezt a szakértőt, mit adjon vissza, és hogyan ellenőrzi a koordinátor a munkáját.",
-      "Nyomja meg a <strong>Szakértő hozzáadása</strong> gombot. Később az <strong>Elérhető átadásra</strong> lehetőség kikapcsolásával leállíthatja a munkaátadást, vagy az <strong>Eltávolítás</strong> gombbal kiveheti a csapatból."
+      "Nyissa meg az ügynök <strong>Al-ügynökök</strong> lapját.",
+      "Egy kész ügynökhöz nyomja meg a <strong>Researcher hozzáadása</strong> gombot. A Nessie létrehozza és összekapcsolja. A Researcher a weben keres, és visszajelez az ügynöknek, a legolcsóbb olyan szinten, amelyet Ön kiválaszthat.",
+      "Ha már van ügynöke, nyomja meg az <strong>Al-ügynök hozzáadása</strong> gombot, vagy először a <strong>Meglévő ügynök használata</strong> gombot. Az <strong>Ügynök</strong> alatt válassza ki, a <strong>Mit tesz ez az ügynök számára</strong> mezőben írja le, mikor adjon neki munkát és mit küldjön vissza, majd nyomja meg az <strong>Ez az ügynök hozzáadása</strong> gombot.",
+      "Később a <strong>Szerkesztés</strong> gombbal módosíthatja, mit csinál egy al-ügynök, vagy kikapcsolhatja az <strong>Átadhat neki munkát</strong> lehetőséget, illetve az <strong>Eltávolítás</strong> gombbal leállíthatja a munka átadását. Az eltávolítással maga az ügynök megmarad."
     ],
     "notes": [
+      "Egyszerűen kérhet is. Mondja meg az ügynöknek, hogy egy feladathoz használjon al-ügynököt vagy olcsóbb segédet, és az hozzáadja a Researchert a saját csapatához, vagy létrehoz egy al-ügynököt egy másik, Ön által leírt feladathoz. Ezt csak az teheti meg, aki szerkesztheti.",
       "Az Ügynöktervező a csevegésében Önnel együtt megtervezheti az egész csapatot, és mentés előtt megmutatja a diagramot.",
-      "A koordinátor soha nem adja kölcsön a saját hozzáférését. Minden szakértő a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
+      "A Researcher alapból a webes keresést és az oldalolvasást használja. Ahhoz, hogy böngészőt vagy mély kutatást használhasson, engedélyezze ezeket a <strong>Speciális</strong> → <strong>Hozzáférés</strong> oldalán.",
+      "Egy ügynök soha nem adja kölcsön a saját hozzáférését. Minden al-ügynök a saját beállításaival és a kérő személy hozzáférésével dolgozik.",
+      "A diagram mutatja, ki kinek ad munkát. Alatta az ügynök saját al-ügynökei állnak az elsők között, mindegyik a feladatával és a szintjével.",
       "Egy konkrét feladathoz az ügynök ideiglenes segítőt is indíthat. A segítők a <strong>Speciális</strong> → <strong>Aktivitás</strong> → <strong>Az általa indított segítők</strong> alatt jelennek meg, és soha nem mentődnek a csapatba.",
-      "Ha egy feladat fut, a diagramon kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
+      "Ha egy feladat fut, a diagramon a <strong>Megjelenítés</strong> alatt kiválasztva láthatja az ágait; a <strong>Feladat leállítása</strong> megállítja."
     ],
-    "figureAlt": "Szakértői csapat diagramként: egy koordináló ügynök projektvezetővel, kutatóval és lektorral",
-    "figureCaption": "A csapat diagramként látható, mielőtt mentésre kerülne."
+    "figureAlt": "Egy ügynök Al-ügynökök lapja: diagram, felül az ügynökkel, alatta az al-ügynökökkel, akiknek munkát ad",
+    "figureCaption": "Al-ügynökök: a diagram mutatja, ki kinek ad munkát."
   },
   "delete": {
     "title": "Ügynök törlése",

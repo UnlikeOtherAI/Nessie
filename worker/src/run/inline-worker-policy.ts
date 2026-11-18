@@ -3,6 +3,7 @@ import { CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
 /** Inline discovery workers cannot create further work or call main-loop-only handlers. */
 export const INLINE_WORKER_DENIED_TOOL_IDS = new Set([
   'delegate', 'history_lookup', CAPABILITY_USE_TOOL_ID, 'spawn_subtask', 'agent_specialist_delegate',
+  'agent_specialist_hire',
   'agent_peer_delegate', 'agent_conversation_send', 'agent_conversation_start', 'agent_handoff',
   'create_goal', 'get_goal', 'update_goal',
   'outcome_job_start', 'outcome_job_open', 'outcome_job_design', 'outcome_job_propose', 'outcome_job_present',

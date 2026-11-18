@@ -89,7 +89,7 @@
       "<strong>Um</strong> — það sem þarfnast athygli, nafn hans og stutt lýsing, fyrirmæli hans, líkan og hvar hann vinnur. Umboðsmaður sem ráðinn er úr <strong>Frá Nessie</strong> sýnir hér einnig <strong>Fyrstu skref</strong>.",
       "<strong>Færni</strong> — færnin sem leiðbeinir því hvernig hann vinnur.",
       "<strong>Verkefni</strong> — endurnýtanlegir gátlistar sem hann vinnur í gegnum, þegar verkefni eru kveikt.",
-      "<strong>Undirmenn</strong> — sérfræðingarnir sem hann getur falið vinnu.",
+      "<strong>Undirmenn</strong> — umboðsmennirnir sem hann getur falið vinnu.",
       "<strong>Kveikjur</strong> — allt sem vekur hann: tímaáætlanir, atburðir, vefkrókar og handvirkar ræsingar. Sjá <automations>kveikjur og sjálfvirkni</automations>.",
       "<strong>Ítarlegt</strong> — það sem þú opnar sjaldan: <strong>Skjöl</strong> hans, <strong>Minningar</strong>, <strong>Aðgangur</strong> (hvað hann má nota og hver má nota hann) og <strong>Virkni</strong> (samtöl og keyrslur sem mistókust), síðan rofinn fyrir verkefni og eyðing hans."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Minningar: lestu, leiðréttu eða gleymdu því sem umboðsmaðurinn lærði."
   },
   "specialists": {
-    "title": "Gefðu honum teymi sérfræðinga",
-    "intro": "Umboðsmaður getur falið öðrum umboðsmönnum hluta verks: rannsakanda, yfirferðarmanni, rithöfundi. Hver sérfræðingur er venjulegur umboðsmaður með eigið líkan, fyrirmæli og aðgang.",
+    "title": "Gefðu honum undirmenn",
+    "intro": "Umboðsmaður getur falið öðrum umboðsmönnum hluta verks, og þeir kallast undirmenn hans: rannsakandi, yfirferðarmaður, rithöfundur. Hver undirmaður er venjulegur umboðsmaður með eigið líkanstig, fyrirmæli og aðgang.",
     "steps": [
-      "Opnaðu flipann <strong>Undirmenn</strong> hjá samræmandi umboðsmanninum.",
-      "Ýttu á <strong>Bæta við sérfræðingi</strong> og veldu umboðsmanninn undir <strong>Veldu umboðsmann</strong>.",
-      "Undir <strong>Ábyrgð</strong> segirðu hvenær á að spyrja þennan sérfræðing, hvað hann á að skila og hvernig samræmandinn yfirfer það.",
-      "Ýttu á <strong>Bæta við sérfræðingi</strong>. Síðar geturðu slökkt á <strong>Tiltækur til úthlutunar</strong> til að hætta að fela honum vinnu, eða <strong>Fjarlægt</strong> hann úr teyminu."
+      "Opnaðu flipann <strong>Undirmenn</strong> hjá umboðsmanninum.",
+      "Fyrir tilbúinn undirmann ýtirðu á <strong>Bæta við Researcher</strong>. Nessie býr hann til og tengir hann. Researcher leitar upplýsinga á vefnum og skilar niðurstöðum til umboðsmannsins, á ódýrasta stigi sem þú mátt velja.",
+      "Fyrir umboðsmann sem þú átt nú þegar ýtirðu á <strong>Bæta við undirmanni</strong>, eða <strong>Nota umboðsmann sem þú átt nú þegar</strong> í fyrsta skipti. Veldu hann undir <strong>Umboðsmaður</strong>, skrifaðu undir <strong>Hvað hann gerir fyrir þennan umboðsmann</strong> hvenær á að fela honum vinnu og hvað hann á að skila, og ýttu á <strong>Bæta við þessum umboðsmanni</strong>.",
+      "Síðar ýtirðu á <strong>Breyta</strong> til að breyta hlutverki undirmanns eða slökkva á <strong>Má fela honum vinnu</strong>, eða á <strong>Fjarlægja</strong> til að hætta að fela honum vinnu. Ef þú fjarlægir hann helst umboðsmaðurinn sjálfur."
     ],
     "notes": [
+      "Þú getur líka einfaldlega beðið um það. Segðu umboðsmanni að nota undirmann eða ódýrari aðstoðarmann í verk, og hann bætir Researcher við sitt eigið teymi, eða býr til undirmann fyrir annað verk sem þú lýsir. Hann gerir þetta aðeins fyrir þann sem má breyta honum.",
       "Umboðsmannahönnuðurinn getur hannað allt teymið með þér í samtali sínu og sýnir myndina áður en hún er vistuð.",
-      "Samræmandi lánar aldrei eigin aðgang. Hver sérfræðingur vinnur með sína eigin uppsetningu og aðgang þess sem bað um vinnuna.",
+      "Researcher byrjar með vefleit og lestri síðna. Til að leyfa honum að nota vafra eða djúprannsóknir, veittu þær á <strong>Ítarlegt</strong> → <strong>Aðgangur</strong> síðunni hans.",
+      "Umboðsmaður lánar aldrei eigin aðgang. Hver undirmaður vinnur með sína eigin uppsetningu og aðgang þess sem bað um vinnuna.",
+      "Myndin sýnir hver felur hverjum vinnu. Undir henni koma undirmenn umboðsmannsins fyrst, hver með því sem hann gerir og sínu stigi.",
       "Fyrir eitt verk getur umboðsmaður einnig ræst tímabundinn aðstoðarmann. Aðstoðarmenn birtast undir <strong>Ítarlegt</strong> → <strong>Virkni</strong> → <strong>Aðstoðarmenn sem hann ræsti</strong> og eru aldrei vistaðir í teyminu.",
-      "Þegar verk er í gangi skaltu velja það á myndinni til að sjá greinar þess; <strong>Stöðva verk</strong> stöðvar það."
+      "Þegar verk er í gangi skaltu velja það undir <strong>Sýna</strong> til að sjá greinar þess; <strong>Stöðva verk</strong> stöðvar það."
     ],
-    "figureAlt": "Sérfræðingateymi teiknað sem mynd: samræmandi umboðsmaður með verkefnastjóra, rannsakanda og yfirferðarmanni",
-    "figureCaption": "Teymi er sýnt sem mynd áður en það er vistað."
+    "figureAlt": "Undirmenn-flipi umboðsmanns: mynd með umboðsmanninum efst og undirmönnunum sem hann felur vinnu neðar",
+    "figureCaption": "Undirmenn: myndin sýnir hver felur hverjum vinnu."
   },
   "delete": {
     "title": "Eyddu umboðsmanni",

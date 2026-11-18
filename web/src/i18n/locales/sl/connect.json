@@ -36,7 +36,7 @@
     "heading": "Kaj odločite, ko se povežete",
     "intro": "Aplikacija dela v Nessie kot vi in doseže samo tisto, kar lahko dosežete vi. Na zaslonu za odobritev izberete:",
     "items": [
-      "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati Clients, delati v Clients, pisati strankam in upravljati spletno mesto vaše ekipe. Pisanje strankam in upravljanje spletnega mesta sta izklopljena, dokler ju ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko samo vpraša, vi pa odobrite vsako posebej.",
+      "<strong>Kaj sme početi.</strong> Brati in spreminjati table, brati dokumente in jih pisati kot osnutke, brati Clients, delati v Clients, pisati strankam, upravljati spletno mesto vaše ekipe, brati vaše agente ter ustvarjati in spreminjati agente. Pisanje strankam, upravljanje spletnega mesta ter ustvarjanje in spreminjanje agentov so izklopljeni, dokler jih ne vklopite. Objava dokumenta ni nikoli dovoljenje: aplikacija lahko samo vpraša, vi pa odobrite vsako posebej.",
       "<strong>Katere ekipe.</strong> Ekipa, v kateri ste, in katere koli druge ekipe vaše organizacije, ki jih označite. Aplikacija dela v eni ekipi naenkrat in nikoli ničesar ne premakne med njimi."
     ],
     "lifetime": "Povezava traja 90 dni. Po tem aplikacijo znova povežite."
