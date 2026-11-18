@@ -132,6 +132,8 @@ try {
   await added.getByLabel('Instructions').fill('You book meetings. Offer three times and confirm the one chosen.')
   await added.getByRole('button', { name: 'Add this agent' }).click()
   await page.getByTestId('template-team').getByText('Meeting booker', { exact: true }).waitFor()
+  // The chart redraws with the new agent: wait for the seventh box rather than read mid-draw.
+  await page.getByTestId('template-team').locator('.team-diagram-svg .node').nth(6).waitFor()
   assert.equal(await page.getByTestId('template-team').locator('.team-diagram-svg .node').count(), 7)
   const saved = (await calls(page)).filter((call) => call.method === 'PUT').at(-1)
   assert.deepEqual(saved.body.package.team.at(-1),
