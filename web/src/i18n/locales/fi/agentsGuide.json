@@ -89,7 +89,7 @@
       "<strong>Tietoja</strong> — kaikki, mikä vaatii huomiota, sen nimi ja lyhyt kuvaus, sen ohjeet, malli ja missä se työskentelee. Agentti, joka on palkattu hyllystä <strong>Nessien tarjoama</strong>, näyttää täällä myös kohdan <strong>Aloittaminen</strong>.",
       "<strong>Taidot</strong> — taidot, jotka ohjaavat sen työskentelyä.",
       "<strong>Tehtävät</strong> — uudelleenkäytettävät tarkistuslistat, joita se käy läpi, kun tehtävät ovat päällä.",
-      "<strong>Aliagentit</strong> — asiantuntijat, joille se voi siirtää työtä.",
+      "<strong>Aliagentit</strong> — agentit, joille se voi siirtää työtä.",
       "<strong>Triggerit</strong> — kaikki, mikä herättää sen: aikataulut, tapahtumat, webhookit ja käsin käynnistykset. Katso <automations>triggerit ja automaatiot</automations>.",
       "<strong>Tarkemmat</strong> — ne, joita avaat harvoin: <strong>Dokumentit</strong>, <strong>Muistot</strong>, <strong>Käyttöoikeudet</strong> (mitä se saa käyttää ja kuka saa käyttää sitä) ja <strong>Toiminta</strong> (keskustelut ja epäonnistuneet ajot), sitten tehtävien kytkin ja poistaminen."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Muistot: lue, korjaa tai unohda, mitä agentti on oppinut."
   },
   "specialists": {
-    "title": "Anna sille asiantuntijatiimi",
-    "intro": "Agentti voi siirtää osia työstä muille agenteille: tutkijalle, tarkastajalle, kirjoittajalle. Jokainen asiantuntija on tavallinen agentti, jolla on oma malli, ohjeet ja käyttöoikeudet.",
+    "title": "Anna sille aliagentit",
+    "intro": "Agentti voi siirtää osia työstä toisille agenteille, joita kutsutaan sen aliagenteiksi: tutkija, tarkastaja, kirjoittaja. Jokainen aliagentti on tavallinen agentti omalla mallitasollaan, ohjeillaan ja käyttöoikeuksillaan.",
     "steps": [
-      "Avaa koordinoivan agentin <strong>Aliagentit</strong>-välilehti.",
-      "Paina <strong>Lisää asiantuntija</strong> ja valitse agentti kohdasta <strong>Valitse agentti</strong>.",
-      "Kohdassa <strong>Vastuu</strong> kerro, milloin tätä asiantuntijaa kysytään, mitä sen pitää palauttaa ja miten koordinoija tarkistaa sen.",
-      "Paina <strong>Lisää asiantuntija</strong>. Myöhemmin voit kytkeä pois <strong>Käytettävissä siirrettäväksi</strong> -kytkimen, jotta työtä ei enää anneta sille, tai <strong>Poista</strong> sen tiimistä."
+      "Avaa agentin <strong>Aliagentit</strong>-välilehti.",
+      "Valmiin aliagentin kohdalla paina <strong>Lisää Researcher</strong>. Nessie luo sen ja yhdistää sen. Researcher etsii tietoa verkosta ja raportoi agentille halvimmalla tasolla, jonka saat valita.",
+      "Jos haluat käyttää jo olemassa olevaa agenttia, paina <strong>Lisää aliagentti</strong>, tai ensimmäisellä kerralla <strong>Käytä jo olemassa olevaa agenttia</strong>. Valitse agentti kohdasta <strong>Agentti</strong>, kerro kohdassa <strong>Mitä se tekee tälle agentille</strong>, milloin sille annetaan työtä ja mitä sen pitää palauttaa, ja paina <strong>Lisää tämä agentti</strong>.",
+      "Myöhemmin paina <strong>Muokkaa</strong>, jos haluat muuttaa aliagentin tehtävää tai kytkeä pois kohdan <strong>Tämä agentti saa antaa sille työtä</strong>, tai <strong>Poista</strong>, jos et enää halua antaa sille työtä. Poistaminen ei poista agenttia itseään."
     ],
     "notes": [
+      "Voit myös vain pyytää. Kerro agentille, että se käyttäisi aliagenttia tai halvempaa apuria työhön, ja se lisää Researcherin omaan tiimiinsä tai luo aliagentin toiseen kuvaamaasi työhön. Se tekee tämän vain henkilölle, jolla on oikeus muokata sitä.",
       "Agent Designer voi suunnitella koko tiimin kanssasi keskustelussaan ja näyttää kaavion ennen tallentamista.",
-      "Koordinoija ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen asiantuntija työskentelee omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
+      "Researcher aloittaa verkkohaulla ja sivujen lukemisella. Jos haluat antaa sille selaimen tai syvähaun käytön, myönnä ne sen sivulla kohdassa <strong>Tarkemmat</strong> → <strong>Käyttöoikeudet</strong>.",
+      "Agentti ei koskaan lainaa omia käyttöoikeuksiaan. Jokainen aliagentti toimii omilla asetuksillaan ja sen henkilön käyttöoikeuksilla, joka pyysi työtä.",
+      "Kaavio näyttää, kuka antaa työtä kenelle. Sen alla agentin omat aliagentit ovat ensimmäisinä, kukin tehtävänsä ja tasonsa kanssa.",
       "Yhtä työtä varten agentti voi myös käynnistää tilapäisen apurin. Apurit näkyvät kohdassa <strong>Tarkemmat</strong> → <strong>Toiminta</strong> → <strong>Käynnistämänsä apurit</strong>, eivätkä ne koskaan tallennu tiimiin.",
-      "Kun työ on käynnissä, valitse se kaaviosta nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen."
+      "Kun työ on käynnissä, valitse se kohdasta <strong>Näytä</strong> nähdäksesi sen haarat; <strong>Pysäytä työ</strong> pysäyttää sen."
     ],
-    "figureAlt": "Asiantuntijatiimi kaaviona: koordinoiva agentti projektipäällikön, tutkijan ja tarkastajan kanssa",
-    "figureCaption": "Tiimi näytetään kaaviona ennen tallentamista."
+    "figureAlt": "Agentin Aliagentit-välilehti: kaavio, jossa agentti on ylhäällä ja sen alla aliagentit, joille se antaa työtä",
+    "figureCaption": "Aliagentit: kaavio näyttää, kuka antaa työtä kenelle."
   },
   "delete": {
     "title": "Poista agentti",

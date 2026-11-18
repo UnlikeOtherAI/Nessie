@@ -89,7 +89,7 @@
       "<strong>Informazioni</strong> — tutto ciò che richiede attenzione, nome e breve descrizione, istruzioni, modello e dove lavora. Un agente assunto da <strong>Forniti da Nessie</strong> mostra qui anche <strong>Per iniziare</strong>.",
       "<strong>Competenze</strong> — le competenze che guidano il suo modo di lavorare.",
       "<strong>Cose da fare</strong> — liste di controllo riutilizzabili che svolge una alla volta, quando le cose da fare sono attive.",
-      "<strong>Sotto-agenti</strong> — gli specialisti a cui può affidare del lavoro.",
+      "<strong>Sottoagenti</strong> — gli agenti a cui può affidare del lavoro.",
       "<strong>Trigger</strong> — tutto ciò che lo sveglia: pianificazioni, eventi, webhook e avvii manuali. Vedi <automations>trigger e automazioni</automations>.",
       "<strong>Avanzate</strong> — ciò che apri di rado: i suoi <strong>Documenti</strong>, le sue <strong>Memorie</strong>, il suo <strong>Accesso</strong> (cosa può usare e chi può usarlo) e la sua <strong>Attività</strong> (conversazioni ed esecuzioni fallite), poi l’interruttore delle cose da fare e l’eliminazione."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Memorie: leggi, correggi o dimentica ciò che l’agente ha imparato."
   },
   "specialists": {
-    "title": "Dargli un team di specialisti",
-    "intro": "Un agente può affidare parti di un lavoro ad altri agenti: un ricercatore, un revisore, un redattore. Ogni specialista è un normale agente con il proprio modello, le proprie istruzioni e il proprio accesso.",
+    "title": "Dagli dei sottoagenti",
+    "intro": "Un agente può affidare parti di un lavoro ad altri agenti, detti i suoi sottoagenti: un ricercatore, un revisore, un redattore. Ogni sottoagente è un normale agente con il proprio livello di modello, le proprie istruzioni e il proprio accesso.",
     "steps": [
-      "Apri la scheda <strong>Sotto-agenti</strong> dell’agente coordinatore.",
-      "Premi <strong>Aggiungi specialista</strong> e scegli l’agente in <strong>Scegli un agente</strong>.",
-      "In <strong>Responsabilità</strong>, indica quando chiedere a questo specialista, cosa deve restituire e come il coordinatore lo verifica.",
-      "Premi <strong>Aggiungi specialista</strong>. Più tardi, disattiva <strong>Disponibile per la delega</strong> per smettere di affidargli lavoro, oppure <strong>Rimuovi</strong> dal team."
+      "Apri la scheda <strong>Sottoagenti</strong> dell’agente.",
+      "Per uno già pronto, premi <strong>Aggiungi Researcher</strong>. Nessie lo crea e lo collega. Researcher cerca informazioni sul web e riferisce all’agente, al livello più economico che puoi scegliere.",
+      "Per usare un agente che hai già, premi <strong>Aggiungi sottoagente</strong>, oppure la prima volta <strong>Usa un agente che hai già</strong>. Scegli l’agente sotto <strong>Agente</strong>, indica sotto <strong>Cosa fa per questo agente</strong> quando affidargli il lavoro e cosa deve restituire, e premi <strong>Aggiungi questo agente</strong>.",
+      "Più tardi, premi <strong>Modifica</strong> per cambiare cosa fa un sottoagente o per disattivare <strong>Questo agente può affidargli del lavoro</strong>, oppure <strong>Rimuovi</strong> per smettere di affidargli lavoro. Rimuovendolo, l’agente stesso resta."
     ],
     "notes": [
-      "L’Agent Designer può progettare con te l’intero team nella sua conversazione, e mostra lo schema prima di salvarlo.",
-      "Un coordinatore non presta mai il proprio accesso. Ogni specialista lavora con la propria configurazione e con l’accesso della persona che ha fatto la richiesta.",
-      "Per un singolo lavoro, un agente può anche avviare un aiutante temporaneo. Gli aiutanti compaiono in <strong>Avanzate</strong> → <strong>Attività</strong> → <strong>Aiutanti avviati</strong> e non vengono mai salvati nel team.",
-      "Quando un lavoro è in corso, selezionalo sullo schema per vederne i rami; <strong>Interrompi lavoro</strong> lo ferma."
+      "Puoi anche chiederlo semplicemente. Di’ a un agente di usare un sottoagente o un aiutante più economico per un lavoro, e lui aggiungerà Researcher al proprio team, oppure creerà un sottoagente per un altro lavoro che descrivi. Lo fa solo per chi può modificarlo.",
+      "L’Agent Designer può progettare l’intero team con te nella sua conversazione e mostra lo schema prima di salvarlo.",
+      "Researcher parte con la ricerca web e la lettura delle pagine. Per fargli usare un browser o la ricerca approfondita, concedili nella sua pagina <strong>Avanzate</strong> → <strong>Accesso</strong>.",
+      "Un agente non presta mai il proprio accesso. Ogni sottoagente lavora con la propria configurazione e con l’accesso della persona che ha fatto la richiesta.",
+      "Il grafico mostra chi affida lavoro a chi. Sotto, prima compaiono i sottoagenti dell’agente, ciascuno con cosa fa e il suo livello.",
+      "Per un singolo lavoro, un agente può anche avviare un aiutante temporaneo. Gli aiutanti compaiono sotto <strong>Avanzate</strong> → <strong>Attività</strong> → <strong>Aiutanti avviati</strong> e non vengono mai salvati nel team.",
+      "Quando un lavoro è in corso, sceglilo sotto <strong>Mostra</strong> per vedere i suoi rami; <strong>Ferma incarico</strong> lo ferma."
     ],
-    "figureAlt": "Un team di specialisti disegnato come schema: un agente coordinatore con un project manager, un ricercatore e un revisore",
-    "figureCaption": "Un team viene mostrato come schema prima di essere salvato."
+    "figureAlt": "Scheda Sottoagenti di un agente: un grafico con l’agente in alto e, sotto, i sottoagenti a cui affida lavoro",
+    "figureCaption": "Sottoagenti: il grafico mostra chi affida lavoro a chi."
   },
   "delete": {
     "title": "Eliminare un agente",

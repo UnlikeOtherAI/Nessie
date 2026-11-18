@@ -89,7 +89,7 @@
       "<strong>O agentu</strong> — šta zahteva pažnju, njegovo ime i kratak opis, njegova uputstva, njegov model i gde radi. Agent angažovan sa police <strong>Obezbeđuje Nessie</strong> ovde prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Veštine</strong> — veštine koje usmeravaju kako radi.",
       "<strong>Liste obaveza</strong> — višekratne liste kroz koje radi redom, kada su liste obaveza uključene.",
-      "<strong>Podagenti</strong> — specijalisti kojima može da predaje posao.",
+      "<strong>Podagenti</strong> — agenti kojima može da predaje posao.",
       "<strong>Okidači</strong> — sve što ga budi: rasporedi, događaji, webhook-ovi i ručna pokretanja. Pogledajte <automations>okidače i automatizacije</automations>.",
       "<strong>Napredno</strong> — ono što retko otvarate: njegovi <strong>Dokumenti</strong>, njegova <strong>Sećanja</strong>, njegov <strong>Pristup</strong> (šta sme da koristi i ko sme da ga koristi) i njegova <strong>Aktivnost</strong> (razgovori i neuspela izvršavanja), zatim prekidač za liste obaveza i brisanje."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Sećanja: čitajte, ispravljajte ili zaboravljajte ono što je agent naučio."
   },
   "specialists": {
-    "title": "Dajte mu tim specijalista",
-    "intro": "Agent može deo posla da prepusti drugim agentima: istraživaču, recenzentu, piscu. Svaki specijalista je običan agent sa sopstvenim modelom, uputstvima i pristupom.",
+    "title": "Dajte mu podagente",
+    "intro": "Agent može deo posla da prepusti drugim agentima, koji se zovu njegovi podagenti: istraživaču, recenzentu, piscu. Svaki podagent je običan agent sa sopstvenim nivoom modela, uputstvima i pristupom.",
     "steps": [
-      "Otvorite karticu <strong>Podagenti</strong> koordinišućeg agenta.",
-      "Pritisnite <strong>Dodaj specijalistu</strong> i izaberite agenta pod <strong>Izaberi agenta</strong>.",
-      "Pod <strong>Odgovornost</strong>, recite kada da pitate ovog specijalistu, šta treba da vrati i kako koordinator proverava rezultat.",
-      "Pritisnite <strong>Dodaj specijalistu</strong>. Kasnije, isključite <strong>Dostupan za delegiranje</strong> da mu prestanete da predajete posao, ili ga <strong>Ukloni</strong> iz tima."
+      "Otvorite karticu <strong>Podagenti</strong> agenta.",
+      "Za gotovog pritisnite <strong>Dodaj Researcher</strong>. Nessie ga pravi i povezuje. Researcher traži informacije na vebu i izveštava agenta, na najjeftinijem nivou koji smete da izaberete.",
+      "Da biste koristili agenta koji već imate, pritisnite <strong>Dodaj podagenta</strong>, ili prvi put <strong>Koristi postojećeg agenta</strong>. Izaberite ga pod <strong>Agent</strong>, recite pod <strong>Šta radi za ovog agenta</strong> kada da mu predaje posao i šta treba da vrati, pa pritisnite <strong>Dodaj ovog agenta</strong>.",
+      "Kasnije pritisnite <strong>Izmeni</strong> da promenite šta podagent radi ili da isključite <strong>Ovaj agent sme da mu predaje posao</strong>, ili <strong>Ukloni</strong> da prestanete da mu predajete posao. Uklanjanjem ostaje sam agent."
     ],
     "notes": [
-      "Dizajner agenata može s vama da osmisli ceo tim u svom razgovoru, i prikazuje dijagram pre čuvanja.",
-      "Koordinator nikada ne ustupa sopstveni pristup. Svaki specijalista radi sa sopstvenim podešavanjem i pristupom osobe koja je tražila.",
+      "Možete i jednostavno da zatražite. Recite agentu da za neki posao koristi podagenta ili jeftinijeg pomoćnika, pa će on dodati Researcher u svoj tim ili napraviti podagenta za drugi posao koji opišete. Ovo radi samo za nekoga ko sme da ga menja.",
+      "Agent Designer može da osmisli ceo tim sa vama u svom razgovoru i prikaže dijagram pre čuvanja.",
+      "Researcher počinje pretragom veba i čitanjem stranica. Da biste mu dozvolili pregledač ili duboko istraživanje, odobrite ih na stranici <strong>Napredno</strong> → <strong>Pristup</strong>.",
+      "Agent nikada ne ustupa sopstveni pristup. Svaki podagent radi sa sopstvenim podešavanjem i pristupom osobe koja je tražila.",
+      "Dijagram pokazuje ko kome predaje posao. Ispod njega su najpre podagenti samog agenta, svaki sa onim što radi i svojim nivoom.",
       "Za jedan posao, agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong> i nikada se ne čuvaju u timu.",
-      "Kada posao radi, izaberite ga na dijagramu da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."
+      "Kada posao radi, izaberite ga pod <strong>Prikaži</strong> da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."
     ],
-    "figureAlt": "Tim specijalista prikazan kao dijagram: koordinišući agent sa menadžerom projekta, istraživačem i recenzentom",
-    "figureCaption": "Tim se prikazuje kao dijagram pre nego što se sačuva."
+    "figureAlt": "Kartica Podagenti agenta: dijagram sa agentom na vrhu i podagentima kojima predaje posao ispod",
+    "figureCaption": "Podagenti: dijagram pokazuje ko kome predaje posao."
   },
   "delete": {
     "title": "Obrišite agenta",

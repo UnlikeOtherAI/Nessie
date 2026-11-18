@@ -89,7 +89,7 @@
       "<strong>Om</strong> — alt, der kræver opmærksomhed, dens navn og korte beskrivelse, dens instruktioner, dens model og hvor den arbejder. En agent, der er ansat fra <strong>Leveret af Nessie</strong>, viser også <strong>Kom i gang</strong> her.",
       "<strong>Færdigheder</strong> — de færdigheder, der styrer, hvordan den arbejder.",
       "<strong>Opgavelister</strong> — genbrugelige tjeklister, den arbejder igennem, når opgavelister er slået til.",
-      "<strong>Underagenter</strong> — de specialister, den kan give arbejde til.",
+      "<strong>Underagenter</strong> — de agenter, den kan give arbejde til.",
       "<strong>Triggere</strong> — alt, der vækker den: planer, begivenheder, webhooks og manuelle starter. Se <automations>triggere og automatiseringer</automations>.",
       "<strong>Avanceret</strong> — det, du sjældent åbner: dens <strong>Dokumenter</strong>, dens <strong>Erindringer</strong>, dens <strong>Adgang</strong> (hvad den må bruge, og hvem der må bruge den) og dens <strong>Aktivitet</strong> (samtaler og kørsler, der fejlede), derefter kontakten for opgavelister og sletning af den."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Erindringer: læs, ret eller glem det, agenten har lært."
   },
   "specialists": {
-    "title": "Giv den et team af specialister",
-    "intro": "En agent kan give dele af et job videre til andre agenter: en researcher, en reviewer, en skribent. Hver specialist er en almindelig agent med sin egen model, sine instruktioner og sin adgang.",
+    "title": "Giv den underagenter",
+    "intro": "En agent kan give dele af et job videre til andre agenter, kaldet dens underagenter: en researcher, en reviewer og en skribent. Hver underagent er en almindelig agent med sit eget modelniveau, egne instruktioner og egen adgang.",
     "steps": [
-      "Åbn den koordinerende agents fane <strong>Underagenter</strong>.",
-      "Tryk på <strong>Tilføj specialist</strong>, og vælg agenten under <strong>Vælg en agent</strong>.",
-      "Under <strong>Ansvar</strong> skriver du, hvornår denne specialist skal spørges, hvad den skal returnere, og hvordan koordinatoren kontrollerer det.",
-      "Tryk på <strong>Tilføj specialist</strong>. Senere slår du <strong>Tilgængelig for uddelegering</strong> fra for at stoppe med at give den arbejde, eller <strong>Fjern</strong> den fra teamet."
+      "Åbn agentens fane <strong>Underagenter</strong>.",
+      "Til en færdiglavet researcher trykker du på <strong>Tilføj Researcher</strong>. Nessie opretter den og forbinder den. Researcheren slår ting op på nettet og rapporterer tilbage til agenten på det billigste niveau, du må vælge.",
+      "Til en agent, du allerede har, trykker du på <strong>Tilføj underagent</strong>, eller på <strong>Brug en agent, du allerede har</strong> første gang. Vælg den under <strong>Agent</strong>, skriv under <strong>Hvad den gør for denne agent</strong> hvornår den skal have arbejde, og hvad den skal sende tilbage, og tryk på <strong>Tilføj denne agent</strong>.",
+      "Senere trykker du på <strong>Rediger</strong> for at ændre, hvad en underagent gør, eller for at slå <strong>Denne agent må give den arbejde</strong> fra, eller på <strong>Fjern</strong> for at stoppe med at give den arbejde. Fjernelse beholder agenten selv."
     ],
     "notes": [
+      "Du kan også bare spørge. Bed en agent om at bruge en underagent eller en billigere hjælper til et job, så tilføjer den Researcher til sit eget team, eller laver en underagent til et andet job, du beskriver. Det gør den kun for en, der må redigere den.",
       "Agentdesigneren kan designe hele teamet sammen med dig i sin samtale og viser diagrammet, før det gemmes.",
-      "En koordinator giver aldrig sin egen adgang videre. Hver specialist arbejder med sin egen opsætning og adgangen for den person, der bad om det.",
+      "Researcheren starter med websøgning og sidelæsning. For at lade den bruge en browser eller dyb research skal du give den adgang på dens side <strong>Avanceret</strong> → <strong>Adgang</strong>.",
+      "En agent udlåner aldrig sin egen adgang. Hver underagent arbejder med sin egen opsætning og adgangen for den person, der bad om det.",
+      "Diagrammet viser, hvem der giver arbejde til hvem. Under det kommer agentens egne underagenter først, hver med hvad den gør og sit niveau.",
       "Til et enkelt job kan en agent også starte en midlertidig hjælper. Hjælpere vises under <strong>Avanceret</strong> → <strong>Aktivitet</strong> → <strong>Hjælpere den startede</strong> og gemmes aldrig i teamet.",
-      "Når et job kører, vælg det på diagrammet for at se dets grene; <strong>Stop job</strong> stopper det."
+      "Når et job kører, vælg det under <strong>Vis</strong> for at se dets grene; <strong>Stop job</strong> stopper det."
     ],
-    "figureAlt": "Et specialistteam tegnet som diagram: en koordinerende agent med en projektleder, en researcher og en reviewer",
-    "figureCaption": "Et team vises som diagram, før det gemmes."
+    "figureAlt": "En agents fane Underagenter: et diagram med agenten øverst og de underagenter, den giver arbejde til, nedenunder",
+    "figureCaption": "Underagenter: diagrammet viser, hvem der giver arbejde til hvem."
   },
   "delete": {
     "title": "Slet en agent",

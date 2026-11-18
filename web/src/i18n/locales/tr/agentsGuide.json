@@ -89,7 +89,7 @@
       "<strong>Hakkında</strong> — dikkat gerektiren her şey, adı ve kısa açıklaması, talimatları, modeli ve nerede çalıştığı. <strong>Nessie tarafından sağlanır</strong> rafından işe alınan bir ajanda burada ayrıca <strong>Başlarken</strong> görünür.",
       "<strong>Beceriler</strong> — çalışma biçimini yönlendiren beceriler.",
       "<strong>Yapılacaklar</strong> — yapılacaklar açıkken üzerinde çalıştığı yeniden kullanılabilir kontrol listeleri.",
-      "<strong>Alt ajanlar</strong> — ona iş devredebileceğiniz uzmanlar.",
+      "<strong>Alt ajanlar</strong> — ona iş devredebileceği ajanlar.",
       "<strong>Tetikleyiciler</strong> — onu uyandıran her şey: zamanlamalar, olaylar, webhook’lar ve elle başlatmalar. Bkz. <automations>tetikleyiciler ve otomasyonlar</automations>.",
       "<strong>Gelişmiş</strong> — nadiren açtıklarınız: <strong>Belgeler</strong>, <strong>Hatıralar</strong>, <strong>Erişim</strong> (kullanabileceği ve kimin kullanabileceği) ve <strong>Etkinlik</strong> (sohbetler ve başarısız çalıştırmalar); ardından yapılacaklar anahtarı ve silme."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Hatıralar: ajanın öğrendiklerini okuyun, düzeltin ya da unutturun."
   },
   "specialists": {
-    "title": "Ona bir uzman ekibi verin",
-    "intro": "Bir ajan, bir işin parçalarını başka ajanlara devredebilir: bir araştırmacıya, bir gözden geçirene, bir yazara. Her uzman, kendi modeli, talimatları ve erişimi olan sıradan bir ajandır.",
+    "title": "Ona alt ajanlar verin",
+    "intro": "Bir ajan, bir işin parçalarını alt ajan denilen diğer ajanlara devredebilir: bir araştırmacıya, bir gözden geçirene, bir yazara. Her alt ajan, kendi model düzeyi, talimatları ve erişimi olan sıradan bir ajandır.",
     "steps": [
-      "Koordine eden ajanın <strong>Alt ajanlar</strong> sekmesini açın.",
-      "<strong>Uzman ekle</strong>’ye basın ve <strong>Bir ajan seç</strong> altında ajanı seçin.",
-      "<strong>Sorumluluk</strong> altında, bu uzmana ne zaman soracağınızı, neyi geri döndürmesi gerektiğini ve koordinatörün bunu nasıl kontrol edeceğini yazın.",
-      "<strong>Uzman ekle</strong>’ye basın. Daha sonra işi devretmeyi durdurmak için <strong>Devir için kullanılabilir</strong> seçeneğini kapatın ya da ekipten <strong>Kaldır</strong>’ın."
+      "Ajanın <strong>Alt ajanlar</strong> sekmesini açın.",
+      "Hazır bir alt ajan için <strong>Researcher ekle</strong>’ye basın. Nessie onu oluşturur ve bağlar. Researcher, web’de arama yapar ve ajana, seçebileceğiniz en ucuz düzeyde geri bildirim verir.",
+      "Zaten sahip olduğunuz bir ajanı kullanmak için <strong>Alt ajan ekle</strong>’ye basın ya da ilk kez <strong>Zaten sahip olduğunuz bir ajanı kullan</strong>’a basın. <strong>Ajan</strong> altında onu seçin, <strong>Bu ajan için ne yapar</strong> altında ona ne zaman iş devredileceğini ve geri ne göndermesi gerektiğini yazın, sonra <strong>Bu ajanı ekle</strong>’ye basın.",
+      "Daha sonra, bir alt ajanın yaptığı işi değiştirmek için <strong>Düzenle</strong>’ye basın ya da <strong>Bu ajan ona iş devredebilir</strong> seçeneğini kapatın. Ona iş devretmeyi durdurmak için <strong>Kaldır</strong>’a basın. Kaldırmak ajanın kendisini korur."
     ],
     "notes": [
+      "İsterseniz doğrudan da söyleyebilirsiniz. Bir ajana bir iş için alt ajan ya da daha ucuz bir yardımcı kullanmasını söylerseniz, Researcher’ı kendi ekibine ekler ya da anlattığınız başka bir iş için bir alt ajan oluşturur. Bunu yalnızca düzenleme yetkisi olan biri için yapar.",
       "Agent Designer, sohbetinizde bütün ekibi sizinle birlikte tasarlayabilir ve kaydetmeden önce diyagramı gösterir.",
-      "Bir koordinatör kendi erişimini asla ödünç vermez. Her uzman, kendi kurulumu ve işi isteyen kişinin erişimiyle çalışır.",
+      "Researcher, web araması ve sayfa okuma ile başlar. Bir tarayıcı ya da derin araştırma kullanmasına izin vermek için bunları <strong>Gelişmiş</strong> → <strong>Erişim</strong> sayfasında verin.",
+      "Bir ajan kendi erişimini asla ödünç vermez. Her alt ajan, kendi kurulumu ve işi isteyen kişinin erişimiyle çalışır.",
+      "Diyagram, kimin kime iş devrettiğini gösterir. Diyagramın altında, ajanın kendi alt ajanları önce gelir; her biri ne yaptığı ve düzeyiyle birlikte gösterilir.",
       "Tek bir iş için bir ajan, geçici bir yardımcı da başlatabilir. Yardımcılar <strong>Gelişmiş</strong> → <strong>Etkinlik</strong> → <strong>Başlattığı yardımcılar</strong> altında görünür ve asla ekibe kaydedilmez.",
-      "Bir iş çalışırken, dallarını görmek için diyagramda seçin; <strong>İşi durdur</strong> onu durdurur."
+      "Bir iş çalışırken, dallarını görmek için onu <strong>Göster</strong> altından seçin. <strong>İşi durdur</strong> onu durdurur."
     ],
-    "figureAlt": "Bir uzman ekibi diyagram olarak: bir proje yöneticisi, bir araştırmacı ve bir gözden geçirenle koordine eden bir ajan",
-    "figureCaption": "Bir ekip, kaydedilmeden önce diyagram olarak gösterilir."
+    "figureAlt": "Bir ajanın Alt ajanlar sekmesi: en üstte ajan, altında ona iş devrettiği alt ajanların bulunduğu bir diyagram",
+    "figureCaption": "Alt ajanlar: diyagram, kimin kime iş devrettiğini gösterir."
   },
   "delete": {
     "title": "Bir ajanı silin",
