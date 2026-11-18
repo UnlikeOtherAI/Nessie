@@ -1,0 +1,38 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000112",
+  "slug": "google-sheets",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-sheets",
+    "displayName": "Google Sheets",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "sheets.read",
+      "sheets.write"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents read your Google Sheets and add or change rows. Nessie asks before each change.",
+    "longDescription": "Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the agents you talk to can list a spreadsheet's tabs and read its cells. With changes on, they add rows to a table and replace the values in a range, and Nessie shows you every cell and asks before each change.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://sheets.google.com",
+    "primaryCategory": "files_documents",
+    "secondaryCategories": [
+      "data_databases",
+      "productivity"
+    ],
+    "tags": [
+      "spreadsheets",
+      "tables",
+      "rows",
+      "reports"
+    ],
+    "aliases": [
+      "google sheets",
+      "sheets",
+      "gsheets",
+      "google spreadsheet",
+      "spreadsheet",
+      "google workspace"
+    ]
+  }
+}

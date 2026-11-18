@@ -271,17 +271,14 @@ done
 echo "==> Applying database migrations"
 $COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
 
-# The App Store's first-party rows are seeded by migration, but their curated
-# copy, categories, trust and Featured flags — and the two curated connectors
-# (context7, deep-agent-crawl) — come from these seeds. Both are idempotent
-# upserts keyed on stable ids, and both preserve any field a curator has since
-# edited, so running them on every deploy converges the catalogue without
-# clobbering hand curation. Without this the store shows the raw first-party
-# rows as uncategorised "Other" cards. The ~5,500 registry apps are NOT seeded
-# here — that is the worker's scheduled sync (heavy, external, 6-hourly).
-echo "==> Seeding App Store catalogue (first-party + curated connectors)"
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:connectors
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api seed:apps
+# Nessie's own apps come from packages/nessie-apps/apps/*.json: one catalogue
+# row per file, written by this sync and read by no request. Only an entry
+# whose content changed is written, a removed one is retired (hidden, never
+# deleted), and an advisory lock makes a second concurrent run write nothing
+# (docs/standards/app-store.md, "Nessie's apps"). The ~45,000 public catalogue
+# apps are NOT synced here; that is the worker's scheduled sync.
+echo "==> Syncing Nessie's apps into the App Store catalogue"
+$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
 
 # Boot connects and listens — nothing else (docs/standards/horizontal-scaling.md
 # §5). Default policy rules, the protected-MCP grant backfill, Personal

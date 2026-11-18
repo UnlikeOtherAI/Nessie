@@ -13,6 +13,7 @@ import {
   buildAuthorizeUrl,
   getCommsOAuthConfig,
   isCommsProviderConnectable,
+  SLACK_POSTING_SCOPE,
 } from '../src/routes/comms/oauth-config.js'
 import {
   callbackErrorCode,
@@ -20,7 +21,7 @@ import {
 } from '../src/routes/comms/oauth-routes.js'
 
 test('Microsoft start uses PKCE, nonce and least-privilege Graph mail scopes', () => {
-  const config = getCommsOAuthConfig('microsoft')
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   assert.equal(config.usePkce, true)
   assert.equal(config.useNonce, true)
@@ -90,4 +91,24 @@ test('a provider is connectable only when both its adapter and its client id exi
   // Slack has start configuration but no client id in this process; Apple has
   // no start configuration at all and is not a comms provider.
   assert.equal(isCommsProviderConnectable('slack'), false)
+})
+
+test('Slack asks for chat:write only once the operator has enabled posting', () => {
+  const off = getCommsOAuthConfig('slack', { slackPostingEnabled: false })
+  const on = getCommsOAuthConfig('slack', { slackPostingEnabled: true })
+  assert.ok(off && on)
+  for (const config of [off, on]) {
+    assert.equal(config.scopeParam, 'user_scope')
+    for (const scope of ['channels:history', 'groups:history', 'im:history', 'mpim:history', 'search:read']) {
+      assert.ok(config.scopes.includes(scope), scope)
+    }
+    assert.ok(!config.scopes.some((scope) => scope.startsWith('chat:write.')), 'no customize or public posting')
+  }
+  // Slack refuses a sign-in asking for a scope its app registration does not list.
+  assert.equal(off.scopes.includes(SLACK_POSTING_SCOPE), false)
+  assert.equal(on.scopes.includes(SLACK_POSTING_SCOPE), true)
+  const url = (config: typeof off) => new URL(buildAuthorizeUrl({ config, clientId: 'client-1',
+    redirectUri: 'https://api.nessie.example/api/comms/connections/slack/callback', state: 'state-1' }))
+  assert.equal(url(off).searchParams.get('user_scope')?.split(' ').includes('chat:write'), false)
+  assert.equal(url(on).searchParams.get('user_scope')?.split(' ').includes('chat:write'), true)
 })

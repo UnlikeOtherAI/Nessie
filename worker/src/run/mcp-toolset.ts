@@ -5,11 +5,12 @@ import {
   isMcpRegistryRowExposed,
   mcpAuthRequiresCredential,
   resolveCredentialRefWithSource,
+  type FirstPartySource,
   type SecretResolver,
 } from '@nessie/mcp-manage'
 import type { LedgerAttribution, LedgerIdentityService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, McpFirstPartyProvider } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from './deepwater-handoff-guard.js'
 import type { DeepWaterRunBinder } from './deepwater-run-binder.js'
 import {
@@ -71,6 +72,8 @@ export type McpToolEntry = {
   purposeDescriptor?: unknown
   catalogueRevision?: string
   deepCrm?: DeepCrmEntryFacts
+  /** The row's stored first-party effect is `write`: every call asks its person (`tool-standing-consent.ts`). */
+  firstPartyWrite?: true
 }
 
 export type McpToolset = {
@@ -172,7 +175,7 @@ export const buildMcpToolset = async (
     /** The DeepCRM team whose row this is; its calls take the DeepCRM dispatch. */
     deepCrmTeamId: string | null
     /** A first-party connector's row: its calls run that provider's handler in-process. */
-    firstParty: McpFirstPartyProvider | null
+    firstParty: FirstPartySource | null
     originalToolName: string
     instanceId: string
     scopeType?: string
@@ -284,13 +287,14 @@ export const buildMcpToolset = async (
       catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,
       scopeType: row.mcpInstance.scopeType, scopeId: row.mcpInstance.scopeId,
       personalCredentialOwnerUserId: userCredentialScopeId, ...(deepWater ? { deepWater: true as const } : {}),
+      ...(admission.kind === 'first_party' && admission.effect === 'write' ? { firstPartyWrite: true as const } : {}),
     })
     transportByExposedName.set(exposedName, {
       registryEntryId: row.id,
       fingerprint: descriptorFingerprint(row, originalToolName),
       deepWater,
       deepCrmTeamId: null,
-      firstParty: admission.kind === 'first_party' ? admission.provider : null,
+      firstParty: admission.kind === 'first_party' ? admission.source : null,
       originalToolName,
       instanceId: row.mcpInstanceId,
       scopeType: row.mcpInstance.scopeType,

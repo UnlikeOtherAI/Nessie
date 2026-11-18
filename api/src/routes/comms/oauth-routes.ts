@@ -16,6 +16,7 @@ import {
   resolveConnector,
 } from '@nessie/comms-connect'
 import { enqueueQueueJob, isSelectedTeam, selectedTeamIdOf, writeAuditEntry } from '@nessie/db'
+import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
@@ -125,7 +126,11 @@ export const registerCommsOAuthRoutes = (
         providers: CommsProviderSchema.options.map((provider) => ({
           provider,
           available: isCommsProviderConnectable(provider),
+          // Only these Google permissions can be offered: the rest show as not
+          // available yet until the operator approves them for the sign-in.
+          ...(provider === 'google' ? { approvedCapabilities: [...approvedGoogleCapabilities()] } : {}),
         })),
+        slackPosting: config.integrations.slackPostingEnabled,
       }),
     )
   })
@@ -141,7 +146,9 @@ export const registerCommsOAuthRoutes = (
       return reply
     }
 
-    const oauthConfig = getCommsOAuthConfig(provider)
+    const oauthConfig = getCommsOAuthConfig(provider, {
+      slackPostingEnabled: config.integrations.slackPostingEnabled,
+    })
     if (!oauthConfig) {
       sendApiError(
         reply,
@@ -180,6 +187,15 @@ export const registerCommsOAuthRoutes = (
     // naming capabilities, or a provider naming another's, is a caller error
     // rather than a silently ignored field.
     const requested = resolveStartCapabilities(provider, body.capabilities)
+    if (!requested.ok && requested.notApproved) {
+      sendApiError(
+        reply,
+        400,
+        'CAPABILITY_NOT_APPROVED',
+        'This Nessie installation is not enabled for one of those Google permissions yet.',
+      )
+      return reply
+    }
     if (!requested.ok) {
       sendApiError(
         reply,

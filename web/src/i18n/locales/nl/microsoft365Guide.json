@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Waarvoor het is",
+    "text": [
+      "Koppel je Microsoft 365-account, en de agents met wie je praat kunnen namens jou werken met Outlook, Teams, OneDrive, SharePoint en Excel: je agenda lezen en vrije tijd vinden, je chats en kanalen lezen, bestanden vinden en lezen, en werkmappen lezen. Wil een agent een afspraak maken, een bericht sturen of een werkmap wijzigen, dan vraagt Nessie het je eerst."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: aanmelden en kiezen wat agents mogen. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint en Microsoft Excel onder <strong>Apps</strong> openen dezelfde pagina.",
+      "De pagina van je account, vanuit de lijst op die pagina of via <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong>: de <strong>Machtigingen</strong>.",
+      "In een gesprek: heeft een agent een machtiging nodig die je niet hebt gegeven, dan plaatst hij een kaart met een knop naar de Microsoft 365-pagina."
+    ]
+  },
+  "before": {
+    "title": "Voordat je begint",
+    "items": [
+      "Aanmelden met Microsoft moet op jouw Nessie zijn ingesteld. Staat er op de pagina dat Microsoft niet is ingesteld, vraag het dan een beheerder.",
+      "Teams, SharePoint en Excel vragen een werk- of schoolaccount. Een persoonlijk Microsoft-account kan Outlook en OneDrive gebruiken.",
+      "Om berichten in Teams-kanalen te lezen, moet je Microsoft 365-beheerder Nessie goedkeuren voor je organisatie. Sommige organisaties vragen die goedkeuring voor elke machtiging."
+    ]
+  },
+  "connect": {
+    "title": "Je account koppelen",
+    "steps": [
+      "Open <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Zet de machtigingen aan die je wilt. Machtigingen met <strong>Goedkeuring van beheerder nodig</strong> staan eerst uit.",
+      "Kies <strong>Geselecteerde machtigingen verlenen</strong> of <strong>Alles verlenen wat je zelf kunt verlenen</strong>.",
+      "Meld je aan bij Microsoft en ga akkoord. Je komt terug in Nessie, en je account staat onder <strong>Accounts</strong>."
+    ],
+    "after": [
+      "Wil je later een machtiging toevoegen, open dan het account en kies <strong>Verlenen</strong> ernaast. <strong>Blokkeren</strong> zet er een uit in Nessie."
+    ]
+  },
+  "products": {
+    "title": "Wat agents in elke app kunnen",
+    "items": [
+      "<strong>Outlook Calendar</strong>: je afspraken tonen en lezen, zien wanneer je bezet bent, afspraken maken, wijzigen en annuleren, en uitnodigingen beantwoorden.",
+      "<strong>Microsoft Teams</strong>: je chats, teams en kanalen tonen, hun recente berichten lezen en een bericht sturen in een chat of kanaal. Je persoonlijke assistent kan ook een Teams-vergaderlink maken of er een gesprek mee starten.",
+      "<strong>OneDrive</strong>: je OneDrive doorzoeken, de mappen tonen en een document, pdf, spreadsheet of tekstbestand lezen.",
+      "<strong>SharePoint</strong>: de sites vinden die je kunt openen, hun documentbibliotheken tonen en hun bestanden lezen.",
+      "<strong>Microsoft Excel</strong>: cellen in een werkmap lezen, rijen toevoegen en cellen wijzigen."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie vraagt het voordat er iets verandert",
+    "text": [
+      "Een Outlook-afspraak maken, een Teams-bericht sturen, in een kanaal posten, rijen toevoegen en cellen wijzigen wachten elk op jouw goedkeuring. De kaart toont wat er wordt verstuurd of geschreven, en goedkeuren voert precies dat uit. Wijs je het af of verloopt het verzoek, dan wordt er niets verstuurd of gewijzigd."
+    ]
+  },
+  "words": {
+    "title": "Wat de woorden betekenen",
+    "terms": [
+      {
+        "term": "Verleend",
+        "meaning": "Microsoft staat het toe en agents kunnen het gebruiken."
+      },
+      {
+        "term": "Hier geblokkeerd",
+        "meaning": "Microsoft staat het toe, maar je hebt het in Nessie uitgezet. Om het ook bij Microsoft weg te halen, ontkoppel je het account en verwijder je Nessie uit je Microsoft-account."
+      },
+      {
+        "term": "Goedkeuring van beheerder nodig",
+        "meaning": "Je Microsoft 365-beheerder moet Nessie goedkeuren voordat je het kunt verlenen."
+      },
+      {
+        "term": "Niet verleend door Microsoft",
+        "meaning": "Nessie vroeg erom en Microsoft verleende het niet. Kies Opnieuw vragen, of vraag het je beheerder."
+      }
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Je account wordt alleen gebruikt in je eigen gesprekken, als jij erom vraagt, of volgens een planning die je zelf hebt ingesteld. Wat een agent eruit leest, zie alleen jij.",
+      "Bestanden worden gelezen, niet naar Nessie gekopieerd, en een bestand groter dan 20 MB wordt niet gelezen.",
+      "Agents wijzigen alleen werkmappen in je OneDrive. Werkmappen in SharePoint kunnen ze lezen, maar niet wijzigen.",
+      "Nessie leest je Outlook-mail, maar verstuurt, verplaatst of verwijdert die nooit."
+    ]
+  }
+}

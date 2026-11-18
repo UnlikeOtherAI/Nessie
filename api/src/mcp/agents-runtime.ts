@@ -4,7 +4,6 @@ import {
   AgentSpecialistError,
   LedgerAgentModelCatalogError,
   SpecialistAuthorityUnavailableError,
-  ledgerAgentModelCatalogRequestHeaders,
   type SubAgentTemplateDeps,
 } from '@nessie/team-admin'
 
@@ -12,6 +11,7 @@ import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
 import type { RouteDeps } from '../routes/types.js'
 import { updateAgentForPerson, type UpdateAgentBody } from '../services/agent-configuration.js'
 import { readAgentCoreForPerson } from '../services/agent-core-read.js'
+import { agentModelTierSourcesFor } from '../services/agent-model-tier-sources.js'
 import { createAgentForPerson, type CreateAgentBody } from '../services/agent-creation.js'
 import { AgentEditAuthorityError } from '../services/agent-management.js'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
@@ -51,13 +51,7 @@ export const createMcpAgentsRuntime = (
     },
     files: deps.fileService,
     knowledge: coreKnowledge.provider,
-    models: {
-      config: deps.config.model,
-      ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
-      requestHeaders: () => ledgerAgentModelCatalogRequestHeaders({
-        actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
-      }),
-    },
+    models: agentModelTierSourcesFor(deps, actor),
   }),
   update: (actor, agentId, body) => updateAgentForPerson(deps, coreKnowledge, actor, agentId, body),
 })

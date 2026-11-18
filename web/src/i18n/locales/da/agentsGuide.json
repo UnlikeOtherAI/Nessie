@@ -78,7 +78,8 @@
       "Indtil Nessie har udgivet den salgsmetode, Salgsdirektøren arbejder efter, står der på dens kort <strong>Salgsdirektøren er der ikke endnu. Nessie skal først udgive sin salgsmetode.</strong> Den kan ikke ansættes før da.",
       "Et team har én Salgsdirektør. Når den er ansat, står der <strong>I dette team</strong> på kortet, og kortet åbner den. Hvis en anden agent i teamet allerede har dens navn, så omdøb den agent og ansæt igen.",
       "At ansætte slår intet beskyttet værktøj til. Research, kundeposter, en browser og resten gives af de personer, der altid giver dem.",
-      "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen."
+      "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen.",
+      "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>."
     ]
   },
   "page": {

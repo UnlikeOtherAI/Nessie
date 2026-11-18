@@ -1,0 +1,34 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000103",
+  "slug": "google-meet",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-meet",
+    "displayName": "Google Meet",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "meet.create"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your Personal Assistant creates Google Meet links and starts calls with them.",
+    "longDescription": "Connect your Google account on the Google Workspace page and allow it to create Meet links. Your Personal Assistant can then make a Google Meet link when you ask for one, or start a call in a channel and ring its members with that link.\n\nThe link is created with your own Google account.",
+    "websiteUrl": "https://meet.google.com",
+    "primaryCategory": "communication",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "video calls",
+      "meetings",
+      "meeting links"
+    ],
+    "aliases": [
+      "google meet",
+      "meet",
+      "video call",
+      "meeting link",
+      "google workspace"
+    ]
+  }
+}

@@ -520,6 +520,10 @@
         "meetScopeMissing": "Znovu připojte Google, aby mohla Nessie vytvářet odkazy Google Meet.",
         "googleReauthRequired": "Před zahájením tohoto hovoru znovu připojte Google.",
         "microsoftNotConnected": "Před zahájením hovoru Microsoft Teams připojte Microsoft.",
+        "teamsScopeMissing": "Na stránce Microsoft 365 povolte Nessie vytvářet odkazy na schůzky Teams.",
+        "microsoftReauthRequired": "Před zahájením hovoru se znovu přihlaste k Microsoftu.",
+        "microsoftAccountAmbiguous": "Je připojeno více účtů Microsoft. Odpojte ten, který se používat nemá.",
+        "teamsLinkFailed": "Microsoft Teams nevytvořil odkaz. Schůzky Teams vyžadují pracovní nebo školní účet.",
         "alreadyRunning": "V tomto kanálu už probíhá hovor.",
         "startFailed": "Hovor teď nelze zahájit. Zkuste to znovu."
       },
@@ -606,7 +610,6 @@
       "connected": "Připojeno",
       "chooseResources": "Vyberte, co připojit",
       "superseded": "Nahrazeno novou žádostí",
-      "offeredDetail": "Vyberte aplikaci pro {{name}}. Rozsah {{scope}} se zobrazí před připojením.",
       "expiredDetail": "Platnost žádosti o připojení vypršela před výběrem aplikace.",
       "failedDetail": "Připojení nebylo dokončeno. Dostupné možnosti najdete v Aplikacích.",
       "readyDetail": "{{name}} nyní může používat schválený přístup k aplikaci.",
@@ -622,6 +625,7 @@
       "capabilities": "{{count}} funkcí",
       "starting": "Zahajuje se přihlášení…",
       "connect": "Připojit {{name}}",
+      "connectsOnItsPage": "Otevře svou stránku v Nessie, kde ji připojíte.",
       "popupBlocked": "Prohlížeč zablokoval přihlašovací okno. Otevřete přihlášení přímo.",
       "openSignIn": "Otevřít přihlášení ↗",
       "manageAccess": "Spravovat přístup k aplikacím",
@@ -637,25 +641,19 @@
       "actionFailed": "Akce nebyla dokončena. Rutiny zůstávají pozastavené; zkontrolujte připojení a zkuste to znovu.",
       "saveKey": "Uložit a ověřit klíč",
       "needsOwnApp": "Potřebuje vaši API aplikaci",
-      "needsOwnAppDetail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} a vložte sem její údaje.",
       "failedFixableDetail": "Připojení se nedokončilo.",
       "tryAgain": "Zkusit znovu",
       "chooseResource": "Vyberte organizaci, ve které má {{name}} pracovat.",
-      "ownApp": {
-        "redirectUri": "Adresa přesměrování (Redirect URI)",
-        "clientId": "ID klienta",
-        "clientSecret": "Tajný klíč klienta",
-        "secretNote": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
-        "save": "Uložit a připojit",
-        "saving": "Ukládá se…"
-      },
       "failure": {
         "oauth_invalid_client": "Služba {{app}} toto ID klienta a tajný klíč nepřijala.",
         "oauth_redirect_mismatch": "Adresa přesměrování ve vaší aplikaci {{app}} nesouhlasí. Zkopírujte do ní tu níže a zkuste to znovu.",
         "oauth_access_denied": "Připojení bylo ve službě {{app}} zrušeno.",
         "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace.",
         "oauth_probe_failed": "Přihlášení proběhlo, ale {{app}} nemohla ověřit připojení. Zkontrolujte nastavení účtu a oprávnění u poskytovatele a zkuste to znovu."
-      }
+      },
+      "continueToSignIn": "Pokračovat k přihlášení do služby {{name}}",
+      "needsKeyDetail": "Služba {{app}} potřebuje klíč API. Zadejte ho níže; Nessie ho před uložením ověří.",
+      "needsKeyAndAddressDetail": "Služba {{app}} potřebuje svou adresu a klíč API. Zadejte je níže; Nessie je před uložením ověří."
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",
     "restrictedShared": "Tato odpověď využila zdroje, které nejsou dostupné všem čtenářům tohoto kanálu.",
@@ -1003,6 +1001,9 @@
   "googleScope": {
     "needed": "Je potřeba oprávnění",
     "connectNeeded": "Je potřeba účet Google"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Je potřeba účet Microsoft"
   },
   "workflowRun": {
     "view": "Zobrazit běh",

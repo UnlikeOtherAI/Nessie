@@ -1,4 +1,4 @@
-import type { GoogleCapabilityId, ToolCategoryId } from '@nessie/schemas'
+import type { GoogleCapabilityId, MicrosoftCapabilityId, ToolCategoryId } from '@nessie/schemas'
 import type { ZodTypeAny } from 'zod'
 
 export type BuiltinToolDefinition = {
@@ -23,6 +23,8 @@ export type BuiltinToolDefinition = {
   calendarRead?: true
   /** Provider capability checked by the Google credential selector before this operation. */
   googleCapability?: GoogleCapabilityId
+  /** Provider capability checked by the Microsoft credential selector before this operation. */
+  microsoftCapability?: MicrosoftCapabilityId
   parameters: {
     type: 'object'
     properties: Record<string, unknown>

@@ -177,5 +177,8 @@
   "useExisting": "Use an agent you already have",
   "specialistRequired": "Choose an agent.",
   "purposeMissing": "Say what this agent should hand to it.",
-  "otherRelationships": "Others in this team"
+  "otherRelationships": "Others in this team",
+  "readyMadeComesWith": "Comes with {{count}} sub-agents of its own.",
+  "readyMadeComesWith_one": "Comes with {{count}} sub-agent of its own.",
+  "readyMadeComesWith_other": "Comes with {{count}} sub-agents of its own."
 }

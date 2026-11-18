@@ -1,0 +1,42 @@
+{
+  "catalogId": "521c38dc-345a-49eb-be54-abea28811056",
+  "slug": "fireflies-ai",
+  "kind": "connector",
+  "name": "nessie-fireflies-ai",
+  "metadata": {
+    "name": "fireflies",
+    "displayName": "Fireflies.ai",
+    "description": "Search and read Fireflies meeting transcripts, summaries and action items.",
+    "vendor": "Fireflies.ai",
+    "websiteUrl": "https://fireflies.ai",
+    "repositoryUrl": null,
+    "documentationUrl": "https://guide.fireflies.ai/articles/3039542843-learn-about-fireflies-mcp-server-connect-your-ai-tool",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.fireflies.ai/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Fireflies account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Fireflies account when prompted.",
+    "aliases": [
+      "fireflies",
+      "meeting notes",
+      "transcripts"
+    ]
+  }
+}

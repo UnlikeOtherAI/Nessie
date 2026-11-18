@@ -58,7 +58,12 @@ dbTest('adding the researcher makes an ordinary agent as written and connects it
     const coordinatorId = seed.agents.steward.id
 
     const offered = await listSubAgentTemplates(prisma, owner, coordinatorId)
-    assert.deepEqual(offered, { canAdd: true, templates: [{ addedAgentId: null, key: KEY }] })
+    assert.deepEqual(offered, { canAdd: true, templates: [{
+      // The definition that ships: one agent, described by the app's own translated words.
+      addedAgentId: null, agentCount: 1, appCopy: true, key: KEY, name: 'Researcher',
+      summary: offered.templates[0]?.summary,
+    }] })
+    assert.match(offered.templates[0]?.summary ?? '', /Looks things up on the web/u)
 
     const added = await addSubAgentTemplate(prisma, deps, owner, coordinatorId, KEY)
     assert.equal(added.created, true)
@@ -106,8 +111,8 @@ dbTest('adding the researcher makes an ordinary agent as written and connects it
     const again = await addSubAgentTemplate(prisma, deps, owner, coordinatorId, KEY)
     assert.deepEqual({ agentId: again.agentId, created: again.created }, { agentId: agent.id, created: false })
     assert.equal(await prisma.agent.count({ where: { organizationId: seed.organization.id, subAgentTemplate: KEY } }), 1)
-    assert.deepEqual((await listSubAgentTemplates(prisma, owner, coordinatorId)).templates,
-      [{ addedAgentId: agent.id, key: KEY }])
+    assert.deepEqual((await listSubAgentTemplates(prisma, owner, coordinatorId)).templates
+      .map((template) => [template.key, template.addedAgentId]), [[KEY, agent.id]])
 
     // A switched-off relationship is switched back on, with a purpose when one is given.
     await upsertAgentSpecialist(prisma, owner, coordinatorId, agent.id, { enabled: false, purpose: 'Paused.' })

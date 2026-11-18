@@ -1,0 +1,42 @@
+{
+  "catalogId": "0ac4b0f4-3dac-4f00-8245-e7d5e7d3d704",
+  "slug": "amazon-web-services",
+  "kind": "connector",
+  "name": "nessie-amazon-web-services",
+  "metadata": {
+    "name": "aws",
+    "displayName": "Amazon Web Services",
+    "description": "Search AWS documentation and call AWS APIs in your account through the managed AWS MCP Server.",
+    "vendor": "Amazon Web Services",
+    "websiteUrl": "https://aws.amazon.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.aws.amazon.com/agent-toolkit/latest/userguide/getting-started-aws-mcp-server.html",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://aws-mcp.eu-west-2.api.aws/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with AWS. Your IAM role or user needs the AWSMCPSignInOAuthAccessPolicy. This address is the London region.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with AWS. Your IAM role or user needs the AWSMCPSignInOAuthAccessPolicy. This address is the London region.",
+    "aliases": [
+      "aws",
+      "amazon web services",
+      "amazon"
+    ]
+  }
+}

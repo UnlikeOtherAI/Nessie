@@ -1,0 +1,32 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000108",
+  "slug": "sharepoint",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-sharepoint",
+    "displayName": "SharePoint",
+    "vendor": "Microsoft",
+    "integration": "microsoft-365",
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents find your SharePoint sites and read the files in their document libraries.",
+    "longDescription": "Sign in with a Microsoft work or school account on the Microsoft 365 page and allow reading SharePoint sites. The agents you talk to can find the sites you can open, list their document libraries and read a file as text. Nothing is copied into Nessie, and nothing in SharePoint is changed.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://www.microsoft.com/microsoft-365/sharepoint",
+    "primaryCategory": "productivity",
+    "secondaryCategories": [],
+    "tags": [
+      "files",
+      "documents",
+      "intranet",
+      "document libraries",
+      "microsoft 365"
+    ],
+    "aliases": [
+      "sharepoint",
+      "share point",
+      "intranet",
+      "document library",
+      "office 365",
+      "microsoft 365"
+    ]
+  }
+}

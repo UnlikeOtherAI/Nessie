@@ -1,0 +1,42 @@
+{
+  "catalogId": "c148bec6-0da7-4868-a15f-c8608bbf9bd0",
+  "slug": "pagerduty",
+  "kind": "connector",
+  "name": "nessie-pagerduty",
+  "metadata": {
+    "name": "pagerduty",
+    "displayName": "PagerDuty",
+    "description": "Read and update PagerDuty incidents, services, schedules and on-call data.",
+    "vendor": "PagerDuty",
+    "websiteUrl": "https://www.pagerduty.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.pagerduty.com/developer/mcp-tooling-remote-server",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.pagerduty.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your PagerDuty account. This needs a PagerDuty OAuth app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your PagerDuty account. This needs a PagerDuty OAuth app registered by the Nessie operator.",
+    "aliases": [
+      "pagerduty",
+      "incidents",
+      "on-call"
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import {
   isProjectDelegatedRun, resolveProjectDelegatedToolIds, resolveWithheldRunToolIds,
 } from './run-tool-admission.js'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { loadConfig } from '@nessie/config'
 import { TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
 import { launchConversationScope } from '../executor-host-output.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
@@ -39,6 +40,7 @@ import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
 import { emailReplyWithheldTools } from './email-trigger-reply-confinement.js'
 import { EMAIL_REPLY_SCOPE_REFUSAL } from './email-trigger-reply-confinement.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
+import { operatorWithheldToolIds } from './operator-withheld-tools.js'
 import { supervisionOfRun } from './run-supervision.js'
 import { runWorksForSupervisedMember, SUPERVISED_MEMBER_WITHHELD_TOOL_IDS, supervisedMemberMcpToolset }
   from './supervised-run-confinement.js'
@@ -223,6 +225,7 @@ export const admitRunToolset = async (
         ...mailboxTools.withheldToolIds,
         ...(context.sentryTriageScope ? sentryTriageWithheldTools() : []),
         ...(clientsService !== undefined ? clientsServiceWithheldToolIds(clientsService) : []),
+        ...operatorWithheldToolIds({ slackPostingEnabled: loadConfig().integrations.slackPostingEnabled }),
         ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',

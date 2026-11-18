@@ -1,0 +1,54 @@
+{
+  "catalogId": "9fa2353d-94ac-4a06-a1a0-b5b5ecb8d382",
+  "slug": "context7",
+  "kind": "connector",
+  "name": "nessie-context7",
+  "metadata": {
+    "name": "context7",
+    "displayName": "Context7",
+    "description": "Gives your agents the current documentation for the libraries you actually use, so the code they write matches the version you have installed.",
+    "vendor": "Upstash",
+    "websiteUrl": null,
+    "repositoryUrl": "https://github.com/upstash/context7",
+    "documentationUrl": "https://github.com/upstash/context7",
+    "categories": [
+      "development",
+      "ai_search"
+    ],
+    "tags": [
+      "documentation",
+      "libraries",
+      "frameworks",
+      "code examples",
+      "api reference"
+    ]
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "auth": {
+        "method": "none",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Works without a key, with rate limits.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Context7 answers the question every coding agent gets wrong from memory: what does this library look like today. It pulls current documentation and working examples for a named package, which is the difference between an agent writing the API that existed two years ago and the one in your lockfile.\n\nIt asks for no account and no keys, so it is the fastest thing here to turn on.",
+    "aliases": [
+      "docs",
+      "documentation",
+      "library docs",
+      "api docs",
+      "code examples",
+      "reference",
+      "context7",
+      "upstash"
+    ]
+  }
+}

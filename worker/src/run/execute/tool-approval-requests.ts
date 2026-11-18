@@ -9,6 +9,7 @@ import {
 
 import { hashJsonValue, summarizeToolInput } from '../tool-util.js'
 import { createAgentMessage } from './agent-message.js'
+import { describeProviderWrite } from './provider-write-approval.js'
 import type { RunContext } from './types.js'
 
 // Thirty minutes when the run is simply parked; a day when the tool acts as
@@ -33,12 +34,14 @@ const mailboxSendAudience = (args: Record<string, unknown>): string => {
 const describeGatedAction = (
   toolName: string,
   args: Record<string, unknown>,
-): { headline: string; audience: string } => {
+): { headline: string; audience: string; inputSummary?: string; contentPreview?: true } => {
   const guests = Array.isArray(args.attendees) ? args.attendees.length : 0
   const guestLine = guests > 0
     ? `${guests} ${guests === 1 ? 'guest' : 'guests'} will be emailed`
     : 'Nobody outside is contacted'
   const title = typeof args.title === 'string' ? args.title : null
+  const providerWrite = describeProviderWrite(toolName, args)
+  if (providerWrite) return providerWrite
 
   if (toolName === 'calendar_event_create') {
     return { headline: title ? `Create “${title}”` : 'Create a calendar event', audience: guestLine }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { integrationPath } from '@nessie/schemas'
 import type { CallRecord } from '../../../lib/api-client'
 import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
 import {
@@ -224,8 +225,12 @@ export const StartCallFailureDialog = ({
     : code === 'MEET_SCOPE_MISSING' ? 'meetScopeMissing'
       : code === 'GOOGLE_REAUTH_REQUIRED' ? 'googleReauthRequired'
         : code === 'MICROSOFT_NOT_CONNECTED' ? 'microsoftNotConnected'
-          : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
-            : 'startFailed'
+          : code === 'TEAMS_SCOPE_MISSING' ? 'teamsScopeMissing'
+            : code === 'MICROSOFT_REAUTH_REQUIRED' ? 'microsoftReauthRequired'
+              : code === 'MICROSOFT_ACCOUNT_AMBIGUOUS' ? 'microsoftAccountAmbiguous'
+                : code === 'TEAMS_LINK_FAILED' ? 'teamsLinkFailed'
+                  : code === 'ACTIVE_CALL_EXISTS' ? 'alreadyRunning'
+                    : 'startFailed'
 
   return (
     <Dialog
@@ -247,7 +252,8 @@ export const StartCallFailureDialog = ({
             {t('child.call.joinExisting')}
           </ExternalMeetingAnchor>
         ) : failure.connection ? (
-          <Link className="admin-button admin-button-primary justify-self-start" to="/settings/accounts">
+          <Link className="admin-button admin-button-primary justify-self-start"
+            to={failure.connection === 'microsoft' ? integrationPath('microsoft-365') : '/settings/accounts'}>
             {connectLabel}
           </Link>
         ) : null}

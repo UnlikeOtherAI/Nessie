@@ -78,7 +78,8 @@
       "Kamēr Nessie nav publicējusi pārdošanas metodi, pēc kuras strādā Pārdošanas direktors, tā kartītē rakstīts <strong>Pārdošanas direktors vēl nav pieejams. Nessie jāpublicē sava pārdošanas metode.</strong> Līdz tam to nevar pieņemt darbā.",
       "Komandai ir viens Pārdošanas direktors. Kad tas pieņemts darbā, kartītē rakstīts <strong>Šajā komandā</strong>, un tā to atver. Ja citam komandas aģentam jau ir tāds nosaukums, pārdēvējiet to aģentu un pieņemiet darbā vēlreiz.",
       "Pieņemšana darbā neieslēdz nevienu aizsargātu rīku. Izpēti, klientu ierakstus, pārlūkprogrammu un pārējo piešķir tie, kas to piešķir vienmēr.",
-      "Savu pārdošanas metodi tas lasa katra uzdevuma sākumā. Ja metode ir atsaukta, tas nevar sākt uzdevumu, kamēr tā netiek publicēta atkal."
+      "Savu pārdošanas metodi tas lasa katra uzdevuma sākumā. Ja metode ir atsaukta, tas nevar sākt uzdevumu, kamēr tā netiek publicēta atkal.",
+      "Nessie nodrošinātajam aģentam var būt savi apakšaģenti. Viņa kartītē ir norādīts, cik to ir, un, pieņemot aģentu darbā, tiek izveidoti visi, jau savienoti ar viņu. Tos atradīsiet aģenta cilnē <strong>Apakšaģenti</strong>."
     ]
   },
   "page": {
