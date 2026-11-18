@@ -1,7 +1,8 @@
 import { selectedTeamIdOf } from '@nessie/db'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   AgentModelTierSchema, AgentVisibilitySchema, StoredAgentThinkingSchema, SubAgentTemplateKeySchema, isAdminActor,
-  type AgentRecord,
+  type AgentRecord, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   addSubAgentTemplate, findEntitledAgent, isOrganisationModelLane, listAgentsForUser, listSubAgentTemplates,
@@ -34,25 +35,25 @@ const thinking = StoredAgentThinkingSchema.describe('Thinking on the level: quic
 const purpose = z.string().trim().min(1).max(1000)
   .describe('When the agent should hand it work and what it should send back.')
 
-const scope = (context: McpToolContext) => ({
-  includeUnbound: isAdminActor(context.actorContext),
-  organizationId: context.actorContext.tenant.organizationId,
-  sourceActor: context.actorContext,
-  teamId: selectedTeamIdOf(context.actorContext.tenant),
-  userId: context.actorContext.actor.actorId,
+const scope = (actor: AuthorizedActionContext) => ({
+  includeUnbound: isAdminActor(actor),
+  organizationId: actor.tenant.organizationId,
+  sourceActor: actor,
+  teamId: selectedTeamIdOf(actor.tenant),
+  userId: actor.actor.actorId,
 })
 
 type AgentFields = Pick<AgentRecord, 'id' | 'name' | 'role' | 'status' | 'visibility' | 'ownerUserId' | 'provider'
   | 'model' | 'modelTier' | 'thinking' | 'modelSubscriptionId' | 'localInferenceBindingId'>
 
 /** One agent as a program reads it: what it is, what it runs on and whether it is this person's. */
-const summary = (context: McpToolContext, agent: AgentFields) => ({
+const summary = (actor: AuthorizedActionContext, agent: AgentFields) => ({
   id: agent.id,
   name: agent.name,
   role: agent.role,
   status: agent.status,
   visibility: agent.visibility,
-  yours: agent.ownerUserId === context.actorContext.actor.actorId,
+  yours: agent.ownerUserId === actor.actor.actorId,
   // An agent on the organisation's models has a level; a person's own model keeps its name.
   ...(isOrganisationModelLane({
     localInferenceBindingId: agent.localInferenceBindingId, modelSubscriptionId: agent.modelSubscriptionId,
@@ -63,21 +64,40 @@ const summary = (context: McpToolContext, agent: AgentFields) => ({
   page: `/admin/agents/${agent.id}`,
 })
 
+/**
+ * The person this call runs as, carrying this request's own proof of their
+ * place in the team. A session request is given one by request admission; an
+ * MCP call is not, and the agent services check it before every change, so it
+ * is prepared here from the same admission the session path uses.
+ */
+const admit = async (context: McpToolContext) => {
+  if (!context.humanAuthority) return { actor: context.actorContext }
+  const prepared = await prepareActorHumanAuthority(context.humanAuthority, context.actorContext)
+  if (prepared.decision.status === 'unavailable') {
+    return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Your team access could not be verified. Please retry.' }
+  }
+  return prepared.actorContext
+    ? { actor: prepared.actorContext }
+    : { code: 'NOT_A_MEMBER', error: 'Your access to this team is not active.' }
+}
+
 const withAgents = async <T>(context: McpToolContext, required: 'agents_read' | 'agents_write',
-  work: (runtime: McpAgentsRuntime) => Promise<T>) => {
+  work: (runtime: McpAgentsRuntime, actor: AuthorizedActionContext) => Promise<T>) => {
   requireScope(context.scopes, required)
   const runtime = context.agents
   if (!runtime) return AGENTS_UNAVAILABLE
-  return agentsCall(() => work(runtime))
+  const admitted = await admit(context)
+  if (!('actor' in admitted)) return admitted
+  return agentsCall(() => work(runtime, admitted.actor))
 }
 
 const NOT_FOUND = { code: 'AGENT_NOT_FOUND', error: 'Agent not found' } as const
 
 /** The team around one agent: who hands work to whom, and the ready-made sub-agents it can still be given. */
-const team = async (context: McpToolContext, id: string) => {
+const team = async (context: McpToolContext, actor: AuthorizedActionContext, id: string) => {
   const [graph, templates] = await Promise.all([
-    loadAgentSpecialistGraph(context.prisma, context.actorContext, id),
-    listSubAgentTemplates(context.prisma, context.actorContext, id),
+    loadAgentSpecialistGraph(context.prisma, actor, id),
+    listSubAgentTemplates(context.prisma, actor, id),
   ])
   return {
     agentId: graph.rootAgentId,
@@ -104,17 +124,17 @@ export const agentTools = (): McpToolDefinition[] => [
       + 'whether it is private or the team\'s, and whether this account owns it. `query` narrows by name. '
       + 'Built-in agents are not listed.',
     inputSchema: { query: z.string().trim().min(1).max(200).optional() },
-    run: (context, input) => withAgents(context, 'agents_read', async () => {
-      const { includeUnbound, organizationId, teamId, userId } = scope(context)
+    run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
+      const { includeUnbound, organizationId, teamId, userId } = scope(actor)
       const agents = await listAgentsForUser(context.prisma, userId, organizationId, teamId, includeUnbound,
-        false, context.actorContext)
+        false, actor)
       // A filter over the already-authorized list, never a second query.
       const needle = typeof input.query === 'string' ? input.query.toLowerCase() : null
       return {
         agents: agents
           // A temporary helper is one job's branch, never an agent to manage.
           .filter((agent) => !agent.parentAgentId && (!needle || agent.name.toLowerCase().includes(needle)))
-          .map((agent) => summary(context, agent)),
+          .map((agent) => summary(actor, agent)),
       }
     }),
   },
@@ -123,13 +143,13 @@ export const agentTools = (): McpToolDefinition[] => [
     description: 'Read one agent: its job, model level, visibility, and its instructions and personality where '
       + 'this account may read them. nessie_agent_team_get reads who it hands work to.',
     inputSchema: { agentId },
-    run: (context, input) => withAgents(context, 'agents_read', async (runtime) => {
+    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      const agent = await findEntitledAgent(context.prisma, id, scope(context))
+      const agent = await findEntitledAgent(context.prisma, id, scope(actor))
       if (!agent) return NOT_FOUND
-      const core = await runtime.core(context.actorContext, id)
+      const core = await runtime.core(actor, id)
       return {
-        ...summary(context, agent),
+        ...summary(actor, agent),
         ...(core === 'denied'
           ? { instructionsUnavailable: 'This account may not read this agent\'s instructions.' }
           : { instructions: core?.systemPrompt ?? '', personality: core?.speakingStyle ?? '' }),
@@ -153,8 +173,8 @@ export const agentTools = (): McpToolDefinition[] => [
       visibility: AgentVisibilitySchema.describe('private: only this person can use it, for good. '
         + 'team: the whole team can, and it can be added to channels.'),
     },
-    run: (context, input) => withAgents(context, 'agents_write', async (runtime) => {
-      const agent = await runtime.create(context.actorContext, {
+    run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
+      const agent = await runtime.create(actor, {
         name: name.parse(input.name),
         ...(input.role === undefined ? {} : { role: role.parse(input.role) }),
         ...(input.instructions === undefined ? {} : { systemPrompt: instructions.parse(input.instructions) }),
@@ -163,7 +183,7 @@ export const agentTools = (): McpToolDefinition[] => [
         ...(input.thinking === undefined ? {} : { thinking: thinking.parse(input.thinking) }),
         visibility: AgentVisibilitySchema.parse(input.visibility),
       })
-      return { created: true, ...summary(context, agent) }
+      return { created: true, ...summary(actor, agent) }
     }),
   },
   {
@@ -179,9 +199,9 @@ export const agentTools = (): McpToolDefinition[] => [
       level: level.optional(),
       thinking: thinking.optional(),
     },
-    run: (context, input) => withAgents(context, 'agents_write', async (runtime) => {
+    run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      const agent = await runtime.update(context.actorContext, id, {
+      const agent = await runtime.update(actor, id, {
         ...(input.name === undefined ? {} : { name: name.parse(input.name) }),
         ...(input.role === undefined ? {} : { role: role.parse(input.role) }),
         ...(input.instructions === undefined ? {} : { systemPrompt: instructions.parse(input.instructions) }),
@@ -189,7 +209,7 @@ export const agentTools = (): McpToolDefinition[] => [
         ...(input.level === undefined ? {} : { modelTier: level.parse(input.level) }),
         ...(input.thinking === undefined ? {} : { thinking: thinking.parse(input.thinking) }),
       })
-      return agent ? { updated: true, ...summary(context, agent) } : NOT_FOUND
+      return agent ? { updated: true, ...summary(actor, agent) } : NOT_FOUND
     }),
   },
   {
@@ -198,8 +218,8 @@ export const agentTools = (): McpToolDefinition[] => [
       + 'to it, each relationship\'s purpose, and the ready-made sub-agents it can still be given. Only agents '
       + 'this account can see are named.',
     inputSchema: { agentId },
-    run: (context, input) => withAgents(context, 'agents_read', () =>
-      team(context, agentId.parse(input.agentId))),
+    run: (context, input) => withAgents(context, 'agents_read', (_runtime, actor) =>
+      team(context, actor, agentId.parse(input.agentId))),
   },
   {
     name: 'nessie_agent_sub_agent_hire', title: 'Add a ready-made sub-agent', effect: 'write',
@@ -208,12 +228,14 @@ export const agentTools = (): McpToolDefinition[] => [
       + 'level this account may choose. An agent keeps one of each: adding it again returns the one it has. '
       + 'This account must be able to edit the agent.',
     inputSchema: { agentId, template: SubAgentTemplateKeySchema, purpose: purpose.optional() },
-    run: (context, input) => withAgents(context, 'agents_write', async (runtime) => {
+    run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      const added = await addSubAgentTemplate(context.prisma, runtime.subAgentDeps(context.actorContext),
-        context.actorContext, id, SubAgentTemplateKeySchema.parse(input.template),
+      const added = await addSubAgentTemplate(context.prisma, runtime.subAgentDeps(actor),
+        actor, id, SubAgentTemplateKeySchema.parse(input.template),
         input.purpose === undefined ? {} : { purpose: purpose.parse(input.purpose) })
-      return { created: added.created, subAgentId: added.agentId, name: added.name, team: await team(context, id) }
+      return {
+        created: added.created, subAgentId: added.agentId, name: added.name, team: await team(context, actor, id),
+      }
     }),
   },
   {
@@ -222,13 +244,13 @@ export const agentTools = (): McpToolDefinition[] => [
       + 'must be able to edit both agents. The sub-agent keeps its own instructions, model and tools, and '
       + 'gains no access. Set enabled to false to stop work being handed to it without removing it.',
     inputSchema: { agentId, subAgentId, purpose, enabled: z.boolean().optional() },
-    run: (context, input) => withAgents(context, 'agents_write', async () => {
+    run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      await upsertAgentSpecialist(context.prisma, context.actorContext, id, subAgentId.parse(input.subAgentId), {
+      await upsertAgentSpecialist(context.prisma, actor, id, subAgentId.parse(input.subAgentId), {
         enabled: input.enabled === undefined ? true : z.boolean().parse(input.enabled),
         purpose: purpose.parse(input.purpose),
       })
-      return { saved: true, team: await team(context, id) }
+      return { saved: true, team: await team(context, actor, id) }
     }),
   },
   {
@@ -236,10 +258,10 @@ export const agentTools = (): McpToolDefinition[] => [
     description: 'Stop an agent handing work to a sub-agent. Work already queued for it stops. Both agents '
       + 'stay as they are; nothing is deleted.',
     inputSchema: { agentId, subAgentId },
-    run: (context, input) => withAgents(context, 'agents_write', async () => {
+    run: (context, input) => withAgents(context, 'agents_write', async (_runtime, actor) => {
       const id = agentId.parse(input.agentId)
-      await removeAgentSpecialist(context.prisma, context.actorContext, id, subAgentId.parse(input.subAgentId))
-      return { removed: true, team: await team(context, id) }
+      await removeAgentSpecialist(context.prisma, actor, id, subAgentId.parse(input.subAgentId))
+      return { removed: true, team: await team(context, actor, id) }
     }),
   },
 ]
