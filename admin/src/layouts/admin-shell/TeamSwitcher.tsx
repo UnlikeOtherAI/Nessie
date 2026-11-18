@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNativeTabletSidebarApp, usePhoneLayout } from '../../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
@@ -20,10 +20,12 @@ import { useTheme } from '../../providers/ThemeProvider'
 import { useTeamAvatarUrl } from '../../hooks/useTeamAvatarUrl'
 import { teamDirectoryImageUrl } from '../../lib/team-avatar'
 import { identityRingRadius } from '../../lib/identity-shape'
-import { CreateTeamDialog } from './CreateTeamDialog'
 import { TeamMenu } from './TeamMenu'
 import { useTeamSelect } from './useTeamSelect'
 import { useTransientMenu } from './TransientMenuContext'
+
+const CreateTeamDialog = lazy(() => import('./CreateTeamDialog')
+  .then((module) => ({ default: module.CreateTeamDialog })))
 
 type NativeTeamWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
@@ -316,12 +318,16 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         teams={teams}
         placement={nativeTablet ? 'bottom-start' : 'right'}
       />
-      <CreateTeamDialog
-        canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
-        onClose={() => setCreateOpen(false)}
-        open={createOpen}
-        organizationName={active?.orgName ?? null}
-      />
+      {createOpen ? (
+        <Suspense fallback={null}>
+          <CreateTeamDialog
+            canCreateTeam={canCreateTeam && Boolean(active?.uoaTeam)}
+            onClose={() => setCreateOpen(false)}
+            open
+            organizationName={active?.orgName ?? null}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }
