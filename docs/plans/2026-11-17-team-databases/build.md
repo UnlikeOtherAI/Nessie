@@ -158,6 +158,31 @@ Branch `t3/team-tables-fix`, from the integration branch at `2db1d64100`.
   bin holds a table); the fixture gave a team with no database a full bin.
   It now gives `list=first` an empty one, and the journey checks the link is
   absent.
+- **What the browser found** (`test:e2e:tables` on Maxis, 1280 and 390 px,
+  now green; it records every failing screen and journey with a picture
+  instead of stopping at the first). The bar's Filter, Sort, Columns and
+  Summarise popovers had no surface, so their controls sat on the grid; they
+  now have one, and on a phone each opens as a bottom sheet behind Filter,
+  Sort and ⋯, as the plan says (`.admin-button`'s own display had beaten the
+  `hidden` that was meant to move Columns and Summarise into the ⋯). Views
+  on a phone scroll sideways instead of collapsing into a menu. A column's
+  first width fits its name ("Capa…", "R…" before). The three search fields
+  use the shared `CatalogueSearchInput`, which draws the magnifier their
+  padding left room for. A choice card's hidden radio is held inside its
+  card (`ChoiceGroup`), which had made a long phone page taller than the
+  screen. The deleted-table sentence keeps the page gutter on a phone.
+- **Pictures on `/docs/tables`.** Four, from the fixture's demo data, in
+  `web/public/media/tables/`, captioned in every language: New table, Check
+  the columns, a filter, History.
+- **The real journey** (`test:e2e:tables:real`, documented in
+  [the Tables gates](../../testing/focused-gates/tables.md#real-journey-local-only))
+  ran on Maxis against a throwaway Postgres: first-time screen, first table
+  (team database made), a 300-row import and a 40-row import with no heading
+  row, filter, summary, Ask a question with the mock model, a cell edit, a
+  row deleted and restored from History, an export and the history. In one
+  of four runs the grid behind a just-opened History drawer showed "We
+  couldn't load these rows" with no failed request on the server; the next
+  run, which waits for the rows first, did not show it. It is not explained.
 
 ### What the last interface tranche left
 
