@@ -208,6 +208,13 @@ export const AuditActionSchema = z.enum([
   'secret.rotated',
   'secret.revoked',
   'secret.access_granted',
+  // A secret's name, description or login details changed; which fields, never their values.
+  'secret.updated',
+  // A person proved they were present (password or a sign-in code) so this
+  // session may show secrets for a few minutes; and a secret's value shown to
+  // that person. Who, which secret, when and from where — never the value.
+  'secret.reveal_verified',
+  'secret.revealed',
   // A message whose body was overwritten after a secret typed into it was
   // captured out to the vault — the plaintext must not linger in the
   // channel history or in message memory recall.

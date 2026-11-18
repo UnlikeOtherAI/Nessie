@@ -1389,6 +1389,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  secretRevealVerifications SecretRevealVerification[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -1877,6 +1878,7 @@ model Organization {
   productIntegrationRuns                ProductIntegrationRun[]
   productWebhookSecrets                 ProductWebhookSecret[]
   secrets                               Secret[]
+  secretRevealVerifications             SecretRevealVerification[]
   agentAppConnectionRequests            AgentAppConnectionRequest[]
   agentHandoffRequests                  AgentHandoffRequest[]
   automaticMembershipDomains            AutomaticMembershipDomain[]
@@ -10852,6 +10854,11 @@ model Secret {
   name           String
   description    String?
   provider       String?
+  /// Login details a person keeps beside the value (docs/secret-management-spec.md →
+  /// "Login details"). Plain metadata, listed with the secret, never sent to the vault.
+  userName       String?         @map("user_name")
+  webAddress     String?         @map("web_address")
+  note           String?
   scopeType      SecretScopeType @map("scope_type")
   scopeId        String          @map("scope_id") @db.Uuid
   /// Bound personal authority reference. The UUID scope and vault namespace stay unchanged.
@@ -10878,6 +10885,36 @@ model Secret {
   @@index([organizationId, ownerUoaSubject])
   @@index([organizationId, status])
   @@map("secrets")
+}
+
+/// A person's proof of presence for showing secrets (docs/secret-management-spec.md →
+/// "Showing a secret"). One row per proof, bound to the exact session, person,
+/// organisation and team that gave it; it allows showing values until
+/// `expiresAt`, five minutes after `verifiedAt`. A sign-in-service code waits as
+/// `pending` with the nonce its action digest names until the code is checked.
+/// Never holds a password, a code or a value.
+model SecretRevealVerification {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  sessionId      String    @map("session_id")
+  /// `password` or `sso_code`.
+  method         String
+  /// `pending` (a code was sent) or `verified`.
+  status         String
+  challengeNonce String?   @map("challenge_nonce")
+  uoaChallengeId String?   @map("uoa_challenge_id")
+  verifiedAt     DateTime? @map("verified_at")
+  expiresAt      DateTime  @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, userId])
+  @@index([userId, expiresAt])
+  @@map("secret_reveal_verifications")
 }
 
 /// Explicit permissions supplement a secret's home scope. An agent can receive

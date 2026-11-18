@@ -17,21 +17,19 @@
     "loading": "Otevírám přihlášení…",
     "error": "Přihlášení se neotevřela.",
     "add": "Přidat přihlášení",
-    "empty": "Zatím žádná přihlášení.",
     "emptyParent": "Zatím žádná přihlášení. Patří sem ta, která rodina sdílí, třeba k internetu nebo do školního systému.",
     "hidden": "Heslo je skryté",
-    "change": "Změnit heslo",
     "remove": "Odstranit",
     "removeOne": "Odstranit „{{login}}“",
     "keep": "Ponechat",
     "removeTitle": "Odstranit přihlášení „{{login}}“?",
     "removeBody": "Heslo se smaže natrvalo. Z trezoru už ho nikdo nedostane.",
-    "removeFailed": "Přihlášení „{{login}}“ se neodstranilo. Zkuste to znovu."
+    "removeFailed": "Přihlášení „{{login}}“ se neodstranilo. Zkuste to znovu.",
+    "edit": "Upravit",
+    "editOne": "Upravit „{{login}}“"
   },
   "login": {
     "addTitle": "Přidat přihlášení",
-    "changeTitle": "Nové heslo: {{login}}",
-    "changeHint": "Změní se jen heslo. Chcete-li změnit něco dalšího, přihlášení odstraňte a přidejte znovu.",
     "for": "K čemu je",
     "forPlaceholder": "Internet",
     "forRequired": "Napište, k čemu přihlášení je.",
@@ -41,12 +39,14 @@
     "newPassword": "Nové heslo",
     "passwordRequired": "Napište heslo.",
     "note": "Poznámka",
-    "tooLong": "K jednomu přihlášení je toho moc. Zkraťte poznámku.",
     "save": "Uložit přihlášení",
-    "savePassword": "Uložit heslo",
     "cancel": "Zrušit",
     "failed": "Přihlášení se neuložilo. Zkuste to znovu.",
-    "notConfigured": "Tenhle Nessie zatím hesla uchovávat neumí, nic se tedy neuložilo."
+    "notConfigured": "Tenhle Nessie zatím hesla uchovávat neumí, nic se tedy neuložilo.",
+    "editTitle": "Upravit „{{login}}“",
+    "saveChanges": "Uložit změny",
+    "keepPassword": "Když necháte prázdné, heslo zůstane.",
+    "urlInvalid": "Napište webovou adresu, třeba example.com."
   },
   "documents": {
     "label": "Dokumenty",
@@ -84,5 +84,35 @@
     "childrenNote": "Děti trezor neotevřou nikdy.",
     "addFailed": "Nepodařilo se pustit do trezoru: {{name}}. Zkuste to znovu.",
     "removeFailed": "Trezor pořád otevře: {{name}}. Zkuste to znovu."
+  },
+  "reveal": {
+    "show": "Ukázat",
+    "hide": "Skrýt",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "showLabel": "Ukázat heslo: {{login}}",
+    "hideLabel": "Skrýt heslo: {{login}}",
+    "copyLabel": "Zkopírovat heslo: {{login}}",
+    "hidesItself": "Za {{seconds}} sekund se zase skryje.",
+    "copyFailed": "Heslo se nezkopírovalo. Zkuste to znovu.",
+    "denied": "Toto heslo vidět nemůžete.",
+    "rateLimited": "Právě jste si ukázali hodně hesel. Zkuste to znovu za pár minut.",
+    "failed": "Heslo se neotevřelo. Zkuste to znovu.",
+    "verify": {
+      "title": "Přihlaste se znovu",
+      "intro": "Abyste toto heslo viděli, přihlaste se znovu.",
+      "password": "Vaše heslo",
+      "confirm": "Ukázat",
+      "cancel": "Zrušit",
+      "wrongPassword": "Toto heslo není správné.",
+      "wrongCode": "Kód nefungoval. Zkontrolujte ho, nebo si pošlete nový.",
+      "unavailable": "Tento účet se tady znovu přihlásit nemůže, takže hesla ukázat nejde.",
+      "failed": "Nepovedlo se to. Zkuste to znovu.",
+      "codeDescribe": "Posíláme vám kód e-mailem…",
+      "codeSent": "Napište kód, který jsme vám poslali e-mailem.",
+      "code": "Kód z e-mailu",
+      "authenticator": "Kód z ověřovací aplikace",
+      "resend": "Poslat nový kód"
+    }
   }
 }

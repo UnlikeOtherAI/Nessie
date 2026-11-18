@@ -32,7 +32,9 @@ pnpm lint:translations && pnpm lint:navigation-surfaces
   - A grown-up lists the parents' project, reads and writes its documents and
     lists its secrets only between being added and being taken off.
   - `GET /api/secrets` answers `no-store` and no list read contains a value or
-    a vault location; a grown-up let in is refused a project secret write.
+    a vault location; a grown-up let in writes a project secret (a protected
+    project's members manage its secrets) and a child is refused one; a
+    grown-up let in can let another grown-up in through the API.
 - `@nessie/admin` (unit, `test/family-notes-safe.test.ts`): a shelf lists live
   documents only, newest first; search needs every typed word in the title or
   the line, in any language; a note's line is the first text of its body
@@ -73,7 +75,7 @@ and Tom (`tom-family-notes@example.test`, marked supervised), then:
   opens it in the shared viewer, renames it; lets Gran in with her switch;
   Tom is not listed.
 - Gran, let in, has the Safe in her menu, reads its documents, and has no
-  Who can open it and no Add a login. Taken off, she loses it in the menu, at
+  Who can open it, and may add a login. Taken off, she loses it in the menu, at
   its address and from `GET /api/projects`.
 - 390 px, Tom: the Safe's address lands on Home, More has no Safe, the server
   refuses its members and documents, and a parent cannot add him; he reads

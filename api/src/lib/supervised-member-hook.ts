@@ -8,8 +8,8 @@ import { sendApiError } from './api.js'
 /**
  * What a supervised member may not do (docs/standards/member-supervision.md):
  * hire, remove or edit agents; connect an app or an account; invite or remove
- * people; answer an approval card; change supervision or anybody's agent
- * rules. Each is refused on the
+ * people; answer an approval card; see a saved secret's value; change
+ * supervision or anybody's agent rules. Each is refused on the
  * server as a structural fact — which route is called, by whom, in which team
  * — never by reading what anybody wrote.
  *
@@ -67,6 +67,13 @@ export const SUPERVISED_MEMBER_REFUSED_ROUTES = {
   ],
   approvals: [
     'POST /api/approvals/:approvalId/resolve',
+  ],
+  // Seeing a saved secret's value, and proving presence to do it
+  // (docs/secret-management-spec.md → "Showing a secret").
+  secrets: [
+    'POST /api/secrets/reveal-verification/challenge',
+    'POST /api/secrets/reveal-verification',
+    'POST /api/secrets/:reference/reveal',
   ],
   supervision: [
     'PUT /api/people/:userId/supervision',

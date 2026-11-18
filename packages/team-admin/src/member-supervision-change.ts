@@ -2,7 +2,13 @@ import type { Prisma } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { MemberSupervisionEntry, SupervisionAgeBand } from '@nessie/schemas'
 
-import { readMemberSupervision, writeMemberSupervision, type MemberSupervisionTarget } from './member-supervision.js'
+import {
+  readMemberSupervision,
+  removeFromProtectedProjectsInTransaction,
+  writeMemberSupervision,
+  type MemberSupervisionTarget,
+} from './member-supervision.js'
+import { endStandingPoliciesForAuthorInTransaction } from './standing-policy-fences.js'
 
 /**
  * Marking or unmarking a member, written and audited in one transaction
@@ -10,8 +16,12 @@ import { readMemberSupervision, writeMemberSupervision, type MemberSupervisionTa
  * People doorway's switch calls it, and so does a supervised invitation when
  * the person it invited joins (`supervised-invitations.ts`), so a mark that
  * arrives by invitation is indistinguishable from one made by hand except for
- * the invitation id its audit row names. The caller has already decided who
- * may make the change; a failed audit rolls the change back.
+ * the invitation id its audit row names. A mark also takes the member out of
+ * every protected (admin-only) project of the team, in the same transaction,
+ * and ends any machine access they gave those projects' triggers, as a
+ * removal does; the audit row names the projects they left. The caller has
+ * already decided who may make the change; a failed audit rolls the change
+ * back.
  */
 
 export type SupervisionChangeAuthor = {
@@ -38,6 +48,13 @@ export const changeMemberSupervisionInTransaction = async (
   const written = await writeMemberSupervision(tx, {
     ...input.target, supervised: input.supervised, ageBand, updatedByUserId: input.author.userId,
   })
+  const leftProjectIds = input.supervised ? await removeFromProtectedProjectsInTransaction(tx, input.target) : []
+  if (leftProjectIds.length > 0) {
+    await endStandingPoliciesForAuthorInTransaction(tx, {
+      actor: { requestId: input.author.requestId, userId: input.author.userId },
+      organizationId: input.target.organizationId, userId: input.target.userId,
+    })
+  }
   await writeAuditEntryInTransaction(tx, {
     organizationId: input.target.organizationId,
     teamId: input.target.teamId,
@@ -50,6 +67,7 @@ export const changeMemberSupervisionInTransaction = async (
     metadata: {
       ageBand,
       previous: { supervised: previous !== null, ageBand: previous?.ageBand ?? null },
+      ...(input.supervised ? { removedFromProtectedProjectIds: leftProjectIds } : {}),
       ...(input.invitationId ? { invitationId: input.invitationId } : {}),
     },
     requestId: input.author.requestId,

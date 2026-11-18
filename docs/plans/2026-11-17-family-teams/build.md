@@ -210,17 +210,6 @@ up; an item is removed here when it is closed.
 - Outcomes: how long a safeguarding case is kept, and whether deleting the
   conversation may delete it (Ondrej, with legal advice).
 
-**Safe secrets** (`family/w3-safe-secrets`)
-
-- A saved login's password cannot be shown or copied: no route returns a
-  secret's value to a person. A person-only reveal, behind fresh
-  re-authentication and an audit row, serves the work Access keys page too.
-- A login's user name, address and note live as labelled lines in the
-  secret's description, and nothing can change them after saving. Secrets
-  get proper non-secret fields and a way to edit them.
-- A member already in an admin-only project who is marked supervised
-  afterwards stays a member; marking removes them.
-
 **Home** (`family/w3-home`, the last tranche)
 
 - The Home page itself (`mockups/a-home.html`), with the Setup doorway from
