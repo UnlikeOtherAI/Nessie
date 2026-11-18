@@ -79,11 +79,24 @@ the run has read, not on the reply:
   message asked for exactly this write. Table writes are added to it as the
   Outbox tools were; no second permit is written.
 
+**A run working in a project's own room.** Its room is one of the things it
+has read. For a write into that project's table:
+
+- From a public room of the project, the write goes through. Everyone who
+  reads the project reads that room, so nothing reaches anyone new.
+- From a private room of the project, the write is refused with the plain
+  reason, as it is for the Outbox. The room's members are fewer than the
+  project's readers, and what was said there is not the agent's to publish.
+  A person in that room can add the rows themselves.
+- A person alone with a shared agent is the own-words case above.
+
 Checks the tool tranche must pin with tests: a run that read only team or
 public material writes; a run that read a protected project's document is
 refused for the team's table and allowed for that project's table; a person
 alone with a shared agent dictating a row succeeds; an unattended run
-carrying a private-conversation source is refused.
+carrying a private-conversation source is refused; a run in a public room
+of a protected project writes that project's table; a run in a private
+room of it is refused.
 
 ## API
 
