@@ -177,5 +177,8 @@
   "openAdded": "Apri",
   "templateAddFailed": "Impossibile aggiungere il sottoagente. Riprova.",
   "templatesUnavailable": "Impossibile caricare i sottoagenti già pronti.",
-  "level": "Livello: {{level}}"
+  "level": "Livello: {{level}}",
+  "readyMadeComesWith": "Include {{count}} sottoagenti propri.",
+  "readyMadeComesWith_one": "Include {{count}} sottoagente proprio.",
+  "readyMadeComesWith_other": "Include {{count}} sottoagenti propri."
 }

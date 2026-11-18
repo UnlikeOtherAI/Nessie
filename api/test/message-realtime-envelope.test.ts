@@ -245,18 +245,32 @@ test('no message announcement is hand-assembled in the worker either', () => {
     )
   }
 
-  // The Google card is written and announced like the run's reply, so it goes
-  // through the executor's own announcement above rather than the builder.
-  const googleCard = readFileSync(
-    new URL('../../worker/src/run/pa-tools/google-access.ts', import.meta.url),
+  // The Google and Microsoft connect-or-grant cards are written and announced
+  // like the run's reply, so they go through the executor's own announcement
+  // above rather than the builder. Both providers post them from one module.
+  const scopeRequestCard = readFileSync(
+    new URL('../../worker/src/run/pa-tools/provider-scope-request.ts', import.meta.url),
     'utf8',
   )
-  assert.match(googleCard, /publishMessageCreated/, 'the Google card announces through the run executor')
-  assert.doesNotMatch(
-    googleCard,
-    /event: 'message\.(new|reply)'/,
-    'the Google card must not build a message announcement payload of its own',
+  assert.match(
+    scopeRequestCard,
+    /publishMessageCreated/,
+    'the Google and Microsoft cards announce through the run executor',
   )
+  assert.doesNotMatch(
+    scopeRequestCard,
+    /event: 'message\.(new|reply)'/,
+    'the Google and Microsoft cards must not build a message announcement payload of their own',
+  )
+  for (const provider of ['google-access.ts', 'microsoft-access.ts']) {
+    const source = readFileSync(new URL(`../../worker/src/run/pa-tools/${provider}`, import.meta.url), 'utf8')
+    assert.match(source, /requestProviderCapability/, `${provider} posts its card through the shared module`)
+    assert.doesNotMatch(
+      source,
+      /event: 'message\.(new|reply)'/,
+      `${provider} must not build a message announcement payload of its own`,
+    )
+  }
 })
 
 test('mailbox delivery does not announce its hidden prompt brief', () => {

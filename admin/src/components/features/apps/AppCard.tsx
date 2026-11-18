@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { HoverHint } from '../../primitives/HoverHint'
 import { Pill } from '../../primitives/Pill'
 import { AppConnectDialog } from './AppConnectDialog'
@@ -16,11 +17,11 @@ import {
   appCardStatus,
   appCardTestId,
   appCategoryLabel,
-  appDetailHref,
   appKindPill,
+  appOpenHref,
   type AppCardStatusTone,
 } from './app-card-presentation'
-import { appTrustState, showsTrustBadgeOnCard } from './app-trust'
+import { appTrustOrigin, appTrustState, builtInAppText, showsTrustBadgeOnCard } from './app-trust'
 import { appText } from '../../../i18n/apps'
 import { CatalogueHighlight } from '../../shared/catalogue/CatalogueHighlight'
 import {
@@ -45,21 +46,14 @@ type AppCardProps = {
   query?: string
 }
 
-const KIND_BADGES: Record<'builtin' | 'remote', {
-  descriptionKey: string
+// A built-in row's cube says what its trust chip says, from the same words.
+const KIND_BADGES: Record<'builtin' | 'remote', () => {
+  description: string
   icon: IconDefinition
-  labelKey: string
+  label: string
 }> = {
-  builtin: {
-    descriptionKey: 'app.builtInHelp',
-    icon: faCube,
-    labelKey: 'app.internal',
-  },
-  remote: {
-    descriptionKey: 'app.remoteHelp',
-    icon: faGlobe,
-    labelKey: 'app.remote',
-  },
+  builtin: () => ({ ...builtInAppText(), icon: faCube }),
+  remote: () => ({ description: appText('app.remoteHelp'), icon: faGlobe, label: appText('app.remote') }),
 }
 
 const ACTION_TONE = CATALOGUE_CARD_ACTION_CLASS
@@ -121,12 +115,14 @@ const AppCardStatusIndicator = ({
 export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }: AppCardProps) => {
   const [connectOpen, setConnectOpen] = useState(false)
   const prewarm = usePrewarm()
+  const openRoute = useOpenRoute()
+  const openHref = appOpenHref(app)
   const status = appCardStatus(app)
   const action = appCardAction(app)
   const kindPill = appKindPill(app)
   const trust = appTrustState(app)
   const kindBadge = !app.featured && (app.distribution === 'builtin' || app.distribution === 'remote')
-    ? KIND_BADGES[app.distribution]
+    ? KIND_BADGES[app.distribution]()
     : null
   const meta = appCardMeta(app)
 
@@ -157,8 +153,8 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
           <Link
             className={CATALOGUE_CARD_LINK_CLASS}
             data-testid="app-card-open"
-            to={appDetailHref(app)}
-            {...prewarmRowHandlers(prewarm, appDetailHref(app))}
+            to={openHref}
+            {...prewarmRowHandlers(prewarm, openHref)}
           >
             <CatalogueHighlight query={query} text={app.displayName} />
           </Link>
@@ -175,9 +171,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
           <div className="-mb-1 flex min-w-0 items-center gap-1.5 text-[11px]">
             {kindPill && kindBadge ? (
               <AppIconBadge
-                description={appText(kindBadge.descriptionKey)}
+                description={kindBadge.description}
                 icon={kindBadge.icon}
-                label={appText(kindBadge.labelKey)}
+                label={kindBadge.label}
                 testId={`app-kind-${app.distribution === 'builtin' ? 'built-in' : 'remote'}`}
                 tone={APP_KIND_PILL_TONE[kindPill.tone]}
               />
@@ -186,7 +182,9 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
                 {kindPill.label}
               </Pill>
             ) : null}
-            {showsTrustBadgeOnCard(trust) ? <AppTrustBadge iconOnly state={trust} /> : null}
+            {showsTrustBadgeOnCard(trust)
+              ? <AppTrustBadge iconOnly origin={appTrustOrigin(app)} state={trust} />
+              : null}
           </div>
         </div>
       </div>
@@ -233,6 +231,16 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
             className={`${ACTION_TONE[action.tone]} relative z-10`}
             data-testid="app-card-action"
             onClick={() => setConnectOpen(true)}
+            type="button"
+          >
+            {action.label}
+          </button>
+        ) : action.kind === 'open' ? (
+          // A built-in app connects on its connector's Integrations page.
+          <button
+            className={`${ACTION_TONE[action.tone]} relative z-10`}
+            data-testid="app-card-action"
+            onClick={() => { void openRoute(action.href) }}
             type="button"
           >
             {action.label}

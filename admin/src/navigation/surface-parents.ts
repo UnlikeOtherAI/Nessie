@@ -10,6 +10,10 @@ export const toAdmin = (): SurfaceParent => ({ label: 'Back to Admin', pathname:
 export const toAgents = (): SurfaceParent => ({ label: 'Back to Agents', pathname: '/admin/agents' })
 export const toApps = (): SurfaceParent => ({ label: 'Apps', pathname: '/admin/apps' })
 export const toAgentStore = (): SurfaceParent => ({ label: 'Agent Store', pathname: '/admin/agent-store' })
+export const toAgentTemplates = (): SurfaceParent => ({
+  label: 'Agent templates',
+  pathname: '/admin/advanced/agent-templates',
+})
 export const toAgentStoreReview = (): SurfaceParent => ({
   label: 'Agent Store review',
   pathname: '/admin/advanced/agent-store-review',

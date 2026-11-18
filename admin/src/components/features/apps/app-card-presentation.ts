@@ -24,6 +24,14 @@ export type AppLinkTarget = Pick<AppSummaryRecord, 'id' | 'slug'>
 export const appDetailHref = (app: AppLinkTarget, tab?: string): string =>
   `/admin/apps/${encodeURIComponent(app.slug ?? app.id)}${tab ? `?tab=${tab}` : ''}`
 
+/**
+ * Where a card's title opens. A built-in app is one of Nessie's own
+ * connectors, whose Integrations page holds its sign-in and accounts, so its
+ * card opens that page; every other app opens its detail page.
+ */
+export const appOpenHref = (app: AppLinkTarget & Pick<AppSummaryRecord, 'integrationPath'>): string =>
+  app.integrationPath ?? appDetailHref(app)
+
 // Connect never leaves Apps: the card's button opens `AppConnectDialog`, which
 // runs the same `useAppConnectFlow` as the detail page.
 
@@ -96,7 +104,7 @@ const unhealthyDescription = (
 export const appCardStatus = (app: AppSummaryRecord): AppCardStatus => {
   // A built-in was never connected to anything, so "Connected" would be a
   // claim about a relationship that does not exist.
-  if (app.distribution === 'builtin' && app.state === 'available') {
+  if (app.distribution === 'builtin' && !app.integrationPath && app.state === 'available') {
     return { kind: 'quiet', label: `● ${appText('app.alwaysAvailable')}` }
   }
 
@@ -184,6 +192,11 @@ export type AppCardAction =
   | { kind: 'link'; href: string; label: string; tone: AppCardActionTone }
   /** Opens the connect dialog on this page — connecting never navigates away. */
   | { kind: 'connect'; label: string; tone: AppCardActionTone }
+  /**
+   * Opens a built-in app's Integrations page, which connects it: a person's
+   * action, so it goes through `useOpenRoute`.
+   */
+  | { kind: 'open'; href: string; label: string; tone: AppCardActionTone }
   /** `title` is a tooltip, so it stays a complete sentence with no link in it. */
   | { kind: 'disabled'; label: string; title: string; tone: AppCardActionTone }
 
@@ -219,6 +232,7 @@ export const appUnavailableExplanation = (
     }
   }
   if (app.locked) return { text: appText('app.managed'), link: null }
+  if (app.operatorNotEnabled) return { text: appText('app.operatorNotEnabled'), link: null }
 
   // Gated on the two action-less states rather than on the underlying flags, so
   // a verdict can never be worded over an app that is connected and working.
@@ -242,7 +256,36 @@ export const appUnavailableExplanation = (
   return null
 }
 
+/**
+ * A built-in app's every action is its Integrations page: that page signs the
+ * person in, lists the account and reconnects it, so the card names the step
+ * and the page does it.
+ */
+const builtinIntegrationAction = (app: AppSummaryRecord, href: string): AppCardAction => {
+  // Every permission it would ask for is one the operator has not approved for
+  // this installation's sign-in: say so, rather than open a page that cannot
+  // grant anything.
+  if (app.operatorNotEnabled) {
+    return { kind: 'disabled', label: appText('app.notAvailableYet'), title: appText('app.operatorNotEnabled'),
+      tone: 'primary' }
+  }
+  switch (app.state) {
+    case 'available':
+      return { kind: 'open', href, label: appText('app.connect'), tone: 'primary' }
+    case 'auth_expired':
+      return { kind: 'open', href, label: appText('app.reconnect'), tone: 'primary' }
+    case 'error':
+      return { kind: 'open', href, label: appText('app.retry'), tone: 'primary' }
+    case 'disabled':
+    case 'unavailable':
+      return { kind: 'none' }
+    default:
+      return { kind: 'open', href, label: appText('app.manage'), tone: 'secondary' }
+  }
+}
+
 export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
+  if (app.integrationPath) return builtinIntegrationAction(app, app.integrationPath)
   // "Open", never "Connect": there is no account to connect, only a surface to
   // visit, and the detail page is that surface.
   if (app.distribution === 'builtin' && app.state === 'available') {

@@ -46,6 +46,7 @@
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP-API-viðmótið á bak við alla Nessie-biðlara og hvernig á að auðkenna sig gagnvart því." },
     "connect": { "navLabel": "Tengja ChatGPT og Claude", "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit", "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-biðlara sem er og veldu hvað hann má gera í þínu nafni." },
     "mcp": { "navLabel": "MCP", "title": "MCP og tengd verkfæri", "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi umboðsmann svo hann geti unnið í Nessie í þínu nafni." },
+    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Tengja Microsoft 365","summary":"Leyfðu umboðsmönnunum þínum að vinna með Outlook, Teams, OneDrive, SharePoint og Excel fyrir þína hönd og veldu hvað þeir mega gera."},
     "executors": { "navLabel": "Nessie Computer", "title": "Nessie Computer", "summary": "Gefðu umboðsmanni raunverulega tölvu til að vinna á — með Linux, macOS eða Windows." },
     "executorSetup": { "navLabel": "Setja upp Nessie Computer", "title": "Settu upp Nessie Computer", "summary": "Settu upp, paraðu og stjórnaðu tölvu sem vinnur með Nessie-umboðsmönnum." },
     "browsersGuide": { "navLabel": "Vafrar", "title": "Vinna með vafra umboðsmanns", "summary": "Fylgstu með vafra umboðsmanns í samtalinu, hafðu hann í sérglugga og taktu við stjórninni hvenær sem þú þarft." },

@@ -518,6 +518,10 @@
         "meetScopeMissing": "Vuelve a conectar Google para permitir que Nessie cree enlaces de Google Meet.",
         "googleReauthRequired": "Vuelve a conectar Google antes de iniciar esta llamada.",
         "microsoftNotConnected": "Conecta Microsoft antes de iniciar una llamada de Microsoft Teams.",
+        "teamsScopeMissing": "Permite a Nessie crear enlaces de reunión de Teams en la página de Microsoft 365.",
+        "microsoftReauthRequired": "Vuelve a iniciar sesión con Microsoft antes de empezar esta llamada.",
+        "microsoftAccountAmbiguous": "Hay más de una cuenta de Microsoft conectada. Desconecta la que no quieras usar.",
+        "teamsLinkFailed": "Microsoft Teams no pudo crear un enlace. Las reuniones de Teams necesitan una cuenta profesional o educativa.",
         "alreadyRunning": "Ya hay una llamada en este canal.",
         "startFailed": "No se pudo iniciar la llamada. Inténtalo de nuevo."
       },
@@ -604,7 +608,6 @@
       "connected": "Conectada",
       "chooseResources": "Elige qué conectar",
       "superseded": "Sustituida por una solicitud nueva",
-      "offeredDetail": "Elige una aplicación para {{name}}. El ámbito {{scope}} seguirá visible antes de conectar.",
       "expiredDetail": "La solicitud de conexión caducó antes de elegir una aplicación.",
       "failedDetail": "La conexión no se completó. Abre Aplicaciones para revisar las conexiones disponibles.",
       "readyDetail": "{{name}} ya puede usar el acceso aprobado a la aplicación.",
@@ -620,6 +623,7 @@
       "capabilities": "{{count}} capacidades",
       "starting": "Iniciando sesión…",
       "connect": "Conectar {{name}}",
+      "connectsOnItsPage": "Abre su página en Nessie, donde la conectas.",
       "popupBlocked": "El navegador bloqueó la ventana de inicio de sesión. Ábrela directamente.",
       "openSignIn": "Abrir inicio de sesión ↗",
       "manageAccess": "Gestionar acceso a aplicaciones",
@@ -635,25 +639,19 @@
       "actionFailed": "La acción no se completó. Tus rutinas siguen en pausa; revisa la conexión e inténtalo de nuevo.",
       "saveKey": "Guardar y verificar clave",
       "needsOwnApp": "Necesita tu aplicación de API",
-      "needsOwnAppDetail": "Crea una aplicación web en el portal de desarrolladores de {{app}} y pega aquí sus datos.",
       "failedFixableDetail": "La conexión no terminó.",
       "tryAgain": "Reintentar",
       "chooseResource": "Elige la organización en la que debe trabajar {{name}}.",
-      "ownApp": {
-        "redirectUri": "URI de redirección",
-        "clientId": "ID de cliente",
-        "clientSecret": "Secreto de cliente",
-        "secretNote": "{{name}} nunca ve el secreto y no se guarda en este chat.",
-        "save": "Guardar y conectar",
-        "saving": "Guardando…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} no aceptó ese ID de cliente y ese secreto.",
         "oauth_redirect_mismatch": "La URI de redirección de tu aplicación de {{app}} no coincide. Copia en ella la de abajo y vuelve a intentarlo.",
         "oauth_access_denied": "La conexión se canceló en {{app}}.",
         "oauth_no_organisation": "No se eligió ninguna organización en {{app}}.",
         "oauth_probe_failed": "Se completó el inicio de sesión, pero {{app}} no pudo verificar la conexión. Revisa la configuración y los permisos de la cuenta con el proveedor y vuelve a intentarlo."
-      }
+      },
+      "continueToSignIn": "Continuar al inicio de sesión de {{name}}",
+      "needsKeyDetail": "{{app}} necesita una clave de API. Escríbela abajo; Nessie la comprueba antes de guardarla.",
+      "needsKeyAndAddressDetail": "{{app}} necesita su dirección y una clave de API. Escríbelas abajo; Nessie las comprueba antes de guardarlas."
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
     "restrictedShared": "Esta respuesta usó fuentes que no están disponibles para todas las personas que leen este canal.",
@@ -1001,6 +999,9 @@
   "googleScope": {
     "needed": "Se necesita permiso",
     "connectNeeded": "Se necesita una cuenta de Google"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Se necesita una cuenta de Microsoft"
   },
   "workflowRun": {
     "view": "Ver ejecución",

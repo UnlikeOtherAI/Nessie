@@ -113,7 +113,9 @@ const team = async (context: McpToolContext, actor: AuthorizedActionContext, id:
       purpose: edge.purpose, enabled: edge.enabled,
     })),
     readyMade: templates.templates.map((template) => ({
-      template: template.key, addedAgentId: template.addedAgentId,
+      template: template.key, name: template.name, summary: template.summary,
+      // More than one: it comes with sub-agents of its own, added with it or not at all.
+      agents: template.agentCount, addedAgentId: template.addedAgentId,
     })),
     truncated: graph.truncated,
   }
@@ -227,8 +229,9 @@ export const agentTools = (): McpToolDefinition[] => [
     name: 'nessie_agent_sub_agent_hire', title: 'Add a ready-made sub-agent', effect: 'write',
     description: 'Give an agent a ready-made sub-agent in one step: the sub-agent is created and connected. '
       + 'researcher looks things up on the public web and reports back with sources, on the lowest-cost model '
-      + 'level this account may choose. An agent keeps one of each: adding it again returns the one it has. '
-      + 'This account must be able to edit the agent.',
+      + 'level this account may choose. nessie_agent_team_get lists every one on offer under readyMade; one '
+      + 'that brings sub-agents of its own adds them all or nothing. An agent keeps one of each: adding it '
+      + 'again returns the one it has. This account must be able to edit the agent.',
     inputSchema: { agentId, template: SubAgentTemplateKeySchema, purpose: purpose.optional() },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
       const id = agentId.parse(input.agentId)

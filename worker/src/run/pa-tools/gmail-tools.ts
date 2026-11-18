@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { EmailAttachmentIdsSchema, getGoogleCapability } from '@nessie/schemas'
+import { EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import {
   getGmailMessage,
   getGmailThread,

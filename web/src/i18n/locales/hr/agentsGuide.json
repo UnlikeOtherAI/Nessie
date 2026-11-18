@@ -78,7 +78,8 @@
       "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie mora prvo objaviti njegovu prodajnu metodu.</strong> Do tada ga nije moguće unajmiti.",
       "Tim ima jednog Direktora prodaje. Kad je unajmljen, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i unajmite ponovno.",
       "Unajmljivanje ne uključuje nijedan zaštićeni alat. Istraživanja, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
-      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi."
+      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi.",
+      "Agent kojeg pruža Nessie može doći s vlastitim podagentima. Njegova kartica kaže koliko ih je, a unajmljivanjem se svi stvaraju, već povezani s njim. Pronaći ćete ih na njegovoj kartici <strong>Podagenti</strong>."
     ]
   },
   "page": {

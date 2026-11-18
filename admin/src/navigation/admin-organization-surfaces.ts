@@ -2,6 +2,7 @@ import type { Surface } from './page-types'
 import {
   toAdmin,
   toAgentStoreReview,
+  toAgentTemplates,
   toCompanyConnections,
   toOrganizationSecurity,
   toTeams,
@@ -279,6 +280,16 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
+    // The agents Nessie offers every team, for super-admins.
+    fillsViewport: true,
+    depth: 2,
+    parentOf: toSuperUsers,
+    pattern: /^\/admin\/advanced\/agent-templates$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'detail',
+  },
+  {
     // One case: its conversation, its decision and who did what.
     fillsViewport: true,
     depth: 3,
@@ -286,6 +297,19 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     keyScope: () => 'safeguarding-case',
     parentOf: toSafeguarding,
     pattern: /^\/admin\/advanced\/safeguarding\/([^/]+)$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
+    // One template: its team, its store text, its safety check and what would change.
+    fillsViewport: true,
+    depth: 3,
+    identityOf: (match) => `agent-template:${match[1]}`,
+    intent: { state: ['tab'] },
+    keyScope: () => 'agent-template',
+    parentOf: toAgentTemplates,
+    pattern: /^\/admin\/advanced\/agent-templates\/([^/]+)$/,
     root: adminRoot,
     section: 'admin',
     type: 'nested',
@@ -299,6 +323,21 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     keyScope: () => 'supervised-conversations',
     parentOf: toPeople,
     pattern: /^\/admin\/people\/([^/]+)\/conversations$/,
+    root: adminRoot,
+    section: 'admin',
+    type: 'nested',
+  },
+  {
+    // One agent of a template, or the form that adds one.
+    fillsViewport: true,
+    depth: 4,
+    identityOf: (match) => `agent-template-agent:${match[1]}:${match[2] ?? 'new'}`,
+    keyScope: () => 'agent-template-agent',
+    parentOf: (match) => ({
+      label: 'Back',
+      pathname: `/admin/advanced/agent-templates/${match[1]}`,
+    }),
+    pattern: /^\/admin\/advanced\/agent-templates\/([^/]+)\/(?:add-agent|agents\/([^/]+))$/,
     root: adminRoot,
     section: 'admin',
     type: 'nested',

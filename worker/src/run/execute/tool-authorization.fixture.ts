@@ -265,6 +265,8 @@ export const runLoop = async (input: {
   /** The toolset's first-class coding tools; their names join the executor names. */
   codingSessions?: NonNullable<ExecutorToolset['codingSessions']>
   mcpTools?: Record<string, AgenticToolResult>
+  /** MCP names whose stored first-party effect is `write` (API app operations). */
+  firstPartyWriteMcpNames?: readonly string[]
   personalMcpOwnerUserId?: string
   executorCatalog?: ExecutorMcpCatalogAnswer
   executorTools?: Record<string, AgenticToolResult>
@@ -305,7 +307,8 @@ export const runLoop = async (input: {
     entries: Object.keys(mcpEntries).map((name) => ({ exposedName: name,
       originalToolName: name, title: name, connectorLabel: 'Test connector', description: `${name} description`,
       personalCredentialOwnerUserId: input.personalMcpOwnerUserId,
-      inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1' })),
+      inputSchema: { properties: {}, type: 'object' }, scopeType: 'organization', scopeId: 'org-1',
+      ...(input.firstPartyWriteMcpNames?.includes(name) ? { firstPartyWrite: true } : {}) })),
     dispatch: async (name: string) => {
       dispatchedMcp.push(name)
       return mcpEntries[name]

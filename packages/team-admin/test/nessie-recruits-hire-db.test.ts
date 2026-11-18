@@ -107,6 +107,7 @@ const withRecruitDeps = async (
       clientRecords: async () => state.records ?? { canConnect: false, connected: false },
       files: deps.files,
       knowledge: deps.knowledge,
+      models: { config: { apiKey: '', baseUrl: '', modelName: 'deepseek-v4-flash', provider: 'deepseek' } },
       research: async () => state.research ?? { available: false, done: false },
     })
   } finally {
@@ -236,6 +237,8 @@ dbTest('a hire makes an ordinary marked team agent from the definition, and a se
       assert.deepEqual(listed.recruits, [{
         // The Sales Director's job needs nothing beyond its setup rows.
         access: [],
+        // One agent, as it ships: the shelf shows the app's own translated words.
+        agentCount: 1, listing: null,
         available: true, canHire: true, hiredAgentId: hired.agentId, key: KEY, minimumAge: null, offeredTo: 'adults',
         // The team chose no style, so the shelf shows the default style's stock.
         portrait: {

@@ -117,7 +117,8 @@
       "Stisknutí tlačítka na kartě zapíše do konverzace běžnou zprávu od vás, takže každý vidí, co bylo rozhodnuto a kým.",
       "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",
       "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
-      "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala."
+      "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala.",
+      "Gmail, Google Calendar, Google Meet a Outlook Mail najdete také v <strong>Aplikacích</strong> a agent je může nabídnout v této kartě. <strong>Připojit</strong> otevře v Nessie stránku Google Workspace nebo Microsoft 365, kde se přihlásíte. Agent mezitím nečeká: řekněte mu, až bude účet připojený, a bude pokračovat."
     ]
   },
   "files": {

@@ -20,9 +20,10 @@ const id = '33333333-3333-4333-8333-333333333333'
 const protectedPaths = ['super-users', 'access-rules', 'announcements', 'pricing', 'models',
   'telemetry', 'skills', `skills/${id}`, `skills/${id}/pages/${id}`, 'health', 'tool-feedback',
   `tool-feedback/${id}`, 'agent-store-review', `agent-store-review/${id}`, 'safeguarding', `safeguarding/${id}`,
-  'push', 'debug']
+  'agent-templates', 'agent-templates/researcher', 'agent-templates/researcher/agents/researcher', 'push', 'debug']
   .map(path => `/admin/advanced/${path}`)
 const protectedApiPrefixes = ['/api/platform', '/api/policy/rules', '/api/ops', '/api/agent-store/review', '/api/safeguarding',
+  '/api/agent-templates',
   '/api/model-tiers', '/api/telemetry', '/api/auth/debug-login/admin-issue']
 const tool = { id, toolId: 'documents_read', label: 'Read a document', description: 'Read a shared document.',
   source: 'builtin', transport: 'internal', tags: [], status: 'active', builtin: true, grants: [],

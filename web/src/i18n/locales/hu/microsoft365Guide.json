@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "Csatlakoztassa Microsoft 365-fiókját, és az ügynökök, akikkel beszél, az Ön nevében dolgozhatnak az Outlookkal, a Teamsszel, a OneDrive-val, a SharePointtal és az Excellel: olvashatják a naptárát és szabad időt kereshetnek, olvashatják a csevegéseit és csatornáit, fájlokat kereshetnek és olvashatnak, és munkafüzeteket olvashatnak. Ha egy ügynök eseményt akar létrehozni, üzenetet küldeni vagy munkafüzetet módosítani, a Nessie előbb megkérdezi Önt."
+    ]
+  },
+  "where": {
+    "title": "Hol találja",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: jelentkezzen be, és válassza ki, mit tehetnek az ügynökök. Az Outlook Calendar, a Microsoft Teams, a OneDrive, a SharePoint és a Microsoft Excel az <strong>Apps</strong> alatt ugyanezt az oldalt nyitja meg.",
+      "A fiókja saját oldala, az ottani listából vagy a <strong>Saját beállítások</strong> → <strong>Csatlakoztatott fiókok</strong> menüből: annak <strong>Engedélyek</strong> része.",
+      "Beszélgetésben: ha egy ügynöknek olyan engedély kell, amelyet nem adott meg, egy kártyát tesz közzé, rajta egy gombbal a Microsoft 365 oldalra."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt hozzákezd",
+    "items": [
+      "A Microsoft-bejelentkezésnek beállítva kell lennie az Ön Nessie-jében. Ha az oldal szerint a Microsoft nincs beállítva, kérdezzen meg egy rendszergazdát.",
+      "A Teamshez, a SharePointhoz és az Excelhez munkahelyi vagy iskolai fiók kell. Személyes Microsoft-fiókkal az Outlook és a OneDrive használható.",
+      "A Teams-csatornák üzeneteinek olvasásához a Microsoft 365 rendszergazdájának jóvá kell hagynia a Nessie-t a szervezete számára. Egyes szervezetek minden engedélyhez megkövetelik ezt a jóváhagyást."
+    ]
+  },
+  "connect": {
+    "title": "Csatlakoztassa a fiókját",
+    "steps": [
+      "Nyissa meg az <strong>Apps</strong> → <strong>Microsoft 365</strong> oldalt.",
+      "Kapcsolja be a kívánt engedélyeket. A <strong>Rendszergazdai jóváhagyás szükséges</strong> jelölésűek kezdetben ki vannak kapcsolva.",
+      "Válassza a <strong>Kiválasztott engedélyek megadása</strong> vagy a <strong>Minden megadása, amit maga megadhat</strong> lehetőséget.",
+      "Jelentkezzen be a Microsoftnál, és fogadja el. Visszatér a Nessie-be, a fiókja pedig megjelenik a <strong>Fiókok</strong> alatt."
+    ],
+    "after": [
+      "Ha később engedélyt adna hozzá, nyissa meg a fiókot, és válassza mellette a <strong>Megadás</strong> lehetőséget. A <strong>Letiltás</strong> kikapcsolja a Nessie-ben."
+    ]
+  },
+  "products": {
+    "title": "Mit tehetnek az ügynökök az egyes alkalmazásokban",
+    "items": [
+      "<strong>Outlook Calendar</strong>: listázhatják és olvashatják eseményeit, láthatják, mikor foglalt, eseményeket hozhatnak létre, módosíthatnak és mondhatnak le, és válaszolhatnak a meghívásokra.",
+      "<strong>Microsoft Teams</strong>: listázhatják csevegéseit, csapatait és csatornáit, olvashatják legutóbbi üzeneteiket, és üzenetet küldhetnek egy csevegésbe vagy csatornára. Személyes asszisztense Teams-értekezlet hivatkozását is létrehozhatja, vagy hívást indíthat vele.",
+      "<strong>OneDrive</strong>: kereshetnek a OneDrive-ján, listázhatják a mappáit, és elolvashatnak egy dokumentumot, PDF-et, táblázatot vagy szövegfájlt.",
+      "<strong>SharePoint</strong>: megtalálhatják a webhelyeket, amelyeket megnyithat, listázhatják dokumentumtáraikat, és olvashatják a fájljaikat.",
+      "<strong>Microsoft Excel</strong>: olvashatnak cellákat egy munkafüzetben, sorokat adhatnak hozzá, és cellákat módosíthatnak."
+    ]
+  },
+  "approvals": {
+    "title": "A Nessie kérdez, mielőtt bármi megváltozna",
+    "text": [
+      "Az Outlook-esemény létrehozása, a Teams-üzenet küldése, a csatornára írás, a sorok hozzáadása és a cellák módosítása mind az Ön jóváhagyására vár. A kártya megmutatja, mi lesz elküldve vagy beírva, a jóváhagyás pedig pontosan ezt hajtja végre. Ha elutasítja, vagy a kérés lejár, semmi sem kerül elküldésre vagy módosításra."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a kifejezések",
+    "terms": [
+      {
+        "term": "Megadva",
+        "meaning": "A Microsoft engedélyezi, és az ügynökök használhatják."
+      },
+      {
+        "term": "Itt letiltva",
+        "meaning": "A Microsoft engedélyezi, de Ön kikapcsolta a Nessie-ben. Ha a Microsoftnál is meg akarja szüntetni, bontsa a fiók kapcsolatát, és távolítsa el a Nessie-t a Microsoft-fiókjából."
+      },
+      {
+        "term": "Rendszergazdai jóváhagyás szükséges",
+        "meaning": "A Microsoft 365 rendszergazdájának jóvá kell hagynia a Nessie-t, mielőtt Ön megadhatná."
+      },
+      {
+        "term": "A Microsoft nem adta meg",
+        "meaning": "A Nessie kérte, de a Microsoft nem adta meg. Válassza az Újrakérés lehetőséget, vagy kérdezze meg a rendszergazdát."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "A fiókját csak az Ön saját beszélgetéseiben használják, amikor Ön kéri, vagy egy Ön által beállított ütemezés szerint. Amit egy ügynök belőle elolvas, azt csak Ön látja.",
+      "A fájlokat elolvassák, nem másolják a Nessie-be, és a 20 MB-nál nagyobb fájlt nem olvassák el.",
+      "Az ügynökök csak a OneDrive-ján lévő munkafüzeteket módosítják. A SharePointban lévő munkafüzeteket olvashatják, de nem módosíthatják.",
+      "A Nessie olvassa az Outlook-leveleit, de soha nem küldi el, nem helyezi át és nem törli őket."
+    ]
+  }
+}

@@ -1,0 +1,373 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import {
+  catalogContentDigest,
+  CatalogContentReviewError,
+  presentCatalogContentReview,
+  requestCatalogContentReview,
+  requireCleanCatalogContentReview,
+} from '@nessie/runtime'
+import {
+  AgentPackageSchema,
+  agentPackageLead,
+  type AgentPackage,
+  type AgentTemplateDetail,
+  type AgentTemplateSummary,
+  type AgentTemplatesResponse,
+  type AuthorizedActionContext,
+  type SaveAgentTemplateBody,
+} from '@nessie/schemas'
+
+import { isAgentStoreReviewer } from '../agent-store/authority.js'
+import { builtInAgentPackages, findBuiltInAgentPackage } from './built-in.js'
+import { readStoredAgentPackage } from './catalogue.js'
+import { AgentTemplateError } from './errors.js'
+import { agentPackageDigest, agentPackageSnapshot } from './review.js'
+
+/*
+ * A platform superuser's work on the templates Nessie offers
+ * (docs/standards/agent-templates.md). Every function here re-reads
+ * `User.superAdmin`, writes one working copy per key under its revision, and
+ * publishes only the exact content a clean safety check was made of. What a
+ * team is offered is `catalogue.ts`'s; nothing here is read by a hire.
+ */
+
+type Db = PrismaClient | Prisma.TransactionClient
+type Row = Prisma.AgentTemplateGetPayload<{ include: { publishedRelease: true } }>
+
+const SUBJECT = 'agent_template'
+
+const requireSuperuser = async (db: Db, actor: AuthorizedActionContext): Promise<void> => {
+  if (!await isAgentStoreReviewer(db, actor)) {
+    throw new AgentTemplateError('SUPERUSER_REQUIRED', 'Only a platform super user can work on agent templates.')
+  }
+}
+
+const notFound = () => new AgentTemplateError('AGENT_TEMPLATE_NOT_FOUND', 'There is no such agent template.')
+const changed = () => new AgentTemplateError('AGENT_TEMPLATE_CHANGED',
+  'Somebody changed this template since you opened it. Reload it and make your change again.')
+
+const audit = (tx: Prisma.TransactionClient, actor: AuthorizedActionContext, templateId: string, action: string,
+  details: Prisma.InputJsonObject = {}) => tx.catalogCurationAudit.create({
+  data: { action, actorId: actor.actor.actorId, details, subjectId: templateId, subjectKind: SUBJECT },
+})
+
+/** Takes the template's row lock, so two writes of one key happen one after the other. */
+const lockTemplate = async (tx: Prisma.TransactionClient, key: string): Promise<Row | null> => {
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_templates WHERE key = ${key} FOR UPDATE`)
+  return tx.agentTemplate.findUnique({ include: { publishedRelease: true }, where: { key } })
+}
+
+const draftOf = (row: Row): AgentPackage => {
+  const draft = readStoredAgentPackage(row.draft)
+  if (!draft) {
+    throw new AgentTemplateError('AGENT_TEMPLATE_INVALID',
+      'This template was saved by another version of Nessie and can no longer be read. Upload it again.')
+  }
+  return draft
+}
+
+const liveOf = (row: Row | null, builtIn: AgentPackage | null): AgentPackage | null =>
+  (row?.publishedRelease ? readStoredAgentPackage(row.publishedRelease.package) : null) ?? builtIn
+
+const summaryOf = (row: Row | null, builtIn: AgentPackage | null): AgentTemplateSummary => {
+  const draft = row ? draftOf(row) : builtIn as AgentPackage
+  const live = liveOf(row, builtIn)
+  return {
+    agentCount: draft.agents.length,
+    hasUnpublishedChanges: row !== null && (live === null || agentPackageDigest(draft) !== agentPackageDigest(live)),
+    interface: draft.interface,
+    key: draft.key,
+    live: row?.publishedRelease ? 'published' : builtIn ? 'shipped' : 'none',
+    name: agentPackageLead(draft).name,
+    origin: !row ? 'built_in' : builtIn ? 'changed' : 'added',
+    placement: draft.placement,
+    summary: draft.summary,
+    updatedAt: row?.updatedAt.toISOString() ?? null,
+  }
+}
+
+/** `GET /api/agent-templates`: the built-ins in shelf order, then what was added here. */
+export const listAgentTemplates = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+): Promise<AgentTemplatesResponse> => {
+  await requireSuperuser(prisma, actor)
+  const rows = await prisma.agentTemplate.findMany({
+    include: { publishedRelease: true }, orderBy: { createdAt: 'asc' },
+  })
+  const byKey = new Map(rows.map((row) => [row.key, row]))
+  const builtIns = builtInAgentPackages()
+  const builtInKeys = new Set(builtIns.map((pkg) => pkg.key))
+  return {
+    templates: [
+      ...builtIns.map((pkg) => summaryOf(byKey.get(pkg.key) ?? null, pkg)),
+      ...rows.filter((row) => !builtInKeys.has(row.key)).map((row) => summaryOf(row, null)),
+    ],
+  }
+}
+
+/** Each skill the working copy names, and whether a hire could read it today. */
+const skillsOf = async (db: Db, draft: AgentPackage): Promise<AgentTemplateDetail['skills']> => {
+  const slugs = [...new Set(draft.agents.flatMap((agent) => [
+    ...(agent.skill ? [agent.skill] : []), ...(agent.pageSkills ?? []),
+  ]))]
+  if (slugs.length === 0) return []
+  const skills = await db.platformSkill.findMany({
+    select: { id: true, publishedReleaseId: true, slug: true }, where: { slug: { in: slugs } },
+  })
+  const releaseIds = skills.flatMap((skill) => (skill.publishedReleaseId ? [skill.publishedReleaseId] : []))
+  const live = new Set((releaseIds.length === 0 ? [] : await db.platformSkillRelease.findMany({
+    select: { id: true }, where: { id: { in: releaseIds }, revokedAt: null },
+  })).map((release) => release.id))
+  return slugs.map((slug) => {
+    const skill = skills.find((row) => row.slug === slug)
+    return {
+      published: Boolean(skill?.publishedReleaseId && live.has(skill.publishedReleaseId)),
+      skillId: skill?.id ?? null,
+      slug,
+    }
+  })
+}
+
+const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
+  const row = await db.agentTemplate.findUnique({ include: { publishedRelease: true }, where: { key } })
+  const builtIn = findBuiltInAgentPackage(key)
+  if (!row && !builtIn) throw notFound()
+  const summary = summaryOf(row, builtIn)
+  const draft = row ? draftOf(row) : builtIn as AgentPackage
+  const review = row ? await db.catalogContentReview.findFirst({
+    orderBy: { createdAt: 'desc' },
+    where: { digest: agentPackageDigest(draft), subjectId: row.id, subjectKind: 'agent_package' },
+  }) : null
+  return {
+    check: review ? presentCatalogContentReview(review) : null,
+    draft,
+    hasBuiltIn: builtIn !== null,
+    hasUnpublishedChanges: summary.hasUnpublishedChanges,
+    key,
+    live: summary.live,
+    livePackage: liveOf(row, builtIn),
+    origin: summary.origin,
+    publishedAt: row?.publishedRelease?.publishedAt.toISOString() ?? null,
+    publishedNumber: row?.publishedRelease?.number ?? null,
+    revision: row?.revision ?? 0,
+    skills: await skillsOf(db, draft),
+    updatedAt: row?.updatedAt.toISOString() ?? null,
+  }
+}
+
+/** `GET /api/agent-templates/:key`. */
+export const readAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  return detailOf(prisma, key)
+}
+
+/** A built-in's key keeps its place: its hires are marked in the column that place reads. */
+const assertWritable = (key: string, pkg: AgentPackage): void => {
+  if (pkg.key !== key) {
+    throw new AgentTemplateError('AGENT_TEMPLATE_INVALID', 'The package is for another template.',
+      [`This template's key is "${key}"; the package says "${pkg.key}".`])
+  }
+  const builtIn = findBuiltInAgentPackage(key)
+  if (builtIn && builtIn.placement !== pkg.placement) {
+    throw new AgentTemplateError('AGENT_TEMPLATE_INVALID', 'A built-in template keeps where it is offered.', [
+      builtIn.placement === 'store'
+        ? 'This agent is hired from the store and cannot become a ready-made sub-agent.'
+        : 'This is a ready-made sub-agent and cannot become an agent hired from the store.',
+    ])
+  }
+}
+
+const writeDraft = async (
+  tx: Prisma.TransactionClient,
+  actor: AuthorizedActionContext,
+  key: string,
+  pkg: AgentPackage,
+  expectedRevision: number | null,
+): Promise<Row> => {
+  assertWritable(key, pkg)
+  const row = await lockTemplate(tx, key)
+  const userId = actor.actor.actorId
+  if (!row) {
+    if (expectedRevision !== null && expectedRevision !== 0) throw changed()
+    try {
+      return await tx.agentTemplate.create({
+        data: { createdBy: userId, draft: pkg as Prisma.InputJsonValue, key, updatedBy: userId },
+        include: { publishedRelease: true },
+      })
+    } catch (error) {
+      // Two first saves of one key at once: the second meets the unique key.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw changed()
+      throw error
+    }
+  }
+  if (expectedRevision !== null && row.revision !== expectedRevision) throw changed()
+  return tx.agentTemplate.update({
+    data: { draft: pkg as Prisma.InputJsonValue, revision: { increment: 1 }, updatedBy: userId },
+    include: { publishedRelease: true },
+    where: { id: row.id },
+  })
+}
+
+/** `PUT /api/agent-templates/:key`: the working copy, under the revision it was read at. */
+export const saveAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+  body: SaveAgentTemplateBody,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  await prisma.$transaction(async (tx) => {
+    const row = await writeDraft(tx, actor, key, AgentPackageSchema.parse(body.package), body.revision)
+    await audit(tx, actor, row.id, 'agent_template.saved', { revision: row.revision })
+  })
+  return detailOf(prisma, key)
+}
+
+const asTemplateError = (error: unknown): unknown => error instanceof CatalogContentReviewError
+  ? new AgentTemplateError(error.status === 403 ? 'SUPERUSER_REQUIRED'
+    : error.status === 409 ? 'AGENT_TEMPLATE_NOT_CHECKED' : 'AGENT_TEMPLATE_INVALID', error.message)
+  : error
+
+/**
+ * An uploaded or sent package becomes its key's working copy, and its safety
+ * check starts in the same transaction: nothing imported waits unchecked. It
+ * replaces the working copy, never what teams are offered.
+ */
+export const importAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  input: AgentPackage,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  const pkg = AgentPackageSchema.parse(input)
+  try {
+    await prisma.$transaction(async (tx) => {
+      const row = await writeDraft(tx, actor, pkg.key, pkg, null)
+      await audit(tx, actor, row.id, 'agent_template.imported', { revision: row.revision })
+      await requestCatalogContentReview(tx, actor, { snapshot: agentPackageSnapshot(pkg), subjectId: row.id })
+    })
+  } catch (error) {
+    throw asTemplateError(error)
+  }
+  return detailOf(prisma, pkg.key)
+}
+
+/** `POST /api/agent-templates/:key/check`: asks for the safety check of the working copy as it stands. */
+export const checkAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+  revision: number,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  try {
+    await prisma.$transaction(async (tx) => {
+      const row = await lockTemplate(tx, key)
+      if (!row) throw notFound()
+      if (row.revision !== revision) throw changed()
+      await requestCatalogContentReview(tx, actor, { snapshot: agentPackageSnapshot(draftOf(row)), subjectId: row.id })
+    })
+  } catch (error) {
+    throw asTemplateError(error)
+  }
+  return detailOf(prisma, key)
+}
+
+/**
+ * `POST /api/agent-templates/:key/publish`: teams are offered the working
+ * copy from now on. Only content whose check came back clean is published,
+ * and the check is read again inside this transaction, so an edit made after
+ * the check cannot ride on it.
+ */
+export const publishAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+  revision: number,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  try {
+    await prisma.$transaction(async (tx) => {
+      const row = await lockTemplate(tx, key)
+      if (!row) throw notFound()
+      if (row.revision !== revision) throw changed()
+      const draft = draftOf(row)
+      const snapshot = agentPackageSnapshot(draft)
+      const review = await requireCleanCatalogContentReview(tx, { snapshot, subjectId: row.id })
+      const last = await tx.agentTemplateRelease.findFirst({
+        orderBy: { number: 'desc' }, select: { number: true }, where: { templateId: row.id },
+      })
+      const release = await tx.agentTemplateRelease.create({
+        data: {
+          digest: catalogContentDigest(snapshot), number: (last?.number ?? 0) + 1,
+          package: draft as Prisma.InputJsonValue, publishedBy: actor.actor.actorId, reviewId: review.id,
+          templateId: row.id,
+        },
+      })
+      await tx.agentTemplate.update({ data: { publishedReleaseId: release.id }, where: { id: row.id } })
+      await audit(tx, actor, row.id, 'agent_template.published', { digest: release.digest, number: release.number })
+    })
+  } catch (error) {
+    throw asTemplateError(error)
+  }
+  return detailOf(prisma, key)
+}
+
+/**
+ * `POST /api/agent-templates/:key/withdraw`: teams stop being offered the
+ * version published here. A built-in is offered as it ships again; a template
+ * that exists only here is offered to nobody. The working copy and its
+ * history stay. Agents already hired are untouched.
+ */
+export const withdrawAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+): Promise<AgentTemplateDetail> => {
+  await requireSuperuser(prisma, actor)
+  await prisma.$transaction(async (tx) => {
+    const row = await lockTemplate(tx, key)
+    if (!row) throw notFound()
+    if (!row.publishedReleaseId) return
+    await tx.agentTemplate.update({ data: { publishedReleaseId: null }, where: { id: row.id } })
+    await audit(tx, actor, row.id, 'agent_template.withdrawn', { number: row.publishedRelease?.number ?? null })
+  })
+  return detailOf(prisma, key)
+}
+
+/**
+ * `DELETE /api/agent-templates/:key`: discards the working copy and its
+ * history. Refused while a version is published, so what teams are offered
+ * never disappears by accident: withdraw it first. A built-in is left as it
+ * ships; a template that exists only here is gone.
+ */
+export const discardAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+): Promise<{ key: string; remains: boolean }> => {
+  await requireSuperuser(prisma, actor)
+  await prisma.$transaction(async (tx) => {
+    const row = await lockTemplate(tx, key)
+    if (!row) throw notFound()
+    if (row.publishedReleaseId) {
+      throw new AgentTemplateError('AGENT_TEMPLATE_PUBLISHED',
+        'Teams are offered a version of this template. Stop offering it before discarding it.')
+    }
+    await audit(tx, actor, row.id, 'agent_template.discarded', { key })
+    await tx.agentTemplate.delete({ where: { id: row.id } })
+  })
+  return { key, remains: findBuiltInAgentPackage(key) !== null }
+}
+
+/** The package to download: the working copy, or the definition that ships when nothing is stored here. */
+export const exportAgentTemplate = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+  key: string,
+): Promise<AgentPackage> => (await readAgentTemplate(prisma, actor, key)).draft

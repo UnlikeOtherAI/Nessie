@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": [
+      "Conectați-vă contul Microsoft 365, iar agenții cu care vorbiți pot lucra în numele dvs. cu Outlook, Teams, OneDrive, SharePoint și Excel: vă citesc calendarul și găsesc timp liber, vă citesc chaturile și canalele, găsesc și citesc fișiere și citesc registre de lucru. Când un agent vrea să creeze un eveniment, să trimită un mesaj sau să modifice un registru, Nessie vă întreabă mai întâi."
+    ]
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: conectați-vă și alegeți ce pot face agenții. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint și Microsoft Excel din <strong>Apps</strong> deschid aceeași pagină.",
+      "Pagina contului dvs., din lista de pe acea pagină sau din <strong>Setările dvs.</strong> → <strong>Conturi conectate</strong>: secțiunea <strong>Permisiuni</strong>.",
+      "Într-o conversație: când un agent are nevoie de o permisiune pe care nu ați acordat-o, publică un card cu un buton către pagina Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Înainte să începeți",
+    "items": [
+      "Conectarea cu Microsoft trebuie configurată în Nessie. Dacă pagina spune că Microsoft nu este configurat, întrebați un administrator.",
+      "Teams, SharePoint și Excel necesită un cont de serviciu sau de școală. Un cont Microsoft personal poate folosi Outlook și OneDrive.",
+      "Pentru a citi mesajele din canalele Teams, administratorul Microsoft 365 trebuie să aprobe Nessie pentru organizația dvs. Unele organizații cer această aprobare pentru fiecare permisiune."
+    ]
+  },
+  "connect": {
+    "title": "Conectați contul",
+    "steps": [
+      "Deschideți <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Activați permisiunile dorite. Cele marcate <strong>Necesită aprobarea administratorului</strong> pornesc dezactivate.",
+      "Alegeți <strong>Acordă permisiunile selectate</strong> sau <strong>Acordă tot ce puteți acorda singur</strong>.",
+      "Conectați-vă la Microsoft și acceptați. Reveniți în Nessie, iar contul dvs. apare la <strong>Conturi</strong>."
+    ],
+    "after": [
+      "Pentru a adăuga mai târziu o permisiune, deschideți contul și alegeți <strong>Acordă</strong> lângă ea. <strong>Blochează</strong> o dezactivează în Nessie."
+    ]
+  },
+  "products": {
+    "title": "Ce pot face agenții în fiecare aplicație",
+    "items": [
+      "<strong>Outlook Calendar</strong>: listează și citesc evenimentele, văd când sunteți ocupat, creează, modifică și anulează evenimente și răspund la invitații.",
+      "<strong>Microsoft Teams</strong>: listează chaturile, echipele și canalele, citesc mesajele recente și trimit un mesaj într-un chat sau într-un canal. Asistentul personal poate crea și un link de întâlnire Teams sau poate începe un apel cu el.",
+      "<strong>OneDrive</strong>: caută în OneDrive, listează folderele și citesc un document, un PDF, o foaie de calcul sau un fișier text.",
+      "<strong>SharePoint</strong>: găsesc site-urile pe care le puteți deschide, listează bibliotecile lor de documente și citesc fișierele.",
+      "<strong>Microsoft Excel</strong>: citesc celulele dintr-un registru, adaugă rânduri și modifică celule."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie întreabă înainte să se schimbe ceva",
+    "text": [
+      "Crearea unui eveniment Outlook, trimiterea unui mesaj în Teams, publicarea într-un canal, adăugarea de rânduri și modificarea celulelor așteaptă aprobarea dvs. Cardul arată ce va fi trimis sau scris, iar aprobarea execută exact acel lucru. Dacă refuzați sau cererea expiră, nimic nu este trimis sau modificat."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă termenii",
+    "terms": [
+      {
+        "term": "Acordată",
+        "meaning": "Microsoft o permite, iar agenții o pot folosi."
+      },
+      {
+        "term": "Blocată aici",
+        "meaning": "Microsoft o permite, dar ați dezactivat-o în Nessie. Pentru a o elimina și la Microsoft, deconectați contul și eliminați Nessie din contul dvs. Microsoft."
+      },
+      {
+        "term": "Necesită aprobarea administratorului",
+        "meaning": "Administratorul Microsoft 365 trebuie să aprobe Nessie înainte să o puteți acorda."
+      },
+      {
+        "term": "Neacordată de Microsoft",
+        "meaning": "Nessie a cerut-o, iar Microsoft nu a acordat-o. Alegeți Cere din nou sau întrebați administratorul."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Contul dvs. este folosit doar în propriile conversații, când cereți, sau după un program configurat de dvs. Ce citește un agent din el vedeți doar dvs.",
+      "Fișierele sunt citite, nu copiate în Nessie, iar un fișier de peste 20 MB nu este citit.",
+      "Agenții modifică doar registre din OneDrive-ul dvs. Registrele din SharePoint pot fi citite, dar nu modificate.",
+      "Nessie vă citește e-mailul din Outlook, dar nu îl trimite, nu îl mută și nu îl șterge niciodată."
+    ]
+  }
+}

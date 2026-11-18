@@ -13,7 +13,8 @@ import { getDeepWaterAgentAccess } from './deepwater-agent-access.js'
  * providers every new agent's instruction documents cross, the research
  * service's own access read for the research row, the team's CRM choice for
  * the client-records rows, and the Clients authority deps the channel's page
- * reads a role with.
+ * reads a role with. Where a hire's model levels are read from depends on who
+ * is hiring, so the route adds `models` per request.
  */
 export const createNessieRecruitDeps = (input: {
   fileService: FileService
@@ -22,7 +23,7 @@ export const createNessieRecruitDeps = (input: {
   prisma: PrismaClient
   uoaAssuranceResolver: RouteDeps['uoaAssuranceResolver']
   avatarGeneration?: NessieRecruitDeps['avatarGeneration']
-}): NessieRecruitDeps => ({
+}): Omit<NessieRecruitDeps, 'models'> => ({
   avatarGeneration: input.avatarGeneration,
   clientRecords: async (actor) => {
     const organizationId = actor.tenant.organizationId

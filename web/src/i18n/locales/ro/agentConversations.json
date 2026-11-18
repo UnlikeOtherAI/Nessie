@@ -117,7 +117,8 @@
       "Apăsarea unui buton de pe un card scrie în conversație un mesaj obișnuit din partea dvs., astfel încât toată lumea să vadă ce s-a hotărât și de către cine.",
       "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",
       "Când un agent nu poate deschide ceva pentru că este nevoie de un cont, de exemplu un link către un fișier dintr-un depozit privat, vă propune conectarea într-un card. Alegeți aplicația și conectați-vă direct în card; doar dumneavoastră îl puteți folosi. Dacă solicitarea dumneavoastră are nevoie de această conexiune, agentul continuă imediat ce aceasta funcționează.",
-      "Cardul sugerează aplicații create sau verificate de Nessie, aplicațiile proprii ale organizației dumneavoastră și aplicațiile pe care le-ați conectat deja. O aplicație pe care Nessie nu a verificat-o este sugerată doar atunci când o publică chiar producătorul serviciului, iar agentul vă spune că Nessie nu a verificat-o."
+      "Cardul sugerează aplicații create sau verificate de Nessie, aplicațiile proprii ale organizației dumneavoastră și aplicațiile pe care le-ați conectat deja. O aplicație pe care Nessie nu a verificat-o este sugerată doar atunci când o publică chiar producătorul serviciului, iar agentul vă spune că Nessie nu a verificat-o.",
+      "Gmail, Google Calendar, Google Meet și Outlook Mail se află și în <strong>Aplicații</strong>, iar un agent le poate sugera în acest card. <strong>Conectează</strong> deschide în Nessie pagina Google Workspace sau Microsoft 365, unde vă autentificați. Între timp, agentul nu așteaptă: spuneți-i când contul este conectat și continuă."
     ]
   },
   "files": {

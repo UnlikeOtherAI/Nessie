@@ -6,8 +6,8 @@ it is read when the work touches calls rather than loaded into every session.
 **this file is the rule.**
 
 Calls are provider links, never an embedded Jitsi media surface: an owner or
-admin selects each target team's Google Meet, Jitsi, or (when configured)
-Microsoft Teams provider on that team's page (`/admin/teams/:teamId`,
+admin selects each target team's Google Meet, Jitsi, or (when Microsoft
+sign-in is configured) Microsoft Teams provider on that team's page (`/admin/teams/:teamId`,
 General); the caller popup links its provider label to Admin › Teams for that
 same audience. A channel call creates that
 link then rings each invitee. Realtime publishes one
@@ -37,6 +37,17 @@ organisation, or a live `TeamMember` row in local mode; `'channel_member'` is
 `call_start`, which names a channel and inherits `startCallForUser`'s already
 narrower channel-membership check, so re-requiring `TeamMember` here would
 refuse calls the channel route allows.
+
+A Teams link is a Teams meeting the caller organises: `POST /me/onlineMeetings`
+for one hour with the caller's own Microsoft `teams.meetings.create`
+permission, selected through `selectUserMicrosoftConnection`
+([Microsoft 365](microsoft-365.md)). `isCallLinkProviderConfigured` answers
+true once `NESSIE_COMMS_MICROSOFT_CLIENT_ID` is set. A missing account, a
+missing or blocked permission, a dead grant or two accounts are the typed
+`MICROSOFT_NOT_CONNECTED`, `TEAMS_SCOPE_MISSING`, `MICROSOFT_REAUTH_REQUIRED`
+and `MICROSOFT_ACCOUNT_AMBIGUOUS`; a Graph refusal (a personal account
+included) is `TEAMS_LINK_FAILED`. The call dialog's button for each opens the
+Microsoft 365 page.
 
 Spec: [docs/plans/2026-08-30-meet-call-links-and-ringing/overview.md](../plans/2026-08-30-meet-call-links-and-ringing/overview.md).
 This is the calling of *people into meetings*; calling the Personal Assistant

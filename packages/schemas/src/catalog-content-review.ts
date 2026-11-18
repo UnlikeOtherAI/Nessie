@@ -9,7 +9,7 @@ export const CatalogClassificationSchema = z.enum(['nessie_made', 'nessie_approv
 export const CatalogContentReviewStateSchema = z.enum([
   'pending', 'checking', 'clean', 'blocked', 'uncertain', 'unavailable', 'oversized',
 ])
-export const CatalogContentSubjectSchema = z.enum(['skill_bundle', 'mcp_app'])
+export const CatalogContentSubjectSchema = z.enum(['skill_bundle', 'mcp_app', 'agent_package'])
 const CatalogRepositorySchema = z.string().url().refine((value) => {
     const url = new URL(value)
     return url.protocol === 'https:' && url.hostname === 'github.com' && !url.username && !url.password

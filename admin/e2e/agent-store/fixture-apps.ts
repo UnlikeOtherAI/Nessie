@@ -75,8 +75,57 @@ productivity[0] = {
   ...productivity[0]!, distribution: 'builtin', featured: true, featuredOrder: 3, trustLevel: 'nessie',
 }
 
-const ALL: AppSummaryRecord[] = [...communication, ...development, ...productivity]
-const ORDER: AppCategory[] = ['communication', 'development', 'productivity']
+// A built-in app: one of Nessie's own connectors, connected on its Integrations
+// page. `?viewer=google-connected` is a person who already has that account.
+const googleConnected = new URLSearchParams(location.search).get('viewer') === 'google-connected'
+const gmail = app(301, 'communication', 'Gmail', {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google',
+  shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
+  ...(googleConnected ? { connectionCount: 1, state: 'connected' } : {}),
+})
+
+// Slack is built in the same way: its Connect opens the Slack page.
+const slack = app(302, 'communication', 'Slack', {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/slack', toolCount: null, vendor: 'Slack',
+  shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
+})
+
+// Google's file products on the same connector, with the copy of `packages/nessie-apps/apps/google-*.json`.
+const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
+  ['Google Drive', 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
+    'Connect your Google account on the Google Workspace page and allow Drive. The agents you talk to can then '
+      + 'search your Drive and shared drives, see a file\'s details and read the text of Google Docs, Sheets, Slides '
+      + 'and text files, PDFs and Office documents included. They do not change, move, share or delete anything in '
+      + 'Drive.\n\nYour account is used only in your own conversations, when you ask.'],
+  ['Google Docs', 'Your agents read your Google Docs, create new ones and add to them. Nessie asks before each change.',
+    'Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the '
+      + 'agents you talk to can read a document you link to. With writing on, they create documents in your Drive '
+      + 'and add text to the end of one, and Nessie shows you the exact text and asks before each change.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.'],
+  ['Google Sheets', 'Your agents read your Google Sheets and add or change rows. Nessie asks before each change.',
+    'Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the '
+      + 'agents you talk to can list a spreadsheet\'s tabs and read its cells. With changes on, they add rows to a '
+      + 'table and replace the values in a range, and Nessie shows you every cell and asks before each change.'
+      + '\n\nYour account is used only in your own conversations, when you ask.'],
+  ['Google Slides', 'Your agents read the text and speaker notes of your Google Slides.',
+    'Connect your Google account on the Google Workspace page and allow Slides. The agents you talk to can then '
+      + 'read the text and speaker notes of each slide in a presentation you link to. They do not change '
+      + 'presentations.\n\nYour account is used only in your own conversations, when you ask.'],
+]
+// `?google=operator-default`: the operator has not approved their permissions for the Google sign-in yet.
+const operatorDefault = new URLSearchParams(location.search).get('google') === 'operator-default'
+const googleFiles = GOOGLE_FILE_APPS.map(([name, shortDescription], index) => app(303 + index, 'files_documents', name, {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google', shortDescription,
+  ...(operatorDefault ? { operatorNotEnabled: true as const } : {}),
+}))
+const LONG_DESCRIPTIONS = new Map(GOOGLE_FILE_APPS.map(([name, , long]) => [name, long]))
+
+
+const ALL: AppSummaryRecord[] = [...communication, gmail, slack, ...googleFiles, ...development, ...productivity]
+const ORDER: AppCategory[] = ['communication', 'files_documents', 'development', 'productivity']
 let recoveredAccount = false
 
 export const answerAppReconnect = (path: string) => {
@@ -112,7 +161,8 @@ export const answerAppDetail = (slug: string): AppDetailRecord | null => {
       lastConnectedAt: '2026-10-13T00:00:00.000Z', errorMessage: null,
       canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,
     }] : [],
-    locks: [], lockScopes: [], longDescription: null, websiteUrl: null, documentationUrl: null,
+    locks: [], lockScopes: [], longDescription: LONG_DESCRIPTIONS.get(found.displayName) ?? null,
+    websiteUrl: null, documentationUrl: null,
     repositoryUrl: null, setupSurface: null,
   }
 }

@@ -177,5 +177,8 @@
   "openAdded": "Öffnen",
   "templateAddFailed": "Der Unteragent konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
   "templatesUnavailable": "Die fertigen Unteragenten konnten nicht geladen werden.",
-  "level": "Stufe: {{level}}"
+  "level": "Stufe: {{level}}",
+  "readyMadeComesWith": "Kommt mit {{count}} eigenen Unteragenten.",
+  "readyMadeComesWith_one": "Kommt mit {{count}} eigenem Unteragenten.",
+  "readyMadeComesWith_other": "Kommt mit {{count}} eigenen Unteragenten."
 }

@@ -157,7 +157,9 @@
     "grant": "Erteilen",
     "requestError": "Die Berechtigungsanfrage konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
     "blockedDescription": "In Nessie blockiert. Google kann keine einzelne Berechtigung entziehen. Trennen Sie dieses Konto, um den Zugriff auch bei Google zu widerrufen.",
-    "rowLabel": "Berechtigungen"
+    "rowLabel": "Berechtigungen",
+    "notAvailable": "Noch nicht verfügbar",
+    "notEnabled": "Der Betreiber dieser Nessie-Installation muss diese Berechtigung erst freischalten, bevor sie erteilt werden kann."
   },
   "google": {
     "dialogDescription": "Wählen Sie nur das aus, was Ihre Agenten verwenden sollen. Dadurch wird kein Gmail-Zugriff gewährt.",
@@ -336,6 +338,80 @@
     "contacts.read": {
       "label": "Kontakte suchen",
       "description": "Einen erwähnten Namen mithilfe Ihrer Kontakte und des Organisationsverzeichnisses einer E-Mail-Adresse zuordnen."
+    },
+    "drive.read": {
+      "label": "Ihre Google Drive-Dateien finden und lesen",
+      "description": "Ihr Drive durchsuchen, Dateidetails ansehen und den Text Ihrer Dateien lesen. In Drive wird nichts geändert."
+    },
+    "docs.read": {
+      "label": "Ihre Google Docs lesen",
+      "description": "Den Text eines Dokuments lesen, das Sie nennen oder verlinken."
+    },
+    "docs.write": {
+      "label": "Google Docs erstellen und ergänzen",
+      "description": "Dokumente erstellen und Text hinzufügen. Dazu gehört auch das Lesen Ihrer Dokumente; Nessie fragt Sie vor jeder Änderung."
+    },
+    "sheets.read": {
+      "label": "Ihre Google Tabellen lesen",
+      "description": "Zellen und Tabellenblätter einer Tabelle lesen, die Sie nennen oder verlinken."
+    },
+    "sheets.write": {
+      "label": "Zeilen in Ihren Google Tabellen hinzufügen und ändern",
+      "description": "Zeilen zu einer Tabelle hinzufügen und die Werte in einem Bereich ersetzen. Dazu gehört auch das Lesen Ihrer Tabellen; Nessie fragt Sie vor jeder Änderung."
+    },
+    "slides.read": {
+      "label": "Ihre Google Präsentationen lesen",
+      "description": "Den Text und die Sprechernotizen einer Präsentation lesen, die Sie nennen oder verlinken."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Ihre Outlook-E-Mails lesen",
+      "description": "Neue E-Mails importieren, damit Ihr Assistent sie bei Eingang prüfen kann. Es wird nichts gesendet, verschoben oder gelöscht."
+    },
+    "calendar.read": {
+      "label": "Ihren Outlook-Kalender lesen",
+      "description": "Kalender auflisten und Termindetails lesen."
+    },
+    "calendar.write": {
+      "label": "Kalendertermine verwalten",
+      "description": "Termine erstellen, bearbeiten und absagen sowie Gäste einladen. Dazu gehört auch das Lesen von Termindetails."
+    },
+    "teams.teams.read": {
+      "label": "Ihre Teams und Kanäle sehen",
+      "description": "Die Teams in Microsoft Teams auflisten, denen Sie angehören, und ihre Kanäle. Nicht deren Nachrichten."
+    },
+    "teams.channels.read": {
+      "label": "Kanalnachrichten lesen",
+      "description": "Aktuelle Nachrichten in den Teams-Kanälen lesen, denen Sie angehören."
+    },
+    "teams.channels.send": {
+      "label": "In Kanälen posten",
+      "description": "In Ihrem Namen eine Nachricht in einem Teams-Kanal posten. Nessie fragt Sie vor jeder einzelnen."
+    },
+    "teams.chats.read": {
+      "label": "Ihre Chats lesen",
+      "description": "Ihre Teams-Chats auflisten und ihre aktuellen Nachrichten lesen."
+    },
+    "teams.chats.send": {
+      "label": "Chatnachrichten senden",
+      "description": "In Ihrem Namen eine Nachricht in einem Teams-Chat senden. Nessie fragt Sie vor jeder einzelnen."
+    },
+    "teams.meetings.create": {
+      "label": "Teams-Besprechungslinks erstellen",
+      "description": "Eine Teams-Besprechung erstellen, damit für Sie ein Anruf gestartet werden kann."
+    },
+    "onedrive.read": {
+      "label": "Ihre OneDrive-Dateien lesen",
+      "description": "Die Dateien in Ihrem OneDrive durchsuchen, auflisten und lesen, Excel-Arbeitsmappen eingeschlossen."
+    },
+    "sharepoint.read": {
+      "label": "SharePoint-Websites lesen",
+      "description": "Die SharePoint-Websites finden, die Sie öffnen können, ihre Dokumentbibliotheken auflisten und ihre Dateien lesen."
+    },
+    "excel.write": {
+      "label": "Ihre Excel-Arbeitsmappen ändern",
+      "description": "Zeilen hinzufügen und Zellen in Arbeitsmappen in Ihrem OneDrive ändern. Microsoft erlaubt damit, jede Ihrer OneDrive-Dateien zu ändern; Nessie schreibt nur Zellen und fragt Sie vor jeder Änderung."
     }
   },
   "userTabs": {
@@ -747,7 +823,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Deine Google-Mail, dein Kalender und Meet für deine Agenten, mit einzeln erteilten Berechtigungen.",
+        "about": "Deine Google-Mail, dein Kalender, Meet, Drive, Docs, Tabellen und Präsentationen für deine Agenten, mit einzeln erteilten Berechtigungen.",
         "community": "Die Community-Gmail-App ist auch unter Alle Apps. Für ein hier verbundenes Google-Konto brauchst du sie nicht.",
         "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
         "project": "Nicht verfügbar: Ein Google-Konto gehört einer Person und wird nur auf deren Anfrage genutzt.",
@@ -762,7 +838,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Deine Microsoft-Mail wird importiert, damit Automatisierungen und dein Chief of Staff damit arbeiten können.",
+        "about": "Ihr Microsoft-365-Konto für Ihre Agenten: Outlook-E-Mail und -Kalender, Teams, OneDrive, SharePoint und Excel.",
         "community": "Die Community-Outlook-App ist möglicherweise auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
         "company": "Ein gemeinsames Postfach wird unter Unternehmensverbindungen als freigegebenes Postfach verbunden.",
         "project": "Nicht verfügbar: Ein Microsoft-Konto gehört einer Person.",
@@ -770,7 +846,8 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Deine Slack-Nachrichten werden importiert, damit Automatisierungen und dein Chief of Staff damit arbeiten können.",
+        "about": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. In deinem Namen posten sie nur Nachrichten, denen du vorher zustimmst.",
+        "aboutPostingOff": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. Posten in deinem Namen ist noch nicht verfügbar: Der Betreiber von Nessie muss es zuerst aktivieren.",
         "community": "Die Community-Slack-App ist auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
         "company": "Noch nicht verfügbar: Jede Person verbindet ihr eigenes Slack-Konto.",
         "project": "Nicht verfügbar: Ein Slack-Konto gehört einer Person.",
@@ -813,9 +890,22 @@
     "back": "Zurück zu Google",
     "grantAll": "Alle Berechtigungen erteilen",
     "grantSelected": "Ausgewählte Berechtigungen erteilen",
-    "description": "Verbinden Sie Gmail, Kalender, Meet und Kontakte und wählen Sie, worauf Nessie zugreifen darf.",
+    "description": "Verbinden Sie Gmail, Kalender, Meet, Kontakte, Drive, Docs, Tabellen und Präsentationen und wählen Sie, worauf Nessie zugreifen darf.",
     "localBlocks": "In Nessie gesperrte Berechtigungen bleiben nach der Google-Zustimmung gesperrt. Sie können sie unten einzeln freigeben.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Microsoft verbinden",
+    "manage": "Microsoft 365 verwalten",
+    "grantAll": "Alles erteilen, was Sie selbst erteilen können",
+    "adminApproval": "Freigabe durch Administrator nötig",
+    "adminApprovalNote": "Eine Berechtigung mit Freigabe durch Administrator nötig funktioniert erst, wenn Ihr Microsoft-365-Administrator Nessie für Ihre Organisation freigibt; bis dahin stoppt Microsoft jede Anmeldung, die danach fragt. Ihre Organisation kann auch für andere eine Freigabe verlangen.",
+    "description": "Legen Sie fest, was Ihre Agenten in Outlook, Teams, OneDrive, SharePoint und Excel nutzen dürfen. Sie können es später auf der Seite des Kontos ändern.",
+    "manageBelow": "Öffnen Sie unten Ihr Konto, um jede Berechtigung zu erteilen oder zu sperren.",
+    "connectAnother": "Mit einem weiteren Microsoft-Konto anmelden",
+    "declined": "Von Microsoft nicht erteilt",
+    "blockedDescription": "In Nessie gesperrt. Microsoft kann keine einzelne Berechtigung zurücknehmen – trennen Sie dieses Konto und entfernen Sie Nessie aus Ihrem Microsoft-Konto, um sie dort zu widerrufen.",
+    "localBlocks": "In Nessie gesperrte Berechtigungen bleiben gesperrt, auch wenn Sie sich erneut bei Microsoft anmelden. Entsperren Sie sie unten einzeln."
   },
   "funding": {
     "failed": "Die Modellzuweisung konnte nicht geladen oder gespeichert werden."

@@ -1,13 +1,12 @@
-import { SUB_AGENT_TEMPLATE_KEYS } from '@nessie/schemas'
-
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const agentId = { type: 'string', format: 'uuid', description: 'Agent ID from agent_list or the specialist roster.' }
 // What each ready-made specialist is, said once for both tools that add one.
 const template = {
-  type: 'string', enum: [...SUB_AGENT_TEMPLATE_KEYS],
-  description: 'researcher: looks things up on the public web and reports back with sources, '
-    + 'on the lowest-cost model level the person may choose.',
+  type: 'string', maxLength: 40,
+  description: 'The key of a ready-made specialist. researcher: looks things up on the public web and reports '
+    + 'back with sources, on the lowest-cost model level the person may choose. Nessie may offer others, and one '
+    + 'may come with specialists of its own: a refused key is answered with the keys on offer.',
 }
 const purpose = {
   type: 'string', maxLength: 1000,

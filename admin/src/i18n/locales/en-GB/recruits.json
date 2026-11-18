@@ -13,7 +13,15 @@
     "accessRequired": "Ask this agent’s owner for access.",
     "openSkill": "Open the skill",
     "loading": "Loading the agents Nessie provides…",
-    "error": "The agents Nessie provides couldn’t be loaded."
+    "error": "The agents Nessie provides couldn’t be loaded.",
+    "comesWith": "Comes with {{count}} sub-agents.",
+    "comesWith_one": "Comes with {{count}} sub-agent.",
+    "comesWith_other": "Comes with {{count}} sub-agents.",
+    "hiredWith": "Hired with {{count}} sub-agents.",
+    "hiredWith_one": "Hired with {{count}} sub-agent.",
+    "hiredWith_other": "Hired with {{count}} sub-agents.",
+    "unavailable": "{{name}} is not available yet. Nessie needs to publish its method.",
+    "beforeHireGeneric": "After hiring, it is your team's agent. You choose where it works and what it may use."
   },
   "recruit": {
     "salesDirector": {

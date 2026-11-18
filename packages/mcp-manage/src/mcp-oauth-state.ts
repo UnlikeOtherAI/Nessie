@@ -45,6 +45,11 @@ export type OAuthStateRecord = {
   transportUrl?: string
   /** Present only for a person-approved App setup card attempt. */
   requestBinding?: { requestId: string; attemptRevision: number }
+  /**
+   * The connection fields this sign-in's addresses were filled from (an app at
+   * the customer's own address); sealed with the token at the callback.
+   */
+  connectionFields?: Record<string, string>
 }
 
 export type OAuthStateStore = {

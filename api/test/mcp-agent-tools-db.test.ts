@@ -134,7 +134,9 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
     const researcherId = hired.payload.subAgentId as string
     assert.deepEqual(hired.payload.team.handsWorkTo.map((edge: any) => [edge.agentId, edge.subAgentId, edge.enabled]),
       [[steward, researcherId, true]])
-    assert.deepEqual(hired.payload.team.readyMade, [{ addedAgentId: researcherId, template: 'researcher' }])
+    assert.deepEqual(hired.payload.team.readyMade.map((entry: { addedAgentId: string | null; agents: number;
+      name: string; template: string }) => [entry.template, entry.name, entry.agents, entry.addedAgentId]),
+    [['researcher', 'Researcher', 1, researcherId]])
     assert.equal((await owner('nessie_agent_sub_agent_hire', { agentId: steward, template: 'researcher' }))
       .payload.created, false)
 

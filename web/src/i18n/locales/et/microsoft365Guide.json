@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Milleks see on",
+    "text": [
+      "Ühenda oma Microsoft 365 konto ja agendid, kellega räägid, saavad sinu nimel töötada Outlooki, Teamsi, OneDrive'i, SharePointi ja Exceliga: lugeda sinu kalendrit ja leida vaba aega, lugeda vestlusi ja kanaleid, leida ja lugeda faile ning lugeda töövihikuid. Kui agent tahab luua sündmuse, saata sõnumi või muuta töövihikut, küsib Nessie enne sinult."
+    ]
+  },
+  "where": {
+    "title": "Kust see leida",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: logi sisse ja vali, mida agendid tohivad. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint ja Microsoft Excel jaotises <strong>Apps</strong> avavad sama lehe.",
+      "Sinu konto oma leht, sealse lehe loendist või <strong>Sinu seaded</strong> → <strong>Ühendatud kontod</strong>: selle <strong>Õigused</strong>.",
+      "Vestluses: kui agent vajab õigust, mida sa pole andnud, postitab ta kaardi nupuga Microsoft 365 lehele."
+    ]
+  },
+  "before": {
+    "title": "Enne alustamist",
+    "items": [
+      "Sinu Nessies peab olema seadistatud Microsofti sisselogimine. Kui leht ütleb, et Microsoft pole seadistatud, küsi administraatorilt.",
+      "Teams, SharePoint ja Excel vajavad töö- või koolikontot. Isiklik Microsofti konto saab kasutada Outlooki ja OneDrive'i.",
+      "Teamsi kanalite sõnumite lugemiseks peab sinu Microsoft 365 administraator Nessie organisatsiooni jaoks heaks kiitma. Mõni organisatsioon nõuab seda kinnitust iga õiguse jaoks."
+    ]
+  },
+  "connect": {
+    "title": "Ühenda oma konto",
+    "steps": [
+      "Ava <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Lülita sisse soovitud õigused. Märkega <strong>Vajab administraatori kinnitust</strong> õigused on alguses välja lülitatud.",
+      "Vali <strong>Anna valitud õigused</strong> või <strong>Anna kõik, mida saad ise anda</strong>.",
+      "Logi Microsofti sisse ja nõustu. Jõuad tagasi Nessiesse ja sinu konto ilmub jaotisse <strong>Kontod</strong>."
+    ],
+    "after": [
+      "Õiguse hiljem lisamiseks ava konto ja vali selle kõrval <strong>Anna</strong>. <strong>Blokeeri</strong> lülitab selle Nessies välja."
+    ]
+  },
+  "products": {
+    "title": "Mida agendid igas rakenduses teha saavad",
+    "items": [
+      "<strong>Outlook Calendar</strong>: loetleda ja lugeda sinu sündmusi, näha, millal oled hõivatud, luua, muuta ja tühistada sündmusi ning vastata kutsetele.",
+      "<strong>Microsoft Teams</strong>: loetleda sinu vestlusi, meeskondi ja kanaleid, lugeda nende viimaseid sõnumeid ning saata sõnumi vestlusesse või kanalisse. Sinu isiklik assistent saab ka luua Teamsi koosoleku lingi või alustada sellega kõnet.",
+      "<strong>OneDrive</strong>: otsida sinu OneDrive'ist, loetleda selle kaustu ning lugeda dokumenti, PDF-i, arvutustabelit või tekstifaili.",
+      "<strong>SharePoint</strong>: leida saidid, mida saad avada, loetleda nende dokumenditeeke ja lugeda nende faile.",
+      "<strong>Microsoft Excel</strong>: lugeda töövihiku lahtreid, lisada ridu ja muuta lahtreid."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie küsib enne, kui midagi muutub",
+    "text": [
+      "Outlooki sündmuse loomine, Teamsi sõnumi saatmine, kanalisse postitamine, ridade lisamine ja lahtrite muutmine ootavad igaüks sinu kinnitust. Kaart näitab, mis saadetakse või kirjutatakse, ja kinnitamine teeb täpselt seda. Kui keeldud või taotlus aegub, ei saadeta ega muudeta midagi."
+    ]
+  },
+  "words": {
+    "title": "Mida sõnad tähendavad",
+    "terms": [
+      {
+        "term": "Antud",
+        "meaning": "Microsoft lubab seda ja agendid saavad seda kasutada."
+      },
+      {
+        "term": "Siin blokeeritud",
+        "meaning": "Microsoft lubab seda, kuid sina lülitasid selle Nessies välja. Et eemaldada see ka Microsoftis, katkesta konto ühendus ja eemalda Nessie oma Microsofti kontolt."
+      },
+      {
+        "term": "Vajab administraatori kinnitust",
+        "meaning": "Sinu Microsoft 365 administraator peab Nessie heaks kiitma, enne kui saad seda anda."
+      },
+      {
+        "term": "Microsoft ei andnud",
+        "meaning": "Nessie küsis seda ja Microsoft ei andnud. Vali Küsi uuesti või küsi administraatorilt."
+      }
+    ]
+  },
+  "good": {
+    "title": "Hea teada",
+    "items": [
+      "Sinu kontot kasutatakse ainult sinu enda vestlustes, kui sa palud, või ajakava järgi, mille sa ise seadistasid. Mida agent sealt loeb, näed ainult sina.",
+      "Faile loetakse, neid ei kopeerita Nessiesse, ja üle 20 MB faili ei loeta.",
+      "Agendid muudavad ainult sinu OneDrive'i töövihikuid. SharePointi töövihikuid saab lugeda, kuid mitte muuta.",
+      "Nessie loeb sinu Outlooki e-kirju, kuid ei saada, teisalda ega kustuta neid kunagi."
+    ]
+  }
+}

@@ -78,7 +78,8 @@
       "Solange Nessie die Vertriebsmethode, nach der der Vertriebsleiter arbeitet, nicht veröffentlicht hat, steht auf seiner Karte <strong>Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen.</strong> Bis dahin lässt er sich nicht einstellen.",
       "Ein Team hat einen Vertriebsleiter. Ist er eingestellt, steht auf der Karte <strong>In diesem Team</strong>, und sie öffnet ihn. Hat schon ein anderer Agent im Team seinen Namen, benennen Sie diesen Agenten um und stellen Sie erneut ein.",
       "Das Einstellen schaltet kein geschütztes Werkzeug ein. Recherche, Kundendatensätze, ein Browser und alles Übrige werden von den Personen freigegeben, die das immer tun.",
-      "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist."
+      "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist.",
+      "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten."
     ]
   },
   "page": {

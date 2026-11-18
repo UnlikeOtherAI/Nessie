@@ -25,6 +25,8 @@ export const CONNECT_ERROR_CODES = [
   'OAUTH_DISCOVERY_FAILED',
   'CLIENT_APPROVAL_REQUIRED',
   'CLIENT_REGISTRATION_FAILED',
+  'CONNECTION_FIELDS_INVALID',
+  'CONNECTION_ADDRESS_DIFFERENT',
   'CONNECTION_FAILED',
 ] as const
 
@@ -47,7 +49,12 @@ export const normalizeConnectError = (
   error: unknown,
 ): { code: ConnectErrorCode; detail: string | null } => {
   if (typeof error === 'object' && error !== null) {
-    const candidate = error as { code?: unknown; message?: unknown }
+    const candidate = error as { code?: unknown; message?: unknown; details?: unknown }
+    // An existing connection at another address: a separate fact with a separate remedy.
+    const issues = (candidate.details as { connectionFields?: { code?: unknown }[] } | undefined)?.connectionFields
+    if (candidate.code === 'CONNECTION_FIELDS_INVALID' && issues?.some((issue) => issue.code === 'different')) {
+      return { code: 'CONNECTION_ADDRESS_DIFFERENT', detail: null }
+    }
     if (isConnectErrorCode(candidate.code)) {
       const message = typeof candidate.message === 'string' ? candidate.message : null
       return { code: candidate.code, detail: message }
@@ -95,9 +102,13 @@ export const connectErrorPresentation = (
     OAUTH_DISCOVERY_FAILED: 'oauthDiscoveryFailed',
     CLIENT_APPROVAL_REQUIRED: 'clientApprovalRequired',
     CLIENT_REGISTRATION_FAILED: 'clientRegistrationFailed',
+    CONNECTION_FIELDS_INVALID: 'connectionFieldsInvalid',
+    CONNECTION_ADDRESS_DIFFERENT: 'connectionAddressDifferent',
     CONNECTION_FAILED: 'connectionFailed',
   }
+  // Trying the same address again cannot help; the person corrects it first.
   const noRetry = code === 'CAPABILITY_DISCOVERY_FAILED' || code === 'CLIENT_APPROVAL_REQUIRED'
+    || code === 'CONNECTION_FIELDS_INVALID' || code === 'CONNECTION_ADDRESS_DIFFERENT'
   return {
     message: appText(`connectFlow.${keyByCode[code]}`, { app, provider }),
     retryLabel: noRetry ? null : tryAgain,

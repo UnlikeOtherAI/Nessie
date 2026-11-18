@@ -518,6 +518,10 @@
         "meetScopeMissing": "Reconnect Google to allow Nessie to create Google Meet links.",
         "googleReauthRequired": "Reconnect Google before starting this call.",
         "microsoftNotConnected": "Connect Microsoft before starting a Microsoft Teams call.",
+        "teamsScopeMissing": "Allow Nessie to create Teams meeting links on the Microsoft 365 page.",
+        "microsoftReauthRequired": "Sign in with Microsoft again before starting this call.",
+        "microsoftAccountAmbiguous": "More than one Microsoft account is connected. Disconnect the one you do not want used.",
+        "teamsLinkFailed": "Microsoft Teams could not create a link. Teams meetings need a work or school account.",
         "alreadyRunning": "A call is already happening in this channel.",
         "startFailed": "Unable to start a call right now. Try again."
       },
@@ -604,7 +608,6 @@
       "connected": "Connected",
       "chooseResources": "Choose what to connect",
       "superseded": "Replaced by a newer request",
-      "offeredDetail": "Choose an app for {{name}}. {{scope}} stays visible before you connect.",
       "expiredDetail": "This connection request expired before an app was selected.",
       "failedDetail": "The connection did not finish. Open Apps to review the available connection.",
       "readyDetail": "{{name}} can now use the approved app access.",
@@ -620,6 +623,7 @@
       "capabilities": "{{count}} capabilities",
       "starting": "Starting sign-in…",
       "connect": "Connect {{name}}",
+      "connectsOnItsPage": "Opens its page in Nessie, where you connect it.",
       "popupBlocked": "Your browser blocked the sign-in window. Open the sign-in directly instead.",
       "openSignIn": "Open sign-in ↗",
       "manageAccess": "Manage app access",
@@ -635,25 +639,19 @@
       "actionFailed": "The action did not finish. Your routines remain paused; check the connection and try again.",
       "saveKey": "Save and verify key",
       "needsOwnApp": "Needs your API app",
-      "needsOwnAppDetail": "Create a web app in {{app}}’s developer portal, then paste its details here.",
       "failedFixableDetail": "The connection did not finish.",
       "tryAgain": "Try again",
       "chooseResource": "Choose which organisation {{name}} should work in.",
-      "ownApp": {
-        "redirectUri": "Redirect URI",
-        "clientId": "Client ID",
-        "clientSecret": "Client secret",
-        "secretNote": "{{name}} never sees the secret and it is not kept in this chat.",
-        "save": "Save and connect",
-        "saving": "Saving…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} did not accept that client ID and secret.",
         "oauth_redirect_mismatch": "The redirect URI in your {{app}} app does not match. Copy the one below into it, then try again.",
         "oauth_access_denied": "The connection was cancelled in {{app}}.",
         "oauth_no_organisation": "No organisation was chosen in {{app}}.",
         "oauth_probe_failed": "Sign-in finished, but {{app}} could not verify the connection. Check the account’s setup and permissions with the provider, then try again."
-      }
+      },
+      "continueToSignIn": "Continue to {{name}} sign-in",
+      "needsKeyDetail": "{{app}} needs an API key. Enter it below; Nessie checks it before saving.",
+      "needsKeyAndAddressDetail": "{{app}} needs its address and an API key. Enter them below; Nessie checks them before saving."
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
     "restrictedShared": "This reply used sources that aren’t available to everyone who can read this channel.",
@@ -1001,6 +999,9 @@
   "googleScope": {
     "needed": "Permission needed",
     "connectNeeded": "Google account needed"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Microsoft account needed"
   },
   "workflowRun": {
     "view": "View run",
