@@ -21,7 +21,8 @@
     "hiredWith_one": "Embauché avec {{count}} sous-agent.",
     "hiredWith_other": "Embauché avec {{count}} sous-agents.",
     "unavailable": "{{name}} n’est pas encore disponible. Nessie doit d’abord publier sa méthode.",
-    "beforeHireGeneric": "Une fois embauché, c’est l’agent de votre équipe. Vous choisissez où il travaille et ce qu’il peut utiliser."
+    "beforeHireGeneric": "Une fois embauché, c’est l’agent de votre équipe. Vous choisissez où il travaille et ce qu’il peut utiliser.",
+    "firstMessage": "Vous venez d'être ajouté à cette équipe. Lisez IMPORT.md et INSTALL.md dans vos documents, puis parcourez-les avec moi."
   },
   "recruit": {
     "salesDirector": {

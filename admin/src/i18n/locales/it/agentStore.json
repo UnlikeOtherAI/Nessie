@@ -633,14 +633,27 @@
       "skillsMissing": "Una competenza è una guida pubblicata con cui lavora un agente. Nessuno può assumere questo agente finché ogni competenza di cui ha bisogno non è pubblicata.",
       "skillNotPublished": "Non pubblicata",
       "openSkill": "Apri Competenze",
-      "wholePackage": "Il pacchetto nel suo insieme"
+      "wholePackage": "Il pacchetto nel suo insieme",
+      "skillOptional": "non è pubblicata. L'agente funziona senza di essa.",
+      "parts": {
+        "instructions": "Istruzioni",
+        "personality": "Personalità",
+        "install": "Cosa deve collegare una persona",
+        "afterImport": "Cosa fa per prima cosa il lead",
+        "document": "Documento",
+        "checklist": "Checklist",
+        "team": "Il team",
+        "settings": "Impostazioni e strumenti",
+        "texts": "Tutti i testi insieme"
+      }
     },
     "tabs": {
       "label": "Parti di questo modello",
       "team": "Team",
       "listing": "Come viene proposto",
       "check": "Controllo di sicurezza",
-      "changes": "Modifiche"
+      "changes": "Modifiche",
+      "after": "Dopo l'aggiunta"
     },
     "team": {
       "lead": "Agente principale",
@@ -658,7 +671,15 @@
         "store": "L’agente principale è quello che un team assume. Assumerlo aggiunge anche tutti gli agenti sotto di lui. Se uno non può essere aggiunto, non viene aggiunto nessuno.",
         "sub_agent": "L’agente principale è quello che una persona aggiunge come sottoagente. Tutto ciò che sta sotto viene aggiunto con lui, oppure non viene aggiunto nulla."
       },
-      "openHint": "Apri un agente per cambiarne il nome, il ruolo, le istruzioni, il livello del modello o gli strumenti."
+      "openHint": "Apri un agente per cambiarne il nome, il ruolo, le istruzioni, il livello del modello o gli strumenti.",
+      "toolsExact": "Come erano attivati",
+      "comesWith": "Include",
+      "documents": "{{count}} documenti",
+      "documents_one": "{{count}} documento",
+      "documents_other": "{{count}} documenti",
+      "checklists": "{{count}} checklist",
+      "checklists_one": "{{count}} checklist",
+      "checklists_other": "{{count}} checklist"
     },
     "listing": {
       "placement": "Dove viene offerto",
@@ -748,7 +769,16 @@
         "toolCategories": "Strumenti",
         "skill": "Competenza",
         "pageSkills": "Competenze delle pagine",
-        "team": "Chi affida lavoro a chi"
+        "team": "Chi affida lavoro a chi",
+        "thinking": "Ragionamento",
+        "settings": "Impostazioni",
+        "tools": "Strumenti come attivati",
+        "apps": "App collegate",
+        "needs": "Richiede un'autorizzazione",
+        "skillPolicy": "Competenze",
+        "portraitBackground": "Sfondo dell'immagine",
+        "documents": "Documenti",
+        "checklists": "Checklist"
       }
     },
     "confirm": {
@@ -798,6 +828,69 @@
     "placementShort": {
       "store": "Store degli agenti",
       "sub_agent": "Sottoagenti"
+    },
+    "notes": {
+      "description": "Cosa accade subito dopo che un team aggiunge questo agente. Entrambi i testi vengono inseriti nei documenti del lead, che li esamina nella sua prima conversazione con la persona che lo ha aggiunto.",
+      "install": "Cosa deve collegare una persona",
+      "installHelp": "INSTALL.md. App, caselle di posta, computer, chiavi e tutto ciò di cui gli agenti hanno bisogno per funzionare come prima. Indicare dove è collegato ciascuno. Non scrivere mai qui una chiave o una password.",
+      "afterImport": "Cosa fa per prima cosa il lead",
+      "afterImportHelp": "IMPORT.md. Rivolto al lead: cosa dire e chiedere nella sua prima conversazione, e le pianificazioni da impostare una volta che la persona è d'accordo."
+    },
+    "extras": {
+      "title": "Cos'altro include",
+      "help": "Questi elementi sono arrivati con il pacchetto. Per cambiarli, modificate l'agente da cui è stato scaricato e scaricatelo di nuovo, oppure modificate i file del pacchetto e caricateli.",
+      "ownPicture": "Immagine propria",
+      "pictureOrigin": {
+        "package": "Dal pacchetto",
+        "drawn": "Disegnata da Nessie"
+      },
+      "settings": "Impostazioni",
+      "setting": {
+        "thinking": "Ragionamento",
+        "effort": "Sforzo di ragionamento",
+        "contextStrategy": "Contesto",
+        "todosEnabled": "Checklist attivate",
+        "voiceName": "Voce",
+        "runLimits": "Limiti di esecuzione",
+        "defaultRunCreditCap": "Crediti che un'esecuzione può spendere"
+      },
+      "tools": "Strumenti come erano attivati",
+      "toolsOn": "Attivi:",
+      "toolsOff": "Disattivati:",
+      "apps": "App collegate che usava:",
+      "needs": "Richiede l'autorizzazione di una persona:",
+      "need": {
+        "mailbox": "un indirizzo e-mail proprio",
+        "send_mail": "invio di e-mail",
+        "connected_mailbox": "una casella collegata",
+        "calendar": "un calendario",
+        "cloud_browser": "il browser cloud",
+        "computer": "un computer",
+        "deep_water": "ricerca approfondita",
+        "protected_tools": "altri strumenti autorizzati"
+      },
+      "skills": "Competenze",
+      "skillMode": {
+        "all_published": "Può usare tutte le competenze pubblicate.",
+        "selected_only": "Può usare solo le competenze elencate qui."
+      },
+      "skillLoad": {
+        "always": "letta a ogni avvio",
+        "available": "può essere usata",
+        "excluded": "mai usata"
+      },
+      "documents": "Documenti",
+      "checklists": "Checklist"
+    },
+    "imported": {
+      "skill": {
+        "added": "La competenza «{{name}}» è stata aggiunta alla libreria delle competenze come bozza. Controllala e pubblicala prima che il modello possa essere assunto.",
+        "same": "La competenza «{{name}}» è già nella libreria delle competenze, invariata.",
+        "kept": "La competenza «{{name}}» è già nella libreria delle competenze con un altro contenuto. È stata mantenuta la versione della libreria."
+      },
+      "pictures": "Le immagini sono state mantenute per {{count}} agenti.",
+      "pictures_one": "L'immagine è stata mantenuta per {{count}} agente.",
+      "pictures_other": "Le immagini sono state mantenute per {{count}} agenti."
     }
   }
 }

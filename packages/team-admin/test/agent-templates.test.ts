@@ -15,13 +15,20 @@ import {
   agentPackageDigest,
   agentPackageFiles,
   agentPackageFromFiles,
-  agentPackageSnapshot,
+  agentPackageParts,
   builtInAgentPackages,
+  checkedTextPath,
   findBuiltInAgentPackage,
   packageMemberMarker,
+  packageCarriedSkillSlugs,
   packageNameCandidates,
+  packageSkillSlugs,
+  parsePortraitPath,
+  portraitPath,
+  skillFiles,
+  skillsFromFiles,
 } from '../src/agent-templates/index.js'
-import { packageSkillSlugs } from '../src/recruits/publication.js'
+import { afterImportNote, installNote } from '../src/agent-templates/export-notes.js'
 
 /**
  * The package shape every template has (docs/standards/agent-templates.md):
@@ -145,13 +152,17 @@ test('a package reads back from its own files, and nothing rides in beside them'
 
 test('the safety check is given every text, and any edit is a different digest', () => {
   const pkg = salesTeam()
-  const snapshot = agentPackageSnapshot(pkg)
-  assert.equal(snapshot.subjectKind, 'agent_package')
-  assert.deepEqual(snapshot.documents.map((document) => document.path).sort(), [
+  const parts = agentPackageParts(pkg)
+  assert.ok(parts.every((part) => part.snapshot.subjectKind === 'agent_package'))
+  assert.deepEqual(parts.map((part) => part.id), [
+    'team', 'agents/lead/settings', 'agents/lead/texts-1', 'agents/researcher/settings', 'agents/researcher/texts-1',
+    'agents/writer/settings', 'agents/writer/texts-1', 'agents/checker/settings', 'agents/checker/texts-1',
+  ])
+  assert.deepEqual(parts.flatMap((part) => part.snapshot.documents.map((document) => document.path)).sort(), [
     'agents/checker/AGENTS.md', 'agents/lead/AGENTS.md', 'agents/researcher/AGENTS.md',
     'agents/writer/AGENTS.md', 'agents/writer/personality.md',
   ])
-  const evidence = JSON.stringify(snapshot.metadata)
+  const evidence = JSON.stringify(parts.map((part) => part.snapshot.metadata))
   // Every string that is not a document is still evidence: a link's purpose, a job, the summary.
   for (const text of ['Hand it a brief. It returns a draft.', 'does checker work', 'Finds prospects']) {
     assert.ok(evidence.includes(text), text)
@@ -174,4 +185,119 @@ test('a package names its skills in reading order, and its agents by names a tea
     ['Researcher', 'Researcher (Sales lead)', 'Researcher (Sales lead) 2'])
   assert.equal(packageMemberMarker('sales-team', 'writer'), 'sales-team/writer')
   assert.ok(packageMemberMarker('a'.repeat(40), 'b'.repeat(30)).length <= 80, 'fits the column that holds it')
+})
+
+const fullPackage = (): AgentPackage => {
+  const pkg = salesTeam()
+  return AgentPackageSchema.parse({
+    ...pkg,
+    afterImport: 'Go through the schedules with the person.',
+    agents: pkg.agents.map((agent, index) => (index === 0 ? {
+      ...agent,
+      checklists: [
+        { description: 'Every Monday.', name: 'Weekly review', steps: [{ instructions: 'Collect the week.', title: 'Collect' }] },
+        { name: 'Weekly Review!', steps: [{ instructions: '', title: 'Close' }] },
+      ],
+      documents: [{ body: '# Pricing\n\nList prices only.', path: 'Knowledge/Pricing.md', role: 'knowledge', title: 'Pricing' }],
+      pageSkills: undefined,
+      settings: { effort: 'high', runLimits: { maxToolCalls: 40 } },
+      skill: undefined,
+      skillPolicy: { mode: 'selected_only', selections: [
+        { loadMode: 'always', slug: 'sales-method' }, { loadMode: 'available', slug: 'pricing-notes' },
+        { loadMode: 'excluded', slug: 'old-method' },
+      ] },
+      thinking: 'deep',
+      toolCategories: undefined,
+      tools: { off: ['web_search'], on: [] },
+    } : agent)),
+    install: 'Connect the CRM under Apps.',
+  })
+}
+
+test('a full package reads back from its files exactly, with every text in a file of its own', () => {
+  const pkg = fullPackage()
+  const files = agentPackageFiles(pkg)
+  const paths = files.map((file) => file.path)
+  for (const path of ['INSTALL.md', 'IMPORT.md', 'agents/lead/documents/Knowledge/Pricing.md',
+    'agents/lead/checklists/weekly-review.md', 'agents/lead/checklists/weekly-review-2.md']) {
+    assert.ok(paths.includes(path), path)
+  }
+  const manifest = files.find((file) => file.path === 'package.json')!.body
+  for (const text of ['List prices only', 'Collect the week', 'Connect the CRM', 'Go through the schedules']) {
+    assert.equal(manifest.includes(text), false, `${text} is in its file, not in the manifest`)
+  }
+  assert.deepEqual(agentPackageFromFiles(new Map(files.map((file) => [file.path, file.body]))), pkg)
+
+  const without = new Map(files.map((file) => [file.path, file.body]))
+  without.delete('agents/lead/documents/Knowledge/Pricing.md')
+  assert.throws(() => agentPackageFromFiles(without), (error: unknown) => error instanceof AgentPackageError
+    && error.problems.some((problem) => problem.includes('Pricing.md is missing')))
+  const broken = new Map(files.map((file) => [file.path, file.body]))
+  broken.set('agents/lead/checklists/weekly-review.md', 'no heading here')
+  assert.throws(() => agentPackageFromFiles(broken), (error: unknown) => error instanceof AgentPackageError
+    && error.problems.some((problem) => problem.includes('is not a checklist')))
+  assert.match(agentPackageProblems({ ...pkg, agents: pkg.agents.map((agent, index) => (index === 0
+    ? { ...agent, toolCategories: ['web'] } : agent)) }).join(' '), /lists its tools twice/u)
+})
+
+test('a package too large for one check is checked in parts that each fit, and a long text in pieces', () => {
+  const pkg = fullPackage()
+  const long = Array.from({ length: 900 }, (_value, index) => `Line ${index} of a long guide to the product.`).join('\n')
+  pkg.agents[0]!.documents = [
+    ...Array.from({ length: 12 }, (_value, index) => ({
+      body: `Note ${index}. ${'Short text about one product. '.repeat(120)}`, path: `Notes/Note ${index}.md`,
+      role: 'knowledge' as const, title: `Note ${index}`,
+    })),
+    { body: long, path: 'Guide.md', role: 'knowledge' as const, title: 'Guide' },
+  ]
+  const parts = agentPackageParts(AgentPackageSchema.parse(pkg))
+  const leadTexts = parts.filter((part) => part.id.startsWith('agents/lead/texts-'))
+  assert.ok(leadTexts.length > 1, 'more text than one request holds is more than one part')
+  // Every part is a subject the checker reads whole: none answers as oversized.
+  for (const part of parts) assert.ok(JSON.stringify(part.snapshot).length < 22_000, part.id)
+  const pieces = leadTexts.flatMap((part) => part.snapshot.documents.map((document) => document.path))
+    .filter((path) => checkedTextPath(path) === 'agents/lead/documents/Guide.md')
+  assert.ok(pieces.length > 1 && new Set(pieces).size === pieces.length, 'the long guide is read in pieces')
+  const whole = leadTexts.flatMap((part) => part.snapshot.documents)
+    .filter((document) => checkedTextPath(document.path) === 'agents/lead/documents/Guide.md')
+  assert.ok(whole[0]!.body.startsWith('Line 0 ') && whole.at(-1)!.body.endsWith('product.'), 'from its first line to its last')
+  assert.equal(agentPackageParts(AgentPackageSchema.parse(pkg)).map((part) => part.id).join(), parts.map((part) => part.id).join())
+})
+
+test('skills and pictures travel beside the package, and the notes say what an export had', () => {
+  const pkg = fullPackage()
+  assert.deepEqual(packageSkillSlugs(pkg), ['sales-method'], 'only what an agent reads at every start holds up a hire')
+  assert.deepEqual(packageCarriedSkillSlugs(pkg), ['sales-method', 'pricing-notes'])
+  const skill = { category: 'Sales', description: 'How to sell.', documents: [
+    { body: '# Method', path: 'SKILL.md' }, { body: 'Pages.', path: 'pages/One.md' },
+  ], name: 'Sales method', slug: 'sales-method' }
+  const files = new Map(skillFiles(skill).map((file) => [file.path, file.body]))
+  assert.deepEqual([...files.keys()], ['skills/sales-method/skill.json', 'skills/sales-method/SKILL.md',
+    'skills/sales-method/pages/One.md'])
+  assert.deepEqual(skillsFromFiles(files), [skill])
+  files.delete('skills/sales-method/SKILL.md')
+  assert.throws(() => skillsFromFiles(files), AgentPackageError)
+
+  assert.equal(portraitPath('lead', 'own', 'image/png'), 'agents/lead/portrait/own.png')
+  assert.deepEqual(parsePortraitPath('agents/lead/portrait/retro-helpers.jpeg'),
+    { agentId: 'lead', mime: 'image/jpeg', style: 'retro-helpers' })
+  assert.equal(parsePortraitPath('agents/lead/portrait/unknown-style.png'), null)
+
+  const facts = [{
+    apps: [{ catalogueKey: 'hubspot', name: 'HubSpot', toolIds: ['a', 'b'] }], clientsChannels: 0, memoryEnabled: true,
+    name: 'Sales lead', needs: ['mailbox' as const], ownModel: false,
+    triggers: [
+      { checklist: 'Weekly review', description: null, kind: 'schedule' as const, name: 'Monday review',
+        prompt: 'Review the week.', timing: { cron: '0 9 * * 1', timezone: 'Europe/Prague' }, type: 'scheduled' },
+      { checklist: null, description: 'Board watch', kind: 'other' as const, name: 'New tickets', prompt: null,
+        timing: null, type: 'ticket_changed' },
+    ],
+  }]
+  const install = installNote('Sales lead', facts)!
+  for (const text of ['Connect **HubSpot**', 'email address of its own', 'kept memories']) assert.ok(install.includes(text), text)
+  const after = afterImportNote('Sales lead', facts, true)!
+  for (const text of ['`0 9 * * 1` in Europe/Prague', 'It runs the checklist "Weekly review"', '> Review the week.',
+    'only after the person has agreed', 'When a ticket changed']) assert.ok(after.includes(text), text)
+  assert.equal(installNote('Lead', [{ ...facts[0]!, apps: [], memoryEnabled: false, needs: [] }]), null)
+  assert.equal(afterImportNote('Lead', [{ ...facts[0]!, triggers: [] }], false), null)
 })

@@ -633,14 +633,27 @@
       "skillsMissing": "Una habilidad es una guía publicada con la que trabaja un agente. Nadie puede contratar este agente hasta que todas las habilidades que necesita estén publicadas.",
       "skillNotPublished": "Sin publicar",
       "openSkill": "Abrir Habilidades",
-      "wholePackage": "El paquete en conjunto"
+      "wholePackage": "El paquete en conjunto",
+      "skillOptional": "no está publicada. El agente funciona sin ella.",
+      "parts": {
+        "instructions": "Instrucciones",
+        "personality": "Personalidad",
+        "install": "Lo que una persona debe conectar",
+        "afterImport": "Lo que hace primero el agente principal",
+        "document": "Documento",
+        "checklist": "Lista de comprobación",
+        "team": "El equipo",
+        "settings": "Ajustes y herramientas",
+        "texts": "Todos sus textos juntos"
+      }
     },
     "tabs": {
       "label": "Partes de esta plantilla",
       "team": "Equipo",
       "listing": "Cómo se ofrece",
       "check": "Comprobación de seguridad",
-      "changes": "Cambios"
+      "changes": "Cambios",
+      "after": "Después de añadirla"
     },
     "team": {
       "lead": "Agente principal",
@@ -658,7 +671,15 @@
         "store": "El agente principal es el que contrata un equipo. Al contratarlo se añaden también todos los agentes que están debajo. Si no se puede añadir uno, no se añade ninguno.",
         "sub_agent": "El agente principal es el que una persona añade como subagente. Todo lo que está debajo se añade con él, o no se añade nada."
       },
-      "openHint": "Abre un agente para cambiar su nombre, trabajo, instrucciones, nivel de modelo o herramientas."
+      "openHint": "Abre un agente para cambiar su nombre, trabajo, instrucciones, nivel de modelo o herramientas.",
+      "toolsExact": "Tal como estaban activadas",
+      "comesWith": "Incluye",
+      "documents": "{{count}} documentos",
+      "documents_one": "{{count}} documento",
+      "documents_other": "{{count}} documentos",
+      "checklists": "{{count}} listas de comprobación",
+      "checklists_one": "{{count}} lista de comprobación",
+      "checklists_other": "{{count}} listas de comprobación"
     },
     "listing": {
       "placement": "Dónde se ofrece",
@@ -748,7 +769,16 @@
         "toolCategories": "Herramientas",
         "skill": "Habilidad",
         "pageSkills": "Habilidades de páginas",
-        "team": "Quién pasa trabajo a quién"
+        "team": "Quién pasa trabajo a quién",
+        "thinking": "Razonamiento",
+        "settings": "Ajustes",
+        "tools": "Herramientas tal como se activaron",
+        "apps": "Aplicaciones conectadas",
+        "needs": "Necesita un permiso",
+        "skillPolicy": "Habilidades",
+        "portraitBackground": "Fondo de la imagen",
+        "documents": "Documentos",
+        "checklists": "Listas de comprobación"
       }
     },
     "confirm": {
@@ -798,6 +828,69 @@
     "placementShort": {
       "store": "Tienda de agentes",
       "sub_agent": "Subagentes"
+    },
+    "notes": {
+      "description": "Lo que ocurre justo después de que un equipo añada este agente. Ambos textos se colocan en los documentos del agente principal, que los repasa en su primera conversación con la persona que lo añadió.",
+      "install": "Lo que una persona debe conectar",
+      "installHelp": "INSTALL.md. Aplicaciones, buzones, equipos, claves y cualquier otra cosa que los agentes necesiten para funcionar como antes. Indicar dónde está conectada cada una. No escribir nunca aquí una clave ni una contraseña.",
+      "afterImport": "Lo que hace primero el agente principal",
+      "afterImportHelp": "IMPORT.md. Dirigido al agente principal: qué decir y preguntar en su primera conversación, y los horarios que se configurarán cuando la persona esté de acuerdo."
+    },
+    "extras": {
+      "title": "Qué más incluye",
+      "help": "Estos elementos vienen con el paquete. Para cambiarlos, hay que modificar el agente del que se descargó y volver a descargarlo, o editar los archivos del paquete y subirlos.",
+      "ownPicture": "Imagen propia",
+      "pictureOrigin": {
+        "package": "Del paquete",
+        "drawn": "Dibujada por Nessie"
+      },
+      "settings": "Ajustes",
+      "setting": {
+        "thinking": "Razonamiento",
+        "effort": "Esfuerzo de razonamiento",
+        "contextStrategy": "Contexto",
+        "todosEnabled": "Listas de comprobación activadas",
+        "voiceName": "Voz",
+        "runLimits": "Límites de ejecución",
+        "defaultRunCreditCap": "Créditos que puede gastar una ejecución"
+      },
+      "tools": "Herramientas tal como estaban activadas",
+      "toolsOn": "Activadas:",
+      "toolsOff": "Desactivadas:",
+      "apps": "Aplicaciones conectadas que usaba:",
+      "needs": "Necesita un permiso de una persona:",
+      "need": {
+        "mailbox": "una dirección de correo propia",
+        "send_mail": "enviar correo",
+        "connected_mailbox": "un buzón conectado",
+        "calendar": "un calendario",
+        "cloud_browser": "el navegador en la nube",
+        "computer": "un equipo",
+        "deep_water": "investigación profunda",
+        "protected_tools": "otras herramientas autorizadas"
+      },
+      "skills": "Habilidades",
+      "skillMode": {
+        "all_published": "Puede usar todas las habilidades publicadas.",
+        "selected_only": "Puede usar solo las habilidades indicadas aquí."
+      },
+      "skillLoad": {
+        "always": "se lee al iniciar cada vez",
+        "available": "puede usarse",
+        "excluded": "no se usa nunca"
+      },
+      "documents": "Documentos",
+      "checklists": "Listas de comprobación"
+    },
+    "imported": {
+      "skill": {
+        "added": "La habilidad «{{name}}» se añadió a la biblioteca de habilidades como borrador. Revísala y publícala antes de que la plantilla pueda contratarse.",
+        "same": "La habilidad «{{name}}» ya está en la biblioteca de habilidades, sin cambios.",
+        "kept": "La habilidad «{{name}}» ya está en la biblioteca de habilidades con otro contenido. Se conservó la copia de la biblioteca."
+      },
+      "pictures": "Se conservaron imágenes de {{count}} agentes.",
+      "pictures_one": "Se conservó una imagen de {{count}} agente.",
+      "pictures_other": "Se conservaron imágenes de {{count}} agentes."
     }
   }
 }
