@@ -49,8 +49,10 @@ The colour is shown to the people who already see the person side by side,
 in the read that shows them, and nowhere else. Today that is the team's week:
 `GET /api/calendar/team-week` gives each person on the selected team's roster
 `colour` (`TeamCalendarPersonSchema`, null for none), whatever they show of
-their calendar ([team calendar](team-calendar.md)). Nobody from another team
-is in that roster, so nobody's colour crosses the selected team. A later
+their calendar ([team calendar](team-calendar.md)), and the people a ticket
+can be for: `GET /api/tasks/assignees` gives each `colour` too
+(`AssignableUserSchema`), which the family's Lists draws. Nobody from another
+team is in either read, so nobody's colour crosses the selected team. A later
 surface that shows people side by side adds it to its own team-scoped read
 through `readPersonColours`.
 
@@ -59,6 +61,8 @@ same hue in every theme and both shells; four are the family logo's colours.
 A surface with a person who chose none falls back to its own rotation: the
 family Calendar gives the family's four in turn, skipping colours somebody
 chose while any are left (`personColours`, `admin/src/family/calendar/week.ts`).
+Lists draws its people through the same function, so a person has one colour
+in both.
 
 ## How the form of address reaches the model
 
