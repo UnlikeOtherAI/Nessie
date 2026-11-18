@@ -6,6 +6,7 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { clickTab } from '../navigation/lib/page.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /*
@@ -41,6 +42,8 @@ const noSidewaysScroll = async (page, where) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   assert.ok(overflow <= 1, `${where} scrolls sideways by ${overflow}px`)
 }
+// A strip on a wide screen, a menu on a phone: one helper presses either.
+const openTab = (page, name) => clickTab(page, 'Parts of this template', name)
 const DESKTOP = { height: 900, width: 1280 }
 const PHONE = { height: 844, width: 390 }
 
@@ -69,7 +72,7 @@ try {
   await shot(page, 'detail-ready-1280')
 
   // What publishing would change, line by line.
-  await page.getByRole('tab', { name: /Changes/u }).click()
+  await openTab(page, 'Changes')
   const changes = page.getByTestId('template-changes')
   await changes.getByText('Researcher · Instructions').waitFor()
   await changes.locator('[data-diff="added"]').getByText('Always name the page each fact came from.').waitFor()
@@ -103,7 +106,7 @@ try {
   await shot(page, 'uploaded-check-1280')
 
   // Its team: the chart and every agent, lead first.
-  await page.getByRole('tab', { name: 'Team', exact: true }).click()
+  await openTab(page, 'Team')
   const team = page.getByTestId('template-team')
   await team.locator('.team-diagram-svg svg').waitFor()
   assert.equal(await team.locator('.team-diagram-svg .node').count(), 6)
@@ -151,7 +154,7 @@ try {
   assert.equal(await found.getByRole('button', { name: 'Publish', exact: true }).isDisabled(), true)
   await found.getByRole('button', { name: 'See what it found' }).click()
   const check = found.getByTestId('template-check')
-  await check.getByTestId('template-check-found').waitFor()
+  await check.getByTestId('template-check-found').waitFor({ state: 'attached' })
   await check.getByText('Check details').click()
   await check.getByText('agents/researcher/AGENTS.md').waitFor()
   await shot(found, 'check-found-1280')
@@ -191,7 +194,7 @@ try {
   await phone.getByText('The safety check passed. Publish when you are ready.').waitFor()
   await noSidewaysScroll(phone, 'the uploaded template')
   await shot(phone, 'uploaded-check-390')
-  await phone.getByRole('tab', { name: 'Team', exact: true }).click()
+  await openTab(phone, 'Team')
   await phone.getByTestId('template-team').locator('.team-diagram-svg svg').waitFor()
   await phone.waitForTimeout(600)
   await noSidewaysScroll(phone, 'the team')

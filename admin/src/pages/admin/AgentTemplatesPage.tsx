@@ -39,12 +39,16 @@ export const AgentTemplatesPage = () => {
       header: t('templates.columns.agent'),
       key: 'agent',
       render: (row) => (
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 max-w-[min(22rem,calc(100vw-7rem))] items-center gap-3">
           <IdentityTile fallback={{ kind: 'initials', text: initialsOf(row.name) }} imageUrl={null}
             label={row.name} size={32} />
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-[color:var(--tx)]">{row.name}</span>
             <span className="truncate text-xs text-[color:var(--tx3)]">{row.summary}</span>
+            {/* A phone shows this column alone, so what teams get is said here too. */}
+            <span className="truncate text-xs text-[color:var(--tx2)] sm:hidden">
+              {t(`templates.state.${agentTemplateState(row)}`)}
+            </span>
           </span>
         </span>
       ),
@@ -67,6 +71,7 @@ export const AgentTemplatesPage = () => {
     {
       header: t('templates.columns.teamsGet'),
       key: 'state',
+      secondary: true,
       render: (row) => {
         const state = agentTemplateState(row)
         // Only a template with changes waiting, or one nobody is offered, is news.

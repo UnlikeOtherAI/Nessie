@@ -41,10 +41,12 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
   return (
     <Section description={t('templates.check.description')} title={t('templates.tabs.check')}>
       <div className="grid max-w-2xl gap-4" data-testid="template-check">
-        <Notice data-testid={`template-check-${state}`}
-          tone={state === 'clean' ? 'success' : state === 'found' ? 'danger' : 'neutral'}>
-          {state === 'found' && block ? t(`templates.block.${block}`) : t(`templates.check.state.${state}`)}
-        </Notice>
+        {/* While changes wait, the page's next step above already says how the check stands. */}
+        {block === 'nothing_to_publish' ? (
+          <Notice data-testid={`template-check-${state}`} tone={state === 'clean' ? 'success' : 'neutral'}>
+            {t(`templates.check.state.${state}`)}
+          </Notice>
+        ) : <span data-testid={`template-check-${state}`} hidden />}
         <CatalogContentCheckDetails
           documentPaths={paths}
           onDocument={(path) => {

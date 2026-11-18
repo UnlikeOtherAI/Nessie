@@ -128,7 +128,12 @@ are named `nessie_<surface>_<verb>`:
   one a ready-made sub-agent such as the low-cost web Researcher, and
   `nessie_agent_sub_agent_set` / `nessie_agent_sub_agent_remove` connect and
   disconnect agents you may edit. An agent it creates is yours. Tools, grants,
-  channels, triggers and deletion stay in Nessie.
+  channels, triggers and deletion stay in Nessie. A platform super user's
+  connection can also read the agents Nessie offers every team
+  (`nessie_agent_template_list`, `nessie_agent_template_get`) and save a
+  working copy of one (`nessie_agent_template_save`), whose safety check then
+  starts; publishing it stays a press in Nessie
+  ([agent templates](standards/agent-templates.md)).
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval
