@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify, { type FastifyInstance } from 'fastify'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 // The roster client builds its settings from the environment at call time, so
 // this has to be in place before the route module is imported.
@@ -53,7 +54,7 @@ const buildApp = (
   registerTeamProvisioningRoutes(
     app,
     {
-      prisma: {} as never,
+      prisma: withTeamInterfaces({}) as never,
       requireActorContext: () => null,
       requireUserActor: () => false,
       teamHostBaseDomain: BASE,
@@ -218,7 +219,7 @@ test('an unexpected failure refuses like everything else, never 5xx', async () =
   registerTeamProvisioningRoutes(
     app,
     {
-      prisma: {} as never,
+      prisma: withTeamInterfaces({}) as never,
       requireActorContext: () => null,
       requireUserActor: () => false,
       teamHostBaseDomain: BASE,

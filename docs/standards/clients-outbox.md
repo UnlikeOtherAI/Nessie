@@ -200,13 +200,18 @@ these tools (`clientsReplyRunHolds`).
 **Source admission.** An Outbox item has no disclosure basis: every member of
 its channel's team reads it, and a customer once a person sends it. So
 everything the run read must be the team's to read
-(`teamAudienceBeyondProjects` in `crm-write-disclosure.ts`): the team and its
-organisation are implied, and so is a public project of that team, because
-every member of the team may read it
+(`teamAudienceBeyondTeamReadable` in `crm-write-disclosure.ts`): the team and
+its organisation are implied, and so is what every member of that team may
+read: a public project, an ordinary public channel (the room most runs work in) and an
+agent the whole team can read (`buildTeamReadableAgentWhere`, the scope a run
+carries for its own shared agent)
 ([public means public within the team](team-model.md#the-team-is-the-data-boundary)).
+An ordinary public channel has `type: standard`, no `systemChannelType` and
+no `dashboardId`. Dashboard conversations, direct messages and system rooms
+keep their own access boundary regardless of their stored visibility.
 Any other scope — a person's (a client record or next step read as them), a
-protected project's, another team's project, a restricted message's room, a
-document's — refuses
+protected project's, another team's project, a protected or private
+conversation, a private agent's material, a document's — refuses
 `clients_message_prepare` and `clients_message_revise`, attended or not, for
 every kind of agent, naming the kind of source and saying a person can
 prepare the message with it instead. No permit releases those. A private

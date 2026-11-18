@@ -242,7 +242,7 @@
       "<strong>Kontroller tilgang</strong> på agentens fane <strong>Tilgang</strong> sier med enkle ord hva den kan nå, og hvorfor.",
       "Agentens research kjører på modellen sin og bruker teamets kreditter, med mindre modellen kjører på en av dine maskiner: se <localModels>KI-modeller på dine egne maskiner</localModels>.",
       "Utboksmeldinger er for én person hver. For å sende samme melding til en hel liste, bruk en utsendelsesbatch: se <outreach>Utsendelser og utboksen</outreach>.",
-      "Agenten leser Utboksen til kanalene sine i hver liste, også det som ble sendt, om det kom frem og om kunden skrev tilbake. Det planlagte arbeidet kan også lese Clients, så en ukentlig gjennomgang krever at ingen er til stede.",
+      "Agenten leser Utboksen til kanalene sine i hver liste, også det som ble sendt, om det kom frem og om kunden skrev tilbake. Det planlagte arbeidet kan også lese Clients, så en ukentlig gjennomgang krever at ingen er til stede. Kundeposter leses i planlagt arbeid som personen som opprettet tidsplanen.",
       "Utboksen inneholder e-post og tekstmeldinger. En første melding til en virksomhet på Facebook eller Instagram går i stedet fra teamets nettleser, mens du er sammen med agenten i prosjektets samtale. Agenten viser deg kontoen og de nøyaktige ordene og sender først når du sier ja. Nessie spør ikke igjen før den sender, så les ordene før du sier ja. Den sender én melding om gangen, aldri i bulk eller etter en tidsplan. Teamets nettleser trenger en tillatelse fra en eier eller administrator: se <browsers>Agenter med nettlesere</browsers>."
     ]
   }

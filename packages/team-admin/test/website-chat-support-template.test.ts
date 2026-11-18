@@ -1,26 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { AgentAvatarBackgroundColorSchema } from '@nessie/schemas'
 
 import {
   SUPPORT_AGENT_TILE_COLOR,
+  SUPPORT_AGENT_TOOLS,
   SUPPORT_PROMPT,
   supportAgentToolPolicy,
-  supportAgentTools,
 } from '../src/website-chat-support-template.js'
-
-/** Turns the Clients writers on for one test (`NESSIE_CLIENTS_WRITERS`); each test file is its own process. */
-const enableClientsWriters = (t: TestContext) => {
-  const previous = process.env.NESSIE_CLIENTS_WRITERS
-  process.env.NESSIE_CLIENTS_WRITERS = 'on'
-  t.after(() => {
-    if (previous === undefined) delete process.env.NESSIE_CLIENTS_WRITERS
-    else process.env.NESSIE_CLIENTS_WRITERS = previous
-  })
-}
 
 /*
  * The built-in Support agent's template
@@ -37,16 +27,7 @@ test('the prompt is the blueprint’s, verbatim', () => {
   assert.equal(SUPPORT_PROMPT, block)
 })
 
-test('with the Clients writers held back, the template leaves clients_record off', () => {
-  const policy = supportAgentToolPolicy()
-  assert.deepEqual(Object.keys(policy).filter((key) => policy[key]).sort(),
-    ['clients_handover', 'clients_list', 'clients_read', 'clients_reply', 'clients_service_request',
-      'clients_services', 'kb_list', 'kb_page_read', 'kb_search'])
-  assert.equal(supportAgentTools().includes('clients_record'), false)
-})
-
-test('the policy turns every builtin off except the Clients tools and the knowledge reads', (t) => {
-  enableClientsWriters(t)
+test('the policy turns every builtin off except the Clients tools and the knowledge reads', () => {
   const policy = supportAgentToolPolicy()
   assert.deepEqual(Object.keys(policy).filter((key) => policy[key]).sort(),
     ['clients_handover', 'clients_list', 'clients_read', 'clients_record', 'clients_reply', 'clients_service_request',
@@ -55,7 +36,7 @@ test('the policy turns every builtin off except the Clients tools and the knowle
     if (tool.requiresExplicitGrant) {
       assert.equal(tool.id in policy, false, `${tool.id} is granted one at a time, never by a policy key`)
     } else {
-      assert.equal(policy[tool.id], supportAgentTools().includes(tool.id), tool.id)
+      assert.equal(policy[tool.id], SUPPORT_AGENT_TOOLS.includes(tool.id), tool.id)
     }
   }
   assert.ok(AgentAvatarBackgroundColorSchema.safeParse(SUPPORT_AGENT_TILE_COLOR).success)

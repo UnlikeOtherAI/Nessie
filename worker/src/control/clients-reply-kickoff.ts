@@ -1,5 +1,4 @@
 import { clientsAuthorityMetadata } from './clients-run-authority-binding.js'
-import { clientsWritersEnabled } from '@nessie/config'
 import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
@@ -102,20 +101,16 @@ const renderServiceLines = (facts: ClientsKickoffFacts): string[] => facts.servi
 /**
  * The customer run's form, named in one line (docs/standards/clients-records.md);
  * a visitor has no client record, so their run is not offered the two kinds a person approves.
- * A return the run asked for says so, since nothing new may be owed. Nothing while the
- * run is not offered the tool (`NESSIE_CLIENTS_WRITERS`, docs/deployment/configuration.md).
+ * A return the run asked for says so, since nothing new may be owed.
  */
-const renderRecordLines = (facts: ClientsKickoffFacts, websiteChat: boolean): string[] => {
-  if (!clientsWritersEnabled()) return []
-  return [
-    websiteChat
-      ? 'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.'
-      : 'Record how the conversation stands with clients_record: an outcome, a note, a return time, an alert, or '
-        + 'a stage change or next step for a person to approve.',
-    ...(facts.returnVisit ? ['You asked with clients_record to come back to this conversation now. Read it with '
-      + 'clients_read; send a short follow-up only if it helps the customer, otherwise do nothing.'] : []),
-  ]
-}
+const renderRecordLines = (facts: ClientsKickoffFacts, websiteChat: boolean): string[] => [
+  websiteChat
+    ? 'Record how the conversation stands with clients_record: an outcome, a note, a return time or an alert.'
+    : 'Record how the conversation stands with clients_record: an outcome, a note, a return time, an alert, or '
+      + 'a stage change or next step for a person to approve.',
+  ...(facts.returnVisit ? ['You asked with clients_record to come back to this conversation now. Read it with '
+    + 'clients_read; send a short follow-up only if it helps the customer, otherwise do nothing.'] : []),
+]
 
 /**
  * A website visitor's kickoff: who wrote, which conversation, and the folders

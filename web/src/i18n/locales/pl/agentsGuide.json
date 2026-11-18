@@ -175,35 +175,83 @@
     "title": "Wybierz jego model",
     "steps": [
       "Otwórz kartę <strong>O agencie</strong> agenta i przejdź do <strong>Model</strong>.",
-      "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom myśli intensywniej i kosztuje więcej przy tej samej pracy.",
+      "W sekcji <strong>Jak zdolny ma być?</strong> wybierz poziom, od <strong>Niski</strong> do <strong>Ultra</strong>. Każdy pokazuje model, na którym działa, i mniej więcej ile odpowiedzi lub dłuższych zadań kupuje określona liczba kredytów; wyższy poziom kosztuje więcej przy tej samej pracy. Poziom, którego nie możesz wybrać, jest wyszarzony i podaje powód; zobacz <levelAccess>Kto może wybrać poziom</levelAccess>.",
+      "W sekcji <strong>Myślenie</strong> zostaw <strong>Standardowe</strong>, albo wybierz <strong>Szybkie</strong>, aby uzyskać szybsze odpowiedzi, lub <strong>Głębokie</strong>, aby były bardziej przemyślane; zobacz <thinking>Myślenie</thinking>.",
       "Otwórz <strong>Więcej opcji</strong>, aby zamiast tego uruchomić agenta na jednym z własnych modeli, ustawić <strong>Wysiłek</strong> (jak mocno model myśli) dla własnego modelu oraz <strong>Kontekst roboczy</strong>, który może pozwolić agentowi decydować, o czym pamiętać w długich zadaniach."
     ],
     "notes": [
       "Wybierasz poziom, nigdy model po nazwie. Osoby prowadzące Nessie wybierają model stojący za każdym poziomem i to, jak intensywnie myśli. Gdy go zmienią, twój agent używa nowego modelu od następnego uruchomienia.",
       "Claude może myśleć nawet przy najniższym ustawieniu wysiłku rozumowania.",
-      "Modele za poziomami zależą też od tego, gdzie twoja organizacja pozwala uruchamiać swoje modele; zob. <residency>Gdzie działają modele organizacji</residency>.",
+      "Model za poziomem może zależeć też od tego, gdzie działają modele twojej organizacji; zobacz <residency>Gdzie działają modele</residency>. Gdy twój zespół działa w jednym regionie, wiersz pod poziomem to mówi, na przykład „Przetwarzane w Unii Europejskiej.“",
       "Aby uruchomić agenta na planie AI, za który już płacisz, połącz go w <strong>Połączonych kontach</strong>. Agent może też działać na modelu na twoim własnym komputerze; zobacz <localModels>modele AI na twoich komputerach</localModels>.",
-      "Jeśli dla miejsc, w których mogą działać modele twojego zespołu, nie ustawiono żadnego modelu, pole modelu o tym informuje. Wybierz jeden z własnych modeli albo poproś właściciela lub administratora o zmianę miejsca działania modeli.",
+      "Jeśli dla miejsca, w którym mogą działać modele twojego zespołu, nie ma ustawionego modelu, pole modelu o tym informuje i podaje to miejsce. Wybierz jeden ze swoich modeli albo poproś właściciela lub administratora o wybranie innego miejsca.",
       "Aby uruchomić go na modelu, który hostujesz — z Ollamą lub innym serwerem modeli na twoim komputerze albo w sieci lokalnej — zobacz <localModels>modele AI na twoich komputerach</localModels>. Modele lokalne nigdy nie przechodzą na dostawcę z chmury."
     ],
+    "thinking": {
+      "title": "Myślenie",
+      "intro": "Myślenie określa, jak długo model agenta myśli przed każdym krokiem. Każdy poziom jest ustawiony na określoną ilość myślenia, a Myślenie sprawia, że agent jest szybszy lub dokładniejszy niż ten poziom. Pojawia się pod polem modelu, gdy agent jest na poziomie.",
+      "words": [
+        "<strong>Szybkie</strong> — myśli przed każdym krokiem mniej. Odpowiedzi przychodzą szybciej.",
+        "<strong>Standardowe</strong> — tyle myślenia, na ile ustawiony jest poziom. Każdy agent zaczyna od tego.",
+        "<strong>Głębokie</strong> — myśli przed każdym krokiem dłużej. Odpowiedzi są wolniejsze, a jedno uruchomienie zwykle zużywa o 10–30% więcej kredytów. Jeśli Głębokie działa na najwyższym ustawieniu modelu, pole dodaje, że długie zadanie może zająć 30 minut lub więcej."
+      ],
+      "notes": [
+        "Wybór, którego poziom nie oferuje, jest wyszarzony, a wiersz pod nim to mówi.",
+        "Osoby prowadzące Nessie decydują, co Standardowe i Głębokie znaczą na każdym poziomie. Twój wybór zachowuje swoje znaczenie, gdy przeniesiesz agenta na inny poziom.",
+        "Jeśli poziom przestaje oferować wybór agenta, agent używa Standardowego, a jego pole modelu to mówi.",
+        "Szybkie lub Głębokie pojawia się obok poziomu na karcie <strong>O agencie</strong> agenta i w panelu agenta na kanale, na przykład <strong>Wysoki · Głębokie myślenie</strong>. Standardowe nic nie dodaje.",
+        "Przy własnym modelu nie ma sterowania Myśleniem: <strong>Więcej opcji</strong> zachowuje <strong>Wysiłek</strong> na skali dostawcy."
+      ]
+    },
     "residency": {
-      "title": "Gdzie działają modele organizacji",
+      "title": "Gdzie działają modele",
       "intro": "Właściciele i administratorzy wybierają, gdzie mogą działać modele organizacji. Każdy agent na danym poziomie używa wtedy tylko modeli hostowanych w tym miejscu.",
       "steps": [
         "Otwórz <strong>Administracja</strong> → <strong>Modele AI</strong>.",
-        "W sekcji <strong>Gdzie działają modele</strong> wybierz <strong>Tylko Europa</strong>, <strong>Europa i Stany Zjednoczone</strong> albo <strong>Gdziekolwiek</strong>. Każdy wybór wymienia modele, które dzięki niemu dostają ludzie.",
-        "Naciśnij <strong>Zmień</strong>, aby potwierdzić. Agenci używają nowych modeli od następnego uruchomienia.",
-        "Aby wybrać węższe miejsce dla jednego zespołu, przełącz się z <strong>Organizacja</strong> na zespół u góry strony. Włącz <strong>Zablokuj miejsce działania modeli dla każdego zespołu</strong>, aby zespoły nie mogły wybierać własnego."
+        "W sekcji <strong>Gdzie działają modele</strong> wybierz <strong>Tylko Unia Europejska</strong>, <strong>Tylko Stany Zjednoczone</strong> albo <strong>Gdziekolwiek</strong>. Każda karta pokazuje swoją cenę i modele, na których działają jej poziomy.",
+        "Przeczytaj okno dialogowe. Wymienia, co się zmieni: gdzie przetwarzane są żądania, cena i każdy poziom, który w tym miejscu działa na innym modelu. Potwierdź przyciskiem z nazwą miejsca, na przykład <strong>Użyj tylko Unii Europejskiej</strong>.",
+        "Aby każdy zespół działał w tym miejscu z ustawieniami poziomów organizacji, włącz <strong>Wymagaj tych ustawień dla każdego zespołu</strong>. Gdy jest wyłączone, miejsce jest tylko domyślne i każdy zespół może wybrać własne.",
+        "Aby wybrać dla jednego zespołu, gdy przełącznik jest wyłączony, przełącz się na ten zespół. Pod <strong>Gdzie modele działają dla</strong> i nazwą zespołu wybierz <strong>Zgodnie z organizacją</strong> albo jedno z trzech miejsc i potwierdź. Właściciele i administratorzy zespołu też mogą to zrobić."
       ],
       "words": [
-        "<strong>Tylko Europa</strong> — modele hostowane w Unii Europejskiej.",
-        "<strong>Europa i Stany Zjednoczone</strong> — dodaje modele hostowane w Stanach Zjednoczonych.",
-        "<strong>Gdziekolwiek</strong> — dodaje wszystkich pozostałych dostawców, w tym tych działających w Chinach. Często najniższy koszt. Organizacja, która niczego nie wybrała, używa tej opcji.",
-        "<strong>Dla tego nie ma ustawionego modelu w tym Nessie</strong> — tego wyboru nie da się dokonać. Zapytaj osobę, która prowadzi twój Nessie."
+        "<strong>Gdziekolwiek</strong> — każdy dostawca przetwarza żądanie w dowolnym ze swoich regionów, który wybierze. <strong>Standardowa cena</strong>. Organizacja, która niczego nie wybrała, używa tej opcji.",
+        "<strong>Tylko Stany Zjednoczone</strong> — każde żądanie jest przetwarzane w Stanach Zjednoczonych. <strong>10% więcej</strong>.",
+        "<strong>Tylko Unia Europejska</strong> — każde żądanie jest przetwarzane w Unii Europejskiej. <strong>10% więcej</strong>.",
+        "<strong>Zgodnie z organizacją</strong> — zespół używa miejsca organizacji i zmienia się, gdy organizacja je zmieni.",
+        "<strong>Niedostępne</strong> — w tym Nessie nie ma skonfigurowanych modeli dla tego miejsca, więc nie można go wybrać. Zapytaj osoby prowadzące twój Nessie."
       ],
       "notes": [
-        "Zespół może wybrać węższe miejsce niż jego organizacja, nigdy szersze.",
+        "Zespół działający w jednym regionie kosztuje o 10% więcej niż Gdziekolwiek. Dostawcy modeli pobierają to za przetwarzanie w jednym regionie. Pieniądze trafiają do nich, nie do Nessie.",
+        "Gdy przełącznik jest wyłączony, zespół może wybrać dowolne miejsce, w tym Gdziekolwiek, nawet gdy organizacja wybrała region. Zespół, który nic nie wybrał, podąża za organizacją.",
+        "Włączenie przełącznika przenosi każdy zespół na miejsce organizacji; okno dialogowe mówi, ile zespołów zostanie przeniesionych. Wyłączenie zwraca każdemu zespołowi miejsce, które wybrał wcześniej.",
+        "Każdy agent zmienia się przy następnym uruchomieniu. Trwające uruchomienia kończą się tam, gdzie się zaczęły. Agenci na własnym modelu osoby nie są objęci zmianą.",
+        "Poziom może działać na innym modelu w jednym miejscu niż w innym, bo model jest oferowany tylko tam, gdzie jego dostawca może go przetwarzać. <strong>Poziomy do wyboru dla ludzi</strong> na tej samej stronie pokazuje, na czym każdy poziom działa dla zespołu.",
+        "Gdziekolwiek nie obejmuje Chin: Nessie nie oferuje modeli chińskich dostawców.",
+        "Pozostali widzą w <strong>Administracja</strong> → <strong>Modele AI</strong>, gdzie działają modele ich zespołu, kto to zdecydował, jaka jest cena i kogo zapytać. Strona zespołu pokazuje to również, w sekcji <strong>Nadpisania</strong>.",
         "Wybór obejmuje modele, za które płaci twoja organizacja. Model na komputerze osoby pozostaje dla niej dostępny; <strong>AI na komputerach ludzi</strong> na tej samej stronie zezwala na tę konfigurację lub ją wstrzymuje."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kto może wybrać poziom",
+      "intro": "Właściciele i administratorzy decydują, poziom po poziomie, kto może wybrać dany poziom dla agenta.",
+      "words": [
+        "<strong>Wszyscy</strong> — każdy członek, który może zmienić model agenta. Każdy poziom zaczyna od tego.",
+        "<strong>Tylko administratorzy</strong> — tylko administratorzy: właściciele i administratorzy organizacji oraz właściciele i administratorzy zespołu agenta.",
+        "<strong>Nikt</strong> — poziom nie jest oferowany w polu modelu."
+      ],
+      "steps": [
+        "Otwórz <strong>Administracja</strong> → <strong>Modele AI</strong> i przejdź do <strong>Poziomy do wyboru dla ludzi</strong>.",
+        "Na końcu wiersza poziomu wybierz <strong>Wszyscy</strong>, <strong>Tylko administratorzy</strong> albo <strong>Nikt</strong>. Kolumna <strong>Organizacja</strong> obejmuje wszystkie zespoły; kolumna pod nazwą zespołu obejmuje tylko ten zespół. Właściciele i administratorzy zespołu mogą zmienić kolumnę swojego zespołu.",
+        "Jeśli agenci są na poziomie, który ustawisz na <strong>Nikt</strong>, okno dialogowe mówi, ilu ich jest i na którym poziomie będą działać. Potwierdź przyciskiem <strong>Przestań oferować</strong> i nazwą poziomu."
+      ],
+      "notes": [
+        "Zespół może zaostrzyć poziom względem organizacji, nigdy go złagodzić. Jego lista zaczyna się od <strong>Tak samo jak organizacja</strong>.",
+        "Przy włączonym <strong>Wymagaj tych ustawień dla każdego zespołu</strong> każdy zespół używa ustawień organizacji, a każdy poziom ma jeden wybór.",
+        "Agent już na poziomie, który stanie się <strong>Tylko administratorzy</strong>, zachowuje go. Ktoś, kto nie jest administratorem, może go zachować lub przenieść agenta na inny poziom, ale nie może przenieść agenta na ten poziom.",
+        "Agent na poziomie, który stanie się <strong>Nikt</strong>, działa od następnego uruchomienia na najbliższym niższym poziomie, który jest jeszcze oferowany, albo na najniższym z wyższych. Zachowuje poziom jako zapisany wybór i wraca do niego, jeśli poziom znów będzie oferowany.",
+        "Co najmniej jeden poziom musi pozostać dostępny.",
+        "To decyduje, kto może wybrać poziom dla agenta. Nie decyduje, kto może rozmawiać z agentem.",
+        "Pozostali widzą na tej samej stronie, które poziomy mogą wybrać tylko administratorzy, a które nie są oferowane."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenci uczą się podczas pracy: jak wolisz, żeby się do ciebie zwracano, kroki zadania, które dobrze wykonali, fakty o twojej pracy. <strong>Zaawansowane</strong> → <strong>Wspomnienia</strong> pokazuje, czego agent się nauczył.",
     "items": [
       "<strong>Twoje</strong> zawiera to, jak chcesz być traktowany i czego agent nauczył się z tobą. <strong>Udostępnione zespołowi</strong> zawiera to, co przechowuje dla wszystkich.",
+      "Coś, o czym wspomnisz mimochodem na swój temat, np. dieta, godziny, w których cię nie ma, albo limit wydatków, jest zapamiętywane osobno, niezależnie od zadania, o które pytasz. Agent uwzględnia to potem, gdy pytasz o coś innego, i tylko wtedy, gdy pytasz ty.",
       "Wybierz wspomnienie, by zobaczyć, gdzie zostało zapisane. <strong>Popraw</strong> zapisuje twoją poprawkę jako szkic, a wersja w użyciu pozostaje w użyciu, dopóki jej nie zatwierdzisz. <strong>Zapomnij</strong> usuwa je dla wszystkich, dla których było przechowywane.",
       "Przełącznik <strong>Zachowuj wspomnienia dla tego agenta</strong> powstrzymuje go przed uczeniem się. Istniejące wspomnienia pozostają czytelne, więc nadal możesz je wymazać.",
       "Gdy powiesz agentowi, że coś, czego się nauczył, się zmieniło, np. nowy proces lub nowa wartość, zachowuje nową wersję i przestaje używać starej. Aby zobaczyć, jak coś wyglądało wcześniej, zapytaj agenta; może wypisać wcześniejsze wersje z datami zmian."

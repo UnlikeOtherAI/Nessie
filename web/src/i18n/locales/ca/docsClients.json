@@ -52,6 +52,47 @@
       "Prem <strong>Pren el control</strong> per respondre tu mateix; l'agent deixa de respondre en aquella conversa. Prem <strong>Reprèn les respostes automàtiques</strong> per tornar-la-hi, o <strong>Reprèn la redacció</strong> al correu. Un esborrany que t'espera té <strong>Revisa</strong>. <strong>Activitat de l'agent</strong> mostra tot el que ha fet l'agent al canal."
     ]
   },
+  "records": {
+    "title": "Què registra l'agent després de parlar amb un client",
+    "text": [
+      "Quan un agent respon un client, pot registrar com està la conversa. Cada entrada és una línia sota el missatge del client, amb el nom de l'agent, i el teu equip la veu a la conversa."
+    ],
+    "items": [
+      "<strong>El resultat</strong> — interessat, ara no, no encaixa, vol una trucada, guanyat, queixa, brossa o altre.",
+      "<strong>Una nota</strong> — una nota interna curta, de fins a 500 caràcters, que només veu el teu equip.",
+      "<strong>Un moment per tornar-hi</strong> — fins a 30 dies després, l'agent torna a mirar la conversa. Si el client escriu abans, l'agent respon aquell missatge. A Facebook i Instagram no hi torna quan han passat les 24 hores per respondre.",
+      "<strong>Una alerta</strong> — un contacte molt interessat, una queixa o una conversa que convé mirar. Va a les <strong>Alertes</strong> de la persona a qui està assignada la conversa o, si no, dels gestors del canal. Les respostes automàtiques continuen."
+    ]
+  },
+  "approval": {
+    "title": "Aprova un canvi d'etapa o un proper pas",
+    "text": [
+      "Un agent no canvia un registre de client a partir del missatge d'un client. Proposa el canvi, i decideix una persona que respon en el canal. Pot proposar dues coses: passar el client a una altra etapa del cicle de vida, o un proper pas amb un títol, la persona a qui toca i una data límit."
+    ],
+    "steps": [
+      "La proposta és una línia sota el missatge del client, marcada <strong>Suggeriment de l'agent basat en el missatge del client.</strong> Anomena el client i tot el canvi: l'etapa actual i la proposada, o el proper pas, per a qui i per a quan. A l'<strong>Activitat de l'agent</strong> del canal hi ha una targeta amb la mateixa proposta.",
+      "Per revisar primer el registre, prem <strong>Obre la fitxa del client</strong>.",
+      "Prem <strong>Aprova</strong> per fer el canvi en nom teu, o <strong>Cancel·la</strong>."
+    ],
+    "after": [
+      "Només pot decidir una persona que respon en el canal. Les altres veuen <strong>Esperant una persona que respongui en aquest canal</strong>. Si pots decidir però no pots obrir l'activitat del canal, la targeta també arriba a la teva conversa amb l'Assistent personal.",
+      "Una proposta que ningú decideix en un dia caduca i mostra <strong>Ningú no ha decidit a temps</strong>. No canvia res i la conversa continua.",
+      "Si la conversa ara apunta a un altre registre de client, o el CRM rebutja el canvi, la línia mostra <strong>No s'ha pogut aplicar</strong> amb el motiu, i no es canvia res.",
+      "Un visitant d'un xat web no té registre de client, així que allà l'agent només registra resultats, notes, moments per tornar-hi i alertes."
+    ]
+  },
+  "flagged": {
+    "title": "Missatges que intenten donar ordres a l'agent",
+    "text": [
+      "En un canal on un agent respon automàticament, Nessie revisa cada missatge nou d'un client abans que surti la resposta de l'agent. Un missatge que sembla instruccions per a l'agent, o que intenta obtenir informació privada, contrasenyes o un clic en un enllaç dubtós, rep una línia a sota: <strong>Revisa aquest missatge abans de respondre. Pot contenir instruccions adreçades a l'agent.</strong>",
+      "La resposta de l'agent en aquella conversa espera llavors com a esborrany per a una persona, en lloc d'enviar-se. La persona a qui està assignada la conversa o, si no, els gestors del canal reben una alerta: <strong>Un missatge de … no semblava un missatge habitual d'un client</strong>. L'agent no pot proposar un canvi d'etapa ni un proper pas a partir d'aquest missatge."
+    ],
+    "after": [
+      "Una resposta automàtica només surt quan tots els missatges als quals respon s'han revisat i semblaven missatges habituals d'un client. Quan la revisió no es pot fer o triga massa, la resposta també espera com a esborrany.",
+      "Una resposta automàtica amb un enllaç a qualsevol lloc que no sigui els dominis de correu verificats de la teva organització i els <strong>Llocs web permesos</strong> dels teus xats web també espera com a esborrany.",
+      "Un canal revisa fins a 300 missatges al dia. Després, les respostes de l'agent esperen una persona fins l'endemà, i una alerta ho diu."
+    ]
+  },
   "email": {
     "title": "Escriure un correu",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Fes el seguiment dels seguiments a Tasques",
     "text": [
       "<strong>Tasques</strong> enumera les accions que el teu equip ha promès a un client: tornar a trucar el divendres, enviar el pressupost. Afegeix-ne una des del registre d'una persona o d'una empresa amb <strong>Propers passos</strong> o <strong>Afegeix un seguiment</strong>. Filtra per <strong>Assignat a</strong> i <strong>Mostra</strong> —<strong>Obertes</strong>, <strong>Vençudes</strong> o <strong>Historial</strong>— i obre una tasca per <strong>Marca com a feta</strong>, triar una data nova o posar-hi un recordatori."
+    ]
+  },
+  "tickets": {
+    "title": "Converteix una conversa en un tiquet",
+    "text": [
+      "Quan un client informi d’un error o demani alguna cosa que els teus desenvolupadors han de construir, crea un tiquet directament des de la conversa. Nessie el redacta a partir del que ha escrit el client, amb l’estil i l’idioma dels tiquets recents del tauler, i tu el revises abans que es crei res."
+    ],
+    "steps": [
+      "A la conversa, prem <strong>Més accions</strong> i tria <strong>Crea un tiquet</strong>. Per partir d’un sol missatge, obre el menú d’aquest missatge i tria <strong>Crea un tiquet a partir d’aquest missatge</strong>.",
+      "El tiquet s’obre al projecte i al tauler que has fet servir per últim cop, amb el títol, el resum, la descripció, el tipus i la prioritat ja omplerts. Si pertany a un altre tauler, tria’l i prem <strong>Torna a redactar</strong>.",
+      "Marca els fitxers de la conversa que han d’acompanyar el tiquet, com ara captures de pantalla. La línia de sota indica qui podrà llegir el tiquet.",
+      "Canvia el que vulguis i prem <strong>Crea la tasca</strong>."
+    ],
+    "after": [
+      "El tiquet mostra <strong>Creat a partir d’una conversa de Clients</strong>, amb <strong>Obre la conversa</strong> per a qui la pugui llegir. La conversa enumera els seus tiquets sota la capçalera.",
+      "Els fitxers marcats es copien al tiquet. Tothom que pugui obrir el projecte pot llegir el tiquet i aquests fitxers, fins i tot sense accés a la conversa.",
+      "Si el borrador d’IA no està disponible o el teu equip no té crèdits, escriu el tiquet tu mateix al mateix diàleg. Crear-lo no costa res."
     ]
   },
   "words": {

@@ -54,7 +54,8 @@
       "Da nijedan tim ne bi to menjao za sebe, uključite i <strong>Zaključaj AI na računarima ljudi za sve timove</strong>."
     ],
     "after": [
-      "Red ispod njega, nazvan po timu u kojem radite, to podešava samo za taj tim. Da biste to podesili za drugi tim, prvo pređite na taj tim. Tim ne može da uključi ono što je organizacija isključila, a kada organizacija zaključa podešavanje, red tima se ne prikazuje."
+      "Red ispod njega, nazvan po timu u kojem radite, to podešava samo za taj tim. Da biste to podesili za drugi tim, prvo pređite na taj tim. Tim ne može da uključi ono što je organizacija isključila, a kada organizacija zaključa podešavanje, red tima se ne prikazuje.",
+      "Ako Nessie ne može da proveri podešavanje, prekidač se sakriva. Pokušajte ponovo u istom redu."
     ]
   },
   "plan": {

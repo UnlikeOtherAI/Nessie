@@ -1,6 +1,6 @@
 import { createExternalAuthAttempt, ExternalAuthLaunchError, type ExternalAuthAttempt } from './external-auth-diagnostics'
 import { resolveTenantSignInOrganization } from './tenant-sign-in-organization'
-import { appDocumentPath, appRoutePath, sharedBrowserOrigin, teamAddressPath } from './team-path'
+import { appDocumentPath, appRoutePath, currentAppFolder, sharedBrowserOrigin, teamAddressPath } from './team-path'
 import { createApiClient } from './api-client'
 import { loadStoredToken } from './storage'
 import { prepareTenantDocumentNavigation } from './tenant-session-handoff'
@@ -8,6 +8,7 @@ import { TEAM_REAUTHORIZATION_INTENT } from './tenant-return'
 import type { PendingExternalAuthTarget } from '@nessie/client-core'
 import type { SignInTheme } from './theme-storage'
 import { isDesktopApp } from './desktop'
+import { nativeAuthRedirectUri } from './external-auth-callback'
 import { isReactNativeWebView } from './native-shell'
 import {
   beginExternalAuth,
@@ -21,17 +22,19 @@ import { readPendingLanguage } from '../i18n/locale-cookie'
 
 // Embedded webviews (Tauri desktop + React Native mobile) cannot run Google
 // OAuth inline — Google blocks embedded user-agents. They round-trip through the
-// OS browser and return via this deep link; the web SPA returns to /login.
-export const DESKTOP_REDIRECT_URI = 'nessie://auth/callback'
+// OS browser and return via the app's own deep link (`nativeAuthRedirectUri`);
+// the web SPA returns to /login.
 
 type RnWebViewWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
 }
 
+// Under the app's folder when it has one: the family address's sign-in is
+// `/app/login`, a registered redirect of its own.
 export const externalAuthRedirectUri = (): string =>
   isDesktopApp() || isReactNativeWebView()
-    ? DESKTOP_REDIRECT_URI
-    : `${window.location.origin}/login`
+    ? nativeAuthRedirectUri()
+    : `${window.location.origin}${currentAppFolder()}/login`
 
 export type ExternalSignInOptions = {
   attempt?: ExternalAuthAttempt
@@ -103,7 +106,11 @@ const portableSignInOf = (cookieDomain: string, asked?: string): PortableSignInR
   return { cookieDomain, ...(locale ? { locale } : {}), ...(returnUrl ? { returnUrl } : {}) }
 }
 
-const openAuthorizeUrl = async (authorizeUrl: string, state: string | undefined): Promise<void> => {
+const openAuthorizeUrl = async (
+  authorizeUrl: string,
+  state: string | undefined,
+  redirectUri: string,
+): Promise<void> => {
   if (isDesktopApp()) {
     const { openUrl } = await import('@tauri-apps/plugin-opener')
     await openUrl(authorizeUrl)
@@ -114,9 +121,12 @@ const openAuthorizeUrl = async (authorizeUrl: string, state: string | undefined)
   if (mobileWebView) {
     // Hand the authorize URL to the native shell; it opens the OS browser
     // (ASWebAuthenticationSession) and posts the callback URL back to the SPA.
+    // `callbackUrl` is the return this sign-in asked for, which the system
+    // browser must wait for; a shell older than per-app sign-in ignores it.
     mobileWebView.postMessage(JSON.stringify({
       type: 'nessie:external-auth',
       url: authorizeUrl,
+      callbackUrl: redirectUri,
       ...(state ? { state } : {}),
     }))
     return
@@ -219,7 +229,7 @@ export const startExternalSignIn = async (
         if (launchedState) clearPendingExternalAuthMatching(launchedState)
         return
       }
-      await openAuthorizeUrl(authorizeUrl, launchedState)
+      await openAuthorizeUrl(authorizeUrl, launchedState, redirectUri)
     } catch (error) {
       if (launchedState) clearPendingExternalAuthMatching(launchedState)
       throw error

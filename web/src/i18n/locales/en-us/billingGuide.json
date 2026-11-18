@@ -8,7 +8,8 @@
   "seats": {
     "title": "Seats and invitations",
     "text": [
-      "New organizations and those moving from free to paid get 7 days of free seats for their current members. Inviting someone new ends the free period: everyone’s seats, including the new person’s, must be paid before the invitation is sent. On a paid plan, the new seat is charged when you send the invitation. After paying for a held invitation, send it again. Acceptance does not charge again."
+      "New organizations and those moving from free to paid get 7 days of free seats for their current members. Inviting someone new ends the free period: everyone’s seats, including the new person’s, must be paid before the invitation is sent. On a paid plan, the new seat is charged when you send the invitation. After paying for a held invitation, send it again. Acceptance does not charge again.",
+      "If resending an invitation requires payment, the invitation stays open and shows the next step. An organization owner or admin can open Credits and billing there, complete payment, then return and resend it."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Restore access",
     "text": [
-      "When action is needed, a reminder appears below the screen bar. Billing managers see payment details and deadlines; other members are asked to contact their organization administrator. After the seat deadline, nobody in the organization can use Nessie until the seats are paid. Credits and billing and Sign out remain available. Complete payment, check again, then retry your original action."
+      "When action is needed, a reminder appears below the screen bar. Billing managers see payment details and deadlines; other members are asked to contact their organization administrator. After the seat deadline, nobody in the organization can use Nessie until the seats are paid. Credits and billing and Sign out remain available. Complete payment, check again, then retry your original action.",
+      "Opening or reloading your team address still lets you reach the access notice and Credits and billing while access is paused."
     ]
   }
 }

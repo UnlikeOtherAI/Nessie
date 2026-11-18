@@ -54,7 +54,8 @@
       "Aby żaden zespół nie zmieniał tego dla siebie, włącz też <strong>Zablokuj AI na własnych komputerach ludzi dla każdego zespołu</strong>."
     ],
     "after": [
-      "Wiersz poniżej, nazwany od zespołu, w którym pracujesz, ustawia to tylko dla tego zespołu. Aby ustawić to dla innego zespołu, najpierw przełącz się na ten zespół. Zespół nie może włączyć tego, co organizacja wyłączyła, a gdy organizacja zablokuje ustawienie, wiersz zespołu nie jest wyświetlany."
+      "Wiersz poniżej, nazwany od zespołu, w którym pracujesz, ustawia to tylko dla tego zespołu. Aby ustawić to dla innego zespołu, najpierw przełącz się na ten zespół. Zespół nie może włączyć tego, co organizacja wyłączyła, a gdy organizacja zablokuje ustawienie, wiersz zespołu nie jest wyświetlany.",
+      "Jeśli Nessie nie może sprawdzić ustawienia, przełącznik znika. Spróbuj ponownie w tym samym wierszu."
     ]
   },
   "plan": {

@@ -167,6 +167,11 @@ export const readNessieRecruitSetup = async (
   if (!agent || !(await isAgentAccessibleToActor(prisma, actor, agent.id))) throw AGENT_NOT_FOUND()
   const recruit = agent.recruitKey ? findNessieRecruit(agent.recruitKey) : null
   if (!recruit) return { items: [], recruitKey: null }
+  if (recruit.setupSteps.length === 0) {
+    // A recruit whose job needs no setup reads none of the stores the steps read.
+    const skillRow = await skillRowFor(prisma, actor, recruit)
+    return { items: skillRow ? [skillRow] : [], recruitKey: recruit.key }
+  }
 
   const [channelId, clientsRole, research, records, skillRow] = await Promise.all([
     projectChannelOf(prisma, agent.id, teamId),
@@ -178,7 +183,7 @@ export const readNessieRecruitSetup = async (
   // Granting a protected tool, placing an agent in a room and granting
   // research are an organisation owner's or admin's, as their routes require.
   const admin = isAdminActor(actor)
-  const items: NessieRecruitSetupItem[] = [
+  const steps: NessieRecruitSetupItem[] = [
     { canAct: admin, channelId, done: channelId !== null, kind: 'project_channel' },
     clientsRole,
     { available: research.available, canAct: admin, done: research.done, kind: 'research' },
@@ -188,6 +193,10 @@ export const readNessieRecruitSetup = async (
       done: records.connected && agentHoldsExplicitBuiltin(agent, CLIENTS_CRM_READ_TOOL_ID),
       kind: 'client_records',
     },
+  ]
+  // Each recruit lists only the steps its job has; the skill's row is everyone's.
+  const items = [
+    ...steps.filter((item) => (recruit.setupSteps as readonly string[]).includes(item.kind)),
     ...(skillRow ? [skillRow] : []),
   ]
   return { items, recruitKey: recruit.key }

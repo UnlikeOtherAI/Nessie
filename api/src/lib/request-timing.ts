@@ -1,9 +1,11 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
   createRequestTiming,
+  describeSlowRequest,
   recordAdmission,
   runWithRequestTiming,
   type RequestTiming,
+  type SlowRequest,
 } from '@nessie/runtime'
 
 import { isOriginAllowed } from './server-origin-policy.js'
@@ -40,6 +42,10 @@ export const timeAdmission = async (admit: () => Promise<void>): Promise<void> =
 const uoaOriginOf = (baseUrl: string): string | null =>
   URL.canParse(baseUrl) ? new URL(baseUrl).origin : null
 
+const logSlowRequestToConsole = (entry: SlowRequest): void => {
+  console.warn(`[request.slow] ${JSON.stringify(entry)}`)
+}
+
 /**
  * Root every request in its own timing store and report it on the way out.
  *
@@ -50,18 +56,27 @@ const uoaOriginOf = (baseUrl: string): string | null =>
  * `Timing-Allow-Origin` lets a browser on a trusted admin origin read the
  * spans through the Resource Timing API. It follows the CORS decision
  * (`isOriginAllowed`) exactly, so there is one allow-list, not two.
+ *
+ * A request that took `slowRequestMs` or longer is also logged once it has been
+ * answered, as `[request.slow]`: the same spans, each UOA call in order and the
+ * database operations that cost the most. Only a reply Fastify sent itself is
+ * logged; a stream or socket the handler took over stays open by design.
  */
 export const registerRequestTiming = (
   app: FastifyInstance,
-  { uoaBaseUrl, ...origins }: {
+  { uoaBaseUrl, slowRequestMs = 0, logSlowRequest = logSlowRequestToConsole, ...origins }: {
     allowedOrigins: Set<string>
     mode: AppConfig['mode']
     teamHostBaseDomain: string | undefined
     /** `resolveUoaBaseUrl()`; calls to its origin are the `uoa` span. */
     uoaBaseUrl: string
+    /** `config.slowRequestMs`; 0 (the default here) logs nothing. */
+    slowRequestMs?: number
+    logSlowRequest?: (entry: SlowRequest) => void
   },
 ): void => {
   const uoaOrigin = uoaOriginOf(uoaBaseUrl)
+  const answered = new WeakSet<FastifyRequest>()
   app.decorateRequest('timing', null)
   app.addHook('onRequest', (request, _reply, done) => {
     const timing = createRequestTiming({ uoaOrigin, route: request.routeOptions.url, method: request.method })
@@ -72,6 +87,12 @@ export const registerRequestTiming = (
     if (request.timing) reply.header('Server-Timing', formatServerTiming(request.timing, reply.elapsedTime))
     const origin = request.headers.origin
     if (origin && isOriginAllowed({ origin, ...origins })) reply.header('Timing-Allow-Origin', origin)
+    answered.add(request)
     return payload
+  })
+  if (slowRequestMs <= 0) return
+  app.addHook('onResponse', async (request, reply) => {
+    if (!request.timing || !answered.has(request) || reply.elapsedTime < slowRequestMs) return
+    logSlowRequest(describeSlowRequest(request.timing, { status: reply.statusCode, totalMs: reply.elapsedTime }))
   })
 }

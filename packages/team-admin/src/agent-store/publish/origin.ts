@@ -3,7 +3,7 @@ import type { AgentStoreOrigin, AuthorizedActionContext } from '@nessie/schemas'
 
 import type { AgentStoreDeps } from '../authority.js'
 import { AgentSnapshotConfigSchema } from '../snapshot-config.js'
-import { agentListingVisibleWhere, agentStoreViewerOf } from '../visibility.js'
+import { agentListingVisibleWhere, readAgentStoreReader } from '../visibility.js'
 import { agentGrantNeeds, agentReachedApps } from './agent-facts.js'
 
 /**
@@ -41,7 +41,7 @@ export const readAgentStoreOrigin = async (
   const [listing, total, filed, pausedSchedules, reached, held] = await Promise.all([
     prisma.agentListing.findFirst({
       select: { name: true, publishedVersion: { select: { number: true } }, slug: true },
-      where: { AND: [agentListingVisibleWhere(agentStoreViewerOf(actor)), { id: install.listingId }] },
+      where: { AND: [agentListingVisibleWhere(await readAgentStoreReader(prisma, actor)), { id: install.listingId }] },
     }),
     install.includeLearned
       ? prisma.agentListingItem.count({ where: { included: true, kind: 'memory', versionId: install.version.id } })

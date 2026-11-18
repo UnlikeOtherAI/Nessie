@@ -6,8 +6,10 @@ import { DocFigure } from './doc-media'
 
 // /docs/agents: setting up an agent — the kinds there are, creating one with
 // the Agent Designer or by hand, its page and tabs, instructions, access,
-// portrait styles, email, telephone voice, model, sharing and ownership, memories, specialists
-// and deleting it. Conversations, approvals and stopping a run are
+// portrait styles, email, telephone voice, model (levels, Thinking, where models
+// run and who can choose a level), sharing and ownership, memories, specialists,
+// hiring an agent Nessie provides, skills and deleting it. Conversations,
+// approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
 
@@ -19,6 +21,8 @@ const tags = linkTags({
   crm: '/crm#phone',
   hire: '/docs/agents#hire',
   residency: '/docs/agents#where-models-run',
+  levelAccess: '/docs/agents#level-access',
+  thinking: '/docs/agents#thinking',
   localModels: '/docs/local-models',
 })
 
@@ -97,14 +101,25 @@ export const AgentsGuidePage = () => {
       <p><Rich tags={tags} text={copy.phone.text} /></p>
 
       <h2 id="model">{copy.model.title}</h2>
-      <RichSteps items={copy.model.steps} />
+      <RichSteps items={copy.model.steps} tags={tags} />
       <RichItems items={copy.model.notes} tags={tags} />
+
+      <h3 id="thinking">{copy.model.thinking.title}</h3>
+      <p>{copy.model.thinking.intro}</p>
+      <RichItems items={copy.model.thinking.words} />
+      <RichItems items={copy.model.thinking.notes} />
 
       <h3 id="where-models-run">{copy.model.residency.title}</h3>
       <p>{copy.model.residency.intro}</p>
       <RichSteps items={copy.model.residency.steps} />
       <RichItems items={copy.model.residency.words} />
       <RichItems items={copy.model.residency.notes} />
+
+      <h3 id="level-access">{copy.model.levelAccess.title}</h3>
+      <p>{copy.model.levelAccess.intro}</p>
+      <RichItems items={copy.model.levelAccess.words} />
+      <RichSteps items={copy.model.levelAccess.steps} />
+      <RichItems items={copy.model.levelAccess.notes} />
 
       <h3 id="model-on-your-computer">{copy.model.computer.title}</h3>
       <p>{copy.model.computer.intro}</p>

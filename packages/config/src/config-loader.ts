@@ -38,6 +38,7 @@ export const ConfigEnvMap = {
   NESSIE_DB_POOL_MIN: 'database.poolMin',
   NESSIE_DB_SLOW_QUERY_MS: 'database.slowQueryMs',
   NESSIE_SHUTDOWN_TIMEOUT_MS: 'shutdownTimeoutMs',
+  NESSIE_SLOW_REQUEST_MS: 'slowRequestMs',
   NESSIE_STORAGE_PROVIDER: 'storage.provider',
   NESSIE_STORAGE_BUCKET: 'storage.bucket',
   NESSIE_STORAGE_LOCAL_PATH: 'storage.localPath',
@@ -234,6 +235,7 @@ const DEFAULT_CONFIG: NessieConfig = {
   mode: 'local',
   integrations: { deepCrmMcpUrl: DEFAULT_DEEPCRM_MCP_URL },
   shutdownTimeoutMs: 25_000,
+  slowRequestMs: 500,
   auth: {
     providers: [],
     autoRedirectToSso: false,
@@ -338,9 +340,6 @@ const DEFAULT_CONFIG: NessieConfig = {
   automaticMembership: {
     enabled: false,
   },
-  rollout: {
-    clientsWriters: false,
-  },
 }
 
 const isJsonObject = (value: unknown): value is JsonObject =>
@@ -433,11 +432,6 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
   // root lengths. The value is never logged or reflected in diagnostics.
   const keyRing = parseEncryptionKeyRingEnv(env.NESSIE_ENCRYPTION_KEY_RING)
   if (keyRing) setByPath(overrides, 'encryption.keys', keyRing)
-
-  // A temporary rollout switch: exactly `on` enables it, and anything else is off.
-  if (env.NESSIE_CLIENTS_WRITERS !== undefined) {
-    setByPath(overrides, 'rollout.clientsWriters', env.NESSIE_CLIENTS_WRITERS === 'on')
-  }
 
   if (
     (env.NESSIE_DB_URL === undefined || env.NESSIE_DB_URL === '') &&
@@ -592,12 +586,4 @@ let gateMode: NessieMode | undefined
  * The mode is fixed for the life of a container — it comes from the environment
  * the container was started with — so there is nothing to invalidate.
  */
-/**
- * Whether this deployment writes the Clients values the previous build cannot
- * read (`NESSIE_CLIENTS_WRITERS=on`). Read at call time, never cached, so a test
- * passes its own `env`; the release after the readers removes the switch.
- */
-export const clientsWritersEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
-  loadConfig({ env }).rollout.clientsWriters
-
 export const localOnlyGateMode = (): NessieMode => (gateMode ??= loadConfig().mode)

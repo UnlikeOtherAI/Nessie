@@ -52,6 +52,47 @@
       "Ýttu á <strong>Taka yfir</strong> til að svara í eigin persónu; umboðsmaðurinn hættir þá að svara í því samtali. Ýttu á <strong>Halda áfram sjálfvirkum svörum</strong> til að skila því, eða <strong>Halda áfram að semja drög</strong> á tölvupósti. Drög sem bíða þín hafa <strong>Yfirfara</strong>. <strong>Virkni umboðsmanns</strong> sýnir allt sem umboðsmaðurinn gerði á rásinni."
     ]
   },
+  "records": {
+    "title": "Hvað umboðsmaðurinn skráir eftir að hafa rætt við viðskiptavin",
+    "text": [
+      "Þegar umboðsmaður svarar viðskiptavini getur hann skráð hvernig samtalið stendur. Hver færsla er lína undir skilaboðum viðskiptavinarins, með nafni umboðsmannsins, og teymið þitt sér hana í samtalinu."
+    ],
+    "items": [
+      "<strong>Niðurstaðan</strong> — áhugasamur, ekki núna, hentar ekki, vill símtal, unnið, kvörtun, ruslpóstur eða annað.",
+      "<strong>Athugasemd</strong> — stutt innri athugasemd, allt að 500 stafir, sem aðeins teymið þitt sér.",
+      "<strong>Tími til að koma aftur</strong> — allt að 30 dögum fram í tímann skoðar umboðsmaðurinn samtalið aftur. Skrifi viðskiptavinurinn fyrst svarar umboðsmaðurinn þeim skilaboðum í staðinn. Á Facebook og Instagram kemur hann ekki aftur þegar 24 klukkustundirnar til að svara eru liðnar.",
+      "<strong>Tilkynning</strong> — heitur viðskiptavinur, kvörtun eða samtal sem þarf að líta á. Hún fer í <strong>Tilkynningar</strong> þess sem samtalið er úthlutað til, annars til stjórnenda rásarinnar. Sjálfvirk svör halda áfram."
+    ]
+  },
+  "approval": {
+    "title": "Samþykktu breytingu á stigi eða næsta skref",
+    "text": [
+      "Umboðsmaður breytir ekki viðskiptavinaskrá út frá skilaboðum viðskiptavinar. Hann leggur breytinguna til og manneskja sem svarar rásinni ákveður. Hann getur lagt til tvennt: að færa viðskiptavininn á annað stig lífsferilsins, eða næsta skref með titli, þeim sem það er fyrir og skiladegi."
+    ],
+    "steps": [
+      "Tillagan er lína undir skilaboðum viðskiptavinarins, merkt <strong>Tillaga umboðsmanns byggð á skilaboðum viðskiptavinarins.</strong> Hún nefnir viðskiptavininn og alla breytinguna: núverandi og tillögu að stigi, eða næsta skref, fyrir hvern það er og hvenær það er á gjalddaga. Spjald með sömu tillögu er í <strong>Virkni umboðsmanns</strong> rásarinnar.",
+      "Til að líta fyrst á skrána ýtirðu á <strong>Opna viðskiptavinaskrána</strong>.",
+      "Ýttu á <strong>Samþykkja</strong> til að gera breytinguna í eigin nafni, eða <strong>Hætta við</strong>."
+    ],
+    "after": [
+      "Aðeins manneskja sem svarar rásinni getur ákveðið. Allir aðrir sjá <strong>Bíður eftir manneskju sem svarar þessari rás</strong>. Getir þú ákveðið en getur ekki opnað virkni rásarinnar kemur spjaldið einnig í samtal þitt við Personal Assistant.",
+      "Tillaga sem enginn ákveður innan dags rennur út og sýnir <strong>Enginn ákvað í tæka tíð</strong>. Ekkert breytist og samtalið heldur áfram.",
+      "Vísi samtalið nú á aðra viðskiptavinaskrá, eða hafni CRM-kerfið breytingunni, sýnir línan <strong>Ekki var hægt að framkvæma</strong> með ástæðunni og engu er breytt.",
+      "Gestur í vefspjalli hefur enga viðskiptavinaskrá, svo þar skráir umboðsmaður aðeins niðurstöður, athugasemdir, tíma til að koma aftur og tilkynningar."
+    ]
+  },
+  "flagged": {
+    "title": "Skilaboð sem reyna að gefa umboðsmanninum fyrirmæli",
+    "text": [
+      "Á rás þar sem umboðsmaður svarar sjálfkrafa athugar Nessie hver ný skilaboð frá viðskiptavini áður en svar umboðsmannsins fer út. Skilaboð sem hljóma eins og fyrirmæli til umboðsmannsins, eða reyna að ná fram einkaupplýsingum, lykilorðum eða smelli á vafasaman tengil, fá línu undir sig: <strong>Athugaðu þessi skilaboð áður en þú svarar. Þau geta innihaldið fyrirmæli sem beinast að umboðsmanninum.</strong>",
+      "Svar umboðsmannsins í því samtali bíður þá sem drög eftir manneskju í stað þess að vera sent. Sá sem samtalið er úthlutað til, annars stjórnendur rásarinnar, fá tilkynningu: <strong>Skilaboð frá … litu ekki út eins og venjuleg skilaboð frá viðskiptavini</strong>. Umboðsmaðurinn getur ekki lagt til breytingu á stigi eða næsta skref út frá þeim skilaboðum."
+    ],
+    "after": [
+      "Sjálfvirkt svar fer aðeins út þegar öll skilaboðin sem það svarar hafa verið athuguð og litu út eins og venjuleg skilaboð frá viðskiptavini. Geti athugunin ekki keyrt eða taki of langan tíma bíður svarið einnig sem drög.",
+      "Sjálfvirkt svar með tengli á annað vefsvæði en staðfest tölvupóstlén fyrirtækisins og <strong>Leyfð vefsvæði</strong> vefspjallanna þinna bíður einnig sem drög.",
+      "Rás athugar allt að 300 skilaboð á dag. Eftir það bíða svör umboðsmannsins eftir manneskju til næsta dags og tilkynning segir frá því."
+    ]
+  },
   "email": {
     "title": "Skrifa tölvupóst",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Haltu utan um eftirfylgni í Verkefnum",
     "text": [
       "<strong>Verkefni</strong> listar aðgerðirnar sem teymið þitt lofaði viðskiptavini: hringja til baka á föstudag, senda tilboðið. Bættu einni við úr skrá einstaklings eða fyrirtækis með <strong>Næstu skref</strong> eða <strong>Bæta við eftirfylgni</strong>. Sía eftir <strong>Úthlutað til</strong> og <strong>Sýna</strong> — <strong>Opið</strong>, <strong>Á tíma</strong> eða <strong>Saga</strong> — og opnaðu verkefni til að <strong>Merkja lokið</strong>, velja nýja dagsetningu eða setja áminningu."
+    ]
+  },
+  "tickets": {
+    "title": "Breyttu samtali í miða",
+    "text": [
+      "Þegar viðskiptavinur tilkynnir villu eða biður um eitthvað sem forritarar þurfa að smíða, búðu til miða beint úr samtalinu. Nessie semur drög úr því sem viðskiptavinurinn skrifaði, í stíl og á tungumáli nýlegra miða á borðinu, og þú yfirfarir þau áður en nokkuð er búið til."
+    ],
+    "steps": [
+      "Í samtalinu skaltu ýta á <strong>Meira</strong> og velja <strong>Búa til miða</strong>. Til að byrja út frá einum skilaboðum skaltu opna valmynd þeirra og velja <strong>Búa til miða úr þessum skilaboðum</strong>.",
+      "Miðinn opnast í verkefninu og á borðinu sem þú notaðir síðast, með titli, samantekt, lýsingu, gerð og forgangi útfylltum. Ef hann á heima á öðru borði skaltu velja það borð og ýta á <strong>Semja drög aftur</strong>.",
+      "Hakaðu við skrárnar úr samtalinu sem eiga að fylgja miðanum, til dæmis skjámyndir. Línan fyrir neðan þær segir hver getur lesið miðann.",
+      "Breyttu því sem þú vilt og ýttu á <strong>Búa til verkefni</strong>."
+    ],
+    "after": [
+      "Miðinn sýnir <strong>Búið til úr Clients-samtali</strong>, með <strong>Opna samtal</strong> fyrir fólk sem getur lesið það. Samtalið sýnir miðana sína undir hausnum.",
+      "Hakaðar skrár eru afritaðar í miðann. Allir sem geta opnað verkefnið geta lesið miðann og þessar skrár, jafnvel án aðgangs að samtalinu.",
+      "Ef gervigreindardrögin eru ekki tiltæk eða liðið þitt á enga inneign eftir skaltu skrifa miðann sjálf/ur í sama glugga. Það kostar ekkert að búa hann til."
     ]
   },
   "words": {

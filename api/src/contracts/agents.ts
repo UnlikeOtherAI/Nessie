@@ -5,6 +5,7 @@ import {
   AgentContextStrategySchema,
   AgentIdSchema,
   AgentModelTierSchema,
+  StoredAgentThinkingSchema,
   AgentRecordSchema,
   RunCreditLimitSchema,
   AgentSpeakingStyleSchema,
@@ -51,6 +52,12 @@ export const CreateAgentBodySchema = z.object({
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   /** A tier of the organisation's models; sent without `provider`/`model`. */
   modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the level, relative to its Standard: `quick`, `deep`, or null
+   * for Standard. Only with a level; refused when the level does not offer it
+   * (`AGENT_THINKING_UNAVAILABLE`).
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
   /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),
@@ -73,7 +80,7 @@ export const CreateAgentBodySchema = z.object({
 }).strict().superRefine((input, context) => {
   if (!input.executorModelSelection) return
   if (input.visibility !== 'private' || input.provider !== undefined || input.model !== undefined
-    || input.modelSubscriptionId != null || input.modelTier !== undefined) {
+    || input.modelSubscriptionId != null || input.modelTier !== undefined || input.thinking !== undefined) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['executorModelSelection'],
       message: 'Executor creation requires a private agent and derives its provider and model from the computer.' })
   }
@@ -101,6 +108,12 @@ export const UpdateAgentBodySchema = z.object({
   toolPolicy: z.record(z.string(), z.boolean()).optional(),
   /** A tier of the organisation's models; sent without `provider`/`model`. */
   modelTier: AgentModelTierSchema.optional(),
+  /**
+   * Thinking on the level, relative to its Standard: `quick`, `deep`, or null
+   * for Standard. Only with a level; refused when the level does not offer it
+   * (`AGENT_THINKING_UNAVAILABLE`).
+   */
+  thinking: StoredAgentThinkingSchema.optional(),
   /** A person's own model only; an organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). */
   provider: z.string().optional(),
   model: z.string().optional(),

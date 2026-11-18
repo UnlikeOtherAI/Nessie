@@ -12,6 +12,7 @@ import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/exec
 import type {
   AgentEffort,
   AgentModelTier,
+  StoredAgentThinking,
   AgentRecord,
   AgentRunLimits,
 } from '@nessie/schemas'
@@ -71,6 +72,8 @@ export type UpdateAgentRecordInput = {
   model?: string
   /** Puts the agent on this tier of the organisation's models, clearing any named model. */
   modelTier?: AgentModelTier
+  /** Thinking on the tier; `undefined` leaves it, null is Standard. Validated by `assertAgentModelSelection`. */
+  thinking?: StoredAgentThinking
   /**
    * `undefined` leaves the pointer alone; `null` clears it. The validator
    * always returns an explicit value when the model/provider pair is being
@@ -336,6 +339,7 @@ export const updateAgentRecord = async (
         model: nextModel.model,
         modelSubscriptionId: nextModel.modelSubscriptionId,
         modelTier: nextModel.modelTier,
+        ...(input.thinking === undefined ? {} : { thinking: input.thinking }),
         localInferenceBindingId: nextModel.localInferenceBindingId,
         name: existing.systemManaged
           ? existing.name

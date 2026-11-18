@@ -14,7 +14,6 @@ import { runClientsTextTool } from '../../src/run/pa-tools/clients-text-tool.js'
 import {
   runClientsHandoverTool, runClientsListTool, runClientsReadTool, runClientsReplyTool,
 } from '../../src/run/pa-tools/clients-tools.js'
-import { enableClientsWriters } from '../clients-writers.js'
 import { CUSTOMER_TEXT, withClients } from './clients-fixture.js'
 
 /*
@@ -37,9 +36,7 @@ const refusal = async (work: Promise<unknown>): Promise<string> => {
 
 const tokenOf = (output: string): string => /^replyToken: (\S+)$/m.exec(output)?.[1] ?? ''
 
-databaseTest('a read role reads the channel in a scheduled run and every write refuses it', async (t) => {
-  // The Reads only role is a writer the readers release holds back.
-  enableClientsWriters(t)
+databaseTest('a read role reads the channel in a scheduled run and every write refuses it', async () => {
   await withClients(async (fixture) => {
     await fixture.grant('read')
     const { conversationId } = await fixture.customerWrites(CUSTOMER_TEXT.misspelled)

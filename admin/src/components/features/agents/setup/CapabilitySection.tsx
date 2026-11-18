@@ -6,7 +6,9 @@ import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Notice } from '../../../primitives/Notice'
 import { useIsSuperAdmin } from '../../../shared/SuperAdminGate'
+import { residencyName } from '../../model-tiers/tier-copy'
 import { AgentModelField } from '../designer/AgentModelField'
+import { AgentThinkingField } from '../designer/AgentThinkingField'
 import type { AgentConfigForm } from '../page/useAgentConfigForm'
 import { CapabilityChoice } from './CapabilityChoice'
 
@@ -40,6 +42,34 @@ const LevelsDoorway = () => {
 }
 
 /**
+ * What follows the level, wherever it was chosen: why a kept level is kept,
+ * that only admins can choose a level here, and — while the selection is a
+ * level — its Thinking.
+ */
+export const LevelNotes = ({ form, readOnly = false }: { form: AgentConfigForm; readOnly?: boolean }) => {
+  const { t: tiersT } = useTranslation('modelTiers')
+  const level = form.thinkingLevel
+  return (
+    <>
+      {form.keptLevelNotice ? (
+        <p className="text-xs leading-5 text-[color:var(--tx2)]" data-testid="agent-level-kept">{form.keptLevelNotice}</p>
+      ) : null}
+      {form.onlyAdminLevels ? (
+        <Notice data-testid="agent-level-admins-only" size="sm" tone="info">{tiersT('levelAccess.allAdmins')}</Notice>
+      ) : null}
+      {level ? (
+        <AgentThinkingField
+          disabled={readOnly}
+          level={level}
+          onChange={form.edit.thinking}
+          value={form.state.thinking}
+        />
+      ) : null}
+    </>
+  )
+}
+
+/**
  * Whether the section is itself the model field: settled, with no level to
  * offer. Its "More options" must not draw the field a second time beside it.
  */
@@ -68,7 +98,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
     return (
       <div className="grid gap-3">
         {form.noTierOffered ? (
-          <Notice size="sm" tone="warning">{tiersT('picker.noneAvailable')}</Notice>
+          <Notice size="sm" tone="warning">
+            {form.tierResidency
+              ? tiersT('picker.noneAvailableIn', { residency: residencyName(form.tierResidency, tiersT) })
+              : tiersT('picker.noneAvailable')}
+          </Notice>
         ) : null}
         <AgentModelField
           agentId={agentId}
@@ -80,9 +114,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           onSelect={form.onModelSelect}
           options={form.modelOptions}
           provider={form.state.provider}
+          residency={form.tierResidency}
           selected={form.selectedModel}
           streaming={form.state.streamingField === 'model'}
         />
+        <LevelNotes form={form} />
         {form.noTierOffered ? <LevelsDoorway /> : null}
       </div>
     )
@@ -97,9 +133,11 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
         onOpenAdvanced={onOpenAdvanced}
         onSelect={form.onModelSelect}
         referenceCredits={form.referenceCredits}
+        residency={form.tierResidency}
         selected={form.selectedModel}
         suggested={suggested}
       />
+      <LevelNotes form={form} />
       {modelError}
     </div>
   )

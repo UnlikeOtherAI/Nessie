@@ -3,6 +3,9 @@
   "where": {
     "title": "Où le trouver",
     "items": [
+      "Ouvrez <strong>Messages non lus</strong> dans <strong>Canaux</strong> pour voir les messages comptés sur l’onglet.",
+      "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
+      "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
       "<strong>Assistant personnel</strong> dans le menu de gauche correspond à la conversation avec votre propre assistant.",
       "Chaque agent avec lequel vous échangez a ses conversations sous son nom dans le menu. <strong>Nouvelle conversation</strong> en démarre une autre.",
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
@@ -28,6 +31,22 @@
       "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀.",
       "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Comment les agents répondent</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi.",
       "Lorsqu’un agent vous mentionne avec <strong>@</strong>, ou publie une carte qui vous désigne pour répondre, vous recevez une entrée dans votre cloche et la même notification sur vos appareils que lorsqu’une personne vous mentionne. <strong>Paramètres › Notifications › Mentions</strong> active ou désactive la notification sur les appareils. Mettre le canal en sourdine l’arrête aussi ; l’entrée dans votre cloche reste."
+    ]
+  },
+  "direct": {
+    "title": "Parler seul à un agent partagé",
+    "intro": "Votre propre conversation avec un agent partagé, ouverte avec <strong>Ouvrir la conversation</strong> sur sa page, vous est privée. L’agent y peut utiliser ce que vous pourriez utiliser vous-même, tant que tout ce qu’il y lit de privé vient de vous.",
+    "items": [
+      "<strong>Recherche.</strong> Il peut lancer une recherche à partir de ce que vous avez écrit, s’il est autorisé à en faire. Seules les personnes qui peuvent lire ce sur quoi la recherche s’appuie peuvent lire le rapport.",
+      "<strong>Fiches clients.</strong> S’il peut utiliser les fiches clients, il les lit comme vous et peut enregistrer pour vous une surveillance sur une fiche. Il ne modifie une fiche que si vous avez demandé exactement cette modification.",
+      "<strong>Documents, tickets et prochaines étapes.</strong> Quand vous le demandez précisément, il peut commenter un document, créer ou mettre à jour un ticket, ajouter une prochaine étape pour un client ou préparer des messages dans la Boîte d’envoi."
+    ],
+    "notes": [
+      "Ce que l’agent y écrit vous appartient tant que vous ne le partagez pas. Un brouillon ou un rapport issu de votre conversation est lisible par vous, pas par le reste de l’équipe.",
+      "Il n’envoie pas d’e-mail depuis cet endroit. Envoyez-le vous-même, ou demandez à l’agent dans la conversation d’un projet.",
+      "Il n’utilise pas le navigateur de l’équipe depuis cet endroit.",
+      "Une planification qu’il y crée rend compte à cette conversation.",
+      "Dans un canal privé ou une conversation de groupe, les mots privés de quelqu’un d’autre peuvent figurer dans l’exécution. L’agent les garde alors là où ils ont été écrits, et ce qui précède ne s’applique pas."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Les agents utilisent des cartes pour tout ce que vous devez décider ou compléter : un brouillon d’e-mail à envoyer, un choix entre plusieurs options, un plan à approuver.",
       "Appuyer sur un bouton d’une carte écrit un message ordinaire de votre part dans la conversation, afin que chacun voie ce qui a été décidé et par qui.",
-      "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation."
+      "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",
+      "Lorsqu’un agent ne peut pas ouvrir quelque chose parce qu’un compte est nécessaire, par exemple un lien vers un fichier dans un dépôt privé, il vous propose la connexion dans une carte. Choisissez l’application et connectez-vous directement dans la carte ; vous seul pouvez l’utiliser. Si votre demande a besoin de cette connexion, l’agent reprend dès qu’elle fonctionne.",
+      "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée."
     ]
   },
   "files": {

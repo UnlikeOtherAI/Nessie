@@ -37,20 +37,24 @@ import {
  * `installation_settings` under `inference.modelTierPlan` and edited through
  * `GET` / `PUT /api/inference/tier-plan`.
  *
- * The stored value may leave a residency's ladder out, which means "the
- * built-in ladder for that residency" (`BUILT_IN_MODEL_TIER_PLAN`) — the
- * migration from the level-based defaults saves only Anywhere's — while an
- * explicit `[]` means no ladder. Readers always get the composed full plan.
+ * The stored value may leave a place's ladder out, which means "the built-in
+ * ladder for that place" (`BUILT_IN_MODEL_TIER_PLAN`, empty everywhere) —
+ * the migration from the level-based defaults saves only Anywhere's — while
+ * an explicit `[]` means no ladder too. Readers always get the composed full
+ * plan.
  *
  * Rule: docs/standards/inference-model-availability.md.
  */
 
-/** The stored shape: every residency's ladder optional. */
+/**
+ * The stored shape: every place's ladder optional. A ladder under a key that
+ * is no place any more (the removed `eu_us`) is dropped on read.
+ */
 export const StoredModelTierPlanSchema = ModelTierPlanSchema.extend({
   ladders: z.object({
     eu: ModelTierLadderSchema.optional(),
-    eu_us: ModelTierLadderSchema.optional(),
     global: ModelTierLadderSchema.optional(),
+    us: ModelTierLadderSchema.optional(),
   }),
 })
 export type StoredModelTierPlan = z.infer<typeof StoredModelTierPlanSchema>
@@ -171,7 +175,8 @@ export const changedModelTierAssignments = (next: ModelTierPlan, current: ModelT
  * back in force.
  *
  * Refusals: the plan's own rules first (`findModelTierPlanProblem` — one
- * assignment per tier, hosts inside their residency), then every changed
+ * assignment per tier, Deep thinking above Standard, and in a region only a
+ * service locked to that region), then every changed
  * assignment must name a model the live catalogue lists
  * (`MODEL_TIER_PLAN_MODEL_UNAVAILABLE`). An assignment unchanged from the plan
  * in force passes after its model was withdrawn, so one withdrawal never blocks
@@ -209,8 +214,8 @@ export const writeModelTierPlan = async (
       creditsPerUsd: input.value.creditsPerUsd,
       ladders: {
         eu: sortModelTierLadder(input.value.ladders.eu),
-        eu_us: sortModelTierLadder(input.value.ladders.eu_us),
         global: sortModelTierLadder(input.value.ladders.global),
+        us: sortModelTierLadder(input.value.ladders.us),
       },
       referenceCredits: input.value.referenceCredits,
     }

@@ -80,8 +80,8 @@
     "title": "Pilih siapa yang menjawab",
     "text": [
       "Di halaman saluran, <strong>Siapa yang dapat menjawab</strong> mencantumkan orang-orangnya: <strong>Penjawab</strong> membaca dan menjawab, <strong>Manajer</strong> juga memutuskan siapa yang memiliki akses dan bagaimana saluran diatur. Tekan <strong>Tambah orang</strong>, pilih <strong>Peran</strong>, lalu tekan <strong>Tambah akses</strong>.",
-      "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong>, pilih perannya, lalu tekan <strong>Tambah agen</strong>. Satu agen per saluran menyusun konsep atau membalas. Siapa pun di tim dapat mengambil alih percakapan darinya kapan saja.",
-      "Setiap agen di sebuah saluran dapat membacanya: percakapan saluran itu, pesannya di setiap daftar Kotak Keluar, termasuk yang sudah terkirim, dan batch outreach-nya. Ia membacanya saat ada yang meminta dan dalam pekerjaan terjadwalnya.",
+      "Di bawah <strong>Agen</strong>, tekan <strong>Pilih agen</strong>, pilih perannya, lalu tekan <strong>Tambah agen</strong>. Satu agen per saluran menyusun konsep atau membalas; agen lain di saluran itu membantu saat diminta atau hanya membaca. Siapa pun di tim dapat mengambil alih percakapan darinya kapan saja.",
+      "Setiap agen di sebuah saluran dapat membacanya: percakapan saluran itu, pesannya di setiap daftar Kotak Keluar, termasuk yang sudah terkirim, dan batch outreach-nya. Ia membacanya saat ada yang meminta dan dalam pekerjaan terjadwalnya. Agen dengan <strong>Hanya baca</strong> berhenti sampai di situ. Peran lain juga membantu, menyusun draf, atau membalas.",
       "Saat tidak ada yang menyusun draf atau membalas di saluran, pemilih agen menawarkan <strong>Atau pekerjakan Direktur Penjualan yang disediakan Nessie</strong>. Lihat <hire>Pekerjakan agen yang disediakan Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Perlu dihubungkan ulang",
         "meaning": "Layanan berhenti menerima akses Nessie. Tekan <strong>Hubungkan ulang</strong>."
+      },
+      {
+        "term": "Hanya baca",
+        "meaning": "Agen membaca percakapan saluran, pesannya di Kotak Keluar, dan outreach-nya. Ia tidak pernah menjawab, menyusun draf, atau menyiapkan pesan."
       }
     ]
   },

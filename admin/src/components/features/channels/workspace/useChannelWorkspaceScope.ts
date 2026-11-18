@@ -18,6 +18,14 @@ export type ChannelWorkspaceScope = {
   activityOnly?: boolean
   /** Owning read-only surfaces must not invite a person to send a first message. */
   emptyState?: ReactNode
+  /**
+   * The conversation's messages and composer, attachments included, without
+   * the room's tabs: a surface that draws its own header and places around it
+   * (the family chat, `admin/src/family/chat`).
+   */
+  messagesOnly?: boolean
+  /** The composer's words when the surface names the conversation itself. */
+  placeholder?: string
   header: (actions: PageHeaderAction[]) => ReactNode
 }
 

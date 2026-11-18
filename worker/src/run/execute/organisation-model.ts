@@ -6,6 +6,7 @@ import {
   type AgentModelTier,
   type ModelResidency,
   type RunOrganisationModelPin,
+  type StoredAgentThinking,
 } from '@nessie/schemas'
 import {
   isOrganisationModelLane,
@@ -19,8 +20,8 @@ import type { RunContext } from './types.js'
 
 /**
  * Which model and effort a run on the organisation's models uses: its agent's
- * tier, resolved once through the installation's plan under its team's
- * residency (`resolveOrganisationModel`) and pinned on the run.
+ * tier and Thinking, resolved once through the installation's plan in its
+ * team's place (`resolveOrganisationModel`) and pinned on the run.
  *
  * A retry, a resume and every physical continuation of the same work reuse the
  * pin (`inheritRunContextFields`); a new run resolves again, so a change to the
@@ -43,30 +44,37 @@ export type OrganisationModelTarget = {
 }
 
 /**
- * The team whose residency a run answers to: its agent's team, else — for an
- * organisation-wide agent such as a built-in — the team the run acts in, which
- * can only narrow the organisation's residency. Null answers to the
- * organisation alone.
+ * The team whose place a run answers to: its agent's team, else — for an
+ * organisation-wide agent such as a built-in — the team the run acts in. Null
+ * answers to the organisation alone.
  */
 export const organisationModelTeamId = (context: OrganisationModelTarget): string | null =>
   context.agent.teamId ?? context.channel.owningTeamId ?? null
 
-/** What a tier of the organisation's models resolves to for a run's team. */
+/**
+ * What an agent's tier of the organisation's models resolves to for a run's
+ * team: a level set to No one there is skipped for the nearest offered one,
+ * and the agent's Thinking moves the level's effort.
+ */
 export const resolveRunOrganisationModel = (
   prisma: Pick<PrismaClient, 'installationSetting' | 'scopedSetting'>,
   context: OrganisationModelTarget,
   tier: AgentModelTier,
   config: DeploymentModelConfig = deploymentModelConfig,
+  thinking: StoredAgentThinking = null,
 ): Promise<OrganisationModelResolution> => resolveOrganisationModel(prisma, {
   config,
+  levelAccess: 'apply',
   organizationId: context.channel.organizationId,
   teamId: organisationModelTeamId(context),
+  thinking,
   tier,
 })
 
 /**
  * A resolution as the pin a run keeps. An assigned tier runs at the tier's
- * effort, never the agent's; the deployment's model runs at the agent's own.
+ * effort moved by the agent's Thinking, never the agent's own effort; the
+ * deployment's model runs at the agent's own and ignores Thinking.
  */
 export const organisationModelPinOf = (
   resolution: Exclude<OrganisationModelResolution, { kind: 'unavailable' }>,
@@ -150,7 +158,7 @@ export const admitRunOrganisationModel = async (
     return { kind: 'admitted' }
   }
   const tier = context.agent.modelTier ?? DEFAULT_AGENT_MODEL_TIER
-  const resolution = await resolveRunOrganisationModel(prisma, context, tier, config)
+  const resolution = await resolveRunOrganisationModel(prisma, context, tier, config, context.agent.thinking ?? null)
   if (resolution.kind === 'unavailable') {
     return { kind: 'unavailable', residency: resolution.residency, teamId: organisationModelTeamId(context) }
   }

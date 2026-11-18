@@ -175,35 +175,83 @@
     "title": "Modelini seçin",
     "steps": [
       "Ajanın <strong>Hakkında</strong> sekmesini açın ve <strong>Model</strong>’e gidin.",
-      "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her biri çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek bir düzey daha çok düşünür ve aynı iş için daha pahalıya gelir.",
+      "<strong>Ne kadar yetenekli olmalı?</strong> altında, <strong>Düşük</strong>’den <strong>Ultra</strong>’ya kadar bir düzey seçin. Her düzey, çalıştığı modeli ve belirli sayıda kredinin kabaca kaç yanıt ya da daha uzun görev karşılığında olduğunu gösterir; daha yüksek düzey aynı iş için daha pahalıya gelir. Seçemediğiniz bir düzey grileşir ve nedenini söyler; bkz. <levelAccess>Düzeyi kimler seçebilir</levelAccess>.",
+      "<strong>Düşünme</strong> altında <strong>Standart</strong>’ı tutun ya da daha hızlı yanıtlar için <strong>Hızlı</strong>, daha özenli yanıtlar için <strong>Derin</strong>’i seçin; bkz. <thinking>Düşünme</thinking>.",
       "Ajanı kendi modellerinizden biri üzerinde çalıştırmak için <strong>Diğer seçenekler</strong>’i açın; kendi modelinizde <strong>Çaba</strong> (modelin ne kadar zorlu düşündüğü) ayarlamak ve uzun görevlerde ajanın neyi akılda tutacağına karar verebildiği <strong>Çalışma bağlamı</strong> için de açın."
     ],
     "notes": [
-      "Düzeyleri seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini seçer. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
+      "Düzeyi seçersiniz, asla adıyla bir modeli değil. Nessie’yi işleten kişiler her düzeyin arkasındaki modeli ve ne kadar zorlu düşüneceğini belirler. Değiştirdiklerinde ajanınız bir sonraki çalıştırmasından itibaren yeni modeli kullanır.",
       "Claude, akıl yürütme çabası en düşük düzeye ayarlandığında bile düşünebilir.",
-      "Düzeylerin arkasındaki modeller, kuruluşunuzun modellerinin nerede çalışmasına izin verdiğine de bağlıdır; bkz. <residency>Kuruluşunuzun modelleri nerede çalışır</residency>.",
+      "Düzeylerin arkasındaki model, ekibinizin modellerinin nerede çalıştığına da bağlıdır; bkz. <residency>Modeller nerede çalışır</residency>. Ekibiniz tek bir bölgede çalıştığında, düzeyin altındaki satır bunu söyler; örneğin “Avrupa Birliği’nde işlenir.”",
       "Zaten ödediğiniz bir yapay zekâ planı üzerinde bir ajanı çalıştırmak için onu <strong>Bağlı hesaplar</strong>’da bağlayın. Bir ajan, kendi bilgisayarınızdaki bir model üzerinde de çalışabilir; bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
-      "Modellerin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden modellerin nerede çalıştığını değiştirmesini isteyin.",
+      "Ekibinizin modellerinin çalışabileceği yer için bir model ayarlanmamışsa model alanı bunu ve yerin adını söyler. Kendi modellerinizden birini seçin ya da bir sahibi ya da yöneticiden başka bir yer seçmesini isteyin.",
       "Kendi bilgisayarınızdaki ya da yerel ağınızdaki Ollama ya da başka bir model sunucusuyla barındırdığınız bir modelde çalıştırmak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>. Yerel modeller asla bir bulut sağlayıcısına geri dönmez."
     ],
-    "residency": {
-      "title": "Kuruluşunuzun modelleri nerede çalışır",
-      "intro": "Sahipler ve yöneticiler, kuruluşun modellerinin nerede çalışabileceğini seçer. Bir düzeydeki her ajan yalnızca orada barındırılan modelleri kullanır.",
-      "steps": [
-        "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın.",
-        "<strong>Modeller nerede çalışır</strong> altında <strong>Yalnızca Avrupa</strong>, <strong>Avrupa ve Amerika Birleşik Devletleri</strong> ya da <strong>Herhangi bir yer</strong> seçin. Her seçenek, insanların onunla aldığı modelleri listeler.",
-        "Onaylamak için <strong>Değiştir</strong>’e basın. Ajanlar yeni modelleri bir sonraki çalıştırmalarından itibaren kullanır.",
-        "Bir ekip için daha dar bir yer seçmek için sayfanın üstündeki <strong>Kuruluş</strong>’tan ekibe geçin. Ekiplerin kendi seçimlerini yapmasını durdurmak için <strong>Modellerin nerede çalıştığını tüm ekipler için kilitle</strong> seçeneğini açın."
-      ],
+    "thinking": {
+      "title": "Düşünme",
+      "intro": "Düşünme, ajanın modelinin her adımdan önce ne kadar düşüneceğini belirler. Her düzey belirli bir miktar düşünecek şekilde ayarlıdır; Düşünme ajanı bundan daha hızlı ya da daha özenli yapar. Ajan bir düzeydeyken model alanının altında görünür.",
       "words": [
-        "<strong>Yalnızca Avrupa</strong> — Avrupa Birliği’nde barındırılan modeller.",
-        "<strong>Avrupa ve Amerika Birleşik Devletleri</strong> — Birleşik Devletler’de barındırılan modelleri ekler.",
-        "<strong>Herhangi bir yer</strong> — Çin’de barındırılanlar dahil diğer tüm sağlayıcıları ekler. Çoğu zaman en düşük maliyet. Hiçbir şey seçmemiş bir kuruluş bunu kullanır.",
-        "<strong>Bu Nessie’de bunun için bir model ayarlanmamış</strong> — bu seçim yapılamaz. Nessie’nizi işleten kişiye sorun."
+        "<strong>Hızlı</strong> — her adımdan önce daha az düşünür. Yanıtlar daha çabuk gelir.",
+        "<strong>Standart</strong> — düzeyin ayarlandığı düşünme miktarı. Her ajan burada başlar.",
+        "<strong>Derin</strong> — her adımdan önce daha uzun düşünür. Yanıtlar yavaşlar ve bir çalıştırma genellikle %10–30 daha fazla kredi harcar. Derin, modelin en yüksek ayarında çalıştığında alan, uzun bir görevin 30 dakika ya da daha fazla sürebileceğini de ekler."
       ],
       "notes": [
-        "Bir ekip, kuruluşundan daha dar bir yer seçebilir, asla daha geniş değil.",
+        "Düzeyin sunmadığı bir seçim grileşir ve altındaki satır bunu söyler.",
+        "Standart ve Derin’in her düzeyde ne anlama geldiğine Nessie’yi işleten kişiler karar verir. Seçiminiz ajanı başka bir düzeye taşıdığınızda da anlamını korur.",
+        "Bir düzey ajanın seçimini sunmayı bırakırsa ajan Standart’ı kullanır ve model alanı bunu söyler.",
+        "Hızlı ya da Derin, ajanın <strong>Hakkında</strong> sekmesinde ve bir kanalın ajan çekmecesinde düzeyin yanında görünür; örneğin <strong>Yüksek · Derin düşünme</strong>. Standart bir şey eklemez.",
+        "Kendi modellerinizde Düşünme denetimi yoktur: <strong>Diğer seçenekler</strong>’de <strong>Çaba</strong> kalır ve sağlayıcının kendi ölçeğinde gösterilir."
+      ]
+    },
+    "residency": {
+      "title": "Modeller nerede çalışır",
+      "intro": "Sahipler ve yöneticiler, kuruluşun modellerine yapılan isteklerin nerede işleneceğini seçer. Ardından her düzeydeki her ajan yalnızca orada işlenen modelleri kullanır. Bu, işleme yeriyle ilgilidir; Nessie’nin verilerinizi nerede sakladığını değiştirmez.",
+      "steps": [
+        "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın.",
+        "<strong>Modeller nerede çalışır</strong> altında <strong>Herhangi bir yer</strong>, <strong>Yalnızca Amerika Birleşik Devletleri</strong> ya da <strong>Yalnızca Avrupa Birliği</strong> seçin. Her kart fiyatını ve düzeylerinin çalıştığı modelleri gösterir.",
+        "Diyaloğu okuyun. Neyin değişeceğini listeler: isteklerin nerede işleneceği, fiyat ve orada farklı bir modelde çalışan herhangi bir düzey. Yeri adında geçen düğmeyle onaylayın, örneğin <strong>Yalnızca Avrupa Birliği’ni kullan</strong>.",
+        "Her ekibin bu yerde, kuruluşun düzey ayarlarıyla çalışması için <strong>Bu ayarları her ekip için zorunlu kıl</strong> seçeneğini açın. Kapalıyken yer yalnızca varsayılandır ve her ekip kendisi seçebilir.",
+        "Anahtar kapalıyken tek bir ekip için seçim yapmak istiyorsanız o ekibe geçin. <strong>Şunun için modellerin çalıştığı yer</strong> ve ekip adının altında <strong>Kuruluşu izle</strong> ya da üç yerden birini seçin ve onaylayın. Ekibin kendi sahipleri ve yöneticileri de bunu yapabilir."
+      ],
+      "words": [
+        "<strong>Herhangi bir yer</strong> — her sağlayıcı isteği seçtiği herhangi bir bölgesinde işler. <strong>Standart fiyat</strong>. Hiçbir şey seçmemiş bir kuruluş bunu kullanır.",
+        "<strong>Yalnızca Amerika Birleşik Devletleri</strong> — her istek Amerika Birleşik Devletleri’nde işlenir. <strong>%10 fazla</strong>.",
+        "<strong>Yalnızca Avrupa Birliği</strong> — her istek Avrupa Birliği’nde işlenir. <strong>%10 fazla</strong>.",
+        "<strong>Kuruluşu izle</strong> — ekip kuruluşun yerini kullanır ve kuruluş değiştirdiğinde o da değişir.",
+        "<strong>Kullanılamıyor</strong> — bu Nessie’de o yer için hiçbir model ayarlanmamıştır, bu yüzden seçilemez. Nessie’nizi işleten kişilere sorun."
+      ],
+      "notes": [
+        "Tek bir bölgede çalışan bir ekip, Herhangi bir yer’den %10 daha fazla öder. Model sağlayıcıları tek bölgede işleme için bunu ücretlendirir. Bu ücret onlara gider, Nessie’ye değil.",
+        "Anahtar kapalıyken ekip, kuruluş bir bölge seçtiğinde Herhangi bir yer dahil, herhangi bir yeri seçebilir. Seçmemiş bir ekip kuruluşu izler.",
+        "Anahtarı açmak her ekibi kuruluşun yerine taşır; diyalog kaç ekibin taşınacağını söyler. Yeniden kapatmak her ekibe daha önce seçtiği yeri geri verir.",
+        "Her ajan bir sonraki çalıştırmasında değişir. Devam eden çalıştırmalar başladıkları yerde biter. Bir kişinin kendi modelindeki ajanlar etkilenmez.",
+        "Bir model yalnızca sağlayıcısının işleyebildiği yerlerde sunulur; bu yüzden bir düzey farklı yerlerde farklı bir modelde çalışabilir. Aynı sayfadaki <strong>İnsanların seçtiği düzeyler</strong>, ekip için her düzeyin neyle çalıştığını gösterir.",
+        "Herhangi bir yer Çin’i içermez: Nessie Çinli sağlayıcıların modellerini sunmaz.",
+        "Diğer herkes <strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong> bölümünde ekiplerinin modellerinin nerede çalıştığını, bunu kimin belirlediğini, fiyatını ve kime sorulacağını görür. Ekip sayfası da bunu <strong>Geçersiz kılmalar</strong> altında gösterir.",
         "Seçim, kuruluşunuzun ödediği modelleri kapsar. Bir kişinin kendi bilgisayarındaki bir model, o kişi için kullanılabilir kalır; aynı sayfadaki <strong>İnsanların kendi bilgisayarlarındaki yapay zekâ</strong> bu kurulumu izin verir ya da durdurur."
+      ]
+    },
+    "levelAccess": {
+      "title": "Düzeyi kimler seçebilir",
+      "intro": "Sahipler ve yöneticiler, düzey düzey, bir ajan için o düzeyi kimlerin seçebileceğine karar verir.",
+      "words": [
+        "<strong>Herkes</strong> — ajanın modelini değiştirebilen herhangi bir üye. Her düzey buradan başlar.",
+        "<strong>Yalnızca yöneticiler</strong> — yalnızca yöneticiler: kuruluşun sahipleri ve yöneticileri ile ajanın ekibinin sahipleri ve yöneticileri.",
+        "<strong>Hiç kimse</strong> — düzey model alanında sunulmaz."
+      ],
+      "steps": [
+        "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>’ni açın ve <strong>İnsanların seçtiği düzeyler</strong>’e gidin.",
+        "Bir düzey satırının sonunda <strong>Herkes</strong>, <strong>Yalnızca yöneticiler</strong> ya da <strong>Hiç kimse</strong>’yi seçin. <strong>Kuruluş</strong> sütunu her ekibi kapsar; ekip adının altındaki sütun yalnızca o ekibi kapsar. Ekibin kendi sahipleri ve yöneticileri ekip sütununu değiştirebilir.",
+        "<strong>Hiç kimse</strong>’ye ayarladığınız bir düzeyde ajanlar varsa, bir diyalog kaç tane olduğunu ve hangi düzeyde çalışacaklarını söyler. <strong>Sunmayı durdur</strong> ve düzeyin adıyla onaylayın."
+      ],
+      "notes": [
+        "Bir ekip bir düzeyi kuruluştan daha katı yapabilir, asla daha gevşek yapamaz. Listesi <strong>Kuruluşla aynı</strong> ile başlar.",
+        "<strong>Bu ayarları her ekip için zorunlu kıl</strong> açıkken her ekip kuruluşun ayarlarını kullanır ve her düzeyde tek bir seçenek bulunur.",
+        "<strong>Yalnızca yöneticiler</strong> olan bir düzeye dönüşen düzeyde zaten bulunan bir ajan o düzeyde kalır. Yönetici olmayan biri ajanı tutabilir ya da başka bir düzeye taşıyabilir, ama ajanı bu düzeye taşıyamaz.",
+        "<strong>Hiç kimse</strong> olan bir düzeydeki ajan, bir sonraki çalıştırmasından itibaren hâlâ sunulan en yakın alt düzeyde ya da üstündeki en düşük sunulan düzeyde çalışır. Düzeyi kayıtlı seçimi olarak tutar ve düzey yeniden sunulduğunda ona geri döner.",
+        "En az bir düzey kullanılabilir kalmalıdır.",
+        "Bu, bir ajan için kimin düzey seçebileceğini belirler. Kimin ajanla konuşabileceğini belirlemez.",
+        "Aynı sayfada diğer herkes, yalnızca yöneticilerin seçebildiği düzeyleri ve sunulmayan düzeyleri görür."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Ajanlar çalışırken öğrenir: sizin nasıl hitap edilmek istediğinizi, iyi yaptıkları bir işin adımlarını, işiniz hakkındaki gerçekleri. <strong>Gelişmiş</strong> → <strong>Hatıralar</strong>, bir ajanın neler öğrendiğini gösterir.",
     "items": [
       "<strong>Sizin</strong> hatıralar, nasıl ele alınmak istediğinizi ve ajanın sizinle birlikte öğrendiklerini tutar. <strong>Ekiple paylaşılan</strong> ise herkes için sakladıklarını tutar.",
+      "Kendiniz hakkında laf arasında söz ettiğiniz bir şey, örneğin bir beslenme biçimi, müsait olmadığınız saatler ya da bir harcama sınırı, sorduğunuz görevden ayrı olarak hatırlanır. Ajan bunu daha sonra başka bir şey sorduğunuzda göz önünde bulundurur ve yalnızca soran siz olduğunuzda.",
       "Bir hatıraya bakarak nerede öğrenildiğini görün. <strong>Düzelt</strong>, düzeltmenizi bir taslak olarak kaydeder; kullanımda olan sürüm, o zamana kadar kullanımda kalır. <strong>Unut</strong>, onun saklandığı herkes için hatırayı kaldırır.",
       "<strong>Bu ajan için hatıraları tut</strong> anahtarı, öğrenmesini durdurur. Mevcut hatıralar okunabilir kalır, böylece onları yine de unutturabilirsiniz.",
       "Bir ajana öğrendiği bir şeyin değiştiğini söylediğinizde, örneğin yeni bir süreç ya da yeni bir değer, yeni sürümü tutar ve eskisini kullanmayı bırakır. Bir şeyin eskiden nasıl olduğunu görmek için ajana sorun; değiştikleri tarihlerle önceki sürümleri listeleyebilir."

@@ -30,6 +30,46 @@ export const retireUoaOrgMeRequestScope = (scope: UoaOrgMeRequestScope): void =>
 
 export class UoaOrgMeRequestScopeError extends Error {}
 
+const readKey = (settings: UoaDelegatedIdentitySettings, identity: UoaSubjectAssertionIdentity): string =>
+  JSON.stringify([
+    settings.authBaseUrl,
+    settings.sourceDomain,
+    settings.configUrl,
+    identity.subject,
+    identity.organizationId,
+    identity.teamId,
+    identity.tokenVersion,
+    identity.assuranceCredentialId,
+  ])
+
+/**
+ * Hand an admitted read's scope the `/org/me` answer its admission rests on.
+ *
+ * A GET may be admitted on a decision this instance already holds, until UOA's
+ * `recheck_by` (`uoa-human-admission.ts`). The decision keeps the answer it was
+ * read from, so the handler of a request admitted that way renders from the same
+ * answer instead of asking UOA again: a request never rests on a newer answer
+ * than its own admission did, and a page that loads thirty reads asks once. The
+ * answer is a copy, lives only in this scope, and goes when the scope is retired
+ * or the decision is dropped by a revocation signal. A scope that already holds
+ * a read keeps it.
+ */
+export const seedUoaOrgMeRequestScope = (
+  scope: UoaOrgMeRequestScope,
+  settings: UoaDelegatedIdentitySettings,
+  identity: UoaSubjectAssertionIdentity,
+  deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'>,
+  payload: unknown,
+): void => {
+  const scoped = requestReads.get(scope)
+  if (!scoped || scoped.value) return
+  scoped.value = {
+    key: readKey(settings, identity),
+    transport: { ...deps, assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver },
+    read: Promise.resolve(structuredClone(payload)),
+  }
+}
+
 type ReadTables = { production: InFlightReads; injected: WeakMap<object, InFlightReads> }
 const legacyReads: ReadTables = { production: new Map(), injected: new WeakMap() }
 const resolverReads = new WeakMap<object, ReadTables>()
@@ -76,16 +116,7 @@ export const readUoaOrgMe = (
 ): Promise<unknown> => {
   deps = { ...deps, assuranceResolver: deps.assuranceResolver ?? settings.assuranceResolver }
   const reads = readsFor(deps)
-  const key = JSON.stringify([
-    settings.authBaseUrl,
-    settings.sourceDomain,
-    settings.configUrl,
-    identity.subject,
-    identity.organizationId,
-    identity.teamId,
-    identity.tokenVersion,
-    identity.assuranceCredentialId,
-  ])
+  const key = readKey(settings, identity)
   const scoped = scope ? requestReads.get(scope) : undefined
   if (scope && !scoped) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_RETIRED')
   if (scoped?.value) {

@@ -9,7 +9,7 @@ const observedUnreadList = async () => {
   let requests = 0
   let release: () => void = () => undefined
   const observer = new QueryObserver(client, {
-    queryKey: threadKeys.unreadDirectMessages,
+    queryKey: threadKeys.unreadMessages,
     queryFn: async ({ signal }) => {
       requests += 1
       // A cancelled read has already reached the server; the request is counted when it starts.
@@ -20,7 +20,7 @@ const observedUnreadList = async () => {
   const unsubscribe = observer.subscribe(() => undefined)
   await new Promise(resolve => setTimeout(resolve, 0))
   release()
-  await client.getQueryCache().find({ queryKey: threadKeys.unreadDirectMessages })?.promise
+  await client.getQueryCache().find({ queryKey: threadKeys.unreadMessages })?.promise
   requests = 0
   return { client, requests: () => requests, release: () => release(), close: () => { unsubscribe(); client.clear() } }
 }
@@ -29,7 +29,7 @@ test('a burst of 25 live events refreshes the unread list at most twice, and las
   const list = await observedUnreadList()
   try {
     const refresh = createCoalescedRefresh(
-      () => list.client.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages }))
+      () => list.client.invalidateQueries({ queryKey: threadKeys.unreadMessages }))
     for (let event = 0; event < 25; event += 1) refresh()
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.equal(list.requests(), 1, 'events during a read wait for it')
@@ -50,7 +50,7 @@ test('invalidating once per event is what sent 25 identical requests', async () 
   const list = await observedUnreadList()
   try {
     for (let event = 0; event < 25; event += 1) {
-      void list.client.invalidateQueries({ queryKey: threadKeys.unreadDirectMessages })
+      void list.client.invalidateQueries({ queryKey: threadKeys.unreadMessages })
     }
     await new Promise(resolve => setTimeout(resolve, 0))
     assert.equal(list.requests(), 25)

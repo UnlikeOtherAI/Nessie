@@ -1,4 +1,6 @@
-import { AGENT_MODEL_TIERS, isHostAllowedForResidency, MODEL_RESIDENCIES } from '@nessie/schemas'
+import {
+  AGENT_MODEL_TIERS, isHostAllowedForResidency, MODEL_RESIDENCIES, MODEL_RESIDENCY_SURCHARGE_PERCENT,
+} from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,7 +25,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { estimateLine } from './estimate-copy'
-import { MODELS_GUIDE_HREF, residencyDescription, residencyName, type Translate } from './tier-copy'
+import { MODELS_GUIDE_HREF, residencyName, type Translate } from './tier-copy'
 import { TierPlanCatalogue, type TierPlanCatalogueProps } from './TierPlanCatalogue'
 import { modelUses, type CatalogueModel } from './tier-plan-catalogue'
 import {
@@ -39,7 +41,7 @@ import {
 } from './tier-plan-draft'
 import { TierPlanLadder } from './TierPlanLadder'
 
-/** The page's tabs: one per residency, then every model this Nessie can run. */
+/** The page's tabs: one per place — Anywhere, United States only, European Union only — then every model. */
 export const TIER_PLAN_TABS = [...MODEL_RESIDENCIES, 'models'] as const
 export type TierPlanTab = (typeof TIER_PLAN_TABS)[number]
 
@@ -78,6 +80,9 @@ const PlanHelpRail = ({ onClose }: { onClose: () => void }) => {
       <HelpRailSection title={t('help.plan.what')}>{t('help.plan.whatText')}</HelpRailSection>
       <HelpRailSection title={t('help.plan.residency')}>{t('help.plan.residencyText')}</HelpRailSection>
       <HelpRailSection title={t('help.plan.effort')}>{t('help.plan.effortText')}</HelpRailSection>
+      <HelpRailSection title={t('help.plan.surcharge')}>
+        {t('help.plan.surchargeText', { percent: MODEL_RESIDENCY_SURCHARGE_PERCENT.us })}
+      </HelpRailSection>
       <HelpRailSection title={t('help.plan.words')}>
         <HelpRailTerms
           terms={[
@@ -119,8 +124,8 @@ const tierPreview = (
 }
 
 /**
- * Super users › AI models: the installation's plan. One tab per residency
- * holds its six tiers — the model that answers and how hard it thinks — and
+ * Super users › AI models: the installation's plan. One tab per place holds
+ * its six tiers — the model that answers, its Standard and Deep thinking — and
  * the last tab lists every model there is to choose from. The plan saves as
  * it changes (docs/standards/design-system.md → "Settings save as they
  * change"); every change sends the whole plan, a number once it is left. A
@@ -203,7 +208,10 @@ export const TierPlanScreen = ({
           <div className="grid gap-6" data-testid={`tier-plan-${residency}`}>
             <div className="grid gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{residencyDescription(residency, tiersT)}</p>
+                {/* What teams in this place are told about its price. */}
+                <p className="max-w-3xl text-sm text-[color:var(--tx3)]" data-testid={`tier-plan-place-${residency}`}>
+                  {t(`plan.place.${residency}`, { percent: MODEL_RESIDENCY_SURCHARGE_PERCENT[residency] })}
+                </p>
                 <SaveStatus error={refusal} onRetry={autosave.retry} state={autosave.state} />
               </div>
               {settings.saved ? null : <Notice size="sm" tone="neutral">{t('plan.builtIn')}</Notice>}

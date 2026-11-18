@@ -54,7 +54,8 @@
       "Til að koma í veg fyrir að sérhvert teymi breyti því fyrir sig, kveiktu líka á <strong>Læsa gervigreind á eigin tölvum fólks fyrir hvert teymi</strong>."
     ],
     "after": [
-      "Línan fyrir neðan, kennd við teymið sem þú vinnur í, stillir það aðeins fyrir það teymi. Til að stilla það fyrir annað teymi skaltu fyrst skipta yfir í það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og þegar fyrirtækið læsir stillingunni birtist lína teymisins ekki."
+      "Línan fyrir neðan, kennd við teymið sem þú vinnur í, stillir það aðeins fyrir það teymi. Til að stilla það fyrir annað teymi skaltu fyrst skipta yfir í það teymi. Teymi getur ekki kveikt á því sem fyrirtækið slökkti á, og þegar fyrirtækið læsir stillingunni birtist lína teymisins ekki.",
+      "Ef Nessie getur ekki athugað stillinguna er rofinn falinn. Reyndu aftur í sömu línu."
     ]
   },
   "plan": {

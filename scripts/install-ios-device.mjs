@@ -9,6 +9,13 @@ import { parseArgs } from 'node:util';
 const legacyBundleId = 'com.km.nessie';
 const releaseBundleId = 'com.unlikeotherai.nessie';
 const releaseAppleTeamId = '23B7GTLBN7';
+// The two apps built from mobile/ (mobile/variants): pinned here, independently
+// of the checkout, so an artifact can only ever be one of them. Each keeps its
+// own container and sign-in; neither ever replaces the other.
+const releaseApps = new Map([
+  [releaseBundleId, { name: 'Nessie', legacyBundleIds: [legacyBundleId] }],
+  ['works.nessie.family', { name: 'Nessie Family', legacyBundleIds: [] }],
+]);
 const mobileConfig = JSON.parse(readFileSync(new URL('../mobile/app.json', import.meta.url), 'utf8')).expo;
 
 function runCommand(command, args) {
@@ -22,6 +29,8 @@ function runCommand(command, args) {
 
 /** App identity, rather than its display name, owns the device's login storage. */
 export function planIosInstall({ installedBundleIds, bundleId, replacingBundleId, newApp = false }) {
+  const release = releaseApps.get(bundleId);
+  if (!release) throw new Error(`${bundleId} is not one of the apps this installer knows.`);
   if (newApp && replacingBundleId) throw new Error('Choose either --new-app or --replacing-bundle-id.');
   if (replacingBundleId) {
     if (!installedBundleIds.includes(replacingBundleId)) {
@@ -41,10 +50,11 @@ export function planIosInstall({ installedBundleIds, bundleId, replacingBundleId
     }
     return 'new-install';
   }
-  if (installedBundleIds.includes(legacyBundleId) && bundleId !== legacyBundleId) {
+  const legacy = release.legacyBundleIds.find(id => installedBundleIds.includes(id));
+  if (legacy) {
     throw new Error(
-      `Legacy Nessie (${legacyBundleId}) is installed. ${bundleId} has separate login storage, `
-      + 'even though both apps are named Nessie. To update an existing current app, explicitly name it with '
+      `Legacy ${release.name} (${legacy}) is installed. ${bundleId} has separate login storage, `
+      + `even though both apps are named ${release.name}. To update an existing current app, explicitly name it with `
       + `--replacing-bundle-id ${bundleId}. Use --new-app only for an explicitly requested separate installation.`,
     );
   }
@@ -57,13 +67,17 @@ export function installIosDevice(options, run = runCommand) {
   if (mobileConfig.ios.bundleIdentifier !== releaseBundleId || mobileConfig.ios.appleTeamId !== releaseAppleTeamId) {
     throw new Error('This checkout does not use the current UnlikeOtherAI Nessie release identity.');
   }
+  const expected = options.bundleId ?? releaseBundleId;
+  if (!releaseApps.has(expected)) throw new Error(`${expected} is not one of the apps this installer knows.`);
   const appPath = resolve(options.app);
   if (!appPath.endsWith('.app')) throw new Error('--app must point to an extracted .app bundle.');
   const plist = resolve(appPath, 'Info.plist');
-  const bundleId = run('/usr/libexec/PlistBuddy', ['-c', 'Print :CFBundleIdentifier', plist]).stdout.trim();
-  if (bundleId !== releaseBundleId) {
-    throw new Error(`Expected release identity ${releaseBundleId}; artifact contains ${bundleId}.`);
+  const plistValue = key => run('/usr/libexec/PlistBuddy', ['-c', `Print :${key}`, plist]).stdout.trim();
+  const bundleId = plistValue('CFBundleIdentifier');
+  if (bundleId !== expected) {
+    throw new Error(`Expected release identity ${expected}; artifact contains ${bundleId}.`);
   }
+  const version = `${plistValue('CFBundleShortVersionString')} (${plistValue('CFBundleVersion')})`;
   run('codesign', ['--verify', '--deep', '--strict', appPath]);
   const signature = run('codesign', ['--display', '--verbose=4', appPath]);
   const signatureFields = new Map(`${signature.stdout}\n${signature.stderr}`.split(/\r?\n/)
@@ -73,7 +87,8 @@ export function installIosDevice(options, run = runCommand) {
     }));
   if (signatureFields.get('TeamIdentifier') !== releaseAppleTeamId
     || signatureFields.get('Identifier') !== bundleId) {
-    throw new Error('The artifact signature does not match Nessie’s configured Apple team and bundle identity.');
+    throw new Error(`The artifact signature does not match ${releaseApps.get(bundleId).name}’s configured `
+      + 'Apple team and bundle identity.');
   }
   const inventory = JSON.parse(run('xcrun', [
     'devicectl', 'device', 'info', 'apps', '--device', options.device,
@@ -90,7 +105,7 @@ export function installIosDevice(options, run = runCommand) {
     replacingBundleId: options.replacingBundleId,
     newApp: options.newApp,
   });
-  const result = { action, bundleId, device: options.device, checkOnly: Boolean(options.checkOnly) };
+  const result = { action, bundleId, version, device: options.device, checkOnly: Boolean(options.checkOnly) };
   if (options.checkOnly) return result;
   run('xcrun', ['devicectl', 'device', 'install', 'app', '--device', options.device,
     '--timeout', '90', appPath]);
@@ -104,17 +119,18 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     const { values } = parseArgs({ options: {
       device: { type: 'string' },
       app: { type: 'string' },
+      'bundle-id': { type: 'string' },
       'replacing-bundle-id': { type: 'string' },
       'new-app': { type: 'boolean', default: false },
       'check-only': { type: 'boolean', default: false },
     } });
     const result = installIosDevice({
-      device: values.device, app: values.app,
+      device: values.device, app: values.app, bundleId: values['bundle-id'],
       replacingBundleId: values['replacing-bundle-id'],
       newApp: values['new-app'], checkOnly: values['check-only'],
     });
     console.log(`${result.checkOnly ? 'Preflight passed' : 'Installed and launched'}: `
-      + `${result.bundleId} on ${result.device} (${result.action}).`);
+      + `${result.bundleId} ${result.version} on ${result.device} (${result.action}).`);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

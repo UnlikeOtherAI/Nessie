@@ -242,7 +242,7 @@
       "<strong>Tarkista käyttöoikeudet</strong> agentin <strong>Käyttöoikeudet</strong>-välilehdellä kertoo selkeästi sanoin, mihin se yltää ja miksi.",
       "Agentin tutkimus toimii sen mallilla ja käyttää tiimisi krediittejä, ellei sen malli toimi tietokoneella, joka on sinun: katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
       "Lähtevien viestit ovat yhtä henkilöä varten kerrallaan. Lähettääksesi saman viestin koko listalle käytä tavoitteluerää: katso <outreach>Tavoittelu ja Lähtevät</outreach>.",
-      "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Sen ajastettu työ voi lukea myös Clientsia, joten viikoittainen tarkistus ei vaadi ketään paikalle.",
+      "Agentti lukee kanaviensa Lähtevät jokaisessa listassa, myös mitä lähetettiin, saapuiko se perille ja kirjoittiko asiakas takaisin. Sen ajastettu työ voi lukea myös Clientsia, joten viikoittainen tarkistus ei vaadi ketään paikalle. Asiakastietueet luetaan ajastetussa työssä sinä henkilönä, joka teki aikataulun.",
       "Lähtevät sisältää sähköposti- ja tekstiviestejä. Ensimmäinen viesti yritykselle Facebookissa tai Instagramissa lähtee sen sijaan tiimin selaimesta, kun olet agentin kanssa projektin keskustelussa. Agentti näyttää sinulle tilin ja tarkat sanat ja lähettää vasta, kun suostut. Nessie ei kysy uudelleen ennen lähettämistä, joten lue sanat, ennen kuin suostut. Se lähettää yhden viestin kerrallaan, ei koskaan massana eikä aikataulun mukaan. Tiimin selain tarvitsee omistajan tai ylläpitäjän myöntämän luvan: katso <browsers>Agentit, joilla on selaimet</browsers>."
     ]
   }

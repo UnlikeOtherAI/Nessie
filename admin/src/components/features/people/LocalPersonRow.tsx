@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { LocalPerson } from '@nessie/schemas'
+import { isAdminRole, type LocalPerson } from '@nessie/schemas'
 
 import type { AgentRecord } from '../../../lib/api-client'
 import { useSetUserDeactivated, useUpdateUserRole } from '../../../facades/users/hooks'
@@ -15,6 +15,7 @@ import { Select } from '../../shared/FormControls'
 import { Row } from '../../shared/RowList'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { OwnershipTransferDialog } from './OwnershipTransferDialog'
+import { MemberSupervisionDialogs } from '../supervision/SupervisionDialogs'
 import { PersonAgents } from '../members/PersonAgents'
 
 /** The local install's organisation roles, managed by its owners and admins. */
@@ -38,6 +39,8 @@ type LocalPersonRowProps = {
   canManage: boolean
   canTransferOwnership?: boolean
   isSelf: boolean
+  /** The working team's roster, read by one of its admins: the row offers Supervision. */
+  canSupervise?: boolean
   /** The organisation's roster only: an agent record names no team, so a team's roster lists none. */
   ownedAgents?: AgentRecord[] | undefined
   person: LocalPerson
@@ -52,12 +55,13 @@ type LocalPersonRowProps = {
  * team's the row says their role in that team.
  */
 export const LocalPersonRow = ({
-  canManage, canTransferOwnership = false, isSelf, ownedAgents, person, scope, token,
+  canManage, canSupervise = false, canTransferOwnership = false, isSelf, ownedAgents, person, scope, token,
 }: LocalPersonRowProps) => {
   const { t } = useTranslation('settings')
   const updateRole = useUpdateUserRole()
   const setDeactivated = useSetUserDeactivated()
   const [handoverOpen, setHandoverOpen] = useState(false)
+  const [supervisionOpen, setSupervisionOpen] = useState(false)
   const menu = useContextMenu()
   const menuButton = useRef<HTMLButtonElement | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -88,6 +92,15 @@ export const LocalPersonRow = ({
         () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
         'memberUpdateFailed',
       ),
+    }] : []),
+    // Supervision is one team's, so the team's roster offers it, for an
+    // ordinary member and never for the reader themselves.
+    ...(scope === 'team' && canSupervise && !isSelf && !deactivated
+      && !isAdminRole(person.orgRole) && !isAdminRole(person.teamRole) ? [{
+      kind: 'item' as const,
+      id: 'supervision',
+      label: t('supervision.title'),
+      onSelect: () => setSupervisionOpen(true),
     }] : []),
     ...(manageable && canTransferOwnership && !deactivated ? [{
       kind: 'item' as const,
@@ -185,6 +198,10 @@ export const LocalPersonRow = ({
     </Row>
     <OwnershipTransferDialog memberId={person.userId} name={person.displayName}
       onClose={() => setHandoverOpen(false)} open={handoverOpen} />
+    {canSupervise ? (
+      <MemberSupervisionDialogs member={{ userId: person.userId, name: person.displayName }}
+        onClose={() => setSupervisionOpen(false)} open={supervisionOpen} />
+    ) : null}
     </>
   )
 }

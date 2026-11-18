@@ -52,6 +52,47 @@
       "Kendiniz yanıtlamak için <strong>Devral</strong>’a basın; ajan o konuşmada yanıt vermeyi durdurur. Geri vermek için <strong>Otomatik yanıtları sürdür</strong>’e, e-postada ise <strong>Taslak hazırlamayı sürdür</strong>’e basın. Sizi bekleyen bir taslakta <strong>İncele</strong> yazar. <strong>Ajan etkinliği</strong>, ajanın kanalda yaptığı her şeyi gösterir."
     ]
   },
+  "records": {
+    "title": "Ajan bir müşteriyle konuştuktan sonra neleri kaydeder",
+    "text": [
+      "Bir ajan müşteriye yanıt verdiğinde görüşmenin nerede olduğunu kaydedebilir. Her kayıt, müşterinin iletisinin altında ajanın adıyla bir satırdır ve ekibiniz onu görüşmede görür."
+    ],
+    "items": [
+      "<strong>Sonuç</strong> — ilgileniyor, şimdi değil, uygun değil, arama istiyor, kazanıldı, şikâyet, spam veya diğer.",
+      "<strong>Not</strong> — yalnızca ekibinizin gördüğü, en fazla 500 karakterlik kısa bir iç not.",
+      "<strong>Geri dönülecek zaman</strong> — en fazla 30 gün sonrası için ajan görüşmeye yeniden bakar. Müşteri önce yazarsa ajan o iletiyi yanıtlar. Facebook ve Instagram’da, yanıt için tanınan 24 saat geçtikten sonra geri dönmez.",
+      "<strong>Bir uyarı</strong> — sıcak bir potansiyel müşteri, bir şikâyet veya bakılması gereken bir görüşme. Görüşmenin atandığı kişinin, yoksa kanal yöneticilerinin <strong>Uyarılar</strong> bölümüne gider. Otomatik yanıtlar devam eder."
+    ]
+  },
+  "approval": {
+    "title": "Bir aşama değişikliğini veya sonraki adımı onaylayın",
+    "text": [
+      "Ajan bir müşteri kaydını müşterinin iletisinden değiştirmez. Değişikliği önerir ve kanalda yanıt veren bir kişi karar verir. İki şey önerebilir: müşteriyi başka bir yaşam döngüsü aşamasına taşımak veya bir başlığı, kime ait olduğu ve bir son tarihi olan sonraki adım."
+    ],
+    "steps": [
+      "Öneri, müşterinin iletisinin altında <strong>Agent suggestion based on the customer’s message.</strong> işaretli bir satırdır. Müşteriyi ve değişikliğin tamamını belirtir: şimdiki ve önerilen aşamayı ya da sonraki adımı, kime ait olduğunu ve ne zaman bitmesi gerektiğini. Aynı öneriyi taşıyan bir kart kanalın <strong>Ajan etkinliği</strong> bölümündedir.",
+      "Önce kaydı kontrol etmek için <strong>Open the client record</strong>’a basın.",
+      "Değişikliği kendi adınıza yapmak için <strong>Onayla</strong>’ya veya <strong>İptal</strong>’e basın."
+    ],
+    "after": [
+      "Yalnızca kanalda yanıt veren bir kişi karar verebilir. Diğer herkes <strong>Waiting for a person who answers this channel</strong> görür. Karar verebiliyor ama kanalın etkinliğini açamıyorsanız kart Kişisel Asistan görüşmenize de gelir.",
+      "Bir gün içinde kimsenin karar vermediği öneri süresi dolar ve <strong>Nobody decided in time</strong> gösterir. Hiçbir şey değişmez ve görüşme devam eder.",
+      "Görüşme artık başka bir müşteri kaydını gösteriyorsa veya CRM değişikliği reddederse satır nedeniyle birlikte <strong>Could not be applied</strong> gösterir ve hiçbir şey değişmez.",
+      "Bir web sitesi sohbeti ziyaretçisinin müşteri kaydı yoktur; bu yüzden orada ajan yalnızca sonuçları, notları, geri dönülecek zamanları ve uyarıları kaydeder."
+    ]
+  },
+  "flagged": {
+    "title": "Ajana talimat vermeye çalışan iletiler",
+    "text": [
+      "Bir ajanın otomatik yanıt verdiği kanalda Nessie, ajanın yanıtı çıkmadan önce her yeni müşteri iletisini kontrol eder. Ajana yönelik talimat gibi okunan ya da özel bilgi, parola veya şüpheli bir bağlantıya tıklama elde etmeye çalışan bir iletinin altına bir satır eklenir: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Ajanın o görüşmedeki yanıtı bu durumda gönderilmez, bir kişi için taslak olarak bekler. Görüşmenin atandığı kişi, yoksa kanal yöneticileri bir uyarı alır: <strong>A message from … did not read as an ordinary customer message</strong>. Ajan o iletiden bir aşama değişikliği veya sonraki adım öneremez."
+    ],
+    "after": [
+      "Otomatik yanıt yalnızca yanıtladığı her ileti kontrol edilmiş ve sıradan bir müşteri iletisi olarak okunmuşsa gider. Kontrol çalışamazsa veya çok uzun sürerse yanıt yine taslak olarak bekler.",
+      "Kuruluşunuzun doğrulanmış e-posta alan adları ve web sitesi sohbetlerinizin <strong>İzin verilen web siteleri</strong> dışındaki herhangi bir web sitesine bağlantı içeren otomatik yanıt da taslak olarak bekler.",
+      "Bir kanal günde en fazla 300 ileti kontrol eder. Ondan sonra ajanın yanıtları ertesi güne kadar bir kişiyi bekler ve bir uyarı bunu söyler."
+    ]
+  },
   "email": {
     "title": "E-posta yazma",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Takipleri Görevler’de izleyin",
     "text": [
       "<strong>Görevler</strong>, ekibinizin bir müşteriye verdiği eylemleri listeler: Cuma günü geri aramak, teklifi göndermek. Bir kişinin ya da işletmenin kaydından <strong>Sonraki adımlar</strong> ya da <strong>Takip ekle</strong> ile bir tane ekleyin. <strong>Atanan</strong> ve <strong>Göster</strong> ile süzün — <strong>Açık</strong>, <strong>Gecikmiş</strong> ya da <strong>Geçmiş</strong> — ve bir görevi açarak <strong>Tamamlandı olarak işaretle</strong>, yeni bir tarih seçin ya da bir hatırlatıcı kurun."
+    ]
+  },
+  "tickets": {
+    "title": "Bir konuşmayı göreve dönüştürün",
+    "text": [
+      "Bir müşteri hata bildirdiğinde ya da geliştiricilerinizin oluşturması gereken bir şey istediğinde, görevi doğrudan konuşmadan oluşturun. Nessie, müşterinin yazdıklarından ve panodaki son görevlerin üslup ve diliyle bir taslak hazırlar. Hiçbir şey oluşturulmadan önce taslağı siz gözden geçirirsiniz."
+    ],
+    "steps": [
+      "Konuşmada <strong>Diğer</strong> düğmesine basın ve <strong>Görev oluştur</strong> seçeneğini seçin. Tek bir iletiden başlamak için o iletinin menüsünü açıp <strong>Bu iletiden görev oluştur</strong> seçeneğini seçin.",
+      "Görev, en son kullandığınız proje ve pano üzerinde açılır; başlık, özet, açıklama, tür ve öncelik önceden doldurulmuştur. Başka bir panoya aitse o panoyu seçip <strong>Yeniden taslak hazırla</strong> düğmesine basın.",
+      "Göreve eklenmesi gereken konuşmadaki dosyaları, örneğin ekran görüntülerini işaretleyin. Bunların altındaki satır, görevi kimin okuyabileceğini belirtir.",
+      "İstediğiniz değişiklikleri yapın ve <strong>Görev oluştur</strong> düğmesine basın."
+    ],
+    "after": [
+      "Görevde <strong>Clients konuşmasından oluşturuldu</strong> yazısı görünür; konuşmayı okuyabilen kişiler için <strong>Konuşmayı aç</strong> seçeneği de vardır. Konuşma, başlığının altında kendi görevlerini listeler.",
+      "İşaretlenen dosyalar göreve kopyalanır. Projeyi açabilen herkes, konuşmaya erişimi olmasa bile görevi ve bu dosyaları okuyabilir.",
+      "Yapay zekâ taslağı kullanılamıyorsa ya da ekibinizin kredisi kalmadıysa, görevi aynı iletişim kutusunda kendiniz yazın. Oluşturmak ücret gerektirmez."
     ]
   },
   "words": {

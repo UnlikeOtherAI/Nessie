@@ -74,7 +74,9 @@ const five: ModelTierAssignment[] = [
 
 /** `GET /api/inference/tiers`: the levels as the server answers them, each with its estimate at the prices above. */
 export const tierOffers = (levels: string): ModelTierOffers => {
-  if (levels === 'none') return { referenceCredits: null, residency: 'eu', tiers: [] }
+  if (levels === 'none') {
+    return { referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [] }
+  }
   const creditsPerUsd = levels === 'bare' ? null : CREDITS_PER_USD
   const tiers = (levels === 'five' ? five : three).map((assignment) => ({
     ...assignment,
@@ -85,10 +87,15 @@ export const tierOffers = (levels: string): ModelTierOffers => {
       referenceCredits: REFERENCE_CREDITS,
     }),
     providerDisplayName: MODELS[assignment.model]?.providerDisplayName ?? assignment.provider,
+    // `admins=xhigh` and the like make a level open to admins only.
+    access: (levels.includes(`admins=${assignment.tier}`) ? 'admins' : 'everyone') as 'admins' | 'everyone',
+    selectable: !levels.includes(`admins=${assignment.tier}`),
   }))
   return {
     referenceCredits: tiers.some((tier) => tier.estimate) ? REFERENCE_CREDITS : null,
     residency: 'global',
+    residencySource: 'organisation_default',
+    surchargePercent: 0,
     tiers,
   }
 }

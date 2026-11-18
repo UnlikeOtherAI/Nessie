@@ -54,7 +54,8 @@
       "Para impedir que cada equipo lo cambie por su cuenta, activa también <strong>Bloquear la IA en los ordenadores propios de las personas para todos los equipos</strong>."
     ],
     "after": [
-      "La fila de debajo, con el nombre del equipo en el que trabajas, lo configura solo para ese equipo. Para configurarlo para otro equipo, cambia primero a ese equipo. Un equipo no puede activar lo que la organización desactivó, y cuando la organización bloquea el ajuste, la fila del equipo no se muestra."
+      "La fila de debajo, con el nombre del equipo en el que trabajas, lo configura solo para ese equipo. Para configurarlo para otro equipo, cambia primero a ese equipo. Un equipo no puede activar lo que la organización desactivó, y cuando la organización bloquea el ajuste, la fila del equipo no se muestra.",
+      "Si Nessie no puede comprobar el ajuste, el interruptor se oculta. Vuelve a intentarlo desde la misma fila."
     ]
   },
   "plan": {

@@ -210,6 +210,12 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
 
   const assurances = new Map<string, Row>()
   const prisma = {
+    // A team born here reads the creation ledger for the interface its creator
+    // chose (provisioned-team-interface.ts); this fixture created nothing in
+    // the product, so every team is `work`. Host and handoff answers read the
+    // team's interface setting the same way.
+    auditLog: { findFirst: async () => (record('auditLog.findFirst'), null) },
+    scopedSetting: { findMany: async () => (record('scopedSetting.findMany'), []) },
     uoaAssuranceCredential: {
       upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
         if (!assurances.has(where.id)) assurances.set(where.id, { revokedAt: null, ...create })
@@ -409,6 +415,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     taskType: {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
+    // The team interface read; nothing stored means work.
+    scopedSetting: { findMany: async () => [] },
     team: {
       create: async ({ data }: { data: Row }) => {
         record('team.create')

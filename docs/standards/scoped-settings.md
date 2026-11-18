@@ -144,6 +144,23 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   such a setting follows the same answer: without the standing it is greyed
   and says who holds it.
 
+- **A fixed team fact may live here without being editable here.** A team's
+  interface (`team.interface`, `work` or `family`) is a team-scope row written
+  once, when the team is created, by `writeTeamInterface`
+  (`@nessie/team-admin` `team-interface.ts`) and read by `readTeamInterface`.
+  `writeScopedSetting` and `PUT /api/settings/scoped/:key` both refuse the key
+  at every scope, so no organisation or personal row exists and the team's row
+  is the whole cascade's answer; no row means `work`.
+
+- **A personal choice nobody else may set is a key with one level.** What a
+  person's team sees of their calendar (`calendar.teamVisibility`) is written
+  only at the personal level and never locked: `writeScopedSetting` throws
+  `PERSONAL_SETTING` for any other level or a lock, the route answers 400
+  `SETTING_PERSONAL_ONLY`, and its reader reads the personal row alone, so no
+  organisation or team value can widen it. Its default is in code (only busy)
+  and an unreadable value means nothing. See
+  [the team calendar](team-calendar.md).
+
 - **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
   which scope and level the write landed at and whether it was locked; the

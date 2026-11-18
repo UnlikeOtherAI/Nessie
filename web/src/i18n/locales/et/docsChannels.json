@@ -80,8 +80,8 @@
     "title": "Vali, kes vastavad",
     "text": [
       "Kanali lehel loetleb <strong>Kes saavad vastata</strong> inimesed: <strong>Vastaja</strong> loeb ja vastab, <strong>Haldur</strong> otsustab lisaks ka selle üle, kellel on ligipääs, ja kuidas kanal seadistatakse. Vajuta <strong>Lisa inimene</strong>, vali <strong>Roll</strong> ja vajuta <strong>Lisa ligipääs</strong>.",
-      "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong>, vali tema roll ja vajuta <strong>Lisa agent</strong>. Kanali kohta on üks agent, kes koostab mustandeid või vastab. Keegi meeskonnas saab vestluse sellelt igal ajal enda kätte võtta.",
-      "Iga kanali agent saab seda lugeda: kanali vestlusi, selle sõnumeid väljuva kasti igas loendis, saadetud sõnumid kaasa arvatud, ja selle väljasaatmise partiisid. Ta loeb neid, kui keegi seda palub, ja oma ajastatud töös.",
+      "Jaotises <strong>Agendid</strong> vajuta <strong>Vali agent</strong>, vali tema roll ja vajuta <strong>Lisa agent</strong>. Kanali kohta on üks agent, kes koostab mustandeid või vastab; teised selles aitavad, kui palutakse, või ainult loevad. Keegi meeskonnas saab vestluse sellelt igal ajal enda kätte võtta.",
+      "Iga kanali agent saab seda lugeda: kanali vestlusi, selle sõnumeid väljuva kasti igas loendis, saadetud sõnumid kaasa arvatud, ja selle väljasaatmise partiisid. Ta loeb neid, kui keegi seda palub, ja oma ajastatud töös. Agent rolliga <strong>Ainult loeb</strong> piirdub sellega. Teised rollid ka aitavad, koostavad mustandeid või vastavad.",
       "Kui kanalis keegi ei koosta mustandeid ega vasta, pakub agendivalija <strong>Või palka Müügidirektor, keda Nessie pakub</strong>. Vaata <hire>Palka agent, keda Nessie pakub</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Vajab uuesti ühendamist",
         "meaning": "Teenus lõpetas Nessie ligipääsu aktsepteerimise. Vajuta <strong>Ühenda uuesti</strong>."
+      },
+      {
+        "term": "Ainult loeb",
+        "meaning": "Agent loeb kanali vestlusi, selle sõnumeid väljuvas kastis ja selle väljasaatmisi. Ta ei vasta kunagi, ei koosta mustandeid ega valmista sõnumeid ette."
       }
     ]
   },

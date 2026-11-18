@@ -299,7 +299,9 @@ export const listLedgerModelServicePrices = async (
 /**
  * Load only models that can power the agentic loop: those whose service grants
  * the endpoint agent turns are sent to (`ledgerAgentEndpoint` — Responses for
- * OpenAI, Messages for Anthropic, chat/completions elsewhere). Ledger also lists models for
+ * OpenAI's services, the region-locked `openai-us` / `openai-eu` included;
+ * Messages for Anthropic's, `anthropic-us` and `bedrock-eu` included;
+ * chat/completions elsewhere). Ledger also lists models for
  * embeddings, images, and incompatible protocols; those are excluded.
  */
 export const listLedgerAgentModels = async (

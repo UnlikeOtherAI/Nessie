@@ -3,6 +3,9 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da vidite poruke obuhvaćene brojem na kartici.",
+      "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
+      "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Dugme plus je skriveno dok je meni otvoren.",
       "<strong>Personalni asistent</strong> u lijevom meniju je razgovor s vašim vlastitim asistentom.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
       "Na stranici agenta, <strong>Otvori razgovor</strong>.",
@@ -28,6 +31,22 @@
       "Dok radi na osnovu neke poruke, ta poruka dobija reakciju 👀.",
       "Bez spominjanja, Jev, odlučivački model Nessieja, procjenjuje treba li poruci uopšte agent. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> podešavaju te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode ka daljem radu.",
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu na kojoj ste imenovani da odgovorite, dobijate unos u svom zvonu i isto obavještenje na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavještenja › Spominjanja</strong> uključuje ili isključuje obavještenje na uređajima. Utišavanje kanala ga također zaustavlja; unos u zvonu ostaje."
+    ]
+  },
+  "direct": {
+    "title": "Razgovarajte sami sa zajedničkim agentom",
+    "intro": "Vaš vlastiti razgovor sa zajedničkim agentom, koji otvarate dugmetom <strong>Otvori razgovor</strong> na njegovoj stranici, je privatan. U njemu agent smije koristiti ono što i vi sami smijete koristiti, sve dok sve privatno što je tamo pročitao potiče od vas.",
+    "items": [
+      "<strong>Istraživanje.</strong> Može pokrenuti istraživanje iz onoga što ste napisali, ako smije provoditi istraživanje. Izvještaj mogu čitati samo osobe koje smiju čitati ono na čemu se istraživanje zasnivalo.",
+      "<strong>Zapisi klijenata.</strong> Ako smije koristiti zapise klijenata, čita ih kao vi i može za vas sačuvati praćenje zapisa. Zapis mijenja samo kad ste zatražili upravo tu promjenu.",
+      "<strong>Dokumenti, tiketi i sljedeći koraci.</strong> Kad zatražite upravo to, može komentarisati dokument, kreirati ili ažurirati tiket, dodati sljedeći korak klijenta ili pripremiti poruke u Izlaznom sandučetu."
+    ],
+    "notes": [
+      "Ono što agent tamo napiše je vaše dok to ne podijelite. Nacrt ili izvještaj nastao iz vašeg razgovora čitate vi, a ne ostatak tima.",
+      "Odatle ne šalje e-poštu. Pošaljite je sami ili zamolite agenta u razgovoru projekta.",
+      "Odatle ne koristi preglednik tima.",
+      "Raspored koji tamo napravi javlja rezultate nazad u taj razgovor.",
+      "U privatnom kanalu ili grupnom razgovoru u izvršavanju mogu biti tuđe privatne riječi. Agent ih tada ostavlja tamo gdje su napisane i gore navedeno ne važi."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenti koriste kartice za sve što treba da odlučite ili popunite: nacrt e-poruke za slanje, izbor između opcija, plan koji treba odobriti.",
       "Pritisak na dugme na kartici upisuje običnu poruku od vas u razgovor, pa svako može vidjeti šta je odlučeno i ko je to odlučio.",
-      "Kad web stranica ili usluga traži lozinku ili kod, agent objavljuje karticu za siguran unos. Ono što ukucate ide direktno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru."
+      "Kad web stranica ili usluga traži lozinku ili kod, agent objavljuje karticu za siguran unos. Ono što ukucate ide direktno tamo gdje treba; agent to nikad ne vidi i to se nikad ne pojavljuje u razgovoru.",
+      "Kad agent ne može otvoriti nešto jer je potreban račun, naprimjer link na datoteku u privatnom repozitoriju, ponudi povezivanje u kartici. Odaberite aplikaciju i prijavite se u samoj kartici; samo je vi možete koristiti. Ako vašem zahtjevu treba ta veza, agent nastavlja čim ona proradi.",
+      "Kartica predlaže aplikacije koje Nessie pravi ili pregleda, vlastite aplikacije vaše organizacije i aplikacije koje ste već povezali. Aplikacija koju Nessie ne pregleda predlaže se samo kad je objavljuje sam proizvođač usluge, a agent vam kaže da je Nessie nije pregledala."
     ]
   },
   "files": {

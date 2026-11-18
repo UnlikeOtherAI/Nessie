@@ -280,6 +280,12 @@ enum AgentModelTier {
   ultra
 }
 
+/// An agent's Thinking relative to its level; Standard is stored as null.
+enum AgentThinking {
+  quick
+  deep
+}
+
 // How an agent's turns are executed. `inference` (the default for every
 // existing agent) runs Nessie's own agentic loop; `external_mcp` proxies each
 // turn directly to an external product over MCP with no Nessie inference.
@@ -1727,6 +1733,7 @@ model Organization {
   websiteChatWidgets CommsWebsiteChatWidget[]
   commsEndpoints CommsEndpoint[]
   commsConversations CommsConversation[]
+  commsConversationTickets CommsConversationTicket[]
   commsCrmAuthorities CommsCrmAuthority[]
   commsCustomerImports CommsCustomerImportBatch[]
   commsContactLists CommsContactList[]
@@ -4179,6 +4186,10 @@ model Agent {
   /// ignores this. Resolved through the installation's model tier plan under
   /// the agent's team's residency (`resolveOrganisationModel`).
   modelTier                      AgentModelTier                  @default(medium) @map("model_tier")
+  /// Thinking on the organisation's models, relative to the level: `quick`,
+  /// `deep`, or null for Standard (the level's own effort). Resolved with the
+  /// level at run time (`thinkingEffort`); ignored on a person's own model.
+  thinking                       AgentThinking?                  @map("thinking")
   /// Set when this agent runs on its owner's personal subscription. The
   /// selection is an explicit pointer, never a parse of `provider`, because a
   /// person may link two accounts at the same provider and the two must be
@@ -5440,6 +5451,9 @@ model RunContextEvidence {
   payload     Bytes
   sources     Json
   createdAt   DateTime @default(now()) @map("created_at")
+  /// Set when the run's evidence allowance retired this original: payload is
+  /// emptied and bytes zeroed, while id, hash and source receipts stay.
+  retiredAt   DateTime? @map("retired_at")
   run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@unique([runId, contextKey, contentHash], map: "run_context_evidence_run_context_hash")
@@ -7468,6 +7482,8 @@ model Task {
   agentWork               AgentTicketWork[]
   outcomeJobs              OutcomeJob[]
   documentLinks            TaskDocumentLink[]
+  /// The Clients conversation this ticket was created from, if any.
+  clientConversation       CommsConversationTicket?
 
   @@index([agentId, status])
   @@index([organizationId, status])
@@ -14932,6 +14948,7 @@ model CommsConversation {
   reads CommsConversationRead[]
   translationPreferences CommsConversationTranslationPreference[]
   websiteChatEvents CommsWebsiteChatEvent[]
+  tickets CommsConversationTicket[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -14954,6 +14971,30 @@ model CommsConversationRead {
   @@id([conversationId, userId])
   @@index([userId])
   @@map("comms_conversation_reads")
+}
+
+/// A ticket a person created from a Clients conversation
+/// (docs/standards/clients-conversation-tickets.md). Ids only: neither side's
+/// content is copied here, and each side names the other only to a reader who
+/// may read it. A ticket has at most one source conversation.
+model CommsConversationTicket {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  conversationId  String   @map("conversation_id") @db.Uuid
+  taskId          String   @unique @map("task_id") @db.Uuid
+  /// The messages the report spans, as a hint for opening the conversation.
+  fromMessageId   String?  @map("from_message_id") @db.Uuid
+  toMessageId     String?  @map("to_message_id") @db.Uuid
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  task         Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([organizationId])
+  @@map("comms_conversation_tickets")
 }
 
 model CommsConversationStream {

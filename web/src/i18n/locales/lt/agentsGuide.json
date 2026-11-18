@@ -175,35 +175,83 @@
     "title": "Pasirinkite jo modelį",
     "steps": [
       "Atidarykite agento skirtuką <strong>Apie</strong> ir eikite į <strong>Modelis</strong>.",
-      "Po <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis labiau mąsto ir tam pačiam darbui kainuoja daugiau.",
+      "Skiltyje <strong>Koks pajėgus jis turėtų būti?</strong> pasirinkite lygį – nuo <strong>Žemo</strong> iki <strong>Ultra</strong>. Kiekvienas rodo modelį, kuriuo jis veikia, ir apytiksliai, kiek atsakymų ar ilgesnių užduočių nupirksite už tam tikrą kreditų kiekį; aukštesnis lygis daugiau mąsto ir tam pačiam darbui kainuoja daugiau. Lygis, kurio negalite pasirinkti, yra pilkas ir nurodo priežastį; žr. <levelAccess>Kas gali pasirinkti lygį</levelAccess>.",
+      "Skiltyje <strong>Mąstymas</strong> palikite <strong>Standartinis</strong>, arba pasirinkite <strong>Greitas</strong>, kad atsakymai ateitų greičiau, ar <strong>Gilus</strong>, kad atsakymai būtų atidesni; žr. <thinking>Mąstymas</thinking>.",
       "Atidarykite <strong>Daugiau parinkčių</strong>, kad agentas veiktų jūsų pačių modeliu, nustatytumėte jūsų modeliui <strong>Pastangas</strong> (kiek sunkiai modelis mąsto) ir <strong>Darbo kontekstą</strong> – tai leidžia agentui spręsti, ką prisiminti ilgų užduočių metu."
     ],
     "notes": [
-      "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis mąsto. Kai jie jį pakeičia, jūsų agentas naudoja naują modelį nuo kito vykdymo.",
+      "Pasirenkate lygį, o ne modelį pagal pavadinimą. Nessie valdantys žmonės parenka modelį kiekvienam lygiui ir tai, kiek jis turi mąstyti. Kai jie tai pakeičia, jūsų agentas nuo kito vykdymo naudoja naują modelį.",
       "Claude gali mąstyti net pasirinkus mažiausią samprotavimo pastangų lygį.",
-      "Modeliai už lygių taip pat priklauso nuo to, kur jūsų organizacija leidžia savo modeliams veikti; žr. <residency>Kur veikia jūsų organizacijos modeliai</residency>.",
+      "Modelį už lygio taip pat lemia tai, kur gali veikti jūsų organizacijos modeliai; žr. <residency>Kur veikia modeliai</residency>. Kai jūsų komanda veikia viename regione, eilutė po lygiu tai nurodo, pavyzdžiui: „Apdorojama Europos Sąjungoje.“",
       "Norėdami paleisti agentą su DI planu, už kurį jau mokate, prijunkite jį <strong>Prijungtose paskyrose</strong>. Agentas taip pat gali veikti su modeliu jūsų kompiuteryje; žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
-      "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pakeisti, kur veikia modeliai.",
+      "Jei modeliui nenustatyta vieta, kur gali veikti jūsų komandos modeliai, modelio laukas tai nurodo. Pasirinkite vieną iš savo modelių arba paprašykite savininko ar administratoriaus pasirinkti kitą vietą, kur veikia modeliai.",
       "Norėdami paleisti jį su modeliu, kurį talpinate patys, naudodami Ollama ar kitą modelių serverį savo kompiuteryje ar vietiniame tinkle, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>. Vietiniai modeliai niekada neperjungia į debesies teikėją."
     ],
-    "residency": {
-      "title": "Kur veikia jūsų organizacijos modeliai",
-      "intro": "Savininkai ir administratoriai pasirenka, kur organizacijos modeliai gali veikti. Tada kiekvienas lygio agentas naudoja tik ten talpinamus modelius.",
-      "steps": [
-        "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong>.",
-        "Skiltyje <strong>Kur veikia modeliai</strong> pasirinkite <strong>Tik Europa</strong>, <strong>Europa ir JAV</strong> arba <strong>Bet kur</strong>. Kiekvienas pasirinkimas rodo modelius, kuriuos gauna žmonės.",
-        "Paspauskite <strong>Keisti</strong>, kad patvirtintumėte. Agentai naudoja naujus modelius nuo kito vykdymo.",
-        "Norėdami vienai komandai pasirinkti siauresnę vietą, viršuje perjunkite nuo <strong>Organizacija</strong> į tą komandą. Įjunkite <strong>Užrakinti, kur veikia modeliai, visoms komandoms</strong>, kad komandos nebegalėtų pasirinkti savų."
-      ],
+    "thinking": {
+      "title": "Mąstymas",
+      "intro": "Mąstymas nustato, kiek laiko agento modelis mąsto prieš kiekvieną žingsnį. Kiekvienas lygis nustatytas tam tikram mąstymo kiekiui, o Mąstymas padaro agentą greitesnį ar atidesnį nei tas lygis numato. Jis rodomas po modelio lauku, kai agentas yra tam tikrame lygyje.",
       "words": [
-        "<strong>Tik Europa</strong> — modeliai, talpinami Europos Sąjungoje.",
-        "<strong>Europa ir JAV</strong> — prideda modelius, talpinamus JAV.",
-        "<strong>Bet kur</strong> — prideda visus kitus tiekėjus, įskaitant talpinamus Kinijoje. Dažnai mažiausia kaina. Organizacija, kuri nieko nepasirinko, naudoja šį variantą.",
-        "<strong>Šiame Nessie tam nėra nustatyto modelio</strong> — šio pasirinkimo negalima pasirinkti. Paklauskite to, kas administruoja jūsų Nessie."
+        "<strong>Greitas</strong> — prieš kiekvieną žingsnį mąsto mažiau. Atsakymai ateina greičiau.",
+        "<strong>Standartinis</strong> — tiek mąstymo, kiek numatytas lygis. Kiekvienas agentas prasideda čia.",
+        "<strong>Gilus</strong> — prieš kiekvieną žingsnį mąsto ilgiau. Atsakymai lėtesni, o vykdymas paprastai naudoja 10–30 % daugiau kreditų. Jei Gilus veikia aukščiausiu modelio nustatymu, laukas papildomai nurodo, kad ilga užduotis gali trukti 30 minučių ar ilgiau."
       ],
       "notes": [
-        "Komanda gali pasirinkti siauresnę vietą nei organizacija, bet ne platesnę.",
+        "Pasirinkimas, kurio lygis nesiūlo, yra pilkas, o eilutė po juo tai nurodo.",
+        "Nessie valdantys žmonės nusprendžia, ką Standartinis ir Gilus reiškia kiekviename lygyje. Jūsų pasirinkimas išlaiko savo prasmę, kai perkeliate agentą į kitą lygį.",
+        "Jei lygis nebesiūlo agento pasirinkimo, agentas naudoja Standartinį, o jo modelio laukas tai nurodo.",
+        "Greitas arba Gilus rodomas šalia lygio agento skirtuke <strong>Apie</strong> ir kanalo agento šone, pavyzdžiui, <strong>Aukštas · gilus mąstymas</strong>. Standartinis nieko nepridėda.",
+        "Jūsų pačių modelio atveju mąstymo valdiklio nėra: <strong>Daugiau parinkčių</strong> palieka <strong>Pastangas</strong> pagal tiekėjo skalę."
+      ]
+    },
+    "residency": {
+      "title": "Kur veikia modeliai",
+      "intro": "Savininkai ir administratoriai pasirenka, kur gali būti apdorojamos užklausos organizacijos modeliams. Kiekvienas lygio agentas tada veikia tik su modeliais, apdorojamais ten. Tai susiję su apdorojimu: tai nekeičia, kur Nessie saugo jūsų duomenis.",
+      "steps": [
+        "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong>.",
+        "Skiltyje <strong>Kur veikia modeliai</strong> pasirinkite <strong>Bet kur</strong>, <strong>Tik JAV</strong> arba <strong>Tik Europos Sąjunga</strong>. Kiekviena kortelė rodo savo kainą ir modelius, kuriais veikia jos lygiai.",
+        "Perskaitykite dialogą. Jame išvardyta, kas pasikeis: kur apdorojamos užklausos, kaina ir bet kuris lygis, kuris toje vietoje veikia kitu modeliu. Patvirtinkite mygtuku, kuriame nurodoma vieta, pavyzdžiui, <strong>Naudoti tik Europos Sąjungą</strong>.",
+        "Kad visos komandos veiktų šioje vietoje su organizacijos lygių nustatymais, įjunkite <strong>Visoms komandoms reikalauti šių nustatymų</strong>. Jei jungiklis išjungtas, vieta yra tik numatytoji ir kiekviena komanda gali pasirinkti savo.",
+        "Jei jungiklis išjungtas ir norite pasirinkti vienai komandai, perjunkite į tą komandą. Skiltyje <strong>Kur veikia modeliai, skirti</strong> ir komandos pavadinime pasirinkite <strong>Sekti organizaciją</strong> arba vieną iš trijų vietų ir patvirtinkite. Tai gali padaryti ir pačios komandos savininkai bei administratoriai."
+      ],
+      "words": [
+        "<strong>Bet kur</strong> — kiekvienas tiekėjas apdoroja užklausą bet kuriame jo pasirinktame regione. <strong>Standartinė kaina</strong>. Organizacija, kuri nieko nepasirinko, naudoja šią.",
+        "<strong>Tik JAV</strong> — kiekviena užklausa apdorojama Jungtinėse Valstijose. <strong>10 % daugiau</strong>.",
+        "<strong>Tik Europos Sąjunga</strong> — kiekviena užklausa apdorojama Europos Sąjungoje. <strong>10 % daugiau</strong>.",
+        "<strong>Sekti organizaciją</strong> — komanda naudoja organizacijos vietą ir keičiasi, kai organizacija ją pakeičia.",
+        "<strong>Neprieinama</strong> — šiame Nessie toje vietoje nenustatyta jokių modelių, todėl jos pasirinkti negalima. Kreipkitės į žmones, kurie valdo jūsų Nessie."
+      ],
+      "notes": [
+        "Komanda, kuri veikia viename regione, kainuoja 10 % daugiau nei Bet kur. Modelių tiekėjai tokį mokestį ima už apdorojimą viename regione. Tai eina jiems, o ne Nessie.",
+        "Kol jungiklis išjungtas, komanda gali pasirinkti bet kurią vietą, įskaitant Bet kur, net kai organizacija pasirinko regioną. Komanda, kuri nepasirinko, seka organizaciją.",
+        "Įjungus jungiklį, visos komandos perkeliamos į organizacijos vietą; dialoge nurodoma, kiek komandų bus perkeltos. Vėl išjungus, kiekviena komanda atgauna vietą, kurią pasirinko anksčiau.",
+        "Kiekvienas agentas pasikeičia kito vykdymo metu. Vykstantys vykdymai baigiasi ten, kur prasidėjo. Agentams su asmeniniu modeliu tai neturi poveikio.",
+        "Lygis vienoje vietoje gali veikti kitu modeliu nei kitoje, nes modelis siūlomas tik ten, kur jo tiekėjas gali jį apdoroti. <strong>Lygiai, iš kurių žmonės renkasi</strong> tame pačiame puslapyje rodo, ką kiekvienas lygis veikia komandai.",
+        "Bet kur neapima Kinijos: Nessie nesiūlo Kinijos tiekėjų modelių.",
+        "Visi kiti skiltyje <strong>Administravimas</strong> → <strong>AI modeliai</strong> mato, kur veikia jų komandos modeliai, kas tai nusprendė, kaina ir ką klausti. Komandos puslapyje tai taip pat rodoma skiltyje <strong>Išimtys</strong>.",
         "Pasirinkimas taikomas modeliams, kuriuos jūsų organizacija moka. Modelis asmens kompiuteryje tam asmeniui lieka prieinamas; <strong>DI žmonių kompiuteriuose</strong> tame pačiame puslapyje leidžia ar stabdo šį nustatymą."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kas gali pasirinkti lygį",
+      "intro": "Savininkai ir administratoriai nusprendžia, lygis po lygio, kas gali pasirinkti tą lygį agentui.",
+      "words": [
+        "<strong>Visi</strong> — bet kuris narys, galintis keisti agento modelį. Kiekvienas lygis prasideda čia.",
+        "<strong>Tik administratoriai</strong> — tik administratoriai: organizacijos savininkai ir administratoriai bei agento komandos savininkai ir administratoriai.",
+        "<strong>Niekas</strong> — lygis modelio lauke nesiūlomas."
+      ],
+      "steps": [
+        "Atidarykite <strong>Administravimas</strong> → <strong>AI modeliai</strong> ir eikite į <strong>Lygiai, iš kurių žmonės renkasi</strong>.",
+        "Lygio eilutės gale pasirinkite <strong>Visi</strong>, <strong>Tik administratoriai</strong> arba <strong>Niekas</strong>. Stulpelis <strong>Organizacija</strong> apima visas komandas; stulpelis po komandos pavadinimu apima tik tą komandą. Komandos savininkai ir administratoriai gali keisti komandos stulpelį.",
+        "Jei agentai yra lygyje, kurį nustatėte į <strong>Niekas</strong>, dialogas nurodo, kiek ir į kokį lygį jie pereis. Patvirtinkite mygtuku <strong>Nebesiūlyti</strong> ir lygio pavadinimu."
+      ],
+      "notes": [
+        "Komanda gali padaryti lygį griežtesnį nei organizacijos, bet ne laisvesnį. Jos sąrašas prasideda nuo <strong>Kaip organizacijoje</strong>.",
+        "Kai įjungta <strong>Visoms komandoms reikalauti šių nustatymų</strong>, kiekviena komanda naudoja organizacijos nustatymus ir kiekvienas lygis turi vieną pasirinkimą.",
+        "Agentas, jau esantis lygyje, kuris tampa <strong>Tik administratoriai</strong>, jį išlaiko. Ne administratorius gali jį palikti arba perkelti agentą į kitą lygį, bet negali perkelti agento į jį.",
+        "Agentas lygyje, kuris tampa <strong>Niekas</strong>, nuo savo kito vykdymo veikia artimiausiame žemesniame lygyje, kuris vis dar siūlomas, arba žemiausiame aukštesniame. Jis išlaiko lygį kaip išsaugotą pasirinkimą ir grįžta į jį, jei lygis vėl siūlomas.",
+        "Bent vienas lygis turi likti prieinamas.",
+        "Tai nusprendžia, kas gali pasirinkti lygį agentui. Tai nenusprendžia, kas gali kalbėtis su agentu.",
+        "Visi kiti tame pačiame puslapyje mato, kuriuos lygius gali pasirinkti tik administratoriai ir kurie nesiūlomi."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agentai mokosi dirbdami: kaip norite, kad į jus kreiptųsi, sėkmingai atlikti darbo žingsniai, faktai apie jūsų darbą. <strong>Išplėstinė</strong> → <strong>Atmintis</strong> rodo, ką agentas išmoko.",
     "items": [
       "<strong>Jūsų</strong> apima tai, kaip norite, kad su jumis elgtųsi, ir ką agentas išmoko su jumis. <strong>Bendra su komanda</strong> apima tai, ką jis saugo visiems.",
+      "Tai, ką apie save paminite prabėgomis, pavyzdžiui, mitybą, valandas, kai jūsų nėra, ar išlaidų limitą, įsimenama atskirai nuo užduoties, apie kurią klausėte. Vėliau agentas į tai atsižvelgia, kai klausiate apie ką nors kita, ir tik tada, kai klausiate jūs.",
       "Pasirinkite atmintį, kad pamatytumėte, kur ji įgyta. <strong>Ištaisyti</strong> išsaugo jūsų pataisymą kaip juodraštį, o naudojama versija lieka naudojama tol. <strong>Pamiršti</strong> ją pašalina visiems, kuriems ji buvo saugoma.",
       "Jungiklis <strong>Saugoti atmintį šiam agentui</strong> sustabdo jo mokymąsi. Esamos atminties vis tiek galima perskaityti, todėl ją vis dar galite pamiršti.",
       "Kai pasakote agentui, kad jo išmokta informacija pasikeitė, pavyzdžiui atsirado naujas procesas ar nauja reikšmė, jis išsaugo naują versiją ir nebenaudoja senos. Norėdami sužinoti, kaip kas buvo anksčiau, paklauskite agento; jis gali išvardyti ankstesnes versijas su pakeitimų datomis."

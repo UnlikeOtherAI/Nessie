@@ -7,7 +7,13 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
-import { DEFAULT_AGENT_MODEL_TIER, ExecutorInferenceSourceSchema, type AgentModelTier } from '@nessie/schemas'
+import {
+  DEFAULT_AGENT_MODEL_TIER,
+  ExecutorInferenceSourceSchema,
+  type AgentModelTier,
+  type AuthorizedActionContext,
+  type StoredAgentThinking,
+} from '@nessie/schemas'
 
 import { AgentModelSelectionError } from './agent-model-selection-error.js'
 import {
@@ -24,9 +30,10 @@ export { AgentModelSelectionError }
  * tools alike.
  *
  * An agent is on one of two lanes. On the organisation's models it names a
- * tier (`modelTier`) and never a model: the tier must be offered to the
- * agent's team (`assertAgentModelTierAdmitted`), and a named organisation-paid
- * pair is refused (`AGENT_MODEL_TIER_REQUIRED`). On a person's own model it
+ * tier (`modelTier`) and never a model, with a Thinking choice (`thinking`):
+ * the tier must be offered to the agent's team and open to the person
+ * choosing, and the Thinking offered on it (`assertAgentModelTierAdmitted`);
+ * a named organisation-paid pair is refused (`AGENT_MODEL_TIER_REQUIRED`). On a person's own model it
  * names the pair: a `subscription/<key>` pair is checked against the acting
  * person's own links, a model on their computer against their binding.
  * Forking that decision per call site is how one path would end up accepting a
@@ -39,11 +46,25 @@ export { AgentModelSelectionError }
  */
 
 export type AgentModelSelectionInput = {
+  sourceActor?: AuthorizedActionContext | undefined
   agentId?: string
   localInferenceBindingId?: string | null
   subscriptionSecrets?: SubscriptionSecretStore | null
   /** The tier asked for, on the organisation's models. Never sent with a pair. */
   modelTier?: AgentModelTier | null | undefined
+  /**
+   * Thinking asked for on the organisation's models (`quick`, `deep`, or null
+   * for Standard); undefined when the write does not touch it.
+   */
+  thinking?: StoredAgentThinking | undefined
+  /** The agent's Thinking before the write; read only when `previousTier` says it was on the organisation's models. */
+  previousThinking?: StoredAgentThinking
+  /**
+   * The acting person's verified organisation standing, when the caller has
+   * one (a REST request's `isAdminActor`); otherwise the membership row
+   * decides whether an Admins only level is theirs to choose.
+   */
+  actingUserIsOrganizationAdmin?: boolean
   /** The resulting pair after the write, not the patch; absent on the organisation's models. */
   model: string | null | undefined
   provider: string | null | undefined
@@ -70,6 +91,8 @@ export type AgentModelSelectionResult = {
   modelSubscriptionId: string | null
   /** The tier to store when the result is the organisation's models; null on a person's own model. */
   modelTier: AgentModelTier | null
+  /** The Thinking to store on the organisation's models; undefined on a person's own model, which keeps it. */
+  thinking?: StoredAgentThinking
 }
 
 export const AGENT_MODEL_SELECTION_ERROR_CODES = {
@@ -92,20 +115,35 @@ export const assertAgentModelSelection = async (
 
   if (!provider && !model) {
     const tier = input.modelTier ?? input.previousTier ?? DEFAULT_AGENT_MODEL_TIER
+    const previousThinking = input.previousTier ? input.previousThinking ?? null : null
+    const thinking = input.thinking === undefined ? previousThinking : input.thinking
     await assertAgentModelTierAdmitted(prisma, {
+      chooser: {
+        sourceActor: input.sourceActor,
+        userId: input.actingUserId ?? null,
+        ...(input.actingUserIsOrganizationAdmin === undefined
+          ? {}
+          : { isOrganizationAdmin: input.actingUserIsOrganizationAdmin }),
+      },
       config: input.config,
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
       organizationId: input.organizationId,
+      previousThinking,
       previousTier: input.previousTier ?? null,
       teamId: input.teamId ?? null,
+      thinking,
       tier,
     })
-    return { modelSubscriptionId: null, modelTier: tier }
+    return { modelSubscriptionId: null, modelTier: tier, thinking }
   }
   if (input.modelTier) {
     throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
       'Choose either a level or one of your own models, not both.')
+  }
+  if (input.thinking) {
+    throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.CONFLICT,
+      'Thinking applies to a level of the organisation’s models; your own model keeps its reasoning effort.')
   }
   assertNoOrganisationModelPair({ model, provider })
 

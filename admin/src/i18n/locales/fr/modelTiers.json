@@ -2,7 +2,8 @@
   "cost": "Niveau {{level}} sur {{of}}",
   "picker": {
     "currentModel": "Modèle actuel",
-    "noneAvailable": "Aucun modèle n’est configuré pour l’endroit où les modèles de cette équipe peuvent fonctionner. Choisissez l’un de vos propres modèles, ou adressez-vous à la personne qui gère ce Nessie."
+    "noneAvailable": "Aucun modèle n’est configuré pour l’endroit où les modèles de cette équipe peuvent fonctionner. Choisissez l’un de vos propres modèles, ou adressez-vous à la personne qui gère ce Nessie.",
+    "noneAvailableIn": "Aucun modèle n’est configuré pour {{residency}}, où fonctionnent les modèles de cette équipe. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou à un administrateur de choisir un autre lieu."
   },
   "tiers": {
     "low": {
@@ -32,17 +33,35 @@
   },
   "residency": {
     "eu": {
-      "name": "Europe uniquement",
-      "description": "Modèles hébergés dans l’Union européenne."
-    },
-    "eu_us": {
-      "name": "Europe et États-Unis",
-      "description": "Modèles hébergés dans l’Union européenne ou aux États-Unis."
+      "name": "Union européenne uniquement",
+      "description": "Chaque requête est traitée dans l’Union européenne.",
+      "processed": "Traité dans l’Union européenne."
     },
     "global": {
       "name": "Partout",
-      "description": "Modèles hébergés partout dans le monde, y compris en Chine. Souvent le moins cher."
+      "description": "Chaque fournisseur traite une requête dans la région de son choix."
+    },
+    "us": {
+      "name": "États-Unis uniquement",
+      "description": "Chaque requête est traitée aux États-Unis.",
+      "processed": "Traité aux États-Unis."
+    },
+    "price": {
+      "standard": "Prix standard",
+      "surcharge": "{{percent}} % de plus",
+      "unavailable": "Non disponible"
     }
   },
-  "runsOnModel": "Fonctionne avec {{model}}"
+  "runsOnModel": "Fonctionne avec {{model}}",
+  "runsOnModelIn": "Fonctionne sur {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Réflexion rapide",
+    "deep": "{{level}} · Réflexion approfondie"
+  },
+  "levelAccess": {
+    "adminsOnly": "Seuls les administrateurs peuvent choisir {{level}}.",
+    "keeps": "Seuls les administrateurs peuvent choisir {{level}}. Cet agent le garde jusqu’à ce que vous choisissiez un autre niveau.",
+    "noLonger": "{{level}} n’est plus proposé, cet agent fonctionne donc sur {{fallback}}.",
+    "allAdmins": "Ici, seuls les administrateurs peuvent choisir un niveau. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou à un administrateur."
+  }
 }

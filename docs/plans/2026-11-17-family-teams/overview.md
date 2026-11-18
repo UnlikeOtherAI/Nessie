@@ -14,8 +14,21 @@ different agent catalogue and one new access rule.
 - This file: decisions, plans and usage, the family shell, what is reused,
   email and notes, the helpers, sign-up and the family site, build tranches,
   open decisions, what was verified.
+- [Build contract](build.md): the rulings that shape the build, how a family
+  is represented, the universal capabilities, waves and ownership, rules for
+  every agent, and what was built.
+- [Store listings](store-listing.md): draft App Store and Google Play text in
+  English and Czech, privacy answers to confirm and age rating notes.
 - [Parents and children](parents-and-children.md): roles, what a parent can
   read, house rules, child sign-in, safety and the legal checks before launch.
+- [Helper instructions](helper-instructions.md): what each helper's
+  instructions and skill are for, the Personal Assistant's household and
+  child addenda, the supervision layer, how they were tested and what an
+  editor must keep true.
+- [Native apps](native-apps.md): the Nessie Family iOS and Android app as a
+  build variant of the Nessie mobile app, its identifiers, the native
+  capabilities families need, the tranches, what only Ondrej can do and how
+  to build and verify it.
 - [Mockups](mockups/): the app screens as self-contained HTML, the design
   reference for the build tranches.
 - The family site's code: `web/src/family/`, served from `dist/_family`.
@@ -310,16 +323,18 @@ documents, are part of the product.
 Each helper is a recruit: instructions, a personality, one always-read platform
 skill and a portrait. Families rename them.
 
-The drawn characters on the landing page and in the mockups are placeholders
-(Ondrej, 17 November). The real portraits are generated on the OpenAI
-platform by the agent-portrait work on `t3/openai-agent-images` and
-`t3/team-agent-portrait-styles`: an OpenAI-only image route, portrait style
-presets per team (one preset is already "Little Nessies") and a portrait made
-when a recruit is hired. Nessie Family reuses that and adds nothing of its
-own: a family's default style is one preset, each family recruit gets its
-portrait through the same hire path, and the website's helper art is replaced
-by approved images from the same styles. `web/src/family/helper.tsx` goes
-when they exist.
+The landing page and sign-up use the approved generated portraits in
+`web/public/media/family/helpers/`. The shared `helper.tsx` renders the
+128-square WebPs with explicit dimensions, a helper-coloured background and
+localised alternative text when no visible name accompanies the portrait.
+Hero images load eagerly; other portraits load lazily. The header and footer
+use small generated Family logo lockups on both pages. Lossless WebP masters
+and pixel-equality evidence live in `assets/family/`.
+
+The app's portraits use the shared recruit hire path from
+`t3/openai-agent-images` and `t3/team-agent-portrait-styles`: a family's
+default portrait style is one preset ("Little Nessies"), and each recruit gets
+its portrait through that path.
 
 | Helper | Job | For | Source |
 | --- | --- | --- | --- |
@@ -355,7 +370,7 @@ Changes in code:
 Built in this stage:
 
 - `web/src/family/`: the landing page (`/`) and sign-up (`/start`), with the
-  helper characters as one SVG component (`helper.tsx`).
+  approved helper portraits through one image component (`helper.tsx`).
 - `web/src/site.ts`, `routes.tsx`, `entry-server.tsx`,
   `scripts/prerender.mjs`: the web package now builds two sites. The family
   site is a second tree, `dist/_family`, with its own canonical addresses and
@@ -490,3 +505,24 @@ the copy change that followed it:
 `node scripts/lint-translations.mjs` and its tests pass with the family site
 in English and Czech. The API test that lists reserved labels has not been
 run.
+
+### Website artwork verification hand-off
+
+The artwork replacement was statically checked on Minis; no dependency install,
+build, test suite or browser journey ran there. On Maxis, in a checkout of the
+artwork branch with dependencies available, run from its root in PowerShell:
+
+```powershell
+$env:NESSIE_PRERENDER_LOCALES = 'en-gb,cs'
+pnpm --filter @nessie/web build
+$env:FAMILY_SCREENSHOTS = 'C:\BuildArtifacts\nessie\family-web-art'
+pnpm --filter @nessie/web test:e2e:family
+$env:VITE_NESSIE_SITE = 'family'
+pnpm --filter @nessie/web dev --host 0.0.0.0 --port 5498 --strictPort
+```
+
+The build writes `web/dist/_family`. The journey starts its own family Vite
+server on port 5497 and exercises landing and sign-up at desktop/phone widths.
+The final command serves the family preview at `http://localhost:5498/`; inspect
+`/`, `/start`, `/cs` and `/cs/zacit`. Inspect portrait loading, coloured tiles,
+logo contrast, small-screen layout and the resulting screenshots.

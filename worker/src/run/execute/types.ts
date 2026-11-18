@@ -30,6 +30,8 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  /** Test-only: scales the run evidence allowance down; production uses `MAX_RUN_EVIDENCE_BYTES`. */
+  contextEvidenceAllowanceBytes?: number
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
@@ -144,6 +146,12 @@ export type RunContext = {
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
   emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
+  /**
+   * The person this run works for is supervised in the run's team, decided
+   * once by run setup (`supervised-run-confinement.ts`): what reaches outside
+   * the team is withheld from the catalogue and refused per call.
+   */
+  supervisedMember?: boolean
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
@@ -176,6 +184,8 @@ export type RunContext = {
      * installation's plan under its team's residency (`organisation-model.ts`).
      */
     modelTier?: import("@nessie/schemas").AgentModelTier
+    /** `Agent.thinking`: Thinking on that tier, null for Standard; ignored on a person's own model. */
+    thinking?: import("@nessie/schemas").StoredAgentThinking
     /** `Agent.teamId`; null for an organisation-wide agent such as a built-in. */
     teamId?: string | null
     executionMode: 'inference' | 'external_mcp'
@@ -208,6 +218,12 @@ export type RunContext = {
      */
     systemSlug?: string | null
   }
+  /**
+   * A Personal Assistant's name and the text after its own instructions in the
+   * interface of the team the run is in (`personalAssistantInstructionsFor`):
+   * set in a family, absent in a work team and for every other agent.
+   */
+  interfaceInstructions?: { addendum: string; name: string } | null
   // Exact published core revisions pinned when this run starts. A later draft
   // or publication cannot alter an admitted run's instruction authority.
   coreDocuments?: Array<{

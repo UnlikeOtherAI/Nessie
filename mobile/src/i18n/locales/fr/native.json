@@ -45,14 +45,14 @@
     "createTicket": "Créer un ticket"
   },
   "updates": {
-    "title": "Mettre Nessie à jour ?",
+    "title": "Mettre {app} à jour ?",
     "ready": "La version {version} est prête à être téléchargée. Android vous demandera de confirmer l’installation.",
     "skip": "Ignorer cette version",
     "remindTomorrow": "Me le rappeler demain",
     "update": "Mettre à jour"
   },
   "connection": {
-    "title": "Impossible de joindre Nessie",
+    "title": "Impossible de joindre {app}",
     "description": "Vérifiez votre connexion ou réessayez dans une minute.",
     "retry": "Réessayer",
     "retrying": "Connexion…"

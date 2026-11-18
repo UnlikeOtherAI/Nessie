@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { isAdminActor } from '@nessie/schemas'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
@@ -49,6 +50,7 @@ export const registerAgentConfigurationRoutes = (
         model: true,
         modelSubscriptionId: true,
         modelTier: true,
+        thinking: true,
         localInferenceBindingId: true,
         organizationId: true,
         ownerUserId: true,
@@ -107,7 +109,7 @@ export const registerAgentConfigurationRoutes = (
       // the lane can never disagree.
       let modelSubscriptionId: string | null | undefined
       if (body.model !== undefined || body.provider !== undefined || body.modelSubscriptionId !== undefined
-        || body.modelTier !== undefined) {
+        || body.modelTier !== undefined || body.thinking !== undefined) {
         const namesPair = body.provider !== undefined || body.model !== undefined
         const toTier = body.modelTier !== undefined && !namesPair
         const nextProvider = toTier ? null : body.provider ?? existingAgent.provider
@@ -116,6 +118,8 @@ export const registerAgentConfigurationRoutes = (
           localInferenceBindingId: body.localInferenceBindingId ?? existingAgent.localInferenceBindingId,
           subscriptionSecrets: deps.subscriptionSecrets,
           actingUserId: actorContext.actor.actorId,
+          actingUserIsOrganizationAdmin: isAdminActor(actorContext),
+          sourceActor: actorContext,
           config: deps.config.model,
           ...(process.env.LEDGER_PUBLIC_URL
             ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -139,6 +143,7 @@ export const registerAgentConfigurationRoutes = (
               : body.ownerUserId,
           // An unchanged tier always passes: the plan moving under an agent
           // must not block renaming it.
+          previousThinking: existingAgent.thinking,
           previousTier: isOrganisationModelLane(existingAgent) ? existingAgent.modelTier : null,
           provider: nextProvider,
           requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
@@ -146,6 +151,7 @@ export const registerAgentConfigurationRoutes = (
             ledgerIdentity: deps.ledgerIdentity,
           }),
           teamId: existingAgent.teamId,
+          thinking: body.thinking,
         })
         modelSubscriptionId = selection.modelSubscriptionId
       }

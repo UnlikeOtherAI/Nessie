@@ -28,6 +28,14 @@ always-present system prompt. They import no scripts or executable assets.
 | Sales Director: every week | [sales-director-ongoing/SKILL.md](sales-director-ongoing/SKILL.md) |
 | Sales Director: how a business wins work | [sales-director-situations/SKILL.md](sales-director-situations/SKILL.md) |
 | Sales Director: trades | [sales-director-trades/SKILL.md](sales-director-trades/SKILL.md) |
+| Maths tutor | [maths-tutor/SKILL.md](maths-tutor/SKILL.md) |
+| Languages tutor | [languages-tutor/SKILL.md](languages-tutor/SKILL.md) |
+| Science tutor | [science-tutor/SKILL.md](science-tutor/SKILL.md) |
+| History tutor | [history-tutor/SKILL.md](history-tutor/SKILL.md) |
+| Study coach | [study-coach/SKILL.md](study-coach/SKILL.md) |
+| Meals and shopping | [meals-and-shopping/SKILL.md](meals-and-shopping/SKILL.md) |
+| Calendar keeper | [calendar-keeper/SKILL.md](calendar-keeper/SKILL.md) |
+| Household paperwork | [household-paperwork/SKILL.md](household-paperwork/SKILL.md) |
 
 ## Provenance and licence
 
@@ -111,3 +119,11 @@ documents and could never be published.
 [How it was evaluated](../testing/sales-director-skill.md) records the runs
 and the code review behind it and what they did not cover. The
 [evaluation kit](../testing/sales-director-evaluation.md) repeats the runs.
+
+The eight household bundles (four subject tutors, the study coach, meals and
+shopping, the calendar keeper and household paperwork) were written on
+17 November 2026 for the Nessie Family helpers. Each is one `SKILL.md`, read
+whole at the start of every task, and each seeds as a draft. The tool names
+they use were checked against the builtin definitions at Git revision
+`06d18fc78b`. [Helper instructions](../plans/2026-11-17-family-teams/helper-instructions.md)
+records what each is for and how they were tested.

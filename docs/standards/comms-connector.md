@@ -52,11 +52,14 @@ Additional facts:
   history re-sync; a rejected credential (`needsReauthorization`) fails the
   job without retry. The owner-active gate lives in
   `worker/src/control/comms-sync.ts` (`isConnectionOwnerActive`).
-- Microsoft is delegated `Mail.Read` + `User.Read` only: it proves the mailbox
-  through Graph `/me`, imports selected mail folders with folder-scoped delta
-  cursors, asks Graph for text bodies, and reconciles every five minutes. It
-  does not request send/write permissions, create Graph subscriptions, or
-  claim Teams support. Gmail uses the same adapter-declared polling path only
+- Microsoft connects with delegated `Mail.Read` + `User.Read` by default: it
+  proves the mailbox through Graph `/me`, imports selected mail folders with
+  folder-scoped delta cursors, asks Graph for text bodies, and reconciles
+  every five minutes. It does not request mail send/write permissions, create
+  Graph subscriptions, or claim Teams support. Calendar (`Calendars.Read`,
+  and `Calendars.ReadWrite` only on the person's separate "Allow changes") is
+  a capability of the same connection, named on `/start` from the Microsoft
+  catalog ([Microsoft calendar](microsoft-calendar.md)). Gmail uses the same adapter-declared polling path only
   when no Pub/Sub topic is configured.
 - Arrival notifications consume newly inserted incremental `message.created`
   events from Google or Microsoft only. History, replayed versions, deletions,

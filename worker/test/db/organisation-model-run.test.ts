@@ -20,12 +20,12 @@ const PLAN: ModelTierPlan = {
   referenceCredits: 1000,
   ladders: {
     eu: [],
-    eu_us: [],
-    global: [{ tier: 'medium', provider: 'openai', model: 'mock-tier-medium', effort: 'high' }],
+    us: [],
+    global: [{ tier: 'medium', provider: 'openai', model: 'mock-tier-medium', effort: 'high', deepEffort: 'xhigh' }],
   },
 }
 
-runDatabaseTest('a run resolves its tier under its team residency once, and a residency with no model calls nothing',
+runDatabaseTest('a run resolves its tier and Thinking in its team\'s place once, and a place with no model calls nothing',
   async (context) => {
     const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
     const server = await createMockLlmServer({ scenario: parseScenario({ name: 'organisation-model',
@@ -57,8 +57,10 @@ runDatabaseTest('a run resolves its tier under its team residency once, and a re
         create: { key: MODEL_TIER_PLAN_SETTING_KEY, updatedByUserId: scope.userId, value: PLAN },
         update: { updatedByUserId: scope.userId, value: PLAN },
       })
-      // The harness agent carries a stale organisation-paid pair; its tier decides.
-      await prisma.agent.update({ where: { id: scope.agentId }, data: { effort: 'low', modelTier: 'high' } })
+      // The harness agent carries a stale organisation-paid pair; its tier decides, and Quick
+      // thinking runs one step below the level's Standard, never at the agent's own effort.
+      await prisma.agent.update({ where: { id: scope.agentId }, data: { effort: 'low', modelTier: 'high',
+        thinking: 'quick' } })
 
       const first = await seedRun(prisma, scope, 'Say done.')
       runIds.push(first.runId)
@@ -67,7 +69,7 @@ runDatabaseTest('a run resolves its tier under its team residency once, and a re
       assert.equal(firstRun.status, 'completed')
       assert.deepEqual(RunOrganisationModelPinSchema.parse(firstRun.organisationModelPin), {
         version: 1, tierRequested: 'high', tierUsed: 'medium', residency: 'global', deploymentDefault: false,
-        provider: 'openai', model: 'mock-tier-medium', effort: 'high',
+        provider: 'openai', model: 'mock-tier-medium', effort: 'medium',
       })
       const invocation = await prisma.tokenLedgerEvent.findFirst({ where: { runId: first.runId } })
       assert.deepEqual([...new Set(requestedModels)], ['mock-tier-medium'], 'main requests use the admitted tier')
@@ -75,7 +77,7 @@ runDatabaseTest('a run resolves its tier under its team residency once, and a re
       const requestsBefore = server.stats().requests
       assert.ok(requestsBefore > 0)
 
-      // The team narrows to the European Union, where nothing is set up.
+      // The team chooses European Union only, where nothing is set up.
       await prisma.scopedSetting.create({ data: {
         organizationId: scope.organizationId, scope: 'team', teamId: scope.teamId,
         key: 'inference.residency', value: 'eu', updatedByUserId: scope.userId,

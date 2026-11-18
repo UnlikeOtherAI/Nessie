@@ -3,6 +3,9 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
+      "V pogledu <strong>Kanali</strong> odprite <strong>Neprebrana sporočila</strong>, da si ogledate sporočila, zajeta v številki na zavihku.",
+      "V pogledu <strong>Kanali</strong> vsak strnjeni razdelek prikazuje skupno število neprebranih elementov v njem.",
+      "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
       "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
       "Na strani agenta: <strong>Odpri pogovor</strong>.",
@@ -28,6 +31,22 @@
       "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀.",
       "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela.",
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
+    ]
+  },
+  "direct": {
+    "title": "Pogovarjajte se s skupnim agentom sami",
+    "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja, kar lahko uporabljate vi sami, če vse zasebno, kar je tam prebral, izvira od vas.",
+    "items": [
+      "<strong>Raziskave.</strong> Iz tega, kar ste napisali, lahko zažene raziskavo, če sme izvajati raziskave. Poročilo lahko berejo samo osebe, ki smejo brati to, na čemer je raziskava temeljila.",
+      "<strong>Zapisi strank.</strong> Če sme uporabljati zapise strank, jih bere kot vi in vam lahko shrani spremljanje zapisa. Zapis spremeni samo, če ste prosili ravno za to spremembo.",
+      "<strong>Dokumenti, naloge in naslednji koraki.</strong> Ko prosite ravno za to, lahko komentira dokument, ustvari ali posodobi nalogo, doda naslednji korak pri stranki ali pripravi sporočila v Odhodnem nabiralniku."
+    ],
+    "notes": [
+      "Kar agent tam napiše, je vaše, dokler tega ne delite. Osnutek ali poročilo, nastalo iz vašega pogovora, berete vi, ne preostala ekipa.",
+      "Od tam ne pošilja e-pošte. Pošljite jo sami ali prosite agenta v pogovoru projekta.",
+      "Od tam ne uporablja brskalnika ekipe.",
+      "Urnik, ki ga tam ustvari, poroča nazaj v ta pogovor.",
+      "V zasebnem kanalu ali skupinskem pogovoru so lahko v zagonu tuje zasebne besede. Agent jih potem pusti tam, kjer so bile napisane, zgornje pa ne velja."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenti uporabljajo kartice za vse, kar morate odločiti ali izpolniti: osnutek e-pošte za pošiljanje, izbiro med možnostmi, načrt za odobritev.",
       "Pritisk gumba na kartici v pogovor zapiše običajno sporočilo od vas, zato vsi vidijo, kaj je bilo odločeno in kdo je odločil.",
-      "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru."
+      "Kadar spletno mesto ali storitev zahteva geslo ali kodo, agent objavi kartico za varen vnos. Kar vnesete, gre naravnost tja, kamor je potrebno; agent tega ne vidi in se ne prikaže v pogovoru.",
+      "Kadar agent nečesa ne more odpreti, ker je za to potreben račun, na primer povezave do datoteke v zasebnem repozitoriju, ponudi povezavo v kartici. Izberite aplikacijo in se prijavite kar v kartici; uporabljate jo lahko samo vi. Če vaša zahteva potrebuje to povezavo, agent nadaljuje, takoj ko ta deluje.",
+      "Kartica predlaga aplikacije, ki jih izdeluje ali pregleduje Nessie, lastne aplikacije vaše organizacije in aplikacije, ki ste jih že povezali. Aplikacija, ki je Nessie ne pregleduje, je predlagana le, kadar jo objavi sam izdelovalec storitve, agent pa vam pove, da je Nessie ni pregledal."
     ]
   },
   "files": {

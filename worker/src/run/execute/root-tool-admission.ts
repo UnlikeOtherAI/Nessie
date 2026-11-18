@@ -3,15 +3,29 @@ import { reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { runInterruptionOf } from './run-control.js'
 import { invocationExecutionOf, startRootInvocationLease } from './root-invocation-lease.js'
+import { unknownOutcomeMessage } from './tool-effect-ledger.js'
+
+/**
+ * The same call again, after an earlier execution of this run reserved it and
+ * stopped before recording what happened. It is answered, never re-dispatched:
+ * the model is told the outcome is unknown and decides, as for the effect ledger.
+ */
+export class RootToolOutcomeUnknownError extends Error {
+  constructor(toolName: string) {
+    super(unknownOutcomeMessage(toolName))
+    this.name = 'RootToolOutcomeUnknownError'
+  }
+}
 
 /** One pre-effect allowance/deadline/settlement path shared by main and inline tools. */
 export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
-  rootRunId: string; runId: string; toolCallId: string; child?: boolean;
+  rootRunId: string; runId: string; toolCallId: string; child?: boolean; toolName?: string;
   activeMs?: number; orchestration?: boolean; signal?: AbortSignal
 }, work: (signal: AbortSignal, expiresBy?: Date) => Promise<T>): Promise<T> => {
   input.signal?.throwIfAborted()
   const execution = invocationExecutionOf(input.runId)
-  const owned = { ...input, execution }
+  const { toolName, ...admission } = input
+  const owned = { ...admission, execution }
   const reservation = await reserveRootToolCall(prisma, owned).catch(rethrowRootBudgetAdmission)
   if (reservation.replay && reservation.orchestration && input.orchestration && execution) {
     const receipt = await prisma.runInvocation.findUnique({ where: { id: reservation.reservationId } })
@@ -28,7 +42,7 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   }
   // Cached effect-ledger outcomes return before this boundary. A duplicate reservation
   // alone never proves that repeating the operation is free or safe after a crash.
-  if (reservation.replay) throw new Error('Root tool reservation replay requires its durable cached outcome')
+  if (reservation.replay) throw new RootToolOutcomeUnknownError(toolName ?? 'this tool')
   const controller = new AbortController()
   const forwardAbort = () => controller.abort(input.signal?.reason)
   input.signal?.addEventListener('abort', forwardAbort, { once: true })

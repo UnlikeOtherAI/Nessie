@@ -39,7 +39,7 @@ test('the Projects menu lists a project the way the Channels menu lists one', ()
     assert.match(menu, /\('projects\.actionsFor', \{ name: project\.name \}\)/)
     assert.match(menu, /'sidebar\.unstar' : 'sidebar\.star'/)
     // Starred sits above the list it draws from.
-    assert.match(menu, /header: \{ icon: 'star' as const, label: t(\.shell)?\('sidebar\.starred'\) \}/)
+    assert.match(menu, /header:\s*\{\s*icon: 'star' as const,\s*label: t(?:\.shell)?\('sidebar\.starred'\)/)
     assert.ok(menu.indexOf("id: 'starred'") < menu.indexOf("id: 'projects'"), 'Starred is listed above Projects')
   }
 

@@ -8,6 +8,11 @@ import { AGENT_ID, PROJECT } from './fixture-data'
  * suspended and runs have failed), `helper` (an agent another agent made),
  * `todos-off`, and `docs=loading|error` for the read behind its instructions.
  * `&readonly=1` and `&builtin=1` are the fixture's own reader and built-in.
+ * `&recruit=` makes it a hired Sales Director whose "Getting started" list is
+ * `manager` (mixed rows a manager can do), `member` (mixed rows, most of them
+ * someone else's to do) or `ready` (every step done); without it the agent is
+ * no recruit. `&clientsChannels=` is its Access tab's Clients channels read:
+ * `mixed`, `loading`, `error` or, by default, none.
  */
 const params = new URLSearchParams(location.search)
 const state = params.get('state') ?? 'ready'
@@ -17,6 +22,46 @@ const CHANNEL = '73000000-0000-4000-8000-000000000002'
 const SUPPORT = '73000000-0000-4000-8000-000000000003'
 const SKILL_CATEGORY = '73000000-0000-4000-8000-000000000010'
 const now = '2026-11-09T09:30:00.000Z'
+const recruit = params.get('recruit')
+const clientsChannels = params.get('clientsChannels') ?? 'none'
+const WEBSITE = '73000000-0000-4000-8000-000000000020'
+const MAILBOX = '73000000-0000-4000-8000-000000000021'
+const FACEBOOK = '73000000-0000-4000-8000-000000000022'
+const INSTAGRAM = '73000000-0000-4000-8000-000000000023'
+const SMS = '73000000-0000-4000-8000-000000000024'
+const SALES_SKILL = '73000000-0000-4000-8000-000000000025'
+
+/** A hired Sales Director's setup, as `GET /api/recruits/agents/:id/setup` reads it live. */
+const recruitSetup = () => {
+  if (!recruit) return { items: [], recruitKey: null }
+  const ready = recruit === 'ready'
+  const manager = recruit === 'manager'
+  return { recruitKey: 'sales-director', items: [
+    { kind: 'project_channel', done: ready || manager, canAct: manager, channelId: ready || manager ? CHANNEL : null },
+    { kind: 'clients_role', done: ready, canAct: manager, endpointId: ready ? WEBSITE : INSTAGRAM, needsRenewal: !ready },
+    { kind: 'research', done: ready, canAct: manager, available: !manager },
+    { kind: 'client_records_connected', done: true, canAct: manager },
+    { kind: 'client_records', done: ready, canAct: manager },
+    // Only a platform superuser is shown the unpublished skill; the fixture's manager is one.
+    ...(manager ? [{ kind: 'skill_published', done: false, skillId: SALES_SKILL }] : []),
+  ] }
+}
+
+/** The Clients channels the agent is on, one in each state its Access tab draws. */
+const channelRows = () => [
+  { endpointId: WEBSITE, label: 'kilomayo.example', provider: 'web', status: 'active', mode: 'auto', authorized: true,
+    hasInstructions: true, websiteChat: { answerFolders: [{ spaceId: '73000000-0000-4000-8000-000000000030',
+      name: 'Help centre' }, { spaceId: '73000000-0000-4000-8000-000000000031', name: 'Delivery prices' }],
+    autoRepliesPerDay: 200, autoRepliesToday: 12, autoRepliesPaused: false } },
+  { endpointId: MAILBOX, label: 'orders@kilomayo.example', provider: 'email', status: 'active', mode: 'draft',
+    authorized: true, hasInstructions: false, websiteChat: null },
+  { endpointId: FACEBOOK, label: 'Kilo Mayo', provider: 'facebook', status: 'read_only', mode: 'on_request',
+    authorized: true, hasInstructions: false, websiteChat: null },
+  { endpointId: INSTAGRAM, label: '@kilomayo', provider: 'instagram', status: 'active', mode: 'auto',
+    authorized: false, hasInstructions: true, websiteChat: null },
+  { endpointId: SMS, label: '+44 7700 900123', provider: 'sms', status: 'active', mode: 'read', authorized: true,
+    hasInstructions: false, websiteChat: null },
+]
 
 const INSTRUCTIONS = [
   'You answer customers\' questions about delivery times for Kilo Mayo.',
@@ -90,6 +135,11 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
         ]
       case `${agentPath}/skills/categories`:
         return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
+      case `/api/recruits/agents/${AGENT_ID}/setup`: return recruitSetup()
+      case `${agentPath}/clients-channels`:
+        if (clientsChannels === 'loading') return new Promise(() => undefined)
+        if (clientsChannels === 'error') throw new Error('The Clients channels read is unavailable.')
+        return { channels: clientsChannels === 'mixed' ? channelRows() : [] }
       case `${agentPath}/activity`: return { currentRun: null, recentToolCalls: [] }
       case `${agentPath}/children`: return []
       case `${agentPath}/conversations`: return []

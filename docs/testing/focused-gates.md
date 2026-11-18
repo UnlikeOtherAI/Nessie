@@ -119,6 +119,7 @@ Find each changed component's gate here before verifying. Follow
 [the testing standard](../standards/testing.md): use Turbo, export `DATABASE_URL`,
 and run UI suites locally with headless Playwright, never in CI.
 Scoped-settings policy authority: [focused checks](focused-gates/scoped-settings.md).
+Nessie Family (the team interface, the family shell and sections, the native app): [focused checks](focused-gates/family.md).
 
 ## Worker receipts
 
@@ -361,6 +362,8 @@ Public website language selection and chat use the [website focused checks](webs
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
 - Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+
+- Creating a ticket from a Clients conversation (the draft, the linked create and each side's link) follows [conversation tickets](../standards/clients-conversation-tickets.md): run `test:clients-tickets` and `test:clients-translation` on `@nessie/api` through Turbo with `DATABASE_URL` exported.
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).

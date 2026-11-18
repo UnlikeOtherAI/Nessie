@@ -54,7 +54,8 @@
       "Estääksesi jokaista tiimiä muuttamasta sitä itselleen, kytke myös <strong>Lukitse tekoäly ihmisten omilla tietokoneilla kaikille tiimeille</strong> päälle."
     ],
     "after": [
-      "Sen alla oleva rivi, joka on nimetty tiimin mukaan, jossa työskentelet, asettaa sen vain sille tiimille. Jos haluat asettaa sen toiselle tiimille, vaihda ensin siihen tiimiin. Tiimi ei voi kytkeä päälle sitä, minkä organisaatio kytki pois, eikä tiimin riviä näytetä, kun organisaatio lukitsee asetuksen."
+      "Sen alla oleva rivi, joka on nimetty tiimin mukaan, jossa työskentelet, asettaa sen vain sille tiimille. Jos haluat asettaa sen toiselle tiimille, vaihda ensin siihen tiimiin. Tiimi ei voi kytkeä päälle sitä, minkä organisaatio kytki pois, eikä tiimin riviä näytetä, kun organisaatio lukitsee asetuksen.",
+      "Jos Nessie ei pysty tarkistamaan asetusta, kytkin piilotetaan. Yritä uudelleen samalla rivillä."
     ]
   },
   "plan": {

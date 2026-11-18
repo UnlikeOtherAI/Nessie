@@ -8,7 +8,8 @@
   "seats": {
     "title": "Plätze und Einladungen",
     "text": [
-      "Neue Organisationen und solche, die von kostenlos zu kostenpflichtig wechseln, erhalten 7 Tage kostenlose Plätze für ihre bisherigen Mitglieder. Eine neue Einladung beendet diesen Zeitraum: Alle Plätze, einschließlich des neuen, müssen vor dem Versand bezahlt sein. Bei einem bezahlten Tarif wird der neue Platz beim Versand der Einladung berechnet. Senden Sie eine zurückgehaltene Einladung nach der Zahlung erneut. Die Annahme wird nicht erneut berechnet."
+      "Neue Organisationen und solche, die von kostenlos zu kostenpflichtig wechseln, erhalten 7 Tage kostenlose Plätze für ihre bisherigen Mitglieder. Eine neue Einladung beendet diesen Zeitraum: Alle Plätze, einschließlich des neuen, müssen vor dem Versand bezahlt sein. Bei einem bezahlten Tarif wird der neue Platz beim Versand der Einladung berechnet. Senden Sie eine zurückgehaltene Einladung nach der Zahlung erneut. Die Annahme wird nicht erneut berechnet.",
+      "Wenn das erneute Senden einer Einladung eine Zahlung erfordert, bleibt der Dialog geöffnet und zeigt den nächsten Schritt. Ein Eigentümer oder Administrator der Organisation kann dort Guthaben und Abrechnung öffnen, die Zahlung abschließen und anschließend die Einladung erneut senden."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Zugriff wiederherstellen",
     "text": [
-      "Wenn etwas zu tun ist, erscheint eine Erinnerung unter der Kopfleiste. Abrechnungsverantwortliche sehen Zahlungsdetails und Fristen; andere Mitglieder werden an die Administration ihrer Organisation verwiesen. Nach der Zahlungsfrist kann niemand in der Organisation Nessie nutzen, bis die Plätze bezahlt sind. Guthaben & Abrechnung und Abmelden bleiben verfügbar. Bezahlen Sie, prüfen Sie erneut und wiederholen Sie dann Ihre ursprüngliche Aktion."
+      "Wenn etwas zu tun ist, erscheint eine Erinnerung unter der Kopfleiste. Abrechnungsverantwortliche sehen Zahlungsdetails und Fristen; andere Mitglieder werden an die Administration ihrer Organisation verwiesen. Nach der Zahlungsfrist kann niemand in der Organisation Nessie nutzen, bis die Plätze bezahlt sind. Guthaben & Abrechnung und Abmelden bleiben verfügbar. Bezahlen Sie, prüfen Sie erneut und wiederholen Sie dann Ihre ursprüngliche Aktion.",
+      "Auch bei pausiertem Zugriff erreichen Sie nach dem Öffnen oder Neuladen der Teamadresse den Hinweis und Guthaben und Abrechnung."
     ]
   }
 }

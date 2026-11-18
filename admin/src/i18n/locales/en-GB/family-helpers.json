@@ -1,0 +1,92 @@
+{
+  "title": "Helpers",
+  "subtitle_one": "{{count}} helper works for your family",
+  "subtitle_other": "{{count}} helpers work for your family",
+  "tabs": {
+    "label": "Helpers",
+    "mine": "Your helpers",
+    "add": "Add a helper"
+  },
+  "loading": "Loading your helpers",
+  "error": "Your helpers could not be loaded.",
+  "storeLoading": "Loading helpers you can add",
+  "storeError": "The helpers you can add could not be loaded.",
+  "retry": "Try again",
+  "card": {
+    "chat": "Chat",
+    "chatWith": "Chat with {{name}}",
+    "rename": "Rename",
+    "renameNamed": "Rename {{name}}",
+    "remove": "Remove",
+    "removeNamed": "Remove {{name}}",
+    "yours": "Your own helper",
+    "chatFailed": "The chat with {{name}} could not be opened. Try again."
+  },
+  "nessie": {
+    "job": "Your own helper for everything"
+  },
+  "store": {
+    "add": "Add",
+    "addNamed": "Add {{name}}",
+    "adding": "Adding…",
+    "added": "{{name}} is one of your helpers now.",
+    "addFailed": "{{name}} could not be added. Try again.",
+    "nameTaken": "Another helper is already called {{name}}. Rename it first.",
+    "notReady": "Not ready yet",
+    "parentsOnly": "A parent can add helpers.",
+    "allAdded": "Every helper is already working for your family.",
+    "forAdults": "Grown-ups",
+    "forEveryone": "Everyone",
+    "forChildren": "Children",
+    "fromAge": "Ages {{age}}+"
+  },
+  "rename": {
+    "title": "Rename {{name}}",
+    "label": "Name",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "failed": "The new name could not be saved."
+  },
+  "remove": {
+    "title": "Remove {{name}}?",
+    "body": "{{name}} stops working for your family. Its chats stay, but nobody can talk to it any more.",
+    "confirm": "Remove",
+    "cancel": "Keep",
+    "failed": "{{name}} could not be removed. Try again."
+  },
+  "helper": {
+    "digit": {
+      "job": "Maths tutor",
+      "about": "Helps with maths homework one step at a time, without giving the answer away."
+    },
+    "lingo": {
+      "job": "Languages tutor",
+      "about": "Chats in the language you are learning and explains one mistake at a time."
+    },
+    "atom": {
+      "job": "Science tutor",
+      "about": "Explains how things work and suggests safe experiments at the kitchen table."
+    },
+    "sage": {
+      "job": "History tutor",
+      "about": "Puts the dates and the people in order, so the story makes sense and the essay is yours."
+    },
+    "coach": {
+      "job": "Study coach",
+      "about": "Breaks revision into small steps and helps you get started."
+    },
+    "basil": {
+      "job": "Meals and shopping",
+      "about": "Plans the week's meals, keeps the shopping list and fills the basket for a parent to approve."
+    },
+    "tick": {
+      "job": "Calendar keeper",
+      "about": "Knows where everyone has to be, spots clashes and tells the right people."
+    },
+    "clip": {
+      "job": "Paperwork",
+      "about": "Keeps on top of school forms, renewals and bills, and chases them on time."
+    }
+  }
+}

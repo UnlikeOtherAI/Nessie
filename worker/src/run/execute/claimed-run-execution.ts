@@ -19,6 +19,7 @@ import type { RunRecorders } from './run-recorders.js'
 import { prepareRunExecution, runArmToolIds } from './run-setup.js'
 import { steeringProbeOf } from './run-steering.js'
 import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
+import { RUN_RESUMED_INSTRUCTION } from './run-resume-notice.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
@@ -181,6 +182,9 @@ export const executeClaimedRun = async (
     // their server-authored prompt byte-identical.
     windDownInstruction:
       isInteractiveRun(payload) && !handoffLocator ? WIND_DOWN_INSTRUCTION : null,
+    // Somebody waiting is told, by the model, that the work was interrupted and resumed.
+    resumeInstruction: (resumeState || recoverDurableView) && isInteractiveRun(payload) && !handoffLocator
+      ? RUN_RESUMED_INSTRUCTION : null,
   }).finally(control.dispose)
   onLoopResult(loopResult)
   // The stream contract is `stream.done` LAST: flush the recorder before any

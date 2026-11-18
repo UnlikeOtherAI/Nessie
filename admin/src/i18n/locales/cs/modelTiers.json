@@ -2,7 +2,8 @@
   "cost": "Úroveň {{level}} z {{of}}",
   "picker": {
     "currentModel": "Aktuální model",
-    "noneAvailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model. Vyberte některý ze svých vlastních modelů, nebo se obraťte na provozovatele této Nessie."
+    "noneAvailable": "Pro místo, kde smí běžet modely tohoto týmu, není nastaven žádný model. Vyberte některý ze svých vlastních modelů, nebo se obraťte na provozovatele této Nessie.",
+    "noneAvailableIn": "Pro místo {{residency}}, kde modely tohoto týmu běží, nejsou nastaveny žádné modely. Zvolte některý ze svých vlastních modelů, nebo požádejte vlastníka či správce, aby zvolil jiné místo."
   },
   "tiers": {
     "low": {
@@ -32,17 +33,35 @@
   },
   "residency": {
     "eu": {
-      "name": "Pouze Evropa",
-      "description": "Modely hostované v Evropské unii."
-    },
-    "eu_us": {
-      "name": "Evropa a Spojené státy",
-      "description": "Modely hostované v Evropské unii nebo ve Spojených státech."
+      "name": "Pouze Evropská unie",
+      "description": "Každý požadavek se zpracuje v Evropské unii.",
+      "processed": "Zpracováno v Evropské unii."
     },
     "global": {
       "name": "Kdekoli",
-      "description": "Modely hostované kdekoli na světě, včetně Číny. Často nejlevnější."
+      "description": "Každý poskytovatel zpracuje požadavek v kterémkoli ze svých regionů."
+    },
+    "us": {
+      "name": "Pouze Spojené státy",
+      "description": "Každý požadavek se zpracuje ve Spojených státech.",
+      "processed": "Zpracováno ve Spojených státech."
+    },
+    "price": {
+      "standard": "Standardní cena",
+      "surcharge": "O {{percent}} % dražší",
+      "unavailable": "Nedostupné"
     }
   },
-  "runsOnModel": "Běží na modelu {{model}}"
+  "runsOnModel": "Běží na modelu {{model}}",
+  "runsOnModelIn": "Běží na {{model}}. {{processed}}",
+  "chip": {
+    "quick": "{{level}} · Rychlé přemýšlení",
+    "deep": "{{level}} · Hluboké přemýšlení"
+  },
+  "levelAccess": {
+    "adminsOnly": "Úroveň {{level}} mohou zvolit jen správci.",
+    "keeps": "Úroveň {{level}} mohou zvolit jen správci. Tento agent ji má, dokud nezvolíte jinou úroveň.",
+    "noLonger": "Úroveň {{level}} už není nabízena, takže tento agent běží na úrovni {{fallback}}.",
+    "allAdmins": "Úroveň zde mohou zvolit jen správci. Zvolte některý ze svých vlastních modelů, nebo se obraťte na vlastníka či správce."
+  }
 }

@@ -3,6 +3,7 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { planCapabilityWorker } from './capability-worker.js'
 import { runCatalogMembers } from './tool-catalog-adapter.js'
+import { PRIVATE_SOURCE_GUIDE } from './web-gathering-catalog.js'
 
 const members = (ids: string[], selected?: string[]) => runCatalogMembers({
   builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => ids.includes(tool.id)),
@@ -40,4 +41,14 @@ test('search-only, fetch-only, HTTP-only and removed operations have exact guide
       task: 'Inspect a source.', inputSummary: 'gather' })
     assert.equal('operations' in plan, ids.includes('web_search') || ids.includes('web_fetch'))
   }
+})
+
+test('the private-source guide line appears only when the run can offer a connection', () => {
+  const guide = (ids: string[]) => members(ids).guides.flatMap((entry) => entry.entries)
+    .find((entry) => entry.id === 'guide:web:gathering')?.guide ?? ''
+  assert.ok(guide(['web_fetch', 'app_search', 'app_connect_request']).includes(PRIVATE_SOURCE_GUIDE))
+  assert.ok(!guide(['web_fetch', 'app_search']).includes(PRIVATE_SOURCE_GUIDE))
+  assert.ok(!guide(['web_fetch']).includes(PRIVATE_SOURCE_GUIDE))
+  // Search alone never fetches, so it has nothing to say about a failed fetch.
+  assert.ok(!guide(['web_search', 'app_connect_request']).includes(PRIVATE_SOURCE_GUIDE))
 })

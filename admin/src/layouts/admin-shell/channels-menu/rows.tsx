@@ -18,6 +18,7 @@ import {
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
+import { countUnreadChannelMessages as unreadIn } from '../../../facades/channels/unread-count'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
 import type {
@@ -194,12 +195,11 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     />
   )
 
-  const unreadIn = (channels: readonly ChannelRecord[]): number =>
-    channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
+  const projectUnread = (project: SidebarProject): number =>
+    unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
 
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
     const collapsed = input.collapsedProjectIds.has(project.id)
-    const waiting = unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
     return {
       children: {
         items: project.channels.length === 0
@@ -250,7 +250,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       star: star('project', project.id, project.name, input.starredProjectIds.has(project.id)),
       // What is waiting inside a closed project is said on the project; an
       // open one says it on the channels themselves.
-      unread: collapsed ? waiting : undefined,
+      unread: collapsed ? projectUnread(project) : undefined,
     }
   }
 
@@ -380,14 +380,16 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(person, true)
   }
 
+  const starredAgentRoom = (agent: Extract<VisibleStarredEntry, { type: 'agent' }>['agent']) =>
+    agent.agentKind === 'personal_assistant'
+      ? input.personalAssistantChannelId
+      : agent.homeChannelId ?? input.sidebarAgentDms.find((dm) => dm.agentId === agent.id)?.dmChannelId
+
   const starredEntry = (entry: VisibleStarredEntry): SidebarMenuItem => {
     if (entry.type === 'agent') {
       const { agent } = entry
       const name = agentDisplayName(agent, t.agents)
-      const channelId = agent.agentKind === 'personal_assistant'
-        ? input.personalAssistantChannelId
-        : agent.homeChannelId
-          ?? input.sidebarAgentDms.find((dm) => dm.agentId === agent.id)?.dmChannelId
+      const channelId = starredAgentRoom(agent)
       return agentRow({
         agentId: channelId ? agent.id : null,
         channelId,
@@ -437,6 +439,27 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     return personRow(entry.person, true, 'starred:')
   }
 
+  const starredUnread = (): number => {
+    // A conversation can be starred by its room or by the person or agent in it.
+    const rooms = new Map<string, number>()
+    const include = (id: string | undefined, fallback?: number) => {
+      if (id) rooms.set(id, input.unreadCountByChannelId.get(id) ?? fallback ?? rooms.get(id) ?? 0)
+    }
+    for (const entry of input.visibleStarredEntries) {
+      if (entry.type === 'project') {
+        for (const channel of entry.channels) include(channel.id, channel.unreadCount)
+      } else if (entry.type === 'channel') {
+        include(entry.channel.id, entry.channel.unreadCount)
+      } else if (entry.type === 'user') {
+        include(entry.person.dmChannelId)
+      } else {
+        include(starredAgentRoom(entry.agent), entry.agent.agentKind === 'personal_assistant'
+          ? input.personalAssistantUnreadCount : undefined)
+      }
+    }
+    return Array.from(rooms.values()).reduce((sum, unread) => sum + unread, 0)
+  }
+
   return {
     agentDmRow,
     channelRow,
@@ -445,6 +468,9 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectUnread,
     starredEntry,
+    starredUnread,
+    unreadIn,
   }
 }

@@ -1184,5 +1184,36 @@
       "expired": "Nadie decidió en un día.",
       "crm_refused": "El CRM rechazó el cambio. Revise la ficha del cliente."
     }
+  },
+  "tickets": {
+    "create": "Crear ticket",
+    "createFromMessage": "Crear ticket a partir de este mensaje",
+    "from": "De la conversación con {{name}}",
+    "writtenIn": "Escrito en {{language}}",
+    "drafting": "Redactando el ticket a partir de la conversación…",
+    "writeMyself": "Escribirlo yo",
+    "draftFailed": "No se pudo redactar el borrador. Inténtalo de nuevo o escribe el ticket tú mismo.",
+    "modelUnavailable": "No hay ningún modelo de IA configurado para donde pueden ejecutarse los modelos de este equipo. Escribe el ticket tú mismo.",
+    "noCredits": "No quedan créditos para un borrador con IA. Escribe el ticket tú mismo; crearlo no cuesta nada.",
+    "retry": "Reintentar",
+    "draftAgain": "Redactar de nuevo",
+    "draftWithAi": "Redactar con IA",
+    "draft": "Redactar",
+    "cancel": "Cancelar",
+    "instructionLabel": "En qué debe centrarse el borrador",
+    "instructionPlaceholder": "Opcional, por ejemplo: el problema de exportación, no la pregunta sobre el inicio de sesión",
+    "boardChanged": "El borrador se escribió para otro tablero.",
+    "replaceTitle": "¿Reemplazar tus cambios?",
+    "replaceBody": "Un borrador nuevo reemplaza el título, el resumen y la descripción actuales.",
+    "replace": "Reemplazar",
+    "files": "Archivos de la conversación",
+    "audience": "Cualquiera que pueda abrir {{project}} podrá leer este ticket.",
+    "audienceWithFiles": "Cualquiera que pueda abrir {{project}} podrá leer este ticket y los archivos que marques.",
+    "projectRequired": "Elige un proyecto para el ticket.",
+    "chip": "Ticket: {{title}}",
+    "open": "Abrir",
+    "hidden_one": "{{count}} ticket que no puedes abrir",
+    "hidden_other": "{{count}} tickets que no puedes abrir",
+    "hidden": "{{count}} tickets que no puedes abrir"
   }
 }

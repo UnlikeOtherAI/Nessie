@@ -25,7 +25,7 @@ export const registerTeamDirectoryRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin } = deps
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
-  app.get('/api/teams', async (request, reply) => {
+  app.get('/api/teams', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

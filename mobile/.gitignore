@@ -18,6 +18,8 @@ dist/
 /android/
 /google-services.json
 /GoogleService-Info.plist
+/variants/*/google-services.json
+/variants/*/GoogleService-Info.plist
 /credentials.json
 *.log
 .DS_Store

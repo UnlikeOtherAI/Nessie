@@ -34,7 +34,7 @@ interface ChannelInfoDrawersProps {
   token: string | null
   onCloseAgent: () => void
   onCloseUser: () => void
-  onOpenActivity: (agentId: string) => void
+  onOpenActivity?: (agentId: string) => void
 }
 
 // The agent/user info drawers slide over the channel page; extracted from

@@ -17,13 +17,14 @@
 //
 // It needs the admin server and nothing else — no API, no database.
 
+import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { conversationId, createSidebarMenuFixtures, ids } from './fixtures.mjs'
+import { channels, conversationId, createSidebarMenuFixtures, ids } from './fixtures.mjs'
 import { readOutline } from './outline.mjs'
 import { labelDirectory } from './paths.mjs'
 
@@ -44,7 +45,36 @@ const VIEWPORTS = {
   'phone-shell': { hasTouch: true, height: 1500, shell: true, width: 390 },
 }
 
+const unreadInboxState = {
+  name: 'channels-unread-inbox',
+  path: `/channels/${ids.announcements}`,
+  holds: ['Threads', 'Unread messages', 'Design review'],
+  openUnreadInbox: true,
+}
+const unreadMessages = [ids.designReview, ids.groupDm].map((id, index) => {
+  const channel = channels.find((room) => room.id === id)
+  return {
+    channelId: id, channelLabel: channel.label,
+    href: `/channels/${id}/threads/${channel.defaultThreadId}`,
+    latestMessage: { content: index === 0 ? 'Can you review the new design?' : 'Thanks for the update',
+      createdAt: new Date(Date.now() - index * 60_000).toISOString() },
+    unreadCount: index === 0 ? 7 : 1,
+  }
+})
+const unreadFixture = createSidebarMenuFixtures({
+  unreadByChannel: Object.fromEntries(channels.map((channel) =>
+    [channel.id, unreadMessages.find((item) => item.channelId === channel.id)?.unreadCount ?? 0])),
+  unreadMessages,
+})
+
 const DESKTOP_STATES = [
+  {
+    name: 'channels-collapsed',
+    path: `/channels/${ids.announcements}`,
+    holds: ['Threads', 'Watercooler', 'Design review', 'Exec', 'Designer'],
+    unread: { Starred: 4, Projects: 10, 'Shared channels': 2, 'Direct messages': 6 },
+  },
+  unreadInboxState,
   {
     name: 'channels-shared-channel',
     path: `/channels/${ids.announcements}`,
@@ -104,6 +134,8 @@ const DESKTOP_STATES = [
 
 // On a phone a section's menu is its root page. Documents has no tree there.
 const PHONE_STATES = [
+  { ...DESKTOP_STATES[0], path: '/channels' },
+  { ...unreadInboxState, path: '/channels' },
   { name: 'channels-root', path: '/channels', holds: ['Threads', 'Delivery', 'General', 'CTO'] },
   { name: 'projects-root', path: '/projects', holds: ['Delivery', 'Website'] },
   {
@@ -119,7 +151,10 @@ const PHONE_STATES = [
 
 const installShell = (context) => context.addInitScript(() => {
   window.__nessieNativeShell = { formFactor: 'phone', platform: 'ios' }
-  window.ReactNativeWebView = { postMessage: () => {} }
+  window.ReactNativeWebView = { postMessage: (raw) => {
+    const message = JSON.parse(raw)
+    if (message.type === 'nessie:attention') window.__fixtureChannelsBadge = message.badges.channels
+  } }
 })
 
 const openContext = async (browser, name, fixture) => {
@@ -186,17 +221,50 @@ const capture = async (context, viewportName, state, unanswered) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error).slice(0, 300)))
   await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
+  if (state.openUnreadInbox) await page.route('**/api/**', unreadFixture.respond)
   try {
     await page.goto(`${ADMIN_URL}${state.path}`, { waitUntil: 'domcontentloaded' })
     // The section's menu is the first such column on the page; a page may
     // hold columns of its own after it (the Clients queue).
     const menu = page.locator(`${state.root ?? ASIDE}:visible`).first()
     await menu.waitFor()
-    const outline = await settledOutline(page, menu, state.holds)
+    let outline = await settledOutline(page, menu, state.holds)
+    const folded = Object.entries(state.unread ?? {})
+    for (const [label, unread] of folded) {
+      await menu.getByRole('button', { name: label, exact: true, expanded: true }).click()
+      const closed = menu.getByRole('button', { name: `${label} Unread (${unread})`, exact: true, expanded: false })
+      assert.equal(await closed.locator('[data-menu-part="unread"] [aria-hidden]').innerText(), String(unread))
+    }
+    if (folded.length) {
+      await menu.locator('.sidebar-menu-collapse[data-phase="leaving"]').first().waitFor({ state: 'detached' })
+      outline = await settledOutline(page, menu, folded.map(([label]) => label))
+    }
     const directory = resolve(output, viewportName)
     await mkdir(directory, { recursive: true })
     await menu.screenshot({ path: resolve(directory, `${state.name}.png`) })
+    for (const [label, unread] of folded) {
+      await menu.getByRole('button', { name: `${label} Unread (${unread})`, exact: true }).click()
+      const open = menu.getByRole('button', { name: label, exact: true, expanded: true })
+      await open.waitFor()
+      assert.equal(await open.locator('[data-menu-part="unread"]').count(), 0)
+    }
+    if (folded.length) await settledOutline(page, menu, state.holds)
     const column = viewportName === 'desktop' ? await menu.evaluate(readColumn) : null
+    if (state.openUnreadInbox) {
+      const entry = menu.getByRole('button', { name: /^Unread messages/ })
+      assert.equal(await entry.locator('[data-menu-part="unread"]').innerText(), '8')
+      if (VIEWPORTS[viewportName].shell) await page.waitForFunction(() => window.__fixtureChannelsBadge === 8)
+      await entry.click()
+      await page.waitForURL((url) => url.pathname === '/unread-messages')
+      const inbox = page.getByRole('list', { name: 'Unread messages' })
+      for (const item of unreadMessages) {
+        const row = inbox.getByRole('button', { name: new RegExp(`^${item.channelLabel}`) })
+        assert.ok((await row.innerText()).trimEnd().endsWith(String(item.unreadCount)), item.channelLabel)
+      }
+      await inbox.screenshot({ path: resolve(directory, 'unread-inbox-rows.png') })
+      await inbox.getByRole('button', { name: /^Design review/ }).click()
+      await page.waitForURL((url) => url.pathname === unreadMessages[0].href)
+    }
     return { ...outline, column, errors, state: state.name, viewport: viewportName }
   } catch (error) {
     // What was on screen when the menu did not arrive, and what the page said.
@@ -206,7 +274,7 @@ const capture = async (context, viewportName, state, unanswered) => {
     throw new Error(
       `${viewportName}/${state.name} at ${page.url()}: ${error.message}\n`
         + `picture: ${evidence}\npage errors: ${JSON.stringify(errors)}\n`
-        + `reads answered with an empty list: ${JSON.stringify(unanswered())}`,
+        + `reads answered with an empty list: ${JSON.stringify(state.openUnreadInbox ? unreadFixture.unanswered() : unanswered())}`,
       { cause: error },
     )
   } finally {
@@ -216,7 +284,9 @@ const capture = async (context, viewportName, state, unanswered) => {
 
 const admin = await startAdmin()
 const browser = await launchBrowser()
-const fixture = createSidebarMenuFixtures()
+const fixture = createSidebarMenuFixtures({
+  unreadByChannel: { [ids.general]: 2, [ids.watercooler]: 4, [ids.ctoDm]: 2, [ids.groupDm]: 3 },
+})
 const captures = []
 try {
   for (const viewportName of Object.keys(VIEWPORTS)) {

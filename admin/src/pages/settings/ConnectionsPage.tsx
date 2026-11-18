@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
+import { CalendarSharingPanel } from '../../components/features/calendar-sharing/CalendarSharingPanel'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
 import { KelpiePanel } from '../../components/features/kelpie/KelpiePanel'
 import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
@@ -189,6 +190,7 @@ const ConnectedAccounts = () => {
             <p className="max-w-3xl text-sm text-[color:var(--tx2)]">
               <Link className="text-[color:var(--lnk)] hover:underline" to={settingsPath('/settings/google')}>{t('googlePage.manage')}</Link>
             </p>
+            <CalendarSharingPanel />
           </>
         ) : null}
 

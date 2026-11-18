@@ -78,7 +78,7 @@
     "after": [
       "Tidak sesuai? <strong>Kirim kembali ke agen…</strong> meminta penulisan ulang dengan catatan Anda, yang dapat berlaku untuk setiap pesan dari permintaan yang sama. <strong>Lewati</strong> menyisihkan satu pesan; <strong>Tinjau lagi</strong> mengembalikannya.",
       "Untuk mengatur agen yang meneliti daftar perusahaan dan menyiapkan pesan untuk masing-masing, lihat <salesAgent>Atur agen riset penjualan</salesAgent>.",
-      "Semua orang di tim dapat membaca Kotak Keluar. Mengirim pesan membutuhkan orang yang menjawab di salurannya.",
+      "Semua orang di tim dapat membaca Kotak Keluar. Mengirim pesan membutuhkan orang yang menjawab di salurannya. Mengedit, melewati, dan mengirim kembali membutuhkan hal yang sama, atau menjadi orang yang meminta pesan itu dari agen. Orang lain melihat setiap pesan dengan baris <strong>Anda dapat membaca pesan ini. Orang yang menjawab di saluran ini dapat mengubah dan mengirimnya.</strong>",
       "Agen di saluran juga membaca Kotak Keluar, di setiap daftar: yang menunggu ditinjau, yang dijadwalkan, yang terkirim, dan yang dilewati. Untuk pesan terkirim, ia melihat apakah sudah sampai dan dibaca, dan apakah pelanggan sudah menulis lagi."
     ],
     "figure": {

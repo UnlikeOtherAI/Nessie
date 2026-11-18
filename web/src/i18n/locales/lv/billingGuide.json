@@ -8,7 +8,8 @@
   "seats": {
     "title": "Vietas un uzaicinājumi",
     "text": [
-      "Jaunas organizācijas un tās, kas pāriet no bezmaksas uz maksas plānu, saņem 7 dienu bezmaksas vietas pašreizējiem dalībniekiem. Jauna cilvēka uzaicināšana beidz šo periodu: pirms ielūguma nosūtīšanas jāapmaksā visas vietas, arī jaunā. Maksas plānā jaunā vieta tiek iekasēta, nosūtot ielūgumu. Pēc aizturēta ielūguma apmaksas nosūtiet to vēlreiz. Pieņemšana netiek apmaksāta atkārtoti."
+      "Jaunas organizācijas un tās, kas pāriet no bezmaksas uz maksas plānu, saņem 7 dienu bezmaksas vietas pašreizējiem dalībniekiem. Jauna cilvēka uzaicināšana beidz šo periodu: pirms ielūguma nosūtīšanas jāapmaksā visas vietas, arī jaunā. Maksas plānā jaunā vieta tiek iekasēta, nosūtot ielūgumu. Pēc aizturēta ielūguma apmaksas nosūtiet to vēlreiz. Pieņemšana netiek apmaksāta atkārtoti.",
+      "Ja ielūguma atkārtotai nosūtīšanai nepieciešams maksājums, logs paliek atvērts un parāda nākamo soli. Organizācijas īpašnieks vai administrators var atvērt Kredīti un norēķini, samaksāt, atgriezties un nosūtīt ielūgumu vēlreiz."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Piekļuves atjaunošana",
     "text": [
-      "Ja vajadzīga rīcība, zem augšējās joslas tiek rādīts atgādinājums. Norēķinu pārvaldnieki redz maksājumu datus un termiņus; citi dalībnieki tiek aicināti sazināties ar organizācijas administratoru. Pēc termiņa neviens organizācijā nevar izmantot Nessie, kamēr vietas nav apmaksātas. Norēķini un izrakstīšanās paliek pieejami. Samaksājiet, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību."
+      "Ja vajadzīga rīcība, zem augšējās joslas tiek rādīts atgādinājums. Norēķinu pārvaldnieki redz maksājumu datus un termiņus; citi dalībnieki tiek aicināti sazināties ar organizācijas administratoru. Pēc termiņa neviens organizācijā nevar izmantot Nessie, kamēr vietas nav apmaksātas. Norēķini un izrakstīšanās paliek pieejami. Samaksājiet, pārbaudiet vēlreiz un atkārtojiet sākotnējo darbību.",
+      "Arī apturētas piekļuves laikā, atverot vai pārlādējot komandas adresi, var piekļūt paziņojumam un sadaļai Kredīti un norēķini."
     ]
   }
 }

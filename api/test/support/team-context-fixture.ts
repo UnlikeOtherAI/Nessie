@@ -278,7 +278,14 @@ export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boo
         return { count: data.length }
       },
     },
+    // A team born here reads its creator's provisioning ledger for the
+    // interface they chose (provisioned-team-interface.ts). Nobody created an
+    // organisation through the product in these scenarios, so every team is work.
+    auditLog: { findFirst: async () => null },
     organizationMember: {
+      findMany: async ({ where }: { where: { userId?: string } }) =>
+        orgMembers.filter((member) => where.userId === undefined || member.userId === where.userId)
+          .map((member) => ({ organizationId: member.organizationId })),
       upsert: async ({
         where,
         create,

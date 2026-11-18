@@ -11,7 +11,11 @@ import {
 
 test('a Ledger service is placed by its host, with suffixed ids finding their host', () => {
   assert.equal(hostingRegionOf('openai'), 'us')
-  assert.equal(hostingRegionOf('openai-eu'), 'us')
+  // A region-locked service stands in the region it promises, not its company's home.
+  assert.equal(hostingRegionOf('openai-eu'), 'eu')
+  assert.equal(hostingRegionOf('bedrock-eu'), 'eu')
+  assert.equal(hostingRegionOf('anthropic-us'), 'us')
+  assert.equal(hostingRegionOf('openai-europe'), 'us')
   assert.equal(hostingRegionOf('ledger-openai'), 'us')
   assert.equal(hostingRegionOf('Anthropic'), 'us')
   assert.equal(hostingRegionOf('openrouter'), 'us')

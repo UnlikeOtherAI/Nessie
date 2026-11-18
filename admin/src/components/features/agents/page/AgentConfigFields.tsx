@@ -129,8 +129,10 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
   />
 )
 
-// Reasoning effort maps only to the provider's reasoning effort — how hard the
-// model thinks per turn. It never implies a spend ceiling.
+// Thinking on a person's own model maps only to the provider's reasoning
+// effort — how hard the model thinks per turn — on that provider's own scale.
+// It never implies a spend ceiling. A level's Thinking is relative to the
+// level and sits under the level itself (`LevelNotes`).
 export const AgentModelFields = ({
   agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
 }: FieldsProps & {
@@ -167,6 +169,7 @@ export const AgentModelFields = ({
       onSelect={form.onModelSelect}
       options={form.modelOptions}
       provider={form.state.provider}
+      residency={form.tierResidency}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       teamAgent={!form.modelOnly && form.state.visibility === 'team'}

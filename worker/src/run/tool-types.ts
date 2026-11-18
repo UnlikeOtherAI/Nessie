@@ -91,8 +91,19 @@ export type AgenticToolResult = {
   watch?: WatchReport
 }
 
+/** What a builtin tool asks the low-cost helper to do; each invocation records it as `work`. */
+export type LowCostHelperWork = 'document-research' | 'app-vetting'
+
 export type BuiltinToolRuntimeContext = {
-  documentUtility?: (messages: import('@nessie/runtime').ProviderMessage[], signal?: AbortSignal) => Promise<{
+  /**
+   * The run's one low-cost helper for builtin tools: the organisation's Low
+   * tier, or the run's own model on a personal or local lane. JSON output,
+   * admitted like any other provider context. Absent when no helper model is
+   * configured.
+   */
+  lowCostHelper?: (
+    work: LowCostHelperWork, messages: import('@nessie/runtime').ProviderMessage[], signal?: AbortSignal,
+  ) => Promise<{
     text: string; model: string; provider: string | null
   }>
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission

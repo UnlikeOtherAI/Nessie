@@ -1184,5 +1184,36 @@
       "expired": "Nessuno ha deciso entro un giorno.",
       "crm_refused": "Il CRM ha rifiutato la modifica. Controlla la scheda cliente."
     }
+  },
+  "tickets": {
+    "create": "Crea ticket",
+    "createFromMessage": "Crea ticket da questo messaggio",
+    "from": "Dalla conversazione con {{name}}",
+    "writtenIn": "Scritto in {{language}}",
+    "drafting": "Sto preparando il ticket dalla conversazione…",
+    "writeMyself": "Lo scrivo io",
+    "draftFailed": "Non è stato possibile scrivere la bozza. Riprova o scrivi il ticket tu stesso.",
+    "modelUnavailable": "Nessun modello di IA è configurato per dove possono girare i modelli di questo team. Scrivi il ticket tu stesso.",
+    "noCredits": "Non restano crediti per una bozza con IA. Scrivi il ticket tu stesso; crearlo non costa nulla.",
+    "retry": "Riprova",
+    "draftAgain": "Riscrivi la bozza",
+    "draftWithAi": "Scrivi con l’IA",
+    "draft": "Scrivi",
+    "cancel": "Annulla",
+    "instructionLabel": "Su cosa deve concentrarsi la bozza",
+    "instructionPlaceholder": "Facoltativo, per esempio: il problema di esportazione, non la domanda sull’accesso",
+    "boardChanged": "La bozza è stata scritta per un’altra bacheca.",
+    "replaceTitle": "Sostituire le tue modifiche?",
+    "replaceBody": "Una nuova bozza sostituisce il titolo, il riepilogo e la descrizione attuali.",
+    "replace": "Sostituisci",
+    "files": "File della conversazione",
+    "audience": "Chiunque possa aprire {{project}} potrà leggere questo ticket.",
+    "audienceWithFiles": "Chiunque possa aprire {{project}} potrà leggere questo ticket e i file che selezioni.",
+    "projectRequired": "Scegli un progetto per il ticket.",
+    "chip": "Ticket: {{title}}",
+    "open": "Apri",
+    "hidden_one": "{{count}} ticket che non puoi aprire",
+    "hidden_other": "{{count}} ticket che non puoi aprire",
+    "hidden": "{{count}} ticket che non puoi aprire"
   }
 }

@@ -76,6 +76,14 @@ try {
       await page.close()
     }
   }
+  for (const appName of ['Nessie', 'Nessie Family']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+    await page.goto(`http://127.0.0.1:${server.address().port}/?${appName === 'Nessie Family' ? 'family' : ''}`)
+    await page.waitForFunction(() => window.recovery)
+    await page.evaluate(() => window.recovery.noteLoadFailure())
+    await page.getByText(`Can’t reach ${appName}`, { exact: true }).waitFor()
+    await page.close()
+  }
   const watchdog = await browser.newPage()
   await watchdog.clock.install()
   await watchdog.goto(`http://127.0.0.1:${server.address().port}/`)

@@ -882,5 +882,20 @@
     "manageClients": "Gérer les réponses Clients",
     "differentForFolder": "Autrement pour un dossier…",
     "add": "Ajouter"
+  },
+  "calendarSharing": {
+    "title": "Ce que votre équipe voit de votre agenda",
+    "description": "Vos collègues voient votre agenda connecté dans l'agenda de l'équipe selon ce que vous choisissez ici. Vous voyez toujours le vôtre en entier.",
+    "everything": "Tout",
+    "busy": "Occupé seulement",
+    "nothing": "Rien",
+    "everythingHelp": "Vos collègues voient le titre, l'heure et le lieu de chaque événement. Les événements marqués comme privés n'apparaissent que comme occupé.",
+    "busyHelp": "Vos collègues voient quand vous êtes occupé, sans savoir de quoi il s'agit.",
+    "nothingHelp": "Vos collègues ne voient rien de votre agenda.",
+    "saveFailed": "L'enregistrement a échoué. Réessayez.",
+    "microsoftNeedsCalendar": "{{account}} est connecté pour l'e-mail seulement.",
+    "allowCalendar": "Autoriser l'agenda",
+    "microsoftReadOnly": "{{account}} permet aux agents de lire l'agenda, mais pas de le modifier.",
+    "allowChanges": "Autoriser les modifications"
   }
 }

@@ -80,8 +80,8 @@
     "title": "Velg hvem som svarer",
     "text": [
       "På en kanals side lister <strong>Hvem kan svare</strong> personene: en <strong>Svarer</strong> leser og svarer, og en <strong>Leder</strong> bestemmer også hvem som har tilgang og hvordan kanalen er satt opp. Trykk på <strong>Legg til en person</strong>, velg en <strong>Rolle</strong> og trykk på <strong>Legg til tilgang</strong>.",
-      "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong>, velger dens rolle og trykker på <strong>Legg til agent</strong>. Én agent per kanal utarbeider eller svarer. Alle på teamet kan når som helst overta en samtale fra den.",
-      "Hver agent på en kanal kan lese den: samtalene i kanalen, meldingene dens i hver liste i Utboksen, også de sendte, og outreach-seriene dens. Den leser dem når noen ber om det og i det planlagte arbeidet sitt.",
+      "Under <strong>Agenter</strong> trykker du på <strong>Velg en agent</strong>, velger dens rolle og trykker på <strong>Legg til agent</strong>. Én agent per kanal utarbeider utkast eller svarer; andre agenter på kanalen hjelper når de blir bedt om det, eller leser bare. Alle på teamet kan når som helst overta en samtale fra den.",
+      "Hver agent på en kanal kan lese den: samtalene i kanalen, meldingene dens i hver liste i Utboksen, også de sendte, og outreach-seriene dens. Den leser dem når noen ber om det og i det planlagte arbeidet sitt. En agent med <strong>Kun lesing</strong> stopper der. De andre rollene hjelper også, utarbeider utkast eller svarer.",
       "Når ingen på kanalen utarbeider utkast eller svarer, tilbyr agentvelgeren <strong>Eller ansett den Salgssjefen Nessie leverer</strong>. Se <hire>Ansett en agent som Nessie leverer</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Må kobles til på nytt",
         "meaning": "Tjenesten har sluttet å godta Nessies tilgang. Trykk på <strong>Koble til på nytt</strong>."
+      },
+      {
+        "term": "Kun lesing",
+        "meaning": "Agenten leser samtalene i kanalen, meldingene sine i Utboksen og outreachen. Den svarer aldri, utarbeider ikke utkast og forbereder ikke meldinger."
       }
     ]
   },

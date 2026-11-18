@@ -17,9 +17,15 @@ import {
   pickerRows,
   pickerValueLabel,
 } from '../src/components/features/agents/designer/model-picker-rows.js'
+import { capabilityOptions } from '../src/components/features/agents/setup/capability-options.js'
+import { thinkingHint, thinkingView } from '../src/components/features/model-tiers/thinking-options.js'
 import {
   agentModelIdentity,
+  isRestrictedTierOption,
+  keptLevelNotice,
   offerForTier,
+  onlyAdminLevels,
+  presetTier,
   tierOfOption,
   tierOptions,
   TIER_OPTION_PROVIDER,
@@ -172,4 +178,73 @@ test('an agent somebody may fund but not configure offers their plans beside its
   const offered = modelFundingOptions(options, { modelTier: 'high', systemManaged: false }, undefined)
   assert.deepEqual(offered.map((option) => [option.model, option.selectionDisabled ?? false]),
     [['gpt-5', false], ['high', true]])
+})
+
+// The words the access and thinking lines use, from a stand-in that names its key and its values.
+const tWith = (key: string, options: Record<string, unknown> = {}): string =>
+  [key, ...Object.entries(options).map(([name, value]) => `${name}=${String(value)}`)].join(' ')
+
+test('a level only admins can choose is listed, disabled, with the reason where the model would be', () => {
+  const restricted = offers.map((entry) => ({ ...entry, selectable: entry.tier !== 'max' }))
+  const options = tierOptions(restricted, tWith)
+  const max = options.find((option) => option.model === 'max')!
+  assert.equal(max.selectionDisabled, true)
+  assert.equal(isRestrictedTierOption(max), true)
+  assert.equal(max.providerDisplayName, 'levelAccess.adminsOnly level=tiers.max.name')
+  // It stays in its place among the levels, and is never offered to choose.
+  const rows = pickerRows([plan, ...options])
+  assert.deepEqual(rows.map((row) => row.tier ?? row.lane), ['subscription', 'low', 'medium', 'high', 'max'])
+  assert.equal(choosableModelOptions([plan, ...options]).some((option) => option.model === 'max'), false)
+  // The agent already on it keeps it choosable: an unchanged selection always passes.
+  const kept = tierOptions(restricted, tWith, 'max').find((option) => option.model === 'max')!
+  assert.equal(kept.selectionDisabled, undefined)
+  assert.equal(keptLevelNotice(restricted, 'max', 'max', tWith), 'levelAccess.keeps level=tiers.max.name')
+  assert.equal(keptLevelNotice(restricted, 'max', 'high', tWith), null, 'a level just chosen is not kept')
+  // A card for it cannot be chosen and says why.
+  const cards = capabilityOptions(restricted, options)
+  assert.equal(cards.find((card) => card.offer.tier === 'max')?.restricted, 'levelAccess.adminsOnly level=tiers.max.name')
+  assert.equal(cards.find((card) => card.offer.tier === 'low')?.restricted, null)
+})
+
+test('a level set to No one is not listed, and an agent on it runs on the nearest level', () => {
+  // The read leaves out a No one level: Max is missing here.
+  const withoutMax = offers.filter((entry) => entry.tier !== 'max')
+  assert.equal(tierOptions(withoutMax, tWith).some((option) => option.model === 'max'), false)
+  assert.equal(keptLevelNotice(withoutMax, 'max', 'max', tWith),
+    'levelAccess.noLonger fallback=tiers.high.name level=tiers.max.name')
+  const cards = capabilityOptions(withoutMax, tierOptions(withoutMax, tWith, 'max'))
+  assert.equal(cards.find((card) => card.offer.tier === 'max')?.offer.displayName, 'Mistral Small 4',
+    'the kept card runs on what a run would use')
+})
+
+test('a new agent starts on Medium, or the nearest level its creator may choose', () => {
+  assert.equal(presetTier(offers), 'medium')
+  assert.equal(presetTier(offers.map((entry) => ({ ...entry, selectable: entry.tier !== 'medium' }))), 'low')
+  assert.equal(presetTier(offers.map((entry) => ({ ...entry, selectable: entry.tier === 'max' }))), 'max')
+  assert.equal(presetTier(offers.map((entry) => ({ ...entry, selectable: false }))), null)
+  assert.equal(onlyAdminLevels(offers.map((entry) => ({ ...entry, selectable: false }))), true)
+  assert.equal(onlyAdminLevels(offers), false)
+  assert.equal(onlyAdminLevels([]), false, 'no level at all is a different notice')
+})
+
+test('Thinking offers Quick one step down, Deep where it is set, and says what each does', () => {
+  const ultra = { effort: 'xhigh' as const, tier: 'ultra' as const }
+  const view = thinkingView(ultra, 'standard')
+  assert.deepEqual(view.options.map((option) => [option.value, option.disabled]),
+    [['quick', false], ['standard', false], ['deep', true]])
+  assert.equal(thinkingHint(ultra, view, tWith, tWith),
+    'thinking.standard.hint level=tiers.ultra.name thinking.deep.notOffered level=tiers.ultra.name')
+  // Quick is never "thinking off": a level already at Low has none.
+  const low = { deepEffort: 'medium' as const, effort: 'low' as const, tier: 'low' as const }
+  assert.equal(thinkingView(low, 'standard').options[0]?.disabled, true)
+  // Deep at the model's highest setting warns how long a task can take.
+  const medium = { deepEffort: 'max' as const, effort: 'xhigh' as const, tier: 'medium' as const }
+  assert.equal(thinkingHint(medium, thinkingView(medium, 'deep'), tWith, tWith),
+    'thinking.deep.hint thinking.deep.hintLong')
+  // A choice the level no longer offers falls back to Standard and says so.
+  const fell = thinkingView(ultra, 'deep')
+  assert.equal(fell.value, 'standard')
+  assert.equal(fell.fellBack, 'deep')
+  assert.equal(thinkingHint(ultra, fell, tWith, tWith),
+    'thinking.fellBack choice=thinking.deep.name level=tiers.ultra.name thinking.standard.hint level=tiers.ultra.name')
 })

@@ -512,7 +512,13 @@ publishes its durable attempt. The attempt records the original root and
 deterministic inference reservation. Before takeover admission, the worker
 settles completed encrypted receipts against those original reservations. An
 active attempt remains a queue wait; it is never generated again to obtain
-usage. Missing or incomplete usage stays unknown. Personal ChatGPT custody
+usage. Missing or incomplete usage stays unknown. An attempt that ended with no
+receipt (for example, the computer lost its connection during a deploy) leaves its
+reservation unknown with its full liability; the takeover writes it
+`closed_unknown`/`execution_abandoned` and the run resumes from its checkpoint
+instead of failing ([run budgets](tech-and-run-budgets.md)). The same holds for
+Claude Code and Codex (`local_cli`) hosts. A finished answer is settled but not
+yet adopted as the answer, so that turn is asked again. Personal ChatGPT custody
 and its authenticated receipt settlement retain their separate existing path.
 
 Older local-weights executions have random worker-promise reservation IDs.

@@ -114,10 +114,10 @@ try {
         } else {
           assert.deepEqual(
             await page.getByTestId('models-residency').getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
-            ['eu', 'eu_us', 'global'])
+            ['global', 'us', 'eu'])
           assert.deepEqual(
             await page.getByTestId('models-team-residency').getByRole('radio').evaluateAll((radios) => radios.map((radio) => radio.value)),
-            ['inherit', 'eu', 'eu_us'])
+            ['follow', 'global', 'us', 'eu'])
           assert.equal(await page.getByTestId('administrator-contact').count(), 0)
         }
         await page.screenshot({ fullPage: true, path: resolve(output, `${name}-${role}-models.png`) })

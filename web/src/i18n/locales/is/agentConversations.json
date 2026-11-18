@@ -3,6 +3,9 @@
   "where": {
     "title": "Hvar þetta er",
     "items": [
+      "Opnaðu <strong>Ólesin skilaboð</strong> í <strong>Rásum</strong> til að sjá skilaboðin sem talan á flipanum nær yfir.",
+      "Í <strong>Rásum</strong> sýnir hver samanbrotinn hluti heildarfjölda ólesinna atriða í hlutanum.",
+      "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
       "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann.",
       "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
       "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
@@ -28,6 +31,22 @@
       "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀.",
       "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni.",
       "Þegar umboðsmaður nefnir þig með <strong>@</strong>, eða birtir spjald sem tilgreinir þig til að svara, færðu færslu í bjölluna þína og sömu tilkynningu í tækin þín og þegar manneskja nefnir þig. <strong>Stillingar › Tilkynningar › Nefningar</strong> kveikir eða slekkur á tilkynningunni í tækjunum. Að þagga rásina stöðvar hana líka; færslan í bjöllunni þinni helst."
+    ]
+  },
+  "direct": {
+    "title": "Ræddu einslega við sameiginlegan umboðsmann",
+    "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað það sem þú sjálf(ur) mættir nota, svo lengi sem allt einkamál sem hann las þar kom frá þér.",
+    "items": [
+      "<strong>Rannsóknir.</strong> Hann getur hafið rannsókn út frá því sem þú skrifaðir, ef hann má gera rannsóknir. Aðeins þeir sem mega lesa það sem rannsóknin byggði á geta lesið skýrsluna.",
+      "<strong>Viðskiptavinaskrár.</strong> Megi hann nota viðskiptavinaskrár les hann þær sem þú og getur vistað vöktun á skrá fyrir þig. Hann breytir skrá aðeins þegar þú baðst um nákvæmlega þá breytingu.",
+      "<strong>Skjöl, verkbeiðnir og næstu skref.</strong> Þegar þú biður um nákvæmlega það getur hann gert athugasemd við skjal, búið til eða uppfært verkbeiðni, bætt næsta skrefi við fyrir viðskiptavin eða útbúið skilaboð í Útsendingarhólfinu."
+    ],
+    "notes": [
+      "Það sem umboðsmaðurinn skrifar þar er þitt þar til þú deilir því. Drög eða skýrslu úr samtalinu þínu getur þú lesið, en ekki restin af teyminu.",
+      "Hann sendir ekki tölvupóst þaðan. Sendu hann sjálf(ur) eða biddu umboðsmanninn í samtali verkefnis.",
+      "Hann notar ekki vafra teymisins þaðan.",
+      "Tímaáætlun sem hann býr til þar skilar til baka í það samtal.",
+      "Í einkarás eða hópsamtali geta einkaorð annarra verið með í keyrslunni. Þá geymir umboðsmaðurinn þau þar sem þau voru skrifuð og ofangreint gildir ekki."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Umboðsmenn nota spjöld fyrir allt sem þú ættir að ákveða eða fylla út: drög að tölvupósti til sendingar, val milli valkosta, áætlun til samþykktar.",
       "Þegar þú ýtir á hnapp á spjaldi skrifast venjuleg skilaboð frá þér í samtalið, þannig að allir geta séð hvað var ákveðið og af hverjum.",
-      "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu."
+      "Þegar vefsíða eða þjónusta þarfnast lykilorðs eða kóða birtir umboðsmaðurinn öruggt innsláttarspjald. Það sem þú slærð inn fer beint þangað sem þess er þörf; umboðsmaðurinn sér það aldrei og það birtist aldrei í samtalinu.",
+      "Þegar umboðsmaður getur ekki opnað eitthvað af því að til þess þarf aðgang, til dæmis tengil á skrá í lokuðu safni, býður hann tenginguna á spjaldi. Veldu forritið og skráðu þig inn beint á spjaldinu; aðeins þú getur notað það. Ef beiðnin þín þarf þessa tengingu heldur umboðsmaðurinn áfram um leið og hún virkar.",
+      "Spjaldið stingur upp á forritum sem Nessie hefur gert eða yfirfarið, eigin forritum fyrirtækisins þíns og forritum sem þú hefur þegar tengt. Forriti sem Nessie hefur ekki yfirfarið er aðeins stungið upp á þegar framleiðandi þjónustunnar gefur það sjálfur út, og umboðsmaðurinn segir þér að Nessie hafi ekki yfirfarið það."
     ]
   },
   "files": {

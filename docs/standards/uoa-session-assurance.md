@@ -47,6 +47,17 @@ UOA deadline, capped at sixty seconds from the read, and may not slide forward
 without a new authoritative read. UOA's server-owned minimum assurance version
 refuses legacy assertions lacking proof; a Nessie setting cannot downgrade it.
 
+UOA's `GET /org/me` validates the proof its assertion carries inside its own
+transaction and reports it as an `assurance` object, in the validate route's
+fields plus `org_id` and `team_id`. When that object names exactly the
+identity's organisation and team and is active and unexpired
+(`assuranceReportedByOrgMe`), admission uses it and makes one UOA call instead
+of two. A read that reports nothing usable, including from a UOA that predates
+the object, is followed by the separate validate call as before. A read UOA
+refused or could not answer decides the admission by itself (denied or
+unavailable); the validate call is not made, so a session UOA no longer accepts
+costs one call. The same sixty-second cap applies to either source.
+
 Explicit team switching obtains UOA's verified target successor before signing
 service-access confirmation with that target proof. Confirmation remains the
 ordinary product service-access operation, independent of custom SSO billing.
@@ -217,9 +228,15 @@ change or directory webhook calls `invalidateUoaLiveCaches`. Every other
 method, every Upgrade, team switches, invitations, executor and credential
 grants and every caller that already passes `fresh: true` ask UOA afresh. Writes
 consume receipts from that fresh preparation. Inside the window a read makes no
-UOA call; outside it the assurance validation and one `/org/me` run together.
+UOA call; outside it one `/org/me` answers both questions when UOA reports the
+proof it validated, and is otherwise followed by the assurance validation.
 The read's request scope carries that `/org/me` answer to the handler, so one
-request makes at most one `/org/me`. Organisation-only recovery routes
+request makes at most one `/org/me`. The held decision keeps the answer it was
+read from, and a read admitted on it is handed a copy
+(`seedUoaOrgMeRequestScope`): its handler renders from the answer its admission
+rests on instead of asking UOA again, so a page's reads inside the window share
+one `/org/me`. The copy goes with the decision on every invalidation above, and
+a write is never handed it. Organisation-only recovery routes
 (`sessionAuthority: 'organization'`) keep their own per-request `/org/me` read
 and no reusable scope. Admission builds no Me response; `GET /api/auth/me`
 builds it on request.

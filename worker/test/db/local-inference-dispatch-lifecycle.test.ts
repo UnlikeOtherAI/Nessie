@@ -5,7 +5,8 @@ import type { TestContext } from 'node:test'
 import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL, notifyLocalInferenceAttempt,
   openLocalInferenceAttempt, sealLocalInferenceAttempt, WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
-import { assertPhysicalRunResumeSettled, initialGoalBudget } from '@nessie/team-admin'
+import { assertPhysicalRunResumeSettled, initialGoalBudget, reserveRootInference,
+  rootInferenceInvocationId } from '@nessie/team-admin'
 import { reconcileLocalInferenceUsage } from '../../src/run/execute/local-inference-accounting.js'
 import { initializeRunTechnicalRoot } from '../../src/run/execute/root-technical-admission.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -195,6 +196,34 @@ runDatabaseTest('a genuine drain retains its exact invocation and a completed re
     data: { deadlineAt: new Date(Date.now() - 1000) } })
   assert.equal((await f.dispatch()).outputText, 'CURRENT_Ω')
   assert.equal(await f.prisma.localInferenceAttempt.count({ where: { runId: f.seeded.runId } }), 1)
+})
+
+runDatabaseTest('a drained local request the computer never answered is adopted and the run carries on', async (t) => {
+  const f = await fixture(t)
+  const controller = new AbortController()
+  const outcome = f.dispatch(controller.signal).catch(error => error as unknown)
+  const attempt = await f.waitForAttempt()
+  const drain = new RunDrainedError()
+  controller.abort(drain)
+  assert.equal(await outcome, drain)
+  // The deploy also cut the computer's connection: its attempt ended without a receipt.
+  await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: { state: 'expired',
+    failureReason: 'lease_expired', terminalAt: new Date() } })
+  const held = (await f.prisma.run.findUniqueOrThrow({ where: { id: f.seeded.runId } }))
+    .goalBudgetState as ReturnType<typeof initialGoalBudget>
+  const lost = held.reservations.find(row => row.state === 'reserved')!
+  const token = randomUUID()
+  await f.prisma.run.update({ where: { id: f.seeded.runId }, data: { executorToken: token } })
+  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing }, f.seeded.payload,
+    f.context, 'running', token)
+  const adopted = (await f.prisma.run.findUniqueOrThrow({ where: { id: f.seeded.runId } }))
+    .goalBudgetState as ReturnType<typeof initialGoalBudget>
+  assert.deepEqual(adopted.reservations.find(row => row.invocationId === lost.invocationId),
+    { ...lost, state: 'unknown' }, 'the unanswered request keeps its full liability')
+  const receipt = await f.prisma.runInvocation.findUniqueOrThrow({ where: { id: lost.invocationId } })
+  assert.deepEqual([receipt.state, receipt.closedReason], ['closed_unknown', 'execution_abandoned'])
+  await reserveRootInference(f.prisma, { rootRunId: f.seeded.runId, inputTokens: 10,
+    invocationId: rootInferenceInvocationId(f.seeded.runId, randomUUID()) })
 })
 
 runDatabaseTest('an inactive run cannot create a local request even while its binding remains valid', async (t) => {

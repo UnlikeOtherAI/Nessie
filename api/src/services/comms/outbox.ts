@@ -1,4 +1,3 @@
-import { clientsWritersEnabled } from '@nessie/config'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
@@ -56,8 +55,7 @@ export const outboxItemViews = async (
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
   ])
-  const emitCanChange = clientsWritersEnabled()
-  return rows.map((row) => outboxItemView(row, { answerable, names, sendable, emitCanChange }))
+  return rows.map((row) => outboxItemView(row, { answerable, names, sendable }))
 }
 
 export const readOutboxItem = async (

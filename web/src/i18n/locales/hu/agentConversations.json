@@ -3,6 +3,9 @@
   "where": {
     "title": "Hol találja",
     "items": [
+      "Nyissa meg az <strong>Olvasatlan üzenetek</strong> listát a <strong>Csatornák</strong> nézetben a fülön jelzett üzenetek megtekintéséhez.",
+      "A <strong>Csatornák</strong> nézetben minden összecsukott szakasz az olvasatlan elemeinek teljes számát mutatja.",
+      "A mobilalkalmazás alsó navigációs sávján koppintson a <strong>Továbbiak</strong> gombra. A pluszjel gombja a menü bezárásáig rejtve marad.",
       "A bal oldali menüben a <strong>Személyi asszisztens</strong> az Ön saját asszisztensének beszélgetése.",
       "Minden ügynök, akivel beszélget, a neve alatt tartja a beszélgetéseit a menüben. Az <strong>Új beszélgetés</strong> újat indít.",
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
@@ -28,6 +31,22 @@
       "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",
       "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
       "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
+    ]
+  },
+  "direct": {
+    "title": "Beszélgessen egyedül egy megosztott ügynökkel",
+    "intro": "A megosztott ügynökkel folytatott saját beszélgetése, amelyet az ügynök oldalán a <strong>Beszélgetés megnyitása</strong> gombbal nyit meg, csak Önre tartozik. Ott az ügynök azt használhatja, amit Ön is használhatna, feltéve, hogy minden privát tartalom, amit ott olvasott, Öntől származik.",
+    "items": [
+      "<strong>Kutatás.</strong> Az Ön írásai alapján indíthat kutatást, ha futtathat kutatást. A jelentést csak azok olvashatják, akik azt is olvashatják, amire a kutatás épült.",
+      "<strong>Ügyfélrekordok.</strong> Ha használhat ügyfélrekordokat, Az Ön nevében olvassa őket, és az Ön számára figyelőt menthet egy rekordra. Csak akkor módosít egy rekordot, ha pontosan ezt a módosítást kérte.",
+      "<strong>Dokumentumok, jegyek és következő lépések.</strong> Ha pontosan ezt kéri, hozzászólhat egy dokumentumhoz, létrehozhat vagy frissíthet egy jegyet, felvehet egy ügyfél-következő lépést, vagy üzeneteket készíthet elő a Kimenő üzenetekben."
+    ],
+    "notes": [
+      "Amit az ügynök ott ír, az az Öné, amíg meg nem osztja. Az Ön beszélgetéséből készült piszkozatot vagy jelentést Ön olvashatja, a csapat többi tagja nem.",
+      "Onnan nem küld e-mailt. Küldje el maga, vagy kérje meg az ügynököt egy projekt beszélgetésében.",
+      "Onnan nem használja a csapat böngészőjét.",
+      "Az ott készített ütemezés abba a beszélgetésbe jelent vissza.",
+      "Privát csatornán vagy csoportos beszélgetésben a futásban más privát szavai is szerepelhetnek. Ilyenkor az ügynök ott tartja őket, ahol megírták, és ezek a szabályok nem érvényesek."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Az ügynökök kártyákat használnak mindenre, amiről Önnek kell döntenie vagy amit ki kell töltenie: küldendő e-mail-tervezet, választás lehetőségek között, jóváhagyandó terv.",
       "Ha egy kártya gombját megnyomja, az a beszélgetésbe Öntől származó szokásos üzenetként íródik be, így mindenki láthatja, mit döntöttek el és ki döntött.",
-      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg."
+      "Ha egy weboldalnak vagy szolgáltatásnak jelszó vagy kód kell, az ügynök biztonságos beviteli kártyát tesz közzé. Amit beír, az közvetlenül oda kerül, ahol szükséges; az ügynök nem látja, és az a beszélgetésben sem jelenik meg.",
+      "Ha egy ügynök nem tud megnyitni valamit, mert fiók kell hozzá, például egy privát tárolóban lévő fájl hivatkozását, egy kártyán felajánlja a kapcsolódást. Válassza ki az alkalmazást, és jelentkezzen be közvetlenül a kártyán; csak Ön használhatja. Ha a kérésének szüksége van erre a kapcsolatra, az ügynök folytatja, amint a kapcsolat működik.",
+      "A kártya a Nessie által készített vagy ellenőrzött alkalmazásokat, a szervezete saját alkalmazásait és a már összekapcsolt alkalmazásokat javasolja. Olyan alkalmazást, amelyet a Nessie nem ellenőrzött, csak akkor javasol, ha maga a szolgáltatás készítője teszi közzé, és az ügynök elmondja Önnek, hogy a Nessie nem ellenőrizte."
     ]
   },
   "files": {

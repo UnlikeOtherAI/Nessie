@@ -3,12 +3,25 @@ import { safeFetch } from './builtin-handlers/url-safety.js'
 import { retainToolOriginalOutput } from './tool-original-output.js'
 import { MAX_PREVIEW_LENGTH, MAX_TOOL_RESULT_CHARS } from './tool-util.js'
 
+/**
+ * A page answered with a non-2xx status. The status is a typed fact so a
+ * caller can decide on it without reading the message; Deep Agent's
+ * `readWebPage` passes a transport error on unchanged.
+ */
+export class WebPageStatusError extends Error {
+  override readonly name = 'WebPageStatusError'
+
+  constructor(readonly status: number) {
+    super(`Web page returned HTTP ${status}.`)
+  }
+}
+
 /** Keep Nessie's pinned, pooled transport; extraction and result semantics live in Deep Agent. */
 export const nessieWebTransport: WebTransport = async (url, signal) => {
   const response = await safeFetch(url, { signal, headers: { 'user-agent': 'NessieWorker/0.0.0' } })
   if (!response.ok) {
     await response.body?.cancel()
-    throw new Error(`Web page returned HTTP ${response.status}.`)
+    throw new WebPageStatusError(response.status)
   }
   const chunks: Uint8Array[] = []
   let bytes = 0

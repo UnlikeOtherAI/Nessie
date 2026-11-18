@@ -52,6 +52,47 @@
       "Stlačte <strong>Prevziať</strong>, ak chcete odpovedať sami; agent v tej konverzácii prestane odpovedať. Stlačte <strong>Obnoviť automatické odpovede</strong>, aby ste mu ju vrátili, alebo pri e-maile <strong>Obnoviť pripravovanie</strong>. Koncept, ktorý čaká na vás, má <strong>Kontrolu</strong>. <strong>Aktivita agenta</strong> ukazuje všetko, čo agent na kanáli urobil."
     ]
   },
+  "records": {
+    "title": "Čo agent zaznamená po rozhovore so zákazníkom",
+    "text": [
+      "Keď agent odpovie zákazníkovi, môže zaznamenať, ako konverzácia stojí. Každý záznam je riadok pod správou zákazníka s menom agenta a váš tím ho vidí v konverzácii."
+    ],
+    "items": [
+      "<strong>Výsledok</strong> — záujem, teraz nie, nevhodné, chce hovor, získané, sťažnosť, spam alebo iné.",
+      "<strong>Poznámka</strong> — krátka interná poznámka, do 500 znakov, ktorú vidí iba váš tím.",
+      "<strong>Čas, kedy sa vrátiť</strong> — až 30 dní dopredu sa agent na konverzáciu znova pozrie. Ak zákazník napíše skôr, agent odpovie na túto správu. Na Facebooku a Instagrame sa nevracia, keď uplynulo 24 hodín na odpoveď.",
+      "<strong>Upozornenie</strong> — horúci záujemca, sťažnosť alebo konverzácia, na ktorú treba pozrieť. Príde do <strong>Upozornení</strong> osobe, ktorej je konverzácia pridelená, inak správcom kanála. Automatické odpovede pokračujú."
+    ]
+  },
+  "approval": {
+    "title": "Schváľte zmenu fázy alebo ďalší krok",
+    "text": [
+      "Agent nemení záznam klienta na základe správy zákazníka. Zmenu navrhne a rozhodne človek, ktorý na kanáli odpovedá. Môže navrhnúť dve veci: presunúť klienta do inej fázy životného cyklu, alebo ďalší krok s názvom, osobou, ktorej je určený, a termínom."
+    ],
+    "steps": [
+      "Návrh je riadok pod správou zákazníka označený <strong>Návrh agenta podľa správy zákazníka.</strong> Pomenúva klienta a celú zmenu: súčasnú a navrhovanú fázu, alebo ďalší krok, komu je určený a kedy je termín. Karta s rovnakým návrhom je v <strong>Aktivite agenta</strong> kanála.",
+      "Ak chcete najprv skontrolovať záznam, stlačte <strong>Otvoriť záznam klienta</strong>.",
+      "Stlačte <strong>Schváliť</strong>, aby sa zmena vykonala vaším menom, alebo <strong>Zrušiť</strong>."
+    ],
+    "after": [
+      "Rozhodnúť môže iba človek, ktorý na kanáli odpovedá. Ostatným sa zobrazí <strong>Čaká na človeka, ktorý odpovedá v tomto kanáli</strong>. Ak môžete rozhodnúť, ale nemôžete otvoriť aktivitu kanála, karta príde aj do vašej konverzácie s Osobným asistentom.",
+      "Návrh, o ktorom nikto nerozhodne do jedného dňa, vyprší a zobrazí <strong>Nikto nerozhodol včas</strong>. Nič sa nezmení a konverzácia pokračuje.",
+      "Ak konverzácia teraz smeruje na iný záznam klienta alebo CRM zmenu odmietne, riadok zobrazí <strong>Nepodarilo sa použiť</strong> s dôvodom a nič sa nezmení.",
+      "Návštevník chatu na webe nemá záznam klienta, preto tam agent zaznamenáva iba výsledky, poznámky, časy návratu a upozornenia."
+    ]
+  },
+  "flagged": {
+    "title": "Správy, ktoré sa snažia agenta inštruovať",
+    "text": [
+      "Na kanáli, kde agent odpovedá automaticky, Nessie skontroluje každú novú správu zákazníka skôr, ako odpoveď agenta odíde. Správa, ktorá znie ako pokyny pre agenta alebo sa snaží získať súkromné informácie, heslá či kliknutie na pochybný odkaz, dostane pod seba riadok: <strong>Skôr než odpoviete, skontrolujte túto správu. Môže obsahovať pokyny určené agentovi.</strong>",
+      "Odpoveď agenta v tej konverzácii potom čaká ako koncept na človeka, namiesto aby sa odoslala. Osobe, ktorej je konverzácia pridelená, inak správcom kanála, príde upozornenie: <strong>Správa od … sa nejavila ako bežná správa zákazníka</strong>. Agent z tej správy nemôže navrhnúť zmenu fázy ani ďalší krok."
+    ],
+    "after": [
+      "Automatická odpoveď odíde, iba keď bola každá správa, na ktorú odpovedá, skontrolovaná a javila sa ako bežná správa zákazníka. Keď kontrola nemôže prebehnúť alebo trvá príliš dlho, odpoveď tiež čaká ako koncept.",
+      "Automatická odpoveď s odkazom na iný web než overené e-mailové domény vašej organizácie a <strong>Povolené webové stránky</strong> vašich chatov na webe tiež čaká ako koncept.",
+      "Kanál skontroluje až 300 správ denne. Potom odpovede agenta čakajú na človeka do ďalšieho dňa a upozornenie to oznámi."
+    ]
+  },
   "email": {
     "title": "Napísať e-mail",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Sledujte nadväzujúce kroky v Úlohách",
     "text": [
       "<strong>Úlohy</strong> vypisujú úkony, ktoré váš tím sľúbil zákazníkovi: zavolať späť v piatok, poslať cenovú ponuku. Pridajte ju zo záznamu osoby alebo firmy cez <strong>Ďalšie kroky</strong> alebo <strong>Pridať nadväzujúci krok</strong>. Filtrujte podľa <strong>Pridelené</strong> a <strong>Zobraziť</strong> — <strong>Otvorené</strong>, <strong>Po termíne</strong> alebo <strong>História</strong> — a otvorte úlohu, aby ste ju mohli <strong>Označiť ako hotovú</strong>, vybrať nový dátum alebo nastaviť pripomienku."
+    ]
+  },
+  "tickets": {
+    "title": "Premeňte konverzáciu na úlohu",
+    "text": [
+      "Keď zákazník nahlási chybu alebo požiada o niečo, čo musia vaši vývojári vytvoriť, založte úlohu priamo z konverzácie. Nessie ju navrhne podľa toho, čo zákazník napísal, v štýle a jazyku nedávnych úloh na tabuli, a pred vytvorením ju skontrolujete vy."
+    ],
+    "steps": [
+      "V konverzácii stlačte <strong>Viac</strong> a vyberte <strong>Vytvoriť úlohu</strong>. Ak chcete začať z jednej správy, otvorte jej ponuku a vyberte <strong>Vytvoriť úlohu z tejto správy</strong>.",
+      "Úloha sa otvorí v projekte a na tabuli, ktoré ste použili naposledy, s predvyplneným názvom, zhrnutím, popisom, typom a prioritou. Ak patrí na inú tabuľu, vyberte ju a stlačte <strong>Navrhnúť znova</strong>.",
+      "Označte súbory z konverzácie, ktoré majú patriť k úlohe, napríklad snímky obrazovky. Riadok pod nimi hovorí, kto bude môcť úlohu čítať.",
+      "Upravte, čo chcete, a stlačte <strong>Vytvoriť úlohu</strong>."
+    ],
+    "after": [
+      "Úloha zobrazuje <strong>Vytvorené z konverzácie v Clients</strong>; ľudia, ktorí ju môžu čítať, uvidia aj <strong>Otvoriť konverzáciu</strong>. Konverzácia vypisuje svoje úlohy pod hlavičkou.",
+      "Označené súbory sa skopírujú do úlohy. Každý, kto môže otvoriť projekt, môže čítať úlohu a tieto súbory, aj bez prístupu ku konverzácii.",
+      "Ak je návrh AI nedostupný alebo váš tím minul kredity, napíšte úlohu sami v tom istom dialógu. Vytvorenie nestojí nič."
     ]
   },
   "words": {

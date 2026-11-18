@@ -1,7 +1,19 @@
+import { ApiClientError } from '@nessie/client-core'
+import type { UseQueryResult } from '@tanstack/react-query'
 import type { OrganizationAdministrationStatus } from '../../../../facades/organization/hooks'
 import type { ResolvedSetting } from '../../../../facades/settings/hooks'
 import { localInferenceEnablementState } from '../../local-inference/local-inference-enablement-state'
 import type { OwnComputersPolicy } from './models-home-model'
+
+type Read = Pick<UseQueryResult, 'status' | 'fetchStatus' | 'isPlaceholderData' | 'error'>
+
+// A refetch can retain the last successful value, even after a refusal.
+export const policyReadStatus = (read: Read): OrganizationAdministrationStatus | undefined => {
+  if (read.fetchStatus !== 'idle' || read.isPlaceholderData || read.status === 'pending') return undefined
+  if (read.status === 'error') return read.error instanceof ApiClientError && read.error.status === 403
+    ? 'forbidden' : 'unavailable'
+  return 'allowed'
+}
 
 /**
  * AI on people's own computers, at the scope on screen. Reading or writing it
@@ -19,6 +31,7 @@ export const ownComputersOf = (
   if (status !== 'allowed') {
     return { standing: status === undefined ? 'checking' : status === 'unavailable' ? 'unavailable' : 'forbidden' }
   }
+  if (!setting) return { standing: 'unavailable' }
   const state = localInferenceEnablementState(setting)
   return {
     canEdit: state.canEdit,

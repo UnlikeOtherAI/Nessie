@@ -28,6 +28,8 @@ const me = (overrides: Partial<MeResponse['user']> = {}): MeResponse => ({
     organizationId: '11111111-1111-4111-8111-111111111111' as MeResponse['context']['organizationId'],
     projectId: '22222222-2222-4222-8222-222222222222' as MeResponse['context']['projectId'],
     teamId: '33333333-3333-4333-8333-333333333333' as MeResponse['context']['teamId'],
+    teamInterface: 'work',
+    supervised: false,
   },
   memberships: [],
   session: { issuedAt: '2026-11-03T00:00:00.000Z', sessionId: 'session-1' },

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Steadier check for the sign-in recheck during long answers",
+  "changes": [
+    "Internal test change with no visible effect: the check that a long, quiet answer still notices a revoked sign-in now gives a busy test machine enough time, so it no longer fails at random."
+  ]
+}

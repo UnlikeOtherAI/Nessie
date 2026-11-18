@@ -34,17 +34,22 @@ test('the API blocks ordinary session and delegated access while keeping recover
   let allowed = false, unavailable = false, handled = 0, now = Date.parse('2026-11-16T12:00:00Z')
   app.addHook('preHandler', async request => { request.actorContext = actorContext as never })
   registerBillingAccessHook(app, {} as never, { clock: () => now, readAccess: async () => {
+    await new Promise(resolve => setTimeout(resolve, 5))
     if (unavailable) throw new Error('upstream unavailable')
     return { ...projection(), generated_at: new Date(now).toISOString(),
       access: { allowed, status: allowed ? 'paid' : 'payment_required', deadline: null } } as never
   } })
   app.get('/work', async () => { handled += 1; return { worked: true } })
   app.get('/recovery', { config: { sessionAuthority: 'billing' } }, async () => ({ recovered: true }))
+  app.get('/bootstrap', { config: { billingRecovery: true } }, async () => ({ reachable: true }))
+  app.post('/bootstrap', { config: { billingRecovery: true } }, async () => { handled += 1; return {} })
   app.get('/identity', { config: { sessionAuthority: 'organization' } }, async () => ({ reachable: true }))
   try {
     assert.equal((await app.inject('/work')).statusCode, 402)
     assert.equal((await app.inject('/recovery')).statusCode, 200)
     assert.equal((await app.inject('/identity')).statusCode, 200)
+    assert.equal((await app.inject('/bootstrap')).statusCode, 200)
+    assert.equal((await app.inject({ method: 'POST', url: '/bootstrap' })).statusCode, 402)
     assert.equal(handled, 0)
     // A held answer is never reused: the first read after payment lets the person back in.
     allowed = true
