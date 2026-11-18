@@ -18,6 +18,26 @@ translations: [focused checks](family-shell.md).
 A family's address, creation and sign-in from the family website:
 [focused checks](family-address.md).
 
+## Sections and capabilities
+
+Each tranche keeps its own gates and its headless journey:
+
+- Chat and a family's starting set: [focused checks](family-chat.md).
+- Calendar, calendar visibility and Microsoft calendar:
+  [focused checks](family-calendar.md).
+- Helpers, recruit audience and the household assistant:
+  [focused checks](family-helpers.md); the access a helper is granted when it
+  is added: [focused checks](family-helper-tools.md).
+- Lists: [focused checks](family-lists.md).
+- Me, a person's colour and form of address: [focused checks](family-me.md).
+- Supervised members: [focused checks](family-supervision.md); guidance, agent
+  hours and allowed agents: [focused checks](family-rules.md); tell a
+  supervisor and the safeguarding review: [focused checks](family-outcomes.md).
+
+The journeys share one local team. Run the calendar, supervision and outcomes
+journeys each on a freshly migrated database: they count the team's people or
+expect a work team, and the shell journey leaves the team a family.
+
 ## Native app-name copy
 
 Changes to the native catalogue app-name placeholder use the mobile Turbo

@@ -1,6 +1,6 @@
 # The family Lists
 
-What the Lists section ([the build contract](../../plans/2026-11-17-family-teams/build.md#wave-2-lists))
+What the Lists section ([the build contract](../../plans/2026-11-17-family-teams/as-built.md#wave-2-lists))
 promises, checked. A list is a board of the family's own project, an item is
 a ticket on it, and ticking moves the ticket into the board's done column.
 
@@ -37,7 +37,7 @@ pnpm lint:translations && pnpm lint:navigation-surfaces
 
 Local only, never in CI, against a real local API and admin on this
 worktree's ports (recipe in
-[the build contract's As built](../../plans/2026-11-17-family-teams/build.md#wave-1-the-family-shell)):
+[the build contract's As built](../../plans/2026-11-17-family-teams/as-built.md#wave-1-the-family-shell)):
 
 ```sh
 export DATABASE_URL=postgresql://…   # a migrated local database

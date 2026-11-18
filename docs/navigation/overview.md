@@ -242,7 +242,7 @@ Customer Credits and billing has one organisation home at `/admin/billing`, ente
 ## Family shell
 
 A team whose interface is `family` (`useTeamInterface()`, `data-shell="family"`;
-see the [family build contract](../plans/2026-11-17-family-teams/build.md#as-built))
+see the [family build contract](../plans/2026-11-17-family-teams/as-built.md))
 gets the family frame and none of the work chrome. It is the same framework,
 given a different section list and frame:
 

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Nessie Family: lists, Me, house rules and alerts",
+  "changes": [
+    "A family has Lists: Shopping, To do and any list they add. Items are ticked off, given to a person and a day, and a dated item shows on the family calendar. A photo of the fridge can be sent to the helper who keeps the list.",
+    "Everyone has a Me page: their picture, their colour, what helpers call them and their language. Work teams set the colour and form of address under Settings, Profile.",
+    "A team's admins can write guidance that agents follow for one member or for every supervised member, set the hours a member's agents answer, and choose which agents a supervised member may use. These are in Admin, People, and a person can add guidance by asking their own assistant.",
+    "When a conversation with a supervised member turns to something an admin should know, the team's admins get an alert that opens it. Admins choose which kinds they get; safety is always on.",
+    "When a supervised member says an admin may be the one harming them, nobody in the team is alerted: the conversation is withheld from admins and goes to a safeguarding reviewer, who records a decision.",
+    "Adding a helper shows what it needs to do its job, such as the family's lists, calendars or a browser, and the person adding it grants that access. Helpers with calendar access can read the week the family shares."
+  ]
+}
