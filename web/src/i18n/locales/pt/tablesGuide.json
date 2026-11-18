@@ -32,7 +32,7 @@
       "steps": [
         "Abra as <strong>Tabelas</strong> e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
         "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
-        "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes.",
+        "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
         "Indique o <strong>Nome da tabela</strong>, escolha quem a pode ver e alterar, e carregue em <strong>Importar</strong>.",
         "A importação decorre em segundo plano. Pode sair da página; continua."
       ],
@@ -109,6 +109,7 @@
         "Peça a um agente em qualquer conversa, por exemplo, «Analise a tabela Locais e encontre os que não têm e-mail.» Um agente pode listar e descrever tabelas, filtrá-las, contá-las e resumi-las, criar tabelas, acrescentar e alterar colunas, e acrescentar, alterar e eliminar linhas. Pode guardar notas de trabalho na tabela, como o que verificou e quando, para que a execução seguinte retome onde esta ficou.",
         "Um agente precisa de ter <strong>Tabelas</strong> ativadas nas suas ferramentas: <strong>Agentes</strong> → o agente → <strong>Avançado</strong> → <strong>Acesso</strong>. Veja <agents>agentes</agents>. Quando um agente trabalha numa tabela que tem aberta, uma linha acima da grelha indica-o, com <strong>Ver o que mudou</strong>.",
         "Um agente não pode copiar para uma tabela algo que nem todos os que podem ver a tabela podem ler. Por exemplo, não pode pôr linhas de um documento de um projeto protegido numa tabela que toda a equipa pode ver. Uma pessoa que possa ler a fonte pode acrescentar as linhas ela própria.",
+        "Um agente que trabalha numa conversa pública de um projeto pode escrever nas tabelas desse projeto. Numa conversa privada não pode, porque nem todos os que veem a tabela podem ler essa conversa.",
         "Os programas de IA ligados ao Nessie, como o ChatGPT ou o Claude, recebem as mesmas ferramentas de tabelas através do <mcp>servidor MCP do Nessie</mcp>, com o seu acesso."
       ]
     },
@@ -127,8 +128,27 @@
         "Não há fórmulas nem ligações entre linhas de tabelas diferentes. A única pesquisa entre tabelas é o filtro <strong>está numa coluna de outra tabela</strong>.",
         "«Esta semana», «o mês passado» e «nos últimos 30 dias» são calculados em UTC.",
         "Uma folha de cálculo importada dos Docs é lida na última versão guardada.",
-        "Uma tabela funciona nos telemóveis como uma lista: pesquise, abra uma linha para editar os seus campos, ou escolha <strong>Mostrar como tabela</strong> para a grelha completa."
+        "Uma tabela funciona nos telemóveis como uma lista: pesquise, abra uma linha para editar os seus campos, ou escolha <strong>Mostrar como tabela</strong> para a grelha completa.",
+        "Se quem gere o seu Nessie desativar as Tabelas, a secção Tabelas desaparece, tal como as ferramentas de tabelas dos agentes e dos programas de IA ligados."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "A janela Nova tabela: um nome, o que é uma linha e quem pode ver e alterar a tabela.",
+      "caption": "Nova tabela: um nome, o que é uma linha e quem a pode usar."
+    },
+    "import": {
+      "alt": "Verificar as colunas: cada coluna do ficheiro com o seu interruptor, nome, tipo sugerido e três dos seus valores.",
+      "caption": "Verifique as colunas antes de importar."
+    },
+    "filter": {
+      "alt": "A janela Filtrar sobre uma tabela de locais, que mantém os que ainda não foram investigados.",
+      "caption": "Um filtro reduz as linhas à medida que o constrói."
+    },
+    "history": {
+      "alt": "O Histórico ao lado de uma tabela: quem alterou o quê e quando, com Restaurar e Mostrar estas linhas.",
+      "caption": "Histórico: cada alteração, a mais recente primeiro."
     }
   }
 }

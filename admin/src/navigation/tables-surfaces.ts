@@ -24,7 +24,7 @@ export const createTablesSurfaces = (tablesRoot: string): Surface[] => [
     fillsViewport: true,
     // Import rows from a table's More menu names the table to add them to; the
     // source, its sheet and a started import keep the step (transfer/import-address.ts).
-    intent: { state: ['into', 'document', 'upload', 'sheet', 'import'] },
+    intent: { state: ['into', 'document', 'upload', 'sheet', 'headings', 'import'] },
     parentOf: () => ({ label: 'Back to Tables', pathname: tablesRoot }),
     pattern: /^\/tables\/import$/,
     root: tablesRoot,

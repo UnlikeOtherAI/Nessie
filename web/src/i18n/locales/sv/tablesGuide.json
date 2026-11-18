@@ -32,7 +32,7 @@
       "steps": [
         "Öppna <strong>Tabeller</strong> och tryck på <strong>Importera</strong>, eller använd <strong>Gör en tabell av det här</strong> på en fil i Dokument.",
         "Under <strong>Var finns listan?</strong> väljer du <strong>Ladda upp en fil</strong> för en CSV- eller Excel-fil, eller <strong>Välj från Dokument</strong>. För en Excel-fil med flera blad väljer du ett under <strong>Vilket blad?</strong>.",
-        "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer.",
+        "Under <strong>Kontrollera kolumnerna</strong> går du igenom varje kolumn: om den ska tas med, dess namn och typ, med tre exempelvärden. Nessie föreslår en typ utifrån värdena och förklarar varför, till exempel ”Alla värden är datum, så de kan sorteras efter datum.” Ändra det som är fel. <strong>Inkludera alla</strong>, <strong>Inkludera inga</strong> och <strong>Hitta en kolumn</strong> hjälper till med breda filer. Om filen saknar rubrikrad stänger du av <strong>Första raden är rubrikerna</strong>. Den första raden importeras då som en rad, och kolumnerna heter Kolumn 1, Kolumn 2 och så vidare tills du byter namn på dem.",
         "Ange <strong>Tabellnamn</strong>, välj vem som kan se och ändra den och tryck på <strong>Importera</strong>.",
         "Importen körs i bakgrunden. Du kan lämna sidan; den fortsätter ändå."
       ],
@@ -109,6 +109,7 @@
         "Be en agent i valfritt samtal, till exempel ”Gå igenom tabellen Lokaler och hitta dem utan e-post.” En agent kan lista och beskriva tabeller, filtrera, räkna och sammanfatta dem, skapa tabeller, lägga till och ändra kolumner samt lägga till, ändra och ta bort rader. Den kan spara sina arbetsanteckningar i tabellen, till exempel vad den kontrollerade och när, så att nästa körning fortsätter där denna slutade.",
         "En agent behöver att <strong>Tabeller</strong> är påslaget bland dess verktyg: <strong>Agenter</strong> → agenten → <strong>Avancerat</strong> → <strong>Åtkomst</strong>. Se <agents>agenter</agents>. När en agent arbetar med en tabell du har öppen visas en rad ovanför tabellen som säger det, med <strong>Se vad som ändrades</strong>.",
         "En agent kan inte kopiera något till en tabell som inte alla som kan se tabellen får läsa. Den kan till exempel inte lägga rader från ett skyddat projekts dokument i en tabell som hela teamet kan se. En person som kan läsa källan kan lägga till raderna själv.",
+        "En agent som arbetar i en offentlig konversation i ett projekt kan skriva i projektets tabeller. I en privat konversation kan den inte det, eftersom inte alla som ser tabellen får läsa konversationen.",
         "AI-program som du kopplar till Nessie, till exempel ChatGPT eller Claude, får samma tabellverktyg via <mcp>Nessies MCP-server</mcp>, med din åtkomst."
       ]
     },
@@ -127,8 +128,27 @@
         "Det finns inga formler och inga kopplingar mellan rader i olika tabeller. Den enda uppslagningen mellan tabeller är filtret <strong>finns i en annan tabells kolumn</strong>.",
         "”Den här veckan”, ”förra månaden” och ”de senaste 30 dagarna” räknas i UTC.",
         "Ett kalkylblad som importeras från Dokument läses i sin senast sparade version.",
-        "En tabell fungerar i telefonen som en lista: sök, öppna en rad för att redigera dess fält, eller välj <strong>Visa som tabell</strong> för hela rutnätet."
+        "En tabell fungerar i telefonen som en lista: sök, öppna en rad för att redigera dess fält, eller välj <strong>Visa som tabell</strong> för hela rutnätet.",
+        "Om den som driver ert Nessie stänger av Tabeller försvinner avsnittet Tabeller, och likaså tabellverktygen för agenter och anslutna AI-program."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabell: ett namn, vad en rad är och vem som kan se och ändra tabellen.",
+      "caption": "Ny tabell: ett namn, vad en rad är och vem som kan använda den."
+    },
+    "import": {
+      "alt": "Kontrollera kolumnerna: varje kolumn i filen med sin brytare, sitt namn, den föreslagna typen och tre av dess värden.",
+      "caption": "Kontrollera kolumnerna innan du importerar."
+    },
+    "filter": {
+      "alt": "Filter-rutan över en tabell med lokaler, som behåller dem som ännu inte undersökts.",
+      "caption": "Ett filter smalnar av raderna medan du bygger det."
+    },
+    "history": {
+      "alt": "Historiken bredvid en tabell: vem som ändrade vad och när, med Återställ och Visa de här raderna.",
+      "caption": "Historik: varje ändring, den senaste först."
     }
   }
 }

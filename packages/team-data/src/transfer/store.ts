@@ -15,7 +15,8 @@ export type ImportMapping = {
   columns: { source: number; columnId: string }[]
 }
 
-export type ImportSource = TableImportSourceReference & { sheet: string | null }
+/** The file, its sheet, and whether its first row is the headings, so every worker reads it the same way. */
+export type ImportSource = TableImportSourceReference & { sheet: string | null; firstRowIsHeadings: boolean }
 
 export type ImportRecord = {
   id: string
@@ -61,8 +62,11 @@ const readSource = (value: unknown): ImportSource => {
   })
   const attachmentId = stringOrNull(raw.attachmentId, 'source')
   if (attachmentId === null || !UUID.test(attachmentId)) throw corrupt('source')
+  // An import recorded before the heading-row switch read its first row as the headings.
+  const firstRowIsHeadings = raw.firstRowIsHeadings ?? true
+  if (typeof firstRowIsHeadings !== 'boolean') throw corrupt('source')
   return { ...summary, attachmentId, versionId: stringOrNull(raw.versionId, 'source'),
-    sheet: stringOrNull(raw.sheet, 'source') }
+    sheet: stringOrNull(raw.sheet, 'source'), firstRowIsHeadings }
 }
 
 const readMapping = (value: unknown): ImportMapping => {
@@ -141,7 +145,7 @@ export const importView = (record: ImportRecord): TableImport => TableImportSche
   state: record.state,
   tableId: record.tableId,
   source: { kind: record.source.kind, id: record.source.id, name: record.source.name, format: record.source.format,
-    sheet: record.source.sheet },
+    sheet: record.source.sheet, firstRowIsHeadings: record.source.firstRowIsHeadings },
   rowsTotal: record.rowsTotal,
   rowsDone: record.rowsDone,
   rowsSkipped: record.rowsSkipped,

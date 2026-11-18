@@ -69,7 +69,7 @@ import '../../src/providers/notifications.css'
  *   into=1                 with page=import: the rows go into Venues
  *   upload=1               with page=import: a file is already uploaded (step 2)
  *   history=full           History lists one change of each kind, with Restore
- *   page=card              the table card in a conversation; card=table|view|project|deleted
+ *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
  *   tables=off             Tables are switched off for the deployment (features.tables)
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
@@ -117,6 +117,7 @@ const entry = page === 'table' ? `/tables/${tableId}` : page === 'deleted' ? '/t
 const importSearch = new URLSearchParams({
   ...(params.get('into') === '1' ? { into: TABLE_ID.venues } : {}),
   ...(params.get('upload') === '1' ? { upload: '7f000000-0000-4000-8000-000000000001' } : {}),
+  ...(params.get('headings') === 'no' ? { headings: 'no' } : {}),
 }).toString()
 const entrySearch = params.get('view') ? `?view=${encodeURIComponent(params.get('view') ?? '')}`
   : page === 'import' && importSearch ? `?${importSearch}` : ''
@@ -127,8 +128,15 @@ const CARD_REFS = {
   view: { tableId: TABLE_ID.venues, viewId: VIEW_ID.research },
   project: { tableId: HIDDEN_TABLE, projectId: PROJECT.public },
   deleted: { tableId: TABLE_ID.deleted },
+  hidden: { tableId: HIDDEN_TABLE },
 }
-const cardRef = CARD_REFS[pick('card', ['table', 'view', 'project', 'deleted'] as const, 'table')]
+const cardRef = CARD_REFS[pick('card', ['table', 'view', 'project', 'deleted', 'hidden'] as const, 'table')]
+
+/** On screen at a size a person can press: not hidden, and not a one-pixel copy kept for screen readers. */
+const isShown = (element: HTMLElement): boolean => {
+  const box = element.getBoundingClientRect()
+  return box.width > 1 && box.height > 1 && getComputedStyle(element).visibility !== 'hidden'
+}
 
 /** `open=<label>`: press that control once it is on screen, as a person would. */
 const PressOnArrival = () => {
@@ -136,8 +144,12 @@ const PressOnArrival = () => {
     const label = params.get('open')
     if (!label) return undefined
     const timer = window.setInterval(() => {
+      // The control a person can see: a phone and a desktop can each draw their own, one of them hidden. A
+      // phone's screen bar names its More menu "More page actions".
+      const labels = label === 'More' ? [label, 'More page actions'] : [label]
       const target = [...document.querySelectorAll<HTMLElement>('button, a, [role="menuitem"]')]
-        .find((element) => (element.getAttribute('aria-label') ?? element.textContent ?? '').trim() === label)
+        .find((element) => isShown(element)
+          && labels.includes((element.getAttribute('aria-label') ?? element.textContent ?? '').trim()))
       if (!target) return
       window.clearInterval(timer)
       target.click()

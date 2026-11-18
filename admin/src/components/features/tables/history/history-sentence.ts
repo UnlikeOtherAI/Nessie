@@ -75,14 +75,21 @@ const tableSentence = (entry: TableHistoryEntry, names: HistoryNames): HistorySe
   }
 }
 
+/**
+ * A change to one column. A column whose name is gone (purged after 30 days)
+ * takes the sentence of its own, "removed a column", never "the column" with
+ * "a column" put in its place.
+ */
 const columnSentence = (entry: TableHistoryEntry, names: HistoryNames): HistorySentence => {
   const actor = names.actor
-  const column = columnName(entry.detail.columnId, names)
+  const named = entry.detail.columnId ? names.column(entry.detail.columnId)?.name ?? null : null
+  const about = (key: string): HistorySentence => named === null
+    ? { key: `${key}Unnamed`, values: { actor } } : { key, values: { actor, column: named } }
   switch (entry.kind) {
-    case 'column.add': return { key: 'columnAdd', values: { actor, column } }
-    case 'column.restore': return { key: 'columnRestore', values: { actor, column } }
+    case 'column.add': return about('columnAdd')
+    case 'column.restore': return about('columnRestore')
     case 'column.remove': return {
-      key: 'columnRemove', values: { actor, column },
+      ...about('columnRemove'),
       ...(entry.restorable && entry.detail.columnId
         ? { restore: { kind: 'column' as const, columnId: entry.detail.columnId } } : {}),
     }
@@ -93,7 +100,7 @@ const columnSentence = (entry: TableHistoryEntry, names: HistoryNames): HistoryS
         && Object.keys(entry.detail.fields ?? {}).length === 1) {
         return { key: 'columnRename', values: { actor, before: renamed.before, after: renamed.after } }
       }
-      return { key: 'columnUpdate', values: { actor, column } }
+      return about('columnUpdate')
     }
   }
 }

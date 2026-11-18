@@ -129,6 +129,7 @@
     "more": "Colonne e Riepiloga",
     "saveView": "Salva come vista",
     "search": "Cerca in questa tabella",
+    "clearSearch": "Cancella ricerca",
     "rows_one": "{{formatted}} riga",
     "rows_many": "{{formatted}} righe",
     "rows_other": "{{formatted}} righe",

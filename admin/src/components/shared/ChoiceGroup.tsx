@@ -54,7 +54,9 @@ type ChoiceGroupProps<T extends string> = {
 
 const cardClass = (selected: boolean, disabled: boolean): string =>
   [
-    'block rounded-md border p-3 text-left transition-colors',
+    // `relative` holds the visually hidden radio inside its card: positioned against the page instead, a card
+    // far down a scrolling screen made the whole document that much taller.
+    'relative block rounded-md border p-3 text-left transition-colors',
     // An option that cannot be chosen reads as unavailable, and says why in its own description.
     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
     selected

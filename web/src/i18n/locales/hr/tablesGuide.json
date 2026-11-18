@@ -32,7 +32,7 @@
       "steps": [
         "Otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tablicu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gdje je popis?</strong> odaberite <strong>Učitaj datoteku</strong> za CSV ili Excel datoteku, ili <strong>Odaberi iz Dokumenata</strong>. Za Excel datoteku s više listova odaberite jedan pod <strong>Koji list?</strong>.",
-        "Pod <strong>Provjerite stupce</strong> pregledajte svaki stupac: hoće li se uključiti, njegov naziv i vrsta, s tri primjerne vrijednosti. Nessie predlaže vrstu iz vrijednosti i kaže zašto, na primjer „Svaka vrijednost je datum, pa se može sortirati po datumu.” Promijenite sve što nije ispravno. <strong>Uključi sve</strong>, <strong>Ne uključuj ništa</strong> i <strong>Pronađi stupac</strong> pomažu kod širokih datoteka.",
+        "Pod <strong>Provjerite stupce</strong> pregledajte svaki stupac: hoće li se uključiti, njegov naziv i vrsta, s tri primjerne vrijednosti. Nessie predlaže vrstu iz vrijednosti i kaže zašto, na primjer „Svaka vrijednost je datum, pa se može sortirati po datumu.” Promijenite sve što nije ispravno. <strong>Uključi sve</strong>, <strong>Ne uključuj ništa</strong> i <strong>Pronađi stupac</strong> pomažu kod širokih datoteka. Ako datoteka nema redak sa zaglavljima, isključite <strong>Prvi redak sadrži zaglavlja</strong>. Prvi redak tada se uvozi kao redak, a stupci se zovu Stupac 1, Stupac 2 i tako dalje dok ih ne preimenujete.",
         "Upišite <strong>Naziv tablice</strong>, odaberite tko je može vidjeti i mijenjati, i pritisnite <strong>Uvezi</strong>.",
         "Uvoz se izvodi u pozadini. Možete napustiti stranicu; on nastavlja raditi."
       ],
@@ -109,6 +109,7 @@
         "Zamolite agenta u bilo kojem razgovoru, na primjer „Prođi kroz tablicu Prostori i pronađi one bez e-pošte.” Agent može navesti i opisati tablice, filtrirati, brojiti i sažimati ih, napraviti tablice, dodavati i mijenjati stupce te dodavati, mijenjati i brisati retke. Može čuvati svoje radne bilješke u tablici, na primjer što je provjerio i kada, tako da sljedeće pokretanje nastavi tamo gdje je ovo stalo.",
         "Agent treba imati uključene <strong>Tablice</strong> u svojim alatima: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Pristup</strong>. Pogledajte <agents>agente</agents>. Kada agent radi na tablici koju imate otvorenu, iznad mreže pojavljuje se redak koji to kaže, uz <strong>Pogledaj što je promijenjeno</strong>.",
         "Agent ne može kopirati u tablicu nešto što nisu smjele pročitati sve osobe koje mogu vidjeti tablicu. Na primjer, ne može staviti retke iz dokumenta zaštićenog projekta u tablicu koju vidi cijeli tim. Osoba koja može pročitati taj izvor može sama dodati retke.",
+        "Agent koji radi u javnom razgovoru projekta može pisati u tablice tog projekta. U privatnom razgovoru ne može, jer ne smiju svi koji vide tablicu čitati taj razgovor.",
         "AI programi koje povezujete s Nessiejem, poput ChatGPT-ja ili Claudea, dobivaju iste alate za tablice putem <mcp>Nessiejevog MCP poslužitelja</mcp>, uz vaš pristup."
       ]
     },
@@ -127,8 +128,27 @@
         "Nema formula ni veza među retcima različitih tablica. Jedino pretraživanje među tablicama je filtar <strong>nalazi se u stupcu druge tablice</strong>.",
         "„Ovaj tjedan”, „prošli mjesec” i „u posljednjih 30 dana” izračunavaju se u UTC-u.",
         "Tablični kalkulator uvezen iz Dokumenata čita se u posljednjoj spremljenoj verziji.",
-        "Tablica na telefonima radi kao popis: pretražite je, otvorite redak da uredite njegova polja, ili odaberite <strong>Prikaži kao tablicu</strong> za punu mrežu."
+        "Tablica na telefonima radi kao popis: pretražite je, otvorite redak da uredite njegova polja, ili odaberite <strong>Prikaži kao tablicu</strong> za punu mrežu.",
+        "Ako osoba koja vodi vaš Nessie isključi Tablice podataka, nestaje odjeljak Tablice podataka, a s njim i alati za tablice za agente i povezane AI programe."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Prozor Nova tablica: naziv, što je jedan redak i tko može vidjeti i mijenjati tablicu.",
+      "caption": "Nova tablica: naziv, što je jedan redak i tko je može koristiti."
+    },
+    "import": {
+      "alt": "Provjerite stupce: svaki stupac datoteke sa sklopkom, nazivom, predloženom vrstom i tri vrijednosti.",
+      "caption": "Provjerite stupce prije uvoza."
+    },
+    "filter": {
+      "alt": "Prozor Filtar iznad tablice lokala, koji zadržava one koji još nisu istraženi.",
+      "caption": "Filtar sužava retke dok ga slažete."
+    },
+    "history": {
+      "alt": "Povijest uz tablicu: tko je što i kada promijenio, uz Vrati i Prikaži ove retke.",
+      "caption": "Povijest: svaka promjena, najnovija na vrhu."
     }
   }
 }

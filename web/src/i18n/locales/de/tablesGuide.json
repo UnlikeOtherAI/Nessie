@@ -32,7 +32,7 @@
       "steps": [
         "Öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
         "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
-        "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien.",
+        "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen.",
         "Geben Sie den <strong>Name der Tabelle</strong> an, wählen Sie, wer sie sehen und ändern kann, und drücken Sie <strong>Importieren</strong>.",
         "Der Import läuft im Hintergrund. Sie können die Seite verlassen; er läuft weiter."
       ],
@@ -109,6 +109,7 @@
         "Fragen Sie einen Agenten in einer beliebigen Unterhaltung, zum Beispiel „Geh die Tabelle Standorte durch und finde die ohne E-Mail.“ Ein Agent kann Tabellen auflisten und beschreiben, filtern, zählen und zusammenfassen, Tabellen anlegen, Spalten hinzufügen und ändern sowie Zeilen hinzufügen, ändern und löschen. Er kann seine Arbeitsnotizen in der Tabelle führen, etwa was er geprüft hat und wann, damit der nächste Lauf dort weitermacht, wo dieser aufgehört hat.",
         "Ein Agent braucht <strong>Tabellen</strong> eingeschaltet in seinen Werkzeugen: <strong>Agenten</strong> → der Agent → <strong>Erweitert</strong> → <strong>Zugriff</strong>. Siehe <agents>Agenten</agents>. Wenn ein Agent an einer Tabelle arbeitet, die Sie geöffnet haben, zeigt eine Zeile über dem Raster das an, mit <strong>Änderungen ansehen</strong>.",
         "Ein Agent kann nichts in eine Tabelle kopieren, das nicht alle lesen dürfen, die die Tabelle sehen können. Er kann zum Beispiel keine Zeilen aus einem Dokument eines geschützten Projekts in eine Tabelle legen, die das ganze Team sieht. Wer diese Quelle lesen darf, kann die Zeilen selbst hinzufügen.",
+        "Ein Agent, der in einer öffentlichen Unterhaltung eines Projekts arbeitet, kann in die Tabellen dieses Projekts schreiben. In einer privaten Unterhaltung kann er das nicht, weil nicht alle, die die Tabelle sehen, diese Unterhaltung lesen dürfen.",
         "KI-Programme, die Sie mit Nessie verbinden, etwa ChatGPT oder Claude, erhalten dieselben Tabellen-Werkzeuge über <mcp>Nessies MCP-Server</mcp>, mit Ihrem Zugriff."
       ]
     },
@@ -127,8 +128,27 @@
         "Es gibt keine Formeln und keine Verknüpfungen zwischen Zeilen verschiedener Tabellen. Die einzige Suche über Tabellen hinweg ist der Filter <strong>steht in einer Spalte einer anderen Tabelle</strong>.",
         "„Diese Woche“, „letzter Monat“ und „in den letzten 30 Tagen“ werden in UTC berechnet.",
         "Eine aus Docs importierte Tabellenkalkulation wird in ihrer zuletzt gespeicherten Version gelesen.",
-        "Auf Telefonen funktioniert eine Tabelle als Liste: suchen, eine Zeile öffnen, um ihre Felder zu bearbeiten, oder <strong>Als Tabelle anzeigen</strong> für das volle Raster wählen."
+        "Auf Telefonen funktioniert eine Tabelle als Liste: suchen, eine Zeile öffnen, um ihre Felder zu bearbeiten, oder <strong>Als Tabelle anzeigen</strong> für das volle Raster wählen.",
+        "Schaltet die Person, die Ihr Nessie betreibt, Tabellen aus, verschwindet der Bereich Tabellen, ebenso die Tabellenwerkzeuge für Agenten und für verbundene KI-Programme."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Der Dialog Neue Tabelle: ein Name, was eine Zeile ist, und wer die Tabelle sehen und ändern kann.",
+      "caption": "Neue Tabelle: ein Name, was eine Zeile ist, und wer sie nutzen kann."
+    },
+    "import": {
+      "alt": "Die Spalten prüfen: jede Spalte der Datei mit Schalter, Name, vorgeschlagenem Typ und drei Werten.",
+      "caption": "Prüfen Sie die Spalten vor dem Import."
+    },
+    "filter": {
+      "alt": "Das Filter-Fenster über einer Tabelle von Standorten, das die nicht recherchierten behält.",
+      "caption": "Ein Filter grenzt die Zeilen schon beim Aufbauen ein."
+    },
+    "history": {
+      "alt": "Der Verlauf neben einer Tabelle: wer was wann geändert hat, mit Wiederherstellen und Diese Zeilen anzeigen.",
+      "caption": "Verlauf: jede Änderung, die neueste zuerst."
     }
   }
 }

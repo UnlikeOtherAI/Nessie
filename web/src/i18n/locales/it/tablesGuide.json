@@ -32,7 +32,7 @@
       "steps": [
         "Apri <strong>Tabelle</strong> e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
         "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
-        "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi.",
+        "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
         "Indica il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi <strong>Importa</strong>.",
         "L’importazione avviene in background. Puoi lasciare la pagina; continua comunque."
       ],
@@ -109,6 +109,7 @@
         "Chiedi a un agente in qualsiasi conversazione, per esempio “Controlla la tabella Locali e trova quelli senza email.” Un agente può elencare e descrivere le tabelle, filtrarle, contarle e riepilogarle, crearne di nuove, aggiungere e modificare colonne, e aggiungere, modificare ed eliminare righe. Può tenere le sue note di lavoro nella tabella, per esempio cosa ha controllato e quando, così la prossima esecuzione riprende da dove si era fermata questa.",
         "Un agente deve avere <strong>Tabelle</strong> attivato tra i suoi strumenti: <strong>Agenti</strong> → l’agente → <strong>Avanzate</strong> → <strong>Accesso</strong>. Vedi <agents>agenti</agents>. Quando un agente lavora su una tabella che hai aperto, una riga sopra la griglia lo segnala, con <strong>Vedi cosa è cambiato</strong>.",
         "Un agente non può copiare in una tabella qualcosa che non tutti quelli che possono vederla hanno il permesso di leggere. Per esempio, non può mettere righe di un documento di un progetto protetto in una tabella che vede tutto il team. Chi può leggere quella fonte può aggiungere le righe da sé.",
+        "Un agente che lavora in una conversazione pubblica di un progetto può scrivere nelle tabelle di quel progetto. In una conversazione privata non può, perché non tutti quelli che vedono la tabella possono leggere quella conversazione.",
         "I programmi di IA che colleghi a Nessie, come ChatGPT o Claude, ricevono gli stessi strumenti per le tabelle tramite <mcp>il server MCP di Nessie</mcp>, con il tuo accesso."
       ]
     },
@@ -127,8 +128,27 @@
         "Non ci sono formule né collegamenti tra righe di tabelle diverse. L’unica ricerca tra tabelle è il filtro <strong>è in una colonna di un’altra tabella</strong>.",
         "“Questa settimana”, “il mese scorso” e “negli ultimi 30 giorni” si calcolano in UTC.",
         "Un foglio di calcolo importato da Docs viene letto nell’ultima versione salvata.",
-        "Su telefono una tabella funziona come elenco: cerca, apri una riga per modificarne i campi, o scegli <strong>Mostra come tabella</strong> per la griglia intera."
+        "Su telefono una tabella funziona come elenco: cerca, apri una riga per modificarne i campi, o scegli <strong>Mostra come tabella</strong> per la griglia intera.",
+        "Se chi gestisce il tuo Nessie disattiva le Tabelle, scompare la sezione Tabelle e con essa gli strumenti per le tabelle degli agenti e dei programmi di IA collegati."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "La finestra Nuova tabella: un nome, che cos'è una riga e chi può vedere e modificare la tabella.",
+      "caption": "Nuova tabella: un nome, che cos'è una riga e chi può usarla."
+    },
+    "import": {
+      "alt": "Controlla le colonne: ogni colonna del file con il suo interruttore, il nome, il tipo suggerito e tre suoi valori.",
+      "caption": "Controlla le colonne prima di importare."
+    },
+    "filter": {
+      "alt": "Il riquadro Filtra sopra una tabella di locali, che tiene quelli non ancora studiati.",
+      "caption": "Un filtro restringe le righe mentre lo costruisci."
+    },
+    "history": {
+      "alt": "La Cronologia accanto a una tabella: chi ha cambiato cosa e quando, con Ripristina e Mostra queste righe.",
+      "caption": "Cronologia: ogni modifica, la più recente in cima."
     }
   }
 }

@@ -78,7 +78,8 @@ const ResolvedTableCard = ({ pointer }: { pointer: TableCardRef }) => {
               {form.kind === 'projectOnly' ? (
                 <Trans components={{ strong: <strong className="font-semibold text-[color:var(--tx)]" /> }}
                   i18nKey="card.projectOnly" ns="tablesTransfer" values={{ project: form.projectName }} />
-              ) : form.kind === 'deleted' ? t('card.deleted') : tableRefusalMessage(form.error)}
+              ) : form.kind === 'deleted' ? t('card.deleted')
+                : form.kind === 'cantOpen' ? t('card.cantOpen') : tableRefusalMessage(form.error)}
             </p>
           )}
         </div>

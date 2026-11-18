@@ -29,7 +29,7 @@ export const ImportColumnEditor = ({ card, draft, onChange, problem }: ImportCol
   const { t } = useTranslation('tablesTransfer')
   const { t: grid } = useTranslation('tablesGrid')
   const reason = useReason(draft)
-  const name = draft.name || draft.heading
+  const name = draft.name || draft.label
   const nameId = `import-column-${draft.source}`
   const problemText = problem ? t(problem === 'name' ? 'import.columns.nameMissing' : 'import.columns.nameRepeated')
     : null
@@ -40,7 +40,7 @@ export const ImportColumnEditor = ({ card, draft, onChange, problem }: ImportCol
   const nameField = (
     <div className="grid gap-1">
       <Input aria-describedby={problemText ? `${nameId}-problem` : undefined} aria-invalid={Boolean(problemText)}
-        aria-label={t('import.columns.name', { heading: draft.heading || name })} disabled={!draft.include}
+        aria-label={t('import.columns.name', { heading: draft.label || name })} disabled={!draft.include}
         id={nameId} maxLength={200} onChange={(event) => onChange({ name: event.target.value })} value={draft.name} />
       {problemText ? (
         <span className="text-xs text-[color:var(--danger-text)]" id={`${nameId}-problem`}>{problemText}</span>
@@ -68,7 +68,7 @@ export const ImportColumnEditor = ({ card, draft, onChange, problem }: ImportCol
         ${draft.include ? '' : 'opacity-60'}`} data-testid="import-column">
         <div className="flex min-h-11 items-center gap-3">
           {toggle}
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--tx)]">{draft.heading}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-[color:var(--tx)]">{draft.label}</span>
         </div>
         {nameField}
         {typeField}

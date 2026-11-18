@@ -119,6 +119,71 @@ pinned by tests; and the import has its heading-row switch. The website
 page has no pictures yet; four places for them are named in its report and
 the fixture behind `test:e2e:tables` can produce them.
 
+### What the fix tranche handed on
+
+Branch `t3/team-tables-fix`, from the integration branch at `2db1d64100`.
+
+- **The first row is the headings.** `firstRowIsHeadings` (true when
+  absent) sits beside `sheet` in `TableImportSourceRequestSchema`, so the
+  preview's body and the start's `source` carry it; `table_import` and
+  `nessie_table_import` take it as a top-level parameter
+  (`TABLE_IMPORT_FIRST_ROW_DESCRIPTION`, the plan's words), and their `source`
+  is `TableImportFileRequestSchema`, without it. The import stores it in
+  `td.imports.source`, so start and the job read the file alike; the job's
+  payload stays ids only and reads the setting from that record. Without a
+  heading row the columns are known by place, as many as the widest row, and
+  start refuses a column past it at `/mapping/N/source`. The proposal and
+  the import answer `firstRowIsHeadings`. The admin keeps the switch in the
+  address (`?headings=no`), reads the file again when it changes, and names
+  the columns "Column 1" in the person's language
+  (`tablesTransfer:import.columns.placeName`).
+- **Operating guide.** The `tables` guide has the spreadsheet sentence, and
+  [access and agents](access-and-agents.md) mirrors it and the parameter.
+- **A deleted table is read where it stands.** `GET /api/tables/:tableId`
+  answered `not_available` for a table in the bin, so the table page's "This
+  table was deleted" with Restore table appeared only in the fixture. It now
+  answers a table in the viewer's Recently deleted with `deletedAt` set
+  (`readTableDetailResponse`); one emptied from the bin, or one the viewer
+  may not read, stays `not_available`.
+- **Card.** So the card says "This table was deleted" only for a table that
+  answers `deletedAt`; any other it cannot read says "You can't open this
+  table." (`card.cantOpen`).
+- **History.** A column whose name is gone has sentences of its own
+  (`columnRemoveUnnamed` and the add, change and restore ones): "removed a
+  column".
+- **Docs.** The standard and `/docs/tables` in 41 languages say the off
+  switch removes the agent tools and the MCP mirrors, name the two room tests,
+  and describe the heading-row switch.
+- **First-time screen.** The code was right (the link shows only when the
+  bin holds a table); the fixture gave a team with no database a full bin.
+  It now gives `list=first` an empty one, and the journey checks the link is
+  absent.
+- **What the browser found** (`test:e2e:tables` on Maxis, 1280 and 390 px,
+  now green; it records every failing screen and journey with a picture
+  instead of stopping at the first). The bar's Filter, Sort, Columns and
+  Summarise popovers had no surface, so their controls sat on the grid; they
+  now have one, and on a phone each opens as a bottom sheet behind Filter,
+  Sort and ⋯, as the plan says (`.admin-button`'s own display had beaten the
+  `hidden` that was meant to move Columns and Summarise into the ⋯). Views
+  on a phone scroll sideways instead of collapsing into a menu. A column's
+  first width fits its name ("Capa…", "R…" before). The three search fields
+  use the shared `CatalogueSearchInput`, which draws the magnifier their
+  padding left room for. A choice card's hidden radio is held inside its
+  card (`ChoiceGroup`), which had made a long phone page taller than the
+  screen. The deleted-table sentence keeps the page gutter on a phone.
+- **Pictures on `/docs/tables`.** Four, from the fixture's demo data, in
+  `web/public/media/tables/`, captioned in every language: New table, Check
+  the columns, a filter, History.
+- **The real journey** (`test:e2e:tables:real`, documented in
+  [the Tables gates](../../testing/focused-gates/tables.md#real-journey-local-only))
+  ran on Maxis against a throwaway Postgres: first-time screen, first table
+  (team database made), a 300-row import and a 40-row import with no heading
+  row, filter, summary, Ask a question with the mock model, a cell edit, a
+  row deleted and restored from History, an export and the history. In one
+  of four runs the grid behind a just-opened History drawer showed "We
+  couldn't load these rows" with no failed request on the server; the next
+  run, which waits for the rows first, did not show it. It is not explained.
+
 ### What the last interface tranche left
 
 UI3b is merged: the import screens, the export dialog, the history drawer,

@@ -6,7 +6,8 @@
     "view": "View: {{name}}",
     "open": "Open table",
     "projectOnly": "This table is only for the <strong>{{project}}</strong> project. Ask someone in it to add you.",
-    "deleted": "This table was deleted."
+    "deleted": "This table was deleted.",
+    "cantOpen": "You can't open this table."
   },
   "documents": {
     "makeTable": "Make a table from this"
@@ -52,11 +53,15 @@
       "tableDelete": "{{actor}} deleted the table",
       "tableRestore": "{{actor}} restored the table",
       "columnAdd": "{{actor}} added the column {{column}}",
+      "columnAddUnnamed": "{{actor}} added a column",
       "columnRename": "{{actor}} renamed the column {{before}} to {{after}}",
       "columnUpdate": "{{actor}} changed the column {{column}}",
+      "columnUpdateUnnamed": "{{actor}} changed a column",
       "columnOrder": "{{actor}} reordered the columns",
       "columnRemove": "{{actor}} removed the column {{column}}",
+      "columnRemoveUnnamed": "{{actor}} removed a column",
       "columnRestore": "{{actor}} restored the column {{column}}",
+      "columnRestoreUnnamed": "{{actor}} restored a column",
       "cellChange": "{{actor}} changed {{column}} of <row>{{row}}</row>: {{before}} → {{after}}",
       "rowChange": "{{actor}} changed <row>{{row}}</row>",
       "rowAdd": "{{actor}} added <row>{{row}}</row>",
@@ -96,9 +101,11 @@
     "columns": {
       "title": "Check the columns",
       "read": "We read <strong>{{rows}}</strong> and <strong>{{columns}}</strong> from <em>{{file}}</em>.",
+      "firstRowIsHeadings": "The first row is the headings",
       "includeAll": "Include all",
       "includeNone": "Include none",
       "find": "Find a column",
+      "clearFind": "Clear search",
       "count_one": "<strong>{{shown}} of {{formatted}} column</strong> will be imported.",
       "count_other": "<strong>{{shown}} of {{formatted}} columns</strong> will be imported.",
       "list": "Columns in the file",
@@ -109,7 +116,8 @@
       "nameMissing": "Give this column a name.",
       "nameRepeated": "Another column already has this name.",
       "noneIncluded": "Choose at least one column to import.",
-      "tableName": "Table name"
+      "tableName": "Table name",
+      "placeName": "Column {{number}}"
     },
     "reason": {
       "every_value_decimal": "Every value is a number, so it can be added up.",

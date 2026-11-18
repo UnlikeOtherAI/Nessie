@@ -32,7 +32,7 @@
       "steps": [
         "Odprite <strong>Tabele</strong> in pritisnite <strong>Uvozi</strong> ali uporabite <strong>Iz tega naredi tabelo</strong> pri datoteki v Dokumentih.",
         "Pod <strong>Kje je seznam?</strong> izberite <strong>Naloži datoteko</strong> za CSV ali Excel ali <strong>Izberi iz Dokumentov</strong>. Pri Excelu z več listi izberite enega pod <strong>Kateri list?</strong>.",
-        "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah.",
+        "Pod <strong>Preverite stolpce</strong> si oglejte vsak stolpec: ali ga vključiti, njegovo ime in vrsto s tremi vzorčnimi vrednostmi. Nessie predlaga vrsto glede na vrednosti in razloži zakaj, na primer „Vse vrednosti so datumi, zato jih je mogoče razvrščati po datumu.“ Popravite, kar je napačno. <strong>Vključi vse</strong>, <strong>Ne vključi nobene</strong> in <strong>Poišči stolpec</strong> pomagajo pri širokih datotekah. Če datoteka nima vrstice z naslovi, izklopite <strong>Prva vrstica so naslovi</strong>. Prva vrstica se nato uvozi kot vrstica, stolpci pa se imenujejo Stolpec 1, Stolpec 2 in tako naprej, dokler jih ne preimenujete.",
         "Vnesite <strong>Ime tabele</strong>, izberite, kdo jo lahko vidi in spreminja, ter pritisnite <strong>Uvozi</strong>.",
         "Uvoz poteka v ozadju. Stran lahko zapustite; uvoz se nadaljuje."
       ],
@@ -109,6 +109,7 @@
         "Vprašajte agenta v katerem koli pogovoru, na primer „Preglej tabelo Lokacije in poišči tiste brez e-pošte.“ Agent lahko izpisuje in opisuje tabele, jih filtrira, šteje in povzema, ustvarja tabele, dodaja in spreminja stolpce ter dodaja, spreminja in briše vrstice. Svoje delovne zapiske lahko hrani v tabeli, na primer kaj je preveril in kdaj, da naslednji zagon nadaljuje tam, kjer se je ta ustavil.",
         "Agent mora imeti <strong>Tabele</strong> vklopljene med svojimi orodji: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Dostop</strong>. Glejte <agents>agente</agents>. Kadar agent dela na tabeli, ki jo imate odprto, nad mrežo vrstica to pove, s <strong>Poglej, kaj se je spremenilo</strong>.",
         "Agent ne more kopirati v tabelo nečesa, kar ne bi smel brati vsak, ki lahko vidi tabelo. Na primer, ne more vstaviti vrstic iz dokumenta zaščitenega projekta v tabelo, ki jo vidi cela ekipa. Oseba, ki lahko bere ta vir, lahko vrstice doda sama.",
+        "Agent, ki dela v javnem pogovoru projekta, lahko piše v tabele tega projekta. V zasebnem pogovoru ne more, ker vsi, ki vidijo tabelo, ne smejo brati tega pogovora.",
         "Programi AI, ki jih povežete z Nessie, kot sta ChatGPT ali Claude, dobijo ista orodja za tabele prek <mcp>strežnika MCP Nessie</mcp>, z vašim dostopom."
       ]
     },
@@ -127,8 +128,27 @@
         "Formul ni in med vrsticami različnih tabel ni povezav. Edino iskanje med tabelami je filter <strong>je v stolpcu druge tabele</strong>.",
         "„Ta teden“, „zadnji mesec“ in „v zadnjih 30 dneh“ se računajo v UTC.",
         "Preglednica, uvožena iz Dokumentov, se bere v zadnji shranjeni različici.",
-        "Na telefonu tabela deluje kot seznam: iščite, odprite vrstico za urejanje njenih polj ali izberite <strong>Prikaži kot tabelo</strong> za celotno mrežo."
+        "Na telefonu tabela deluje kot seznam: iščite, odprite vrstico za urejanje njenih polj ali izberite <strong>Prikaži kot tabelo</strong> za celotno mrežo.",
+        "Če oseba, ki upravlja vaš Nessie, izklopi Tabele, izgine razdelek Tabele, z njim pa tudi orodja za tabele za agente in povezane programe UI."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nova tabela: ime, kaj je ena vrstica in kdo lahko vidi in spreminja tabelo.",
+      "caption": "Nova tabela: ime, kaj je ena vrstica in kdo jo lahko uporablja."
+    },
+    "import": {
+      "alt": "Preverite stolpce: vsak stolpec datoteke s stikalom, imenom, predlagano vrsto in tremi vrednostmi.",
+      "caption": "Pred uvozom preverite stolpce."
+    },
+    "filter": {
+      "alt": "Okno Filter nad tabelo prizorišč, ki obdrži tista, ki še niso raziskana.",
+      "caption": "Filter oži vrstice že med sestavljanjem."
+    },
+    "history": {
+      "alt": "Zgodovina ob tabeli: kdo je kaj spremenil in kdaj, z Obnovi in Pokaži te vrstice.",
+      "caption": "Zgodovina: vsaka sprememba, najnovejša na vrhu."
     }
   }
 }

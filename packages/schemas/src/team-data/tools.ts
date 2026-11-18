@@ -3,7 +3,9 @@ import { z } from 'zod'
 import {
   TableColumnDefinitionSchema, TableColumnUpdateSchema, TableCreateRequestSchema, TableKeySchema,
 } from './columns.js'
-import { TableImportMappingEntrySchema, TableImportSourceRequestSchema } from './api.js'
+import {
+  TableImportFileRequestSchema, TableImportFirstRowIsHeadingsSchema, TableImportMappingEntrySchema,
+} from './api.js'
 import { TableQuerySchema } from './query.js'
 import { TableWriteRowsRequestSchema } from './rows.js'
 
@@ -74,15 +76,21 @@ export const TableViewSaveToolInputSchema = z.object({
   viewId: z.string().uuid().optional(),
 }).strict()
 
+/** `table_import`'s heading-row switch, as the plan words it; `nessie_table_import` describes it the same way. */
+export const TABLE_IMPORT_FIRST_ROW_DESCRIPTION = 'Set false when the file has no heading row. Its first row is '
+  + 'then data, and columns are named Column 1, Column 2 and so on unless your mapping names them.'
+
 /**
  * An import in three calls: the source alone answers the proposal, `start`
  * with the source starts it (with `columns` correcting the proposal), and the
  * import's id alone reports progress and the skipped rows.
  */
 export const TableImportToolInputSchema = z.object({
-  source: TableImportSourceRequestSchema.optional(),
+  source: TableImportFileRequestSchema.optional(),
   importId: z.string().uuid().optional(),
   start: z.boolean().optional(),
+  /** False when the file has no heading row: its first row is data. True when absent. */
+  firstRowIsHeadings: TableImportFirstRowIsHeadingsSchema.optional(),
   /** A new table's name, or `intoTable`, the table to add the rows to. */
   name: z.string().trim().min(1).max(200).optional(),
   intoTable: TableKeySchema.optional(),

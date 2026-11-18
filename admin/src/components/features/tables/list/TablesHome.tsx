@@ -7,10 +7,10 @@ import { TablesIcon } from '../../../../navigation/nav-items'
 import { usePrewarm } from '../../../../navigation/prewarm'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
-import { Input } from '../../../shared/FormControls'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { CatalogueSearchInput } from '../../../shared/catalogue/CatalogueSearchInput'
 import {
   isTablesGettingReady, isTablesUnavailable, tableRefusalMessage, useCreateTable, useTablesBin, useTablesList,
 } from '../api'
@@ -86,9 +86,11 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         ) : (
           <>
             {tables.length > SEARCH_FROM ? (
-              <Input aria-label={t('list.search')} className="admin-input-search max-w-sm"
-                onChange={(event) => { setSearch(event.target.value); setRequestedPage(0) }}
-                placeholder={t('list.search')} type="search" value={search} />
+              <div className="max-w-sm">
+                <CatalogueSearchInput ariaLabel={t('list.search')} clearLabel={t('bar.clearSearch')}
+                  onChange={(text) => { setSearch(text); setRequestedPage(0) }} placeholder={t('list.search')}
+                  testIdPrefix="tables" value={search} />
+              </div>
             ) : null}
             {shown.length === 0 ? <p className="text-sm text-[color:var(--tx2)]">{t('list.noMatch')}</p> : (
               <TablesTable onOpen={open} onPrewarm={(table) => prewarm(tablePagePath(table.id))} tables={pageRows} />

@@ -32,7 +32,7 @@
       "steps": [
         "Abre <strong>Tablas</strong> y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Docs.",
         "En <strong>¿Dónde está la lista?</strong>, elige <strong>Subir un archivo</strong> para un CSV o Excel, o <strong>Elegir de Documentos</strong>. Si es un Excel con varias hojas, elige una en <strong>¿Qué hoja?</strong>.",
-        "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos.",
+        "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre.",
         "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla, y pulsa <strong>Importar</strong>.",
         "La importación se ejecuta en segundo plano. Puedes salir de la página; seguirá."
       ],
@@ -109,6 +109,7 @@
         "Pide a un agente en cualquier conversación, por ejemplo «Revisa la tabla Locales y busca los que no tengan correo». Un agente puede listar y describir tablas, filtrarlas, contarlas y resumirlas, crear tablas, añadir y cambiar columnas, y añadir, cambiar y eliminar filas. Puede guardar sus notas de trabajo en la tabla, como lo que revisó y cuándo, para que la siguiente ejecución retome donde terminó esta.",
         "Un agente necesita <strong>Tablas</strong> activado en sus herramientas: <strong>Agentes</strong> → el agente → <strong>Avanzado</strong> → <strong>Acceso</strong>. Consulta <agents>agentes</agents>. Cuando un agente trabaja en una tabla que tienes abierta, una línea sobre la cuadrícula lo indica, con <strong>Ver qué ha cambiado</strong>.",
         "Un agente no puede copiar nada a una tabla que no todos los que pueden verla tienen permiso de leer. Por ejemplo, no puede poner filas de un documento de un proyecto protegido en una tabla que ve todo el equipo. Una persona que pueda leer esa fuente puede añadir las filas por sí misma.",
+        "Un agente que trabaja en una conversación pública de un proyecto puede escribir en las tablas de ese proyecto. En una conversación privada no puede, porque no todos los que ven la tabla pueden leer esa conversación.",
         "Los programas de IA que conectas a Nessie, como ChatGPT o Claude, reciben las mismas herramientas de tablas a través de <mcp>el servidor MCP de Nessie</mcp>, con tu acceso."
       ]
     },
@@ -127,8 +128,27 @@
         "No hay fórmulas ni vínculos entre filas de tablas distintas. La única búsqueda entre tablas es el filtro <strong>está en una columna de otra tabla</strong>.",
         "«Esta semana», «el mes pasado» y «en los últimos 30 días» se calculan en UTC.",
         "Una hoja de cálculo importada desde Docs se lee en su última versión guardada.",
-        "En los teléfonos, una tabla funciona como lista: busca, abre una fila para editar sus campos, o elige <strong>Mostrar como tabla</strong> para ver la cuadrícula completa."
+        "En los teléfonos, una tabla funciona como lista: busca, abre una fila para editar sus campos, o elige <strong>Mostrar como tabla</strong> para ver la cuadrícula completa.",
+        "Si quien administra tu Nessie desactiva Tablas, desaparece la sección Tablas y también las herramientas de tablas de los agentes y de los programas de IA conectados."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "El diálogo Nueva tabla: un nombre, qué es una fila y quién puede ver y cambiar la tabla.",
+      "caption": "Nueva tabla: un nombre, qué es una fila y quién puede usarla."
+    },
+    "import": {
+      "alt": "Revisa las columnas: cada columna del archivo con su interruptor, su nombre, el tipo sugerido y tres de sus valores.",
+      "caption": "Revisa las columnas antes de importar."
+    },
+    "filter": {
+      "alt": "La ventana Filtrar sobre una tabla de locales, que deja los que aún no se han investigado.",
+      "caption": "Un filtro reduce las filas mientras lo construyes."
+    },
+    "history": {
+      "alt": "El Historial junto a una tabla: quién cambió qué y cuándo, con Restaurar y Mostrar estas filas.",
+      "caption": "Historial: cada cambio, el más reciente primero."
     }
   }
 }

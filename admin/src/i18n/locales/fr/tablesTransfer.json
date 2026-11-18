@@ -7,7 +7,8 @@
     "view": "Vue : {{name}}",
     "open": "Ouvrir le tableau",
     "projectOnly": "Ce tableau est réservé au projet <strong>{{project}}</strong>. Demandez à quelqu’un du projet de vous ajouter.",
-    "deleted": "Ce tableau a été supprimé."
+    "deleted": "Ce tableau a été supprimé.",
+    "cantOpen": "Vous ne pouvez pas ouvrir ce tableau."
   },
   "documents": {
     "makeTable": "En faire un tableau"
@@ -57,11 +58,15 @@
       "tableDelete": "{{actor}} a supprimé le tableau",
       "tableRestore": "{{actor}} a restauré le tableau",
       "columnAdd": "{{actor}} a ajouté la colonne {{column}}",
+      "columnAddUnnamed": "{{actor}} a ajouté une colonne",
       "columnRename": "{{actor}} a renommé la colonne {{before}} en {{after}}",
       "columnUpdate": "{{actor}} a modifié la colonne {{column}}",
+      "columnUpdateUnnamed": "{{actor}} a modifié une colonne",
       "columnOrder": "{{actor}} a réordonné les colonnes",
       "columnRemove": "{{actor}} a retiré la colonne {{column}}",
+      "columnRemoveUnnamed": "{{actor}} a retiré une colonne",
       "columnRestore": "{{actor}} a restauré la colonne {{column}}",
+      "columnRestoreUnnamed": "{{actor}} a restauré une colonne",
       "cellChange": "{{actor}} a modifié {{column}} de <row>{{row}}</row> : {{before}} → {{after}}",
       "rowChange": "{{actor}} a modifié <row>{{row}}</row>",
       "rowAdd": "{{actor}} a ajouté <row>{{row}}</row>",
@@ -110,9 +115,11 @@
     "columns": {
       "title": "Vérifiez les colonnes",
       "read": "Nous avons lu <strong>{{rows}}</strong> et <strong>{{columns}}</strong> dans <em>{{file}}</em>.",
+      "firstRowIsHeadings": "La première ligne contient les en-têtes",
       "includeAll": "Tout inclure",
       "includeNone": "Ne rien inclure",
       "find": "Trouver une colonne",
+      "clearFind": "Effacer la recherche",
       "count_one": "<strong>{{shown}} sur {{formatted}} colonne</strong> sera importée.",
       "count_many": "<strong>{{shown}} sur {{formatted}} colonnes</strong> seront importées.",
       "count_other": "<strong>{{shown}} sur {{formatted}} colonnes</strong> seront importées.",
@@ -124,7 +131,8 @@
       "nameMissing": "Donnez un nom à cette colonne.",
       "nameRepeated": "Une autre colonne porte déjà ce nom.",
       "noneIncluded": "Choisissez au moins une colonne à importer.",
-      "tableName": "Nom du tableau"
+      "tableName": "Nom du tableau",
+      "placeName": "Colonne {{number}}"
     },
     "reason": {
       "every_value_decimal": "Chaque valeur est un nombre, on peut donc les additionner.",

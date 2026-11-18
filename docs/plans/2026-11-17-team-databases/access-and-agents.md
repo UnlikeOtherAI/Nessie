@@ -124,7 +124,7 @@ are a person's, from a permitted browser origin.
 | `GET /api/tables/:tableId/views` · `POST` · `PATCH /:viewId` · `DELETE /:viewId` | Saved views |
 | `GET /api/tables/:tableId/history` | The change log, newest first, by cursor |
 | `POST /api/tables/:tableId/export` | `{ format: "csv" \| "xlsx", query? }` → a download |
-| `POST /api/tables/imports/preview` | Read `{ attachmentId }` or `{ pageId, sheet? }` and answer the proposal: columns, suggested types, samples, the row count, the sheets. Stores nothing and creates no database |
+| `POST /api/tables/imports/preview` | Read `{ attachmentId }` or `{ pageId, sheet? }`, with `firstRowIsHeadings?` (true when absent), and answer the proposal: columns, suggested types, samples, the row count, the sheets. Stores nothing and creates no database |
 | `POST /api/tables/imports` | Start an import: the source again, the reviewed mapping, and a new table's name or the table to add to. Creates the database if there is none. Answers the import and its id |
 | `GET /api/tables/imports/:importId` | Progress, and the skipped rows |
 | `GET /api/tables/bin` | Deleted tables, and per table its removed columns and deleted-row count |
@@ -250,7 +250,11 @@ Parameters: `table`, `mode`, and that mode's fields.
 > reports progress and any skipped rows.
 
 Parameters: `source` (`{ attachmentId }` or `{ pageId, sheet? }`), `importId?`,
-`start?`, `name?`, `intoTable?`, `columns?`.
+`start?`, `firstRowIsHeadings?`, `name?`, `intoTable?`, `columns?`.
+`firstRowIsHeadings`: "Set false when the file has no heading row. Its first
+row is then data, and columns are named Column 1, Column 2 and so on unless
+your mapping names them." The same switch is `firstRowIsHeadings` beside
+`sheet` in the preview's body and the start's `source`, true when absent.
 
 **`table_export`** (safe; produces a file). Summary: "Export a table or a query's result as CSV or Excel."
 
@@ -279,6 +283,9 @@ column per fact.
 - Start with table_list, then table_describe. Use the column keys it gives.
 - Ask the table, do not read it. A count, a group-by or a filter is one
   table_query call. Never page through a table to count it.
+- A spreadsheet too large to read in one call is better imported as a table
+  with table_import: you can then count, filter and update its rows without
+  reading them all.
 - Keep your working state in the table: add a column for what you checked,
   when, and what you found, and update the row as you go. The next run picks
   up where this one stopped.

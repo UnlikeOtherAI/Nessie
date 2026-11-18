@@ -5,7 +5,7 @@ import {
   type SpaceViewer, type TableImportFileFormat, type TaskSetKnowledgeAccess,
 } from '@nessie/knowledge'
 import type { DisclosureViewer, FileService } from '@nessie/runtime'
-import { isAdminActor, type AuthorizedActionContext, type TableImportSourceRequest } from '@nessie/schemas'
+import { isAdminActor, type AuthorizedActionContext, type TableImportFileRequest } from '@nessie/schemas'
 import {
   TeamDataRefusalError, type TableImportSource, type TableImportSourceReference,
 } from '@nessie/team-data'
@@ -119,7 +119,7 @@ const fromPage = async (
 
 /** The source a request names, for this person in their selected team. */
 export const resolveTableImportSource = async (
-  deps: TableImportSourceDeps, actor: AuthorizedActionContext, teamId: string, request: TableImportSourceRequest,
+  deps: TableImportSourceDeps, actor: AuthorizedActionContext, teamId: string, request: TableImportFileRequest,
 ): Promise<TableImportSource> => {
   const reference = 'attachmentId' in request
     ? await fromAttachment(deps, actor, teamId, request.attachmentId)

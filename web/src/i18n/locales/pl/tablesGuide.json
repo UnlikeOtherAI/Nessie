@@ -32,7 +32,7 @@
       "steps": [
         "Otwórz <strong>Tabele</strong> i naciśnij <strong>Importuj</strong> albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
-        "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach.",
+        "Pod <strong>Sprawdź kolumny</strong> przejrzyj każdą kolumnę: czy ją uwzględnić, jej nazwę i typ, z trzema przykładowymi wartościami. Nessie proponuje typ na podstawie wartości i podaje powód, na przykład „Wszystkie wartości to daty, więc można sortować po dacie.” Zmień, co jest błędne. <strong>Uwzględnij wszystkie</strong>, <strong>Nie uwzględniaj żadnej</strong> i <strong>Znajdź kolumnę</strong> pomagają przy szerokich plikach. Jeśli plik nie ma wiersza nagłówków, wyłącz <strong>Pierwszy wiersz to nagłówki</strong>. Pierwszy wiersz zostanie wtedy zaimportowany jako wiersz, a kolumny będą się nazywać Kolumna 1, Kolumna 2 i tak dalej, dopóki nie zmienisz ich nazw.",
         "Podaj <strong>Nazwę tabeli</strong>, wybierz, kto może ją widzieć i zmieniać, i naciśnij <strong>Importuj</strong>.",
         "Import działa w tle. Możesz opuścić stronę; będzie kontynuowany."
       ],
@@ -109,6 +109,7 @@
         "Poproś agenta w dowolnej rozmowie, na przykład „Przejrzyj tabelę Lokale i znajdź te bez e-maila.” Agent może wypisywać i opisywać tabele, filtrować je, liczyć i podsumowywać, tworzyć tabele, dodawać i zmieniać kolumny oraz dodawać, zmieniać i usuwać wiersze. Może trzymać robocze notatki w tabeli, na przykład co sprawdził i kiedy, aby kolejne uruchomienie podjęło pracę tam, gdzie skończyło poprzednie.",
         "Agent potrzebuje, by w jego narzędziach było włączone <strong>Tabele</strong>: <strong>Agenci</strong> → agent → <strong>Zaawansowane</strong> → <strong>Dostęp</strong>. Zobacz <agents>agentów</agents>. Gdy agent pracuje nad otwartą przez ciebie tabelą, nad siatką pojawia się wiersz, który to pokazuje, z przyciskiem <strong>Zobacz zmiany</strong>.",
         "Agent nie może skopiować do tabeli czegoś, czego nie wolno odczytać każdemu, kto widzi tabelę. Na przykład nie może wstawić wierszy z dokumentu chronionego projektu do tabeli widocznej dla całego zespołu. Osoba, która może odczytać to źródło, sama może dodać wiersze.",
+        "Agent pracujący w publicznej rozmowie projektu może zapisywać w tabelach tego projektu. W prywatnej rozmowie nie może, bo nie każdy, kto widzi tabelę, może czytać tę rozmowę.",
         "Programy AI, które łączysz z Nessie, jak ChatGPT czy Claude, dostają te same narzędzia do tabel przez <mcp>serwer MCP Nessie</mcp>, z twoim dostępem."
       ]
     },
@@ -127,8 +128,27 @@
         "Nie ma formuł ani powiązań między wierszami różnych tabel. Jedynym wyszukiwaniem między tabelami jest filtr <strong>znajduje się w kolumnie innej tabeli</strong>.",
         "„Ten tydzień”, „ostatni miesiąc” i „w ciągu ostatnich 30 dni” są liczone w UTC.",
         "Arkusz zaimportowany z Dokumentów jest odczytywany w ostatniej zapisanej wersji.",
-        "Na telefonie tabela działa jak lista: wyszukaj, otwórz wiersz, by edytować jego pola, albo wybierz <strong>Pokaż jako tabelę</strong>, aby zobaczyć pełną siatkę."
+        "Na telefonie tabela działa jak lista: wyszukaj, otwórz wiersz, by edytować jego pola, albo wybierz <strong>Pokaż jako tabelę</strong>, aby zobaczyć pełną siatkę.",
+        "Jeśli osoba zarządzająca Twoim Nessie wyłączy Tabele, znika sekcja Tabele, a wraz z nią narzędzia tabel dla agentów i podłączonych programów AI."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nowa tabela: nazwa, czym jest jeden wiersz i kto może widzieć i zmieniać tabelę.",
+      "caption": "Nowa tabela: nazwa, czym jest jeden wiersz i kto może z niej korzystać."
+    },
+    "import": {
+      "alt": "Sprawdź kolumny: każda kolumna pliku z przełącznikiem, nazwą, proponowanym typem i trzema wartościami.",
+      "caption": "Sprawdź kolumny przed importem."
+    },
+    "filter": {
+      "alt": "Okno Filtruj nad tabelą lokali, zostawiające te, których jeszcze nie sprawdzono.",
+      "caption": "Filtr zawęża wiersze już podczas tworzenia."
+    },
+    "history": {
+      "alt": "Historia obok tabeli: kto co i kiedy zmienił, z przyciskami Przywróć i Pokaż te wiersze.",
+      "caption": "Historia: każda zmiana, najnowsza na górze."
     }
   }
 }

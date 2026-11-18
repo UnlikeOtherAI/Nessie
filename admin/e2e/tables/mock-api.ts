@@ -90,6 +90,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
     }
     if (path === '/api/projects') return ok(PROJECTS)
+    // Choose from Documents on the import's first step: a team whose Documents hold no space yet.
+    if (path === '/api/knowledge-base/spaces' && method === 'GET') return ok([])
     if (path === '/api/teams') return ok([TEAM_RECORD])
     if (path === '/api/tables' && method === 'GET') return ok(listResponse())
     if (path === '/api/tables' && method === 'POST') {
@@ -105,8 +107,9 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       return ok(detail(created.id))
     }
     if (path === '/api/tables/bin' && method === 'GET') {
-      return ok({ deletedTables: switches.bin === 'some' || switches.list === 'firstDeleted'
-        ? [...tables.values()].filter((table) => table.deletedAt) : [], tables: [] })
+      // A team that has never made a table has no database, so nothing in its bin, whatever `bin` says.
+      const holds = switches.list === 'firstDeleted' || (switches.bin === 'some' && switches.list !== 'first')
+      return ok({ deletedTables: holds ? [...tables.values()].filter((table) => table.deletedAt) : [], tables: [] })
     }
     if (path === '/api/tables/bin/empty' && method === 'POST') {
       for (const table of tables.values()) if (table.deletedAt) tables.delete(table.id)

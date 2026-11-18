@@ -32,7 +32,7 @@
       "steps": [
         "Nyissa meg az <strong>Adattáblák</strong> részt, és nyomja meg az <strong>Importálás</strong> gombot, vagy használja a <strong>Tábla készítése ebből</strong> lehetőséget egy fájlon a Dokumentumokban.",
         "A <strong>Hol van a lista?</strong> alatt válassza a <strong>Fájl feltöltése</strong> lehetőséget CSV- vagy Excel-fájlhoz, vagy a <strong>Választás a Dokumentumokból</strong> lehetőséget. Több munkalapos Excel-fájlnál a <strong>Melyik munkalap?</strong> alatt válasszon egyet.",
-        "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít.",
+        "A <strong>Oszlopok ellenőrzése</strong> alatt nézze át az egyes oszlopokat: belevegye-e, a nevét és a típusát, három mintaértékkel. A Nessie az értékekből típust javasol, és megmondja, miért, például „Minden érték dátum, így dátum szerint rendezhető.” Módosítson mindent, ami nem helyes. A széles fájloknál a <strong>Mind belevétele</strong>, az <strong>Egyik sem</strong> és az <strong>Oszlop keresése</strong> segít. Ha a fájlban nincs fejlécsor, kapcsolja ki az <strong>Az első sor a fejléc</strong> kapcsolót. Ekkor az első sor is sorként kerül be, az oszlopok neve pedig Oszlop 1, Oszlop 2 és így tovább, amíg át nem nevezi őket.",
         "Adja meg a <strong>Tábla neve</strong> mezőt, válassza ki, ki láthatja és módosíthatja, majd nyomja meg az <strong>Importálás</strong> gombot.",
         "Az importálás a háttérben fut. Elhagyhatja az oldalt; a folyamat ettől még folytatódik."
       ],
@@ -109,6 +109,7 @@
         "Kérjen egy ügynököt bármelyik beszélgetésben, például: „Nézd át az Helyszínek táblát, és keresd meg azokat, amelyeknek nincs e-mail-címük.” Egy ügynök listázhat és leírhat táblákat, szűrhet, számolhat és összegezhet, készíthet táblákat, oszlopokat adhat hozzá és módosíthat, valamint sorokat adhat hozzá, módosíthat és törölhet. A munkajegyzeteit is a táblában tarthatja, például azt, mit ellenőrzött és mikor, hogy a következő futás onnan folytassa, ahol ez abbahagyta.",
         "Egy ügynöknek az eszközei között be kell kapcsolva lennie az <strong>Adattáblák</strong> lehetőségnek: <strong>Ügynökök</strong> → az ügynök → <strong>Speciális</strong> → <strong>Hozzáférés</strong>. Lásd <agents>ügynökök</agents>. Amikor egy ügynök az Ön által megnyitott táblán dolgozik, a rács felett egy sor ezt jelzi a <strong>Mi változott</strong> lehetőséggel.",
         "Egy ügynök nem másolhat olyan tartalmat a táblába, amelyet nem mindenki olvashat, aki a táblát láthatja. Például nem helyezhet el egy védett projekt dokumentumából származó sorokat olyan táblában, amelyet az egész csapat lát. Az a személy, aki olvashatja a forrást, maga adhatja hozzá a sorokat.",
+        "Egy projekt nyilvános beszélgetésében dolgozó ügynök írhat a projekt tábláiba. Privát beszélgetésben nem, mert nem mindenki olvashatja azt a beszélgetést, aki a táblát látja.",
         "A Nessiehez csatlakoztatott AI-programok, például a ChatGPT vagy a Claude, ugyanazokat a tábla-eszközöket kapják a <mcp>Nessie MCP-kiszolgálóján</mcp> keresztül, az Ön hozzáférésével."
       ]
     },
@@ -127,8 +128,27 @@
         "Nincsenek képletek, és nincs kapcsolat különböző táblák sorai között. Az egyetlen táblák közötti keresés a <strong>szerepel egy másik tábla oszlopában</strong> szűrő.",
         "A „ezen a héten”, „előző hónap” és „az elmúlt 30 napban” kifejezéseket UTC szerint számoljuk.",
         "A Dokumentumokból importált táblázatot annak utolsó mentett verziójából olvassuk.",
-        "Telefonon a tábla listaként működik: kereshet benne, megnyithat egy sort a mezőinek szerkesztéséhez, vagy a teljes rácshoz válassza a <strong>Megjelenítés táblázatként</strong> lehetőséget."
+        "Telefonon a tábla listaként működik: kereshet benne, megnyithat egy sort a mezőinek szerkesztéséhez, vagy a teljes rácshoz válassza a <strong>Megjelenítés táblázatként</strong> lehetőséget.",
+        "Ha a Nessie üzemeltetője kikapcsolja az Adattáblákat, eltűnik az Adattáblák szakasz, és vele együtt az ügynökök és a csatlakoztatott MI-programok táblaeszközei is."
       ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Az Új tábla ablak: név, mi egy sor, és ki láthatja és módosíthatja a táblát.",
+      "caption": "Új tábla: név, mi egy sor, és ki használhatja."
+    },
+    "import": {
+      "alt": "Oszlopok ellenőrzése: a fájl minden oszlopa a kapcsolójával, nevével, javasolt típusával és három értékével.",
+      "caption": "Importálás előtt ellenőrizze az oszlopokat."
+    },
+    "filter": {
+      "alt": "A Szűrő ablak egy helyszíneket tartalmazó tábla fölött, amely a még meg nem vizsgáltakat tartja meg.",
+      "caption": "A szűrő már összeállítás közben szűkíti a sorokat."
+    },
+    "history": {
+      "alt": "Az Előzmények egy tábla mellett: ki mit és mikor módosított, Visszaállítás és Sorok megjelenítése gombokkal.",
+      "caption": "Előzmények: minden módosítás, a legújabb elöl."
     }
   }
 }

@@ -6,7 +6,8 @@
     "view": "Ansicht: {{name}}",
     "open": "Tabelle öffnen",
     "projectOnly": "Diese Tabelle ist nur für das Projekt <strong>{{project}}</strong>. Bitten Sie jemanden darin, Sie hinzuzufügen.",
-    "deleted": "Diese Tabelle wurde gelöscht."
+    "deleted": "Diese Tabelle wurde gelöscht.",
+    "cantOpen": "Sie können diese Tabelle nicht öffnen."
   },
   "documents": {
     "makeTable": "Daraus eine Tabelle machen"
@@ -52,11 +53,15 @@
       "tableDelete": "{{actor}} hat die Tabelle gelöscht",
       "tableRestore": "{{actor}} hat die Tabelle wiederhergestellt",
       "columnAdd": "{{actor}} hat die Spalte {{column}} hinzugefügt",
+      "columnAddUnnamed": "{{actor}} hat eine Spalte hinzugefügt",
       "columnRename": "{{actor}} hat die Spalte {{before}} in {{after}} umbenannt",
       "columnUpdate": "{{actor}} hat die Spalte {{column}} geändert",
+      "columnUpdateUnnamed": "{{actor}} hat eine Spalte geändert",
       "columnOrder": "{{actor}} hat die Spalten neu angeordnet",
       "columnRemove": "{{actor}} hat die Spalte {{column}} entfernt",
+      "columnRemoveUnnamed": "{{actor}} hat eine Spalte entfernt",
       "columnRestore": "{{actor}} hat die Spalte {{column}} wiederhergestellt",
+      "columnRestoreUnnamed": "{{actor}} hat eine Spalte wiederhergestellt",
       "cellChange": "{{actor}} hat {{column}} von <row>{{row}}</row> geändert: {{before}} → {{after}}",
       "rowChange": "{{actor}} hat <row>{{row}}</row> geändert",
       "rowAdd": "{{actor}} hat <row>{{row}}</row> hinzugefügt",
@@ -96,9 +101,11 @@
     "columns": {
       "title": "Die Spalten prüfen",
       "read": "Wir haben <strong>{{rows}}</strong> und <strong>{{columns}}</strong> aus <em>{{file}}</em> gelesen.",
+      "firstRowIsHeadings": "Die erste Zeile enthält die Spaltennamen",
       "includeAll": "Alle einbeziehen",
       "includeNone": "Keine einbeziehen",
       "find": "Eine Spalte finden",
+      "clearFind": "Suche löschen",
       "count_one": "<strong>{{shown}} von {{formatted}} Spalte</strong> werden importiert.",
       "count_other": "<strong>{{shown}} von {{formatted}} Spalten</strong> werden importiert.",
       "list": "Spalten in der Datei",
@@ -109,7 +116,8 @@
       "nameMissing": "Geben Sie dieser Spalte einen Namen.",
       "nameRepeated": "Eine andere Spalte hat bereits diesen Namen.",
       "noneIncluded": "Wählen Sie mindestens eine Spalte zum Importieren.",
-      "tableName": "Name der Tabelle"
+      "tableName": "Name der Tabelle",
+      "placeName": "Spalte {{number}}"
     },
     "reason": {
       "every_value_decimal": "Jeder Wert ist eine Zahl, daher lässt er sich addieren.",
