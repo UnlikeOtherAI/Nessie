@@ -77,9 +77,19 @@
     "notes": [
       "Tills Nessie har publicerat den säljmetod som Säljchefen arbetar efter står det på dess kort <strong>Säljchefen är inte tillgänglig ännu. Nessie måste först publicera sin säljmetod.</strong> Den kan inte anlitas före dess.",
       "Ett team har en Säljchef. När den är anlitad står det <strong>I det här teamet</strong> på kortet, och kortet öppnar den. Om en annan agent i teamet redan har dess namn, byt namn på den agenten och anlita igen.",
-      "Att anlita slår inte på något skyddat verktyg. Research, kundposter, en webbläsare och resten ges av de personer som alltid ger dem.",
+      "Att anlita ger inget utöver det som kortet listar. Research, kunduppgifter och resten av <strong>Kom igång</strong> ges av de personer som alltid ger dem.",
       "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen."
-    ]
+    ],
+    "access": {
+      "title": "Vad en anlitad agent ber om",
+      "intro": "Vissa agenter som Nessie tillhandahåller behöver mer än sina egna verktyg: hålla ärenden på sitt projekts tavlor, läsa kalendrar så som var och en delar dem, ändra kalenderposter för den som ber om det, använda en webbläsare eller läsa e-posten för den som ber om det. Deras kort listar det under <strong>Att anlita den låter den också:</strong> innan du trycker på <strong>Anlita</strong>.",
+      "items": [
+        "<strong>Anlita</strong> ger allt på listan som du får ge. Ärenden på projektets tavlor får ges av alla som får ändra agenten; resten kräver en ägare eller administratör i organisationen.",
+        "Det du inte får ge är markerat <strong>(ges av en teamägare eller administratör)</strong>. Agenten ansluter utan det, och en ägare eller administratör kan slå på det senare i <strong>Kom igång</strong> på agentens flik <strong>Om</strong>.",
+        "Var och en har en egen brytare i <strong>Kom igång</strong> för den som får ge eller ta bort den."
+      ],
+      "note": "Säljchefen ber inte om något av detta."
+    }
   },
   "page": {
     "portrait": "Välj pennan på en agents porträtt för att ladda upp en bild eller rita en ny i ditt teams porträttstil, eller i en annan stil för just det porträttet. Förhandsgranska innan du sparar. En ny teckning debiteras teamet.",

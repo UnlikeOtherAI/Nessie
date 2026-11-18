@@ -231,6 +231,11 @@
       "navLabel": "Mensen",
       "title": "Mensen in je team",
       "summary": "Zie wie er in je team zit, nodig iemand nieuw uit en beheer iedereen in de organisatie."
+    },
+    "yourSettings": {
+      "navLabel": "Jouw instellingen",
+      "title": "Jouw instellingen",
+      "summary": "Kies hoe je eruitziet en wat je team van je agenda ziet, en beheer je gekoppelde accounts en toegangssleutels."
     }
   }
 }

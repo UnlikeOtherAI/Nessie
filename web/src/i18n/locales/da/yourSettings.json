@@ -1,0 +1,115 @@
+{
+  "intro": "Dine indstillinger rummer det, der kun er dit: hvordan du vises, hvad dit team ser af din kalender, de konti, du har forbundet, og de nøgler, du har gemt. Ingen andre kan ændre dem for dig.",
+  "sections": {
+    "where": {
+      "title": "Hvor du finder det",
+      "text": [
+        "Åbn din kontomenu → <strong>Dine indstillinger</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — hvordan du vises.",
+        "<strong>Forbundne konti</strong> → <strong>E-mail</strong> — dine mail- og kalenderkonti, og hvad dit team ser af din kalender.",
+        "<strong>Notifikationer</strong> — hvad der når din klokke og dine enheder.",
+        "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> — nøgler og logins gemt til integrationer."
+      ]
+    },
+    "appear": {
+      "title": "Hvordan du vises",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> vælger du to ting for denne organisation:"
+      ],
+      "items": [
+        "<strong>Din farve</strong> — står for dig overalt, hvor dit team vises side om side, for eksempel i teamets kalender. Den gemmes, når du trykker.",
+        "<strong>Hvad agenter kalder dig</strong> — et navn eller en tiltaleform, for eksempel Tom eller fru Carter, på én linje med op til 60 tegn. Tryk på <strong>Gem</strong>. Alle agenter, der arbejder for dig, bruger det."
+      ]
+    },
+    "calendar": {
+      "title": "Hvad dit team ser af din kalender",
+      "text": [
+        "Under <strong>Forbundne konti</strong> → <strong>E-mail</strong> bestemmer <strong>Hvad dit team ser af din kalender</strong>, hvor meget af din forbundne kalender dine kolleger kan se. Valget gemmes, når du trykker, og gælder alle teams i organisationen."
+      ],
+      "items": [
+        "<strong>Alt</strong> — hver begivenheds titel, tid og sted. Begivenheder, du har markeret som private, vises kun som optaget.",
+        "<strong>Kun optaget</strong> — hvornår du er optaget, og intet om hvad det er. Her starter alle.",
+        "<strong>Intet</strong> — intet af din kalender."
+      ],
+      "after": [
+        "Du ser altid hele din egen kalender. Ingen andre kan udvide dette for dig, heller ikke en ejer eller administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Forbind en Microsoft-kalender",
+      "text": [
+        "Din kalender kan være fra Google eller Microsoft. En Google-kalender forbindes under <strong>Kalender og Meet</strong>. For Microsoft:"
+      ],
+      "steps": [
+        "Tryk på <strong>Forbind postkasse</strong> under <strong>E-mail</strong>, vælg <strong>Microsoft</strong>, og log ind. Kontoen forbindes til e-mail.",
+        "Tryk på <strong>Tillad kalender</strong> ved kontoen under <strong>Hvad dit team ser af din kalender</strong>, og godkend hos Microsoft.",
+        "Skal agenter også kunne ændre poster, så tryk på <strong>Tillad ændringer</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Hvad en agent med kalenderadgang læser",
+      "text": [
+        "En agent, der må læse kalendere, læser din egen kalender og teamets uge. Den ser aldrig mere, end den person, den arbejder for, ville se."
+      ],
+      "items": [
+        "Den ser kollegers kalendere kun, som hver af dem har valgt under <strong>Hvad dit team ser af din kalender</strong>.",
+        "Når den svarer i en delt samtale, når det, den har læst i en kalender, kun de personer, der selv kunne se det.",
+        "Den ændrer kun poster i kalenderen hos den, der beder om det, og kun hvis den må ændre kalenderposter.",
+        "Din personlige assistent kan læse kalendere. For alle andre agenter slår en ejer eller administrator i organisationen det til."
+      ]
+    },
+    "health": {
+      "title": "Når en forbundet konto holder op med at virke",
+      "text": [
+        "Når din Google- eller Microsoft-konto, eller en postkasse, du har forbundet med adgangskode, holder op med at virke, får du ét punkt i din klokke. Ingen andre får det at vide. Punktet siger, hvad du skal gøre:"
+      ],
+      "items": [
+        "<strong>Log ind igen</strong> — udbyderen afviste det gemte login, eller postkassen afviste adgangskoden. Forbind kontoen igen; for en postkasse med dens nuværende adgangskode.",
+        "<strong>Tillad kalenderen igen</strong> — kontoen logger stadig ind, men udbyderen lader ikke længere Nessie læse dens kalender. Tryk på <strong>Tillad kalender</strong> ved siden af."
+      ],
+      "after": [
+        "Punktet åbner <strong>Forbundne konti</strong> → <strong>E-mail</strong>, hvor du retter det. Det forsvinder, når kontoen virker igen. En langsom eller kortvarigt utilgængelig udbyder er ikke en fejl og sender intet."
+      ]
+    },
+    "keys": {
+      "title": "Adgangsnøgler",
+      "text": [
+        "<strong>Sikkerhed</strong> → <strong>Adgangsnøgler</strong> viser nøgler og logins gemt til integrationer: dine egne og dem, der tilhører organisationen, det team, du arbejder i, og dets projekter. Værdierne bliver i boksen."
+      ]
+    },
+    "showKey": {
+      "title": "Vis eller kopiér en nøgle",
+      "text": [
+        "Du kan vise eller kopiere værdien af en nøgle, du må ændre: dine egne nøgler, alle nøgler på siden, hvis du er ejer eller administrator i organisationen, og et projekts nøgler, hvis projektet er beskyttet (kun dets medlemmer kan åbne det), og du er et af dets medlemmer."
+      ],
+      "steps": [
+        "Tryk på <strong>Vis</strong> eller <strong>Kopiér</strong> på nøglens række.",
+        "Når <strong>Log ind igen</strong> åbner, beviser du, at det er dig. Med en Nessie-konto skriver du koden, som Nessie mailer dig, og, hvis du bruger en, koden fra din godkendelsesapp. I en Nessie, som din organisation driver uden en login-tjeneste, skriver du din adgangskode.",
+        "Værdien vises. Den skjules igen efter 30 sekunder, eller så snart du forlader vinduet."
+      ],
+      "after": [
+        "Når du har logget ind igen, kan du vise værdier i den browser i fem minutter uden at blive spurgt. Kopiér rydder ikke din udklipsholder bagefter. Du kan vise 30 værdier på ti minutter. Hver Vis og Kopiér registreres i revisionsloggen. Et medlem under tilsyn kan ikke se værdier."
+      ]
+    },
+    "editKey": {
+      "title": "Redigér en nøgle",
+      "steps": [
+        "Tryk på <strong>Redigér</strong> på en nøgle, du må ændre.",
+        "Ændr dens navn, <strong>Beskrivelse</strong>, <strong>Brugernavn</strong>, <strong>Webadresse</strong> eller <strong>Note</strong>. For at erstatte værdien skriver du den i <strong>Ny værdi</strong>; tom forbliver værdien, som den er.",
+        "Tryk på <strong>Gem ændringer</strong>."
+      ],
+      "after": [
+        "Integrationer slår en nøgle op på dens navn. Omdøber du en nøgle, ændres det navn, så opdatér alt, der bruger det gamle."
+      ]
+    },
+    "good": {
+      "title": "Godt at vide",
+      "items": [
+        "Din farve, hvad agenter kalder dig, og hvad dit team ser af din kalender, gælder i én organisation. I en anden organisation vælger du igen.",
+        "En Google- eller Microsoft-konto hører til det team, du forbandt den i."
+      ]
+    }
+  }
+}

@@ -231,6 +231,11 @@
       "navLabel": "Pessoas",
       "title": "Pessoas na sua equipa",
       "summary": "Veja quem está na sua equipa, convide alguém novo e faça a gestão de todas as pessoas da organização."
+    },
+    "yourSettings": {
+      "navLabel": "As suas definições",
+      "title": "As suas definições",
+      "summary": "Escolha como aparece e o que a sua equipa vê do seu calendário, e cuide das suas contas ligadas e chaves de acesso."
     }
   }
 }

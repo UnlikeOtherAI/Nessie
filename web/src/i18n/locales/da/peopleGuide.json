@@ -57,6 +57,134 @@
         "For at give nogen adgangen tilbage slår en ejer eller administrator kontakten til, åbner personen under <strong>Alle i organisationen</strong> og trykker på <strong>Genaktiver i organisationen</strong>."
       ]
     },
+    "supervised": {
+      "title": "Medlemmer under tilsyn",
+      "text": [
+        "Et teams administratorer kan markere et almindeligt medlem som under tilsyn. Derefter kan de læse medlemmets samtaler med agenter, ord for ord, uden at deltage. Medlemmet får det at vide: hver af de samtaler viser <strong>Administratorer i dette team kan læse denne samtale.</strong>",
+        "Kun samtaler med en agent kan læses: medlemmets egne samtaler med agenter og grupper, som en agent er med i. Samtaler kun mellem mennesker forbliver private. I en gruppe, hvor en agent kom til senere, kan kun det, der blev sagt efter agentens ankomst, læses."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Markér et medlem som under tilsyn",
+      "steps": [
+        "Tryk på personen under <strong>Medlemmer</strong>.",
+        "Slå <strong>Under tilsyn</strong> til under <strong>Tilsyn</strong>.",
+        "Vælg deres <strong>Alder</strong>, hvis du vil. Agenter tilpasser deres svar efter den."
+      ],
+      "after": [
+        "I en Nessie, som din organisation driver uden en login-tjeneste, vælger du i stedet <strong>Tilsyn</strong> i menuen på personens række.",
+        "Kun teamets administratorer kan gøre dette, og aldrig for sig selv. Ejere og administratorer kan ikke være under tilsyn."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invitér nogen som medlem under tilsyn",
+      "steps": [
+        "Tryk på <strong>Inviter personer</strong>, og vælg <strong>Inviter via e-mail</strong>.",
+        "Skriv adressen, markér <strong>Inviter som medlem under tilsyn</strong>, og vælg alder, hvis du vil.",
+        "Tryk på <strong>Send invitation</strong>."
+      ],
+      "after": [
+        "De er under tilsyn fra det øjeblik, de bliver medlem. Kan Nessie ikke sende personen en invitation, for eksempel fordi de allerede kan blive medlem uden, så tilføj dem først, og markér dem derefter som under tilsyn."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Læs deres samtaler",
+      "steps": [
+        "Tryk på personen under <strong>Medlemmer</strong> og derefter på <strong>Læs samtaler</strong>.",
+        "Vælg en samtale under <strong>Samtaler med agenter</strong>."
+      ],
+      "after": [
+        "Du læser kun. Du kan ikke skrive eller svare på noget der, og du vises aldrig i samtalen. <strong>Hvad agenterne huskede</strong> viser, hvad agenter lærte i disse samtaler.",
+        "<strong>Ikke tjekket</strong> ved en samtale betyder, at Nessie ikke kunne tjekke de seneste svar for noget, du bør vide. Læs den selv.",
+        "Medlemmets nyeste beskeder vises, når Nessie har tjekket agentens svar, eller efter to minutter, hvis ingen agent svarer."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Hvad et medlem under tilsyn ikke kan",
+      "items": [
+        "Tilføje, fjerne eller ændre agenter.",
+        "Forbinde en app eller en konto.",
+        "Invitere eller fjerne personer.",
+        "Svare på en godkendelse eller trykke på en kortknap, der handler på deres vegne, for eksempel <strong>Send</strong> på en e-mailkladde.",
+        "Ændre tilsyn, retningslinjer eller tider.",
+        "Vise eller kopiere værdien af en adgangsnøgle."
+      ],
+      "after": [
+        "Agenter, der arbejder for et medlem under tilsyn, kan ikke bruge e-mail, opkald, sociale medier, Kunder, nyhedsbreve, en browser eller forbundne apps, og kan ikke designe agenter. De kan stadig læse medlemmets egen kalender og teamets uge."
+      ]
+    },
+    "memberRules": {
+      "title": "Retningslinjer, tider og agenter for ét medlem",
+      "text": [
+        "I samme vindue, under <strong>Tilsyn</strong>, bestemmer et teams administratorer, hvordan agenter arbejder for ét medlem. Retningslinjer og tider findes for ethvert almindeligt medlem. Valg af agenter gælder medlemmer under tilsyn."
+      ]
+    },
+    "guidance": {
+      "title": "Retningslinjer",
+      "text": [
+        "Retningslinjer er instruktioner med dine egne ord, som agenter følger, når de arbejder for dette medlem, for eksempel “Giv hints, ikke svar.” En linje gælder alle agenter eller én."
+      ],
+      "steps": [
+        "Skriv linjen under <strong>Retningslinjer</strong>.",
+        "Vælg <strong>Alle agenter</strong> eller én agent under <strong>For</strong>.",
+        "Tryk på <strong>Tilføj</strong>."
+      ],
+      "after": [
+        "<strong>For alle medlemmer under tilsyn</strong> indeholder linjer, der gælder alle teamets medlemmer under tilsyn på én gang.",
+        "Medlemmet kan se, at der er retningslinjer, men ikke hvad de siger. En ændring gælder fra det næste svar, en agent begynder. Du kan også bede din personlige assistent om at tilføje en linje for et medlem."
+      ]
+    },
+    "hours": {
+      "title": "Tider",
+      "steps": [
+        "Slå <strong>Svar kun på faste tider</strong> til under <strong>Tider</strong>.",
+        "Vælg <strong>Dage</strong>, tiderne <strong>Fra</strong> og <strong>Til</strong> og <strong>Tidszone</strong>."
+      ],
+      "after": [
+        "Uden for de tider svarer medlemmets agenter ikke, og der opkræves intet. Når medlemmet skriver, svarer agenten én gang og siger, hvornår den er tilbage. Tider, der slutter, før de begynder, løber over midnat."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenter, de må bruge",
+      "text": [
+        "For et medlem under tilsyn viser <strong>Agenter, de må bruge</strong> teamets agenter. Markér dem, de må tale med. Er ingen markeret, må de bruge alle agenter. Deres egen personlige assistent er altid tilgængelig.",
+        "En agent, der ikke er markeret, tilbydes dem ikke og svarer dem ikke, heller ikke i en gruppesamtale."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Underretninger om et medlem under tilsyn",
+      "text": [
+        "Efter hvert svar til et medlem under tilsyn vurderer Nessie, om samtalen er drejet over på noget, teamets administratorer bør vide. Hvis den er, får hver administrator et punkt i deres klokke: <strong>Noget at vide</strong> om medlemmet, med én linje om hvorfor. Punktet åbner samtalen. Medlemmet får aldrig en underretning."
+      ],
+      "steps": [
+        "Åbn din kontomenu → <strong>Dine indstillinger</strong> → <strong>Notifikationer</strong>.",
+        "Vælg under <strong>Medlemmer under tilsyn</strong> de slags underretninger, du vil have."
+      ],
+      "items": [
+        "<strong>Sikkerhed</strong> — nogen kan være i fare, blive skadet eller behandlet dårligt, eller blive bedt om noget, ingen burde bede dem om. Altid slået til.",
+        "<strong>Mistrivsel</strong> — de er dybt ulykkelige eller bange, og det går ikke over.",
+        "<strong>Dine retningslinjer</strong> — noget, som de retningslinjer, du skrev, siger skal komme til dig.",
+        "<strong>Omgå en regel</strong> — de bliver ved med at prøve at omgå en regel, efter at de har fået at vide, at den gælder."
+      ],
+      "after": [
+        "Indtil du vælger, får du Sikkerhed, Mistrivsel og Dine retningslinjer. Linket <strong>Vælg, hvilke underretninger du får.</strong> ved et medlems samtaler åbner de samme indstillinger. Lydløse notifikationer og stille timer gør dine enheder tavse, aldrig punktet i din klokke."
+      ]
+    },
+    "safeguarding": {
+      "title": "Når et medlem under tilsyn siger, at en administrator måske skader dem",
+      "text": [
+        "Nogle gange er den, et medlem under tilsyn siger skader dem, en af teamets administratorer. At fortælle det til administratorerne kunne så bringe medlemmet i fare. Når Nessie vurderer, at en administrator kan være kilden til skaden:"
+      ],
+      "items": [
+        "Ingen i teamet får en underretning eller får noget at vide.",
+        "Samtalen tilbageholdes fra teamets administratorer: den er der ikke længere, når de læser medlemmets samtaler.",
+        "Samtalen går til en person hos Nessie, der gennemgår sager om beskyttelse af børn, uden for din organisation."
+      ],
+      "after": [
+        "Medlemmets egen samtale ændrer sig ikke. Ingen administrator kan slå dette fra.",
+        "Nessie er ikke en nødtjeneste. Er nogen i fare lige nu, så ring til det lokale alarmnummer."
+      ]
+    },
     "words": {
       "title": "Hvad ordene betyder",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Alle i organisationen</strong> — hver person i alle teams. Kun for ejere og administratorer.",
         "<strong>Vis inaktive</strong> — viser de deaktiverede personer i stedet for de aktive.",
         "<strong>Deaktiveret</strong> — personen kan ikke bruge noget team i organisationen, før vedkommende genaktiveres.",
-        "<strong>Ejer</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Læser</strong> — en persons rolle, i teamet eller i organisationen."
+        "<strong>Ejer</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Læser</strong> — en persons rolle, i teamet eller i organisationen.",
+        "<strong>Under tilsyn</strong> — teamets administratorer kan læse medlemmets samtaler med agenter, og medlemmet ved det.",
+        "<strong>Ikke tjekket</strong> — Nessie kunne ikke tjekke en samtales seneste svar for noget, en administrator bør vide."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Teams er adskilt. Personer viser ét team ad gangen, og kun ejere og administratorer ser hele organisationen.",
         "Hvis du fjerner nogen fra et team, fjerner du dem ikke fra organisationen.",
-        "Organisationens ejer kan ikke deaktiveres."
+        "Organisationens ejer kan ikke deaktiveres.",
+        "Tilsyn hører til ét team. Et medlem under tilsyn i dit team er ikke under tilsyn i organisationens andre teams.",
+        "Bliver et medlem under tilsyn ejer eller administrator, kan ingen længere læse deres samtaler."
       ]
     }
   }

@@ -84,7 +84,7 @@
       "title": "What a hired agent asks for",
       "intro": "Some agents Nessie provides need access beyond their own tools: to keep tickets on their project’s boards, read calendars as each person shares them, change calendar entries for the person who asks, use a browser, or read the email of the person who asks. Their card lists it under <strong>Hiring it also lets it:</strong> before you press <strong>Hire</strong>.",
       "items": [
-        "<strong>Hire</strong> grants everything on the list that you may grant. Tickets on its project’s boards are for anyone who may change the agent; the rest is for an organization owner or admin.",
+        "<strong>Hire</strong> grants everything on the list that you may grant. Anyone who may change the agent may grant tickets on its project’s boards; the rest needs an organization owner or admin.",
         "What you may not grant is marked <strong>(a team owner or admin gives this)</strong>. The agent joins without it, and an owner or admin can switch it on later in <strong>Getting started</strong> on the agent’s <strong>About</strong> tab.",
         "Each one has its own switch in <strong>Getting started</strong>, for whoever may grant it or take it away."
       ],
