@@ -411,8 +411,10 @@ dbTest('a full package is checked in parts, hired with everything it carries, an
         skillPolicy: [{ loadMode: 'available', slug: skill }], skills: [],
       }, 'the hired agent is the package again')
       const download = await exportAgentTemplate(prisma, { files: deps.files }, owner, key)
-      assert.deepEqual({ pictures: download.portraits.map((row) => [row.agentId, row.style]), skills: download.skills.map((row) => row.slug) },
-        { pictures: [['desk', 'own']], skills: [skill] }, 'a superuser's download carries the draft skill and the picture')
+      assert.deepEqual({
+        pictures: download.portraits.map((row) => [row.agentId, row.style]),
+        skills: download.skills.map((row) => row.slug),
+      }, { pictures: [['desk', 'own']], skills: [skill] }, 'a superuser download carries the draft skill and the picture')
       assert.equal(exported.summary.agents.find((agent) => agent.lead)?.picture, true)
     } finally {
       await removeTemplates(prisma, [key])
