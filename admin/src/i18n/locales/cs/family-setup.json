@@ -1,4 +1,109 @@
 {
   "title": "Nastavte svou rodinu",
-  "placeholder": "Budou tu první kroky nové rodiny: kdo do ní patří, které pomocníky chcete a připojení e-mailu."
+  "count": "Krok {{number}} z {{total}}",
+  "back": "Zpět",
+  "continue": "Pokračovat",
+  "later": "Udělám to později",
+  "retry": "Zkusit znovu",
+  "loading": "Připravujeme nastavení…",
+  "loadFailed": "Nastavení se nenačetlo.",
+  "saveFailed": "Neuložilo se to. Zkuste to znovu.",
+  "welcome": {
+    "title": "{{name}}: vítejte",
+    "titleNoName": "Vítejte ve své rodině",
+    "start": "Jdeme na to",
+    "nessie": "Nessie",
+    "maker": {
+      "1": "Připojte svůj e-mail a kalendář, aby pomocníci našli ten e-mail ze školy a zapsali vám věci do kalendáře.",
+      "2": "Vyberte si pomocníky na nákupy, kalendář, papírování nebo úkoly do školy.",
+      "3": "Přidejte zbytek rodiny. Zabere to pár minut."
+    },
+    "joined": {
+      "1": "Připojte svůj vlastní e-mail a kalendář. Nikdo jiný z rodiny váš e-mail číst nemůže.",
+      "2": "Pak už jste se všemi v rodinném chatu.",
+      "3": "Cokoli z toho můžete později změnit v části Já."
+    },
+    "child": {
+      "1": "V rodinném chatu si povídá celá rodina.",
+      "2": "Pomocníci ti pomůžou s úkoly do školy a se spoustou dalšího.",
+      "3": "Rodiče si můžou přečíst tvoje chaty s pomocníky."
+    }
+  },
+  "email": {
+    "title": "Váš e-mail a kalendář",
+    "lede": "Pomocníci vám pak zapíšou věci do kalendáře, najdou ten e-mail ze školy a připraví odpovědi.",
+    "google": {
+      "name": "Google",
+      "detail": "Gmail a Kalendář Google"
+    },
+    "microsoft": {
+      "name": "Microsoft",
+      "detail": "Pošta a kalendář Outlook a Hotmail"
+    },
+    "other": {
+      "name": "Jiný e-mail",
+      "detail": "iCloud, Seznam nebo jakákoli jiná adresa s heslem",
+      "another": "Přidat další"
+    },
+    "connect": "Připojit",
+    "connectNamed": "Připojit {{name}}",
+    "connected": "Připojeno",
+    "signInAgain": "Znovu se přihlásit",
+    "allowCalendar": "Povolit kalendář",
+    "notHere": "Tady zatím není k dispozici",
+    "private": "Váš e-mail zůstává váš. Nikdo jiný z rodiny ho číst nemůže a pomocník nic neodešle, dokud to neschválíte.",
+    "loadFailed": "Připojené účty se nenačetly. Zkuste to za chvíli znovu.",
+    "startFailed": "Neotevřelo se to. Zkuste to znovu."
+  },
+  "sharing": {
+    "title": "Co rodina uvidí z vašeho kalendáře",
+    "suggested": "Většina rodin volí Všechno.",
+    "noCalendarYet": "Platí to, až bude kalendář připojený.",
+    "everything": "Všechno",
+    "busy": "Jen kdy nemám čas",
+    "nothing": "Nic",
+    "everythingHelp": "Rodina uvidí, jak se každá událost jmenuje a kdy je.",
+    "busyHelp": "Rodina uvidí, kdy nemáte čas, ale ne podrobnosti.",
+    "nothingHelp": "Rodina z vašeho kalendáře neuvidí nic.",
+    "saveFailed": "Neuložilo se to. Zkuste to znovu."
+  },
+  "helpers": {
+    "title": "Vyberte první pomocníky",
+    "lede": "Vybrali jsme je podle toho, o co jste stáli. Přidejte ty, které chcete.",
+    "ledeNoAnswers": "Tihle tři pomáhají s chodem domácnosti. Přidejte ty, které chcete.",
+    "loading": "Hledáme vaše pomocníky…",
+    "loadFailed": "Pomocníci se nenačetli.",
+    "none": "Nessie už tu je pro celou rodinu. Další pomocníky můžete přidat kdykoli.",
+    "more": "Další pomocníky můžete přidat později v části Pomocníci.",
+    "willBeAble": "Co bude {{name}} smět dělat",
+    "browserLater": "Používání webu je zatím vypnuté. Rodič ho může později povolit na kartě pomocníka {{name}}.",
+    "add": "Přidat",
+    "addNamed": "Přidat pomocníka {{name}}",
+    "adding": "Přidáváme…",
+    "added": "{{name}} je přidaný",
+    "notReady": "Zatím není připravený",
+    "addFailed": "Pomocníka {{name}} se nepodařilo přidat. Zkuste to znovu.",
+    "nameTaken": "Jiný pomocník už se jmenuje {{name}}. Nejdřív ho přejmenujte v části Pomocníci."
+  },
+  "people": {
+    "title": "Přidejte svou rodinu",
+    "lede": "Rodiče a další dospělí dostanou pozvánku e-mailem. Děti dostanou kód, který napíšou na svém zařízení.",
+    "slotTitle": "Kdo patří do vaší rodiny",
+    "slotBody": "Rodiče, dalšího dospělého nebo dítě pozvete v části Lidé u Rodičů.",
+    "open": "Otevřít Lidi",
+    "supervision": "Rodiče si můžou číst chaty dětí s pomocníky a nastavit jim pravidla. Děti o tom vědí."
+  },
+  "done": {
+    "title": "Hotovo",
+    "lede": "Všechno ostatní se děje v rodinném chatu. Kdykoli budete potřebovat pomoct, zeptejte se Nessie.",
+    "putOff": "Co jste si nechali na později, na vás počká v části Já, pod Nastavením rodiny.",
+    "open": "Otevřít rodinný chat"
+  },
+  "me": {
+    "title": "Nastavení rodiny",
+    "unfinished": "Pár kroků ještě čeká.",
+    "finished": "Nastavením jste už prošli.",
+    "finish": "Dokončit nastavení",
+    "again": "Projít nastavení znovu"
+  }
 }

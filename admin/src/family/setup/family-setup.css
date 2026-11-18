@@ -1,0 +1,159 @@
+/* Family Setup (mockups/e-onboarding.html, k-connect-notes.html). One step per
+   screen in a column a phone's width can hold. Colours, radii and the font come
+   from the `--family-*` tokens; nothing here names a colour of its own. */
+
+.fsetup { display: grid; gap: 12px; }
+
+.fsetup-step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+}
+
+.fsetup-lede {
+  margin: 0;
+  color: var(--family-muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.fsetup-note {
+  margin: 0;
+  color: var(--family-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.fsetup-error {
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.fsetup-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--family-blue);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fsetup-private { display: flex; gap: 8px; }
+
+/* Welcome and Done: Nessie beside the three lines. */
+.fsetup-welcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.fsetup-lines {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.fsetup-lines li::marker { color: var(--family-blue); font-weight: 800; }
+
+.fsetup-done-words { display: grid; gap: 8px; min-width: 0; }
+
+/* Your email and calendar: one row per way to connect. */
+.fsetup-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+
+.fsetup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--family-soft);
+}
+
+.fsetup-row:last-child { border-bottom: 0; }
+
+.fsetup-mark {
+  display: inline-grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--family-rule);
+  border-radius: 50%;
+  background: var(--family-card);
+  color: var(--family-ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.fsetup-mark[data-provider='other'] { background: var(--family-soft); color: var(--family-muted); }
+
+.fsetup-row-text { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+
+.fsetup-row-name { font-size: 16px; font-weight: 800; }
+
+.fsetup-row-action { flex: none; }
+
+.fsetup-row-action .family-button { min-height: 40px; padding: 0 16px; font-size: 14.5px; }
+
+.fsetup-connected {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-loch);
+  color: var(--family-blue-deep);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.fsetup-sharing { display: grid; gap: 10px; }
+
+/* The way on: Back beside Continue, and "Do this later" under them. */
+.fsetup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.fsetup-continue { flex: 1 1 auto; min-height: 50px; }
+
+.fsetup-back { flex: none; min-height: 50px; }
+
+.fsetup-later {
+  align-self: center;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--family-blue);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fsetup-later:disabled, .fsetup-link:disabled { cursor: default; opacity: 0.6; }
+
+.fsetup-helpers { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* On a phone the way to connect sits under its words, beside the mark's column. */
+@media (max-width: 520px) {
+  .fsetup-welcome { flex-direction: column; }
+  .fsetup-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .fsetup-row-action { grid-column: 2; justify-self: start; }
+  .fsetup-helpers { grid-template-columns: 1fr; }
+}

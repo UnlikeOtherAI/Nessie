@@ -233,11 +233,6 @@ up; an item is removed here when it is closed.
   (Digit) is not offered either; only their own Nessie is. The server allows
   the conversation (`refuseAgentsNotAllowedForMember` passes it).
 
-**Setup**
-
-- The hosted sign-in page that follows Get in still shows the work mark.
-- A calendar connection that stops working raises no alert to its owner.
-
 **Home**
 
 - Maps each work address a family can meet (alerts, push, search: for example

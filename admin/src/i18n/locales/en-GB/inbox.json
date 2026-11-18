@@ -144,6 +144,16 @@
     },
     "supervisorConcern": "Something to know about {{name}}: {{reason}}",
     "supervisorConcernUnknown": "Something to know about a conversation of {{name}}",
-    "safeguardingCase": "A safeguarding case is waiting for review"
+    "safeguardingCase": "A safeguarding case is waiting for review",
+    "connectionHealth": {
+      "unknown": "One of your email or calendar accounts stopped working. Open it to reconnect.",
+      "sign_in_again": "Your {{provider}} account {{account}} stopped working. Sign in again to reconnect it.",
+      "calendar_not_allowed": "{{provider}} no longer lets Nessie read the calendar of {{account}}. Allow the calendar again.",
+      "mailbox": "Your mailbox {{account}} stopped signing in. Connect it again with its current password.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
+    }
   }
 }

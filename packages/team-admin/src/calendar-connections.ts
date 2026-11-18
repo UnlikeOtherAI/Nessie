@@ -13,8 +13,10 @@ import {
   CommsCredentialCoordinatorError,
   loadCommsSyncCredential,
   loadUserGoogleCommsCredential,
+  markCommsConnectionNeedsReauthorization,
   selectUserGoogleConnection,
 } from './comms-credential-coordinator.js'
+import { classifyCalendarFailure, recordCommsConnectionHealth } from './connection-health.js'
 
 /**
  * A person's connected calendar, whichever provider holds it. Google and
@@ -200,4 +202,20 @@ export class CalendarRangeTooLargeError extends Error {
     super('[calendar] the range holds more events than one read returns')
     this.name = 'CalendarRangeTooLargeError'
   }
+}
+
+/**
+ * A calendar call to this account failed: when the failure says the account
+ * needs signing in again, or no longer lets Nessie read its calendar, the
+ * account's health changes and its owner is told once. Any other failure (a
+ * timeout, a rate limit, an outage) changes nothing.
+ */
+export const noteCalendarFailure = async (
+  prisma: PrismaClient,
+  connectionId: string,
+  error: unknown,
+): Promise<void> => {
+  const reason = classifyCalendarFailure(error)
+  if (reason === 'sign_in_again') await markCommsConnectionNeedsReauthorization(prisma, connectionId)
+  else if (reason) await recordCommsConnectionHealth(prisma, { connectionId, reason })
 }

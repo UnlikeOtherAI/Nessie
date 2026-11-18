@@ -5,13 +5,14 @@ import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runti
 import {
   CALENDAR_PROVIDERS,
   calendarCapabilityUsable,
+  noteCalendarFailure,
   readConnectionCalendarRange,
   type CalendarProvider,
   type ConnectedCalendarEvent,
 } from './calendar-connections.js'
 import { readCalendarVisibilities } from './calendar-visibility.js'
-import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { readPersonColours } from './person-settings.js'
+import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
 
@@ -146,6 +147,9 @@ const readOne = async (
     return { state: 'connected', events: await readConnectionCalendarRange(deps.fetch, { provider, credential: credential.credential }, range) }
   } catch (error) {
     deps.onReadFailure?.({ connectionId: row.id, provider, error })
+    // A refusal that names a remedy is the owner's to hear about, once.
+    await noteCalendarFailure(deps.prisma, row.id, error)
+      .catch((noted: unknown) => deps.onReadFailure?.({ connectionId: row.id, provider, error: noted }))
     return { state: 'unavailable' }
   }
 }
