@@ -80,7 +80,9 @@ export const UploadPackageDialog = ({ onClose, replacing }: {
             }}
             ref={input} type="file" />
         </FormField>
-        {upload.isError ? <TemplateProblems error={upload.error} fallback={t('templates.uploadDialog.failed')} /> : null}
+        {upload.isError ? (
+          <TemplateProblems error={upload.error} fallback={t('templates.uploadDialog.failed')} />
+        ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button className="admin-button admin-button-secondary" disabled={upload.isPending} onClick={onClose}
             type="button">{t('templates.cancel')}</button>

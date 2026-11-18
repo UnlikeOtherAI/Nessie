@@ -41,7 +41,9 @@ export const TemplateListingTab = ({ detail }: { detail: AgentTemplateDetail }) 
     event.preventDefault()
     setAttempted(true)
     if (!complete) return
-    const next: AgentPackage = { ...draft, interface: teamInterface, minimumAge: age, offeredTo, summary: summary.trim() }
+    const next: AgentPackage = {
+      ...draft, interface: teamInterface, minimumAge: age, offeredTo, summary: summary.trim(),
+    }
     delete next.purpose
     delete next.setupSteps
     if (store) {

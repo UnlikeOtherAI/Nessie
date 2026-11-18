@@ -149,7 +149,9 @@ export const TemplateChangesTab = ({ changes, detail }: {
                       <span className="mt-1 block text-[color:var(--tx3)] line-through">
                         {change.before || t('templates.changes.empty')}
                       </span>
-                      <span className="block text-[color:var(--tx2)]">{change.after || t('templates.changes.empty')}</span>
+                      <span className="block text-[color:var(--tx2)]">
+                        {change.after || t('templates.changes.empty')}
+                      </span>
                     </span>
                   ) : (
                     <>
