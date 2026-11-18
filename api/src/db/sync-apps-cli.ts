@@ -29,6 +29,10 @@ const main = async (): Promise<void> => {
       // A product's own migration creates its row; the manifest only lists it.
       console.warn(`No catalogue row yet for the products: ${result.missing.join(', ')}.`)
     }
+    if (result.heldByCatalogue.length > 0) {
+      // The public catalogue owns these rows, which the database keeps its own.
+      console.warn(`The public catalogue owns the rows of: ${result.heldByCatalogue.join(', ')}. They were left as they are.`)
+    }
     if (result.frozen.length > 0) {
       console.warn(`Connections still use the previous address or sign-in of: ${result.frozen.join(', ')}. `
         + 'Their listings are current; their connection details change once nobody is connected.')

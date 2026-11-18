@@ -333,9 +333,14 @@ file is the rule**.
     row's do, and once a connection inherits its address and sign-in those
     freeze, as the projection's do, while its listing still updates. An API
     app's row carries its definition on its transport. A product's listing is
-    written onto the row its own migration made. A row the owned catalogue had
-    adopted under a manifest id becomes Nessie's, and the projection never
-    adopts or updates a manifest row (`nessieAppKind` set).
+    written onto the row its own migration made. The public catalogue's rows
+    stay its own: the database refuses to detach an owned row
+    (`protect_owned_mcp_catalog_projection`), so a manifest id whose row the
+    feed owns is left alone and reported (`heldByCatalogue`), and the
+    projection never adopts or updates a manifest row (`nessieAppKind` set).
+    Context7's manifest entry therefore has an id of its own rather than the
+    seed-era row the feed adopts by its legacy name; that old row is then a
+    duplicate of Nessie's and is not listed.
   - **A removed entry is retired**, never deleted: status `deprecated`,
     moderation `hidden`, `nessieAppRetiredAt` set, its id kept, so every
     connection keeps its reference (an instance would cascade with a deleted

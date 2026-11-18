@@ -207,7 +207,7 @@ databaseTest('Verified by Nessie pages and searches every Nessie app, each readi
   })
 })
 
-databaseTest('a row the public catalogue had adopted becomes Nessie\'s, and the feed stops owning it', async () => {
+databaseTest('a row the public catalogue owns under a manifest id is left to it and reported, never written', async () => {
   await withPrisma(async (prisma, cleanup) => {
     const adopted = fixtureConnector('adopted')
     cleanup.push(adopted.catalogId)
@@ -218,8 +218,11 @@ databaseTest('a row the public catalogue had adopted becomes Nessie\'s, and the 
       moderationState: 'curated', appSource: 'nessie_catalog', ownedCatalogId: `test:${adopted.catalogId}`,
       defaultTransportConfig: { transport: 'http', url: `https://mcp-${run}-adopted.example.com/mcp` },
     } })
-    await syncNessieApps(prisma, manifestWith(adopted), CONTEXT)
+    const result = await syncNessieApps(prisma, manifestWith(adopted), CONTEXT)
+    assert.deepEqual(result.heldByCatalogue, [adopted.slug])
+    assert.equal(result.updated.includes(adopted.slug), false)
     const row = await prisma.mcpCatalogEntry.findUniqueOrThrow({ where: { id: adopted.catalogId } })
-    assert.deepEqual([row.ownedCatalogId, row.appSource, row.nessieAppKind], [null, 'nessie', 'connector'])
+    assert.deepEqual([row.ownedCatalogId, row.appSource, row.nessieAppKind, row.label],
+      [`test:${adopted.catalogId}`, 'nessie_catalog', null, 'Adopted'])
   })
 })
