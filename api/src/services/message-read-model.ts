@@ -288,6 +288,12 @@ export const listThreadMessages = async (
     personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
+    /**
+     * Nothing from this moment on: the supervisors' read stops where a
+     * supervised member's messages still wait for their judgement
+     * (`supervisorHeldFrom`, docs/standards/member-supervision.md).
+     */
+    heldFrom?: Date | null
     limit?: number
     senderId?: string
     rootMessageId?: string
@@ -337,6 +343,7 @@ export const listThreadMessages = async (
       andClauses.push({ createdAt: { gt: afterDate } })
     }
   }
+  if (options.heldFrom) andClauses.push({ createdAt: { lt: options.heldFrom } })
   if (options.senderId) {
     andClauses.push({
       OR: [{ userId: options.senderId }, { agentId: options.senderId }],

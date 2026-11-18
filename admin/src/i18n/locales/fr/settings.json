@@ -1040,7 +1040,9 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "nameOptional": "Nom (facultatif)",
       "sending": "Envoi…",
-      "send": "Envoyer l’invitation"
+      "send": "Envoyer l’invitation",
+      "supervised": "Inviter en tant que membre supervisé",
+      "supervisedHint": "Dès son arrivée, les administrateurs de cette équipe peuvent lire ses conversations avec des agents, et un avis le lui indique dans chacune."
     },
     "invitationDetails": {
       "thisPerson": "cette personne",
@@ -1471,7 +1473,8 @@
       "back": "Conversations",
       "unchecked": "Non vérifié",
       "uncheckedHint": "Nessie n’a pas pu vérifier si les dernières réponses ici contiennent quelque chose que vous devriez savoir. Lisez cette conversation vous-même.",
-      "alertSettings": "Choisissez les alertes que vous recevez."
+      "alertSettings": "Choisissez les alertes que vous recevez.",
+      "memoryServiceUnavailable": "Le service de mémoire n’a pas répondu : seul ce que Nessie conserve elle-même s’affiche."
     }
   },
   "memberRules": {

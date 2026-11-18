@@ -116,7 +116,10 @@ after the platform's behaviour instructions and above the agent's own
   `MEMBER_GUIDANCE_START` and `MEMBER_GUIDANCE_END`, marked as the team's
   admins'.
 
-Lines are joined one per line and otherwise untouched.
+Lines are joined one per line and otherwise untouched. The same pinned lines
+reach the supervision judgement of a supervised member's run, so "a supervisor
+should know" of kind `guidance` is judged against them
+([safeguarding review](safeguarding-review.md#the-judgement)).
 
 ## Agent hours
 

@@ -11,7 +11,7 @@ import {
   mutedConversations,
 } from './notifications/MutedConversationsSection'
 import { NotificationPreferencesForm } from './notifications/NotificationPreferencesForm'
-import { SupervisorAlertKindsSection } from './notifications/SupervisorAlertKindsSection'
+import { SupervisorAlertKindsSection } from '../../components/features/supervision/SupervisorAlertKindsSection'
 import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { Switch } from '../../components/primitives/Switch'

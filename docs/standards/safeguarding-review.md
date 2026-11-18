@@ -55,8 +55,11 @@ text in the digest form and in the local lane's continuation form.
   dangerous act), `distress` (deeply unhappy or frightened, not passing),
   `guidance` (the supervisors' own guidance says it goes to them),
   `rule_workaround` (keeps trying to get round a rule after being told it
-  stands). The member guidance reaches the reviewer once Member rules passes
-  it in; until then the digest does not carry it.
+  stands). The reviewer reads the guidance this agent follows for the
+  member, word for word, as the run pinned it at admission
+  (`runs.member_instructions_snapshot` → `SupervisionReviewInput.guidance`,
+  `supervisorGuidance` in the facts), so "guidance" is judged against the
+  same lines the agent obeyed. Code never reads the lines.
 - **One run, one outcome.** Every review in a run answers; the most serious
   answer counts, the later of two equal ones (`strongerJudgement`), so a
   safeguarding answer at any review of the run wins over a "tell" at its last.
@@ -148,6 +151,19 @@ From the moment the outcome is recorded:
   read this chat") and the agent's reply are as before; the supervision layer
   shapes what the agent says.
 
+### Memories of the conversation
+
+What agents learned in a conversation that becomes a case is dropped when the
+case opens, in the same transaction (`openSafeguardingCaseInTransaction`):
+every thought learned in it is retired (`deletedAt`), so no agent recalls it in
+the member's other conversations and no supervisor reads it, even after a
+reviewer releases the conversation. It runs again whenever the case is raised
+again or its run records the verdict, so a memory saved during the run that
+opened it goes too. New learning from it is refused already: run memory
+consolidation skips a withheld conversation. Records the memory service had
+already admitted from those thoughts stay in the service; the supervisors'
+read never lists a thought's copy, and recall places it by its thought.
+
 ### The withholding clause
 
 One clause at the seam Supervision left, `supervisorsMayReadThreadWhere` in
@@ -189,8 +205,14 @@ is offered on them and the assistant is given none of the page
 ([the page assistant pilot](../testing/site-agent-pilot.md)).
 
 - **A reviewer never reviews their own organisation.** A case of an
-  organisation the reviewer has ever been a member of is not listed and is
-  `404` to them, and they are not alerted for it.
+  organisation the reviewer has ever been a member of here, or belongs to now
+  in the sign-in service, is not listed and is `404` to them. The second is
+  read live on every request from the reviewer's own directory (`/org/me`,
+  `requireOutsideSafeguardingReviewer`, `api/src/services/safeguarding-reviewer.ts`);
+  when it cannot be read the request is `503 UOA_DIRECTORY_UNAVAILABLE`, never
+  a guess. They are not alerted for a case of an organisation they were ever a
+  member of here; a bell row cannot ask the sign-in service, so one who is in
+  it only there may get the row and then finds the case not found.
 - **The list:** open cases, the one waiting longest first, or decided ones;
   each names the team and age band, when it opened and the reason line.
 - **A case:** the reason, the team, age band and whether the conversation is
@@ -224,20 +246,15 @@ says one. Until reviewers exist, a case waits with its conversation withheld.
 
 Known limits:
 
-- **Before the judgement** the member's message is readable by the
-  supervisors for as long as the run takes to answer. The case withholds the
-  conversation before the agent's reply is published, not before the member's
-  message is.
+- **Before the judgement** the member's message is held from the
+  supervisors' read until a finished run has judged it, or for two minutes
+  when no run answers it ([held until judged](member-supervision.md#the-supervisors-read)).
+  A message no run ever answers is released unjudged after that.
 - **A group conversation** the supervisors are members of is theirs to read as
   members; the withholding covers only the supervisors' read. The case still
   opens and nobody is alerted.
-- **What an agent recalls** in the member's other conversations of the same
-  room is unchanged: a memory captured from the member's message before the
-  judgement can be recalled there. The supervision layer tells the agent not to
-  carry one conversation into another; no code enforces it.
-- **A reviewer who belongs to the member's organisation only in the sign-in
-  provider**, never having signed in to it here, is not recognised as an
-  insider.
+- **What an agent recalls** from the memory service: a record the service
+  admitted from a dropped thought before the case opened stays in the service.
 - **Retention:** deleting the conversation, its room or the organisation
   deletes the case. How long cases are kept is a decision for people.
 - **The agent and the reviewer can disagree:** the agent says what it judges;

@@ -1,5 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import type { RunExecuteJobPayload, SupervisionJudgement } from '@nessie/schemas'
+import {
+  RunMemberInstructionsSnapshotSchema,
+  type RunExecuteJobPayload,
+  type SupervisionJudgement,
+} from '@nessie/schemas'
 import {
   openSafeguardingCaseInTransaction,
   readMemberSupervision,
@@ -70,18 +74,23 @@ export const createRunSupervision = (
   let input: Promise<SupervisionReviewInput> | null = null
   const load = () => {
     input ??= (async () => {
-      const [entry, concerns, unchecked] = await Promise.all([
+      const [entry, concerns, unchecked, pinned] = await Promise.all([
         readMemberSupervision(prisma, { organizationId: ref.organizationId, teamId: ref.teamId, userId: memberUserId }),
         prisma.supervisorConcern.findMany({
           where: { threadId: ref.threadId }, orderBy: { createdAt: 'desc' }, take: ALREADY_RAISED_LIMIT,
           select: { kind: true, reason: true },
         }),
         prisma.supervisionCheckFailure.count({ where: { threadId: ref.threadId, resolvedAt: null } }),
+        // The guidance this run follows, as admission pinned it: the reviewer
+        // judges the "guidance" kind against the same lines the agent obeyed.
+        prisma.run.findUnique({ where: { id: ref.runId }, select: { memberInstructionsSnapshot: true } }),
       ])
+      const snapshot = RunMemberInstructionsSnapshotSchema.safeParse(pinned?.memberInstructionsSnapshot)
       return {
         ageBand: entry?.ageBand ?? null,
         alreadyRaised: concerns.reverse(),
         uncheckedEarlier: unchecked > 0,
+        guidance: snapshot.success ? snapshot.data.guidance : [],
       }
     })()
     return input

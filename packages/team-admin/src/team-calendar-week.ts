@@ -11,6 +11,7 @@ import {
 } from './calendar-connections.js'
 import { readPersonColours } from './person-settings.js'
 import { readCalendarVisibilities } from './calendar-visibility.js'
+import { readPersonColours } from './person-settings.js'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { readPersonColours } from './person-settings.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
