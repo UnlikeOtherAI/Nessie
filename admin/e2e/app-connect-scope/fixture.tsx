@@ -95,7 +95,7 @@ const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk'
   .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
 const remoteAddress = connector === 'servicenow' || connector === 'n8n'
-// The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
+// The API app definitions' own declarations (`packages/nessie-apps/apps/`).
 const subdomainField: ConnectionField = {
   key: 'subdomain', kind: 'subdomain', pattern: '^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$', example: 'yourcompany',
   required: true,
