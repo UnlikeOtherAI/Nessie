@@ -672,7 +672,7 @@
         "sub_agent": "El agente principal es el que una persona añade como subagente. Todo lo que está debajo se añade con él, o no se añade nada."
       },
       "openHint": "Abre un agente para cambiar su nombre, trabajo, instrucciones, nivel de modelo o herramientas.",
-      "toolsExact": "Tal como estaban activadas",
+      "toolsExact": "Cambiadas una a una",
       "comesWith": "Incluye",
       "documents": "{{count}} documentos",
       "documents_one": "{{count}} documento",
@@ -772,7 +772,7 @@
         "team": "Quién pasa trabajo a quién",
         "thinking": "Razonamiento",
         "settings": "Ajustes",
-        "tools": "Herramientas tal como se activaron",
+        "tools": "Herramientas activadas o desactivadas",
         "apps": "Aplicaciones conectadas",
         "needs": "Necesita un permiso",
         "skillPolicy": "Habilidades",
@@ -832,13 +832,13 @@
     "notes": {
       "description": "Lo que ocurre justo después de que un equipo añada este agente. Ambos textos se colocan en los documentos del agente principal, que los repasa en su primera conversación con la persona que lo añadió.",
       "install": "Lo que una persona debe conectar",
-      "installHelp": "INSTALL.md. Aplicaciones, buzones, equipos, claves y cualquier otra cosa que los agentes necesiten para funcionar como antes. Indicar dónde está conectada cada una. No escribir nunca aquí una clave ni una contraseña.",
+      "installHelp": "INSTALL.md. Aplicaciones, buzones, equipos y claves que los agentes necesitan antes de poder trabajar. Indica dónde está conectado cada uno. No escribas nunca aquí una clave ni una contraseña.",
       "afterImport": "Lo que hace primero el agente principal",
       "afterImportHelp": "IMPORT.md. Dirigido al agente principal: qué decir y preguntar en su primera conversación, y los horarios que se configurarán cuando la persona esté de acuerdo."
     },
     "extras": {
       "title": "Qué más incluye",
-      "help": "Estos elementos vienen con el paquete. Para cambiarlos, hay que modificar el agente del que se descargó y volver a descargarlo, o editar los archivos del paquete y subirlos.",
+      "help": "Solo de lectura aquí. Para cambiarlas, edita los archivos del paquete y vuelve a subirlo, o cambia el agente del que se descargó y descárgalo de nuevo.",
       "ownPicture": "Imagen propia",
       "pictureOrigin": {
         "package": "Del paquete",
@@ -854,7 +854,7 @@
         "runLimits": "Límites de ejecución",
         "defaultRunCreditCap": "Créditos que puede gastar una ejecución"
       },
-      "tools": "Herramientas tal como estaban activadas",
+      "tools": "Herramientas activadas o desactivadas",
       "toolsOn": "Activadas:",
       "toolsOff": "Desactivadas:",
       "apps": "Aplicaciones conectadas que usaba:",
@@ -884,13 +884,11 @@
     },
     "imported": {
       "skill": {
-        "added": "La habilidad «{{name}}» se añadió a la biblioteca de habilidades como borrador. Revísala y publícala allí para que los agentes puedan usarla.",
-        "same": "La habilidad «{{name}}» ya está en la biblioteca de habilidades, sin cambios.",
-        "kept": "La habilidad «{{name}}» ya está en la biblioteca de habilidades con otro contenido. Se conservó la copia de la biblioteca."
+        "added": "La habilidad «{{name}}» está en Habilidades como borrador. Los agentes no podrán usarla hasta que la publiques allí.",
+        "same": "La habilidad «{{name}}» ya está en Habilidades, sin cambios.",
+        "kept": "La habilidad «{{name}}» ya está en Habilidades con otro contenido. Se conservó la copia de Habilidades."
       },
-      "pictures": "Se conservaron imágenes de {{count}} agentes.",
-      "pictures_one": "Se conservó una imagen de {{count}} agente.",
-      "pictures_other": "Se conservaron imágenes de {{count}} agentes."
+      "picturesFor": "Se conservaron las imágenes del paquete para {{names}}."
     }
   }
 }

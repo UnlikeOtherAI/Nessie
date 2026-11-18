@@ -672,7 +672,7 @@
         "sub_agent": "L’agente principale è quello che una persona aggiunge come sottoagente. Tutto ciò che sta sotto viene aggiunto con lui, oppure non viene aggiunto nulla."
       },
       "openHint": "Apri un agente per cambiarne il nome, il ruolo, le istruzioni, il livello del modello o gli strumenti.",
-      "toolsExact": "Come erano attivati",
+      "toolsExact": "Attivati o disattivati uno per uno",
       "comesWith": "Include",
       "documents": "{{count}} documenti",
       "documents_one": "{{count}} documento",
@@ -772,7 +772,7 @@
         "team": "Chi affida lavoro a chi",
         "thinking": "Ragionamento",
         "settings": "Impostazioni",
-        "tools": "Strumenti come attivati",
+        "tools": "Strumenti attivati o disattivati",
         "apps": "App collegate",
         "needs": "Richiede un'autorizzazione",
         "skillPolicy": "Competenze",
@@ -832,13 +832,13 @@
     "notes": {
       "description": "Cosa accade subito dopo che un team aggiunge questo agente. Entrambi i testi vengono inseriti nei documenti del lead, che li esamina nella sua prima conversazione con la persona che lo ha aggiunto.",
       "install": "Cosa deve collegare una persona",
-      "installHelp": "INSTALL.md. App, caselle di posta, computer, chiavi e tutto ciò di cui gli agenti hanno bisogno per funzionare come prima. Indicare dove è collegato ciascuno. Non scrivere mai qui una chiave o una password.",
+      "installHelp": "INSTALL.md. App, caselle di posta, computer e chiavi di cui gli agenti hanno bisogno prima di poter lavorare. Indica dove è collegato ciascuno. Non scrivere mai qui una chiave o una password.",
       "afterImport": "Cosa fa per prima cosa il lead",
       "afterImportHelp": "IMPORT.md. Rivolto al lead: cosa dire e chiedere nella sua prima conversazione, e le pianificazioni da impostare una volta che la persona è d'accordo."
     },
     "extras": {
       "title": "Cos'altro include",
-      "help": "Questi elementi sono arrivati con il pacchetto. Per cambiarli, modificate l'agente da cui è stato scaricato e scaricatelo di nuovo, oppure modificate i file del pacchetto e caricateli.",
+      "help": "Solo in lettura qui. Per modificarle, cambia i file del pacchetto e caricalo di nuovo, oppure cambia l’agente da cui è stato scaricato e scaricalo di nuovo.",
       "ownPicture": "Immagine propria",
       "pictureOrigin": {
         "package": "Dal pacchetto",
@@ -854,7 +854,7 @@
         "runLimits": "Limiti di esecuzione",
         "defaultRunCreditCap": "Crediti che un'esecuzione può spendere"
       },
-      "tools": "Strumenti come erano attivati",
+      "tools": "Strumenti attivati o disattivati",
       "toolsOn": "Attivi:",
       "toolsOff": "Disattivati:",
       "apps": "App collegate che usava:",
@@ -884,13 +884,11 @@
     },
     "imported": {
       "skill": {
-        "added": "La competenza «{{name}}» è stata aggiunta alla libreria delle competenze come bozza. Controllala e pubblicala lì perché gli agenti possano usarla.",
-        "same": "La competenza «{{name}}» è già nella libreria delle competenze, invariata.",
-        "kept": "La competenza «{{name}}» è già nella libreria delle competenze con un altro contenuto. È stata mantenuta la versione della libreria."
+        "added": "La competenza «{{name}}» è in Competenze come bozza. Gli agenti non possono usarla finché non la pubblichi lì.",
+        "same": "La competenza «{{name}}» è già in Competenze, invariata.",
+        "kept": "La competenza «{{name}}» è già in Competenze con altro contenuto. È stata mantenuta la copia in Competenze."
       },
-      "pictures": "Le immagini sono state mantenute per {{count}} agenti.",
-      "pictures_one": "L'immagine è stata mantenuta per {{count}} agente.",
-      "pictures_other": "Le immagini sono state mantenute per {{count}} agenti."
+      "picturesFor": "Le immagini del pacchetto sono state mantenute per {{names}}."
     }
   }
 }

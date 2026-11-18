@@ -202,7 +202,13 @@ export const AgentTemplatePage = () => {
               </li>
             ))}
             {importReport.portraits.length > 0 ? (
-              <li>{t('templates.imported.pictures', { count: importReport.portraits.length })}</li>
+              <li>
+                {t('templates.imported.picturesFor', {
+                  names: importReport.portraits.map((picture) =>
+                    detail.draft.agents.find((agent) => agent.id === picture.agentId)?.name ?? picture.agentId)
+                    .join(', '),
+                })}
+              </li>
             ) : null}
           </ul>
         </Notice>

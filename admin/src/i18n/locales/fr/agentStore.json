@@ -672,7 +672,7 @@
         "sub_agent": "L’agent principal est celui qu’une personne ajoute comme sous-agent. Tout ce qui est en dessous est ajouté avec lui, ou rien n’est ajouté."
       },
       "openHint": "Ouvrez un agent pour modifier son nom, son rôle, ses instructions, son niveau de modèle ou ses outils.",
-      "toolsExact": "Tels qu'ils étaient activés",
+      "toolsExact": "Modifiés un à un",
       "comesWith": "Comprend",
       "documents": "{{count}} documents",
       "documents_one": "{{count}} document",
@@ -772,7 +772,7 @@
         "team": "Qui confie du travail à qui",
         "thinking": "Raisonnement",
         "settings": "Réglages",
-        "tools": "Outils tels qu'activés",
+        "tools": "Outils activés ou désactivés",
         "apps": "Applications connectées",
         "needs": "Nécessite une autorisation",
         "skillPolicy": "Compétences",
@@ -832,13 +832,13 @@
     "notes": {
       "description": "Ce qui se passe juste après qu'une équipe a ajouté cet agent. Les deux textes sont placés dans les documents de l'agent principal, qui les parcourt lors de sa première conversation avec la personne qui l'a ajouté.",
       "install": "Ce qu'une personne doit connecter",
-      "installHelp": "INSTALL.md. Applications, boîtes mail, ordinateurs, clés et tout autre élément dont les agents ont besoin pour fonctionner comme avant. Indiquer où chacun est connecté. N'écrivez jamais ici une clé ni un mot de passe.",
+      "installHelp": "INSTALL.md. Applications, boîtes mail, ordinateurs et clés dont les agents ont besoin avant de pouvoir travailler. Indiquez où chacun est connecté. N’écrivez jamais ici de clé ni de mot de passe.",
       "afterImport": "Ce que l'agent principal fait en premier",
       "afterImportHelp": "IMPORT.md. Destiné à l'agent principal : ce qu'il doit dire et demander lors de sa première conversation, et les planifications à mettre en place une fois la personne d'accord."
     },
     "extras": {
       "title": "Ce qu'il comprend en plus",
-      "help": "Ces éléments viennent avec le paquet. Pour les modifier, changez l'agent d'où le paquet a été téléchargé et téléchargez-le à nouveau, ou modifiez les fichiers du paquet et importez-les.",
+      "help": "Lecture seule ici. Pour les modifier, changez les fichiers du package et importez-le de nouveau, ou modifiez l’agent dont il a été téléchargé et téléchargez-le à nouveau.",
       "ownPicture": "Sa propre image",
       "pictureOrigin": {
         "package": "Issue du paquet",
@@ -854,7 +854,7 @@
         "runLimits": "Limites d'exécution",
         "defaultRunCreditCap": "Crédits qu'une exécution peut dépenser"
       },
-      "tools": "Outils tels qu'ils étaient activés",
+      "tools": "Outils activés ou désactivés",
       "toolsOn": "Activés :",
       "toolsOff": "Désactivés :",
       "apps": "Applications connectées utilisées :",
@@ -884,13 +884,11 @@
     },
     "imported": {
       "skill": {
-        "added": "La compétence « {{name}} » a été ajoutée à la bibliothèque de compétences en brouillon. Vérifiez-la et publiez-la là pour que les agents puissent l’utiliser.",
-        "same": "La compétence « {{name}} » est déjà dans la bibliothèque de compétences, sans modification.",
-        "kept": "La compétence « {{name}} » est déjà dans la bibliothèque de compétences avec un autre contenu. La version de la bibliothèque a été conservée."
+        "added": "La compétence « {{name}} » est dans Compétences à l’état de brouillon. Les agents ne peuvent pas l’utiliser tant que vous ne la publiez pas là-bas.",
+        "same": "La compétence « {{name}} » est déjà dans Compétences, sans modification.",
+        "kept": "La compétence « {{name}} » est déjà dans Compétences avec un autre contenu. La version de Compétences a été conservée."
       },
-      "pictures": "Les images ont été conservées pour {{count}} agents.",
-      "pictures_one": "L'image a été conservée pour {{count}} agent.",
-      "pictures_other": "Les images ont été conservées pour {{count}} agents."
+      "picturesFor": "Les images du package ont été conservées pour {{names}}."
     }
   }
 }

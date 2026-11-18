@@ -335,14 +335,17 @@ const walkTeam = async (
           refused.add(to)
           continue
         }
+        let seen = false
         const allowed = await resolveAgentPublishAuthority(prisma, deps, actor, to).catch((error: unknown) => {
-          if (error instanceof AgentStoreError) return null
-          throw error
+          if (!(error instanceof AgentStoreError)) throw error
+          // "Not found" is an agent this person cannot open: it is never named, here or anywhere.
+          seen = error.code === 'AGENT_STORE_NOT_PUBLISHABLE'
+          return null
         })
         if (!allowed) {
-          // An agent this person cannot open is never named, here or anywhere.
           const visible = await prisma.agent.findFirst({
-            select: { name: true }, where: { deletedAt: null, id: to, organizationId, systemManaged: true },
+            select: { name: true },
+            where: { deletedAt: null, id: to, organizationId, ...(seen ? {} : { systemManaged: true }) },
           })
           leftOut.push({ agent: null, kind: 'sub_agent', name: visible?.name ?? null })
           refused.add(to)

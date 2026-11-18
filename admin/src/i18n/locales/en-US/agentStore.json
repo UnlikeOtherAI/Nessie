@@ -672,7 +672,7 @@
         "sub_agent": "The lead is the agent a person adds as a sub-agent. Everything below it is added with it, or nothing is."
       },
       "openHint": "Open an agent to change its name, job, instructions, model level or tools.",
-      "toolsExact": "As they were switched",
+      "toolsExact": "Switched one by one",
       "comesWith": "Comes with",
       "documents": "{{count}} documents",
       "documents_one": "{{count}} document",
@@ -772,7 +772,7 @@
         "team": "Who hands work to whom",
         "thinking": "Thinking",
         "settings": "Settings",
-        "tools": "Tools as switched",
+        "tools": "Tools switched on or off",
         "apps": "Connected apps",
         "needs": "Needs a grant",
         "skillPolicy": "Skills",
@@ -832,13 +832,13 @@
     "notes": {
       "description": "What happens right after a team adds this agent. Both texts are put in the lead's documents, and the lead goes through them in its first conversation with the person who added it.",
       "install": "What a person has to connect",
-      "installHelp": "INSTALL.md. Apps, mailboxes, computers, keys and anything else the agents need before they work as they did. Say where each is connected. Never write a key or a password here.",
+      "installHelp": "INSTALL.md. Apps, mailboxes, computers and keys the agents need before they can work. Say where each one is connected. Never write a key or password here.",
       "afterImport": "What the lead does first",
       "afterImportHelp": "IMPORT.md. Written to the lead: what to say and ask in its first conversation, and the schedules to set up once the person agrees."
     },
     "extras": {
       "title": "What else it comes with",
-      "help": "These came with the package. To change them, change the agent it was downloaded from and download it again, or edit the package's files and upload them.",
+      "help": "Read-only here. To change them, edit the package's files and upload it again, or change the agent it was downloaded from and download that again.",
       "ownPicture": "Its own picture",
       "pictureOrigin": {
         "package": "From the package",
@@ -854,7 +854,7 @@
         "runLimits": "Run limits",
         "defaultRunCreditCap": "Credits a run may spend"
       },
-      "tools": "Tools as they were switched",
+      "tools": "Tools switched on or off",
       "toolsOn": "Switched on:",
       "toolsOff": "Switched off:",
       "apps": "Connected apps it used:",
@@ -884,13 +884,11 @@
     },
     "imported": {
       "skill": {
-        "added": "The skill “{{name}}” was added to the skill library as a draft. Check and publish it there so agents can use it.",
-        "same": "The skill “{{name}}” is already in the skill library, unchanged.",
-        "kept": "The skill “{{name}}” is already in the skill library with other content. The library's copy was kept."
+        "added": "The skill “{{name}}” is in Skills as a draft. Agents cannot use it until you publish it there.",
+        "same": "The skill “{{name}}” is already in Skills, unchanged.",
+        "kept": "The skill “{{name}}” is already in Skills with other content. The copy in Skills was kept."
       },
-      "pictures": "Pictures were kept for {{count}} agents.",
-      "pictures_one": "A picture was kept for {{count}} agent.",
-      "pictures_other": "Pictures were kept for {{count}} agents."
+      "picturesFor": "The package's pictures were kept for {{names}}."
     }
   }
 }
