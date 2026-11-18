@@ -162,6 +162,32 @@ hardened CSV and Excel readers live in `@nessie/knowledge`, which
 `@nessie/team-data` must not import; a Documents page is imported at its
 latest saved version; the skipped rows' CSV is built in the interface.
 
+### What the tools tranche handed on
+
+Merged, both halves: the nine `table_*` tools, their nine `nessie_table_*`
+mirrors, one implementation behind both (`@nessie/team-data/tools`), and a
+test that compares the two surfaces by name, arguments and read or write.
+
+- **Tables off** withholds the tools from every run and the mirrors from
+  every paired program, as it removes the section and the routes.
+- **Rooms of a protected project** are pinned by two tests: a run in a
+  public room writes that project's table; a run in a private room is
+  refused with the plain reason. A public room of a protected project is the
+  team's to read under `teamAudienceBeyondTeamReadable`, so its run may
+  write the team's table too. That follows channel access as it is today.
+- **An agent's import** runs as a job with the reach of an unattended run:
+  the team's tables and its room's project's. A person's run that starts an
+  import into another project's table has the job fail with `not_available`.
+- **`nessie_table_export`** returns the file and takes no `saveTo`. An inline
+  file in `nessie_table_import` that looks like it holds a credential is
+  refused, as the upload route refuses it.
+- **A failed import's reason** is the nullable `td.imports.failure`, added
+  by format migration 2.
+
+Not checked by a test: an import from a Documents page through a run,
+saving an export to Documents, posting an export in a conversation, and an
+inline import from a paired program.
+
 ### How the last tranches are split
 
 - **TOOLS** runs in two halves: seven tools first, then `table_import` and
