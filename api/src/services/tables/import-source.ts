@@ -2,9 +2,9 @@ import type { PrismaClient } from '@prisma/client'
 import { canAccessAttachment } from '@nessie/dashboard'
 import {
   openTableImportAttachment, resolveKnowledgeFileVersionSource, tableImportFormatOf, TaskSetSourceError,
-  type TableImportFileFormat, type TaskSetKnowledgeAccess,
+  type SpaceViewer, type TableImportFileFormat, type TaskSetKnowledgeAccess,
 } from '@nessie/knowledge'
-import type { FileService } from '@nessie/runtime'
+import type { DisclosureViewer, FileService } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext, type TableImportSourceRequest } from '@nessie/schemas'
 import {
   TeamDataRefusalError, type TableImportSource, type TableImportSourceReference,
@@ -24,6 +24,35 @@ export type TableImportSourceDeps = {
   /** The person's Documents access, as the Clients import builds it; throws when Documents are not theirs. */
   knowledgeAccessFor: (actor: AuthorizedActionContext) => Promise<TaskSetKnowledgeAccess>
 }
+
+/** The Documents seam a person's surface already has: the routes' knowledge access, or an MCP call's. */
+export type TableImportKnowledge = {
+  buildViewer: (actor: AuthorizedActionContext) => Promise<SpaceViewer>
+  buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
+}
+
+/**
+ * The source reader for a person: their uploads, and the Documents they may
+ * read once the policy lets them read pages. The routes and the MCP mirror
+ * build it from the knowledge access and policy check they already hold.
+ */
+export const tableImportSourceDeps = (input: {
+  prisma: PrismaClient
+  fileService: Pick<FileService, 'openStream'>
+  knowledge: TableImportKnowledge | null
+  mayReadDocuments: (actor: AuthorizedActionContext) => Promise<boolean>
+}): TableImportSourceDeps => ({
+  prisma: input.prisma,
+  fileService: input.fileService,
+  knowledgeAccessFor: async (actor) => {
+    if (!input.knowledge || !(await input.mayReadDocuments(actor))) throw missing()
+    const viewer = await input.knowledge.buildViewer(actor)
+    const disclosureViewer = input.knowledge.buildDisclosureViewer(viewer)
+    if (!disclosureViewer) throw missing()
+    return { prisma: input.prisma, organizationId: actor.tenant.organizationId, actorType: 'user', viewer,
+      disclosureViewer }
+  },
+})
 
 const missing = () => new TeamDataRefusalError({ code: 'not_available', path: '/source',
   message: 'That file does not exist or is not available to you.' })

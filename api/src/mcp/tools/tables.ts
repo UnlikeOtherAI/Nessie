@@ -1,7 +1,7 @@
 import { isSelectedTeam } from '@nessie/db'
 import {
-  TABLE_COLUMN_KINDS, TableCreateToolInputSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema,
-  type TableToolId,
+  TABLE_COLUMN_KINDS, TableCreateToolInputSchema, TableImportMappingEntrySchema,
+  TableImportSourceRequestSchema, TableKeySchema, TableQuerySchema, TableViewSaveToolInputSchema, type TableToolId,
 } from '@nessie/schemas'
 import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool, tableToolRefusals,
@@ -12,6 +12,7 @@ import { publishTableChanged } from '../../services/tables/realtime.js'
 import { tableViewerFor } from '../../services/tables/viewer.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition, McpToolEffect } from '../tool-context.js'
+import { inlineTableFileSchema, mcpTableTransfer, storeExportForPerson, storeInlineImportFile } from './table-transfer.js'
 
 /**
  * The `nessie_table_*` mirrors of the `table_*` builtins
@@ -52,14 +53,21 @@ const tableTool = (
       return { error: 'This connection reaches no team, so it reaches no tables.' }
     }
     try {
-      const call = parseTableToolCall(toolId, input)
+      const prepared = toolId === 'table_import' ? await storeInlineImportFile(context, input) : input
+      if ('error' in prepared) return prepared
+      const call = parseTableToolCall(toolId, prepared)
       const viewer = await tableViewerFor(context.prisma, actor, teamId)
+      const transfer = mcpTableTransfer(context, actor, teamId)
       const outcome = await runTableTool({ teamData, prisma: context.prisma }, viewer, call,
-        { answerLimit: null, timeZone: TABLE_TOOL_TIME_ZONE })
+        { answerLimit: null, timeZone: TABLE_TOOL_TIME_ZONE, ...(transfer ? { transfer } : {}) })
       if (outcome.changed && context.realtime) {
         // A hint only: a lost one costs a stale screen, never the write.
         await publishTableChanged(context.realtime, { organizationId: actor.tenant.organizationId, teamId },
           outcome.changed).catch((error: unknown) => console.warn('[mcp] table.changed broadcast failed', error))
+      }
+      if (outcome.file) {
+        const table = outcome.result.table as { name: string; projectId: string | null }
+        return await storeExportForPerson(context, teamId, outcome.file, table)
       }
       return outcome.result
     } catch (error) {
@@ -125,6 +133,24 @@ export const tableTools = (): McpToolDefinition[] => [
       expectedCount: z.number().int().optional(),
       idempotencyKey: z.string().optional(),
     }),
+  tableTool('nessie_table_import', 'Import into a table', 'table_import', 'write',
+    'Import a CSV or Excel file into a table: a document you can read ({"pageId"}), an upload ({"attachmentId"}), '
+    + 'or a file sent inline ({"filename", "contentBase64"}, at most 10 MiB). First call with only the source '
+    + 'to get the proposed columns and types; then call again with "start": true, a new table\'s "name" or the '
+    + '"intoTable" to add to, and any corrected "columns". Calling with the "importId" reports progress and any '
+    + 'skipped rows.',
+    {
+      source: z.union([TableImportSourceRequestSchema, inlineTableFileSchema]).optional(),
+      importId: z.string().uuid().optional(),
+      start: z.boolean().optional(),
+      name: z.string().optional(),
+      intoTable: z.string().optional(),
+      columns: z.array(TableImportMappingEntrySchema).optional(),
+    }),
+  tableTool('nessie_table_export', 'Export a table', 'table_export', 'read',
+    'Write a whole table, or every row a query matches, to a CSV or Excel file, without the page limit. The '
+    + 'answer gives the file\'s attachment id and a download address.',
+    { table, query: TableQuerySchema.optional(), format: z.enum(['csv', 'xlsx']) }),
   tableTool('nessie_table_view_save', 'Save a table view', 'table_view_save', 'write',
     'Save a query as a named view of its table, so people open the same rows you did. Pass "viewId" to '
     + 'replace one.',
