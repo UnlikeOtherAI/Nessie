@@ -44,10 +44,10 @@ try {
   await page.waitForURL('**/settings/google')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
   await page.goto(`${ADMIN_URL}/admin/agents`)
-  // `allTextContents` reads at once: wait for the sidebar to render its first section.
-  await page.locator('nav .sidebar-menu-header-label').first().waitFor()
-  const headings = await page.locator('nav .sidebar-menu-header-label').allTextContents()
-  assert.deepEqual(headings.slice(0, 3), ['Agents', 'Computers', 'Billing'])
+  // The admin menu's sections, in their current order; `allTextContents` reads at once, so wait for the first.
+  const sections = page.locator('nav .sidebar-menu-label').filter({ visible: true })
+  await sections.first().waitFor()
+  assert.deepEqual((await sections.allTextContents()).slice(0, 3), ['Agents', 'Workflows', 'Computers'])
   await page.getByRole('button', { name: 'Apps and connections', exact: true }).click()
   await page.getByRole('link', { name: 'Google Personal', exact: true }).click()
   await page.waitForURL('**/admin/personal/google')
