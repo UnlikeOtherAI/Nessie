@@ -218,6 +218,9 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
     ['/resend', '/invitations', '/member-invitations', '/members'].some((suffix) => path.endsWith(suffix))) {
     throw new ApiClientError('Add or update a payment method.', 'BILLING_SETUP_REQUIRED', 402)
   }
+  if (fail === 'billing' && method === 'POST' && path.endsWith('/resend')) {
+    throw new ApiClientError('Review Credits and billing.', 'MEMBER_BILLING_REQUIRED', 402)
+  }
   if (fail === 'payment' && method === 'POST' && path.endsWith('/resend')) {
     throw new ApiClientError('Complete the seat payment.', 'SEAT_PAYMENT_REQUIRED', 402)
   }

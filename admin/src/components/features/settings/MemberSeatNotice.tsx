@@ -10,6 +10,7 @@ export const isSeatBillingError = (error: unknown): error is ApiClientError =>
   error instanceof ApiClientError && (
     (error.status === 409 && error.code === 'SEAT_CAPACITY_EXCEEDED')
     || (error.status === 402 && error.code === 'BILLING_SETUP_REQUIRED')
+    || (error.status === 402 && error.code === 'MEMBER_BILLING_REQUIRED')
     || ([402, 409].includes(error.status) && error.code === 'SEAT_PAYMENT_REQUIRED'))
 
 export const MemberSeatNotice = ({ error, onClose }: {
@@ -22,9 +23,11 @@ export const MemberSeatNotice = ({ error, onClose }: {
   const financialDetails = capability.isSuccess && capability.data.canManageBilling === true
   const canManage = financialDetails && !isAppStoreApp()
   const title = error.code === 'BILLING_SETUP_REQUIRED' ? 'members.invite.setupRequired'
-    : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRequired' : 'members.invite.seatsFull'
+    : error.code === 'MEMBER_BILLING_REQUIRED' ? 'members.invite.billingReviewRequired'
+      : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRequired' : 'members.invite.seatsFull'
   const recovery = error.code === 'BILLING_SETUP_REQUIRED' ? 'members.invite.setupRecovery'
-    : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRecovery' : 'members.invite.seatRecovery'
+    : error.code === 'MEMBER_BILLING_REQUIRED' ? 'members.invite.billingReviewRecovery'
+      : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRecovery' : 'members.invite.seatRecovery'
   return <Notice tone="warning" role="alert">
     <div className="grid gap-2">
       <strong>{!financialDetails ? t('members.invite.accessProblem') : t(title)}</strong>

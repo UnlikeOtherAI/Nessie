@@ -980,6 +980,8 @@
       "teamFailure": "The invitation could not be sent to this team. Try again.",
       "accessProblem": "This invitation wasn’t sent",
       "contactAdministrator": "Ask your organization administrator for help, then try again.",
+      "billingReviewRequired": "Review billing",
+      "billingReviewRecovery": "Open Credits and billing to check what needs attention, then return and send the invitation again.",
       "paymentRequired": "Complete the seat payment",
       "setupRequired": "Payment method needed",
       "setupRecovery": "Add or update a payment method in billing, then return to this invitation and try again.",

@@ -980,6 +980,8 @@
       "teamFailure": "Non è stato possibile inviare l’invito a questo team. Riprova.",
       "accessProblem": "Questo invito non è stato inviato",
       "contactAdministrator": "Chiedi aiuto all’amministratore della tua organizzazione, poi riprova.",
+      "billingReviewRequired": "Controlla la fatturazione",
+      "billingReviewRecovery": "Apri Crediti e fatturazione per verificare cosa occorre risolvere, poi torna e invia nuovamente l’invito.",
       "paymentRequired": "Completa il pagamento dei posti",
       "setupRequired": "È necessario un metodo di pagamento",
       "setupRecovery": "Aggiungi o aggiorna un metodo di pagamento nella fatturazione, poi torna a questo invito e riprova.",
