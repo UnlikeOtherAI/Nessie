@@ -31,6 +31,7 @@ import { documentPackageTools } from './tools/document-packages.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
+import { tableTools } from './tools/tables.js'
 import { sitePageTools } from './tools/site-pages.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
 import { retainedImportTools } from './tools/retained-import.js'
@@ -68,6 +69,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...documentPackageTools(),
   ...documentPublishTools(),
   ...spreadsheetTools(),
+  ...tableTools(),
   ...clientsConversationTools(),
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),

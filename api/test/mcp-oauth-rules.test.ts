@@ -126,8 +126,10 @@ test('every MCP tool that only looks is declared a read', async () => {
   const { nessieMcpTools } = await import('../src/mcp/server.js')
   // These established operation names are read-only without a read suffix.
   // Profile review only returns a proposal; outreach batch review changes state.
+  // A table query only reads: it runs in a read-only transaction.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
+    'nessie_table_query',
   ])
   for (const tool of nessieMcpTools()) {
     const looksOnly = /_(list|get|read|read_range|export|describe|find|inspect)$/.test(tool.name)

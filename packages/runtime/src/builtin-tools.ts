@@ -54,6 +54,7 @@ import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
 import { PLATFORM_SKILL_TOOL_DEFINITIONS } from './builtin-skill-tools.js'
 import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
+import { TABLE_TOOL_DEFINITIONS } from './builtin-table-tools.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
 import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
 import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
@@ -434,6 +435,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...KB_TOOL_DEFINITIONS,
   ...MEMORY_TOOL_DEFINITIONS,
   ...SHEET_TOOL_DEFINITIONS,
+  ...TABLE_TOOL_DEFINITIONS,
   ...CONNECTOR_TOOL_DEFINITIONS,
   ...EXECUTOR_TOOL_DEFINITIONS,
   ...RETAINED_IMPORT_TOOL_DEFINITIONS,

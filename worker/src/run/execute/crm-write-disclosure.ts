@@ -312,14 +312,18 @@ const SOURCE_KIND: Record<string, string> = {
  * rest — a person's scope, a project's, a room's restricted message, a
  * document — which no permit releases, because nobody in this run decided
  * that the whole team may read it.
+ *
+ * `projectId` names a write read by that project's readers rather than the
+ * whole team's (a project's table): that project is implied as well.
  */
 export const teamAudienceBeyond = (
   sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
-  scope: { organizationId: string; teamId: string },
+  scope: { organizationId: string; teamId: string; projectId?: string },
 ): { blocking: BasisScope[]; privateConversation: BasisScope[] } => {
   const privateChannels = new Set(sources.privateConversationSources().map(source => source.sourceChannelId))
   const beyond = subtractImpliedScopes(sources.list(), [
     { scopeType: 'organization', scopeId: scope.organizationId }, { scopeType: 'team', scopeId: scope.teamId },
+    ...(scope.projectId ? [{ scopeType: 'project', scopeId: scope.projectId }] : []),
   ])
   const isPrivateConversation = (source: BasisScope) => source.scopeType === 'channel'
     && privateChannels.has(source.scopeId)
@@ -345,7 +349,7 @@ export const teamAudienceBeyond = (
 export const teamAudienceBeyondTeamReadable = async (
   prisma: Pick<PrismaClient, 'project' | 'channel' | 'agent'>,
   sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
-  scope: { organizationId: string; teamId: string },
+  scope: { organizationId: string; teamId: string; projectId?: string },
 ): Promise<{ blocking: BasisScope[]; privateConversation: BasisScope[] }> => {
   const beyond = teamAudienceBeyond(sources, scope)
   const idsOf = (scopeType: string): string[] => [...new Set(beyond.blocking
@@ -385,12 +389,21 @@ export const teamAudienceBeyondTeamReadable = async (
     blocking: beyond.blocking.filter(source => !open.has(`${source.scopeType}:${source.scopeId}`)) }
 }
 
-/** The refusal for `teamAudienceBeyond(...).blocking`: which kind of source stops it, and who can do it instead. */
-export const teamAudienceRefusal = (blocking: readonly BasisScope[], surface: string, what: string): string => {
+/**
+ * The refusal for `teamAudienceBeyond(...).blocking`: which kind of source
+ * stops it, and who can do it instead. `readers` and `instead` name another
+ * surface's audience and remedy (a project's table: its readers, and adding
+ * the rows themselves); the Outbox's are the default.
+ */
+export const teamAudienceRefusal = (
+  blocking: readonly BasisScope[], surface: string, what: string,
+  wording: { readers?: string; instead?: string } = {},
+): string => {
   const kinds = [...new Set(blocking.map(source => SOURCE_KIND[source.scopeType]
     ?? 'a document or mailbox only some people may read'))]
-  return `This run read ${kinds.join('; and ')}. Everyone in the channel’s team reads ${surface}, so ${what}. `
-    + 'A person who may read that source can prepare the message with it instead.'
+  return `This run read ${kinds.join('; and ')}. ${wording.readers ?? 'Everyone in the channel’s team'} reads `
+    + `${surface}, so ${what}. `
+    + (wording.instead ?? 'A person who may read that source can prepare the message with it instead.')
 }
 
 export const consumeCrmWriteDisclosure = async (

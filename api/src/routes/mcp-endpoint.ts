@@ -177,6 +177,7 @@ export const registerMcpEndpointRoutes = (
         realtime: deps.realtimeHub,
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,
+        teamData: deps.teamData,
         taskEventOrigin: taskEventOriginFor(request),
       })
       const server = buildNessieMcpServer({
