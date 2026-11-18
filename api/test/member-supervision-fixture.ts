@@ -18,6 +18,10 @@ import { personDmKey, sharedAgentDmKey, type AuthorizedActionContext } from '@ne
  * the child and the sibling, a room of the child and the member that gained
  * an agent after its first message, and the unsupervised member's
  * conversation with the agent.
+ *
+ * Everything is said after `markedAt`: a test that marks the child as having
+ * been supervised before these conversations passes it as the mark's time,
+ * since nothing said before the mark is readable.
  */
 export type SupervisionFixture = Awaited<ReturnType<typeof seedSupervision>>
 
@@ -148,6 +152,7 @@ export const seedSupervision = async (prisma: PrismaClient, suffix: string) => {
 
   return {
     short,
+    markedAt: at(-60),
     organizationId: orgA.id,
     otherOrganizationId: orgB.id,
     teamOneId: teamOne.id,

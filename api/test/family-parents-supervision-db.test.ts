@@ -62,7 +62,7 @@ databaseTest('the Parents section\'s reads of a supervised member', async (t) =>
   const { actors, users, rooms } = fixture
   await writeMemberSupervision(prisma, {
     organizationId: fixture.organizationId, teamId: fixture.teamOneId, userId: users.child, supervised: true,
-    ageBand: '8-9', updatedByUserId: users.admin,
+    ageBand: '8-9', updatedByUserId: users.admin, now: fixture.markedAt,
   })
   const base = `/api/people/${users.child}/supervision/conversations`
   const contentsOf = async (threadId: string) => {

@@ -54,10 +54,11 @@ const call = async (prisma: PrismaClient, actor: AuthorizedActionContext, method
   }
 }
 
+/** Marked before the fixture's conversations were held (`markedAt`), so they are readable. */
 const supervise = (prisma: PrismaClient, fixture: SupervisionFixture, userId: string, supervised = true) =>
   writeMemberSupervision(prisma, {
     organizationId: fixture.organizationId, teamId: fixture.teamOneId, userId, supervised,
-    ageBand: supervised ? '8-9' : null, updatedByUserId: fixture.users.admin,
+    ageBand: supervised ? '8-9' : null, updatedByUserId: fixture.users.admin, now: fixture.markedAt,
   })
 
 const conversationsOf = (userId: string) => `/api/people/${userId}/supervision/conversations`
@@ -90,6 +91,25 @@ databaseTest('supervision: marking, reading and every refusal', async (t) => {
     assert.equal(await readMemberSupervision(prisma, {
       organizationId: fixture.organizationId, teamId: fixture.teamTwoId, userId: users.child,
     }), null)
+  })
+
+  await t.test('a mark made now opens nothing the member said before it', async () => {
+    // The route's mark records its time; every conversation of the fixture is older.
+    const since = (await readMemberSupervision(prisma, {
+      organizationId: fixture.organizationId, teamId: fixture.teamOneId, userId: users.child,
+    }))?.since
+    assert.ok(since && Date.now() - new Date(since).getTime() < 60_000, `marked just now: ${since}`)
+    const list = await call(prisma, actors.admin, 'GET', conversationsOf(users.child))
+    assert.equal(list.status, 200)
+    assert.deepEqual(SupervisedConversationListSchema.parse(list.body.data).items, [])
+    const read = await call(prisma, actors.admin, 'GET', messagesOf(users.child, rooms.childWithAgent.threadId))
+    assert.equal(read.status, 200)
+    assert.deepEqual(read.body.data, [])
+    const memories = await call(prisma, actors.admin, 'GET', `/api/people/${users.child}/supervision/memories`)
+    assert.deepEqual(SupervisedMemoryListSchema.parse(memories.body.data).items, [])
+    // From here on the child was marked before these conversations were held.
+    await supervise(prisma, fixture, users.child, false)
+    await supervise(prisma, fixture, users.child)
   })
 
   await t.test('nobody marks themselves, an admin, or anyone while not an admin', async () => {

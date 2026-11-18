@@ -85,7 +85,7 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
   const asReviewer = actorOf(reviewer, platform.id, platformTeam.id, 'owner')
   const asOwner = actorOf(owner.id, fixture.organizationId, fixture.teamOneId, 'owner')
   await writeMemberSupervision(prisma, { organizationId: fixture.organizationId, teamId: fixture.teamOneId,
-    userId: users.child, supervised: true, ageBand: '13-15', updatedByUserId: users.admin })
+    userId: users.child, supervised: true, ageBand: '13-15', updatedByUserId: users.admin, now: fixture.markedAt })
 
   const conversations = async (actor: AuthorizedActionContext) => {
     const response = await call(prisma, actor, 'GET', `/api/people/${users.child}/supervision/conversations`)
