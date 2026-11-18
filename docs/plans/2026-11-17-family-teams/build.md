@@ -243,6 +243,22 @@ Things a finished tranche left for a later one. The tranche named picks it up.
 - Supervision: the live role check for a team bound to the sign-in service
   ran against neither the service nor a fake of it. The orchestrator's final
   journey covers it.
+- Outcomes: the member's guidance does not reach the judgement, so the
+  "guidance" kind cannot be raised. Member rules passes it in.
+- Outcomes: a conversation is readable by supervisors for as long as the run
+  takes, before the judgement can withhold it, and memories taken from the
+  member's messages before the judgement can still be recalled in their other
+  chats. Parents closes both: hold a supervised member's newest messages out
+  of the reader until the judgement has run, and drop those memories when a
+  case opens.
+- Outcomes: a reviewer who belongs to the family only in the sign-in service,
+  and has never signed in here, is not excluded from that family's cases.
+  Parents checks the service's roster.
+- Outcomes: reviewers get a bell row and no push; nothing was sent to a real
+  device; no real model judged real messages. The orchestrator's final
+  journey runs the judgement against a model in English and Czech.
+- Outcomes: how long a case is kept, and whether deleting the conversation
+  may delete it, is a decision for people (Ondrej, with legal advice).
 - Create dialog: the selected-tab highlight does not sit under "Family".
   Me fixes it.
 
