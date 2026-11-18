@@ -18,11 +18,12 @@
 // MEMBER_SUPERVISION_EVIDENCE_DIR, outside the checkout.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
+import { ADMIN_ROOT, ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } from '../navigation/lib/config.mjs'
 import { readBootstrapToken, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
 const evidence = process.env.MEMBER_SUPERVISION_EVIDENCE_DIR?.trim()
@@ -158,9 +159,9 @@ try {
   seeded = await seed(ownerToken)
   console.log(`member-supervision: member ${seeded.childId}`)
 
-  const open = async ({ width, token }) => {
+  const open = async ({ width, token, locale = 'en-GB' }) => {
     const context = await browser.newContext({
-      deviceScaleFactor: 1, hasTouch: width === 390, locale: 'en-GB', viewport: { width, height: width === 390 ? 844 : 800 },
+      deviceScaleFactor: 1, hasTouch: width === 390, locale, viewport: { width, height: width === 390 ? 844 : 800 },
     })
     await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
     const page = await context.newPage()
@@ -326,6 +327,35 @@ try {
     assert.deepEqual(child.errors, [])
     await child.context.close()
     check(`${width} px: the member sees the notice in their own conversation with the agent`)
+  }
+
+  // ── Czech: the reader opens the assistant conversation where an alert would, and the member is told ──
+  const cs = JSON.parse(readFileSync(resolve(ADMIN_ROOT, 'src', 'i18n', 'locales', 'cs', 'settings.json'), 'utf8'))
+  const language = (value) => Promise.all([ownerToken, seeded.childToken].map((token) => request('/api/auth/me/preferences',
+    { body: { language: value }, method: 'PATCH', token })))
+  await language('cs')
+  try {
+    for (const width of [1280, 390]) {
+      const owner = await open({ width, token: ownerToken, locale: 'cs' })
+      await goto(owner.page, `/admin/people/${seeded.childId}/conversations?conversation=${seeded.assistant.threadId}`)
+      const reader = owner.page.locator('[data-testid="supervised-reader"]')
+      await reader.waitFor()
+      await reader.getByText(NOW_SAID).first().waitFor()
+      assert.equal(await reader.getByText(EARLIER_SECRET).count(), 0)
+      await shot(owner.page, `${width}-cs-reader-assistant`)
+      assert.deepEqual(owner.errors, [])
+      await owner.context.close()
+      const tom = await open({ width, token: seeded.childToken, locale: 'cs' })
+      await goto(tom.page, `/channels/${seeded.assistant.channelId}/threads/${seeded.assistant.threadId}`)
+      await tom.page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
+      assert.deepEqual(await noticesOnScreen(tom.page), [cs.supervision.notice])
+      await shot(tom.page, `${width}-cs-notice-assistant`)
+      assert.deepEqual(tom.errors, [])
+      await tom.context.close()
+    }
+    check('1280 and 390 px in Czech: the reader opens the assistant conversation, and the member is told there')
+  } finally {
+    await language('en-GB')
   }
 } finally {
   if (seeded && ownerToken) {
