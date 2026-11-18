@@ -76,9 +76,15 @@ try {
     await page.waitForTimeout(300)
     await capture(page, `verified-connectors-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-    await loadMore.click()
-    await page.waitForFunction((count) => document.querySelectorAll(
-      '[data-testid="integrations-more-apps"] [data-testid="app-card-open"]').length === count, NESSIE_APP_COUNT)
+    // Each press asks the server for the next page until it says there is no more.
+    const pageOffsets = []
+    for (let loaded = 48; loaded < NESSIE_APP_COUNT; loaded += 48) {
+      pageOffsets.push(loaded)
+      await loadMore.click()
+      await page.waitForFunction((count) => document.querySelectorAll(
+        '[data-testid="integrations-more-apps"] [data-testid="app-card-open"]').length === count,
+      Math.min(loaded + 48, NESSIE_APP_COUNT))
+    }
     assert.equal(await loadMore.count(), 0)
     // The server pages and searches; the client asks and filters nothing.
     const search = page.getByTestId('integrations-more-apps-search-input')
@@ -92,8 +98,8 @@ try {
     await page.getByText('No app Nessie supports matches “nothing-matches-this”.', { exact: true }).waitFor()
     assert.deepEqual(await page.evaluate(() => [...new Set(window.__appConnectScopeFixture.calls
       .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path))]), [
-      '/api/apps?vouched=true', '/api/apps?offset=48&vouched=true', '/api/apps?query=notion&vouched=true',
-      '/api/apps?query=nothing-matches-this&vouched=true',
+      '/api/apps?vouched=true', ...pageOffsets.map((offset) => `/api/apps?offset=${offset}&vouched=true`),
+      '/api/apps?query=notion&vouched=true', '/api/apps?query=nothing-matches-this&vouched=true',
     ])
     await page.goto(`${fixture}?view=shelf`)
     await moreApps.waitFor()
