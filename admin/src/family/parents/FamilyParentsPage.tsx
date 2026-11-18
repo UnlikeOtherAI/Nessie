@@ -7,7 +7,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { FamilyButton, FamilyCard, FamilyEmptyState, FamilyPage } from '../shell'
 import { AddChildDialog } from './AddChildDialog'
 import { ChildCard } from './ChildCard'
-import { FAMILY_PARENTS_PEOPLE, FAMILY_PARENTS_PLAN } from './paths'
+import { FAMILY_PARENTS_PEOPLE, FAMILY_PARENTS_PLAN } from '../../navigation/family-paths'
 import { useFamilyMembers } from './useFamilyMembers'
 import './family-parents.css'
 

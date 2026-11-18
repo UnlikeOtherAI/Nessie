@@ -1,14 +1,7 @@
 /* Family Calendar's layout. Colours come only from the `--family-*` tokens and
-   the person palette: each person's colour, chosen by `data-person-colour`, is
-   their own `--person-<name>` (docs/standards/person-settings.md). */
+   the person palette: each person's colour is the shell's `--family-person`,
+   chosen by `data-person-colour` (family-shell.css). */
 
-[data-person-colour='orange'] { --fcal-person: var(--person-orange); }
-[data-person-colour='blue'] { --fcal-person: var(--person-blue); }
-[data-person-colour='green'] { --fcal-person: var(--person-green); }
-[data-person-colour='violet'] { --fcal-person: var(--person-violet); }
-[data-person-colour='pink'] { --fcal-person: var(--person-pink); }
-[data-person-colour='sun'] { --fcal-person: var(--person-sun); }
-[data-person-colour='family'] { --fcal-person: var(--family-muted); }
 
 .fcal-toolbar {
   display: flex;
@@ -73,16 +66,16 @@
   align-items: flex-start;
   gap: 6px;
   padding: 6px 7px;
-  border-left: 4px solid var(--fcal-person);
+  border-left: 4px solid var(--family-person);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--fcal-person) 16%, var(--family-card));
+  background: color-mix(in srgb, var(--family-person) 16%, var(--family-card));
   color: var(--family-ink);
 }
 
 .fcal-entry[data-busy] {
   background: repeating-linear-gradient(135deg,
-    color-mix(in srgb, var(--fcal-person) 12%, var(--family-card)) 0 6px,
-    color-mix(in srgb, var(--fcal-person) 22%, var(--family-card)) 6px 12px);
+    color-mix(in srgb, var(--family-person) 12%, var(--family-card)) 0 6px,
+    color-mix(in srgb, var(--family-person) 22%, var(--family-card)) 6px 12px);
 }
 
 .fcal-entry[data-kind='item'] { border-left-style: dashed; }
@@ -124,7 +117,7 @@
   display: inline-flex;
   padding: 2px;
   border-radius: var(--family-radius-pill);
-  box-shadow: 0 0 0 3px var(--fcal-person);
+  box-shadow: 0 0 0 3px var(--family-person);
 }
 
 .fcal-person-text { display: flex; min-width: 0; flex-direction: column; }
@@ -168,7 +161,7 @@
 .fcal-strip-weekday { color: var(--family-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; }
 .fcal-strip-date { font-size: 17px; font-weight: 800; }
 .fcal-strip-dots { display: flex; gap: 2px; min-height: 6px; }
-.fcal-strip-dot { width: 6px; height: 6px; border-radius: var(--family-radius-pill); background: var(--fcal-person); }
+.fcal-strip-dot { width: 6px; height: 6px; border-radius: var(--family-radius-pill); background: var(--family-person); }
 
 .fcal-phone .fcal-day { min-height: 0; padding: 12px; }
 .fcal-phone .fcal-day-name { font-size: 16px; }

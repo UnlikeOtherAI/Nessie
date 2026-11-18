@@ -8,6 +8,7 @@ import { useProjectShortcuts } from '../facades/projects/shortcuts'
 import { useSafeKeeper } from '../facades/projects/safe-keeper'
 import { useTeamInterface } from '../facades/team/interface'
 import { orderedNavigation } from '../navigation/section-order'
+import { familyAddressOf } from '../navigation/family-addresses'
 import { familyNavItems } from '../navigation/family-nav-items'
 import {
   FAMILY_HOME_PATH,
@@ -44,6 +45,8 @@ export const useSectionFeatures = () => {
           return entry !== null && familySectionVisible(entry, reaching)
         },
         home: FAMILY_HOME_PATH,
+        // A work address a family meets opens its own screen; anything else lands on Home.
+        landingFor: (address: { pathname: string; search?: string }) => familyAddressOf(address) ?? FAMILY_HOME_PATH,
         items: familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[],
       }
     }
@@ -51,6 +54,7 @@ export const useSectionFeatures = () => {
       enabled: (section: string | null | undefined) =>
         !isFamilySurfaceSection(section) && sectionFeatureEnabled(section, isSuperAdmin),
       home: WORK_HOME_PATH,
+      landingFor: () => WORK_HOME_PATH,
       items: orderedNavigation<NavigationItem>([
         ...NAV_ITEMS.filter(item => sectionFeatureEnabled(item.id, isSuperAdmin)),
         ...projects.map(project => ({

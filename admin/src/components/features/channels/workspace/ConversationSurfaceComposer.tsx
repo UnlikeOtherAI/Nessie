@@ -4,6 +4,7 @@ import { useViewport } from '../../../../hooks/useViewport'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
 import { AgentPersonalPlanUsage } from '../../local-inference/AgentPersonalPlanUsage'
 import { ChannelComposer } from '../ChannelComposer'
+import { useComposerPolicy } from '../composer-policy'
 import type { ChannelConversationSurfaceProps } from './ChannelConversationSurface'
 
 type ConversationSurfaceComposerProps = {
@@ -38,7 +39,8 @@ export const ConversationSurfaceComposer = ({
   } = surface
   const home = surface.sessionHome ?? null
   const researchButton = useResearchComposerButton(composer.message)
-  const conversationTools = !packageEditor && !home
+  const plain = useComposerPolicy().plain
+  const conversationTools = !packageEditor && !home && !plain
 
   // Someone arriving at the home on a computer can simply type. A touch screen
   // is left alone, where focus would raise the keyboard over the page, and so
@@ -79,7 +81,7 @@ export const ConversationSurfaceComposer = ({
         && activeChannel.dmUserId === me.user.id ? <div className="px-5">
           <AgentPersonalPlanUsage agentId={conversationAgent.id} />
         </div> : null}
-      <ChannelComposer canSetGoal={!packageEditor && Boolean(conversationAgent)}
+      <ChannelComposer canSetGoal={!packageEditor && !plain && Boolean(conversationAgent)}
         allowAttachments={!packageEditor}
         alwaysOpen={inline}
         attachments={composer.attachments}
@@ -105,7 +107,7 @@ export const ConversationSurfaceComposer = ({
         onConfirmSecretCapture={composer.confirmSecretCapture}
         researchButton={conversationTools ? researchButton : undefined}
         onOpenExecutorRun={conversationTools ? executorLauncher.open : undefined}
-        executorLeaseIndicator={home ? undefined : executorLauncher.leaseIndicator}
+        executorLeaseIndicator={home || plain ? undefined : executorLauncher.leaseIndicator}
         kelpieControl={conversationTools ? surface.kelpieControl : undefined}
         onOversizePaste={composer.setOversizePaste}
         onSubmitForm={(event) => {

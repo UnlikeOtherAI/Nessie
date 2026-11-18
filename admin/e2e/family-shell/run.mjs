@@ -92,9 +92,13 @@ try {
     await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
     await page.locator('[data-route-loading]').first().waitFor({ state: 'detached' }).catch(() => {})
   }
+  // Home's title is its greeting ("Good afternoon, Sarah"), every other section's its name.
   const expectTitle = async (page, title) => {
-    await page.waitForFunction((expected) => [...document.querySelectorAll('h1')]
-      .some((node) => node.offsetParent !== null && node.textContent?.trim() === expected), title)
+    const greeting = title === SECTIONS[0].title ? '^Good (morning|afternoon|evening)' : null
+    await page.waitForFunction(({ expected, pattern }) => [...document.querySelectorAll('h1')]
+      .some((node) => node.offsetParent !== null
+        && (pattern ? new RegExp(pattern).test(node.textContent?.trim() ?? '') : node.textContent?.trim() === expected)),
+    { expected: title, pattern: greeting })
   }
   // A screenshot waits for the opening hold to leave and for the fonts.
   const shot = async (page, name) => {
@@ -160,12 +164,15 @@ try {
       check('1280 px: the rail and the picture open their sections')
     }
 
-    for (const workPath of ['/channels', '/admin/agents', '/projects']) {
+    for (const workPath of ['/admin/agents', '/projects']) {
       await goto(page, workPath)
       await page.waitForURL(`${ADMIN_URL}/family`)
       await expectTitle(page, SECTIONS[0].title)
     }
-    check(`${width} px: a work route in a family lands on family Home`)
+    // A work address with a family screen of its own opens that screen (navigation/family-addresses.ts).
+    await goto(page, '/channels')
+    await page.waitForURL(`${ADMIN_URL}/family/chat`)
+    check(`${width} px: a work route in a family lands on family Home, or on the family screen it names`)
     assert.deepEqual(errors, [])
     await context.close()
 

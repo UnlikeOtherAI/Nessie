@@ -2,16 +2,29 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConversationRouteBase } from '../../components/features/channels/conversation-route-base'
 import { ChannelWorkspace } from '../../components/features/channels/workspace/ChannelWorkspace'
+import { ComposerPolicyContext, type ComposerPolicy } from '../../components/features/channels/composer-policy'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { familyChatName, type FamilyChat } from './chat-list'
+import { FAMILY_CHAT_ROOT } from '../../navigation/family-paths'
 import { FamilyChatManage, type ManageDialog } from './FamilyChatManage'
 import type { FamilyChats } from './useFamilyChats'
 import { useFamilyChatWords } from './useFamilyChatWords'
 
-export const FAMILY_CHAT_ROOT = '/family/chat'
+
+/**
+ * A family's message box: mention, emoji, files and voice. No room mention,
+ * research, goal, computer or browser, and `@` offers the family's helpers and
+ * the person's own Nessie, never the app's work agents (the Agent Designer,
+ * the CFO). A child is offered only the helpers a parent allowed: the server
+ * lists them nothing else (`GET /api/agents`).
+ */
+const FAMILY_COMPOSER: ComposerPolicy = {
+  plain: true,
+  offersAgent: (agent) => agent.agentKind === 'personal_assistant' || agent.systemManaged !== true,
+}
 
 /** Who is in a chat, for the line under its name: the people, then the helpers. */
 const whoIsIn = (chat: FamilyChat, me: string | null, separator: string): string => [
@@ -71,9 +84,11 @@ export const FamilyConversation = ({ chat, family }: { chat: FamilyChat; family:
   }), [chat.channel, chat.kind, manage, name, phoneLayout, subtitle, t])
   return (
     <ConversationRouteBase.Provider value={FAMILY_CHAT_ROOT}>
-      <div className="family-chat-conversation" data-kind={chat.kind}>
-        <ChannelWorkspace key={chat.channel.id} onRouteBack={() => navigation?.performRouteBack()} scope={scope} />
-      </div>
+      <ComposerPolicyContext.Provider value={FAMILY_COMPOSER}>
+        <div className="family-chat-conversation" data-kind={chat.kind}>
+          <ChannelWorkspace key={chat.channel.id} onRouteBack={() => navigation?.performRouteBack()} scope={scope} />
+        </div>
+      </ComposerPolicyContext.Provider>
       <FamilyChatManage chat={chat} dialog={dialog} family={family} name={name} onClose={() => setDialog(null)} />
     </ConversationRouteBase.Provider>
   )

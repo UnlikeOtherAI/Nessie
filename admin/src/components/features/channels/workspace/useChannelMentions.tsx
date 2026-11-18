@@ -7,6 +7,8 @@ import { getAgentGlyph } from '../../../shared/AgentAvatar'
 import { useNavigateToAgentDm } from '../../../../providers/useDirectConversationNavigation'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { personalAssistantDisplayName } from '../personal-assistant-presence'
+import { useComposerPolicy } from '../composer-policy'
+import { useFamilyAssistantName } from '../../../shared/assistant-name'
 import { isUserDmChannel } from '../../../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
@@ -150,16 +152,18 @@ export const useChannelMentions = ({
     [channels, t],
   )
 
+  const policy = useComposerPolicy()
+  const familyAssistantName = useFamilyAssistantName()
   const mentionEntities: MentionEntity[] = useMemo(
     () => [
-      ...buildAgentMentionEntities(agents),
+      ...buildAgentMentionEntities(policy.offersAgent ? agents.filter(policy.offersAgent) : agents),
       ...buildPersonalAssistantMentionEntities(
         personalAssistantPresences,
         viewerUserId,
-        t('child.personalAssistantName'),
+        familyAssistantName ?? t('child.personalAssistantName'),
       ),
       ...buildUserMentionEntities(mentionUsers),
-      ...channelMentionTargets.map((target) => ({
+      ...(policy.plain ? [] : channelMentionTargets).map((target) => ({
         detail: target.detail,
         id: target.channel.id,
         name: target.name,
@@ -167,7 +171,8 @@ export const useChannelMentions = ({
         trigger: '#' as const,
       })),
     ],
-    [agents, channelMentionTargets, mentionUsers, personalAssistantPresences, t, viewerUserId],
+    [agents, channelMentionTargets, familyAssistantName, mentionUsers, personalAssistantPresences, policy, t,
+      viewerUserId],
   )
 
   const mentionEntityMap = useMemo(

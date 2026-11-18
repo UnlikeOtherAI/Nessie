@@ -22,6 +22,7 @@ import type { MentionInviteController } from './useMentionInviteGate'
 import type { ComposerAttachments as ComposerAttachmentsState } from './useComposerAttachments'
 import { VoiceDictationControl } from './VoiceDictationControl'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
+import { useComposerPolicy } from './composer-policy'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
@@ -109,6 +110,8 @@ export const ChannelComposer = ({
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
   const { t: tCommon } = useTranslation('common')
+  // A surface that asks for a plain box offers no `#` room mention (`composer-policy.ts`).
+  const { plain } = useComposerPolicy()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [sendSlotRef, sendWidth] = useSendSlotWidth()
   const initialMessageRef = useRef(message)
@@ -262,14 +265,14 @@ export const ChannelComposer = ({
             >
               @
             </button>
-            <button
+            {plain ? null : <button
               className={toolbarButtonClass}
               onClick={onInsertHashSign}
               title={t('composer.mentionChannel')}
               type="button"
             >
               #
-            </button>
+            </button>}
             {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
               data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }),
                 mentionRef.current?.getAgentMentions() ?? [], { explicitGoalIntent: true })}

@@ -9,6 +9,7 @@ import {
   PersonColourSchema,
 } from './person-settings.js'
 import { FIRST_RUN_SETTING_KEY, FirstRunProgressSchema } from './person-first-run.js'
+import { DISMISSED_NOTICES_SETTING_KEY, DismissedNoticesSchema } from './person-notices.js'
 import { CALENDAR_VISIBILITY_SETTING_KEY, CalendarVisibilitySchema } from './team-calendar.js'
 
 /**
@@ -37,6 +38,11 @@ const PERSONAL_ONLY_SETTINGS: Record<string, { schema: z.ZodType<unknown>; perso
     schema: FirstRunProgressSchema,
     personal: 'Where you are in setting up is your own.',
     invalid: 'Name each step with a short word, as done or later.',
+  },
+  [DISMISSED_NOTICES_SETTING_KEY]: {
+    schema: DismissedNoticesSchema,
+    personal: 'The notices you have dismissed are your own.',
+    invalid: 'Name each notice with a short word.',
   },
 }
 

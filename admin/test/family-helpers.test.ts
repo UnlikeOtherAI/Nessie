@@ -12,7 +12,7 @@ import {
   isFamilyRecruitKey,
   type FamilyRecruitKey,
 } from '../src/family/helpers/helper-copy'
-import { familyConversationPath } from '../src/family/helpers/useHelperChat'
+import { familyConversationPath } from '../src/navigation/family-paths'
 
 /*
  * The Helpers page's pure parts: which recruits are a family's, the words each

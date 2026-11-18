@@ -279,3 +279,12 @@ panel and the alert kinds (`SupervisorAlertKindsSection`, now in
 
 [Family supervision gates](../testing/focused-gates/family-supervision.md) and
 [family Parents gates](../testing/focused-gates/family-parents.md).
+
+## The member's own assistant in the read
+
+Each agent in a conversation the supervisors' read lists, and in a memory it
+returns, carries `personalAssistant` (`SupervisedConversationAgentSchema`,
+false from an older server): true for the member's own Personal Assistant.
+The read names agents as stored; a screen may show the assistant in its own
+words, and a family calls it Nessie (`shownAgentName`,
+[the family shell](family-shell.md#shared-parts)).
