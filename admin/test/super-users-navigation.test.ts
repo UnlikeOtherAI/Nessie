@@ -10,7 +10,7 @@ const viewer: AdminNavViewer = { isOwner: false, isAdmin: false, isSuperAdmin: f
 test('Super users owns the protected destinations and organisation roles cannot reveal them', () => {
   const group = ADMIN_NAV.find(item => item.id === 'superUsers')!
   const children = group.items.filter(item => item.parentPath === SUPER_USERS_PATH)
-  assert.equal(children.length, 14)
+  assert.equal(children.length, 15)
   // The safeguarding flag alone opens nothing: Safeguarding needs a super user who holds it
   // (docs/standards/safeguarding-review.md → "The reviewers' page").
   for (const roles of [{}, { isOwner: true }, { isAdmin: true }, { canManageOrganization: true },
