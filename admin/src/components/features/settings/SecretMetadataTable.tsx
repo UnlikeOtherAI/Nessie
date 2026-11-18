@@ -12,6 +12,8 @@ import type { SecretRecord } from '../../../facades/secrets/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
+import { SecretValueReveal } from '../secrets/SecretValueReveal'
+import { settingsRevealCopy } from './secret-reveal-settings-copy'
 
 export type SecretsTab = 'active' | 'revoked'
 
@@ -19,6 +21,8 @@ export type SecretRow = SecretWithPrecedence<SecretRecord>
 
 type SecretMetadataTableProps = {
   isLoading: boolean
+  /** Opens the edit dialog for a row the viewer may manage. */
+  onEdit: (secret: SecretRow) => void
   onRevoke: (reference: string) => void
   revokingReference: string | null
   /** One page of rows, already resolved and paged by `SecretsPanel`. */
@@ -137,6 +141,18 @@ const MetadataCell = ({ label, value }: { label: string; value: string }) => (
   </div>
 )
 
+/** The key, and under it the login details a person keeps beside it. */
+const KeyCell = ({ secret }: { secret: SecretRow }) => {
+  const { t } = useTranslation('settings')
+  const details = [secret.userName, secret.webAddress].filter(Boolean).join(' · ')
+  return (
+    <div className="grid min-w-0 gap-0.5">
+      <MetadataCell label={t('secrets.secretKey')} value={secret.name} />
+      {details ? <span className="truncate text-xs text-[color:var(--tx3)]">{details}</span> : null}
+    </div>
+  )
+}
+
 const PrecedenceCell = ({ secret }: { secret: SecretRow }) => {
   const { t } = useTranslation('settings')
   if (secret.lockedBy) {
@@ -181,6 +197,7 @@ const PrecedenceCell = ({ secret }: { secret: SecretRow }) => {
  */
 export const SecretMetadataTable = ({
   isLoading,
+  onEdit,
   onRevoke,
   revokingReference,
   rows,
@@ -194,8 +211,17 @@ export const SecretMetadataTable = ({
     {
       header: t('secrets.secretKey'),
       key: 'name',
-      render: (secret) => <MetadataCell label={t('secrets.secretKey')} value={secret.name} />,
+      render: (secret) => <KeyCell secret={secret} />,
     },
+    active ? {
+      // Show and Copy only where the viewer may manage the key: the server
+      // refuses everyone else, so offering it would only fail.
+      header: t('secrets.value'),
+      key: 'value',
+      render: (secret) => secret.viewerMayManage
+        ? <SecretValueReveal copy={settingsRevealCopy(t, secret.name)} reference={secret.reference} />
+        : <span className="text-sm text-[color:var(--tx3)]">—</span>,
+    } : null,
     {
       header: t('secrets.reference'),
       key: 'reference',
@@ -228,16 +254,28 @@ export const SecretMetadataTable = ({
       header: t('secrets.actions'),
       key: 'actions',
       render: (secret) => (
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          disabled={revokingReference === secret.reference}
-          onClick={() => setPendingRevoke(secret)}
-          type="button"
-        >
-          {revokingReference === secret.reference ? t('secrets.revoking') : t('secrets.revoke')}
-        </button>
+        <div className="flex justify-end gap-2">
+          {secret.viewerMayManage ? (
+            <button
+              aria-label={t('secrets.editTitle', { name: secret.name })}
+              className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => onEdit(secret)}
+              type="button"
+            >
+              {t('secrets.edit')}
+            </button>
+          ) : null}
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            disabled={revokingReference === secret.reference}
+            onClick={() => setPendingRevoke(secret)}
+            type="button"
+          >
+            {revokingReference === secret.reference ? t('secrets.revoking') : t('secrets.revoke')}
+          </button>
+        </div>
       ),
-      width: '7rem',
+      width: '11rem',
     } : null,
   ]
 
@@ -249,7 +287,7 @@ export const SecretMetadataTable = ({
         expandable={false}
         label={t('secrets.table')}
         loading={isLoading}
-        minWidth="46rem"
+        minWidth="62rem"
         rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
         rowKey={(secret) => secret.reference}
         rows={rows}

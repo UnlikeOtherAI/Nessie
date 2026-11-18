@@ -21,6 +21,20 @@ export type CreateSecretInput = {
   scopeType: SecretScopeType
   scopeId?: string
   locked?: boolean
+} & SecretLoginFields
+
+/** A login's details (docs/secret-management-spec.md → "Login details"); `null` clears one. */
+export type SecretLoginFields = {
+  userName?: string | null
+  webAddress?: string | null
+  note?: string | null
+}
+
+/** `PATCH /api/secrets/:reference`: what changes, never the value. */
+export type UpdateSecretInput = SecretLoginFields & {
+  reference: string
+  name?: string
+  description?: string | null
 }
 
 /** `enabled` lets a summary skip the read for a viewer it shows no keys to. */
@@ -56,6 +70,17 @@ export const useRotateSecret = () => {
     ...VALUE_CARRYING,
     mutationFn: ({ reference, value }: { reference: string; value: string }) =>
       apiClient.post<SecretRecord>(`/api/secrets/${reference}/rotate`, { value }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
+  })
+}
+
+/** Change a secret's name, description or login details; its value stays (`useRotateSecret` changes that). */
+export const useUpdateSecret = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, ...changes }: UpdateSecretInput) =>
+      apiClient.patch<SecretRecord>(`/api/secrets/${reference}`, changes),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: secretKeys.all }),
   })
 }

@@ -56,7 +56,7 @@ export const FamilySafePage = () => {
         <div aria-labelledby={`family-safe-tab-${tab}`} id={`family-safe-tabpanel-${tab}`} role="tabpanel">
           {tab === 'documents' ? <DocumentsTab projectId={projectId} />
             : tab === 'people' && parent ? <SafeKeepers projectId={projectId} />
-              : <LoginsTab canManage={parent} projectId={projectId} />}
+              : <LoginsTab projectId={projectId} />}
         </div>
       </>
     )

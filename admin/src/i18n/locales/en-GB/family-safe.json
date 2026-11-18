@@ -17,21 +17,19 @@
     "loading": "Opening logins…",
     "error": "The logins did not open.",
     "add": "Add a login",
-    "empty": "No logins yet.",
     "emptyParent": "No logins yet. Keep the ones the family shares here, like the broadband or the school portal.",
     "hidden": "Password hidden",
-    "change": "Change password",
     "remove": "Remove",
     "removeOne": "Remove {{login}}",
     "keep": "Keep it",
     "removeTitle": "Remove the login for {{login}}?",
     "removeBody": "Its password is deleted for good. Nobody can get it back from the Safe.",
-    "removeFailed": "The login for {{login}} was not removed. Try again."
+    "removeFailed": "The login for {{login}} was not removed. Try again.",
+    "edit": "Edit",
+    "editOne": "Edit {{login}}"
   },
   "login": {
     "addTitle": "Add a login",
-    "changeTitle": "New password for {{login}}",
-    "changeHint": "Only the password changes. To change anything else, remove this login and add it again.",
     "for": "What it is for",
     "forPlaceholder": "Broadband",
     "forRequired": "Say what the login is for.",
@@ -41,12 +39,14 @@
     "newPassword": "New password",
     "passwordRequired": "Type the password.",
     "note": "Note",
-    "tooLong": "That is too much to keep with one login. Shorten the note.",
     "save": "Save login",
-    "savePassword": "Save password",
     "cancel": "Cancel",
     "failed": "The login was not saved. Try again.",
-    "notConfigured": "This Nessie cannot keep passwords yet, so nothing was saved."
+    "notConfigured": "This Nessie cannot keep passwords yet, so nothing was saved.",
+    "editTitle": "Edit {{login}}",
+    "saveChanges": "Save changes",
+    "keepPassword": "Leave it empty to keep the password.",
+    "urlInvalid": "Type a web address, like example.com."
   },
   "documents": {
     "label": "Documents",
@@ -84,5 +84,35 @@
     "childrenNote": "Children can never open the Safe.",
     "addFailed": "{{name}} was not let in. Try again.",
     "removeFailed": "{{name}} can still open the Safe. Try again."
+  },
+  "reveal": {
+    "show": "Show",
+    "hide": "Hide",
+    "copy": "Copy",
+    "copied": "Copied",
+    "showLabel": "Show the password for {{login}}",
+    "hideLabel": "Hide the password for {{login}}",
+    "copyLabel": "Copy the password for {{login}}",
+    "hidesItself": "It hides again in {{seconds}} seconds.",
+    "copyFailed": "The password was not copied. Try again.",
+    "denied": "You cannot see this password.",
+    "rateLimited": "You have looked at a lot of passwords just now. Try again in a few minutes.",
+    "failed": "The password did not open. Try again.",
+    "verify": {
+      "title": "Sign in again",
+      "intro": "To show this password, sign in again.",
+      "password": "Your password",
+      "confirm": "Show",
+      "cancel": "Cancel",
+      "wrongPassword": "That password is not right.",
+      "wrongCode": "That code did not work. Check it, or send a new one.",
+      "unavailable": "This account cannot sign in again here, so passwords cannot be shown.",
+      "failed": "That did not work. Try again.",
+      "codeDescribe": "Sending a code to your email…",
+      "codeSent": "Type the code we sent to your email.",
+      "code": "Code from the email",
+      "authenticator": "Code from your authenticator app",
+      "resend": "Send a new code"
+    }
   }
 }

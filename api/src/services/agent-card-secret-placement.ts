@@ -20,6 +20,7 @@ import {
 } from '@nessie/mcp-manage'
 import { detectSecrets, maskSecretValue, type AuthorizedActionContext, type AgentCardSpec } from '@nessie/schemas'
 import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
+import type { SecretVaultProvider } from './secret-vault.js'
 import {
   admitSecretCreation,
   assertSameSecretCreationScope,
@@ -116,6 +117,8 @@ export const resolveAgentCardSecretPlacements = async (
   input: {
     sourceActor?: AuthorizedActionContext
     vaultAuthorityDeps?: UoaRosterDeps
+    /** The server's vault; Infisical when the caller has none to give. */
+    secretVault?: SecretVaultProvider
     browserCloud: BrowserbaseCardSecretDeps
     isOrganizationAdmin: boolean
     organizationId: string
@@ -172,6 +175,7 @@ export const resolveAgentCardSecretPlacements = async (
                 : { description: destination.description }),
               namespace,
               value,
+              ...(input.secretVault ? { vault: input.secretVault() } : {}),
             }),
           })
         } catch (error) {
