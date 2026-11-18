@@ -138,8 +138,12 @@ const PressOnArrival = () => {
     const label = params.get('open')
     if (!label) return undefined
     const timer = window.setInterval(() => {
+      // The control a person can see: a phone and a desktop can each draw their own, one of them hidden. A
+      // phone's screen bar names its More menu "More page actions".
+      const labels = label === 'More' ? [label, 'More page actions'] : [label]
       const target = [...document.querySelectorAll<HTMLElement>('button, a, [role="menuitem"]')]
-        .find((element) => (element.getAttribute('aria-label') ?? element.textContent ?? '').trim() === label)
+        .find((element) => element.getClientRects().length > 0
+          && labels.includes((element.getAttribute('aria-label') ?? element.textContent ?? '').trim()))
       if (!target) return
       window.clearInterval(timer)
       target.click()

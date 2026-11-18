@@ -47,8 +47,8 @@ const SCREENS = [
     absent: ['Delete all for good'] },
   { name: 'bin-admin', query: 'page=deleted&bin=some&admin=1', words: ['Old leads', 'Delete all for good'] },
   { name: 'bin-empty', query: 'page=deleted&bin=empty', words: ['No table has been deleted in the last 30 days.'] },
-  { name: 'table', query: 'page=table', words: ['Venues', 'One venue we might sell to', 'All rows', 'To research',
-    'Filter', 'Sort', '4,340 rows'], wideWords: ['Add row', 'Ask a question', 'Columns', 'Summarise'],
+  { name: 'table', query: 'page=table', words: ['Venues', 'One venue we might sell to', 'All rows',
+    'Filter', 'Sort', '4,340 rows'], wideWords: ['To research', 'Add row', 'Ask a question', 'Columns', 'Summarise'],
     placeholder: 'Search this table' },
   { name: 'table-view', query: `page=table&view=${VIEW}`, words: ['To research', 'Filter · 1', 'Save as a view'] },
   { name: 'table-plain', query: 'page=table&tableId=plain', words: ['Tasting notes', 'All rows', '0 rows'] },
@@ -301,7 +301,11 @@ const checkScreen = async (page, screen, width) => {
   }
   for (const words of [...screen.words, ...width === 1280 ? screen.wideWords ?? [] : []]) await see(page, words)
   if (screen.placeholder) await page.locator(`main input[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
-  // A menu's choice is the option it shows, which is not text on the page.
+  // A field's value and a menu's choice are not text on the page.
+  for (const [label, value] of screen.fields ?? []) {
+    assert.equal(await page.getByLabel(label, { exact: true }).locator('visible=true').first().inputValue(), value,
+      `${screen.name}: ${label}`)
+  }
   for (const [label, option] of screen.chosen ?? []) {
     const menu = page.getByLabel(label, { exact: true }).locator('visible=true').first()
     assert.equal(await menu.evaluate((select) => select.selectedOptions[0]?.textContent), option,
@@ -343,7 +347,7 @@ const listJourneys = async (page) => {
   // A project's table is offered only with a project chosen.
   await page.goto(`${FIXTURE}?list=returning&open=New table`)
   await page.getByText('Only one project', { exact: true }).click()
-  await page.getByLabel('Project').waitFor()
+  await page.getByLabel('Project', { exact: true }).waitFor()
   // Widening a project's table to the whole team is said first.
   await page.goto(`${FIXTURE}?page=table&tableId=plain&open=More`)
   await page.getByRole('menuitem', { name: 'Table settings' }).click()
@@ -381,7 +385,10 @@ const attempt = async (name, page, run) => {
   try {
     await run()
   } catch (error) {
-    failures.push(`${name}: ${String(error?.message ?? error).split('\n')[0]}`)
+    // The first line, and what it was waiting for, which is where a timeout says what it missed.
+    const lines = String(error?.message ?? error).split('\n')
+    const waiting = lines.find((line) => line.includes('waiting for'))?.trim() ?? ''
+    failures.push(`${name}: ${lines[0]} ${waiting}`)
     await page?.screenshot({ fullPage: true, path: resolve(output, `${name}-failed.png`) }).catch(() => undefined)
   }
 }
