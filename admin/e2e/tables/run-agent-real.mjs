@@ -84,7 +84,12 @@ const main = async () => {
     if (!bootstrapToken) throw new Error('the database already has a person: run against a fresh migrated database')
     const { token } = await call('/api/auth/bootstrap', { method: 'POST', body: { bootstrapToken,
       displayName: 'Asha Vellacott', email: 'tables-agent-real@example.test', password: 'tables-agent-password' } })
-    const assistant = await call('/api/personal-assistant/bootstrap', { method: 'POST', token, body: {} })
+    // Local mode draws no portrait (that needs a Ledger image model), and bootstrap says so after it has made
+    // the assistant, its conversation and thread; read them as the admin does on its next visit.
+    await call('/api/personal-assistant/bootstrap', { method: 'POST', token, body: {} }).catch((error) => {
+      if (!String(error.message).includes('AGENT_AVATAR_GENERATION_UNAVAILABLE')) throw error
+    })
+    const assistant = await call('/api/personal-assistant', { token })
     const session = { agentId: assistant.agent.id, threadId: assistant.thread.id, token }
 
     const first = await turn(prisma, session, FIRST)
