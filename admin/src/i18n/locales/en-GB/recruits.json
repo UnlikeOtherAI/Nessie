@@ -20,7 +20,8 @@
     "hiredWith": "Hired with {{count}} sub-agents.",
     "hiredWith_one": "Hired with {{count}} sub-agent.",
     "hiredWith_other": "Hired with {{count}} sub-agents.",
-    "unavailable": "{{name}} is not available yet. Nessie needs to publish its method."
+    "unavailable": "{{name}} is not available yet. Nessie needs to publish its method.",
+    "beforeHireGeneric": "After hiring, it is your team's agent. You choose where it works and what it may use."
   },
   "recruit": {
     "salesDirector": {

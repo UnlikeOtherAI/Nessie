@@ -82,6 +82,7 @@ export const TemplateTeamTab = ({ pkg }: { pkg: AgentPackage }) => {
             onNavigate={(href) => void navigate(href)}
           />
         ) : null}
+        <p className="text-sm text-[color:var(--tx2)]">{t('templates.team.openHint')}</p>
         <DataTable
           columns={columns}
           expandable={false}

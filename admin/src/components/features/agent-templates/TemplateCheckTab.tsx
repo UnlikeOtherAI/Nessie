@@ -14,8 +14,11 @@ import {
   type AgentTemplateChange,
 } from './agent-template-view'
 
-/** `agents/<id>/AGENTS.md` and `agents/<id>/personality.md`: the agent a checked file belongs to. */
-const agentOfPath = (path: string): string | null => /^agents\/([^/]+)\/[^/]+\.md$/u.exec(path)?.[1] ?? null
+/** `agents/<id>/AGENTS.md` and `agents/<id>/personality.md`: the agent a checked file belongs to, and which text. */
+const partOfPath = (path: string): { agent: string; which: 'instructions' | 'personality' } | null => {
+  const match = /^agents\/([^/]+)\/(AGENTS|personality)\.md$/u.exec(path)
+  return match ? { agent: match[1]!, which: match[2] === 'AGENTS' ? 'instructions' : 'personality' } : null
+}
 
 /**
  * The safety check of the working copy: what it is, how it stands, and where
@@ -50,8 +53,15 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
         <CatalogContentCheckDetails
           documentPaths={paths}
           onDocument={(path) => {
-            const agent = agentOfPath(path)
-            if (agent) void navigate(agentTemplateAgentPath(detail.key, agent))
+            const part = partOfPath(path)
+            if (part) void navigate(agentTemplateAgentPath(detail.key, part.agent))
+          }}
+          // Named as the editor names it: whose text, and which one.
+          pathLabel={(path) => {
+            const part = partOfPath(path)
+            const name = part ? detail.draft.agents.find((agent) => agent.id === part.agent)?.name : undefined
+            if (part && name) return `${name} · ${t(`templates.agent.${part.which}`)}`
+            return path === 'bundle' ? t('templates.check.wholePackage') : undefined
           }}
           review={detail.check}
         />
@@ -63,25 +73,20 @@ export const TemplateCheckTab = ({ checking, detail, onCheck }: {
             </button>
           </div>
         ) : null}
-        {detail.skills.length > 0 ? (
+        {/* Only when something is missing: a skill that is published needs nothing from anybody. */}
+        {missingSkills.length > 0 ? (
           <div className="grid gap-2" data-testid="template-skills">
             <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('templates.check.skillsTitle')}</h3>
-            <p className="text-sm text-[color:var(--tx2)]">
-              {t(missingSkills.length > 0 ? 'templates.check.skillsMissing' : 'templates.check.skillsReady')}
-            </p>
+            <p className="text-sm text-[color:var(--tx2)]">{t('templates.check.skillsMissing')}</p>
             <ul className="grid gap-1 text-sm">
-              {detail.skills.map((skill) => (
+              {missingSkills.map((skill) => (
                 <li className="flex flex-wrap items-center gap-2" key={skill.slug}>
                   <code className="text-xs text-[color:var(--tx2)]">{skill.slug}</code>
-                  <span className="text-[color:var(--tx3)]">
-                    {t(skill.published ? 'templates.check.skillPublished' : 'templates.check.skillNotPublished')}
-                  </span>
-                  {skill.published ? null : (
-                    <Link className="text-[color:var(--lnk)] hover:underline" to={skill.skillId
-                      ? `/admin/advanced/skills/${encodeURIComponent(skill.skillId)}` : '/admin/advanced/skills'}>
-                      {t('templates.check.openSkill')}
-                    </Link>
-                  )}
+                  <span className="text-[color:var(--tx3)]">{t('templates.check.skillNotPublished')}</span>
+                  <Link className="text-[color:var(--lnk)] hover:underline" to={skill.skillId
+                    ? `/admin/advanced/skills/${encodeURIComponent(skill.skillId)}` : '/admin/advanced/skills'}>
+                    {t('templates.check.openSkill')}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -20,7 +20,8 @@
     "hiredWith": "Mit {{count}} Unteragenten eingestellt.",
     "hiredWith_one": "Mit {{count}} Unteragent eingestellt.",
     "hiredWith_other": "Mit {{count}} Unteragenten eingestellt.",
-    "unavailable": "{{name}} ist noch nicht verfügbar. Nessie muss zuerst die Methode veröffentlichen."
+    "unavailable": "{{name}} ist noch nicht verfügbar. Nessie muss zuerst die Methode veröffentlichen.",
+    "beforeHireGeneric": "Nach dem Einstellen ist er der Agent Ihres Teams. Sie legen fest, wo er arbeitet und was er nutzen darf."
   },
   "recruit": {
     "salesDirector": {

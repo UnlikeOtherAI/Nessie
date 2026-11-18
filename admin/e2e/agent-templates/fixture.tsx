@@ -77,7 +77,11 @@ const SALES_TEAM: AgentPackage = AgentPackageSchema.parse({
   summary: 'A sales lead with its own researchers, a proposal writer and a reviewer. Hire one and the whole team '
     + 'comes with it.',
   agents: [
-    agent('sales-lead', 'Sales lead', 'runs the sales team', { skill: 'sales-director' }),
+    {
+      ...agent('sales-lead', 'Sales lead', 'runs the sales team', { skill: 'sales-director' }),
+      instructions: 'You are the Sales lead. People in your team give you work in a project\'s conversation.\n\n'
+        + 'Hand research, drafting and checking to your sub-agents, and answer the person from what comes back.',
+    },
     agent('prospect-researcher', 'Prospect researcher', 'finds companies worth contacting',
       { level: 'lowest', toolCategories: ['web', 'browser'] }),
     agent('contact-finder', 'Contact finder', 'finds the right person at a company',

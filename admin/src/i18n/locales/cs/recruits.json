@@ -22,7 +22,8 @@
     "hiredWith_one": "Najat spolu s {{count}} podřízeným agentem.",
     "hiredWith_few": "Najat spolu s {{count}} podřízenými agenty.",
     "hiredWith_other": "Najat spolu s {{count}} podřízenými agenty.",
-    "unavailable": "{{name}} zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho postup."
+    "unavailable": "{{name}} zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho postup.",
+    "beforeHireGeneric": "Po najmutí je to agent vašeho týmu. Vy určujete, kde pracuje a co smí používat."
   },
   "recruit": {
     "salesDirector": {

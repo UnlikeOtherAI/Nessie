@@ -77,6 +77,8 @@ try {
   const changes = page.getByTestId('template-changes')
   await changes.getByText('Researcher · Instructions').waitFor()
   await changes.locator('[data-diff="added"]').getByText('Always name the page each fact came from.').waitFor()
+  // The strip's highlight slides to the pressed tab: photograph it once it has arrived.
+  await page.waitForTimeout(500)
   await shot(page, 'changes-1280')
 
   // Publishing asks once, then teams get it.
@@ -157,7 +159,10 @@ try {
   const check = found.getByTestId('template-check')
   await check.getByTestId('template-check-found').waitFor({ state: 'attached' })
   await check.getByText('Check details').click()
-  await check.getByText('agents/researcher/AGENTS.md').waitFor()
+  // Named as the editor names it, not as a file.
+  await check.getByText('Researcher · Instructions').waitFor()
+  assert.equal(await found.getByRole('button', { name: 'See what it found' }).count(), 0,
+    'the tab it points to is already open')
   await shot(found, 'check-found-1280')
   await found.close()
 
@@ -172,6 +177,9 @@ try {
   const problems = refusedDialog.getByTestId('template-problems')
   await problems.getByText('agents/reviewer/AGENTS.md is missing.').waitFor()
   await problems.getByText('notes.txt does not belong to any agent in package.json.').waitFor()
+  await problems.getByText('This package cannot be used:').waitFor()
+  assert.equal(await refusedDialog.getByRole('button', { name: 'Upload', exact: true }).isDisabled(), true,
+    'a refused file is not sent again')
   await shot(refused, 'upload-refused-1280')
   await refused.close()
 

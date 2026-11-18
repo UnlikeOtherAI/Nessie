@@ -21,14 +21,22 @@ import { FormField } from '../../shared/FormField'
 import { agentTemplatePath, slugFromName } from './agent-template-view'
 
 /** What a refused package or save said was wrong, one reason per line; else the one sentence the server sent. */
-export const TemplateProblems = ({ error, fallback }: { error: unknown; fallback: string }) => {
+export const TemplateProblems = ({ error, fallback, heading }: {
+  error: unknown
+  fallback: string
+  /** Said above the reasons, when the list alone would not say what was refused. */
+  heading?: string
+}) => {
   const problems = agentTemplateProblems(error)
   return (
     <Notice data-testid="template-problems" role="alert" tone="danger">
       {problems.length > 0 ? (
-        <ul className="grid list-disc gap-1 pl-4">
-          {problems.map((problem) => <li key={problem}>{problem}</li>)}
-        </ul>
+        <>
+          {heading ? <p className="mb-1 font-medium">{heading}</p> : null}
+          <ul className="grid list-disc gap-1 pl-4">
+            {problems.map((problem) => <li key={problem}>{problem}</li>)}
+          </ul>
+        </>
       ) : formErrorMessage(error, fallback)}
     </Notice>
   )
@@ -81,12 +89,15 @@ export const UploadPackageDialog = ({ onClose, replacing }: {
             ref={input} type="file" />
         </FormField>
         {upload.isError ? (
-          <TemplateProblems error={upload.error} fallback={t('templates.uploadDialog.failed')} />
+          <TemplateProblems error={upload.error} fallback={t('templates.uploadDialog.failed')}
+            heading={t('templates.uploadDialog.refusedTitle')} />
         ) : null}
         <div className="flex flex-wrap items-center justify-end gap-2">
           <button className="admin-button admin-button-secondary" disabled={upload.isPending} onClick={onClose}
             type="button">{t('templates.cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={upload.isPending} type="submit">
+          {/* A refused file stays refused: Upload waits for another one to be chosen. */}
+          <button className="admin-button admin-button-primary" disabled={upload.isPending || upload.isError}
+            type="submit">
             {upload.isPending ? t('templates.uploadDialog.uploading') : t('templates.uploadDialog.upload')}
           </button>
         </div>
