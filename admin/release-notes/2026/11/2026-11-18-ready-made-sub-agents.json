@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Give an agent a ready-made Researcher, from its page, in chat or from Claude and Codex",
+  "changes": [
+    "An agent's Sub-agents tab now offers a ready-made Researcher. One press makes it and connects it: it looks things up on the web and reports back to the agent that asked, on the cheapest model level you may choose.",
+    "You can ask an agent in conversation to use a sub-agent or a cheaper helper. It adds the Researcher to its own team, or makes a sub-agent for another job when you describe one, and keeps it for later work. Only somebody who may edit the agent can ask for this.",
+    "The Agent Designer can add the ready-made Researcher to any agent you may edit in one step.",
+    "Programs you connect to Nessie, such as Claude and Codex, can list, create and change agents and give them sub-agents. This needs two new permissions on the connection: Read agents, and Create and change agents, which stays off until you turn it on.",
+    "The Sub-agents tab lists an agent's own sub-agents first, shows each one's model level by name, and shows a state only when a sub-agent is not simply ready.",
+    "The team chart is drawn on a card with a faint grid: each box shows the agent's name and, smaller, what it does."
+  ]
+}
