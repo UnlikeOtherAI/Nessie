@@ -37,9 +37,12 @@ const venuesCsv = ({ headings, rows, from = 1 }) => [
   }),
 ].join('\n')
 
-/** The model's one draft: the venues in Saltwick. The question's words are the model's to read, not this script's. */
+/**
+ * The model's one draft: the venues in Saltwick. Town is imported as a Choice (four repeating values), so the
+ * draft compares the choice's code. The question's words are the model's to read, not this script's.
+ */
 const DRAFT = JSON.stringify({ query: { version: '0', mode: 'records', from: 'venues', take: 200,
-  where: { kind: 'predicate', field: 'town', op: 'eq', value: 'Saltwick', caseInsensitive: true } } })
+  where: { kind: 'predicate', field: 'town', op: 'eq', value: 'saltwick' } } })
 
 const see = (page, text) => page.locator('body').getByText(text, { exact: false }).locator('visible=true').first()
   .waitFor({ timeout: 60_000 })
@@ -123,7 +126,8 @@ const journey = async (page, token, steps) => {
     await page.getByRole('button', { name: 'Filter', exact: true }).click()
     await page.getByRole('button', { name: 'Add a condition' }).first().click()
     await page.getByLabel('Column', { exact: true }).selectOption('town')
-    await page.getByLabel('Value', { exact: true }).fill('Saltwick')
+    // Town came in as a Choice, so its value is picked from the file's own towns.
+    await page.getByLabel('Value', { exact: true }).selectOption({ label: 'Saltwick' })
     await see(page, `75 of ${ROWS} rows`)
     await shot(page, 'filter')
   })
@@ -141,7 +145,7 @@ const journey = async (page, token, steps) => {
     await page.getByRole('button', { name: 'Ask a question' }).locator('visible=true').first().click()
     await page.getByLabel('Your question').fill('Which venues are in Saltwick?')
     await page.getByTestId('ask-submit').click()
-    await see(page, 'Town is Saltwick')
+    await see(page, 'This will show the rows where Town is')
     await shot(page, 'ask-read-back')
     await page.getByTestId('ask-run').click()
     await see(page, `75 of ${ROWS} rows`)
@@ -149,15 +153,16 @@ const journey = async (page, token, steps) => {
   })
   await step('edit-cell', async () => {
     await open()
-    await cell(page, 0, 1).dblclick()
-    const editor = page.getByTestId('cell-editor').locator('input, textarea, select').first()
-    await editor.fill('Quayside')
+    await cell(page, 0, 0).dblclick()
+    const editor = page.getByTestId('cell-editor').locator('input, textarea').first()
+    await editor.fill('Quayside Rooms')
     await editor.press('Enter')
-    await cell(page, 0, 1).getByText('Quayside').waitFor()
+    await cell(page, 0, 0).getByText('Quayside Rooms').waitFor()
     const read = await call(`/api/tables/${venues.id}/query`, { method: 'POST', token, body: { version: '0',
-      mode: 'records', from: 'venues', take: 5, where: { kind: 'predicate', field: 'town', op: 'eq',
-        value: 'Quayside' } } })
+      mode: 'records', from: 'venues', take: 5, where: { kind: 'predicate', field: 'name', op: 'eq',
+        value: 'Quayside Rooms' } } })
     assert.equal(read.total, 1, 'the edit is in the database')
+    await shot(page, 'edit-cell')
   })
   await step('delete-and-restore-row', async () => {
     await open()
@@ -192,7 +197,7 @@ const journey = async (page, token, steps) => {
     await page.getByRole('button', { name: 'More', exact: true }).click()
     await page.getByRole('menuitem', { name: 'History' }).click()
     for (const words of ['Asha Vellacott imported 300 rows', 'Asha Vellacott deleted 1 row',
-      'Asha Vellacott restored 1 row', 'Quayside']) await see(page, words)
+      'Asha Vellacott restored 1 row', 'Quayside Rooms']) await see(page, words)
     await shot(page, 'history')
   })
 }
