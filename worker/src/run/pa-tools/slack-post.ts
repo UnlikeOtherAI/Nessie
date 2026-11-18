@@ -1,4 +1,4 @@
-import { SlackApiError, SlackClient } from '@nessie/comms-providers'
+import { SlackApiError, SlackClient, type SlackFetchLike } from '@nessie/comms-providers'
 import { SLACK_MESSAGE_POST_TOOL_ID, safeFetch } from '@nessie/runtime'
 import { loadCommsSyncCredential, markCommsConnectionNeedsReauthorization } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -35,7 +35,7 @@ const grantedScopes = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
 /** Slack's own fixed host, through the pinned sender with a bound on the wait. */
-const slackFetch: typeof fetch = (input, init) => safeFetch(
+const slackFetch: SlackFetchLike = (input, init) => safeFetch(
   String(input instanceof Request ? input.url : input),
   { ...init, body: init?.body === undefined || init.body === null ? undefined : String(init.body),
     signal: AbortSignal.timeout(SLACK_TIMEOUT_MS) },
@@ -43,7 +43,7 @@ const slackFetch: typeof fetch = (input, init) => safeFetch(
 
 /** Replaceable only so a test can stand in for Slack; production uses the pinned sender and the shared loader. */
 export type SlackPostDeps = {
-  fetchImpl?: typeof fetch
+  fetchImpl?: SlackFetchLike
   loadCredential?: (connectionId: string) => Promise<{ credential: { accessToken: string } }>
 }
 
