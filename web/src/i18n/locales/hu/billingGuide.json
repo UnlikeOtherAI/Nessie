@@ -9,7 +9,7 @@
     "title": "Felhasználói helyek és meghívók",
     "text": [
       "Az új szervezetek és az ingyenesről fizetős csomagra váltók jelenlegi tagjai 7 napig ingyenes helyeket kapnak. Új személy meghívása lezárja ezt az időszakot: a meghívás elküldése előtt minden helyet ki kell fizetni, az újat is. Fizetős csomagban az új hely díját a meghívás elküldésekor számítjuk fel. A visszatartott meghívást fizetés után küldje el újra. Az elfogadás nem jár újabb díjjal.",
-      "Ha a meghívó újraküldéséhez fizetés szükséges, az ablak nyitva marad, és megmutatja a következő lépést. A szervezet tulajdonosa vagy rendszergazdája megnyithatja a Kreditek és számlázás oldalt, fizethet, majd visszatérhet a meghívó újraküldéséhez."
+      "Ha a meghívó újraküldéséhez fizetés szükséges, az ablak nyitva marad, és megmutatja a következő lépést. A szervezet tulajdonosa vagy rendszergazdája megnyithatja a Kreditek és számlázás oldalt, fizethet, majd visszatérhet a meghívó újraküldéséhez. Ha nem jelenik meg konkrét ok, a meghívó újraküldése előtt ellenőrizze a számlázási beállításokat és a szükséges lépéseket a Kreditek és számlázás részen."
     ]
   },
   "credits": {

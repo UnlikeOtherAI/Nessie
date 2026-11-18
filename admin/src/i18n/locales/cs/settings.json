@@ -969,6 +969,8 @@
       "teamFailure": "Pozvánku do tohoto týmu se nepodařilo odeslat. Zkuste to znovu.",
       "accessProblem": "Pozvánka nebyla odeslána",
       "contactAdministrator": "Požádejte správce organizace o pomoc a zkuste to znovu.",
+      "billingReviewRequired": "Zkontrolujte fakturaci",
+      "billingReviewRecovery": "Otevřete Kredity a fakturace a zjistěte, co je potřeba vyřešit. Poté se vraťte a pozvánku odešlete znovu.",
       "paymentRequired": "Dokončete platbu za místa",
       "paymentRecovery": "Dokončete platbu za místa v sekci Kredity a fakturace a poté pozvánku odešlete znovu. Během zkušebního období platba pokryje všechna stávající místa i nové místo.",
       "seatsFull": "Všechna místa jsou obsazena",

@@ -214,6 +214,9 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   if (fail === 'invite' && (path.endsWith('/invitations') || path.endsWith('/member-invitations'))) {
     throw new ApiClientError('Your permission to send invitations has changed. Reload members and try again.', 'FORBIDDEN', 403)
   }
+  if (fail === 'billing' && method === 'POST' && path.endsWith('/resend')) {
+    throw new ApiClientError('Review Credits and billing.', 'MEMBER_BILLING_REQUIRED', 402)
+  }
   if (fail === 'payment' && method === 'POST' && path.endsWith('/resend')) {
     throw new ApiClientError('Complete the seat payment.', 'SEAT_PAYMENT_REQUIRED', 402)
   }

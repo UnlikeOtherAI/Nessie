@@ -101,3 +101,25 @@ test('organisation invitation actions use the row target team and a signed subje
     }
   })
 })
+
+for (const code of [undefined, 'NESSIE_BILLING_SETUP_REQUIRED', 'PRIVATE_PROVIDER_DETAIL']) {
+  test(`organisation resend preserves billing recovery for ${code ?? 'a production generic body'}`, async () => {
+    await withUoaEnv(async () => {
+      const calls: StubCall[] = []
+      const app = await makeApp(actorContextFor(['owner']), rosterDeps(calls, () =>
+        json({ code, error: 'private account details' }, 402)))
+      try {
+        const response = await app.inject({
+          method: 'POST', url: '/api/organization/member-invitations/invite-1/resend',
+          payload: { teamId: 'team_product' },
+        })
+        assert.equal(response.statusCode, 402)
+        assert.equal(response.json().error.code, 'MEMBER_BILLING_REQUIRED')
+        assert.doesNotMatch(response.body, /private account|PRIVATE_PROVIDER_DETAIL/)
+        assert.equal(calls.filter((call) => call.method === 'POST').length, 1, 'no automatic resend')
+      } finally {
+        await app.close()
+      }
+    })
+  })
+}

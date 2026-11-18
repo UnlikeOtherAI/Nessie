@@ -3,6 +3,8 @@
 The current-team journey also verifies a seat-payment refusal on Resend in both
 team and organisation rosters at desktop and phone widths: the dialog stays open,
 no sent toast appears, and only a billing manager gets the recovery doorway.
+The same cases cover a billing refusal without a detailed reason: the notice
+asks managers to review billing without claiming an unpaid seat or missing card.
 
 The current-team journey also submits an invitation against a fixed seat cap.
 On desktop and phone the refusal keeps the draft, explains the limit and lets a
