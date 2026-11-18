@@ -1,0 +1,154 @@
+{
+  "intro": "Tabelli huma lista b'kolonna għal kull fatt: klijenti, postijiet, stock, applikanti. Int u l-aġenti tiegħek tistgħu tiffiltrawhom, tagħdduhom u żżommuhom aġġornati, kemm ikunu kbar. It-tabelli ta' kull tim jinżammu fid-database ta' dak it-tim stess, separatament minn kull tim ieħor.",
+  "sections": {
+    "find": {
+      "title": "Fejn issibu",
+      "items": [
+        "Iftaħ <strong>Tabelli</strong> fil-kolonna tax-xellug, bejn Dokumenti u Amministrazzjoni. Fuq it-telefon tinsab taħt <strong>Aktar</strong>.",
+        "F'Dokumenti, spreadsheet, CSV jew fajl Excel miftuħ għandu <strong>Oħloq tabella minn dan</strong> fl-azzjonijiet tiegħu. Jiftaħ l-importazzjoni bil-fajl magħżul.",
+        "Meta aġent joħloq jew ibiddel tabella f'konverżazzjoni, jippubblika karta b'<strong>Iftaħ it-tabella</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabella jew spreadsheet",
+      "text": [
+        "Uża tabella għal lista li tiffiltra, tagħdd jew taġġorna ringiela b'ringiela, u għal kull ħaġa li aġent iżomm aġġornata bejn it-tħaddim. Uża <spreadsheets>spreadsheet</spreadsheets> għal formulas, formattar u layout ħieles. Spreadsheet jista' jinbidel f'tabella, u tabella tista' tiġi esportata għal Excel."
+      ]
+    },
+    "create": {
+      "title": "Oħloq tabella",
+      "steps": [
+        "Iftaħ <strong>Tabelli</strong> u agħfas <strong>Tabella ġdida</strong>. L-ewwel darba, agħfas <strong>Ibda tabella vojta</strong>.",
+        "Ikteb <strong>Isem</strong>, u taħt <strong>X'inhi ringiela waħda?</strong> għid x'inhi kull ringiela, pereżempju “Post wieħed li nistgħu nbigħu lilu”. L-aġenti jaqraw dan l-ewwel.",
+        "Taħt <strong>Min jista' jara u jibdel?</strong> żomm <strong>Tim kollu</strong> jew agħżel <strong>Proġett wieħed biss</strong>.",
+        "Agħfas <strong>Oħloq tabella</strong>. It-tabella tinfetaħ b'tliet kolonni li tista' tbiddel l-isem jew tneħħi: Isem, Noti u Lest."
+      ],
+      "after": [
+        "L-ewwel tabella li t-tim tiegħek jagħmel tieħu ftit sekondi aktar, filwaqt li Nessie juri <strong>It-tabelli qed jiġu preparati għat-tim tiegħek…</strong>. Ħadd ma jrid jagħfas xejn."
+      ]
+    },
+    "import": {
+      "title": "Importa spreadsheet jew CSV",
+      "steps": [
+        "Iftaħ <strong>Tabelli</strong> u agħfas <strong>Importa</strong>, jew uża <strong>Oħloq tabella minn dan</strong> fuq fajl f'Dokumenti.",
+        "Taħt <strong>Fejn hi l-lista?</strong>, agħżel <strong>Tella' fajl</strong> għal fajl CSV jew Excel, jew <strong>Agħżel minn Dokumenti</strong>. Għal fajl Excel b'diversi sheets, agħżel wieħed taħt <strong>Liema sheet?</strong>.",
+        "Taħt <strong>Iċċekkja l-kolonni</strong>, ara kull kolonna: jekk għandhiex tidħol, l-isem tagħha u t-tip tagħha, b'tliet valuri ta' kampjun. Nessie jissuġġerixxi tip mill-valuri u jgħid għaliex, pereżempju “Il-valuri kollha huma dati, għalhekk jistgħu jiġu ordnati skont id-data.” Ibdel dak li mhuwiex korrett. <strong>Inkludi kollha</strong>, <strong>Ma tinkludi xejn</strong> u <strong>Sib kolonna</strong> jgħinu f'fajls wiesgħa. Jekk il-fajl m'għandux ringiela tat-titli, itfi <strong>L-ewwel ringiela fiha t-titli</strong>. L-ewwel ringiela mbagħad tiġi importata bħala ringiela, u l-kolonni jissejħu Kolonna 1, Kolonna 2 u hekk 'il quddiem sakemm tibdlilhom isimhom.",
+        "Agħti l-<strong>Isem tat-tabella</strong>, agħżel min jista' jarah u jbiddlu, u agħfas <strong>Importa</strong>.",
+        "L-importazzjoni taħdem fil-background. Tista' titlaq mill-paġna; tkompli."
+      ],
+      "after": [
+        "Meta tispiċċa, Nessie jgħid kemm ringieli ġew importati. Ringieli b'valur li ma jaqbilx mal-kolonna tiegħu jitħallew barra: <strong>Ara għaliex</strong> jelenka kull wieħed bir-raġuni, u <strong>Niżżel ir-ringieli mitlufa</strong> jagħtuhom bħala fajl biex tikkoreġihom.",
+        "Biex iżżid ringieli ma' tabella li diġà għandek, iftaħha u mill-menu <strong>Aktar</strong> agħżel <strong>Importa ringieli</strong>. Kull kolonna tal-fajl tiġi mmatchjata ma' kolonna tat-tabella, jew tintgħażel bħala <strong>Ma timportax</strong> jew <strong>Kolonna ġdida</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Editja ringieli u kolonni",
+      "items": [
+        "<strong>Ċelloli.</strong> Ikklikkja ċellola biex tagħżilha. Ikteb, agħfas Enter jew ikklikkja darbtejn biex teditja. Enter jissejvja u jmur isfel, Tab jissejvja u jmur fuq il-lemin, Escape iħallih kif kien. Copy u paste jaħdmu għal ċellola waħda u għal blokk ta' ċelloli.",
+        "<strong>Ringieli.</strong> <strong>Żid ringiela</strong> iżid ringiela u jqiegħed il-cursor fl-ewwel ċellola tagħha. Immarka r-ringieli fil-gutter tax-xellug biex titħassarhom jew tesportahom flimkien.",
+        "<strong>Kolonni.</strong> Is-sinjal <strong>+</strong> fl-aħħar tal-header iżid kolonna. Il-menu ta' kull kolonna jordna, jiffiltra, jaħbi, jidħol kolonna ħdejha, jeditja jew jneħħi. Ġibed header biex tmexxi kolonna, jew it-tarf tagħha biex issirilha wiesgħa.",
+        "<strong>Tipi.</strong> Kolonna tista' tkun Test, Test twil, Numru, Numru sħiħ, Iva/Le, Data, Data u ħin, Għażla, Email, Link jew Telefon. <strong>Ma tistax tkun vojta</strong> u <strong>Ebda duplikati</strong> huma żewġ swiċċijiet fis-settings tal-kolonna.",
+        "<strong>Valur li ma jaqbilx</strong> iżomm iċ-ċellola miftuħa bir-raġuni taħtha, pereżempju “Dan mhuwiex numru.”",
+        "<strong>Tibdil tat-tip ta' kolonna</strong> tgħidlek l-ewwel jekk kull valur jinbidilx, jew kemm jiġu vvotati, b'<strong>Uri dawn ir-ringieli</strong> biex tarahom.",
+        "<strong>Xi ħadd ieħor bidel ir-ringiela qabel.</strong> Iċ-ċellola turi l-aħħar valur u messaġġ jgħid min bidlu. <strong>Uża tiegħi</strong> iqiegħed il-valur tiegħek lura."
+      ]
+    },
+    "filter": {
+      "title": "Iffiltra, ordna u agħmel sommarju",
+      "text": [
+        "Il-barra ta' fuq il-grilja għandha erba' buttuni. Dak li jsettjaw huwa dak li l-grilja turi, u dak li tippreserva view salvat."
+      ],
+      "items": [
+        "<strong>Filtru</strong> iżomm ir-ringieli li jaqblu ma' xi kundizzjonijiet jew kollha, bħal “Il-belt hija York” jew “L-email hija mimlija”. Kundizzjoni tista' wkoll tiċċekkja tabella oħra: <strong>hija fil-kolonna ta' tabella oħra</strong> jew <strong>mhijiex fil-kolonna ta' tabella oħra</strong>, pereżempju biex titlaq barra kontijiet elenkati x'imkien ieħor. Kundizzjonijiet tat-test jinjoraw l-ittri kbar sakemm ma tagħmilx tikka f'<strong>Qabbel l-ittri kbar</strong>.",
+        "<strong>Ordna</strong> jordna r-ringieli skont sa tliet kolonni.",
+        "<strong>Kolonni</strong> juri u jaħbi kolonni.",
+        "<strong>Sommarju</strong> jgħaqqad ir-ringieli skont kolonna waħda sa tlieta, u għal kull grupp juri l-<strong>Għadd tar-ringieli</strong> u, jekk trid, it-totali, il-medji, il-valur l-aktar baxx jew l-aktar għoli, jew kemm valuri differenti għandha kolonna. Ikklikkja grupp biex tara r-ringieli tiegħu.",
+        "<strong>Fittex f'din it-tabella</strong> isib ringieli fejn xi kolonna tat-test fiha dak li tikteb.",
+        "Il-linja taħt il-grilja tista' turi total għal kull kolonna: <strong>Żid total</strong>, imbagħad agħżel Mimli, Vojt, Valuri differenti, Total, Medja, Baxx jew Għoli. Tgħodd ir-ringieli li juri l-filtru u t-tfittxija."
+      ]
+    },
+    "ask": {
+      "title": "Staqsi b'kelmtek stess",
+      "steps": [
+        "Iftaħ tabella u agħfas <strong>Agħmel mistoqsija</strong>.",
+        "Ikteb x'trid tkun taf, f'kull lingwa, pereżempju “Kemm postijiet tal-ikel f'York għandhom email?”, u agħfas <strong>Staqsi</strong>.",
+        "Aqra s-sentenza li tirritorna, bħal “Dan se jgħodd ir-ringieli fejn Kategorija hija Ikel, il-Belt hija York u l-Email hija mimlija.” Għadu ma ħadem xejn.",
+        "Agħfas <strong>Mexxi</strong>. Għadd jew total jiġi mwieġeb fil-pannell; kull ħaġa oħra tidher fil-grilja."
+      ],
+      "after": [
+        "Jekk is-sentenza mhijiex dik li kont tfisser, agħfas <strong>Ibdel</strong> u aġġusta l-kundizzjonijiet billi tikklikkja. <strong>Ibni b'idejk</strong> jiftaħ l-istess builder mingħajr ma jistaqsi xejn. Mistoqsija taqra biss it-tabella, għalhekk qatt ma tbiddel ringiela.",
+        "Nessie juża l-mudell tal-AI tat-tim tiegħek biex idawwar il-mistoqsija f'query. Jibgħat lill-mudell il-kolonni ta' din it-tabella u tat-tabelli l-oħra tiegħek, qatt ir-ringieli."
+      ]
+    },
+    "views": {
+      "title": "Issejvja bħala view",
+      "text": [
+        "Meta filtru, ordni jew sommarju jkun attiv, <strong>Issejvja bħala view</strong> jidher fil-barra. Agħti isem lill-view, pereżempju “Biex tiġi investigat”. Jidher bħala tab fuq il-grilja ħdejn <strong>Ir-ringieli kollha</strong>, għal kulmin jista' jara t-tabella. Il-menu ta' view jbiddel l-isem, jaġġornah b'dak li qed jidher, jew iħassru. Ħassar view qatt ma jħassar ringieli."
+      ]
+    },
+    "export": {
+      "title": "Esporta",
+      "steps": [
+        "Iftaħ il-menu <strong>Aktar</strong> tat-tabella u agħżel <strong>Esporta</strong>, jew agħfas <strong>Esporta dawn ir-ringieli</strong> wara mistoqsija.",
+        "Agħżel ir-ringieli li qed jidhru jew it-tabella kollha, u Excel jew CSV.",
+        "Agħfas <strong>Esporta</strong>. Il-fajl jitniżżel; fajl kbir juri l-ewwel <strong>Qed nħejji l-fajl tiegħek…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Min jista' jara tabella",
+      "items": [
+        "Tabella tappartjeni lit-tim kollu sakemm ma tillimitahhiex għal proġett. Imbagħad jarah kull min jista' jara l-proġett: kulħadd fit-tim għal proġett pubbliku, u l-membri tal-proġett u s-sidien u l-amministraturi tal-organizzazzjoni għal wieħed protett.",
+        "Kulmin jista' jara tabella jista' jbiddel ir-ringieli u l-kolonni tagħha. L-istorja u l-annullament huma r-rete tas-sigurtà.",
+        "Biex tbiddel min jista' jara tabella, iftaħ il-menu <strong>Aktar</strong> tagħha, agħżel <strong>Impostazzjonijiet tat-tabella</strong> u ibdel <strong>Min jista' jara u jibdel?</strong>. Il-ftuħ ta' tabella ta' proġett għat-tim kollu jiġi offrut biss lil min jista' jibdel dak il-proġett, u biss lil persuna, qatt lil aġent.",
+        "Tabella li ħadd ma jistax jarha ma tidhirx fil-lista tiegħu. Timijiet qatt ma jaraw it-tabelli ta' timijiet oħra."
+      ]
+    },
+    "agents": {
+      "title": "Tabelli u aġenti",
+      "text": [
+        "Itlob lil aġent f'kull konverżazzjoni, pereżempju “Ara t-tabella Postijiet u sib dawk mingħajr email.” Aġent jista' jelenka u jiddeskrivi tabelli, jiffiltra, jagħdd u jagħmel sommarju, jagħmel tabelli, iżid u jbiddel kolonni, u jżid, ibiddel u jħassar ringieli. Jista' jżomm noti tax-xogħol tiegħu fit-tabella, bħal x'kkontrolla u meta, sabiex it-tħaddim li jmiss ikompli minn fejn waqaf dan.",
+        "Aġent irid ikollu <strong>Tabelli</strong> mixgħula fl-għodod tiegħu: <strong>Aġenti</strong> → l-aġent → <strong>Avvanzat</strong> → <strong>Aċċess</strong>. Ara <agents>aġenti</agents>. Meta aġent ikun qed jaħdem fuq tabella li int miftuħa, linja fuq il-grilja tgħid dan, b'<strong>Ara x'nbidel</strong>.",
+        "Aġent ma jistax jikkopja f'tabella xi ħaġa li mhux kulħadd li jista' jara t-tabella jista' jaqra. Pereżempju, ma jistax iqiegħed ringieli minn dokument ta' proġett protett f'tabella li t-tim kollu jista' jara. Persuna li tista' taqra s-sors tista' tiżid ir-ringieli hi nnifisha.",
+        "Aġent li jaħdem f'konversazzjoni pubblika ta' proġett jista' jikteb fit-tabelli ta' dak il-proġett. F'konversazzjoni privata ma jistax, għax mhux kulħadd min jara t-tabella jista' jaqra dik il-konversazzjoni.",
+        "Programmi AI konnessi ma' Nessie, bħal ChatGPT jew Claude, jirċievu l-istess għodod tat-tabelli permezz tas-<mcp>server MCP ta' Nessie</mcp>, bl-aċċess tiegħek."
+      ]
+    },
+    "undo": {
+      "title": "Annulla u storja",
+      "items": [
+        "Ringieli mħassra, kolonni mneħħija u tabelli mħassra jinżammu għal 30 jum u jistgħu jerġgħu jiġu rrestawrati, kemm jekk persuna kif ukoll jekk aġent ħassarhom.",
+        "<strong>Storja</strong>, fil-menu <strong>Aktar</strong> tat-tabella, telenka kull bidla, l-aktar ġdida l-ewwel: min bidel x'u meta. Entry għal ringieli mħassra jew kolonna mneħħija għandu <strong>Erġa' tpoġġi</strong>.",
+        "<strong>Imħassra dan l-aħħar</strong>, taħt il-lista ta' Tabelli meta jkollha xi ħaġa, telenka tabelli mħassra b'<strong>Erġa' tpoġġi</strong>. Sidien u amministraturi tal-organizzazzjoni jistgħu wkoll <strong>Ħassar kollox għal dejjem</strong>, u dan ma jistax jitneħħa."
+      ]
+    },
+    "good": {
+      "title": "Affarijiet utli li jridu jkunu magħrufa",
+      "items": [
+        "Tabella tista' jkollha sa 250,000 ringiela u 300 kolonna, u tim sa 200 tabella. Il-persuna li tmexxi Nessie tiegħek tista' tbiddel dawn il-limiti.",
+        "Ma hemm l-ebda formula u l-ebda rabta bejn ringieli ta' tabelli differenti. L-unika lookup bejn tabelli huwa l-filtru <strong>hija fil-kolonna ta' tabella oħra</strong>.",
+        "“Din il-ġimgħa”, “x'xahar li għadda” u “fl-aħħar 30 jum” jiġu kkalkulati f'UTC.",
+        "Spreadsheet iġġib minn Dokumenti jinqara fl-aħħar verżjoni mħażna.",
+        "Tabella taħdem fuq it-telefon bħala lista: fittex, iftaħ ringiela biex teditja l-oqsma tagħha, jew agħżel <strong>Uri bħala tabella</strong> għall-grilja sħiħa.",
+        "Jekk il-persuna li tmexxi n-Nessie tagħkom titfi t-Tabelli, it-taqsima Tabelli tisparixxi, u hekk ukoll l-għodod tat-tabelli għall-aġenti u għall-programmi tal-IA konnessi."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "It-tieqa Tabella ġdida: isem, x'inhi ringiela waħda u min jista' jara u jibdel it-tabella.",
+      "caption": "Tabella ġdida: isem, x'inhi ringiela waħda u min jista' jużaha."
+    },
+    "import": {
+      "alt": "Iċċekkja l-kolonni: kull kolonna tal-fajl bis-swiċċ, l-isem, it-tip issuġġerit u tliet valuri tagħha.",
+      "caption": "Iċċekkja l-kolonni qabel ma timporta."
+    },
+    "filter": {
+      "alt": "It-tieqa Filtru fuq tabella ta' postijiet, li żżomm dawk li għadhom ma ġewx riċerkati.",
+      "caption": "Filtru jnaqqas ir-ringieli waqt li tibnih."
+    },
+    "history": {
+      "alt": "L-Istorja ħdejn tabella: min biddel xiex u meta, b'Irrestawra u Uri dawn ir-ringieli.",
+      "caption": "Storja: kull bidla, l-aktar riċenti l-ewwel."
+    }
+  }
+}

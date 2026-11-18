@@ -9,6 +9,7 @@ import { Icon } from '../../../primitives/icons'
 import { Card } from '../../../shared/Card'
 import { PageBody } from '../../../shared/PageBody'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../shared/SettingsRows'
+import { AgentPackageDownload } from './AgentPackageDownload'
 import { AgentDeleteDialog } from '../AgentDeleteDialog'
 import { agentPageViewLabel, type AgentAdvancedSurface } from './agent-page-tabs'
 import { AgentTodosSetting } from './AgentConfigFields'
@@ -78,6 +79,7 @@ export const AgentAdvancedTab = ({ agent, builtIn, canEdit, surfaces }: AgentAdv
         {builtIn ? null : (
           <SettingsGroup title={t('advanced.otherSettings')}>
             <AgentTodosSetting agent={agent} canManageTodos={isOrganizationAdmin} readOnly={!canEdit} />
+            {canEdit ? <AgentPackageDownload agent={agent} /> : null}
             {canEdit ? (
               <SettingsRow
                 description={t('settings.deleteBody')}

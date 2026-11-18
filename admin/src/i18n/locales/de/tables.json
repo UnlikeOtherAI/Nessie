@@ -1,0 +1,250 @@
+{
+  "title": "Tabellen",
+  "actions": {
+    "import": "Importieren",
+    "newTable": "Neue Tabelle"
+  },
+  "actors": {
+    "someone": "Jemand",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Die Listen Ihres Teams in Tabellen führen",
+    "body": "Eine Tabelle ist eine Liste mit einer Spalte für jede Angabe: Kunden, Lokale, Bestand, Bewerber. Sie und Ihre Agenten können sie filtern, zählen und aktuell halten, ganz gleich, wie lang sie wird.",
+    "import": "Eine Tabellenkalkulation oder CSV importieren",
+    "empty": "Mit einer leeren Tabelle beginnen",
+    "canDoTitle": "Was Sie damit tun können",
+    "canDo": {
+      "filter": "Mit einem Klick filtern und zählen oder in eigenen Worten fragen.",
+      "agents": "Agenten ergänzen, was sie finden, und haken ab, was sie erledigt haben.",
+      "export": "Jederzeit nach Excel exportieren."
+    }
+  },
+  "preparing": {
+    "title": "Tabellen werden für Ihr Team vorbereitet…",
+    "body": "Das dauert einmalig ein paar Sekunden."
+  },
+  "failed": {
+    "title": "Ihre Tabelle konnte nicht erstellt werden",
+    "body": "Nichts ist verloren gegangen. Das Problem liegt bei uns. Versuchen Sie es in einer Minute erneut.",
+    "retry": "Erneut versuchen",
+    "operator": "Sagen Sie der Person, die dieses Nessie betreibt: Der Datenbankserver hat das Erstellen einer Datenbank abgelehnt (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tabellen",
+    "name": "Name",
+    "rows": "Zeilen",
+    "audience": "Wer sie nutzen kann",
+    "lastChanged": "Zuletzt geändert",
+    "wholeTeam": "Ganzes Team",
+    "aProject": "Ein Projekt",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} Zeile",
+    "rowCount_other": "{{formatted}} Zeilen",
+    "open": "{{name}} öffnen",
+    "search": "Tabelle nach Namen suchen",
+    "noMatch": "Keine Tabelle hat das im Namen.",
+    "recentlyDeleted": "Kürzlich gelöscht",
+    "range": "{{start}}–{{end}} von {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "Was eine Tabelle ist",
+      "body": "Eine Liste mit einer Spalte für jede Angabe, die Sie und Ihre Agenten filtern, zählen und aktuell halten."
+    },
+    "spreadsheets": {
+      "title": "Tabellen und Tabellenkalkulationen",
+      "body": "Nutzen Sie eine Tabelle für eine Liste, die Sie filtern, zählen oder Zeile für Zeile aktualisieren. Nutzen Sie eine Tabellenkalkulation für Formeln und Layout. Eine Tabellenkalkulation lässt sich in eine Tabelle umwandeln und eine Tabelle nach Excel exportieren."
+    },
+    "who": {
+      "title": "Wer eine Tabelle nutzen kann",
+      "body": "Alle in Ihrem Team, es sei denn, sie ist auf ein Projekt beschränkt. Dann alle, die dieses Projekt sehen können. Wer eine Tabelle sehen kann, kann sie auch ändern."
+    },
+    "agents": {
+      "title": "Mit einem Agenten arbeiten",
+      "body": "Fragen Sie ihn in einer beliebigen Unterhaltung: „Geh die Tabelle Lokale durch und finde die ohne E-Mail.“ Er braucht dafür Tabellen in seinen Werkzeugen (Agenten › der Agent › Erweitert › Zugriff). Was ein Agent löscht, wird 30 Tage aufbewahrt und kann wiederhergestellt werden, genau wie wenn ein Mensch es löscht."
+    },
+    "kept": {
+      "title": "Wo sie gespeichert ist",
+      "body": "In der eigenen Datenbank Ihres Teams, getrennt von der jedes anderen Teams."
+    }
+  },
+  "newTable": {
+    "title": "Neue Tabelle",
+    "name": "Name",
+    "namePlaceholder": "Lokale",
+    "description": "Was ist eine Zeile?",
+    "descriptionPlaceholder": "Ein Lokal, an das wir verkaufen könnten",
+    "create": "Tabelle erstellen"
+  },
+  "audience": {
+    "label": "Wer sie sehen und ändern kann",
+    "team": "Ganzes Team",
+    "teamHelp": "Alle in Ihrem Team und ihre Agenten können sie sehen und ändern.",
+    "project": "Nur ein Projekt",
+    "projectHelp": "Nur die Personen in diesem Projekt und ihre Agenten.",
+    "projectPicker": "Projekt",
+    "chooseProject": "Projekt auswählen"
+  },
+  "starter": {
+    "name": "Name",
+    "notes": "Notizen",
+    "done": "Erledigt"
+  },
+  "page": {
+    "addRow": "Zeile hinzufügen",
+    "ask": "Eine Frage stellen",
+    "more": "Mehr",
+    "importRows": "Zeilen importieren",
+    "export": "Exportieren",
+    "history": "Verlauf",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert",
+    "settings": "Tabelleneinstellungen",
+    "delete": "Tabelle löschen",
+    "showAsTable": "Als Tabelle anzeigen",
+    "rename": "Tabelle umbenennen",
+    "openFailed": {
+      "title": "Diese Tabelle ließ sich nicht öffnen",
+      "body": "Tabellen sind gerade nicht erreichbar. Versuchen Sie es in einer Minute erneut.",
+      "retry": "Erneut versuchen",
+      "back": "Zurück zu Tabellen"
+    }
+  },
+  "views": {
+    "label": "Ansichten",
+    "all": "Alle Zeilen",
+    "menu": "Optionen für die Ansicht {{name}}",
+    "rename": "Umbenennen",
+    "update": "Mit dem Angezeigten aktualisieren",
+    "delete": "Löschen",
+    "renameTitle": "Diese Ansicht umbenennen",
+    "name": "Name",
+    "renameConfirm": "Umbenennen",
+    "deleteTitle": "Die Ansicht {{name}} löschen?",
+    "deleteBody": "Die Zeilen bleiben in der Tabelle; nur diese Art, sie anzuzeigen, verschwindet.",
+    "deleteConfirm": "Ansicht löschen"
+  },
+  "bar": {
+    "filter": "Filter",
+    "filterCount": "Filter · {{count}}",
+    "sort": "Sortieren",
+    "columns": "Spalten",
+    "summarise": "Zusammenfassen",
+    "more": "Spalten und Zusammenfassen",
+    "saveView": "Als Ansicht speichern",
+    "search": "Diese Tabelle durchsuchen",
+    "clearSearch": "Suche löschen",
+    "rows_one": "{{formatted}} Zeile",
+    "rows_other": "{{formatted}} Zeilen",
+    "rowsOf_one": "{{shown}} von {{formatted}} Zeile",
+    "rowsOf_other": "{{shown}} von {{formatted}} Zeilen",
+    "groups_one": "{{formatted}} Gruppe",
+    "groups_other": "{{formatted}} Gruppen",
+    "popover": {
+      "filter": "Filter",
+      "sort": "Sortieren",
+      "columns": "Spalten",
+      "summarise": "Zusammenfassen",
+      "saveView": "Als Ansicht speichern"
+    }
+  },
+  "deleted": {
+    "body": "<strong>Diese Tabelle wurde gelöscht</strong>, von {{name}} am {{date}}. Sie kann bis zum {{until}} wiederhergestellt werden, danach wird sie endgültig gelöscht.",
+    "restore": "Tabelle wiederherstellen"
+  },
+  "delete": {
+    "question_one": "<strong>{{name}}</strong> und ihre {{formatted}} Zeile löschen?",
+    "question_other": "<strong>{{name}}</strong> und ihre {{formatted}} Zeilen löschen?",
+    "questionEmpty": "<strong>{{name}}</strong> löschen?",
+    "restorable": "Sie kann 30 Tage lang unter Kürzlich gelöscht wiederhergestellt werden."
+  },
+  "settings": {
+    "title": "Tabelleneinstellungen",
+    "forAgents": "Für Agenten",
+    "agentsCall": "Agenten nennen diese Tabelle <code>{{key}}</code>.",
+    "widenTitle": "Alle in {{team}} werden diese Tabelle sehen und ändern können.",
+    "widenConfirm": "Ganzes Team",
+    "widenNotAllowed": "Nur wer {{project}} ändern kann, kann diese Tabelle für das ganze Team öffnen.",
+    "yourTeam": "Ihrem Team"
+  },
+  "bin": {
+    "title": "Kürzlich gelöscht",
+    "name": "Name",
+    "deletedBy": "Gelöscht von",
+    "deletedAt": "Gelöscht",
+    "until": "Wiederherstellbar bis",
+    "deletedLine": "{{name}} · {{date}} · wiederherstellbar bis {{until}}",
+    "restore": "Wiederherstellen",
+    "nothing": "In den letzten 30 Tagen wurde keine Tabelle gelöscht.",
+    "emptyAll": "Alles endgültig löschen",
+    "emptyFirst_one": "{{count}} Tabelle endgültig löschen?",
+    "emptyFirst_other": "{{count}} Tabellen endgültig löschen?",
+    "emptyContinue": "Weiter",
+    "emptySecond": "Das lässt sich nicht rückgängig machen.",
+    "emptyConfirm": "Endgültig löschen"
+  },
+  "import": {
+    "title": "Import"
+  },
+  "refusals": {
+    "generic": "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.",
+    "database_being_created": "Tabellen werden für Ihr Team vorbereitet…",
+    "database_unavailable": "Tabellen sind gerade nicht erreichbar. Versuchen Sie es in einer Minute erneut.",
+    "database_moving": "Die Tabellen Ihres Teams werden gerade verschoben. Versuchen Sie es in ein paar Minuten erneut.",
+    "busy": "Tabellen sind gerade ausgelastet. Versuchen Sie es gleich noch einmal.",
+    "not_available": "Diese Tabelle gibt es nicht, oder Sie können sie nicht öffnen.",
+    "invalid_document": "Diese Frage lässt sich so nicht ausführen.",
+    "unknown_field": "Es gibt keine Spalte mit diesem Namen. Diese Tabelle hat: {{alternatives}}.",
+    "unknown_table": "Es gibt keine Tabelle mit diesem Namen.",
+    "operator_not_allowed": "Dieser Vergleich funktioniert für diese Spalte nicht.",
+    "kind_mismatch": "Dieser Wert passt nicht zum Typ dieser Spalte.",
+    "too_many_nodes": "Das sind zu viele Bedingungen auf einmal. Entfernen Sie einige und versuchen Sie es erneut.",
+    "too_deep": "Bedingungen lassen sich nur eine Ebene tief gruppieren.",
+    "too_many_items": "Eine Gruppe enthält höchstens 16 Bedingungen.",
+    "too_many_values": "Das sind zu viele Werte auf einmal.",
+    "document_too_large": "Diese Frage ist zu lang zum Ausführen.",
+    "invalid_cursor": "Die Zeilen haben sich beim Blättern geändert. Beginnen Sie wieder oben.",
+    "query_too_slow": "Das hat zu lange gedauert. Grenzen Sie den Filter ein.",
+    "key_taken": "Eine andere Tabelle oder Spalte hat diesen Namen schon.",
+    "reserved_key": "Dieser Name ist für etwas reserviert, das jede Zeile hat. Wählen Sie einen anderen.",
+    "invalid_options": "Diese Einstellungen funktionieren für diese Spalte nicht.",
+    "choice_in_use": "Einige Zeilen nutzen diese Auswahl noch. Ändern Sie sie zuerst.",
+    "unconvertible_values_one": "{{count}} Wert lässt sich nicht umwandeln und würde geleert.",
+    "unconvertible_values_other": "{{count}} Werte lassen sich nicht umwandeln und würden geleert.",
+    "empty_required_cells_one": "In {{count}} Zeile ist diese Spalte leer.",
+    "empty_required_cells_other": "In {{count}} Zeilen ist diese Spalte leer.",
+    "repeated_values_one": "{{count}} Wert kommt mehrfach vor.",
+    "repeated_values_other": "{{count}} Werte kommen mehrfach vor.",
+    "required_needs_default": "Geben Sie einen Wert für die bereits vorhandenen Zeilen an.",
+    "widen_needs_person": "Nur wer das Projekt ändern kann, kann diese Tabelle für das ganze Team öffnen.",
+    "unknown_column": "Diese Tabelle hat eine solche Spalte nicht mehr.",
+    "invalid_value": "Dieser Wert passt nicht in diese Spalte.",
+    "invalid_value_integer": "Das ist keine ganze Zahl.",
+    "invalid_value_decimal": "Das ist keine Zahl.",
+    "invalid_value_boolean": "Wählen Sie Ja oder Nein.",
+    "invalid_value_date": "Das ist kein Datum.",
+    "invalid_value_instant": "Das ist kein Datum mit Uhrzeit.",
+    "invalid_value_email": "Das ist keine E-Mail-Adresse.",
+    "invalid_value_url": "Das ist kein Link.",
+    "invalid_value_phone": "Das ist keine Telefonnummer.",
+    "unknown_choice": "Wählen Sie eine der Auswahlmöglichkeiten.",
+    "required_value": "Diese Spalte darf nicht leer sein.",
+    "duplicate_value": "Eine andere Zeile hat diesen Wert schon.",
+    "unknown_row": "Diese Zeile gibt es nicht mehr.",
+    "version_conflict": "Jemand hat diese Zeile gerade geändert. Sie zeigt jetzt den neuesten Stand.",
+    "count_mismatch": "Die Zeilen haben sich seit dem Zählen geändert. Zählen Sie sie erneut.",
+    "upsert_needs_unique": "Zum Abgleichen von Zeilen braucht es eine Spalte ohne doppelte Werte.",
+    "limit_tables": "Ihr Team hat so viele Tabellen, wie es haben kann. Löschen Sie eine, um eine neue anzulegen.",
+    "limit_columns": "Diese Tabelle hat so viele Spalten, wie sie haben kann.",
+    "limit_rows": "Diese Tabelle hat ihre Zeilengrenze erreicht. Löschen Sie Zeilen oder beginnen Sie eine weitere Tabelle, um mehr hinzuzufügen.",
+    "limit_bytes": "Die Tabellen Ihres Teams sind voll. Löschen Sie Zeilen oder Tabellen, um Platz zu schaffen.",
+    "limit_cell_text": "Das ist zu viel Text für eine Zelle.",
+    "limit_rows_per_write": "Das sind zu viele Zeilen auf einmal. Ändern Sie höchstens 500 gleichzeitig.",
+    "limit_filter_rows": "Dieser Filter trifft auf zu viele Zeilen für eine einzige Änderung. Grenzen Sie ihn ein.",
+    "unsupported_file": "Diese Datei ist weder eine CSV- noch eine Excel-Datei.",
+    "unreadable_file": "Diese Datei konnte nicht gelesen werden. Speichern Sie sie erneut als .xlsx oder .csv und versuchen Sie es noch einmal.",
+    "import_too_many_rows": "Diese Datei hat mehr Zeilen, als eine Tabelle aufnehmen kann. Entfernen Sie Zeilen, die Sie nicht brauchen, oder teilen Sie die Datei und importieren Sie jeden Teil in eine eigene Tabelle.",
+    "query_too_slow_unnarrowed": "Das hat zu lange gedauert. Versuchen Sie es in einer Minute erneut."
+  }
+}

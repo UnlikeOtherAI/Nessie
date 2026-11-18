@@ -79,7 +79,8 @@
       "Egy csapatnak egy Értékesítési vezetője van. Miután felvették, a kártyán ez áll: <strong>In this team</strong>, és megnyitja. Ha a csapat egy másik ügynökének már ez a neve, nevezze át azt az ügynököt, és vegye fel újra.",
       "A felvétel nem ad többet annál, amit a kártya felsorol. A kutatást, az ügyféladatokat és az <strong>Első lépések</strong> többi részét azok adják meg, akik mindig.",
       "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik.",
-      "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket."
+      "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket.",
+      "Egy ügynök kezdeti jegyzetekkel is érkezhet. Ilyenkor a vele folytatott beszélgetés már a felvételkor megnyílik, és az ügynök ezeken végigvezeti Önt: mit kell összekapcsolni és milyen ütemezéseket kell beállítani. Ütemezést csak az Ön jóváhagyása után állít be. Mindkét jegyzet az ügynök dokumentumai között marad <strong>INSTALL.md</strong> és <strong>IMPORT.md</strong> néven."
     ],
     "access": {
       "title": "Mit kér egy felvett ügynök",
@@ -302,7 +303,7 @@
       "<strong>Tulajdonjog átadása a csapatnak</strong> — mindenki, aki csatornán keresztül elérheti az ügynököt, szerkesztheti annak utasításait, modelljét, eszközeit és korlátait. A <strong>Csapat tulajdona</strong> jelöléssel szerepel.",
       "<strong>Tulajdonjog átvétele</strong> — a csapat tulajdonában lévő ügynököt ismét Önéve teszi, így azt csak Ön és a szervezet tulajdonosai és adminisztrátorai szerkeszthetik."
     ],
-    "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad.",
+    "store": "Ha más csapatoknak is másolatot szeretne adni, tegye közzé az <strong>Ügynök-áruházban</strong> (<strong>Admin</strong> → <strong>Ügynök-áruház</strong>). A közzététel előkészített másolatot készít: aki telepíti, saját, független ügynököt kap, az Ön ügynöke és annak hozzáférése pedig az Öné marad. Ha egy ügynököt fájlként szeretne megőrizni, nyissa meg az oldalán a <strong>Speciális</strong> részt, és válassza a <strong>Letöltés csomagként</strong> lehetőséget. A fájl tartalmazza az ügynököt és al-ügynökeit az utasításaikkal, beállításaikkal, eszközeikkel, dokumentumaikkal, ellenőrzőlistáikkal, készségeikkel és képeikkel, de nem tartalmazza azt, amit az ügynök és al-ügynökei a munka közben gyűjtöttek: sem beszélgetéseket, emlékeket, rekordokat, bejelentkezéseket vagy kulcsokat.",
     "figureAlt": "Egy ügynök Hozzáférés része a Speciálisból megnyitva: ki használhatja, ki módosíthatja, és a Csapatnak átadás gomb",
     "figureCaption": "Hozzáférés: ki használhatja az ügynököt, és ki módosíthatja."
   },

@@ -1069,6 +1069,8 @@
       "teamFailure": "No se pudo enviar la invitación a este equipo. Inténtalo de nuevo.",
       "accessProblem": "Esta invitación no se ha enviado",
       "contactAdministrator": "Pide ayuda al administrador de tu organización y vuelve a intentarlo.",
+      "billingReviewRequired": "Revisar la facturación",
+      "billingReviewRecovery": "Abre Créditos y facturación para comprobar qué debes resolver. Después, vuelve y envía la invitación de nuevo.",
       "paymentRequired": "Completa el pago de las plazas",
       "setupRequired": "Se necesita un método de pago",
       "setupRecovery": "Añade o actualiza un método de pago en facturación. Después, vuelve a esta invitación e inténtalo de nuevo.",

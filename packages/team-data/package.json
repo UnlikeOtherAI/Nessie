@@ -1,0 +1,36 @@
+{
+  "name": "@nessie/team-data",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./tools": {
+      "types": "./src/tools/index.ts",
+      "default": "./dist/tools/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "lint": "eslint src test --max-warnings 0",
+    "test": "node --test --test-concurrency=1 --import tsx \"test/**/*.test.ts\"",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nessie/config": "workspace:*",
+    "@nessie/db": "workspace:*",
+    "@nessie/runtime": "workspace:*",
+    "@nessie/schemas": "workspace:*",
+    "@prisma/client": "^6.17.1",
+    "exceljs": "4.4.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@nessie/team-admin": "workspace:*",
+    "@types/node": "^20.19.24",
+    "@types/pg": "^8.15.5"
+  }
+}

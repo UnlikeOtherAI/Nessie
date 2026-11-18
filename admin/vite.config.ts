@@ -79,6 +79,14 @@ const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | 
   return vendorChunk(id)
 }
 
+// The entry imports the whole `@nessie/schemas` barrel, and a schema module
+// is kept wherever it is imported unless Rollup knows it has no side effects.
+// Tables' wire schemas are plain definitions, so say that: they then ride in
+// the chunks that use them (the Tables section, the conversation card) and
+// the entry keeps only `team-data/pointers`, which it reads itself.
+const TEAM_DATA_SCHEMAS = /[\\/]packages[\\/]schemas[\\/](?:dist|src)[\\/]team-data(?:\.|[\\/])/
+const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !TEAM_DATA_SCHEMAS.test(id) }
+
 const bundleOutput = {
   manualChunks: bundleChunk,
   chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) => {
@@ -115,6 +123,7 @@ export default defineConfig(({ command, mode }) => {
   const includeAgentPairingFixture = env.NESSIE_AGENT_PAIRING_E2E_FIXTURE === '1'
   const includeExecutorDetailFixture = env.NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE === '1'
   const includeComputersHomeFixture = env.NESSIE_COMPUTERS_HOME_E2E_FIXTURE === '1'
+  const includeTablesFixture = env.NESSIE_TABLES_E2E_FIXTURE === '1'
   const includeExecutorRunLauncherFixture =
     env.NESSIE_EXECUTOR_RUN_LAUNCHER_E2E_FIXTURE === '1'
   const includeRunStopFixture = env.NESSIE_RUN_STOP_E2E_FIXTURE === '1'
@@ -188,7 +197,11 @@ export default defineConfig(({ command, mode }) => {
       })
     },
   }] : [])],
-  build: { sourcemap: uploadSourceMaps ? 'hidden' : false, assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
+  build: {
+    sourcemap: uploadSourceMaps ? 'hidden' : false,
+    assetsDir: 'admin-assets',
+    rollupOptions: { output: bundleOutput, treeshake: bundleTreeshake },
+  },
   ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
@@ -233,6 +246,7 @@ export default defineConfig(({ command, mode }) => {
     || includeExecutionIssuerFixture
     || includeExecutorDetailFixture
     || includeComputersHomeFixture
+    || includeTablesFixture
     || includeExecutorRunLauncherFixture
     || includeRunStopFixture
     || includeExecutorLeaseFixture
@@ -243,6 +257,7 @@ export default defineConfig(({ command, mode }) => {
       assetsDir: 'admin-assets',
       rollupOptions: {
         output: bundleOutput,
+        treeshake: bundleTreeshake,
         input: {
           app: resolve(__dirname, 'index.html'),
           ...(includeMemberManagementFixture ? {
@@ -343,6 +358,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeComputersHomeFixture ? {
             computersHome: resolve(__dirname, 'e2e/computers-home/index.html'),
+          } : {}),
+          ...(includeTablesFixture ? {
+            tables: resolve(__dirname, 'e2e/tables/index.html'),
           } : {}),
           ...(includeNewsletterFixture ? {
             newsletter: resolve(__dirname, 'e2e/newsletter/index.html'),

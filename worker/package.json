@@ -219,6 +219,7 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/team-admin": "workspace:*",
+    "@nessie/team-data": "workspace:*",
     "@prisma/client": "^6.17.1",
     "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
     "@unlikeotherai/kelpie-shared": "0.1.7",

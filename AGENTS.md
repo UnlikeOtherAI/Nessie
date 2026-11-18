@@ -328,7 +328,7 @@ when one changes, the same turn updates it, not this section.
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
-- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md); a platform superuser edits, safety-checks and publishes them and the ready-made sub-agents as packages, with no release, under [agent templates](docs/standards/agent-templates.md).
+- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md); a platform superuser edits, safety-checks and publishes them and the ready-made sub-agents as packages, with no release, and an agent downloads as a package (settings, documents, checklists, skills, picture; never what it gathered) from its page, under [agent templates](docs/standards/agent-templates.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
@@ -620,7 +620,7 @@ when one changes, the same turn updates it, not this section.
 - **Spreadsheets.** Per-page locking, canonical identity, engine migrations,
   worker import/export, agent resize/format/export, live publication and the
   `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
-  Read it before writing code here.
+  Read it before writing code here; read [team tables](docs/standards/team-tables.md) before changing Tables, team databases or the `table_*` tools.
 - Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names (by default every installed

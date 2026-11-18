@@ -182,6 +182,11 @@
       "title": "Fogli di calcolo",
       "summary": "Crea, importa, modifica ed esporta fogli di calcolo su cui persone e agenti lavorano contemporaneamente."
     },
+    "tablesGuide": {
+      "navLabel": "Tabelle",
+      "title": "Tabelle",
+      "summary": "Tieni le liste del tuo team in tabelle: importale, filtrale e contale, fai domande con parole tue e lascia che gli agenti le tengano aggiornate."
+    },
     "folderSync": {
       "navLabel": "Sincronizza i documenti sul computer",
       "title": "Sincronizza i documenti sul computer",

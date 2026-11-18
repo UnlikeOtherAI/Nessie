@@ -1,0 +1,272 @@
+{
+  "fields": {
+    "id": "Row",
+    "created_at": "Added",
+    "updated_at": "Last changed",
+    "created_by": "Added by",
+    "updated_by": "Changed by"
+  },
+  "filter": {
+    "all": "all",
+    "any": "any",
+    "match": "Show rows that match <choice/> of these",
+    "matchLabel": "Show rows that match all or any of these",
+    "groupMatch": "Rows that match <choice/> of these",
+    "groupMatchLabel": "This group matches all or any of its conditions",
+    "none": "No conditions yet: every row shows.",
+    "undrawable": "This filter is more detailed than can be shown here. Change it with Ask a question › Edit as code (advanced), or clear it.",
+    "clear": "Clear the filter",
+    "removeGroup": "Remove this group",
+    "addCondition": "Add a condition",
+    "addGroup": "Add a group",
+    "column": "Column",
+    "operator": "How it compares",
+    "remove": "Remove this condition",
+    "matchCapitals": "Match capitals",
+    "op": {
+      "is": "is",
+      "isNot": "is not",
+      "contains": "contains",
+      "startsWith": "starts with",
+      "moreThan": "more than",
+      "atLeast": "at least",
+      "lessThan": "less than",
+      "atMost": "at most",
+      "between": "between",
+      "inLast": "in the last… days",
+      "thisWeek": "this week",
+      "thisMonth": "this month",
+      "lastMonth": "last month",
+      "isYes": "is yes",
+      "isNo": "is no",
+      "isAnyOf": "is any of",
+      "isBlank": "is blank",
+      "isFilledIn": "is filled in",
+      "inTable": "is in another table's column",
+      "notInTable": "is not in another table's column"
+    },
+    "value": "Value",
+    "from": "From",
+    "to": "To",
+    "and": "and",
+    "choose": "Choose…",
+    "amount": "Number of days",
+    "days_one": "day",
+    "days_other": "days",
+    "noOtherTables": "There is no other table to look in.",
+    "otherTable": "Table",
+    "chooseTable": "Choose a table…",
+    "otherColumn": "Its column",
+    "chooseColumn": "Choose a column…",
+    "lookupReads": "{{column}} in <strong>{{table}}</strong>"
+  },
+  "sort": {
+    "none": "Not sorted: rows show in the order they were added.",
+    "column": "Sort by",
+    "direction": "Order",
+    "remove": "Remove this sort",
+    "add": "Add a sort",
+    "dir": {
+      "text_asc": "A to Z",
+      "text_desc": "Z to A",
+      "number_asc": "Smallest first",
+      "number_desc": "Largest first",
+      "date_asc": "Oldest first",
+      "date_desc": "Newest first"
+    }
+  },
+  "columns": {
+    "showAll": "Show all",
+    "label": "Columns to show"
+  },
+  "summarise": {
+    "undrawable": "This summary is more detailed than can be shown here. Change it with Ask a question › Edit as code (advanced), or show the rows.",
+    "showRows": "Show the rows",
+    "groupBy": "Group rows by",
+    "noGroups": "Pick a column to group the rows by.",
+    "groupColumn": "Group by",
+    "grainLabel": "How to group the dates",
+    "grain": {
+      "day": "by day",
+      "week": "by week",
+      "month": "by month",
+      "year": "by year"
+    },
+    "grainName": {
+      "day": "{{column}}, by day",
+      "week": "{{column}}, by week",
+      "month": "{{column}}, by month",
+      "year": "{{column}}, by year"
+    },
+    "removeGroup": "Stop grouping by this",
+    "addGroup": "Add a column to group by",
+    "showFor": "Show for each group",
+    "measureLabel": "What to show",
+    "measureColumn": "Of the column",
+    "removeMeasure": "Remove this",
+    "addMeasure": "Add something to show",
+    "option": {
+      "count": "Number of rows",
+      "filled": "Rows with a value in a column",
+      "sum": "Total",
+      "avg": "Average",
+      "min": "Lowest",
+      "max": "Highest",
+      "countDistinct": "Different values"
+    },
+    "measure": {
+      "count": "Number of rows",
+      "filled": "Rows with a value in {{column}}",
+      "sum": "Total of {{column}}",
+      "avg": "Average {{column}}",
+      "min": "Lowest {{column}}",
+      "max": "Highest {{column}}",
+      "countDistinct": "Different values of {{column}}"
+    }
+  },
+  "saveView": {
+    "body": "Name this view, for example <em>To research</em>. It keeps this filter for you and your team.",
+    "name": "Name",
+    "needsName": "Give the view a name.",
+    "cancel": "Cancel",
+    "save": "Save as a view"
+  },
+  "ask": {
+    "title": "Ask in your own words",
+    "question": "Your question",
+    "placeholder": "How many food venues in York have an email?",
+    "working": "Working it out…",
+    "ask": "Ask",
+    "buildByHand": "Build it by hand",
+    "unavailable": "We couldn't work this out just now. Build it by hand instead.",
+    "run": "Run",
+    "changeIt": "Change it",
+    "editCode": "Edit as code (advanced)",
+    "more": "More for this question",
+    "close": "Close Ask a question",
+    "showRows": "Show these rows"
+  },
+  "builder": {
+    "rowsWhere": "Rows where",
+    "summariseBy": "Summarize by",
+    "sort": "Sort",
+    "showColumns": "Show columns",
+    "undrawable": "This filter is more detailed than the builder can show. It stays as code, and Run uses it as written."
+  },
+  "code": {
+    "label": "As code",
+    "apply": "Apply",
+    "close": "Close the code",
+    "kept": "The builder can't show this, so it stays here as code. Run uses it as written.",
+    "problems": {
+      "json": "This isn't valid JSON. Check the brackets, the commas and the quotation marks.",
+      "oneOf": "At {{at}}, use one of: {{allowed}}.",
+      "exactly": "At {{at}}, use {{allowed}}.",
+      "unknownKeys": "At {{at}}, these aren't recognised: {{keys}}.",
+      "missing": "Something is missing at {{at}}.",
+      "wrongType": "At {{at}}, the value is the wrong kind. Check whether it should be text in quotes, a number, a list or true/false.",
+      "tooSmall": "At {{at}}, the value is empty or too small.",
+      "tooBig": "At {{at}}, the value is too long or too large.",
+      "notAKey": "At {{at}}, use the name agents call it by: lower-case letters, numbers and _.",
+      "notRight": "Something at {{at}} isn't right.",
+      "otherTable": "This is written for another table. Use “{{key}}” after \"from\".",
+      "unknownColumn": "There is no column called “{{key}}” (at {{at}}). This table has: {{columns}}.",
+      "needs_text": "At {{at}}, {{column}} holds no text, so it can't contain or start with words.",
+      "needs_number": "At {{at}}, {{column}} holds no numbers, so it can't be added up or averaged.",
+      "needs_time": "At {{at}}, {{column}} holds no dates, so it can't be read by day, week or month.",
+      "unknownTable": "There is no table called “{{key}}” you can look in (at {{at}}). Your other tables: {{tables}}.",
+      "noTables": "none"
+    }
+  },
+  "sentence": {
+    "lead": {
+      "rows": "This will show the rows",
+      "count": "This will count the rows",
+      "measures": "This will work out {{measures}}"
+    },
+    "where": "{{lead}} where {{conditions}}.",
+    "all": "{{lead}}.",
+    "search": "Only rows with “{{text}}” in a text column.",
+    "groups": "One line for each {{groups}}.",
+    "sort": "Sorted by {{orders}}.",
+    "measure": {
+      "count": "the number of rows",
+      "filled": "the number of rows with a value in {{column}}",
+      "sum": "the total of {{column}}",
+      "avg": "the average {{column}}",
+      "min": "the lowest {{column}}",
+      "max": "the highest {{column}}",
+      "countDistinct": "the number of different values of {{column}}"
+    },
+    "condition": {
+      "is": "{{column}} is {{value}}",
+      "isNot": "{{column}} is not {{value}}",
+      "moreThan": "{{column}} is more than {{value}}",
+      "atLeast": "{{column}} is at least {{value}}",
+      "lessThan": "{{column}} is less than {{value}}",
+      "atMost": "{{column}} is at most {{value}}",
+      "between": "{{column}} is between {{from}} and {{to}}",
+      "contains": "{{column}} contains “{{value}}”",
+      "startsWith": "{{column}} starts with “{{value}}”",
+      "isBlank": "{{column}} is blank",
+      "isFilledIn": "{{column}} is filled in",
+      "isYes": "{{column}} is yes",
+      "isNo": "{{column}} is no",
+      "isAnyOf": "{{column}} is any of {{values}}",
+      "isNoneOf": "{{column}} is none of {{values}}",
+      "inLast_day_one": "{{column}} is in the last day",
+      "inLast_day_other": "{{column}} is in the last {{count}} days",
+      "inLast_week_one": "{{column}} is in the last week",
+      "inLast_week_other": "{{column}} is in the last {{count}} weeks",
+      "inLast_month_one": "{{column}} is in the last month",
+      "inLast_month_other": "{{column}} is in the last {{count}} months",
+      "inCurrent_day": "{{column}} is today",
+      "inCurrent_week": "{{column}} is this week",
+      "inCurrent_month": "{{column}} is this month",
+      "inPrevious_day": "{{column}} is yesterday",
+      "inPrevious_week": "{{column}} is last week",
+      "inPrevious_month": "{{column}} is last month",
+      "inTable": "{{column}} is in {{table}}",
+      "notInTable": "{{column}} is not in {{table}}",
+      "matchCapitals": "{{condition}} (matching capitals)",
+      "not": "not ({{condition}})",
+      "group": "({{conditions}})"
+    },
+    "order": {
+      "text_asc": "{{column}} A to Z",
+      "text_desc": "{{column}} Z to A",
+      "number_asc": "{{column}}, smallest first",
+      "number_desc": "{{column}}, largest first",
+      "date_asc": "{{column}}, oldest first",
+      "date_desc": "{{column}}, newest first"
+    },
+    "shown": {
+      "rows": "Showing the rows",
+      "count": "Showing the number of rows",
+      "measures": "Showing {{measures}}"
+    }
+  },
+  "answer": {
+    "where": "{{lead}} where {{conditions}}.",
+    "all": "{{lead}}.",
+    "count_one": "{{formatted}} row",
+    "count_other": "{{formatted}} rows",
+    "filled_one": "{{formatted}} row with a value in {{column}}",
+    "filled_other": "{{formatted}} rows with a value in {{column}}",
+    "sum": "A total {{column}} of {{value}}"
+  },
+  "live": {
+    "agentLine": "{{name}} is updating this table · <button>See what changed</button>"
+  },
+  "bulk": {
+    "deletedByFilter_one": "{{formatted}} row deleted. It is kept for 30 days in History.",
+    "deletedByFilter_other": "{{formatted}} rows deleted. They are kept for 30 days in History."
+  },
+  "conflict": {
+    "named": "{{name}} changed this row a moment ago. It now shows the latest."
+  },
+  "typePreview": {
+    "allConvert_one": "The {{formatted}} value converts.",
+    "allConvert_other": "All {{formatted}} values convert."
+  }
+}

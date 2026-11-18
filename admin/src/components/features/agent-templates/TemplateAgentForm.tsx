@@ -1,13 +1,11 @@
+import { AGENT_MODEL_TIERS, TOOL_CATEGORIES, type ToolCategoryId } from '@nessie/schemas'
 import {
-  AGENT_MODEL_TIERS,
   AgentPackageSchema,
-  TOOL_CATEGORIES,
   type AgentPackage,
   type AgentPackageAgent,
   type AgentPackageLevel,
   type AgentTemplateDetail,
-  type ToolCategoryId,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +16,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { modelTierName } from '../model-tiers/tier-copy'
+import { TemplateAgentExtras } from './TemplateAgentExtras'
 import { TemplateProblems } from './TemplateDialogs'
 import {
   linksTo,
@@ -55,6 +54,9 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
   const [instructions, setInstructions] = useState(existing?.instructions ?? '')
   const [personality, setPersonality] = useState(existing?.personality ?? '')
   const [level, setLevel] = useState<AgentPackageLevel | ''>(existing?.level ?? (existing ? '' : 'lowest'))
+  // Tools and skills that came switched one by one are kept as they came; the simpler choices below replace neither.
+  const exactTools = Boolean(existing?.tools || existing?.apps)
+  const exactSkills = Boolean(existing?.skillPolicy)
   const [limitTools, setLimitTools] = useState(Boolean(existing?.toolCategories))
   const [categories, setCategories] = useState<readonly ToolCategoryId[]>(existing?.toolCategories ?? [])
   const [skill, setSkill] = useState(existing?.skill ?? '')
@@ -88,16 +90,23 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
     if (!complete) return
     const id = existing?.id ?? slugFromName(name, new Set(pkg.agents.map((agent) => agent.id)), 30)
     const agent: AgentPackageAgent = {
+      // Everything this form does not edit travels on as it came: settings, exact tools, documents, checklists.
+      ...(existing ?? {}),
       id,
       instructions: instructions.trim(),
-      ...(level ? { level } : {}),
       name: name.trim(),
-      ...(slugs(pageSkills).length > 0 ? { pageSkills: slugs(pageSkills) } : {}),
       personality: personality.trim(),
       role: role.trim(),
-      ...(skill.trim() ? { skill: skill.trim() } : {}),
-      ...(limitTools ? { toolCategories: [...categories] } : {}),
     }
+    // A cleared choice is an absent field, never an empty one.
+    if (level) agent.level = level
+    else delete agent.level
+    if (!exactSkills && skill.trim()) agent.skill = skill.trim()
+    else delete agent.skill
+    if (!exactSkills && skill.trim() && slugs(pageSkills).length > 0) agent.pageSkills = slugs(pageSkills)
+    else delete agent.pageSkills
+    if (!exactTools && limitTools) agent.toolCategories = [...categories]
+    else delete agent.toolCategories
     const next = withPackageAgent(pkg, agent,
       handedBy.map((link) => ({ from: link.from, purpose: link.purpose.trim() })))
     send(next)
@@ -171,6 +180,7 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
         </Select>
       </FormField>
 
+      {exactTools ? null : (
       <fieldset className="grid gap-2" data-testid="template-agent-tools">
         <legend className="text-sm font-medium text-[color:var(--tx)]">{t('templates.agent.tools')}</legend>
         <p className="text-xs text-[color:var(--tx2)]">{t('templates.agent.toolsHelp')}</p>
@@ -186,14 +196,22 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
           </div>
         ) : null}
       </fieldset>
+      )}
 
-      <FormField help={t('templates.agent.skillHelp')} label={t('templates.agent.skill')}>
-        <Input mono onChange={(event) => setSkill(event.target.value)} value={skill} />
-      </FormField>
-      {skill.trim() ? (
+      {exactSkills ? null : (
+        <FormField help={t('templates.agent.skillHelp')} label={t('templates.agent.skill')}>
+          <Input mono onChange={(event) => setSkill(event.target.value)} value={skill} />
+        </FormField>
+      )}
+      {!exactSkills && skill.trim() ? (
         <FormField help={t('templates.agent.pageSkillsHelp')} label={t('templates.agent.pageSkills')}>
           <Input mono onChange={(event) => setPageSkills(event.target.value)} value={pageSkills} />
         </FormField>
+      ) : null}
+
+      {existing ? (
+        <TemplateAgentExtras agent={existing}
+          portraits={detail.portraits.filter((portrait) => portrait.agentId === existing.id)} />
       ) : null}
 
       {problems.length > 0 ? (

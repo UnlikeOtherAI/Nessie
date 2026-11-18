@@ -79,7 +79,8 @@
       "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
       "Angajarea nu acordă nimic în plus față de ce arată cardul. Cercetarea, înregistrările clienților și restul din <strong>Primii pași</strong> le acordă persoanele care le acordă mereu.",
       "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
-      "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului."
+      "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului.",
+      "Un agent poate veni cu note pentru început. Dacă da, conversația dvs. cu el se deschide imediat ce îl angajați, iar el parcurge notele împreună cu dvs.: ce trebuie conectat și ce programe să configurați. Configurează un program doar după ce sunteți de acord. Ambele note rămân în documentele lui, ca <strong>INSTALL.md</strong> și <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Ce cere un agent angajat",
@@ -302,7 +303,7 @@
       "<strong>Transferați proprietatea echipei</strong> — oricine poate ajunge la agent printr-un canal poate modifica apoi instrucțiunile, modelul, instrumentele și limitele lui. Apare ca <strong>Deținut de echipă</strong>.",
       "<strong>Preiați proprietatea</strong> — redă un agent deținut de echipă în proprietatea dumneavoastră, astfel încât să-l puteți modifica doar dumneavoastră și proprietarii și administratorii organizației."
     ],
-    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o instalează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs.",
+    "store": "Ca să dați altor echipe o copie, publicați-l în <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Publicarea creează o copie pregătită: oricine o instalează primește un agent independent, propriu, iar agentul dvs. și accesul lui rămân ale dvs. Pentru a păstra un agent ca fișier, deschideți <strong>Avansat</strong> pe pagina lui și alegeți <strong>Descărcați ca pachet</strong>. Fișierul conține agentul și subagenții săi, cu instrucțiunile, setările, instrumentele, documentele, listele de verificare, competențele și imaginile lor, dar nu conține nimic din ce au strâns agentul și subagenții săi în timpul lucrului: nicio conversație, nicio amintire, nicio fișă, nicio autentificare și nicio cheie.",
     "figureAlt": "Accesul unui agent, deschis din Avansat: cine îl poate folosi, cine îl poate modifica și butonul Transferați proprietatea echipei",
     "figureCaption": "Acces: cine poate folosi agentul și cine îl poate modifica."
   },

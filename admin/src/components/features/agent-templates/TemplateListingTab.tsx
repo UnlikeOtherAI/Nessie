@@ -1,10 +1,10 @@
+import { NESSIE_RECRUIT_OFFERED_TO } from '@nessie/schemas'
 import {
   AGENT_PACKAGE_SETUP_STEPS,
   AgentPackageSchema,
-  NESSIE_RECRUIT_OFFERED_TO,
   type AgentPackage,
   type AgentTemplateDetail,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 

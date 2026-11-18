@@ -182,6 +182,11 @@
       "title": "Taulukot",
       "summary": "Luo, tuo, muokkaa ja vie taulukoita, joita ihmiset ja agentit voivat työstää samanaikaisesti."
     },
+    "tablesGuide": {
+      "navLabel": "Tietotaulut",
+      "title": "Tietotaulut",
+      "summary": "Pidä tiimisi luettelot tietotauluissa: tuo ne, suodata ja laske, kysy omin sanoin ja anna agenttien pitää ne ajan tasalla."
+    },
     "folderSync": {
       "navLabel": "Synkronoi dokumentit tietokoneellesi",
       "title": "Synkronoi dokumentit tietokoneellesi",

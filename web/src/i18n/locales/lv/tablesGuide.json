@@ -1,0 +1,154 @@
+{
+  "intro": "Tabula ir saraksts ar kolonnu katram faktam: klienti, norises vietas, krājumi, pieteikušies. Jūs un jūsu aģenti varat to filtrēt, skaitīt un atjaunināt neatkarīgi no tā, cik liela tā kļūst. Katras komandas tabulas glabājas šīs komandas pašas datu bāzē, nošķirti no jebkuras citas komandas.",
+  "sections": {
+    "find": {
+      "title": "Kur to atrast",
+      "items": [
+        "Atveriet <strong>Tabulas</strong> kreisajā joslā starp Dokumenti un Admin. Tālrunī tā atrodas sadaļā <strong>Vairāk</strong>.",
+        "Dokumentos atvērtai izklājlapai, CSV vai Excel failam darbībās ir <strong>Izveidot tabulu no šī</strong>. Tā atver importu ar izvēlēto failu.",
+        "Kad aģents sarunā izveido vai maina tabulu, tas publicē kartīti ar <strong>Atvērt tabulu</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabula vai izklājlapa",
+      "text": [
+        "Tabulu izmantojiet sarakstam, ko filtrējat, skaitāt vai atjaunināt rindu pa rindai, un jebkam, ko aģents uztur aktuālu starp palaišanām. <spreadsheets>Izklājlapu</spreadsheets> izmantojiet formulām, formatējumam un brīvam izkārtojumam. Izklājlapu var pārvērst tabulā, bet tabulu – eksportēt uz Excel."
+      ]
+    },
+    "create": {
+      "title": "Izveidojiet tabulu",
+      "steps": [
+        "Atveriet <strong>Tabulas</strong> un nospiediet <strong>Jauna tabula</strong>. Pirmajā reizē nospiediet <strong>Sākt tukšu tabulu</strong>.",
+        "Ierakstiet <strong>Nosaukumu</strong> un zem <strong>Kas ir viena rinda?</strong> norādiet, kas ir katra rinda, piemēram, „Viena norises vieta, kurai varam pārdot“. Aģenti šo lasa vispirms.",
+        "Zem <strong>Kas var redzēt un mainīt</strong> atstājiet <strong>Visa komanda</strong> vai izvēlieties <strong>Tikai viens projekts</strong>.",
+        "Nospiediet <strong>Izveidot tabulu</strong>. Tabula atveras ar trim kolonnām, kuras varat pārdēvēt vai noņemt: Nosaukums, Piezīmes un Pabeigts."
+      ],
+      "after": [
+        "Pirmā komandas izveidotā tabula aizņem dažas sekundes ilgāk, kamēr Nessie rāda <strong>Tabulas tiek sagatavotas jūsu komandai…</strong>. Nekas nav jānospiež."
+      ]
+    },
+    "import": {
+      "title": "Importējiet izklājlapu vai CSV",
+      "steps": [
+        "Atveriet <strong>Tabulas</strong> un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam Dokumentos.",
+        "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
+        "Zem <strong>Pārbaudiet kolonnas</strong> apskatiet katru kolonnu: vai to iekļaut, tās nosaukumu un tipu, ar trim paraugvērtībām. Nessie pēc vērtībām iesaka tipu un paskaidro, kāpēc, piemēram: „Visas vērtības ir datumi, tāpēc to var kārtot pēc datuma.“ Labojiet to, kas nav pareizi. <strong>Iekļaut visas</strong>, <strong>Neiekļaut nevienu</strong> un <strong>Atrast kolonnu</strong> palīdz plašiem failiem. Ja failam nav virsrakstu rindas, izslēdziet <strong>Pirmā rinda ir virsraksti</strong>. Tad pirmā rinda tiek importēta kā rinda, un kolonnas sauc Kolonna 1, Kolonna 2 un tā tālāk, līdz tās pārdēvējat.",
+        "Ievadiet <strong>Tabulas nosaukumu</strong>, izvēlieties, kas to var redzēt un mainīt, un nospiediet <strong>Importēt</strong>.",
+        "Imports notiek fonā. Varat aiziet no lapas; tas turpinās."
+      ],
+      "after": [
+        "Kad tas ir pabeigts, Nessie saka, cik rindu importēts. Rindas ar vērtību, kas neietilpst savā kolonnā, tiek izlaistas: <strong>Skatīt iemeslu</strong> uzskaita katru ar iemeslu, bet <strong>Lejupielādēt izlaistās rindas</strong> dod tās failā labošanai.",
+        "Lai pievienotu rindas jau esošai tabulai, atveriet to un izvēlnē <strong>Vairāk</strong> izvēlieties <strong>Importēt rindas</strong>. Katra faila kolonna tiek saskaņota ar tabulas kolonnu vai iestatīta uz <strong>Neimportēt</strong> vai <strong>Jauna kolonna</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Rediģējiet rindas un kolonnas",
+      "items": [
+        "<strong>Šūnas.</strong> Noklikšķiniet uz šūnas, lai to atlasītu. Rakstiet, nospiediet Enter vai veiciet dubultklikšķi, lai rediģētu. Enter saglabā un pārvieto uz leju, Tab saglabā un pārvieto pa labi, Escape atstāj tā, kā bija. Kopēšana un ielīmēšana darbojas gan vienai šūnai, gan šūnu blokam.",
+        "<strong>Rindas.</strong> <strong>Pievienot rindu</strong> pievieno rindu un ieliek kursoru tās pirmajā šūnā. Atzīmējiet rindas kreisajā malā, lai tās kopā dzēstu vai eksportētu.",
+        "<strong>Kolonnas.</strong> <strong>+</strong> galvenes beigās pievieno kolonnu. Katras kolonnas izvēlne kārto, filtrē, slēpj, ievieto kolonnu blakus, rediģē to vai noņem. Velciet galveni, lai pārvietotu kolonnu, vai tās malu, lai padarītu platāku.",
+        "<strong>Tipi.</strong> Kolonna var būt Teksts, Garš teksts, Skaitlis, Vesels skaitlis, Jā/Nē, Datums, Datums un laiks, Izvēle, E-pasts, Saite vai Tālrunis. <strong>Nevar būt tukšs</strong> un <strong>Bez dublikātiem</strong> ir divi slēdži kolonnas iestatījumos.",
+        "<strong>Vērtība, kas neder,</strong> atstāj šūnu atvērtu, zem tās rādot iemeslu, piemēram: „Tas nav skaitlis.“",
+        "<strong>Kolonnas tipa maiņa</strong> vispirms pasaka, vai katra vērtība pārvēršas, vai cik tiks iztukšotas, ar <strong>Rādīt šīs rindas</strong>, lai tās apskatītu.",
+        "<strong>Kāds cits jau mainīja rindu.</strong> Šūnā rāda jaunāko vērtību, un ziņojums nosauc, kas to mainīja. <strong>Izmantot manu</strong> atjauno jūsu vērtību."
+      ]
+    },
+    "filter": {
+      "title": "Filtrējiet, kārtojiet un apkopojiet",
+      "text": [
+        "Josla virs režģa ir ar četrām pogām. Ko tās iestata, to rāda režģis, un to saglabā saglabāts skats."
+      ],
+      "items": [
+        "<strong>Filtrs</strong> atstāj rindas, kas atbilst visiem vai jebkuram no nosacījumiem, piemēram, „Pilsēta ir Rīga“ vai „E-pasts ir aizpildīts“. Nosacījums var pārbaudīt arī citu tabulu: <strong>ir cita tabulas kolonnā</strong> vai <strong>nav citas tabulas kolonnā</strong>, piemēram, lai izslēgtu kontus, kas uzskaitīti citur. Teksta nosacījumi neņem vērā lielos burtus, ja neatzīmējat <strong>Atbilst lielajiem burtiem</strong>.",
+        "<strong>Kārtot</strong> sakārto rindas pēc līdz trim kolonnām.",
+        "<strong>Kolonnas</strong> rāda un slēpj kolonnas.",
+        "<strong>Apkopot</strong> grupē rindas pēc vienas līdz trim kolonnām un katrai grupai rāda <strong>Rindu skaitu</strong> un, ja vēlaties, summas, vidējos, zemāko vai augstāko vērtību vai to, cik dažādu vērtību ir kolonnā. Noklikšķiniet uz grupas, lai redzētu tās rindas.",
+        "<strong>Meklēt šajā tabulā</strong> atrod rindas, kurās kāda teksta kolonna satur to, ko ierakstāt.",
+        "Rindā zem režģa var rādīt katras kolonnas summu: <strong>Pievienot summu</strong>, tad izvēlieties Aizpildīts, Tukšs, Dažādas vērtības, Summa, Vidējais, Zemākā vai Augstākā. Tā skaita rindas, ko rāda filtrs un meklēšana."
+      ]
+    },
+    "ask": {
+      "title": "Jautājiet savos vārdos",
+      "steps": [
+        "Atveriet tabulu un nospiediet <strong>Uzdot jautājumu</strong>.",
+        "Ierakstiet, ko vēlaties zināt, jebkurā valodā, piemēram, „Cik ēdināšanas vietu Jelgavā ir ar e-pastu?“, un nospiediet <strong>Jautāt</strong>.",
+        "Izlasiet atgriezto teikumu, piemēram, „Tiks saskaitītas rindas, kur Kategorija ir Ēdiens, Pilsēta ir Jelgava un E-pasts ir aizpildīts.“ Nekas vēl nav palaists.",
+        "Nospiediet <strong>Palaist</strong>. Skaitu vai summu atbild panelis; citas lietas parādās režģī."
+      ],
+      "after": [
+        "Ja teikums nav tas, ko domājāt, nospiediet <strong>Mainīt</strong> un pielāgojiet nosacījumus, noklikšķinot. <strong>Veidot manuāli</strong> atver to pašu veidotāju bez jautājuma. Jautājums tikai lasa tabulu, tāpēc nekad nemaina rindu.",
+        "Nessie izmanto jūsu komandas DI modeli, lai jautājumu pārvērstu vaicājumā. Modelim tiek nosūtītas šīs un jūsu citu tabulu kolonnas, nekad rindas."
+      ]
+    },
+    "views": {
+      "title": "Saglabājiet skatu",
+      "text": [
+        "Kad ir ieslēgts filtrs, kārtošana vai kopsavilkums, josla rāda <strong>Saglabāt kā skatu</strong>. Dodiet skatam nosaukumu, piemēram, „Izpētei“. Tas parādās kā cilne virs režģa blakus <strong>Visas rindas</strong>, visiem, kas var redzēt tabulu. Skata izvēlne to pārdēvē, atjauno ar to, kas redzams, vai dzēš. Skata dzēšana nekad nedzēš rindas."
+      ]
+    },
+    "export": {
+      "title": "Eksportēt",
+      "steps": [
+        "Atveriet tabulas izvēlni <strong>Vairāk</strong> un izvēlieties <strong>Eksportēt</strong>, vai pēc jautājuma nospiediet <strong>Eksportēt šīs rindas</strong>.",
+        "Izvēlieties redzamās rindas vai visu tabulu un Excel vai CSV.",
+        "Nospiediet <strong>Eksportēt</strong>. Fails tiek lejupielādēts; liels fails vispirms rāda <strong>Sagatavojam jūsu failu…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kas var redzēt tabulu",
+      "items": [
+        "Tabula pieder visai komandai, ja vien to neierobežojat ar projektu. Tad to redz ikviens, kas var redzēt projektu: visi komandā publiskam projektam, bet projekta dalībnieki un organizācijas īpašnieki un administratori – aizsargātam.",
+        "Ikviens, kas var redzēt tabulu, var mainīt tās rindas un kolonnas. Vēsture un atsaukšana ir drošības tīkls.",
+        "Lai mainītu, kas var redzēt tabulu, atveriet tās izvēlni <strong>Vairāk</strong>, izvēlieties <strong>Tabulas iestatījumi</strong> un mainiet <strong>Kas var redzēt un mainīt</strong>. Projekta tabulas atvēršana visai komandai tiek piedāvāta tikai tam, kas var mainīt šo projektu, un tikai personai, nevis aģentam.",
+        "Tabula, ko kāds nevar redzēt, viņa sarakstā neparādās. Komandas nekad neredz citu komandu tabulas."
+      ]
+    },
+    "agents": {
+      "title": "Tabulas un aģenti",
+      "text": [
+        "Lūdziet aģentam jebkurā sarunā, piemēram: „Apskati tabulu Norises vietas un atrodi tās, kurām nav e-pasta.“ Aģents var uzskaitīt un aprakstīt tabulas, filtrēt, skaitīt un apkopot tās, veidot tabulas, pievienot un mainīt kolonnas, kā arī pievienot, mainīt un dzēst rindas. Tas var glabāt savas darba piezīmes tabulā, piemēram, ko pārbaudīja un kad, lai nākamā palaišana turpinātu, kur šī apstājās.",
+        "Aģentam savos rīkos jābūt ieslēgtām <strong>Tabulām</strong>: <strong>Aģenti</strong> → aģents → <strong>Papildu</strong> → <strong>Piekļuve</strong>. Skatiet <agents>aģentus</agents>. Kad aģents strādā ar jūsu atvērtu tabulu, virs režģa parādās rinda par to ar <strong>Skatīt, kas mainījās</strong>.",
+        "Aģents nevar nokopēt tabulā kaut ko tādu, ko ne visi, kas var redzēt tabulu, drīkst izlasīt. Piemēram, tas nevar ielikt aizsargāta projekta dokumenta rindas tabulā, ko redz visa komanda. Persona, kas var izlasīt avotu, var pievienot rindas pati.",
+        "Aģents, kas strādā projekta publiskā sarunā, var rakstīt šī projekta tabulās. Privātā sarunā tas to nevar, jo ne visi, kas redz tabulu, drīkst lasīt šo sarunu.",
+        "DI lietotnes, kas pieslēgtas Nessie, piemēram, ChatGPT vai Claude, saņem tos pašus tabulu rīkus caur <mcp>Nessie MCP serveri</mcp>, ar jūsu piekļuvi."
+      ]
+    },
+    "undo": {
+      "title": "Atsaukšana un vēsture",
+      "items": [
+        "Dzēstas rindas, noņemtas kolonnas un dzēstas tabulas tiek glabātas 30 dienas un var tikt atjaunotas neatkarīgi no tā, vai dzēsa persona vai aģents.",
+        "<strong>Vēsture</strong> tabulas izvēlnē <strong>Vairāk</strong> uzskaita katru izmaiņu, jaunāko augšā: kas ko mainīja un kad. Ierakstam par dzēstām rindām vai noņemtu kolonnu ir <strong>Atjaunot</strong>.",
+        "<strong>Nesen dzēstās</strong>, zem tabulu saraksta, kad tur kaut kas ir, uzskaita dzēstās tabulas ar <strong>Atjaunot</strong>. Organizācijas īpašnieki un administratori var arī <strong>Dzēst visu uz visiem laikiem</strong>, un to nevar atsaukt."
+      ]
+    },
+    "good": {
+      "title": "Noderīgi zināt",
+      "items": [
+        "Tabulā var būt līdz 250 000 rindām un 300 kolonnām, bet komandā – līdz 200 tabulām. Persona, kas pārvalda jūsu Nessie, var mainīt šos ierobežojumus.",
+        "Formulu nav, un nav saišu starp dažādu tabulu rindām. Vienīgā meklēšana starp tabulām ir filtrs <strong>ir cita tabulas kolonnā</strong>.",
+        "„Šonedēļ“, „pagājušajā mēnesī“ un „pēdējo 30 dienu laikā“ tiek aprēķināti UTC laikā.",
+        "Izklājlapa, importēta no Dokumentiem, tiek nolasīta pēc pēdējās saglabātās versijas.",
+        "Tālrunī tabula darbojas kā saraksts: meklējiet, atveriet rindu, lai rediģētu tās laukus, vai izvēlieties <strong>Rādīt kā tabulu</strong> pilnam režģim.",
+        "Ja jūsu Nessie uzturētājs izslēdz Tabulas, pazūd sadaļa Tabulas, kā arī tabulu rīki aģentiem un pievienotajām MI programmām."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Logs Jauna tabula: nosaukums, kas ir viena rinda, un kas var tabulu redzēt un mainīt.",
+      "caption": "Jauna tabula: nosaukums, kas ir viena rinda, un kas to var izmantot."
+    },
+    "import": {
+      "alt": "Pārbaudiet kolonnas: katra faila kolonna ar slēdzi, nosaukumu, ieteikto tipu un trim vērtībām.",
+      "caption": "Pirms importēšanas pārbaudiet kolonnas."
+    },
+    "filter": {
+      "alt": "Filtra logs virs vietu tabulas, kas atstāj tās, kas vēl nav izpētītas.",
+      "caption": "Filtrs sašaurina rindas, kamēr to veidojat."
+    },
+    "history": {
+      "alt": "Vēsture blakus tabulai: kas ko un kad mainīja, ar Atjaunot un Rādīt šīs rindas.",
+      "caption": "Vēsture: katra izmaiņa, jaunākā augšā."
+    }
+  }
+}

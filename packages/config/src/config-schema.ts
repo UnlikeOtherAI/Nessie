@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { EncryptionConfigSchema } from './encryption-key-ring.js'
+import { TeamDataConfigSchema } from './team-data-config.js'
 import { isBareOrigin } from './origin-allowlist.js'
 
 export type { LocalOnlyCapability } from './local-only.js'
@@ -511,6 +512,8 @@ export const NessieConfigSchema = z.object({
       enabled: z.boolean().default(false),
     })
     .default({}),
+  // Team databases (docs/plans/2026-11-17-team-databases/storage.md).
+  teamData: TeamDataConfigSchema.default({}),
 })
 export type NessieConfig = z.infer<typeof NessieConfigSchema>
 

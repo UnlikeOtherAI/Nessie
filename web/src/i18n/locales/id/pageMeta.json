@@ -182,6 +182,11 @@
       "title": "Spreadsheet",
       "summary": "Buat, impor, edit, dan ekspor spreadsheet yang dapat dikerjakan orang dan agen secara bersamaan."
     },
+    "tablesGuide": {
+      "navLabel": "Tabel",
+      "title": "Tabel",
+      "summary": "Simpan daftar tim Anda dalam tabel: impor, filter dan hitung, ajukan pertanyaan dengan kata-kata Anda, dan biarkan agen menjaganya tetap mutakhir."
+    },
     "folderSync": {
       "navLabel": "Sinkronkan dokumen ke komputer",
       "title": "Sinkronkan dokumen ke komputer",

@@ -1,17 +1,15 @@
 import type { Agent, PrismaClient } from '@prisma/client'
 import {
-  AGENT_PACKAGE_FORMAT,
   AddCustomSubAgentBodySchema,
   AddSubAgentTemplateBodySchema,
-  agentPackageLead,
   type AddCustomSubAgentBody,
   type AddSubAgentTemplateBody,
-  type AgentPackage,
   type AgentSpecialistGraph,
   type AuthorizedActionContext,
   type SubAgentTemplateAdded,
   type SubAgentTemplates,
 } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, agentPackageLead, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import { AgentSpecialistError, requireSpecialistAgent, resolveSpecialistViewer } from '../agent-specialist-access.js'
 import { loadAgentSpecialistGraph } from '../agent-specialist-graph.js'
@@ -19,9 +17,9 @@ import { upsertAgentSpecialist } from '../agent-specialists.js'
 import { mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
 import { findBuiltInAgentPackage } from '../agent-templates/built-in.js'
 import { listLiveAgentPackages, resolveLiveAgentPackage } from '../agent-templates/catalogue.js'
+import { givePackagePortraits } from '../agent-templates/install-content.js'
 import {
   AgentPackageNameTakenError,
-  drawPackagePortraits,
   installAgentPackage,
   packageNameCandidates,
   type AgentPackageInstallDeps,
@@ -161,7 +159,10 @@ const makeAndConnect = async (
     throw error instanceof AgentPackageNameTakenError ? nameTaken(error.agentName) : error
   })
   if (!installed || !connected.graph) throw nameTaken(input.names[0] ?? agentPackageLead(input.pkg).name)
-  await drawPackagePortraits(prisma, deps, actor, [installed.lead, ...installed.members], coordinator.teamId)
+  await givePackagePortraits(prisma, deps, actor, {
+    agents: [installed.lead, ...installed.members], key: input.pkg.key, leadId: installed.lead.id,
+    teamId: coordinator.teamId,
+  })
   return { agentId: installed.lead.id, created: true, graph: connected.graph, name: installed.lead.name }
 }
 

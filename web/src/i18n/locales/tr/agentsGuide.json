@@ -79,7 +79,8 @@
       "Bir ekibin bir Satış Direktörü vardır. İşe alındıktan sonra kartta <strong>In this team</strong> yazar ve onu açar. Ekibinizdeki başka bir ajan zaten bu adı taşıyorsa o ajanı yeniden adlandırın ve yeniden işe alın.",
       "İşe almak, kartta listelenenin ötesinde hiçbir şey vermez. Araştırmayı, müşteri kayıtlarını ve <strong>Başlarken</strong> bölümünün geri kalanını her zaman bunları veren kişiler verir.",
       "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz.",
-      "Nessie’nin sağladığı bir ajan kendi alt ajanlarıyla gelebilir. Kartı kaç tane olduğunu söyler ve ajanı işe almak hepsini oluşturur, üstelik ona önceden bağlı olarak. Onları ajanın <strong>Alt ajanlar</strong> sekmesinde bulursunuz."
+      "Nessie’nin sağladığı bir ajan kendi alt ajanlarıyla gelebilir. Kartı kaç tane olduğunu söyler ve ajanı işe almak hepsini oluşturur, üstelik ona önceden bağlı olarak. Onları ajanın <strong>Alt ajanlar</strong> sekmesinde bulursunuz.",
+      "Bir ajan, başlangıç notlarıyla birlikte gelebilir. Böyle olduğunda, onu işe alır almaz onunla olan sohbetiniz açılır ve ajan bu notlardan sizinle birlikte geçer: neyin bağlanacağını ve hangi zamanlamaların kurulacağını. Ajan bir zamanlamayı yalnızca siz onaylarsanız kurar. Her iki not da ajanın belgelerinde <strong>INSTALL.md</strong> ve <strong>IMPORT.md</strong> olarak kalır."
     ],
     "access": {
       "title": "İşe alınan bir ajanın istedikleri",
@@ -302,7 +303,7 @@
       "<strong>Sahipliği ekibe devret</strong> — bir kanal üzerinden ajana ulaşabilen herkes talimatlarını, modelini, araçlarını ve sınırlarını düzenleyebilir. <strong>Ekip sahipli</strong> olarak görünür.",
       "<strong>Sahipliği al</strong> — ekip sahipli bir ajanı yeniden size verir; böylece yalnızca siz ve kuruluş sahipleri ile yöneticiler onu düzenleyebilir."
     ],
-    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır.",
+    "store": "Başka ekiplere bir kopya vermek için onu <strong>Ajan Mağazası</strong>’nda (<strong>Yönetici</strong> → <strong>Ajan Mağazası</strong>) yayınlayın. Yayınlamak hazırlanmış bir kopya oluşturur: onu kuran herkes kendi bağımsız ajanını alır; sizin ajanınız ve erişimi sizde kalır. Bir ajanı dosya olarak saklamak için sayfasındaki <strong>Gelişmiş</strong> bölümünü açın ve <strong>Paket olarak indir</strong> seçeneğini seçin. Dosyada ajan ve alt ajanları, talimatları, ayarları, araçları, belgeleri, yapılacakları, becerileri ve resimleri bulunur; ancak ajanın ve alt ajanlarının çalışırken topladığı hiçbir şey bulunmaz: sohbet, hatıra, kayıt, oturum açma bilgisi ya da anahtar yoktur.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; kimin kullanabileceği, kimin değiştirebileceği ve Sahipliği ekibe devret düğmesi",
     "figureCaption": "Erişim: ajanı kimin kullanabileceği ve kimin değiştirebileceği."
   },

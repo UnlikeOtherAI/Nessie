@@ -93,6 +93,7 @@ import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
+import { dispatchTableTool } from './table-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
 import { ticketWorkHostOutputRefusal, ticketWorkToolRefusal } from './execute/ticket-work-setup.js'
 import { PROJECT_STRUCTURE_TOOL_RUNNERS } from './pa-tools/provisioning-structure.js'
@@ -173,6 +174,8 @@ const executeBuiltinToolUncorrected = async (
   if (messageReadResult) return messageReadResult
   const spreadsheetResult = dispatchSheetTool(toolName, args, context, inputSummary)
   if (spreadsheetResult) return spreadsheetResult
+  const tableResult = dispatchTableTool(toolName, args, context, inputSummary)
+  if (tableResult) return tableResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
   if (mailResult) return mailResult
   const microsoftResult = dispatchMicrosoftTool(toolName, args, context, inputSummary)

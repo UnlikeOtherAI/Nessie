@@ -22,7 +22,8 @@ const prisma = {organizationMember:{findMany:forbidden},projectMember:{findMany:
   teamMember:{findMany:forbidden},team:{findMany:forbidden},
   // The team interface is Nessie's own setting, not identity: it may be read.
   scopedSetting:{findMany:async () => []}} as unknown as PrismaClient
-const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},mode:'hosted'} as
+const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},teamData:{enabled:false},
+  mode:'hosted'} as
   Parameters<typeof buildMeResponse>[3]
 const privateKeyPem = generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({
   format:'pem',type:'pkcs8'}).toString()

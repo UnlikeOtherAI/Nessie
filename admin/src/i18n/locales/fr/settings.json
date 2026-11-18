@@ -1069,6 +1069,8 @@
       "teamFailure": "L’invitation à cette équipe n’a pas pu être envoyée. Réessayez.",
       "accessProblem": "Cette invitation n’a pas été envoyée",
       "contactAdministrator": "Demandez de l’aide à l’administrateur de votre organisation, puis réessayez.",
+      "billingReviewRequired": "Vérifier la facturation",
+      "billingReviewRecovery": "Ouvrez Crédits et facturation pour vérifier les points à régler, puis revenez et envoyez à nouveau l’invitation.",
       "paymentRequired": "Régler le paiement des places",
       "setupRequired": "Moyen de paiement nécessaire",
       "setupRecovery": "Ajoutez ou mettez à jour un moyen de paiement dans la facturation, puis revenez à cette invitation et réessayez.",

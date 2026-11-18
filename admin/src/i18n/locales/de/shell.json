@@ -85,11 +85,14 @@
       "backOutbox": "Zurück zum Postausgang",
       "backFinance": "Zurück zu Finanzen",
       "superUsers": "Superuser",
+      "backTables": "Zurück zu Tabellen",
+      "backTable": "Zurück zur Tabelle",
       "safeguarding": "Schutz"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback",
-    "finance": "Finanzen"
+    "finance": "Finanzen",
+    "tables": "Tabellen"
   },
   "focus": {
     "turnOff": "Fokusmodus ausschalten",

@@ -27,6 +27,7 @@ export type WorkNavSectionId =
   | 'projects'
   | 'dev'
   | 'knowledge'
+  | 'tables'
   | 'admin'
   | 'search';
 
@@ -117,6 +118,16 @@ const KnowledgeIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   </svg>
 );
 
+// Tables: a grid of three columns and three rows under a header band — the
+// shape of the thing the section holds.
+export const TablesIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
+  <svg className={className} {...svgProps}>
+    <rect height="16" rx="2" width="18" x="3" y="4" />
+    <path d="M3 9h18M3 13.5h18M3 17.5h18M9 9v11M15 9v11" strokeLinecap="round" />
+    <path d="M3 6.5h18" strokeWidth="3.2" />
+  </svg>
+);
+
 const AdminIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
   <svg className={className} {...svgProps}>
     <path
@@ -179,6 +190,13 @@ export const NAV_ITEMS: NavItem[] = [
     to: '/knowledge-base',
     isActive: (pathname) => pathname.startsWith('/knowledge-base'),
     icon: KnowledgeIcon,
+  },
+  {
+    id: 'tables',
+    label: 'Tables',
+    to: '/tables',
+    isActive: (pathname) => pathname === '/tables' || pathname.startsWith('/tables/'),
+    icon: TablesIcon,
   },
   {
     id: 'admin',

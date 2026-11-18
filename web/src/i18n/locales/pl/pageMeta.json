@@ -182,6 +182,11 @@
       "title": "Arkusze kalkulacyjne",
       "summary": "Twórz, importuj, edytuj i eksportuj arkusze kalkulacyjne, nad którymi ludzie i agenci mogą pracować jednocześnie."
     },
+    "tablesGuide": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Trzymaj listy zespołu w tabelach: importuj je, filtruj i licz, zadawaj pytania własnymi słowami i pozwól agentom utrzymywać je na bieżąco."
+    },
     "folderSync": {
       "navLabel": "Synchronizuj dokumenty z komputerem",
       "title": "Synchronizuj dokumenty z komputerem",

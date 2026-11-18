@@ -2,5 +2,9 @@
   "extends": [
     "./tsconfig.json",
     "../worker/tsconfig.workspace-declarations.json"
+  ],
+  "include": [
+    "src/**/*",
+    "vite.config.ts"
   ]
 }

@@ -76,6 +76,9 @@
       "@nessie/team-admin/*": [
         "../packages/team-admin/dist/*.d.ts"
       ],
+      "@nessie/team-data/tools": [
+        "../packages/team-data/dist/tools/index.d.ts"
+      ],
       "@nessie/*": [
         "../packages/*/dist/index.d.ts"
       ]

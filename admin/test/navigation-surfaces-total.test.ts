@@ -128,7 +128,7 @@ test('one section owns each row, and a root exists for every section in use', ()
   }
   assert.deepEqual(
     [...roots.keys()].sort(),
-    ['admin', 'channels', 'comms', 'dev', 'finance', 'knowledge', 'projects', 'search',
+    ['admin', 'channels', 'comms', 'dev', 'finance', 'knowledge', 'projects', 'search', 'tables',
       ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)].sort(),
   )
   for (const surface of SURFACES) {
@@ -138,7 +138,7 @@ test('one section owns each row, and a root exists for every section in use', ()
   // too: the section ids are a wire contract with the native shells, so the
   // avatar menu's pages keep the Admin id under a root of their own.
   assert.deepEqual([...roots.get('admin') ?? []].sort(), ['/admin', '/settings'])
-  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search',
+  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search', 'tables',
     ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)]) {
     assert.equal(roots.get(section)?.size, 1, section)
   }

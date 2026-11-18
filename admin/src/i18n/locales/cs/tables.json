@@ -1,0 +1,268 @@
+{
+  "title": "Tabulky",
+  "actions": {
+    "import": "Importovat",
+    "newTable": "Nová tabulka"
+  },
+  "actors": {
+    "someone": "Někdo",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Mějte seznamy svého týmu v tabulkách",
+    "body": "Tabulka je seznam se sloupcem pro každý údaj: zákazníci, provozovny, zásoby, uchazeči. Vy i vaši agenti ji můžete filtrovat, počítat a udržovat aktuální, ať je jakkoli dlouhá.",
+    "import": "Importovat tabulku nebo CSV",
+    "empty": "Začít prázdnou tabulkou",
+    "canDoTitle": "Co s ní můžete dělat",
+    "canDo": {
+      "filter": "Filtrovat a počítat jedním kliknutím, nebo se zeptat vlastními slovy.",
+      "agents": "Agenti doplňují, co najdou, a odškrtávají, co udělali.",
+      "export": "Kdykoli ji vyexportovat do Excelu."
+    }
+  },
+  "preparing": {
+    "title": "Připravujeme Tabulky pro váš tým…",
+    "body": "Trvá to pár sekund, jen poprvé."
+  },
+  "failed": {
+    "title": "Tabulku se nepodařilo vytvořit",
+    "body": "Nic se neztratilo. Chyba je na naší straně. Zkuste to znovu za minutu.",
+    "retry": "Zkusit znovu",
+    "operator": "Řekněte tomu, kdo tento Nessie spravuje: databázový server odmítl vytvořit databázi (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tabulky",
+    "name": "Název",
+    "rows": "Řádky",
+    "audience": "Kdo ji může používat",
+    "lastChanged": "Naposledy změněno",
+    "wholeTeam": "Celý tým",
+    "aProject": "Projekt",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} řádek",
+    "rowCount_few": "{{formatted}} řádky",
+    "rowCount_many": "{{formatted}} řádku",
+    "rowCount_other": "{{formatted}} řádků",
+    "open": "Otevřít {{name}}",
+    "search": "Najít tabulku podle názvu",
+    "noMatch": "Žádná tabulka to nemá v názvu.",
+    "recentlyDeleted": "Nedávno smazané",
+    "range": "{{start}}–{{end}} z {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "Co je tabulka",
+      "body": "Seznam se sloupcem pro každý údaj, který vy i vaši agenti filtrujete, počítáte a udržujete aktuální."
+    },
+    "spreadsheets": {
+      "title": "Tabulky a sešity",
+      "body": "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku. Sešit použijte pro vzorce a rozvržení. Sešit lze převést na tabulku a tabulku vyexportovat do Excelu."
+    },
+    "who": {
+      "title": "Kdo může tabulku používat",
+      "body": "Každý ve vašem týmu, pokud není omezená na projekt. Pak ten, kdo vidí daný projekt. Kdo tabulku vidí, může ji i měnit."
+    },
+    "agents": {
+      "title": "Práce s agentem",
+      "body": "Zeptejte se ho v jakékoli konverzaci: „Projdi tabulku Provozovny a najdi ty bez e-mailu.“ Potřebuje mít v nástrojích zapnuté Tabulky (Agenti › agent › Pokročilé › Přístup). Cokoli agent smaže, se uchovává 30 dní a dá se obnovit, stejně jako když to smaže člověk."
+    },
+    "kept": {
+      "title": "Kde je uložená",
+      "body": "Ve vlastní databázi vašeho týmu, oddělené od databází všech ostatních týmů."
+    }
+  },
+  "newTable": {
+    "title": "Nová tabulka",
+    "name": "Název",
+    "namePlaceholder": "Provozovny",
+    "description": "Co je jeden řádek?",
+    "descriptionPlaceholder": "Jedna provozovna, které bychom mohli prodávat",
+    "create": "Vytvořit tabulku"
+  },
+  "audience": {
+    "label": "Kdo ji může vidět a měnit",
+    "team": "Celý tým",
+    "teamHelp": "Vidět a měnit ji může každý ve vašem týmu i jeho agenti.",
+    "project": "Jen jeden projekt",
+    "projectHelp": "Jen lidé v tomto projektu a jejich agenti.",
+    "projectPicker": "Projekt",
+    "chooseProject": "Vyberte projekt"
+  },
+  "starter": {
+    "name": "Název",
+    "notes": "Poznámky",
+    "done": "Hotovo"
+  },
+  "page": {
+    "addRow": "Přidat řádek",
+    "ask": "Položit otázku",
+    "more": "Další",
+    "importRows": "Importovat řádky",
+    "export": "Exportovat",
+    "history": "Historie",
+    "copyLink": "Kopírovat odkaz",
+    "linkCopied": "Odkaz zkopírován",
+    "settings": "Nastavení tabulky",
+    "delete": "Smazat tabulku",
+    "showAsTable": "Zobrazit jako tabulku",
+    "rename": "Přejmenovat tabulku",
+    "openFailed": {
+      "title": "Tuto tabulku se nepodařilo otevřít",
+      "body": "Tabulky teď nejsou dostupné. Zkuste to znovu za minutu.",
+      "retry": "Zkusit znovu",
+      "back": "Zpět na Tabulky"
+    }
+  },
+  "views": {
+    "label": "Pohledy",
+    "all": "Všechny řádky",
+    "menu": "Možnosti pohledu {{name}}",
+    "rename": "Přejmenovat",
+    "update": "Uložit to, co je zobrazené",
+    "delete": "Smazat",
+    "renameTitle": "Přejmenovat pohled",
+    "name": "Název",
+    "renameConfirm": "Přejmenovat",
+    "deleteTitle": "Smazat pohled {{name}}?",
+    "deleteBody": "Řádky v tabulce zůstanou; zmizí jen tento způsob jejich zobrazení.",
+    "deleteConfirm": "Smazat pohled"
+  },
+  "bar": {
+    "filter": "Filtr",
+    "filterCount": "Filtr · {{count}}",
+    "sort": "Řazení",
+    "columns": "Sloupce",
+    "summarise": "Shrnutí",
+    "more": "Sloupce a shrnutí",
+    "saveView": "Uložit jako pohled",
+    "search": "Hledat v tabulce",
+    "clearSearch": "Vymazat hledání",
+    "rows_one": "{{formatted}} řádek",
+    "rows_few": "{{formatted}} řádky",
+    "rows_many": "{{formatted}} řádku",
+    "rows_other": "{{formatted}} řádků",
+    "rowsOf_one": "{{shown}} z {{formatted}} řádku",
+    "rowsOf_few": "{{shown}} z {{formatted}} řádků",
+    "rowsOf_many": "{{shown}} z {{formatted}} řádku",
+    "rowsOf_other": "{{shown}} z {{formatted}} řádků",
+    "groups_one": "{{formatted}} skupina",
+    "groups_few": "{{formatted}} skupiny",
+    "groups_many": "{{formatted}} skupiny",
+    "groups_other": "{{formatted}} skupin",
+    "popover": {
+      "filter": "Filtr",
+      "sort": "Řazení",
+      "columns": "Sloupce",
+      "summarise": "Shrnutí",
+      "saveView": "Uložit jako pohled"
+    }
+  },
+  "deleted": {
+    "body": "<strong>Tuto tabulku smazal(a)</strong> {{name}} dne {{date}}. Obnovit ji lze do {{until}}, pak bude smazána natrvalo.",
+    "restore": "Obnovit tabulku"
+  },
+  "delete": {
+    "question_one": "Smazat <strong>{{name}}</strong> a její {{formatted}} řádek?",
+    "question_few": "Smazat <strong>{{name}}</strong> a její {{formatted}} řádky?",
+    "question_many": "Smazat <strong>{{name}}</strong> a jejích {{formatted}} řádku?",
+    "question_other": "Smazat <strong>{{name}}</strong> a jejích {{formatted}} řádků?",
+    "questionEmpty": "Smazat <strong>{{name}}</strong>?",
+    "restorable": "Po 30 dní ji lze obnovit z Nedávno smazaných."
+  },
+  "settings": {
+    "title": "Nastavení tabulky",
+    "forAgents": "Pro agenty",
+    "agentsCall": "Agenti tuto tabulku nazývají <code>{{key}}</code>.",
+    "widenTitle": "Každý v týmu „{{team}}“ bude moci tuto tabulku vidět a měnit.",
+    "widenConfirm": "Celý tým",
+    "widenNotAllowed": "Tabulku pro celý tým může otevřít jen ten, kdo může měnit projekt {{project}}.",
+    "yourTeam": "Váš tým"
+  },
+  "bin": {
+    "title": "Nedávno smazané",
+    "name": "Název",
+    "deletedBy": "Smazal(a)",
+    "deletedAt": "Smazáno",
+    "until": "Lze obnovit do",
+    "deletedLine": "{{name}} · {{date}} · lze obnovit do {{until}}",
+    "restore": "Obnovit",
+    "nothing": "Za posledních 30 dní nebyla smazána žádná tabulka.",
+    "emptyAll": "Smazat vše natrvalo",
+    "emptyFirst_one": "Smazat {{count}} tabulku natrvalo?",
+    "emptyFirst_few": "Smazat {{count}} tabulky natrvalo?",
+    "emptyFirst_many": "Smazat {{count}} tabulky natrvalo?",
+    "emptyFirst_other": "Smazat {{count}} tabulek natrvalo?",
+    "emptyContinue": "Pokračovat",
+    "emptySecond": "Tuto akci nelze vrátit zpět.",
+    "emptyConfirm": "Smazat natrvalo"
+  },
+  "import": {
+    "title": "Import"
+  },
+  "refusals": {
+    "generic": "Nepovedlo se to. Zkuste to za chvíli znovu.",
+    "database_being_created": "Připravujeme Tabulky pro váš tým…",
+    "database_unavailable": "Tabulky teď nejsou dostupné. Zkuste to znovu za minutu.",
+    "database_moving": "Tabulky vašeho týmu se právě přesouvají. Zkuste to znovu za pár minut.",
+    "busy": "Tabulky jsou teď vytížené. Zkuste to za chvíli znovu.",
+    "not_available": "Tato tabulka tu není, nebo ji nemůžete otevřít.",
+    "invalid_document": "Tuto otázku nelze v této podobě spustit.",
+    "unknown_field": "Sloupec s tímto názvem neexistuje. Tato tabulka má: {{alternatives}}.",
+    "unknown_table": "Tabulka s tímto názvem neexistuje.",
+    "operator_not_allowed": "Toto porovnání u tohoto sloupce nefunguje.",
+    "kind_mismatch": "Tato hodnota neodpovídá typu sloupce.",
+    "too_many_nodes": "Na jednou je to příliš mnoho podmínek. Některé odeberte a zkuste to znovu.",
+    "too_deep": "Podmínky lze seskupit jen do jedné úrovně.",
+    "too_many_items": "Skupina může mít nejvýše 16 podmínek.",
+    "too_many_values": "Na jednou je to příliš mnoho hodnot k porovnání.",
+    "document_too_large": "Tato otázka je příliš dlouhá na spuštění.",
+    "invalid_cursor": "Řádky se změnily, zatímco jste posouvali. Začněte znovu odshora.",
+    "query_too_slow": "Trvalo to příliš dlouho. Zužte filtr.",
+    "key_taken": "Tento název už má jiná tabulka nebo sloupec.",
+    "reserved_key": "Tento název je vyhrazený pro údaj, který má každý řádek. Zvolte jiný.",
+    "invalid_options": "Tato nastavení pro tento sloupec nefungují.",
+    "choice_in_use": "Některé řádky tuto volbu stále používají. Nejdřív je změňte.",
+    "unconvertible_values_one": "{{count}} hodnotu nelze převést a byla by vyprázdněna.",
+    "unconvertible_values_few": "{{count}} hodnoty nelze převést a byly by vyprázdněny.",
+    "unconvertible_values_many": "{{count}} hodnoty nelze převést a byly by vyprázdněny.",
+    "unconvertible_values_other": "{{count}} hodnot nelze převést a byly by vyprázdněny.",
+    "empty_required_cells_one": "{{count}} řádek má tento sloupec prázdný.",
+    "empty_required_cells_few": "{{count}} řádky mají tento sloupec prázdný.",
+    "empty_required_cells_many": "{{count}} řádku má tento sloupec prázdný.",
+    "empty_required_cells_other": "{{count}} řádků má tento sloupec prázdný.",
+    "repeated_values_one": "{{count}} hodnota se opakuje.",
+    "repeated_values_few": "{{count}} hodnoty se opakují.",
+    "repeated_values_many": "{{count}} hodnoty se opakuje.",
+    "repeated_values_other": "{{count}} hodnot se opakuje.",
+    "required_needs_default": "Zadejte hodnotu pro řádky, které už existují.",
+    "widen_needs_person": "Tabulku pro celý tým může otevřít jen ten, kdo může měnit daný projekt.",
+    "unknown_column": "Tato tabulka už takový sloupec nemá.",
+    "invalid_value": "Tato hodnota se do sloupce nehodí.",
+    "invalid_value_integer": "To není celé číslo.",
+    "invalid_value_decimal": "To není číslo.",
+    "invalid_value_boolean": "Zvolte ano, nebo ne.",
+    "invalid_value_date": "To není datum.",
+    "invalid_value_instant": "To není datum a čas.",
+    "invalid_value_email": "To není e-mailová adresa.",
+    "invalid_value_url": "To není odkaz.",
+    "invalid_value_phone": "To není telefonní číslo.",
+    "unknown_choice": "Vyberte jednu z možností.",
+    "required_value": "Tento sloupec nemůže být prázdný.",
+    "duplicate_value": "Tuto hodnotu už má jiný řádek.",
+    "unknown_row": "Tento řádek už tu není.",
+    "version_conflict": "Tento řádek před chvílí někdo změnil. Teď ukazuje nejnovější stav.",
+    "count_mismatch": "Řádky se od spočítání změnily. Spočítejte je znovu.",
+    "upsert_needs_unique": "Párování řádků potřebuje sloupec bez opakujících se hodnot.",
+    "limit_tables": "Váš tým má tolik tabulek, kolik pojme. Pro novou jednu smažte.",
+    "limit_columns": "Tato tabulka má tolik sloupců, kolik pojme.",
+    "limit_rows": "Tato tabulka dosáhla limitu řádků. Pro další smažte řádky, nebo začněte novou tabulku.",
+    "limit_bytes": "Tabulky vašeho týmu jsou plné. Uvolněte místo smazáním řádků nebo tabulek.",
+    "limit_cell_text": "Na jednu buňku je to příliš mnoho textu.",
+    "limit_rows_per_write": "Na jednou je to příliš mnoho řádků. Měňte nejvýše 500 najednou.",
+    "limit_filter_rows": "Tento filtr odpovídá příliš mnoha řádkům na jednu změnu. Zužte ho.",
+    "unsupported_file": "Tento soubor není CSV ani soubor Excelu.",
+    "unreadable_file": "Tento soubor se nepodařilo přečíst. Uložte ho znovu jako .xlsx nebo .csv a zkuste to ještě jednou.",
+    "import_too_many_rows": "Tento soubor má víc řádků, než tabulka pojme. Odeberte řádky, které nepotřebujete, nebo soubor rozdělte a každou část importujte do vlastní tabulky.",
+    "query_too_slow_unnarrowed": "Trvalo to příliš dlouho. Zkuste to znovu za minutu."
+  }
+}

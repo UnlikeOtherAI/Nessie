@@ -182,6 +182,11 @@
       "title": "Regneark",
       "summary": "Opret, importér, redigér og eksportér regneark, som personer og agenter kan arbejde i samtidig."
     },
+    "tablesGuide": {
+      "navLabel": "Tabeller",
+      "title": "Tabeller",
+      "summary": "Hold dit teams lister i tabeller: importér dem, filtrér og tæl dem, stil spørgsmål med dine egne ord, og lad agenter holde dem opdaterede."
+    },
     "folderSync": {
       "navLabel": "Synkronisér dokumenter til din computer",
       "title": "Synkronisér dokumenter til din computer",

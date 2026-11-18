@@ -182,6 +182,11 @@
       "title": "Tabellen",
       "summary": "Erstellen, importieren, bearbeiten und exportieren Sie Tabellen, an denen Menschen und Agenten gleichzeitig arbeiten."
     },
+    "tablesGuide": {
+      "navLabel": "Tabellen",
+      "title": "Tabellen",
+      "summary": "Führen Sie die Listen Ihres Teams in Tabellen: importieren Sie sie, filtern und zählen Sie sie, stellen Sie Fragen in eigenen Worten und lassen Sie Agenten sie aktuell halten."
+    },
     "folderSync": {
       "navLabel": "Dokumente mit Ihrem Computer synchronisieren",
       "title": "Dokumente mit Ihrem Computer synchronisieren",

@@ -11,10 +11,12 @@ import { useSharedWithMe, useKnowledgeRoot, virtualRows } from '../../../facades
 
 /** Documents remains the owner of source files and result folders. */
 export const KnowledgeDocumentPicker = ({
-  label, mode, onSelect, selectedId, selectedSpaceId, disabled = false,
+  label, mode, onSelect, selectedId, selectedSpaceId, disabled = false, spaceLabel,
 }: {
   disabled?: boolean
   label: string
+  /** The space field's own label, where "<label> space" does not read well. */
+  spaceLabel?: string
   mode: 'file' | 'folder' | 'spreadsheet' | 'any'
   onSelect: (selection: { spaceId: string; page?: KnowledgePageRecord }) => void
   selectedId?: string
@@ -58,7 +60,7 @@ export const KnowledgeDocumentPicker = ({
     <div className="grid gap-3">
       <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingSpaces')} query={spaces.query}>
         {() => <>
-          <FormField label={t('documentPicker.space', { label })}>
+          <FormField label={spaceLabel ?? t('documentPicker.space', { label })}>
             <Select disabled={disabled} onChange={(event) => {
               const root = sharedRows.find((row) => `shared:${row.id}` === event.target.value)
               const selectedSpace = root?.home.spaceId ?? event.target.value

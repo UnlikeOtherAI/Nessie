@@ -55,6 +55,7 @@ import { SalesAgentGuidePage } from './sales-agent-guide'
 import { SharedDocumentsPage } from './shared-documents'
 import { SiteAgentsPage } from './site-agents'
 import { SpreadsheetsPage } from './spreadsheets'
+import { TablesGuidePage } from './tables-guide'
 import { TermsPage } from './terms'
 import { YourSettingsPage } from './your-settings'
 
@@ -294,6 +295,14 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['spreadsheets'],
     path: '/docs/spreadsheets',
+  },
+  {
+    Component: TablesGuidePage,
+    copy: pageMetaCopy('tablesGuide'),
+    docsCategory: 'documents',
+    group: 'resources',
+    namespaces: ['tablesGuide'],
+    path: '/docs/tables',
   },
   {
     Component: FolderSyncPage,

@@ -19,6 +19,27 @@ const builtinIsAllowMode = (toolId: string): boolean => {
 }
 
 /**
+ * A connected app's tools the new agent is not to use: every tool of this
+ * team's connected apps that is on by default and is not one of `kept`'s,
+ * switched off by this organisation's registry ids. A tool that needs its own
+ * explicit grant is left alone: Access grants it.
+ */
+export const connectedAppToolsLeftOff = async (
+  prisma: PrismaClient,
+  place: { organizationId: string; teamId: string },
+  kept: ReadonlyMap<string, ReadonlySet<string>>,
+): Promise<Record<string, boolean>> => {
+  const policy: Record<string, boolean> = {}
+  const rows = await prisma.toolRegistryEntry.findMany({ select: APP_TOOL_ROW_SELECT, where: appToolRowsWhere(place) })
+  for (const row of rows) {
+    if (mcpToolPolicyDefault(row.metadata, row.scopeKey).allowMode) continue
+    const app = row.mcpInstance?.catalogEntry?.slug
+    if (!app || !kept.get(app)?.has(row.toolId)) policy[row.id] = false
+  }
+  return policy
+}
+
+/**
  * The new agent's tool policy, from the installer's ticks: a ticked tool that
  * is off until granted is switched on; an unticked one on by default is
  * switched off; a connected app left unticked has its default-on tools
@@ -45,13 +66,7 @@ export const buildInstalledToolPolicy = async (
   }
   const selectedApps = new Map(config.apps.filter((app) => body.apps.includes(app.catalogueKey))
     .map((app) => [app.catalogueKey, new Set(app.toolIds)]))
-  const rows = await prisma.toolRegistryEntry.findMany({ select: APP_TOOL_ROW_SELECT, where: appToolRowsWhere(place) })
-  for (const row of rows) {
-    // An allow-mode tool still needs its own explicit grant from Access.
-    if (mcpToolPolicyDefault(row.metadata, row.scopeKey).allowMode) continue
-    const app = row.mcpInstance?.catalogEntry?.slug
-    if (!app || !selectedApps.get(app)?.has(row.toolId)) policy[row.id] = false
-  }
+  Object.assign(policy, await connectedAppToolsLeftOff(prisma, place, selectedApps))
   try {
     await assertGenericAgentToolPolicyInput(prisma, policy)
   } catch (error) {

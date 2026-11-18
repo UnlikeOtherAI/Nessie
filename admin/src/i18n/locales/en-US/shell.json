@@ -85,11 +85,14 @@
       "backOutbox": "Back to Outbox",
       "backFinance": "Back to Finance",
       "superUsers": "Super users",
+      "backTables": "Back to Tables",
+      "backTable": "Back to table",
       "safeguarding": "Safeguarding"
     },
     "projectsRail": "Projects",
     "helpAndFeedback": "Help and feedback",
-    "finance": "Finance"
+    "finance": "Finance",
+    "tables": "Tables"
   },
   "focus": {
     "turnOff": "Turn off focus mode",
