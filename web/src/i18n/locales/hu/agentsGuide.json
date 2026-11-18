@@ -78,7 +78,8 @@
       "Amíg a Nessie nem tette közzé az értékesítési módszert, amellyel az Értékesítési vezető dolgozik, a kártyán ez áll: <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Addig nem vehető fel.",
       "Egy csapatnak egy Értékesítési vezetője van. Miután felvették, a kártyán ez áll: <strong>In this team</strong>, és megnyitja. Ha a csapat egy másik ügynökének már ez a neve, nevezze át azt az ügynököt, és vegye fel újra.",
       "A felvétel nem ad többet annál, amit a kártya felsorol. A kutatást, az ügyféladatokat és az <strong>Első lépések</strong> többi részét azok adják meg, akik mindig.",
-      "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik."
+      "Minden feladat elején elolvassa az értékesítési módszerét. Ha a módszert visszavonják, nem indíthat feladatot, amíg újra közzé nem teszik.",
+      "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket."
     ],
     "access": {
       "title": "Mit kér egy felvett ügynök",

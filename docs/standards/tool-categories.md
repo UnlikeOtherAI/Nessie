@@ -92,5 +92,12 @@ file is the rule**.
   `false` or `mixed`), ordered by DeepCRM's `order` and labelled by its
   `label`. No group name or order is written in Nessie, and still never a
   prefix. The rule in full is [DeepCRM](deepcrm.md).
+- **A person's provider files sit with Nessie's own.** Google Drive, Docs and
+  Slides tools and Microsoft's OneDrive and SharePoint reads are `files`;
+  Google Sheets and Excel tools are `spreadsheets`. One place to look for
+  "files" or "spreadsheets", whichever account holds them; their writes are
+  approval-gated, which puts them in the effect ledger whatever the category
+  ([Google Workspace](google-workspace.md#drive-docs-sheets-and-slides),
+  [Microsoft 365](microsoft-365.md)).
 - Finance does not introduce a second category allow-list. Existing tool grants
   apply; see [financial guidance](financial-guidance.md).

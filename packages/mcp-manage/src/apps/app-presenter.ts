@@ -17,8 +17,10 @@ import type {
   LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
+  NessieAppKind,
 } from '@nessie/schemas'
 
+import { connectionFieldSetOfTransport } from '../connection-fields.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
@@ -86,7 +88,12 @@ export const STORE_CATALOG_SELECT = {
   // value; the configuration behind it stays server-side like every other
   // credential fact this presenter refuses to emit.
   authMethod: true,
+  // Read only to find an app's declared connection fields
+  // (`connectionFieldSetOfTransport`); the transport itself is never emitted.
+  defaultTransportConfig: true,
   appSource: true,
+  // Which kind of Nessie app the row is, from the manifest sync; the trust state reads it.
+  nessieAppKind: true,
   featured: true,
   featuredOrder: true,
   toolCount: true,
@@ -127,6 +134,8 @@ export type StoreCatalogRow = {
   tags: string[]
   aliases: string[]
   trustLevel: AppTrustLevel
+  /** Server-authored; read for connection fields, never presented. */
+  defaultTransportConfig?: unknown
   nessieApproved?: boolean
   madeByNessie?: boolean
   ownedCatalogId?: string | null
@@ -136,6 +145,7 @@ export type StoreCatalogRow = {
   distribution: AppDistribution
   authMethod: AppAuthMethod
   appSource: AppSource
+  nessieAppKind?: NessieAppKind | null
   featured: boolean
   featuredOrder: number | null
   toolCount: number | null
@@ -160,6 +170,10 @@ export type AppPresentationContext = {
    */
   locks: readonly CatalogLock[]
   serverUnreachable: boolean
+  /** A built-in app's Integrations page (`loadBuiltinApps`); absent for every other app. */
+  integrationPath?: string | null
+  /** A built-in Google product the operator has not enabled (`builtinAppsNotEnabled`). */
+  operatorNotEnabled?: boolean
 }
 
 /** Where the icon bytes are served from once one has been cached locally. */
@@ -174,6 +188,11 @@ export type AppPresentationContext = {
  */
 export const appIconUrl = (row: StoreCatalogRow): string | null =>
   appIconIsResolvable(row) ? `/api/apps/${row.id}/icon` : null
+
+const connectionFieldsOf = (transport: unknown): Pick<AppSummaryRecord, 'connectionFields' | 'fieldsBeforeConnect'> => {
+  const { fields, remoteAddress } = connectionFieldSetOfTransport(transport)
+  return fields.length ? { connectionFields: [...fields], ...(remoteAddress ? { fieldsBeforeConnect: true } : {}) } : {}
+}
 
 export const presentAppSummary = (
   row: StoreCatalogRow,
@@ -199,7 +218,10 @@ export const presentAppSummary = (
     nessieApproval: approval,
     distribution: row.distribution,
     authMethod: row.authMethod,
+    // What a person enters besides the credential, declared by reviewed code; absent means none.
+    ...connectionFieldsOf(row.defaultTransportConfig),
     appSource: row.appSource,
+    nessieApp: row.nessieAppKind ?? null,
     featured: row.featured,
     featuredOrder: row.featuredOrder,
     toolCount: row.toolCount,
@@ -221,6 +243,8 @@ export const presentAppSummary = (
       },
       context.connectionStatuses,
     ),
+    ...(row.distribution === 'builtin' && context.integrationPath ? { integrationPath: context.integrationPath } : {}),
+    ...(row.distribution === 'builtin' && context.operatorNotEnabled ? { operatorNotEnabled: true as const } : {}),
   }
 }
 

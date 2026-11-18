@@ -236,6 +236,7 @@
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",
+    "@nessie/nessie-apps": "workspace:*",
     "@nessie/spreadsheet": "workspace:*",
     "@nessie/xero-connect": "workspace:*",
     "@types/pdf-parse": "^1.1.5",

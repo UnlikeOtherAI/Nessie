@@ -78,7 +78,8 @@
       "Kunnes Nessie on julkaissut myyntimenetelmän, jonka mukaan Myyntijohtaja työskentelee, sen kortissa lukee <strong>Myyntijohtaja ei ole vielä saatavilla. Nessien täytyy ensin julkaista myyntimenetelmänsä.</strong> Sitä ei voi palkata ennen sitä.",
       "Tiimillä on yksi Myyntijohtaja. Kun se on palkattu, kortissa lukee <strong>Tässä tiimissä</strong> ja kortti avaa sen. Jos toisella tiimin agentilla on jo sen nimi, nimeä se agentti uudelleen ja palkkaa uudelleen.",
       "Palkkaaminen ei anna mitään muuta kuin sen, mitä kortti luettelee. Tutkimuksen, asiakastiedot ja muun kohdasta <strong>Aloittaminen</strong> antavat ne henkilöt, jotka ne aina antavat.",
-      "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu."
+      "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu.",
+      "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä."
     ],
     "access": {
       "title": "Mitä palkattu agentti pyytää",

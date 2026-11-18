@@ -82,6 +82,11 @@
       "title": "MCP et outils connectés",
       "summary": "Connectez Nessie à des serveurs MCP et associez un agent externe pour qu’il puisse intervenir dans Nessie en votre nom."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Connecter Microsoft 365",
+      "summary": "Laissez vos agents travailler en votre nom avec Outlook, Teams, OneDrive, SharePoint et Excel, et choisissez ce qu’ils peuvent faire."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

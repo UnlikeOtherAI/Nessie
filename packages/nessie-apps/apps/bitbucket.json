@@ -1,0 +1,43 @@
+{
+  "catalogId": "3c503321-09d8-4250-a48c-58599d9de000",
+  "slug": "bitbucket",
+  "kind": "connector",
+  "name": "nessie-bitbucket",
+  "metadata": {
+    "name": "bitbucket",
+    "displayName": "Bitbucket",
+    "description": "Search and update Bitbucket Cloud repositories and pull requests through the Atlassian Rovo MCP server.",
+    "vendor": "Atlassian",
+    "websiteUrl": "https://www.atlassian.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://atlassian.github.io/atlassian-mcp-server/",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Atlassian account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Atlassian account when prompted. One Atlassian sign-in serves Jira, Confluence and Bitbucket.",
+    "aliases": [
+      "bitbucket",
+      "git",
+      "pull requests",
+      "atlassian"
+    ]
+  }
+}

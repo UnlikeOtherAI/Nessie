@@ -82,6 +82,11 @@
       "title": "MCP és csatlakoztatott eszközök",
       "summary": "Csatlakoztassa a Nessie-t MCP-kiszolgálókhoz, és párosítson egy külső ügynököt, hogy az Ön nevében dolgozhasson a Nessie-ben."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "A Microsoft 365 csatlakoztatása",
+      "summary": "Hagyja, hogy ügynökei az Ön nevében dolgozzanak az Outlookkal, a Teamsszel, a OneDrive-val, a SharePointtal és az Excellel, és válassza ki, mit tehetnek."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

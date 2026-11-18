@@ -78,7 +78,8 @@
       "Nessie, Satış Direktörünün çalıştığı satış yöntemini yayımlayana kadar kartında <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> yazar. O zamana kadar işe alınamaz.",
       "Bir ekibin bir Satış Direktörü vardır. İşe alındıktan sonra kartta <strong>In this team</strong> yazar ve onu açar. Ekibinizdeki başka bir ajan zaten bu adı taşıyorsa o ajanı yeniden adlandırın ve yeniden işe alın.",
       "İşe almak, kartta listelenenin ötesinde hiçbir şey vermez. Araştırmayı, müşteri kayıtlarını ve <strong>Başlarken</strong> bölümünün geri kalanını her zaman bunları veren kişiler verir.",
-      "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz."
+      "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz.",
+      "Nessie’nin sağladığı bir ajan kendi alt ajanlarıyla gelebilir. Kartı kaç tane olduğunu söyler ve ajanı işe almak hepsini oluşturur, üstelik ona önceden bağlı olarak. Onları ajanın <strong>Alt ajanlar</strong> sekmesinde bulursunuz."
     ],
     "access": {
       "title": "İşe alınan bir ajanın istedikleri",

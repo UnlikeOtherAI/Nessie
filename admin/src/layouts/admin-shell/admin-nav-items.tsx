@@ -360,6 +360,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         visibleTo: ({ isSuperAdmin }) => isSuperAdmin, leading: { icon: 'tools' },
       },
       {
+        // The agents Nessie offers every team. `GET /api/agent-templates` requires `User.superAdmin`.
+        parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-templates',
+        label: 'Agent templates',
+        visibleTo: ({ isSuperAdmin }) => isSuperAdmin,
+        leading: { icon: 'agentStore' },
+      },
+      {
         // Public Agent Store submissions waiting for a decision.
         // `GET /api/agent-store/review` requires `User.superAdmin`.
         parentPath: SUPER_USERS_PATH, path: '/admin/advanced/agent-store-review',
@@ -430,6 +437,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/tool-feedback': 'toolFeedback',
   '/admin/advanced/agent-store-review': 'agentStoreReview',
   '/admin/advanced/safeguarding': 'safeguarding',
+  '/admin/advanced/agent-templates': 'agentTemplates',
   '/admin/advanced/push': 'mobilePush',
   '/admin/advanced/debug': 'sessionDebug',
 }

@@ -82,6 +82,11 @@
       "title": "MCP와 연결된 도구",
       "summary": "Nessie를 MCP 서버에 연결하고 외부 에이전트를 페어링해 사용자를 대신하여 Nessie에서 작업하게 합니다."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 연결하기",
+      "summary": "에이전트가 사용자를 대신해 Outlook, Teams, OneDrive, SharePoint, Excel로 작업하게 하고 무엇을 할 수 있는지 고르세요."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

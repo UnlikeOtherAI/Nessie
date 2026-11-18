@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { CatalogClassificationSchema } from './catalog-content-review.js'
+import { ConnectionFieldsSchema } from './connection-fields.js'
 
+import { IntegrationPathSchema } from './integration-pages.js'
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
@@ -131,6 +133,17 @@ export type AppTrustLevel = z.infer<typeof AppTrustLevelSchema>
 export const AppDistributionSchema = z.enum(['remote', 'package', 'builtin'])
 export type AppDistribution = z.infer<typeof AppDistributionSchema>
 
+/**
+ * Which kind of Nessie app a catalogue row is, when it comes from Nessie's own
+ * manifest (`@nessie/nessie-apps`, docs/standards/app-store.md → "Nessie's
+ * apps"): an API app, a built-in, a vendor's remote MCP server Nessie
+ * reviewed, a first-party connector or one of Nessie's products. Only the
+ * deploy-time manifest sync writes it; null on every other row.
+ */
+export const NESSIE_APP_KINDS = ['api', 'builtin', 'connector', 'first_party', 'product'] as const
+export const NessieAppKindSchema = z.enum(NESSIE_APP_KINDS)
+export type NessieAppKind = z.infer<typeof NessieAppKindSchema>
+
 export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'nessie_catalog', 'custom'])
 export type AppSource = z.infer<typeof AppSourceSchema>
 
@@ -211,7 +224,28 @@ export const AppSummaryRecordSchema = z.object({
    * only, never the configuration behind it.
    */
   authMethod: AppAuthMethodSchema,
+  /**
+   * What connecting asks for besides the credential, when the app lives at the
+   * customer's own address (a Freshdesk subdomain, an Odoo server). Declared
+   * by reviewed code or the signed owned catalogue; the words for each field
+   * come from the admin by kind. Absent means none.
+   */
+  connectionFields: ConnectionFieldsSchema.optional(),
+  /**
+   * The fields are asked before connecting, whatever the sign-in: they build
+   * the address of a remote MCP server at the customer's own address, which
+   * the connection is created with. Absent, an OAuth app asks them before its
+   * sign-in and a key app beside its key.
+   */
+  fieldsBeforeConnect: z.literal(true).optional(),
   appSource: AppSourceSchema,
+  /**
+   * Which kind of Nessie app the row is, when Nessie's own manifest lists it;
+   * null otherwise. The trust state reads it (`appTrustState`), and a reviewed
+   * connector's chip explains that Nessie checked the vendor's own listing.
+   * Optional so a bundle meets an older server without failing.
+   */
+  nessieApp: NessieAppKindSchema.nullable().optional(),
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),
   // Null until the app has been probed — absent capability counts are a card
@@ -225,6 +259,18 @@ export const AppSummaryRecordSchema = z.object({
   // holds, so the number on the card is the number the detail view lists.
   connectionCount: z.number().int().nonnegative(),
   state: AppCardStateSchema,
+  /**
+   * Where a built-in app connects: the Integrations page of the Nessie
+   * connector it lists, as a Nessie-relative path. Null for every other app.
+   * Optional so a bundle meets an older server without failing.
+   */
+  integrationPath: IntegrationPathSchema.nullable().optional(),
+  /**
+   * A built-in Google product none of whose permissions the operator has
+   * approved for this installation's Google sign-in: it is not offered yet,
+   * and the row says so instead of offering Connect.
+   */
+  operatorNotEnabled: z.literal(true).optional(),
 })
 export type AppSummaryRecord = z.infer<typeof AppSummaryRecordSchema>
 

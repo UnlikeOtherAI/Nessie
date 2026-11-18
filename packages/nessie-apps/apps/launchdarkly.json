@@ -1,0 +1,41 @@
+{
+  "catalogId": "c90aea82-e29e-4879-bfbe-e3c2d9336f1e",
+  "slug": "launchdarkly",
+  "kind": "connector",
+  "name": "nessie-launchdarkly",
+  "metadata": {
+    "name": "launchdarkly",
+    "displayName": "LaunchDarkly",
+    "description": "Manage LaunchDarkly feature flags, approvals, experiments and releases, and read observability data.",
+    "vendor": "LaunchDarkly",
+    "websiteUrl": "https://launchdarkly.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://launchdarkly.com/docs/home/getting-started/mcp-hosted",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.launchdarkly.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your LaunchDarkly account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your LaunchDarkly account when prompted.",
+    "aliases": [
+      "launchdarkly",
+      "feature flags"
+    ]
+  }
+}

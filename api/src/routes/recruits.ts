@@ -3,7 +3,6 @@ import {
   NessieRecruitAccessUpdateSchema,
   NessieRecruitHiredSchema,
   NessieRecruitHireRequestSchema,
-  NessieRecruitKeySchema,
   NessieRecruitSetupSchema,
   NessieRecruitsResponseSchema,
 } from '@nessie/schemas'
@@ -11,14 +10,15 @@ import {
   hireNessieRecruit,
   listNessieRecruits,
   NessieRecruitError,
+  builtInStockPortrait,
   readNessieRecruitSetup,
-  recruitStockPortrait,
   resolveAgentAvatarStyleSafely,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { agentModelTierSourcesFor } from '../services/agent-model-tier-sources.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { grantConfirmedRecruitAccess, setNessieRecruitAccess } from '../services/nessie-recruit-access.js'
 import { createNessieRecruitDeps } from '../services/nessie-recruits.js'
@@ -33,6 +33,8 @@ import type { RouteDeps } from './types.js'
  * refusal. The selected team is the session's (`tenant.teamId`), never a body
  * or path value; hiring takes exactly what adding an agent from the Agent
  * Store takes. Hiring is a person's act in the admin: there is no MCP tool.
+ * What is offered is the published template of each key
+ * (docs/standards/agent-templates.md).
  */
 
 const KeyParamsSchema = z.object({ key: z.string().min(1).max(80) }).strict()
@@ -74,12 +76,11 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const key = NessieRecruitKeySchema.safeParse(params.key)
     const style = await resolveAgentAvatarStyleSafely(prisma, {
       organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId ?? null,
     })
-    const stock = key.success ? recruitStockPortrait(key.data, style) : null
+    const stock = builtInStockPortrait(params.key, style)
     const opened = stock ? await stock.open(deps.fileService) : null
     if (!opened) {
       sendApiError(reply, 404, 'RECRUIT_NOT_FOUND', 'This recruit has no portrait in your team’s style.')
@@ -102,7 +103,8 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       // The instruction documents that follow attribute their inference to
       // this person, as `POST /api/agents` and a store install arrange.
       enterKnowledgeInferenceActorContext(actor)
-      const hired = await hireNessieRecruit(prisma, recruits, actor, params.key)
+      const hired = await hireNessieRecruit(prisma,
+        { ...recruits, models: agentModelTierSourcesFor(deps, actor) }, actor, params.key)
       // What the person saw listed and confirmed, granted as them; the rest
       // stays on the setup list, which names who can give it.
       if (body.access?.length) {

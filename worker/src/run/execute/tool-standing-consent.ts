@@ -30,6 +30,15 @@ export const applyToolStandingConsent = async (input: {
         approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
         reason: 'approval_required' as const }
     }
+    // An API app operation whose stored first-party effect is `write` commits
+    // a change at its vendor, so the person approves each exact call whatever
+    // the agent's policy or review mode says (docs/standards/api-apps.md).
+    if (!verifiedApprovalId && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+      && auth.mcpEntries?.some((entry) => entry.exposedName === toolName && entry.firstPartyWrite === true)) {
+      return { ...rawPolicyDecision, allowed: false as const,
+        approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+        reason: 'approval_required' as const }
+    }
     if (
       !rawPolicyDecision.allowed
       || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)

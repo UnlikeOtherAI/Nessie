@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": [
+      "Forbind din Microsoft 365-konto, så kan de agenter, du taler med, arbejde med Outlook, Teams, OneDrive, SharePoint og Excel på dine vegne: læse din kalender og finde ledig tid, læse dine chats og kanaler, finde og læse filer og læse projektmapper. Når en agent vil oprette en begivenhed, sende en besked eller ændre en projektmappe, spørger Nessie dig først."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finder det",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: log ind, og vælg, hvad agenter må. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint og Microsoft Excel under <strong>Apps</strong> åbner samme side.",
+      "Din kontos egen side, fra listen på den side eller fra <strong>Dine indstillinger</strong> → <strong>Forbundne konti</strong>: dens <strong>Tilladelser</strong>.",
+      "I en samtale: når en agent mangler en tilladelse, du ikke har givet, sender den et kort med en knap til Microsoft 365-siden."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Microsoft-login skal være sat op på din Nessie. Står der på siden, at Microsoft ikke er sat op, så spørg en administrator.",
+      "Teams, SharePoint og Excel kræver en arbejds- eller skolekonto. En personlig Microsoft-konto kan bruge Outlook og OneDrive.",
+      "For at læse beskeder i Teams-kanaler skal din Microsoft 365-administrator godkende Nessie for din organisation. Nogle organisationer kræver den godkendelse for hver tilladelse."
+    ]
+  },
+  "connect": {
+    "title": "Forbind din konto",
+    "steps": [
+      "Åbn <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Slå de tilladelser til, du vil give. Dem, der er mærket <strong>Kræver godkendelse fra en administrator</strong>, er slået fra fra starten.",
+      "Vælg <strong>Giv valgte tilladelser</strong> eller <strong>Giv alt, du selv kan give</strong>.",
+      "Log ind hos Microsoft, og godkend. Du kommer tilbage til Nessie, og din konto står under <strong>Konti</strong>."
+    ],
+    "after": [
+      "Vil du tilføje en tilladelse senere, så åbn kontoen, og vælg <strong>Giv</strong> ud for den. <strong>Bloker</strong> slår den fra i Nessie."
+    ]
+  },
+  "products": {
+    "title": "Hvad agenter kan i hver app",
+    "items": [
+      "<strong>Outlook Calendar</strong>: vise og læse dine begivenheder, se hvornår du er optaget, oprette, ændre og aflyse begivenheder og svare på invitationer.",
+      "<strong>Microsoft Teams</strong>: vise dine chats, teams og kanaler, læse deres seneste beskeder og sende en besked i en chat eller en kanal. Din personlige assistent kan også lave et Teams-mødelink eller starte et opkald med det.",
+      "<strong>OneDrive</strong>: søge i din OneDrive, vise dens mapper og læse et dokument, en PDF, et regneark eller en tekstfil.",
+      "<strong>SharePoint</strong>: finde de websteder, du kan åbne, vise deres dokumentbiblioteker og læse deres filer.",
+      "<strong>Microsoft Excel</strong>: læse celler i en projektmappe, tilføje rækker og ændre celler."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie spørger, før noget ændres",
+    "text": [
+      "At oprette en Outlook-begivenhed, sende en Teams-besked, skrive i en kanal, tilføje rækker og ændre celler venter hver især på din godkendelse. Kortet viser, hvad der bliver sendt eller skrevet, og godkendelsen udfører præcis det. Afviser du, eller udløber anmodningen, bliver intet sendt eller ændret."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "Givet",
+        "meaning": "Microsoft tillader det, og agenter kan bruge det."
+      },
+      {
+        "term": "Blokeret her",
+        "meaning": "Microsoft tillader det, men du har slået det fra i Nessie. For også at fjerne det hos Microsoft skal du afbryde kontoen og fjerne Nessie fra din Microsoft-konto."
+      },
+      {
+        "term": "Kræver godkendelse fra en administrator",
+        "meaning": "Din Microsoft 365-administrator skal godkende Nessie, før du kan give det."
+      },
+      {
+        "term": "Ikke givet af Microsoft",
+        "meaning": "Nessie bad om det, og Microsoft gav det ikke. Vælg Spørg igen, eller spørg din administrator."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Din konto bruges kun i dine egne samtaler, når du beder om det, eller efter en tidsplan, du selv har sat op. Det, en agent læser derfra, ser kun du.",
+      "Filer bliver læst, ikke kopieret til Nessie, og en fil over 20 MB bliver ikke læst.",
+      "Agenter ændrer kun projektmapper i din OneDrive. Projektmapper i SharePoint kan læses, men ikke ændres.",
+      "Nessie læser din Outlook-mail, men sender, flytter eller sletter den aldrig."
+    ]
+  }
+}

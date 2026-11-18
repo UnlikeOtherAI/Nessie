@@ -78,7 +78,8 @@
       "Until Nessie has published the sales method the Sales Director works from, its card says <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> It cannot be hired until then.",
       "A team has one Sales Director. Once it is hired the card says <strong>In this team</strong> and opens it. If another agent in the team already has its name, rename that agent and hire again.",
       "Hiring grants nothing beyond what its card lists. Research, client records and the rest of <strong>Getting started</strong> are granted by the people who always grant them.",
-      "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again."
+      "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
+      "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab."
     ],
     "access": {
       "title": "What a hired agent asks for",

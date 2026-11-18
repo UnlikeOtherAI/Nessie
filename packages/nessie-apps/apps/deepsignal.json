@@ -1,0 +1,36 @@
+{
+  "catalogId": "8f3a5a00-0e64-4d10-a517-0d0b69c1d114",
+  "slug": "deepsignal",
+  "kind": "product",
+  "product": "deepsignal",
+  "listing": {
+    "name": "deepsignal",
+    "displayName": "DeepSignal",
+    "vendor": "UnlikeOtherAI",
+    "shortDescription": "Keeps watch on the things you decided matter and tells you when something changes, before you would have noticed yourself.",
+    "longDescription": "DeepSignal holds a standing watch over the subjects you name — a market, a competitor, an account, a piece of regulation — and surfaces only what changed and why it matters to the objective you set for it.\n\nRather than another feed to read, you get a short digest of the signals worth a decision. Mark one done, snooze it, or ask for the reasoning in your own words; it answers in its own conversation, so following a signal into a question and back out again stays one thread instead of three tools.",
+    "websiteUrl": "https://deepsignal.live",
+    "primaryCategory": "ai_search",
+    "secondaryCategories": [
+      "analytics"
+    ],
+    "tags": [
+      "monitoring",
+      "alerts",
+      "signals",
+      "insights",
+      "decisions"
+    ],
+    "aliases": [
+      "signals",
+      "monitoring",
+      "alerts",
+      "watch",
+      "insights",
+      "deepsignal",
+      "market intelligence",
+      "competitor tracking"
+    ],
+    "featuredOrder": 2
+  }
+}

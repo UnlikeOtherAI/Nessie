@@ -2,13 +2,16 @@
 
 The sibling of [Google scopes and capabilities](google-workspace.md), with the
 same rule: **a provider scope is a capability in one catalog, and every check
-on it fails closed.** The Microsoft connection carried mail only; calendar is
-now a capability of it.
+on it fails closed.** Calendar is one capability of the one Microsoft
+connection, beside mail import, Teams, OneDrive, SharePoint and Excel. This
+file covers the calendar; [Microsoft 365](microsoft-365.md) covers the whole
+catalog, administrator consent, the Entra registration and the other apps'
+tools.
 
 ## The catalog
 
 `packages/schemas/src/microsoft-capabilities.ts` is the only place a Graph
-scope is named:
+scope is named. Its mail and calendar rows:
 
 | Capability | Graph scope | What it allows |
 | --- | --- | --- |
@@ -19,7 +22,9 @@ scope is named:
 Identity scopes (`User.Read`, `openid`, `profile`, `email`,
 `offline_access`) are asked for on every connect, so a calendar-only
 connection still proves its account through Graph `/me`. The calendar ids
-are the Google catalog's own, because they name the same permission.
+are the Google catalog's own, because they name the same permission. The
+Teams, OneDrive, SharePoint and Excel rows are listed in
+[Microsoft 365](microsoft-365.md#the-capabilities).
 
 - **Granted, not requested.** `microsoftCapabilityIsGranted` reads the scopes
   Microsoft returned. It accepts the bare (`Calendars.Read`) and
@@ -39,7 +44,14 @@ are the Google catalog's own, because they name the same permission.
   mail shows "Allow calendar" in Settings › Connected accounts › Email
   (`CalendarSharingPanel`) and, in a family, on its owner's Calendar. A
   calendar connected for reading shows "Allow changes" in the same panel; it
-  is the only way Microsoft write is asked for.
+  is the in-context step; the Microsoft 365 page's picker and the account
+  page's Permissions (`ConnectionPermissions`) grant the same two
+  capabilities through the same consent (`useAuthorizeCommsConnection`).
+  Neither path asks for write unless the person chooses it.
+- **A local block.** The account page's Block switch on `calendar.read` or
+  `calendar.write` is honoured by `calendarCapabilityUsable`, so the calendar
+  tools and the team calendar treat a blocked calendar as one without that
+  permission. Microsoft cannot revoke one permission of a grant.
 
 ## Reading and the calendar tools
 
@@ -55,12 +67,16 @@ One account per call: `selectUserCalendarConnection` (`@nessie/team-admin`
 `calendar-connections.ts`) keeps Google's own selection and refusals and adds
 a usable Microsoft calendar beside it; two usable calendars of any providers
 are `AMBIGUOUS_ACCOUNT`. Microsoft refusals are a typed
-`MicrosoftCalendarConnectionError` (`SCOPE_MISSING`,
-`NEEDS_REAUTHORIZATION`), so the words name Microsoft and the panel above.
+`MicrosoftCalendarConnectionError` (`SCOPE_MISSING`, `CAPABILITY_BLOCKED`,
+`NEEDS_REAUTHORIZATION`), so the words name Microsoft and the panel above; a
+blocked calendar names its account page's switch instead, because a granted
+calendar shows no Allow calendar step.
 
 The worker's calendar tools (`worker/src/run/pa-tools/calendar-tools.ts`,
 credentials in `calendar-credential.ts`) keep their Google shapes and work on
-a Microsoft calendar where the shape allows:
+a Microsoft calendar where the shape allows. They are the only calendar
+tools: Outlook Calendar on Apps is these tools on a Microsoft account, not a
+second set.
 
 | Tool | Microsoft |
 | --- | --- |
@@ -78,4 +94,4 @@ credentials were available when this was built: the provider calls are proved
 against the request and response shapes in Microsoft Graph's v1.0
 documentation (`packages/comms-microsoft/test/calendar.test.ts`).
 
-Gates: [family calendar](../testing/focused-gates/family-calendar.md).
+Gates: [family calendar](../testing/focused-gates/family-calendar.md); the rest of the catalog: [Microsoft 365](microsoft-365.md#verification).

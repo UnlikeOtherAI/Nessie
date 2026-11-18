@@ -1,7 +1,4 @@
 import { safeFetch, type PinnedFetch } from '@nessie/runtime'
-import { z } from 'zod'
-
-import { catalogMaterialDigest, catalogSha256 } from './material.js'
 import {
   NESSIE_CATALOG_PUBLISHER,
   NESSIE_CATALOG_REPOSITORY_ID,
@@ -9,7 +6,10 @@ import {
   OwnedCatalogSchema,
   type OwnedCatalogEntry,
   type OwnedCatalogManifest,
-} from './schema.js'
+} from '@nessie/schemas/owned-catalog-wire'
+import { z } from 'zod'
+
+import { catalogMaterialDigest, catalogSha256 } from './material.js'
 
 export const NESSIE_CATALOG_URL =
   'https://raw.githubusercontent.com/UnlikeOtherAI/nessie-mcp-catalog/main/dist/manifest.json'

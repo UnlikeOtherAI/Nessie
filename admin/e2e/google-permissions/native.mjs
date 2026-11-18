@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 
 const authorizationUrl = 'https://accounts.google.com/o/oauth2/v2/auth?state=fixture'

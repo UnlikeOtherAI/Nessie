@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Do czego to służy",
+    "text": [
+      "Połącz konto Microsoft 365, a agenci, z którymi rozmawiasz, będą mogli pracować w Twoim imieniu w Outlooku, Teams, OneDrive, SharePoincie i Excelu: czytać kalendarz i znajdować wolny czas, czytać czaty i kanały, wyszukiwać i czytać pliki oraz czytać skoroszyty. Gdy agent chce utworzyć wydarzenie, wysłać wiadomość lub zmienić skoroszyt, Nessie najpierw pyta Ciebie."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: zaloguj się i wybierz, co mogą agenci. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint i Microsoft Excel w <strong>Apps</strong> otwierają tę samą stronę.",
+      "Strona Twojego konta, z listy na tej stronie lub z <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong>: jej <strong>Uprawnienia</strong>.",
+      "W rozmowie: gdy agent potrzebuje uprawnienia, którego nie przyznano, publikuje kartę z przyciskiem do strony Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Logowanie przez Microsoft musi być skonfigurowane w Twoim Nessie. Jeśli strona informuje, że Microsoft nie jest skonfigurowany, zapytaj administratora.",
+      "Teams, SharePoint i Excel wymagają konta służbowego lub szkolnego. Osobiste konto Microsoft może korzystać z Outlooka i OneDrive.",
+      "Czytanie wiadomości w kanałach Teams wymaga, by administrator Microsoft 365 zatwierdził Nessie dla Twojej organizacji. Niektóre organizacje wymagają takiego zatwierdzenia dla każdego uprawnienia."
+    ]
+  },
+  "connect": {
+    "title": "Połącz konto",
+    "steps": [
+      "Otwórz <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Włącz uprawnienia, które chcesz przyznać. Te oznaczone <strong>Wymaga zatwierdzenia przez administratora</strong> są na początku wyłączone.",
+      "Wybierz <strong>Przyznaj wybrane uprawnienia</strong> lub <strong>Przyznaj wszystko, co możesz przyznać sam</strong>.",
+      "Zaloguj się w Microsoft i zaakceptuj. Wrócisz do Nessie, a Twoje konto pojawi się w sekcji <strong>Konta</strong>."
+    ],
+    "after": [
+      "Aby później dodać uprawnienie, otwórz konto i wybierz obok niego <strong>Przyznaj</strong>. <strong>Zablokuj</strong> wyłącza je w Nessie."
+    ]
+  },
+  "products": {
+    "title": "Co agenci mogą robić w każdej aplikacji",
+    "items": [
+      "<strong>Outlook Calendar</strong>: wyświetlać i czytać wydarzenia, sprawdzać, kiedy masz zajęty czas, tworzyć, zmieniać i odwoływać wydarzenia oraz odpowiadać na zaproszenia.",
+      "<strong>Microsoft Teams</strong>: wyświetlać czaty, zespoły i kanały, czytać ich najnowsze wiadomości oraz wysyłać wiadomość na czacie lub w kanale. Twój osobisty asystent może też utworzyć link do spotkania w Teams lub rozpocząć nim połączenie.",
+      "<strong>OneDrive</strong>: przeszukiwać OneDrive, wyświetlać foldery i czytać dokument, PDF, arkusz kalkulacyjny lub plik tekstowy.",
+      "<strong>SharePoint</strong>: znajdować witryny, które możesz otworzyć, wyświetlać ich biblioteki dokumentów i czytać pliki.",
+      "<strong>Microsoft Excel</strong>: czytać komórki skoroszytu, dodawać wiersze i zmieniać komórki."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie pyta, zanim cokolwiek się zmieni",
+    "text": [
+      "Utworzenie wydarzenia w Outlooku, wysłanie wiadomości w Teams, wpis w kanale, dodanie wierszy i zmiana komórek czekają na Twoje zatwierdzenie. Karta pokazuje, co zostanie wysłane lub zapisane, a zatwierdzenie wykonuje dokładnie to. Jeśli odmówisz lub prośba wygaśnie, nic nie zostanie wysłane ani zmienione."
+    ]
+  },
+  "words": {
+    "title": "Co oznaczają określenia",
+    "terms": [
+      {
+        "term": "Przyznane",
+        "meaning": "Microsoft na to pozwala i agenci mogą z tego korzystać."
+      },
+      {
+        "term": "Zablokowane tutaj",
+        "meaning": "Microsoft na to pozwala, ale wyłączyłeś to w Nessie. Aby usunąć to także w Microsoft, odłącz konto i usuń Nessie ze swojego konta Microsoft."
+      },
+      {
+        "term": "Wymaga zatwierdzenia przez administratora",
+        "meaning": "Administrator Microsoft 365 musi zatwierdzić Nessie, zanim będziesz mógł to przyznać."
+      },
+      {
+        "term": "Nieprzyznane przez Microsoft",
+        "meaning": "Nessie o to poprosiło, a Microsoft tego nie przyznał. Wybierz Poproś ponownie lub zapytaj administratora."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Twoje konto jest używane tylko w Twoich rozmowach, gdy o to poprosisz, lub według harmonogramu, który sam ustawisz. To, co agent z niego odczyta, widzisz tylko Ty.",
+      "Pliki są czytane, a nie kopiowane do Nessie, a plik większy niż 20 MB nie jest czytany.",
+      "Agenci zmieniają tylko skoroszyty w Twoim OneDrive. Skoroszyty w SharePoincie można czytać, ale nie zmieniać.",
+      "Nessie czyta Twoją pocztę w Outlooku, ale nigdy jej nie wysyła, nie przenosi ani nie usuwa."
+    ]
+  }
+}

@@ -5,7 +5,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { SUB_AGENT_TEMPLATE_KEYS } from '@nessie/schemas'
 
 import { toolPolicyKeepingCategories } from '../src/category-tool-policy.js'
-import { lowestChoosableTier } from '../src/sub-agent-templates/add.js'
+import { lowestChoosableTier } from '../src/agent-templates/install.js'
 import { findSubAgentTemplate, SUB_AGENT_TEMPLATES } from '../src/sub-agent-templates/registry.js'
 
 /**

@@ -1,0 +1,42 @@
+{
+  "catalogId": "30e31b86-e9fd-48ca-8f61-ae55941710f5",
+  "slug": "neon",
+  "kind": "connector",
+  "name": "nessie-neon",
+  "metadata": {
+    "name": "neon",
+    "displayName": "Neon",
+    "description": "Manage Neon projects, branches and compute, and run SQL against Neon Postgres.",
+    "vendor": "Neon",
+    "websiteUrl": "https://neon.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://neon.com/docs/ai/neon-mcp-server",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.neon.tech/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Neon account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Neon account when prompted.",
+    "aliases": [
+      "neon",
+      "postgres",
+      "database"
+    ]
+  }
+}

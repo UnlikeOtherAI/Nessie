@@ -15,7 +15,8 @@ export const removeUnfinishedAgentInstall = async (
     attribution: LedgerAttribution
     homeChannelId: string | null
     organizationId: string
-    teamId: string
+    /** Null only for an agent made in an installation with no team. */
+    teamId: string | null
   },
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
@@ -26,7 +27,8 @@ export const removeUnfinishedAgentInstall = async (
       id: input.agentId, organizationId: input.organizationId, teamId: input.teamId,
     } })
     if (input.homeChannelId) await tx.channel.deleteMany({ where: {
-      id: input.homeChannelId, organizationId: input.organizationId, teamId: input.teamId,
+      id: input.homeChannelId, organizationId: input.organizationId,
+      ...(input.teamId ? { teamId: input.teamId } : {}),
     } })
   })
   const failures: unknown[] = []

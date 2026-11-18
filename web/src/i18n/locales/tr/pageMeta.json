@@ -82,6 +82,11 @@
       "title": "MCP ve bağlı araçlar",
       "summary": "Nessie'yi MCP sunucularına bağlayın ve dışarıdaki bir ajanı eşleyerek sizin gibi Nessie'de çalışmasını sağlayın."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365'i bağlayın",
+      "summary": "Ajanlarınızın sizin adınıza Outlook, Teams, OneDrive, SharePoint ve Excel ile çalışmasına izin verin ve neler yapabileceklerini seçin."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

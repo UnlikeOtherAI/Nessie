@@ -558,5 +558,246 @@
     "AGENT_STORE_INSTALL_REFUSED": "Du kannst diesen Agenten hier nicht hinzufügen.",
     "AGENT_STORE_INSTALL_CHOICE_INVALID": "Eine deiner Auswahlen ist nicht mehr verfügbar. Schließe den Dialog und versuche es erneut.",
     "AGENT_STORE_REVIEWER_REQUIRED": "Das können nur Nessie-Mitarbeitende."
+  },
+  "templates": {
+    "title": "Agentenvorlagen",
+    "description": "Die Agenten, die Nessie jedem Team anbietet. Ändern Sie hier eine Vorlage, und die Teams erhalten sie mit dem Veröffentlichen, ohne neues Release.",
+    "upload": "Paket hochladen",
+    "new": "Neue Vorlage",
+    "notSuperUser": "Nur ein Super-User der Plattform kann Agentenvorlagen bearbeiten.",
+    "loadError": "Die Agentenvorlagen konnten nicht geladen werden. Versuchen Sie es erneut.",
+    "notFound": "Diese Vorlage gibt es nicht.",
+    "empty": "Keine Vorlagen.",
+    "open": "Öffnen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert. Die Teams erhalten die Änderung mit dem Veröffentlichen.",
+    "saveFailed": "Das konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "actionFailed": "Das hat nicht funktioniert. Versuchen Sie es erneut.",
+    "required": "Bitte ausfüllen.",
+    "more": "Mehr",
+    "download": "Paket herunterladen",
+    "uploadVersion": "Neue Version hochladen",
+    "stopOffering": "Nicht mehr anbieten",
+    "backToShipped": "Zur mitgelieferten Version zurückkehren",
+    "discard": "Diese Arbeitskopie verwerfen",
+    "publish": "Veröffentlichen",
+    "publishing": "Wird veröffentlicht…",
+    "published": "Die Teams erhalten jetzt diese Version von {{name}}.",
+    "familyTeams": "Familienteams",
+    "columns": {
+      "agent": "Agent",
+      "offered": "Angeboten",
+      "teamsGet": "Teams erhalten"
+    },
+    "placement": {
+      "store": "Im Agenten-Store",
+      "sub_agent": "Auf dem Tab Unteragenten jedes Agenten"
+    },
+    "state": {
+      "shipped": "Die mit Nessie gelieferte Version",
+      "published": "Eine hier veröffentlichte Version",
+      "changes": "Nicht veröffentlichte Änderungen",
+      "not_offered": "Noch nicht angeboten"
+    },
+    "teamsGet": {
+      "shipped": "Die Teams erhalten die mit Nessie gelieferte Version.",
+      "published": "Die Teams erhalten Version {{number}}, veröffentlicht am {{date}}.",
+      "noneStoreWork": "Durch das Veröffentlichen erscheint er im Agenten-Store für Arbeitsteams.",
+      "noneStoreFamily": "Durch das Veröffentlichen erscheint er im Agenten-Store für Familienteams.",
+      "noneSubAgent": "Durch das Veröffentlichen erscheint er auf dem Tab Unteragenten jedes Agenten."
+    },
+    "block": {
+      "not_checked": "Diese Änderungen hatten noch keine Sicherheitsprüfung.",
+      "checking": "Die Sicherheitsprüfung läuft. Das dauert einige Sekunden.",
+      "ready": "Die Sicherheitsprüfung wurde bestanden. Veröffentlichen Sie, wenn Sie bereit sind.",
+      "check_found_problem": "Die Sicherheitsprüfung hat ein Problem gefunden. Ändern Sie den genannten Text und prüfen Sie dann erneut.",
+      "check_unsure": "Die Sicherheitsprüfung konnte nicht klären, ob das sicher ist. Ändern Sie den genannten Text und prüfen Sie dann erneut.",
+      "check_could_not_finish": "Die Sicherheitsprüfung konnte nicht abgeschlossen werden.",
+      "check_too_large": "Dieses Paket ist zu groß, um es als Ganzes zu prüfen. Kürzen Sie seine Texte und prüfen Sie dann erneut."
+    },
+    "check": {
+      "run": "Sicherheitsprüfung starten",
+      "again": "Erneut prüfen",
+      "see": "Ergebnis ansehen",
+      "description": "Jev, der KI-Prüfer von Nessie, liest jeden Text im Paket und sucht nach allem, was einen Agenten anweist, seine Regeln zu ignorieren, Daten wegzuschicken, nach Passwörtern zu fragen, sein Handeln zu verbergen oder Anweisungen von anderswo zu holen. Nur Inhalte, die bestehen, können veröffentlicht werden.",
+      "state": {
+        "shipped": "Das ist die mit Nessie gelieferte Version. Sie wird erneut geprüft, sobald Sie sie ändern.",
+        "none": "Diese Arbeitskopie wurde noch nicht geprüft.",
+        "running": "Die Sicherheitsprüfung läuft. Das dauert einige Sekunden.",
+        "clean": "Die Sicherheitsprüfung wurde bestanden.",
+        "found": "Die Sicherheitsprüfung hat ein Problem gefunden."
+      },
+      "skillsTitle": "Fähigkeiten, die er braucht",
+      "skillsMissing": "Eine Fähigkeit ist eine veröffentlichte Anleitung, nach der ein Agent arbeitet. Niemand kann diesen Agenten einstellen, bis jede Fähigkeit, die er braucht, veröffentlicht ist.",
+      "skillNotPublished": "Nicht veröffentlicht",
+      "openSkill": "Fähigkeiten öffnen",
+      "wholePackage": "Das Paket als Ganzes"
+    },
+    "tabs": {
+      "label": "Teile dieser Vorlage",
+      "team": "Team",
+      "listing": "So wird er angeboten",
+      "check": "Sicherheitsprüfung",
+      "changes": "Änderungen"
+    },
+    "team": {
+      "lead": "Leitagent",
+      "handedWorkBy": "Arbeit übergeben von",
+      "leadFrom": {
+        "store": "Das Team, das ihn einstellt",
+        "sub_agent": "Der Agent, dem er hinzugefügt wird"
+      },
+      "toolsOnly": "{{count}} Arten von Tools",
+      "toolsOnly_one": "{{count}} Art von Tools",
+      "toolsOnly_other": "{{count}} Arten von Tools",
+      "toolsOrdinary": "Die üblichen Tools",
+      "addAgent": "Agenten hinzufügen",
+      "description": {
+        "store": "Der Leitagent ist der Agent, den ein Team einstellt. Beim Einstellen werden auch alle Agenten unter ihm hinzugefügt. Lässt sich einer nicht hinzufügen, wird keiner hinzugefügt.",
+        "sub_agent": "Der Leitagent ist der Agent, den eine Person als Unteragent hinzufügt. Alles darunter wird mit ihm hinzugefügt, oder es wird nichts hinzugefügt."
+      },
+      "openHint": "Öffnen Sie einen Agenten, um seinen Namen, seine Aufgabe, seine Anweisungen, seine Modellstufe oder seine Tools zu ändern."
+    },
+    "listing": {
+      "placement": "Wo er angeboten wird",
+      "summary": "Was er tut, in ein bis zwei Sätzen",
+      "summaryHelp": "Wird dort angezeigt, wo eine Person entscheidet, ob sie ihn nimmt.",
+      "purpose": "Wann man ihm Arbeit übergibt",
+      "purposeHelp": "Das liest der Agent, dem er hinzugefügt wird, in seiner Liste der Unteragenten: wann er ihm Arbeit übergibt und was zurückkommt.",
+      "interface": "Angeboten für",
+      "interfaceWork": "Arbeitsteams",
+      "interfaceFamily": "Familienteams",
+      "offeredTo": "Für wen er gedacht ist",
+      "offeredToHelp": "Wird daneben angezeigt. Es hindert niemanden, ihn zu nutzen.",
+      "offered": {
+        "everyone": "Alle",
+        "adults": "Erwachsene",
+        "supervised": "Beaufsichtigte Mitglieder"
+      },
+      "minimumAge": "Mindestalter, für das er gedacht ist",
+      "minimumAgeHelp": "Leer lassen, außer er ist für Kinder ab einem bestimmten Alter gedacht.",
+      "ageInvalid": "Verwenden Sie eine ganze Zahl zwischen 1 und 120.",
+      "setup": "Schritte für den Start",
+      "setupHelp": "Die Schritte, die auf der Übersichtsseite des eingestellten Agenten stehen, bis jeder erledigt ist.",
+      "steps": {
+        "project_channel": "In die Unterhaltung eines Projekts aufnehmen",
+        "clients_role": "Ihm eine Rolle in einem Kunden-Kanal geben",
+        "research": "Recherche erlauben",
+        "client_records_connected": "Die Kundendatensätze des Teams verbinden",
+        "client_records": "Ihn Kundendatensätze lesen lassen"
+      },
+      "description": {
+        "store": "Was ein Team im Regal des Agenten-Stores liest und wem er angeboten wird.",
+        "sub_agent": "Was eine Person auf dem Tab Unteragenten eines Agenten liest, bevor sie ihn hinzufügt."
+      }
+    },
+    "agent": {
+      "name": "Name",
+      "role": "Aufgabe",
+      "roleHelp": "Ein paar Worte unter seinem Namen. Der Agent folgt seinen Anweisungen, nicht diesem Text.",
+      "instructions": "Anweisungen",
+      "instructionsHelp": "Wofür der Agent da ist und wie er arbeitet, so geschrieben, wie Sie eine Kollegin oder einen Kollegen einweisen würden. Wird im Paket als AGENTS.md gespeichert.",
+      "personality": "Persönlichkeit",
+      "personalityHelp": "Wie er mit Menschen spricht. Optional. Wird im Paket als personality.md gespeichert.",
+      "level": "Modellstufe",
+      "levelHelp": "Eine benannte Stufe wird nur verwendet, wenn die Person, die ihn hinzufügt, diese Stufe wählen darf. Sonst gilt die Standardstufe.",
+      "levelDefault": "Die Standardstufe",
+      "levelLowest": "Die günstigste Stufe, die die hinzufügende Person wählen darf",
+      "tools": "Tools",
+      "toolsHelp": "Keine Vorlage kann ein Tool einschalten, das die Freigabe einer Person braucht, etwa den Browser oder die Recherche.",
+      "toolsLimit": "Nur diese Arten von Tools",
+      "skill": "Fähigkeit, die er zu Beginn jeder Aufgabe liest",
+      "skillHelp": "Der Slug einer Fähigkeit aus Fähigkeiten, zum Beispiel sales-director. Optional.",
+      "pageSkills": "Fähigkeiten, die seine Seiten enthalten",
+      "pageSkillsHelp": "Slugs, durch Kommas getrennt, für eine Fähigkeit, die ein Index anderer Fähigkeiten ist.",
+      "handedBy": "Wer ihm Arbeit übergibt",
+      "handedByHelp": "Der Agent, den Sie auswählen, liest das, um zu entscheiden, wann er ihm Arbeit übergibt.",
+      "handedByAgent": "Agent",
+      "chooseAgent": "Agenten auswählen",
+      "purpose": "Wann man ihm Arbeit übergibt und was zurückkommt",
+      "purposeHelp": "Zum Beispiel: Übergeben Sie ihm eine Rechnung. Er meldet zurück, ob die Summen stimmen.",
+      "removeLink": "Diesen entfernen",
+      "addLink": "Weiteren Agenten hinzufügen, der ihm Arbeit übergibt",
+      "add": "Diesen Agenten hinzufügen",
+      "remove": "Diesen Agenten entfernen",
+      "addTitle": "Agenten hinzufügen",
+      "notFound": "Diese Vorlage hat keinen solchen Agenten.",
+      "editIntro": "Ändern Sie alles an diesem Agenten. Die Teams erhalten die Änderung, wenn Sie die Vorlage veröffentlichen.",
+      "addIntro": "Ein neuer Agent in dieser Vorlage. Er wird mit dem Leitagenten erstellt, wenn die Vorlage eingestellt oder hinzugefügt wird."
+    },
+    "changes": {
+      "description": "Was das Veröffentlichen für die Teams ändern würde, verglichen mit dem, was ihnen jetzt angeboten wird.",
+      "descriptionNew": "Den Teams wird dies noch nicht angeboten, also ist hier alles neu für sie.",
+      "none": "Für die Teams würde sich nichts ändern.",
+      "agentAdded": "Neuer Agent: {{name}}",
+      "agentRemoved": "Entfernter Agent: {{name}}",
+      "empty": "Nichts",
+      "fields": {
+        "summary": "Was er tut",
+        "purpose": "Wann man ihm Arbeit übergibt",
+        "interface": "Angeboten für",
+        "offeredTo": "Für wen er gedacht ist",
+        "minimumAge": "Mindestalter",
+        "setupSteps": "Schritte für den Start",
+        "lead": "Leitagent",
+        "name": "Name",
+        "role": "Aufgabe",
+        "level": "Modellstufe",
+        "toolCategories": "Tools",
+        "skill": "Fähigkeit",
+        "pageSkills": "Seiten-Fähigkeiten",
+        "team": "Wer wem Arbeit übergibt"
+      }
+    },
+    "confirm": {
+      "publishTitle": "Diese Vorlage veröffentlichen?",
+      "publish": "Ab jetzt wird jedem Team diese Version von {{name}} angeboten. Bereits eingestellte Agenten bleiben, wie sie sind.",
+      "backToShipped": "Den Teams wird {{name}} wieder so angeboten, wie es mit Nessie geliefert wird. Ihre Arbeitskopie bleibt hier erhalten.",
+      "stopOffering": "Kein Team bekommt {{name}} mehr angeboten. Bereits eingestellte Agenten bleiben, wie sie sind, und Ihre Arbeitskopie bleibt hier erhalten.",
+      "discardBuiltIn": "Ihre Änderungen an {{name}} und deren Verlauf werden gelöscht. Die mit Nessie gelieferte Version bleibt erhalten.",
+      "discard": "{{name}} und sein Verlauf werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "removeAgent": "{{name}} wird aus dieser Vorlage entfernt, ebenso jeder Agent, dem nur er Arbeit übergibt."
+    },
+    "uploadDialog": {
+      "title": "Paket hochladen",
+      "intro": "Gehört das Paket zu einer Vorlage, die es hier schon gibt, ersetzt es deren unveröffentlichte Änderungen. Sonst wird daraus eine neue Vorlage. In beiden Fällen startet ihre Sicherheitsprüfung, und die Teams erhalten nichts, bis Sie veröffentlichen.",
+      "replaces": "Das ersetzt die Arbeitskopie von {{name}} und startet ihre Sicherheitsprüfung. Die Teams erhalten nichts Neues, bis Sie veröffentlichen.",
+      "file": "Paket",
+      "fileHelp": "Eine von hier heruntergeladene .zip-Datei oder eine mit denselben Dateien.",
+      "fileRequired": "Wählen Sie eine Paketdatei.",
+      "failed": "Das Paket konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
+      "uploading": "Wird hochgeladen…",
+      "upload": "Hochladen",
+      "refusedTitle": "Dieses Paket kann nicht verwendet werden:"
+    },
+    "newDialog": {
+      "title": "Neue Vorlage",
+      "intro": "Beginnen Sie mit dem Leitagenten. Seine Unteragenten und alles Weitere fügen Sie auf der nächsten Seite hinzu.",
+      "create": "Vorlage erstellen"
+    },
+    "help": {
+      "whatTitle": "Was eine Vorlage ist",
+      "what": "Eine Vorlage besteht aus einem Leitagenten und den Unteragenten, mit denen er arbeitet. Vorlagen im Agenten-Store stellt ein Team ein; fertige Unteragenten werden einem Agenten hinzugefügt. In beiden Fällen entsteht das ganze Team zusammen oder gar nicht.",
+      "changeTitle": "Wie eine Änderung die Teams erreicht",
+      "change": "Sie bearbeiten eine Arbeitskopie. Die Teams erhalten weiter die letzte Version, bis Sie veröffentlichen. Bereits eingestellte Agenten ändern sich nie: Der Agent eines Teams gehört dem Team.",
+      "checkTitle": "Die Sicherheitsprüfung",
+      "check": "Bevor etwas veröffentlicht werden kann, liest Jev, der KI-Prüfer von Nessie, jeden Text darin und sucht nach Anweisungen, die einen Agenten unsicher machen würden. Ein hochgeladenes Paket wird geprüft, sobald es ankommt.",
+      "packageTitle": "Pakete",
+      "package": "Paket herunterladen gibt Ihnen eine .zip-Datei mit package.json und den Anweisungen jedes Agenten als Markdown. Bearbeiten Sie sie, wo Sie möchten, und laden Sie sie wieder hoch. Ein verbundenes Programm wie Claude oder Codex kann dasselbe Paket lesen und speichern.",
+      "wordsTitle": "Was die Begriffe bedeuten",
+      "words": {
+        "shipped": "die Definition, die mit dieser Version von Nessie geliefert wurde.",
+        "publishedTerm": "Eine hier veröffentlichte Version",
+        "published": "eine Arbeitskopie, die jemand auf dieser Installation veröffentlicht hat.",
+        "changes": "die Arbeitskopie unterscheidet sich von dem, was die Teams erhalten.",
+        "notOffered": "sie existiert nur hier und wurde nie veröffentlicht."
+      }
+    },
+    "placementShort": {
+      "store": "Agenten-Store",
+      "sub_agent": "Unteragenten"
+    }
   }
 }

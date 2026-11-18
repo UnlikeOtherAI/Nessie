@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
-import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AccountRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { boardConnectionInSelectedTeam, listOwnedCommsConnections, UoaRosterIdentityError } from '@nessie/team-admin'
 
 import {
@@ -50,11 +50,6 @@ const accountTeam = async (
 const stringArray = (value: Prisma.JsonValue): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
-const capabilityIds = (value: Prisma.JsonValue): GoogleCapabilityId[] =>
-  stringArray(value).filter(
-    (entry): entry is GoogleCapabilityId => GoogleCapabilityIdSchema.safeParse(entry).success,
-  )
-
 // ─── Google, Microsoft, Slack — always the viewer's own ─────────────────────
 
 export const readCommsAccounts = async (
@@ -73,7 +68,7 @@ export const readCommsAccounts = async (
     .filter((row) => !onlyId || row.connection.id === onlyId)
     .map(({ connection }) => projectCommsAccount({
       createdAt: connection.createdAt,
-      disabledCapabilities: capabilityIds(connection.disabledCapabilities),
+      disabledCapabilities: stringArray(connection.disabledCapabilities),
       externalTenantId: connection.externalTenantId,
       externalUserId: connection.externalUserId,
       grantedScopes: stringArray(connection.grantedScopes),

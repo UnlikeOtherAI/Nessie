@@ -18,6 +18,8 @@ dbTest('board removal API requires authority and explicit disposition; archive r
   let canRead = true
   registerBoardRoutes(app, {
     prisma,
+    // A board removed repaints the project's open boards; nothing listens here.
+    realtimeHub: { publishWs: async () => {} },
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: s.memberId, roles: ['member'] },
       tenant: { organizationId: s.organizationId },

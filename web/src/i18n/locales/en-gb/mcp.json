@@ -69,7 +69,11 @@
   },
   "officialConnectors": {
     "heading": "Official connectors",
-    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Odoo and Google Analytics.",
+    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business and Google Ads.",
+    "supported": {
+      "heading": "Every app Nessie supports",
+      "body": "Open <strong>Apps</strong> and choose <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> you can search every service Nessie connects; <strong>Load more</strong> shows the rest of the list. <strong>Made by Nessie</strong> marks an app Nessie runs itself, <strong>Built into Nessie</strong> one of Nessie’s own connectors, and <strong>Reviewed by Nessie</strong> a vendor’s own connector: Nessie checked that the vendor publishes it and how you sign in, but has not tried it with a real account."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connect an Odoo account so an agent can read records such as contacts, products and sales orders. The connection is read-only, and access follows the permissions on the Odoo account.",
@@ -82,6 +86,19 @@
       ],
       "goodToKnow": "Enter the API key only in the masked form, never in a conversation. Agents can read records such as contacts, products and sales orders, subject to the Odoo account's permissions; they cannot change Odoo records. In <strong>Accounts</strong>, you can reconnect, refresh or disconnect the account. For a personal connection, agents you talk to can use it in your conversations unless access is denied. For a project or channel connection, only agents working there can use it after access is granted in <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets and Slides",
+      "purpose": "Connect your Google account so the agents you talk to can work with your Gmail, Google Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides. You choose each permission, and agents use your account only in your own conversations.",
+      "where": "In your settings, select <strong>Google</strong>. In <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets and Google Slides lead there too: select <strong>Connect</strong>, then <strong>Manage Google services</strong>.",
+      "before": "Use your own Google account. In a Google Workspace organisation, your administrator decides which permissions people may grant.",
+      "steps": [
+        "Under <strong>Permissions</strong>, switch on what agents may do, such as <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> or <strong>Add and change rows in your Google Sheets</strong>.",
+        "Select <strong>Grant selected permissions</strong>, or <strong>Grant all permissions</strong> for the whole list.",
+        "Approve the permissions on Google’s consent screen. You come back to Nessie, where your account is listed.",
+        "To add a permission later, open the account and select <strong>Grant</strong> beside it. To stop one without disconnecting, select <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agents work as you and see only what your Google account can open. Before an agent creates a Google Doc, adds text to one or changes a Google Sheet, Nessie shows you the exact text or every cell and waits for your approval. Agents do not change, move, share or delete files in Drive. If an agent needs a permission you have not granted, it puts a button to your Google settings in your conversation with your Personal Assistant. A permission marked <strong>Not available yet</strong> is not switched on for your Nessie installation yet; whoever runs it can enable it."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Connect Google Analytics 4 so an agent can read property details, reports and real-time activity. Nessie requests read-only access.",
@@ -92,6 +109,216 @@
         "Once connected, agents can list the Google Analytics accounts and properties this Google account can access, then read property details, reports and real-time data. The connection is ready for the audience you selected."
       ],
       "goodToKnow": "The connection cannot change Analytics settings or data. In <strong>Accounts</strong>, you can refresh access or disconnect it. For a personal connection, agents you talk to can use it in your conversations unless access is denied. A project or channel connection does not share your Google sign-in; each person whose runs use it must connect their own Google account. Only agents working there can use a project or channel connection after access is granted in <strong>Agents with access</strong>."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connect a Brave Search API key so an agent can search the web, news and images. The connection only reads search results.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Brave Search. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an API key in the Brave Search API dashboard. Every search, including the connection check, counts against your Brave plan.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. For a project or channel connection, choose <strong>Shared key</strong> so agents granted access can use it. A <strong>Personal key</strong> works only in runs acting for you. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Brave Search. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "Enter the key only in the masked form, never in a conversation. For a personal connection, agents you talk to can use it in your conversations unless access is denied. For a project or channel connection, only agents working there can use it after access is granted in <strong>Agents with access</strong>. In <strong>Accounts</strong>, you can reconnect, refresh or disconnect the account."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connect a Discord bot so an agent can list the servers and channels the bot can see, read recent messages and post messages as the bot.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Discord. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Discord Developer Portal, create an application with a bot and copy the bot token. Invite the bot to your server with permission to view channels, read message history and send messages. To read message text, turn on the bot's Message Content intent.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. For a project or channel connection, choose <strong>Shared key</strong> so agents granted access can use it. A <strong>Personal key</strong> works only in runs acting for you. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Discord. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "Before an agent posts a message, it asks you in the conversation, and the message is posted only after you approve it. This applies whatever the agent's own approval settings are. Enter the key only in the masked form, never in a conversation. For a personal connection, agents you talk to can use it in your conversations unless access is denied. For a project or channel connection, only agents working there can use it after access is granted in <strong>Agents with access</strong>. In <strong>Accounts</strong>, you can reconnect, refresh or disconnect the account."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Connect a Freshdesk account so an agent can read tickets, their conversations and contacts, reply to customers and add private notes.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Freshdesk. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your Freshdesk subdomain ready: the first part of your address, such as yourcompany in yourcompany.freshdesk.com. Copy your API key from your Freshdesk profile settings. The agent works with the permissions of the Freshdesk user whose key you use.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter your <strong>Freshdesk subdomain</strong>. Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Freshdesk. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it replies to a customer or adds a note, and nothing is sent until you approve it. A Freshdesk key is personal: on a project or channel connection, each person adds their own. Enter the key only in the masked form, never in a conversation."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Connect a Zendesk account so an agent can read and search tickets, their comments and users, and add a public reply or an internal note to a ticket.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Zendesk. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your Zendesk subdomain ready: the first part of your address, such as yourcompany in yourcompany.zendesk.com. Zendesk signs you in with OAuth. If Nessie asks for your own OAuth client, a Zendesk administrator creates one in Admin Center under Apps and integrations → APIs → OAuth clients, with the redirect address Nessie shows.",
+      "steps": [
+        "Enter your <strong>Zendesk subdomain</strong> and choose <strong>Connect Zendesk</strong>.",
+        "Sign in to Zendesk in the window that opens and allow access. When Zendesk sends you back, the connection is ready.",
+        "If Nessie needs your own OAuth client, connect from a conversation instead: when an agent offers Zendesk, choose <strong>Connect Zendesk</strong>, enter the subdomain, choose <strong>Continue to Zendesk sign-in</strong>, then enter your client's identifier and secret."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it adds a comment, and nothing is sent until you approve it. The agent works with the permissions of the Zendesk user who signed in. In <strong>Accounts</strong>, you can reconnect or disconnect the account."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Connect a Telegram bot so an agent can read the messages people send the bot, look up a chat and send messages as the bot.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Telegram. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In Telegram, open @BotFather, create a bot with /newbot and copy the token it gives you. Add the bot to the groups or channels it should work in. Nessie reads the updates waiting for the bot, so the bot must not have a webhook set.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Telegram. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it sends a message, and nothing is sent until you approve it. Telegram keeps a bot's updates for 24 hours, and reading them does not mark them as handled. A bot token is personal: on a project or channel connection, each person adds their own. Enter the token only in the masked form, never in a conversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connect WordPress.com so an agent can read your sites' posts and pages, write new drafts and publish a draft.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WordPress.com. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the WordPress.com account that manages the site. Sites connected to WordPress.com through Jetpack work too; a self-hosted site without Jetpack does not.",
+      "steps": [
+        "Choose <strong>Connect WordPress.com</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent can save a draft without asking, because nobody sees a draft until it is published. It asks you in the conversation before it publishes, and nothing is published until you approve it."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connect a WooCommerce store so an agent can read orders, their notes, products and customers, and add a note to an order.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WooCommerce. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In WordPress, open your user profile and create an application password. Have your store's domain ready, such as shop.example.com, and your WordPress user name. The agent works with that user's permissions.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter your <strong>Store domain</strong> and <strong>WooCommerce user name</strong>. Paste the application password into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to WooCommerce. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it adds a note, and nothing is added until you approve it. WooCommerce emails a customer note to the customer. The password is personal: on a project or channel connection, each person adds their own."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connect a Shopify store so an agent can read orders, products and customers, and replace an order's note.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Shopify. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your store's subdomain ready: the part before .myshopify.com. Until Nessie has its own Shopify app, the store owner creates an app in the Shopify Dev Dashboard with the redirect address Nessie shows, and enters its client ID and secret when an agent offers Shopify in a conversation.",
+      "steps": [
+        "Enter your <strong>Shopify subdomain</strong> and choose <strong>Connect Shopify</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it changes an order's note, and nothing changes until you approve it. The new note replaces the old one."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connect Square so an agent can read your locations, payments, orders, customers and invoices, create an order and draft an invoice for it.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Square. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Square Developer Console, open your application, choose Production and copy its access token. The token reaches your whole Square account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Square. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it creates an order. It can draft an invoice without asking, because Square sends nothing to the customer until you publish the invoice in Square. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connect QuickBooks Online so an agent can look up customers, invoices, bills and other records, run the profit and loss, balance sheet and cash flow reports, and create an invoice.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for QuickBooks Online. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your QuickBooks company ID ready; QuickBooks shows it in your company's account settings. Until Nessie has its own Intuit app, use an app from the Intuit Developer portal with the redirect address Nessie shows.",
+      "steps": [
+        "Enter your <strong>QuickBooks Online company ID</strong> and choose <strong>Connect QuickBooks Online</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "QuickBooks has no draft invoices, so an approved invoice goes straight into your books. An agent asks you in the conversation before it creates one, and Nessie never emails it."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connect Mailchimp so an agent can read your audiences, contacts and campaign results, and add a contact to an audience.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Mailchimp. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an API key in the API Keys section of your Mailchimp account. The key reaches your whole Mailchimp account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Mailchimp. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it adds a contact, and nothing is added until you approve it. A contact added as pending gets an email from Mailchimp to confirm. The key is personal: on a project or channel connection, each person adds their own."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connect Vercel so an agent can read your teams, projects, deployments and build logs, and redeploy an existing deployment.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Vercel. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Create an access token in your Vercel account settings, with access to the teams the agent should see.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Vercel. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it redeploys, and nothing is built until you approve it. A redeployment to production changes what your visitors see. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connect BambooHR so an agent can read your company directory, an employee's details, time off requests and who is out.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for BambooHR. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Have your company domain ready: the part before .bamboohr.com in your BambooHR address. To create an API key, select your name in BambooHR and choose API Keys. The agent sees only what that user may see.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter your <strong>BambooHR subdomain</strong>. Paste the key into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to BambooHR. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "The connection only reads: agents cannot change anything in BambooHR. The key is personal: on a project or channel connection, each person adds their own."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connect LinkedIn so an agent can read the company pages you manage and their posts, and publish a post.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for LinkedIn. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the LinkedIn account that manages the pages. LinkedIn must approve the app Nessie signs in with before it allows page access; until then, LinkedIn refuses the sign-in.",
+      "steps": [
+        "Choose <strong>Connect LinkedIn</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it publishes a post, and nothing is posted until you approve it. LinkedIn has no drafts, so an approved post is public at once."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connect your own Slack account so the agents you talk to can search the Slack messages Nessie imports for you, read whole threads, and post as you once you approve.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Slack. Its Connect opens the Slack page, where you sign in.",
+      "before": "Each person connects their own Slack account. A Slack workspace administrator may first have to allow Nessie's Slack app.",
+      "steps": [
+        "Choose <strong>Connect Slack</strong>, then sign in to Slack in the window that opens and allow access.",
+        "In <strong>Accounts</strong>, open the Slack account and switch on each channel or direct message Nessie should import. Channels start on, direct messages off."
+      ],
+      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Before an agent posts as you, it shows you the exact text, and nothing is posted until you approve. An account connected before posting was added must be connected again first. Agents cannot react to, edit or delete anything in Slack. Posting has to be switched on by your Nessie operator first; until then, the Slack page says it is not available yet."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connect your own Twilio account so an agent can read its messages, calls and phone numbers, send an SMS and place a call.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Twilio. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Twilio Console, copy the Account SID and Auth Token from your account dashboard. The token reaches your whole Twilio account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter the Account SID, which starts with AC, in <strong>Twilio account ID</strong>. Paste the Auth Token into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Twilio. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it sends an SMS or places a call, and nothing goes until you approve it. Twilio charges your account for each one. A call follows the TwiML instructions at the address the agent gives. Nessie's own agent phone numbers do not use this account. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connect a WhatsApp Business number through Meta's Cloud API so an agent can read the number's details and your message templates, and send WhatsApp messages.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WhatsApp Business. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In Meta Business Settings, create a system user for your WhatsApp Business account and generate its token with the whatsapp_business_messaging and whatsapp_business_management permissions. Copy the phone number ID and the WhatsApp Business account ID from your app's WhatsApp API Setup page.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter the two IDs in <strong>WhatsApp Business phone number ID</strong> and <strong>WhatsApp Business account ID</strong>. Paste the token into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Meta. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it sends a message, and nothing goes until you approve it. An approved template can be sent at any time; a free-form text reaches someone only within 24 hours of their last message to you. Meta charges your account for messages. This does not add WhatsApp to <strong>Clients</strong>, where it is still not available. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connect Google Ads so an agent can list the ad accounts you can reach and report on campaigns, keywords, budgets and their results. The connection only reads.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Google Ads. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the Google account that manages your ads. If you reach the account through a manager account, enter that account's 10-digit ID in <strong>Google Ads manager account ID</strong> first. Google answers for real ad accounts only when the Google project behind Nessie's sign-in has Explorer access or above to the Google Ads API.",
+      "steps": [
+        "Choose <strong>Connect Google Ads</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "Agents cannot change a campaign, a bid or a budget, and Google applies the permissions of the account that signed in. Say which dates and campaigns you mean, such as clicks and cost per campaign over the last 30 days."
     }
   },
   "inbound": {

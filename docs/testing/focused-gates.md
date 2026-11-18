@@ -21,6 +21,7 @@ PostgreSQL, route and Infisical adapter regressions; export `TZ=UTC` and the
 standard hosted encryption fixture inputs. Registration does not claim it passed.
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification); the Microsoft calendar: [family calendar](focused-gates/family-calendar.md).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
@@ -554,7 +555,7 @@ the journey starts the source-based API and Vite server from its own checkout.
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](agent-store-real.md) also describes its real-stack browser evaluation.
 - Product validation residuals use local headless `test:e2e:agent-store` plus `test:e2e:product-validation-residual`. The Agent Store journey asserts remove-reason, review-note, rejection-reason and install-model errors, their field associations, and no mutation on blank submissions. The residual fixture covers channel-creation rejection, a UOA address-unavailable response, and the hidden personal-plan model-error ARIA boundary. Run these on the base and final checkouts for paired screenshots; no database is required.
 
-- Public MCP discovery, evidence-backed flags and atomic refresh use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
+- Public MCP discovery, evidence-backed flags, atomic refresh and remotes at the customer's own address (address templates, connect at the filled address, credentials sealed with that address) and a person's own sign-in client (`own-oauth-client.test.ts`) use `test:owned-catalog` through Turbo with a dedicated `DATABASE_URL`; the ServiceNow and n8n field journeys and the own-client form in Apps and the card run in the local headless `@nessie/admin test:e2e:verified-connectors`; the local headless Apps journey and public-repository curation workflow follow [public catalog](../standards/mcp-public-catalog.md).
 
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 - Browser-cloud connection and browser address validation use the local headless `node admin/e2e/browser-cloud-validation/run.mjs` fixture; synthetic callbacks assert blank keys do not connect and invalid URLs do not navigate.
@@ -982,7 +983,6 @@ creation and tree discovery; Security tab order; saved-key redirects and filters
 the personal add-key doorway; audit actor/action links and their retained filters; and computer detail's pending skeleton, failure
 and Retry. It captures no screenshots.
 
-
 ## Skeleton loading states
 
 `DATABASE_URL=… pnpm exec turbo run test:ui:loading-states --filter=@nessie/admin`
@@ -997,4 +997,4 @@ the PostgreSQL lifecycle tests, UOA refusal mapping and manual Kelpie fixture.
 
 ## Official Odoo and Google Analytics connectors
 
-Provider manifests, secure connection placement, bounded provider calls, conventional OAuth and conversational form handoff use `test:official-connectors` through Turbo with `DATABASE_URL` exported, filtered to `@nessie/mcp-manage` and `@nessie/api`. The local headless `@nessie/admin test:e2e:verified-connectors` journey checks shelf links and masked setup on desktop and phone; see [the connector contract](../standards/official-data-connectors.md#shared-limits-and-verification).
+Provider manifests, secure connection placement, bounded provider calls, conventional OAuth and conversational form handoff use `test:official-connectors` through Turbo with `DATABASE_URL` exported, filtered to `@nessie/mcp-manage` and `@nessie/api`. The local headless `@nessie/admin test:e2e:verified-connectors` journey checks shelf links and masked setup on desktop and phone; see [the connector contract](../standards/official-data-connectors.md#shared-limits-and-verification). API apps (Brave Search, Discord, Freshdesk, Zendesk, Telegram and the rest in `packages/api-apps`) and connection fields add `@nessie/api-apps` `test`, `@nessie/schemas` `test` and `@nessie/worker` `test:unit` to the same two gates, and the same `test:e2e:verified-connectors` journey checks the fields in the Apps dialog and the chat card; see [API apps](../standards/api-apps.md#verification). Built-in apps ([App Store](../standards/app-store.md)) add `app-builtin-transport` to that `@nessie/mcp-manage` gate, the `app-builtin-postgres` file run with a dedicated `DATABASE_URL`, and built-in states to `test:e2e:verified-connectors` (the conversation card) and `test:e2e:owned-catalog` (search, card, its Built into Nessie wording, page and connect link). Nessie's app manifest (`packages/nessie-apps`) adds `@nessie/nessie-apps` `test` (schema, one file per supported service, the definitions), the `@nessie/mcp-manage` `nessie-apps-row-material` file, and the `nessie-apps-sync-postgres` and `app-search-postgres` files with a dedicated `DATABASE_URL` (changed-only writes, concurrent runs, retirement, hidden duplicates, the paged Verified group); `test:e2e:verified-connectors` pages and searches Every app Nessie supports and checks a reviewed connector's dialog line. Approved calls skipping a second automated review are covered by `worker/src/run/execute/approved-call-auto-review.test.ts` in `@nessie/worker` `test:unit`.

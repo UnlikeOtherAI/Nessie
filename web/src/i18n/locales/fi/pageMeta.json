@@ -82,6 +82,11 @@
       "title": "MCP ja yhdistetyt työkalut",
       "summary": "Yhdistä Nessie MCP-palvelimiin ja liitä ulkoinen agentti, jotta se voi työskennellä Nessieessä sinun oikeuksillasi."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Yhdistä Microsoft 365",
+      "summary": "Anna agenttiesi työskennellä puolestasi Outlookissa, Teamsissa, OneDrivessa, SharePointissa ja Excelissä, ja valitse, mitä ne saavat tehdä."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

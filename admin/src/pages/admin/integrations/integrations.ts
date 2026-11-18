@@ -27,6 +27,11 @@ export type Integration = {
   /** Catalog key for the one-line description. */
   about: string
   /**
+   * The description while the operator has not enabled something `about`
+   * offers, so the page never promises what the installation cannot do yet.
+   */
+  aboutUntilEnabled?: { about: string; setting: 'slackPosting' }
+  /**
    * The community app of the same service in All apps, said once in words so
    * nobody connects both — never offered beside the sign-in.
    */
@@ -152,6 +157,7 @@ export const INTEGRATIONS: Record<DedicatedIntegrationSlug, Integration> = {
   },
   slack: {
     about: 'services.slack.about',
+    aboutUntilEnabled: { about: 'services.slack.aboutPostingOff', setting: 'slackPosting' },
     communityNote: 'services.slack.community',
     name: 'Slack',
     purpose: 'Chat',

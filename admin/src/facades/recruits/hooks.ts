@@ -2,7 +2,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   NessieRecruitAccess,
   NessieRecruitHired,
-  NessieRecruitKey,
   NessieRecruitSetup,
   NessieRecruitsResponse,
 } from '@nessie/schemas'
@@ -32,7 +31,7 @@ export const useHireNessieRecruit = () => {
   return useMutation({
     // `access` is what the person saw listed and confirmed; the server grants
     // each one they may grant, as them, and leaves the rest on the setup list.
-    mutationFn: (input: { key: NessieRecruitKey; access?: readonly NessieRecruitAccess[] }) =>
+    mutationFn: (input: { key: string; access?: readonly NessieRecruitAccess[] }) =>
       apiClient.post<NessieRecruitHired>(`/api/recruits/${encodeURIComponent(input.key)}/hire`,
         input.access?.length ? { access: input.access } : {}),
     onSuccess: async () => {

@@ -78,7 +78,8 @@
       "Til Nessie har publisert salgsmetoden Salgssjefen jobber etter, står det på kortet <strong>Salgssjefen er ikke tilgjengelig ennå. Nessie må først publisere salgsmetoden sin.</strong> Den kan ikke ansettes før det.",
       "Et team har én Salgssjef. Når den er ansatt, står det <strong>I dette teamet</strong> på kortet, og kortet åpner den. Hvis en annen agent i teamet allerede har navnet, gir du den agenten nytt navn og ansetter på nytt.",
       "Å ansette gir ingenting utover det kortet viser. Research, kundedata og resten av <strong>Kom i gang</strong> gis av de personene som alltid gir dem.",
-      "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen."
+      "Den leser salgsmetoden sin i starten av hver oppgave. Trekkes metoden tilbake, kan den ikke starte en oppgave før den er publisert igjen.",
+      "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>."
     ],
     "access": {
       "title": "Hva en ansatt agent ber om",
