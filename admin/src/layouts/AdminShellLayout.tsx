@@ -78,7 +78,6 @@ import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
-import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
@@ -178,7 +177,6 @@ const AuthenticatedAdminShellLayout = () => {
   useAppViewport();
   const attention = useAttentionSummary();
   const threadActivity = useThreadActivity();
-  const unreadDirectMessages = useUnreadDirectMessages();
   useThreadActivityEvents();
   // Mounted once for the whole shell: a `realtime.gap` frame says this
   // connection's replay was cut short, and the answer is one REST bootstrap for
@@ -306,7 +304,6 @@ const AuthenticatedAdminShellLayout = () => {
   });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
-    unreadDirectMessageCount: unreadDirectMessages.data?.length ?? 0,
   });
 
   // A cold start seeds the screens beneath the landed route
