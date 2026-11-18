@@ -162,5 +162,7 @@ documented v1.0 shapes), `packages/team-admin`
 `microsoft-account-selection.test.ts` and `call-links.test.ts`,
 `worker/src/run/pa-tools/microsoft-tools.test.ts` (fail-closed selection,
 approval gate, disclosure sink) and `api/test/comms-microsoft-start.test.ts`.
-None calls Microsoft. The headless `test:e2e:microsoft-permissions` journey
-draws the picker, an account's Permissions and the Apps rows over a fixture.
+None calls Microsoft. The local headless `test:e2e:microsoft-permissions`
+journey draws the Microsoft 365 page and its picker, an account's Permissions,
+Apps searched for Microsoft and the in-chat cards over a fixture, at 1440 and
+390 wide; `MS_E2E_MODE=before` photographs the same states on a base checkout.
