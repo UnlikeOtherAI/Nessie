@@ -13,8 +13,8 @@ import { isAgentStoreReviewer } from '../agent-store/authority.js'
 import { isCommsAgentRoleAuthorized } from '../comms-endpoint-agents.js'
 import type { CommsSourceAuthorityDeps } from '../comms-source-authority.js'
 import { NessieRecruitError } from './errors.js'
-import { readRecruitSkillPublication } from './publication.js'
-import { findNessieRecruit, type NessieRecruit } from './registry.js'
+import { resolveOfferedRecruit, type OfferedRecruit } from './offered.js'
+import { readPackageSkillPublication } from './publication.js'
 
 /*
  * A hired recruit's setup list (docs/standards/nessie-recruits.md → "Setup").
@@ -41,7 +41,7 @@ export type NessieRecruitSetupDeps = {
 /** The team's live hired agent for this recruit, or null. The partial unique index holds at most one. */
 export const findHiredRecruitAgent = (
   prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; recruit: NessieRecruit; teamId: string },
+  input: { organizationId: string; recruit: { key: string }; teamId: string },
 ): Promise<{ id: string; name: string } | null> => prisma.agent.findFirst({
   orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
   select: { id: true, name: true },
@@ -137,10 +137,10 @@ const managesChannel = async (
 const skillRowFor = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  recruit: NessieRecruit,
+  recruit: OfferedRecruit,
 ): Promise<NessieRecruitSetupItem | null> => {
   if (!(await isAgentStoreReviewer(prisma, actor))) return null
-  const skill = await readRecruitSkillPublication(prisma, recruit)
+  const skill = await readPackageSkillPublication(prisma, recruit.package)
   return skill.published ? null : { done: false, kind: 'skill_published', skillId: skill.skillId }
 }
 
@@ -165,9 +165,11 @@ export const readNessieRecruitSetup = async (
     },
   })
   if (!agent || !(await isAgentAccessibleToActor(prisma, actor, agent.id))) throw AGENT_NOT_FOUND()
-  const recruit = agent.recruitKey ? findNessieRecruit(agent.recruitKey) : null
+  // The template as it is offered now: a hired agent's list follows what a superuser publishes.
+  const recruit = agent.recruitKey ? await resolveOfferedRecruit(prisma, agent.recruitKey) : null
   if (!recruit) return { items: [], recruitKey: null }
-  if (recruit.setupSteps.length === 0) {
+  const setupSteps: readonly string[] = recruit.package.setupSteps ?? []
+  if (setupSteps.length === 0) {
     // A recruit whose job needs no setup reads none of the stores the steps read.
     const skillRow = await skillRowFor(prisma, actor, recruit)
     return { items: skillRow ? [skillRow] : [], recruitKey: recruit.key }
@@ -196,7 +198,7 @@ export const readNessieRecruitSetup = async (
   ]
   // Each recruit lists only the steps its job has; the skill's row is everyone's.
   const items = [
-    ...steps.filter((item) => (recruit.setupSteps as readonly string[]).includes(item.kind)),
+    ...steps.filter((item) => setupSteps.includes(item.kind)),
     ...(skillRow ? [skillRow] : []),
   ]
   return { items, recruitKey: recruit.key }

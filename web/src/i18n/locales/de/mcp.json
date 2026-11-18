@@ -106,7 +106,9 @@
         "clientsRead": "Das Kundenpostfach, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
         "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Unterhaltungen, Kontaktlisten und das Vorbereiten von Newslettern",
         "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine SMS. Wird nie angehakt, sofern die Person es nicht selbst tut",
-        "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut"
+        "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut",
+        "agentsRead": "Die Agenten, die Sie sehen können, wie jeder eingerichtet ist und an welche Unteragenten er Arbeit übergibt",
+        "agentsWrite": "Erstellen von Agenten, Ändern ihrer Anweisungen und Modellstufe sowie Zuweisen von Unteragenten. Nie angehakt, außer die Person hakt es selbst an"
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."

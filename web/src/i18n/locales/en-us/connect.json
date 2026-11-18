@@ -36,7 +36,7 @@
     "heading": "What you decide when you connect",
     "intro": "The app works in Nessie as you, and reaches only what you can reach. On the approval screen you choose:",
     "items": [
-      "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, message customers, and operate your team’s website. Messaging customers and operating the website are off unless you turn them on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
+      "<strong>What it may do.</strong> Read and change boards, read documents and write them as drafts, read Clients, work in Clients, message customers, operate your team’s website, read your agents, and create and change agents. Messaging customers, operating the website, and creating and changing agents are off unless you turn them on. Publishing a document is never a permission: the app can only ask, and you approve each one.",
       "<strong>Which teams.</strong> The team you are in, and any other team of your organization you tick. The app works in one team at a time and never moves anything between them."
     ],
     "lifetime": "A connection lasts 90 days. After that, connect the app again."

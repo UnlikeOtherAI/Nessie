@@ -78,7 +78,8 @@
       "Kuni Nessie pole müügimeetodit avaldanud, mille järgi Müügidirektor töötab, ütleb tema kaart <strong>Müügidirektor pole veel saadaval. Nessie peab oma müügimeetodi avaldama.</strong> Seni teda palgata ei saa.",
       "Meeskonnal on üks Müügidirektor. Pärast palkamist ütleb kaart <strong>Selles meeskonnas</strong> ja avab ta. Kui mõnel teisel meeskonna agendil on juba see nimi, nimeta too agent ümber ja palka uuesti.",
       "Palkamine ei lülita sisse ühtegi kaitstud tööriista. Uuringud, kliendikirjed, brauseri ja muu annavad need, kes seda alati annavad.",
-      "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud."
+      "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud.",
+      "Nessie pakutav agent võib tulla oma alamagentidega. Tema kaart ütleb, mitu neid on, ja palkamisel luuakse nad kõik, juba temaga ühendatud. Leiad nad agendi vahekaardilt <strong>Alamagendid</strong>."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Teave</strong> — kõik, mis vajab tähelepanu, tema nimi ja lühikirjeldus, tema juhised, mudel ja kus ta töötab. Agent, kes on palgatud riiulilt <strong>Nessie pakub</strong>, näitab siin ka loendit <strong>Alustamine</strong>.",
       "<strong>Oskused</strong> — oskused, mis juhivad tema tööd.",
       "<strong>Ülesanded</strong> — taaskasutatavad kontrollnimekirjad, mida ta läbi töötab, kui ülesanded on sisse lülitatud.",
-      "<strong>Alamagendid</strong> — spetsialistid, kellele ta saab tööd üle anda.",
+      "<strong>Alamagendid</strong> — agendid, kellele ta saab tööd üle anda.",
       "<strong>Päästikud</strong> — kõik, mis teda iseseisvalt äratab: ajastused, sündmused, veebikonksud ja käsitsi käivitused. Vaata <automations>päästikud ja automaatika</automations>.",
       "<strong>Täpsemalt</strong> — mida avad harva: tema <strong>Dokumendid</strong>, tema <strong>Mälestused</strong>, tema <strong>Ligipääs</strong> (mida ta tohib kasutada ja kes teda kasutada tohib) ja tema <strong>Tegevus</strong> (vestlused ja ebaõnnestunud käitused), seejärel ülesannete lüliti ja kustutamine."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Mälestused: loe, paranda või unusta, mida agent õppis."
   },
   "specialists": {
-    "title": "Anna talle spetsialistide meeskond",
-    "intro": "Agent saab anda osa tööst teistele agentidele: uurijale, ülevaatajale, kirjutajale. Iga spetsialist on tavaline agent oma mudeli, juhiste ja ligipääsuga.",
+    "title": "Anna talle alamagendid",
+    "intro": "Agent saab anda osa tööst teistele agentidele, keda nimetatakse tema alamagentideks: uurijale, ülevaatajale, kirjutajale. Iga alamagent on tavaline agent oma mudelitaseme, juhiste ja ligipääsuga.",
     "steps": [
-      "Ava koordineeriva agendi vahekaart <strong>Alamagendid</strong>.",
-      "Vajuta <strong>Lisa spetsialist</strong> ja vali agent jaotises <strong>Vali agent</strong>.",
-      "Jaotises <strong>Vastutus</strong> ütle, millal seda spetsialisti paluda, mida ta peaks tagastama ja kuidas koordinaator seda kontrollib.",
-      "Vajuta <strong>Lisa spetsialist</strong>. Hiljem lülita <strong>Saadaval delegeerimiseks</strong> välja, et lõpetada talle töö andmine, või <strong>Eemalda</strong> ta meeskonnast."
+      "Ava agendi vahekaart <strong>Alamagendid</strong>.",
+      "Valmis agendi jaoks vajuta <strong>Lisa Researcher</strong>. Nessie loob ja ühendab selle. Researcher otsib veebist infot ja annab agendile tagasi madalaima tasemega, mille sa võid valida.",
+      "Olemasoleva agendi kasutamiseks vajuta <strong>Lisa alamagent</strong>, või esimesel korral <strong>Kasuta juba olemasolevat agenti</strong>. Vali ta jaotises <strong>Agent</strong>, kirjuta jaotisse <strong>Mida ta selle agendi heaks teeb</strong>, millal talle tööd anda ja mida ta tagasi saatma peab, ning vajuta <strong>Lisa see agent</strong>.",
+      "Hiljem vajuta <strong>Muuda</strong>, et muuta alamagendi tööd või lülitada välja <strong>See agent võib talle tööd anda</strong>, või <strong>Eemalda</strong>, et lõpetada talle töö andmine. Eemaldamine jätab agendi endale alles."
     ],
     "notes": [
+      "Võid ka lihtsalt paluda. Ütle agendile, et ta kasutaks töö jaoks alamagentti või odavamat abilist, ja ta lisab Researcheri oma meeskonda või loob alamagendi mõne muu sinu kirjeldatud töö jaoks. Ta teeb seda ainult inimesele, kes teda muuta saab.",
       "Agendi kujundaja saab sinuga koos vestluses kujundada kogu meeskonna ja näitab diagrammi enne selle salvestamist.",
-      "Koordinaator ei lase kunagi oma ligipääsu laenata. Iga spetsialist töötab oma seadistuse ja selle inimese ligipääsuga, kes palus.",
+      "Researcher alustab veebiotsingu ja lehtede lugemisega. Brauseri või süvauuringu kasutamiseks anna need õigused tema lehel <strong>Täpsemalt</strong> → <strong>Ligipääs</strong>.",
+      "Agent ei laena kunagi oma ligipääsu. Iga alamagent töötab oma seadistuse ja selle inimese ligipääsuga, kes palus.",
+      "Diagramm näitab, kes kellele tööd annab. Selle all tulevad agendi enda alamagendid esimesena, igaüks oma tegevuse ja tasemega.",
       "Ühe töö jaoks võib agent alustada ka ajutist abilist. Abilised ilmuvad jaotisse <strong>Täpsemalt</strong> → <strong>Tegevus</strong> → <strong>Alustatud abilised</strong> ja neid ei salvestata kunagi meeskonda.",
-      "Kui töö käib, vali see diagrammil, et näha selle harusid; <strong>Peata töö</strong> seiskab selle."
+      "Kui töö käib, vali see jaotises <strong>Näita</strong>, et näha selle harusid; <strong>Peata töö</strong> seiskab selle."
     ],
-    "figureAlt": "Spetsialistide meeskond diagrammina: koordineeriv agent projektijuhi, uurija ja ülevaatajaga",
-    "figureCaption": "Meeskond näidatakse diagrammina enne salvestamist."
+    "figureAlt": "Agendi vahekaart Alamagendid: diagramm, kus agent on üleval ja all alamagendid, kellele ta tööd annab",
+    "figureCaption": "Alamagendid: diagramm näitab, kes kellele tööd annab."
   },
   "delete": {
     "title": "Kustuta agent",

@@ -106,7 +106,9 @@
         "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
         "clientsWrite": "Notlar, konuşmaları devralma, atama ve kapatma, kişi listeleri ve bültenleri hazırlama",
         "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta ya da bir kısa mesaj. Kişi işaretlemedikçe asla işaretlenmez",
-        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir. Kişi işaretlemedikçe asla işaretlenmez"
+        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir. Kişi işaretlemedikçe asla işaretlenmez",
+        "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
+        "agentsWrite": "Ajan oluşturma, talimatlarını ve model düzeyini değiştirme ve onlara alt ajan verme. Kişi işaretlemedikçe asla işaretlenmez"
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevlerinin Nessie’den mi geldiğine yoksa Linear, Jira, GitHub ya da Trello’dan mı yansıtıldığına bakılmaksızın bir panodur; bu nedenle tek bir araç kümesi ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmadadır: salt okunur bir kaynaktan yansıtılan bir pano, bir yazmayı sözcüklerle reddeder; ajana diğer sistemin görevin sahibi olduğunu ve yeniden denemenin işe yaramayacağını söyler."

@@ -39,6 +39,21 @@ let current: AgentSpecialistGraph = {
   assignments: [],
 }
 const snapshot = structuredClone(current)
+// An agent nobody has given a sub-agent yet: the first-time state.
+let lone: AgentSpecialistGraph = {
+  rootAgentId: id(100), revision: id(110), nodes: [node(100, 'Marketing lead', 'plans campaigns')], edges: [],
+  canEdit: true, truncated: false, jobs: [], assignments: [],
+}
+const RESEARCHER_PURPOSE = 'Looks things up on the public web. It takes one specific question, with what is '
+  + 'already known, and returns a short answer, the facts with the pages they came from, what it could not '
+  + 'find, and whether looking further is worthwhile.'
+/** The ready-made researcher as the server makes it: on a level, never a named model. */
+const researcher = (n: number): AgentSpecialistNode => ({
+  agentId: id(n), name: 'Researcher', role: 'web research',
+  model: null, provider: null, modelTier: 'low', status: 'idle', canEdit: true,
+})
+const addedResearcher = (graph: AgentSpecialistGraph) =>
+  graph.nodes.find((entry) => entry.name === 'Researcher')?.agentId ?? null
 const candidate = node(5, 'Accessibility specialist with an exceptionally long but readable name', 'review usability')
 let revoked = false
 const at = '2026-09-28T09:00:00.000Z'
@@ -98,6 +113,12 @@ const client = {
       return []
     }
     if (path.endsWith('/candidates')) return { agents: [...nodes.slice(1), candidate] }
+    if (path.endsWith('/templates')) return { canAdd: true, templates: [{
+      key: 'researcher', addedAgentId: addedResearcher(path.includes(id(100)) ? lone : current),
+      // The definition that ships: one agent, in the app's own translated words.
+      agentCount: 1, appCopy: true, name: 'Researcher', summary: 'Looks things up on the web.',
+    }] }
+    if (path.includes(`/agents/${id(100)}/specialists`)) return structuredClone(lone)
     if (path.includes('revision=')) return project(snapshot)
     if (path.includes('rootRunId=')) return project({
       ...current, rootRunId: id(50),
@@ -123,6 +144,18 @@ const client = {
     return project(current)
   },
   post: async (path: string, body: { actionKey: string }) => {
+    const hired = /\/agents\/([^/]+)\/specialists\/templates\/researcher$/u.exec(path)
+    if (hired) {
+      const forLone = hired[1] === id(100)
+      const added = researcher(forLone ? 101 : 8)
+      const relation = edge(forLone ? 121 : 28, forLone ? 100 : 1, forLone ? 101 : 8, RESEARCHER_PURPOSE)
+      const grown = (graph: AgentSpecialistGraph, revision: string): AgentSpecialistGraph => ({
+        ...graph, revision, nodes: [...graph.nodes, added], edges: [...graph.edges, relation],
+      })
+      if (forLone) lone = grown(lone, id(111))
+      else current = grown(current, id(12))
+      return { agentId: added.agentId, name: added.name, created: true, graph: forLone ? lone : project(current) }
+    }
     if (path === `/api/outcome-jobs/${id(91)}/access/${id(80)}/resume`) {
       outcomeJob.accessBlocks[0]!.status = 'resolved'
       return { status: 'resolved' }
@@ -207,6 +240,9 @@ const Fixture = () => {
     </section>
     <section data-testid="sub-agents-tab" className="min-w-0">
       <AgentSubAgentsTab agentId={id(1)} />
+    </section>
+    <section data-testid="sub-agents-first-time" className="mt-10 min-w-0">
+      <AgentSubAgentsTab agentId={id(100)} />
     </section>
   </main>
 }

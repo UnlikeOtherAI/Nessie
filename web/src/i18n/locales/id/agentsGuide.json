@@ -78,7 +78,8 @@
       "Sampai Nessie menerbitkan metode penjualan yang dipakai Direktur Penjualan, kartunya menyebut <strong>Direktur Penjualan belum tersedia. Nessie perlu menerbitkan metode penjualannya.</strong> Ia belum dapat dipekerjakan sampai saat itu.",
       "Satu tim memiliki satu Direktur Penjualan. Setelah dipekerjakan, kartunya menyebut <strong>Di tim ini</strong> dan membukanya. Jika agen lain di tim sudah memakai namanya, ganti nama agen itu lalu pekerjakan lagi.",
       "Mempekerjakan tidak mengaktifkan alat terlindungi apa pun. Riset, catatan klien, peramban, dan lainnya diberikan oleh orang yang selalu memberikannya.",
-      "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi."
+      "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi.",
+      "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Tentang</strong> — hal apa pun yang perlu perhatian, nama dan deskripsi singkatnya, instruksinya, modelnya, dan tempatnya bekerja. Agen yang dipekerjakan dari <strong>Disediakan oleh Nessie</strong> juga menampilkan <strong>Memulai</strong> di sini.",
       "<strong>Keterampilan</strong> — keterampilan yang memandu cara kerjanya.",
       "<strong>Daftar tugas</strong> — daftar periksa yang dapat dipakai ulang dan dikerjakannya, saat daftar tugas diaktifkan.",
-      "<strong>Sub-agen</strong> — spesialis yang dapat diberinya pekerjaan.",
+      "<strong>Sub-agen</strong> — agen yang dapat diberinya pekerjaan.",
       "<strong>Pemicu</strong> — semua yang membangunkannya: jadwal, peristiwa, webhook, dan pemicu manual. Lihat <automations>pemicu dan otomatisasi</automations>.",
       "<strong>Lanjutan</strong> — hal-hal yang jarang Anda buka: <strong>Dokumen</strong>-nya, <strong>Memori</strong>-nya, <strong>Akses</strong>-nya (yang boleh dipakainya dan siapa yang boleh memakainya), dan <strong>Aktivitas</strong>-nya (percakapan dan eksekusi yang gagal), lalu sakelar daftar tugas dan menghapus agen."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Memori: baca, koreksi, atau lupakan apa yang dipelajari agen."
   },
   "specialists": {
-    "title": "Berikan tim spesialis",
-    "intro": "Agen dapat menyerahkan bagian dari pekerjaan kepada agen lain: peneliti, peninjau, penulis. Setiap spesialis adalah agen biasa dengan model, instruksi, dan aksesnya sendiri.",
+    "title": "Berikan sub-agen",
+    "intro": "Agen dapat menyerahkan bagian dari pekerjaan kepada agen lain, yang disebut sub-agennya: peneliti, peninjau, penulis. Setiap sub-agen adalah agen biasa dengan tingkat model, instruksi, dan aksesnya sendiri.",
     "steps": [
-      "Buka tab <strong>Sub-agen</strong> dari agen koordinator.",
-      "Tekan <strong>Tambah spesialis</strong> dan pilih agen di bawah <strong>Pilih agen</strong>.",
-      "Di bawah <strong>Tanggung jawab</strong>, jelaskan kapan harus meminta spesialis ini, apa yang harus dikembalikannya, dan bagaimana koordinator memeriksanya.",
-      "Tekan <strong>Tambah spesialis</strong>. Nanti, matikan <strong>Tersedia untuk didelegasikan</strong> untuk berhenti memberinya pekerjaan, atau <strong>Hapus</strong> dari tim."
+      "Buka tab <strong>Sub-agen</strong> milik agen.",
+      "Untuk agen siap pakai, tekan <strong>Tambah Researcher</strong>. Nessie membuatnya dan menghubungkannya. Researcher mencari informasi di web dan melapor kembali ke agen, pada tingkat termurah yang boleh Anda pilih.",
+      "Untuk agen yang sudah Anda miliki, tekan <strong>Tambah sub-agen</strong>, atau <strong>Gunakan agen yang sudah Anda miliki</strong> untuk pertama kali. Pilih agen di bawah <strong>Agen</strong>, tulis di <strong>Tugasnya untuk agen ini</strong> kapan harus memberinya pekerjaan dan apa yang harus dikirim kembali, lalu tekan <strong>Tambahkan agen ini</strong>.",
+      "Nanti, tekan <strong>Edit</strong> untuk mengubah tugas sub-agen atau mematikan <strong>Boleh memberinya pekerjaan</strong>, atau <strong>Hapus</strong> untuk berhenti memberinya pekerjaan. Menghapus tidak menghilangkan agen itu sendiri."
     ],
     "notes": [
+      "Anda juga bisa langsung memintanya. Minta agen memakai sub-agen atau pembantu yang lebih murah untuk sebuah pekerjaan, dan ia akan menambahkan Researcher ke timnya sendiri, atau membuat sub-agen untuk pekerjaan lain yang Anda jelaskan. Ini hanya dilakukan untuk orang yang boleh mengeditnya.",
       "Perancang Agen dapat merancang seluruh tim bersama Anda dalam percakapannya, dan menunjukkan diagramnya sebelum menyimpan.",
-      "Koordinator tidak pernah meminjamkan aksesnya sendiri. Setiap spesialis bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
+      "Researcher memulai dengan pencarian web dan pembacaan halaman. Untuk memberinya akses browser atau riset mendalam, berikan di halaman <strong>Lanjutan</strong> → <strong>Akses</strong> miliknya.",
+      "Agen tidak pernah meminjamkan aksesnya sendiri. Setiap sub-agen bekerja dengan pengaturannya sendiri dan akses dari orang yang memintanya.",
+      "Diagram menunjukkan siapa memberi pekerjaan kepada siapa. Di bawahnya, sub-agen milik agen tampil lebih dulu, masing-masing dengan tugas dan tingkatnya.",
       "Untuk satu pekerjaan, agen juga dapat memulai pembantu sementara. Pembantu muncul di <strong>Lanjutan</strong> → <strong>Aktivitas</strong> → <strong>Pembantu yang dimulainya</strong> dan tidak pernah disimpan ke tim.",
-      "Ketika sebuah pekerjaan sedang berjalan, pilih pada diagram untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya."
+      "Saat pekerjaan berjalan, pilih pekerjaannya di <strong>Tampilkan</strong> untuk melihat cabangnya; <strong>Hentikan pekerjaan</strong> menghentikannya."
     ],
-    "figureAlt": "Tim spesialis digambarkan sebagai diagram: agen koordinator dengan manajer proyek, peneliti, dan peninjau",
-    "figureCaption": "Tim ditampilkan sebagai diagram sebelum disimpan."
+    "figureAlt": "Tab Sub-agen sebuah agen: diagram dengan agen di atas dan sub-agen yang diberinya pekerjaan di bawah",
+    "figureCaption": "Sub-agen: diagram menunjukkan siapa memberi pekerjaan kepada siapa."
   },
   "delete": {
     "title": "Hapus agen",

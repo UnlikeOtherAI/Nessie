@@ -106,7 +106,9 @@
         "clientsRead": "Skrzynki klienta, kontaktów, list kontaktów, newsletterów i formularzy kontaktowych",
         "clientsWrite": "Notatek, przejmowania, przydzielania i zamykania rozmów, list kontaktów oraz przygotowywania newsletterów",
         "clientsSend": "Wszystkiego, co otrzymuje klient: odpowiedzi, pierwszego e-maila albo SMS-a. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
-        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
+        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
+        "agentsWrite": "Tworzenia agentów, zmiany ich instrukcji i poziomu modelu oraz przydzielania im podagentów. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."

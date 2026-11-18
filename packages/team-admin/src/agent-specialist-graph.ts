@@ -6,13 +6,17 @@ import {
 } from '@nessie/schemas'
 import { AgentSpecialistError, requireSpecialistAgent, resolveSpecialistViewer } from './agent-specialist-access.js'
 import { addSpecialistJobGraph, listSpecialistGraphJobs } from './agent-specialist-jobs.js'
+import { isOrganisationModelLane } from './model-lanes.js'
 
 export const SPECIALIST_GRAPH_MAX_NODES = 80
 export const SPECIALIST_GRAPH_MAX_EDGES = 160
 
 export const projectSpecialistNode = (agent: Agent, canEdit: boolean): AgentSpecialistNode => ({
   agentId: agent.id, name: agent.name, role: agent.role,
-  provider: agent.provider, model: agent.model, status: agent.status, canEdit,
+  provider: agent.provider, model: agent.model,
+  // An agent on the organisation's models is named by its level, never a model.
+  ...(isOrganisationModelLane(agent) ? { modelTier: agent.modelTier } : {}),
+  status: agent.status, canEdit,
 })
 
 type GraphSnapshot = Omit<AgentSpecialistGraph, 'revision' | 'jobs' | 'rootRunId' | 'assignments'>

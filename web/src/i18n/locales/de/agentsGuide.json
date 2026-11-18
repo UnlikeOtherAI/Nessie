@@ -78,7 +78,8 @@
       "Solange Nessie die Vertriebsmethode, nach der der Vertriebsleiter arbeitet, nicht veröffentlicht hat, steht auf seiner Karte <strong>Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen.</strong> Bis dahin lässt er sich nicht einstellen.",
       "Ein Team hat einen Vertriebsleiter. Ist er eingestellt, steht auf der Karte <strong>In diesem Team</strong>, und sie öffnet ihn. Hat schon ein anderer Agent im Team seinen Namen, benennen Sie diesen Agenten um und stellen Sie erneut ein.",
       "Das Einstellen schaltet kein geschütztes Werkzeug ein. Recherche, Kundendatensätze, ein Browser und alles Übrige werden von den Personen freigegeben, die das immer tun.",
-      "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist."
+      "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist.",
+      "Ein Agent, den Nessie bereitstellt, kann eigene Unteragenten mitbringen. Auf seiner Karte steht, wie viele es sind, und beim Einstellen werden alle angelegt, schon mit ihm verbunden. Sie finden sie im Reiter <strong>Unteragenten</strong> des Agenten."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Info</strong> – alles, was Aufmerksamkeit braucht, Name und Kurzbeschreibung, Anweisungen, Modell und wo er arbeitet. Ein Agent, der aus <strong>Von Nessie</strong> eingestellt wurde, zeigt hier auch <strong>Erste Schritte</strong>.",
       "<strong>Skills</strong> – die Fähigkeiten, die seine Arbeitsweise leiten.",
       "<strong>To-dos</strong> – wiederverwendbare Checklisten, die er abarbeitet, wenn To-dos aktiviert sind.",
-      "<strong>Unter-Agenten</strong> – die Spezialisten, an die er Arbeit übergeben kann.",
+      "<strong>Unteragenten</strong> — die Agenten, denen er Arbeit übergeben kann.",
       "<strong>Trigger</strong> — alles, was ihn weckt: Zeitpläne, Ereignisse, Webhooks und manuelle Starts. Siehe <automations>Trigger und Automatisierungen</automations>.",
       "<strong>Erweitert</strong> — was Sie selten öffnen: seine <strong>Dokumente</strong>, seine <strong>Erinnerungen</strong>, sein <strong>Zugriff</strong> (was er verwenden darf und wer ihn verwenden darf) und seine <strong>Aktivität</strong> (Unterhaltungen und Läufe, die fehlgeschlagen sind), dann der To-dos-Schalter und das Löschen des Agenten."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Erinnerungen: lesen, korrigieren oder vergessen lassen, was der Agent gelernt hat."
   },
   "specialists": {
-    "title": "Geben Sie ihm ein Team von Spezialisten",
-    "intro": "Ein Agent kann Teile einer Aufgabe an andere Agenten übergeben: eine Rechercheurin oder einen Rechercheur, eine Prüferin oder einen Prüfer, eine Autorin oder einen Autor. Jeder Spezialist ist ein gewöhnlicher Agent mit eigenem Modell, eigenen Anweisungen und eigenem Zugriff.",
+    "title": "Geben Sie ihm Unteragenten",
+    "intro": "Ein Agent kann Teile einer Aufgabe an andere Agenten übergeben, die seine Unteragenten heißen: einen Researcher, einen Prüfer, einen Texter. Jeder Unteragent ist ein gewöhnlicher Agent mit eigener Modellstufe, eigenen Anweisungen und eigenem Zugriff.",
     "steps": [
-      "Öffnen Sie den Tab <strong>Unter-Agenten</strong> des koordinierenden Agenten.",
-      "Drücken Sie <strong>Spezialisten hinzufügen</strong> und wählen Sie den Agenten unter <strong>Agent auswählen</strong>.",
-      "Legen Sie unter <strong>Verantwortung</strong> fest, wann dieser Spezialist gefragt werden soll, was er zurückgeben soll und wie der Koordinator sein Ergebnis prüft.",
-      "Drücken Sie <strong>Spezialisten hinzufügen</strong>. Später schalten Sie <strong>Für Delegation verfügbar</strong> aus, um keine Arbeit mehr an ihn zu übergeben, oder entfernen ihn mit <strong>Entfernen</strong> aus dem Team."
+      "Öffnen Sie den Reiter <strong>Unteragenten</strong> des Agenten.",
+      "Für einen fertigen Agenten drücken Sie <strong>Researcher hinzufügen</strong>. Nessie legt ihn an und verbindet ihn. Der Researcher sucht Informationen im Web und berichtet dem Agenten zurück, auf der günstigsten Stufe, die Sie wählen dürfen.",
+      "Um einen vorhandenen Agenten zu verwenden, drücken Sie <strong>Unteragenten hinzufügen</strong> oder beim ersten Mal <strong>Einen vorhandenen Agenten verwenden</strong>. Wählen Sie ihn unter <strong>Agent</strong> aus, beschreiben Sie unter <strong>Was er für diesen Agenten tut</strong>, wann ihm Arbeit übergeben wird und was er zurücksenden soll, und drücken Sie <strong>Diesen Agenten hinzufügen</strong>.",
+      "Später drücken Sie <strong>Bearbeiten</strong>, um zu ändern, was ein Unteragent tut, oder um <strong>Dieser Agent darf ihm Arbeit übergeben</strong> auszuschalten, oder <strong>Entfernen</strong>, um keine Arbeit mehr zu übergeben. Beim Entfernen bleibt der Agent selbst erhalten."
     ],
     "notes": [
-      "Der Agent Designer kann mit Ihnen in seiner Unterhaltung das ganze Team entwerfen und zeigt das Diagramm, bevor er es speichert.",
-      "Ein Koordinator gibt seinen eigenen Zugriff nie weiter. Jeder Spezialist arbeitet mit seiner eigenen Einrichtung und dem Zugriff der Person, die gefragt hat.",
-      "Für eine einzelne Aufgabe kann ein Agent auch einen vorübergehenden Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Gestartete Helfer</strong> und werden nie im Team gespeichert.",
-      "Läuft eine Aufgabe, wählen Sie sie im Diagramm aus, um ihre Zweige zu sehen; <strong>Aufgabe stoppen</strong> beendet sie."
+      "Sie können auch einfach fragen. Sagen Sie einem Agenten, er soll für eine Aufgabe einen Unteragenten oder einen günstigeren Helfer nutzen, und er fügt den Researcher seinem eigenen Team hinzu oder erstellt einen Unteragenten für eine andere Aufgabe, die Sie beschreiben. Das tut er nur für jemanden, der ihn bearbeiten darf.",
+      "Der Agent Designer kann das ganze Team mit Ihnen in seiner Konversation gestalten und zeigt das Diagramm, bevor er es speichert.",
+      "Der Researcher beginnt mit Websuche und Seitenlesen. Damit er einen Browser oder Tiefenrecherche nutzen kann, erteilen Sie ihm diese auf der Seite <strong>Erweitert</strong> → <strong>Zugriff</strong>.",
+      "Ein Agent gibt nie seinen eigenen Zugriff weiter. Jeder Unteragent arbeitet mit seiner eigenen Einrichtung und dem Zugriff der Person, die die Anfrage gestellt hat.",
+      "Das Diagramm zeigt, wer wem Arbeit übergibt. Darunter stehen zuerst die eigenen Unteragenten des Agenten, jeweils mit ihrer Aufgabe und ihrer Stufe.",
+      "Für eine einzelne Aufgabe kann ein Agent auch einen temporären Helfer starten. Helfer erscheinen unter <strong>Erweitert</strong> → <strong>Aktivität</strong> → <strong>Helfer, die er gestartet hat</strong> und werden nie im Team gespeichert.",
+      "Läuft eine Aufgabe, wählen Sie sie unter <strong>Anzeigen</strong>, um ihre Zweige zu sehen; <strong>Auftrag stoppen</strong> beendet sie."
     ],
-    "figureAlt": "Ein Spezialistenteam als Diagramm: ein koordinierender Agent mit einem Projektmanager, einer Rechercheurin und einem Prüfer",
-    "figureCaption": "Ein Team wird als Diagramm angezeigt, bevor es gespeichert wird."
+    "figureAlt": "Reiter Unteragenten eines Agenten: ein Diagramm mit dem Agenten oben und den Unteragenten, denen er Arbeit übergibt, darunter",
+    "figureCaption": "Unteragenten: Das Diagramm zeigt, wer wem Arbeit übergibt."
   },
   "delete": {
     "title": "Einen Agenten löschen",

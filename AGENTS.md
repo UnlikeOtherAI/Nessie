@@ -328,7 +328,7 @@ when one changes, the same turn updates it, not this section.
   [global agents](docs/standards/global-agents.md); positive entries are not an allowlist.
 - Generic task workers, purpose metadata, inherited model lanes and their durable receipt/resume contract follow [generic workers](docs/standards/generic-workers.md).
 - Agent Store publication, preparation, review and independent installation follow [the Agent Store standard](docs/standards/agent-store.md).
-- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md).
+- Agents Nessie provides for a team to hire (the Sales Director), their hire (a person's act in the admin, with no MCP tool), recruit key and setup list follow [Nessie recruits](docs/standards/nessie-recruits.md); a platform superuser edits, safety-checks and publishes them and the ready-made sub-agents as packages, with no release, under [agent templates](docs/standards/agent-templates.md).
 - When a document is finished, move it to `docs/done/`.
 - New code goes into `api/`, `admin/`, `web/`, `worker/`, `packages/`;
   reusable concepts are re-implemented in `packages/`.
@@ -461,7 +461,7 @@ when one changes, the same turn updates it, not this section.
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
   both reach one consent decision. Per-tool team admission uses the instance-owned UOA authorizer. Tools declare `effect`, `title` and external reach;
   Clients services, outreach batches, templates, follow-ups, personal watches and typed CRM record actions mirror the UI; batch Send/Resume require `clients_send`. CRM adapters follow [paired agents](docs/standards/paired-agents.md#crm-records-and-fields); internal discovery/preparation and exact private requests follow [outreach](docs/standards/outreach.md#internal-management-tools).
-  `website_tools` separately gates hosted page tools. `https://nessie.works/mcp` is a
+  `website_tools` separately gates hosted page tools; `agents_read`/`agents_write` reach agents and their sub-agents through the functions the agent screens call. `https://nessie.works/mcp` is a
   proxied alias named back as the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
@@ -483,7 +483,7 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Designed specialist teams and temporary workers.** Ordinary agents form
   reusable teams; the Designer and Sub-agents tab share the graph, authority
-  and durable return contract. Read [specialist teams](docs/standards/specialist-teams.md)
+  and durable return contract. A ready-made sub-agent (the Researcher, on the cheapest level its hirer may choose) is one function behind the tab, the Designer, the agent's own live-turn tool and MCP. Read [specialist teams](docs/standards/specialist-teams.md)
   before changing delegation, its tools or diagrams.
 - **Outcome-led cooperation.** Job setup approval, model profile pins, bounded
   Manager–Designer assignments, access resume and team lifecycle follow

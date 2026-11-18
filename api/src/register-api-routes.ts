@@ -31,6 +31,7 @@ import { registerAlertRoutes } from './routes/alerts.js'
 import { createAgentStoreDeps, registerAgentStoreRoutes } from './routes/agent-store.js'
 import { registerAgentStorePublishRoutes } from './routes/agent-store-publish.js'
 import { registerAgentStoreReviewRoutes } from './routes/agent-store-review.js'
+import { registerAgentTemplateRoutes } from './routes/agent-templates.js'
 import { registerRecruitRoutes } from './routes/recruits.js'
 import { registerAgentPortraitRoutes } from './routes/agent-portrait-routes.js'
 import { registerGitHubCiRoutes } from './routes/github-ci.js'
@@ -413,6 +414,7 @@ export const registerApiRoutes = (
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerRecruitRoutes(app, deps)
+  registerAgentTemplateRoutes(app, deps)
   registerAgentPortraitRoutes(app, deps)
   registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)

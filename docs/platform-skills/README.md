@@ -36,6 +36,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Meals and shopping | [meals-and-shopping/SKILL.md](meals-and-shopping/SKILL.md) |
 | Calendar keeper | [calendar-keeper/SKILL.md](calendar-keeper/SKILL.md) |
 | Household paperwork | [household-paperwork/SKILL.md](household-paperwork/SKILL.md) |
+| Design your team | [design-your-team/SKILL.md](design-your-team/SKILL.md) |
 
 ## Provenance and licence
 

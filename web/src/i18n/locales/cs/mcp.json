@@ -106,7 +106,9 @@
         "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
         "clientsWrite": "Poznámky, převzetí, přiřazování a uzavírání konverzací, seznamy kontaktů a příprava newsletterů",
         "clientsSend": "Cokoli, co dostane zákazník: odpověď, první e-mail nebo SMS. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne",
-        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, provozované v hostovaném prohlížeči, který můžete ovládat. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne"
+        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, provozované v hostovaném prohlížeči, který můžete ovládat. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne",
+        "agentsRead": "Agenti, které vidíte, jak je každý nastaven a kterým podřízeným agentům předává práci",
+        "agentsWrite": "Vytváření agentů, změna jejich pokynů a úrovně modelu a přidělování podřízených agentů. Nikdy není zaškrtnuto, dokud to osoba sama nezaškrtne"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."

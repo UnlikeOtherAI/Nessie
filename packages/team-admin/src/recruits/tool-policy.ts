@@ -1,12 +1,7 @@
 import { BUILTIN_TOOL_DEFINITIONS, type BuiltinToolDefinition } from '@nessie/runtime'
 
+import { toolPolicyKeepingCategories } from '../category-tool-policy.js'
 import type { NessieRecruit } from './types.js'
-
-/**
- * The skill readers every hired recruit keeps, whatever its categories: its
- * method is a platform skill, and a skill's pages are read with them.
- */
-const SKILL_READER_TOOL_IDS = new Set(['skill_read', 'skills_list'])
 
 /**
  * The tool policy a hire writes (docs/standards/nessie-recruits.md → "Tools").
@@ -19,14 +14,5 @@ const SKILL_READER_TOOL_IDS = new Set(['skill_read', 'skills_list'])
 export const recruitToolPolicy = (
   recruit: NessieRecruit,
   definitions: readonly BuiltinToolDefinition[] = BUILTIN_TOOL_DEFINITIONS,
-): Record<string, boolean> | undefined => {
-  const keep = recruit.toolCategories
-  if (!keep) return undefined
-  const policy: Record<string, boolean> = {}
-  for (const tool of definitions) {
-    // A shared agent never holds a Personal Assistant's own tools; nothing to switch off.
-    if (tool.requiresExplicitGrant || tool.personalAssistantOnly || SKILL_READER_TOOL_IDS.has(tool.id)) continue
-    if (!keep.includes(tool.category)) policy[tool.id] = false
-  }
-  return policy
-}
+): Record<string, boolean> | undefined =>
+  recruit.toolCategories ? toolPolicyKeepingCategories(recruit.toolCategories, definitions) : undefined

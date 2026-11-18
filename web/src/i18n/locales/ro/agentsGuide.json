@@ -78,7 +78,8 @@
       "Până când Nessie publică metoda de vânzări după care lucrează Directorul de vânzări, cardul lui spune <strong>Directorul de vânzări nu este încă disponibil. Nessie trebuie să își publice metoda de vânzări.</strong> Până atunci nu poate fi angajat.",
       "O echipă are un singur Director de vânzări. După angajare, cardul spune <strong>În această echipă</strong> și îl deschide. Dacă alt agent din echipă are deja numele lui, redenumiți acel agent și angajați din nou.",
       "Angajarea nu activează niciun instrument protejat. Cercetarea, fișele de client, un browser și restul sunt acordate de persoanele care le acordă întotdeauna.",
-      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou."
+      "Își citește metoda de vânzări la începutul fiecărei sarcini. Dacă metoda este retrasă, nu poate începe nicio sarcină până când este publicată din nou.",
+      "Un agent furnizat de Nessie poate veni cu proprii subagenți. Cardul lui spune câți sunt, iar angajarea lui îi creează pe toți, deja conectați la el. Îi găsiți în fila <strong>Subagenți</strong> a agentului."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Despre</strong> — ce necesită atenție, numele și descrierea scurtă, instrucțiunile, modelul și locul unde lucrează. Un agent angajat din <strong>Furnizat de Nessie</strong> arată aici și <strong>Primii pași</strong>.",
       "<strong>Competențe</strong> — abilitățile care ghidează modul în care lucrează.",
       "<strong>Sarcini</strong> — liste de verificare reutilizabile pe care le parcurge, când to-do-urile sunt activate.",
-      "<strong>Subagenți</strong> — specialiștii cărora le poate delega lucru.",
+      "<strong>Subagenți</strong> — agenții cărora le poate da lucru.",
       "<strong>Declanșatoare</strong> — tot ce îl trezește: programe, evenimente, webhook-uri și porniri manuale. Vedeți <automations>declanșatoare și automatizări</automations>.",
       "<strong>Avansat</strong> — ce deschideți rar: <strong>Documentele</strong> lui, <strong>Amintirile</strong> lui, <strong>Accesul</strong> (ce poate folosi și cine îl poate folosi) și <strong>Activitatea</strong> (conversațiile și rulările eșuate), apoi comutatorul pentru to-do-uri și ștergerea lui."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Amintiri: citiți, corectați sau uitați ce a învățat agentul."
   },
   "specialists": {
-    "title": "Dați-i o echipă de specialiști",
-    "intro": "Un agent poate da părți dintr-o sarcină altor agenți: un cercetător, un revizor, un redactor. Fiecare specialist este un agent obișnuit, cu propriul model, propriile instrucțiuni și propriul acces.",
+    "title": "Dați-i subagenți",
+    "intro": "Un agent poate da părți dintr-o sarcină altor agenți, numiți subagenții săi: un cercetător, un revizor, un redactor. Fiecare subagent este un agent obișnuit, cu propriul nivel de model, propriile instrucțiuni și propriul acces.",
     "steps": [
-      "Deschideți fila <strong>Subagenți</strong> a agentului coordonator.",
-      "Apăsați <strong>Adăugați specialist</strong> și alegeți agentul de la <strong>Alegeți un agent</strong>.",
-      "La <strong>Responsabilitate</strong>, spuneți când să cereți lucru acestui specialist, ce trebuie să returneze și cum îl verifică coordonatorul.",
-      "Apăsați <strong>Adăugați specialist</strong>. Mai târziu, dezactivați <strong>Disponibil pentru delegare</strong> ca să nu-i mai dați lucru sau <strong>Elimină</strong> ca să-l scoateți din echipă."
+      "Deschideți fila <strong>Subagenți</strong> a agentului.",
+      "Pentru unul gata făcut, apăsați <strong>Adăugați Researcher</strong>. Nessie îl creează și îl conectează. Researcher caută informații pe web și raportează agentului, la cel mai ieftin nivel pe care îl puteți alege.",
+      "Pentru a folosi un agent pe care îl aveți deja, apăsați <strong>Adăugați subagent</strong>, sau <strong>Folosiți un agent pe care îl aveți deja</strong> prima dată. Alegeți-l la <strong>Agent</strong>, spuneți la <strong>Ce face pentru acest agent</strong> când să-i dea lucru și ce trebuie să returneze, apoi apăsați <strong>Adăugați acest agent</strong>.",
+      "Mai târziu, apăsați <strong>Editați</strong> ca să schimbați ce face un subagent sau ca să dezactivați <strong>Acest agent îi poate da lucru</strong>, ori <strong>Elimină</strong> ca să nu-i mai dea lucru. Eliminarea nu șterge agentul în sine."
     ],
     "notes": [
+      "Puteți și doar să cereți. Spuneți unui agent să folosească un subagent sau un ajutor mai ieftin pentru o sarcină, iar el adaugă Researcher în propria echipă sau creează un subagent pentru altă sarcină pe care o descrieți. Face asta doar pentru cine îl poate edita.",
       "Agent Designer poate proiecta împreună cu dvs. întreaga echipă, în conversația sa, și arată diagrama înainte de salvare.",
-      "Un coordonator nu își împrumută niciodată propriul acces. Fiecare specialist lucrează cu propria configurare și cu accesul persoanei care a cerut lucrul.",
+      "Researcher începe cu căutare pe web și citirea paginilor. Ca să poată folosi un browser sau cercetare aprofundată, acordați-le pe pagina lui, la <strong>Avansat</strong> → <strong>Acces</strong>.",
+      "Un agent nu își împrumută niciodată propriul acces. Fiecare subagent lucrează cu propria configurare și cu accesul persoanei care a cerut lucrul.",
+      "Diagrama arată cine dă lucru cui. Dedesubt, subagenții agentului vin primii, fiecare cu ce face și cu nivelul său.",
       "Pentru o singură sarcină, un agent poate porni și un ajutor temporar. Ajutoarele apar sub <strong>Avansat</strong> → <strong>Activitate</strong> → <strong>Ajutoarele pornite</strong> și nu se salvează niciodată în echipă.",
-      "Când o sarcină rulează, selectați-o pe diagramă ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește."
+      "Când o sarcină rulează, alegeți-o la <strong>Afișează</strong> ca să vedeți ramurile; <strong>Oprește lucrarea</strong> o oprește."
     ],
-    "figureAlt": "O echipă de specialiști desenată ca diagramă: un agent coordonator cu un manager de proiect, un cercetător și un revizor",
-    "figureCaption": "O echipă este arătată ca diagramă înainte de a fi salvată."
+    "figureAlt": "Fila Subagenți a unui agent: un grafic cu agentul sus și subagenții cărora le dă lucru dedesubt",
+    "figureCaption": "Subagenți: graficul arată cine dă lucru cui."
   },
   "delete": {
     "title": "Ștergeți un agent",
