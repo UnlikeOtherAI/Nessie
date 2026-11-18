@@ -382,6 +382,8 @@
     "test:ui:startup-snapshot": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:team-interface": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:supervisor-outcomes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:e2e:supervisor-outcomes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-address": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_FAMILY_ORIGIN"] },

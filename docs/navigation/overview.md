@@ -152,7 +152,10 @@ same set of computers the reader can use; the existing
 `/admin/personal/computers` route remains available and activates that shared
 Computers home. The AI models home is one page for the organisation and the working team, while
 Skills, Agent Store review and System tool feedback remain super-admin-only Advanced
-destinations. Skills owns `/admin/advanced/skills`: category and pagination are URL state,
+destinations; Safeguarding (`/admin/advanced/safeguarding`, a case one level in) also
+needs the safeguarding flag ([safeguarding review](../standards/safeguarding-review.md#the-reviewers-page)).
+A supervised member's conversations open as a page at `/admin/people/:userId/conversations`
+(`?conversation=` names one), one level in from People. Skills owns `/admin/advanced/skills`: category and pagination are URL state,
 with nested skill bundles and document routes. Its Markdown editor is a nested
 stage; history uses a dialog and a scoped cursor trail. Folder, category and
 document navigation use the shared Back resolver, including linked references.

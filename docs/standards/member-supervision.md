@@ -96,10 +96,21 @@ customer conversation thread.
   working in a supervisor's own conversation never recalls a supervised
   member's memories: `resolveMemoryReadableScopeKeys` for the supervisor holds
   none of the member's rooms.
-- **Safeguarding seam.** A later tranche withholds one conversation from its
-  supervisors while a safeguarding reviewer looks at it. Its condition goes in
-  `buildSupervisedConversationThreadWhere`, as one more clause; every
-  supervisors' read (the list, the messages and the memories) is built on it.
+- **Withheld by a safeguarding case.** `buildSupervisedConversationThreadWhere`
+  holds one more clause, `supervisorsMayReadThreadWhere`: no
+  `SafeguardingCase` with `withheld = true` for the thread. A case withholds
+  its conversation from the moment the run's judgement opens it until a
+  safeguarding reviewer releases it, and every supervisors' read is built on
+  the clause: the list and its counts, a conversation's messages (`404`, as for
+  any thread outside the arm), and the memories, which are filtered by the
+  thread they were learned in — and, for a memory of the room that names no
+  thread, by whether any of the room's conversations is withheld. Nothing says
+  why a conversation is not there. The notice in the member's own room does not
+  change. Rules: [safeguarding review](safeguarding-review.md#the-withholding-clause).
+- **Not checked.** A conversation whose latest replies could not be checked for
+  something a supervisor should know carries `unchecked: true` in the list, and
+  the reader marks it Not checked until a later check succeeds
+  ([when the check fails](safeguarding-review.md#when-the-check-fails)).
 
 Routes: `GET /api/people/:userId/supervision/conversations` (at most 100, newest
 first, `truncated` when there are more), `GET …/conversations/:threadId/messages`
@@ -151,10 +162,11 @@ a new email or browser tool is withheld the day it is added.
 
 ## Not built here
 
-Member guidance (house rules), agent hours, the agents a member may use, the
-supervision layer's wiring into a run's instructions, Tell a supervisor and
-the safeguarding review are later tranches
+Member guidance (house rules), agent hours, the agents a member may use and
+the supervision layer's wiring into a run's instructions are later tranches
 ([build contract](../plans/2026-11-17-family-teams/build.md#wave-2-tranches)).
+Tell a supervisor and the safeguarding review are
+[their own standard](safeguarding-review.md).
 Attachments in a read conversation are listed by the feed but their bytes are
 served only to people who can open the room; the supervisors' read does not
 serve them.

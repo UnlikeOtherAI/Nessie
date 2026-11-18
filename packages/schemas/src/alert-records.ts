@@ -5,6 +5,7 @@ import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
 import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { SafeguardingCaseAlertSummarySchema, SupervisorConcernAlertSummarySchema } from './supervision-outcomes.js'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against
@@ -102,6 +103,15 @@ export const UserAlertKindSchema = z.enum([
   // or a running session finished a turn, failed or closed. The bell shows a
   // wait only while the session still waits, and opens the session's page.
   'executor_session',
+  // A supervised member's conversation was judged to be one a supervisor
+  // should know about (`supervisor-concern:<concernId>`), for each of the
+  // team's admins who takes that kind. Opens the conversation in the
+  // supervisors' reader. No realtime frame carries it.
+  'supervisor_concern',
+  // A safeguarding case is waiting (`safeguarding-case:<caseId>`), for each
+  // safeguarding reviewer outside the case's organisation, in the reviewer's
+  // own bell. Names nothing but the case. No realtime frame carries it.
+  'safeguarding_case',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -261,6 +271,11 @@ export const UserAlertRecordSchema = z.object({
   // Present only on an `executor_session` row; optional so the previous
   // build's rows still parse.
   executorSession: ExecutorSessionAlertSummarySchema.nullable().optional(),
+  // Present only on a `supervisor_concern` row; optional so the previous
+  // build's rows still parse.
+  supervisorConcern: SupervisorConcernAlertSummarySchema.nullable().optional(),
+  // Present only on a `safeguarding_case` row; optional for the same reason.
+  safeguardingCase: SafeguardingCaseAlertSummarySchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

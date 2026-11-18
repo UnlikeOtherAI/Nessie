@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import type { SupervisedConversation } from '@nessie/schemas'
 
@@ -10,6 +11,7 @@ import {
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Notice } from '../../primitives/Notice'
+import { Pill } from '../../primitives/Pill'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import { QueryState } from '../../shared/QueryState'
@@ -116,11 +118,18 @@ const Memories = ({ member }: { member: SupervisedMember }) => {
   )
 }
 
-export const SupervisedConversationsReader = ({ member }: { member: SupervisedMember }) => {
+export const SupervisedConversationsReader = ({ member, initialThreadId = null, alertSettingsPath }: {
+  member: SupervisedMember
+  /** Open at this conversation: what an alert about it leads to. */
+  initialThreadId?: string | null
+  /** Where the reader chooses which alerts they get, when the surface has such a place. */
+  alertSettingsPath?: string
+}) => {
   const { copy, language, ready } = useSupervisionCopy()
   const { token } = useAuthSession()
   const conversations = useSupervisedConversations(member.userId)
-  const [selection, setSelection] = useState<Selection>(null)
+  const [selection, setSelection] = useState<Selection>(
+    initialThreadId ? { kind: 'conversation', threadId: initialThreadId } : null)
   const items = conversations.data?.items ?? []
   const chosen = selection?.kind === 'conversation'
     ? items.find((item) => item.threadId === selection.threadId) ?? null
@@ -141,6 +150,14 @@ export const SupervisedConversationsReader = ({ member }: { member: SupervisedMe
     <div className="flex h-full min-h-0 flex-col gap-3" data-testid="supervised-reader">
       <Notice data-testid="supervised-reader-read-only" tone="info">
         {copy('reader.readOnly', { name: member.name })}
+        {alertSettingsPath ? (
+          <>
+            {' '}
+            <Link className="underline" data-testid="supervised-reader-alert-settings" to={alertSettingsPath}>
+              {copy('reader.alertSettings')}
+            </Link>
+          </>
+        ) : null}
       </Notice>
       <div className="flex min-h-0 flex-1 gap-4">
         <nav aria-label={copy('reader.conversations')}
@@ -166,6 +183,15 @@ export const SupervisedConversationsReader = ({ member }: { member: SupervisedMe
                       selected={chosen?.threadId === item.threadId}
                       subtitle={subtitleOf(item)}
                       title={titleOf(item)}
+                      // A reply here could not be checked for something a
+                      // supervisor should know: the reader reads it themself.
+                      trailing={item.unchecked ? (
+                        <span title={copy('reader.uncheckedHint')}>
+                          <Pill data-testid="supervised-unchecked" size="sm" tone="warning">
+                            {copy('reader.unchecked')}
+                          </Pill>
+                        </span>
+                      ) : undefined}
                     />
                   ))}
                 </RowList>

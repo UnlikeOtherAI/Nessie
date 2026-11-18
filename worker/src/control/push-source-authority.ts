@@ -7,6 +7,7 @@ export type PushAuthorityTarget =
   | { kind: 'trigger'; triggerId: string }
   | { kind: 'budget'; scopeType: string; scopeId: string }
   | { kind: 'executor_session'; executorId: string; teamId: string }
+  | { kind: 'supervisor_concern'; concernId: string; teamId: string }
 
 type Source = { teamId: string | null; allowed: boolean; requiresAdmin: boolean }
 
@@ -34,6 +35,15 @@ export const readPushSource = async (
     })
     return executor ? { teamId: target.teamId, requiresAdmin: false,
       allowed: executor.pairingOwnerUserId === userId } : null
+  }
+  if (target.kind === 'supervisor_concern') {
+    // Rings only an admin of the concern's own team; the receiving endpoint's
+    // live authority must prove both (`requiresAdmin`).
+    const concern = await prisma.supervisorConcern.findFirst({
+      where: { id: target.concernId, organizationId, teamId: target.teamId, alerts: { some: { userId } } },
+      select: { teamId: true },
+    })
+    return concern ? { teamId: concern.teamId, requiresAdmin: true, allowed: true } : null
   }
   if (target.kind === 'workflow') {
     const installation = await prisma.workflowInstallation.findFirst({

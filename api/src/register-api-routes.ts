@@ -174,6 +174,7 @@ import { registerOrganizationOwnershipRoutes } from './routes/organization-owner
 import { registerOrganizationMembersRoutes } from './routes/organization-members.js'
 import { registerPeopleRoutes } from './routes/people.js'
 import { registerMemberSupervisionRoutes } from './routes/member-supervision.js'
+import { registerSafeguardingRoutes } from './routes/safeguarding.js'
 import { registerAdminOverviewRoutes } from './routes/admin-overview.js'
 import { registerAutomaticMembershipRoutes } from './routes/automatic-membership.js'
 import { registerOrganizationRoutes } from './routes/organizations.js'
@@ -392,6 +393,7 @@ export const registerApiRoutes = (
   registerLocalUserDirectoryRoute(app, deps)
   registerPeopleRoutes(app, deps)
   registerMemberSupervisionRoutes(app, deps)
+  registerSafeguardingRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)
   registerTeamAvatarRoutes(app, deps)

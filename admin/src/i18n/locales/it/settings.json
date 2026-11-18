@@ -161,7 +161,29 @@
     "budgetPushDescription": "Un budget raggiunge la soglia di avviso o interrompe il lavoro in questo periodo.",
     "mutedLoadFailed": "Impossibile caricare le conversazioni silenziate.",
     "mutedLoading": "Caricamento delle conversazioni silenziate…",
-    "schedule": "Programmazione"
+    "schedule": "Programmazione",
+    "supervision": {
+      "title": "Membri supervisionati",
+      "description": "Quando una conversazione di una persona che supervisioni tocca qualcosa che dovresti sapere, ricevi un avviso. Scegli quali tipi. Gli avvisi sulla sicurezza sono sempre attivi.",
+      "kinds": {
+        "safety": {
+          "label": "Sicurezza",
+          "description": "Qualcuno potrebbe essere in pericolo, ferito o trattato male, o gli viene chiesto ciò che non andrebbe chiesto. Sempre attivo."
+        },
+        "distress": {
+          "label": "Disagio",
+          "description": "È molto infelice o spaventata, e non le passa."
+        },
+        "guidance": {
+          "label": "Le tue indicazioni",
+          "description": "Qualcosa che le indicazioni che hai scritto per gli agenti dicono di riferirti."
+        },
+        "rule_workaround": {
+          "label": "Aggirare una regola",
+          "description": "Continua a provare ad aggirare una regola che hai stabilito, anche dopo che le è stato detto che vale."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Aspetto",
@@ -1423,7 +1445,10 @@
       "memoriesHint": "Dalle conversazioni di {{name}}",
       "memoriesEmpty": "Gli agenti non hanno ancora ricordato nulla dalle conversazioni di {{name}}.",
       "truncated": "Vengono mostrate le 100 conversazioni più recenti.",
-      "back": "Conversazioni"
+      "back": "Conversazioni",
+      "unchecked": "Non controllato",
+      "uncheckedHint": "Nessie non ha potuto controllare se le ultime risposte qui contengono qualcosa che dovresti sapere. Leggi tu questa conversazione.",
+      "alertSettings": "Scegli quali avvisi ricevere."
     }
   }
 }
