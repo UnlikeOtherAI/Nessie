@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { FIRST_PARTY_TOOL_METADATA_KEY } from '@nessie/mcp-manage'
+import { loadNessieAppManifest } from '@nessie/nessie-apps/load'
 import type { PinnedFetch } from '@nessie/runtime'
 
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
@@ -16,13 +17,21 @@ import type { ToolDispatchResult } from './tool-dispatch.js'
  * output stamped with the connection's scope for disclosure.
  */
 
+const MANIFEST = loadNessieAppManifest()
+/** A catalogue row's default transport as the deploy-time sync writes it for an API app. */
+const apiAppTransport = (slug: string) => {
+  const entry = MANIFEST.entries.find((candidate) => candidate.slug === slug)
+  assert.ok(entry?.kind === 'api', slug)
+  return { transport: 'first_party', provider: 'api', definition: slug, app: entry.definition }
+}
+
 const apiAppRow = (definition: string, toolName: string, effect: 'read' | 'draft' | 'write',
   auth: { headerName: string; valuePrefix: string } | { method: 'basic' | 'bearer' | 'oauth2' }): RowSeed => ({
   id: `${definition}-${toolName}`, toolName, scopeType: 'team', scopeId: 'team-1',
   authMethod: 'method' in auth ? auth.method : 'api_key',
   authConfig: 'method' in auth ? { method: auth.method } : { method: 'api_key', ...auth },
   catalogName: definition, catalogVisibility: 'public',
-  defaultTransportConfig: { transport: 'first_party', provider: 'api', definition },
+  defaultTransportConfig: apiAppTransport(definition),
   metadata: { [FIRST_PARTY_TOOL_METADATA_KEY]: { provider: 'api', definition, effect } },
   annotations: { readOnlyHint: effect === 'read' },
   requiresExplicitGrant: true,

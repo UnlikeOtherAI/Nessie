@@ -331,9 +331,6 @@ importers:
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
-      '@nessie/api-apps':
-        specifier: workspace:*
-        version: link:../packages/api-apps
       '@nessie/board-source-providers':
         specifier: workspace:*
         version: link:../packages/board-source-providers
@@ -382,6 +379,9 @@ importers:
       '@nessie/mcp-manage':
         specifier: workspace:*
         version: link:../packages/mcp-manage
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../packages/nessie-apps
       '@nessie/memory':
         specifier: workspace:*
         version: link:../packages/memory
@@ -1386,6 +1386,9 @@ importers:
       '@nessie/mcp-client':
         specifier: workspace:*
         version: link:../mcp-client
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../nessie-apps
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1442,6 +1445,22 @@ importers:
       zod:
         specifier: ^3.25.76
         version: 3.25.76
+
+  packages/nessie-apps:
+    dependencies:
+      '@nessie/api-apps':
+        specifier: workspace:*
+        version: link:../api-apps
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
 
   packages/model-subscriptions:
     dependencies:
@@ -1971,6 +1990,9 @@ importers:
       '@nessie/mock-llm':
         specifier: workspace:*
         version: link:../packages/mock-llm
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../packages/nessie-apps
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet

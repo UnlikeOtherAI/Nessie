@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Oficjalne łączniki",
     "intro": "Nessie udostępnia oficjalne konektory do niektórych usług. Znajdziesz je i zarządzisz nimi w <strong>Apps</strong>; te kroki dotyczą Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
+    "supported": {
+      "heading": "Każda aplikacja obsługiwana przez Nessie",
+      "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Połącz konto Odoo, aby agent mógł odczytywać rekordy, takie jak kontakty, produkty i zamówienia sprzedaży. Połączenie działa tylko do odczytu, a dostęp zależy od uprawnień konta Odoo.",

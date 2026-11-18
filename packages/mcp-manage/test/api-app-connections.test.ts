@@ -5,6 +5,7 @@ import { McpAuthError } from '@nessie/mcp-client'
 
 import { callFirstPartyTool, sealConnectionCredential } from '../src/index.js'
 import { createStandIn } from './api-app-stand-in.js'
+import { apiAppSource } from './api-app-fixtures.js'
 
 /**
  * The new sign-in methods, a customer-specific base and nested bodies,
@@ -15,7 +16,7 @@ import { createStandIn } from './api-app-stand-in.js'
 
 const { seen, http, json, reset } = createStandIn()
 const call = (definition: string, tool: string, args: unknown, accessToken: string) => callFirstPartyTool(
-  { provider: 'api', definition }, tool, args, { accessToken, tenant: null, http })
+  apiAppSource(definition), tool, args, { accessToken, tenant: null, http })
 const freshdesk = sealConnectionCredential({ subdomain: 'acme' }, 'fd-api-key')
 const zendesk = sealConnectionCredential({ subdomain: 'acme-support' }, 'zd-oauth-token')
 const TELEGRAM_TOKEN = '123456789:AAH-telegram_Secret-token'
@@ -112,7 +113,7 @@ test('a sealed connection whose values were tampered with sends nothing', async 
 
 test('a destination that resolves to a private address receives no credential', async () => {
   reset()
-  const result = await callFirstPartyTool({ provider: 'api', definition: 'freshdesk' }, 'agent_me', {}, {
+  const result = await callFirstPartyTool(apiAppSource('freshdesk'), 'agent_me', {}, {
     accessToken: freshdesk, tenant: null, http: { ...http, resolveHost: async () => ['10.0.0.7'] },
   })
   assert.equal(result.success, false)

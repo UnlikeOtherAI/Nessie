@@ -1,0 +1,46 @@
+{
+  "catalogId": "ca330a9d-3451-45c4-8990-14f899c7441a",
+  "slug": "close",
+  "kind": "connector",
+  "name": "nessie-close",
+  "metadata": {
+    "name": "close",
+    "displayName": "Close",
+    "description": "Read and update Close leads, contacts, opportunities and activities.",
+    "vendor": "Close",
+    "websiteUrl": "https://www.close.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.close.com/mcp/",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.close.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Close account and choose the access level.",
+        "scopes": [
+          "mcp.read",
+          "mcp.write_safe",
+          "mcp.write_destructive"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Close account and choose the access level.",
+    "aliases": [
+      "close",
+      "close crm",
+      "leads"
+    ]
+  }
+}

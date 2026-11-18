@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
     "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi, LinkedIni, Slacki, Twilioi, WhatsApp Businessi ja Google Adsi.",
+    "supported": {
+      "heading": "Kõik rakendused, mida Nessie toetab",
+      "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",

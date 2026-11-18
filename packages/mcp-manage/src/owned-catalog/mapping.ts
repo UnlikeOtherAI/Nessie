@@ -1,8 +1,7 @@
 import type { McpAppCategory, McpCatalogEntry, Prisma } from '@prisma/client'
-import { AppCategorySchema } from '@nessie/schemas'
+import { AppCategorySchema, type OwnedCatalogEntry, type OwnedCatalogRemote } from '@nessie/schemas'
 
 import { catalogSha256, canonicalCatalogJson } from './material.js'
-import type { OwnedCatalogEntry, OwnedCatalogRemote } from './schema.js'
 
 /** Exact source-controlled bindings only; never match a publisher by its endpoint. */
 const LEGACY_CURATION_KEYS = new Set([
@@ -15,7 +14,7 @@ export const legacyCatalogKey = (entry: OwnedCatalogEntry): string | null => {
   return ref && LEGACY_CURATION_KEYS.has(ref.nativeId) ? ref.nativeId : null
 }
 
-export const selectCatalogRemote = (entry: OwnedCatalogEntry): OwnedCatalogRemote | null =>
+export const selectCatalogRemote = (entry: Pick<OwnedCatalogEntry, 'remotes'>): OwnedCatalogRemote | null =>
   entry.remotes.find((remote) => remote.transport === 'http' && usableRemote(remote))
   ?? entry.remotes.find(usableRemote) ?? null
 
@@ -44,7 +43,13 @@ const oauthConfig = (remote: OwnedCatalogRemote) => {
   }
 }
 
-export const mapOwnedCatalogFields = (entry: OwnedCatalogEntry, remote: OwnedCatalogRemote) => {
+/**
+ * A catalogue entry's row fields for one of its remotes. Nessie's own
+ * connector manifest entries (`nessie-apps/`) are mapped here too, so a Nessie
+ * row and a public catalogue row reach the database with one transport and
+ * sign-in mapping.
+ */
+export const mapOwnedCatalogFields = (entry: Pick<OwnedCatalogEntry, 'metadata'>, remote: OwnedCatalogRemote) => {
   const categories: McpAppCategory[] = entry.metadata.categories.flatMap((value) => {
     const category = AppCategorySchema.safeParse(value)
     return category.success ? [category.data] : []

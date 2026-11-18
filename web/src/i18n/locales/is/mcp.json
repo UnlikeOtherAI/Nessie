@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Opinber tengi",
     "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
+    "supported": {
+      "heading": "Öll forrit sem Nessie styður",
+      "body": "Opnaðu <strong>Apps</strong> og veldu <strong>Verified by Nessie</strong>. Undir <strong>Every app Nessie supports</strong> geturðu leitað að hverri þjónustu sem Nessie tengist; <strong>Load more</strong> sýnir restina af listanum. <strong>Made by Nessie</strong> merkir forrit sem Nessie keyrir sjálft, <strong>Built into Nessie</strong> eitt af eigin tengjum Nessie og <strong>Reviewed by Nessie</strong> eigið tengi söluaðila: Nessie athugaði að söluaðilinn gefi það út og hvernig þú skráir þig inn, en hefur ekki prófað það með raunverulegum reikningi."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",

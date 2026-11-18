@@ -1,8 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { type AuthorizedActionContext } from '@nessie/schemas'
+import { DEEPCRM_CATALOG_ID, type AuthorizedActionContext } from '@nessie/schemas'
 import { withCustomerAuthorityLock } from '@nessie/team-admin'
 
-import { DEEPCRM_CATALOG_ID } from '../../db/seed-connectors.js'
 
 /** Product-owned CRM references only; UOA remains the organisation/team authority. */
 export const DEEPCRM_CUSTOMER_MAPPING = {

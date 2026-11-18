@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
     "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ve Google Ads’ı kapsar.",
+    "supported": {
+      "heading": "Nessie’nin desteklediği her uygulama",
+      "body": "<strong>Apps</strong> sayfasını açın ve <strong>Verified by Nessie</strong> seçeneğini belirleyin. <strong>Every app Nessie supports</strong> bölümünde Nessie’nin bağlandığı her hizmeti arayabilirsiniz; <strong>Load more</strong> listenin geri kalanını gösterir. <strong>Made by Nessie</strong>, Nessie’nin kendisinin çalıştırdığı bir uygulamayı, <strong>Built into Nessie</strong> Nessie’nin kendi bağlayıcılarından birini, <strong>Reviewed by Nessie</strong> ise bir sağlayıcının kendi bağlayıcısını belirtir: Nessie, sağlayıcının bunu yayımladığını ve nasıl oturum açacağınızı kontrol etti, ancak gerçek bir hesapla denemedi."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",

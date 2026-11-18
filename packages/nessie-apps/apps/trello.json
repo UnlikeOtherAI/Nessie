@@ -1,0 +1,42 @@
+{
+  "catalogId": "c7740153-993d-4dd9-a972-459039711d4c",
+  "slug": "trello",
+  "kind": "connector",
+  "name": "nessie-trello",
+  "metadata": {
+    "name": "trello",
+    "displayName": "Trello",
+    "description": "Read, search, create and move Trello boards, lists, cards and checklists in one workspace.",
+    "vendor": "Atlassian",
+    "websiteUrl": "https://trello.com",
+    "repositoryUrl": "https://github.com/atlassian/trello-mcp-server",
+    "documentationUrl": "https://github.com/atlassian/trello-mcp-server",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.trello.com/v1",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Trello account and pick one workspace for this connection.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Trello account and pick one workspace for this connection.",
+    "aliases": [
+      "trello",
+      "boards",
+      "cards"
+    ]
+  }
+}

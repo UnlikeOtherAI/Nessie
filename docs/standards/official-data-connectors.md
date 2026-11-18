@@ -6,10 +6,11 @@ surfaces are `/admin/apps/odoo` and `/admin/apps/google-analytics`; the
 Connections shelf and conversational app cards link there. They are catalogue
 apps, not integrated products or a second connector subsystem.
 
-`api/src/db/seed-connectors.ts` creates the public entries and
-`seed-apps.ts` gives them the existing `nessie` trust level. Stable catalogue
-IDs live in `@nessie/schemas`. Only the server seed may write their
-`first_party` transports. People cannot provide a replacement transport,
+Their manifest entries (`packages/nessie-apps/apps/odoo.json` and
+`google-analytics.json`, kind `first_party`) become the public entries at
+deploy (`sync:apps`), with the existing `nessie` trust level. Stable catalogue
+IDs live in `@nessie/schemas`. Only that sync may write their `first_party`
+transports. People cannot provide a replacement transport,
 header map or tool handler. `@nessie/mcp-manage` owns the manifests and handlers
 under `src/providers/`; the worker uses its unchanged first-party dispatcher.
 Every operation is read-only. Shared connections require a current explicit
@@ -172,7 +173,7 @@ provider credentials.
 This covers strict inputs, fixed operations and credential destinations,
 private-address refusal, wire headers and bodies, pagination, custom Analytics
 fields, response budgets, 401/403 recovery classification, manifest classes,
-seed trust, encrypted Odoo placement, conventional OAuth and external-form
+manifest trust, encrypted Odoo placement, conventional OAuth and external-form
 handoff. The fixture uses synthetic credentials and mocked provider replies;
 it does not establish live provider readiness.
 

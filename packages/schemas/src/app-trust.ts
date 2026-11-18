@@ -17,17 +17,21 @@ export const AppTrustStateSchema = z.enum(['reviewed', 'made', 'notReviewed', 'b
 export type AppTrustState = z.infer<typeof AppTrustStateSchema>
 
 export type AppTrustFacts = Pick<AppSummaryRecord, 'appSource' | 'classification' | 'madeByNessie'
-  | 'nessieApproved' | 'trustLevel'>
+  | 'nessieApproved' | 'trustLevel'> & Partial<Pick<AppSummaryRecord, 'nessieApp'>>
 
 /**
- * Blocked wins; then a current Nessie review (the catalogue's approval, a
- * curator's endorsement or a passed content check); then Nessie authorship.
- * A curator's classification replaces the legacy trust level it was written
- * over, so an old "verified" row never reads as reviewed. A Nessie catalogue
- * app says the same with its own approval and authorship flags instead.
+ * Blocked wins; then Nessie's own manifest, which is the authority for its
+ * rows (`nessieApp`): a connector is a vendor's server Nessie reviewed, every
+ * other kind is Nessie's own; then a current Nessie review (the catalogue's
+ * approval, a curator's endorsement or a passed content check); then Nessie
+ * authorship. A curator's classification replaces the legacy trust level it
+ * was written over, so an old "verified" row never reads as reviewed. A Nessie
+ * catalogue app says the same with its own approval and authorship flags
+ * instead.
  */
 export const appTrustState = (app: AppTrustFacts): AppTrustState => {
   if (app.trustLevel === 'blocked') return 'blocked'
+  if (app.nessieApp) return app.nessieApp === 'connector' ? 'reviewed' : 'made'
   const classification = app.appSource === 'nessie_catalog' ? undefined : app.classification
   if (app.nessieApproved || classification === 'nessie_approved' || classification === 'checked') return 'reviewed'
   if (app.madeByNessie || classification === 'nessie_made' || (!classification && app.trustLevel === 'nessie')) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { getIntegrationPluginManifest, isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 
-import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID } from '@nessie/schemas'
 import { syncUoaProductAccountLinks } from '../src/services/integrations.js'
 
 /**

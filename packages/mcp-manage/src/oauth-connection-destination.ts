@@ -1,4 +1,3 @@
-import { findApiAppDefinition } from '@nessie/api-apps'
 import { fillAddressTemplate, type ConnectionFieldValues, type McpOAuth2AuthConfig } from '@nessie/schemas'
 
 import {
@@ -31,9 +30,10 @@ export type StaticOAuthDestination = {
   scopes: string[]
   /**
    * The authorization parameters an API app's reviewed definition fixes
-   * (Google's `access_type=offline`, `prompt=consent`). Read from the code,
-   * never from the stored row, so an edited address cannot drop or change
-   * them; the flow sets them after its own, and the schema keeps the two
+   * (Google's `access_type=offline`, `prompt=consent`). Read from the
+   * reviewed definition on the row's first-party transport, which only the
+   * manifest sync writes, never from the editable sign-in address, so an
+   * edited address cannot drop or change them; the flow sets them after its own, and the schema keeps the two
    * sets of names apart.
    */
   authorizationParams: Readonly<Record<string, string>>
@@ -44,7 +44,7 @@ const NO_PARAMS: Readonly<Record<string, string>> = Object.freeze({})
 /** The fixed authorization parameters of the API app a catalogue transport names; none for any other app. */
 export const fixedAuthorizationParams = (catalogTransport: unknown): Readonly<Record<string, string>> => {
   const source = firstPartySourceOf(catalogTransport)
-  const auth = source?.provider === 'api' ? findApiAppDefinition(source.definition)?.auth : undefined
+  const auth = source?.provider === 'api' ? source.app.auth : undefined
   return auth?.method === 'oauth2' ? auth.authorizationParams : NO_PARAMS
 }
 

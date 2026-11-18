@@ -1,0 +1,51 @@
+{
+  "catalogId": "9583cc2f-a7dd-4e3b-a229-96907368f163",
+  "slug": "n8n",
+  "kind": "connector",
+  "name": "nessie-n8n",
+  "metadata": {
+    "name": "n8n",
+    "displayName": "n8n",
+    "description": "Run the workflows your n8n instance makes available over MCP.",
+    "vendor": "n8n",
+    "websiteUrl": "https://n8n.io/",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.n8n.io/connect/connect-to-n8n-mcp-server.md",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{instanceHost}/mcp-server/http",
+      "connectionFields": [
+        {
+          "key": "instanceHost",
+          "kind": "host",
+          "pattern": "^.+$",
+          "example": "n8n.example.com",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "bearer",
+        "headerName": "Authorization",
+        "valuePrefix": "Bearer ",
+        "hint": "Turn on instance-level MCP in your n8n instance and paste its MCP access token.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Turn on instance-level MCP in your n8n instance and paste its MCP access token.",
+    "aliases": [
+      "n8n",
+      "automation",
+      "workflows"
+    ]
+  }
+}
