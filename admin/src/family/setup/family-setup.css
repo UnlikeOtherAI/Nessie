@@ -145,9 +145,15 @@
 
 .fsetup-helpers { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 
+/* On a phone the way to connect sits under its words, beside the mark's column. */
 @media (max-width: 520px) {
   .fsetup-welcome { flex-direction: column; }
-  .fsetup-row { flex-wrap: wrap; }
-  .fsetup-row-action { margin-left: 52px; }
+  .fsetup-row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 8px;
+  }
+  .fsetup-row-action { grid-column: 2; justify-self: start; }
   .fsetup-helpers { grid-template-columns: 1fr; }
 }

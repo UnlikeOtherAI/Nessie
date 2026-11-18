@@ -30,7 +30,7 @@
     }
   },
   "email": {
-    "title": "Connect your email and calendar",
+    "title": "Your email and calendar",
     "lede": "Helpers can then put things in your calendar, find that email from school and draft replies for you.",
     "google": {
       "name": "Google",
