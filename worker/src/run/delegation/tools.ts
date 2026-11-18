@@ -88,7 +88,9 @@ export const runAgentSpecialistStatusTool = async (
           availability = 'unavailable; check access or enlistment consent'
         }
       }
-      lines.push(`${target.name} (${target.agentId}): ${edge.purpose}; model=${target.provider ?? ''}/${target.model ?? ''}; ${availability}`)
+      // An agent on the organisation's models has a level, never a named model.
+      const model = target.modelTier ? `level=${target.modelTier}` : `model=${target.provider ?? ''}/${target.model ?? ''}`
+      lines.push(`${target.name} (${target.agentId}): ${edge.purpose}; ${model}; ${availability}`)
     }
     if (run.outcomeJobId) {
       const members = await context.prisma.outcomeJobSpecialist.findMany({

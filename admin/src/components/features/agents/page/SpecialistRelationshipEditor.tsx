@@ -10,6 +10,8 @@ import { Select, Textarea } from '../../../shared/FormControls'
 import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { SwitchRow } from '../../../shared/SwitchRow'
+import { SectionLabel } from '../../../primitives/SectionLabel'
+import { ReadyMadeSubAgents } from './ReadyMadeSubAgents'
 
 /**
  * A coordinator's relationship with one specialist. Adding one is a button,
@@ -63,8 +65,12 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   return (
     <Dialog open onClose={onClose} dismissDisabled={!edge && save.isPending}
       title={edge ? t('editRelationship') : t('addSpecialist')}>
+      {edge ? null : <ReadyMadeSubAgents coordinatorAgentId={coordinatorAgentId} onAdded={onClose} />}
       <form className="grid gap-4" noValidate onSubmit={create}>
         {edge ? <p className="font-medium text-[color:var(--tx)]">{target?.name}</p> : (
+          <SectionLabel as="h2" className="admin-section-heading mt-2" size="sm">{t('existingAgent')}</SectionLabel>
+        )}
+        {edge ? null : (
           <QueryState query={candidates} loadingLabel={t('loading')} errorLabel={t('candidatesUnavailable')}>
             {() => (
               <FormField error={attemptedCreate && !specialistAgentId ? commonText('required') : undefined}
