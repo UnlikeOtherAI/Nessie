@@ -132,5 +132,23 @@
         "Schaltet die Person, die Ihr Nessie betreibt, Tabellen aus, verschwindet der Bereich Tabellen, ebenso die Tabellenwerkzeuge für Agenten und für verbundene KI-Programme."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Der Dialog Neue Tabelle: ein Name, was eine Zeile ist, und wer die Tabelle sehen und ändern kann.",
+      "caption": "Neue Tabelle: ein Name, was eine Zeile ist, und wer sie nutzen kann."
+    },
+    "import": {
+      "alt": "Die Spalten prüfen: jede Spalte der Datei mit Schalter, Name, vorgeschlagenem Typ und drei Werten.",
+      "caption": "Prüfen Sie die Spalten vor dem Import."
+    },
+    "filter": {
+      "alt": "Das Filter-Fenster über einer Tabelle von Standorten, das die nicht recherchierten behält.",
+      "caption": "Ein Filter grenzt die Zeilen schon beim Aufbauen ein."
+    },
+    "history": {
+      "alt": "Der Verlauf neben einer Tabelle: wer was wann geändert hat, mit Wiederherstellen und Diese Zeilen anzeigen.",
+      "caption": "Verlauf: jede Änderung, die neueste zuerst."
+    }
   }
 }

@@ -132,5 +132,23 @@
         "Če oseba, ki upravlja vaš Nessie, izklopi Tabele, izgine razdelek Tabele, z njim pa tudi orodja za tabele za agente in povezane programe UI."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Okno Nova tabela: ime, kaj je ena vrstica in kdo lahko vidi in spreminja tabelo.",
+      "caption": "Nova tabela: ime, kaj je ena vrstica in kdo jo lahko uporablja."
+    },
+    "import": {
+      "alt": "Preverite stolpce: vsak stolpec datoteke s stikalom, imenom, predlagano vrsto in tremi vrednostmi.",
+      "caption": "Pred uvozom preverite stolpce."
+    },
+    "filter": {
+      "alt": "Okno Filter nad tabelo prizorišč, ki obdrži tista, ki še niso raziskana.",
+      "caption": "Filter oži vrstice že med sestavljanjem."
+    },
+    "history": {
+      "alt": "Zgodovina ob tabeli: kdo je kaj spremenil in kdaj, z Obnovi in Pokaži te vrstice.",
+      "caption": "Zgodovina: vsaka sprememba, najnovejša na vrhu."
+    }
   }
 }

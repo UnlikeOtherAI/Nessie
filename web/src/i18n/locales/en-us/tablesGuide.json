@@ -132,5 +132,23 @@
         "If the person who runs your Nessie switches Tables off, the Tables section disappears, and so do the table tools for agents and for connected AI programs."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "The New table dialog: a name, what one row is, and who can see and change the table.",
+      "caption": "New table: a name, what one row is, and who can use it."
+    },
+    "import": {
+      "alt": "Check the columns: each column of the file with its switch, its name, the suggested type and three of its values.",
+      "caption": "Check the columns before you import."
+    },
+    "filter": {
+      "alt": "The Filter popover over a table of venues, keeping the ones where Researched is no.",
+      "caption": "A filter narrows the rows as you build it."
+    },
+    "history": {
+      "alt": "The History panel beside a table: who changed what and when, with Restore and Show these rows.",
+      "caption": "History: every change, newest first."
+    }
   }
 }

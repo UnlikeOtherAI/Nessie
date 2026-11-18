@@ -132,5 +132,23 @@
         "Dacă persoana care administrează Nessie dezactivează Tabelele, secțiunea Tabele dispare, la fel și instrumentele pentru tabele ale agenților și ale programelor AI conectate."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Fereastra Tabelă nouă: un nume, ce este un rând și cine poate vedea și modifica tabela.",
+      "caption": "Tabelă nouă: un nume, ce este un rând și cine o poate folosi."
+    },
+    "import": {
+      "alt": "Verificați coloanele: fiecare coloană a fișierului cu comutatorul, numele, tipul propus și trei valori.",
+      "caption": "Verificați coloanele înainte de import."
+    },
+    "filter": {
+      "alt": "Fereastra Filtru peste o tabelă de localuri, care le păstrează pe cele încă necercetate.",
+      "caption": "Un filtru restrânge rândurile pe măsură ce îl construiți."
+    },
+    "history": {
+      "alt": "Istoricul lângă o tabelă: cine a schimbat ce și când, cu Restaurează și Arată aceste rânduri.",
+      "caption": "Istoric: fiecare schimbare, cea mai nouă prima."
+    }
   }
 }

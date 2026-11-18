@@ -132,5 +132,23 @@
         "Hvis den, der driver jeres Nessie, slår Tabeller fra, forsvinder afsnittet Tabeller, og det samme gør tabelværktøjerne for agenter og tilsluttede AI-programmer."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabel: et navn, hvad én række er, og hvem der kan se og ændre tabellen.",
+      "caption": "Ny tabel: et navn, hvad én række er, og hvem der kan bruge den."
+    },
+    "import": {
+      "alt": "Tjek kolonnerne: hver kolonne i filen med sin kontakt, sit navn, den foreslåede type og tre af dens værdier.",
+      "caption": "Tjek kolonnerne, før du importerer."
+    },
+    "filter": {
+      "alt": "Filter-vinduet over en tabel med steder, der beholder dem, der endnu ikke er undersøgt.",
+      "caption": "Et filter indsnævrer rækkerne, mens du bygger det."
+    },
+    "history": {
+      "alt": "Historikken ved siden af en tabel: hvem der ændrede hvad og hvornår, med Gendan og Vis disse rækker.",
+      "caption": "Historik: hver ændring, den nyeste først."
+    }
   }
 }

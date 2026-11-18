@@ -132,5 +132,23 @@
         "Jos Nessien ylläpitäjä kytkee Tietotaulut pois, Tietotaulut-osio katoaa, samoin agenttien ja yhdistettyjen tekoälyohjelmien tietotaulutyökalut."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Uusi tietotaulu -ikkuna: nimi, mitä yksi rivi on ja kuka voi nähdä ja muuttaa taulua.",
+      "caption": "Uusi tietotaulu: nimi, mitä yksi rivi on ja kuka voi käyttää sitä."
+    },
+    "import": {
+      "alt": "Tarkista sarakkeet: jokainen tiedoston sarake kytkimineen, nimineen, ehdotettuine tyyppeineen ja kolmine arvoineen.",
+      "caption": "Tarkista sarakkeet ennen tuontia."
+    },
+    "filter": {
+      "alt": "Suodatin-ikkuna paikkojen taulun päällä: siinä pysyvät ne, joita ei ole vielä selvitetty.",
+      "caption": "Suodatin rajaa rivejä jo sitä rakentaessa."
+    },
+    "history": {
+      "alt": "Historia taulun vieressä: kuka muutti mitä ja milloin, ja Palauta sekä Näytä nämä rivit.",
+      "caption": "Historia: jokainen muutos, uusin ensin."
+    }
   }
 }

@@ -132,5 +132,23 @@
         "Má mhúchann an duine a ritheann bhur Nessie na Táblaí, imíonn an chuid Táblaí, agus imíonn uirlisí na dtáblaí do ghníomhairí agus do ríomhchláir IS nasctha freisin."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "An bosca Tábla nua: ainm, cad is ró amháin ann, agus cé a fheiceann agus a athraíonn an tábla.",
+      "caption": "Tábla nua: ainm, cad is ró amháin ann, agus cé a úsáideann é."
+    },
+    "import": {
+      "alt": "Seiceáil na colúin: gach colún sa chomhad lena lasc, a ainm, an cineál molta agus trí luach.",
+      "caption": "Seiceáil na colúin sula n-iompórtálann tú."
+    },
+    "filter": {
+      "alt": "An painéal Scag os cionn tábla ionad, a choinníonn iad siúd nach ndearnadh taighde orthu fós.",
+      "caption": "Caolaíonn scagaire na rónna agus tú á thógáil."
+    },
+    "history": {
+      "alt": "An Stair in aice le tábla: cé a d'athraigh cad agus cathain, le Athchóirigh agus Taispeáin na rónna seo.",
+      "caption": "Stair: gach athrú, an ceann is déanaí ar dtús."
+    }
   }
 }

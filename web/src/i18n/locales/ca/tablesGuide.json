@@ -132,5 +132,23 @@
         "Si qui gestiona el teu Nessie desactiva les Taules, desapareix la secció Taules, i també les eines de taules dels agents i dels programes d'IA connectats."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "El diàleg Nova taula: un nom, què és una fila i qui pot veure i canviar la taula.",
+      "caption": "Nova taula: un nom, què és una fila i qui la pot fer servir."
+    },
+    "import": {
+      "alt": "Revisa les columnes: cada columna del fitxer amb el seu interruptor, el nom, el tipus suggerit i tres dels seus valors.",
+      "caption": "Revisa les columnes abans d'importar."
+    },
+    "filter": {
+      "alt": "La finestra Filtra sobre una taula de locals, que deixa els que encara no s'han investigat.",
+      "caption": "Un filtre redueix les files mentre el construeixes."
+    },
+    "history": {
+      "alt": "L'Historial al costat d'una taula: qui ha canviat què i quan, amb Restaura i Mostra aquestes files.",
+      "caption": "Historial: cada canvi, el més recent primer."
+    }
   }
 }

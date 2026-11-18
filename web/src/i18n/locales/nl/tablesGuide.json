@@ -132,5 +132,23 @@
         "Als degene die je Nessie beheert Tabellen uitzet, verdwijnt het onderdeel Tabellen, en ook de tabeltools voor agents en voor gekoppelde AI-programma's."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Het venster Nieuwe tabel: een naam, wat één rij is, en wie de tabel kan zien en wijzigen.",
+      "caption": "Nieuwe tabel: een naam, wat één rij is, en wie hem kan gebruiken."
+    },
+    "import": {
+      "alt": "Controleer de kolommen: elke kolom van het bestand met zijn schakelaar, naam, voorgesteld type en drie waarden.",
+      "caption": "Controleer de kolommen voordat je importeert."
+    },
+    "filter": {
+      "alt": "Het venster Filter boven een tabel met locaties, dat de nog niet onderzochte overhoudt.",
+      "caption": "Een filter beperkt de rijen terwijl je hem opbouwt."
+    },
+    "history": {
+      "alt": "De Geschiedenis naast een tabel: wie wat wanneer wijzigde, met Herstellen en Deze rijen tonen.",
+      "caption": "Geschiedenis: elke wijziging, de nieuwste eerst."
+    }
   }
 }

@@ -132,5 +132,23 @@
         "Si quien administra tu Nessie desactiva Tablas, desaparece la sección Tablas y también las herramientas de tablas de los agentes y de los programas de IA conectados."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "El diálogo Nueva tabla: un nombre, qué es una fila y quién puede ver y cambiar la tabla.",
+      "caption": "Nueva tabla: un nombre, qué es una fila y quién puede usarla."
+    },
+    "import": {
+      "alt": "Revisa las columnas: cada columna del archivo con su interruptor, su nombre, el tipo sugerido y tres de sus valores.",
+      "caption": "Revisa las columnas antes de importar."
+    },
+    "filter": {
+      "alt": "La ventana Filtrar sobre una tabla de locales, que deja los que aún no se han investigado.",
+      "caption": "Un filtro reduce las filas mientras lo construyes."
+    },
+    "history": {
+      "alt": "El Historial junto a una tabla: quién cambió qué y cuándo, con Restaurar y Mostrar estas filas.",
+      "caption": "Historial: cada cambio, el más reciente primero."
+    }
   }
 }

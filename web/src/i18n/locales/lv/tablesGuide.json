@@ -132,5 +132,23 @@
         "Ja jūsu Nessie uzturētājs izslēdz Tabulas, pazūd sadaļa Tabulas, kā arī tabulu rīki aģentiem un pievienotajām MI programmām."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Logs Jauna tabula: nosaukums, kas ir viena rinda, un kas var tabulu redzēt un mainīt.",
+      "caption": "Jauna tabula: nosaukums, kas ir viena rinda, un kas to var izmantot."
+    },
+    "import": {
+      "alt": "Pārbaudiet kolonnas: katra faila kolonna ar slēdzi, nosaukumu, ieteikto tipu un trim vērtībām.",
+      "caption": "Pirms importēšanas pārbaudiet kolonnas."
+    },
+    "filter": {
+      "alt": "Filtra logs virs vietu tabulas, kas atstāj tās, kas vēl nav izpētītas.",
+      "caption": "Filtrs sašaurina rindas, kamēr to veidojat."
+    },
+    "history": {
+      "alt": "Vēsture blakus tabulai: kas ko un kad mainīja, ar Atjaunot un Rādīt šīs rindas.",
+      "caption": "Vēsture: katra izmaiņa, jaunākā augšā."
+    }
   }
 }

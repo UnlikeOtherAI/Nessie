@@ -132,5 +132,23 @@
         "Jei jūsų Nessie prižiūrintis asmuo išjungia Lenteles, dingsta skiltis Lentelės, o kartu ir lentelių įrankiai agentams bei prijungtoms DI programoms."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Langas Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali matyti bei keisti lentelę.",
+      "caption": "Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali ja naudotis."
+    },
+    "import": {
+      "alt": "Patikrinkite stulpelius: kiekvienas failo stulpelis su jungikliu, pavadinimu, siūlomu tipu ir trimis reikšmėmis.",
+      "caption": "Prieš importuodami patikrinkite stulpelius."
+    },
+    "filter": {
+      "alt": "Filtro langas virš vietų lentelės, paliekantis dar neištirtas.",
+      "caption": "Filtras siaurina eilutes jau jį kuriant."
+    },
+    "history": {
+      "alt": "Istorija šalia lentelės: kas ką ir kada pakeitė, su Atkurti ir Rodyti šias eilutes.",
+      "caption": "Istorija: kiekvienas pakeitimas, naujausias viršuje."
+    }
   }
 }

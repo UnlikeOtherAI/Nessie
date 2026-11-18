@@ -132,5 +132,23 @@
         "Ako osoba koja vodi vaš Nessie isključi Tablice podataka, nestaje odjeljak Tablice podataka, a s njim i alati za tablice za agente i povezane AI programe."
       ]
     }
+  },
+  "figures": {
+    "create": {
+      "alt": "Prozor Nova tablica: naziv, što je jedan redak i tko može vidjeti i mijenjati tablicu.",
+      "caption": "Nova tablica: naziv, što je jedan redak i tko je može koristiti."
+    },
+    "import": {
+      "alt": "Provjerite stupce: svaki stupac datoteke sa sklopkom, nazivom, predloženom vrstom i tri vrijednosti.",
+      "caption": "Provjerite stupce prije uvoza."
+    },
+    "filter": {
+      "alt": "Prozor Filtar iznad tablice lokala, koji zadržava one koji još nisu istraženi.",
+      "caption": "Filtar sužava retke dok ga slažete."
+    },
+    "history": {
+      "alt": "Povijest uz tablicu: tko je što i kada promijenio, uz Vrati i Prikaži ove retke.",
+      "caption": "Povijest: svaka promjena, najnovija na vrhu."
+    }
   }
 }
