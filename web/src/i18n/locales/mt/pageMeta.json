@@ -231,6 +231,11 @@
       "navLabel": "Persuni",
       "title": "Persuni fit-tim tiegħek",
       "summary": "Ara min qiegħed fit-tim tiegħek, stieden lil xi ħadd ġdid u immaniġġja lil kulħadd fl-organizzazzjoni."
+    },
+    "yourSettings": {
+      "navLabel": "L-impostazzjonijiet tiegħek",
+      "title": "L-impostazzjonijiet tiegħek",
+      "summary": "Agħżel kif tidher u x’jara t-tim tiegħek mill-kalendarju tiegħek, u ħu ħsieb il-kontijiet konnessi u ċ-ċwievet tal-aċċess tiegħek."
     }
   }
 }

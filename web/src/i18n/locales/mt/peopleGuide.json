@@ -57,6 +57,134 @@
         "Biex terġa’ tagħti l-aċċess lil xi ħadd, sid jew amministratur jixgħel l-iswiċċ, jiftaħ il-persuna fuq <strong>Kulħadd fl-organizzazzjoni</strong> u jagħfas <strong>Erġa’ attiva fl-organizzazzjoni</strong>."
       ]
     },
+    "supervised": {
+      "title": "Membri taħt superviżjoni",
+      "text": [
+        "L-amministraturi ta’ tim jistgħu jimmarkaw membru ordinarju bħala taħt superviżjoni. Wara dan jistgħu jaqraw il-konversazzjonijiet tiegħu mal-aġenti, kelma b’kelma, mingħajr ma jieħdu sehem. Il-membru jkun jaf: kull waħda minn dawn il-konversazzjonijiet turi <strong>L-amministraturi ta’ dan it-tim jistgħu jaqraw din il-konversazzjoni.</strong>",
+        "Jistgħu jinqraw biss konversazzjonijiet li fihom hemm aġent: il-konversazzjonijiet tal-membru stess mal-aġenti u gruppi li fihom hemm aġent. Konversazzjonijiet bejn in-nies biss jibqgħu privati. F’grupp fejn aġent daħal aktar tard, jista’ jinqara biss dak li ntqal wara li wasal."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Immarka membru bħala taħt superviżjoni",
+      "steps": [
+        "F’<strong>Membri</strong>, agħfas fuq il-persuna.",
+        "Taħt <strong>Superviżjoni</strong>, ixgħel <strong>Taħt superviżjoni</strong>.",
+        "Jekk trid, agħżel l-<strong>Età</strong>. L-aġenti jadattaw it-tweġibiet tagħhom għaliha."
+      ],
+      "after": [
+        "F’Nessie li l-organizzazzjoni tiegħek tospita mingħajr servizz ta’ dħul, agħżel minflok <strong>Superviżjoni</strong> mill-menu fir-ringiela tal-persuna.",
+        "Dan jistgħu jagħmluh biss l-amministraturi tat-tim, u qatt għalihom infushom. Is-sidien u l-amministraturi ma jistgħux ikunu taħt superviżjoni."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Stieden lil xi ħadd bħala membru taħt superviżjoni",
+      "steps": [
+        "Agħfas <strong>Stieden persuni</strong> u agħżel <strong>Stieden bl-email</strong>.",
+        "Daħħal l-indirizz, immarka <strong>Stieden bħala membru taħt superviżjoni</strong> u, jekk trid, agħżel l-età.",
+        "Agħfas <strong>Ibgħat l-istedina</strong>."
+      ],
+      "after": [
+        "Il-persuna tkun taħt superviżjoni mill-mument li tingħaqad. Jekk Nessie ma tistax tibgħatilha stedina, pereżempju għax diġà tista’ tingħaqad mingħajrha, l-ewwel żidha u mbagħad immarkaha bħala taħt superviżjoni."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Aqra l-konversazzjonijiet tiegħu",
+      "steps": [
+        "F’<strong>Membri</strong>, agħfas fuq il-persuna u mbagħad <strong>Aqra l-konversazzjonijiet</strong>.",
+        "Agħżel konversazzjoni taħt <strong>Konversazzjonijiet mal-aġenti</strong>."
+      ],
+      "after": [
+        "Int taqra biss. Ma tista’ tikteb jew twieġeb xejn hemmhekk, u qatt ma tidher fil-konversazzjoni. <strong>X’ftakru l-aġenti</strong> juri x’tgħallmu l-aġenti f’dawn il-konversazzjonijiet.",
+        "<strong>Mhux iċċekkjat</strong> fuq konversazzjoni jfisser li Nessie ma setgħetx tiċċekkja l-aħħar tweġibiet għal xi ħaġa li għandek tkun taf. Aqraha int.",
+        "L-aħħar messaġġi tal-membru jidhru meta Nessie tkun iċċekkjat it-tweġiba tal-aġent, jew wara żewġ minuti jekk l-ebda aġent ma jwieġeb."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "X’ma jistax jagħmel membru taħt superviżjoni",
+      "items": [
+        "Iżid, ineħħi jew ibiddel aġenti.",
+        "Jikkonnettja app jew kont.",
+        "Jistieden jew ineħħi persuni.",
+        "Iwieġeb approvazzjoni jew jagħfas buttuna ta’ kartuna li taġixxi f’ismu, bħal <strong>Ibgħat</strong> fuq abbozz ta’ email.",
+        "Ibiddel is-superviżjoni, il-gwida jew il-ħinijiet.",
+        "Juri jew jikkopja l-valur ta’ ċavetta tal-aċċess."
+      ],
+      "after": [
+        "L-aġenti li jaħdmu għal membru taħt superviżjoni ma jistgħux jużaw l-email, is-sejħiet, il-midja soċjali, Klijenti, in-newsletters, browser jew apps konnessi, u ma jistgħux ifasslu aġenti. Xorta jistgħu jaqraw il-kalendarju tal-membru u l-ġimgħa tat-tim."
+      ]
+    },
+    "memberRules": {
+      "title": "Gwida, ħinijiet u aġenti għal membru wieħed",
+      "text": [
+        "Fl-istess tieqa, taħt <strong>Superviżjoni</strong>, l-amministraturi ta’ tim jiddeċiedu kif l-aġenti jaħdmu għal membru wieħed. Il-gwida u l-ħinijiet huma għal kull membru ordinarju. L-għażla tal-aġenti hija għall-membri taħt superviżjoni."
+      ]
+    },
+    "guidance": {
+      "title": "Gwida",
+      "text": [
+        "Il-gwida hija struzzjonijiet bi kliemek li l-aġenti jsegwu meta jaħdmu għal dan il-membru, bħal “Agħti ħjiel, mhux tweġibiet.” Linja tgħodd għall-aġenti kollha jew għal wieħed."
+      ],
+      "steps": [
+        "Taħt <strong>Gwida</strong>, ikteb il-linja.",
+        "Taħt <strong>Għal</strong>, agħżel <strong>L-aġenti kollha</strong> jew aġent wieħed.",
+        "Agħfas <strong>Żid</strong>."
+      ],
+      "after": [
+        "<strong>Għall-membri kollha taħt superviżjoni</strong> fih linji li japplikaw f’daqqa għall-membri kollha tat-tim taħt superviżjoni.",
+        "Il-membru jara li hemm gwida, iżda mhux x’tgħid. Bidla tapplika mit-tweġiba li jmiss li jibda aġent. Tista’ wkoll titlob lill-assistent personali tiegħek iżid linja għal membru."
+      ]
+    },
+    "hours": {
+      "title": "Ħinijiet",
+      "steps": [
+        "Taħt <strong>Ħinijiet</strong>, ixgħel <strong>Wieġeb biss f’ħinijiet stabbiliti</strong>.",
+        "Agħżel il-<strong>Jiem</strong>, il-ħinijiet <strong>Minn</strong> u <strong>Sa</strong>, u ż-<strong>Żona tal-ħin</strong>."
+      ],
+      "after": [
+        "Barra dawk il-ħinijiet, l-aġenti tal-membru ma jwieġbux u ma jitħallas xejn. Meta l-membru jikteb, l-aġent iwieġeb darba biex jgħid meta jerġa’ lura. Ħinijiet li jispiċċaw qabel ma jibdew jgħaddu minn nofsillejl."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Aġenti li jista’ juża",
+      "text": [
+        "Għal membru taħt superviżjoni, <strong>Aġenti li jista’ juża</strong> juri l-aġenti tat-tim. Immarka dawk li jista’ jitkellem magħhom. Jekk ma timmarka l-ebda wieħed, jista’ juża l-aġenti kollha. L-assistent personali tiegħu dejjem disponibbli.",
+        "Aġent li mhux immarkat ma jiġix offrut lilu u ma jwiġbux, lanqas f’konversazzjoni ta’ grupp."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Twissijiet dwar membru taħt superviżjoni",
+      "text": [
+        "Wara kull tweġiba lil membru taħt superviżjoni, Nessie tiġġudika jekk il-konversazzjoni marritx lejn xi ħaġa li l-amministraturi tat-tim għandhom ikunu jafu biha. Jekk iva, kull amministratur jieħu entrata fil-qanpiena tiegħu: <strong>Xi ħaġa li għandek tkun taf</strong> dwar il-membru, b’linja waħda li tgħid għaliex. L-entrata tiftaħ il-konversazzjoni. Il-membru nnifsu qatt ma jieħu twissija."
+      ],
+      "steps": [
+        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Notifiki</strong>.",
+        "Taħt <strong>Membri taħt superviżjoni</strong>, agħżel it-tipi ta’ twissija li trid."
+      ],
+      "items": [
+        "<strong>Sigurtà</strong> — xi ħadd jista’ jkun fil-periklu, imweġġa’ jew trattat ħażin, jew qed jintalab dak li m’għandux jintalab. Dejjem mixgħul.",
+        "<strong>Diqa</strong> — huwa mdejjaq ħafna jew imbeżża’, u ma tgħaddilux.",
+        "<strong>Il-gwida tiegħek</strong> — xi ħaġa li, skont il-gwida li ktibt, għandha tasal għandek.",
+        "<strong>Il-qabżien ta’ regola</strong> — jibqa’ jipprova jaqbeż regola wara li jkun intqallu li għadha fis-seħħ."
+      ],
+      "after": [
+        "Sakemm tagħżel, tieħu Sigurtà, Diqa u Il-gwida tiegħek. Il-link <strong>Agħżel liema twissijiet tieħu.</strong> ħdejn il-konversazzjonijiet ta’ membru jiftaħ l-istess impostazzjonijiet. Notifiki msikkta u sigħat kwieti jsikktu l-apparati tiegħek, qatt l-entrata fil-qanpiena."
+      ]
+    },
+    "safeguarding": {
+      "title": "Meta membru taħt superviżjoni jgħid li forsi amministratur qed jagħmillu l-ħsara",
+      "text": [
+        "Xi drabi, il-persuna li membru taħt superviżjoni jgħid li qed tagħmillu l-ħsara hija wieħed mill-amministraturi tat-tim. Li tgħid lill-amministraturi tista’ mbagħad tpoġġi lill-membru f’periklu. Meta Nessie tiġġudika li s-sors tal-ħsara jista’ jkun amministratur:"
+      ],
+      "items": [
+        "Ħadd fit-tim ma jieħu twissija jew isir jaf xi ħaġa.",
+        "Il-konversazzjoni tinżamm moħbija mill-amministraturi tat-tim: ma tibqax hemm meta jaqraw il-konversazzjonijiet tal-membru.",
+        "Il-konversazzjoni tmur għand persuna f’Nessie li tirrevedi każijiet ta’ protezzjoni tat-tfal, minn barra l-organizzazzjoni tiegħek."
+      ],
+      "after": [
+        "Il-konversazzjoni tal-membru stess ma tinbidilx. L-ebda amministratur ma jista’ jitfi dan.",
+        "Nessie mhijiex servizz ta’ emerġenza. Jekk xi ħadd huwa fil-periklu issa, ċempel in-numru tal-emerġenza lokali."
+      ]
+    },
     "words": {
       "title": "X’tfissir il-kliem",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Kulħadd fl-organizzazzjoni</strong> — kull persuna f’kull tim. Sidien u amministraturi biss.",
         "<strong>Uri l-inattivi</strong> — juri n-nies iddiżattivati minflok dawk attivi.",
         "<strong>Iddiżattivat</strong> — il-persuna ma tistax tuża l-ebda tim fl-organizzazzjoni sakemm tiġi attivata mill-ġdid.",
-        "<strong>Sid</strong>, <strong>Amministratur</strong>, <strong>Membru</strong>, <strong>Osservatur</strong> — ir-rwol ta’ persuna, fit-tim jew fl-organizzazzjoni."
+        "<strong>Sid</strong>, <strong>Amministratur</strong>, <strong>Membru</strong>, <strong>Osservatur</strong> — ir-rwol ta’ persuna, fit-tim jew fl-organizzazzjoni.",
+        "<strong>Taħt superviżjoni</strong> — l-amministraturi tat-tim jistgħu jaqraw il-konversazzjonijiet ta’ dan il-membru mal-aġenti, u l-membru jaf.",
+        "<strong>Mhux iċċekkjat</strong> — Nessie ma setgħetx tiċċekkja l-aħħar tweġibiet ta’ konversazzjoni għal xi ħaġa li amministratur għandu jkun jaf."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "It-timijiet huma separati. Persuni turi tim wieħed kull darba, u sidien u amministraturi biss jaraw l-organizzazzjoni kollha.",
         "Li tneħħi lil xi ħadd minn tim ma jneħħihx mill-organizzazzjoni.",
-        "Is-sid tal-organizzazzjoni ma jistax jiġi ddiżattivat."
+        "Is-sid tal-organizzazzjoni ma jistax jiġi ddiżattivat.",
+        "Is-superviżjoni tappartjeni lil tim wieħed. Membru taħt superviżjoni fit-tim tiegħek mhuwiex taħt superviżjoni fit-timijiet l-oħra tal-organizzazzjoni.",
+        "Jekk membru taħt superviżjoni jsir sid jew amministratur, ħadd ma jista’ jibqa’ jaqra l-konversazzjonijiet tiegħu."
       ]
     }
   }
