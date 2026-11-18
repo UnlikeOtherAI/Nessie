@@ -45,6 +45,7 @@ export const TableViewsStrip = ({ columns, detail, onSelect, selected, state }: 
       <div className="min-w-0 flex-1 overflow-x-auto">
         <TabBar
           ariaLabel={t('views.label')}
+          collapse="never"
           items={[{ label: t('views.all'), value: ALL_ROWS_TAB },
             ...views.map((view) => ({ label: view.name, value: view.id }))]}
           onChange={onSelect}

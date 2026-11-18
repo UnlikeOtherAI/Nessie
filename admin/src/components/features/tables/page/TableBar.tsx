@@ -5,6 +5,7 @@ import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Icon, type IconName } from '../../../primitives/icons'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { Popover } from '../../../overlays/Popover'
+import { Sheet } from '../../../overlays/Sheet'
 import type { ContextMenuAnchor } from '../../../overlays/useContextMenu'
 import { CatalogueSearchInput } from '../../../shared/catalogue/CatalogueSearchInput'
 import { formatCount } from '../present'
@@ -63,7 +64,7 @@ export const TableSearchField = ({ className = '', state }: { className?: string
 /**
  * Filter, Sort, Columns and Summarise, each opening a popover anchored to its
  * own button; Save as a view while something is set; then the search and the
- * count. On a phone Columns and Summarise sit behind one ⋯ and the search is
+ * count. On a phone Columns and Summarise sit behind one ⋯, each opens as a bottom sheet, and the search is
  * drawn above the bar, beside Ask a question.
  * docs/plans/2026-11-17-team-databases/interface.md → "3. A table" and "Phones"
  */
@@ -80,15 +81,15 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
   }
   const moreRef = useRef<HTMLButtonElement>(null)
   const [more, setMore] = useState<ContextMenuAnchor | null>(null)
-  // A popover opened from the phone's ⋯ hangs off the ⋯, which is the button on screen there.
-  const [fromMore, setFromMore] = useState(false)
   const count = useTableCount(detail, state)
   const open = state.openPopover
   const toggle = (popover: TableBarPopover) => {
-    setFromMore(false)
     state.setOpenPopover(open === popover ? null : popover)
   }
-  const anchor = open && fromMore ? moreRef : open ? anchors[open] : moreRef
+  // A phone opens each one in a sheet, so a popover always hangs off its own button.
+  const anchor = open ? anchors[open] : anchors.filter
+  const panel = open ? <TableBarPopoverSlot detail={detail} onClose={() => state.setOpenPopover(null)} popover={open}
+    state={state} /> : null
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-2" data-testid="table-bar">
@@ -143,19 +144,32 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
         anchor={more}
         items={[
           { iconName: 'columns', id: 'columns', kind: 'item', label: t('bar.columns'),
-            onSelect: () => { setFromMore(true); state.setOpenPopover('columns') } },
+            onSelect: () => state.setOpenPopover('columns') },
           { iconName: 'pieChart', id: 'summarise', kind: 'item', label: t('bar.summarise'),
-            onSelect: () => { setFromMore(true); state.setOpenPopover('summarise') } },
+            onSelect: () => state.setOpenPopover('summarise') },
         ]}
         label={t('bar.more')}
         onClose={() => setMore(null)}
         returnFocusRef={moreRef}
       />
-      <Popover anchorRef={anchor} label={open ? t(`bar.popover.${open}`) : t('bar.more')}
-        onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
-        {open ? <TableBarPopoverSlot detail={detail} onClose={() => state.setOpenPopover(null)} popover={open}
-          state={state} /> : null}
-      </Popover>
+      {/* A phone opens each one as a bottom sheet; elsewhere a popover hangs off its button. The panel's surface
+          is the caller's, as elsewhere in the admin. */}
+      {phone ? (
+        <Sheet onClose={() => state.setOpenPopover(null)} open={open !== null} side="bottom" size="auto"
+          title={open ? t(`bar.popover.${open}`) : t('bar.more')}>
+          <div className="max-h-[80vh] overflow-y-auto rounded-t-[var(--radius-lg)] border-t
+            border-[color:var(--sep)] bg-[color:var(--panel)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            {panel}
+          </div>
+        </Sheet>
+      ) : (
+        <Popover anchorRef={anchor}
+          className="overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
+          label={open ? t(`bar.popover.${open}`) : t('bar.more')}
+          onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
+          {panel}
+        </Popover>
+      )}
     </div>
   )
 }

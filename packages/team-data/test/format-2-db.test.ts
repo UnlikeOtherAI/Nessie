@@ -32,6 +32,7 @@ dbTest('a database at format 1 is brought to 2 when opened, and an earlier failu
   const read = await getImport(f.deps, f.viewer, importId)
   assert.deepEqual(read.failure, reason, 'the reason a format-1 build kept in the mapping')
   assert.equal(read.state, 'failed')
+  assert.equal(read.source.firstRowIsHeadings, true, 'an import recorded before the switch read a heading row')
   const after = await f.connections.withTeamDatabase(f.team.id, 'read', async ({ client }) => ({
     format: await readTeamDataFormat(client),
     column: (await client.query(`SELECT 1 FROM information_schema.columns WHERE table_schema = 'td'

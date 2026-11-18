@@ -62,9 +62,11 @@ const readSource = (value: unknown): ImportSource => {
   })
   const attachmentId = stringOrNull(raw.attachmentId, 'source')
   if (attachmentId === null || !UUID.test(attachmentId)) throw corrupt('source')
-  if (typeof raw.firstRowIsHeadings !== 'boolean') throw corrupt('source')
+  // An import recorded before the heading-row switch read its first row as the headings.
+  const firstRowIsHeadings = raw.firstRowIsHeadings ?? true
+  if (typeof firstRowIsHeadings !== 'boolean') throw corrupt('source')
   return { ...summary, attachmentId, versionId: stringOrNull(raw.versionId, 'source'),
-    sheet: stringOrNull(raw.sheet, 'source'), firstRowIsHeadings: raw.firstRowIsHeadings }
+    sheet: stringOrNull(raw.sheet, 'source'), firstRowIsHeadings }
 }
 
 const readMapping = (value: unknown): ImportMapping => {
