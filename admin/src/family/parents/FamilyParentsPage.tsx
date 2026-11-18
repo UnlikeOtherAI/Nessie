@@ -47,7 +47,10 @@ export const FamilyParentsPage = () => {
                 type="button">
                 <span className="fpar-link-text">
                   <b>{t('links.people')}</b>
-                  <small>{t('links.peopleHint', { count: adults, adults, children: family.children.length })}</small>
+                  <small>{t('links.peopleHint', {
+                    adults: t('links.adults', { count: adults }),
+                    children: t('links.children', { count: family.children.length }),
+                  })}</small>
                 </span>
                 <Icon name="chevronRight" />
               </button>

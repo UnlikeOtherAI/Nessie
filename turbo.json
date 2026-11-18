@@ -385,6 +385,7 @@
     "test:supervisor-outcomes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:supervisor-outcomes": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-rules": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "MEMBER_RULES_EVIDENCE_DIR"] },
+    "test:family-parents": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-address": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_FAMILY_ORIGIN"] },

@@ -91,7 +91,7 @@
 
 /* ── A child ── */
 .fpar-child-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.fpar-child-head > :last-child { min-width: 0; flex: 1 1 320px; }
+.fpar-child-head > :last-child { min-width: 0; flex: 1 1 0; }
 .fpar-chats { display: flex; flex-direction: column; gap: 12px; }
 .fpar-reader {
   display: flex;
@@ -104,6 +104,8 @@
 .fpar-reader > * { flex: 1 1 auto; min-width: 0; }
 .fpar-reader[data-layout='single'] { min-height: 0; padding: 10px; }
 .fpar-panels { display: flex; flex-direction: column; gap: 4px; }
+/* The panels draw a rule above each for the work dialog; the card's edge is the first one's. */
+.fpar-panels > section:first-of-type { border-top-width: 0; padding-top: 0; }
 
 .fpar-chat-rule {
   display: flex;
@@ -129,7 +131,7 @@
   border-bottom: 1px solid var(--family-soft);
 }
 .fpar-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.fpar-row-text { display: flex; min-width: 0; flex: 1 1 160px; flex-direction: column; gap: 1px; }
+.fpar-row-text { display: flex; min-width: 0; flex: 1 1 120px; flex-direction: column; gap: 1px; }
 .fpar-row-text b { overflow: hidden; font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .fpar-row-text small {
   overflow: hidden;
