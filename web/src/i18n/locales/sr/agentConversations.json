@@ -3,6 +3,8 @@
   "where": {
     "title": "Gde ga pronaći",
     "items": [
+      "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
+      "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",
       "<strong>Lični asistent</strong> u levom meniju je razgovor sa vašim sopstvenim asistentom.",
       "Svaki agent sa kojim razgovarate ima svoje razgovore pod svojim imenom u meniju. <strong>Novi razgovor</strong> počinje još jedan.",
       "Na stranici agenta, <strong>Otvori razgovor</strong>.",

@@ -53,6 +53,15 @@ test('the sign-in config registers the arrival redirect and declares the team te
   })
 })
 
+test('the signed config registers the family address and the Nessie Family app beside Nessie', async () => {
+  await withEnv({ NESSIE_FAMILY_ORIGIN: 'https://family.example.com', NESSIE_TEAM_HOST_BASE_DOMAIN: undefined,
+    UOA_REDIRECT_URL: 'https://example.com/login' }, () => {
+    const payload = decodeJwtPayload(buildConfigJwt(loadUoaSettings()))
+    assert.deepEqual(payload.redirect_urls, ['https://example.com/login', 'nessie://auth/callback',
+      'https://family.example.com/app/login', 'nessie-family://auth/callback'])
+  })
+})
+
 test('a deployment without team addresses, or whose sign-in page is elsewhere, declares nothing', async () => {
   for (const env of [
     { NESSIE_TEAM_HOST_BASE_DOMAIN: undefined, UOA_REDIRECT_URL: 'https://example.com/login' },

@@ -175,35 +175,83 @@
     "title": "Izberite njegov model",
     "steps": [
       "Odprite zavihek <strong>O agentu</strong> in pojdite na <strong>Model</strong>.",
-      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven, od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka pokaže model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven bolj premišljuje in pri enakem delu stane več.",
+      "Pod <strong>Kako zmogljiv naj bo?</strong> izberite raven od <strong>Nizka</strong> do <strong>Ultra</strong>. Vsaka prikazuje model, na katerem teče, in približno, koliko odgovorov ali daljših nalog kupi določeno število kreditov; višja raven pri enakem delu stane več. Raven, ki je ne smete izbrati, je zatemnjena in pove, zakaj; glejte <levelAccess>Kdo lahko izbere raven</levelAccess>.",
+      "Pod <strong>Razmišljanje</strong> pustite <strong>Standardno</strong> ali izberite <strong>Hitro</strong> za hitrejše odgovore oziroma <strong>Globoko</strong> za temeljitejše; glejte <thinking>Razmišljanje</thinking>.",
       "Odprite <strong>Več možnosti</strong>, če želite agenta zagnati na enem od svojih lastnih modelov, nastaviti <strong>Napor</strong> (kako močno model razmišlja) na svojem lastnem modelu in <strong>Delovni kontekst</strong>, ki agentu lahko omogoča, da sam odloči, kaj ima v mislih pri dolgih nalogah."
     ],
     "notes": [
-      "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako ravnjo in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od svojega naslednjega zagona.",
+      "Izberete raven, nikoli model po imenu. Ljudje, ki vodijo Nessie, izberejo model za vsako raven in koliko močno razmišlja. Ko ga zamenjajo, vaš agent uporablja novi model od naslednjega zagona.",
       "Claude lahko razmišlja tudi pri najnižji nastavitvi napora pri sklepanju.",
-      "Modeli za ravnmi so odvisni tudi od tega, kje vaša organizacija dovoli, da se njeni modeli izvajajo; glejte <residency>Kje se izvajajo modeli vaše organizacije</residency>.",
+      "Model za ravnjo je odvisen tudi od tega, kje vaša organizacija dovoli izvajanje svojih modelov; glejte <residency>Kje se izvajajo modeli</residency>. Ko ekipa deluje v eni regiji, vrstica pod ravnjo to pove, na primer „Obdelano v Evropski uniji.“",
       "Da agenta zaženete na načrtu UI, ki ga že plačujete, ga povežite pod <strong>Povezani računi</strong>. Agent lahko teče tudi na modelu na vašem lastnem računalniku; glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
-      "Če za kraj, kjer lahko izvajajo modeli vaše ekipe, ni nastavljen noben model, to polje pove. Izberite enega od svojih lastnih modelov ali prosite lastnika ali skrbnika, naj spremeni, kje se modeli izvajajo.",
+      "Če za kraj, kjer lahko delujejo modeli vaše ekipe, ni nastavljen noben model, to polje pove in navede kraj. Izberite enega od svojih modelov ali prosite lastnika ali skrbnika, naj izbere drug kraj.",
       "Da ga zaženete na modelu, ki ga gostite sami, z Ollamo ali drugim strežnikom modelov na vašem računalniku ali lokalnem omrežju, glejte <localModels>modele UI na lastnih računalnikih</localModels>. Lokalni modeli nikoli ne preidejo na ponudnika v oblaku."
     ],
+    "thinking": {
+      "title": "Razmišljanje",
+      "intro": "Razmišljanje določa, kako dolgo model agenta razmišlja pred vsakim korakom. Vsaka raven je nastavljena na določeno količino razmišljanja, Razmišljanje pa agenta naredi hitrejšega ali temeljitejšega, kot je ta raven. Prikaže se pod poljem modela, ko je agent na ravni.",
+      "words": [
+        "<strong>Hitro</strong> — pred vsakim korakom razmišlja manj. Odgovori pridejo hitreje.",
+        "<strong>Standardno</strong> — toliko razmišljanja, kolikor je nastavljeno za raven. Vsak agent začne tukaj.",
+        "<strong>Globoko</strong> — pred vsakim korakom razmišlja dlje. Odgovori so počasnejši, zagon pa običajno porabi 10–30 % več kreditov. Kjer Globoko teče na najvišji nastavitvi modela, polje doda, da lahko dolga naloga traja 30 minut ali več."
+      ],
+      "notes": [
+        "Izbira, ki je raven ne ponuja, je zatemnjena, vrstica pod njo pa to pove.",
+        "Ljudje, ki vodijo Nessie, odločijo, kaj pomenita Standardno in Globoko na vsaki ravni. Vaša izbira ohrani svoj pomen, ko agenta premaknete na drugo raven.",
+        "Če raven preneha ponujati izbiro agenta, agent uporabi Standardno, njegovo polje modela pa to pove.",
+        "Hitro ali Globoko se prikaže poleg ravni na zavihku <strong>O agentu</strong> in v stranskem predalu agenta v kanalu, na primer <strong>Visoka · Globoko razmišljanje</strong>. Standardno ne doda ničesar.",
+        "Pri lastnem modelu ni nastavitve Razmišljanja: <strong>Več možnosti</strong> ohrani <strong>Napor</strong> na lestvici ponudnika."
+      ]
+    },
     "residency": {
-      "title": "Kje se izvajajo modeli vaše organizacije",
+      "title": "Kje se izvajajo modeli",
       "intro": "Lastniki in skrbniki izberejo, kje se lahko izvajajo modeli organizacije. Vsak agent na ravni nato uporablja samo modele, ki gostujejo tam.",
       "steps": [
         "Odprite <strong>Admin</strong> → <strong>Modeli UI</strong>.",
-        "Pod <strong>Kje se izvajajo modeli</strong> izberite <strong>Samo Evropa</strong>, <strong>Evropa in Združene države</strong> ali <strong>Kjerkoli</strong>. Vsaka izbira navaja modele, ki jih ljudje dobijo z njo.",
-        "Pritisnite <strong>Spremeni</strong> za potrditev. Agenti uporabljajo nove modele od svojega naslednjega zagona.",
-        "Če želite za eno ekipo izbrati ožje mesto, na vrhu strani preklopite z <strong>Organizacija</strong> na ekipo. Vklopite <strong>Zakleni, kje se izvajajo modeli za vsako ekipo</strong>, da ekipe ne morejo izbrati svojega."
+        "Pod <strong>Kje se izvajajo modeli</strong> izberite <strong>Samo Evropska unija</strong>, <strong>Samo Združene države</strong> ali <strong>Kjerkoli</strong>. Vsaka kartica prikazuje svojo ceno in modele, na katerih tečejo njene ravni.",
+        "Preberite pogovorno okno. Navaja, kaj se spremeni: kje se obdelujejo zahteve, cena in katera raven se na tem mestu izvaja na drugem modelu. Potrdite z gumbom, ki poimenuje mesto, na primer <strong>Uporabi samo Evropsko unijo</strong>.",
+        "Če želite, da vsaka ekipa deluje na tem mestu z nastavitvami ravni organizacije, vklopite <strong>Zahtevaj te nastavitve za vsako ekipo</strong>. Ko je izklopljeno, je mesto le privzeto in lahko vsaka ekipa izbere svojega.",
+        "Če želite izbrati mesto samo za eno ekipo, medtem ko je stikalo izklopljeno, preklopite nanjo. Pod <strong>Kje se modeli izvajajo za</strong> in imenom ekipe izberite <strong>Sledi organizaciji</strong> ali enega od treh mest ter potrdite. Lastniki in skrbniki ekipe to lahko storijo tudi."
       ],
       "words": [
-        "<strong>Samo Evropa</strong> — modeli, ki gostujejo v Evropski uniji.",
-        "<strong>Evropa in Združene države</strong> — doda modele, ki gostujejo v Združenih državah.",
-        "<strong>Kjerkoli</strong> — doda vsakega drugega ponudnika, tudi tiste, ki gostujejo na Kitajskem. Pogosto najnižji strošek. Organizacija, ki ni izbrala ničesar, uporablja to.",
-        "<strong>Za to na tem Nessie ni nastavljen noben model</strong> — te izbire ni mogoče izbrati. Vprašajte tistega, ki upravlja vaš Nessie."
+        "<strong>Kjerkoli</strong> — vsak ponudnik obdela zahtevo v kateri koli svoji regiji, ki jo izbere. <strong>Standardna cena</strong>. Organizacija, ki ni izbrala ničesar, uporablja to.",
+        "<strong>Samo Združene države</strong> — vsaka zahteva se obdela v Združenih državah. <strong>10 % več</strong>.",
+        "<strong>Samo Evropska unija</strong> — vsaka zahteva se obdela v Evropski uniji. <strong>10 % več</strong>.",
+        "<strong>Sledi organizaciji</strong> — ekipa uporablja mesto organizacije in se spremeni, ko ga organizacija spremeni.",
+        "<strong>Ni na voljo</strong> — na tem Nessie za to mesto ni nastavljenih modelov, zato ga ni mogoče izbrati. Vprašajte ljudi, ki vodijo vaš Nessie."
       ],
       "notes": [
-        "Ekipa lahko izbere ožje mesto od svoje organizacije, nikoli širše.",
+        "Ekipa, ki deluje v eni regiji, stane 10 % več kot Kjerkoli. Ponudniki modelov to zaračunavajo za obdelavo v eni regiji. Gre jim, ne Nessie.",
+        "Ko je stikalo izklopljeno, lahko ekipa izbere katero koli mesto, tudi Kjerkoli, tudi če je organizacija izbrala regijo. Ekipa, ki ni ničesar izbrala, sledi organizaciji.",
+        "Vklop stikala premakne vsako ekipo na mesto organizacije; pogovorno okno pove, koliko ekip se premakne. Izklop vsaki ekipi vrne mesto, ki ga je izbrala prej.",
+        "Vsak agent se spremeni ob naslednjem zagonu. Zagoni, ki tečejo, se končajo tam, kjer so se začeli. Agenti na osebnem modelu niso prizadeti.",
+        "Raven lahko na enem mestu teče na drugem modelu kot na drugem, ker je model ponujen le tam, kjer ga njegov ponudnik lahko obdela. <strong>Ravni, izmed katerih ljudje izbirajo</strong> na isti strani kaže, na čem vsaka raven za ekipo teče.",
+        "Kjerkoli ne vključuje Kitajske: Nessie ne ponuja modelov kitajskih ponudnikov.",
+        "Drugi na <strong>Admin</strong> → <strong>Modeli UI</strong> vidijo, kje se izvajajo modeli njihove ekipe, kdo je to odločil, kakšna je cena in koga vprašati. Stran ekipe to prikazuje tudi, pod <strong>Preglasitvami</strong>.",
         "Izbira zajema modele, za katere vaša organizacija plačuje. Model na računalniku osebe ostane njej na voljo; <strong>UI na računalnikih ljudi</strong> na isti strani dovoli ali ustavi to nastavitev."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kdo lahko izbere raven",
+      "intro": "Lastniki in skrbniki odločajo, raven po raven, kdo lahko izbere to raven za agenta.",
+      "words": [
+        "<strong>Vsi</strong> — vsak član, ki lahko spremeni model agenta. Vsaka raven se začne tukaj.",
+        "<strong>Samo skrbniki</strong> — samo skrbniki: lastniki in skrbniki organizacije ter lastniki in skrbniki agentove ekipe.",
+        "<strong>Nihče</strong> — raven ni ponujena v polju modela."
+      ],
+      "steps": [
+        "Odprite <strong>Admin</strong> → <strong>Modeli UI</strong> in pojdite na <strong>Ravni, izmed katerih ljudje izbirajo</strong>.",
+        "Na koncu vrstice ravni izberite <strong>Vsi</strong>, <strong>Samo skrbniki</strong> ali <strong>Nihče</strong>. Stolpec <strong>Organizacija</strong> pokriva vse ekipe; stolpec pod imenom ekipe pokriva samo to ekipo. Lastniki in skrbniki ekipe lahko spremenijo stolpec svoje ekipe.",
+        "Če so agenti na ravni, ki jo nastavite na <strong>Nihče</strong>, pogovorno okno pove, koliko jih je in na kateri ravni bodo tekli. Potrdite z gumbom <strong>Nehaj ponujati</strong> in imenom ravni."
+      ],
+      "notes": [
+        "Ekipa lahko raven zaostri glede na organizacijo, nikoli je ne sprosti. Njen seznam se začne z <strong>Enako kot organizacija</strong>.",
+        "Ob vklopljenem <strong>Zahtevaj te nastavitve za vsako ekipo</strong> vsaka ekipa uporablja nastavitve organizacije, vsaka raven pa ima eno izbiro.",
+        "Agent, ki je že na ravni, ki postane <strong>Samo skrbniki</strong>, jo obdrži. Nekdo, ki ni skrbnik, jo lahko obdrži ali premakne agenta na drugo raven, vendar agenta nanjo ne more premakniti.",
+        "Agent na ravni, ki postane <strong>Nihče</strong>, teče od naslednjega zagona na najbližji nižji ravni, ki je še ponujena, ali na najnižji od višjih. Raven ohrani kot shranjeno izbiro in se nanjo vrne, če bo spet ponujena.",
+        "Vsaj ena raven mora ostati na voljo.",
+        "To odloča, kdo lahko za agenta izbere raven. Ne odloča, kdo se lahko z agentom pogovarja.",
+        "Drugi na isti strani vidijo, katere ravni lahko izberejo samo skrbniki in katere niso ponujene."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenti se učijo med delom: kako želite, da jih nagovarjate, koraki naloge, ki so jo dobro opravili, dejstva o vašem delu. <strong>Napredno</strong> → <strong>Spomini</strong> pokaže, kaj se je agent naučil.",
     "items": [
       "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
+      "Nekaj, kar mimogrede omenite o sebi, na primer način prehrane, ure, ko vas ni, ali omejitev porabe, si agent zapomni ločeno od naloge, o kateri ste spraševali. Nato to upošteva, ko vprašate o čem drugem, in samo takrat, ko sprašujete vi.",
       "Izberite spomin, da vidite, kje se je naučil. <strong>Popravi</strong> shrani vaš popravek kot osnutek, medtem ko se do takrat uporablja stara različica. <strong>Pozabi</strong> ga odstrani za vse, za katere je bil shranjen.",
       "Stikalo <strong>Hrani spomine za tega agenta</strong> ga ustavi pri učenju. Obstoječi spomini ostanejo berljivi, zato jih lahko še vedno pozabite.",
       "Ko agentu poveste, da se je nekaj, kar se je naučil, spremenilo, na primer nov postopek ali nova vrednost, obdrži novo različico in neha uporabljati staro. Če želite videti, kako je bilo prej, vprašajte agenta; lahko našteje prejšnje različice z datumi sprememb."

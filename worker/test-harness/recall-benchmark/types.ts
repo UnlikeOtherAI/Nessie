@@ -5,9 +5,12 @@
  */
 
 export type BenchMemory = {
-  /** Stable across runs: `matrix/<topic>/<entity>`, `change/<chain>/v<n>`, `single/<family>/<key>`, `filler/<n>`. */
+  /**
+   * Stable across runs: `matrix/<topic>/<entity>`, `change/<chain>/v<n>`, `single/<family>/<key>`,
+   * `clue/<id>/fact`, `clue/<id>/d<n>`, `filler/<n>`.
+   */
   id: string
-  group: 'matrix' | 'change' | 'single' | 'filler'
+  group: 'matrix' | 'change' | 'single' | 'clue' | 'filler'
   family: string | null
   text: string
   /** What the memory is about, as the extraction would name it. */
@@ -17,15 +20,19 @@ export type BenchMemory = {
   supersededBy: string | null
   /** Filler written in the labelled sets' own vocabulary, about other things. */
   near: boolean
+  /** A fact about the person asking that recall loads by key, whatever the question (`recallStandingFacts`). */
+  standing?: boolean
 }
 
 export type QueryStyle =
   | 'direct' | 'task' | 'paraphrase' | 'keyword' | 'typo' | 'foreign'
   | 'current' | 'history' | 'off' | 'near'
+  /** A request a standing fact should change, which never mentions it. */
+  | 'buried'
 
 export type BenchQuery = {
   id: string
-  group: 'matrix' | 'change' | 'single' | 'no-answer'
+  group: 'matrix' | 'change' | 'single' | 'clue' | 'no-answer'
   style: QueryStyle
   text: string
   /** Should come back. Empty for a prompt nothing answers. */
@@ -35,6 +42,10 @@ export type BenchQuery = {
   /** The wrong answer: another entity's, or a version that was replaced. */
   harmful: string[]
 }
+
+/** Which wording of the extraction instruction wrote the buried-clue memories (`corpus/clues.json`). */
+export const CLUE_TEXTS = ['plain', 'plain-b', 'bearing', 'own', 'own-b'] as const
+export type ClueText = (typeof CLUE_TEXTS)[number]
 
 export type BenchCorpus = {
   /** The labelled memories, present at every size. */
@@ -68,4 +79,6 @@ export type EngineRun = {
   size: number
   embeddingProfile: string
   results: EngineResult[]
+  /** The keyed read of the asking person's standing facts at this size: how many it found, and how long it took. */
+  standing?: { count: number; elapsedMs: number[] }
 }

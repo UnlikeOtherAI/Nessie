@@ -19,6 +19,7 @@ import {
   thoughtWithinReach,
 } from './memory.js'
 import { MEMORY_ENTRY_CHARS, memorySectionBudgetTokens, packMemorySection, thoughtFloorFor } from './memory-budget.js'
+import { MAX_STANDING_FACTS } from './standing-facts.js'
 
 /** The team a home is in: every home key names one. */
 const HOME_TEAM = '77777777-7777-4777-8777-777777777777'
@@ -355,6 +356,35 @@ test('the packer fills cards, then procedures, then thoughts and learned entries
   assert.deepEqual([...tight.selected.thoughts, ...tight.selected.learned].map((entry) => entry.id),
     ['t-1', 'learned-1'], 'one of each before a second of either')
   assert.ok(tight.tokens <= 60)
+})
+
+test('standing facts take only the budget ranked entries left, after them, and never displace one', () => {
+  const line = (id: string) => ({ id, text: `${id} ${'z'.repeat(80)}` })
+  const ranked = { cards: [], learned: [line('learned-1'), line('learned-2')], procedures: [],
+    thoughts: [line('t-1'), line('t-2'), line('t-3')] }
+  const standing = Array.from({ length: 30 }, (_, index) => line(`fact-${index + 1}`))
+  for (const budgetTokens of [60, 150, 240, 480, 900]) {
+    const without = packMemorySection({ ...ranked, budgetTokens })
+    const packed = packMemorySection({ ...ranked, budgetTokens, standing })
+    const kept = packed.selected.thoughts.map((entry) => entry.id)
+    const rankedKept = without.selected.thoughts.map((entry) => entry.id)
+    assert.deepEqual(kept.slice(0, rankedKept.length), rankedKept, `ranked thoughts first at ${budgetTokens}`)
+    assert.deepEqual(packed.selected.learned, without.selected.learned, `learned entries untouched at ${budgetTokens}`)
+    assert.ok(kept.slice(rankedKept.length).every((id) => id.startsWith('fact-')))
+    assert.ok(packed.tokens <= budgetTokens)
+  }
+  assert.equal(packMemorySection({ ...ranked, budgetTokens: 60, standing }).selected.thoughts.length, 1,
+    'a block its ranked entries fill holds no standing fact')
+  const roomy = packMemorySection({ ...ranked, budgetTokens: 900, standing })
+  assert.deepEqual(roomy.selected.thoughts.slice(3, 6).map((entry) => entry.id), ['fact-1', 'fact-2', 'fact-3'],
+    'newest first, as recall hands them over')
+  assert.ok(roomy.selected.thoughts.length - 3 <= MAX_STANDING_FACTS)
+  assert.ok(!roomy.selected.thoughts.some((entry) => entry.id === `fact-${MAX_STANDING_FACTS + 1}`))
+  // With nothing ranked, the block is the person's standing facts alone.
+  const alone = packMemorySection({ budgetTokens: 240, cards: [], learned: [], procedures: [], thoughts: [],
+    standing: [line('fact-1')] })
+  assert.equal(alone.text?.split('\n')[0], 'Relevant long-term memories:')
+  assert.deepEqual(alone.selected.thoughts.map((entry) => entry.id), ['fact-1'])
 })
 
 test('a thought below its embedding model\'s floor is dropped, and an unmeasured model has no floor', () => {

@@ -4,10 +4,15 @@ import { createRequire } from 'node:module'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { INTERFACE_NATIVE_APP_SCHEMES } from '@nessie/schemas/team-interface'
+
 import { DEFAULT_NATIVE_SHELL_PRESENTATION, nativeShellPresentationFor } from '../components/native-shell-presentation'
 import enGB from '../i18n/locales/en-GB/native.json'
 import { nativeAppCopy } from './native-app-copy'
-import { DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, parseVariantIdentity, resolveAdminUrl } from './variant-identity'
+import {
+  adminDocumentUrl, adminOwnsOrigin, DEV_ADMIN_ORIGIN, NESSIE_IDENTITY, nativeAuthCallbackUrl, parseVariantIdentity,
+  resolveAdminUrl,
+} from './variant-identity'
 
 type Plugin = string | [string, Record<string, unknown>]
 type ExpoConfig = Record<string, unknown> & {
@@ -69,6 +74,8 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.equal(family.slug, 'nessie-family')
   assert.equal(family.scheme, 'nessie-family')
   assert.equal(family.ios.bundleIdentifier, 'works.nessie.family')
+  assert.equal(family.ios.buildNumber, '26')
+  assert.equal(nessie.ios.buildNumber, appJson.expo.ios.buildNumber, 'the family build number never moves Nessie\'s')
   assert.equal(family.android.package, 'works.nessie.family')
   assert.deepEqual(family.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)),
     nessie.plugins.map(plugin => (Array.isArray(plugin) ? plugin[0] : plugin)))
@@ -82,6 +89,7 @@ test('Nessie Family carries its own identity on the same plugins', () => {
   assert.deepEqual(parseVariantIdentity(family.extra.nessieVariant), {
     id: 'family',
     adminUrl: 'https://family.nessie.works/app',
+    scheme: 'nessie-family',
     devAdminPath: '/app',
     chrome: { paper: '#fff7ec', ink: '#0b172a', muted: '#566074', accent: '#0266fa', accentStrong: '#0149b8' },
   })
@@ -120,6 +128,37 @@ test('the entry address follows override, then dev server, then the variant', ()
   assert.equal(resolveAdminUrl(family, { dev: true, override: 'https://x.test' }), 'https://x.test')
   assert.equal(parseVariantIdentity(undefined), NESSIE_IDENTITY)
   assert.throws(() => parseVariantIdentity({ id: 'family' }), /entry address/)
+  assert.throws(() => parseVariantIdentity({ id: 'family', adminUrl: 'https://x.test' }), /URL scheme/)
+  assert.throws(() => parseVariantIdentity({ id: 'family', adminUrl: 'https://x.test', scheme: 'Bad scheme' }), /URL scheme/)
+})
+
+test('each app signs in through its own scheme', () => {
+  const nessie = resolve(undefined)
+  const family = resolve('family')
+  assert.equal(nativeAuthCallbackUrl(parseVariantIdentity(nessie.extra.nessieVariant)), 'nessie://auth/callback')
+  assert.equal(nativeAuthCallbackUrl(parseVariantIdentity(family.extra.nessieVariant)), 'nessie-family://auth/callback')
+  // The callback scheme is the one the generated app registers.
+  assert.equal(parseVariantIdentity(family.extra.nessieVariant).scheme, family.scheme)
+  assert.equal(NESSIE_IDENTITY.scheme, nessie.scheme)
+  // The API registers the family callback from the same scheme.
+  assert.equal(family.scheme, INTERFACE_NATIVE_APP_SCHEMES.family)
+})
+
+test('only an admin that owns its origin uses the cached release', () => {
+  assert.equal(adminOwnsOrigin('https://app.nessie.works'), true)
+  assert.equal(adminOwnsOrigin('https://app.nessie.works/'), true)
+  assert.equal(adminOwnsOrigin(DEV_ADMIN_ORIGIN), true)
+  assert.equal(adminOwnsOrigin('https://family.nessie.works/app'), false)
+  assert.equal(adminOwnsOrigin(`${DEV_ADMIN_ORIGIN}/app`), false)
+})
+
+test('reload addresses stay inside the entry address\'s folder', () => {
+  assert.equal(adminDocumentUrl('https://app.nessie.works', '/').href, 'https://app.nessie.works/')
+  assert.equal(adminDocumentUrl('https://app.nessie.works', '/channels?x=1').href, 'https://app.nessie.works/channels?x=1')
+  assert.equal(adminDocumentUrl('https://family.nessie.works/app', '/').href, 'https://family.nessie.works/app/')
+  assert.equal(adminDocumentUrl('https://family.nessie.works/app', '/family/chat').href,
+    'https://family.nessie.works/app/family/chat')
+  assert.equal(adminDocumentUrl(`${DEV_ADMIN_ORIGIN}/app/`, '/login').href, `${DEV_ADMIN_ORIGIN}/app/login`)
 })
 
 test('pre-paint chrome is paper for the family app and unchanged for Nessie', () => {

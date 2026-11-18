@@ -3,6 +3,8 @@
   "where": {
     "title": "Dónde encontrarlo",
     "items": [
+      "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
+      "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",

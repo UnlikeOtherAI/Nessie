@@ -124,6 +124,23 @@
       "<strong>Úkoly</strong> vypisují věci, které tým zákazníkovi slíbil: zavolat v pátek, poslat nabídku. Přidáte je ze záznamu osoby nebo firmy tlačítkem <strong>Další kroky</strong> nebo <strong>Přidat navazující krok</strong>. Filtrujte podle <strong>Přiřazeno</strong> a <strong>Zobrazit</strong> — <strong>Otevřené</strong>, <strong>Po termínu</strong> nebo <strong>Historie</strong> — a úkol otevřete, abyste ho <strong>Označili jako hotový</strong>, zvolili nové datum nebo nastavili připomínku."
     ]
   },
+  "tickets": {
+    "title": "Převeďte konverzaci na tiket",
+    "text": [
+      "Když zákazník nahlásí chybu nebo požádá o něco, co mají vaši vývojáři postavit, vytvořte tiket přímo z konverzace. Nessie ho navrhne podle toho, co zákazník napsal, ve stylu a jazyce nedávných tiketů na nástěnce. Než se cokoli vytvoří, tiket zkontrolujete vy."
+    ],
+    "steps": [
+      "V konverzaci stiskněte <strong>Další akce</strong> a zvolte <strong>Vytvořit tiket</strong>. Chcete-li vycházet z jedné zprávy, otevřete nabídku této zprávy a zvolte <strong>Vytvořit tiket z této zprávy</strong>.",
+      "Tiket se otevře v projektu a na nástěnce, které jste použili naposledy, s vyplněným názvem, shrnutím, popisem, typem a prioritou. Patří-li jinam, vyberte jinou nástěnku a stiskněte <strong>Navrhnout znovu</strong>.",
+      "Zaškrtněte soubory z konverzace, které mají k tiketu patřit, například snímky obrazovky. Řádek pod nimi říká, kdo bude moci tiket číst.",
+      "Upravte, co chcete, a stiskněte <strong>Vytvořit úkol</strong>."
+    ],
+    "after": [
+      "Tiket ukazuje <strong>Vytvořeno z konverzace v sekci Klienti</strong> a lidem, kteří ji mohou číst, nabízí <strong>Otevřít konverzaci</strong>. Konverzace pod svou hlavičkou vypisuje své tikety.",
+      "Zaškrtnuté soubory se zkopírují do tiketu. Každý, kdo může otevřít projekt, může tiket a tyto soubory číst, i bez přístupu ke konverzaci.",
+      "Pokud není návrh AI k dispozici nebo váš tým nemá žádné kredity, napište tiket sami ve stejném dialogu. Vytvoření nic nestojí."
+    ]
+  },
   "words": {
     "title": "Co znamenají pojmy",
     "terms": [

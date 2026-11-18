@@ -2,8 +2,9 @@ import { loadConfig } from '@nessie/config'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   AgentEffortSchema,
-  AgentModelTierSchema,
+  AgentModelTierSchema, AgentThinkingSchema, storedAgentThinkingOf,
   type AgentModelTier,
+  type StoredAgentThinking,
   RunCreditLimitSchema,
   AgentVisibilitySchema,
   CreateAgentTriggerBodySchema,
@@ -157,6 +158,7 @@ const AgentCreateInputSchema = z.object({
   role: z.string().min(1).optional(),
   systemPrompt: z.string().optional(),
   modelTier: AgentModelTierSchema.optional(),
+  thinking: AgentThinkingSchema.optional(),
   model: z.string().optional(),
   provider: z.string().optional(),
   modelSubscriptionId: z.string().uuid().optional(),
@@ -192,10 +194,14 @@ export const runAgentCreateTool = async (
   // on its first run, nor at somebody else's personal plan.
   let modelSubscriptionId: string | null = null
   let modelTier: AgentModelTier | undefined
-  if (args.model !== undefined || args.provider !== undefined || args.modelTier !== undefined) {
+  let thinking: StoredAgentThinking | undefined
+  if (args.model !== undefined || args.provider !== undefined || args.modelTier !== undefined
+    || args.thinking !== undefined) {
     const selection = await assertAgentModelSelection(context.prisma, {
       subscriptionSecrets: context.subscriptionSecrets,
       actingUserId: member.userId,
+      actingUserIsOrganizationAdmin: member.isOrganizationAdmin,
+      sourceActor: member.actorContext,
       config: loadConfig().model,
       ...(process.env.LEDGER_PUBLIC_URL
         ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL }
@@ -213,9 +219,11 @@ export const runAgentCreateTool = async (
         ledgerIdentity: context.ledgerIdentity,
       }),
       teamId: context.actorContext.tenant.teamId,
+      ...(args.thinking === undefined ? {} : { thinking: storedAgentThinkingOf(args.thinking) }),
     })
     modelSubscriptionId = selection.modelSubscriptionId
     modelTier = selection.modelTier ?? undefined
+    thinking = selection.thinking ?? undefined
   }
 
   // The same generate-then-attach seam `POST /api/agents` runs, in the
@@ -268,6 +276,7 @@ export const runAgentCreateTool = async (
     effort: args.effort,
     model: args.model,
     ...(modelTier ? { modelTier } : {}),
+    ...(thinking ? { thinking } : {}),
     modelSubscriptionId,
     name: args.name,
     organizationId: member.organizationId,

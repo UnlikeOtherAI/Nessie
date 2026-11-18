@@ -12,7 +12,7 @@ import { resolveModelResidency } from './model-residency.js'
 /**
  * A named organisation-paid model used outside any agent — an operator's
  * tool-group evaluation trial — must be live in Ledger's catalogue and hosted
- * where the team's residency admits. An agent never names one; it chooses a
+ * where the team's place admits. An agent never names one; it chooses a
  * tier (`assertAgentModelSelection`).
  */
 export const assertLedgerModelAdmittedForTeam = async (
@@ -30,7 +30,7 @@ export const assertLedgerModelAdmittedForTeam = async (
   if (!isHostAllowedForResidency(residency, input.provider)) {
     throw new LedgerAgentModelCatalogError(
       LEDGER_AGENT_MODEL_CATALOG_ERROR_CODES.MODEL_NOT_AVAILABLE,
-      'That model is hosted outside where this team’s models may run.',
+      'That model is not processed where this team’s models run.',
     )
   }
 }

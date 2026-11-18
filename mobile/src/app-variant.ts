@@ -1,6 +1,6 @@
 import Constants from 'expo-constants'
 
-import { parseVariantIdentity, resolveAdminUrl } from './lib/variant-identity'
+import { nativeAuthCallbackUrl, parseVariantIdentity, resolveAdminUrl } from './lib/variant-identity'
 
 export const APP_DISPLAY_NAME = Constants.expoConfig?.name ?? 'Nessie'
 
@@ -15,3 +15,6 @@ export const ADMIN_URL = resolveAdminUrl(APP_VARIANT, {
   override: process.env.EXPO_PUBLIC_ADMIN_URL,
   dev: __DEV__,
 })
+
+/** This app's own sign-in return, `nessie://auth/callback` or `nessie-family://auth/callback`. */
+export const AUTH_CALLBACK_URL = nativeAuthCallbackUrl(APP_VARIANT)

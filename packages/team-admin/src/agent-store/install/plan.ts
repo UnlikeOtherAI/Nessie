@@ -1,9 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
-import type {
-  AgentInstallPlan, AgentListingModelHint, AgentModelTier, AuthorizedActionContext,
+import {
+  isAdminActor,
+  type AgentInstallPlan, type AgentListingModelHint, type AgentModelTier, type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import { listAdmittedModelTiers } from '../../agent-model-tier-admission.js'
+import { isModelLevelAdmin } from '../../model-level-access.js'
 import type { AgentStoreDeps, AgentStoreModelCatalogueAccess } from '../authority.js'
 import { parseListingCounts } from '../catalogue/presenter.js'
 import { findVisibleListing, listingNotFound, type ListingFacts } from '../catalogue/reader.js'
@@ -49,21 +51,25 @@ export const loadListedVersion = async (
 }
 
 /**
- * The tier the listing recommends, when this team is offered it: the tier
- * the agent ran on where it was published. A listing published on a person's
- * own model, or before tiers, recommends none. The install checks the choice
- * again (`assertAgentModelSelection`).
+ * The tier the listing recommends, when this team is offered it and the
+ * installer may choose it: the tier the agent ran on where it was published.
+ * A listing published on a person's own model, or before tiers, recommends
+ * none. The install checks the choice again (`assertAgentModelSelection`).
  */
 export const resolveRecommendedTier = async (
   prisma: PrismaClient,
   place: { organizationId: string; teamId: string },
   hint: AgentListingModelHint | null,
   catalogue: AgentStoreModelCatalogueAccess,
+  installer: { userId: string; isOrganizationAdmin: boolean },
 ): Promise<AgentModelTier | null> => {
   const tier = hint?.tier
   if (!tier) return null
-  const offers = await listAdmittedModelTiers(prisma, { ...catalogue, ...place })
-  return offers.tiers.some((offer) => offer.tier === tier) ? tier : null
+  const offer = (await listAdmittedModelTiers(prisma, { ...catalogue, ...place })).tiers
+    .find((entry) => entry.tier === tier)
+  if (!offer) return null
+  if (offer.access === 'everyone') return tier
+  return await isModelLevelAdmin(prisma, { ...place, ...installer }) ? tier : null
 }
 
 /** `GET /api/agent-store/listings/:slug/install-plan` — sees it. */
@@ -77,7 +83,10 @@ export const buildInstallPlan = async (
   const viewer = agentStoreViewerOf(actor)
   const [team, modelTier, apps] = await Promise.all([
     prisma.team.findUnique({ select: { name: true }, where: { id: viewer.teamId } }),
-    resolveRecommendedTier(prisma, viewer, version.config.model, await deps.modelCatalogue(actor)),
+    resolveRecommendedTier(prisma, viewer, version.config.model, await deps.modelCatalogue(actor), {
+      isOrganizationAdmin: isAdminActor(actor),
+      userId: actor.actor.actorId,
+    }),
     deps.resolveAppNeeds(actor, version.config.apps),
   ])
   return {

@@ -99,6 +99,7 @@
   "sidebar": {
     "threads": "Conversazioni",
     "unreadMessages": "Messaggi non letti",
+    "unreadCount": "Non letti ({{count}})",
     "createChannel": "Crea canale",
     "sharedChannels": "Canali condivisi",
     "noSharedChannels": "Non ci sono ancora canali condivisi.",

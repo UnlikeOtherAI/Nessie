@@ -7,9 +7,8 @@ import {
   GoogleCapabilityListSchema,
   MicrosoftCapabilityListSchema,
   microsoftScopesForCapabilities,
+  scopesForCapabilities,
   type CommsProvider,
-  type GoogleCapabilityId,
-  type MicrosoftCapabilityId,
 } from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
 
@@ -86,8 +85,11 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
     // claims before any connection is persisted.
     authorizeEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     scopeParam: 'scope',
-    // The default first connection: Outlook mail import only. A capability
-    // picker request names its scopes from the Microsoft catalog instead.
+    // The catalog's default, mail import only (`microsoft-capabilities.ts`):
+    // Mail.Read supplies message bodies for the CommsEvent store, and User.Read
+    // lets Graph `/me` prove the account after code exchange. Mail.Send and
+    // Mail.ReadWrite are intentionally absent: this connector imports mail.
+    // Calendar is asked for by naming its capability on `/start`.
     scopes: microsoftScopesForCapabilities(DEFAULT_MICROSOFT_CAPABILITIES),
     usePkce: true,
     useNonce: true,
@@ -134,31 +136,30 @@ export const isCommsProviderConnectable = (provider: CommsProvider): boolean => 
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
 }
 
-type RequestedCapabilities =
-  | { provider: 'google'; ids: GoogleCapabilityId[] }
-  | { provider: 'microsoft'; ids: MicrosoftCapabilityId[] }
-
 /**
- * The capability list this start asks for, checked against the provider's own
- * catalog: an empty body keeps each provider's default, and a list that names
- * another provider's capability, or any for a provider with no catalog, is
- * refused.
+ * What a `/start` asks for, from the provider's own capability catalog.
+ * Google always asks from its catalog (its default set when none is named).
+ * Microsoft asks from its catalog only when capabilities are named, so an
+ * unchanged client keeps the config's default mail scopes. A provider naming
+ * another's capabilities, or any for a provider without a catalog, is refused.
+ * `scopes` is what the named capabilities need, before the union with what an
+ * existing connection already holds.
  */
-export const capabilitiesFor = (
+export const resolveStartCapabilities = (
   provider: CommsProvider,
-  requested: readonly string[] | undefined,
-): RequestedCapabilities | undefined | 'invalid' => {
+  named: readonly string[] | undefined,
+): { ok: false } | { ok: true; capabilities?: string[]; scopes?: string[] } => {
   if (provider === 'google') {
-    if (!requested) return { provider, ids: [...DEFAULT_GOOGLE_CAPABILITIES] }
-    const parsed = GoogleCapabilityListSchema.safeParse(requested)
-    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
+    const parsed = named ? GoogleCapabilityListSchema.safeParse(named) : null
+    if (parsed && !parsed.success) return { ok: false }
+    const capabilities = parsed?.success ? parsed.data : [...DEFAULT_GOOGLE_CAPABILITIES]
+    return { ok: true, capabilities, scopes: scopesForCapabilities(capabilities) }
   }
-  if (provider === 'microsoft') {
-    if (!requested) return { provider, ids: [...DEFAULT_MICROSOFT_CAPABILITIES] }
-    const parsed = MicrosoftCapabilityListSchema.safeParse(requested)
-    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
-  }
-  return requested ? 'invalid' : undefined
+  if (!named) return { ok: true }
+  if (provider !== 'microsoft') return { ok: false }
+  const parsed = MicrosoftCapabilityListSchema.safeParse(named)
+  if (!parsed.success) return { ok: false }
+  return { ok: true, capabilities: parsed.data, scopes: microsoftScopesForCapabilities(parsed.data) }
 }
 
 /** A generated PKCE pair; the verifier is persisted in the OAuth state row. */

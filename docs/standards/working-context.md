@@ -139,7 +139,9 @@ second customer credit authority.
 ### Recalled memories
 
 A Standard run carries its recalled memory as one block, which the compactor
-shortens with the rest of the view. An Agent-managed run carries the same
+shortens with the rest of the view. The asking person's standing facts are
+thoughts in that block, after the ranked ones
+([agent memories](agent-memories.md#standing-facts-about-the-person-asking)). An Agent-managed run carries the same
 entries as one group per memory (`renderMemoryBlocks`,
 `worker/src/run/execute/memory-budget.ts`), because its edits retain whole
 groups: with one block the agent could keep every memory or none. The card

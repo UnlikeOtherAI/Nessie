@@ -74,6 +74,8 @@ const answerRecruits = (): NessieRecruitsResponse => {
     canHire: mood !== 'reader',
     hiredAgentId: mood === 'hired' ? HIRED_SALES_DIRECTOR : null,
     key: 'sales-director',
+    minimumAge: null,
+    offeredTo: 'everyone',
     skillReview: !available && superAdmin ? { skillId: SALES_SKILL } : null,
   }] }
 }

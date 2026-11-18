@@ -83,7 +83,9 @@ test('quiet inference rechecks its original authority and aborts without overlap
   }, 1)
   try {
     await Promise.race([new Promise<void>((resolve) =>
-      monitor.signal.addEventListener('abort', () => resolve(), { once: true })), delay(100)])
+      // The bound only stops a broken monitor hanging the run; a loaded runner can take
+      // well over 100 ms for two 1 ms ticks, so a tight bound made this test flaky.
+      monitor.signal.addEventListener('abort', () => resolve(), { once: true })), delay(5_000)])
     assert.equal(monitor.signal.reason, denied)
     assert.equal(calls, 2)
   } finally { monitor.dispose() }

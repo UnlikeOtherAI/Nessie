@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import http from 'node:http'
 import net from 'node:net'
 import { homedir } from 'node:os'
@@ -75,6 +75,64 @@ let browser
 try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
+  // An installed shell can know only its pinned origin. Launch and relaunch
+  // at the same URL the Family binary opens, without a team session.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
+    try {
+      await context.addInitScript(() => {
+        window.ReactNativeWebView = { postMessage() {} }
+        window.__nessieNativeAdminOrigin = location.origin
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+      })
+      const shell = createSidebarMenuFixtures()
+      let signedIn = false
+      await context.route('**/api/**', route => {
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
+          signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
+        if (!signedIn && (path === '/api/auth/refresh' || path === '/api/auth/me')) {
+          return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in' } } })
+        }
+        if (path === '/api/auth/providers') return route.fulfill({ json: { data: [
+          { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false },
+        ] } })
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const checkSignIn = async () => {
+        await page.getByRole('img', { name: 'Nessie Family', exact: true }).waitFor()
+        await page.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+        await page.locator('.entry-stage').waitFor({ state: 'hidden' })
+        assert.equal(new URL(page.url()).pathname, '/app/login')
+      }
+      await page.goto(FAMILY_ORIGIN + '/app')
+      await checkSignIn()
+      await page.screenshot({ path: resolve(proofDir, 'installed-family-login.png') })
+      await page.reload()
+      await checkSignIn()
+      console.log('PASS installed Family opens sign-in from its entry address and after a reload')
+
+      // Regular Nessie starts at the origin root. A pending notification can
+      // select an outdated route before that root chooses its normal landing.
+      const work = await context.newPage()
+      await work.addInitScript(() => { window.__nessiePendingPushPath = '/retired-notification-destination' })
+      await work.goto(ADMIN_URL)
+      await work.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+      await work.locator('.entry-stage').waitFor({ state: 'hidden' })
+      assert.equal(new URL(work.url()).pathname, '/login')
+      await work.screenshot({ path: resolve(proofDir, 'installed-work-login.png') })
+      console.log('PASS regular Nessie opens sign-in after a cold start with an outdated route')
+
+      signedIn = true
+      await work.evaluate(() => localStorage.setItem('nessie.admin.token', 'team-fixture'))
+      await work.goto(ADMIN_URL)
+      await work.getByRole('heading', { name: 'Page not found' }).waitFor()
+      await work.getByRole('link', { name: 'Back to channels' }).click()
+      await work.waitForURL(url => url.pathname.startsWith('/channels'))
+      console.log('PASS a signed-in person can return to Channels from a broken link')
+    } finally { await context.close() }
+  }
   for (const viewport of viewports) {
     // 1. The dialog on the work app.
     {
@@ -132,9 +190,9 @@ try {
         await shot('form')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         await dialog.getByRole('button', { name: 'Create family', exact: true }).click()
-        await page.waitForURL((url) => url.pathname === '/setup')
+        await page.waitForURL((url) => url.pathname === '/family/setup')
         assert.deepEqual(steps, [
-          'create {"name":"The Carters","interface":"family"}',
+          'create {"name":"The Carters","interface":"family","language":"en-GB"}',
           `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
           'region UK',
           'land',
@@ -222,18 +280,28 @@ try {
         assert.equal(new URL(page.url()).pathname, '/app/login', 'The router keeps the app under its folder')
         await page.waitForFunction(() =>
           document.querySelector('link[rel="manifest"]')?.getAttribute('href') === '/family.webmanifest')
+        // The family address is Nessie Family's doorway: its logo, one of its welcome lines, its two
+        // languages, and none of the work app's links.
+        await page.getByRole('img', { name: 'Nessie Family', exact: true }).waitFor()
+        const welcome = Object.values(JSON.parse(await readFile(
+          new URL('../../src/i18n/locales/en-GB/family-sign-in.json', import.meta.url), 'utf8')).headlines)
+        await page.waitForFunction((lines) => lines.includes(document.querySelector('.signin-title')?.textContent),
+          welcome)
+        assert.deepEqual(await page.getByRole('combobox', { name: 'Language' }).locator('option').allTextContents(),
+          ['English (UK)', 'Čeština'])
+        assert.equal(await page.getByRole('link', { name: 'Download' }).count(), 0, 'No work links on this doorway')
+        assert.equal(await page.getByRole('link', { name: 'Documentation' }).count(), 0)
+        assert.equal(await page.evaluate(() => document.querySelector('link[rel="icon"]')?.getAttribute('href')),
+          '/family/logo/favicon-48.png')
         await shot('sign-in')
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         await signIn.click()
-        await page.waitForURL((url) => url.pathname === '/app/setup', { timeout: 60_000 })
-        // The setup screen is the family shell's to register; until then the app's own not-found page
-        // answers, and its way back stays under /app.
-        await page.getByRole('heading', { name: 'Page not found' }).waitFor({ timeout: 60_000 })
-        const back = page.getByRole('link', { name: 'Back to channels' })
-        assert.equal(new URL(await back.evaluate((link) => link.href)).pathname, '/app/channels')
+        // The family's first steps, in the family shell, under the app's folder.
+        await page.waitForURL((url) => url.pathname === '/app/family/setup', { timeout: 60_000 })
+        await page.getByRole('heading', { name: 'Set up your family', exact: true }).waitFor({ timeout: 60_000 })
         assert.equal(redirectUri, `${FAMILY_ORIGIN}/app/login`, 'The code comes back to the family app')
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
-          'create {"name":"The Carters","interface":"family"}', 'switch', 'land'])
+          'create {"name":"The Carters","interface":"family","language":"en-GB"}', 'switch', 'land'])
         const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('nessie.admin.family-sign-up')))
         assert.deepEqual(kept, { name: 'The Carters', adults: 2, children: 1, help: ['homework', 'shopping'],
           launched: true })

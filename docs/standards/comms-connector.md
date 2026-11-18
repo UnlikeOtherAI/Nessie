@@ -52,16 +52,18 @@ Additional facts:
   history re-sync; a rejected credential (`needsReauthorization`) fails the
   job without retry. The owner-active gate lives in
   `worker/src/control/comms-sync.ts` (`isConnectionOwnerActive`).
-- Microsoft mail import is delegated `Mail.Read` + `User.Read`: it proves the
-  mailbox through Graph `/me`, imports selected mail folders with
-  folder-scoped delta cursors, asks Graph for text bodies, and reconciles every
-  five minutes. It never sends, moves or deletes mail and creates no Graph
-  subscriptions. The same connection carries the person's other Microsoft 365
-  capabilities — Outlook Calendar, Teams, OneDrive, SharePoint and Excel —
-  each granted from the Microsoft catalog and used only by agent tools, never
-  by the import; see [Microsoft 365](microsoft-365.md). A connection without
-  `Mail.Read`, or with it blocked, imports nothing. Gmail uses the same
-  adapter-declared polling path only when no Pub/Sub topic is configured.
+- Microsoft connects with delegated `Mail.Read` + `User.Read` by default: it
+  proves the mailbox through Graph `/me`, imports selected mail folders with
+  folder-scoped delta cursors, asks Graph for text bodies, and reconciles
+  every five minutes. It never sends, moves or deletes mail and creates no
+  Graph subscriptions. The same connection carries the person's other
+  capabilities from the one Microsoft catalog — the calendar
+  (`Calendars.Read`, and `Calendars.ReadWrite` only on a separate grant;
+  [Microsoft calendar](microsoft-calendar.md)), Teams, OneDrive, SharePoint and
+  Excel ([Microsoft 365](microsoft-365.md)) — each named on `/start` and used
+  by agent tools and the team calendar, never by the import. A connection
+  without `Mail.Read`, or with it blocked, imports nothing. Gmail uses the
+  same adapter-declared polling path only when no Pub/Sub topic is configured.
 - Arrival notifications consume newly inserted incremental `message.created`
   events from Google or Microsoft only. History, replayed versions, deletions,
   edits and structurally identified own sends do not announce new mail. Every

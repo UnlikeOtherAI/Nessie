@@ -133,7 +133,9 @@ Group B starts when the group A tranche it names has been integrated.
 | B | Parents | `family/w2-parents` | `admin/src/family/parents`: each child's chats, house rules, helpers and hours, people and invitations with the seat notice, the plan. | Supervision, Member rules |
 | B | Lists | `family/w2-lists` | `admin/src/family/lists`: boards drawn as lists, photo to list, order approval by a parent. | Starting set |
 | B | Notes and Safe | `family/w2-notes-safe` | `admin/src/family/notes` and `admin/src/family/safe`. | Starting set |
-| B | Me and Setup | `family/w2-me-setup` | `admin/src/family/me` and `admin/src/family/setup`: picture, colour, form of address, language, connecting email, the first-run steps. | Helpers |
+| A | Me | `family/w2-me` | `admin/src/family/me`: picture, colour, form of address, language; a person's colour and form of address as settings of any team. | Wave 1 |
+| B | Helper tools | `family/w2-helper-tools` | What each helper needs to do its job, granted by the parent who adds it; list tools for an agent that is not a Personal Assistant; reading the team's week. | Helpers, Calendar |
+| B | Setup | `family/w2-setup` | `admin/src/family/setup`: the first-run steps (people, email and calendar, helpers). | Helpers, Supervision |
 | B | Home | `family/w2-home` | `admin/src/family/home`. | Every section |
 
 Rules added for wave 2:
@@ -176,10 +178,13 @@ before the final pull request.
 - Native strings (`family/n9-strings`, written on Minis): the mobile test
   suite passes with them (271 tests, 270 pass) and the connection-recovery
   journey passes. Still owed: a look at the update prompt in both apps.
-- The direct iOS installer (`docs/testing/ios-device-updates.md`) accepts only
-  `com.unlikeotherai.nessie`. Nessie Family was installed on Ondrej's iPhone
-  and iPad with `devicectl` on 17 November; the installer needs to learn the
-  second app before the next install.
+- Native sign-in (`family/w2-native-auth`, written on the Mac), with
+  `DATABASE_URL` exported: `pnpm exec turbo run typecheck lint --filter=@nessie/api
+  --filter=@nessie/admin --filter=@nessie/schemas`, `pnpm --filter @nessie/api
+  test:family-address`, `cd api && node --test --import tsx
+  test/uoa-team-sign-in.test.ts`, `pnpm --filter @nessie/admin test` and root
+  `pnpm lint`. Then, deployed, a family sign-in from the app on a device, and
+  the signed release APK (the keychain asked for approval on the Mac).
 - The connection-recovery instructions' `pnpm --dir tmp/recovery-web add …`
   step rewrites the root `pnpm-lock.yaml` when run inside a worktree. Not
   caused by this work; the instruction needs correcting.
@@ -189,6 +194,57 @@ before the final pull request.
   installed.
 - Test files directly in `mobile/src/` never run (the package's test glob
   reaches only subfolders). Not caused by this work; needs its own fix.
+
+## Open items from wave 2
+
+Things a finished tranche left for a later one. The tranche named picks it up.
+
+- Calendar: a new dated item is a task with no project. Lists places it on the
+  family's To do list once the starting set says where that is.
+- Calendar: "For" lists every family member. Parents narrows it to children
+  once a member can be supervised.
+- Calendar: people's colours rotate through the four family colours. Me stores
+  the colour a person chose.
+- Calendar: helpers cannot read the team's week (`calendar_events_list` reads
+  only the asker's own calendar) although the helper skills say they can.
+  Helpers or Home adds the tool, under the same visibility rule.
+- Calendar: a calendar connection that stops working raises no alert to its
+  owner. Setup adds it through the capability health alerts.
+- Helpers: Basil cannot keep the family's lists (board tools are held only by
+  a Personal Assistant), and Tick's calendar tools and the browser for Basil
+  and Clip need a grant nobody is offered. Helper tools makes the grant part
+  of adding the helper.
+- Chat: links built elsewhere (alerts, push, search) still name work
+  addresses such as `/channels/…`, which a family sends to Home. Home maps
+  each work address a family can meet to its family screen, in the
+  navigation gate.
+- Chat: a helper's reply, a hired helper in a group chat and a reply thread
+  were not exercised in a browser. The orchestrator's final journey does.
+- Helpers: the stored assistant is still named "Personal Assistant"; only the
+  prompt and the Helpers page say Nessie. Home shows the same name wherever
+  a family sees it.
+- Helpers: the child version of the assistant's instructions is unused until
+  a member can be supervised. Member rules applies it.
+- Chat: the composer shows the work controls (channel mention, search,
+  translate). Home keeps mention, emoji, attach and voice for a family.
+- Sign-in: the page that follows Get in (UnlikeOtherAI's, themed by the
+  API's sign-in config) still shows the work mark. Setup covers it.
+- Supervision: the reader opens in a dialog from Admin › People. Parents
+  places the same component (`SupervisedConversationsReader`) as a screen of
+  its own.
+- Supervision: the supervision layer of the helper instructions is not added
+  to a run for a supervised member. Member rules adds it, with the age band.
+- Supervision: an agent working for a supervised member loses the whole
+  email and calendar category, so a child's helper cannot read the family's
+  week. Member rules keeps reading the calendar and withholds the rest.
+- Supervision: files attached in a readable conversation are not served to
+  supervisors, and what agents remembered comes from Nessie's own store, not
+  from the memory service. Parents closes both.
+- Supervision: the live role check for a team bound to the sign-in service
+  ran against neither the service nor a fake of it. The orchestrator's final
+  journey covers it.
+- Create dialog: the selected-tab highlight does not sit under "Family".
+  Me fixes it.
 
 ## As built
 
@@ -359,7 +415,7 @@ The shell's own words are `family-shell`. "Parents" means the team's admins
 (`isAdminRole` on the session's roles). `familyViewer` in `family-sections.ts`
 reads `supervised: false`; the supervised-member tranche sets it there and
 nothing else changes. At 1280 px the rail shows Home to Parents with the
-family's mark (`public/family/logo/mark.png`) above and the person's picture
+family's mark (`public/family/logo/mark.webp`) above and the person's picture
 below; at 390 px the tab bar shows Home, Chat, Lists, Calendar and More, and
 More lists Notes, Helpers, Safe, Parents and Me.
 
@@ -386,11 +442,11 @@ the existing message: `{ type: 'nessie:navigation-tabs', tabs: [{ id:
 title: 'Me' }] }`, in the reader's language, with Safe and Parents only for
 parents. iPhone shows the first four and its own More; Android adds More past
 four when the list is longer than six. The mobile app's `parseNavigationTabs`
-(`mobile/src/lib/navigation-tabs.ts`) accepts only its built-in work ids and
-requires `channels`, so today's native apps refuse this list and keep their
-work tabs. Showing the family tabs natively needs that parser to accept the
-`family-*` ids and paths with icons: a native change, not made here. The
-native More button already opens the family's More sheet
+(`mobile/src/lib/navigation-tabs.ts`) now accepts the closed family list with
+fixed paths and native icons, requiring `family-home`; the existing work list
+still requires `channels`. Mixed lists, duplicate or unknown ids, and paths
+that do not belong to their id are refused. This needs an updated native build.
+The native More button already opens the family's More sheet
 (`__nessieToggleTabMenu`).
 
 **A local family, from a fresh worktree** (Git Bash on Maxis, as measured on
@@ -494,9 +550,8 @@ Minis.
 and bounds the website's answers, keeps them in `sessionStorage`
 (`nessie.admin.family-sign-up`) and gives the setup screen
 `readKeptFamilySignUpAnswers()` and `forgetFamilySignUpAnswers()`. The setup
-route is the constant `FAMILY_SETUP_PATH = '/setup'` there: the shell had
-pushed no branch, so the shell must register `/setup` or change this one
-constant. `LoginPage.tsx` launches a family sign-up with `returnPath:
+route is the constant `FAMILY_SETUP_PATH = '/family/setup'` there, the
+shell's Setup section. `LoginPage.tsx` launches a family sign-up with `returnPath:
 '/login?intent=family'` and marks the kept answers `launched`; signed in it
 renders `FamilyEntryStep` (`pages/login/FamilyEntrySteps.tsx`): open the
 person's family, or, after a sign-in this tab launched, create one named from
@@ -517,3 +572,200 @@ sign-in steps are translated into all seven admin languages.
 local UI test `test/create-team-dialog-scope.test.ts` (repaired: it had lacked
 a `ThemeProvider` since 2 November) and the local journey
 `@nessie/admin test:e2e:family-address`.
+
+### Wave 2: Calendar
+
+Branch `family/w2-calendar`, built on Maxis. Rules in
+[the team calendar](../../standards/team-calendar.md) and
+[Microsoft calendar](../../standards/microsoft-calendar.md); gates in
+[family calendar](../../testing/focused-gates/family-calendar.md).
+
+**Calendar visibility.** The setting `calendar.teamVisibility`
+(`CALENDAR_VISIBILITY_SETTING_KEY`, `@nessie/schemas` `team-calendar.ts`):
+`everything`, `busy` (the default) or `nothing`, a person-scope
+`ScopedSetting` row written through `PUT /api/settings/scoped/:key` at
+`scope: 'user'` only. Organisation, team and locked writes are refused by the
+route (`SETTING_PERSONAL_ONLY`) and by `writeScopedSetting`
+(`PERSONAL_SETTING`); `readCalendarVisibilities` (`@nessie/team-admin`) reads
+the personal row alone. The row is per organisation, so one choice per family.
+One control, `CalendarVisibilityChoice`
+(`admin/src/components/features/calendar-sharing/`): work doorway Settings ›
+Connected accounts › Email (`CalendarSharingPanel`), family doorway the
+Calendar page.
+
+**The read.** `GET /api/calendar/team-week?from&to` (`api/src/routes/team-calendar.ts`,
+`api/src/services/team-calendar-week.ts`), for any team: the selected team's
+people as each allows, their own accounts on the reader's row, and dated
+tickets. No cache, `no-store`. Admin hook `useTeamCalendarWeek`
+(`admin/src/facades/team-calendar/`).
+
+**Microsoft calendar.** Catalog `packages/schemas/src/microsoft-capabilities.ts`
+(`mail.read`, `calendar.read`, `calendar.write`); `/start` takes Microsoft
+capabilities (`resolveStartCapabilities`, `oauth-config.ts`); Graph calls in
+`@nessie/comms-microsoft` `calendar.ts`; one calendar per person across both
+providers, `selectUserCalendarConnection` / `loadUserCalendarCredential`
+(`@nessie/team-admin` `calendar-connections.ts`); worker tools
+`worker/src/run/pa-tools/calendar-tools.ts` (the reply tool moved there).
+"Allow calendar" and "Allow changes" widen an existing account. No real
+Microsoft account was exercised.
+
+**The page.** `admin/src/family/calendar/`: `week.ts` (layout, pure), the week
+at 1280, the day under a strip at 390, `PeopleCard`, `YourCalendarCard`,
+`AddToCalendarDialog` (a projectless dated ticket through `POST /api/tasks`).
+Person colours are the family's four in turn (`personColours`).
+
+### Wave 2: Helpers
+
+Branch `family/w2-helpers`, built on Maxis. Detail in
+[Nessie recruits](../../standards/nessie-recruits.md#audience),
+[Agent Store](../../standards/agent-store.md#interfaces) and
+[personal-assistant tools](../../standards/personal-assistant-tools.md#in-a-household);
+gates in [family helpers](../../testing/focused-gates/family-helpers.md).
+
+**Recruit audience.** `NessieRecruit` (`recruits/types.ts`) gains `interface`,
+`offeredTo` (`everyone`, `adults`, `supervised`), `minimumAge`, `setupSteps`
+and optional `toolCategories`. `GET /api/recruits` lists the selected team's
+interface only and its summaries carry `offeredTo` and `minimumAge`; a hire of
+another interface's recruit is `404 RECRUIT_NOT_FOUND`. The eight keys are in
+`NESSIE_RECRUIT_KEYS`; the entries in `recruits/family/registry.ts` use the
+instruction files as written. Portraits: `assets/recruit-portraits/<key>/portrait.webp`,
+copies of `admin/public/family/helpers/<key>-512.webp`, one for every style.
+
+**Listings.** `agentListingVisibleWhere` and its SQL twin take an
+`AgentStoreReader` (`readAgentStoreReader`): a family reads only its own
+team's listings; a work team never reads a family's.
+
+**Household assistant.** `personalAssistantInstructionsFor(interface)`;
+`loadRunContext` reads the interface only for a Personal Assistant run and the
+prompt says "You are Nessie." plus the household addendum. The stored row keeps
+its name. The child addendum waits for `familyViewer.supervised`.
+
+**Helpers page.** `admin/src/family/helpers`, namespace `family-helpers`.
+`?tab=mine|add` on the shared `TabBar`. Data: `useAgents`, `useNessieRecruits`
+(its `hiredAgentId` names which agent is which helper), `usePersonalAssistant`.
+Add uses `useHireNessieRecruit`, Rename `useUpdateAgent`, Remove
+`useDeleteAgent` in a `ConfirmDialog`. Chat uses the work `useAgentDmDoorway`,
+whose destination is now an option; the family's address is
+`familyConversationPath` in `useHelperChat.ts`, `/family/chat?conversation=<channel id>`
+until the Chat tranche settles its own: change that one function then. Nessie
+opens the assistant's home channel, bootstrapping it when missing. The work
+shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
+
+**Bent.** Add, Rename and Remove are parents-only in the family screen; the
+server still lets any member hire, as in a work team.
+
+### Wave 2: Starting set and Chat
+
+Branch `family/w2-chat`, on Maxis. Rule: [team model](../../standards/team-model/family.md#what-a-family-starts-with); checks: [gates](../../testing/focused-gates/family-chat.md).
+
+**Find functions** (`@nessie/schemas`, `team-starting-set.ts`; pure, for
+screens and the server alike; `readTeamStartingSet(db, teamId)` in
+`@nessie/team-admin` applies them to loaded rows):
+
+- `findTeamMainChat(channels)`: the family chat, from `GET /api/channels`. Its
+  `projectId` is the family's own project (`Team.projectId` on the server).
+- `findTeamLists(boards)` → `{ toDo, shopping }`, from
+  `GET /api/projects/<family project>/boards`. To do is the default board.
+- `findTeamAdminProject(projects, familyProjectId)`: the parents' project
+  (protected), from `GET /api/projects`. For the Safe.
+- `findTeamNotesSpace(spaces, familyProjectId)`: the family notes space
+  (`metadata.projectDocuments`). Personal notes are each person's My Docs.
+
+**Made by** `applyTeamInterface` → `ensureTeamStartingSetInTransaction`, called
+by `applyProvisionedTeamInterface` and by `team:interface --set family`
+(which gained `--name` and `--language`). `POST /api/teams/organizations`
+takes an optional `language`; the admin sends the reader's language.
+`createBoardInTransaction` and `createProjectInTransaction` are the in-transaction
+halves of `createBoard` and `createProjectForUser`. No table or column.
+
+**Chat routes**: `/family/chat` (the list; wider than a phone it opens the
+family chat), `/family/chat/:channelId`,
+`/family/chat/:channelId/threads/:threadId/replies/:rootMessageId`, and
+`/family/chat/new` (`familyNewChatPath({ userIds, agentIds })` opens it with
+people or a helper chosen; pass `state.returnTo`). A chat's free-text name is
+its room's `topic`. A group chat is a protected room in the family project.
+
+**Shared seams**: `ChannelWorkspaceScope` gained `messagesOnly` and `placeholder`;
+`ConversationRouteBase` opens reply threads under `/family/chat`; the work
+shell's `onSelectAgent` is read null-safely ("Open activity" hides without it).
+
+**Seams left for later tranches.** Supervision: the "Mum and Dad can read
+this chat" notice shows directly below the chat's header, from the shared
+surface (`FamilyConversation.tsx`). Member rules: what a child may add is
+narrowed in `newChatChoices` (`new-chat.ts`) and nowhere else.
+
+### Wave 2: Supervision
+
+Branch `family/w2-supervision`, built on Maxis. The rule is
+[member supervision](../../standards/member-supervision.md); the exception is
+named in [disclosure boundaries](../../standards/disclosure-boundaries.md#supervised-members-the-one-exception);
+checks are in [focused gates](../../testing/focused-gates/family-supervision.md).
+
+**Names.** Setting `member.supervision` (`MEMBER_SUPERVISION_SETTING_KEY`), a
+person-scope `ScopedSetting` row whose value maps team id → `{ ageBand }`; no
+table. Read `readMemberSupervision` / `readSupervisedMemberIds`, write
+`writeMemberSupervision` (`@nessie/team-admin`). `/me` field
+`context.supervised`, read by `familyViewer.supervised`. Age bands
+`SUPERVISION_AGE_BANDS`. Audit `member.supervision.marked` / `.unmarked`.
+
+**Routes.** `GET|PUT /api/people/:userId/supervision`;
+`GET /api/people/:userId/supervision/conversations`, `…/:threadId/messages`,
+`…/memories`; `GET /api/channels/:channelId/supervision` (the notice). The arm
+is `buildSupervisedConversationChannelWhere` / `…ThreadWhere` in
+`agent-record.ts`; the safeguarding withholding goes in the thread predicate.
+
+**Refusals.** `SUPERVISED_MEMBER_REFUSED_ROUTES` and
+`registerSupervisedMemberHook` (`api/src/lib/supervised-member-hook.ts`);
+`SUPERVISED_MEMBER_WITHHELD_CATEGORIES` and the connector toolset in
+`worker/src/run/execute/supervised-run-confinement.ts`.
+
+**The doorway.** Admin › People › a member › Supervision: in the member dialog
+on a provider-bound team's roster, and in the row's More menu on an unbound
+install's team roster. Read conversations opens
+`SupervisedConversationsReader` (one component taking `{ userId, name }`) in a
+full-size dialog; the family Parents section places the same component on its
+own page. Its words follow the interface: `settings` → `supervision.*` (seven
+languages), `family-shell` → `supervision.*` (English and Czech).
+
+**For the Parents tranche.** Import `SupervisedConversationsReader` from
+`admin/src/components/features/supervision/`; the member list is the team's
+people with `supervised` from `GET /api/people/:userId/supervision`.
+
+### Wave 2: Native sign-in
+
+Branch `family/w2-native-auth`, on the Mac. Contract:
+[native shell](../../navigation/native-shell.md#native-sign-in-callback).
+
+**Callback per app.** `AUTH_CALLBACK_URL` (`mobile/src/app-variant.ts`, from
+the variant's `scheme`) is `nessie://auth/callback` or
+`nessie-family://auth/callback`. The shell publishes it as `authCallbackUrl`;
+the admin's `nativeAuthRedirectUri()` asks for it and names it as `callbackUrl`
+in `nessie:external-auth`; the auth session waits for exactly that, and a page
+naming none (live web before this deploy) gets `nessie://` as before. The API
+registers `familyNativeSignInRedirectUrl()` (from `INTERFACE_NATIVE_APP_SCHEMES`
+in `@nessie/schemas`) beside the family web sign-in. An own-scheme callback the
+OS opens the app with is queued too.
+
+**The family app is the family address.** The page skips the host lookup on the
+shell's own origin, so the family app got basename `/` and the work sign-in.
+The shell now publishes `app` (`family`); `nativeInterfaceApp()` gives the page
+the family interface app (basename `/app`, family manifest) and the family
+sign-in brand. iOS skipped nothing: its cached admin release read the pointer
+at the host root, the family website, and fell into connection recovery; the
+cache is now used only when the admin owns the origin. A new family's
+`/family/setup` is an in-app route in the native shell, so it follows the
+basename.
+
+**Also:** `nessie:screen` accepts the family sections (`SCREEN_SECTIONS`);
+recovery reloads stay under `/app`; the Android dictation keyboard opens its
+own app's scheme; `build-android.mjs` follows the variant; the installer knows
+`works.nessie.family`; the family app has its own iOS build number (26).
+
+**Seen.** Simulator: build 26 loads the live address beside Nessie; the live
+admin (pre-deploy) shows "not found" under `/app` with work tabs, the bug
+fixed here. `nessie-family://auth/callback` resolves only to
+`works.nessie.family`. Android emulator, Nessie installed: the family app
+resolves `nessie-family://auth/callback` alone, receives it and its page
+answers it ("Sign-in expired", no pending sign-in). Devices: iPhone and iPad
+have 0.1.3 (26).
+

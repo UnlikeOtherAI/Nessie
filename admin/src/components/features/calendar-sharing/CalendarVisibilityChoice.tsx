@@ -1,0 +1,51 @@
+import { useState } from 'react'
+import type { CalendarVisibility } from '@nessie/schemas'
+
+import { TabBar } from '../../primitives/TabBar'
+import { useCalendarVisibility, useSetCalendarVisibility } from '../../../facades/team-calendar/hooks'
+
+export type CalendarVisibilityLabels = {
+  ariaLabel: string
+  everything: string
+  busy: string
+  nothing: string
+  /** One sentence per choice saying what the others see. */
+  help: Record<CalendarVisibility, string>
+  saveFailed: string
+}
+
+const CHOICES: readonly CalendarVisibility[] = ['everything', 'busy', 'nothing']
+
+/**
+ * What the people in the person's team see of their connected calendar: the
+ * one control, in Settings and on the family Calendar, which only rename it.
+ * It saves when it is pressed and is always the person's own (personal level,
+ * never locked by anyone else).
+ */
+export const CalendarVisibilityChoice = ({ labels }: { labels: CalendarVisibilityLabels }) => {
+  const current = useCalendarVisibility()
+  const save = useSetCalendarVisibility()
+  const [pending, setPending] = useState<CalendarVisibility | null>(null)
+  const value = pending ?? current.value
+  return (
+    <div className="grid gap-2" data-calendar-visibility={value}>
+      <TabBar
+        ariaLabel={labels.ariaLabel}
+        fullWidth
+        items={CHOICES.map((choice) => ({
+          disabled: current.isLoading,
+          label: labels[choice],
+          value: choice,
+        }))}
+        onChange={(next) => {
+          setPending(next)
+          save.mutate(next, { onSettled: () => setPending(null) })
+        }}
+        role="radiogroup"
+        value={value}
+      />
+      <p className="text-sm leading-6 text-[color:var(--tx2)]">{labels.help[value]}</p>
+      {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{labels.saveFailed}</p> : null}
+    </div>
+  )
+}

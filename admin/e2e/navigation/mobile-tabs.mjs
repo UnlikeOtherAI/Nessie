@@ -18,6 +18,11 @@ import { waitForStackSettled } from './lib/freeze.mjs'
 
 const output = process.env.MOBILE_TABS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'mobile-web-more')
 const locales = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+const assertMenuRowHeight = async (menu) => {
+  const heights = await menu.getByRole('menuitem').evaluateAll((rows) =>
+    rows.map((row) => row.getBoundingClientRect().height))
+  assert.ok(heights.length > 0 && heights.every((height) => height >= 44), `More row heights: ${heights}`)
+}
 const navigationFixture = () => {
   const clients = createCommsFixtures()
   return { respond: (route, request) => {
@@ -71,6 +76,7 @@ try {
 
       await more.click()
       await menu.waitFor()
+      await assertMenuRowHeight(menu)
       assert.equal(await more.getAttribute('aria-expanded'), 'true')
       assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), [copy.admin, copy.search])
       const menuBox = await menu.boundingBox()
@@ -99,9 +105,12 @@ try {
       assert.equal(await more.getAttribute('aria-current'), 'page')
 
       await more.click()
-      await bar.getByRole('button', { name: copy.comms, exact: true }).click()
-      await page.waitForURL((url) => url.pathname === '/comms')
+      const clients = bar.getByRole('button', { name: copy.comms, exact: true })
+      await clients.click()
       await menu.waitFor({ state: 'hidden' })
+      assert.equal(new URL(page.url()).pathname, '/search', 'The first outside tap only dismisses More')
+      await clients.click()
+      await page.waitForURL((url) => url.pathname === '/comms')
       await selected(copy.comms)
       assert.equal(await more.getAttribute('aria-current'), null)
 
@@ -145,10 +154,10 @@ try {
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/admin')
         await selected(copy.more)
-        const keys = page.getByRole('link', { name: 'Access keys', exact: true })
-        const keysPath = new URL(await keys.getAttribute('href'), page.url()).pathname
-        await keys.click()
-        await page.waitForURL((url) => url.pathname === keysPath)
+        const security = page.getByRole('link', { name: 'Security', exact: true })
+        const securityPath = new URL(await security.getAttribute('href'), page.url()).pathname
+        await security.click()
+        await page.waitForURL((url) => url.pathname === securityPath)
         await selected(copy.more)
         await more.click()
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()
@@ -170,29 +179,43 @@ try {
     } finally { await context.close() }
   }
 
-  // The hosted menu reached by the existing iPhone bridge is the same menu.
-  const { context, page } = await createCommsPage(browser, navigationFixture(), 390, 844)
-  await context.addInitScript(() => {
-    window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone',
-      screenSections: ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search'] }
-    window.ReactNativeWebView = { postMessage: () => {} }
-    localStorage.setItem('nessie.language', 'en-GB')
-  })
-  try {
-    await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
-    await page.waitForFunction(() => typeof window.__nessieToggleTabMenu === 'function')
-    assert.equal(await page.locator('.mobile-tabbar').count(), 0)
-    await page.evaluate(() => window.__nessieToggleTabMenu())
-    const menu = page.getByRole('menu', { name: 'More', exact: true })
-    await menu.waitFor()
-    assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Admin', 'Search'])
-    await page.waitForTimeout(220)
-    await page.screenshot({ path: join(output, 'native-iphone-more.png') })
-    await menu.getByRole('menuitem', { name: 'Search', exact: true }).click()
-    await page.waitForURL((url) => url.pathname === '/search')
-    await menu.waitFor({ state: 'hidden' })
-  } finally { await context.close() }
-  console.log(`Mobile web tabs and iPhone hosted-menu regression passed. Screenshots: ${output}`)
+  for (const platform of ['ios', 'android']) {
+    const { context, page } = await createCommsPage(browser, navigationFixture(), 390, 844, false, true)
+    await context.addInitScript((platform) => {
+      window.__nessieNativeShell = { platform, formFactor: 'phone',
+        screenSections: ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search'] }
+      window.creationSuspensions = []
+      window.ReactNativeWebView = { postMessage: (raw) => {
+        const message = JSON.parse(raw)
+        if (message.type === 'nessie:creation-options') window.creationSuspensions.push(message.suspended)
+      } }
+      localStorage.setItem('nessie.language', 'en-GB')
+    }, platform)
+    try {
+      await page.goto(`${adminUrl}/channels`, { waitUntil: 'domcontentloaded' })
+      await page.locator('[data-sidebar-menu="channels"]').waitFor()
+      await page.waitForFunction(() => typeof window.__nessieToggleTabMenu === 'function'
+        && window.creationSuspensions.at(-1) === false)
+      assert.equal(await page.locator('.mobile-tabbar').count(), 0)
+      await page.evaluate(() => window.__nessieToggleTabMenu())
+      const menu = page.getByRole('menu', { name: 'More', exact: true })
+      await menu.waitFor()
+      await page.waitForFunction(() => window.creationSuspensions.at(-1) === true)
+      assert.deepEqual(await menu.getByRole('menuitem').allTextContents(), ['Admin', 'Search'])
+      await assertMenuRowHeight(menu)
+      await page.waitForTimeout(220)
+      await page.screenshot({ path: join(output, `native-${platform}-more.png`) })
+      await page.mouse.click(2, 2)
+      await menu.waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => window.creationSuspensions.at(-1) === false)
+      await page.evaluate(() => window.__nessieToggleTabMenu())
+      await menu.getByRole('menuitem', { name: 'Search', exact: true }).click()
+      await page.waitForURL((url) => url.pathname === '/search')
+      await menu.waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => window.creationSuspensions.at(-1) === false)
+    } finally { await context.close() }
+  }
+  console.log(`Mobile web tabs and iOS/Android hosted More regression passed. Screenshots: ${output}`)
 } finally {
   await browser.close()
   await admin.stop()

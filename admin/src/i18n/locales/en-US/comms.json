@@ -1184,5 +1184,36 @@
       "expired": "Nobody decided within a day.",
       "crm_refused": "The CRM refused the change. Check the client record."
     }
+  },
+  "tickets": {
+    "create": "Create ticket",
+    "createFromMessage": "Create ticket from this message",
+    "from": "From {{name}}’s conversation",
+    "writtenIn": "Written in {{language}}",
+    "drafting": "Drafting the ticket from the conversation…",
+    "writeMyself": "Write it myself",
+    "draftFailed": "The draft could not be written. Try again, or write the ticket yourself.",
+    "modelUnavailable": "No AI model is set up for where this team’s models may run. Write the ticket yourself.",
+    "noCredits": "There are no credits left for an AI draft. Write the ticket yourself; creating it costs nothing.",
+    "retry": "Try again",
+    "draftAgain": "Draft again",
+    "draftWithAi": "Draft with AI",
+    "draft": "Draft",
+    "cancel": "Cancel",
+    "instructionLabel": "What the draft should focus on",
+    "instructionPlaceholder": "Optional, for example: the export problem, not the login question",
+    "boardChanged": "The draft was written for another board.",
+    "replaceTitle": "Replace your edits?",
+    "replaceBody": "A new draft replaces the title, summary and description you have now.",
+    "replace": "Replace",
+    "files": "Files from the conversation",
+    "audience": "Everyone who can open {{project}} will be able to read this ticket.",
+    "audienceWithFiles": "Everyone who can open {{project}} will be able to read this ticket and the files you tick.",
+    "projectRequired": "Choose a project for the ticket.",
+    "chip": "Ticket: {{title}}",
+    "open": "Open",
+    "hidden_one": "{{count}} ticket you can’t open",
+    "hidden_other": "{{count}} tickets you can’t open",
+    "hidden": "{{count}} tickets you can’t open"
   }
 }
