@@ -24,9 +24,12 @@ const withRemote = (change: (remote: RawRemote) => RawRemote): unknown => {
   const [remote] = entry.remotes as RawRemote[]
   return { ...entry, remotes: [change(structuredClone(remote!))] }
 }
+/** A plain remote: no fields, and so no sign-in addresses that would name them. */
 const withoutFields = (remote: RawRemote): RawRemote => {
-  const plain = { ...remote }
+  const plain = { ...remote, auth: { ...(remote.auth as Record<string, unknown>) } }
   delete plain.connectionFields
+  delete plain.auth.authorizationUrl
+  delete plain.auth.tokenUrl
   return plain
 }
 const field = (key: string, kind: string, example: string, pattern = '^.+$') =>
