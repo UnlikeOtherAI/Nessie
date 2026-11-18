@@ -190,6 +190,7 @@ export const registerMcpEndpointRoutes = (
             : { code: admitted.code, error: admitted.message }
         },
         teams: await agentConnectionTeams(prisma, credential),
+        tablesEnabled: deps.teamData.settings.enabled,
       }, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({

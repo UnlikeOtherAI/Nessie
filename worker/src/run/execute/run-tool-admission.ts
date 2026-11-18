@@ -3,7 +3,7 @@ import {
   MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID, TODO_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import {
-  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE,
+  BOARD_ISSUE_ARRIVED_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, TABLE_TOOL_IDS, TICKET_WORK_PURPOSE,
   ticketChecklistPolicyValue, type CommsAgentMode, type InternalEventDefinition,
 } from '@nessie/schemas'
 import { clientsAccessWithheldToolIds, resolveAgentClientsAccess } from './clients-agent-access.js'
@@ -193,8 +193,15 @@ export const resolveWithheldRunToolIds = (input: {
    * (`unusableFilesystemBuiltinIds`): not offered, so no turn is spent on them.
    */
   filesystemToolsWithoutRoots?: ReadonlySet<string>
+  /**
+   * Tables are on in this deployment (`NESSIE_TEAM_DATA`, `settings.enabled`).
+   * Anything but true withholds every table tool, so a deployment without
+   * Tables never offers one.
+   */
+  tablesEnabled?: boolean
 }): ReadonlySet<string> => new Set([
   ...(input.filesystemToolsWithoutRoots ?? []),
+  ...(input.tablesEnabled === true ? [] : TABLE_TOOL_IDS),
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID, CAPABILITY_USE_TOOL_ID] : []),

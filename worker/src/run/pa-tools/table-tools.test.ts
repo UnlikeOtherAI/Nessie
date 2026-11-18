@@ -9,6 +9,7 @@ import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { conversationTurnLineage } from '../execute/private-conversation-lineage.js'
 import { withheldForInternalEvent } from '../execute/internal-event-run-setup.js'
+import { resolveWithheldRunToolIds } from '../execute/run-tool-admission.js'
 import { blocksPrivateConversationWrite, ownWordsExportTool } from '../execute/private-conversation-write-gate.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTableWriteShareable, stampTableReads } from './table-disclosure.js'
@@ -222,4 +223,14 @@ test('a run in a private room of a protected project is refused with the plain r
     assert.match(error.message, /A person in that conversation can add the rows themselves\./u)
     return true
   })
+})
+
+test('with Tables off, a run is offered none of the table tools', () => {
+  const withheld = (tablesEnabled?: boolean) => resolveWithheldRunToolIds({ isHandoffTurn: false, todosEnabled: true,
+    clientsChannels: false, ...(tablesEnabled === undefined ? {} : { tablesEnabled }) })
+  for (const tool of TABLE_TOOL_IDS) {
+    assert.equal(withheld(true).has(tool), false, `${tool} is offered when Tables are on`)
+    assert.equal(withheld(false).has(tool), true, `${tool} is withheld when Tables are off`)
+    assert.equal(withheld().has(tool), true, `${tool} is withheld from a run that does not say Tables are on`)
+  }
 })

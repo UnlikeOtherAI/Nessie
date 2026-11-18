@@ -2,13 +2,15 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { DEFAULT_TEAM_DATA_CONFIG } from '@nessie/config'
 import { TABLE_CHANGED_EVENT, type AuthorizedActionContext, type WsScope } from '@nessie/schemas'
 import { createTeamDataConnections, dropTeamDatabase, resolveTeamDataSettings } from '@nessie/team-data'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { nessieMcpTools, toolAnnotations } from '../src/mcp/server.js'
+import { buildNessieMcpServer, nessieMcpTools, toolAnnotations } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 
 // The `nessie_table_*` mirrors: the plan's titles, effects and scopes, and
@@ -97,4 +99,24 @@ runDatabaseTest('a paired person creates a table, writes rows and queries them, 
 
   const refused = await tool('nessie_table_describe').run(context, { table: 'neni_tu' })
   assert.equal((refused as { code: string }).code, 'not_available')
+})
+
+test('with Tables off, the table tools are not in the MCP tool list', async () => {
+  const listed = async (tablesEnabled: boolean | undefined) => {
+    const server = buildNessieMcpServer({ teams: [], tablesEnabled,
+      contextIn: async () => ({ context: { scopes: [] } as unknown as McpToolContext }) })
+    const client = new Client({ name: 'tables-off-test', version: '1' })
+    const [caller, service] = InMemoryTransport.createLinkedPair()
+    await server.connect(service)
+    await client.connect(caller)
+    try {
+      return (await client.listTools()).tools.map((entry) => entry.name).filter((name) => name.startsWith('nessie_table_'))
+    } finally {
+      await client.close()
+      await server.close()
+    }
+  }
+  assert.deepEqual((await listed(true)).sort(), PLAN.map(([name]) => name).sort())
+  assert.deepEqual(await listed(false), [])
+  assert.deepEqual(await listed(undefined), [], 'a connection that does not say Tables are on lists none')
 })
