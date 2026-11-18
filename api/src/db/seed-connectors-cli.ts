@@ -10,7 +10,8 @@ import { seedPublicConnectors } from './seed-connectors.js'
 const main = async (): Promise<void> => {
   const prisma = getPrismaClient()
   try {
-    const { seeded } = await seedPublicConnectors(prisma, loadConfig().integrations.deepCrmMcpUrl)
+    const { integrations } = loadConfig()
+    const { seeded } = await seedPublicConnectors(prisma, integrations.deepCrmMcpUrl, integrations)
     console.log(`Seeded ${seeded} public connector(s) into the Apps catalogue.`)
   } finally {
     await disconnectPrismaClient()

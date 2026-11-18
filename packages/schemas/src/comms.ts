@@ -313,6 +313,12 @@ export type CommsProviderAvailability = z.infer<
 
 export const CommsProvidersResponseSchema = z.object({
   providers: z.array(CommsProviderAvailabilitySchema),
+  /**
+   * Whether the operator has enabled posting to Slack
+   * (`NESSIE_SLACK_POSTING_ENABLED`): the Slack page says posting is not
+   * available yet while it is off.
+   */
+  slackPosting: z.boolean(),
 })
 export type CommsProvidersResponse = z.infer<
   typeof CommsProvidersResponseSchema

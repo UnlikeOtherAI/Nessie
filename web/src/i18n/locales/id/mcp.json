@@ -333,7 +333,7 @@
         "Pilih <strong>Connect Slack</strong>, masuk ke Slack di jendela yang terbuka, lalu izinkan akses.",
         "Di <strong>Accounts</strong>, buka akun Slack dan aktifkan setiap kanal atau pesan langsung yang harus diimpor Nessie. Kanal awalnya aktif, pesan langsung nonaktif."
       ],
-      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Sebelum memposting atas nama Anda, agen menunjukkan teks persisnya, dan tidak ada yang diposting sampai Anda menyetujuinya. Akun yang dihubungkan sebelum fitur posting ada harus dihubungkan ulang terlebih dahulu. Agen tidak dapat bereaksi, mengedit, atau menghapus apa pun di Slack."
+      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Sebelum memposting atas nama Anda, agen menunjukkan teks persisnya, dan tidak ada yang diposting sampai Anda menyetujuinya. Akun yang dihubungkan sebelum fitur posting ada harus dihubungkan ulang terlebih dahulu. Agen tidak dapat bereaksi, mengedit, atau menghapus apa pun di Slack. Pengiriman pesan harus diaktifkan dulu oleh operator Nessie; sampai saat itu, halaman Slack menyatakan fitur ini belum tersedia."
     },
     "twilio": {
       "heading": "Twilio",

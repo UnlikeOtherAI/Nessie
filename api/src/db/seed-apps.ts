@@ -6,7 +6,7 @@ import type {
 import { ODOO_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID } from '@nessie/schemas'
 import { API_APP_DEFINITIONS, type ApiAppDefinition } from '@nessie/api-apps'
 
-import { BUILTIN_APP_LISTINGS } from './builtin-apps.js'
+import { BUILTIN_APP_LISTINGS, builtinAppCopy, type BuiltinAppGates, type BuiltinAppListing } from './builtin-apps.js'
 
 /**
  * Give every connector that already exists a real App Store presence.
@@ -324,13 +324,15 @@ const APP_LISTINGS: AppListing[] = [
     ],
     trustLevel: 'verified',
   },
-  ...BUILTIN_APP_LISTINGS.map((app): AppListing => ({
-    id: app.id, name: app.name, slug: app.slug, displayName: app.displayName,
-    shortDescription: app.shortDescription, longDescription: app.longDescription, websiteUrl: app.websiteUrl,
-    primaryCategory: app.primaryCategory, secondaryCategories: app.secondaryCategories,
-    tags: app.tags, aliases: app.aliases, trustLevel: 'nessie', builtin: true,
-  })),
 ]
+
+/** A built-in app's listing, in the copy the operator's settings allow (`builtinAppCopy`). */
+const builtinAppListing = (app: BuiltinAppListing, gates: BuiltinAppGates): AppListing => ({
+  id: app.id, name: app.name, slug: app.slug, displayName: app.displayName,
+  ...builtinAppCopy(app, gates), websiteUrl: app.websiteUrl,
+  primaryCategory: app.primaryCategory, secondaryCategories: app.secondaryCategories,
+  tags: app.tags, aliases: app.aliases, trustLevel: 'nessie', builtin: true,
+})
 
 /** An API app's listing, from the copy its definition carries (`@nessie/api-apps`). */
 const apiAppListing = (definition: ApiAppDefinition): AppListing => {
@@ -396,11 +398,17 @@ const resolveCatalogEntry = async (
 
 export const seedAppStoreListings = async (
   prisma: PrismaClient,
+  gates: BuiltinAppGates = { slackPostingEnabled: false },
 ): Promise<{ enriched: number; missing: string[] }> => {
   let enriched = 0
   const missing: string[] = []
+  const listings = [
+    ...APP_LISTINGS,
+    ...BUILTIN_APP_LISTINGS.map((app) => builtinAppListing(app, gates)),
+    ...API_APP_DEFINITIONS.map(apiAppListing),
+  ]
 
-  for (const listing of [...APP_LISTINGS, ...API_APP_DEFINITIONS.map(apiAppListing)]) {
+  for (const listing of listings) {
     const entry = await resolveCatalogEntry(prisma, listing)
     if (!entry) {
       missing.push(listing.name)

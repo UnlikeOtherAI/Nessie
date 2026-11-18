@@ -394,7 +394,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku a po vašem schválení píšou za vás."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku a po vašem schválení píšou za vás.",
+        "descriptionPostingOff": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku. Psaní zpráv zatím není k dispozici."
       },
       "jira": {
         "name": "Jira",

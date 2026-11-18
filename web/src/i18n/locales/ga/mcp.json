@@ -333,7 +333,7 @@
         "Roghnaigh <strong>Connect Slack</strong>, sínigh isteach i Slack san fhuinneog a osclaíonn agus tabhair rochtain.",
         "In <strong>Accounts</strong>, oscail an cuntas Slack agus cas air gach cainéal nó teachtaireacht dhíreach ar cheart do Nessie a iompórtáil. Bíonn cainéil ar siúl ar dtús agus teachtaireachtaí díreacha múchta."
       ],
-      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Sula bpostálann gníomhaire ar do shon, taispeánann sé an téacs cruinn duit, agus ní phostáiltear aon rud go dtí go gceadaíonn tú é. Ní mór cuntas a ceanglaíodh sular cuireadh postáil leis a cheangal arís ar dtús. Ní féidir le gníomhairí freagairt, eagarthóireacht ná scriosadh a dhéanamh ar aon rud in Slack."
+      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Sula bpostálann gníomhaire ar do shon, taispeánann sé an téacs cruinn duit, agus ní phostáiltear aon rud go dtí go gceadaíonn tú é. Ní mór cuntas a ceanglaíodh sular cuireadh postáil leis a cheangal arís ar dtús. Ní féidir le gníomhairí freagairt, eagarthóireacht ná scriosadh a dhéanamh ar aon rud in Slack. Caithfidh oibreoir Nessie an postáil a chur ar siúl ar dtús; go dtí sin, deir leathanach Slack nach bhfuil sí ar fáil fós."
     },
     "twilio": {
       "heading": "Twilio",

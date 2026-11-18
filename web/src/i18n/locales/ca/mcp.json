@@ -333,7 +333,7 @@
         "Tria <strong>Connect Slack</strong>, inicia la sessió a Slack a la finestra que s’obre i permet l’accés.",
         "A <strong>Accounts</strong>, obre el compte de Slack i activa cada canal o missatge directe que Nessie hagi d’importar. Els canals comencen activats i els missatges directes, desactivats."
       ],
-      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Abans de publicar en nom teu, l’agent et mostra el text exacte, i no es publica res fins que ho aproves. Un compte connectat abans que hi hagués la publicació s’ha de tornar a connectar primer. Els agents no poden reaccionar, editar ni esborrar res a Slack."
+      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Abans de publicar en nom teu, l’agent et mostra el text exacte, i no es publica res fins que ho aproves. Un compte connectat abans que hi hagués la publicació s’ha de tornar a connectar primer. Els agents no poden reaccionar, editar ni esborrar res a Slack. Primer l'operador de Nessie ha d'activar la publicació; fins aleshores, la pàgina de Slack indica que encara no està disponible."
     },
     "twilio": {
       "heading": "Twilio",

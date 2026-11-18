@@ -6,7 +6,7 @@ import { API_APP_DEFINITIONS } from '@nessie/api-apps'
 
 import { DEEPCRM_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
 import { seedAppStoreListings } from '../src/db/seed-apps.js'
-import { BUILTIN_APP_LISTINGS } from '../src/db/builtin-apps.js'
+import { BUILTIN_APP_LISTINGS, builtinAppCopy } from '../src/db/builtin-apps.js'
 
 type UpdateArgs = { where: { id: string }; data: Record<string, unknown> }
 
@@ -132,7 +132,7 @@ test('each built-in app gets its listing from the same typed list, made by Nessi
     assert.ok(entry, app.slug)
     assert.equal(entry.data.slug, app.slug)
     assert.equal(entry.data.displayName, app.displayName)
-    assert.equal(entry.data.shortDescription, app.shortDescription)
+    assert.equal(entry.data.shortDescription, builtinAppCopy(app, { slackPostingEnabled: false }).shortDescription)
     assert.deepEqual(entry.data.aliases, app.aliases)
     assert.deepEqual(entry.data.categories, [app.primaryCategory, ...app.secondaryCategories])
     assert.equal(entry.data.distribution, 'builtin')
@@ -144,6 +144,20 @@ test('each built-in app gets its listing from the same typed list, made by Nessi
   // A listing Nessie does not mark as its own keeps its own origin.
   for (const update of updates) {
     if (update.data.trustLevel !== 'nessie') assert.equal(update.data.contentOrigin, undefined)
+  }
+})
+
+test('the Slack listing says posting is not available yet until the operator enables it', async () => {
+  const slack = BUILTIN_APP_LISTINGS.find((app) => app.slug === 'slack')
+  assert.ok(slack?.untilEnabled)
+  assert.equal(slack.untilEnabled.setting, 'slackPostingEnabled')
+  for (const slackPostingEnabled of [false, true]) {
+    const { prisma, updates } = listingStub()
+    await seedAppStoreListings(prisma, { slackPostingEnabled })
+    const written = updates.find((update) => update.where.id === slack.id)?.data
+    const copy = slackPostingEnabled ? slack : slack.untilEnabled
+    assert.equal(written?.shortDescription, copy.shortDescription, `posting ${slackPostingEnabled}`)
+    assert.equal(written?.longDescription, copy.longDescription, `posting ${slackPostingEnabled}`)
   }
 })
 

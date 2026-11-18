@@ -35,7 +35,28 @@ export type BuiltinAppListing = {
   tags: string[]
   /** The words someone types when they want this product. */
   aliases: string[]
+  /**
+   * The copy while the operator setting this product's full description
+   * depends on is off, so the row never offers what the installation cannot do
+   * yet. Both seeds write it from the setting (`builtinAppCopy`).
+   */
+  untilEnabled?: BuiltinAppCopy & { setting: keyof BuiltinAppGates }
 }
+
+/**
+ * Operator settings a built-in app's copy depends on (`@nessie/config`
+ * `integrations`). Slack posting needs `chat:write` in the Slack app
+ * registration first (docs/standards/comms-connector.md → "Posting to Slack").
+ */
+export type BuiltinAppGates = { slackPostingEnabled: boolean }
+
+type BuiltinAppCopy = { shortDescription: string; longDescription: string }
+
+/** The copy a seed writes for this app under these operator settings. */
+export const builtinAppCopy = (app: BuiltinAppListing, gates: BuiltinAppGates): BuiltinAppCopy =>
+  app.untilEnabled && !gates[app.untilEnabled.setting]
+    ? { shortDescription: app.untilEnabled.shortDescription, longDescription: app.untilEnabled.longDescription }
+    : { shortDescription: app.shortDescription, longDescription: app.longDescription }
 
 export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
   {
@@ -135,6 +156,16 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     secondaryCategories: ['productivity'],
     tags: ['chat', 'messages', 'channels', 'threads', 'direct messages'],
     aliases: ['slack', 'slack messages', 'slack channels', 'slack search', 'chat'],
+    untilEnabled: {
+      setting: 'slackPostingEnabled',
+      shortDescription: 'Your agents search the Slack messages Nessie imports for you. Posting is not available yet.',
+      longDescription: 'Sign in with Slack on the Slack page and choose which channels and direct messages Nessie '
+        + 'imports. The agents you talk to can then list your conversations, search the imported messages and read '
+        + 'a whole thread, so you can ask what was decided or who asked you for something. Posting as you is not '
+        + 'available yet: the Nessie operator has to enable it first.\n\n'
+        + 'Your messages are used only in your own conversations, when you ask. Nessie does not post, react, edit or '
+        + 'delete anything in Slack.',
+    },
   },
   {
     id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000105',

@@ -1,4 +1,5 @@
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
+import { loadConfig } from '@nessie/config'
 
 import { seedAppStoreListings } from './seed-apps.js'
 
@@ -9,7 +10,9 @@ import { seedAppStoreListings } from './seed-apps.js'
 const main = async (): Promise<void> => {
   const prisma = getPrismaClient()
   try {
-    const { enriched, missing } = await seedAppStoreListings(prisma)
+    // Built-in copy follows the operator's settings, so changing one (Slack
+    // posting) takes effect on the next deploy, which re-runs this seed.
+    const { enriched, missing } = await seedAppStoreListings(prisma, loadConfig().integrations)
     console.log(`Enriched ${enriched} App Store listing(s).`)
     if (missing.length > 0) {
       // The seed enriches, never creates, so a missing row is an ordering

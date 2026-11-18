@@ -9,7 +9,7 @@ import { McpOAuth2AuthConfigSchema } from '@nessie/schemas'
 
 import { API_APP_DEFINITIONS } from '@nessie/api-apps'
 import { DEEPCRM_CATALOG_ID, GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, seedPublicConnectors, XERO_CATALOG_ID } from '../src/db/seed-connectors.js'
-import { BUILTIN_APP_LISTINGS } from '../src/db/builtin-apps.js'
+import { BUILTIN_APP_LISTINGS, builtinAppCopy } from '../src/db/builtin-apps.js'
 
 type SeedWrites = {
   where: { id: string }
@@ -380,7 +380,7 @@ test('every built-in app is one instance-wide row from the typed list, naming it
     for (const write of [entry.create, entry.update]) {
       assert.equal(write.name, app.name)
       assert.equal(write.label, app.displayName)
-      assert.equal(write.description, app.shortDescription)
+      assert.equal(write.description, builtinAppCopy(app, { slackPostingEnabled: false }).shortDescription)
       assert.equal(write.distribution, 'builtin')
       assert.equal(write.visibility, 'public')
       assert.equal(write.status, 'published')
@@ -390,6 +390,17 @@ test('every built-in app is one instance-wide row from the typed list, naming it
       assert.equal(write.authMethod, 'oauth2')
       assert.deepEqual(write.authConfig, { method: 'oauth2' })
     }
+  }
+})
+
+test('the Slack row offers posting only once the operator has enabled it', async () => {
+  const slack = BUILTIN_APP_LISTINGS.find((app) => app.slug === 'slack')
+  assert.ok(slack?.untilEnabled)
+  for (const slackPostingEnabled of [false, true]) {
+    const { prisma, upserts } = makePrismaStub()
+    await seedPublicConnectors(prisma, undefined, { slackPostingEnabled })
+    const written = upserts.find((entry) => entry.where.id === slack.id)?.create.description
+    assert.equal(written, slackPostingEnabled ? slack.shortDescription : slack.untilEnabled.shortDescription)
   }
 })
 

@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkSlack } from './slack.mjs'
 
 const screenshots = process.env.CONNECTOR_SCREENSHOTS
 let admin
@@ -117,16 +118,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await openIntegration.click()
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/google-workspace')
-    // Slack is built in too: its card opens the Slack page, where the person signs in.
-    await page.goto(`${fixture}?view=builtin&connector=odoo&builtin=slack`)
-    await openIntegration.waitFor()
-    assert.equal((await openIntegration.innerText()).trim(), 'Connect Slack')
-    await page.getByText('post as you once you approve.', { exact: false }).waitFor()
-    await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
-    await capture(page, `slack-builtin-card-${width}`)
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-    await openIntegration.click()
-    await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/slack')
+    await checkSlack(page, { capture, fixture, openIntegration, width })
     // A store card on the shelf opens that app's own page.
     await page.goto(`${fixture}?view=shelf`)
     await page.getByTestId('integrations-more-apps').getByRole('link', { name: 'Xero', exact: true }).click()
@@ -498,7 +490,8 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log('Verified connector shelf and its store group, built-in trust wording, the Slack card, Odoo, Freshdesk, '
+  console.log('Verified connector shelf and its store group, built-in trust wording, the Slack card and page with '
+    + 'posting off and on, Odoo, Freshdesk, '
     + 'Zendesk, WooCommerce, QuickBooks Online, ServiceNow, n8n, Twilio, WhatsApp Business and Google Ads connection '
     + `fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {

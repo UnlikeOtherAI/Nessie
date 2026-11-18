@@ -394,7 +394,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Agents search and read your imported Slack messages, and post as you once you approve."
+        "description": "Agents search and read your imported Slack messages, and post as you once you approve.",
+        "descriptionPostingOff": "Agents search and read your imported Slack messages. Posting is not available yet."
       },
       "jira": {
         "name": "Jira",
