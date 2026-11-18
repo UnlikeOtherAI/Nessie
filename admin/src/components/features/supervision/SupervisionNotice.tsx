@@ -30,7 +30,7 @@ export const SupervisionNotice = ({ channelId }: { channelId: string | null | un
       : copy('noticeFallback')
   return (
     <div
-      className="flex items-center gap-2 border-b border-[color:var(--bd)] px-5 py-2 text-xs text-[color:var(--tx2)]"
+      className="flex items-center gap-2 border-b border-[color:var(--sep)] px-5 py-2 text-xs text-[color:var(--tx2)]"
       data-testid="supervision-notice"
       role="status"
     >

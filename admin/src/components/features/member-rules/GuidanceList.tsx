@@ -51,12 +51,19 @@ export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }:
   const failed = (caught: unknown) => setError(formErrorMessage(caught, copy('guidance.saveFailed')))
 
   const add = async () => {
+    // Taken when Add is pressed, so whatever is typed while it saves is kept;
+    // a refusal puts the line back to be corrected.
+    const line = { text: draft, agentId: draftAgent || null }
     setError(null)
+    setDraft('')
+    setDraftAgent('')
     try {
-      await changes.add.mutateAsync({ text: draft, agentId: draftAgent || null })
-      setDraft('')
-      setDraftAgent('')
-    } catch (caught) { failed(caught) }
+      await changes.add.mutateAsync(line)
+    } catch (caught) {
+      setDraft(line.text)
+      setDraftAgent(line.agentId ?? '')
+      failed(caught)
+    }
   }
   const save = async () => {
     if (!editing) return
@@ -80,7 +87,7 @@ export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }:
       ) : (
         <ul className="space-y-2">
           {lines.map((line) => (
-            <li className="rounded-lg border border-[color:var(--bd)] px-3 py-2" data-testid={`${testId}-line`}
+            <li className="rounded-lg border border-[color:var(--sep)] px-3 py-2" data-testid={`${testId}-line`}
               key={line.id}>
               {editing?.id === line.id ? (
                 <div className="space-y-2">
@@ -100,19 +107,19 @@ export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }:
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx)]">{line.text}</p>
-                    <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
+                <div className="space-y-1.5">
+                  <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx)]">{line.text}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="min-w-0 text-xs text-[color:var(--tx3)]">
                       {copy('guidance.forWhom', { agent: agentName(line.agentId) })}
                     </p>
-                  </div>
-                  <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 gap-2">
                     <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
                       onClick={() => setEditing({ id: line.id, text: line.text, agentId: line.agentId ?? '' })}
                       type="button">{copy('guidance.edit')}</button>
                     <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
                       onClick={() => void remove(line.id)} type="button">{copy('guidance.remove')}</button>
+                    </div>
                   </div>
                 </div>
               )}
