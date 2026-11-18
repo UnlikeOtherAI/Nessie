@@ -14,7 +14,7 @@
     "groupMatch": "Righe che soddisfano <choice/> di queste condizioni",
     "groupMatchLabel": "Questo gruppo è soddisfatto da tutte o da almeno una delle sue condizioni",
     "none": "Ancora nessuna condizione: si vedono tutte le righe.",
-    "undrawable": "Questo filtro non si può mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure toglilo.",
+    "undrawable": "Questo filtro è più dettagliato di quanto si possa mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure toglilo.",
     "clear": "Togli il filtro",
     "removeGroup": "Togli questo gruppo",
     "addCondition": "Aggiungi una condizione",
@@ -81,7 +81,7 @@
     "label": "Colonne mostrate"
   },
   "summarise": {
-    "undrawable": "Questo riepilogo non si può mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure mostra le righe.",
+    "undrawable": "Questo riepilogo è più dettagliato di quanto si possa mostrare qui. Modificalo in Fai una domanda › Modifica come codice (avanzato), oppure mostra le righe.",
     "showRows": "Mostra le righe",
     "groupBy": "Raggruppa le righe per",
     "noGroups": "Scegli una colonna per raggruppare le righe.",
@@ -151,23 +151,23 @@
     "summariseBy": "Riepiloga per",
     "sort": "Ordina",
     "showColumns": "Mostra colonne",
-    "undrawable": "Questo non si può disegnare qui: va oltre un gruppo. Resta come codice, ed Esegui lo esegue così com’è scritto."
+    "undrawable": "Questo filtro è più dettagliato di quanto l’editor possa mostrare. Resta come codice, ed Esegui lo usa così com’è scritto."
   },
   "code": {
     "label": "Come codice",
     "apply": "Applica",
     "close": "Chiudi il codice",
-    "kept": "Questo non si può disegnare nell’editor, quindi resta qui come codice. Esegui lo esegue così com’è scritto.",
+    "kept": "L’editor non può mostrarlo, quindi resta qui come codice. Esegui lo usa così com’è scritto.",
     "problems": {
       "json": "Questo non è JSON valido. Controlla parentesi, virgole e virgolette.",
       "oneOf": "In {{at}}, usa uno di questi: {{allowed}}.",
       "exactly": "In {{at}}, usa {{allowed}}.",
-      "unknownKeys": "In {{at}} c’è qualcosa che qui non è accettato: {{keys}}.",
+      "unknownKeys": "In {{at}}, questi elementi non sono riconosciuti: {{keys}}.",
       "missing": "Manca qualcosa in {{at}}.",
-      "wrongType": "In {{at}} il valore è del tipo sbagliato: una parola, un numero, un elenco o sì/no.",
-      "tooSmall": "In {{at}} c’è troppo poco: non può essere vuoto né sotto il minimo.",
-      "tooBig": "In {{at}} c’è troppo: è più lungo o più grande del consentito.",
-      "notAKey": "In {{at}}, scrivi il nome come lo usano gli agenti: lettere minuscole, numeri e _.",
+      "wrongType": "In {{at}}, il valore è del tipo sbagliato. Controlla se deve essere testo tra virgolette, un numero, un elenco o true/false.",
+      "tooSmall": "In {{at}}, il valore è vuoto o troppo piccolo.",
+      "tooBig": "In {{at}}, il valore è troppo lungo o troppo grande.",
+      "notAKey": "In {{at}}, usa il nome con cui lo chiamano gli agenti: lettere minuscole, numeri e _.",
       "notRight": "Qualcosa in {{at}} non va.",
       "otherTable": "Questo è scritto per un’altra tabella. Usa «{{key}}» dopo \"from\".",
       "unknownColumn": "Non c’è nessuna colonna chiamata «{{key}}» (in {{at}}). Questa tabella ha: {{columns}}.",
@@ -253,7 +253,7 @@
     "filled_one": "{{formatted}} riga con un valore in {{column}}",
     "filled_many": "{{formatted}} righe con un valore in {{column}}",
     "filled_other": "{{formatted}} righe con un valore in {{column}}",
-    "sum": "{{value}} in totale in {{column}}"
+    "sum": "Un totale di {{column}} pari a {{value}}"
   },
   "live": {
     "agentLine": "{{name}} sta aggiornando questa tabella · <button>Vedi cosa è cambiato</button>"

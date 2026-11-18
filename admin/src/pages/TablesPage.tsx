@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TableRowSlot } from '../components/features/tables/grid/TableRowSlot'
@@ -8,19 +9,28 @@ import { TableScreen } from '../components/features/tables/page/TableScreen'
 import { isTableNotAvailable, tableRefusalMessage, useTable } from '../components/features/tables/api'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { useTablesEnabled } from '../components/features/tables/useTablesEnabled'
 import { NotFoundPage } from './NotFoundPage'
 
 // The Tables section's routes (navigation/tables-surfaces.ts).
 // docs/plans/2026-11-17-team-databases/interface.md
 
+/** With Tables switched off (`features.tables`), every route of the section is the shared not-found page. */
+const whenTablesOn = (Page: ComponentType) => {
+  const Gated = () => useTablesEnabled() ? <Page /> : <NotFoundPage />
+  return Gated
+}
+
 /** `/tables`: the team's tables. */
-export const TablesPage = () => <TablesHome />
+export const TablesPage = whenTablesOn(() => <TablesHome />)
 
 /** `/tables/deleted`: Recently deleted. */
-export const TablesDeletedPage = () => <TablesBinScreen />
+export const TablesDeletedPage = whenTablesOn(() => <TablesBinScreen />)
 
 /** `/tables/import`: the import flow, into a new table or, with `?into=`, into one that exists. */
-export const TablesImportPage = () => {
+export const TablesImportPage = whenTablesOn(() => <TablesImport />)
+
+const TablesImport = () => {
   const { t } = useTranslation('tables')
   const [params] = useSearchParams()
   return (
@@ -38,7 +48,9 @@ export const TablesImportPage = () => {
  * answers the shared not-found page, and a project's table says nothing about
  * existing.
  */
-export const TablePage = () => {
+export const TablePage = whenTablesOn(() => <TableOne />)
+
+const TableOne = () => {
   const { tableId = '' } = useParams<{ tableId: string }>()
   const table = useTable(tableId)
   if (table.data) return <TableScreen detail={table.data} key={table.data.table.id} />
@@ -56,7 +68,9 @@ export const TablePage = () => {
 }
 
 /** `/tables/:tableId/rows/:rowId`: one row, as a phone edits it; a table that is not the reader's is not found. */
-export const TableRowPage = () => {
+export const TableRowPage = whenTablesOn(() => <TableRowOne />)
+
+const TableRowOne = () => {
   const { rowId = '', tableId = '' } = useParams<{ rowId: string; tableId: string }>()
   const table = useTable(tableId)
   if (table.isError && isTableNotAvailable(table.error)) return <NotFoundPage />

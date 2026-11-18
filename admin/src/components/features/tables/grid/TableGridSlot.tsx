@@ -38,7 +38,8 @@ export const TableGridSlot = (props: TableGridSlotProps) => {
   const body = summary
     ? <GridSummary detail={props.detail} locale={locale} state={props.state} yesNo={yesNo} />
     : phone && !props.showAsTable
-      ? <TableRowList {...props} addRowHandled={handled.current} data={data} locale={locale} yesNo={yesNo} />
+      ? <TableRowList {...props} addRowHandled={handled.current} data={data} live={live} locale={locale}
+        yesNo={yesNo} />
       : <TableGrid {...props} addRowHandled={handled.current} data={data} live={live} locale={locale}
         yesNo={yesNo} />
   return (

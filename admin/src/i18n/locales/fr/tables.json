@@ -186,12 +186,6 @@
   "import": {
     "title": "Importer"
   },
-  "slots": {
-    "grid": "Les lignes du tableau apparaîtront ici.",
-    "query": "Les questions sur le tableau apparaîtront ici.",
-    "import": "L’import d’un fichier apparaîtra ici.",
-    "row": "La page de cette ligne apparaîtra ici."
-  },
   "refusals": {
     "generic": "Cela n’a pas fonctionné. Réessayez dans un instant.",
     "database_being_created": "Préparation des tableaux pour votre équipe…",

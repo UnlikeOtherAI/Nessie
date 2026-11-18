@@ -12,12 +12,16 @@ import { LOAD_AHEAD_ROWS, SKELETON_ROWS } from '../grid-geometry'
 import { GridFullLine, GridLoadFailed, GridNoMatch, GridNoRows } from '../GridStates'
 import { useAddRowRequest, type GridRows } from '../useGridRows'
 import { useRowWrites } from '../useRowWrites'
+import { useCellFlash, type TableLive } from '../../query/live/useTableLiveChanges'
+import { cellKey } from '../../query/live/live-changes'
 import { SkeletonBlock } from '../../../../primitives/Skeleton'
 
 const ITEM_HEIGHT = 64
 
 type TableRowListProps = TableGridSlotProps & {
   data: GridRows; locale: string; yesNo: { yes: string; no: string }
+  /** Live changes from other people and agents: a row whose cells changed flashes, as the grid's cells do. */
+  live?: TableLive
   /** The last Add row press already answered (see `useAddRowRequest`). */
   addRowHandled: number
 }
@@ -40,7 +44,7 @@ export const rowSummary = (
  * docs/plans/2026-11-17-team-databases/interface.md → "Phones"
  */
 export const TableRowList = ({
-  addRowHandled, addRowRequest, data, detail, locale, onImportRows, state, yesNo,
+  addRowHandled, addRowRequest, data, detail, live, locale, onImportRows, state, yesNo,
 }: TableRowListProps) => {
   const { t } = useTranslation('tablesGrid')
   const openRoute = useOpenRoute()
@@ -51,6 +55,9 @@ export const TableRowList = ({
   }, [detail.columns, state.parts.hidden])
   const scrollRef = useRef<HTMLDivElement>(null)
   const { rows } = data
+  const flashing = useCellFlash(rows, live)
+  // Any changed cell lights its row: the list shows three columns, and the change may be in another.
+  const lit = (row: TableRow) => [...flashing].some((cell) => cell.startsWith(cellKey(row.id, '')))
   const virtualizer = useVirtualizer({
     count: rows.length, getScrollElement: () => scrollRef.current, estimateSize: () => ITEM_HEIGHT, overscan: 8,
   })
@@ -96,7 +103,8 @@ export const TableRowList = ({
               if (!row) return null
               const summary = rowSummary(row, columns, locale, yesNo)
               return (
-                <li className="absolute left-0 w-full border-b border-[color:var(--sep)]" key={row.id}
+                <li className={`absolute left-0 w-full border-b border-[color:var(--sep)] transition-colors duration-700
+                  ${lit(row) ? 'bg-[color:var(--accent-soft)]' : ''}`} key={row.id}
                   style={{ top: item.start, height: ITEM_HEIGHT }}>
                   <button className="flex h-full w-full items-center gap-3 text-left" onClick={() => open(row.id)}
                     type="button">

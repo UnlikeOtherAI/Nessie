@@ -192,12 +192,6 @@
   "import": {
     "title": "Import"
   },
-  "slots": {
-    "grid": "Zde se zobrazí řádky tabulky.",
-    "query": "Zde se zobrazí kladení otázek.",
-    "import": "Zde se zobrazí import souboru.",
-    "row": "Zde se zobrazí stránka tohoto řádku."
-  },
   "refusals": {
     "generic": "Nepovedlo se to. Zkuste to za chvíli znovu.",
     "database_being_created": "Připravujeme Tabulky pro váš tým…",

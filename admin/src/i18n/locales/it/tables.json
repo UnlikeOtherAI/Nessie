@@ -186,12 +186,6 @@
   "import": {
     "title": "Importa"
   },
-  "slots": {
-    "grid": "Qui compariranno le righe della tabella.",
-    "query": "Qui comparirà la possibilità di fare domande.",
-    "import": "Qui comparirà l’importazione di un file.",
-    "row": "Qui comparirà la pagina di questa riga."
-  },
   "refusals": {
     "generic": "Non ha funzionato. Riprova tra un momento.",
     "database_being_created": "Stiamo preparando le Tabelle per il tuo team…",
