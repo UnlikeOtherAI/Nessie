@@ -88,9 +88,10 @@ const recoveryApp: AppDetailRecord = {
 
 const params = new URLSearchParams(window.location.search)
 type FixtureConnector = 'odoo' | 'google-analytics' | 'freshdesk' | 'zendesk' | 'woocommerce' | 'quickbooks-online'
-  | 'servicenow' | 'n8n'
+  | 'servicenow' | 'n8n' | 'twilio' | 'whatsapp-business' | 'google-ads'
 const connector: FixtureConnector = (['google-analytics', 'freshdesk', 'zendesk', 'woocommerce', 'quickbooks-online',
-  'servicenow', 'n8n'] as const).find((slug) => slug === params.get('connector')) ?? 'odoo'
+  'servicenow', 'n8n', 'twilio', 'whatsapp-business', 'google-ads'] as const)
+  .find((slug) => slug === params.get('connector')) ?? 'odoo'
 // Remote MCP servers at the person's own address, as the owned catalogue declares them.
 const remoteAddress = connector === 'servicenow' || connector === 'n8n'
 // The API app definitions' own declarations (`packages/api-apps/src/definitions/`).
@@ -129,11 +130,42 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
   n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
     primaryCategory: 'productivity', fieldsBeforeConnect: true, connectionFields: [
       { key: 'instanceHost', kind: 'host', pattern: '^.+$', example: 'automation.example.com', required: true },
+  twilio: { authMethod: 'basic', displayName: 'Twilio', id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000201',
+    primaryCategory: 'communication', connectionFields: [
+      { key: 'accountSid', kind: 'account_id', pattern: '^AC[0-9a-fA-F]{32}$',
+        example: 'AC0123456789abcdef0123456789abcdef', required: true },
+    ] },
+  'whatsapp-business': { authMethod: 'bearer', displayName: 'WhatsApp Business',
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000202', primaryCategory: 'communication', connectionFields: [
+      { key: 'phoneNumberId', kind: 'phone_number_id', pattern: '^[0-9]{5,20}$', example: '106540352242922',
+        required: true },
+      { key: 'businessAccountId', kind: 'account_id', pattern: '^[0-9]{5,20}$', example: '102290129340398',
+        required: true },
+    ] },
+  'google-ads': { authMethod: 'oauth2', displayName: 'Google Ads', id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000203',
+    primaryCategory: 'marketing', connectionFields: [
+      { key: 'loginCustomerId', kind: 'manager_account_id', pattern: '^[0-9]{10}$', example: '1234567890',
+        required: false },
     ] },
 }
 const connectorView = params.get('view')
 // Match the read-only provider manifests; unrelated KiloTalk capabilities stay above.
-const connectorTools = remoteAddress ? [] : connector === 'freshdesk' || connector === 'zendesk' ? [
+const newAppTools: Partial<Record<FixtureConnector, Array<{ name: string; description: string }>>> = {
+  twilio: [
+    { name: 'messages_list', description: 'List the SMS and MMS messages on the account.' },
+    { name: 'message_send', description: 'Send an SMS from one of the account\'s numbers.' },
+  ],
+  'whatsapp-business': [
+    { name: 'templates_list', description: 'List the WhatsApp Business account\'s message templates.' },
+    { name: 'template_send', description: 'Send an approved message template to a WhatsApp number.' },
+  ],
+  'google-ads': [
+    { name: 'customers_list', description: 'List the Google Ads accounts the signed-in user can reach.' },
+    { name: 'search', description: 'Run a Google Ads Query Language query against one account.' },
+  ],
+}
+const connectorTools = remoteAddress ? [] : newAppTools[connector]
+  ?? (connector === 'freshdesk' || connector === 'zendesk' ? [
   { name: 'tickets_list', description: 'List tickets.' },
   { name: 'ticket_get', description: 'Read a ticket.' },
 ] : connector === 'odoo' ? [
@@ -148,7 +180,7 @@ const connectorTools = remoteAddress ? [] : connector === 'freshdesk' || connect
   { name: 'metadata_get', description: 'Read supported GA4 dimensions and metrics.' },
   { name: 'report_run', description: 'Read a GA4 report with metrics, dimensions, dates and a filter.' },
   { name: 'realtime_report_run', description: 'Read activity in the last 30 minutes.' },
-]
+])
 const connectorApp: AppDetailRecord = {
   ...mixedAccessApp,
   agentsWithAccess: [], connections: [], connectionCount: 0,
@@ -199,10 +231,19 @@ const privateSourceCard: AppSetupCardPresenter = {
 
 // `?view=builtin`: the agent offers Gmail, one of Nessie's own connectors, which
 // connects on its Integrations page rather than through a sign-in the card starts.
-const builtinReason = 'I need to read your inbox for that. Connect Gmail and tell me when it is done.'
+// `&builtin=slack` offers Slack instead, which connects on the Slack page.
+const builtinSlack = params.get('builtin') === 'slack'
+const builtinReason = builtinSlack
+  ? 'I can only search Slack messages Nessie imports for you. Connect Slack and tell me when it is done.'
+  : 'I need to read your inbox for that. Connect Gmail and tell me when it is done.'
 const builtinCard: AppSetupCardPresenter = {
   ...privateSourceCard,
-  candidates: [{
+  candidates: [builtinSlack ? {
+    authMethod: 'oauth2', capabilityCount: null, catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000120',
+    displayName: 'Slack', iconUrl: null, trust: 'made', trustLevel: 'nessie',
+    shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+    integrationPath: '/admin/apps/integrations/slack',
+  } : {
     authMethod: 'oauth2', capabilityCount: null, catalogEntryId: '14141414-1414-4141-8141-141414141414',
     displayName: 'Gmail', iconUrl: null, trust: 'made', trustLevel: 'nessie',
     shortDescription: 'Your agents search, read and draft your Gmail. Nessie asks before anything is sent.',
@@ -224,8 +265,14 @@ const vouchedApps: AppListResponse = {
     vouchedApp(2, 'deepcrm', 'DeepCRM', 'Your team’s contacts, companies and deals.', 'crm_sales'),
     vouchedApp(3, 'discord', 'Discord', 'Read and post in your Discord servers with a bot token.', 'communication'),
     vouchedApp(4, 'xero', 'Xero', 'Invoices, bills and contacts from your Xero organisation.', 'finance'),
+    vouchedApp(5, 'twilio', 'Twilio',
+      'Let your agents read your Twilio messages, calls and numbers, send SMS and place calls.', 'communication'),
+    vouchedApp(6, 'whatsapp-business', 'WhatsApp Business',
+      'Let your agents send WhatsApp messages from your business number and read its templates.', 'communication'),
+    vouchedApp(7, 'google-ads', 'Google Ads',
+      'Let your agents read your Google Ads accounts, campaigns and their results.', 'marketing'),
   ],
-  categories: [], featured: [], installedCount: 0, totalCount: 4,
+  categories: [], featured: [], installedCount: 0, totalCount: 7,
 }
 
 const calls: Array<{ body: unknown; path: string }> = []
@@ -330,6 +377,11 @@ const apiClient = {
     if (connectorView && connector === 'quickbooks-online') return {
       connectionId: '33333333-3333-3333-3333-333333333333',
       status: 'authorize', authorizationUrl: 'https://appcenter.intuit.com/connect/oauth2?fixture=1',
+    }
+    if (connectorView && connector === 'google-ads') return {
+      connectionId: '33333333-3333-3333-3333-333333333333',
+      status: 'authorize',
+      authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent&fixture=1',
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },

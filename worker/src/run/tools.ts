@@ -96,6 +96,7 @@ import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
 import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
 import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
+import { SLACK_TOOL_RUNNERS } from './pa-tools/slack-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { dispatchSandboxedBuiltinTool } from './sandboxed-tool-dispatch.js'
 
@@ -177,11 +178,11 @@ const executeBuiltinToolUncorrected = async (
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives
   // inside, the read that turns their NAMES into ids, and what a project is
-  // made of), `check_back_in`, `event_result_submit`, the newsletter tools and
-  // `clients_service_result`: dispatched by table.
+  // made of), `check_back_in`, `event_result_submit`, the newsletter tools,
+  // `clients_service_result` and the Slack reads: dispatched by table.
   const tableTool = [
     TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, INTERNAL_EVENT_TOOL_RUNNERS,
-    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS,
+    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS, SLACK_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
   const fileResult = dispatchFileTool(toolName, args, context, inputSummary)

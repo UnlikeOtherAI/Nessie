@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
-    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin ja LinkedInin.",
+    "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin, LinkedInin, Slackin, Twilioin, WhatsApp Businessin ja Google Adsin.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
@@ -323,6 +323,52 @@
         "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
       ],
       "goodToKnow": "Ennen kuin agentti julkaisee, se kysyy sinulta keskustelussa, eikä mitään julkaista ennen hyväksyntääsi. LinkedInissä ei ole luonnoksia, joten hyväksytty julkaisu on heti julkinen."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Yhdistä oma Slack-tilisi, jotta agentit, joiden kanssa puhut, voivat hakea Slack-viesteistä, jotka Nessie tuo puolestasi, ja lukea kokonaisia ketjuja.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Slackia. Sen Connect avaa Slack-sivun, jolla kirjaudut sisään.",
+      "before": "Jokainen yhdistää oman Slack-tilinsä. Slack-työtilan ylläpitäjän voi ensin olla sallittava Nessien Slack-sovellus.",
+      "steps": [
+        "Valitse <strong>Connect Slack</strong>, kirjaudu Slackiin avautuvassa ikkunassa ja salli pääsy.",
+        "Avaa kohdassa <strong>Accounts</strong> Slack-tili ja kytke päälle jokainen kanava tai yksityisviesti, jonka Nessien pitää tuoda. Kanavat ovat aluksi päällä, yksityisviestit pois."
+      ],
+      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Agentit eivät voi julkaista, reagoida tai muuttaa mitään Slackissa."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Yhdistä oma Twilio-tilisi, jotta agentti voi lukea sen viestit, puhelut ja puhelinnumerot, lähettää tekstiviestin ja soittaa puhelun.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Twilio. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kopioi Twilio Consolen tilinäkymästä Account SID ja Auth Token. Tunnus antaa pääsyn koko Twilio-tiliisi.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Kirjoita AC-alkuinen Account SID kenttään <strong>Twilio account ID</strong>. Liitä Auth Token kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Twilio. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää tekstiviestin tai soittaa, se kysyy sinulta keskustelussa, eikä mitään lähde ennen hyväksyntääsi. Twilio veloittaa jokaisesta tiliäsi. Puhelu noudattaa TwiML-ohjeita osoitteessa, jonka agentti antaa. Nessien omat agenttien puhelinnumerot eivät käytä tätä tiliä. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Yhdistä WhatsApp Business -numero Metan Cloud API:n kautta, jotta agentti voi lukea numeron tiedot ja viestipohjasi sekä lähettää WhatsApp-viestejä.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae WhatsApp Business. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Luo Meta Business Settingsissä järjestelmäkäyttäjä WhatsApp Business -tilillesi ja luo sille tunnus oikeuksilla whatsapp_business_messaging ja whatsapp_business_management. Kopioi sovelluksesi WhatsApp API Setup -sivulta puhelinnumeron ID ja WhatsApp Business -tilin ID.",
+      "steps": [
+        "Valitse <strong>Add the key</strong>.",
+        "Kirjoita molemmat ID:t kenttiin <strong>WhatsApp Business phone number ID</strong> ja <strong>WhatsApp Business account ID</strong>. Liitä tunnus kenttään <strong>API key or token</strong>. Valitse <strong>Save key</strong>.",
+        "Nessie tarkistaa avaimen yhdellä pyynnöllä palveluun Meta. Kun tarkistus onnistuu, yhteys on valmis valitsemallesi kohderyhmälle."
+      ],
+      "goodToKnow": "Ennen kuin agentti lähettää viestin, se kysyy sinulta keskustelussa, eikä mitään lähde ennen hyväksyntääsi. Hyväksytyn pohjan voi lähettää milloin tahansa; vapaa teksti tavoittaa ihmisen vain 24 tunnin kuluessa hänen viimeisestä viestistään sinulle. Meta veloittaa viesteistä tiliäsi. Tämä ei lisää WhatsAppia kohtaan <strong>Clients</strong>, jossa se ei ole vielä käytettävissä. Tunnus on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Yhdistä Google Ads, jotta agentti voi luetella mainostilit, joihin sinulla on pääsy, ja raportoida kampanjoista, avainsanoista, budjeteista ja niiden tuloksista. Yhteys vain lukee.",
+      "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Google Ads. Avaa sovellus ja valitse <strong>Connect for you</strong> tai <strong>Connect for a project or channel</strong>.",
+      "before": "Kirjaudu Google-tilillä, joka hallinnoi mainoksiasi. Jos käytät tiliä hallintatilin kautta, kirjoita ensin sen 10-numeroinen ID kenttään <strong>Google Ads manager account ID</strong>. Google vastaa oikeiden mainostilien osalta vain, jos Nessien kirjautumisen takana olevalla Google-projektilla on Google Ads API:in vähintään Explorer-tason pääsy.",
+      "steps": [
+        "Valitse <strong>Connect Google Ads</strong>.",
+        "Kirjaudu avautuvassa ikkunassa ja salli käyttö. Kun palaat Nessieen, yhteys on valmis."
+      ],
+      "goodToKnow": "Agentit eivät voi muuttaa kampanjaa, hintatarjousta tai budjettia, ja Google soveltaa kirjautuneen tilin oikeuksia. Kerro, mitä päivämääriä ja kampanjoita tarkoitat, esimerkiksi klikkaukset ja kulut kampanjoittain viimeisten 30 päivän ajalta."
     }
   }
 }

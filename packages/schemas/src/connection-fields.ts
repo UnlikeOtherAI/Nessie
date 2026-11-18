@@ -22,17 +22,18 @@ import { z } from 'zod'
 
 export const CONNECTION_FIELD_KINDS = [
   'subdomain', 'host', 'store_domain', 'server_url', 'account_email', 'database', 'username', 'company_id',
-  'mcp_url', 'server_name', 'database_name', 'schema_name',
+  'mcp_url', 'server_name', 'database_name', 'schema_name', 'account_id', 'phone_number_id', 'manager_account_id',
 ] as const
 export const ConnectionFieldKindSchema = z.enum(CONNECTION_FIELD_KINDS)
 export type ConnectionFieldKind = z.infer<typeof ConnectionFieldKindSchema>
 
 /**
- * Where a kind may stand in an address template: the first host label, the
- * whole host, the whole origin, the whole address, one whole segment of the
- * literal path, or nowhere.
+ * Where a kind may stand: the first host label, the whole host, the whole
+ * origin, the whole address or one whole segment of the literal path of an
+ * address template; the value of a request header the definition names; or
+ * nowhere.
  */
-type AddressPosition = 'label' | 'host' | 'origin' | 'url' | 'segment' | null
+type AddressPosition = 'label' | 'host' | 'origin' | 'url' | 'segment' | 'header' | null
 
 const LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
 const HOSTNAME = new RegExp(`^(?=.{1,253}$)${LABEL}(?:\\.${LABEL})+$`)
@@ -87,7 +88,35 @@ const KIND_RULES: Readonly<Record<ConnectionFieldKind, {
   server_name: { position: 'segment', normalise: segmentName },
   database_name: { position: 'segment', normalise: segmentName },
   schema_name: { position: 'segment', normalise: segmentName },
+  /**
+   * An account's identifier that is also its sign-in name (Twilio's Account
+   * SID, a WhatsApp Business account id): one path segment as written, and
+   * safe as the user half of a Basic credential, since it holds no colon.
+   */
+  account_id: { position: 'segment', normalise: (value) => /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null },
+  /** The vendor's id for one of the account's phone numbers (WhatsApp's phone number id), not the number. */
+  phone_number_id: { position: 'segment', normalise: (value) => /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null },
+  /**
+   * The manager account a person reaches an account through (Google Ads'
+   * `login-customer-id`). Sent only as a header's value, written without the
+   * hyphens or spaces a vendor shows it with.
+   */
+  manager_account_id: {
+    position: 'header',
+    normalise: (value) => {
+      const compact = value.replace(/[-\s]/g, '')
+      return /^[A-Za-z0-9_]{1,64}$/.test(compact) ? compact : null
+    },
+  },
 }
+
+/** Whether a field may fill one whole path segment: of an address, or of an API app operation's path. */
+export const connectionFieldFillsSegment = (field: Pick<ConnectionField, 'kind'>): boolean =>
+  KIND_RULES[field.kind].position === 'segment'
+
+/** Whether a field may be sent as a request header's value, which only header kinds may. */
+export const connectionFieldFillsHeader = (field: Pick<ConnectionField, 'kind'>): boolean =>
+  KIND_RULES[field.kind].position === 'header'
 
 /** A field key: lower camel case, never the sealed credential's own member. */
 export const CONNECTION_CREDENTIAL_MEMBER = 'apiKey'
@@ -196,7 +225,7 @@ export const addressTemplateIssue = (template: string, fields: readonly Connecti
     const field = byKey.get(match[1] ?? '')
     if (!field) return `{${match[1]}} is not a declared connection field`
     const position = KIND_RULES[field.kind].position
-    if (!position) return `A ${field.kind} field cannot be part of an address`
+    if (!position || position === 'header') return `A ${field.kind} field cannot be part of an address`
     if (!field.required) return `{${field.key}} must be a required field to stand in an address`
     const whole = `{${field.key}}`
     const inPath = segments.includes(whole)

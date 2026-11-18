@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Opinber tengi",
-    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR og LinkedIn.",
+    "intro": "Nessie býður upp á opinberar tengingar fyrir sumar þjónustur. Þú finnur þær og stjórnar þeim í <strong>Apps</strong>; þessi skref ná yfir Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business og Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Tengdu Odoo-reikning svo umboðsmaður geti lesið færslur á borð við tengiliði, vörur og sölupantanir. Tengingin er skrifvarin og aðgangur fylgir heimildum Odoo-reikningsins.",
@@ -323,6 +323,52 @@
         "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
       ],
       "goodToKnow": "Áður en fulltrúi birtir færslu spyr hann þig í samtalinu og ekkert er birt fyrr en þú samþykkir. LinkedIn hefur engin drög, svo samþykkt færsla er strax opinber."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Tengdu þinn eigin Slack-reikning svo að fulltrúarnir sem þú talar við geti leitað í Slack-skilaboðunum sem Nessie flytur inn fyrir þig og lesið heila þræði.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Slack. Connect opnar Slack-síðuna, þar sem þú skráir þig inn.",
+      "before": "Hver og einn tengir sinn eigin Slack-reikning. Stjórnandi Slack-vinnusvæðisins gæti fyrst þurft að leyfa Slack-forrit Nessie.",
+      "steps": [
+        "Veldu <strong>Connect Slack</strong>, skráðu þig inn á Slack í glugganum sem opnast og leyfðu aðgang.",
+        "Í <strong>Accounts</strong> skaltu opna Slack-reikninginn og kveikja á hverri rás eða beinum skilaboðum sem Nessie á að flytja inn. Rásir eru í upphafi á, bein skilaboð af."
+      ],
+      "goodToKnow": "Fulltrúar lesa aðeins það sem Nessie flutti inn, og aðeins þegar þú spyrð eða samkvæmt tímaáætlun sem þú settir upp. Persónulegi aðstoðarmaðurinn þinn getur notað þetta strax; annar fulltrúi þarf að hafa kveikt á Slack-verkfærunum sínum. Fulltrúar geta ekki birt, brugðist við né breytt neinu í Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Tengdu þinn eigin Twilio-reikning svo að fulltrúi geti lesið skilaboð, símtöl og símanúmer hans, sent SMS og hringt símtal.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Twilio. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Í Twilio Console skaltu afrita Account SID og Auth Token af yfirliti reikningsins. Tókinn nær til alls Twilio-reikningsins þíns.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Sláðu inn Account SID, sem byrjar á AC, í <strong>Twilio account ID</strong>. Límdu Auth Token í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Twilio. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi sendir SMS eða hringir spyr hann þig í samtalinu og ekkert fer fyrr en þú samþykkir. Twilio rukkar reikninginn þinn fyrir hvert og eitt. Símtal fylgir TwiML-leiðbeiningunum á slóðinni sem fulltrúinn gefur upp. Eigin símanúmer fulltrúa í Nessie nota ekki þennan reikning. Tókinn er persónulegur: í tengingu verkefnis eða rásar bætir hver og einn við sínum eigin."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Tengdu WhatsApp Business-númer í gegnum Cloud API Meta svo að fulltrúi geti lesið upplýsingar um númerið og skilaboðasniðmátin þín og sent WhatsApp-skilaboð.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að WhatsApp Business. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Í Meta Business Settings skaltu búa til kerfisnotanda fyrir WhatsApp Business-reikninginn þinn og búa til tóka hans með heimildunum whatsapp_business_messaging og whatsapp_business_management. Afritaðu auðkenni símanúmersins og auðkenni WhatsApp Business-reikningsins af síðunni WhatsApp API Setup í forritinu þínu.",
+      "steps": [
+        "Veldu <strong>Add the key</strong>.",
+        "Sláðu bæði auðkennin inn í <strong>WhatsApp Business phone number ID</strong> og <strong>WhatsApp Business account ID</strong>. Límdu tókann í <strong>API key or token</strong>. Veldu <strong>Save key</strong>.",
+        "Nessie athugar lykilinn með einni beiðni til Meta. Þegar athugunin tekst er tengingin tilbúin fyrir markhópinn sem þú valdir."
+      ],
+      "goodToKnow": "Áður en fulltrúi sendir skilaboð spyr hann þig í samtalinu og ekkert fer fyrr en þú samþykkir. Samþykkt sniðmát má senda hvenær sem er; frjáls texti nær aðeins til manneskju innan 24 klukkustunda frá síðustu skilaboðum hennar til þín. Meta rukkar reikninginn þinn fyrir skilaboð. Þetta bætir WhatsApp ekki við <strong>Clients</strong>, þar sem það er ekki enn í boði. Tókinn er persónulegur: í tengingu verkefnis eða rásar bætir hver og einn við sínum eigin."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Tengdu Google Ads svo að fulltrúi geti talið upp auglýsingareikningana sem þú hefur aðgang að og gefið skýrslu um herferðir, leitarorð, fjárhagsáætlanir og árangur þeirra. Tengingin les aðeins.",
+      "where": "Opnaðu <strong>Apps</strong>, veldu <strong>Public store</strong> og leitaðu að Google Ads. Opnaðu forritið og veldu síðan <strong>Connect for you</strong> eða <strong>Connect for a project or channel</strong>.",
+      "before": "Skráðu þig inn með Google-reikningnum sem stýrir auglýsingunum þínum. Ef þú nærð í reikninginn í gegnum stjórnandareikning skaltu fyrst slá inn 10 stafa auðkenni hans í <strong>Google Ads manager account ID</strong>. Google svarar fyrir raunverulega auglýsingareikninga aðeins ef Google-verkefnið á bak við innskráningu Nessie hefur Explorer-aðgang eða hærri að Google Ads API.",
+      "steps": [
+        "Veldu <strong>Connect Google Ads</strong>.",
+        "Skráðu þig inn í glugganum sem opnast og veittu aðgang. Þegar þú ert komin(n) aftur í Nessie er tengingin tilbúin."
+      ],
+      "goodToKnow": "Fulltrúar geta ekki breytt herferð, boði eða fjárhagsáætlun, og Google beitir heimildum reikningsins sem skráði sig inn. Segðu hvaða dagsetningar og herferðir þú átt við, til dæmis smelli og kostnað á herferð síðustu 30 daga."
     }
   }
 }

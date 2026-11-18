@@ -1,6 +1,8 @@
 import {
   addressTemplateIssue,
   addressTemplateKeys,
+  connectionFieldFillsHeader,
+  connectionFieldFillsSegment,
   ConnectionFieldsSchema,
   FirstPartyToolEffectSchema,
 } from '@nessie/schemas'
@@ -66,9 +68,13 @@ const baseUrl = z.string().max(2048).refine((value) => {
   } catch { return false }
 }, 'Write the base as an HTTPS origin and path prefix without credentials, a query or a trailing slash')
 
-const PLACEHOLDER = /\{([a-z][a-z0-9_]*)\}/g
+/**
+ * A `{name}` placeholder: a path input (lower snake case) or, checked against
+ * the definition's fields, a connection field (lower camel case).
+ */
+const PLACEHOLDER = /\{([a-z][A-Za-z0-9_]*)\}/g
 /** A path template: literal segments of safe characters and whole-segment `{name}` placeholders. */
-const pathTemplate = z.string().max(500).regex(/^(\/([A-Za-z0-9._~@:-]+|\{[a-z][a-z0-9_]*\}))+$/)
+const pathTemplate = z.string().max(500).regex(/^(\/([A-Za-z0-9._~@:-]+|\{[a-z][A-Za-z0-9_]*\}))+$/)
   .refine((value) => !value.split('/').some((segment) => segment === '.' || segment === '..'),
     'A path template cannot contain dot segments')
 
@@ -91,11 +97,18 @@ export const ApiAppOperationSchema = z.object({
     query: z.record(QueryNameSchema, FixedQueryValueSchema).default({}),
     body: FixedBodySchema.default({}),
   }).strict().default({}),
+  /**
+   * How the body is sent: JSON, or `form` (`application/x-www-form-urlencoded`)
+   * for a vendor that reads only that, as Twilio does. A form body holds only
+   * top-level scalars.
+   */
+  bodyFormat: z.enum(['json', 'form']).default('json'),
 }).strict().superRefine((operation, ctx) => {
+  // A placeholder an input does not bind must name a connection field; the definition checks that.
   const placeholders = [...operation.path.matchAll(PLACEHOLDER)].map((match) => match[1] ?? '')
   for (const placeholder of placeholders) {
     const bound = operation.input[placeholder]
-    if (!bound || bound.in !== 'path' || !bound.required) {
+    if (bound && (bound.in !== 'path' || !bound.required)) {
       ctx.addIssue({ code: 'custom', path: ['path'], message: `Placeholder {${placeholder}} needs a required path input` })
     }
   }
@@ -134,7 +147,23 @@ export const ApiAppOperationSchema = z.object({
   for (const queryName of new Set(repeated)) {
     ctx.addIssue({ code: 'custom', path: ['fixed', 'query'], message: `Query parameter ${queryName} is sent twice` })
   }
+  if (operation.bodyFormat === 'form') {
+    for (const { key, path } of bodyPlaces) {
+      const property = operation.input[key]
+      if (path.includes('.') || property?.type === 'array') {
+        ctx.addIssue({ code: 'custom', path: property ? ['input', key] : ['fixed', 'body'],
+          message: 'A form body holds only top-level scalars' })
+      }
+    }
+    for (const [path, value] of Object.entries(operation.fixed.body)) {
+      if (Array.isArray(value)) ctx.addIssue({ code: 'custom', path: ['fixed', 'body', path], message: 'A form body holds only top-level scalars' })
+    }
+  }
 })
+
+/** The placeholders of a path template, in order. */
+export const pathPlaceholders = (path: string): string[] =>
+  [...path.matchAll(PLACEHOLDER)].map((match) => match[1] ?? '')
 export type ApiAppOperation = z.infer<typeof ApiAppOperationSchema>
 
 export const ApiAppDefinitionSchema = z.object({
@@ -160,6 +189,11 @@ export const ApiAppDefinitionSchema = z.object({
   baseUrl,
   /** Fixed request headers the vendor requires, sent on every call. */
   headers: z.record(headerName, z.string().max(500).regex(/^[\x20-\x7e]*$/)).default({}),
+  /**
+   * Headers whose value is a connection field the person entered (Google Ads'
+   * `login-customer-id`), sent only when the field holds a value.
+   */
+  fieldHeaders: z.record(headerName, z.string().regex(/^[a-z][A-Za-z0-9]{0,31}$/)).default({}),
   operations: z.array(ApiAppOperationSchema).min(1).max(100),
   /** The operation and arguments that prove a connection's credential, a read. */
   check: z.object({ operation: name, arguments: z.record(z.string(), z.unknown()) }).strict(),
@@ -173,9 +207,9 @@ export const ApiAppDefinitionSchema = z.object({
       const part = definition.auth[half]
       if (part.from !== 'field') continue
       const field = definition.connectionFields.find((candidate) => candidate.key === part.key)
-      if (!field || !field.required || (field.kind !== 'username' && field.kind !== 'account_email')) {
+      if (!field || !field.required || !['username', 'account_email', 'account_id'].includes(field.kind)) {
         ctx.addIssue({ code: 'custom', path: ['auth', half],
-          message: 'A Basic half from a field names a required username or account_email field' })
+          message: 'A Basic half from a field names a required username, account_email or account_id field' })
       }
     }
   }
@@ -185,6 +219,31 @@ export const ApiAppDefinitionSchema = z.object({
       ctx.addIssue({ code: 'custom', path: ['headers', header], message: 'A fixed header cannot replace the credential or host' })
     }
   }
+  const fieldsByKey = new Map(definition.connectionFields.map((field) => [field.key, field]))
+  const fixedHeaders = new Set(Object.keys(definition.headers).map((header) => header.toLowerCase()))
+  for (const [header, key] of Object.entries(definition.fieldHeaders)) {
+    const lower = header.toLowerCase()
+    if (lower === authHeader || lower === 'host' || fixedHeaders.has(lower)) {
+      ctx.addIssue({ code: 'custom', path: ['fieldHeaders', header],
+        message: 'A field header cannot replace the credential, the host or a fixed header' })
+    }
+    const field = fieldsByKey.get(key)
+    if (!field || !connectionFieldFillsHeader(field)) {
+      ctx.addIssue({ code: 'custom', path: ['fieldHeaders', header], message: `${key} is not a field sent as a header` })
+    }
+  }
+  definition.operations.forEach((operation, index) => {
+    for (const placeholder of pathPlaceholders(operation.path)) {
+      const field = fieldsByKey.get(placeholder)
+      if (operation.input[placeholder] && field) {
+        ctx.addIssue({ code: 'custom', path: ['operations', index, 'path'],
+          message: `{${placeholder}} names both an input and a connection field` })
+      } else if (!operation.input[placeholder] && (!field || !field.required || !connectionFieldFillsSegment(field))) {
+        ctx.addIssue({ code: 'custom', path: ['operations', index, 'path'],
+          message: `Placeholder {${placeholder}} needs a required path input or a required path-segment field` })
+      }
+    }
+  })
   const addresses: Array<[string[], string]> = [[['baseUrl'], definition.baseUrl]]
   if (definition.auth.method === 'oauth2') {
     addresses.push([['auth', 'authorizationUrl'], definition.auth.authorizationUrl],

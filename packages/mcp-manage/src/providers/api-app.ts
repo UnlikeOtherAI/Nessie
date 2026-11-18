@@ -5,10 +5,18 @@ import {
   operationJsonSchema,
   queryNameOf,
   type ApiAppDefinition,
+  type ApiAppItem,
+  type ApiAppNestedItem,
   type ApiAppOperation,
   type ApiAppProperty,
 } from '@nessie/api-apps'
-import { FIRST_PARTY_TOOL_EFFECT_META_KEY, fillAddressTemplate } from '@nessie/schemas'
+import {
+  connectionFieldFillsSegment,
+  FIRST_PARTY_TOOL_EFFECT_META_KEY,
+  fillAddressTemplate,
+  type ConnectionField,
+  type ConnectionFieldValues,
+} from '@nessie/schemas'
 
 import { openSealedConnection } from '../connection-fields.js'
 import type { FirstPartyCall, FirstPartyToolResult } from '../first-party-providers.js'
@@ -56,21 +64,58 @@ const setAtPath = (target: Record<string, unknown>, path: string[], value: unkno
   node[path[path.length - 1] ?? ''] = value
 }
 
-/** A body value as it is sent: a listed object is built from its declared fields and the definition's fixed values. */
-const bodyValue = (property: ApiAppProperty, value: unknown): unknown => {
-  if (property.type !== 'array' || property.items.type !== 'object' || !Array.isArray(value)) return value
-  const { properties, fixed } = property.items
+/**
+ * A list as it is sent: each listed object built from its declared fields —
+ * a field that is itself a list built the same way, one level down — and the
+ * definition's fixed values.
+ */
+const listValue = (items: ApiAppItem | ApiAppNestedItem, value: unknown): unknown => {
+  if (items.type !== 'object' || !Array.isArray(value)) return value
+  const { properties, fixed } = items
   return value.map((element: Record<string, unknown>) => {
     const built: Record<string, unknown> = {}
     for (const [key, field] of Object.entries(properties)) {
-      if (element[key] !== undefined) setAtPath(built, (field.path ?? key).split('.'), element[key])
+      if (element[key] === undefined) continue
+      const placed = field.type === 'array' ? listValue(field.items, element[key]) : element[key]
+      setAtPath(built, (field.path ?? key).split('.'), placed)
     }
     for (const [path, fixedValue] of Object.entries(fixed)) setAtPath(built, path.split('.'), fixedValue)
     return built
   })
 }
 
-export type ApiAppRequest = { url: string; method: ApiAppOperation['method']; body?: Record<string, unknown> }
+/** A body value as it is sent. */
+const bodyValue = (property: ApiAppProperty, value: unknown): unknown =>
+  property.type === 'array' ? listValue(property.items, value) : value
+
+/**
+ * An operation path with its connection-field placeholders filled from the
+ * sealed values (WhatsApp's `/{phoneNumberId}/messages`). A field may stand
+ * only where its kind fills a whole segment, and its value is checked again;
+ * null when one cannot be placed.
+ */
+export const fillOperationFields = (
+  path: string,
+  fields: readonly ConnectionField[],
+  values: ConnectionFieldValues,
+): string | null => {
+  let unplaceable = false
+  const filled = path.replace(/\{([a-z][A-Za-z0-9_]*)\}/g, (match, key: string) => {
+    const field = fields.find((candidate) => candidate.key === key)
+    if (!field) return match
+    const value = values[key]
+    if (!connectionFieldFillsSegment(field) || !value || !new RegExp(field.pattern).test(value)) unplaceable = true
+    return pathSegment(value) ?? ''
+  })
+  return unplaceable ? null : filled
+}
+
+export type ApiAppRequest = {
+  url: string
+  method: ApiAppOperation['method']
+  body?: Record<string, unknown>
+  bodyFormat: ApiAppOperation['bodyFormat']
+}
 
 /**
  * Build one call from already validated arguments and a base already filled
@@ -107,7 +152,9 @@ export const buildApiAppRequest = (
   for (const [path, value] of Object.entries(fixed.body)) setAtPath(body, path.split('.'), value)
   const hasBody = Object.values(operation.input).some((property) => property.in === 'body')
     || Object.keys(fixed.body).length > 0
-  return { url: url.toString(), method: operation.method, ...(hasBody ? { body } : {}) }
+  return {
+    url: url.toString(), method: operation.method, bodyFormat: operation.bodyFormat, ...(hasBody ? { body } : {}),
+  }
 }
 
 /** A credential the sender can place: printable, no spaces, bounded. */
@@ -189,18 +236,23 @@ export const callApiAppTool = async (
     values = opened.values
     baseUrl = filled
   }
-  const request = buildApiAppRequest({ baseUrl }, operation, args)
+  const path = fillOperationFields(operation.path, definition.connectionFields, values)
+  if (path === null) return { success: false, output: RECONNECT(definition) }
+  const request = buildApiAppRequest({ baseUrl }, { ...operation, path }, args)
   if (!request) return { success: false, output: 'A value cannot be used in this address. Nothing was sent.' }
   const placed = placeCredential({ ...definition, baseUrl }, request.url, credential, values)
   if (!placed) return { success: false, output: RECONNECT(definition) }
+  // A field header carries a value the person entered, checked by its kind; it is sent only when there is one.
+  const fieldHeaders = Object.fromEntries(Object.entries(definition.fieldHeaders)
+    .flatMap(([header, key]) => values[key] ? [[header, values[key]]] : []))
   return readProviderJson({
     provider: definition.name,
     url: placed.url,
     method: request.method,
-    ...(request.body ? { body: request.body } : {}),
+    ...(request.body ? { body: request.body, bodyFormat: request.bodyFormat } : {}),
     accessToken: placed.accessToken,
     credentialHeader: placed.credentialHeader,
-    headers: definition.headers,
+    headers: { ...definition.headers, ...fieldHeaders },
     ...(connection.http ? { http: connection.http } : {}),
   })
 }

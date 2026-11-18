@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiální konektory",
-    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR a LinkedIn.",
+    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business a Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Připojte účet Odoo, aby agent mohl číst záznamy, například kontakty, produkty a prodejní objednávky. Připojení je pouze pro čtení a přístup se řídí oprávněními účtu Odoo.",
@@ -323,6 +323,52 @@
         "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
       ],
       "goodToKnow": "Než agent zveřejní příspěvek, zeptá se vás v konverzaci a nic se nezveřejní, dokud to neschválíte. LinkedIn nemá koncepty, takže schválený příspěvek je hned veřejný."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Připojte svůj vlastní účet Slack, aby agenti, se kterými mluvíte, mohli prohledávat zprávy ze Slacku, které pro vás Nessie importuje, a číst celá vlákna.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Slack. Jeho tlačítko Připojit otevře stránku Slacku, kde se přihlásíte.",
+      "before": "Každý připojuje svůj vlastní účet Slack. Správce pracovního prostoru Slack možná musí aplikaci Slack od Nessie nejdřív povolit.",
+      "steps": [
+        "Zvolte <strong>Připojit Slack</strong>, v okně, které se otevře, se přihlaste do Slacku a povolte přístup.",
+        "V <strong>Účty</strong> otevřete účet Slack a zapněte každý kanál nebo přímou zprávu, které má Nessie importovat. Kanály jsou na začátku zapnuté, přímé zprávy vypnuté."
+      ],
+      "goodToKnow": "Agenti čtou jen to, co Nessie naimportovala, a jen když se zeptáte nebo podle plánu, který si nastavíte. Váš osobní asistent to může používat hned; jiný agent musí mít zapnuté nástroje pro Slack. Agenti ve Slacku nemohou nic zveřejnit, na nic reagovat ani nic změnit."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Připojte svůj vlastní účet Twilio, aby agent mohl číst jeho zprávy, hovory a telefonní čísla, poslat SMS a zahájit hovor.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Twilio. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Twilio Console zkopírujte z přehledu účtu Account SID a Auth Token. Token má přístup k celému vašemu účtu Twilio.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte Account SID, který začíná na AC, do pole <strong>ID účtu v Twilio</strong>. Vložte Auth Token do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Twilio. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle SMS nebo zahájí hovor, zeptá se vás v konverzaci, a nic neodejde, dokud to neschválíte. Twilio každou z nich účtuje vašemu účtu. Hovor se řídí pokyny TwiML na adrese, kterou agent zadá. Vlastní telefonní čísla agentů v Nessie tento účet nepoužívají. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Připojte číslo WhatsApp Business přes Cloud API od Meta, aby agent mohl číst údaje o čísle a vaše šablony zpráv a posílat zprávy WhatsApp.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte WhatsApp Business. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Meta Business Settings vytvořte pro svůj účet WhatsApp Business systémového uživatele a vygenerujte mu token s oprávněními whatsapp_business_messaging a whatsapp_business_management. Na stránce WhatsApp API Setup vaší aplikace zkopírujte ID telefonního čísla a ID účtu WhatsApp Business.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte obě ID do polí <strong>ID telefonního čísla v WhatsApp Business</strong> a <strong>ID účtu v WhatsApp Business</strong>. Vložte token do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Meta. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle zprávu, zeptá se vás v konverzaci, a nic neodejde, dokud to neschválíte. Schválenou šablonu lze poslat kdykoli; volný text dorazí jen do 24 hodin od poslední zprávy, kterou vám daný člověk poslal. Meta zprávy účtuje vašemu účtu. WhatsApp se tím nepřidá do sekce <strong>Klienti</strong>, kde zatím dostupný není. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Připojte Google Ads, aby agent mohl vypsat reklamní účty, ke kterým máte přístup, a vytvářet přehledy kampaní, klíčových slov, rozpočtů a jejich výsledků. Připojení jen čte.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Google Ads. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Přihlaste se účtem Google, který spravuje vaše reklamy. Pokud k účtu přistupujete přes manažerský účet, zadejte nejdřív jeho desetimístné ID do pole <strong>ID manažerského účtu v Google Ads</strong>. Google odpovídá za skutečné reklamní účty jen tehdy, když má projekt Google za přihlášením do Nessie k Google Ads API přístup Explorer nebo vyšší.",
+      "steps": [
+        "Zvolte <strong>Připojit Google Ads</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "Agenti nemohou změnit kampaň, nabídku ani rozpočet a Google uplatní oprávnění účtu, který se přihlásil. Řekněte, jaká data a kampaně myslíte, například kliknutí a náklady po kampaních za posledních 30 dní."
     }
   }
 }

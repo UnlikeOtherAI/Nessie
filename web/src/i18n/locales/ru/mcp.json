@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Официальные коннекторы",
-    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR и LinkedIn.",
+    "intro": "Nessie предоставляет официальные коннекторы для некоторых сервисов. Найти их и управлять ими можно в <strong>Apps</strong>; эти шаги описывают Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business и Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Подключите аккаунт Odoo, чтобы агент мог читать записи, например контакты, товары и заказы на продажу. Подключение доступно только для чтения, а доступ определяется правами аккаунта Odoo.",
@@ -323,6 +323,52 @@
         "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
       ],
       "goodToKnow": "Прежде чем опубликовать пост, агент спросит вас в разговоре, и ничего не будет опубликовано, пока вы не одобрите. В LinkedIn нет черновиков, поэтому одобренный пост сразу становится публичным."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Подключите свой аккаунт Slack, чтобы агенты, с которыми вы общаетесь, могли искать по сообщениям Slack, которые Nessie импортирует для вас, и читать целые ветки.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Slack. Его кнопка Connect открывает страницу Slack, где вы входите.",
+      "before": "Каждый подключает свой аккаунт Slack. Возможно, администратору рабочего пространства Slack сначала нужно будет разрешить приложение Slack от Nessie.",
+      "steps": [
+        "Выберите <strong>Connect Slack</strong>, войдите в Slack в открывшемся окне и разрешите доступ.",
+        "В разделе <strong>Accounts</strong> откройте аккаунт Slack и включите каждый канал или личное сообщение, которые Nessie должна импортировать. Каналы сначала включены, личные сообщения выключены."
+      ],
+      "goodToKnow": "Агенты читают только то, что импортировала Nessie, и только когда вы просите или по расписанию, которое вы настроили. Ваш личный ассистент может пользоваться этим сразу; другому агенту нужно включить инструменты Slack. Агенты ничего не могут публиковать, ставить реакции или менять в Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Подключите свой аккаунт Twilio, чтобы агент мог читать его сообщения, звонки и номера телефонов, отправлять SMS и звонить.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Twilio. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "В Twilio Console скопируйте Account SID и Auth Token с панели аккаунта. Токен даёт доступ ко всему вашему аккаунту Twilio.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Введите Account SID, который начинается с AC, в <strong>Twilio account ID</strong>. Вставьте Auth Token в <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к Twilio. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем отправить SMS или позвонить, агент спросит вас в разговоре, и ничего не уйдёт без вашего одобрения. Twilio списывает плату за каждое с вашего аккаунта. Звонок следует инструкциям TwiML по адресу, который укажет агент. Собственные номера телефонов агентов Nessie этот аккаунт не используют. Токен личный: при подключении для проекта или канала каждый добавляет свой."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Подключите номер WhatsApp Business через Cloud API от Meta, чтобы агент мог читать данные номера и ваши шаблоны сообщений и отправлять сообщения в WhatsApp.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите WhatsApp Business. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "В Meta Business Settings создайте системного пользователя для аккаунта WhatsApp Business и сгенерируйте его токен с разрешениями whatsapp_business_messaging и whatsapp_business_management. Скопируйте ID номера телефона и ID аккаунта WhatsApp Business со страницы WhatsApp API Setup вашего приложения.",
+      "steps": [
+        "Выберите <strong>Add the key</strong>.",
+        "Введите оба ID в <strong>WhatsApp Business phone number ID</strong> и <strong>WhatsApp Business account ID</strong>. Вставьте токен в <strong>API key or token</strong>. Выберите <strong>Save key</strong>.",
+        "Nessie проверяет ключ одним запросом к Meta. Когда проверка проходит, подключение готово для выбранной аудитории."
+      ],
+      "goodToKnow": "Прежде чем отправить сообщение, агент спросит вас в разговоре, и ничего не уйдёт без вашего одобрения. Одобренный шаблон можно отправить в любое время; произвольный текст дойдёт до человека только в течение 24 часов после его последнего сообщения вам. Meta списывает плату за сообщения с вашего аккаунта. Это не добавляет WhatsApp в раздел <strong>Clients</strong>, где он пока недоступен. Токен личный: при подключении для проекта или канала каждый добавляет свой."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Подключите Google Ads, чтобы агент мог показать доступные вам рекламные аккаунты и отчитываться о кампаниях, ключевых словах, бюджетах и их результатах. Подключение только читает.",
+      "where": "Откройте <strong>Apps</strong>, выберите <strong>Public store</strong> и найдите Google Ads. Откройте приложение, затем выберите <strong>Connect for you</strong> или <strong>Connect for a project or channel</strong>.",
+      "before": "Войдите с аккаунтом Google, который управляет вашей рекламой. Если вы заходите в аккаунт через управляющий аккаунт, сначала введите его 10-значный ID в <strong>Google Ads manager account ID</strong>. Google отвечает по реальным рекламным аккаунтам, только если у проекта Google, стоящего за входом в Nessie, есть доступ Explorer или выше к Google Ads API.",
+      "steps": [
+        "Выберите <strong>Connect Google Ads</strong>.",
+        "Войдите в открывшемся окне и разрешите доступ. Когда вы вернётесь в Nessie, подключение готово."
+      ],
+      "goodToKnow": "Агенты не могут менять кампанию, ставку или бюджет, а Google применяет разрешения аккаунта, через который выполнен вход. Укажите нужные даты и кампании, например клики и расходы по кампаниям за последние 30 дней."
     }
   }
 }
