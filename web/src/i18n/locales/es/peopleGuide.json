@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Resumen</strong>: cuando hay invitaciones pendientes, su fila abre Personas en <strong>Invitaciones pendientes</strong>."
       ],
       "after": [
-        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas."
+        "La página siempre muestra el equipo en el que estás trabajando. Para ver las personas de otro equipo, cambia a ese equipo con el selector de equipos y vuelve a abrir Personas.",
+        "Una familia a la que perteneces no aparece en el selector de equipos: Nessie Family es una aplicación aparte con el mismo inicio de sesión."
       ]
     },
     "team": {

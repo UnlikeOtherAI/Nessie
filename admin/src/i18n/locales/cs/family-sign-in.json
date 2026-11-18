@@ -21,5 +21,17 @@
     "18": "Popelnice, účty i narozeniny. Na nic se nezapomene.",
     "19": "Tady je, kdo má dnes kde být.",
     "20": "Ať jsou všichni včas ze dveří."
+  },
+  "make": {
+    "title": "Založte svou rodinu",
+    "lede": "Jste přihlášeni. Pojmenujte svou rodinu a můžete začít.",
+    "name": "Název rodiny",
+    "example": "např. Novákovi",
+    "nameRequired": "Zadejte název své rodiny.",
+    "create": "Založit rodinu",
+    "creating": "Zakládáme vaši rodinu…",
+    "failed": "Rodinu se nepodařilo založit. Nic se neztratilo, zkuste to znovu.",
+    "signOut": "Odhlásit se",
+    "defaultName": "Rodina {{name}}"
   }
 }

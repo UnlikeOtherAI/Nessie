@@ -23,6 +23,8 @@ const { materializeTeamTargetInTransaction } = await import('../src/services/tea
  * creation): the address UOA is given is generated, a retry replays the first
  * result, a reused key with another interface is refused, and the team is
  * born a family where it is materialized — only for the person who created it.
+ * The interface is the creating session's app, never the request's
+ * (docs/standards/team-hosts.md, "Two apps, one sign-in").
  */
 const DATABASE = process.env.DATABASE_URL
 const prisma = DATABASE ? new PrismaClient() : (null as unknown as PrismaClient)
@@ -48,6 +50,9 @@ const setup = async () => {
     return json(404, { ok: false, error: 'NOT_FOUND' })
   }
   const app: FastifyInstance = Fastify({ logger: false })
+  // Request admission sets the admitted session's app; this stands in for it.
+  let sessionApp: 'work' | 'family' = 'work'
+  app.addHook('preHandler', async (request) => { request.sessionApp = sessionApp })
   registerTeamProvisioningRoutes(app, {
     prisma,
     requireActorContext: () => ({
@@ -58,8 +63,10 @@ const setup = async () => {
     requireUserActor: () => true,
     teamHostBaseDomain: 'nessie.test',
   } as never, { fetchImpl: uoaFetch as never, resolveHost: (async () => ['93.184.216.34']) as never })
-  const post = (body: Record<string, unknown>) =>
-    app.inject({ method: 'POST', url: '/api/teams/organizations', payload: body })
+  const post = (body: Record<string, unknown>, as: 'work' | 'family' = 'work') => {
+    sessionApp = as
+    return app.inject({ method: 'POST', url: '/api/teams/organizations', payload: body })
+  }
   return { app, created, organization, post, suffix, uoaSub, user }
 }
 
@@ -73,7 +80,7 @@ const materialize = (externalOrgId: string, externalTeamId: string, uoaSub: stri
 
 test('a family is created with a generated address, and a retry replays it', { skip: !DATABASE }, async () => {
   const { app, created, post, uoaSub } = await setup()
-  const first = await post({ name: 'The Carters', interface: 'family', idempotencyKey: 'family-key-0001' })
+  const first = await post({ name: 'The Carters', idempotencyKey: 'family-key-0001' }, 'family')
   assert.equal(first.statusCode, 200, first.body)
   const team = first.json().data as { externalOrgId: string; externalTeamId: string; interface: string }
   assert.equal(team.interface, 'family')
@@ -82,7 +89,7 @@ test('a family is created with a generated address, and a retry replays it', { s
   assert.equal(created[0]?.owner_user_id, uoaSub)
   assert.match(created[0]?.slug ?? '', /^family-[a-z2-7]{20}$/)
 
-  const retry = await post({ name: 'The Carters', interface: 'family', idempotencyKey: 'family-key-0001' })
+  const retry = await post({ name: 'The Carters', idempotencyKey: 'family-key-0001' }, 'family')
   assert.equal(retry.statusCode, 200)
   assert.deepEqual(retry.json().data, team)
   assert.equal(created.length, 1, 'a retry never creates a second organisation')
@@ -96,7 +103,7 @@ test('a family is created with a generated address, and a retry replays it', { s
 
 test('a family has no address to choose; a work organisation is created as before', { skip: !DATABASE }, async () => {
   const { app, created, post } = await setup()
-  const chosen = await post({ name: 'The Carters', interface: 'family', slug: 'carters', idempotencyKey: 'family-key-0002' })
+  const chosen = await post({ name: 'The Carters', slug: 'carters', idempotencyKey: 'family-key-0002' }, 'family')
   assert.equal(chosen.statusCode, 400)
   assert.equal(chosen.json().error.code, 'ADDRESS_NOT_CHOSEN')
   assert.equal(created.length, 0)
@@ -115,13 +122,13 @@ test('a family has no address to choose; a work organisation is created as befor
 
 test('the team is born a family where it is materialized, for its creator only', { skip: !DATABASE }, async () => {
   const { app, post, uoaSub } = await setup()
-  const family = (await post({ name: 'The Carters', interface: 'family', idempotencyKey: 'family-key-0003' })).json()
+  const family = (await post({ name: 'The Carters', idempotencyKey: 'family-key-0003' }, 'family')).json()
     .data as { externalOrgId: string; externalTeamId: string }
   const target = await materialize(family.externalOrgId, family.externalTeamId, uoaSub)
   assert.equal(await readTeamInterface(prisma, target.teamId), 'family')
 
   // Somebody else entering first cannot claim the creator's record.
-  const other = (await post({ name: 'The Smiths', interface: 'family', idempotencyKey: 'family-key-0004' })).json()
+  const other = (await post({ name: 'The Smiths', idempotencyKey: 'family-key-0004' }, 'family')).json()
     .data as { externalOrgId: string; externalTeamId: string }
   const stranger = await setup()
   const strangerTarget = await materialize(other.externalOrgId, other.externalTeamId, stranger.uoaSub)
@@ -137,8 +144,8 @@ test('the team is born a family where it is materialized, for its creator only',
 test('a family is born with its starting set, named in its creator’s language', { skip: !DATABASE }, async () => {
   const { app, post, uoaSub } = await setup()
   const family = (await post({
-    name: 'Novákovi', interface: 'family', language: 'cs', idempotencyKey: 'family-key-0005',
-  })).json().data as { externalOrgId: string; externalTeamId: string }
+    name: 'Novákovi', language: 'cs', idempotencyKey: 'family-key-0005',
+  }, 'family')).json().data as { externalOrgId: string; externalTeamId: string }
   const target = await materialize(family.externalOrgId, family.externalTeamId, uoaSub)
   const set = await readTeamStartingSet(prisma, target.teamId)
   assert.ok(set?.mainChatId && set.toDoBoardId && set.shoppingBoardId && set.adminProjectId && set.notesSpaceId)
@@ -158,6 +165,26 @@ test('a family is born with its starting set, named in its creator’s language'
   assert.equal(workSet?.shoppingBoardId, null)
   assert.equal(workSet?.adminProjectId, null)
   assert.equal(workSet?.notesSpaceId, null)
+  await app.close()
+})
+
+test('a new team takes the session’s app, never the interface a request names', { skip: !DATABASE }, async () => {
+  const { app, created, post, uoaSub } = await setup()
+  // A work session asking for a family gets a work organisation, its address derived as any is.
+  const asked = await post({ name: 'Not a family', interface: 'family', idempotencyKey: 'work-key-0010' }, 'work')
+  assert.equal(asked.statusCode, 200, asked.body)
+  assert.equal(asked.json().data.interface, 'work')
+  assert.equal(created[0]?.slug, undefined)
+  const askedTeam = asked.json().data as { externalOrgId: string; externalTeamId: string }
+  assert.equal(await readTeamInterface(prisma, (await materialize(askedTeam.externalOrgId, askedTeam.externalTeamId,
+    uoaSub)).teamId), 'work')
+  // And a family session asking for work gets a family.
+  const family = await post({ name: 'The Carters', interface: 'work', idempotencyKey: 'family-key-0010' }, 'family')
+  assert.equal(family.statusCode, 200, family.body)
+  assert.equal(family.json().data.interface, 'family')
+  const familyTeam = family.json().data as { externalOrgId: string; externalTeamId: string }
+  assert.equal(await readTeamInterface(prisma, (await materialize(familyTeam.externalOrgId, familyTeam.externalTeamId,
+    uoaSub)).teamId), 'family')
   await app.close()
 })
 

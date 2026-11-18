@@ -9,24 +9,21 @@ import { newIdempotencyKey, useCreateFamily } from '../../facades/team/provision
 import {
   forgetFamilySignUpAnswers, readFamilySignUpAnswers, readKeptFamilySignUpAnswers,
 } from '../../lib/family-sign-up'
-import { useRedirect } from '../../navigation/redirect'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { LoginLogo } from './LoginLogo'
 
 /**
- * The two sign-in steps that decide where a person starts
- * (docs/plans/2026-11-17-family-teams/overview.md, "Sign-up and the family site").
- *
- * - `family`: back from the provider after the family website's sign-up. A
- *   person who already has a family opens it; anybody else gets one, named
- *   as they told the website, and opens its setup with their answers.
- * - `use`: a person signing in for the first time, with no intent, is asked
- *   "What will you use Nessie for?" before they are taken anywhere.
+ * The family website's sign-up, back from the provider in the family app
+ * (docs/plans/2026-11-17-family-teams/overview.md, "Sign-up and the family
+ * site"). A person who already has a family opens it, the one the server
+ * picked when their sign-in ended elsewhere; anybody else gets one, named as
+ * they told the website, and opens its setup with their answers. The work
+ * app shows no such step (docs/standards/team-hosts.md, "Two apps, one sign-in").
  */
-export const FamilyEntryStep = ({ step }: { step: 'family' | 'use' }) => {
+export const FamilyEntryStep = () => {
   const { t } = useTranslation('auth')
-  const { t: tShell } = useTranslation('shell')
+  const { t: tFamily } = useTranslation('family-sign-in')
   const { me } = useAuthSession()
   const location = useLocation()
   // A link opened now carries its answers (never launched); a return from the provider carries none.
@@ -34,18 +31,15 @@ export const FamilyEntryStep = ({ step }: { step: 'family' | 'use' }) => {
   const hasFamily = Boolean(me?.uoaTeams?.some((team) => team.interface === 'family'))
   // A family is made without asking only after a sign-in this tab launched;
   // somebody already signed in who opens a sign-up link confirms its name first.
-  const opening = step === 'family' && (hasFamily || Boolean(answers?.launched))
-  const confirming = step === 'family' && !opening
+  const opening = hasFamily || Boolean(answers?.launched)
   return (
     <SignInSurface
       logo={<LoginLogo />}
       productName="Nessie"
       signInLabel={t('surface.signInRegion')}
-      title={opening ? t('entry.openingFamily') : confirming ? tShell('teams.createFamilyTitle') : t('entry.useTitle')}
-      lede={step === 'use' ? t('entry.useLede') : undefined}
+      title={opening ? t('entry.openingFamily') : tFamily('make.title')}
     >
-      {opening ? <FamilyOpening />
-        : <NessieUseChoice initialName={answers?.name ?? ''} startWithFamily={confirming} />}
+      {opening ? <FamilyOpening /> : <FamilyNameForm initialName={answers?.name ?? ''} />}
     </SignInSurface>
   )
 }
@@ -65,7 +59,9 @@ const FamilyOpening = () => {
   useEffect(() => {
     if (!me || started.current === attempt) return
     started.current = attempt
-    const existing = me.uoaTeams?.find((team) => team.interface === 'family')
+    // The family the server picked for a session that has none open yet, or the one it is in.
+    const existing = (me.appTeam && me.uoaTeams?.find((team) => team.organizationId === me.appTeam?.organizationId
+      && team.teamId === me.appTeam?.teamId)) || me.uoaTeams?.find((team) => team.interface === 'family')
     const answers = readKeptFamilySignUpAnswers()
     const run = async (): Promise<void> => {
       if (existing) {
@@ -97,16 +93,11 @@ const FamilyOpening = () => {
   )
 }
 
-/** Family or work. Choosing work goes on as any sign-in does; choosing family asks its name. */
-const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
-  initialName?: string
-  startWithFamily?: boolean
-}) => {
+/** The family's name, confirmed before anything is made. */
+const FamilyNameForm = ({ initialName = '' }: { initialName?: string }) => {
   const { t } = useTranslation('auth')
-  const redirect = useRedirect()
   const createFamily = useCreateFamily()
   const region = useDetectedBillingRegion()
-  const [choice, setChoice] = useState<'family' | null>(startWithFamily ? 'family' : null)
   const [name, setName] = useState(initialName)
   const [error, setError] = useState<string | null>(null)
   const idempotencyKey = useRef(newIdempotencyKey())
@@ -124,7 +115,7 @@ const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
     }
   }
 
-  if (choice === 'family') return (
+  return (
     <form className="grid w-full gap-3" noValidate onSubmit={(event) => void submit(event)}>
       <label className="signin-field text-left">
         <span>{t('entry.familyName')}</span>
@@ -135,26 +126,6 @@ const NessieUseChoice = ({ initialName = '', startWithFamily = false }: {
       <button className="signin-cta signin-cta-primary" disabled={createFamily.isPending} type="submit">
         {createFamily.isPending ? t('entry.creatingFamily') : t('entry.createFamily')}
       </button>
-      <button className="signin-cta signin-cta-secondary" disabled={createFamily.isPending}
-        onClick={() => { setChoice(null); setError(null) }} type="button">
-        {t('entry.back')}
-      </button>
     </form>
-  )
-  return (
-    <div className="grid w-full gap-3">
-      <button className="signin-cta signin-cta-secondary signin-choice" onClick={() => setChoice('family')} type="button">
-        <span className="grid text-left">
-          <strong>{t('entry.family')}</strong>
-          <span className="signin-note">{t('entry.familyDetail')}</span>
-        </span>
-      </button>
-      <button className="signin-cta signin-cta-secondary signin-choice" onClick={() => redirect('/channels')} type="button">
-        <span className="grid text-left">
-          <strong>{t('entry.work')}</strong>
-          <span className="signin-note">{t('entry.workDetail')}</span>
-        </span>
-      </button>
-    </div>
   )
 }

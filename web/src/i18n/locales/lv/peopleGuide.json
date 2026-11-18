@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Pārskats</strong>: kad uzaicinājumi gaida, to rinda atver Cilvēkus cilnē <strong>Gaidošie uzaicinājumi</strong>."
       ],
       "after": [
-        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus."
+        "Lapā vienmēr redzama komanda, ar kuru jūs strādājat. Lai redzētu citas komandas cilvēkus, pārslēdzieties uz to ar komandas pārslēdzēju un atkal atveriet Cilvēkus.",
+        "Ģimene, kurai piederat, komandas pārslēdzējā nav redzama: Nessie Family ir atsevišķa lietotne ar to pašu pierakstīšanos."
       ]
     },
     "team": {

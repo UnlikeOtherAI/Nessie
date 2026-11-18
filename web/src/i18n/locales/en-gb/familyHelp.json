@@ -120,6 +120,13 @@
         "In <strong>Me</strong>, choose your picture, your colour on the family calendar, what helpers call you and your language. Everyone in the family sees your picture. Your email and calendar are there too."
       ]
     },
+    "apps": {
+      "title": "Nessie at work",
+      "text": [
+        "Nessie Family and Nessie for work are two separate apps with the same sign-in. Here you only ever see your families. What you do at work stays in Nessie for work, and nobody there sees your family.",
+        "If you belong to more than one family, open <strong>Me</strong> and choose one under <strong>Your families</strong>."
+      ]
+    },
     "plans": {
       "title": "Plans",
       "text": [

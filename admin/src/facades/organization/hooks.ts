@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { sessionOutsideApp } from '../team/interface'
 import { adminQueryClient } from '../../providers/QueryProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import type { OrganizationTheme } from '@nessie/schemas'
@@ -10,15 +11,16 @@ import { useSessionQueryClient } from '../../providers/session-query-client'
 
 export const useCurrentOrganization = () => {
   const apiClient = useApiClient()
-  const { sessionState, startupSettled } = useAuthSession()
+  const { me, sessionState, startupSettled } = useAuthSession()
   // The same organisation whichever team is showing: one entry, in the
   // session's client, not one per content generation (session-query-client.ts).
   const queryClient = useSessionQueryClient()
 
   return useQuery<OrganizationSummary>({
     // ThemeProvider observes this to paint the organisation's palette, so it
-    // must not fire on the sign-in screen, which has no session to answer with.
-    enabled: sessionState === 'authenticated' && startupSettled !== false,
+    // must not fire on the sign-in screen, which has no session to answer with,
+    // nor for a session whose team is of the other app (docs/standards/two-apps.md).
+    enabled: sessionState === 'authenticated' && startupSettled !== false && !sessionOutsideApp(me),
     queryKey: organizationKeys.current,
     queryFn: () => apiClient.get('/api/organizations/current'),
   }, queryClient)

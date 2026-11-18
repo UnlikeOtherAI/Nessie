@@ -60,14 +60,12 @@ type CreateInput = {
 }
 
 /**
- * How a creation flow differs from founding a work organisation: what it
- * adds to the request and where the new team opens. A family is an
- * organisation whose one team has the `family` interface; it opens on the
- * family's setup and its address is the family address, not a tenant host.
+ * How a creation flow differs from founding a work organisation: where the
+ * new team opens. A family opens on its setup.
  */
 // `sendsLanguage`: a new organisation's team is created with its starting set,
 // whose names are written in the creator's language (the API's ledger keeps it).
-type ProvisionFlow = { extraBody?: { interface: 'family' }; landingPath?: string; sendsLanguage?: boolean }
+type ProvisionFlow = { landingPath?: string; sendsLanguage?: boolean }
 
 /** Why UOA will not accept an address, in UOA's own vocabulary. */
 export type SlugUnavailableReason =
@@ -132,7 +130,7 @@ const useProvisionAndSwitch = (path: string, flow: ProvisionFlow = {}) => {
   return useMutation({
     mutationFn: async ({ region, ...input }: CreateInput) => {
       const created = await apiClient.post<ProvisionedTeam>(path, {
-        ...input, ...flow.extraBody, ...(flow.sendsLanguage && language ? { language } : {}),
+        ...input, ...(flow.sendsLanguage && language ? { language } : {}),
       })
       const target = {
         organizationId: created.externalOrgId,
@@ -186,13 +184,13 @@ export const useCreateOrganization = () =>
   useProvisionAndSwitch('/api/teams/organizations', { sendsLanguage: true })
 
 /**
- * Make a family: an organisation with one team in the family interface. The
+ * Make a family, in the family app: an organisation with one team. The
  * person names the family and nothing else; the organisation is never shown.
+ * The request names no interface: the server takes it from the session's app
+ * (docs/standards/team-hosts.md, "Two apps, one sign-in").
  */
 export const useCreateFamily = () =>
-  useProvisionAndSwitch('/api/teams/organizations', {
-    extraBody: { interface: 'family' }, landingPath: FAMILY_SETUP_PATH, sendsLanguage: true,
-  })
+  useProvisionAndSwitch('/api/teams/organizations', { landingPath: FAMILY_SETUP_PATH, sendsLanguage: true })
 
 /** Add a team to the organisation the person is currently in. */
 export const useCreateTeamTeam = () =>

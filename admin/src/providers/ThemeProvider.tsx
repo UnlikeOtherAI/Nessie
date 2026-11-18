@@ -22,7 +22,7 @@ import { useThemeSettings } from '../facades/organization/themes'
 import { useAuthSession } from './AuthSessionProvider'
 import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
-import { selectedTeamInterface } from '../facades/team/interface'
+import { selectedTeamInterface, sessionOutsideApp } from '../facades/team/interface'
 import {
   forgetLegacyTheme,
   ORGANIZATION_THEME_STYLE_ID,
@@ -188,8 +188,11 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   const accountChoice = pendingChoice && (pendingChoice.owner === null || pendingChoice.owner === me?.user.id)
     ? pendingChoice.choice : null
   const requestedChoice = signedIn ? serverChoice ?? accountChoice : localChoice
-  const catalogRequired = requestedChoice === null || requestedChoice === undefined
-    || requestedChoice === 'team-default' || requestedChoice.startsWith('custom:')
+  // A session with no team in its app reads no team's catalogue or organisation
+  // palette (docs/standards/two-apps.md): it paints the default until it has one.
+  const teamless = sessionOutsideApp(me)
+  const catalogRequired = !teamless && (requestedChoice === null || requestedChoice === undefined
+    || requestedChoice === 'team-default' || requestedChoice.startsWith('custom:'))
   const organizationHasTheme = preview !== null || savedEvaluated !== null
 
   const { applied, choice } = resolveThemeChoice({
@@ -202,7 +205,7 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
       availableCustomThemes: themeSettings?.themes.map((theme) => `custom:${theme.id}`) ?? [] } : {}),
   })
 
-  const organizationRequired = signedIn && choice === 'organization'
+  const organizationRequired = signedIn && !teamless && choice === 'organization'
   const appearanceError = (signedIn && catalogRequired && !themeSettings && themesQuery.isError)
     || (organizationRequired && organization === undefined && organizationQuery.isError)
   // Hold the first-paint palette only while a palette may still arrive. On the

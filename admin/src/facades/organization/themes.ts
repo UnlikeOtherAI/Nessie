@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { sessionOutsideApp } from '../team/interface'
 import { useQuery } from '@tanstack/react-query'
 import { themeSettingsKeys } from './keys'
 import { ThemeSettingsSchema, CustomThemeUploadSchema, type ThemeChoice } from '@nessie/schemas'
@@ -20,7 +21,9 @@ export const useThemeSettings = () => {
     return () => context.signal.removeEventListener('abort', retire)
   }, [context, queryKey])
   return useQuery({ queryKey,
-    enabled: sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId,
+    // A session with no team in its app has no team catalogue to read (docs/standards/two-apps.md).
+    enabled: sessionState === 'authenticated' && startupSettled !== false && !!me?.context.teamId
+      && !sessionOutsideApp(me),
     queryFn: async () => ThemeSettingsSchema.parse(await api.get('/api/themes')) }, adminQueryClient)
 }
 export const useThemeOperations = () => {

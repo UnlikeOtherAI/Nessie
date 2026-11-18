@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Yleiskatsaus</strong>: kun kutsuja odottaa, sen rivi avaa Ihmiset-sivun kohdassa <strong>Odottavat kutsut</strong>."
       ],
       "after": [
-        "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen."
+        "Sivu näyttää aina tiimin, jossa työskentelet. Nähdäksesi toisen tiimin ihmiset vaihda siihen tiimin vaihtajalla ja avaa Ihmiset uudelleen.",
+        "Perhe, johon kuulut, ei näy tiimin vaihtajassa: Nessie Family on erillinen sovellus samalla kirjautumisella."
       ]
     },
     "team": {

@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Ülevaade</strong>: kui kutsed on ootel, avab nende rida lehe Inimesed vahekaardil <strong>Ootel kutsed</strong>."
       ],
       "after": [
-        "Leht näitab alati meeskonda, kus sa parajasti töötad. Teise meeskonna inimeste nägemiseks lülitu meeskonnavahetajaga sinna meeskonda ja ava Inimesed uuesti."
+        "Leht näitab alati meeskonda, kus sa parajasti töötad. Teise meeskonna inimeste nägemiseks lülitu meeskonnavahetajaga sinna meeskonda ja ava Inimesed uuesti.",
+        "Perekonda, kuhu sa kuulud, meeskonnavahetajas ei ole: Nessie Family on eraldi rakendus sama sisselogimisega."
       ]
     },
     "team": {

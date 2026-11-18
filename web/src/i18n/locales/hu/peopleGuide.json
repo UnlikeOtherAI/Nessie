@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Áttekintés</strong>: ha függőben lévő meghívók vannak, a sorukra kattintva a Személyek oldal a <strong>Függőben lévő meghívók</strong> fülön nyílik meg."
       ],
       "after": [
-        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt."
+        "Az oldal mindig azt a csapatot mutatja, amellyel dolgozik. Másik csapat személyeinek megtekintéséhez váltson arra a csapatra a csapatváltóval, majd nyissa meg újra a Személyek oldalt.",
+        "Az a család, amelyhez tartozik, nem szerepel a csapatváltóban: a Nessie Family külön alkalmazás, ugyanazzal a bejelentkezéssel."
       ]
     },
     "team": {

@@ -122,14 +122,14 @@ test('a parent sees their picture, colour, form of address, language, email and 
   assert.match(connections.textContent ?? '', /sarah@example\.test.*Google account, connected/u)
   assert.match(connections.textContent ?? '', /sarah@outlook\.test.*Needs you to sign in again.*Sign in again/u)
   assert.ok(connections.querySelector('[data-calendar-visibility="busy"]'), 'with what the family sees of the calendar')
-  assert.equal(page.querySelector('.fme-switch'), null, 'no team switch for somebody in no work team')
+  assert.equal(page.querySelector('.fme-switch'), null, 'with one family there is nothing to choose')
   assert.match(page.querySelector('.fme-account-card')?.textContent ?? '', /Sign out/u)
   assert.doesNotMatch(page.body.textContent ?? '', /\bteam\b|\bagent/iu, 'family words only')
 })
 
-// The team switch for somebody who also has a work team needs the theme the
-// app shell provides; `belongsToWorkTeam` is unit-tested and the switch itself
-// is checked in the browser journey.
+// "Your families", for somebody in several, needs the team opening the app
+// shell provides; `familiesOf` is unit-tested and the choice itself is
+// checked in the browser journey.
 test('an ordinary member sees the same page, with their own values', async () => {
   await initializeTestLocalization()
   await i18n.loadNamespaces(['family-me', 'family-shell'])

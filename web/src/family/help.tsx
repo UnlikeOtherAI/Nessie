@@ -22,6 +22,7 @@ const sections: Section[] = [
   { id: 'the-safe', key: 'safe' },
   { id: 'keeping-children-safe', key: 'safety' },
   { id: 'me', key: 'me' },
+  { id: 'nessie-at-work', key: 'apps' },
   { id: 'plans', key: 'plans' },
 ]
 

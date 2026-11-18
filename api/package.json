@@ -21,6 +21,7 @@
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx test/comms-crm-records-providers.test.ts test/comms-crm-records-db.test.ts test/comms-crm-journal.test.ts test/crm-create-recovery-postgres.test.ts",
     "test:scoped-settings": "node --test --test-concurrency=1 --import tsx test/scoped-settings-assurance.test.ts test/scoped-settings-contract.test.ts test/scoped-settings-team-interface.test.ts",
     "test:family-address": "node --test --test-concurrency=1 --import tsx test/family-address.test.ts test/family-provisioning-db.test.ts test/tenant-tls-gate.test.ts test/browser-handoff.test.ts test/landing-teams-route.test.ts test/cors-origin.test.ts test/auth-login-browser-handoff.test.ts",
+    "test:family-partition": "node --test --test-concurrency=1 --import tsx test/app-partition.test.ts test/app-partition-routes.test.ts test/family-provisioning-db.test.ts test/family-address.test.ts",
     "test:team-interface": "node --test --test-concurrency=1 --import tsx test/team-interface-me.test.ts test/scoped-settings-team-interface.test.ts test/auth-uoa-directory.test.ts",
     "test:family-chat": "node --test --test-concurrency=1 --import tsx test/family-provisioning-db.test.ts",
     "test:member-supervision": "node --test --test-concurrency=1 --import tsx test/member-supervision-db.test.ts test/supervised-member-hook.test.ts test/scoped-settings-member-supervision.test.ts",

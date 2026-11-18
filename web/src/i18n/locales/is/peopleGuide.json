@@ -8,7 +8,8 @@
         "<strong>Stjórnun</strong> → <strong>Yfirlit</strong>: þegar boð bíða opnast röðin þeirra á Fólk með <strong>Boð í bið</strong>."
       ],
       "after": [
-        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur."
+        "Síðan sýnir alltaf teymið sem þú vinnur í. Til að sjá fólk í öðru teymi skiptirðu yfir í það teymi með teymisvalinu og opnar Fólk aftur.",
+        "Fjölskylda sem þú tilheyrir er ekki í teymisvalinu: Nessie Family er sérstakt forrit með sömu innskráningu."
       ]
     },
     "team": {

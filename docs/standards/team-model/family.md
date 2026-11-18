@@ -10,13 +10,17 @@ organisation is never shown, named or managed, and it has no address
 ([family addresses](../team-hosts.md#a-family-has-no-address-of-its-own)).
 
 It is created through the same door as any organisation,
-`POST /api/teams/organizations`, with `interface: "family"`; nothing in an
-endpoint, table, column or setting is named for families. The local rows are
-still born only in materialization: the creation's audit row records the
-interface, and `materializeTeamTargetInTransaction` writes it with
-`writeTeamInterface` inside the transaction that creates the team, read from
-the creator's own record (`provisioned-team-interface.ts`), so no client can
-make a team a family by asking. Parents are the organisation's admins, its
+`POST /api/teams/organizations`, from a session of the family app: a new
+team's interface is the creating session's app (`request.sessionApp`), never
+anything the request says, so the work app makes no family and the family app
+makes nothing else ([two apps](../two-apps.md)). Nothing in an endpoint, table,
+column or setting is named for families. The local rows are still born only in
+materialization: the creation's audit row records the interface, and
+`materializeTeamTargetInTransaction` writes it with `writeTeamInterface` inside
+the transaction that creates the team, read from the creator's own record
+(`provisioned-team-interface.ts`, which also reads a team made inside an
+organisation, `team.external_created`), so no client can make a team a family
+by asking. Parents are the organisation's admins, its
 first one the owner; children and other grown-ups are ordinary members. There
 is no new role.
 
@@ -64,3 +68,11 @@ answers the same questions on the server.
 
 **New tables or columns:** none. Every item is found by a structural fact the
 existing rows already carry.
+
+## A family is only ever seen in the family app
+
+A family and a work team are never in one list, one switch or one session
+([two apps](../two-apps.md)). A person in both sees their families only in
+Nessie Family and their work teams only in Nessie; with several families,
+Me offers "Your families". The organisation behind a family stays unseen in
+both.

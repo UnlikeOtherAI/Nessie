@@ -8,7 +8,9 @@
     "signIn": "Sign in",
     "signInToOpen": "Sign in to open this team in Nessie.",
     "openFailed": "This team could not be opened. Try again in a moment.",
-    "chooseOrCreateTeam": "Choose or create a team"
+    "chooseOrCreateTeam": "Choose or create a team",
+    "noTeamHere": "You’re signed in, but you’re not on a team here yet.",
+    "signOut": "Sign out"
   },
   "navigation": {
     "comms": "Clients",
@@ -356,7 +358,7 @@
   },
   "teams": {
     "title": "Teams",
-    "addTeam": "Add a team or a family",
+    "addTeam": "Add team",
     "invitations": "Invitations",
     "invitedBy": "Invited by {{name}}",
     "accepting": "Accepting…",
@@ -384,15 +386,7 @@
     "cancel": "Cancel",
     "creating": "Creating…",
     "createOrganization": "Create organization",
-    "createTeam": "Create team",
-    "family": "Family",
-    "createFamilyTitle": "Create a family",
-    "familyExplanation": "A family gets its own Nessie: a family chat, helpers for homework and shopping, and a simpler look. Nobody at {{name}} can see it.",
-    "familyExplanationAlone": "A family gets its own Nessie: a family chat, helpers for homework and shopping, and a simpler look. Nobody in your work teams can see it.",
-    "familyName": "Family name",
-    "familyExample": "e.g. The Carters",
-    "familyNext": "You become the family’s first parent, and you add everyone else next.",
-    "createFamily": "Create family"
+    "createTeam": "Create team"
   },
   "teamAddress": {
     "taken": "That address is already in use.",

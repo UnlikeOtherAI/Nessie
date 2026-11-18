@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Ringkasan</strong>: saat ada undangan menunggu, barisnya membuka Orang pada <strong>Undangan tertunda</strong>."
       ],
       "after": [
-        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi."
+        "Halaman selalu menampilkan tim tempat Anda bekerja. Untuk melihat orang dari tim lain, pindah ke tim itu dengan pengganti tim, lalu buka Orang lagi.",
+        "Keluarga tempat Anda bergabung tidak ada di pengganti tim: Nessie Family adalah aplikasi terpisah dengan proses masuk yang sama."
       ]
     },
     "team": {

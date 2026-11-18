@@ -69,7 +69,7 @@
   },
   "account": {
     "title": "Your account",
-    "switchHint": "You also use Nessie at work. Switch to it here.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "families": "Your families"
   }
 }

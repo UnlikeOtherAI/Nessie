@@ -8,7 +8,8 @@
         "<strong>Administravimas</strong> → <strong>Apžvalga</strong>: kai kvietimai laukia, jų eilutė atidaro Žmones skirtuke <strong>Laukiantys kvietimai</strong>."
       ],
       "after": [
-        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones."
+        "Puslapyje visada rodoma komanda, su kuria dirbate. Norėdami matyti kitos komandos žmones, perjunkite į tą komandą komandos perjungikliu ir vėl atidarykite Žmones.",
+        "Šeimos, kuriai priklausote, komandos perjungiklyje nėra: Nessie Family yra atskira programa su tuo pačiu prisijungimu."
       ]
     },
     "team": {

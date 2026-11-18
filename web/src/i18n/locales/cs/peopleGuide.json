@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Přehled</strong>: pokud čekají pozvání, jejich řádek otevře Lidé na záložce <strong>Nevyřízená pozvání</strong>."
       ],
       "after": [
-        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu."
+        "Stránka vždy ukazuje tým, ve kterém pracujete. Chcete-li vidět lidi jiného týmu, přepněte se do něj přepínačem týmů a otevřete Lidé znovu.",
+        "Rodina, do které patříte, v přepínači týmů není: Nessie Family je samostatná aplikace se stejným přihlášením."
       ]
     },
     "team": {

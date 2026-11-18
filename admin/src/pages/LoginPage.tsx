@@ -31,7 +31,7 @@ import { useSignedInAside } from './login/SignedInAside'
 import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
 import { invitationReturnPath, readInvitationTarget } from '../lib/invitation-return'
 import {
-  CHOOSE_USE_INTENT, FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, markFamilySignUpLaunched,
+  FAMILY_SIGN_UP_INTENT, FAMILY_SIGN_UP_PATH, keepFamilySignUpAnswers, markFamilySignUpLaunched,
   readFamilySignUpAnswers,
 } from '../lib/family-sign-up'
 import { FamilyEntryStep } from './login/FamilyEntrySteps'
@@ -81,12 +81,14 @@ export const LoginPage = () => {
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
   const choosingTeam = new URLSearchParams(location.search).get('intent') === TEAM_CHOOSER_INTENT
-  // The family website's sign-up, and a new person's "family or work" question
-  // (login/FamilyEntrySteps.tsx). Signed in, each replaces the usual redirect.
-  const familySignUp = new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
-  const choosingUse = new URLSearchParams(location.search).get('intent') === CHOOSE_USE_INTENT
-  const entryStep = sessionState === 'authenticated' && !addingAccount
-    ? familySignUp ? 'family' as const : choosingUse ? 'use' as const : null : null
+  // The family address is Nessie Family's doorway (login/sign-in-brand.ts):
+  // its logo, welcome lines and two languages, and no work team's address.
+  const family = useSignInBrand() === 'family'
+  // The family website's sign-up (login/FamilyEntrySteps.tsx), only in the
+  // family app: the work app makes no family (docs/standards/team-hosts.md,
+  // "Two apps, one sign-in"). Signed in, it replaces the usual redirect.
+  const familySignUp = family && new URLSearchParams(location.search).get('intent') === FAMILY_SIGN_UP_INTENT
+  const entryStep = sessionState === 'authenticated' && !addingAccount && familySignUp
   const invitation = readInvitationTarget(location.search)
   // A program's sign-in link that sent a signed-out person here; signing in
   // returns them to its decision rather than to the home screen.
@@ -120,9 +122,6 @@ export const LoginPage = () => {
   // on the first screen as an unfinished app (guideline 2.2).
   const insideAppShell = isDesktopApp() || isReactNativeWebView()
   const showDownloads = !insideAppShell
-  // The family address is Nessie Family's doorway (login/sign-in-brand.ts):
-  // its logo, welcome lines and two languages, and no work team's address.
-  const family = useSignInBrand() === 'family'
   const { t: tFamily } = useTranslation('family-sign-in', { useSuspense: false })
   // Already signed in somewhere on this browser: the teams to go back to, or
   // the accounts to continue as. An organisation's link, an invitation and a
@@ -211,7 +210,7 @@ export const LoginPage = () => {
     return () => window.removeEventListener('pageshow', cancelReturnedWebSignIn)
   }, [])
 
-  if (entryStep) return <FamilyEntryStep step={entryStep} />
+  if (entryStep) return <FamilyEntryStep />
   if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry && !choosingTeam) {
     return <Navigate to={afterSignIn} replace />
   }

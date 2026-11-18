@@ -10,17 +10,17 @@ import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { EntryRefusal } from '../../components/primitives/EntryCard'
 import { openingTeamIdentity } from '../../lib/opening-team'
-import { selectedTeamInterface } from '../../facades/team/interface'
 import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
 
 /**
  * Shared browser entry never becomes a second home for a hosted team.
  *
  * The family address is shared too, but it is the home of every family
- * (docs/standards/team-hosts.md, "A family has no address of its own"): a
- * session on a family stays, and a session on a work team is carried to
- * that team's own address. On the shared entry a family session goes to the
- * family address, which `/api/hosts/address` names for it.
+ * (docs/standards/team-hosts.md, "A family has no address of its own"), and
+ * the only session signed in there is a family app's: it stays. Nothing here
+ * carries a session from one app to the other (docs/standards/team-hosts.md,
+ * "Two apps, one sign-in"); the shared entry sends a work session to its
+ * team's own address.
  */
 export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const { data: host } = useTenantHost()
@@ -32,8 +32,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const attempt = useRef<{ key: string; result: Promise<string> } | null>(null)
   const depart = useEntryDeparture()
   const opening = openingTeamIdentity({ me })
-  const sessionInterface = selectedTeamInterface(me)
-  const livesHere = host?.kind === null && host.interfaceApp?.interface === sessionInterface
+  const livesHere = host?.kind === null && Boolean(host.interfaceApp)
   const shared = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell() && !livesHere
   const teamId = me?.uoaTeams?.find((entry) => entry.active)?.teamId
   const route = `${location.pathname}${location.search}${location.hash}`

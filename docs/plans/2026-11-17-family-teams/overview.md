@@ -76,10 +76,10 @@ defaults taken in this plan.
    components, the static site and the admin, and the web server routes
    between them. The organisation's slug is generated, never shown, and is
    refused by `/api/hosts/tls-check` so no certificate is ever issued for it.
-3. **The switch is a third choice in the existing create dialog.**
-   `CreateTeamDialog` offers "In <organisation>", "New organisation" and
-   "Family". Family asks for a name and nothing else. See
-   `mockups/f-switch.html`.
+3. **A family is made in the family app** (superseded 18 November 2026: the
+   create dialog's third choice, "Family", is gone, and the work app makes no
+   family; [two apps](../../standards/two-apps.md)). The family app asks for a
+   name and nothing else.
 4. **The kind is stored once, on the organisation.** `Organization.kind` is
    `work` or `family`, written at creation and never changed. It is Nessie's
    own extension data: UOA still owns the organisation, its team and its
@@ -94,8 +94,8 @@ defaults taken in this plan.
 7. **Family sign-up starts on the family website** and ends in the app's
    sign-in at `/app/login`. The site passes `intent=family` and the visitor's
    three answers; the app creates the family after sign-in. A person who signs
-   up from nessie.works with no intent is asked "What will you use Nessie
-   for?" (`mockups/e-onboarding.html`, step 1).
+   up from nessie.works is asked nothing: the work app offers no family
+   (superseded 18 November 2026, [two apps](../../standards/two-apps.md)).
 8. **One navigation framework, two section lists.** The family shell is the
    existing shell given a different list of sections and a different theme,
    chosen by organisation kind. No second router, no second layout tree.
@@ -229,10 +229,11 @@ Where the switch happens:
 - Work-only sections (Clients, Finance, Dev, Projects, Workflows, Computers)
   are not registered for a family. Their URLs redirect to Home through
   `useRedirect`.
-- Switching from a work team to a family in the team menu is the existing team
-  switch, followed by a move to `family.nessie.works/app`; switching back
-  moves to the work team's own address. The shell and theme follow the kind
-  of the team switched to.
+- Nothing switches between a work team and a family: Nessie Family and Nessie
+  for work are separate apps with the same sign-in (ruling of 18 November
+  2026, [two apps](../../standards/two-apps.md)). The family app lists only
+  families, the work app only work teams, and a family is made in the family
+  app. The shell and theme follow the kind of the team the session is in.
 
 Shared controls are reused, not forked: `TabBar`, `IdentityTile`, the composer,
 `Dialog`, `RecipientBar`. A helper's character is its avatar image, so

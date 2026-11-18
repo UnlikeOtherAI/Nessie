@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Pregled</strong>: ko povabila čakajo, njihova vrstica odpre Osebe na <strong>Čakajoča povabila</strong>."
       ],
       "after": [
-        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe."
+        "Stran vedno prikazuje ekipo, v kateri delate. Če želite videti osebe druge ekipe, preklopite nanjo s preklopnikom ekip in znova odprite Osebe.",
+        "Družine, ki ji pripadate, ni v preklopniku ekip: Nessie Family je ločena aplikacija z isto prijavo."
       ]
     },
     "team": {

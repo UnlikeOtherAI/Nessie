@@ -391,6 +391,7 @@
     "test:e2e:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:member-supervision": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-address": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_FAMILY_ORIGIN"] },
+    "test:family-partition": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_FAMILY_ORIGIN"] },
     "test:e2e:family-address": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:team-interface": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-shell": { "dependsOn": ["^build"], "cache": false, "env": ["TZ"] },

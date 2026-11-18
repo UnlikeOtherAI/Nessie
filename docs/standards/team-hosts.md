@@ -442,9 +442,8 @@ not closed" is unchanged by it.
 **Where a family opens.** `resolveTeamAppUrl` answers `<family origin>/app`
 for a family and the path address for every other team. `/api/hosts/address`,
 the switch's and the shared entry's handoffs (`issueTeamAddressHandoff`) and
-the landing's tiles and entries use it, so switching to a family in the team
-menu goes to the family address and switching from a family to a work team
-goes to that team's address, both through the existing handoff. Without
+the landing's tiles and entries use it. No team menu moves between a work
+team and a family ([two apps](#two-apps-one-sign-in)). Without
 `NESSIE_FAMILY_ORIGIN` a family's address is `null`, and the app opens it
 where the person already is (a local install).
 
@@ -456,19 +455,15 @@ takes `basePath` as the router's basename, exactly as it takes a team path, so
 notification links follow without code of their own. The document's manifest
 is swapped for `/family.webmanifest` (`start_url` and `scope` `/app/`), so an
 installed app never claims the website. The family host is not the shared
-entry: a sign-in there stays there (no `activeTeamHandoff`), and
-`HostedBrowserEntry` keeps a session whose team is a family and sends a work
-team's session to that team's address. On `nessie.works` a family session is
-sent to the family address the same way.
+entry: a sign-in there stays there (no `activeTeamHandoff`), and the only
+session signed in there is the family app's, which `HostedBrowserEntry` keeps.
 
 **Origins, compared exactly.** The family origin joins the CORS allowlist and
 the stream CORS headers as a listed origin, and `<family origin>/app/login`
 joins the signed config's `redirect_urls`. Neither is a suffix test:
 `evil-family.nessie.works` and `family.nessie.works.evil.test` are refused
-(`api/test/family-address.test.ts`). Refresh cookies and multiple accounts are
-unchanged: the API's cookies are on its own origin, the family origin is one
-more admitted origin, and a handoff carries the selected slot across as it
-does between tenant addresses.
+(`api/test/family-address.test.ts`). The API's refresh cookies reach it from
+both addresses; which sign-in each may use is the next section's rule.
 
 **Sign-up from the family website.** The website opens
 `/app/login?launch=sso&intent=family&family=<name>&adults=<n>&children=<n>&help=<list>`.
@@ -482,10 +477,9 @@ the answers wait for the setup screen. Only a sign-in this tab launched
 creates the family without asking (the kept answers are marked `launched`
 when the person presses sign in); somebody already signed in who opens a
 sign-up link is shown the name and creates nothing until they press Create
-family, so a crafted link cannot found a family by being visited. A person whose exchange created their
-account (`firstSignIn` on `POST /api/auth/session`) and who came through no
-other doorway is asked "What will you use Nessie for?" on
-`/login?intent=choose-use` before they are taken anywhere.
+family, so a crafted link cannot found a family by being visited. The work
+address offers no family: it ignores `intent=family` and asks a new person
+nothing.
 
 **The edge.** Caddy's `family.nessie.works` block proxies to `nessie-web` and
 carries `tls force_automate { key_type p256 }` like every one-label host of
@@ -523,6 +517,16 @@ renews (`ensureStoredConfigUrl` accepts `interface=family` and nothing else
 there). Only the look differs: the redirects, login flow and organisation
 features are the same config. Not seen: the real UOA page with this config;
 the tests prove the config each address asks for (`api/test/uoa-family-sign-in-theme.test.ts`).
+
+## Two apps, one sign-in
+
+Where a deployment has a family address, Nessie Family (that address under
+`/app`, and its native app) and Nessie for work (every other address, and the
+Nessie native and desktop apps) share the sign-in service's identity and
+nothing a person can see. A session belongs to the app it signed in at, is not
+signed in at the other app's address, and reaches only teams of its
+interface. Without a family address there is one app, as before. The rule, the
+one place each part is decided, and its checks: [two apps](two-apps.md).
 
 ## Existing edge compatibility
 

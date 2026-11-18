@@ -1,5 +1,7 @@
 import type { MeResponse } from '@nessie/schemas'
 
+import { teamsFromMe, type Team, type TeamDirectorySource } from '../../lib/teams'
+
 import { familyViewer } from '../../navigation/family-sections'
 
 /**
@@ -14,10 +16,17 @@ export const showsOwnConnections = (me: Pick<MeResponse, 'user'> | null | undefi
   !familyViewer(me).supervised
 
 /**
- * Whether the person also belongs to a work team, so the Me page offers the
- * existing team switch. Read from the session's own team directory.
+ * The families this session lists: every team it names is the session's
+ * app's (docs/standards/team-hosts.md, "Two apps, one sign-in"), so these are
+ * the person's families; a deployment without two apps may name work teams
+ * too, which are left out.
  */
-export const belongsToWorkTeam = (me: Pick<MeResponse, 'memberships' | 'uoaTeams'> | null | undefined): boolean =>
-  Boolean(me?.uoaTeams?.some((team) => team.interface === 'work')
-    || me?.memberships?.some((membership) => membership.projects.some((project) =>
-      project.teams.some((team) => team.interface === 'work'))))
+export const familiesOf = (me: TeamDirectorySource | null | undefined): Team[] => {
+  if (!me) return []
+  const family = new Set([
+    ...(me.uoaTeams ?? []).filter((team) => team.interface === 'family').map((team) => team.teamId),
+    ...(me.memberships ?? []).flatMap((membership) => membership.projects.flatMap((project) =>
+      project.teams.filter((team) => team.interface === 'family').map((team) => team.teamId))),
+  ])
+  return teamsFromMe(me).filter((team) => family.has(team.teamId))
+}

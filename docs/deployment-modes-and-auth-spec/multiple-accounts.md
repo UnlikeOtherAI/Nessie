@@ -83,6 +83,13 @@ signed-in account's teams in one list.
   ([team hosts](../standards/team-hosts.md#sign-in-starts-on-the-address-a-person-opened)); and
   `/login?intent=add-account` adds an account where "+" cannot open a single
   SSO provider directly — several providers, or a local install's passwords.
+- **A sign-in belongs to one app.** Where a deployment has a family address,
+  both apps reach the API's one set of cookies, but a sign-in made at the
+  family address is not signed in at a work address and the reverse:
+  `POST /api/auth/refresh` answers another app's cookie as absent, without
+  rotating, revoking or clearing it, `GET /api/auth/accounts` leaves it out,
+  and every account it lists names only its own app's teams
+  ([two apps](../standards/two-apps.md)).
 - **Only the current account is live.** Realtime, notifications and push follow
   it: the web push service worker renders pushes only for the active user, and
   the native shell re-registers its device for the account it switched to. A

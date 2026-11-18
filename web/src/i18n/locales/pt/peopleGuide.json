@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Visão geral</strong>: quando há convites à espera, a respetiva linha abre Pessoas em <strong>Convites pendentes</strong>."
       ],
       "after": [
-        "A página mostra sempre a equipa em que está a trabalhar. Para ver as pessoas de outra equipa, mude para essa equipa com o seletor de equipas e volte a abrir Pessoas."
+        "A página mostra sempre a equipa em que está a trabalhar. Para ver as pessoas de outra equipa, mude para essa equipa com o seletor de equipas e volte a abrir Pessoas.",
+        "Uma família a que pertence não aparece no seletor de equipas: o Nessie Family é uma aplicação à parte, com o mesmo início de sessão."
       ]
     },
     "team": {

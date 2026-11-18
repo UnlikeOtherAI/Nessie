@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Vue d’ensemble</strong> : lorsque des invitations attendent, leur ligne ouvre Personnes sur <strong>Invitations en attente</strong>."
       ],
       "after": [
-        "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes."
+        "La page affiche toujours l’équipe dans laquelle vous travaillez. Pour voir les personnes d’une autre équipe, changez d’équipe avec le sélecteur d’équipe, puis ouvrez de nouveau Personnes.",
+        "Une famille dont vous faites partie n’apparaît pas dans le sélecteur d’équipe : Nessie Family est une application distincte, avec la même connexion."
       ]
     },
     "team": {

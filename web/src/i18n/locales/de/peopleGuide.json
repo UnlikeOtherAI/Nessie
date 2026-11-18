@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Übersicht</strong>: Wenn Einladungen warten, öffnet ihre Zeile die Personen mit <strong>Ausstehende Einladungen</strong>."
       ],
       "after": [
-        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut."
+        "Die Seite zeigt immer das Team, in dem Sie gerade arbeiten. Um die Personen eines anderen Teams zu sehen, wechseln Sie mit dem Teamwechsler in dieses Team und öffnen Sie Personen erneut.",
+        "Eine Familie, zu der Sie gehören, steht nicht im Teamwechsler: Nessie Family ist eine eigene App mit derselben Anmeldung."
       ]
     },
     "team": {

@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Prezentare generală</strong>: când există invitații în așteptare, rândul lor deschide Persoane la <strong>Invitații în așteptare</strong>."
       ],
       "after": [
-        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane."
+        "Pagina arată mereu echipa în care lucrați. Pentru a vedea persoanele altei echipe, treceți la acea echipă din selectorul de echipe și deschideți din nou Persoane.",
+        "O familie din care faceți parte nu apare în selectorul de echipe: Nessie Family este o aplicație separată, cu aceeași autentificare."
       ]
     },
     "team": {

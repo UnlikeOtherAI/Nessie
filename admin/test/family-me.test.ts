@@ -4,7 +4,7 @@ import test from 'node:test'
 
 import { PERSON_COLOURS, type MeResponse } from '@nessie/schemas'
 
-import { belongsToWorkTeam, showsOwnConnections } from '../src/family/me/viewer'
+import { familiesOf, showsOwnConnections } from '../src/family/me/viewer'
 
 /**
  * The Me page's pure parts: who is offered their own email and calendar, who
@@ -29,18 +29,22 @@ test('a parent and an ordinary member are both offered their own email and calen
     /SUPERVISED-MEMBER CHECK[\s\S]*familyViewer\(me\)\.supervised/u)
 })
 
-test('the team switch is offered only to somebody who also belongs to a work team', () => {
-  const family = { interface: 'family' } as const
-  const work = { interface: 'work' } as const
-  const uoa = (teams: Array<{ interface: 'work' | 'family' }>) => ({ uoaTeams: teams, memberships: [] } as unknown as MeResponse)
-  const local = (teams: Array<{ interface: 'work' | 'family' }>) => ({
-    memberships: [{ projects: [{ teams }] }],
-  } as unknown as MeResponse)
-  assert.equal(belongsToWorkTeam(uoa([family])), false)
-  assert.equal(belongsToWorkTeam(uoa([family, work])), true)
-  assert.equal(belongsToWorkTeam(local([family])), false)
-  assert.equal(belongsToWorkTeam(local([family, work])), true)
-  assert.equal(belongsToWorkTeam(null), false)
+test('Your families names families only: a work team is never offered in the family app', () => {
+  const team = (id: string, teamInterface: 'work' | 'family') =>
+    ({ organizationId: `org-${id}`, teamId: id, label: id, interface: teamInterface, active: false })
+  const uoa = (teams: ReturnType<typeof team>[]) =>
+    ({ auth: { providerType: 'uoa' }, uoaTeams: teams, memberships: [] } as unknown as MeResponse)
+  assert.deepEqual(familiesOf(uoa([team('carters', 'family'), team('acme', 'work'), team('bakers', 'family')]))
+    .map((entry) => entry.teamId), ['carters', 'bakers'])
+  assert.deepEqual(familiesOf(uoa([team('acme', 'work')])), [])
+  const local = {
+    auth: { providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'o', role: 'owner', projects: [{ projectId: 'p', teams: [
+      { teamId: 'carters', teamName: 'The Carters', interface: 'family' },
+      { teamId: 'acme', teamName: 'Acme', interface: 'work' }] }] }],
+  } as unknown as MeResponse
+  assert.deepEqual(familiesOf(local).map((entry) => entry.teamId), ['carters'])
+  assert.deepEqual(familiesOf(null), [])
 })
 
 test('every portrait offered is on disk at both sizes', async () => {

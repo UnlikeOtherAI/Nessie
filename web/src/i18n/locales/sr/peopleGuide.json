@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Pregled</strong>: kada čekaju pozivnice, njihov red otvara Ljude na kartici <strong>Pozivnice na čekanju</strong>."
       ],
       "after": [
-        "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude."
+        "Stranica uvek prikazuje tim u kojem radite. Da biste videli ljude drugog tima, prebacite se na taj tim preko prebacivača timova i ponovo otvorite Ljude.",
+        "Porodica kojoj pripadate nije u prebacivaču timova: Nessie Family je zasebna aplikacija sa istom prijavom."
       ]
     },
     "team": {

@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Oversikt</strong>: Når invitasjoner venter, åpner raden deres Personer på <strong>Ventende invitasjoner</strong>."
       ],
       "after": [
-        "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen."
+        "Siden viser alltid teamet du jobber i. For å se en annen teams personer bytter du til det teamet med team-bytteren og åpner Personer igjen.",
+        "En familie du tilhører, står ikke i team-bytteren: Nessie Family er en egen app med samme pålogging."
       ]
     },
     "team": {

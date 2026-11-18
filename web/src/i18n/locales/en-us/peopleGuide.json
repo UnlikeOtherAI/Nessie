@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Overview</strong>: when invitations are waiting, their row opens People on <strong>Pending invitations</strong>."
       ],
       "after": [
-        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again."
+        "The page always shows the team you are working in. To see another team’s people, switch to that team with the team switcher and open People again.",
+        "A family you belong to is not in the team switcher: Nessie Family is a separate app with the same sign-in."
       ]
     },
     "team": {

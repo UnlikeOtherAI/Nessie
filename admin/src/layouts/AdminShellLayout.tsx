@@ -14,7 +14,8 @@ import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridg
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
-import { useTeamInterface } from '../facades/team/interface';
+import { sessionOutsideApp, useTeamInterface } from '../facades/team/interface';
+import { AppTeamEntry } from '../pages/login/AppTeamEntry';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -114,6 +115,10 @@ export const AdminShellLayout = () => {
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
   }
+
+  // Signed in, but the session's team is of the other app: nothing of it is
+  // mounted here (docs/standards/team-hosts.md, "Two apps, one sign-in").
+  if (sessionState === 'authenticated' && sessionOutsideApp(me)) return <AppTeamEntry />;
 
   if (sessionState === 'loading' || (sessionState === 'authenticated' && !contentContext.key)) {
     return <EntryHold identity={openingTeamIdentity({ me })} />;

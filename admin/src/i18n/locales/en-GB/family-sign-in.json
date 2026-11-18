@@ -21,5 +21,17 @@
     "18": "Bins, bills and birthdays, remembered.",
     "19": "Here’s who needs to be where today.",
     "20": "Let’s get everyone out of the door on time."
+  },
+  "make": {
+    "title": "Make your family",
+    "lede": "You’re signed in. Give your family a name to start.",
+    "name": "Family name",
+    "example": "e.g. The Carters",
+    "nameRequired": "Enter your family’s name.",
+    "create": "Create family",
+    "creating": "Creating your family…",
+    "failed": "Your family could not be set up. Nothing was lost — try again.",
+    "signOut": "Sign out",
+    "defaultName": "{{name}}’s family"
   }
 }

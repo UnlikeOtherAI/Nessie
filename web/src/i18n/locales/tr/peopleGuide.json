@@ -8,7 +8,8 @@
         "<strong>Yönetici</strong> → <strong>Genel Bakış</strong>: bekleyen davetler olduğunda, satırları Kişiler sayfasını <strong>Bekleyen davetler</strong> sekmesinde açar."
       ],
       "after": [
-        "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın."
+        "Sayfa her zaman içinde çalıştığınız ekibi gösterir. Başka bir ekibin kişilerini görmek için ekip değiştiriciyle o ekibe geçin ve Kişiler'i yeniden açın.",
+        "Üyesi olduğunuz bir aile ekip değiştiricide görünmez: Nessie Family, aynı oturum açmayla kullanılan ayrı bir uygulamadır."
       ]
     },
     "team": {

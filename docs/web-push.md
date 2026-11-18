@@ -178,6 +178,21 @@ unit-testable without a live database or network
 deliberate exception: they sit outside that guard, so a database error taking or
 completing a claim fails the job rather than sending unguarded.
 
+### Only the app the push belongs to
+
+Where a deployment has a family address, a device or browser registered
+through Nessie Family receives push only for families, and one registered
+through Nessie only for work teams ([two apps](standards/two-apps.md)). Each
+`DeviceToken` and `WebPushSubscription` records the app of the session that
+registered it (`app_interface`, set from the admitted session by `POST
+/api/devices` and `POST /api/push/web/subscribe`; older rows are work). The
+send decides it once, in `deliverToRecipients`: `pushAppInterface`
+(`worker/src/control/push-app.ts`) reads the push's team's interface, or for a
+push with no team its organisation's (a family is an organisation of
+families), and both fan-outs ask only for registrations of that app. The
+worker reads `NESSIE_FAMILY_ORIGIN` for this; without it every registration
+receives every push, as before. Bell rows already belong to the selected team.
+
 ### One notification, one device, one send
 
 **The guarantee is that a send a provider accepted is never sent again.** It is

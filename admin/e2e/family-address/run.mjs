@@ -13,8 +13,8 @@ import { createSidebarMenuFixtures, me as fixtureMe } from '../sidebar-menus/fix
 // A family's address and creation (docs/plans/2026-11-17-family-teams/build.md, "As built" → address and creation),
 // against a mocked API, at 1280 and 390 px:
 //
-// 1. Creating a family from the team menu's dialog on the work app: a name and nothing else, sent as the
-//    organisation create request with `interface: family` and no address, then the existing switch and landing.
+// 1. The work app's create dialog makes no family: Nessie Family is a separate app with the same sign-in
+//    (docs/standards/team-hosts.md, "Two apps, one sign-in").
 // 2. The admin served under /app on a family address behind a local proxy whose root is a stand-in website: the
 //    family website's sign-up link, its answers kept across the provider round trip in this origin's
 //    sessionStorage (never a cookie), the code arriving on /app/login, the family created after sign-in and the
@@ -134,86 +134,40 @@ try {
     } finally { await context.close() }
   }
   for (const viewport of viewports) {
-    // 1. The dialog on the work app.
+    // 1. The dialog on the work app: no Family choice.
     {
       const context = await browser.newContext({ viewport, hasTouch: viewport.width < 1024, locale: 'en-GB' })
       await context.addInitScript(() => { window.localStorage.setItem('nessie.admin.token', 'family-fixture') })
-      let switched = false
       let account
       const session = () => ({ ...account, auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
-        uoaTeams: [{ ...workTeam, active: !switched }, ...(switched ? [{ ...familyTeam, active: true }] : [])],
-        context: { ...account.context, teamInterface: switched ? 'family' : 'work' } })
+        session: { ...account.session, interface: 'work' }, uoaTeams: [{ ...workTeam, active: true }],
+        context: { ...account.context, teamInterface: 'work', outsideApp: false } })
       const shell = createSidebarMenuFixtures({ session: (fixture) => { account = fixture; return session() } })
-      const steps = []
+      let creates = 0
       await context.route('**/api/**', async (route) => {
-        const request = route.request()
-        const path = new URL(request.url()).pathname
-        const data = (value) => route.fulfill({ json: { data: value } })
-        if (path === '/api/auth/providers') return data([{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
-          enabled: true, autoRedirect: false }])
-        if (path === '/api/teams/organizations') {
-          const { idempotencyKey, ...body } = request.postDataJSON()
-          assert.ok(idempotencyKey)
-          steps.push(`create ${JSON.stringify(body)}`)
-          return data({ ...created, interface: 'family' })
-        }
-        if (path === '/api/auth/uoa/team') {
-          steps.push(`switch ${JSON.stringify(request.postDataJSON())}`)
-          switched = true
-          return data({ token: jwt(created.externalTeamId), me: session() })
-        }
-        if (path === '/api/billing/region' && request.method() === 'POST') {
-          steps.push(`region ${request.postDataJSON().region}`)
-          return data({ region: request.postDataJSON().region, can_set: false })
-        }
-        if (path === '/api/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
-        // A local install names no family address, so the family opens in this app.
-        if (path === '/api/hosts/address') { steps.push('land'); return data({ url: null }) }
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/auth/providers') return route.fulfill({ json: { data: [{ providerId: 'uoa', type: 'uoa',
+          label: 'UnlikeOtherAI', enabled: true, autoRedirect: false }] } })
+        if (path === '/api/teams/organizations') { creates += 1; return route.fulfill({ status: 500, json: {} }) }
         return shell.respond(route)
       })
       const page = await context.newPage()
       const errors = watchErrors(page)
-      const shot = (step) => page.screenshot({ path: resolve(proofDir, `dialog-${viewport.name}-${step}.png`) })
       try {
         await page.goto(`${ADMIN_URL}/channels`, { timeout: 600_000 })
         await page.waitForURL(viewport.width < 768 ? (url) => url.pathname === '/channels'
           : (url) => /^\/channels\/[^/]+$/u.test(url.pathname))
         await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
         await page.getByRole('menu', { name: 'Teams', exact: true })
-          .getByRole('button', { name: 'Add a team or a family', exact: true }).click()
-        let dialog = page.getByRole('dialog')
-        await dialog.getByRole('radio', { name: 'Family', exact: true }).click()
-        dialog = page.getByRole('dialog', { name: 'Create a family' })
-        await dialog.getByText(/A family gets its own Nessie/).waitFor()
-        // The selected-tab highlight slides to the new choice; a screenshot taken during the slide shows it
-        // between two tabs. Wait for the slide to end, then prove it sits exactly under Family.
-        await page.waitForFunction(() => {
-          const pill = document.querySelector('[role="dialog"] .tabbar-indicator')
-          return Boolean(pill) && pill.getAnimations().length === 0
-        })
-        const [pill, family] = await Promise.all([dialog.locator('.tabbar-indicator').boundingBox(),
-          dialog.getByRole('radio', { name: 'Family', exact: true }).boundingBox()])
-        assert.ok(pill && family && Math.abs(pill.x - family.x) <= 1 && Math.abs(pill.width - family.width) <= 1,
-          `The highlight sits under Family (${JSON.stringify({ pill, family })})`)
-        assert.equal(await dialog.locator('input').count(), 1, 'A name and nothing else')
-        await dialog.getByPlaceholder('e.g. The Carters').fill('The Carters')
-        await shot('form')
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-        await dialog.getByRole('button', { name: 'Create family', exact: true }).click()
-        await page.waitForURL((url) => url.pathname === '/family/setup')
-        assert.deepEqual(steps, [
-          'create {"name":"The Carters","interface":"family","language":"en-GB"}',
-          `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
-          'region UK',
-          'land',
-        ])
-        await shot('landed')
+          .getByRole('button', { name: 'Add team', exact: true }).click()
+        const dialog = page.getByRole('dialog')
+        await dialog.waitFor()
+        assert.equal(await dialog.getByRole('radio', { name: 'Family', exact: true }).count(), 0, 'No Family choice')
+        assert.doesNotMatch(await dialog.innerText(), /family/iu)
+        await page.screenshot({ path: resolve(proofDir, `dialog-${viewport.name}-no-family.png`) })
+        assert.equal(creates, 0)
         assert.deepEqual(errors, [])
-        console.log(`PASS ${viewport.name}: a family created from the dialog opens its setup`)
-      } catch (error) {
-        await writeFile(resolve(proofDir, `dialog-${viewport.name}-diagnostic.txt`),
-          `${page.url()}\n${steps.join('\n')}\n${await page.locator('body').innerText()}\n${errors.join('\n')}`)
-        throw error
+        console.log(`PASS ${viewport.name}: the work app's create dialog offers no family`)
       } finally { await context.close() }
     }
 
@@ -223,9 +177,12 @@ try {
       let signedIn = false
       let switched = false
       let account
+      // A family sign-in that finished in the person's work team: a family session with no family yet, which
+      // names no work team, until the new family is made and entered.
       const session = () => ({ ...account, auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
-        uoaTeams: [{ ...workTeam, active: !switched }, ...(switched ? [{ ...familyTeam, active: true }] : [])],
-        context: { ...account.context, teamInterface: switched ? 'family' : 'work' } })
+        session: { ...account.session, interface: 'family' },
+        uoaTeams: switched ? [{ ...familyTeam, active: true }] : [],
+        context: { ...account.context, teamInterface: switched ? 'family' : 'work', outsideApp: !switched } })
       const shell = createSidebarMenuFixtures({ session: (fixture) => { account = fixture; return session() } })
       const steps = []
       const seen = []
@@ -311,7 +268,7 @@ try {
         await page.getByRole('heading', { name: 'Set up your family', exact: true }).waitFor({ timeout: 60_000 })
         assert.equal(redirectUri, `${FAMILY_ORIGIN}/app/login`, 'The code comes back to the family app')
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
-          'create {"name":"The Carters","interface":"family","language":"en-GB"}', 'switch', 'land'])
+          'create {"name":"The Carters","language":"en-GB"}', 'switch', 'land'])
         const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('nessie.admin.family-sign-up')))
         assert.deepEqual(kept, { name: 'The Carters', adults: 2, children: 1, help: ['homework', 'shopping'],
           launched: true })
@@ -346,7 +303,8 @@ try {
       const shell = createSidebarMenuFixtures({ session: (fixture) => {
         account = fixture
         return { ...account, auth: { ...account.auth, providerId: 'uoa', providerType: 'uoa' },
-          uoaTeams: [{ ...workTeam, active: true }], context: { ...account.context, teamInterface: 'work' } }
+          session: { ...account.session, interface: 'family' }, uoaTeams: [],
+          context: { ...account.context, teamInterface: 'work', outsideApp: true } }
       } })
       let creates = 0
       await context.route('**/api/**', async (route) => {

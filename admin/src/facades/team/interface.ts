@@ -15,3 +15,18 @@ export const selectedTeamInterface = (
 
 /** The selected team's interface; `work` while signed out. */
 export const useTeamInterface = (): TeamInterface => selectedTeamInterface(useAuthSession().me)
+
+/**
+ * Whether the session's team is of the other app (docs/standards/team-hosts.md,
+ * "Two apps, one sign-in"): its sign-in ended in a team this app does not
+ * show, so the app opens one of its own teams or asks for one to be made, and
+ * mounts nothing of that team.
+ */
+export const sessionOutsideApp = (
+  me: { context: Partial<Pick<MeResponse['context'], 'outsideApp'>> } | null | undefined,
+): boolean => me?.context.outsideApp === true
+
+/** The app the session belongs to, `work` or `family`; an older server's answer reads as work. */
+export const sessionApp = (
+  me: { session: Partial<Pick<MeResponse['session'], 'interface'>> } | null | undefined,
+): TeamInterface => parseTeamInterface(me?.session.interface)

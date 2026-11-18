@@ -22,9 +22,6 @@ export const FAMILY_SIGN_UP_INTENT = 'family'
 /** Where a family sign-up returns after the provider: the sign-in screen, which finishes it. */
 export const FAMILY_SIGN_UP_PATH = `/login?intent=${FAMILY_SIGN_UP_INTENT}`
 
-/** `/login?intent=choose-use`: a new person is asked whether Nessie is for their family or their work. */
-export const CHOOSE_USE_INTENT = 'choose-use'
-export const CHOOSE_USE_PATH = `/login?intent=${CHOOSE_USE_INTENT}`
 
 export const FAMILY_HELP_TOPICS = ['homework', 'shopping', 'calendar', 'paperwork', 'chat'] as const
 export type FamilyHelpTopic = typeof FAMILY_HELP_TOPICS[number]

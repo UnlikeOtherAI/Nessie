@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Overzicht</strong>: als er uitnodigingen openstaan, opent hun rij Mensen op <strong>Openstaande uitnodigingen</strong>."
       ],
       "after": [
-        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw."
+        "De pagina toont altijd het team waarin je werkt. Wil je de mensen van een ander team zien, wissel dan met de teamwisselaar naar dat team en open Mensen opnieuw.",
+        "Een gezin waartoe je behoort staat niet in de teamwisselaar: Nessie Family is een aparte app met dezelfde aanmelding."
       ]
     },
     "team": {

@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Översikt</strong>: när inbjudningar väntar öppnar deras rad Personer på <strong>Väntande inbjudningar</strong>."
       ],
       "after": [
-        "Sidan visar alltid det team du arbetar i. Vill du se ett annat teams personer byter du till det teamet med teamväxlaren och öppnar Personer igen."
+        "Sidan visar alltid det team du arbetar i. Vill du se ett annat teams personer byter du till det teamet med teamväxlaren och öppnar Personer igen.",
+        "En familj som du tillhör finns inte i teamväxlaren: Nessie Family är en separat app med samma inloggning."
       ]
     },
     "team": {

@@ -69,7 +69,7 @@
   },
   "account": {
     "title": "Váš účet",
-    "switchHint": "Nessie používáte i v práci. Přepnout se můžete tady.",
-    "signOut": "Odhlásit se"
+    "signOut": "Odhlásit se",
+    "families": "Vaše rodiny"
   }
 }

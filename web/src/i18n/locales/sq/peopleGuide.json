@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Përmbledhja</strong>: kur ftesat presin, rreshti i tyre hap Njerëzit te <strong>Ftesat në pritje</strong>."
       ],
       "after": [
-        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit."
+        "Faqja tregon gjithmonë ekipën ku punoni. Për të parë njerëzit e një ekipe tjetër, kaloni te ajo ekipë me ndërruesin e ekipave dhe hapni përsëri Njerëzit.",
+        "Një familje ku bëni pjesë nuk shfaqet te ndërruesi i ekipave: Nessie Family është aplikacion më vete, me të njëjtën hyrje."
       ]
     },
     "team": {

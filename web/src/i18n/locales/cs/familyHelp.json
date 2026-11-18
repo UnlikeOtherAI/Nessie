@@ -120,6 +120,13 @@
         "V části <strong>Já</strong> si vyberete obrázek, svou barvu v rodinném kalendáři, jak vás oslovují pomocníci a jazyk. Váš obrázek vidí celá rodina. Najdete tu i svůj e-mail a kalendář."
       ]
     },
+    "apps": {
+      "title": "Nessie v práci",
+      "text": [
+        "Nessie Family a Nessie pro práci jsou dvě samostatné aplikace se stejným přihlášením. Tady vždy uvidíte jen své rodiny. Co děláte v práci, zůstává v Nessie pro práci, a nikdo tam vaši rodinu nevidí.",
+        "Patříte-li do více rodin, otevřete <strong>Já</strong> a vyberte rodinu v části <strong>Vaše rodiny</strong>."
+      ]
+    },
     "plans": {
       "title": "Tarify",
       "text": [

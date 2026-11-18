@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 
 import { TabBar } from '../../components/primitives/TabBar'
-import { TeamSwitcher } from '../../layouts/admin-shell/TeamSwitcher'
+import { useTeamSelect } from '../../layouts/admin-shell/useTeamSelect'
+import { teamKey } from '../../lib/teams'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useLocalization } from '../../providers/LocalizationProvider'
 import { FamilyButton, FamilyCard } from '../shell'
-import { belongsToWorkTeam } from './viewer'
+import { familiesOf } from './viewer'
 
 /** The two languages the family interface speaks, each named in itself. */
 const FAMILY_LANGUAGES = [
@@ -40,21 +41,19 @@ export const LanguageCard = () => {
 }
 
 /**
- * Leaving: the existing team switch for a person who also belongs to a work
- * team, and Sign out, as on Settings › Profile.
+ * Leaving, and the person's other families. Nessie Family shows only
+ * families (docs/standards/team-hosts.md, "Two apps, one sign-in"), so with
+ * one family there is nothing to choose and with several the choice is
+ * "Your families"; a work team is never here. Sign out, as on Settings › Profile.
  */
 export const AccountCard = () => {
   const { t } = useTranslation('family-me')
   const { me, logout } = useAuthSession()
   const navigate = useOpenRoute()
+  const families = familiesOf(me)
   return (
     <FamilyCard className="fme-account-card" title={t('account.title')}>
-      {belongsToWorkTeam(me) ? (
-        <div className="fme-switch">
-          <p className="fme-note">{t('account.switchHint')}</p>
-          <TeamSwitcher variant="mobile-header" />
-        </div>
-      ) : null}
+      {families.length > 1 ? <YourFamilies families={families} /> : null}
       <div className="fme-actions">
         <FamilyButton
           onClick={() => void logout().then((outcome) => navigate(outcome === 'switched' ? '/' : '/login', { replace: true }))}
@@ -64,5 +63,23 @@ export const AccountCard = () => {
         </FamilyButton>
       </div>
     </FamilyCard>
+  )
+}
+
+const YourFamilies = ({ families }: { families: ReturnType<typeof familiesOf> }) => {
+  const { t } = useTranslation('family-me')
+  const active = families.find((family) => family.active) ?? null
+  const { busyTeamKey, error, select } = useTeamSelect({ activeTeamId: active?.teamId ?? null, onDone: () => {} })
+  return (
+    <div className="fme-switch" role="group" aria-label={t('account.families')}>
+      <p className="fme-note">{t('account.families')}</p>
+      {families.map((family) => (
+        <FamilyButton aria-current={family.active ? 'true' : undefined} disabled={family.active || busyTeamKey !== null}
+          key={teamKey(family)} onClick={() => void select(family)} tone={family.active ? 'primary' : 'quiet'}>
+          {family.label}
+        </FamilyButton>
+      ))}
+      {error ? <p className="fme-note" role="alert">{error}</p> : null}
+    </div>
   )
 }

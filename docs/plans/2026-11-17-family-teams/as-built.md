@@ -881,3 +881,42 @@ Family: Logins' Show, Copy and Edit, `LoginDialog` for every field.
 **Local vault**: `NESSIE_MODE=local` + `NESSIE_LOCAL_SECRETS_MEMORY=1` keeps
 values in the API's memory (`selectSecretVault`); the journey switches it on.
 Error reports no longer attach request bodies (`api/src/lib/sentry-options.ts`).
+
+## Wave 4: separate apps
+
+Branch `family/w4-partition`, built on Maxis. Rule (Ondrej, 18 November): Nessie
+Family and Nessie for work share one sign-in and nothing a person sees.
+Standard: [two apps](../../standards/two-apps.md); gates:
+[family partition](../../testing/focused-gates/family-partition.md).
+
+**The fact.** `auth_sessions.app_interface` (and `device_tokens`,
+`web_push_subscriptions`), default `work`, migration `20261118190000_app_interface`;
+the token's `app` claim. Written once by `recordAuthSession` at a fresh
+sign-in (`appOfSignInRedirect` for a code, `appOfLocalSignIn` for a password,
+bootstrap or dev login), kept by every renewal (same sid) and by
+`switchActorContext`. `request.sessionApp` carries it to routes.
+
+**The one place.** `createRequestAdmission`: the other app's `Origin` is a
+missing sign-in; a selected team of the other interface is not admitted
+(`selectedTeamOutsideApp`), and only routes with `withoutAppTeam` run then:
+`/api/auth/me`, `/api/auth/uoa/team`, `/api/auth/switch-context`,
+`POST /api/teams/organizations`, `GET /api/team/invitations/app` (new: where an
+invitation of the other app is opened). Library: `api/src/lib/app-interface.ts`.
+
+**Lists and moves.** `scopeMeToApp` (`/me`, accounts, landing),
+`readUoaTeamAppInterfaces` (a creator's unentered family is a family),
+`pickAppTeam` (`/me` `appTeam`), `context.outsideApp`, `session.interface`;
+refresh, UOA switch, invitation acceptance, `GET /api/teams`,
+`/api/hosts/address` and handoffs refuse the other app. Creation reads
+`request.sessionApp`; `team.external_created` rows now carry it too. Family
+invitations return to `<family origin>/app/login`. Push: `pushAppInterface`;
+the worker now needs `NESSIE_FAMILY_ORIGIN` (prod compose updated).
+
+**Admin.** `AppTeamEntry` (`pages/login/`) in `AdminShellLayout`: opens
+`appTeam`, or Make your family (`family-sign-in` → `make.*`), or the work app's
+Choose or create a team. Removed: the create dialog's Family choice and its
+strings, `useCreateFamily`'s `interface`, the `choose-use` question, the
+shared entry's cross-app forwarding, Me's work team switch (now "Your
+families", `familiesOf`). `intent=family` acts only in the family app.
+
+**Docs.** Website People guide (41 languages) and family Help (`apps`).

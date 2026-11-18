@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Panoramica</strong>: quando ci sono inviti in attesa, la loro riga apre Persone su <strong>Inviti in attesa</strong>."
       ],
       "after": [
-        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone."
+        "La pagina mostra sempre il team in cui stai lavorando. Per vedere le persone di un altro team, passa a quel team con il selettore dei team e apri di nuovo Persone.",
+        "Una famiglia di cui fai parte non compare nel selettore dei team: Nessie Family è un’app separata con lo stesso accesso."
       ]
     },
     "team": {

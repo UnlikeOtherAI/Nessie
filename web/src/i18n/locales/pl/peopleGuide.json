@@ -8,7 +8,8 @@
         "<strong>Administracja</strong> → <strong>Przegląd</strong>: gdy czekają zaproszenia, ich wiersz otwiera Osoby na karcie <strong>Oczekujące zaproszenia</strong>."
       ],
       "after": [
-        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie."
+        "Strona zawsze pokazuje zespół, w którym pracujesz. Aby zobaczyć osoby z innego zespołu, przełącz się na niego przełącznikiem zespołów i otwórz Osoby ponownie.",
+        "Rodziny, do której należysz, nie ma w przełączniku zespołów: Nessie Family to osobna aplikacja z tym samym logowaniem."
       ]
     },
     "team": {

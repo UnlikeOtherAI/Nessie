@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import type { SessionPayload } from '@nessie/client-core'
 import {
-  CHOOSE_USE_PATH, FAMILY_SIGN_UP_PATH, forgetFamilySignUpAnswers, keepFamilySignUpAnswers, readFamilySignUpAnswers,
+  FAMILY_SIGN_UP_PATH, forgetFamilySignUpAnswers, keepFamilySignUpAnswers, readFamilySignUpAnswers,
   readKeptFamilySignUpAnswers,
 } from '../src/lib/family-sign-up.js'
 import { teamSwitchDestination } from '../src/lib/tenant-navigation.js'
@@ -77,13 +77,13 @@ test('the answers wait in this tab’s storage, never in a cookie, until the set
   })
 })
 
-test('a first sign-in from no doorway is asked what Nessie is for before going anywhere', async () => {
+test('a first sign-in from no doorway goes where any sign-in goes: no app offers the other', async () => {
   const state = await seedPending({})
   const result = await complete({
     callback: envelope('code', state).callback,
     login: async () => ({ ...payload(), firstSignIn: true }) as SessionPayload,
   })
-  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: CHOOSE_USE_PATH })
+  assert.deepEqual(result, { claimed: true, outcome: 'completed', returnPath: '/channels' })
 })
 
 test('a returning person, and a family sign-up, keep their own landing', async () => {

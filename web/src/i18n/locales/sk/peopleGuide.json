@@ -8,7 +8,8 @@
         "<strong>Admin</strong> → <strong>Prehľad</strong>: keď čakajú pozvánky, ich riadok otvorí Ľudí na karte <strong>Čakajúce pozvánky</strong>."
       ],
       "after": [
-        "Stránka vždy ukazuje tím, v ktorom pracujete. Ak chcete vidieť ľudí iného tímu, prepnite sa do neho pomocou prepínača tímov a otvorte Ľudí znova."
+        "Stránka vždy ukazuje tím, v ktorom pracujete. Ak chcete vidieť ľudí iného tímu, prepnite sa do neho pomocou prepínača tímov a otvorte Ľudí znova.",
+        "Rodina, do ktorej patríte, v prepínači tímov nie je: Nessie Family je samostatná aplikácia s rovnakým prihlásením."
       ]
     },
     "team": {
