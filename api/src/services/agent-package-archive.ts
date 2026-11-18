@@ -1,28 +1,54 @@
 import AdmZip from 'adm-zip'
-import { AGENT_PACKAGE_MAX_AGENTS, PackagePathSchema, type AgentPackage } from '@nessie/schemas'
-import { AgentPackageError, agentPackageFiles, agentPackageFromFiles } from '@nessie/team-admin'
+import {
+  AGENT_PACKAGE_PORTRAIT_MAX_BYTES,
+  AGENT_PACKAGE_SKILL_DOCUMENT_MAX_CHARS,
+  AGENT_PACKAGE_TEXT_MAX_CHARS,
+  AGENT_PACKAGE_ZIP_MAX_BYTES,
+  PackagePathSchema,
+} from '@nessie/schemas'
+import {
+  AGENT_PACKAGE_MANIFEST,
+  AgentPackageError,
+  agentPackageFiles,
+  agentPackageFromFiles,
+  isBesideThePackage,
+  parsePortraitPath,
+  portraitPath,
+  skillFiles,
+  skillsFromFiles,
+  type AgentPackageArchive,
+  type PackagePortrait,
+} from '@nessie/team-admin'
 
 import { readZipEntry, ZipEntryError } from '../lib/bounded-zip-entry.js'
 
 /*
- * An agent package as a ZIP (docs/standards/agent-templates.md → "The
- * package"). The archive is only a container for the package's text files:
- * every entry is read into memory under a size limit, checked as a logical
- * path and never written to disk, and the package is then built by the same
- * function that reads its files anywhere else.
+ * An agent package as a ZIP (docs/standards/agent-templates.md → "As files
+ * and as a ZIP"). The archive is only a container: the package's text files,
+ * the files of the skills its agents use, and each agent's pictures. Every
+ * entry is read into memory under a size limit, checked as a logical path and
+ * never written to disk, and each kind is then built by the function that
+ * reads its files anywhere else.
  */
 
-/** Twelve agents with two texts of 20,000 characters each, with room for UTF-8 and ZIP metadata. */
-export const AGENT_PACKAGE_ZIP_MAX_BYTES = 4 * 1024 * 1024
-const TEXT_MAX_BYTES = 20_000 * 4 + 1024
-const MANIFEST_MAX_BYTES = 256 * 1024
-// The manifest, the README, two texts and a folder entry or two per agent, and what a desktop adds beside them.
-const MAX_ENTRIES = AGENT_PACKAGE_MAX_AGENTS * 4 + 16
+export { AGENT_PACKAGE_ZIP_MAX_BYTES }
+/** UTF-8 is at most four bytes a character. */
+const TEXT_MAX_BYTES = AGENT_PACKAGE_TEXT_MAX_CHARS * 4
+const SKILL_FILE_MAX_BYTES = AGENT_PACKAGE_SKILL_DOCUMENT_MAX_CHARS * 4
+const PACKAGE_FILE_MAX_BYTES = 512 * 1024
+const MANIFEST_MAX_BYTES = 2 * 1024 * 1024
+// Twelve agents with their documents, checklists and pictures, forty skills, and what a desktop adds beside them.
+const MAX_ENTRIES = 6000
 const decoder = new TextDecoder('utf-8', { fatal: true })
 
-export const exportAgentPackageZip = (pkg: AgentPackage): Buffer => {
+export const exportAgentPackageZip = (input: AgentPackageArchive): Buffer => {
   const archive = new AdmZip()
-  for (const file of agentPackageFiles(pkg)) archive.addFile(file.path, Buffer.from(file.body, 'utf8'))
+  const texts = [...agentPackageFiles(input.package), ...input.skills.flatMap(skillFiles)]
+  for (const file of texts) archive.addFile(file.path, Buffer.from(file.body, 'utf8'))
+  for (const portrait of input.portraits) {
+    const path = portraitPath(portrait.agentId, portrait.style, portrait.mime)
+    if (path) archive.addFile(path, portrait.bytes)
+  }
   return archive.toBuffer()
 }
 
@@ -36,14 +62,14 @@ const isDesktopClutter = (path: string): boolean =>
  * top folder, the folder is the package.
  */
 const withoutWrappingFolder = (paths: readonly string[]): ((path: string) => string) => {
-  if (paths.includes('package.json') || paths.length === 0) return (path) => path
+  if (paths.includes(AGENT_PACKAGE_MANIFEST) || paths.length === 0) return (path) => path
   const [first] = (paths[0] as string).split('/')
   if (!first || !paths.every((path) => path.startsWith(`${first}/`))) return (path) => path
   return (path) => path.slice(first.length + 1)
 }
 
-export const importAgentPackageZip = (bytes: Buffer): AgentPackage => {
-  if (bytes.length > AGENT_PACKAGE_ZIP_MAX_BYTES) throw new AgentPackageError(['The package is larger than 4 MiB.'])
+export const importAgentPackageZip = (bytes: Buffer): AgentPackageArchive => {
+  if (bytes.length > AGENT_PACKAGE_ZIP_MAX_BYTES) throw new AgentPackageError(['The package is larger than 64 MiB.'])
   let entries: AdmZip.IZipEntry[]
   try {
     entries = new AdmZip(bytes).getEntries()
@@ -54,7 +80,11 @@ export const importAgentPackageZip = (bytes: Buffer): AgentPackage => {
 
   const kept = entries.filter((entry) => !entry.isDirectory && !isDesktopClutter(entry.entryName))
   const logical = withoutWrappingFolder(kept.map((entry) => entry.entryName))
-  const files = new Map<string, string>()
+  const packageFiles = new Map<string, string>()
+  const skillTexts = new Map<string, string>()
+  const portraits: PackagePortrait[] = []
+  const seen = new Set<string>()
+  let textBytes = 0
   let total = 0
   try {
     for (const entry of kept) {
@@ -66,11 +96,22 @@ export const importAgentPackageZip = (bytes: Buffer): AgentPackage => {
       if (unixType !== 0 && unixType !== 0x8000) {
         throw new AgentPackageError(['Links and special files are not part of a package.'])
       }
-      if (files.has(path)) throw new AgentPackageError([`"${path}" is in the ZIP twice.`])
+      if (seen.has(path)) throw new AgentPackageError([`"${path}" is in the ZIP twice.`])
+      seen.add(path)
       total += entry.header.size
-      if (total > AGENT_PACKAGE_ZIP_MAX_BYTES) throw new AgentPackageError(['The package unpacks to more than 4 MiB.'])
-      const limit = path === 'package.json' ? MANIFEST_MAX_BYTES : TEXT_MAX_BYTES
-      files.set(path, decoder.decode(readZipEntry(entry, limit)))
+      if (total > AGENT_PACKAGE_ZIP_MAX_BYTES) throw new AgentPackageError(['The package unpacks to more than 64 MiB.'])
+      const picture = parsePortraitPath(path)
+      if (picture) {
+        portraits.push({ ...picture, bytes: readZipEntry(entry, AGENT_PACKAGE_PORTRAIT_MAX_BYTES) })
+        continue
+      }
+      const beside = isBesideThePackage(path)
+      const limit = path === AGENT_PACKAGE_MANIFEST ? MANIFEST_MAX_BYTES
+        : beside ? SKILL_FILE_MAX_BYTES : PACKAGE_FILE_MAX_BYTES
+      const text = decoder.decode(readZipEntry(entry, limit))
+      textBytes += entry.header.size
+      if (textBytes > TEXT_MAX_BYTES) throw new AgentPackageError(['The package holds more text than a package can.'])
+      ;(beside ? skillTexts : packageFiles).set(path, text)
     }
   } catch (error) {
     if (error instanceof AgentPackageError) throw error
@@ -78,5 +119,5 @@ export const importAgentPackageZip = (bytes: Buffer): AgentPackage => {
     // `TextDecoder` with `fatal` throws a TypeError on bytes that are not UTF-8.
     throw new AgentPackageError(['A file in the package is not UTF-8 text.'])
   }
-  return agentPackageFromFiles(files)
+  return { package: agentPackageFromFiles(packageFiles), portraits, skills: skillsFromFiles(skillTexts) }
 }

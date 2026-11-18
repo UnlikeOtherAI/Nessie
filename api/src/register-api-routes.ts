@@ -410,7 +410,7 @@ export const registerApiRoutes = (
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerRecruitRoutes(app, deps)
-  registerAgentTemplateRoutes(app, deps)
+  registerAgentTemplateRoutes(app, deps, agentStore)
   registerAgentPortraitRoutes(app, deps)
   registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)
