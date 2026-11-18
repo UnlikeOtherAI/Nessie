@@ -1,4 +1,135 @@
 {
   "title": "Rodiče",
-  "placeholder": "Budou tu chaty jednotlivých dětí s pomocníky, domácí pravidla a hodiny, kdy pomocníci odpovídají."
+  "subtitle": "Chaty vašich dětí s pomocníky, domácí pravidla a kdo je v rodině.",
+  "error": "Nepodařilo se načíst. Zkuste to znovu.",
+  "loading": "Načítání…",
+  "backToParents": "Zpět na Rodiče",
+  "children": {
+    "title": "Děti",
+    "empty": "V rodině zatím nejsou žádné děti. Přidejte dítě a jeho chaty s pomocníky se objeví tady.",
+    "told": "Děti vidí, že rodiče čtou jejich chaty s pomocníky.",
+    "newest": "Poslední chat: {{helpers}} · {{when}}",
+    "noChats": "Zatím žádné chaty s pomocníky",
+    "alert": "Upozornění",
+    "unchecked": "Nezkontrolováno"
+  },
+  "links": {
+    "people": "Lidé a pozvánky",
+    "peopleHint_one": "{{adults}} dospělý, děti: {{children}}",
+    "peopleHint_few": "{{adults}} dospělí, děti: {{children}}",
+    "peopleHint_many": "{{adults}} dospělých, děti: {{children}}",
+    "peopleHint_other": "{{adults}} dospělých, děti: {{children}}",
+    "plan": "Tarif a platby",
+    "planHint": "Váš tarif, co pomocníci spotřebovali, a dobití"
+  },
+  "people": {
+    "title": "Lidé",
+    "subtitle": "Všichni v rodině a pozvánky, které čekají.",
+    "inviteGrownUp": "Pozvat dospělého",
+    "addChild": "Přidat dítě",
+    "groups": {
+      "parent": "Rodiče",
+      "grown-up": "Další dospělí",
+      "child": "Děti"
+    },
+    "none": {
+      "parent": "Žádní rodiče.",
+      "grown-up": "Zatím žádní další dospělí.",
+      "child": "Zatím žádné děti."
+    },
+    "you": "{{name}} (vy)",
+    "age": "Věk {{band}}",
+    "ageUnknown": "Věk nenastaven",
+    "paidSeat": "Placené místo",
+    "remove": "Odebrat",
+    "waiting": "Čekají na připojení",
+    "noneWaiting": "Žádné pozvánky nečekají.",
+    "someone": "Někdo",
+    "invitedAs": {
+      "parent": "Pozvánka pro rodiče",
+      "grown-up": "Pozvánka pro dospělého",
+      "child": "Pozvánka pro dítě"
+    },
+    "sent": "odesláno {{date}}",
+    "resend": "Poslat znovu",
+    "revoke": "Zrušit",
+    "plan": "Váš tarif zahrnuje dva dospělé a všechny vaše děti.",
+    "extra_one": "Máte {{count}} dospělého navíc.",
+    "extra_few": "Máte {{count}} dospělé navíc.",
+    "extra_many": "Máte {{count}} dospělých navíc.",
+    "extra_other": "Máte {{count}} dospělých navíc.",
+    "extraLater_one": "Až se připojí, bude navíc ještě {{count}}.",
+    "extraLater_few": "Až se připojí, budou navíc ještě {{count}}.",
+    "extraLater_many": "Až se připojí, bude navíc ještě {{count}}.",
+    "extraLater_other": "Až se připojí, bude navíc ještě {{count}}.",
+    "removeTitle": "Odebrat z rodiny: {{name}}?",
+    "removeBody": "{{name}} už neuvidí rodinné chaty, seznamy, kalendář ani poznámky. Později můžete poslat novou pozvánku.",
+    "removeConfirm": "Odebrat",
+    "removeFailed": "Odebrání se nepodařilo ({{name}}). Zkuste to znovu.",
+    "resendFailed": "Pozvánku se nepodařilo poslat znovu. Zkuste to znovu.",
+    "revokeFailed": "Pozvánku se nepodařilo zrušit. Zkuste to znovu."
+  },
+  "invite": {
+    "title": "Pozvat dospělého",
+    "who": "Kdo to je?",
+    "roles": {
+      "parent": {
+        "label": "Rodič",
+        "hint": "Spravuje rodinu a může číst chaty dětí s pomocníky."
+      },
+      "grown-up": {
+        "label": "Další dospělý",
+        "hint": "Babička, děda, teta nebo strýc. Chaty, seznamy a kalendář. Nečte nic, co patří dětem."
+      }
+    },
+    "email": "E-mail",
+    "nameOptional": "Jméno (nepovinné)",
+    "emailRequired": "Zadejte e-mail.",
+    "emailInvalid": "Zadejte celou e-mailovou adresu, například jana@example.com.",
+    "cancel": "Zrušit",
+    "send": "Poslat pozvánku",
+    "sending": "Odesílání…"
+  },
+  "seat": {
+    "thisPerson": "Tento dospělý",
+    "included": "Váš tarif zahrnuje dva dospělé, takže tato pozvánka nic navíc nestojí ({{name}}).",
+    "paid": "Váš tarif zahrnuje dva dospělé. {{name}} bude dospělý navíc, což od připojení přidá placené místo.",
+    "paidWithPrice": "Váš tarif zahrnuje dva dospělé. {{name}} bude dospělý navíc, což od připojení přidá {{price}} měsíčně."
+  },
+  "child": {
+    "title": "Přidat dítě",
+    "name": "Jméno",
+    "nameRequired": "Zadejte jméno.",
+    "emailHint": "Bude se jím přihlašovat. Pozvánka přijde na tuto adresu.",
+    "notice": "Děti jsou zdarma. Od chvíle, kdy se připojí ({{name}}), mohou rodiče číst jeho chaty s pomocníky a dítě o tom uvidí upozornění.",
+    "them": "dítě",
+    "send": "Poslat pozvánku",
+    "missingTitle": "Dítě nenalezeno",
+    "missing": "Tento člověk není v rodině dítětem.",
+    "memoriesTitle": "Co si pomocníci zapamatovali – {{name}}",
+    "chatTitle": "Chat",
+    "tabsLabel": "{{name}}",
+    "tabs": {
+      "chats": "Chaty",
+      "rules": "Domácí pravidla",
+      "helpers": "Pomocníci a čas",
+      "settings": "Dítě a upozornění"
+    }
+  },
+  "rule": {
+    "label": "Řekněte, jak má {{helper}} pomáhat ({{name}})",
+    "helpers": "pomocníci",
+    "forHelper": "Který pomocník",
+    "placeholder": "Například: po dvou pokusech ukaž vyřešený příklad",
+    "add": "Přidat pravidlo",
+    "added": "Přidáno do domácích pravidel.",
+    "failed": "Nepodařilo se uložit. Zkuste to znovu."
+  },
+  "plan": {
+    "title": "Tarif a platby",
+    "subtitle": "Tarif vaší rodiny, co pomocníci spotřebovali, a dobití.",
+    "unavailable": "Tarif teď nejde zobrazit. Zkuste to za chvíli.",
+    "parentsOnly": "Tarif měnit a dobíjet mohou jen rodiče.",
+    "managerOnly": "Tarif tu vidí jen rodič, který se stará o platby."
+  }
 }

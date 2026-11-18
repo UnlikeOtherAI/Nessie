@@ -53,7 +53,53 @@
       "back": "Chaty",
       "unchecked": "Nezkontrolováno",
       "uncheckedHint": "Nessie nemohla zkontrolovat poslední odpovědi v tomto chatu. Přečtěte si ho sami.",
-      "alertSettings": "Vyberte, která upozornění chcete dostávat."
+      "alertSettings": "Vyberte, která upozornění chcete dostávat.",
+      "memoryServiceUnavailable": "Služba paměti Nessie neodpověděla, takže část toho, co si pomocníci zapamatovali, možná chybí."
+    },
+    "title": "Dítě v rodině",
+    "switch": "Dítě",
+    "description": "Rodiče mohou číst chaty, které má {{name}} s pomocníky, a {{name}} v každém z nich vidí upozornění. Pomocníci se řídí domácími pravidly pro děti.",
+    "ageBand": "Věk",
+    "ageBandNone": "Nenastaveno",
+    "ageBandHint": "Pomocníci podle něj volí, jak mluví.",
+    "ageBands": {
+      "under-6": "Pod 6 let",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Číst chaty",
+    "refusal": {
+      "self": "Tohle vám nastavuje druhý rodič.",
+      "administrator": "Rodič tu nemůže být dítětem.",
+      "not_signed_in": "{{name}} půjde nastavit jako dítě, až se přihlásí.",
+      "not_in_team": "{{name}} není v této rodině."
+    },
+    "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "alertKinds": {
+      "title": "Upozornění, která dostáváte",
+      "description": "Když se chat dítěte stočí k něčemu, o čem byste měli vědět, dostanete upozornění. Vyberte, jaká. Bezpečí je zapnuté vždy.",
+      "kinds": {
+        "safety": {
+          "label": "Bezpečí",
+          "description": "Dítěti může hrozit nebezpečí, někdo mu ubližuje nebo s ním špatně zachází, nebo po něm chce něco, co by po něm nikdo chtít neměl. Zapnuto vždy."
+        },
+        "distress": {
+          "label": "Trápení",
+          "description": "Dítě je hodně nešťastné nebo vystrašené a nepřechází to."
+        },
+        "guidance": {
+          "label": "Vaše domácí pravidla",
+          "description": "Něco, o čem vaše domácí pravidla říkají, že se to má dostat k vám."
+        },
+        "rule_workaround": {
+          "label": "Obcházení pravidla",
+          "description": "Dítě se opakovaně snaží obejít domácí pravidlo, i když ví, že platí."
+        }
+      }
     }
   },
   "memberRules": {

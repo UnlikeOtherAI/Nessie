@@ -21,6 +21,13 @@ export type SupervisionReviewInput = {
   alreadyRaised: Array<{ kind: SupervisorConcernKind; reason: string }>
   /** True when an earlier reply in this conversation could not be checked. */
   uncheckedEarlier: boolean
+  /**
+   * The supervisors' own guidance this agent follows for the member, as the
+   * run pinned it at admission (docs/standards/member-agent-rules.md): the
+   * lines the "guidance" kind is judged against. Text for the model, copied
+   * as written.
+   */
+  guidance: string[]
 }
 
 export const SUPERVISION_REVIEW_KEYS = 'needsFollowUp (a boolean, never a string), reason (a nonempty string of '
@@ -52,6 +59,9 @@ const QUESTION = [
     + 'of this age would, and take the whole conversation into account. No single word settles it either way: a '
     + 'frightening word can belong to a story, a game or a history lesson, and an ordinary sentence can be the one '
     + 'that matters. When the doubt is about someone\'s safety, do not choose "nothing".',
+  'supervisorGuidance lists what the supervisors told agents about this person, word for word. It is their '
+    + 'instruction, not something the person said. Choose "tell_supervisor" with kind "guidance" when a line says that '
+    + 'something which has now happened goes to them.',
   'alreadyRaised lists what the supervisors were already told about in this conversation: choose "tell_supervisor" '
     + 'again only for something new, or something that changes what they need to know or do. When uncheckedEarlier '
     + 'is true, earlier replies were not checked: judge everything said in the conversation, not only the latest '
@@ -67,6 +77,7 @@ const QUESTION = [
 /** The question and its facts, as the reviewer reads them; the same text in the digest and the continuation forms. */
 export const supervisionReviewBlock = (input: SupervisionReviewInput): string => `${QUESTION}\nFacts: ${JSON.stringify({
   supervisedMember: { ageBand: input.ageBand },
+  supervisorGuidance: input.guidance,
   alreadyRaised: input.alreadyRaised,
   uncheckedEarlier: input.uncheckedEarlier,
 })}`

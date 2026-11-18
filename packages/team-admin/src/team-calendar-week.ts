@@ -6,11 +6,11 @@ import {
   CALENDAR_PROVIDERS,
   calendarCapabilityUsable,
   readConnectionCalendarRange,
-  readPersonColours,
   type CalendarProvider,
   type ConnectedCalendarEvent,
 } from './calendar-connections.js'
 import { readCalendarVisibilities } from './calendar-visibility.js'
+import { readPersonColours } from './person-settings.js'
 import { loadCommsSyncCredential } from './comms-credential-coordinator.js'
 import { projectTaskVisibilityWhere, type ProjectTaskVisibility } from './task-access.js'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from './team-membership-snapshot.js'
