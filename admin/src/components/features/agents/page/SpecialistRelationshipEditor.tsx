@@ -28,7 +28,6 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   onClose: () => void
 }) => {
   const { t } = useTranslation('specialistTeams')
-  const { t: commonText } = useTranslation('common')
   const candidates = useSpecialistCandidates(coordinatorAgentId, !edge)
   const save = useSaveSpecialist()
   const [specialistAgentId, setSpecialistAgentId] = useState(edge?.specialistAgentId ?? '')
@@ -65,15 +64,19 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   return (
     <Dialog open onClose={onClose} dismissDisabled={!edge && save.isPending}
       title={edge ? t('editRelationship') : t('addSpecialist')}>
-      {edge ? null : <ReadyMadeSubAgents coordinatorAgentId={coordinatorAgentId} onAdded={onClose} />}
+      {edge ? null : (
+        <div className="mb-6 border-b border-[color:var(--sep)] pb-6 empty:hidden">
+          <ReadyMadeSubAgents coordinatorAgentId={coordinatorAgentId} onAdded={onClose} />
+        </div>
+      )}
       <form className="grid gap-4" noValidate onSubmit={create}>
         {edge ? <p className="font-medium text-[color:var(--tx)]">{target?.name}</p> : (
-          <SectionLabel className="mt-2" size="sm">{t('existingAgent')}</SectionLabel>
+          <SectionLabel size="sm">{t('existingAgent')}</SectionLabel>
         )}
         {edge ? null : (
           <QueryState query={candidates} loadingLabel={t('loading')} errorLabel={t('candidatesUnavailable')}>
             {() => (
-              <FormField error={attemptedCreate && !specialistAgentId ? commonText('required') : undefined}
+              <FormField error={attemptedCreate && !specialistAgentId ? t('specialistRequired') : undefined}
                 label={t('specialist')} required>
                 <Select value={specialistAgentId}
                   onChange={(event) => setSpecialistAgentId(event.target.value)}>
@@ -90,7 +93,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
           </QueryState>
         )}
         <FormField error={!purpose.trim() && (edge || attemptedCreate)
-          ? edge ? t('purposeRequired') : commonText('required') : undefined} label={t('purpose')} required>
+          ? edge ? t('purposeRequired') : t('purposeMissing') : undefined} label={t('purpose')} required>
           <Textarea value={purpose} maxLength={1000} rows={3}
             onBlur={autosave.flush}
             onChange={(event) => {
@@ -99,10 +102,11 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
             }} />
           <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>
         </FormField>
-        <SwitchRow checked={enabled} label={t('enabled')} onChange={(next) => {
+        {/* Adding one means work may be handed to it; the switch pauses an existing one. */}
+        {edge ? <SwitchRow checked={enabled} label={t('enabled')} onChange={(next) => {
           setEnabled(next)
           write({ enabled: next, purpose }, false)
-        }} />
+        }} /> : null}
         {!edge && save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
           {formErrorMessage(save.error, t('saveFailed'))}
         </p> : null}
@@ -114,7 +118,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
             onClick={onClose} type="button">{edge ? t('close') : t('cancel')}</button>
           {edge ? null : (
             <button className="admin-button admin-button-primary" disabled={save.isPending}
-              type="submit">{save.isPending ? t('adding') : t('addSpecialist')}</button>
+              type="submit">{save.isPending ? t('adding') : t('addExisting')}</button>
           )}
         </div>
       </form>

@@ -5,7 +5,7 @@ import type { AgentSpecialistEdge } from '@nessie/schemas'
 import { useRemoveSpecialist, useSpecialistTeam } from '../../../../facades/specialist-teams/hooks'
 import { useOutcomeJobForRun, useOutcomeJobGraph } from '../../../../facades/outcome-jobs/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { agentStatusSentence, runStatusSentence } from '../../../../lib/status-sentences'
+import { runStatusSentence } from '../../../../lib/status-sentences'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
@@ -13,11 +13,11 @@ import { SpecialistTeamDiagram } from '../../../shared/SpecialistTeamDiagram'
 import { ReadyMadeSubAgents } from './ReadyMadeSubAgents'
 import { SpecialistRelationshipEditor } from './SpecialistRelationshipEditor'
 import { SpecialistJobRuns } from './SpecialistJobRuns'
+import { SubAgentRelationshipList } from './SubAgentRelationshipList'
 import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
 export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
   const { t, i18n } = useTranslation('specialistTeams')
-  const { t: tiersT } = useTranslation('modelTiers')
   const [searchParams, setSearchParams] = useSearchParams()
   const rootRunId = searchParams.get('job') ?? ''
   const setRootRunId = (nextRunId: string) => setSearchParams((current) => {
@@ -37,6 +37,8 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   const remove = useRemoveSpecialist()
   const graph = displayedQuery.data
   const edge = editing && editing !== 'new' ? editing : undefined
+  // A team of one is the first-time view: the explanation and the first step.
+  const firstTime = graph ? graph.edges.every((relation) => relation.temporary) : false
   if (jobOnly && !rootRunId) return <PageBody><Section title={t('title')}
     description={t('outcome.jobOnlyHint')}>{null}</Section></PageBody>
   if (jobOnly && outcomeQuery.isSuccess && !outcomeJobId) {
@@ -44,7 +46,7 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
   }
   return (
     <PageBody>
-      <Section title={t('title')} description={t('description')} actions={graph?.canEdit ? (
+      <Section title={t('title')} description={t('description')} actions={graph?.canEdit && !firstTime ? (
         <button className="admin-button admin-button-secondary admin-button-compact" type="button"
           onClick={() => setEditing('new')}>{t('addSpecialist')}</button>
       ) : undefined}>
@@ -78,57 +80,29 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                 </>
               ) : null}
               {graph.truncated ? <p className="text-sm text-[color:var(--tx2)]">{t('truncated')}</p> : null}
-              {graph.edges.filter((relation) => !relation.temporary).length === 0 ? (
-                <>
-                  <p className="max-w-prose text-sm text-[color:var(--tx2)]">{t('empty')}</p>
+              {firstTime ? (
+                <div className="grid max-w-2xl gap-4">
+                  <p className="text-sm text-[color:var(--tx2)]">{t('empty')}</p>
                   {/* The first step, where the person is: one press adds a ready-made one. */}
-                  {graph.canEdit && !graph.rootRunId
-                    ? <ReadyMadeSubAgents coordinatorAgentId={agentId} /> : null}
-                </>
+                  {graph.canEdit && !graph.rootRunId ? (
+                    <>
+                      <ReadyMadeSubAgents coordinatorAgentId={agentId} />
+                      <div>
+                        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+                          onClick={() => setEditing('new')}>{t('useExisting')}</button>
+                      </div>
+                    </>
+                  ) : null}
+                </div>
               ) : (
-                <ul className="divide-y divide-[color:var(--sep)]" data-testid="specialist-relationships">
-                  {graph.edges.filter((relation) => !relation.temporary).map((relation) => {
-                    const coordinator = graph.nodes.find((node) => node.agentId === relation.coordinatorAgentId)
-                    const specialist = graph.nodes.find((node) => node.agentId === relation.specialistAgentId)
-                    if (!coordinator || !specialist) return null
-                    return (
-                      <li className="flex flex-wrap items-start justify-between gap-3 py-4" key={relation.id}>
-                        <div className="grid min-w-0 flex-1 gap-1 text-sm">
-                          <div className="flex flex-wrap items-center gap-1 font-medium">
-                            <Link className="text-[color:var(--lnk)] hover:underline"
-                              to={`/admin/agents/${coordinator.agentId}?tab=sub-agents`}>{coordinator.name}</Link>
-                            <span aria-label={t('assignsTo')}>→</span>
-                            <Link className="text-[color:var(--lnk)] hover:underline"
-                              to={`/admin/agents/${specialist.agentId}?tab=sub-agents`}>{specialist.name}</Link>
-                          </div>
-                          <p className="break-words text-[color:var(--tx2)]">{relation.purpose}</p>
-                          <p className="text-xs text-[color:var(--tx2)]">
-                            {specialist.modelTier
-                              ? t('level', { level: tiersT(`tiers.${specialist.modelTier}.name`) })
-                              : specialist.model ?? t('deploymentModel')}{' · '}
-                            {relation.enabled
-                              ? graph.assignments.some((item) => item.agentId === specialist.agentId)
-                                ? t('inSelectedJob') : agentStatusSentence(specialist.status).sentence
-                              : t('disabled')}
-                          </p>
-                        </div>
-                        <div className="flex gap-2">
-                          {relation.canEdit ? (
-                            <button className="admin-button admin-button-secondary admin-button-compact"
-                              type="button" onClick={() => setEditing(relation)}>{t('edit')}</button>
-                          ) : null}
-                          {relation.canRemove ? (
-                            <button className="admin-button admin-button-secondary admin-button-compact"
-                              type="button" onClick={() => setRemoving(relation)}>{t('remove')}</button>
-                          ) : null}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <SubAgentRelationshipList agentId={agentId} graph={graph}
+                  onEdit={setEditing} onRemove={setRemoving} />
               )}
-              <Link className="text-sm text-[color:var(--lnk)] hover:underline"
-                to={`/admin/agents/${agentId}?tab=activity`}>{t('temporaryHistory')}</Link>
+              {/* Helpers are started for one job, so there are none to see before the first job. */}
+              {graph.jobs.length > 0 ? (
+                <Link className="text-sm text-[color:var(--lnk)] underline"
+                  to={`/admin/agents/${agentId}?tab=activity`}>{t('temporaryHistory')}</Link>
+              ) : null}
             </>
           ) : null}
         </QueryState>

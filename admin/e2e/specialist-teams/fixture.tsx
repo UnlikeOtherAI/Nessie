@@ -44,12 +44,12 @@ let lone: AgentSpecialistGraph = {
   rootAgentId: id(100), revision: id(110), nodes: [node(100, 'Marketing lead', 'plans campaigns')], edges: [],
   canEdit: true, truncated: false, jobs: [], assignments: [],
 }
-const RESEARCHER_PURPOSE = 'Looks things up on the public web. Hand it one specific question, with what you '
-  + 'already know and what you need back. It returns a short answer, the facts with the pages they came from, '
-  + 'what it could not find, and whether looking further is worthwhile.'
+const RESEARCHER_PURPOSE = 'Looks things up on the public web. It takes one specific question, with what is '
+  + 'already known, and returns a short answer, the facts with the pages they came from, what it could not '
+  + 'find, and whether looking further is worthwhile.'
 /** The ready-made researcher as the server makes it: on a level, never a named model. */
 const researcher = (n: number): AgentSpecialistNode => ({
-  agentId: id(n), name: 'Researcher', role: 'looks things up on the web and reports back',
+  agentId: id(n), name: 'Researcher', role: 'web research',
   model: null, provider: null, modelTier: 'low', status: 'idle', canEdit: true,
 })
 const addedResearcher = (graph: AgentSpecialistGraph) =>
