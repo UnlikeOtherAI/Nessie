@@ -79,7 +79,7 @@ export const TableRowList = ({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-testid="table-row-list">
       <GridFullLine detail={detail} />
-      {data.error ? <GridLoadFailed error={data.error} onRetry={data.refetch} /> : null}
+      {data.error ? <GridLoadFailed error={data.error} narrowed={state.narrowed} onRetry={data.refetch} /> : null}
       {empty ? (state.narrowed
         ? <GridNoMatch onClear={() => { state.clearFilter(); state.setSearch('') }} />
         : <GridNoRows canEdit={detail.access.canEdit} onAddRow={() => void addRow()} onImportRows={onImportRows} />)

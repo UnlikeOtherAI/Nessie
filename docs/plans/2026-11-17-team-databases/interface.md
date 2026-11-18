@@ -112,8 +112,9 @@ that applies.
   change it."
 - **Working with an agent**: "Ask it in any conversation: 'Go through the
   Venues table and find the ones with no email.' It needs Tables switched on
-  in its tools (Agents › the agent › Advanced › Access). Rows, columns and
-  tables an agent deletes are kept for 30 days."
+  in its tools (Agents › the agent › Advanced › Access). Whatever an agent
+  deletes is kept for 30 days and can be restored, as when a person deletes
+  it."
 - **Where it is kept**: "In your team's own database, separate from every
   other team's."
 

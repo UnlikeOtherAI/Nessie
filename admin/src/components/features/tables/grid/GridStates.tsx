@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
-import { tableRefusal, tableRefusalMessage } from '../api'
+import { gridLoadReason, tableRefusal } from '../api'
+import { isTableFull } from '../page-state'
 import { formatCount } from '../present'
 
 // The grid's states, each as the plan's table has it.
@@ -56,14 +57,19 @@ const ACTIONABLE = new Set(['query_too_slow', 'invalid_cursor', 'unknown_field',
   'too_many_items', 'too_many_values', 'document_too_large'])
 
 /** "We couldn't load these rows." with Try again, and the reason under it when it is one a person can act on. */
-export const GridLoadFailed = ({ error, onRetry }: { error: unknown; onRetry: () => void }) => {
+export const GridLoadFailed = ({ error, narrowed, onRetry }: {
+  error: unknown
+  /** A filter or a search is on: a slow read says to narrow it. */
+  narrowed: boolean
+  onRetry: () => void
+}) => {
   const { t } = useTranslation('tablesGrid')
   const code = tableRefusal(error)?.code
   return (
     <StateFrame testId="grid-load-failed">
       <p role="alert"><Trans components={strong} i18nKey="states.couldNotLoad" ns="tablesGrid" /></p>
       {code && ACTIONABLE.has(code) ? (
-        <p className="text-xs text-[color:var(--tx3)]">{tableRefusalMessage(error)}</p>
+        <p className="text-xs text-[color:var(--tx3)]">{gridLoadReason(error, narrowed)}</p>
       ) : null}
       <button className="admin-button admin-button-secondary" onClick={onRetry} type="button">
         {t('states.tryAgain')}
@@ -75,7 +81,7 @@ export const GridLoadFailed = ({ error, onRetry }: { error: unknown; onRetry: ()
 /** The table is full: a line above the grid. */
 export const GridFullLine = ({ detail }: { detail: TableDetailResponse }) => {
   const { t } = useTranslation('tablesGrid')
-  if (detail.table.rowCount < detail.limits.maxRows) return null
+  if (!isTableFull(detail)) return null
   return (
     <p className="rounded-[var(--radius-sm)] border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)]
       px-3 py-2 text-sm text-[color:var(--warning-text)]" data-testid="grid-full" role="status">

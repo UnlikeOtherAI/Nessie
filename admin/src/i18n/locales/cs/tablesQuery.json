@@ -145,7 +145,8 @@
     "changeIt": "Změnit",
     "editCode": "Upravit jako kód (pokročilé)",
     "more": "Další možnosti otázky",
-    "close": "Zavřít otázku"
+    "close": "Zavřít otázku",
+    "showRows": "Zobrazit tyto řádky"
   },
   "builder": {
     "rowsWhere": "Řádky, kde",
@@ -246,6 +247,11 @@
       "number_desc": "{{column}}, od největšího",
       "date_asc": "{{column}}, od nejstaršího",
       "date_desc": "{{column}}, od nejnovějšího"
+    },
+    "shown": {
+      "rows": "Zobrazují se řádky",
+      "count": "Zobrazuje se počet řádků",
+      "measures": "Zobrazuje se {{measures}}"
     }
   },
   "answer": {

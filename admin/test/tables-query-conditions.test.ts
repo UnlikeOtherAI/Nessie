@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { TablePredicateSchema, type TablePredicate } from '@nessie/schemas'
 import {
-  filterDraftOf, filterPredicate, newCondition, opsFor, type Condition, type FilterDraft,
+  filterDraftOf, filterPredicate, hasValueEditor, newCondition, opsFor, type Condition, type FilterDraft,
 } from '../src/components/features/tables/query/conditions'
 import { summaryDraftOf, summaryParts, measureName } from '../src/components/features/tables/query/summary'
 import i18n from '../src/i18n/i18n'
@@ -131,4 +131,21 @@ test('Summarise: groups and measures are the aggregate\'s parts, and back', asyn
   assert.equal(summaryDraftOf({ dimensions: [], metrics: [{ id: 'x', op: 'sum', field: 'seats',
     where: { kind: 'predicate', field: 'town', op: 'isNull' } }] }), null,
   'a measure with its own filter stays as code')
+})
+
+test('a condition with nothing to compare with ends at its operator, so its remove sits on that line', () => {
+  const field = (key: string) => {
+    const found = fields.get(key)
+    assert.ok(found, key)
+    return found
+  }
+  assert.equal(hasValueEditor('isYes', field('researched')), false)
+  assert.equal(hasValueEditor('isNo', field('researched')), false)
+  assert.equal(hasValueEditor('isBlank', field('town')), false)
+  assert.equal(hasValueEditor('thisWeek', field('opened')), false)
+  assert.equal(hasValueEditor('is', field('town')), true)
+  assert.equal(hasValueEditor('between', field('seats')), true)
+  assert.equal(hasValueEditor('inLast', field('opened')), true)
+  assert.equal(hasValueEditor('isAnyOf', field('category')), true)
+  assert.equal(hasValueEditor('inTable', field('email')), true)
 })

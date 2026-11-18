@@ -2,16 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientError } from '@nessie/client-core'
-import type { TableImportProposal } from '@nessie/schemas'
+import type { TableImportProposal, TableImportSkippedRow } from '@nessie/schemas'
 import i18n from '../src/i18n/i18n'
 import { importFailureMessage, importFailureSentence, isImportableName } from
   '../src/components/features/tables/transfer/import-failure'
 import {
   columnDefinition, defaultTargets, draftProblems, draftsFromProposal, intoTableMapping, newTableMapping,
-  tableNameFromFile, typesFor,
+  tableNameFromFile, typesFor, unmatchedCount,
 } from '../src/components/features/tables/transfer/import-mapping'
 import { csvField, skippedRowsCsv, skippedRowsFileName } from '../src/components/features/tables/transfer/skipped-csv'
-import { VENUE_COLUMNS } from './support/tables-query'
+import { skippedReason } from '../src/components/features/tables/transfer/skipped-reason'
+import { column, VENUE_COLUMNS } from './support/tables-query'
 
 // What the import screen sends: include, rename, type change, and into a table that exists.
 
@@ -146,4 +147,48 @@ test('a file without a heading row names its columns by place, in the person\'s 
     'a translated name is not the server\'s proposal, so the server makes its key')
   const withHeadings = draftsFromProposal(proposal, byPlace)
   assert.deepEqual(withHeadings.map((draft) => draft.label).slice(0, 2), ['Venue name', 'Seats'])
+})
+
+test('the unmatched line counts the file columns nothing matched until each is given a place', () => {
+  const drafts = draftsFromProposal(proposal, byPlace)
+  const defaults = defaultTargets(drafts, VENUE_COLUMNS)
+  const unmatched = drafts.filter((draft) => defaults.get(draft.source)?.kind === 'skip')
+  assert.ok(unmatched.length > 0, 'the fixture has a column nothing in Venues matches')
+  assert.equal(unmatchedCount(drafts, defaults, defaults), unmatched.length)
+  const first = unmatched[0]
+  assert.ok(first)
+  const chosen = new Map(defaults).set(first.source, { kind: 'new' })
+  assert.equal(unmatchedCount(drafts, defaults, chosen), unmatched.length - 1, 'New column counts as chosen')
+  const matched = drafts.find((draft) => defaults.get(draft.source)?.kind === 'into')
+  if (matched) {
+    const dropped = new Map(defaults).set(matched.source, { kind: 'skip' })
+    assert.equal(unmatchedCount(drafts, defaults, dropped), unmatched.length,
+      'a matched column the person sets to Don\'t import is their choice, not unmatched')
+  }
+})
+
+test('a skipped row says what its column takes, by the column\'s type', async () => {
+  await i18n.changeLanguage('en-GB')
+  const columns = [...VENUE_COLUMNS, column('site', 'Site', 'text', { format: 'url' }),
+    column('phone', 'Phone', 'text', { format: 'phone' })]
+  const why = (key: string | null, reason: TableImportSkippedRow['reason'] = 'invalid_value') =>
+    skippedReason({ row: 2, column: key, value: 'x', reason }, columns)
+  assert.equal(why('seats'), 'Seats takes whole numbers.')
+  assert.equal(why('seats', 'invalid_value_integer'), 'Seats takes whole numbers.')
+  assert.equal(why('spend'), 'Spend takes numbers.')
+  assert.equal(why('researched'), 'Researched takes yes or no.')
+  assert.equal(why('opened'), 'Opened takes a date.')
+  assert.equal(why('seen'), 'Seen takes a date and time.')
+  assert.equal(why('category', 'unknown_choice'), 'Category takes one of its choices.')
+  assert.equal(why('email'), 'Email takes an email address.')
+  assert.equal(why('site'), 'Site takes a web address.')
+  assert.equal(why('phone'), 'Phone takes a phone number.')
+  assert.equal(why('town', 'limit_cell_text'), 'That is longer than Town allows.')
+  assert.equal(why('town', 'duplicate_value'), 'Another row already has this value.')
+  assert.equal(why('gone'), "That value doesn't fit this column.", 'a column whose type is unknown keeps the generic one')
+  assert.equal(why(null), "That value doesn't fit this column.")
+  const csv = skippedRowsCsv([{ row: 12, column: 'seats', value: 'about 40', reason: 'invalid_value' }], {
+    headings: { row: 'Row', column: 'Column', value: 'Value', reason: 'Reason' },
+    column: () => 'Seats', reason: (row) => skippedReason(row, columns) })
+  assert.equal(csv, '\ufeffRow,Column,Value,Reason\r\n12,Seats,about 40,Seats takes whole numbers.\r\n')
 })

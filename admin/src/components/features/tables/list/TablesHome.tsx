@@ -15,6 +15,7 @@ import {
   isTablesGettingReady, isTablesUnavailable, tableRefusalMessage, useCreateTable, useTablesBin, useTablesList,
 } from '../api'
 import { NewTableDialog } from '../dialogs/NewTableDialog'
+import { showsBarActions } from '../page-state'
 import { TABLES_DELETED_PATH, TABLES_IMPORT_PATH, tablePagePath } from '../paths'
 import { TablesFirstTime } from './TablesFirstTime'
 import { TablesHelpRail } from './TablesHelpRail'
@@ -107,12 +108,12 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<TablesHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
       <ScreenHeader
-        actions={[
+        actions={showsBarActions(tables.length) ? [
           { href: TABLES_IMPORT_PATH, icon: 'upload', id: 'tables-import', kind: 'link', label: t('actions.import'),
             priority: 50 },
           { icon: 'plus', id: 'tables-new', label: t('actions.newTable'), onSelect: () => setDialogOpen(true),
             primary: true, priority: 100 },
-        ]}
+        ] : []}
         leading={<TablesMark />}
         title={t('title')}
       />

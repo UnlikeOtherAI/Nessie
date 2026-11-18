@@ -13,12 +13,16 @@ export const csvField = (value: string): string => {
 export type SkippedCsvWords = {
   headings: { row: string; column: string; value: string; reason: string }
   reason: (row: TableImportSkippedRow) => string
+  /** The column as the table names it; the row's own key when absent. */
+  column?: (row: TableImportSkippedRow) => string
 }
 
 export const skippedRowsCsv = (rows: readonly TableImportSkippedRow[], words: SkippedCsvWords): string => {
   const { headings } = words
   const lines = [[headings.row, headings.column, headings.value, headings.reason]]
-  for (const row of rows) lines.push([String(row.row), row.column ?? '', row.value ?? '', words.reason(row)])
+  for (const row of rows) {
+    lines.push([String(row.row), words.column?.(row) ?? row.column ?? '', row.value ?? '', words.reason(row)])
+  }
   // A byte-order mark so Excel reads the file as UTF-8.
   return `﻿${lines.map((line) => line.map(csvField).join(',')).join('\r\n')}\r\n`
 }

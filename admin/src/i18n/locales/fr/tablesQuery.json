@@ -144,7 +144,8 @@
     "changeIt": "Modifier",
     "editCode": "Modifier en code (avancé)",
     "more": "Plus d’options pour cette question",
-    "close": "Fermer la question"
+    "close": "Fermer la question",
+    "showRows": "Afficher ces lignes"
   },
   "builder": {
     "rowsWhere": "Lignes où",
@@ -242,6 +243,11 @@
       "number_desc": "{{column}}, du plus grand au plus petit",
       "date_asc": "{{column}}, du plus ancien au plus récent",
       "date_desc": "{{column}}, du plus récent au plus ancien"
+    },
+    "shown": {
+      "rows": "Voici les lignes",
+      "count": "Voici le nombre de lignes",
+      "measures": "Voici {{measures}}"
     }
   },
   "answer": {

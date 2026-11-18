@@ -3,7 +3,8 @@ import test from 'node:test'
 
 import { TableQuerySchema, type TablePredicate, type TableView } from '@nessie/schemas'
 import {
-  buildTableQuery, countConditions, EMPTY_TABLE_QUERY_PARTS, hasRefinement, isNarrowed, partsFromQuery, partsFromView,
+  buildTableQuery, countConditions, EMPTY_TABLE_QUERY_PARTS, hasRefinement, isNarrowed, offersSaveView, partsFromQuery,
+  partsFromView,
   sameTableQueryParts, viewUpdateFromParts, type TableQueryParts,
 } from '../src/components/features/tables/query-state'
 
@@ -93,4 +94,22 @@ test('a view is unchanged until the bar differs from it, spaces around the searc
   assert.equal(sameTableQueryParts(opened, { ...opened }), true)
   assert.equal(sameTableQueryParts(opened, { ...opened, search: ' ' }), true)
   assert.equal(sameTableQueryParts(opened, { ...opened, where: null }), false)
+})
+
+test('Save as a view shows only when what is showing differs from the selected tab', () => {
+  // All rows: a filter, a sort or a summary; never a search or hidden columns alone.
+  assert.equal(offersSaveView(EMPTY_TABLE_QUERY_PARTS, null), false)
+  assert.equal(offersSaveView({ ...EMPTY_TABLE_QUERY_PARTS, search: 'kettle' }, null), false)
+  assert.equal(offersSaveView({ ...EMPTY_TABLE_QUERY_PARTS, where: town }, null), true)
+  assert.equal(offersSaveView({ ...EMPTY_TABLE_QUERY_PARTS, order: [{ by: 'town', dir: 'asc' }] }, null), true)
+  // A saved view as it was opened offers nothing, a search included.
+  const opened = partsFromView(view)
+  assert.equal(offersSaveView(opened, view), false)
+  assert.equal(offersSaveView({ ...opened, search: 'mill' }, view), false)
+  // Its filter, sort, summary or columns changed: offered.
+  assert.equal(offersSaveView({ ...opened, where: email }, view), true)
+  assert.equal(offersSaveView({ ...opened, order: [] }, view), true)
+  assert.equal(offersSaveView({ ...opened, hidden: [] }, view), true)
+  assert.equal(offersSaveView({ ...opened, summary: { dimensions: [{ kind: 'field', field: 'town' }],
+    metrics: [{ id: 'rows', op: 'count' }] } }, view), true)
 })

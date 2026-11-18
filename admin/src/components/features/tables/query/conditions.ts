@@ -62,6 +62,15 @@ export const opsFor = (field: QueryField): ConditionOp[] => {
 export const takesValue = (op: ConditionOp): boolean =>
   ['is', 'isNot', 'contains', 'startsWith', 'moreThan', 'atLeast', 'lessThan', 'atMost', 'between'].includes(op)
 
+/**
+ * Whether a condition shows anything to compare with: a typed value, a number
+ * of days, the choices, or another table's column. "is yes", "is blank" and
+ * the like do not, so the row ends at its operator.
+ */
+export const hasValueEditor = (op: ConditionOp, field: Pick<QueryField, 'column'>): boolean =>
+  takesValue(op) || op === 'inLast' || op === 'inTable' || op === 'notInTable'
+  || (op === 'isAnyOf' && field.column.kind === 'enum')
+
 /** A new condition on a column, with the first operator its type offers. */
 export const newCondition = (field: QueryField): Condition => ({
   kind: 'condition', id: conditionId(), field: field.key, op: opsFor(field)[0] ?? 'isBlank', value: '', to: '',

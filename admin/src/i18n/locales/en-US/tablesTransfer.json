@@ -32,7 +32,9 @@
     "csv": "CSV",
     "export": "Export",
     "preparing": "Preparing your file…",
-    "theseRows": "Export these rows"
+    "theseRows": "Export these rows",
+    "wholeCount_one": "The whole table ({{formatted}} row)",
+    "wholeCount_other": "The whole table ({{formatted}} rows)"
   },
   "history": {
     "title": "History",
@@ -93,7 +95,8 @@
       "uploading": "Uploading…",
       "documents": "Choose from Documents",
       "document": "Spreadsheet, CSV or Excel file",
-      "reading": "Reading the file…"
+      "reading": "Reading the file…",
+      "space": "Documents space"
     },
     "sheet": {
       "title": "Which sheet?"
@@ -134,7 +137,12 @@
       "adding": "Adding rows to <strong>{{name}}</strong>.",
       "target": "Where {{heading}} goes",
       "skip": "Don't import",
-      "new": "New column"
+      "new": "New column",
+      "captionFile": "In your file",
+      "captionTarget": "Goes into",
+      "captionSamples": "First values",
+      "unmatched_one": "<strong>{{formatted}} column has no match in {{name}}.</strong> Choose a column for each, or New column. Unmatched columns are left out.",
+      "unmatched_other": "<strong>{{formatted}} columns have no match in {{name}}.</strong> Choose a column for each, or New column. Unmatched columns are left out."
     },
     "progress": {
       "title": "Importing…",
@@ -160,7 +168,19 @@
       "reason": "Reason",
       "fileSuffix": "skipped rows",
       "first_one": "Showing the first {{formatted}}.",
-      "first_other": "Showing the first {{formatted}}."
+      "first_other": "Showing the first {{formatted}}.",
+      "tooLong": "That is longer than {{column}} allows.",
+      "takes": {
+        "integer": "{{column}} takes whole numbers.",
+        "decimal": "{{column}} takes numbers.",
+        "boolean": "{{column}} takes yes or no.",
+        "date": "{{column}} takes a date.",
+        "instant": "{{column}} takes a date and time.",
+        "enum": "{{column}} takes one of its choices.",
+        "email": "{{column}} takes an email address.",
+        "url": "{{column}} takes a web address.",
+        "phone": "{{column}} takes a phone number."
+      }
     },
     "failure": {
       "unsupported": "This file isn't a CSV or Excel file.",

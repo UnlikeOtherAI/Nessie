@@ -64,7 +64,7 @@
     },
     "agents": {
       "title": "Práce s agentem",
-      "body": "Zeptejte se ho v jakékoli konverzaci: „Projdi tabulku Provozovny a najdi ty bez e-mailu.“ Potřebuje mít v nástrojích zapnuté Tabulky (Agenti › agent › Pokročilé › Přístup). Řádky, sloupce a tabulky, které agent smaže, se uchovávají 30 dní."
+      "body": "Zeptejte se ho v jakékoli konverzaci: „Projdi tabulku Provozovny a najdi ty bez e-mailu.“ Potřebuje mít v nástrojích zapnuté Tabulky (Agenti › agent › Pokročilé › Přístup). Cokoli agent smaže, se uchovává 30 dní a dá se obnovit, stejně jako když to smaže člověk."
     },
     "kept": {
       "title": "Kde je uložená",
@@ -105,7 +105,13 @@
     "settings": "Nastavení tabulky",
     "delete": "Smazat tabulku",
     "showAsTable": "Zobrazit jako tabulku",
-    "rename": "Přejmenovat tabulku"
+    "rename": "Přejmenovat tabulku",
+    "openFailed": {
+      "title": "Tuto tabulku se nepodařilo otevřít",
+      "body": "Tabulky teď nejsou dostupné. Zkuste to znovu za minutu.",
+      "retry": "Zkusit znovu",
+      "back": "Zpět na Tabulky"
+    }
   },
   "views": {
     "label": "Pohledy",
@@ -256,6 +262,7 @@
     "limit_filter_rows": "Tento filtr odpovídá příliš mnoha řádkům na jednu změnu. Zužte ho.",
     "unsupported_file": "Tento soubor není CSV ani soubor Excelu.",
     "unreadable_file": "Tento soubor se nepodařilo přečíst. Uložte ho znovu jako .xlsx nebo .csv a zkuste to ještě jednou.",
-    "import_too_many_rows": "Tento soubor má víc řádků, než tabulka pojme. Odeberte řádky, které nepotřebujete, nebo soubor rozdělte a každou část importujte do vlastní tabulky."
+    "import_too_many_rows": "Tento soubor má víc řádků, než tabulka pojme. Odeberte řádky, které nepotřebujete, nebo soubor rozdělte a každou část importujte do vlastní tabulky.",
+    "query_too_slow_unnarrowed": "Trvalo to příliš dlouho. Zkuste to znovu za minutu."
   }
 }

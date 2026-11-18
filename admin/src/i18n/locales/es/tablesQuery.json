@@ -144,7 +144,8 @@
     "changeIt": "Cambiarlo",
     "editCode": "Editar como código (avanzado)",
     "more": "Más opciones de esta pregunta",
-    "close": "Cerrar la pregunta"
+    "close": "Cerrar la pregunta",
+    "showRows": "Mostrar estas filas"
   },
   "builder": {
     "rowsWhere": "Filas donde",
@@ -242,6 +243,11 @@
       "number_desc": "{{column}}, de mayor a menor",
       "date_asc": "{{column}}, más antiguas primero",
       "date_desc": "{{column}}, más recientes primero"
+    },
+    "shown": {
+      "rows": "Se muestran las filas",
+      "count": "Se muestra el número de filas",
+      "measures": "Se muestra {{measures}}"
     }
   },
   "answer": {
