@@ -2,7 +2,8 @@ import type { GoogleCapabilityId } from '@nessie/schemas'
 import type { ReactElement } from 'react'
 
 /**
- * Google's own product marks — Gmail, Calendar, Meet and Contacts — beside
+ * Google's own product marks — Gmail, Calendar, Meet, Contacts, Drive, Docs,
+ * Sheets and Slides — beside
  * each Google permission, so a person reading the list sees which service a
  * permission opens before reading its words. The one drawing for the first
  * connection picker, an account's Permissions and the in-chat request card.
@@ -14,7 +15,7 @@ import type { ReactElement } from 'react'
  * accessibility tree.
  */
 
-export type GoogleProduct = 'calendar' | 'contacts' | 'gmail' | 'meet'
+export type GoogleProduct = 'calendar' | 'contacts' | 'docs' | 'drive' | 'gmail' | 'meet' | 'sheets' | 'slides'
 
 // Exhaustive on purpose: a capability added to the catalog fails the admin
 // typecheck until it names the product whose mark it carries.
@@ -23,12 +24,27 @@ const PRODUCT_FOR_CAPABILITY: Record<GoogleCapabilityId, GoogleProduct> = {
   'calendar.read': 'calendar',
   'calendar.write': 'calendar',
   'contacts.read': 'contacts',
+  'docs.read': 'docs',
+  'docs.write': 'docs',
+  'drive.read': 'drive',
   'gmail.compose': 'gmail',
   'gmail.modify': 'gmail',
   'gmail.read': 'gmail',
   'gmail.send': 'gmail',
   'meet.create': 'meet',
+  'sheets.read': 'sheets',
+  'sheets.write': 'sheets',
+  'slides.read': 'slides',
 }
+
+/** Docs, Sheets and Slides share one page with a folded corner; only the colours and the face differ. */
+const page = (fill: string, corner: string, face: string) => (
+  <>
+    <path d="M29.375 0H4.406C1.983 0 0 1.98 0 4.4v57.2C0 64.02 1.983 66 4.406 66h38.188C45.017 66 47 64.02 47 61.6V17.6L29.375 0z" fill={fill} />
+    <path d="M29.375 0v13.2c0 2.43 1.983 4.4 4.406 4.4H47L29.375 0z" fill={corner} />
+    <path d={face} fill="#f1f1f1" />
+  </>
+)
 
 const MARKS: Record<GoogleProduct, { viewBox: string; paths: ReactElement }> = {
   gmail: {
@@ -71,6 +87,34 @@ const MARKS: Record<GoogleProduct, { viewBox: string; paths: ReactElement }> = {
         <path d="M63.5 0h-43v20.5h29V36l20-16.57V6c0-3.315-2.685-6-6-6z" fill="#ffba00" />
       </>
     ),
+  },
+  drive: {
+    viewBox: '0 0 87.3 78',
+    paths: (
+      <>
+        <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da" />
+        <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0-1.2 4.5h27.5z" fill="#00ac47" />
+        <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335" />
+        <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d" />
+        <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc" />
+        <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00" />
+      </>
+    ),
+  },
+  docs: {
+    viewBox: '0 0 47 66',
+    paths: page('#4285f4', '#a1c2fa',
+      'M11.75 47.667h23.5v-2.934h-23.5v2.934zm0 5.866h17.625V50.6H11.75v2.933zm0-20.533v2.933h23.5V33h-23.5zm0 8.8h23.5v-2.933h-23.5V41.8z'),
+  },
+  sheets: {
+    viewBox: '0 0 47 66',
+    paths: page('#0f9d58', '#87ceac',
+      'M11.75 32.083v18.334h23.5V32.083h-23.5zm10.281 15.584h-7.343v-4.584h7.343v4.584zm0-7.334h-7.343V35.75h7.343v4.583zm10.282 7.334H24.97v-4.584h7.343v4.584zm0-7.334H24.97V35.75h7.343v4.583z'),
+  },
+  slides: {
+    viewBox: '0 0 47 66',
+    paths: page('#f4b400', '#fada80',
+      'M33.781 30.25H13.22c-.808 0-1.469.66-1.469 1.467v16.5c0 .807.661 1.466 1.469 1.466h20.562c.808 0 1.469-.659 1.469-1.466v-16.5c0-.807-.661-1.467-1.469-1.467zm-1.468 14.667H14.688V35.2h17.625v9.717z'),
   },
   contacts: {
     viewBox: '0 0 500 500',

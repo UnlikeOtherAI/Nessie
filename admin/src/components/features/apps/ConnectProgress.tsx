@@ -137,6 +137,9 @@ export const ConnectProgress = ({
     )
   }
 
+  // The connect dialog renders the own-client form in this phase; there is no progress to show.
+  if (state.phase === 'needs_client') return null
+
   if (state.phase === 'needs_secret') {
     return (
       <Notice tone="info">

@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
-    "intro": "Nessie bazı hizmetler için resmî bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Odoo ve Google Analytics içindir.",
+    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ve Google Ads’ı kapsar.",
+    "supported": {
+      "heading": "Nessie’nin desteklediği her uygulama",
+      "body": "<strong>Apps</strong> sayfasını açın ve <strong>Verified by Nessie</strong> seçeneğini belirleyin. <strong>Every app Nessie supports</strong> bölümünde Nessie’nin bağlandığı her hizmeti arayabilirsiniz; <strong>Load more</strong> listenin geri kalanını gösterir. <strong>Made by Nessie</strong>, Nessie’nin kendisinin çalıştırdığı bir uygulamayı, <strong>Built into Nessie</strong> Nessie’nin kendi bağlayıcılarından birini, <strong>Reviewed by Nessie</strong> ise bir sağlayıcının kendi bağlayıcısını belirtir: Nessie, sağlayıcının bunu yayımladığını ve nasıl oturum açacağınızı kontrol etti, ancak gerçek bir hesapla denemedi."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "API anahtarını yalnızca maskeli alana girin; sohbete asla yazmayın. Ajanlar Odoo hesabının izinlerine göre kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilir, ancak Odoo kayıtlarını değiştiremez. <strong>Accounts</strong> bölümünden hesabı yeniden bağlayabilir, yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ve Slides",
+      "purpose": "Google hesabınızı bağlayın; böylece konuştuğunuz ajanlar Gmail, Google Calendar, Meet, kişiler, Drive, Docs, Sheets ve Slides ile çalışabilir. Her izni siz seçersiniz ve ajanlar hesabınızı yalnızca kendi konuşmalarınızda kullanır.",
+      "where": "Ayarlarınızda <strong>Google</strong> öğesini seçin. <strong>Apps</strong> bölümündeki Gmail, Google Drive, Google Docs, Google Sheets ve Google Slides de oraya götürür: <strong>Connect</strong>, ardından <strong>Manage Google services</strong> öğesini seçin.",
+      "before": "Kendi Google hesabınızı kullanın. Bir Google Workspace kuruluşunda hangi izinlerin verilebileceğine yöneticiniz karar verir.",
+      "steps": [
+        "<strong>Permissions</strong> altında ajanların yapabileceklerini açın; örneğin <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> veya <strong>Add and change rows in your Google Sheets</strong>.",
+        "<strong>Grant selected permissions</strong> öğesini veya listenin tamamı için <strong>Grant all permissions</strong> öğesini seçin.",
+        "İzinleri Google onay ekranında onaylayın. Hesabınızın listelendiği Nessie’ye geri dönersiniz.",
+        "Daha sonra izin eklemek için hesabı açın ve yanındaki <strong>Grant</strong> öğesini seçin. Bağlantıyı kesmeden birini durdurmak için <strong>Block</strong> öğesini seçin."
+      ],
+      "goodToKnow": "Ajanlar sizin adınıza çalışır ve yalnızca Google hesabınızın açabildiklerini görür. Bir ajan Google dokümanı oluşturmadan, ona metin eklemeden veya bir Google e-tablosunu değiştirmeden önce Nessie size tam metni ya da her hücreyi gösterir ve onayınızı bekler. Ajanlar Drive’daki dosyaları değiştirmez, taşımaz, paylaşmaz veya silmez. Bir ajanın vermediğiniz bir izne ihtiyacı olursa, Kişisel Asistanınızla olan konuşmanıza Google ayarlarınıza giden bir düğme koyar. <strong>Not available yet</strong> olarak işaretlenen bir izin Nessie kurulumunuzda henüz açık değil; kurulumu yöneten kişi bunu etkinleştirebilir."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Bir ajanın mülk ayrıntılarını, raporları ve gerçek zamanlı etkinliği okuyabilmesi için Google Analytics 4'ü bağlayın. Nessie salt okunur erişim ister.",
@@ -161,6 +178,216 @@
         "Nessie bağlantıyı denetledikten sonra seçtiğiniz kitle için hazır olur."
       ],
       "goodToKnow": "Bağlantı Analytics ayarlarını veya verilerini değiştiremez. <strong>Accounts</strong> bölümünden erişimi yenileyebilir veya bağlantıyı kesebilirsiniz. Kişisel bağlantı, erişim reddedilmediği sürece kendi çalıştırmalarınızdaki ajanlar tarafından kullanılabilir. Proje veya kanal bağlantısı için <strong>Agents with access</strong> bölümünden her ajana erişim izni verin. Proje veya kanal bağlantısı Google oturum açma bilgilerinizi paylaşmaz; bu bağlantıyı çalıştırmalarında kullanan herkes kendi Google hesabını bağlamalıdır."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Bir ajanın web’de, haberlerde ve görsellerde arama yapabilmesi için bir Brave Search API anahtarı bağlayın. Bağlantı yalnızca arama sonuçlarını okur.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Brave Search uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Brave Search API panelinde bir API anahtarı oluşturun. Bağlantı kontrolü dahil her arama Brave planınızdan düşülür.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçeneğini seçin. <strong>Personal key</strong> yalnızca sizin adınıza yapılan çalıştırmalarda çalışır. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Brave Search hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Anahtarı yalnızca maskelenmiş forma girin, asla bir konuşmaya yazmayın. Kişisel bir bağlantıyı, erişimleri reddedilmediği sürece konuştuğunuz ajanlar konuşmalarınızda kullanabilir. Proje veya kanal bağlantısını yalnızca orada çalışan ajanlar, <strong>Agents with access</strong> bölümünde erişim verildikten sonra kullanabilir. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir, yenileyebilir veya bağlantısını kesebilirsiniz."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Bir ajanın botun gördüğü sunucuları ve kanalları listeleyebilmesi, son mesajları okuyabilmesi ve bot olarak mesaj yayımlayabilmesi için bir Discord botu bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Discord uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Discord Developer Portal’da bot içeren bir uygulama oluşturun ve bot token’ını kopyalayın. Botu kanalları görme, mesaj geçmişini okuma ve mesaj gönderme izniyle sunucunuza davet edin. Mesaj metnini okuyabilmesi için botun Message Content intent ayarını açın.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. Proje veya kanal bağlantısı için erişim verilen ajanların kullanabilmesi amacıyla <strong>Shared key</strong> seçeneğini seçin. <strong>Personal key</strong> yalnızca sizin adınıza yapılan çalıştırmalarda çalışır. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Discord hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Bir ajan mesaj yayımlamadan önce konuşmada size sorar ve mesaj ancak siz onayladıktan sonra yayımlanır. Bu, ajanın kendi onay ayarları ne olursa olsun geçerlidir. Anahtarı yalnızca maskelenmiş forma girin, asla bir konuşmaya yazmayın. Kişisel bir bağlantıyı, erişimleri reddedilmediği sürece konuştuğunuz ajanlar konuşmalarınızda kullanabilir. Proje veya kanal bağlantısını yalnızca orada çalışan ajanlar, <strong>Agents with access</strong> bölümünde erişim verildikten sonra kullanabilir. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir, yenileyebilir veya bağlantısını kesebilirsiniz."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Bir ajanın biletleri, bunların yazışmalarını ve kişileri okuyabilmesi, müşterilere yanıt verebilmesi ve özel notlar ekleyebilmesi için bir Freshdesk hesabı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Freshdesk uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Freshdesk alt alan adınızı hazır bulundurun: adresinizin ilk kısmı, örneğin yourcompany.freshdesk.com içindeki yourcompany. API anahtarınızı Freshdesk profil ayarlarınızdan kopyalayın. Ajan, anahtarını kullandığınız Freshdesk kullanıcısının izinleriyle çalışır.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "<strong>Freshdesk subdomain</strong> alanını girin. Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Freshdesk hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan bir müşteriye yanıt vermeden veya not eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Freshdesk anahtarı kişiseldir: proje veya kanal bağlantısında herkes kendi anahtarını ekler. Anahtarı yalnızca gizli forma girin, asla bir konuşmaya yazmayın."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Bir ajanın biletleri, yorumlarını ve kullanıcıları okuyup arayabilmesi ve bir bilete herkese açık yanıt veya dahili not ekleyebilmesi için bir Zendesk hesabı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Zendesk uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Zendesk alt alan adınızı hazır bulundurun: adresinizin ilk kısmı, örneğin yourcompany.zendesk.com içindeki yourcompany. Zendesk sizi OAuth ile oturum açtırır. Nessie kendi OAuth istemcinizi isterse bir Zendesk yöneticisi bunu Admin Center'da Apps and integrations → APIs → OAuth clients altında, Nessie'nin gösterdiği yönlendirme adresiyle oluşturur.",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> alanını girin ve <strong>Connect Zendesk</strong> seçeneğini seçin.",
+        "Açılan pencerede Zendesk'e giriş yapın ve erişime izin verin. Zendesk sizi geri gönderdiğinde bağlantı hazırdır.",
+        "Nessie kendi OAuth istemcinize ihtiyaç duyarsa bunun yerine bir konuşmadan bağlanın: bir ajan Zendesk'i önerdiğinde <strong>Connect Zendesk</strong> seçeneğini seçin, alt alan adını girin, <strong>Continue to Zendesk sign-in</strong> seçeneğini seçin, ardından istemcinin kimliğini ve gizli anahtarını girin."
+      ],
+      "goodToKnow": "Ajan yorum eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Ajan, oturum açan Zendesk kullanıcısının izinleriyle çalışır. <strong>Accounts</strong> bölümünde hesabı yeniden bağlayabilir veya bağlantısını kesebilirsiniz."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Bir ajanın insanların bota gönderdiği mesajları okuyabilmesi, bir sohbete bakabilmesi ve bot olarak mesaj gönderebilmesi için bir Telegram botu bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Telegram uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Telegram'da @BotFather'ı açın, /newbot ile bir bot oluşturun ve verilen belirteci kopyalayın. Botu çalışması gereken gruplara veya kanallara ekleyin. Nessie bota bekleyen güncellemeleri okur, bu yüzden botta webhook ayarlı olmamalıdır.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Telegram hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan mesaj göndermeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey gönderilmez. Telegram bir botun güncellemelerini 24 saat saklar ve okumak onları işlenmiş olarak işaretlemez. Bot belirteci kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler. Belirteci yalnızca gizli forma girin, asla bir konuşmaya yazmayın."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Bir ajanın sitelerinizin yazılarını ve sayfalarını okuyabilmesi, yeni taslaklar yazabilmesi ve bir taslağı yayımlayabilmesi için WordPress.com’u bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve WordPress.com uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Siteyi yöneten WordPress.com hesabıyla oturum açın. Jetpack aracılığıyla WordPress.com’a bağlı siteler de çalışır; Jetpack olmadan kendi barındırdığınız bir site çalışmaz.",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "Ajan bir taslağı sormadan kaydedebilir, çünkü taslak yayımlanana kadar kimse onu görmez. Yayımlamadan önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey yayımlanmaz."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Bir ajanın siparişleri, notlarını, ürünleri ve müşterileri okuyabilmesi ve bir siparişe not ekleyebilmesi için bir WooCommerce mağazası bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve WooCommerce uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "WordPress’te kullanıcı profilinizi açın ve bir uygulama parolası oluşturun. Mağazanın alan adını, örneğin shop.example.com, ve WordPress kullanıcı adınızı hazır bulundurun. Ajan bu kullanıcının izinleriyle çalışır.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "<strong>Store domain</strong> ve <strong>WooCommerce user name</strong> bilgilerini girin. Uygulama parolasını <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı WooCommerce hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan not eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey eklenmez. Müşteriye yönelik bir notu WooCommerce müşteriye e-postayla gönderir. Parola kişiseldir: proje veya kanal bağlantısında herkes kendi parolasını ekler."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Bir ajanın siparişleri, ürünleri ve müşterileri okuyabilmesi ve bir siparişin notunu değiştirebilmesi için bir Shopify mağazası bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Shopify uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Mağazanın alt alan adını hazır bulundurun: .myshopify.com’dan önceki kısım. Nessie’nin kendi Shopify uygulaması olana kadar mağaza sahibi, Nessie’nin gösterdiği yönlendirme adresiyle Shopify Dev Dashboard’da bir uygulama oluşturur ve bir ajan konuşmada Shopify önerdiğinde uygulamanın istemci kimliğini ve gizli anahtarını girer.",
+      "steps": [
+        "<strong>Shopify subdomain</strong> alanını girin ve <strong>Connect Shopify</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "Ajan bir siparişin notunu değiştirmeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey değişmez. Yeni not eskisinin yerini alır."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Bir ajanın konumlarınızı, ödemelerinizi, siparişlerinizi, müşterilerinizi ve faturalarınızı okuyabilmesi, bir sipariş oluşturabilmesi ve onun için taslak fatura hazırlayabilmesi için Square’i bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Square uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Square Developer Console’da uygulamanızı açın, Production’ı seçin ve erişim belirtecini kopyalayın. Belirteç tüm Square hesabınıza erişim sağlar.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Square hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan sipariş oluşturmadan önce size konuşmada sorar. Taslak faturayı sormadan hazırlayabilir, çünkü siz faturayı Square’de yayımlayana kadar Square müşteriye hiçbir şey göndermez. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Bir ajanın müşterileri, faturaları, tedarikçi faturalarını ve diğer kayıtları arayabilmesi, gelir tablosunu, bilançoyu ve nakit akışını çalıştırabilmesi ve fatura oluşturabilmesi için QuickBooks Online’ı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve QuickBooks Online uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "QuickBooks şirket kimliğinizi hazır bulundurun; QuickBooks bunu şirketinizin hesap ayarlarında gösterir. Nessie’nin kendi Intuit uygulaması olana kadar, Nessie’nin gösterdiği yönlendirme adresiyle Intuit Developer portalından bir uygulama kullanın.",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> bilgisini girin ve <strong>Connect QuickBooks Online</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "QuickBooks’ta taslak fatura yoktur; onaylanan fatura doğrudan muhasebenize girer. Ajan bir fatura oluşturmadan önce size konuşmada sorar ve Nessie onu asla e-postayla göndermez."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Bir ajanın kitlelerinizi, kişilerinizi ve kampanya sonuçlarınızı okuyabilmesi ve bir kitleye kişi ekleyebilmesi için Mailchimp’i bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Mailchimp uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Mailchimp hesabınızın API Keys bölümünde bir API anahtarı oluşturun. Anahtar tüm Mailchimp hesabınıza erişim sağlar.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Mailchimp hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan kişi eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey eklenmez. pending olarak eklenen kişiye Mailchimp onay e-postası gönderir. Anahtar kişiseldir: proje veya kanal bağlantısında herkes kendi anahtarını ekler."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Bir ajanın ekiplerinizi, projelerinizi, dağıtımlarınızı ve derleme günlüklerinizi okuyabilmesi ve mevcut bir dağıtımı yeniden dağıtabilmesi için Vercel’i bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Vercel uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Vercel hesap ayarlarınızda, ajanın görmesi gereken ekiplere erişimi olan bir erişim belirteci oluşturun.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Vercel hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan yeniden dağıtmadan önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey derlenmez. Üretime yeniden dağıtım, ziyaretçilerinizin gördüğünü değiştirir. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Bir ajanın şirket rehberini, bir çalışanın bilgilerini, izin taleplerini ve kimin dışarıda olduğunu okuyabilmesi için BambooHR’ı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve BambooHR uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Şirket alan adınızı hazır bulundurun: BambooHR adresinizde .bamboohr.com’dan önceki kısım. API anahtarı oluşturmak için BambooHR’da adınızı, ardından API Keys’i seçin. Ajan yalnızca o kullanıcının görebildiklerini görür.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "<strong>BambooHR subdomain</strong> alanını girin. Anahtarı <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı BambooHR hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Bağlantı yalnızca okur: ajanlar BambooHR’da hiçbir şeyi değiştiremez. Anahtar kişiseldir: proje veya kanal bağlantısında herkes kendi anahtarını ekler."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Bir ajanın yönettiğiniz şirket sayfalarını ve gönderilerini okuyabilmesi ve bir gönderi yayımlayabilmesi için LinkedIn’i bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve LinkedIn uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Sayfaları yöneten LinkedIn hesabıyla oturum açın. LinkedIn, sayfalara erişime izin vermeden önce Nessie’nin oturum açtığı uygulamayı onaylamalıdır; o zamana kadar LinkedIn oturum açmayı reddeder.",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "Ajan bir gönderi yayımlamadan önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey paylaşılmaz. LinkedIn’de taslak yoktur; onaylanan gönderi hemen herkese açık olur."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Konuştuğunuz ajanların Nessie'nin sizin için içe aktardığı Slack mesajlarında arama yapabilmesi, konu dizilerinin tamamını okuyabilmesi ve onayınızdan sonra sizin adınıza paylaşım yapabilmesi için kendi Slack hesabınızı bağlayın.",
+      "where": "<strong>Apps</strong> sayfasını açın, <strong>Public store</strong> seçeneğini seçin ve Slack'i arayın. Connect düğmesi, oturum açtığınız Slack sayfasını açar.",
+      "before": "Herkes kendi Slack hesabını bağlar. Önce bir Slack çalışma alanı yöneticisinin Nessie'nin Slack uygulamasına izin vermesi gerekebilir.",
+      "steps": [
+        "<strong>Connect Slack</strong> seçeneğini seçin, açılan pencerede Slack'te oturum açın ve erişime izin verin.",
+        "<strong>Accounts</strong> bölümünde Slack hesabını açın ve Nessie'nin içe aktarması gereken her kanalı veya doğrudan mesajı açın. Kanallar başta açık, doğrudan mesajlar kapalıdır."
+      ],
+      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajan sizin adınıza paylaşım yapmadan önce size metnin tam halini gösterir ve siz onaylayana kadar hiçbir şey paylaşılmaz. Paylaşım özelliği gelmeden önce bağlanan bir hesabın önce yeniden bağlanması gerekir. Ajanlar Slack'te hiçbir şeye tepki veremez, hiçbir şeyi düzenleyemez veya silemez. Gönderi paylaşımını önce Nessie operatörünün açması gerekir; o zamana kadar Slack sayfası bu özelliğin henüz kullanılamadığını belirtir."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Bir ajanın mesajlarını, aramalarını ve telefon numaralarını okuyabilmesi, SMS gönderebilmesi ve arama yapabilmesi için kendi Twilio hesabınızı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Twilio uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Twilio Console'da hesap panonuzdan Account SID ve Auth Token değerlerini kopyalayın. Belirteç tüm Twilio hesabınıza erişir.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "AC ile başlayan Account SID değerini <strong>Twilio account ID</strong> alanına girin. Auth Token değerini <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Twilio hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan SMS göndermeden veya arama yapmadan önce konuşmada size sorar ve siz onaylayana kadar hiçbir şey gitmez. Twilio her biri için hesabınızdan ücret alır. Bir arama, ajanın verdiği adresteki TwiML talimatlarını izler. Nessie'nin kendi ajan telefon numaraları bu hesabı kullanmaz. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Bir ajanın numaranın ayrıntılarını ve mesaj şablonlarınızı okuyabilmesi ve WhatsApp mesajları gönderebilmesi için bir WhatsApp Business numarasını Meta'nın Cloud API'si üzerinden bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve WhatsApp Business uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Meta Business Settings'te WhatsApp Business hesabınız için bir sistem kullanıcısı oluşturun ve whatsapp_business_messaging ile whatsapp_business_management izinleriyle belirtecini üretin. Uygulamanızın WhatsApp API Setup sayfasından telefon numarası kimliğini ve WhatsApp Business hesap kimliğini kopyalayın.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "İki kimliği <strong>WhatsApp Business phone number ID</strong> ve <strong>WhatsApp Business account ID</strong> alanlarına girin. Belirteci <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Meta hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan mesaj göndermeden önce konuşmada size sorar ve siz onaylayana kadar hiçbir şey gitmez. Onaylı bir şablon her zaman gönderilebilir; serbest metin ise kişiye yalnızca size gönderdiği son mesajdan sonraki 24 saat içinde ulaşır. Meta mesajlar için hesabınızdan ücret alır. Bu, WhatsApp'ı henüz kullanılamadığı <strong>Clients</strong> bölümüne eklemez. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Bir ajanın erişebildiğiniz reklam hesaplarını listeleyebilmesi ve kampanyalar, anahtar kelimeler, bütçeler ve sonuçları hakkında rapor verebilmesi için Google Ads'i bağlayın. Bağlantı yalnızca okur.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Google Ads uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Reklamlarınızı yöneten Google hesabıyla oturum açın. Hesaba bir yönetici hesabı üzerinden erişiyorsanız önce o hesabın 10 haneli kimliğini <strong>Google Ads manager account ID</strong> alanına girin. Google, gerçek reklam hesapları için yalnızca Nessie oturum açmasının arkasındaki Google projesi Google Ads API'ye Explorer veya daha yüksek erişime sahipse yanıt verir.",
+      "steps": [
+        "<strong>Connect Google Ads</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "Ajanlar bir kampanyayı, teklifi veya bütçeyi değiştiremez ve Google, oturum açan hesabın izinlerini uygular. Hangi tarihleri ve kampanyaları kastettiğinizi söyleyin; örneğin son 30 gündeki kampanya başına tıklamalar ve maliyet."
     }
   }
 }

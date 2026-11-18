@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { getGoogleCapability, parseOrganizationId } from '@nessie/schemas'
+import { parseOrganizationId } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { GmailDraftError } from '@nessie/team-admin'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -10,6 +11,9 @@ import { runCalendarEventsListTool } from './calendar-tools.js'
 import { runContactsSearchTool } from './gmail-organise-tools.js'
 import { runGmailSearchTool, runGmailThreadReadTool } from './gmail-tools.js'
 import { explainGoogleFailure } from './google-access.js'
+import { runGoogleDocsAppendTool, runGoogleDocsCreateTool, runGoogleDocsReadTool, runGoogleSlidesReadTool } from './google-docs-tools.js'
+import { runGoogleDriveFileReadTool, runGoogleDriveFileSaveTool, runGoogleDriveSearchTool } from './google-drive-tools.js'
+import { runGoogleSheetsAppendTool, runGoogleSheetsReadTool, runGoogleSheetsUpdateTool } from './google-sheets-tools.js'
 
 /**
  * A Google tool that meets a person with no usable Google connection must
@@ -33,6 +37,7 @@ const OWNER_SCOPE = { scopeId: USER, scopeType: 'user' }
 const HOME = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const HOME_THREAD = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const ASSISTANT = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+const FILE_ID = '1AbCdEfGhIjKlMnOp'
 
 type Connection = {
   disabledCapabilities: string[]
@@ -177,16 +182,26 @@ const makeContext = (
   return { cardBasis, cards, consumed: () => sink.list(), context, homeCards, published }
 }
 
+const EVERY_CAPABILITY = GOOGLE_CAPABILITIES.map(({ id }) => id).join(',')
+
 // The coordinator resolves the worker's at-rest key ring before it reads
 // anything; without a secret that throws and every case would test that instead.
-const withAuthSecret = async (work: () => Promise<void>) => {
+// These cases are about cards, so every capability is approved for the
+// installation's Google sign-in unless a case says otherwise (null: the
+// operator's default, which leaves Drive, Docs, Sheets and Slides off).
+const withAuthSecret = async (work: () => Promise<void>, approved: string | null = EVERY_CAPABILITY) => {
   const original = process.env.NESSIE_AUTH_SECRET
+  const originalApproved = process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
   process.env.NESSIE_AUTH_SECRET = 'google-access-test-secret'
+  if (approved === null) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+  else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = approved
   try {
     await work()
   } finally {
     if (original === undefined) delete process.env.NESSIE_AUTH_SECRET
     else process.env.NESSIE_AUTH_SECRET = original
+    if (originalApproved === undefined) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+    else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = originalApproved
   }
 }
 
@@ -215,6 +230,26 @@ const READS_WITH_NO_CONNECTION = [
     ask: 'look up your contacts',
     capabilityId: 'contacts.read',
     read: (context: BuiltinToolRuntimeContext) => runContactsSearchTool(context, { query: 'Jana' }),
+  },
+  {
+    ask: 'find and read your Google Drive files',
+    capabilityId: 'drive.read',
+    read: (context: BuiltinToolRuntimeContext) => runGoogleDriveSearchTool(context, { text: 'plan' }),
+  },
+  {
+    ask: 'read your Google Docs',
+    capabilityId: 'docs.read',
+    read: (context: BuiltinToolRuntimeContext) => runGoogleDocsReadTool(context, { document: FILE_ID }),
+  },
+  {
+    ask: 'read your Google Sheets',
+    capabilityId: 'sheets.read',
+    read: (context: BuiltinToolRuntimeContext) => runGoogleSheetsReadTool(context, { spreadsheet: FILE_ID }),
+  },
+  {
+    ask: 'read your Google Slides',
+    capabilityId: 'slides.read',
+    read: (context: BuiltinToolRuntimeContext) => runGoogleSlidesReadTool(context, { presentation: FILE_ID }),
   },
 ] as const
 
@@ -272,6 +307,65 @@ test('an account without the scope is still asked for the permission', () => wit
   ]])
   assert.deepEqual(consumed(), [OWNER_SCOPE])
 }))
+
+/**
+ * The fail-closed guard for the file products: a connection holding every
+ * Gmail, Calendar, Meet and Contacts permission has granted none of them, so
+ * each tool stops at the coordinator with a request for its own permission —
+ * before any request to Google, which this fake transport-free context could
+ * not answer.
+ */
+const FILE_TOOLS_WITHOUT_THEIR_PERMISSION = [
+  ['drive.read', 'find and read your Google Drive files', (c: BuiltinToolRuntimeContext) => runGoogleDriveFileReadTool(c, { file: FILE_ID })],
+  ['drive.read', 'find and read your Google Drive files', (c: BuiltinToolRuntimeContext) => runGoogleDriveFileSaveTool(c, { file: FILE_ID })],
+  ['docs.read', 'read your Google Docs', (c: BuiltinToolRuntimeContext) => runGoogleDocsReadTool(c, { document: FILE_ID })],
+  ['docs.write', 'create and add to your Google Docs', (c: BuiltinToolRuntimeContext) => runGoogleDocsCreateTool(c, { title: 'Notes' })],
+  ['docs.write', 'create and add to your Google Docs', (c: BuiltinToolRuntimeContext) => runGoogleDocsAppendTool(c, { document: FILE_ID, text: 'x' })],
+  ['sheets.read', 'read your Google Sheets', (c: BuiltinToolRuntimeContext) => runGoogleSheetsReadTool(c, { spreadsheet: FILE_ID, range: 'A1:B2' })],
+  ['sheets.write', 'add and change rows in your Google Sheets', (c: BuiltinToolRuntimeContext) =>
+    runGoogleSheetsAppendTool(c, { spreadsheet: FILE_ID, range: 'A:B', rows: [['x']] })],
+  ['sheets.write', 'add and change rows in your Google Sheets', (c: BuiltinToolRuntimeContext) =>
+    runGoogleSheetsUpdateTool(c, { spreadsheet: FILE_ID, range: 'A1', rows: [['x']] })],
+  ['slides.read', 'read your Google Slides', (c: BuiltinToolRuntimeContext) => runGoogleSlidesReadTool(c, { presentation: FILE_ID })],
+] as const
+
+test('every Gmail, Calendar, Meet and Contacts permission grants no Drive, Docs, Sheets or Slides tool', () => withAuthSecret(async () => {
+  const fileCapabilities = new Set<string>(FILE_TOOLS_WITHOUT_THEIR_PERMISSION.map(([capabilityId]) => capabilityId))
+  const everythingElse = GOOGLE_CAPABILITIES.filter(({ id }) => !fileCapabilities.has(id))
+    .flatMap(({ scopes }) => scopes)
+  for (const [capabilityId, ask, run] of FILE_TOOLS_WITHOUT_THEIR_PERMISSION) {
+    const { consumed, context, homeCards } = makeContext([connectionWith(everythingElse)])
+
+    const message = await rejectionOf(run(context))
+
+    assert.match(message, new RegExp(`^I need permission to ${ask} before I can do that\\.`), capabilityId)
+    assert.deepEqual(homeCards.map(({ metadata }) => metadata), [
+      { card: { kind: 'google_scope_request', capabilityId, remedy: 'grant' } },
+    ])
+    assert.deepEqual(consumed(), [OWNER_SCOPE])
+  }
+}))
+
+/**
+ * The operator guard: until the installation's Google sign-in is approved for
+ * a file product, its tools refuse before any account is read — no card,
+ * because there is nothing to connect or grant — even for a person whose
+ * token holds the scope.
+ */
+test('an operator who has not approved a file product keeps its tools off, with no card', () => withAuthSecret(async () => {
+  const everyScope = GOOGLE_CAPABILITIES.flatMap(({ scopes }) => scopes)
+  for (const [capabilityId, ask, run] of FILE_TOOLS_WITHOUT_THEIR_PERMISSION) {
+    const { cards, consumed, context, homeCards } = makeContext([connectionWith(everyScope)])
+
+    const message = await rejectionOf(run(context))
+
+    assert.equal(message, `I cannot ${ask} yet: the operator of this Nessie installation has to enable that `
+      + 'Google permission first. There is nothing for you to connect or grant until they do.', capabilityId)
+    assert.deepEqual(cards, [])
+    assert.deepEqual(homeCards, [])
+    assert.deepEqual(consumed(), [])
+  }
+}, null))
 
 test('with no conversation the owner alone reads, no card is posted anywhere', () => withAuthSecret(async () => {
   for (const ownersHomeMembers of [null, [USER, 'someone-else']]) {

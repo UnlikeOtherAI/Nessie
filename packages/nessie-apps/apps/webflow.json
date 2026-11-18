@@ -1,0 +1,42 @@
+{
+  "catalogId": "171c5679-8223-411b-b8a5-2b53c13cb0fc",
+  "slug": "webflow",
+  "kind": "connector",
+  "name": "nessie-webflow",
+  "metadata": {
+    "name": "webflow",
+    "displayName": "Webflow",
+    "description": "Read and change Webflow sites, pages, collections and CMS items.",
+    "vendor": "Webflow",
+    "websiteUrl": "https://webflow.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.webflow.com/mcp/reference/getting-started",
+    "categories": [
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.webflow.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Webflow account and choose the sites to share.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Webflow account and choose the sites to share.",
+    "aliases": [
+      "webflow",
+      "website",
+      "cms"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "catalogId": "37f49409-1179-4ee6-8ef1-d37f758655f9",
+  "slug": "pandadoc",
+  "kind": "connector",
+  "name": "nessie-pandadoc",
+  "metadata": {
+    "name": "pandadoc",
+    "displayName": "PandaDoc",
+    "description": "Create documents from templates, track signatures and send reminders in PandaDoc.",
+    "vendor": "PandaDoc",
+    "websiteUrl": "https://www.pandadoc.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.pandadoc.com/docs/getting-started-with-mcp",
+    "categories": [
+      "files_documents",
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.pandadoc.com/v1/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your PandaDoc account. This address is for global accounts; EU accounts use mcp.pandadoc.eu.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your PandaDoc account. This address is for global accounts; EU accounts use mcp.pandadoc.eu.",
+    "aliases": [
+      "pandadoc",
+      "proposals",
+      "e-signature"
+    ]
+  }
+}

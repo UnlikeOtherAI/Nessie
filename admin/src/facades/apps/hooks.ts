@@ -28,6 +28,8 @@ export type AppListFilters = {
   installed?: boolean
   query?: string
   offset?: number
+  /** Only Nessie's own apps (Apps › Verified by Nessie), searched and paged on the server. */
+  vouched?: boolean
 }
 
 /**
@@ -47,6 +49,7 @@ const buildSearch = (filters: AppListFilters): string => {
   if (filters.category) params.set('category', filters.category)
   if (filters.installed) params.set('installed', 'true')
   if (filters.offset) params.set('offset', String(filters.offset))
+  if (filters.vouched) params.set('vouched', 'true')
   const query = params.toString()
   return query ? `?${query}` : ''
 }
@@ -57,6 +60,7 @@ const normalise = (filters: AppListFilters): AppListFilters => ({
   installed: filters.installed === true,
   offset: filters.offset,
   query: filters.query?.trim() ?? '',
+  vouched: filters.vouched === true,
 })
 
 /**
@@ -153,6 +157,34 @@ export const useAppShelfPages = (input: {
     },
   })
 }
+
+/**
+ * Nessie's own apps, a page at a time, searched on the server: Apps › Verified
+ * by Nessie's group of every app in Nessie's manifest. The total is the SQL
+ * count of the same set (each app counted once, under its primary category),
+ * so "there is more" is the database's answer, as for a shelf.
+ */
+export const useNessieApps = (query: string) => {
+  const apiClient = useApiClient()
+  const trimmed = query.trim()
+
+  return useInfiniteQuery({
+    initialPageParam: 0,
+    // Keeps the previous answer painted while the next search loads, as the catalogue does.
+    placeholderData: (previous) => previous,
+    queryKey: appKeys.nessie(trimmed),
+    queryFn: ({ pageParam }): Promise<AppListResponse> =>
+      apiClient.get<AppListResponse>(`/api/apps${buildSearch({ query: trimmed, offset: pageParam, vouched: true })}`),
+    getNextPageParam: (lastPage: AppListResponse, allPages: AppListResponse[]) => {
+      const loaded = allPages.reduce((sum, page) => sum + page.apps.length, 0)
+      return lastPage.apps.length > 0 && loaded < nessieAppsTotal(lastPage) ? loaded : undefined
+    },
+  })
+}
+
+/** How many of Nessie's apps the server counted for this read. */
+export const nessieAppsTotal = (page: AppListResponse): number =>
+  page.categories.reduce((sum, entry) => sum + entry.count, 0)
 
 /**
  * One app by its slug. `slug` is the route parameter, so it is optional here

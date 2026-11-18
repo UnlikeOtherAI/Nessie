@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Use Outlook Calendar, Teams, OneDrive, SharePoint and Excel through your Microsoft 365 account",
+  "changes": [
+    "Apps lists Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and Microsoft Excel. Each opens the Microsoft 365 page, where you sign in and choose what agents may do.",
+    "Agents you talk to can read your Teams chats and channels, search and read files in OneDrive and SharePoint, and read Excel workbooks. An Outlook calendar works with the same calendar tools as a Google calendar.",
+    "Sending a Teams message, posting in a channel, adding rows and changing cells each wait for your approval of the exact content.",
+    "A team whose call provider is Microsoft Teams now starts calls with a Teams meeting link made with your own Microsoft account.",
+    "A Microsoft account's page lists its permissions, marks those that need your Microsoft 365 administrator, and lets you grant or block each one.",
+    "nessie.works has a new guide, Connect Microsoft 365, in every website language."
+  ]
+}

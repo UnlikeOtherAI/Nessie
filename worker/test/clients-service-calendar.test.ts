@@ -3,7 +3,8 @@ import { register } from 'node:module'
 import test from 'node:test'
 
 import { sealSecret } from '@nessie/comms-connect'
-import { CLIENTS_SERVICE_PURPOSE, getGoogleCapability } from '@nessie/schemas'
+import { CLIENTS_SERVICE_PURPOSE } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 // Keep the real credential coordinator and calendar client; replace only provider I/O.

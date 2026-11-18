@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": [
+      "Hubungkan akun Microsoft 365 Anda, dan agen yang Anda ajak bicara dapat bekerja atas nama Anda dengan Outlook, Teams, OneDrive, SharePoint, dan Excel: membaca kalender dan mencari waktu luang, membaca obrolan dan saluran, menemukan dan membaca file, serta membaca buku kerja. Saat agen ingin membuat acara, mengirim pesan, atau mengubah buku kerja, Nessie menanyakannya kepada Anda terlebih dahulu."
+    ]
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: masuk dan pilih apa yang boleh dilakukan agen. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint, dan Microsoft Excel di <strong>Apps</strong> membuka halaman yang sama.",
+      "Halaman akun Anda sendiri, dari daftar di halaman itu atau dari <strong>Pengaturan Anda</strong> → <strong>Akun terhubung</strong>: bagian <strong>Izin</strong>-nya.",
+      "Dalam percakapan: saat agen memerlukan izin yang belum Anda berikan, ia memposting kartu dengan tombol ke halaman Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Masuk dengan Microsoft harus sudah disiapkan di Nessie Anda. Jika halaman menyebut Microsoft belum disiapkan, tanyakan kepada administrator.",
+      "Teams, SharePoint, dan Excel memerlukan akun kerja atau sekolah. Akun Microsoft pribadi dapat menggunakan Outlook dan OneDrive.",
+      "Untuk membaca pesan saluran Teams, administrator Microsoft 365 Anda harus menyetujui Nessie untuk organisasi Anda. Beberapa organisasi mewajibkan persetujuan itu untuk setiap izin."
+    ]
+  },
+  "connect": {
+    "title": "Hubungkan akun Anda",
+    "steps": [
+      "Buka <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Aktifkan izin yang Anda inginkan. Izin bertanda <strong>Perlu persetujuan administrator</strong> awalnya nonaktif.",
+      "Pilih <strong>Berikan izin yang dipilih</strong> atau <strong>Berikan semua yang bisa Anda berikan sendiri</strong>.",
+      "Masuk di Microsoft dan setujui. Anda kembali ke Nessie, dan akun Anda tercantum di <strong>Akun</strong>."
+    ],
+    "after": [
+      "Untuk menambahkan izin nanti, buka akun dan pilih <strong>Berikan</strong> di sebelahnya. <strong>Blokir</strong> menonaktifkannya di Nessie."
+    ]
+  },
+  "products": {
+    "title": "Apa yang dapat dilakukan agen di setiap aplikasi",
+    "items": [
+      "<strong>Outlook Calendar</strong>: menampilkan dan membaca acara Anda, melihat kapan Anda sibuk, membuat, mengubah, dan membatalkan acara, serta menjawab undangan.",
+      "<strong>Microsoft Teams</strong>: menampilkan obrolan, tim, dan saluran Anda, membaca pesan terbarunya, dan mengirim pesan di obrolan atau saluran. Asisten pribadi Anda juga dapat membuat tautan rapat Teams atau memulai panggilan dengannya.",
+      "<strong>OneDrive</strong>: mencari di OneDrive Anda, menampilkan foldernya, dan membaca dokumen, PDF, spreadsheet, atau file teks.",
+      "<strong>SharePoint</strong>: menemukan situs yang dapat Anda buka, menampilkan pustaka dokumennya, dan membaca filenya.",
+      "<strong>Microsoft Excel</strong>: membaca sel di buku kerja, menambahkan baris, dan mengubah sel."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie bertanya sebelum ada yang berubah",
+    "text": [
+      "Membuat acara Outlook, mengirim pesan Teams, memposting di saluran, menambahkan baris, dan mengubah sel masing-masing menunggu persetujuan Anda. Kartu menunjukkan apa yang akan dikirim atau ditulis, dan persetujuan menjalankan persis itu. Jika Anda menolak, atau permintaan kedaluwarsa, tidak ada yang dikirim atau diubah."
+    ]
+  },
+  "words": {
+    "title": "Arti istilah",
+    "terms": [
+      {
+        "term": "Diberikan",
+        "meaning": "Microsoft mengizinkannya, dan agen dapat menggunakannya."
+      },
+      {
+        "term": "Diblokir di sini",
+        "meaning": "Microsoft mengizinkannya, tetapi Anda menonaktifkannya di Nessie. Untuk menghapusnya juga di Microsoft, putuskan akun dan hapus Nessie dari akun Microsoft Anda."
+      },
+      {
+        "term": "Perlu persetujuan administrator",
+        "meaning": "Administrator Microsoft 365 Anda harus menyetujui Nessie sebelum Anda dapat memberikannya."
+      },
+      {
+        "term": "Tidak diberikan oleh Microsoft",
+        "meaning": "Nessie memintanya dan Microsoft tidak memberikannya. Pilih Minta lagi, atau tanyakan kepada administrator Anda."
+      }
+    ]
+  },
+  "good": {
+    "title": "Perlu diketahui",
+    "items": [
+      "Akun Anda hanya digunakan dalam percakapan Anda sendiri, saat Anda meminta, atau menurut jadwal yang Anda atur sendiri. Apa yang dibaca agen darinya hanya ditampilkan kepada Anda.",
+      "File dibaca, tidak disalin ke Nessie, dan file di atas 20 MB tidak dibaca.",
+      "Agen hanya mengubah buku kerja di OneDrive Anda. Buku kerja di SharePoint dapat dibaca, tetapi tidak dapat diubah.",
+      "Nessie membaca email Outlook Anda, tetapi tidak pernah mengirim, memindahkan, atau menghapusnya."
+    ]
+  }
+}

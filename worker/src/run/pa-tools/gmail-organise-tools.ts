@@ -1,6 +1,5 @@
 import { Readable } from 'node:stream'
 
-import { getGoogleCapability } from '@nessie/schemas'
 import {
   getGmailAttachment,
   getGmailMessage,
@@ -11,19 +10,17 @@ import {
   trashGmailThread,
   type GmailMessageDetail,
 } from '@nessie/comms-google'
-import { loadUserGoogleCommsCredential } from '@nessie/team-admin'
-import { attributionFromActorContext, safeFetch } from '@nessie/runtime'
+import { attributionFromActorContext } from '@nessie/runtime'
 import { z } from 'zod'
-import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { googleFetch } from './google-fetch.js'
 import {
-  explainGoogleFailure,
+  loadGoogleCredential,
   recordGoogleRead,
   resolveGoogleActingUserId,
 } from './google-access.js'
-import { resolveRunTeamId } from './access.js'
 import { serializeMailboxResult } from './mailbox-overflow.js'
 
 /**
@@ -31,59 +28,10 @@ import { serializeMailboxResult } from './mailbox-overflow.js'
  * reading or saving an attachment.
  */
 
-/**
- * Provider fetches carry their own timeout: safeFetch sets none, so a Google
- * endpoint that accepts the connection and then stalls would outlive the
- * loop's per-tool timeout, leaving the socket orphaned against the worker's
- * pool while the loop reports a timeout and possibly retries a mutating call
- * that later completes. Same precedent as the web fetch in content-tools.
- * `timeoutMs` is a parameter only so a test can shrink it; production callers
- * never pass it. The signal is MERGED into the caller's init, never a
- * replacement for it.
- */
-const GOOGLE_PROVIDER_TIMEOUT_MS = 15_000
+// Re-exported for the fetch-timeout test, which reaches it through this module.
+export { googleFetch } from './google-fetch.js'
 
-// Exported for the fetch-timeout test; the tool handlers in this module are
-// the only production callers.
-export const googleFetch = async (
-  url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
-  timeoutMs: number = GOOGLE_PROVIDER_TIMEOUT_MS,
-) => {
-  const response = await safeFetch(url, {
-    ...init,
-    signal: AbortSignal.timeout(timeoutMs),
-  })
-  return {
-    body: response.body,
-    headers: response.headers,
-    ok: response.ok,
-    status: response.status,
-    json: () => response.json(),
-    text: () => response.text(),
-  }
-}
-
-const encryptionSecret = () => resolveWorkerAtRestKeyRing()
-
-const credentialFor = async (
-  context: BuiltinToolRuntimeContext,
-  capabilityId: Parameters<typeof getGoogleCapability>[0],
-  userId: string,
-) => {
-  try {
-    return await loadUserGoogleCommsCredential(context.prisma, {
-      organizationId: context.channel.organizationId,
-      teamId: resolveRunTeamId(context),
-      userId,
-      requiredScopes: getGoogleCapability(capabilityId).scopes,
-      capabilityId,
-      encryptionSecret: encryptionSecret(),
-    })
-  } catch (error) {
-    return explainGoogleFailure(context, capabilityId, userId, error)
-  }
-}
+const credentialFor = loadGoogleCredential
 
 /**
  * The production path always uses the credential coordinator and IP-pinned

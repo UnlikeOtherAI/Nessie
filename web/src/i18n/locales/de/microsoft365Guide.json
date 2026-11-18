@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Wofür es da ist",
+    "text": [
+      "Verbinden Sie Ihr Microsoft-365-Konto, und die Agenten, mit denen Sie sprechen, können in Ihrem Namen mit Outlook, Teams, OneDrive, SharePoint und Excel arbeiten: Ihren Kalender lesen und freie Zeit finden, Ihre Chats und Kanäle lesen, Dateien finden und lesen und Arbeitsmappen lesen. Wenn ein Agent einen Termin erstellen, eine Nachricht senden oder eine Arbeitsmappe ändern will, fragt Nessie Sie zuerst."
+    ]
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: anmelden und festlegen, was Agenten dürfen. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint und Microsoft Excel unter <strong>Apps</strong> öffnen dieselbe Seite.",
+      "Die Seite Ihres Kontos, aus der Liste auf dieser Seite oder über <strong>Ihre Einstellungen</strong> → <strong>Verbundene Konten</strong>: ihre <strong>Berechtigungen</strong>.",
+      "In einer Unterhaltung: Braucht ein Agent eine Berechtigung, die Sie nicht erteilt haben, postet er eine Karte mit einer Schaltfläche zur Microsoft-365-Seite."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Die Microsoft-Anmeldung muss in Ihrem Nessie eingerichtet sein. Steht auf der Seite, dass Microsoft nicht eingerichtet ist, wenden Sie sich an einen Administrator.",
+      "Teams, SharePoint und Excel brauchen ein Geschäfts- oder Schulkonto. Ein privates Microsoft-Konto kann Outlook und OneDrive nutzen.",
+      "Zum Lesen von Teams-Kanalnachrichten muss Ihr Microsoft-365-Administrator Nessie für Ihre Organisation freigeben. Manche Organisationen verlangen diese Freigabe für jede Berechtigung."
+    ]
+  },
+  "connect": {
+    "title": "Ihr Konto verbinden",
+    "steps": [
+      "Öffnen Sie <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Schalten Sie die gewünschten Berechtigungen ein. Die mit <strong>Freigabe durch Administrator nötig</strong> markierten sind anfangs ausgeschaltet.",
+      "Wählen Sie <strong>Ausgewählte Berechtigungen erteilen</strong> oder <strong>Alles erteilen, was Sie selbst erteilen können</strong>.",
+      "Melden Sie sich bei Microsoft an und stimmen Sie zu. Sie kehren zu Nessie zurück, und Ihr Konto erscheint unter <strong>Konten</strong>."
+    ],
+    "after": [
+      "Um später eine Berechtigung hinzuzufügen, öffnen Sie das Konto und wählen daneben <strong>Erteilen</strong>. <strong>Blockieren</strong> schaltet sie in Nessie aus."
+    ]
+  },
+  "products": {
+    "title": "Was Agenten in jeder App tun können",
+    "items": [
+      "<strong>Outlook Calendar</strong>: Ihre Termine auflisten und lesen, sehen, wann Sie beschäftigt sind, Termine erstellen, ändern und absagen und auf Einladungen antworten.",
+      "<strong>Microsoft Teams</strong>: Ihre Chats, Teams und Kanäle auflisten, ihre aktuellen Nachrichten lesen und eine Nachricht in einem Chat oder Kanal senden. Ihr persönlicher Assistent kann außerdem einen Teams-Besprechungslink erstellen oder damit einen Anruf starten.",
+      "<strong>OneDrive</strong>: Ihr OneDrive durchsuchen, seine Ordner auflisten und ein Dokument, eine PDF, eine Tabelle oder eine Textdatei lesen.",
+      "<strong>SharePoint</strong>: die Websites finden, die Sie öffnen können, ihre Dokumentbibliotheken auflisten und ihre Dateien lesen.",
+      "<strong>Microsoft Excel</strong>: Zellen in einer Arbeitsmappe lesen, Zeilen hinzufügen und Zellen ändern."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie fragt, bevor sich etwas ändert",
+    "text": [
+      "Einen Outlook-Termin erstellen, eine Teams-Nachricht senden, in einem Kanal posten, Zeilen hinzufügen und Zellen ändern – all das wartet auf Ihre Freigabe. Die Karte zeigt, was gesendet oder geschrieben wird, und die Freigabe führt genau das aus. Lehnen Sie ab oder läuft die Anfrage ab, wird nichts gesendet oder geändert."
+    ]
+  },
+  "words": {
+    "title": "Was die Begriffe bedeuten",
+    "terms": [
+      {
+        "term": "Erteilt",
+        "meaning": "Microsoft erlaubt es, und Agenten können es nutzen."
+      },
+      {
+        "term": "Hier blockiert",
+        "meaning": "Microsoft erlaubt es, aber Sie haben es in Nessie ausgeschaltet. Um es auch bei Microsoft zu entfernen, trennen Sie das Konto und entfernen Nessie aus Ihrem Microsoft-Konto."
+      },
+      {
+        "term": "Freigabe durch Administrator nötig",
+        "meaning": "Ihr Microsoft-365-Administrator muss Nessie freigeben, bevor Sie es erteilen können."
+      },
+      {
+        "term": "Von Microsoft nicht erteilt",
+        "meaning": "Nessie hat danach gefragt, und Microsoft hat es nicht erteilt. Wählen Sie Erneut anfragen oder wenden Sie sich an Ihren Administrator."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "Ihr Konto wird nur in Ihren eigenen Unterhaltungen genutzt, wenn Sie darum bitten, oder nach einem Zeitplan, den Sie selbst eingerichtet haben. Was ein Agent daraus liest, sehen nur Sie.",
+      "Dateien werden gelesen, nicht in Nessie kopiert, und eine Datei über 20 MB wird nicht gelesen.",
+      "Agenten ändern nur Arbeitsmappen in Ihrem OneDrive. Arbeitsmappen in SharePoint können sie lesen, aber nicht ändern.",
+      "Nessie liest Ihre Outlook-E-Mails, sendet, verschiebt oder löscht sie aber nie."
+    ]
+  }
+}

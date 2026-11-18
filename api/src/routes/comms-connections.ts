@@ -19,6 +19,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import type { RouteDeps } from './types.js'
 import { registerCommsOAuthRoutes } from './comms/oauth-routes.js'
 import {
+  isProviderCapability,
   serializeConnectionDetail,
   serializeConnectionSummary,
 } from './comms/serialize.js'
@@ -132,7 +133,7 @@ export const registerCommsConnectionRoutes = (
       sendApiError(reply, 404, 'NOT_FOUND', 'Connection not found')
       return reply
     }
-    if (connection.provider !== 'google') {
+    if (connection.provider !== 'google' && connection.provider !== 'microsoft') {
       sendApiError(
         reply,
         400,
@@ -148,6 +149,11 @@ export const registerCommsConnectionRoutes = (
       reply,
     )
     if (!body) return reply
+    // A block is meaningful only in the connection's own provider catalog.
+    if (body.disabledCapabilities.some((id) => !isProviderCapability(connection.provider, id))) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR', `Unknown ${connection.provider} capability`)
+      return reply
+    }
 
     const disabledCapabilities = [...new Set(body.disabledCapabilities)]
     await prisma.commsConnection.update({

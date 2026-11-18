@@ -10,6 +10,8 @@ export const MCP_INSTANCE_ERROR_CODES = {
   CREDENTIAL_REF_FORBIDDEN: 'MCP_INSTANCE_CREDENTIAL_REF_FORBIDDEN',
   LOCKED: 'MCP_INSTANCE_LOCKED',
   MANAGED_BY_INTEGRATION: 'MCP_INSTANCE_MANAGED_BY_INTEGRATION',
+  /** A built-in app connects on its Integrations page and never has an instance. */
+  BUILTIN_APP: 'MCP_INSTANCE_BUILTIN_APP',
 } as const
 
 export class McpInstanceError extends Error {

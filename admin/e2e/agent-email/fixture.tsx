@@ -26,14 +26,16 @@ const Access = () => <div className="flex h-full flex-col">
 const Review = () => {
   const id = '55555555-5555-4555-8555-555555555555'
   const approval = useApprovalRequest(id)
-  const notice = { version: 1, key: 'approval_tool', partial: false, toolName: 'email_send' }
+  // `?review&tool=<id>` reviews another tool's approval through the same card.
+  const toolName = new URLSearchParams(location.search).get('tool') ?? 'email_send'
+  const notice = { version: 1, key: 'approval_tool', partial: false, toolName }
   return <ToastProvider><div className="flex h-full flex-col">
   <ScreenHeader title="Email review" />
   <PageBody>{!approval.data || approval.data.status === 'pending' ? <p data-testid="hosted-review-notice">
     {agentMessageDisplayText({ content: '', metadata: { approvalGate: { notice } } })}
   </p> : null}<ApprovalGate metadata={{ approvalGate: {
     action: 'tool.invoke', approvalId: id,
-    status: 'pending', toolName: 'email_send',
+    status: 'pending', toolName,
   } }} /></PageBody>
 </div></ToastProvider>
 }
