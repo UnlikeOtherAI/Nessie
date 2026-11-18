@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiAppDefinitionSchema, type ApiAppDefinition } from '@nessie/api-apps'
+import { ApiAppDefinitionSchema } from '@nessie/api-apps'
 
 import { callFirstPartyTool, sealConnectionCredential } from '../src/index.js'
 import { buildApiAppRequest, callApiAppTool } from '../src/providers/api-app.js'

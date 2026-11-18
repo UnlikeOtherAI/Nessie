@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiAppDefinitionSchema, type ApiAppDefinition } from '@nessie/api-apps'
+import { ApiAppDefinitionSchema } from '@nessie/api-apps'
 import { McpAuthError } from '@nessie/mcp-client'
 
 import { callFirstPartyTool, isRejectedMcpCredential } from '../src/index.js'
