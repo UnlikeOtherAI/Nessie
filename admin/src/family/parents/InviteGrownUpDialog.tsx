@@ -96,7 +96,7 @@ export const InviteGrownUpDialog = ({ adults, initialRole = 'grown-up', onClose,
         <FormField id="fpar-invite-name" label={t('invite.nameOptional')}>
           <Input id="fpar-invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
         </FormField>
-        <SeatNotice adults={adults} name={name || null} />
+        <SeatNotice adults={adults} />
         <FormError>{form.formError}</FormError>
         <div className="fpar-form-actions">
           <FamilyButton disabled={form.isPending} onClick={onClose} tone="quiet">{t('invite.cancel')}</FamilyButton>

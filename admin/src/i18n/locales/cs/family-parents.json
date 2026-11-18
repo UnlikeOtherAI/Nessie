@@ -96,10 +96,9 @@
     "sending": "Odesílání…"
   },
   "seat": {
-    "thisPerson": "Tento dospělý",
-    "included": "Váš tarif zahrnuje dva dospělé, takže tato pozvánka nic navíc nestojí ({{name}}).",
-    "paid": "Váš tarif zahrnuje dva dospělé. {{name}} bude dospělý navíc, což od připojení přidá placené místo.",
-    "paidWithPrice": "Váš tarif zahrnuje dva dospělé. {{name}} bude dospělý navíc, což od připojení přidá {{price}} měsíčně."
+    "included": "Váš tarif zahrnuje dva dospělé, takže tato pozvánka nic navíc nestojí.",
+    "paid": "Váš tarif zahrnuje dva dospělé. Tahle pozvánka je navíc, takže od připojení přibude placené místo.",
+    "paidWithPrice": "Váš tarif zahrnuje dva dospělé. Tahle pozvánka je navíc, takže od připojení přibude {{price}} měsíčně."
   },
   "child": {
     "title": "Přidat dítě",
