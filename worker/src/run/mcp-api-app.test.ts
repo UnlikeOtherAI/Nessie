@@ -129,6 +129,13 @@ test('each new app\'s writes carry the write marker the approval rule reads, and
     apiAppRow('vercel', 'deployment_redeploy', 'write', { method: 'bearer' }),
     apiAppRow('bamboohr', 'whos_out_list', 'read', { method: 'basic' }),
     apiAppRow('linkedin', 'post_create', 'write', { method: 'oauth2' }),
+    apiAppRow('twilio', 'message_send', 'write', { method: 'basic' }),
+    apiAppRow('twilio', 'call_create', 'write', { method: 'basic' }),
+    apiAppRow('twilio', 'messages_list', 'read', { method: 'basic' }),
+    apiAppRow('whatsapp-business', 'template_send', 'write', { method: 'bearer' }),
+    apiAppRow('whatsapp-business', 'text_send', 'write', { method: 'bearer' }),
+    apiAppRow('whatsapp-business', 'templates_list', 'read', { method: 'bearer' }),
+    apiAppRow('google-ads', 'search', 'read', { method: 'oauth2' }),
   ].map(granted)
   const toolset = await build(rows, vendor).toolset
   const marked = toolset.entries.map((entry) => [entry.registryEntryId, entry.firstPartyWrite ?? false])
@@ -140,6 +147,9 @@ test('each new app\'s writes carry the write marker the approval rule reads, and
     'shopify-order_note_update': true, 'square-order_create': true, 'square-invoice_draft_create': false,
     'quickbooks-online-invoice_create': true, 'mailchimp-member_add': true, 'vercel-deployment_redeploy': true,
     'bamboohr-whos_out_list': false, 'linkedin-post_create': true,
+    'twilio-message_send': true, 'twilio-call_create': true, 'twilio-messages_list': false,
+    'whatsapp-business-template_send': true, 'whatsapp-business-text_send': true,
+    'whatsapp-business-templates_list': false, 'google-ads-search': false,
   })
 })
 

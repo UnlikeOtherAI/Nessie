@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Službeni konektori",
-    "intro": "Nessie nudi službene konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvaćaju Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR i LinkedIn.",
+    "intro": "Nessie nudi službene konektore za neke usluge. Možete ih pronaći i upravljati njima u <strong>Apps</strong>; ovi koraci obuhvaćaju Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite Odoo račun kako bi agent mogao čitati zapise poput kontakata, proizvoda i prodajnih naloga. Veza je samo za čitanje, a pristup prati dozvole Odoo računa.",
@@ -323,6 +323,52 @@
         "Prijavite se u prozoru koji se otvori i dopustite pristup. Kad se vratite u Nessie, veza je spremna."
       ],
       "goodToKnow": "Prije objave agent vas pita u razgovoru i ništa se ne objavljuje dok ne odobrite. LinkedIn nema skice, pa je odobrena objava odmah javna."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Povežite vlastiti Slack račun kako bi agenti s kojima razgovarate mogli pretraživati Slack poruke koje Nessie uvozi za vas i čitati cijele niti.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Slack. Njegov gumb Connect otvara stranicu Slacka, gdje se prijavljujete.",
+      "before": "Svatko povezuje vlastiti Slack račun. Možda će administrator Slack radnog prostora prvo morati dopustiti Nessiejevu Slack aplikaciju.",
+      "steps": [
+        "Odaberite <strong>Connect Slack</strong>, prijavite se u Slack u prozoru koji se otvori i dopustite pristup.",
+        "U <strong>Accounts</strong> otvorite Slack račun i uključite svaki kanal ili izravnu poruku koju Nessie treba uvoziti. Kanali su na početku uključeni, izravne poruke isključene."
+      ],
+      "goodToKnow": "Agenti čitaju samo ono što je Nessie uvezao, i samo kad pitate ili prema rasporedu koji ste postavili. Vaš osobni asistent može ga odmah koristiti; drugi agent mora imati uključene Slack alate. Agenti u Slacku ne mogu ništa objaviti, reagirati ni promijeniti."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Povežite vlastiti Twilio račun kako bi agent mogao čitati njegove poruke, pozive i telefonske brojeve, poslati SMS i uputiti poziv.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Twilio. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Twilio Consoleu kopirajte Account SID i Auth Token s nadzorne ploče računa. Token ima pristup cijelom vašem Twilio računu.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite Account SID, koji počinje s AC, u <strong>Twilio account ID</strong>. Zalijepite Auth Token u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Twilio. Kad provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje SMS ili uputi poziv, agent vas pita u razgovoru i ništa ne odlazi dok ne odobrite. Twilio svaki naplaćuje vašem računu. Poziv slijedi TwiML upute na adresi koju agent navede. Nessiejevi vlastiti telefonski brojevi za agente ne koriste ovaj račun. Token je osoban: kod veze za projekt ili kanal svatko dodaje svoj."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Povežite WhatsApp Business broj putem Metina Cloud API-ja kako bi agent mogao čitati podatke o broju i vaše predloške poruka te slati WhatsApp poruke.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite WhatsApp Business. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "U Meta Business Settings izradite korisnika sustava za svoj WhatsApp Business račun i generirajte mu token s dopuštenjima whatsapp_business_messaging i whatsapp_business_management. Kopirajte ID telefonskog broja i ID WhatsApp Business računa sa stranice WhatsApp API Setup svoje aplikacije.",
+      "steps": [
+        "Odaberite <strong>Add the key</strong>.",
+        "Unesite oba ID-a u <strong>WhatsApp Business phone number ID</strong> i <strong>WhatsApp Business account ID</strong>. Zalijepite token u <strong>API key or token</strong>. Odaberite <strong>Save key</strong>.",
+        "Nessie provjerava ključ jednim zahtjevom prema Meta. Kad provjera uspije, veza je spremna za publiku koju ste odabrali."
+      ],
+      "goodToKnow": "Prije nego što pošalje poruku, agent vas pita u razgovoru i ništa ne odlazi dok ne odobrite. Odobreni predložak može se poslati bilo kada; slobodan tekst stiže do osobe samo unutar 24 sata od njezine posljednje poruke vama. Meta naplaćuje poruke vašem računu. Ovo ne dodaje WhatsApp u <strong>Clients</strong>, gdje još nije dostupan. Token je osoban: kod veze za projekt ili kanal svatko dodaje svoj."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Povežite Google Ads kako bi agent mogao navesti oglasne račune kojima pristupate i izvještavati o kampanjama, ključnim riječima, proračunima i njihovim rezultatima. Veza samo čita.",
+      "where": "Otvorite <strong>Apps</strong>, odaberite <strong>Public store</strong> i potražite Google Ads. Otvorite aplikaciju, zatim odaberite <strong>Connect for you</strong> ili <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se Google računom koji upravlja vašim oglasima. Ako računu pristupate preko upraviteljskog računa, prvo unesite njegov deseteroznamenkasti ID u <strong>Google Ads manager account ID</strong>. Google odgovara za stvarne oglasne račune samo ako Google projekt iza Nessiejeve prijave ima pristup Explorer ili viši za Google Ads API.",
+      "steps": [
+        "Odaberite <strong>Connect Google Ads</strong>.",
+        "Prijavite se u prozoru koji se otvori i dopustite pristup. Kad se vratite u Nessie, veza je spremna."
+      ],
+      "goodToKnow": "Agenti ne mogu promijeniti kampanju, ponudu ni proračun, a Google primjenjuje dopuštenja računa koji se prijavio. Navedite datume i kampanje koje mislite, npr. klikove i trošak po kampanji u posljednjih 30 dana."
     }
   }
 }

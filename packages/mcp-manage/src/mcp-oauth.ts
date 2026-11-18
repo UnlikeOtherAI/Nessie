@@ -283,6 +283,8 @@ export const startOAuth = async (
     if (parsed.scopes.length > 0) {
       authUrl.searchParams.set('scope', parsed.scopes.join(' '))
     }
+    // The reviewed definition's own parameters, last: they replace anything a stored address carries.
+    for (const [name, value] of Object.entries(destination.authorizationParams)) authUrl.searchParams.set(name, value)
     return { authorizationUrl: authUrl.toString(), state: token, mode: 'static' }
   }
 

@@ -394,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Nachrichten und Kanäle aus deinem Slack-Arbeitsbereich."
+        "description": "Agenten durchsuchen und lesen deine importierten Slack-Nachrichten."
       },
       "jira": {
         "name": "Jira",
@@ -628,6 +628,21 @@
       "label": "{{app}}-Schema",
       "help": "Das Schema, das den MCP-Server enthält, etwa {{example}}.",
       "invalid": "Geben Sie nur den Schemanamen ein, etwa {{example}}, ohne Leerzeichen oder Schrägstriche."
+    },
+    "account_id": {
+      "label": "{{app}}-Konto-ID",
+      "help": "Die ID, die {{app}} für Ihr Konto anzeigt, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Konto-ID ein, etwa {{example}}."
+    },
+    "phone_number_id": {
+      "label": "{{app}}-Telefonnummer-ID",
+      "help": "Die ID, die {{app}} für die Telefonnummer anzeigt, nicht die Nummer selbst, etwa {{example}}.",
+      "invalid": "Geben Sie nur die Telefonnummer-ID ein, etwa {{example}}."
+    },
+    "manager_account_id": {
+      "label": "{{app}}-Verwaltungskonto-ID",
+      "help": "Nur wenn Sie über ein Verwaltungskonto auf das Konto zugreifen: die ID des Verwaltungskontos, etwa {{example}}.",
+      "invalid": "Geben Sie die ID des Verwaltungskontos ein, etwa {{example}}."
     }
   }
 }

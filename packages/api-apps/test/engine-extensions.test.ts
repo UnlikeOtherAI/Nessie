@@ -116,8 +116,10 @@ test('a listed object holds only its declared scalar fields, and its fixed value
     { ...item, fixed: { Amount: 1 } },
     { ...item, fixed: { SalesItemLineDetail: 'x' } },
     { ...item, properties: { a: { ...text, path: 'X.y' }, b: { ...text, path: 'X' } } },
+    // A listed object may hold one more list (messaging-ads-definitions.test.ts); that list's objects hold no list.
     { ...item, properties: { nested: { type: 'array', required: true, maxItems: 2, description: 'No.',
-      items: { type: 'string', maxLength: 5 } } } },
+      items: { type: 'object', properties: { deeper: { type: 'array', required: true, maxItems: 1, description: 'No.',
+        items: { type: 'string', maxLength: 5 } } } } } } },
     { ...item, properties: {} },
     { type: 'boolean' },
   ]) assert.equal(parses(lines(bad)), false, JSON.stringify(bad))
