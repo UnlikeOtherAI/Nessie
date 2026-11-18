@@ -295,8 +295,8 @@ const endpointKeyOf = (transportConfig: unknown): string | null => {
  * The catalogue rows an ingested record should *become* rather than sit beside,
  * keyed by canonical endpoint.
  *
- * `registryName` alone cannot see them: `context7` is seeded by
- * `seed-connectors.ts` with no registry name at all, so the record advertising
+ * `registryName` alone cannot see them: `context7` is written by Nessie's
+ * app manifest sync (`nessie-apps/sync.ts`) with no registry name at all, so the record advertising
  * the same `https://mcp.context7.com/mcp` inserted a rival row named
  * `context7-2` and the store showed the same server twice, with two detail
  * pages and a doubled count. Matching the endpoint as well makes one server one

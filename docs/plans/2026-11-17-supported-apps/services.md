@@ -121,8 +121,8 @@ needs each organisation's administrator consent.
 
 ## API apps as built
 
-All seventeen API apps ship; their definitions are in
-`packages/api-apps/src/definitions/`. None was called with a real account.
+All seventeen API apps ship; their definitions are files in Nessie's app
+manifest, `packages/nessie-apps/apps/`. None was called with a real account.
 Every write asks the person each time; a draft creates something the
 customer does not see until a person acts in the vendor's own app.
 

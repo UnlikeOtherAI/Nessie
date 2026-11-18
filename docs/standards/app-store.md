@@ -188,9 +188,12 @@ file is the rule**.
   ranked search, then keeps only entries the card would accept (the same
   `offerableCatalogWhere` the connect request reads: visible, not locked for
   the organisation, not deprecated). Each result says why it is offered, first
-  match wins: `connected` (the person already has a connection), `nessie_made`,
-  `nessie_reviewed`, `nessie_curated`, `organisation` (the caller's organisation
-  owns the entry), otherwise `not_reviewed`. `nessie_curated` is an
+  match wins: `connected` (the person already has a connection), `nessie_made`
+  (every API app, built-in, first-party and product row of Nessie's manifest),
+  `nessie_reviewed` (every connector of Nessie's manifest, and a current review),
+  `nessie_curated`, `organisation` (the caller's organisation owns the entry),
+  otherwise `not_reviewed`. A public row at a Nessie connector's endpoint never
+  reaches the result, because the store's search leaves it out (below). `nessie_curated` is an
   instance-wide row whose owned-catalogue lifecycle is active and whose stored
   `ownedCatalogEvidence.sourceRefs` holds a `nessie-curation` reference: the
   service's own app, listed by Nessie and not yet tested by it. It is a
@@ -215,8 +218,8 @@ file is the rule**.
 - **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
   Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams, OneDrive,
   SharePoint and Microsoft Excel are catalogue rows with `distribution: 'builtin'`
-  and the `builtin` transport (`{ transport: 'builtin', integration }`), seeded
-  from the one typed list in `api/src/db/builtin-apps.ts` by both seeds. Each
+  and the `builtin` transport (`{ transport: 'builtin', integration }`), each
+  one file of kind `builtin` in Nessie's app manifest (below). Each
   is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
   Nessie), so `listStoreApps`, the store's search and `app_search` return it as
   `nessie_made`. A built-in app has no tools and no instance: `connectApp`
@@ -290,17 +293,75 @@ file is the rule**.
   audience of Company connections) returns every app the store lists that is
   locked for the caller's organisation, whole, in the same shape
   (`LockedAppRecordSchema`).
-- **Verified by Nessie lists every app Nessie vouches for.** Its groups of
+- **Verified by Nessie lists every app Nessie supports.** Its groups of
   Integrations cards are hand-written (`integrations-shelf.ts`, slugs from
-  `INTEGRATION_SLUGS`); one more group, **More apps Nessie made or reviewed**,
-  comes from the store: `GET /api/apps?vouched=true` returns, whole, the rows
-  whose trust state is `made` or `reviewed`, that are not built-in and whose
-  slug has no Integrations card (Xero, Brave Search, Discord, DeepCRM, every
-  API app). `listStoreApps` decides that set on the server
-  (`app-store-vouched.ts`): the database narrows to rows that could be vouched
-  for, bounded at 100, and `appTrustState` over the presented row picks the
-  exact set, so the group and its chips never disagree. It takes no search,
-  category, filter or page. Each item is the ordinary `AppCard`.
+  `INTEGRATION_SLUGS`) and stay setup doorways; one more group, **Every app
+  Nessie supports**, comes from the store: `GET /api/apps?vouched=true` is the
+  store's own flat list narrowed to the rows of Nessie's manifest
+  (`nessieAppKind` set, `nessie-apps/listing.ts`), built-ins and the apps with
+  an Integrations card included, so a search for Gmail finds Gmail there too.
+  It takes `query`, `limit` and `offset` and runs through the one listing path:
+  a search is the store's ranked Postgres search with an offset, no search is
+  an alphabetical page, and the per-category counts are SQL totals over the
+  same set, which the client sums for "N apps" and "Load more". It refuses only
+  the Installed filter. Each item is the ordinary `AppCard`, opens its own page
+  and connects as its kind does: a key or sign-in for an API app, the
+  Integrations page for a built-in, a sign-in or key for a connector.
+
+- **Nessie's apps come from one manifest in the repository.** Every app Nessie
+  lists as its own is one file, `packages/nessie-apps/apps/<slug>.json`, checked
+  by the closed schema `@nessie/nessie-apps` exports: a discriminated union on
+  `kind` with a stable `catalogId` (the row's id forever) and `slug` on every
+  entry. `api` holds an API app definition ([API apps](api-apps.md)); `builtin`
+  the listing of a product one of Nessie's connectors covers; `connector` a
+  vendor's remote MCP server in the owned catalogue's own shapes (`metadata`,
+  `remotes`, address templates and connection fields included) plus listing
+  copy; `first_party` Xero, Odoo and Google Analytics; `product` DeepCRM,
+  Deep Water, DeepSignal and DeepTest. `packages/nessie-apps/test/coverage.test.ts`
+  holds every slug of the supported-services list to exactly one file, except
+  the ones still being built through older mechanisms (its `PENDING` list).
+  The files are read only by `pnpm --filter @nessie/api sync:apps` and by
+  tests, never by a request and never by the admin bundle.
+  - **The sync runs at deploy**, after the migrations and before the rollout
+    (`redeploy.sh`, `migrate-entrypoint.sh`), where the two seeds it replaced
+    ran. `syncNessieApps` (`packages/mcp-manage/src/nessie-apps/`) holds one
+    transaction-scoped advisory lock, so a second replica or deploy waits and
+    then writes nothing. Each row stores the hash of what it holds for its
+    entry (`nessieAppHash`); an entry whose row matches is not written. A
+    connector is mapped by the owned catalogue's own `mapOwnedCatalogFields`,
+    so its transport and sign-in reach the row exactly as a public catalogue
+    row's do, and once a connection inherits its address and sign-in those
+    freeze, as the projection's do, while its listing still updates. An API
+    app's row carries its definition on its transport. A product's listing is
+    written onto the row its own migration made. The public catalogue's rows
+    stay its own: the database refuses to detach an owned row
+    (`protect_owned_mcp_catalog_projection`), so a manifest id whose row the
+    feed owns is left alone and reported (`heldByCatalogue`), and the
+    projection never adopts or updates a manifest row (`nessieAppKind` set).
+    Context7's manifest entry therefore has an id of its own rather than the
+    seed-era row the feed adopts by its legacy name; that old row is then a
+    duplicate of Nessie's and is not listed.
+  - **A removed entry is retired**, never deleted: status `deprecated`,
+    moderation `hidden`, `nessieAppRetiredAt` set, its id kept, so every
+    connection keeps its reference (an instance would cascade with a deleted
+    row). Put back, the same row is listed again.
+  - **Trust.** An `api`, `builtin`, `first_party` or `product` row is made by
+    Nessie (`made`); a `connector` row is reviewed by Nessie (`reviewed`):
+    Nessie checked that the vendor publishes the endpoint and how a person
+    signs in, and did not test it live. `appTrustState` reads the row's kind
+    (`AppSummaryRecord.nessieApp`) before any other fact but a block, so a
+    curator's classification never overrides the manifest. The reviewed
+    connector's chip says that sentence rather than the tested-version one
+    ("Nessie checked that the vendor publishes this connector and how you sign
+    in. Nessie hasn't tried it with a real account."), and the connect dialog
+    names it "Published by <vendor> · reviewed by Nessie".
+  - **No duplicates.** `endpointKey`, a trigger-maintained normalisation of a
+    row's fixed endpoint (scheme and host lower-cased, a default port dropped,
+    the path without trailing slashes, no query), lets listing and search leave
+    out any instance-wide row, not Nessie's, at a live Nessie connector's
+    endpoint (`loadNessieDuplicateFilter`), so Apps and `app_search` offer only
+    Nessie's row. A direct read never filters it: a connection on such a row
+    keeps working, its page still opens, and Installed still lists it.
 
 ## Detail
 
@@ -385,8 +446,8 @@ Facts not restated there:
   (SVG dropped) and stored through `FileService`. The client reads it as an
   authed blob (`useAuthedObjectUrlFromPath`): `<img src="/api/…">` fails both on
   cross-origin (`app.` vs `api.`) and on the missing `Authorization` header.
-- Service in `packages/mcp-manage/src/apps/`; seeds
-  `pnpm --filter @nessie/api seed:apps` and `sync:registry`.
+- Service in `packages/mcp-manage/src/apps/`; Nessie's own rows come from
+  `pnpm --filter @nessie/api sync:apps`, the registry's from `sync:registry`.
 
 ## Shared catalogue components
 

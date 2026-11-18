@@ -8,6 +8,8 @@ import type { AppCategory, AuthorizedActionContext } from '@nessie/schemas'
 import {
   catalogTenancyWhere,
   compileCatalogWhere,
+  loadNessieDuplicateFilter,
+  nessieAppWhere,
   searchStoreApps,
   storeCatalogWhere,
 } from '../src/index.js'
@@ -196,6 +198,43 @@ runIfDatabase('the compiled SQL predicate lists exactly what the Prisma store cl
     for (const id of Object.values(listed)) assert.ok(!outsider.viaPrisma.includes(id))
     assert.ok(outsider.viaPrisma.includes(withheld.foreign))
   } finally {
+    await fixture.cleanup()
+  }
+})
+
+runIfDatabase('the Nessie duplicate filter and the Nessie apps clause read the same both ways', async () => {
+  const fixture = await openFixture()
+  const { prisma, orgId } = fixture
+  const ids: string[] = []
+  const entry = async (data: Partial<Prisma.McpCatalogEntryUncheckedCreateInput>): Promise<string> => {
+    const row = await prisma.mcpCatalogEntry.create({ data: {
+      name: `nessie-dup-${randomUUID()}`, label: 'Duplicate fixture', description: 'no prose', protocol: 'http',
+      authMethod: 'none', createdBy: randomUUID(), organizationId: null, moderationState: 'approved',
+      visibility: 'public', status: 'published', ...data,
+    } })
+    ids.push(row.id)
+    return row.id
+  }
+  try {
+    const url = `https://mcp-${randomUUID().slice(0, 8)}.example.com/mcp`
+    const nessie = await entry({ nessieAppKind: 'connector', defaultTransportConfig: { transport: 'http', url } })
+    // The same endpoint spelled differently: scheme and host in capitals, a trailing slash. Paths keep their case.
+    const shouted = url.replace('https://mcp-', 'HTTPS://MCP-').replace('.example.com', '.EXAMPLE.COM')
+    const duplicate = await entry({ defaultTransportConfig: { transport: 'http', url: `${shouted}/` } })
+    const elsewhere = await entry({ defaultTransportConfig: { transport: 'http', url: 'https://elsewhere.example.com/mcp' } })
+    const noEndpoint = await entry({})
+    const organisationCopy = await entry({ organizationId: orgId, defaultTransportConfig: { transport: 'http', url } })
+    const filter = await loadNessieDuplicateFilter(prisma)
+    assert.ok(filter)
+    const listed = await idsBothWays(prisma, { AND: [{ id: { in: ids } }, filter] })
+    assert.deepEqual(listed.viaSql, listed.viaPrisma)
+    assert.deepEqual(listed.viaPrisma, [nessie, elsewhere, noEndpoint, organisationCopy].sort())
+    assert.equal(listed.viaPrisma.includes(duplicate), false)
+    const nessieOnly = await idsBothWays(prisma, { AND: [{ id: { in: ids } }, nessieAppWhere()] })
+    assert.deepEqual(nessieOnly.viaSql, nessieOnly.viaPrisma)
+    assert.deepEqual(nessieOnly.viaPrisma, [nessie])
+  } finally {
+    await prisma.mcpCatalogEntry.deleteMany({ where: { id: { in: ids } } })
     await fixture.cleanup()
   }
 })

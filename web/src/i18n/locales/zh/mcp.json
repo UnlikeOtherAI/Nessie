@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "官方连接器",
     "intro": "Nessie 为部分服务提供官方连接器。你可以在 <strong>Apps</strong> 中查找和管理它们；这些步骤涵盖 Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business 和 Google Ads。",
+    "supported": {
+      "heading": "Nessie 支持的所有应用",
+      "body": "打开 <strong>Apps</strong>，选择 <strong>Verified by Nessie</strong>。在 <strong>Every app Nessie supports</strong> 中可以搜索 Nessie 连接的每一项服务；<strong>Load more</strong> 会显示列表的其余部分。<strong>Made by Nessie</strong> 表示由 Nessie 自己运行的应用，<strong>Built into Nessie</strong> 表示 Nessie 自带的连接器，<strong>Reviewed by Nessie</strong> 表示供应商自己的连接器：Nessie 已核实供应商公开发布了它以及登录方式，但尚未用真实账户试用。"
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "连接 Odoo 账号后，代理可以读取联系人、产品和销售订单等记录。此连接为只读，访问权限遵循 Odoo 账号的权限设置。",

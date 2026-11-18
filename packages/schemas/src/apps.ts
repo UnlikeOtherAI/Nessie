@@ -133,6 +133,17 @@ export type AppTrustLevel = z.infer<typeof AppTrustLevelSchema>
 export const AppDistributionSchema = z.enum(['remote', 'package', 'builtin'])
 export type AppDistribution = z.infer<typeof AppDistributionSchema>
 
+/**
+ * Which kind of Nessie app a catalogue row is, when it comes from Nessie's own
+ * manifest (`@nessie/nessie-apps`, docs/standards/app-store.md → "Nessie's
+ * apps"): an API app, a built-in, a vendor's remote MCP server Nessie
+ * reviewed, a first-party connector or one of Nessie's products. Only the
+ * deploy-time manifest sync writes it; null on every other row.
+ */
+export const NESSIE_APP_KINDS = ['api', 'builtin', 'connector', 'first_party', 'product'] as const
+export const NessieAppKindSchema = z.enum(NESSIE_APP_KINDS)
+export type NessieAppKind = z.infer<typeof NessieAppKindSchema>
+
 export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'nessie_catalog', 'custom'])
 export type AppSource = z.infer<typeof AppSourceSchema>
 
@@ -228,6 +239,13 @@ export const AppSummaryRecordSchema = z.object({
    */
   fieldsBeforeConnect: z.literal(true).optional(),
   appSource: AppSourceSchema,
+  /**
+   * Which kind of Nessie app the row is, when Nessie's own manifest lists it;
+   * null otherwise. The trust state reads it (`appTrustState`), and a reviewed
+   * connector's chip explains that Nessie checked the vendor's own listing.
+   * Optional so a bundle meets an older server without failing.
+   */
+  nessieApp: NessieAppKindSchema.nullable().optional(),
   featured: z.boolean(),
   featuredOrder: z.number().int().nullable(),
   // Null until the app has been probed — absent capability counts are a card

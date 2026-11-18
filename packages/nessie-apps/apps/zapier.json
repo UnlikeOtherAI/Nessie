@@ -1,0 +1,42 @@
+{
+  "catalogId": "0dd0cf11-2d4e-4d81-bf88-991b95215b9d",
+  "slug": "zapier",
+  "kind": "connector",
+  "name": "nessie-zapier",
+  "metadata": {
+    "name": "zapier",
+    "displayName": "Zapier",
+    "description": "Run the Zapier actions configured on your Zapier MCP server across connected apps.",
+    "vendor": "Zapier",
+    "websiteUrl": "https://zapier.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.zapier.com/mcp/get-started/connect/other",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.zapier.com/api/v1/connect",
+      "auth": {
+        "method": "bearer",
+        "headerName": "Authorization",
+        "valuePrefix": "Bearer ",
+        "hint": "Generate a connection token on your Zapier MCP server (Settings, API token) and paste it.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Generate a connection token on your Zapier MCP server (Settings, API token) and paste it.",
+    "aliases": [
+      "zapier",
+      "automation",
+      "zaps"
+    ]
+  }
+}

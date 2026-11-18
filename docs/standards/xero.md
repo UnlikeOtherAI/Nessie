@@ -14,10 +14,10 @@ provider permissions; this change adds no payment or approval tool.
 
 ## The shape
 
-- **A catalogue app whose tools are Nessie's code.** One entry, seeded by
-  `api/src/db/seed-connectors.ts` (`XERO_CATALOG_ID`, name `xero`) and listed
-  by `seed-apps.ts` (slug `xero`, display name `Xero`, Finance, trust
-  `nessie`): public, published, instance-wide, and **not** a managed product,
+- **A catalogue app whose tools are Nessie's code.** One entry, written at
+  deploy from Nessie's app manifest (`packages/nessie-apps/apps/xero.json`,
+  kind `first_party`; `XERO_CATALOG_ID`, name and slug `xero`, display name
+  `Xero`, Finance, trust `nessie`): public, published, instance-wide, and **not** a managed product,
   so it connects through the App Store like any app — the rotation-safe
   secret store, `app_connect_request`, the accounts row, Check access and the
   rejected-credential card all apply unchanged.
@@ -25,7 +25,7 @@ provider permissions; this change adds no payment or approval tool.
   `{ transport: 'first_party', provider: 'xero' }`. Nothing dials it: probe,
   capability discovery and dispatch branch on it, and every dialling path
   refuses it (`assertMcpTransportSafe` → `MCP_FIRST_PARTY_NOT_DIALLED`). Only
-  the seed writes this arm; a person cannot author it on a catalogue entry or
+  the manifest sync writes this arm; a person cannot author it on a catalogue entry or
   an instance, and a Xero connection takes no transport override.
 - **Tools from a manifest, not a probe.** `packages/xero-connect`
   (`XERO_TOOL_DESCRIPTORS`) declares the ten tools in MCP shape, each with
@@ -60,7 +60,7 @@ provider permissions; this change adds no payment or approval tool.
   own API app or the operator's client is resolved by the connect flow.
 - **Current tool scopes:** `openid profile email offline_access
   accounting.invoices accounting.contacts accounting.attachments
-  accounting.settings.read`. The seeded connector requests the scopes its
+  accounting.settings.read`. The manifest entry requests the scopes its
   current tools need. It does not request payment, bank transaction, journal,
   payroll or bank-feed scopes. This is the current connector capability set,
   not an immutable restriction on agent work through other capable tools.
@@ -170,7 +170,7 @@ anything is sent. Named draft tools have no status or approval field: the builde
 | The sender and transport validation | `packages/xero-connect/src/xero-client.ts`, `xero-request-policy.ts` |
 | Provider table, projection, probe, tenant | `packages/mcp-manage/src/first-party-providers.ts`, `first-party-tenant.ts` |
 | In-process dispatch and the file loader | `worker/src/run/mcp-first-party.ts`, `mcp-toolset.ts`, `first-party-attachments.ts` |
-| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (transport and explicit draft contracts), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `api/test/seed-connectors.test.ts` |
+| Proof | `packages/xero-connect/test/xero-property.test.ts` (generated requests and tool inputs against the property), `xero-request-policy.test.ts` (transport and explicit draft contracts), `xero-tools.test.ts`; `packages/mcp-manage/test/first-party.test.ts`; `worker/src/run/mcp-first-party.test.ts`, `worker/test/xero-first-party-recovery.test.ts`; `packages/mcp-manage/test/nessie-apps-row-material.test.ts` |
 
 The connection ladder resolves fixed OAuth endpoints with the instance's own
 sealed client before the operator's issuer client. The instance stores only

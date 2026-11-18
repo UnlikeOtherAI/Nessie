@@ -1,0 +1,43 @@
+{
+  "catalogId": "e9166e16-79c9-4895-917a-79ed23e020c2",
+  "slug": "github",
+  "kind": "connector",
+  "name": "nessie-github",
+  "metadata": {
+    "name": "github",
+    "displayName": "GitHub",
+    "description": "Repositories, issues, pull requests and code search via the official GitHub MCP server.",
+    "vendor": "GitHub",
+    "websiteUrl": null,
+    "repositoryUrl": "https://github.com/github/github-mcp-server",
+    "documentationUrl": "https://github.com/github/github-mcp-server",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "auth": {
+        "method": "bearer",
+        "headerName": "Authorization",
+        "valuePrefix": "Bearer ",
+        "hint": "Use a GitHub personal access token (fine-grained PAT) as the credential.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Use a GitHub personal access token (fine-grained PAT) as the credential.",
+    "aliases": [
+      "github",
+      "git",
+      "repositories",
+      "pull requests"
+    ]
+  }
+}

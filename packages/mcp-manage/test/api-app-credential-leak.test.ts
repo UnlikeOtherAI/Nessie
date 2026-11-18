@@ -5,6 +5,7 @@ import type { PinnedFetch } from '@nessie/runtime'
 
 import { callFirstPartyTool, probeFirstPartyConnection } from '../src/index.js'
 import { createStandIn } from './api-app-stand-in.js'
+import { apiAppSource } from './api-app-fixtures.js'
 
 /**
  * A request address that carries the credential (Telegram's
@@ -51,7 +52,7 @@ const assertNoToken = (label: string, outcome: Awaited<ReturnType<typeof capture
   assert.equal(everything.includes('api.telegram.org/bot'), false, `${label} exposed the address`)
 }
 
-const call = (fetchImpl?: PinnedFetch) => callFirstPartyTool({ provider: 'api', definition: 'telegram' }, 'message_send',
+const call = (fetchImpl?: PinnedFetch) => callFirstPartyTool(apiAppSource('telegram'), 'message_send',
   { chat_id: '42', text: 'hello' }, { accessToken: TOKEN, tenant: null, http: fetchImpl ? { ...http, fetchImpl } : http })
 
 test('no vendor answer puts the token into a result, an error or a log line', async () => {
@@ -86,7 +87,7 @@ test('a transport failure that quotes the address does not pass it on', async ()
 test('the connection check reports a rejected token without the token', async () => {
   reset(json(401, { ok: false, description: 'Unauthorized' }))
   const outcome = await captureLogs(() => probeFirstPartyConnection({
-    source: { provider: 'api', definition: 'telegram' },
+    source: apiAppSource('telegram'),
     instance: { credentialRef: 'secret_telegram', transportConfig: {} },
     secretResolver: { resolve: async () => TOKEN }, http,
   }))

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { callFirstPartyTool, sealConnectionCredential } from '../src/index.js'
 import { createStandIn, type Seen } from './api-app-stand-in.js'
+import { apiAppSource } from './api-app-fixtures.js'
 
 /**
  * One read and one write (or draft) of each third-tranche API app through the
@@ -13,7 +14,7 @@ import { createStandIn, type Seen } from './api-app-stand-in.js'
 
 const { seen, http, json, reset } = createStandIn()
 const call = (definition: string, tool: string, args: unknown, accessToken: string) => callFirstPartyTool(
-  { provider: 'api', definition }, tool, args, { accessToken, tenant: null, http })
+  apiAppSource(definition), tool, args, { accessToken, tenant: null, http })
 const request = (): Seen => {
   assert.equal(seen.length, 1)
   return seen[0]!

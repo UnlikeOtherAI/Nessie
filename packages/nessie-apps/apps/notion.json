@@ -1,0 +1,44 @@
+{
+  "catalogId": "3d2fef84-8e4f-4416-971d-45a087406596",
+  "slug": "notion",
+  "kind": "connector",
+  "name": "nessie-notion",
+  "metadata": {
+    "name": "notion",
+    "displayName": "Notion",
+    "description": "Search, read, create and update pages and databases in your Notion workspace.",
+    "vendor": "Notion",
+    "websiteUrl": null,
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.notion.com/docs/mcp",
+    "categories": [
+      "files_documents",
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.notion.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Notion account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Notion account when prompted.",
+    "aliases": [
+      "notion",
+      "wiki",
+      "notes",
+      "docs"
+    ]
+  }
+}
