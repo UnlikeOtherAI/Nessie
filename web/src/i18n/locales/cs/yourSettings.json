@@ -1,0 +1,115 @@
+{
+  "intro": "Ve vašem nastavení je to, co patří jen vám: jak vás vidí ostatní, co z vašeho kalendáře vidí tým, účty, které jste připojili, a klíče, které jste uložili. Nikdo jiný to za vás změnit nemůže.",
+  "sections": {
+    "where": {
+      "title": "Kde to najdete",
+      "text": [
+        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — jak vás vidí ostatní.",
+        "<strong>Připojené účty</strong> → <strong>E-mail</strong> — vaše poštovní a kalendářové účty a to, co z vašeho kalendáře vidí tým.",
+        "<strong>Oznámení</strong> — co dorazí do vašeho zvonku a na vaše zařízení.",
+        "<strong>Zabezpečení</strong> → <strong>Přístupové klíče</strong> — klíče a přihlášení uložená pro integrace."
+      ]
+    },
+    "appear": {
+      "title": "Jak vás vidí ostatní",
+      "text": [
+        "V části <strong>Profil</strong> → <strong>Jak vás vidí ostatní</strong> si pro tuto organizaci vyberete dvě věci:"
+      ],
+      "items": [
+        "<strong>Vaše barva</strong> — zastupuje vás všude, kde je tým vidět vedle sebe, třeba v kalendáři týmu. Uloží se hned po kliknutí.",
+        "<strong>Jak vás oslovují agenti</strong> — jméno nebo oslovení, třeba Tome nebo paní Nováková, na jednom řádku o nejvýš 60 znacích. Klikněte na <strong>Uložit</strong>. Používá ho každý agent, který pro vás pracuje."
+      ]
+    },
+    "calendar": {
+      "title": "Co z vašeho kalendáře vidí tým",
+      "text": [
+        "V části <strong>Připojené účty</strong> → <strong>E-mail</strong> určuje <strong>Co z vašeho kalendáře vidí tým</strong>, kolik z vašeho připojeného kalendáře uvidí kolegové. Uloží se hned po kliknutí a platí pro všechny týmy organizace."
+      ],
+      "items": [
+        "<strong>Všechno</strong> — název, čas a místo každé události. Události, které jste označili jako soukromé, se ukážou jen jako obsazený čas.",
+        "<strong>Jen obsazené časy</strong> — kdy máte obsazeno, ale nic o tom, co to je. Tak začíná každý.",
+        "<strong>Nic</strong> — z vašeho kalendáře nic."
+      ],
+      "after": [
+        "Svůj kalendář vždy vidíte celý. Nikdo jiný to za vás rozšířit nemůže, ani vlastník nebo správce."
+      ]
+    },
+    "microsoft": {
+      "title": "Připojit kalendář Microsoft",
+      "text": [
+        "Váš kalendář může být od Googlu nebo Microsoftu. Kalendář Google se připojuje v části <strong>Kalendář a Meet</strong>. Pro Microsoft:"
+      ],
+      "steps": [
+        "V části <strong>E-mail</strong> klikněte na <strong>Připojte poštovní schránku</strong>, zvolte <strong>Microsoft</strong> a přihlaste se. Účet se připojí pro e-mail.",
+        "V části <strong>Co z vašeho kalendáře vidí tým</strong> klikněte u účtu na <strong>Povolit kalendář</strong> a souhlas potvrďte u Microsoftu.",
+        "Pokud mají agenti události i měnit, klikněte na <strong>Povolit změny</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Co čte agent s přístupem ke kalendáři",
+      "text": [
+        "Agent, který smí číst kalendáře, čte váš vlastní kalendář a týden týmu. Nikdy neuvidí víc, než by viděla osoba, pro kterou pracuje."
+      ],
+      "items": [
+        "Kalendáře kolegů vidí jen tak, jak si každý z nich vybral v části <strong>Co z vašeho kalendáře vidí tým</strong>.",
+        "Když odpovídá ve sdílené konverzaci, to, co si přečetl z kalendáře, se dostane jen k lidem, kteří by to sami viděli.",
+        "Události mění jen v kalendáři osoby, která o to požádá, a jen pokud smí události v kalendáři měnit.",
+        "Váš osobní asistent kalendáře číst může. Ostatním agentům to zapíná vlastník nebo správce organizace."
+      ]
+    },
+    "health": {
+      "title": "Když připojený účet přestane fungovat",
+      "text": [
+        "Když váš účet Google nebo Microsoft, nebo schránka připojená heslem, přestane fungovat, dostanete do zvonku jednu položku. Nikdo jiný se to nedozví. Položka řekne, co dělat:"
+      ],
+      "items": [
+        "<strong>Znovu se přihlásit</strong> — poskytovatel odmítl uložené přihlášení nebo schránka odmítla heslo. Připojte účet znovu; u schránky použijte její aktuální heslo.",
+        "<strong>Znovu povolit kalendář</strong> — účet se stále přihlašuje, ale poskytovatel už Nessie nedovolí číst jeho kalendář. Klikněte u něj na <strong>Povolit kalendář</strong>."
+      ],
+      "after": [
+        "Položka otevře <strong>Připojené účty</strong> → <strong>E-mail</strong>, kde to opravíte. Jakmile účet znovu funguje, položka zmizí. Pomalý nebo krátce nedostupný poskytovatel se za selhání nepovažuje a nic nepošle."
+      ]
+    },
+    "keys": {
+      "title": "Přístupové klíče",
+      "text": [
+        "<strong>Zabezpečení</strong> → <strong>Přístupové klíče</strong> ukazuje klíče a přihlášení uložená pro integrace: vaše vlastní a ty, které patří organizaci, týmu, ve kterém pracujete, a jeho projektům. Jejich hodnoty zůstávají v trezoru."
+      ]
+    },
+    "showKey": {
+      "title": "Ukázat nebo zkopírovat klíč",
+      "text": [
+        "Ukázat nebo zkopírovat můžete hodnotu klíče, který smíte měnit: své vlastní klíče, každý klíč na stránce, pokud jste vlastník nebo správce organizace, a klíče projektu, pokud je projekt chráněný (otevřou ho jen jeho členové) a vy jste jeho členem."
+      ],
+      "steps": [
+        "Na řádku klíče klikněte na <strong>Ukázat</strong> nebo <strong>Kopírovat</strong>.",
+        "Když se otevře <strong>Přihlaste se znovu</strong>, prokažte, že jste to vy. U účtu Nessie zadejte kód, který vám Nessie pošle e-mailem, a pokud ho používáte, i kód z ověřovací aplikace. V Nessie, kterou vaše organizace provozuje bez služby přihlašování, zadejte své heslo.",
+        "Hodnota se ukáže. Po 30 sekundách, nebo jakmile okno opustíte, se zase skryje."
+      ],
+      "after": [
+        "Po novém přihlášení můžete v tomto prohlížeči pět minut ukazovat hodnoty, aniž byste byli znovu dotázáni. Kopírovat potom nevymaže vaši schránku. Za deset minut můžete ukázat 30 hodnot. Každé Ukázat a Kopírovat se zapíše do auditního protokolu. Člen pod dohledem hodnoty vidět nemůže."
+      ]
+    },
+    "editKey": {
+      "title": "Upravit klíč",
+      "steps": [
+        "U klíče, který smíte měnit, klikněte na <strong>Upravit</strong>.",
+        "Změňte jeho název, <strong>Popis</strong>, <strong>Uživatelské jméno</strong>, <strong>Webovou adresu</strong> nebo <strong>Poznámku</strong>. Hodnotu nahradíte tak, že ji napíšete do pole <strong>Nová hodnota</strong>; když ho necháte prázdné, hodnota zůstane.",
+        "Klikněte na <strong>Uložit změny</strong>."
+      ],
+      "after": [
+        "Integrace klíč hledají podle jeho názvu. Přejmenováním se tento název změní, takže upravte vše, co používá ten starý."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Vaše barva, oslovení od agentů a to, co z vašeho kalendáře vidí tým, platí v jedné organizaci. V jiné organizaci si je vyberete znovu.",
+        "Účet Google nebo Microsoft patří týmu, ve kterém jste ho připojili."
+      ]
+    }
+  }
+}

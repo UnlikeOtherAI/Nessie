@@ -77,9 +77,19 @@
     "notes": [
       "Finché Nessie non ha pubblicato il metodo di vendita su cui lavora il Direttore commerciale, la sua scheda dice <strong>Il Direttore commerciale non è ancora disponibile. Nessie deve prima pubblicare il suo metodo di vendita.</strong> Fino ad allora non si può assumere.",
       "Un team ha un solo Direttore commerciale. Una volta assunto, la scheda dice <strong>In questo team</strong> e lo apre. Se un altro agente del team ha già il suo nome, rinomina quell’agente e assumi di nuovo.",
-      "L’assunzione non attiva alcuno strumento protetto. Ricerca, schede clienti, un browser e il resto li concedono le persone che li concedono sempre.",
+      "L’assunzione non concede nulla oltre ciò che indica la sua scheda. Ricerca, schede clienti e il resto di <strong>Per iniziare</strong> li concedono le persone che li concedono sempre.",
       "Legge il suo metodo di vendita all’inizio di ogni attività. Se il metodo viene ritirato, non può iniziare alcuna attività finché non viene pubblicato di nuovo."
-    ]
+    ],
+    "access": {
+      "title": "Cosa chiede un agente assunto",
+      "intro": "Alcuni agenti forniti da Nessie hanno bisogno di accessi oltre ai propri strumenti: gestire i ticket sulle bacheche del loro progetto, leggere i calendari come ognuno li condivide, modificare voci del calendario per chi lo chiede, usare un browser o leggere le email di chi lo chiede. La loro scheda lo elenca in <strong>Assumendolo, gli permetti anche di:</strong> prima che tu faccia clic su <strong>Assumi</strong>.",
+      "items": [
+        "<strong>Assumi</strong> concede tutto ciò che nell’elenco puoi concedere tu. I ticket sulle bacheche del progetto può concederli chiunque possa modificare l’agente; il resto richiede un proprietario o un amministratore dell’organizzazione.",
+        "Ciò che non puoi concedere è segnato <strong>(lo concede un proprietario o un amministratore del team)</strong>. L’agente entra senza, e un proprietario o un amministratore può attivarlo in seguito in <strong>Per iniziare</strong>, nella scheda <strong>Informazioni</strong> dell’agente.",
+        "Ognuno ha il suo interruttore in <strong>Per iniziare</strong>, per chi può concederlo o revocarlo."
+      ],
+      "note": "Il Direttore commerciale non chiede nulla di tutto questo."
+    }
   },
   "page": {
     "portrait": "Seleziona la matita sul ritratto di un agente per caricare un’immagine o disegnarne una nuova nello stile ritratti del tuo team, oppure in un altro stile solo per quel ritratto. Visualizza l’anteprima prima di salvare. Un nuovo disegno viene addebitato al team.",

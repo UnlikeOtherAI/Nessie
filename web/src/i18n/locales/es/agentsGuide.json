@@ -77,9 +77,19 @@
     "notes": [
       "Hasta que Nessie publique el método de ventas con el que trabaja el Director de ventas, su tarjeta dice <strong>El Director de ventas aún no está disponible. Nessie tiene que publicar su método de ventas.</strong> Hasta entonces no se puede contratar.",
       "Un equipo tiene un solo Director de ventas. Una vez contratado, la tarjeta dice <strong>En este equipo</strong> y lo abre. Si otro agente del equipo ya tiene su nombre, cambia el nombre de ese agente y vuelve a contratar.",
-      "Contratarlo no activa ninguna herramienta protegida. La investigación, los registros de clientes, un navegador y lo demás lo conceden las personas que siempre lo conceden.",
+      "Contratar no concede nada más allá de lo que indica su tarjeta. La investigación, los registros de clientes y el resto de <strong>Primeros pasos</strong> los conceden las personas que siempre los conceden.",
       "Lee su método de ventas al empezar cada tarea. Si se retira el método, no puede empezar ninguna tarea hasta que se vuelva a publicar."
-    ]
+    ],
+    "access": {
+      "title": "Lo que pide un agente contratado",
+      "intro": "Algunos agentes que ofrece Nessie necesitan acceso más allá de sus propias herramientas: llevar tickets en los tableros de su proyecto, leer calendarios tal como cada persona los comparte, cambiar entradas del calendario de quien lo pide, usar un navegador o leer el correo de quien lo pide. Su tarjeta lo indica en <strong>Al contratarlo, también podrá:</strong> antes de que pulses <strong>Contratar</strong>.",
+      "items": [
+        "<strong>Contratar</strong> concede todo lo de la lista que tú puedes conceder. Los tickets en los tableros de su proyecto los puede conceder cualquiera que pueda cambiar el agente; el resto requiere un propietario o administrador de la organización.",
+        "Lo que no puedes conceder aparece marcado como <strong>(lo concede un propietario o administrador del equipo)</strong>. El agente se une sin ello, y un propietario o administrador puede activarlo más tarde en <strong>Primeros pasos</strong>, en la pestaña <strong>Acerca de</strong> del agente.",
+        "Cada uno tiene su propio interruptor en <strong>Primeros pasos</strong> para quien pueda concederlo o retirarlo."
+      ],
+      "note": "El director de ventas no pide nada de esto."
+    }
   },
   "page": {
     "portrait": "Pulsa el lápiz en el retrato de un agente para subir una imagen o dibujar una nueva en el estilo de retrato de tu equipo, o en otro estilo solo para ese retrato. Previsualízala antes de guardar. Un dibujo nuevo se factura al equipo.",

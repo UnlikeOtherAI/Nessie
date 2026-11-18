@@ -77,9 +77,19 @@
     "notes": [
       "Solange Nessie die Vertriebsmethode, nach der der Vertriebsleiter arbeitet, nicht veröffentlicht hat, steht auf seiner Karte <strong>Der Vertriebsleiter ist noch nicht verfügbar. Nessie muss zuerst seine Vertriebsmethode veröffentlichen.</strong> Bis dahin lässt er sich nicht einstellen.",
       "Ein Team hat einen Vertriebsleiter. Ist er eingestellt, steht auf der Karte <strong>In diesem Team</strong>, und sie öffnet ihn. Hat schon ein anderer Agent im Team seinen Namen, benennen Sie diesen Agenten um und stellen Sie erneut ein.",
-      "Das Einstellen schaltet kein geschütztes Werkzeug ein. Recherche, Kundendatensätze, ein Browser und alles Übrige werden von den Personen freigegeben, die das immer tun.",
+      "Das Einstellen gewährt nichts über das hinaus, was seine Karte auflistet. Recherche, Kundendaten und der Rest von <strong>Erste Schritte</strong> werden von den Personen gewährt, die sie immer gewähren.",
       "Er liest seine Vertriebsmethode zu Beginn jeder Aufgabe. Wird die Methode zurückgezogen, kann er keine Aufgabe beginnen, bis sie wieder veröffentlicht ist."
-    ]
+    ],
+    "access": {
+      "title": "Was ein eingestellter Agent anfragt",
+      "intro": "Manche Agenten, die Nessie bereitstellt, brauchen mehr als ihre eigenen Werkzeuge: Tickets auf den Boards ihres Projekts führen, Kalender so lesen, wie jede Person ihren teilt, Kalendereinträge für die anfragende Person ändern, einen Browser nutzen oder die E-Mails der anfragenden Person lesen. Ihre Karte listet das unter <strong>Wenn Sie ihn einstellen, darf er auch:</strong> auf, bevor Sie auf <strong>Einstellen</strong> klicken.",
+      "items": [
+        "<strong>Einstellen</strong> gewährt alles auf der Liste, was Sie gewähren dürfen. Tickets auf den Boards des Projekts darf jeder gewähren, der den Agenten ändern darf; der Rest braucht einen Inhaber oder Admin der Organisation.",
+        "Was Sie nicht gewähren dürfen, ist mit <strong>(vergibt ein Teaminhaber oder Admin)</strong> markiert. Der Agent kommt ohne das dazu, und ein Inhaber oder Admin kann es später in <strong>Erste Schritte</strong> auf dem Tab <strong>Über</strong> des Agenten einschalten.",
+        "Jedes davon hat in <strong>Erste Schritte</strong> einen eigenen Schalter für alle, die es gewähren oder wieder entziehen dürfen."
+      ],
+      "note": "Der Vertriebsleiter fragt nichts davon an."
+    }
   },
   "page": {
     "portrait": "Wählen Sie den Stift auf dem Porträt eines Agenten, um ein Bild hochzuladen oder ein neues im Porträtstil Ihres Teams zu zeichnen, oder in einem anderen Stil nur für dieses eine Porträt. Sehen Sie es sich vor dem Speichern an. Eine neue Zeichnung wird dem Team berechnet.",
