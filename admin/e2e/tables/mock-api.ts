@@ -6,6 +6,7 @@ import {
 import {
   ASHA, DELETED, detailOf, item, MANY, PLAIN, PROJECTS, RETURNING, TABLE_ID, TEAM_RECORD,
 } from './mock-data'
+import { installQueryApi, type QueryFixtureSwitches } from './mock-query'
 import { fixtureRows, installGridApi, servedColumn, type GridFixtureSwitches } from './mock-rows'
 
 /**
@@ -23,6 +24,7 @@ export type TablesFixtureSwitches = {
   /** The Venues table holds as many rows as a table may. */
   full: boolean
   grid: GridFixtureSwitches
+  query: QueryFixtureSwitches
 }
 
 type Json = Record<string, unknown> | unknown[]
@@ -62,6 +64,13 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     return current
   }
   let creates = 0
+  const query = installQueryApi(switches.query)
+  // Scout, at work: each announced change ticks Researched on one Venues row first.
+  query.installSocket(TABLE_ID.venues, () => {
+    const row = grids.get(TABLE_ID.venues)?.rows.find((candidate) => candidate.id === 'r-2')
+    if (row) Object.assign(row, { version: row.version + 1, values: { ...row.values,
+      researched: row.values.researched !== true } })
+  })
 
   const listResponse = (): TableListResponse => ({
     database: switches.list === 'creating' ? 'creating' : switches.list === 'failed' ? 'failed'
@@ -131,6 +140,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
           updatedAt: new Date().toISOString() } : view)
         details.set(table.id, { ...current, views })
         return ok(views.find((view) => view.id === viewMatch[1]))
+      }
+      const asked = query.answer(current, rest, method, body, (next) => details.set(table.id, next))
+      if (asked) {
+        return 'ok' in asked ? ok(asked.ok) : refuse(asked.refuse.status, asked.refuse.code, asked.refuse.details)
       }
       const grid = grids.get(table.id)
       if (grid && rest === '/query' && method === 'POST') {
