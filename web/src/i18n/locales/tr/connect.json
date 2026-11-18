@@ -36,7 +36,7 @@
     "heading": "Bağlanırken neye karar verirsiniz",
     "intro": "Uygulama Nessie’de sizin adınıza çalışır ve yalnızca sizin ulaşabildiğiniz şeylere ulaşır. Onay ekranında şunları seçersiniz:",
     "items": [
-      "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek ve ekibinizin web sitesini yönetmek. Müşterilere mesaj göndermek ve web sitesini yönetmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
+      "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek, ekibinizin web sitesini yönetmek, ajanlarınızı okumak ve ajan oluşturup değiştirmek. Müşterilere mesaj göndermek, web sitesini yönetmek ile ajan oluşturup değiştirmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
       "<strong>Hangi ekipler.</strong> İçinde bulunduğunuz ekip ve işaretlediğiniz kuruluşunuzun diğer ekipleri. Uygulama aynı anda yalnızca bir ekiple çalışır ve ekipler arasında hiçbir şeyi taşımaz."
     ],
     "lifetime": "Bir bağlantı 90 gün sürer. Bundan sonra uygulamayı yeniden bağlayın."

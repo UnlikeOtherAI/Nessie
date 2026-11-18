@@ -89,7 +89,7 @@
       "<strong>Sobre</strong> — o que é, onde trabalha, quem o gere e tudo o que precisa de atenção. Um agente contratado em <strong>Fornecido pelo Nessie</strong> mostra também aqui <strong>Primeiros passos</strong>.",
       "<strong>Competências</strong> — as competências que orientam a forma como trabalha.",
       "<strong>Tarefas</strong> — listas de verificação reutilizáveis que percorre, quando as tarefas estão ativas.",
-      "<strong>Subagentes</strong> — os especialistas a quem pode entregar trabalho.",
+      "<strong>Subagentes</strong> — os agentes a quem pode entregar trabalho.",
       "<strong>Gatilhos</strong> — tudo o que o acorda: agendamentos, eventos, webhooks e arranques manuais. Veja <automations>gatilhos e automatizações</automations>.",
       "<strong>Avançado</strong> — o que abre raramente: os seus <strong>Documentos</strong>, as suas <strong>Memórias</strong>, o seu <strong>Acesso</strong> (o que pode usar e quem o pode usar) e a sua <strong>Atividade</strong> (conversas e execuções que falharam), depois o interruptor das tarefas e a eliminação do agente."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Memórias: leia, corrija ou esqueça o que o agente aprendeu."
   },
   "specialists": {
-    "title": "Dar-lhe uma equipa de especialistas",
-    "intro": "Um agente pode entregar partes de um trabalho a outros agentes: um investigador, um revisor, um redator. Cada especialista é um agente comum, com o seu próprio modelo, instruções e acesso.",
+    "title": "Dê-lhe subagentes",
+    "intro": "Um agente pode entregar partes de um trabalho a outros agentes, chamados os seus subagentes: um investigador, um revisor, um redator. Cada subagente é um agente comum, com o seu próprio nível de modelo, instruções e acesso.",
     "steps": [
-      "Abra o separador <strong>Subagentes</strong> do agente coordenador.",
-      "Carregue em <strong>Adicionar especialista</strong> e escolha o agente em <strong>Escolher um agente</strong>.",
-      "Em <strong>Responsabilidade</strong>, indique quando pedir a este especialista, o que deve devolver e como o coordenador o verifica.",
-      "Carregue em <strong>Adicionar especialista</strong>. Mais tarde, desative <strong>Disponível para delegação</strong> para deixar de lhe entregar trabalho, ou <strong>Remover</strong> da equipa."
+      "Abra o separador <strong>Subagentes</strong> do agente.",
+      "Para um já pronto, carregue em <strong>Adicionar Researcher</strong>. O Nessie cria-o e liga-o. O Researcher pesquisa coisas na web e devolve os resultados ao agente, no nível mais barato que pode escolher.",
+      "Para usar um agente que já tem, carregue em <strong>Adicionar subagente</strong>, ou em <strong>Usar um agente que já tem</strong> na primeira vez. Escolha-o em <strong>Agente</strong>, indique em <strong>O que faz por este agente</strong> quando lhe deve entregar trabalho e o que deve devolver, e carregue em <strong>Adicionar este agente</strong>.",
+      "Mais tarde, carregue em <strong>Editar</strong> para alterar o que um subagente faz ou desativar <strong>Este agente pode entregar-lhe trabalho</strong>, ou em <strong>Remover</strong> para deixar de lhe entregar trabalho. Remover não elimina o próprio agente."
     ],
     "notes": [
+      "Também pode simplesmente pedir. Diga a um agente para usar um subagente ou um assistente mais barato para um trabalho, e ele adiciona o Researcher à sua própria equipa, ou cria um subagente para outro trabalho que descreva. Só faz isto para quem o pode editar.",
       "O Designer de Agentes pode desenhar a equipa completa consigo na sua conversa, e mostra o diagrama antes de a guardar.",
-      "Um coordenador nunca empresta o seu próprio acesso. Cada especialista trabalha com a sua configuração e com o acesso da pessoa que pediu.",
+      "O Researcher começa com pesquisa na web e leitura de páginas. Para o deixar usar um navegador ou pesquisa aprofundada, conceda-as na página <strong>Avançado</strong> → <strong>Acesso</strong> do agente.",
+      "Um agente nunca empresta o seu próprio acesso. Cada subagente trabalha com a sua configuração e com o acesso da pessoa que pediu.",
+      "O gráfico mostra quem entrega trabalho a quem. Por baixo, os subagentes do próprio agente vêm primeiro, cada um com o que faz e o seu nível.",
       "Para um único trabalho, um agente pode também iniciar um assistente temporário. Os assistentes aparecem em <strong>Avançado</strong> → <strong>Atividade</strong> → <strong>Assistentes que iniciou</strong> e nunca são guardados na equipa.",
-      "Quando um trabalho está em curso, selecione-o no diagrama para ver os seus ramos; <strong>Parar trabalho</strong> para-o."
+      "Quando um trabalho está em curso, escolha-o em <strong>Mostrar</strong> para ver os seus ramos; <strong>Parar trabalho</strong> para-o."
     ],
-    "figureAlt": "Uma equipa de especialistas desenhada como diagrama: um agente coordenador com um gestor de projeto, um investigador e um revisor",
-    "figureCaption": "Uma equipa é mostrada como diagrama antes de ser guardada."
+    "figureAlt": "O separador Subagentes de um agente: um gráfico com o agente no topo e os subagentes a quem entrega trabalho por baixo",
+    "figureCaption": "Subagentes: o gráfico mostra quem entrega trabalho a quem."
   },
   "delete": {
     "title": "Eliminar um agente",
