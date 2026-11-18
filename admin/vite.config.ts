@@ -63,6 +63,14 @@ const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | 
   return vendorChunk(id)
 }
 
+// The entry imports the whole `@nessie/schemas` barrel, and a schema module
+// is kept wherever it is imported unless Rollup knows it has no side effects.
+// Tables' wire schemas are plain definitions, so say that: they then ride in
+// the chunks that use them (the Tables section, the conversation card) and
+// the entry keeps only `team-data/pointers`, which it reads itself.
+const TEAM_DATA_SCHEMAS = /[\\/]packages[\\/]schemas[\\/](?:dist|src)[\\/]team-data(?:\.|[\\/])/
+const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !TEAM_DATA_SCHEMAS.test(id) }
+
 const bundleOutput = {
   manualChunks: bundleChunk,
   chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) => {
@@ -173,7 +181,11 @@ export default defineConfig(({ command, mode }) => {
       })
     },
   }] : [])],
-  build: { sourcemap: uploadSourceMaps ? 'hidden' : false, assetsDir: 'admin-assets', rollupOptions: { output: bundleOutput } },
+  build: {
+    sourcemap: uploadSourceMaps ? 'hidden' : false,
+    assetsDir: 'admin-assets',
+    rollupOptions: { output: bundleOutput, treeshake: bundleTreeshake },
+  },
   ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
@@ -229,6 +241,7 @@ export default defineConfig(({ command, mode }) => {
       assetsDir: 'admin-assets',
       rollupOptions: {
         output: bundleOutput,
+        treeshake: bundleTreeshake,
         input: {
           app: resolve(__dirname, 'index.html'),
           ...(includeMemberManagementFixture ? {
