@@ -88,8 +88,20 @@ const FORMAT_1: TeamDataFormatMigration = {
   ],
 }
 
+/**
+ * A failed import's reason in a column of its own, beside the mapping that
+ * held it in format 1. Additive: a format-1 build still reads and writes the
+ * rows it knows, and an import that failed before the upgrade keeps its
+ * reason inside `mapping`, where this build still reads it.
+ */
+const FORMAT_2: TeamDataFormatMigration = {
+  version: 2,
+  minReaderVersion: 1,
+  statements: ['ALTER TABLE td.imports ADD COLUMN failure jsonb'],
+}
+
 /** Every step, in order. Append only. */
-export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1]
+export const TEAM_DATA_FORMAT_MIGRATIONS: readonly TeamDataFormatMigration[] = [FORMAT_1, FORMAT_2]
 
 /** The format this build writes and reads. */
 export const TEAM_DATA_FORMAT_VERSION = TEAM_DATA_FORMAT_MIGRATIONS.at(-1)?.version ?? 0
