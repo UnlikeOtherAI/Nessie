@@ -66,8 +66,14 @@ const readProposal = (switches: TransferFixtureSwitches, sheet: string | undefin
   }
 }
 
+/** Rows left out, named by column key as the server names them: two values of the wrong form and one too long. */
+const SKIPPED = [
+  { column: 'capacity', value: 'about 40', reason: 'invalid_value' as const },
+  { column: 'email', value: 'bookings at gull', reason: 'invalid_value' as const },
+  { column: 'name', value: 'The Copper Kettle '.repeat(30).trim(), reason: 'limit_cell_text' as const },
+]
 const skippedRows = (count: number) => Array.from({ length: count }, (_, index) => ({
-  row: 14 + index * 37, column: 'Seats', value: index % 2 ? 'about 40' : 'tbc', reason: 'invalid_value' as const,
+  row: 14 + index * 37, ...SKIPPED[index % SKIPPED.length]!,
 }))
 
 /** Fax, removed by Scout yesterday, still in Recently deleted. */

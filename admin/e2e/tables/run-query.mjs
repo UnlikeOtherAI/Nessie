@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+
+/**
+ * The query half of the Tables journeys (UI3a and its polish), over
+ * ./mock-query.ts: the bar's popovers, Save as a view, a full table, every
+ * outcome of a question and what the panel says after Run, at 1280 px, and
+ * Ask a question and a filter on a phone.
+ */
+const VIEW = '7c000000-0000-4000-8000-000000000001'
+const TOWN_MENU = encodeURIComponent('Options for the column Town')
+/** Set by `queryRuns`: the fixture page, where pictures go, and the shared wait for words. */
+let FIXTURE = ''
+let output = ''
+let see = async () => undefined
+/** Ask a question as far as Run, through the fixture's `draft=` outcome. */
+const ask = async (page, draft, question = 'How many food venues have an email?') => {
+  await page.goto(`${FIXTURE}?page=table&draft=${draft}`)
+  await page.getByRole('button', { name: 'Ask a question' }).locator('visible=true').first().click()
+  await page.getByLabel('Your question').fill(question)
+  await page.getByTestId('ask-submit').click()
+}
+
+/** After Run: the "This will…" sentence and Run are gone. */
+const askedOnce = async (page) => {
+  assert.equal(await page.getByTestId('ask-read-back').count(), 0, 'the read-back stays after Run')
+  assert.equal(await page.getByTestId('ask-run').count(), 0, 'Run stays after Run')
+}
+
+/** Save as a view: only when what is showing differs from the tab that is selected. */
+const saveViewJourney = async (page) => {
+  const save = () => page.getByRole('button', { name: 'Save as a view' })
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByPlaceholder('Search this table').fill('kettle')
+  await see(page, 'of 4,340 rows')
+  assert.equal(await save().count(), 0, 'a search alone is not a view')
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}`)
+  await see(page, 'Filter · 1')
+  assert.equal(await save().count(), 0, 'an unchanged saved view')
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a sort' }).click()
+  await page.keyboard.press('Escape')
+  await save().waitFor()
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'table-view-changed-1280.png') })
+}
+
+/** A full table: Add row, the grid's add line and Import rows are off; the line above the grid says why. */
+const fullJourney = async (page) => {
+  await page.goto(`${FIXTURE}?page=table&full=1`)
+  await see(page, 'This table has reached 250,000 rows.')
+  assert.equal(await page.getByRole('button', { name: 'Add row' }).first().isDisabled(), true, 'Add row')
+  assert.equal(await page.getByTestId('grid-add-line').isDisabled(), true, 'the add line')
+  await page.getByRole('button', { name: 'More', exact: true }).click()
+  const importRows = page.getByRole('menuitem', { name: 'Import rows' })
+  assert.equal(await importRows.isDisabled() || await importRows.getAttribute('aria-disabled') === 'true', true,
+    'Import rows')
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'grid-full-menu-1280.png') })
+  await page.keyboard.press('Escape')
+}
+
+/** The bar's popovers, saving a view and every outcome of a question, at 1280 px. */
+const queryJourneys = async (page) => {
+  // A filter built by clicking narrows the grid as it is made, and can be kept as a view.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a condition' }).first().click()
+  await page.getByLabel('Column', { exact: true }).selectOption('town')
+  await page.getByLabel('Value', { exact: true }).fill('Hollowmere')
+  await see(page, 'Match capitals')
+  await see(page, '1,085 of 4,340 rows')
+  await see(page, 'Filter · 1')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Save as a view' }).click()
+  await see(page, 'It keeps this filter for you and your team.')
+  await page.getByTestId('save-view').getByLabel('Name').fill('Hollowmere venues')
+  await page.getByTestId('save-view').getByRole('button', { name: 'Save as a view' }).click()
+  await page.getByRole('tab', { name: 'Hollowmere venues', selected: true }).waitFor()
+  await page.locator('main[data-fixture-search*="view="]').waitFor()
+  // A summary groups the rows and names its measure in Summarise's words.
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Summarise', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a column to group by' }).click()
+  await page.getByLabel('Group by', { exact: true }).selectOption('town')
+  await see(page, 'Showing a summary.')
+  await see(page, 'Saltwick')
+  await see(page, '4 groups')
+  // A count: read back first, nothing on the grid moves before Run, and the answer stays in the panel.
+  await ask(page, 'count')
+  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
+  await see(page, '4,340 rows')
+  assert.equal(await page.getByRole('button', { name: 'Filter', exact: true }).count(), 1)
+  await page.getByTestId('ask-run').click()
+  await see(page, '1,157 rows where Category is Food and Email is filled in.')
+  await see(page, '4,340 rows')
+  // After Run the read-back and Run give way to the answer, with Change it, Export and Show these rows.
+  await askedOnce(page)
+  for (const name of ['Change it', 'Export these rows', 'Show these rows']) {
+    await page.getByTestId('ask-panel').getByRole('button', { name, exact: true }).waitFor()
+  }
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-answer-1280.png') })
+  await page.getByTestId('ask-show-rows').click()
+  await see(page, '1,157 of 4,340 rows')
+  await see(page, 'Filter · 2')
+  // Editing the question brings back the unasked state.
+  await page.getByLabel('Your question').fill('How many food venues have a phone?')
+  assert.equal(await page.getByTestId('ask-answer').count(), 0)
+  await page.getByTestId('ask-submit').waitFor()
+  // Rows: Run shows them in the grid, and the panel says what it is showing.
+  await ask(page, 'rows')
+  await see(page, 'This will show the rows where Town is hollowmere. Sorted by Capacity, largest first.')
+  await page.getByTestId('ask-run').click()
+  await see(page, 'Showing the rows where Town is hollowmere. Sorted by Capacity, largest first.')
+  await see(page, '1,085 of 4,340 rows')
+  await askedOnce(page)
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-shown-1280.png') })
+  // Change it opens the builder on the same plan.
+  await page.getByTestId('ask-change').click()
+  for (const words of ['Rows where', 'Summarise by', 'Show columns']) await see(page, words)
+  await page.getByTestId('builder-run').click()
+  await see(page, '1,085 of 4,340 rows')
+  await see(page, 'Filter · 1')
+  await see(page, 'Showing the rows where Town is hollowmere.')
+  // The model's reason, the builder untouched; no answer, the builder open.
+  await ask(page, 'cannot', 'When does it open?')
+  await see(page, 'There is no column for opening hours.')
+  await see(page, 'Rows where')
+  await ask(page, 'unavailable')
+  await see(page, "We couldn't work this out just now. Build it by hand instead.")
+  await see(page, 'Rows where')
+  // Too deep for the builder: it stays as code; Edit as code says what is wrong in sentences.
+  await ask(page, 'deep')
+  await page.getByRole('button', { name: 'Change it' }).click()
+  await see(page, 'It stays as code')
+  await page.getByRole('button', { name: 'More for this question' }).click()
+  await page.getByRole('menuitem', { name: 'Edit as code (advanced)' }).click()
+  await page.getByTestId('code-editor').locator('textarea').fill(JSON.stringify({ version: '0', mode: 'records',
+    from: 'venues', take: 200, where: { kind: 'predicate', field: 'emial', op: 'isNull' } }))
+  await page.getByRole('button', { name: 'Apply' }).click()
+  await see(page, 'There is no column called “emial”')
+  // Build it by hand without asking anything.
+  await page.goto(`${FIXTURE}?page=table&open=Ask a question`)
+  await page.getByRole('button', { name: 'Build it by hand' }).click()
+  await see(page, 'This will show the rows.')
+  // A type change says what it would empty before it is saved.
+  await page.goto(`${FIXTURE}?page=table&preview=empties&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByText('Whole number', { exact: true }).click()
+  await see(page, "38 values aren't whole numbers and will be emptied.")
+  await page.getByRole('button', { name: 'Change and empty 38 values' }).waitFor()
+  await page.goto(`${FIXTURE}?page=table&preview=converts&open=${TOWN_MENU}&then=Edit column`)
+  await page.getByText('Whole number', { exact: true }).click()
+  await see(page, 'All 4,340 values convert.')
+  // An agent at work: the line names it, and See what changed is the way to History.
+  await page.goto(`${FIXTURE}?page=table&live=agent`)
+  await see(page, 'Scout is updating this table')
+  await page.getByRole('button', { name: 'See what changed' }).click()
+}
+
+/** Ask a question in its full-height sheet, and a filter in the bar, at 390 px. */
+const phoneQueryJourneys = async (browser) => {
+  const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
+  const page = await context.newPage()
+  await ask(page, 'count')
+  await see(page, 'This will count the rows where Category is Food and Email is filled in.')
+  await page.getByTestId('ask-run').click()
+  await see(page, '1,157 rows where Category is Food and Email is filled in.')
+  await askedOnce(page)
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-answer-390.png') })
+  await page.getByTestId('ask-show-rows').click()
+  await page.getByTestId('ask-panel').waitFor({ state: 'detached' })
+  await see(page, 'Filter · 2')
+  await see(page, '1,157 of 4,340 rows')
+  await page.waitForTimeout(300)
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-ask-shown-rows-390.png') })
+  await page.goto(`${FIXTURE}?page=table`)
+  await page.getByRole('button', { name: 'Filter', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a condition' }).first().click()
+  await page.getByLabel('Column', { exact: true }).selectOption('researched')
+  await page.getByLabel('How it compares').selectOption('isNo')
+  await see(page, 'Filter · 1')
+  // Yes or no needs no value: the remove sits on the operator's line, not alone under it.
+  const operator = await page.getByLabel('How it compares').boundingBox()
+  const remove = await page.getByRole('button', { name: 'Remove this condition' }).boundingBox()
+  assert.ok(operator && remove && Math.abs((remove.y + remove.height / 2) - (operator.y + operator.height / 2)) < 12,
+    'the remove button is on the operator\'s line')
+  await page.screenshot({ animations: 'disabled', path: resolve(output, 'query-filter-built-390.png') })
+  await context.close()
+}
+
+/** Each journey; `attempt` records a failure with a picture and goes on to the next. */
+export const queryRuns = async (browser, page, options) => {
+  FIXTURE = options.fixturePage
+  output = options.output
+  see = options.see
+  const { attempt } = options
+  await attempt('journey-query', page, () => queryJourneys(page))
+  await attempt('journey-save-view', page, () => saveViewJourney(page))
+  await attempt('journey-full', page, () => fullJourney(page))
+  await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
+}
