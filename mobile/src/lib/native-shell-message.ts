@@ -1,10 +1,14 @@
 import { parseScreenBarMessage, type ScreenBarMessage } from '@nessie/screen-bar'
 
+import { SCREEN_SECTIONS as SCREEN_SECTION_LIST } from './navigation-tabs'
+import type { FamilyTabKey } from './tabs'
+
 /** The `nessie:haptic` bridge message's coarse feedback kinds. */
 export type HapticKind = 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
 
-/** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts). */
+/** The `nessie:screen` bridge message's section — mirrors `TabKey` (tabs.ts), family sections included. */
 export type ScreenSection = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'admin' | 'search'
+  | FamilyTabKey
 
 /**
  * The `nessie:list-column` bridge message's section — the five shell sections
@@ -31,6 +35,8 @@ export type NativeShellMessage = {
   accentStrong?: string
   active?: boolean
   authorizationUrl?: string
+  /** `nessie:external-auth`: the return the page asked the provider for; absent from older pages. */
+  callbackUrl?: unknown
   badges?: Record<string, number>
   depth?: number
   hasBack?: boolean
@@ -86,16 +92,7 @@ export type NativeShellMessage = {
   teamAvatarRevision?: number
 }
 
-const SCREEN_SECTIONS: ReadonlySet<string> = new Set<ScreenSection>([
-  'finance',
-  'dev',
-  'channels',
-  'comms',
-  'projects',
-  'knowledge',
-  'admin',
-  'search',
-])
+const SCREEN_SECTIONS: ReadonlySet<string> = new Set<string>(SCREEN_SECTION_LIST)
 
 const SCREEN_TYPES: ReadonlySet<string> = new Set<ScreenType>([
   'root',

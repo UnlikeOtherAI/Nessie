@@ -882,5 +882,20 @@
     "manageClients": "Spravovat odpovědi v Klientech",
     "differentForFolder": "Jinak pro složku…",
     "add": "Přidat"
+  },
+  "calendarSharing": {
+    "title": "Co z vašeho kalendáře vidí tým",
+    "description": "Kolegové vidí váš připojený kalendář v kalendáři týmu tak, jak zde zvolíte. Vy svůj vidíte vždy celý.",
+    "everything": "Všechno",
+    "busy": "Jen obsazené časy",
+    "nothing": "Nic",
+    "everythingHelp": "Kolegové vidí název, čas a místo každé události. Události označené jako soukromé uvidí jen jako obsazený čas.",
+    "busyHelp": "Kolegové vidí, kdy máte obsazeno, ale ne co to je.",
+    "nothingHelp": "Kolegové z vašeho kalendáře neuvidí nic.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "microsoftNeedsCalendar": "Účet {{account}} je připojený jen pro e-mail.",
+    "allowCalendar": "Povolit kalendář",
+    "microsoftReadOnly": "Účet {{account}} dovoluje agentům kalendář číst, ale ne měnit.",
+    "allowChanges": "Povolit změny"
   }
 }

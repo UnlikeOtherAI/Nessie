@@ -882,5 +882,20 @@
     "manageClients": "Gestionar respuestas de Clientes",
     "differentForFolder": "Distinto para una carpeta…",
     "add": "Añadir"
+  },
+  "calendarSharing": {
+    "title": "Qué ve tu equipo de tu calendario",
+    "description": "Tus compañeros ven tu calendario conectado en el calendario del equipo según lo que elijas aquí. Tú siempre ves el tuyo completo.",
+    "everything": "Todo",
+    "busy": "Solo ocupado",
+    "nothing": "Nada",
+    "everythingHelp": "Tus compañeros ven el título, la hora y el lugar de cada evento. Los eventos que marcaste como privados solo aparecen como ocupado.",
+    "busyHelp": "Tus compañeros ven cuándo estás ocupado, pero no de qué se trata.",
+    "nothingHelp": "Tus compañeros no ven nada de tu calendario.",
+    "saveFailed": "No se ha guardado. Inténtalo de nuevo.",
+    "microsoftNeedsCalendar": "{{account}} solo está conectada para el correo.",
+    "allowCalendar": "Permitir calendario",
+    "microsoftReadOnly": "{{account}} permite a los agentes leer el calendario, pero no cambiarlo.",
+    "allowChanges": "Permitir cambios"
   }
 }

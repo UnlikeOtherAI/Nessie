@@ -1,0 +1,203 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import {
+  capabilityIsGranted,
+  getGoogleCapability,
+  GoogleCapabilityIdSchema,
+  microsoftCapabilityIsGranted,
+} from '@nessie/schemas'
+import type { ConnectorConnectionContext, CommunicationsConnector } from '@nessie/comms-connect'
+import { listEvents, type CalendarEvent } from '@nessie/comms-google'
+import { listMicrosoftEvents } from '@nessie/comms-microsoft'
+
+import {
+  CommsCredentialCoordinatorError,
+  loadCommsSyncCredential,
+  loadUserGoogleCommsCredential,
+  selectUserGoogleConnection,
+} from './comms-credential-coordinator.js'
+
+/**
+ * A person's connected calendar, whichever provider holds it. Google and
+ * Microsoft each keep their scopes in their own catalog; this is the one place
+ * that asks either catalog the same question, so the calendar tools and the
+ * team calendar read cannot disagree about which account is a calendar.
+ * See docs/standards/microsoft-calendar.md.
+ */
+
+export type CalendarProvider = 'google' | 'microsoft'
+export type CalendarCapabilityId = 'calendar.read' | 'calendar.freebusy' | 'calendar.write'
+
+export const CALENDAR_PROVIDERS: readonly CalendarProvider[] = ['google', 'microsoft']
+
+type CalendarConnectionRow = {
+  provider: string
+  grantedScopes: Prisma.JsonValue
+  disabledCapabilities?: Prisma.JsonValue
+}
+
+const strings = (value: Prisma.JsonValue | undefined): string[] =>
+  Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+
+/**
+ * Whether one connection row can exercise a calendar capability: granted at the
+ * provider, all of its scopes, and for Google not switched off here. Microsoft
+ * has no free/busy scope of its own; it reads availability from the events.
+ */
+export const calendarCapabilityUsable = (
+  row: CalendarConnectionRow,
+  capability: CalendarCapabilityId,
+): boolean => {
+  const scopes = strings(row.grantedScopes)
+  if (row.provider === 'google') {
+    const blocked = strings(row.disabledCapabilities)
+      .filter((id) => GoogleCapabilityIdSchema.safeParse(id).success)
+    return capabilityIsGranted(capability, scopes) && !blocked.includes(capability)
+  }
+  if (row.provider === 'microsoft') {
+    return microsoftCapabilityIsGranted(capability === 'calendar.write' ? 'calendar.write' : 'calendar.read', scopes)
+  }
+  return false
+}
+
+export type SelectUserCalendarConnectionInput = {
+  organizationId: string
+  teamId: string
+  userId: string
+  capabilityId: CalendarCapabilityId
+}
+
+/**
+ * The one account a calendar call for this person uses. Google keeps its own
+ * selection and refusals (`selectUserGoogleConnection`); a usable Microsoft
+ * calendar is added beside it. Two usable calendars of any providers are
+ * AMBIGUOUS_ACCOUNT, never a guess, as two Google accounts already were.
+ */
+export const selectUserCalendarConnection = async (
+  prisma: PrismaClient,
+  input: SelectUserCalendarConnectionInput,
+): Promise<{ id: string; provider: CalendarProvider }> => {
+  const microsoft = await prisma.commsConnection.findMany({
+    where: {
+      organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId,
+      provider: 'microsoft', status: { not: 'disconnected' },
+    },
+    orderBy: { updatedAt: 'desc' },
+    select: { id: true, status: true, provider: true, grantedScopes: true },
+  })
+  const capable = microsoft.filter((row) => calendarCapabilityUsable(row, input.capabilityId))
+  const usable = capable.filter((row) => row.status === 'active')
+
+  let google: { id: string } | null = null
+  let googleError: CommsCredentialCoordinatorError | null = null
+  try {
+    google = await selectUserGoogleConnection(prisma, {
+      ...input, requiredScopes: getGoogleCapability(input.capabilityId).scopes,
+    })
+  } catch (error) {
+    if (!(error instanceof CommsCredentialCoordinatorError)) throw error
+    googleError = error
+  }
+
+  const count = usable.length + (google ? 1 : 0)
+  if (count > 1 || googleError?.code === 'AMBIGUOUS_ACCOUNT') {
+    throw new CommsCredentialCoordinatorError('AMBIGUOUS_ACCOUNT')
+  }
+  if (google) return { id: google.id, provider: 'google' }
+  if (usable[0]) return { id: usable[0].id, provider: 'microsoft' }
+  // Nothing usable. A Microsoft calendar that needs signing in again, or a
+  // Microsoft account connected without the calendar, names the real remedy;
+  // otherwise Google's own refusal stands.
+  if (capable[0]) throw new MicrosoftCalendarConnectionError('NEEDS_REAUTHORIZATION', capable[0].id)
+  if (microsoft[0] && googleError?.code === 'CONNECTION_NOT_FOUND') {
+    throw new MicrosoftCalendarConnectionError('SCOPE_MISSING', microsoft[0].id)
+  }
+  throw googleError ?? new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
+}
+
+/**
+ * A refusal about the person's Microsoft calendar, so the words name the right
+ * account: `SCOPE_MISSING` is a Microsoft account connected without its
+ * calendar (allowed from the person's settings), `NEEDS_REAUTHORIZATION` one
+ * that must be signed in again.
+ */
+export class MicrosoftCalendarConnectionError extends CommsCredentialCoordinatorError {
+  constructor(code: 'SCOPE_MISSING' | 'NEEDS_REAUTHORIZATION', readonly connectionId: string) {
+    super(code)
+    this.name = 'MicrosoftCalendarConnectionError'
+  }
+}
+
+export type CalendarCredential = ConnectorConnectionContext & { provider: CalendarProvider }
+
+/** Select, then open only that account's credential, refreshing it through the one coordinator. */
+export const loadUserCalendarCredential = async (
+  prisma: PrismaClient,
+  input: SelectUserCalendarConnectionInput & {
+    encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
+    connector?: CommunicationsConnector
+    now?: Date
+  },
+): Promise<CalendarCredential> => {
+  const selected = await selectUserCalendarConnection(prisma, input)
+  if (selected.provider === 'google') {
+    const context = await loadUserGoogleCommsCredential(prisma, {
+      ...input,
+      connectionId: selected.id,
+      requiredScopes: getGoogleCapability(input.capabilityId).scopes,
+      capabilityId: input.capabilityId,
+    })
+    return { ...context, provider: 'google' }
+  }
+  try {
+    const context = await loadCommsSyncCredential(prisma, {
+      connectionId: selected.id, encryptionSecret: input.encryptionSecret,
+    })
+    return { ...context, provider: 'microsoft' }
+  } catch (error) {
+    if (error instanceof CommsCredentialCoordinatorError && error.code === 'NEEDS_REAUTHORIZATION') {
+      throw new MicrosoftCalendarConnectionError('NEEDS_REAUTHORIZATION', selected.id)
+    }
+    throw error
+  }
+}
+
+/** One event of a person's calendar, provider-neutral, with its owner's markings. */
+export type ConnectedCalendarEvent = Pick<CalendarEvent, 'id' | 'title' | 'start' | 'end' | 'allDay' | 'location' | 'status'>
+  & { free: boolean; private: boolean }
+
+type CalendarFetch = Parameters<typeof listEvents>[0]
+
+/**
+ * A range of one connection's primary calendar. Google is asked for up to 250
+ * events by its own paging cap, Microsoft through its bounded calendarView;
+ * either refuses rather than returning a cut-short week.
+ */
+export const readConnectionCalendarRange = async (
+  fetchImpl: CalendarFetch,
+  credential: Pick<CalendarCredential, 'provider' | 'credential'>,
+  range: { timeMin: string; timeMax: string },
+): Promise<ConnectedCalendarEvent[]> => {
+  const token = credential.credential.accessToken
+  if (credential.provider === 'microsoft') {
+    return (await listMicrosoftEvents(fetchImpl, token, range)).map((event) => ({
+      id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
+      ...(event.location ? { location: event.location } : {}), status: event.status,
+      free: event.free, private: event.private,
+    }))
+  }
+  const events = await listEvents(fetchImpl, token, { ...range, maxResults: 100 })
+  if (events.length >= 100) throw new CalendarRangeTooLargeError()
+  return events.map((event) => ({
+    id: event.id, title: event.title, start: event.start, end: event.end, allDay: event.allDay,
+    ...(event.location ? { location: event.location } : {}), status: event.status,
+    free: event.free === true, private: event.private === true,
+  }))
+}
+
+/** More events than one read returns: refused, never shown as a shorter week. */
+export class CalendarRangeTooLargeError extends Error {
+  constructor() {
+    super('[calendar] the range holds more events than one read returns')
+    this.name = 'CalendarRangeTooLargeError'
+  }
+}

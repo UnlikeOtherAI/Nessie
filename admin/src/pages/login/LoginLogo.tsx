@@ -20,5 +20,5 @@ export const LoginLogo = () => (
  * light, which is the logo's dark-lettered form.
  */
 export const FamilyLoginLogo = ({ name }: { name: string }) => (
-  <img alt={name} className="signin-wordmark-lockup" height={341} src="/family/logo/lockup-light.png" width={1024} />
+  <img alt={name} className="signin-wordmark-lockup" height={341} src="/family/logo/lockup-light.webp" width={1024} />
 )

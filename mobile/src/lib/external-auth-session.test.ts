@@ -3,14 +3,21 @@ import test from 'node:test'
 
 import {
   createNativeExternalAuthDeliveryQueue,
+  externalAuthErrorResult,
+  externalAuthSessionCallbackUrl,
   flushNativeExternalAuthDelivery,
+  isNativeAuthCallbackUrl,
   mapExternalAuthSessionResult,
   nativeExternalAuthDeliveryScript,
 } from './external-auth-delivery'
 
+const CALLBACK = 'nessie://auth/callback'
+const FAMILY_CALLBACK = 'nessie-family://auth/callback'
+
 test('maps every Expo auth-session terminal result to an exact-state callback delivery', () => {
   assert.deepEqual(mapExternalAuthSessionResult(
     { type: 'success', url: 'nessie://auth/callback?code=x' },
+    CALLBACK,
     'pkce-state',
   ), {
     callbackUrl: 'nessie://auth/callback?code=x&state=pkce-state',
@@ -19,20 +26,62 @@ test('maps every Expo auth-session terminal result to an exact-state callback de
   assert.equal(
     mapExternalAuthSessionResult(
       { type: 'success', url: 'nessie://auth/callback?code=x&state=provider-state' },
+      CALLBACK,
       'launch-state',
     ).callbackUrl,
     'nessie://auth/callback?code=x&state=provider-state',
   )
   for (const type of ['cancel', 'dismiss']) {
-    assert.deepEqual(mapExternalAuthSessionResult({ type }, 'pkce-state'), {
+    assert.deepEqual(mapExternalAuthSessionResult({ type }, CALLBACK, 'pkce-state'), {
       callbackUrl: 'nessie://auth/callback?error=access_denied&state=pkce-state',
       kind: 'cancelled',
     })
   }
-  assert.deepEqual(mapExternalAuthSessionResult({ type: 'locked' }, 'pkce-state'), {
+  assert.deepEqual(mapExternalAuthSessionResult({ type: 'locked' }, CALLBACK, 'pkce-state'), {
     callbackUrl: 'nessie://auth/callback?error=native_auth_error&state=pkce-state',
     kind: 'error',
   })
+})
+
+test('the family app addresses every terminal result to its own scheme', () => {
+  assert.deepEqual(mapExternalAuthSessionResult({ type: 'cancel' }, FAMILY_CALLBACK, 's1'), {
+    callbackUrl: 'nessie-family://auth/callback?error=access_denied&state=s1',
+    kind: 'cancelled',
+  })
+  assert.deepEqual(externalAuthErrorResult(FAMILY_CALLBACK, 's1'), {
+    callbackUrl: 'nessie-family://auth/callback?error=native_auth_error&state=s1',
+    kind: 'error',
+  })
+  assert.equal(
+    mapExternalAuthSessionResult({ type: 'success', url: `${FAMILY_CALLBACK}?code=c` }, FAMILY_CALLBACK, 's1').callbackUrl,
+    'nessie-family://auth/callback?code=c&state=s1',
+  )
+})
+
+test('the auth session waits for the return the page asked for, and only this app\'s own', () => {
+  // A page older than per-app sign-in names none and asked the provider for Nessie's.
+  assert.equal(externalAuthSessionCallbackUrl(undefined, FAMILY_CALLBACK), CALLBACK)
+  assert.equal(externalAuthSessionCallbackUrl(FAMILY_CALLBACK, FAMILY_CALLBACK), FAMILY_CALLBACK)
+  assert.equal(externalAuthSessionCallbackUrl(CALLBACK, CALLBACK), CALLBACK)
+  for (const other of [CALLBACK, 'https://family.nessie.works/app/login', 42, null, '']) {
+    assert.equal(externalAuthSessionCallbackUrl(other, FAMILY_CALLBACK), null, String(other))
+  }
+})
+
+test('only the running app\'s own sign-in return is taken from an opened address', () => {
+  assert.equal(isNativeAuthCallbackUrl(`${FAMILY_CALLBACK}?code=c&state=s`, FAMILY_CALLBACK), true)
+  assert.equal(isNativeAuthCallbackUrl(`${FAMILY_CALLBACK}?error=access_denied`, FAMILY_CALLBACK), true)
+  assert.equal(isNativeAuthCallbackUrl(FAMILY_CALLBACK, FAMILY_CALLBACK), true)
+  for (const other of [
+    `${CALLBACK}?code=c`,
+    'nessie-family://auth/callbackx?code=c',
+    'nessie-family://auth/callback/more?code=c',
+    'nessie-family://auth/callback#code=c',
+    'nessie-family://dictation?keyboard=1',
+    'nessie-family://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8083',
+    'https://family.nessie.works/app/login?code=c',
+  ]) assert.equal(isNativeAuthCallbackUrl(other, FAMILY_CALLBACK), false, other)
+  assert.equal(isNativeAuthCallbackUrl(`${FAMILY_CALLBACK}?code=c`, CALLBACK), false)
 })
 
 test('native delivery queue advances only after async SPA completion acknowledges it', async () => {

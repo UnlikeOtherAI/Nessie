@@ -28,6 +28,19 @@ members of this Nessie instance. A publication is an explicitly exported
 catalogue record. Its audience never grants access to its source. Drafts,
 management reads, source inventory and installed agents remain team content.
 
+### Interfaces
+
+A listing reaches only teams of its publishing team's interface (`work` or
+`family`, read once per request by `readAgentStoreReader`). A family reads only
+its own team's listings, at every audience: Nessie's family recruits
+([Nessie recruits](nessie-recruits.md#audience)) and the helpers that family
+made are its whole store. A work team reads the arms above minus every listing
+a family published, so a family's public listing never reaches a work team and
+a work team's never reaches a family. `agentListingVisibleWhere` and
+`agentListingVisibleSql` take that reader (`AgentStoreReader`), so a visible
+read cannot be written without it; management candidates stay pinned to the
+publishing team and need no interface.
+
 Every selected team comes from the authenticated actor, never a request body.
 An invisible listing or an unmanaged version answers 404 on every route,
 including item text, picture, install plan and install.

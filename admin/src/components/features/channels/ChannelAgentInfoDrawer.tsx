@@ -46,7 +46,8 @@ type ChannelAgentInfoDrawerProps = {
   meUserId: string
   mentionEntities: MentionEntity[]
   onClose: () => void
-  onOpenActivity: (agentId: string) => void
+  /** Absent where nothing opens an agent's activity (the family shell): no button. */
+  onOpenActivity?: (agentId: string) => void
   pendingMessages: PendingStreamMessage[]
   renderContent: (text: string) => ReactNode
   threadMessages: ThreadMessageRecord[]
@@ -335,13 +336,15 @@ export const ChannelAgentInfoDrawer = ({
                 {agent.systemPrompt}
               </p>
             ) : null}
-            <button
-              className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
-              onClick={() => onOpenActivity(agent.id)}
-              type="button"
-            >
-              {t('agentInfo.openActivity')}
-            </button>
+            {onOpenActivity ? (
+              <button
+                className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
+                onClick={() => onOpenActivity(agent.id)}
+                type="button"
+              >
+                {t('agentInfo.openActivity')}
+              </button>
+            ) : null}
           </header>
 
           <div

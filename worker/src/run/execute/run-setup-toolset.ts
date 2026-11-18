@@ -39,6 +39,8 @@ import { resolveRunMailboxTools } from './agent-mailbox-tools.js'
 import { emailReplyWithheldTools } from './email-trigger-reply-confinement.js'
 import { EMAIL_REPLY_SCOPE_REFUSAL } from './email-trigger-reply-confinement.js'
 import { confinedRunToolsets } from './confined-run-toolsets.js'
+import { runWorksForSupervisedMember, SUPERVISED_MEMBER_WITHHELD_TOOL_IDS, supervisedMemberMcpToolset }
+  from './supervised-run-confinement.js'
 import {
   clientsServiceRequestIdOf, clientsServiceWithheldToolIds, isClientsServiceRun, loadClientsServiceRun,
   runClientsServiceForeignToolsets,
@@ -126,7 +128,8 @@ export const admitRunToolset = async (
     : null
   // It recalls nothing, as an untrusted event's wake does not.
   const confined = confinedInternalEventRun(payload.actorContext) || clientsService !== undefined
-  const [ticketWork, clientsChannelModes, socialReach, projectOperatorToolIds, filesystemToolsWithoutRoots] =
+  const [ticketWork, clientsChannelModes, socialReach, projectOperatorToolIds, filesystemToolsWithoutRoots,
+    supervisedMember] =
     await joinInOrder(
       // Bound before any tool is resolved: a standing run is offered less.
       prepareTicketWorkRun(deps.prisma, { context, payload }),
@@ -154,7 +157,14 @@ export const admitRunToolset = async (
         toolPolicy,
       }),
       unusableFilesystemBuiltinIds(deps.prisma, context.channel.organizationId),
+      // Working for a supervised member: no tool that reaches outside the team.
+      runWorksForSupervisedMember(deps.prisma, {
+        actorContext: payload.actorContext, organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext }),
+      }),
     )
+  // Kept on the run for the per-call refusal (`runToolConfinement`).
+  context.supervisedMember = supervisedMember
   const ticketWorkStanding = context.ticketWorkScope?.standing === true
   // Ordinary shared agents may receive project tools only when a real person
   // initiated this project-channel run (or a bounded durable peer request did),
@@ -228,7 +238,8 @@ export const admitRunToolset = async (
         socialReach,
         newsletterAccess: newsletterRunAccess(payload.actorContext),
         filesystemToolsWithoutRoots,
-      })]),
+      }),
+        ...(supervisedMember ? SUPERVISED_MEMBER_WITHHELD_TOOL_IDS : [])]),
     },
   )
   if (context.boardResearchWorkId) {
@@ -274,7 +285,8 @@ export const admitRunToolset = async (
   const [{ mcpToolset, executorToolset }, todoFacts, outcomeJobs] = await joinInOrder(
     foreignToolsets(payload.actorContext, {
       mcp: async () => {
-        const tools = ticketWorkStanding ? withoutMcpTools() : await buildRunMcpToolset(deps, context, payload, {
+        const tools = ticketWorkStanding ? withoutMcpTools()
+          : supervisedMember ? supervisedMemberMcpToolset() : await buildRunMcpToolset(deps, context, payload, {
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
         })
