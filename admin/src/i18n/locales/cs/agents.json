@@ -786,6 +786,10 @@
         "label": "Tabulky",
         "description": "Čtení a úpravy buněk, vzorců, listů, řazení a filtrů."
       },
+      "tables": {
+        "label": "Datové tabulky",
+        "description": "Seznamy týmu v tabulkách s typovanými sloupci: filtrování, počítání, přidávání a úpravy řádků."
+      },
       "web": {
         "label": "Web a výzkum",
         "description": "Vyhledávání na veřejném webu a hloubkový výzkum."

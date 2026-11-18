@@ -1,13 +1,15 @@
-import { AgentPackageKeySchema, AgentPackageSchema, type AgentTemplateDetail } from '@nessie/schemas'
+import { AgentPackageKeySchema } from '@nessie/schemas'
+import { AgentPackageSchema, type AgentTemplateDetail } from '@nessie/schemas/agent-packages'
 import {
   AgentPackageError,
+  AgentStoreError,
   AgentTemplateError,
   checkAgentTemplate,
   importAgentTemplate,
   listAgentTemplates,
   readAgentTemplate,
 } from '@nessie/team-admin'
-import { ZodError } from 'zod'
+import { z, ZodError } from 'zod'
 
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -20,8 +22,12 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
  * whatever the credential carries. A program reads templates and writes a
  * working copy, whose safety check then starts by itself. Publishing,
  * withdrawing and discarding are a person's presses in the admin and have no
- * tool, as publishing a document has none.
+ * tool, as publishing a document has none. Pictures and skill files travel
+ * only in a ZIP: a program reads and writes the package itself.
  */
+
+/** A package larger than this is downloaded as a ZIP in the admin instead of being returned to a program. */
+const EXPORT_MAX_CHARS = 400_000
 
 const key = AgentPackageKeySchema.describe('A template key from nessie_agent_template_list.')
 
@@ -52,6 +58,10 @@ const templatesCall = async <T>(context: McpToolContext, required: 'agents_read'
     }
     if (error instanceof AgentPackageError) {
       return { code: 'AGENT_PACKAGE_INVALID', error: error.message, problems: error.problems }
+    }
+    if (error instanceof AgentStoreError) {
+      const details = typeof error.details === 'object' && error.details !== null ? error.details : {}
+      return { code: error.code, error: error.message, ...details }
     }
     if (error instanceof ZodError) {
       return {
@@ -95,9 +105,34 @@ export const agentTemplateTools = (): McpToolDefinition[] => [
     inputSchema: {
       package: AgentPackageSchema.describe('The whole package, as nessie_agent_template_get returns it.'),
     },
-    run: (context, input) => templatesCall(context, 'agents_write', async () =>
-      present(await importAgentTemplate(context.prisma, context.actorContext,
-        AgentPackageSchema.parse(input.package)))),
+    run: (context, input) => templatesCall(context, 'agents_write', async () => {
+      if (!context.fileService) return { code: 'AGENTS_UNAVAILABLE', error: 'Templates cannot be saved here.' }
+      const saved = await importAgentTemplate(context.prisma, { files: context.fileService }, context.actorContext,
+        { package: AgentPackageSchema.parse(input.package) })
+      return present(saved.detail)
+    }),
+  },
+  {
+    name: 'nessie_agent_package_export', title: 'Read an agent as a package', effect: 'read',
+    description: 'One of the team\'s own agents, with every sub-agent it hands work to, as a package: each '
+      + 'agent\'s instructions, settings, tools, documents and checklists, what has to be connected before it '
+      + 'works elsewhere (install), and what the lead goes through with whoever adds it, schedules included '
+      + '(afterImport). It holds no memory, conversation, record, credential or person. For an agent you may '
+      + 'change. A platform super user can send the package to nessie_agent_template_save. Pictures and skill '
+      + 'files are only in the ZIP a person downloads from the agent\'s page.',
+    inputSchema: { agentId: z.string().uuid().describe('The agent to read, from nessie_agent_list.') },
+    run: (context, input) => templatesCall(context, 'agents_read', async () => {
+      if (!context.agents) return { code: 'AGENTS_UNAVAILABLE', error: 'Agents cannot be read here.' }
+      const exported = await context.agents.exportPackage(context.actorContext, z.string().uuid().parse(input.agentId))
+      const { fileName, ...summary } = exported.summary
+      if (JSON.stringify(exported.package).length > EXPORT_MAX_CHARS) {
+        return {
+          ...summary, code: 'AGENT_PACKAGE_TOO_LARGE',
+          error: `This package is too large to return here. A person can download ${fileName} from the agent's page.`,
+        }
+      }
+      return { ...summary, package: exported.package }
+    }),
   },
   {
     name: 'nessie_agent_template_check', title: 'Check an agent template', effect: 'write',

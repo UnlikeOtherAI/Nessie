@@ -6,7 +6,7 @@ import {
   type AgentPackageLink,
   type AgentTemplateDetail,
   type AgentTemplateSummary,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import type { TeamDiagramGraph } from '../../../lib/team-diagram'
 
@@ -170,15 +170,76 @@ export const possibleCoordinators = (pkg: AgentPackage, memberId: string): Agent
 /** A package a person has not finished: what the server would refuse, said before it is sent. */
 export const packageProblems = (pkg: AgentPackage): string[] => agentPackageProblems(pkg)
 
+/** The texts a package carries, as the screens name them. */
+export type AgentTemplateTextKind = 'instructions' | 'personality' | 'install' | 'afterImport' | 'document' | 'checklist'
+
 /** One changed thing between what teams are offered and the working copy. */
 export type AgentTemplateChange =
   | { kind: 'agent_added'; name: string }
   | { kind: 'agent_removed'; name: string }
-  | { kind: 'text'; agentName: string; before: string; after: string; which: 'instructions' | 'personality' }
+  | {
+    kind: 'text'
+    /** Null for a note of the whole package. */
+    agentName: string | null
+    before: string
+    after: string
+    which: AgentTemplateTextKind
+    /** A document's title or a checklist's name. */
+    name?: string
+  }
   | { kind: 'setting'; agentName: string | null; field: string; before: string; after: string }
 
-const text = (value: unknown): string =>
-  value === undefined || value === null ? '' : Array.isArray(value) ? value.join(', ') : String(value)
+const text = (value: unknown): string => {
+  if (value === undefined || value === null) return ''
+  if (Array.isArray(value)) return value.map((item) => (typeof item === 'object' ? JSON.stringify(item) : String(item))).join(', ')
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
+const checklistText = (checklist: NonNullable<AgentPackageAgent['checklists']>[number]): string => [
+  checklist.description ?? '',
+  ...checklist.steps.map((step) => `${step.title}\n${step.instructions}`),
+].join('\n\n').trim()
+
+/** What a checked path is: the text a finding is in, or the part of the package a verdict is about. */
+export type CheckedPart =
+  | { kind: AgentTemplateTextKind; agentId: string | null; name?: string }
+  | { kind: 'team' | 'settings' | 'texts'; agentId: string | null }
+
+export const checkedPart = (path: string, pkg: AgentPackage): CheckedPart | null => {
+  if (path === 'INSTALL.md') return { agentId: null, kind: 'install' }
+  if (path === 'IMPORT.md') return { agentId: null, kind: 'afterImport' }
+  if (path === 'team' || path.startsWith('team/')) return { agentId: null, kind: 'team' }
+  const match = /^agents\/([^/]+)\/(.+)$/u.exec(path)
+  if (!match) return null
+  const agentId = match[1] as string
+  const rest = match[2] as string
+  if (rest === 'AGENTS.md') return { agentId, kind: 'instructions' }
+  if (rest === 'personality.md') return { agentId, kind: 'personality' }
+  if (rest === 'settings') return { agentId, kind: 'settings' }
+  if (/^texts-\d+$/u.test(rest)) return { agentId, kind: 'texts' }
+  const agent = pkg.agents.find((candidate) => candidate.id === agentId)
+  if (rest.startsWith('documents/')) {
+    const documentPath = rest.slice('documents/'.length)
+    return {
+      agentId, kind: 'document',
+      name: agent?.documents?.find((document) => document.path === documentPath)?.title ?? documentPath,
+    }
+  }
+  return rest.startsWith('checklists/')
+    ? { agentId, kind: 'checklist', name: rest.slice('checklists/'.length).replace(/\.md$/u, '') }
+    : null
+}
+
+/** Every text of a package by the path the safety check names it with. */
+export const checkedTextPaths = (pkg: AgentPackage): string[] => [
+  ...(pkg.install ? ['INSTALL.md'] : []),
+  ...(pkg.afterImport ? ['IMPORT.md'] : []),
+  ...pkg.agents.flatMap((agent) => [
+    `agents/${agent.id}/AGENTS.md`,
+    `agents/${agent.id}/personality.md`,
+    ...(agent.documents ?? []).map((document) => `agents/${agent.id}/documents/${document.path}`),
+  ]),
+]
 
 /** Everything that differs, texts last so the short changes are read first. */
 export const agentTemplateChanges = (live: AgentPackage | null, draft: AgentPackage): AgentTemplateChange[] => {
@@ -192,6 +253,11 @@ export const agentTemplateChanges = (live: AgentPackage | null, draft: AgentPack
   for (const field of ['summary', 'purpose', 'interface', 'offeredTo', 'minimumAge', 'setupSteps'] as const) {
     setting(null, field, live[field], draft[field])
   }
+  for (const which of ['install', 'afterImport'] as const) {
+    if ((live[which] ?? '') !== (draft[which] ?? '')) {
+      texts.push({ after: draft[which] ?? '', agentName: null, before: live[which] ?? '', kind: 'text', which })
+    }
+  }
   setting(null, 'lead', agentPackageLead(live).name, agentPackageLead(draft).name)
   for (const agent of draft.agents) {
     const before = live.agents.find((candidate) => candidate.id === agent.id)
@@ -199,8 +265,31 @@ export const agentTemplateChanges = (live: AgentPackage | null, draft: AgentPack
       changes.push({ kind: 'agent_added', name: agent.name })
       continue
     }
-    for (const field of ['name', 'role', 'level', 'toolCategories', 'skill', 'pageSkills'] as const) {
+    for (const field of ['name', 'role', 'level', 'thinking', 'settings', 'toolCategories', 'tools', 'apps', 'needs',
+      'skill', 'pageSkills', 'skillPolicy', 'portraitBackground'] as const) {
       setting(agent.name, field, before[field], agent[field])
+    }
+    setting(agent.name, 'documents', (before.documents ?? []).map((document) => document.title),
+      (agent.documents ?? []).map((document) => document.title))
+    setting(agent.name, 'checklists', (before.checklists ?? []).map((item) => item.name),
+      (agent.checklists ?? []).map((item) => item.name))
+    for (const document of agent.documents ?? []) {
+      const earlier = before.documents?.find((candidate) => candidate.path === document.path)
+      if (earlier && earlier.body !== document.body) {
+        texts.push({
+          after: document.body, agentName: agent.name, before: earlier.body, kind: 'text', name: document.title,
+          which: 'document',
+        })
+      }
+    }
+    for (const checklist of agent.checklists ?? []) {
+      const earlier = before.checklists?.find((candidate) => candidate.name === checklist.name)
+      if (earlier && checklistText(earlier) !== checklistText(checklist)) {
+        texts.push({
+          after: checklistText(checklist), agentName: agent.name, before: checklistText(earlier), kind: 'text',
+          name: checklist.name, which: 'checklist',
+        })
+      }
     }
     for (const which of ['instructions', 'personality'] as const) {
       if (before[which] !== agent[which]) {

@@ -1,0 +1,154 @@
+{
+  "intro": "Eine Tabelle ist eine Liste mit einer Spalte für jeden Fakt: Kunden, Standorte, Lagerbestand, Bewerbende. Sie und Ihre Agenten können sie filtern, zählen und aktuell halten, egal wie lang sie wird. Die Tabellen jedes Teams liegen in der eigenen Datenbank dieses Teams, getrennt von allen anderen.",
+  "sections": {
+    "find": {
+      "title": "Wo Sie sie finden",
+      "items": [
+        "Öffnen Sie <strong>Tabellen</strong> in der linken Leiste, zwischen Docs und Admin. Auf dem Telefon finden Sie sie unter <strong>Mehr</strong>.",
+        "In Docs hat eine geöffnete Tabellenkalkulation, CSV- oder Excel-Datei unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
+        "Wenn ein Agent in einer Unterhaltung eine Tabelle anlegt oder ändert, schreibt er eine Karte mit <strong>Tabelle öffnen</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Eine Tabelle oder eine Tabellenkalkulation",
+      "text": [
+        "Nehmen Sie eine Tabelle für eine Liste, die Sie Zeile für Zeile filtern, zählen oder aktualisieren, und für alles, was ein Agent zwischen den Läufen aktuell hält. Für Formeln, Formatierung und freies Layout nehmen Sie eine <spreadsheets>Tabellenkalkulation</spreadsheets>. Eine Tabellenkalkulation lässt sich in eine Tabelle umwandeln, und eine Tabelle lässt sich nach Excel exportieren."
+      ]
+    },
+    "create": {
+      "title": "Eine Tabelle anlegen",
+      "steps": [
+        "Öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Neue Tabelle</strong>. Beim ersten Mal drücken Sie <strong>Mit einer leeren Tabelle beginnen</strong>.",
+        "Geben Sie unter <strong>Name</strong> eine Bezeichnung ein, und unter <strong>Was ist eine Zeile?</strong> sagen Sie, was jede Zeile ist, zum Beispiel „Ein Standort, an den wir verkaufen könnten“. Agenten lesen das zuerst.",
+        "Belassen Sie unter <strong>Wer sie sehen und ändern kann</strong> <strong>Ganzes Team</strong> oder wählen Sie <strong>Nur ein Projekt</strong>.",
+        "Drücken Sie <strong>Tabelle erstellen</strong>. Die Tabelle öffnet sich mit drei Spalten, die Sie umbenennen oder entfernen können: Name, Notizen und Erledigt."
+      ],
+      "after": [
+        "Die erste Tabelle Ihres Teams braucht ein paar Sekunden länger, während Nessie <strong>Tabellen werden für Ihr Team vorbereitet…</strong> anzeigt. Niemand muss etwas drücken."
+      ]
+    },
+    "import": {
+      "title": "Eine Tabellenkalkulation oder CSV importieren",
+      "steps": [
+        "Öffnen Sie <strong>Tabellen</strong> und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
+        "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
+        "Prüfen Sie unter <strong>Die Spalten prüfen</strong> jede Spalte: ob sie einbezogen wird, ihren Namen und ihren Typ, mit drei Beispielwerten. Nessie schlägt anhand der Werte einen Typ vor und nennt den Grund, zum Beispiel „Alle Werte sind Datumsangaben, deshalb lässt sich nach Datum sortieren.“ Ändern Sie, was falsch ist. <strong>Alle einbeziehen</strong>, <strong>Keine einbeziehen</strong> und <strong>Eine Spalte finden</strong> helfen bei breiten Dateien. Hat die Datei keine Kopfzeile, schalten Sie <strong>Die erste Zeile enthält die Spaltennamen</strong> aus. Die erste Zeile wird dann als Zeile importiert, und die Spalten heißen Spalte 1, Spalte 2 und so weiter, bis Sie sie umbenennen.",
+        "Geben Sie den <strong>Name der Tabelle</strong> an, wählen Sie, wer sie sehen und ändern kann, und drücken Sie <strong>Importieren</strong>.",
+        "Der Import läuft im Hintergrund. Sie können die Seite verlassen; er läuft weiter."
+      ],
+      "after": [
+        "Wenn er fertig ist, sagt Nessie, wie viele Zeilen importiert wurden. Zeilen mit einem Wert, der nicht in seine Spalte passte, werden übersprungen: <strong>Warum?</strong> listet jede mit dem Grund auf, und <strong>Die übersprungenen Zeilen herunterladen</strong> gibt sie Ihnen als Datei zum Korrigieren.",
+        "Um Zeilen zu einer vorhandenen Tabelle hinzuzufügen, öffnen Sie sie und wählen im Menü <strong>Mehr</strong> die Option <strong>Zeilen importieren</strong>. Jede Spalte der Datei wird einer Spalte der Tabelle zugeordnet oder auf <strong>Nicht importieren</strong> oder <strong>Neue Spalte</strong> gesetzt."
+      ]
+    },
+    "edit": {
+      "title": "Zeilen und Spalten bearbeiten",
+      "items": [
+        "<strong>Zellen.</strong> Klicken Sie auf eine Zelle, um sie auszuwählen. Tippen Sie, drücken Sie Enter oder doppelklicken Sie, um sie zu bearbeiten. Enter speichert und geht nach unten, Tab speichert und geht nach rechts, Escape lässt sie unverändert. Kopieren und Einfügen funktioniert für eine Zelle und für einen Zellbereich.",
+        "<strong>Zeilen.</strong> <strong>Zeile hinzufügen</strong> legt eine Zeile an und setzt den Cursor in ihre erste Zelle. Markieren Sie Zeilen im linken Rand, um sie gemeinsam zu löschen oder zu exportieren.",
+        "<strong>Spalten.</strong> Das <strong>+</strong> am Ende der Kopfzeile fügt eine Spalte hinzu. Das Menü jeder Spalte sortiert, filtert, blendet aus, fügt daneben eine Spalte ein, bearbeitet sie oder entfernt sie. Ziehen Sie eine Kopfzeile, um eine Spalte zu verschieben, oder ihre Kante, um sie breiter zu machen.",
+        "<strong>Typen.</strong> Eine Spalte ist Text, Langer Text, Zahl, Ganze Zahl, Ja/Nein, Datum, Datum und Uhrzeit, Auswahl, E-Mail, Link oder Telefon. <strong>Darf nicht leer sein</strong> und <strong>Keine Duplikate</strong> sind zwei Schalter in den Einstellungen der Spalte.",
+        "<strong>Ein Wert, der nicht passt</strong> lässt die Zelle geöffnet, mit dem Grund darunter, zum Beispiel „Das ist keine Zahl.“",
+        "<strong>Wenn Sie den Typ einer Spalte ändern</strong>, sagt Nessie vorher, ob jeder Wert umgewandelt werden kann oder wie viele geleert würden; mit <strong>Diese Zeilen anzeigen</strong> sehen Sie sie sich an.",
+        "<strong>Jemand anderes hat die Zeile zuerst geändert.</strong> Die Zelle zeigt den neuesten Wert, und eine Meldung nennt, wer ihn geändert hat. <strong>Meins verwenden</strong> setzt Ihren Wert wieder ein."
+      ]
+    },
+    "filter": {
+      "title": "Filtern, sortieren und zusammenfassen",
+      "text": [
+        "Die Leiste über dem Raster hat vier Schaltflächen. Was Sie dort einstellen, zeigt das Raster an, und was eine gespeicherte Ansicht behält."
+      ],
+      "items": [
+        "<strong>Filter</strong> behält die Zeilen, die auf alle oder eine Ihrer Bedingungen passen, etwa „Ort ist York“ oder „E-Mail ist ausgefüllt“. Eine Bedingung kann auch eine andere Tabelle prüfen: <strong>steht in einer Spalte einer anderen Tabelle</strong> oder <strong>steht nicht in einer Spalte einer anderen Tabelle</strong>, zum Beispiel um Konten auszuschließen, die anderswo stehen. Textbedingungen ignorieren Groß- und Kleinschreibung, außer Sie aktivieren <strong>Groß- und Kleinschreibung beachten</strong>.",
+        "<strong>Sortieren</strong> ordnet die Zeilen nach bis zu drei Spalten.",
+        "<strong>Spalten</strong> blendet Spalten ein und aus.",
+        "<strong>Zusammenfassen</strong> gruppiert die Zeilen nach einer bis drei Spalten und zeigt für jede Gruppe die <strong>Anzahl der Zeilen</strong> und, falls gewünscht, Summen, Durchschnitte, den kleinsten oder größten Wert oder wie viele verschiedene Werte eine Spalte hat. Klicken Sie auf eine Gruppe, um ihre Zeilen zu sehen.",
+        "<strong>Diese Tabelle durchsuchen</strong> findet Zeilen, in denen eine Textspalte enthält, was Sie eingeben.",
+        "Die Zeile unter dem Raster kann für jede Spalte eine Summe zeigen: <strong>Summe hinzufügen</strong>, dann wählen Sie Ausgefüllt, Leer, Verschiedene Werte, Summe, Durchschnitt, Kleinster oder Größter. Gezählt werden die Zeilen, die Filter und Suche zeigen."
+      ]
+    },
+    "ask": {
+      "title": "Stellen Sie eine Frage in Ihren eigenen Worten",
+      "steps": [
+        "Öffnen Sie eine Tabelle und drücken Sie <strong>Eine Frage stellen</strong>.",
+        "Schreiben Sie, was Sie wissen möchten, in beliebiger Sprache, zum Beispiel „Wie viele Lokale in York haben eine E-Mail?“, und drücken Sie <strong>Fragen</strong>.",
+        "Lesen Sie den Satz, der zurückkommt, etwa „Dies zählt die Zeilen, in denen Kategorie Essen ist, Ort York ist und E-Mail ausgefüllt ist.“ Es ist noch nichts ausgeführt.",
+        "Drücken Sie <strong>Ausführen</strong>. Eine Anzahl oder Summe wird im Bereich beantwortet; alles andere erscheint im Raster."
+      ],
+      "after": [
+        "Wenn der Satz nicht das ist, was Sie meinten, drücken Sie <strong>Ändern</strong> und passen Sie die Bedingungen per Klick an. <strong>Selbst zusammenstellen</strong> öffnet denselben Baukasten, ohne etwas abzufragen. Eine Frage liest die Tabelle nur, sie ändert also nie eine Zeile.",
+        "Nessie nutzt das KI-Modell Ihres Teams, um die Frage in eine Abfrage zu übersetzen. Dem Modell werden die Spalten dieser und Ihrer anderen Tabellen geschickt, nie die Zeilen."
+      ]
+    },
+    "views": {
+      "title": "Eine Ansicht speichern",
+      "text": [
+        "Wenn ein Filter, eine Sortierung oder eine Zusammenfassung aktiv ist, erscheint in der Leiste <strong>Als Ansicht speichern</strong>. Geben Sie der Ansicht einen Namen, zum Beispiel „Zu recherchieren“. Sie erscheint als Reiter über dem Raster neben <strong>Alle Zeilen</strong>, für alle, die die Tabelle sehen können. Das Menü einer Ansicht benennt sie um, aktualisiert sie mit dem, was gerade angezeigt wird, oder löscht sie. Eine Ansicht zu löschen entfernt nie Zeilen."
+      ]
+    },
+    "export": {
+      "title": "Exportieren",
+      "steps": [
+        "Öffnen Sie das Menü <strong>Mehr</strong> der Tabelle und wählen Sie <strong>Exportieren</strong>, oder drücken Sie nach einer Frage <strong>Diese Zeilen exportieren</strong>.",
+        "Wählen Sie die angezeigten Zeilen oder die ganze Tabelle sowie Excel oder CSV.",
+        "Drücken Sie <strong>Exportieren</strong>. Die Datei wird heruntergeladen; bei einer großen Datei erscheint zuerst <strong>Ihre Datei wird vorbereitet…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Wer eine Tabelle sehen kann",
+      "items": [
+        "Eine Tabelle gehört dem ganzen Team, außer Sie beschränken sie auf ein Projekt. Dann kann sie sehen, wer das Projekt sehen kann: bei einem öffentlichen Projekt alle im Team, bei einem geschützten die Mitglieder des Projekts sowie die Eigentümer und Admins der Organisation.",
+        "Wer eine Tabelle sehen kann, kann auch ihre Zeilen und Spalten ändern. Verlauf und Rückgängig sind das Sicherheitsnetz.",
+        "Um festzulegen, wer eine Tabelle sehen kann, öffnen Sie ihr Menü <strong>Mehr</strong>, wählen <strong>Tabelleneinstellungen</strong> und ändern <strong>Wer sie sehen und ändern kann</strong>. Eine Tabelle eines Projekts für das ganze Team zu öffnen, wird nur jemandem angeboten, der dieses Projekt ändern darf, und nur eine Person kann das tun, nie ein Agent.",
+        "Eine Tabelle, die jemand nicht sehen kann, erscheint nicht in dessen Liste. Teams sehen nie die Tabellen anderer Teams."
+      ]
+    },
+    "agents": {
+      "title": "Tabellen und Agenten",
+      "text": [
+        "Fragen Sie einen Agenten in einer beliebigen Unterhaltung, zum Beispiel „Geh die Tabelle Standorte durch und finde die ohne E-Mail.“ Ein Agent kann Tabellen auflisten und beschreiben, filtern, zählen und zusammenfassen, Tabellen anlegen, Spalten hinzufügen und ändern sowie Zeilen hinzufügen, ändern und löschen. Er kann seine Arbeitsnotizen in der Tabelle führen, etwa was er geprüft hat und wann, damit der nächste Lauf dort weitermacht, wo dieser aufgehört hat.",
+        "Ein Agent braucht <strong>Tabellen</strong> eingeschaltet in seinen Werkzeugen: <strong>Agenten</strong> → der Agent → <strong>Erweitert</strong> → <strong>Zugriff</strong>. Siehe <agents>Agenten</agents>. Wenn ein Agent an einer Tabelle arbeitet, die Sie geöffnet haben, zeigt eine Zeile über dem Raster das an, mit <strong>Änderungen ansehen</strong>.",
+        "Ein Agent kann nichts in eine Tabelle kopieren, das nicht alle lesen dürfen, die die Tabelle sehen können. Er kann zum Beispiel keine Zeilen aus einem Dokument eines geschützten Projekts in eine Tabelle legen, die das ganze Team sieht. Wer diese Quelle lesen darf, kann die Zeilen selbst hinzufügen.",
+        "Ein Agent, der in einer öffentlichen Unterhaltung eines Projekts arbeitet, kann in die Tabellen dieses Projekts schreiben. In einer privaten Unterhaltung kann er das nicht, weil nicht alle, die die Tabelle sehen, diese Unterhaltung lesen dürfen.",
+        "KI-Programme, die Sie mit Nessie verbinden, etwa ChatGPT oder Claude, erhalten dieselben Tabellen-Werkzeuge über <mcp>Nessies MCP-Server</mcp>, mit Ihrem Zugriff."
+      ]
+    },
+    "undo": {
+      "title": "Rückgängig und Verlauf",
+      "items": [
+        "Gelöschte Zeilen, entfernte Spalten und gelöschte Tabellen werden 30 Tage aufbewahrt und lassen sich wiederherstellen, egal ob eine Person oder ein Agent sie gelöscht hat.",
+        "<strong>Verlauf</strong> im Menü <strong>Mehr</strong> der Tabelle listet jede Änderung auf, die neueste zuerst: wer was wann geändert hat. Ein Eintrag für gelöschte Zeilen oder eine entfernte Spalte hat <strong>Wiederherstellen</strong>.",
+        "<strong>Kürzlich gelöscht</strong> unter der Tabellenliste, wenn dort etwas liegt, listet gelöschte Tabellen mit <strong>Wiederherstellen</strong> auf. Eigentümer und Admins einer Organisation können außerdem <strong>Alles endgültig löschen</strong> wählen, was nicht rückgängig gemacht werden kann."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Eine Tabelle hat bis zu 250.000 Zeilen und 300 Spalten, ein Team bis zu 200 Tabellen. Die Person, die Ihr Nessie betreibt, kann diese Grenzen ändern.",
+        "Es gibt keine Formeln und keine Verknüpfungen zwischen Zeilen verschiedener Tabellen. Die einzige Suche über Tabellen hinweg ist der Filter <strong>steht in einer Spalte einer anderen Tabelle</strong>.",
+        "„Diese Woche“, „letzter Monat“ und „in den letzten 30 Tagen“ werden in UTC berechnet.",
+        "Eine aus Docs importierte Tabellenkalkulation wird in ihrer zuletzt gespeicherten Version gelesen.",
+        "Auf Telefonen funktioniert eine Tabelle als Liste: suchen, eine Zeile öffnen, um ihre Felder zu bearbeiten, oder <strong>Als Tabelle anzeigen</strong> für das volle Raster wählen.",
+        "Schaltet die Person, die Ihr Nessie betreibt, Tabellen aus, verschwindet der Bereich Tabellen, ebenso die Tabellenwerkzeuge für Agenten und für verbundene KI-Programme."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Der Dialog Neue Tabelle: ein Name, was eine Zeile ist, und wer die Tabelle sehen und ändern kann.",
+      "caption": "Neue Tabelle: ein Name, was eine Zeile ist, und wer sie nutzen kann."
+    },
+    "import": {
+      "alt": "Die Spalten prüfen: jede Spalte der Datei mit Schalter, Name, vorgeschlagenem Typ und drei Werten.",
+      "caption": "Prüfen Sie die Spalten vor dem Import."
+    },
+    "filter": {
+      "alt": "Das Filter-Fenster über einer Tabelle von Standorten, das die nicht recherchierten behält.",
+      "caption": "Ein Filter grenzt die Zeilen schon beim Aufbauen ein."
+    },
+    "history": {
+      "alt": "Der Verlauf neben einer Tabelle: wer was wann geändert hat, mit Wiederherstellen und Diese Zeilen anzeigen.",
+      "caption": "Verlauf: jede Änderung, die neueste zuerst."
+    }
+  }
+}

@@ -67,6 +67,7 @@ import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCrmRecordRoutes } from './routes/comms/crm-records.js'
 import { registerCommsCustomerImportRoutes } from './routes/comms/customer-imports.js'
+import { registerTableTransferRoutes } from './routes/tables/transfer.js'
 import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/comms/import-sources.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, commsStagesReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
@@ -76,6 +77,7 @@ import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsConversationTicketRoutes } from './routes/comms/conversation-tickets.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerCommsOutboxRoutes } from './routes/comms/outbox.js'
+import { registerTablesRoutes } from './routes/tables/index.js'
 import { registerCommsOutreachRoutes } from './routes/comms/outreach.js'
 import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
@@ -292,6 +294,7 @@ export const registerApiRoutes = (
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
+  registerTableTransferRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
   registerCommsContactAgentRoute(app, deps)
@@ -323,6 +326,7 @@ export const registerApiRoutes = (
   // Outreach prices a batch's texts through the SMS runtime above.
   registerCommsOutreachRoutes(app, deps, commsSms)
   registerCommsOutboxRoutes(app, deps, commsSms)
+  registerTablesRoutes(app, deps)
   const resolveTelephoneModel = overrides.resolveTelephoneModel
     ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
   registerPhoneCallRoutes(app, deps, commsSms, resolveTelephoneModel)
@@ -417,7 +421,7 @@ export const registerApiRoutes = (
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
   registerRecruitRoutes(app, deps)
-  registerAgentTemplateRoutes(app, deps)
+  registerAgentTemplateRoutes(app, deps, agentStore)
   registerAgentPortraitRoutes(app, deps)
   registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)

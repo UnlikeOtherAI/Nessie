@@ -784,6 +784,10 @@
         "label": "Hojas de cálculo",
         "description": "Editar celdas, fórmulas, hojas, ordenaciones y filtros."
       },
+      "tables": {
+        "label": "Tablas de datos",
+        "description": "Las listas del equipo en tablas con columnas tipadas: filtrar, contar, añadir y cambiar filas."
+      },
       "web": {
         "label": "Web e investigación",
         "description": "Buscar en la web pública y realizar investigaciones profundas."

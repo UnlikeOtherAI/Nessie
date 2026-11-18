@@ -2,11 +2,14 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   AgentModelSelectionError,
   AgentSpecialistError,
+  exportAgentPackage,
   LedgerAgentModelCatalogError,
   SpecialistAuthorityUnavailableError,
+  type ExportedAgentPackage,
   type SubAgentTemplateDeps,
 } from '@nessie/team-admin'
 
+import { createAgentStoreDeps } from '../routes/agent-store.js'
 import type { createKnowledgeAccess } from '../routes/knowledge-base-access.js'
 import type { RouteDeps } from '../routes/types.js'
 import { updateAgentForPerson, type UpdateAgentBody } from '../services/agent-configuration.js'
@@ -34,6 +37,8 @@ export type McpAgentsRuntime = {
   core: (actor: AuthorizedActionContext, agentId: string) => ReturnType<typeof readAgentCoreForPerson>
   /** What adding a ready-made sub-agent needs, as the Sub-agents tab's route builds it. */
   subAgentDeps: (actor: AuthorizedActionContext) => SubAgentTemplateDeps
+  /** `GET /api/agents/:agentId/package`'s function: the agent and its sub-agents as a package. */
+  exportPackage: (actor: AuthorizedActionContext, agentId: string) => Promise<ExportedAgentPackage>
 }
 
 export const createMcpAgentsRuntime = (
@@ -41,6 +46,7 @@ export const createMcpAgentsRuntime = (
   coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
 ): McpAgentsRuntime => ({
   core: (actor, agentId) => readAgentCoreForPerson(deps, coreKnowledge, actor, agentId),
+  exportPackage: (actor, agentId) => exportAgentPackage(deps.prisma, createAgentStoreDeps(deps), actor, agentId),
   create: (actor, body) => createAgentForPerson(deps, coreKnowledge, actor, body,
     (error) => console.warn('[mcp] agent avatar generation failed; creating the agent without one', error)),
   subAgentDeps: (actor) => ({

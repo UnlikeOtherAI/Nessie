@@ -1,0 +1,154 @@
+{
+  "intro": "Tabulka je seznam, kde každý sloupec popisuje jeden údaj: zákazníky, provozovny, zásoby, uchazeče. Vy i vaši agenti ji můžete filtrovat, počítat a průběžně aktualizovat, ať je jakkoli dlouhá. Tabulky každého týmu jsou uložené v jeho vlastní databázi, oddělené od databází ostatních týmů.",
+  "sections": {
+    "find": {
+      "title": "Kde ji najdete",
+      "items": [
+        "V levém panelu otevřete <strong>Tabulky</strong>, mezi položkami Dok. a Správa. Na telefonu je v nabídce <strong>Další</strong>.",
+        "V Dok. má otevřená tabulka, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
+        "Když agent v konverzaci vytvoří nebo změní tabulku, pošle kartu s tlačítkem <strong>Otevřít tabulku</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabulka, nebo tabulkový soubor",
+      "text": [
+        "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku, a pro cokoli, co agent udržuje aktuální mezi jednotlivými běhy. Pro vzorce, formátování a volné rozvržení použijte <spreadsheets>tabulkový soubor</spreadsheets>. Tabulkový soubor lze převést na tabulku a tabulku exportovat do Excelu."
+      ]
+    },
+    "create": {
+      "title": "Vytvořte tabulku",
+      "steps": [
+        "Otevřete <strong>Tabulky</strong> a stiskněte <strong>Nová tabulka</strong>. Poprvé stiskněte <strong>Začít prázdnou tabulkou</strong>.",
+        "Napište <strong>Název</strong> a pod <strong>Co je jeden řádek?</strong> popište, co je jeden řádek, například „Jedna provozovna, které bychom mohli prodávat“. Agenti to čtou jako první.",
+        "Pod <strong>Kdo ji může vidět a měnit</strong> ponechte <strong>Celý tým</strong>, nebo zvolte <strong>Jen jeden projekt</strong>.",
+        "Stiskněte <strong>Vytvořit tabulku</strong>. Tabulka se otevře se třemi sloupci, které můžete přejmenovat nebo odstranit: Název, Poznámky a Hotovo."
+      ],
+      "after": [
+        "První tabulka vašeho týmu se vytvoří o několik sekund déle, zatímco Nessie zobrazuje <strong>Připravujeme Tabulky pro váš tým…</strong>. Nic není potřeba stisknout."
+      ]
+    },
+    "import": {
+      "title": "Importujte tabulkový soubor nebo CSV",
+      "steps": [
+        "Otevřete <strong>Tabulky</strong> a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dok.",
+        "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
+        "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
+        "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může vidět a měnit, a stiskněte <strong>Importovat</strong>.",
+        "Import běží na pozadí. Stránku můžete opustit; import pokračuje."
+      ],
+      "after": [
+        "Po dokončení Nessie napíše, kolik řádků bylo naimportováno. Řádky s hodnotou, která se do sloupce nevešla, se přeskočí: <strong>Zobrazit proč</strong> vypíše každý z nich s důvodem a <strong>Stáhnout vynechané řádky</strong> vám je dá jako soubor k opravě.",
+        "Řádky do existující tabulky přidáte tak, že ji otevřete a v nabídce <strong>Další</strong> zvolíte <strong>Importovat řádky</strong>. Každý sloupec souboru se spáruje se sloupcem tabulky, nebo se nastaví na <strong>Neimportovat</strong> nebo <strong>Nový sloupec</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Úprava řádků a sloupců",
+      "items": [
+        "<strong>Buňky.</strong> Kliknutím buňku vyberte. Pište, stiskněte Enter nebo dvakrát klikněte pro úpravu. Enter uloží a přesune dolů, Tab uloží a přesune doprava, Escape ponechá původní hodnotu. Kopírování a vkládání funguje pro jednu buňku i pro blok buněk.",
+        "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou.",
+        "<strong>Sloupce.</strong> <strong>+</strong> na konci záhlaví přidá sloupec. Nabídka každého sloupce řadí, filtruje, skrývá, vkládá sloupec vedle, upravuje nebo odstraňuje. Záhlaví přetáhněte pro přesun sloupce, nebo jeho okraj pro zvětšení šířky.",
+        "<strong>Typy.</strong> Sloupec je Text, Dlouhý text, Číslo, Celé číslo, Ano/Ne, Datum, Datum a čas, Volba, E-mail, Odkaz nebo Telefon. <strong>Nesmí být prázdné</strong> a <strong>Bez duplicit</strong> jsou dva přepínače v nastavení sloupce.",
+        "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“",
+        "<strong>Změna typu sloupce</strong> vás nejdřív upozorní, zda se každá hodnota převede, nebo kolik jich bude vymazáno; tlačítkem <strong>Zobrazit tyto řádky</strong> si je prohlédnete.",
+        "<strong>Někdo jiný změnil řádek jako první.</strong> Buňka ukáže nejnovější hodnotu a zpráva řekne, kdo ji změnil. <strong>Použít moje</strong> vrátí vaši hodnotu."
+      ]
+    },
+    "filter": {
+      "title": "Filtrování, řazení a shrnutí",
+      "text": [
+        "Lišta nad mřížkou má čtyři tlačítka. Co nastavíte, to mřížka zobrazuje, a co si uložený pohled pamatuje."
+      ],
+      "items": [
+        "<strong>Filtr</strong> nechá řádky, které odpovídají všem nebo kterékoli z vašich podmínek, například „Město je York“ nebo „E-mail je vyplněn“. Podmínka může také kontrolovat jinou tabulku: <strong>je ve sloupci jiné tabulky</strong> nebo <strong>není ve sloupci jiné tabulky</strong>, například k vynechání účtů uvedených jinde. Textové podmínky nerozlišují velká písmena, pokud nezaškrtnete <strong>Rozlišovat velká písmena</strong>.",
+        "<strong>Řazení</strong> seřadí řádky podle až tří sloupců.",
+        "<strong>Sloupce</strong> zobrazí a skryjí sloupce.",
+        "<strong>Shrnutí</strong> seskupí řádky podle jednoho až tří sloupců a u každé skupiny ukáže <strong>Počet řádků</strong> a podle potřeby součty, průměry, nejnižší nebo nejvyšší hodnotu, nebo kolik různých hodnot sloupec má. Kliknutím na skupinu uvidíte její řádky.",
+        "<strong>Hledat v tabulce</strong> najde řádky, kde některý textový sloupec obsahuje to, co napíšete.",
+        "Řádek pod mřížkou může ukázat součet každého sloupce: <strong>Přidat součet</strong>, pak zvolte Vyplněno, Prázdné, Různé hodnoty, Součet, Průměr, Nejnižší nebo Nejvyšší. Počítá řádky, které ukazuje filtr a hledání."
+      ]
+    },
+    "ask": {
+      "title": "Položte otázku vlastními slovy",
+      "steps": [
+        "Otevřete tabulku a stiskněte <strong>Položit otázku</strong>.",
+        "Napište, co chcete vědět, v libovolném jazyce, například „Kolik restaurací v Yorku má e-mail?“, a stiskněte <strong>Zeptat se</strong>.",
+        "Přečtěte si větu, která se vrátí, například „Spočítá řádky, kde Kategorie je Jídlo, Město je York a E-mail je vyplněn.“ Zatím se nic nespustilo.",
+        "Stiskněte <strong>Spustit</strong>. Počet nebo součet se ukáže v panelu; cokoli jiného se zobrazí v mřížce."
+      ],
+      "after": [
+        "Pokud věta není to, co jste mysleli, stiskněte <strong>Změnit</strong> a podmínky upravte kliknutím. <strong>Sestavit ručně</strong> otevře stejný nástroj bez dotazů. Otázka tabulku jen čte, takže řádek nikdy nezmění.",
+        "Nessie používá AI model vašeho týmu, aby otázku převedl na dotaz. Modelu posílá sloupce této tabulky a vašich dalších tabulek, nikdy řádky."
+      ]
+    },
+    "views": {
+      "title": "Uložení pohledu",
+      "text": [
+        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky."
+      ]
+    },
+    "export": {
+      "title": "Export",
+      "steps": [
+        "Otevřete nabídku <strong>Další</strong> tabulky a zvolte <strong>Exportovat</strong>, nebo po otázce stiskněte <strong>Exportovat tyto řádky</strong>.",
+        "Zvolte řádky, které jsou zobrazeny, nebo celou tabulku, a Excel nebo CSV.",
+        "Stiskněte <strong>Exportovat</strong>. Soubor se stáhne; velký soubor nejdřív ukáže <strong>Připravujeme soubor…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kdo může tabulku vidět",
+      "items": [
+        "Tabulka patří celému týmu, pokud ji neomezíte na projekt. Pak ji může vidět každý, kdo vidí daný projekt: u veřejného projektu celý tým, u chráněného členové projektu a vlastníci a správci organizace.",
+        "Kdo může tabulku vidět, může měnit i její řádky a sloupce. Historie a vrácení změn jsou pojistkou.",
+        "Kdo tabulku vidí, změníte tak, že otevřete její nabídku <strong>Další</strong>, zvolíte <strong>Nastavení tabulky</strong> a změníte <strong>Kdo ji může vidět a měnit</strong>. Otevření tabulky projektu celému týmu se nabídne jen tomu, kdo může měnit daný projekt, a to jen člověku, nikdy agentovi.",
+        "Tabulka, kterou někdo nemůže vidět, se v jeho seznamu neobjeví. Týmy nikdy nevidí tabulky ostatních týmů."
+      ]
+    },
+    "agents": {
+      "title": "Tabulky a agenti",
+      "text": [
+        "Zeptejte se agenta v libovolné konverzaci, například „Projdi tabulku Provozovny a najdi ty, které nemají e-mail.“ Agent může tabulky vypsat a popsat, filtrovat, počítat a shrnovat, vytvářet tabulky, přidávat a měnit sloupce a přidávat, měnit a mazat řádky. Může si pracovní poznámky vést přímo v tabulce, například co zkontroloval a kdy, aby další běh navázal tam, kde tento skončil.",
+        "Agent potřebuje mít <strong>Tabulky</strong> zapnuté ve svých nástrojích: <strong>Agenti</strong> → agent → <strong>Pokročilé</strong> → <strong>Přístup</strong>. Viz <agents>agenti</agents>. Když agent pracuje na tabulce, kterou máte otevřenou, nad mřížkou se objeví řádek, který to oznámí, s tlačítkem <strong>Zobrazit změny</strong>.",
+        "Agent nemůže zkopírovat do tabulky nic, co nesmí číst každý, kdo tabulku vidí. Nemůže například vložit řádky z dokumentu chráněného projektu do tabulky, kterou vidí celý tým. Osoba, která může tento zdroj číst, může řádky přidat sama.",
+        "Agent, který pracuje ve veřejné konverzaci projektu, může zapisovat do tabulek tohoto projektu. V soukromé konverzaci nemůže, protože ne každý, kdo tabulku vidí, smí tuto konverzaci číst.",
+        "Programy AI, které k Nessie připojíte, jako ChatGPT nebo Claude, dostanou stejné nástroje pro tabulky přes <mcp>MCP server Nessie</mcp>, s vaším přístupem."
+      ]
+    },
+    "undo": {
+      "title": "Vrácení a historie",
+      "items": [
+        "Smazané řádky, odstraněné sloupce a smazané tabulky se uchovávají 30 dní a lze je obnovit, ať je smazal člověk, nebo agent.",
+        "<strong>Historie</strong> v nabídce <strong>Další</strong> tabulky vypíše každou změnu, od nejnovější: kdo co změnil a kdy. U záznamu smazaných řádků nebo odstraněného sloupce je <strong>Obnovit</strong>.",
+        "<strong>Nedávno smazané</strong> pod seznamem tabulek, pokud něco obsahuje, vypíše smazané tabulky s tlačítkem <strong>Obnovit</strong>. Vlastníci a správci organizace mohou také zvolit <strong>Smazat vše natrvalo</strong>, což nelze vrátit."
+      ]
+    },
+    "good": {
+      "title": "Dobré vědět",
+      "items": [
+        "Tabulka pojme až 250 000 řádků a 300 sloupců, tým až 200 tabulek. Osoba, která spravuje vaše Nessie, může tyto limity změnit.",
+        "Vzorce nejsou a mezi řádky různých tabulek nejsou žádné odkazy. Jediné vyhledávání napříč tabulkami je filtr <strong>je ve sloupci jiné tabulky</strong>.",
+        "„Tento týden“, „minulý měsíc“ a „za posledních 30 dní“ se počítají v UTC.",
+        "Tabulkový soubor importovaný z Dok. se čte v poslední uložené verzi.",
+        "Na telefonu tabulka funguje jako seznam: vyhledejte, otevřete řádek a upravte jeho pole, nebo zvolte <strong>Zobrazit jako tabulku</strong> pro celou mřížku.",
+        "Když správce vašeho Nessie Tabulky vypne, zmizí sekce Tabulky i nástroje pro tabulky, které mají agenti a připojené AI programy."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialog Nová tabulka: název, co je jeden řádek a kdo může tabulku vidět a měnit.",
+      "caption": "Nová tabulka: název, co je jeden řádek a kdo ji může používat."
+    },
+    "import": {
+      "alt": "Zkontrolujte sloupce: každý sloupec souboru s přepínačem, názvem, navrženým typem a třemi hodnotami.",
+      "caption": "Před importem zkontrolujte sloupce."
+    },
+    "filter": {
+      "alt": "Okno Filtr nad tabulkou podniků, které ponechá ty, kde Prozkoumáno je ne.",
+      "caption": "Filtr zužuje řádky už během skládání."
+    },
+    "history": {
+      "alt": "Panel Historie vedle tabulky: kdo co a kdy změnil, s tlačítky Obnovit a Zobrazit tyto řádky.",
+      "caption": "Historie: každá změna, nejnovější nahoře."
+    }
+  }
+}

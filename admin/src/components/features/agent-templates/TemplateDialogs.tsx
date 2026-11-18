@@ -3,7 +3,7 @@ import {
   AgentPackageSchema,
   type AgentPackage,
   type AgentPackagePlacement,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -69,9 +69,11 @@ export const UploadPackageDialog = ({ onClose, replacing }: {
       return
     }
     upload.mutate(file, {
-      onSuccess: (detail) => {
+      onSuccess: (imported) => {
         onClose()
-        void navigate(`${agentTemplatePath(detail.key)}?tab=check`)
+        // The page says once what else the upload did: skills added, pictures kept.
+        void navigate(`${agentTemplatePath(imported.template.key)}?tab=check`,
+          { state: { importReport: imported.report } })
       },
     })
   }

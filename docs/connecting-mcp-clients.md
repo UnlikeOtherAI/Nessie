@@ -133,7 +133,10 @@ are named `nessie_<surface>_<verb>`:
   (`nessie_agent_template_list`, `nessie_agent_template_get`) and save a
   working copy of one (`nessie_agent_template_save`), whose safety check then
   starts; publishing it stays a press in Nessie
-  ([agent templates](standards/agent-templates.md)).
+  ([agent templates](standards/agent-templates.md)). `nessie_agent_package_export`
+  reads an agent you may change, with its sub-agents, as a package: its
+  instructions, settings, tools, documents and checklists, and nothing it
+  gathered while working.
 - **Outreach and templates:** `nessie_clients_outreach_list` and
   `nessie_clients_template_list` lead to drafts, batch field values, Review,
   delivery reports, reusable wording, translations and WhatsApp approval

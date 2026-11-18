@@ -97,6 +97,8 @@ export type ExecutionDependencies = {
    */
   localInferenceFrames?: LocalInferenceFrameChannel
   modelClient: ModelClient
+  /** The process's team-database connections; absent in fixtures, where the table tools say so. */
+  teamData?: import('@nessie/team-data').TeamDataConnections
   /**
    * The process's one Postgres `LISTEN` connection, on which a local-device
    * dispatch hears its attempt leased, answered or cancelled. Same contract as

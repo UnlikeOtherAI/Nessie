@@ -120,6 +120,11 @@ the first render, so the entry carries only what every screen needs:
   lazy boundary as Finance. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
+  The conversation feed loads the table card, and the Tables hooks behind it,
+  only for a message that carries one. Tables' wire schemas are marked free of
+  side effects in `admin/vite.config.ts`, so they ride with the chunks that
+  use them and the entry keeps only `team-data/pointers` (the realtime hint
+  and the card's pointer).
   A message loads the provider permission card (with its product marks and
   both permission catalogs) only when it carries a card, and Connect a mailbox
   loads Google's sign-in and permission picker only when Gmail is chosen.
@@ -128,6 +133,9 @@ the first render, so the entry carries only what every screen needs:
   (`@nessie/schemas/google-capabilities`, `@nessie/schemas/microsoft-capabilities`)
   are subpath exports outside the index the entry reads; the index keeps only
   the capability ids (`google-capability-ids.ts`, `microsoft-capability-ids.ts`).
+  The agent package and template shapes are `@nessie/schemas/agent-packages` for
+  the same reason: only the Agent templates pages and an agent's download
+  dialog read them, and the index keeps only a package's key.
   Rollup keeps a module in one chunk, so a catalog reachable from the index
   would sit in the entry even when only a lazy page uses it.
   Production-size checks must enable `VITE_SENTRY_DSN`

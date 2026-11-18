@@ -20,6 +20,7 @@ import {
   recruitHiredChannelPath,
   recruitParamId,
 } from '../recruits/recruit-setup-view'
+import { useFirstAgentConversation } from '../recruits/useFirstAgentConversation'
 
 type RecruitCopy = { name: string; summary: string; unavailable: string }
 
@@ -148,6 +149,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
   const recruits = useNessieRecruits()
   const hire = useHireNessieRecruit()
   const navigate = useOpenRoute()
+  const firstConversation = useFirstAgentConversation()
   const forChannel = useForChannel()
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
@@ -169,15 +171,19 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
       },
       onSuccess: (result) => {
         if (result.created) {
+          const hired = result.subAgentCount > 0
+            ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired')
           pushToast({
-            body: result.subAgentCount > 0
-              ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired'),
+            // The first message is sent in the person's name: say so, so it is no surprise.
+            body: result.afterImport && !forChannel ? `${hired} ${t('shelf.firstMessageSent')}` : hired,
             title: result.name,
           })
         }
-        void navigate(forChannel
-          ? recruitHiredChannelPath(forChannel, result.agentId)
-          : `/admin/agents/${encodeURIComponent(result.agentId)}`)
+        const agentPath = `/admin/agents/${encodeURIComponent(result.agentId)}`
+        if (forChannel) void navigate(recruitHiredChannelPath(forChannel, result.agentId))
+        // A new agent that came with notes starts by going through them with the person who added it.
+        else if (result.created && result.afterImport) firstConversation(result.agentId, agentPath)
+        else void navigate(agentPath)
       },
     })
   }

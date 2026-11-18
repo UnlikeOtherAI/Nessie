@@ -123,7 +123,7 @@ export const buildShellNavigation = ({
     />
   ) : shell.isSettingsRoute ? (
     <SettingsSidebarNav pathname={shell.pathname} />
-  ) : shell.isFeedbackRoute ? null : (
+  ) : shell.isFeedbackRoute || shell.isTablesRoute ? null : (
     sidebarNavElement
   );
 

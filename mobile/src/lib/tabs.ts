@@ -17,7 +17,7 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 export type FamilyTabKey = 'family-home' | 'family-chat' | 'family-lists' | 'family-calendar' | 'family-notes'
   | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me'
 
-export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'admin' | 'search'
+export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin' | 'search'
   | `project:${string}` | FamilyTabKey
 
 export type TabDef = {

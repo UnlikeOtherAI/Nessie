@@ -10,5 +10,6 @@ export const agentTemplateKeys = {
   // Every template Nessie offers, as a platform superuser manages them.
   list: [...agentTemplatesRoot, 'list'] as const,
   // One template: its working copy, what teams are offered and its safety check.
+  agentPackage: (agentId: string) => ['agent-templates', 'agent-package', agentId] as const,
   detail: (key?: string) => [...agentTemplatesRoot, 'detail', key ?? null] as const,
 }

@@ -24,8 +24,11 @@ import {
   TaskEmbedJobPayloadSchema,
   ATTACHMENT_THUMBNAIL_TOPIC,
   AttachmentThumbnailJobPayloadSchema,
+  TEAM_DATA_IMPORT_TOPIC,
+  TeamDataImportJobPayloadSchema,
 } from '@nessie/schemas'
 import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js'
+import { executeTeamDataImportJob } from './control/team-data-import.js'
 import { executeKnowledgeEmbedJob } from './control/knowledge-embed.js'
 import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
 import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
@@ -75,7 +78,8 @@ export const registerContentIndexingSubscriptions = (
   deps: WorkerCoreSubscriptionDeps, ledgerSigningConfigured: boolean,
   decisionClient?: DecisionModelClient,
 ): void => {
-  const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe } = deps
+  const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe,
+    teamData } = deps
   startRetiredAgentDocumentSweep({ prisma, files: fileService, pool, abortSignal })
   subscribe(DOCUMENT_EXTRACT_TOPIC, async job => {
     await executeDocumentExtractJob({ prisma, fileService, ledgerIdentity, signal: abortSignal },
@@ -142,6 +146,15 @@ export const registerContentIndexingSubscriptions = (
         spreadsheetDeps,
         SpreadsheetImportJobPayloadSchema.parse(job.payload),
       )
+    },
+    { signal: abortSignal },
+  )
+  // Tables imports read uploads and Documents files the same way, through this worker's FileService.
+  subscribe(
+    TEAM_DATA_IMPORT_TOPIC,
+    async (job) => {
+      await executeTeamDataImportJob({ prisma, fileService, teamData },
+        TeamDataImportJobPayloadSchema.parse(job.payload))
     },
     { signal: abortSignal },
   )

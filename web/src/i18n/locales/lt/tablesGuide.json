@@ -1,0 +1,154 @@
+{
+  "intro": "Lentelė – tai sąrašas, kuriame kiekvienam faktui skiriamas stulpelis: klientai, vietos, atsargos, kandidatai. Jūs ir jūsų agentai galite ją filtruoti, skaičiuoti ir atnaujinti, kad ir kokia ilga ji būtų. Kiekvienos komandos lentelės saugomos tos komandos atskiroje duomenų bazėje, atskirai nuo visų kitų komandų.",
+  "sections": {
+    "find": {
+      "title": "Kur tai rasti",
+      "items": [
+        "Atidarykite <strong>Lentelės</strong> kairiajame šone, tarp Docs ir Admin. Telefone ji yra skiltyje <strong>Daugiau</strong>.",
+        "Docs atidarytoje skaičiuoklėje, CSV ar Excel faile yra veiksmas <strong>Sukurti lentelę iš šio failo</strong>. Jis atveria importavimą su pasirinktu failu.",
+        "Kai agentas pokalbyje sukuria ar pakeičia lentelę, jis paskelbia kortelę su <strong>Atidaryti lentelę</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Lentelė ar skaičiuoklė",
+      "text": [
+        "Lentelę naudokite sąrašui, kurį filtruojate, skaičiuojate ar atnaujinate eilutė po eilutės, ir bet kam, ką agentas nuolat atnaujina tarp paleidimų. <spreadsheets>Skaičiuoklę</spreadsheets> naudokite formulėms, formatavimui ir laisvam išdėstymui. Skaičiuoklę galima paversti lentele, o lentelę – eksportuoti į „Excel“."
+      ]
+    },
+    "create": {
+      "title": "Sukurkite lentelę",
+      "steps": [
+        "Atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Nauja lentelė</strong>. Pirmą kartą paspauskite <strong>Pradėti tuščią lentelę</strong>.",
+        "Įveskite <strong>Pavadinimą</strong> ir po <strong>Kas yra viena eilutė?</strong> nurodykite, kas yra kiekviena eilutė, pavyzdžiui „Viena vieta, kuriai galime parduoti“. Agentai pirmiausia skaito tai.",
+        "Skiltyje <strong>Kas gali matyti ir keisti</strong> palikite <strong>Visa komanda</strong> arba pasirinkite <strong>Tik vienas projektas</strong>.",
+        "Paspauskite <strong>Sukurti lentelę</strong>. Lentelė atsidaro su trimis stulpeliais, kuriuos galite pervadinti ar pašalinti: Pavadinimas, Pastabos ir Atlikta."
+      ],
+      "after": [
+        "Pirmoji jūsų komandos sukurta lentelė užtrunka kelias sekundes ilgiau, nes Nessie rodo <strong>Lentelės ruošiamos jūsų komandai…</strong>. Nieko spausti nereikia."
+      ]
+    },
+    "import": {
+      "title": "Importuokite skaičiuoklę ar CSV",
+      "steps": [
+        "Atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
+        "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
+        "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
+        "Įveskite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas ją gali matyti ir keisti, ir paspauskite <strong>Importuoti</strong>.",
+        "Importas vyksta fone. Galite palikti puslapį; jis tęsiasi."
+      ],
+      "after": [
+        "Baigus importą Nessie nurodo, kiek eilučių importuota. Eilutės, kurių reikšmė netilpo į savo stulpelį, praleidžiamos: <strong>Sužinoti priežastį</strong> išvardija kiekvieną su priežastimi, o <strong>Atsisiųsti praleistas eilutes</strong> duoda jas failu ištaisymui.",
+        "Eilučių pridėjimui prie jau turimos lentelės ją atidarykite ir iš meniu <strong>Daugiau</strong> pasirinkite <strong>Importuoti eilutes</strong>. Kiekvienas failo stulpelis susiejamas su lentelės stulpeliu arba nustatomas į <strong>Neimportuoti</strong> ar <strong>Naujas stulpelis</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Redaguokite eilutes ir stulpelius",
+      "items": [
+        "<strong>Langeliai.</strong> Spustelėkite langelį, kad jį pažymėtumėte. Rašykite, paspauskite Enter arba du kartus spustelėkite, kad redaguotumėte. Enter išsaugo ir pereina žemyn, Tab išsaugo ir pereina dešinėn, Escape palieka viską, kaip buvo. Kopijavimas ir įklijavimas veikia vienam langeliui ir langelių blokui.",
+        "<strong>Eilutės.</strong> <strong>Pridėti eilutę</strong> prideda eilutę ir perkelia žymeklį į jos pirmą langelį. Pažymėkite eilutes kairiajame krašte, kad jas kartu ištrintumėte ar eksportuotumėte.",
+        "<strong>Stulpeliai.</strong> <strong>+</strong> antraštės gale prideda stulpelį. Kiekvieno stulpelio meniu rikiuoja, filtruoja, slepia, įterpia stulpelį šalia, redaguoja jį ar pašalina. Tempkite antraštę, kad perkeltumėte stulpelį, arba jo kraštą, kad padidintumėte plotį.",
+        "<strong>Tipai.</strong> Stulpelis gali būti Tekstas, Ilgas tekstas, Skaičius, Sveikasis skaičius, Taip/Ne, Data, Data ir laikas, Pasirinkimas, El. paštas, Nuoroda ar Telefonas. <strong>Negali būti tuščias</strong> ir <strong>Be dublikatų</strong> yra du jungikliai stulpelio nustatymuose.",
+        "<strong>Reikšmė, kuri netinka,</strong> palieka langelį atvirą, o po juo rodoma priežastis, pavyzdžiui: „Tai nėra skaičius.“",
+        "<strong>Stulpelio tipo keitimas</strong> pirmiausia parodo, ar visos reikšmės konvertuojamos, ar kiek jų bus ištuštinta, su <strong>Rodyti šias eilutes</strong>, kad jas pamatytumėte.",
+        "<strong>Kitas asmuo pirmiau pakeitė eilutę.</strong> Langelyje rodoma naujausia reikšmė, o pranešime nurodoma, kas ją pakeitė. <strong>Naudoti mano</strong> grąžina jūsų reikšmę."
+      ]
+    },
+    "filter": {
+      "title": "Filtruokite, rikiuokite ir apibendrinkite",
+      "text": [
+        "Juosta virš tinklelio turi keturis mygtukus. Ką jie nustato, tą ir rodo tinklelis, o ką išsaugo išsaugotas rodinys."
+      ],
+      "items": [
+        "<strong>Filtras</strong> palieka eilutes, atitinkančias visas arba bet kurią iš sąlygų, pavyzdžiui „Miestas yra York“ ar „El. paštas įvestas“. Sąlyga gali tikrinti ir kitą lentelę: <strong>yra kitos lentelės stulpelyje</strong> arba <strong>nėra kitos lentelės stulpelyje</strong>, pavyzdžiui, kad praleistumėte kitur išvardytas sąskaitas. Tekstinės sąlygos ignoruoja didžiąsias raides, nebent pažymėsite <strong>Atitikti didžiąsias raides</strong>.",
+        "<strong>Rikiuoti</strong> surikiuoja eilutes pagal iki trijų stulpelių.",
+        "<strong>Stulpeliai</strong> rodo ir slepia stulpelius.",
+        "<strong>Apibendrinti</strong> sugrupuoja eilutes pagal vieną–tris stulpelius ir kiekvienai grupei rodo <strong>Eilučių skaičių</strong> ir, jei norite, sumas, vidurkius, mažiausią ar didžiausią reikšmę arba kiek skirtingų reikšmių turi stulpelis. Spustelėkite grupę, kad pamatytumėte jos eilutes.",
+        "<strong>Ieškoti šioje lentelėje</strong> randa eilutes, kuriose bet kuris tekstinis stulpelis turi jūsų įvestą tekstą.",
+        "Eilutė po tinkleliu gali rodyti kiekvieno stulpelio sumą: <strong>Pridėti sumą</strong>, tada pasirinkite Užpildyta, Tuščia, Skirtingos reikšmės, Suma, Vidurkis, Mažiausia ar Didžiausia. Ji skaičiuoja eilutes, kurias rodo filtras ir paieška."
+      ]
+    },
+    "ask": {
+      "title": "Klauskite savo žodžiais",
+      "steps": [
+        "Atidarykite lentelę ir paspauskite <strong>Užduoti klausimą</strong>.",
+        "Įveskite, ką norite sužinoti, bet kuria kalba, pavyzdžiui „Kiek maisto vietų York mieste turi el. paštą?“, ir paspauskite <strong>Klausti</strong>.",
+        "Perskaitykite grąžintą sakinį, pavyzdžiui „Bus suskaičiuotos eilutės, kur Kategorija yra Maistas, Miestas yra York ir El. paštas įvestas.“ Dar niekas nebuvo paleista.",
+        "Paspauskite <strong>Vykdyti</strong>. Skaičių ar sumą atsako skydelis; bet kas kita rodoma tinklelyje."
+      ],
+      "after": [
+        "Jei sakinys nėra tai, ką norėjote, paspauskite <strong>Keisti</strong> ir pakoreguokite sąlygas spustelėdami. <strong>Sudaryti rankiniu būdu</strong> atveria tą patį kūrėją be klausimo. Klausimas tik skaito lentelę, todėl niekada nekeičia eilutės.",
+        "Nessie naudoja jūsų komandos DI modelį, kad klausimą paverstų užklausa. Modeliui siunčiami šios ir kitų jūsų lentelių stulpeliai, bet niekada eilutės."
+      ]
+    },
+    "views": {
+      "title": "Išsaugokite rodinį",
+      "text": [
+        "Kai įjungtas filtras, rikiavimas ar apibendrinimas, juostoje atsiranda <strong>Išsaugoti kaip rodinį</strong>. Suteikite rodiniui pavadinimą, pavyzdžiui „Tyrinėti“. Jis atsiranda kaip skirtukas virš tinklelio šalia <strong>Visos eilutės</strong>, visiems, kurie gali matyti lentelę. Rodinio meniu jį pervadina, atnaujina pagal tai, kas rodoma, arba ištrina. Rodinio ištrynimas niekada neištrina eilučių."
+      ]
+    },
+    "export": {
+      "title": "Eksportas",
+      "steps": [
+        "Atidarykite lentelės meniu <strong>Daugiau</strong> ir pasirinkite <strong>Eksportuoti</strong>, arba po klausimo paspauskite <strong>Eksportuoti šias eilutes</strong>.",
+        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV.",
+        "Paspauskite <strong>Eksportuoti</strong>. Failas atsisiunčiamas; didelis failas pirmiausia rodo <strong>Ruošiame jūsų failą…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kas gali matyti lentelę",
+      "items": [
+        "Lentelė priklauso visai komandai, nebent ją apribojote projektu. Tada ją mato tie, kas gali matyti projektą: visi komandos nariai viešam projektui, o apsaugotam – projekto nariai ir organizacijos savininkai bei administratoriai.",
+        "Kas gali matyti lentelę, gali keisti jos eilutes ir stulpelius. Istorija ir grįžimas atgal – tai saugos tinklas.",
+        "Norėdami pakeisti, kas gali matyti lentelę, atidarykite jos meniu <strong>Daugiau</strong>, pasirinkite <strong>Lentelės nustatymai</strong> ir pakeiskite <strong>Kas gali matyti ir keisti</strong>. Projekto lentelę visai komandai atverti siūloma tik tam, kas gali keisti tą projektą, ir tik asmeniui, niekada agentui.",
+        "Lentelė, kurios kas nors negali matyti, jo sąraše nerodoma. Komandos niekada nemato kitų komandų lentelių."
+      ]
+    },
+    "agents": {
+      "title": "Lentelės ir agentai",
+      "text": [
+        "Paprašykite agento bet kuriame pokalbyje, pavyzdžiui: „Peržiūrėk lentelę Vietos ir raskite tas, kurių nėra el. pašto.“ Agentas gali išvardyti ir aprašyti lenteles, filtruoti, skaičiuoti ir apibendrinti jas, kurti lenteles, pridėti ir keisti stulpelius bei pridėti, keisti ir trinti eilutes. Jis gali laikyti darbo pastabas lentelėje, pavyzdžiui, ką patikrino ir kada, kad kitas paleidimas tęstų ten, kur šis baigėsi.",
+        "Agentui turi būti įjungtos <strong>Lentelės</strong> jo įrankiuose: <strong>Agentai</strong> → agentas → <strong>Išplėstinės</strong> → <strong>Prieiga</strong>. Žr. <agents>agentus</agents>. Kai agentas dirba su jūsų atverta lentele, virš tinklelio rodoma eilutė apie tai, su <strong>Žiūrėti, kas pasikeitė</strong>.",
+        "Agentas negali nukopijuoti į lentelę to, ko ne visi, kas gali matyti lentelę, gali perskaityti. Pavyzdžiui, jis negali įdėti eilučių iš apsaugoto projekto dokumento į lentelę, kurią mato visa komanda. Asmuo, galintis perskaityti šaltinį, gali eilutes pridėti pats.",
+        "Agentas, dirbantis viešame projekto pokalbyje, gali rašyti į to projekto lenteles. Privačiame pokalbyje negali, nes ne visi, kurie mato lentelę, gali skaityti tą pokalbį.",
+        "DI programos, prijungtos prie Nessie, pavyzdžiui „ChatGPT“ ar „Claude“, gauna tuos pačius lentelių įrankius per <mcp>Nessie MCP serverį</mcp>, su jūsų prieiga."
+      ]
+    },
+    "undo": {
+      "title": "Atšaukimas ir istorija",
+      "items": [
+        "Ištrintos eilutės, pašalinti stulpeliai ir ištrintos lentelės saugomos 30 dienų ir gali būti atkurti, nepriklausomai nuo to, ar ištrynė asmuo, ar agentas.",
+        "<strong>Istorija</strong> lentelės meniu <strong>Daugiau</strong> išvardija kiekvieną pakeitimą, naujausią pirmiau: kas ką pakeitė ir kada. Įrašas apie ištrintas eilutes ar pašalintą stulpelį turi <strong>Atkurti</strong>.",
+        "<strong>Neseniai ištrinta</strong>, po lentelių sąrašu, kai ten kas nors yra, išvardija ištrintas lenteles su <strong>Atkurti</strong>. Organizacijos savininkai ir administratoriai gali taip pat <strong>Ištrinti visam laikui</strong>, o tai neatšaukiama."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Lentelėje gali būti iki 250 000 eilučių ir 300 stulpelių, o komandoje – iki 200 lentelių. Asmuo, kuris administruoja jūsų Nessie, gali keisti šias ribas.",
+        "Formulių nėra, ir nėra ryšių tarp skirtingų lentelių eilučių. Vienintelis paieškos tarp lentelių būdas – filtras <strong>yra kitos lentelės stulpelyje</strong>.",
+        "„Ši savaitė“, „praeitas mėnuo“ ir „per paskutines 30 dienų“ skaičiuojami UTC laiku.",
+        "Skaičiuoklė, importuota iš Docs, skaitoma pagal paskutinę išsaugotą versiją.",
+        "Telefone lentelė veikia kaip sąrašas: ieškokite, atidarykite eilutę laukams redaguoti arba pasirinkite <strong>Rodyti kaip lentelę</strong> pilnam tinkleliui.",
+        "Jei jūsų Nessie prižiūrintis asmuo išjungia Lenteles, dingsta skiltis Lentelės, o kartu ir lentelių įrankiai agentams bei prijungtoms DI programoms."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Langas Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali matyti bei keisti lentelę.",
+      "caption": "Nauja lentelė: pavadinimas, kas yra viena eilutė ir kas gali ja naudotis."
+    },
+    "import": {
+      "alt": "Patikrinkite stulpelius: kiekvienas failo stulpelis su jungikliu, pavadinimu, siūlomu tipu ir trimis reikšmėmis.",
+      "caption": "Prieš importuodami patikrinkite stulpelius."
+    },
+    "filter": {
+      "alt": "Filtro langas virš vietų lentelės, paliekantis dar neištirtas.",
+      "caption": "Filtras siaurina eilutes jau jį kuriant."
+    },
+    "history": {
+      "alt": "Istorija šalia lentelės: kas ką ir kada pakeitė, su Atkurti ir Rodyti šias eilutes.",
+      "caption": "Istorija: kiekvienas pakeitimas, naujausias viršuje."
+    }
+  }
+}

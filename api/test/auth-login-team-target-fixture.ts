@@ -387,6 +387,7 @@ export const buildApp = async (
       refreshTokenTtlSeconds: 3600,
     },
     automaticMembership: { enabled: false },
+    teamData: { enabled: false },
     model: {},
   }
   const deps = {

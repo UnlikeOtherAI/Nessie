@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentPackageLead, type AgentPackage } from '@nessie/schemas'
+import type { AgentPackage } from '@nessie/schemas/agent-packages'
 
+import { packageLeadSkillSlug, packageSkillSlugs } from '../agent-templates/skills.js'
 import type { NessieRecruit } from './registry.js'
 
 /**
@@ -44,16 +45,9 @@ export const readRecruitSkillPublication = (
   // In reading order: the index first, then its pages.
   readSkillPublication(prisma, [recruit.skillSlug, ...recruit.pageSkillSlugs], recruit.skillSlug)
 
-/** Every skill a package's agents work from: the lead's first, then each agent's below it. */
-export const packageSkillSlugs = (pkg: AgentPackage): string[] => {
-  const lead = agentPackageLead(pkg)
-  const ordered = [lead, ...pkg.agents.filter((agent) => agent.id !== lead.id)]
-  return [...new Set(ordered.flatMap((agent) => [...(agent.skill ? [agent.skill] : []), ...(agent.pageSkills ?? [])]))]
-}
-
 /** A package can be hired only while every agent in it can read its method. */
 export const readPackageSkillPublication = (
   prisma: PrismaClient | Prisma.TransactionClient,
   pkg: AgentPackage,
 ): Promise<RecruitSkillPublication> =>
-  readSkillPublication(prisma, packageSkillSlugs(pkg), agentPackageLead(pkg).skill ?? null)
+  readSkillPublication(prisma, packageSkillSlugs(pkg), packageLeadSkillSlug(pkg))

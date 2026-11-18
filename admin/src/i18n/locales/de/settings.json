@@ -1069,6 +1069,8 @@
       "teamFailure": "Die Einladung in dieses Team konnte nicht gesendet werden. Versuche es erneut.",
       "accessProblem": "Diese Einladung wurde nicht gesendet",
       "contactAdministrator": "Bitten Sie die Administration Ihrer Organisation um Hilfe und versuchen Sie es dann erneut.",
+      "billingReviewRequired": "Abrechnung prüfen",
+      "billingReviewRecovery": "Öffnen Sie Guthaben und Abrechnung und prüfen Sie, was zu erledigen ist. Kehren Sie anschließend zurück und senden Sie die Einladung erneut.",
       "paymentRequired": "Zahlung für die Plätze abschließen",
       "setupRequired": "Zahlungsmethode erforderlich",
       "setupRecovery": "Füge unter Abrechnung eine Zahlungsmethode hinzu oder aktualisiere sie. Kehre dann zu dieser Einladung zurück und versuche es erneut.",

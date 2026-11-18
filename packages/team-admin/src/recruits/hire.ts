@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { ensureCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext, isAgentAccessibleToActor } from '@nessie/runtime'
@@ -10,11 +10,11 @@ import type {
 } from '@nessie/schemas'
 
 import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
-import { builtInStockPortrait, copyStockPortrait, stockAvatarFields } from '../agent-portrait-stock.js'
+import { builtInStockPortrait } from '../agent-portrait-stock.js'
 import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
+import { givePackagePortraits } from '../agent-templates/install-content.js'
 import {
   AgentPackageNameTakenError,
-  drawPackagePortraits,
   installAgentPackage,
   type AgentPackageInstallDeps,
   type PackageAgent,
@@ -183,52 +183,17 @@ export const hireNessieRecruit = async (
       uploaderId: actor.actor.actorId,
     })
   } else {
-    await Promise.all([
-      giveRecruitPortrait(prisma, deps, actor, place, lead, recruit),
-      drawPackagePortraits(prisma, deps, actor, members, place.teamId),
-    ])
+    await givePackagePortraits(prisma, deps, actor, {
+      agents: created, key: recruit.key, leadId: lead.id, teamId: place.teamId,
+    })
   }
   return {
     agentId: agent.id,
+    // The lead came with notes to go through: the page opens its first conversation.
+    afterImport: Boolean(lead && (recruit.package.afterImport || recruit.package.install)),
     created: created.length > 0,
     name: agent.name,
     setup: await readNessieRecruitSetup(prisma, deps, actor, agent.id),
     subAgentCount: members.length,
   }
-}
-
-/**
- * A new hire's portrait (docs/standards/agent-portraits.md). In a house style
- * a built-in recruit's stock portrait is copied, at no charge; otherwise one
- * is drawn, as for any new agent. A picture is never worth failing a hire for,
- * so every failure is reported and swallowed.
- */
-const giveRecruitPortrait = async (
-  prisma: PrismaClient,
-  deps: NessieRecruitDeps,
-  actor: AuthorizedActionContext,
-  place: { organizationId: string; teamId: string },
-  agent: PackageAgent,
-  recruit: OfferedRecruit,
-): Promise<void> => {
-  let copied = false
-  try {
-    const stock = builtInStockPortrait(recruit.key, await resolveAgentAvatarStyleSafely(prisma, place))
-    const stored = stock
-      ? await copyStockPortrait(deps.files, stock, { ...place, uploaderId: actor.actor.actorId },
-        attributionFromActorContext(actor, { agentId: agent.id, systemComponent: 'agent-avatar-image' }))
-      : null
-    if (stock && stored) {
-      // A picture somebody set meanwhile wins over this automatic one.
-      const fields: Prisma.AgentUpdateManyMutationInput = stockAvatarFields(stored, stock)
-      await prisma.agent.updateMany({
-        data: fields,
-        where: { ...place, avatarAttachmentId: null, deletedAt: null, id: agent.id },
-      })
-      copied = true
-    }
-  } catch (error) {
-    deps.avatarGeneration?.onFailure?.(error)
-  }
-  if (!copied) await drawPackagePortraits(prisma, deps, actor, [agent], place.teamId)
 }

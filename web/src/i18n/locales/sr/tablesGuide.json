@@ -1,0 +1,154 @@
+{
+  "intro": "Tabela je lista sa kolonom za svaku činjenicu: klijenti, lokacije, zalihe, kandidati. Vi i vaši agenti možete da je filtrirate, prebrojite i držite ažurnom, koliko god da naraste. Tabele svakog tima čuvaju se u bazi podataka tog tima, odvojeno od baza svih ostalih timova.",
+  "sections": {
+    "find": {
+      "title": "Gde je pronaći",
+      "items": [
+        "Otvorite <strong>Tabele</strong> na levoj traci, između Dokumenti i Admin-a. Na telefonu se nalaze pod <strong>Više</strong>.",
+        "U Dokumentima, otvorena tabelarna datoteka, CSV ili Excel fajl ima <strong>Napravi tabelu od ovoga</strong> među radnjama. Otvara uvoz sa izabranom datotekom.",
+        "Kada agent napravi ili izmeni tabelu u razgovoru, objavljuje karticu sa dugmetom <strong>Otvori tabelu</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabela ili tabelarna datoteka",
+      "text": [
+        "Koristite tabelu za listu koju filtrirate, brojite ili ažurirate red po red, i za sve što agent drži ažurnim između pokretanja. Koristite <spreadsheets>tabelarnu datoteku</spreadsheets> za formule, oblikovanje i slobodan raspored. Tabelarna datoteka može da se pretvori u tabelu, a tabela može da se izveze u Excel."
+      ]
+    },
+    "create": {
+      "title": "Napravite tabelu",
+      "steps": [
+        "Otvorite <strong>Tabele</strong> i pritisnite <strong>Nova tabela</strong>. Prvi put pritisnite <strong>Počni praznu tabelu</strong>.",
+        "Ukucajte <strong>Naziv</strong>, a pod <strong>Šta je jedan red?</strong> napišite šta je svaki red, na primer „Jedno mesto kome bismo mogli da prodamo“. Agenti ovo čitaju prvo.",
+        "Pod <strong>Ko može da vidi i menja</strong>, ostavite <strong>Ceo tim</strong> ili izaberite <strong>Samo jedan projekat</strong>.",
+        "Pritisnite <strong>Napravi tabelu</strong>. Tabela se otvara sa tri kolone koje možete preimenovati ili ukloniti: Naziv, Beleške i Gotovo."
+      ],
+      "after": [
+        "Prva tabela koju napravi vaš tim traje nekoliko sekundi duže dok Nessie prikazuje <strong>Pripremam Tabele za vaš tim…</strong>. Niko ne mora ništa da pritisne."
+      ]
+    },
+    "import": {
+      "title": "Uvezite tabelarnu datoteku ili CSV",
+      "steps": [
+        "Otvorite <strong>Tabele</strong> i pritisnite <strong>Uvezi</strong>, ili upotrebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
+        "Pod <strong>Gde je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku sa više listova izaberite jedan pod <strong>Koji list?</strong>.",
+        "Pod <strong>Proverite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primera vrednosti. Nessie predlaže tip na osnovu vrednosti i kaže zašto, na primer „Sve vrednosti su datumi, pa može da se sortira po datumu“. Promenite sve što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključi nijednu</strong> i <strong>Nađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
+        "Unesite <strong>Naziv tabele</strong>, izaberite ko može da je vidi i menja, i pritisnite <strong>Uvezi</strong>.",
+        "Uvoz se izvršava u pozadini. Možete da napustite stranicu; on nastavlja."
+      ],
+      "after": [
+        "Kada se završi, Nessie kaže koliko je redova uvezeno. Redovi sa vrednošću koja nije stala u svoju kolonu se preskaču: <strong>Vidi zašto</strong> navodi svaki sa razlogom, a <strong>Preuzmi preskočene redove</strong> daje ih kao datoteku za ispravku.",
+        "Da biste dodali redove postojećoj tabeli, otvorite je i izaberite <strong>Uvezi redove</strong> iz menija <strong>Više</strong>. Svaka kolona datoteke se poklapa sa kolonom tabele ili se postavlja na <strong>Ne uvozi</strong> ili <strong>Nova kolona</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Uređivanje redova i kolona",
+      "items": [
+        "<strong>Ćelije.</strong> Kliknite ćeliju da je izaberete. Ukucajte, pritisnite Enter ili dvaput kliknite da je menjate. Enter čuva i spušta se niže, Tab čuva i prelazi desno, Escape ostavlja kako je bilo. Kopiranje i lepljenje rade za jednu ćeliju i za blok ćelija.",
+        "<strong>Redovi.</strong> <strong>Dodaj red</strong> dodaje red i stavlja kursor u njegovu prvu ćeliju. Označite redove u levoj margini da ih obrišete ili izvezete zajedno.",
+        "<strong>Kolone.</strong> <strong>+</strong> na kraju zaglavlja dodaje kolonu. Meni svake kolone sortira, filtrira, sakriva, ubacuje kolonu pored nje, menja je ili uklanja. Prevucite zaglavlje da pomerite kolonu, ili njenu ivicu da je proširite.",
+        "<strong>Tipovi.</strong> Kolona je Tekst, Dugi tekst, Broj, Ceo broj, Da/Ne, Datum, Datum i vreme, Izbor, Imejl, Veza ili Telefon. <strong>Ne može biti prazno</strong> i <strong>Bez duplikata</strong> su dva prekidača u podešavanjima kolone.",
+        "<strong>Vrednost koja ne odgovara</strong> ostavlja ćeliju otvorenom sa razlogom ispod, na primer „To nije broj.“",
+        "<strong>Promena tipa kolone</strong> prvo kaže da li se svaka vrednost pretvara, ili koliko će biti ispražnjeno, uz <strong>Prikaži ove redove</strong> da ih pogledate.",
+        "<strong>Neko drugi je ranije promenio red.</strong> Ćelija prikazuje najnoviju vrednost, a poruka kaže ko ju je promenio. <strong>Koristi moje</strong> vraća vašu vrednost."
+      ]
+    },
+    "filter": {
+      "title": "Filtriranje, sortiranje i sažimanje",
+      "text": [
+        "Traka iznad tabele ima četiri dugmeta. Ono što postave je ono što tabela prikazuje, i ono što sačuvani prikaz zadržava."
+      ],
+      "items": [
+        "<strong>Filter</strong> zadržava redove koji odgovaraju svim ili bilo kom od vaših uslova, na primer „Grad je Niš“ ili „Imejl je popunjen“. Uslov može i da proveri drugu tabelu: <strong>je u koloni druge tabele</strong> ili <strong>nije u koloni druge tabele</strong>, na primer da izostavite naloge navedene negde drugde. Tekstualni uslovi ne razlikuju velika i mala slova, osim ako označite <strong>Poklapanje velikih slova</strong>.",
+        "<strong>Sortiraj</strong> poredá redove po najviše tri kolone.",
+        "<strong>Kolone</strong> prikazuju i sakrivaju kolone.",
+        "<strong>Sažmi</strong> grupiše redove po jednoj do tri kolone i za svaku grupu prikazuje <strong>Broj redova</strong> i, ako želite, zbirove, prosek, najmanju ili najveću vrednost, ili koliko različitih vrednosti ima kolona. Kliknite grupu da vidite njene redove.",
+        "<strong>Pretraži ovu tabelu</strong> nalazi redove u kojima bilo koja tekstualna kolona sadrži ono što ukucate.",
+        "Linija ispod tabele može da prikaže zbir za svaku kolonu: <strong>Dodaj zbir</strong>, pa izaberite Popunjeno, Prazno, Različite vrednosti, Zbir, Prosek, Najmanje ili Najviše. Broji redove koje prikazuju filter i pretraga."
+      ]
+    },
+    "ask": {
+      "title": "Postavite pitanje svojim rečima",
+      "steps": [
+        "Otvorite tabelu i pritisnite <strong>Postavi pitanje</strong>.",
+        "Ukucajte šta želite da saznate, na bilo kom jeziku, na primer „Koliko ugostiteljskih mesta u Nišu ima imejl?“, i pritisnite <strong>Pitaj</strong>.",
+        "Pročitajte rečenicu koja se vrati, na primer „Ovo će prebrojati redove gde je Kategorija Hrana, Grad je Niš i Imejl je popunjen.“ Ništa još nije izvršeno.",
+        "Pritisnite <strong>Pokreni</strong>. Broj ili zbir se odgovara u panelu; sve ostalo se prikazuje u mreži."
+      ],
+      "after": [
+        "Ako rečenica nije ono što ste mislili, pritisnite <strong>Promeni</strong> i podesite uslove klikom. <strong>Sastavi ručno</strong> otvara isti graditelj bez pitanja. Pitanje samo čita tabelu, pa nikad ne menja red.",
+        "Nessie koristi AI model vašeg tima da pitanje pretvori u upit. Modelu šalje kolone ove tabele i vaših drugih tabela, nikad redove."
+      ]
+    },
+    "views": {
+      "title": "Sačuvajte prikaz",
+      "text": [
+        "Kada je uključen filter, sortiranje ili sažetak, u traci se pojavljuje <strong>Sačuvaj kao prikaz</strong>. Dajte prikazu naziv, na primer „Za istraživanje“. Pojavljuje se kao kartica iznad tabele, pored <strong>Svi redovi</strong>, za sve koji mogu da vide tabelu. Meni prikaza ga preimenuje, ažurira onim što se prikazuje, ili briše. Brisanje prikaza nikad ne briše redove."
+      ]
+    },
+    "export": {
+      "title": "Izvoz",
+      "steps": [
+        "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove redove</strong> posle pitanja.",
+        "Izaberite redove koji se prikazuju ili celu tabelu, i Excel ili CSV.",
+        "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika datoteka prvo prikazuje <strong>Pripremam vašu datoteku…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Ko može da vidi tabelu",
+      "items": [
+        "Tabela pripada celom timu, osim ako je ograničite na projekat. Tada je vidi ko može da vidi taj projekat: svi u timu za javni projekat, članovi projekta i vlasnici i administratori organizacije za zaštićeni.",
+        "Svako ko može da vidi tabelu može da menja njene redove i kolone. Istorija i poništavanje su mreža sigurnosti.",
+        "Da promenite ko može da vidi tabelu, otvorite njen meni <strong>Više</strong>, izaberite <strong>Podešavanja tabele</strong> i promenite <strong>Ko može da vidi i menja</strong>. Otvaranje tabele projekta celom timu nudi se samo onome ko može da menja taj projekat, i samo osobi, nikad agentu.",
+        "Tabela koju neko ne može da vidi ne pojavljuje se na njegovom spisku. Timovi nikad ne vide tabele jedni drugih."
+      ]
+    },
+    "agents": {
+      "title": "Tabele i agenti",
+      "text": [
+        "Pitajte agenta u bilo kom razgovoru, na primer „Prođite kroz tabelu „Lokacije“ i nađite one bez imejla.“ Agent može da izlista i opiše tabele, filtrira ih, prebroji i sažme, pravi tabele, dodaje i menja kolone, a dodaje, menja i briše redove. Može da čuva radne beleške u tabeli, na primer šta je proverio i kada, da sledeće pokretanje nastavi tamo gde je ovo stalo.",
+        "Agentu mora da bude uključena <strong>Tabele</strong> među alatima: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Pristup</strong>. Pogledajte <agents>agente</agents>. Kada agent radi na tabeli koju imate otvorenu, iznad mreže se pojavljuje red koji to kaže, sa <strong>Vidi šta je promenjeno</strong>.",
+        "Agent ne može da kopira nešto u tabelu koju svi koji vide tabelu ne smeju da čitaju. Na primer, ne može da stavi redove iz dokumenta zaštićenog projekta u tabelu koju vidi ceo tim. Osoba koja može da čita taj izvor može sama da doda redove.",
+        "Agent koji radi u javnom razgovoru projekta može da piše u tabele tog projekta. U privatnom razgovoru ne može, jer ne smeju svi koji vide tabelu da čitaju taj razgovor.",
+        "AI programi koje povezujete sa Nessie, kao što su ChatGPT ili Claude, dobijaju iste alate za tabele preko <mcp>Nessie MCP servera</mcp>, sa vašim pristupom."
+      ]
+    },
+    "undo": {
+      "title": "Poništavanje i istorija",
+      "items": [
+        "Obrisani redovi, uklonjene kolone i obrisane tabele čuvaju se 30 dana i mogu da se vrate, bez obzira na to da li ih je obrisala osoba ili agent.",
+        "<strong>Istorija</strong>, u meniju <strong>Više</strong> tabele, navodi svaku promenu, najnoviju prvu: ko je šta promenio i kada. Unos za obrisane redove ili uklonjenu kolonu ima <strong>Vrati</strong>.",
+        "<strong>Nedavno obrisano</strong>, ispod spiska Tabela kada ima nešto, navodi obrisane tabele sa <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i da pritisnu <strong>Obriši sve zauvek</strong>, što se ne može poništiti."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Tabela drži do 250.000 redova i 300 kolona, a tim do 200 tabela. Osoba koja upravlja vašim Nessie-jem može da promeni ova ograničenja.",
+        "Nema formula i nema veza između redova različitih tabela. Jedino traženje preko tabela je filter <strong>je u koloni druge tabele</strong>.",
+        "„Ove nedelje“, „prošlog meseca“ i „u poslednjih 30 dana“ računaju se u UTC.",
+        "Tabelarna datoteka uvezena iz Dokumenata čita se po poslednjoj sačuvanoj verziji.",
+        "Tabela radi na telefonima kao lista: pretraga, otvaranje reda za izmenu polja, ili izaberite <strong>Prikaži kao tabelu</strong> za punu mrežu.",
+        "Ako osoba koja vodi vaš Nessie isključi Tabele, nestaje odeljak Tabele, a sa njim i alati za tabele za agente i povezane AI programe."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Prozor Nova tabela: naziv, šta je jedan red i ko može da vidi i menja tabelu.",
+      "caption": "Nova tabela: naziv, šta je jedan red i ko može da je koristi."
+    },
+    "import": {
+      "alt": "Proverite kolone: svaka kolona datoteke sa prekidačem, nazivom, predloženim tipom i tri vrednosti.",
+      "caption": "Proverite kolone pre uvoza."
+    },
+    "filter": {
+      "alt": "Prozor Filter iznad tabele lokala, koji zadržava one koji još nisu istraženi.",
+      "caption": "Filter sužava redove dok ga pravite."
+    },
+    "history": {
+      "alt": "Istorija pored tabele: ko je šta i kada promenio, uz Vrati i Prikaži ove redove.",
+      "caption": "Istorija: svaka promena, najnovija na vrhu."
+    }
+  }
+}

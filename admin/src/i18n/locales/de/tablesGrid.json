@@ -1,0 +1,202 @@
+{
+  "grid": {
+    "label": "Zeilen von {{name}}",
+    "addRow": "Zeile hinzufügen",
+    "loadingMore": "Weitere Zeilen werden geladen…",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "selection": {
+    "all": "Alle angezeigten Zeilen auswählen",
+    "row": "Zeile {{number}} auswählen"
+  },
+  "header": {
+    "rename": "Spalte {{name}} umbenennen",
+    "menu": "Optionen für die Spalte {{name}}",
+    "resize": "Breite der Spalte {{name}} ändern",
+    "addColumn": "Spalte hinzufügen",
+    "sortAsc": "Von A bis Z sortieren",
+    "sortDesc": "Von Z bis A sortieren",
+    "filter": "Nach dieser Spalte filtern",
+    "edit": "Spalte bearbeiten",
+    "hide": "Ausblenden",
+    "insertLeft": "Spalte links einfügen",
+    "insertRight": "Spalte rechts einfügen",
+    "remove": "Spalte entfernen"
+  },
+  "column": {
+    "addTitle": "Spalte hinzufügen",
+    "editTitle": "Spalte bearbeiten",
+    "name": "Name",
+    "type": "Typ",
+    "unit": "Einheit",
+    "unitPlaceholder": "€, kg, %",
+    "scale": "Nachkommastellen",
+    "choices": "Optionen",
+    "addChoice": "Option hinzufügen",
+    "choiceNumber": "Option {{number}}",
+    "moveUp": "{{label}} nach oben",
+    "moveDown": "{{label}} nach unten",
+    "removeChoice": "{{label}} entfernen",
+    "description": "Was sie enthält",
+    "required": "Darf nicht leer sein",
+    "unique": "Keine Duplikate",
+    "forAgents": "Für Agenten",
+    "agentsCall": "Agenten nennen diese Spalte <code>{{key}}</code>.",
+    "add": "Spalte hinzufügen",
+    "save": "Speichern",
+    "showRows": "Diese Zeilen anzeigen",
+    "problems": {
+      "choices": "Fügen Sie mindestens eine Option hinzu.",
+      "scale": "Verwenden Sie 0 bis 10 Nachkommastellen."
+    },
+    "changeAndEmpty_one": "Ändern und {{formatted}} Wert leeren",
+    "changeAndEmpty_other": "Ändern und {{formatted}} Werte leeren",
+    "unconvertible": {
+      "text_one": "<strong>{{formatted}} Wert lässt sich nicht umwandeln und wird geleert.</strong>",
+      "text_other": "<strong>{{formatted}} Werte lassen sich nicht umwandeln und werden geleert.</strong>",
+      "multiline_one": "<strong>{{formatted}} Wert lässt sich nicht umwandeln und wird geleert.</strong>",
+      "multiline_other": "<strong>{{formatted}} Werte lassen sich nicht umwandeln und werden geleert.</strong>",
+      "decimal_one": "<strong>{{formatted}} Wert ist keine Zahl und wird geleert.</strong>",
+      "decimal_other": "<strong>{{formatted}} Werte sind keine Zahlen und werden geleert.</strong>",
+      "integer_one": "<strong>{{formatted}} Wert ist keine ganze Zahl und wird geleert.</strong>",
+      "integer_other": "<strong>{{formatted}} Werte sind keine ganzen Zahlen und werden geleert.</strong>",
+      "boolean_one": "<strong>{{formatted}} Wert ist weder Ja noch Nein und wird geleert.</strong>",
+      "boolean_other": "<strong>{{formatted}} Werte sind weder Ja noch Nein und werden geleert.</strong>",
+      "date_one": "<strong>{{formatted}} Wert ist kein Datum und wird geleert.</strong>",
+      "date_other": "<strong>{{formatted}} Werte sind keine Daten und werden geleert.</strong>",
+      "instant_one": "<strong>{{formatted}} Wert ist kein Datum mit Uhrzeit und wird geleert.</strong>",
+      "instant_other": "<strong>{{formatted}} Werte sind keine Daten mit Uhrzeit und werden geleert.</strong>",
+      "enum_one": "<strong>{{formatted}} Wert ist keine der Optionen und wird geleert.</strong>",
+      "enum_other": "<strong>{{formatted}} Werte sind keine der Optionen und werden geleert.</strong>",
+      "email_one": "<strong>{{formatted}} Wert ist keine E-Mail-Adresse und wird geleert.</strong>",
+      "email_other": "<strong>{{formatted}} Werte sind keine E-Mail-Adressen und werden geleert.</strong>",
+      "url_one": "<strong>{{formatted}} Wert ist kein Link und wird geleert.</strong>",
+      "url_other": "<strong>{{formatted}} Werte sind keine Links und werden geleert.</strong>",
+      "phone_one": "<strong>{{formatted}} Wert ist keine Telefonnummer und wird geleert.</strong>",
+      "phone_other": "<strong>{{formatted}} Werte sind keine Telefonnummern und werden geleert.</strong>"
+    }
+  },
+  "remove": {
+    "title": "Spalte entfernen",
+    "body": "<strong>{{name}}</strong> entfernen? Die Werte werden 30 Tage aufbewahrt und können aus dem Verlauf wiederhergestellt werden.",
+    "confirm": "Spalte entfernen",
+    "keep": "Behalten"
+  },
+  "bulk": {
+    "export": "Auswahl exportieren",
+    "clear": "Auswahl aufheben",
+    "undo": "Rückgängig",
+    "askBody": "Sie werden 30 Tage aufbewahrt und können aus dem Verlauf wiederhergestellt werden.",
+    "keep": "Behalten",
+    "cannotDeleteAll": "Diese Zeilen lassen sich nicht auf einmal löschen. Grenzen Sie den Filter ein und versuchen Sie es erneut.",
+    "selected_one": "{{formatted}} Zeile ausgewählt",
+    "selected_other": "{{formatted}} Zeilen ausgewählt",
+    "delete_one": "{{formatted}} Zeile löschen",
+    "delete_other": "{{formatted}} Zeilen löschen",
+    "deleted_one": "{{formatted}} Zeile gelöscht.",
+    "deleted_other": "{{formatted}} Zeilen gelöscht.",
+    "askTitle_one": "{{formatted}} Zeile löschen?",
+    "askTitle_other": "{{formatted}} Zeilen löschen?"
+  },
+  "conflict": {
+    "title": "Jemand hat diese Zeile gerade geändert. Sie zeigt jetzt den neuesten Stand.",
+    "useMine": "Meins verwenden"
+  },
+  "save": {
+    "noAnswer": "Das wurde nicht gespeichert. Versuchen Sie es gleich noch einmal."
+  },
+  "editor": {
+    "blank": "Leer"
+  },
+  "footer": {
+    "addTotal": "Summe hinzufügen",
+    "menu": "Summe für {{name}}",
+    "choices": {
+      "none": "Keine",
+      "filled": "Ausgefüllt",
+      "empty": "Leer",
+      "unique": "Verschiedene Werte",
+      "sum": "Summe",
+      "avg": "Durchschnitt",
+      "min": "Kleinster",
+      "max": "Größter",
+      "earliest": "Frühester",
+      "latest": "Spätester"
+    },
+    "of_one": "Von der {{formatted}} angezeigten Zeile:",
+    "of_other": "Von den {{formatted}} angezeigten Zeilen:"
+  },
+  "summary": {
+    "line": "Eine Zusammenfassung wird angezeigt. <button>Zeilen anzeigen</button>",
+    "truncated": "Die ersten {{formatted}} Gruppen werden angezeigt.",
+    "openGroup": "Zeilen dieser Gruppe anzeigen"
+  },
+  "states": {
+    "noRows": "<strong>Noch keine Zeilen.</strong> Fügen Sie die erste hinzu oder importieren Sie eine Tabelle.",
+    "addRow": "Zeile hinzufügen",
+    "importRows": "Zeilen importieren",
+    "noMatch": "<strong>Keine Zeile passt zu diesem Filter.</strong>",
+    "clearFilter": "Filter aufheben",
+    "couldNotLoad": "<strong>Wir konnten diese Zeilen nicht laden.</strong>",
+    "tryAgain": "Erneut versuchen",
+    "full": "Diese Tabelle hat {{formatted}} Zeilen erreicht. Löschen Sie Zeilen oder beginnen Sie eine weitere Tabelle, um mehr hinzuzufügen."
+  },
+  "phone": {
+    "untitled": "Zeile ohne Titel",
+    "saved": "Gespeichert",
+    "deleteRow": "Zeile löschen",
+    "more": "Mehr",
+    "rowGone": "Diese Zeile gibt es nicht mehr."
+  },
+  "types": {
+    "text": {
+      "label": "Text",
+      "gloss": "Ein Name, ein Wort oder eine kurze Zeile."
+    },
+    "multiline": {
+      "label": "Langer Text",
+      "gloss": "Notizen über mehrere Zeilen."
+    },
+    "decimal": {
+      "label": "Zahl",
+      "gloss": "Ein Wert mit Nachkommastellen, etwa ein Preis."
+    },
+    "integer": {
+      "label": "Ganze Zahl",
+      "gloss": "Eine Anzahl, ohne Nachkommastellen."
+    },
+    "boolean": {
+      "label": "Ja/Nein",
+      "gloss": "Angehakt oder nicht."
+    },
+    "date": {
+      "label": "Datum",
+      "gloss": "Ein Tag, der als Datum sortiert wird."
+    },
+    "instant": {
+      "label": "Datum und Uhrzeit",
+      "gloss": "Ein Tag und eine Uhrzeit."
+    },
+    "enum": {
+      "label": "Auswahl",
+      "gloss": "Eine aus einer Liste von Optionen, die Sie festlegen."
+    },
+    "email": {
+      "label": "E-Mail",
+      "gloss": "Eine E-Mail-Adresse."
+    },
+    "url": {
+      "label": "Link",
+      "gloss": "Eine Webadresse, die sich öffnet."
+    },
+    "phone": {
+      "label": "Telefon",
+      "gloss": "Eine Telefonnummer."
+    }
+  },
+  "paste": {
+    "skipped_one": "{{formatted}} Wert passte nicht und wurde nicht geändert.",
+    "skipped_other": "{{formatted}} Werte passten nicht und wurden nicht geändert."
+  }
+}

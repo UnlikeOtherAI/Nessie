@@ -79,7 +79,8 @@
       "Komanda turi vieną Pardavimų direktorių. Kai jis pasamdytas, kortelėje parašyta <strong>Šioje komandoje</strong> ir ji jį atidaro. Jei kitas komandos agentas jau turi tokį pavadinimą, pervadinkite tą agentą ir samdykite dar kartą.",
       "Pasamdymas nesuteikia nieko daugiau, nei nurodyta kortelėje. Tyrimus, klientų įrašus ir kitką iš <strong>Darbo pradžia</strong> suteikia žmonės, kurie juos visada suteikia.",
       "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas.",
-      "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>."
+      "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>.",
+      "Agentas gali turėti pradžios pastabų. Kai taip yra, pokalbis su juo atsidaro vos jį pasamdę, ir jis su jumis jas peržiūri: ką prijungti ir kokius tvarkaraščius nustatyti. Tvarkaraštį jis nustato tik gavęs jūsų sutikimą. Abi pastabos lieka jo dokumentuose kaip <strong>INSTALL.md</strong> ir <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Ko prašo pasamdytas agentas",
@@ -302,7 +303,7 @@
       "<strong>Perduoti nuosavybę komandai</strong> — visi, kurie gali pasiekti agentą per kanalą, tuomet gali redaguoti jo instrukcijas, modelį, įrankius ir apribojimus. Jis rodomas kaip <strong>Komandos nuosavybė</strong>.",
       "<strong>Perimti nuosavybę</strong> — komandos nuosavybėje esantį agentą vėl padaro jūsų, todėl jį gali redaguoti tik jūs, organizacijos savininkai ir administratoriai."
     ],
-    "store": "Kad kitos komandos gautų kopiją, skelbkite ją <strong>Agentų parduotuvėje</strong> (<strong>Administravimas</strong> → <strong>Agentų parduotuvė</strong>). Skelbiant sukuriama paruošta kopija: kas ją įdiegia, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų.",
+    "store": "Kad kitos komandos gautų kopiją, skelbkite ją <strong>Agentų parduotuvėje</strong> (<strong>Administravimas</strong> → <strong>Agentų parduotuvė</strong>). Skelbiant sukuriama paruošta kopija: kas ją įdiegia, gauna savo nepriklausomą agentą, o jūsų agentas ir jo prieiga lieka jūsų. Norėdami laikyti agentą kaip failą, atidarykite jo puslapyje <strong>Išplėstinė</strong> ir pasirinkite <strong>Atsisiųsti kaip paketą</strong>. Faile yra agentas ir jo pagalbininkai su instrukcijomis, nustatymais, įrankiais, dokumentais, kontroliniais sąrašais, įgūdžiais ir paveikslėliais, bet ne tai, ką agentas ir jo pagalbininkai surinko dirbdami: jokių pokalbių, atminties, įrašų, prisijungimų ar raktų.",
     "figureAlt": "Agento prieiga, atidaryta iš Išplėstinė: kas gali naudoti, kas gali keisti ir mygtukas Perduoti nuosavybę komandai",
     "figureCaption": "Prieiga: kas gali naudoti agentą ir kas gali jį keisti."
   },

@@ -85,11 +85,14 @@
       "backOutbox": "Retour à la boîte d'envoi",
       "backFinance": "Retour aux Finances",
       "superUsers": "Super-utilisateurs",
+      "backTables": "Retour aux tableaux",
+      "backTable": "Retour au tableau",
       "safeguarding": "Protection"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires",
-    "finance": "Finances"
+    "finance": "Finances",
+    "tables": "Tableaux"
   },
   "focus": {
     "turnOff": "Désactiver le mode concentration",

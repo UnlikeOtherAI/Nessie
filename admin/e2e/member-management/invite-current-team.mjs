@@ -102,7 +102,9 @@ try {
         }
       }
       for (const scope of ['organization', 'team']) {
-        for (const [reason, manageBilling] of [['payment', true], ['payment', false], ['setup', true], ['setup', false]]) {
+        for (const [reason, manageBilling] of [
+          ['payment', true], ['payment', false], ['setup', true], ['setup', false], ['billing', true], ['billing', false],
+        ]) {
           await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=${scope}&uoaActive=1&fail=${reason}`
             + (manageBilling ? '' : '&billingReadOnly=1'))
           await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
@@ -110,7 +112,8 @@ try {
           const dialog = page.getByRole('dialog')
           await dialog.getByRole('button', { name: 'Resend', exact: true }).click()
           const alert = dialog.getByRole('alert').filter({ hasText:
-            !manageBilling ? 'This invitation wasn’t sent' : reason === 'setup' ? 'Payment method needed' : 'Complete the seat payment' })
+            !manageBilling ? 'This invitation wasn’t sent' : reason === 'setup' ? 'Payment method needed'
+              : reason === 'billing' ? 'Review billing' : 'Complete the seat payment' })
           await alert.waitFor()
           assert.equal(await dialog.getByText('pending@example.test', { exact: true }).count(), 1)
           assert.equal(await page.locator('.card-viewport [role="status"]').count(), 0)

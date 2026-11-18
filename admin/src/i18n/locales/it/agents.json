@@ -784,6 +784,10 @@
         "label": "Fogli di calcolo",
         "description": "Modificare celle, formule, fogli, ordinamenti e filtri."
       },
+      "tables": {
+        "label": "Tabelle di dati",
+        "description": "Gli elenchi del team in tabelle con colonne tipizzate: filtrare, contare, aggiungere e modificare righe."
+      },
       "web": {
         "label": "Web e ricerca",
         "description": "Cercare sul Web pubblico e svolgere ricerche approfondite."

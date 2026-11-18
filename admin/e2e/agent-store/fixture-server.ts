@@ -254,7 +254,7 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
   if (method === 'POST' && path === '/api/recruits/sales-director/hire') {
     const created = fixtureState.recruit !== 'hired'
     fixtureState.recruit = 'hired'
-    return { agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
+    return { afterImport: false, agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
       setup: { items: [], recruitKey: 'sales-director' }, subAgentCount: 0 } satisfies NessieRecruitHired
   }
   if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {

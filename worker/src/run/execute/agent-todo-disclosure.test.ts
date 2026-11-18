@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { stampAgentTodoRead, canSaveAgentTodoTemplate, privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
+import {
+  canSaveAgentTodoTemplate, privateTodoRecallScopeForTools, stampAgentTodoRead, todoFactsShowItems,
+} from './agent-todo-disclosure.js'
 import { createConsumedSourceSink, sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
 
 test('private prompt facts retain their user basis through an external write', () => {
@@ -64,4 +66,12 @@ test('same-agent document audience never erases narrower version or conversation
     assert.equal(canSaveAgentTodoTemplate(sink, { principalUserId: 'owner', teamId: 'team' },
       'home', { id: 'agent' }), false)
   }
+})
+
+test('an empty checklist inventory shows nothing of the person, so run setup stamps no private read', () => {
+  const none = { activeTemplateCount: 0, openInstanceCount: 0, proposalDraftCount: 0 }
+  assert.equal(todoFactsShowItems(none), false)
+  assert.equal(todoFactsShowItems({ ...none, activeTemplateCount: 1 }), true)
+  assert.equal(todoFactsShowItems({ ...none, openInstanceCount: 2 }), true)
+  assert.equal(todoFactsShowItems({ ...none, proposalDraftCount: 1 }), true)
 })
