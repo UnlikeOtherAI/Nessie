@@ -131,7 +131,7 @@ const createSubAgent = async (
         agentKind: 'shared',
         ...(modelTier ? { modelTier } : {}),
         name,
-        organizationId: coordinator.organizationId,
+        organizationId: actor.tenant.organizationId,
         ownerUserId: actor.actor.actorId,
         ...(actor.tenant.projectId ? { projectId: actor.tenant.projectId } : {}),
         role: template.role,
@@ -225,7 +225,7 @@ export const addSubAgentTemplate = async (
     attribution: attributionFromActorContext(actor),
     authorId: actor.actor.actorId,
     authorType: 'user',
-    organizationId: coordinator.organizationId,
+    organizationId: actor.tenant.organizationId,
     provisionOnly: true,
     uploaderId: actor.actor.actorId,
   })
