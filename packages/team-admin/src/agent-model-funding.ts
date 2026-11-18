@@ -7,7 +7,7 @@ import { suspendStandingPoliciesForAgentChangeInTransaction } from '@nessie/exec
 import { acquireAgentToolPolicyLock } from './agent-tool-policy-core.js'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import type { AuthorizedActionContext, SetAgentModelFunding } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type SetAgentModelFunding } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
@@ -75,8 +75,15 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     }, select: { modelTier: true } })
     // Keeping a tier the residency later stopped offering is not a new choice.
     await assertAgentModelTierAdmitted(prisma, {
-      config: input.config, organizationId, previousTier: previous?.modelTier ?? null,
-      teamId: input.teamId, tier: tierSelection.modelTier,
+      chooser: {
+        userId: supplierUserId,
+        sourceActor: input.actor,
+        ...(live.entitlements.kind === 'uoa'
+          ? { isOrganizationAdmin: isAdminRole(live.entitlements.organizationRole) }
+          : {}),
+      },
+      config: input.config, organizationId, previousThinking: null, previousTier: previous?.modelTier ?? null,
+      teamId: input.teamId, thinking: null, tier: tierSelection.modelTier,
       ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
       ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
     })

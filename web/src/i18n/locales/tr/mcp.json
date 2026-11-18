@@ -350,7 +350,7 @@
         "<strong>Connect Slack</strong> seçeneğini seçin, açılan pencerede Slack'te oturum açın ve erişime izin verin.",
         "<strong>Accounts</strong> bölümünde Slack hesabını açın ve Nessie'nin içe aktarması gereken her kanalı veya doğrudan mesajı açın. Kanallar başta açık, doğrudan mesajlar kapalıdır."
       ],
-      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajan sizin adınıza paylaşım yapmadan önce size metnin tam halini gösterir ve siz onaylayana kadar hiçbir şey paylaşılmaz. Paylaşım özelliği gelmeden önce bağlanan bir hesabın önce yeniden bağlanması gerekir. Ajanlar Slack'te hiçbir şeye tepki veremez, hiçbir şeyi düzenleyemez veya silemez."
+      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajan sizin adınıza paylaşım yapmadan önce size metnin tam halini gösterir ve siz onaylayana kadar hiçbir şey paylaşılmaz. Paylaşım özelliği gelmeden önce bağlanan bir hesabın önce yeniden bağlanması gerekir. Ajanlar Slack'te hiçbir şeye tepki veremez, hiçbir şeyi düzenleyemez veya silemez. Gönderi paylaşımını önce Nessie operatörünün açması gerekir; o zamana kadar Slack sayfası bu özelliğin henüz kullanılamadığını belirtir."
     },
     "twilio": {
       "heading": "Twilio",

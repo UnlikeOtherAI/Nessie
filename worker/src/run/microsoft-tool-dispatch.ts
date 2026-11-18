@@ -1,12 +1,6 @@
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 import {
-  runOutlookEventCreateTool,
-  runOutlookEventReadTool,
-  runOutlookEventsListTool,
-  runOutlookFreeTimesTool,
-} from './pa-tools/outlook-calendar-tools.js'
-import {
   runTeamsChannelReadTool,
   runTeamsChannelSendTool,
   runTeamsChannelsListTool,
@@ -35,10 +29,6 @@ type Handler = (context: BuiltinToolRuntimeContext, args: Record<string, unknown
  * `@nessie/runtime`'s `MICROSOFT_TOOL_DEFINITIONS`.
  */
 const HANDLERS: Readonly<Record<string, Handler>> = {
-  outlook_calendar_events_list: runOutlookEventsListTool,
-  outlook_calendar_event_read: runOutlookEventReadTool,
-  outlook_calendar_free_times: runOutlookFreeTimesTool,
-  outlook_calendar_event_create: runOutlookEventCreateTool,
   teams_chats_list: runTeamsChatsListTool,
   teams_chat_messages_read: runTeamsChatReadTool,
   teams_teams_list: runTeamsTeamsListTool,

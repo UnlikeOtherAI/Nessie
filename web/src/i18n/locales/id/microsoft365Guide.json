@@ -17,7 +17,7 @@
     "title": "Sebelum memulai",
     "items": [
       "Masuk dengan Microsoft harus sudah disiapkan di Nessie Anda. Jika halaman menyebut Microsoft belum disiapkan, tanyakan kepada administrator.",
-      "Teams, SharePoint, waktu luang, dan Excel memerlukan akun kerja atau sekolah. Akun Microsoft pribadi dapat menggunakan Outlook dan OneDrive.",
+      "Teams, SharePoint, dan Excel memerlukan akun kerja atau sekolah. Akun Microsoft pribadi dapat menggunakan Outlook dan OneDrive.",
       "Untuk membaca pesan saluran Teams, administrator Microsoft 365 Anda harus menyetujui Nessie untuk organisasi Anda. Beberapa organisasi mewajibkan persetujuan itu untuk setiap izin."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Apa yang dapat dilakukan agen di setiap aplikasi",
     "items": [
-      "<strong>Outlook Calendar</strong>: menampilkan dan membaca acara Anda, melihat kapan Anda dan rekan yang Anda sebut sedang sibuk, dan membuat acara dengan tamu.",
+      "<strong>Outlook Calendar</strong>: menampilkan dan membaca acara Anda, melihat kapan Anda sibuk, membuat, mengubah, dan membatalkan acara, serta menjawab undangan.",
       "<strong>Microsoft Teams</strong>: menampilkan obrolan, tim, dan saluran Anda, membaca pesan terbarunya, dan mengirim pesan di obrolan atau saluran. Asisten pribadi Anda juga dapat membuat tautan rapat Teams atau memulai panggilan dengannya.",
       "<strong>OneDrive</strong>: mencari di OneDrive Anda, menampilkan foldernya, dan membaca dokumen, PDF, spreadsheet, atau file teks.",
       "<strong>SharePoint</strong>: menemukan situs yang dapat Anda buka, menampilkan pustaka dokumennya, dan membaca filenya.",

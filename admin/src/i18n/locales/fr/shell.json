@@ -99,6 +99,7 @@
   "sidebar": {
     "threads": "Fils de discussion",
     "unreadMessages": "Messages non lus",
+    "unreadCount": "Non lus ({{count}})",
     "createChannel": "Créer un canal",
     "sharedChannels": "Canaux partagés",
     "noSharedChannels": "Il n’y a pas encore de canaux partagés.",

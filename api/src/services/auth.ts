@@ -2,7 +2,7 @@ import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
-import { readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
+import { readMemberSupervision, readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -284,7 +284,7 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const [memberships, uoaDirectory, profile, canonicalRole, teamInterface] = await Promise.all([
+  const [memberships, uoaDirectory, profile, canonicalRole, teamInterface, supervision] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
@@ -297,6 +297,7 @@ export const buildMeResponse = async (
       ? authorizeUoaRequest(claims.uoaIdentity?.organizationId ?? '', claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : Promise.resolve(null),
     readTeamInterface(prisma, parseTeamId(claims.team)),
+    readMemberSupervision(prisma, { organizationId: claims.org, teamId: claims.team, userId: user.id }),
   ])
 
   // Bound UI permissions use current canonical admission, never stale signed roles.
@@ -363,6 +364,7 @@ export const buildMeResponse = async (
       projectId: parseProjectId(claims.proj),
       teamId: parseTeamId(claims.team),
       teamInterface,
+      supervised: supervision !== null,
       channelId: null,
       bootstrapMode: false,
     },

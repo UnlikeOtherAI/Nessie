@@ -10,7 +10,7 @@ import {
 } from '../authority.js'
 import { LISTING_FACTS_SELECT, listingNotFound } from '../catalogue/reader.js'
 import { AgentStoreError } from '../errors.js'
-import { agentListingVisibleWhere, agentStoreViewerOf } from '../visibility.js'
+import { agentListingVisibleWhere, readAgentStoreReader } from '../visibility.js'
 
 /**
  * Taking a listing down (docs/plans/2026-10-05-agent-store/01-product.md →
@@ -98,7 +98,7 @@ export const removeListing = async (
       ...LISTING_FACTS_SELECT,
       publishedVersion: { select: { createdByUserId: true, id: true, submittedByUserId: true } },
     },
-    where: { AND: [agentListingVisibleWhere(agentStoreViewerOf(actor)), { audience: 'global', slug }] },
+    where: { AND: [agentListingVisibleWhere(await readAgentStoreReader(prisma, actor)), { audience: 'global', slug }] },
   })
   if (!listing?.publishedVersion) throw listingNotFound()
   const publishedVersion = listing.publishedVersion

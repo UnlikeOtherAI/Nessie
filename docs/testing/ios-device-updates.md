@@ -39,10 +39,29 @@ installation. Explain that they must sign in there using UOA or the existing
 one-off login-code flow. Preserve the original app and session. Do not change
 the Apple team, bundle identifier or storage origin to impersonate an update.
 
+## Nessie Family
+
+The installer also knows Nessie Family, `works.nessie.family`, the second app
+built from `mobile/` (`NESSIE_APP_VARIANT=family`). Both identities are pinned
+in the script, not read from the checkout. Name the family app explicitly:
+
+```sh
+node scripts/install-ios-device.mjs --device <UDID> --app <path/to/NessieFamily.app> \
+  --bundle-id works.nessie.family
+```
+
+Without `--bundle-id` the installer expects Nessie, so a family artifact is
+refused, and so is a Nessie artifact named as the family app. Each app keeps
+its own container and sign-in: `--replacing-bundle-id` naming the other app is
+refused in both directions, and the legacy `com.km.nessie` rule applies to
+Nessie only. Both apps installed side by side is the normal state. The result
+line prints the artifact's version and build, for example `0.1.3 (26)`.
+
 ## Verification
 
 Run `node --test scripts/install-ios-device.test.mjs`. The portable command
-fixtures cover legacy-only and dual installations, explicit current updates,
+fixtures cover legacy-only and dual installations, Nessie Family installs and
+updates, either app named over the other's container, explicit current updates,
 fresh installs, separate installations, invalid signatures/teams, unreadable
 or restricted inventory, distribution-installed legacy apps, stale expectations,
 read-only preflight and install failure. They

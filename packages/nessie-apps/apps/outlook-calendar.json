@@ -8,8 +8,8 @@
     "vendor": "Microsoft",
     "integration": "microsoft-365",
     "authMethod": "oauth2",
-    "shortDescription": "Your agents read your Outlook calendar, find free time and create events when you approve.",
-    "longDescription": "Sign in with Microsoft on the Microsoft 365 page and choose what agents may do. With reading on, the agents you talk to can list and read your events and see when you and your colleagues are free. With event creation on, they create events and invite guests, and Nessie asks you before each one.\n\nYour account is used only in your own conversations, when you ask.",
+    "shortDescription": "Your agents read your Outlook calendar, see when you are busy and manage events for you.",
+    "longDescription": "Sign in with Microsoft on the Microsoft 365 page and allow the calendar. The agents you talk to can then list your calendars, read your events and see when you are busy, using the same calendar tools as a Google calendar. Allow changes too and they create, update and cancel events and answer invitations, asking you first unless you have let them act on your calendar.\n\nYour account is used only in your own conversations, when you ask.",
     "websiteUrl": "https://outlook.office.com/calendar",
     "primaryCategory": "productivity",
     "secondaryCategories": [

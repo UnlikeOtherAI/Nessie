@@ -494,7 +494,9 @@
     },
     "localOllamaPrefix": "Um diesen Agenten lokal auszuführen, verbinde Ollama auf deinem Computer unter",
     "localReselect": "Der Agent kann mit diesem Modell erst antworten, wenn du es erneut auswählst.",
-    "localReselectAction": "Erneut auswählen"
+    "localReselectAction": "Erneut auswählen",
+    "modelUnavailableIn": "Für {{residency}}, wo die Modelle dieses Teams laufen, sind keine Modelle eingerichtet. Wählen Sie eines Ihrer eigenen Modelle oder bitten Sie einen Eigentümer oder Admin, einen anderen Ort zu wählen.",
+    "modelUnavailableInAdmin": "Für {{residency}}, wo die Modelle dieses Teams laufen, sind keine Modelle eingerichtet. Wählen Sie einen anderen Ort unter"
   },
   "email": {
     "loading": "E-Mail wird geladen…",
@@ -999,5 +1001,24 @@
       "write_denied": "Sie benötigen die Berechtigung, diesen Agenten zu ändern.",
       "retired": "Diese Version wurde außer Betrieb genommen."
     }
+  },
+  "thinking": {
+    "label": "Denken",
+    "quick": {
+      "name": "Schnell",
+      "hint": "Denkt vor jedem Schritt weniger. Antworten kommen schneller.",
+      "notOffered": "Schnell wird auf {{level}} nicht angeboten."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "So viel Denken, wie {{level}} vorsieht."
+    },
+    "deep": {
+      "name": "Gründlich",
+      "hint": "Denkt vor jedem Schritt länger. Antworten kommen langsamer, und ein Lauf verbraucht meist 10–30 % mehr Credits.",
+      "hintLong": "Eine lange Aufgabe kann 30 Minuten oder länger dauern.",
+      "notOffered": "Gründlich wird auf {{level}} nicht angeboten."
+    },
+    "fellBack": "{{choice}} wird auf {{level}} nicht mehr angeboten, daher nutzt dieser Agent Standard."
   }
 }

@@ -1,3 +1,4 @@
+import { loadConfig } from '@nessie/config'
 import { SlackApiError, SlackClient, type SlackFetchLike } from '@nessie/comms-providers'
 import { SLACK_MESSAGE_POST_TOOL_ID, safeFetch } from '@nessie/runtime'
 import { loadCommsSyncCredential, markCommsConnectionNeedsReauthorization } from '@nessie/team-admin'
@@ -43,6 +44,8 @@ const slackFetch: SlackFetchLike = (input, init) => safeFetch(
 
 /** Replaceable only so a test can stand in for Slack; production uses the pinned sender and the shared loader. */
 export type SlackPostDeps = {
+  /** The operator's `integrations.slackPostingEnabled`, read from the deployment's config when absent. */
+  postingEnabled?: boolean
   fetchImpl?: SlackFetchLike
   loadCredential?: (connectionId: string) => Promise<{ credential: { accessToken: string } }>
 }
@@ -52,6 +55,10 @@ export const runSlackMessagePostTool = async (
   input: Record<string, unknown>,
   deps: SlackPostDeps = {},
 ): Promise<ToolExecutionResult> => {
+  // The run never offers this tool while posting is off; a call that reaches here anyway is refused first.
+  if (!(deps.postingEnabled ?? loadConfig().integrations.slackPostingEnabled)) {
+    throw new Error('Posting to Slack is not available yet: the Nessie operator has to enable it first.')
+  }
   const args = PostSchema.parse(input)
   const ownerUserId = resolveEffectiveUserId(context)
   if (!ownerUserId) throw new Error('I can only post to Slack for a person who asked me to.')

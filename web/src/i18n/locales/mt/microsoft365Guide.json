@@ -17,7 +17,7 @@
     "title": "Qabel ma tibda",
     "items": [
       "Id-dħul b’Microsoft irid ikun issettjat fuq Nessie tiegħek. Jekk il-paġna tgħid li Microsoft mhux issettjat, staqsi lil amministratur.",
-      "Teams, SharePoint, il-ħin liberu u Excel jeħtieġu kont tax-xogħol jew tal-iskola. Kont personali ta’ Microsoft jista’ juża Outlook u OneDrive.",
+      "Teams, SharePoint u Excel jeħtieġu kont tax-xogħol jew tal-iskola. Kont personali ta’ Microsoft jista’ juża Outlook u OneDrive.",
       "Biex jinqraw il-messaġġi tal-kanali ta’ Teams, l-amministratur ta’ Microsoft 365 irid japprova lil Nessie għall-organizzazzjoni tiegħek. Xi organizzazzjonijiet jitolbu dik l-approvazzjoni għal kull permess."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "X’jistgħu jagħmlu l-aġenti f’kull app",
     "items": [
-      "<strong>Outlook Calendar</strong>: jelenkaw u jaqraw l-avvenimenti tiegħek, jaraw meta int u l-kollegi li ssemmi tkunu okkupati, u joħolqu avveniment bi mistednin.",
+      "<strong>Outlook Calendar</strong>: jelenkaw u jaqraw l-avvenimenti tiegħek, jaraw meta tkun okkupat, joħolqu, ibiddlu u jikkanċellaw avvenimenti, u jwieġbu għal stediniet.",
       "<strong>Microsoft Teams</strong>: jelenkaw il-chats, it-timijiet u l-kanali tiegħek, jaqraw l-aħħar messaġġi tagħhom u jibagħtu messaġġ f’chat jew f’kanal. L-assistent personali tiegħek jista’ wkoll joħloq link għal laqgħa ta’ Teams jew jibda sejħa biha.",
       "<strong>OneDrive</strong>: ifittxu fl-OneDrive tiegħek, jelenkaw il-folders tiegħu u jaqraw dokument, PDF, spreadsheet jew fajl tat-test.",
       "<strong>SharePoint</strong>: isibu s-siti li tista’ tiftaħ, jelenkaw il-libreriji tad-dokumenti tagħhom u jaqraw il-fajls tagħhom.",

@@ -17,7 +17,7 @@
     "title": "Înainte să începeți",
     "items": [
       "Conectarea cu Microsoft trebuie configurată în Nessie. Dacă pagina spune că Microsoft nu este configurat, întrebați un administrator.",
-      "Teams, SharePoint, timpul liber și Excel necesită un cont de serviciu sau de școală. Un cont Microsoft personal poate folosi Outlook și OneDrive.",
+      "Teams, SharePoint și Excel necesită un cont de serviciu sau de școală. Un cont Microsoft personal poate folosi Outlook și OneDrive.",
       "Pentru a citi mesajele din canalele Teams, administratorul Microsoft 365 trebuie să aprobe Nessie pentru organizația dvs. Unele organizații cer această aprobare pentru fiecare permisiune."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Ce pot face agenții în fiecare aplicație",
     "items": [
-      "<strong>Outlook Calendar</strong>: listează și citesc evenimentele, văd când dvs. și colegii pe care îi numiți sunteți ocupați și creează un eveniment cu invitați.",
+      "<strong>Outlook Calendar</strong>: listează și citesc evenimentele, văd când sunteți ocupat, creează, modifică și anulează evenimente și răspund la invitații.",
       "<strong>Microsoft Teams</strong>: listează chaturile, echipele și canalele, citesc mesajele recente și trimit un mesaj într-un chat sau într-un canal. Asistentul personal poate crea și un link de întâlnire Teams sau poate începe un apel cu el.",
       "<strong>OneDrive</strong>: caută în OneDrive, listează folderele și citesc un document, un PDF, o foaie de calcul sau un fișier text.",
       "<strong>SharePoint</strong>: găsesc site-urile pe care le puteți deschide, listează bibliotecile lor de documente și citesc fișierele.",

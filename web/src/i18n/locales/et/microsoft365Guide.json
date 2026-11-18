@@ -17,7 +17,7 @@
     "title": "Enne alustamist",
     "items": [
       "Sinu Nessies peab olema seadistatud Microsofti sisselogimine. Kui leht ütleb, et Microsoft pole seadistatud, küsi administraatorilt.",
-      "Teams, SharePoint, vabad ajad ja Excel vajavad töö- või koolikontot. Isiklik Microsofti konto saab kasutada Outlooki ja OneDrive'i.",
+      "Teams, SharePoint ja Excel vajavad töö- või koolikontot. Isiklik Microsofti konto saab kasutada Outlooki ja OneDrive'i.",
       "Teamsi kanalite sõnumite lugemiseks peab sinu Microsoft 365 administraator Nessie organisatsiooni jaoks heaks kiitma. Mõni organisatsioon nõuab seda kinnitust iga õiguse jaoks."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Mida agendid igas rakenduses teha saavad",
     "items": [
-      "<strong>Outlook Calendar</strong>: loetleda ja lugeda sinu sündmusi, näha, millal sina ja nimetatud kolleegid olete hõivatud, ning luua sündmuse koos külalistega.",
+      "<strong>Outlook Calendar</strong>: loetleda ja lugeda sinu sündmusi, näha, millal oled hõivatud, luua, muuta ja tühistada sündmusi ning vastata kutsetele.",
       "<strong>Microsoft Teams</strong>: loetleda sinu vestlusi, meeskondi ja kanaleid, lugeda nende viimaseid sõnumeid ning saata sõnumi vestlusesse või kanalisse. Sinu isiklik assistent saab ka luua Teamsi koosoleku lingi või alustada sellega kõnet.",
       "<strong>OneDrive</strong>: otsida sinu OneDrive'ist, loetleda selle kaustu ning lugeda dokumenti, PDF-i, arvutustabelit või tekstifaili.",
       "<strong>SharePoint</strong>: leida saidid, mida saad avada, loetleda nende dokumenditeeke ja lugeda nende faile.",

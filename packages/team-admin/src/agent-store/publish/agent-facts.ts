@@ -187,7 +187,7 @@ export const agentModelHint = async (
 ): Promise<AgentListingModelHint | null> => {
   if (!isOrganisationModelLane(agent)) return null
   const resolution = await resolveOrganisationModel(prisma, {
-    config, organizationId: agent.organizationId, teamId: agent.teamId, tier: agent.modelTier,
+    config, levelAccess: 'apply', organizationId: agent.organizationId, teamId: agent.teamId, tier: agent.modelTier,
   })
   if (resolution.kind === 'unavailable') return null
   return { displayName: resolution.model, model: resolution.model, provider: resolution.provider,

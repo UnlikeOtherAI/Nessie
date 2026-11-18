@@ -175,35 +175,83 @@
     "title": "Vali tema mudel",
     "steps": [
       "Ava agendi vahekaart <strong>Teave</strong> ja mine jaotisse <strong>Mudel</strong>.",
-      "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase, alates <strong>Madal</strong> kuni <strong>Ülim</strong>. Igaüks näitab, millist mudelit ta kasutab ja umbes, mitu vastust või pikemat ülesannet paari krediidi eest saab; kõrgem tase mõtleb rohkem ja maksab sama töö eest rohkem.",
+      "Jaotises <strong>Kui võimekas ta peaks olema?</strong> vali tase vahemikust <strong>Madal</strong> kuni <strong>Ülim</strong>. Iga tase näitab mudelit, millel see töötab, ja umbkaudu, mitu vastust või pikemat ülesannet teatud arvu krediitidega saab; kõrgem tase maksab sama töö eest rohkem. Tase, mida sa ei tohi valida, on hall ja ütleb, miks; vaata <levelAccess>Kes saab taset valida</levelAccess>.",
+      "Jaotises <strong>Mõtlemine</strong> jäta <strong>Standardne</strong>, või vali <strong>Kiire</strong> kiiremate vastuste või <strong>Sügav</strong> hoolikamate jaoks; vaata <thinking>Mõtlemine</thinking>.",
       "Ava <strong>Rohkem valikuid</strong>, et käitada agenti hoopis ühel oma mudelitest, seadistada oma mudelil <strong>Pingutus</strong> (kui palju mudel mõtleb) ja <strong>Töökonteksti</strong> jaoks, mis võib lasta agendil ise otsustada, mida pikkades ülesannetes meeles pidada."
     ],
     "notes": [
-      "Sa valid taseme, mitte kunagi mudelit nime järgi. Inimesed, kes Nessiet käitavad, valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
+      "Sa valid taseme, mitte kunagi mudelit nime järgi. Nessiet käitavad inimesed valivad iga taseme taga oleva mudeli ja selle, kui palju see mõtleb. Kui nad seda muudavad, kasutab sinu agent uut mudelit alates oma järgmisest käitusest.",
       "Claude võib arutleda ka madalaima pingutuse taseme juures.",
-      "Tasemete taga olevad mudelid sõltuvad ka sellest, kus sinu organisatsioon lubab oma mudelitel töötada; vaata <residency>Kus sinu organisatsiooni mudelid töötavad</residency>.",
+      "Taseme taga oleva mudeli valik sõltub ka sellest, kus sinu meeskonna mudelid töötavad; vaata <residency>Kus mudelid töötavad</residency>. Kui sinu meeskond töötab ühes piirkonnas, ütleb taseme all olev rida seda, näiteks „Töödeldakse Euroopa Liidus.“",
       "Agendi käivitamiseks mudelil, mille eest sa juba maksad, ühenda see jaotises <strong>Ühendatud kontod</strong>. Agent võib töötada ka mudelil oma arvutis; vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
-      "Kui mudel ei ole seadistatud sellele, kus sinu meeskonna mudelid võivad töötada, ütleb mudeli väli seda. Vali üks oma mudelitest või palu omanikul või administraatoril muuta, kus mudelid töötavad.",
+      "Kui sinu meeskonna mudelitele ei ole seadistatud kohta, kus need saavad töötada, ütleb mudeli väli seda ja nimetab koha. Vali üks oma mudelitest või palu omanikul või administraatoril valida teine koht.",
       "Mudeli käitamiseks, mida majutad ise, Ollama või muu mudeliserveriga oma arvutis või kohtvõrgus, vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>. Kohalikud mudelid ei lange kunagi tagasi pilvepakkujale."
     ],
-    "residency": {
-      "title": "Kus sinu organisatsiooni mudelid töötavad",
-      "intro": "Omanikud ja administraatorid valivad, kus organisatsiooni mudelid võivad töötada. Iga tase kasutab siis ainult seal majutatud mudeleid.",
-      "steps": [
-        "Ava <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>.",
-        "Jaotises <strong>Kus mudelid töötavad</strong> vali <strong>Ainult Euroopa</strong>, <strong>Euroopa ja Ameerika Ühendriigid</strong> või <strong>Kus iganes</strong>. Igas valikus on loetletud mudelid, mida selle abil saad.",
-        "Kinnitamiseks vajuta <strong>Muuda</strong>. Agendid kasutavad uusi mudeleid alates oma järgmisest käitusest.",
-        "Ühe meeskonna jaoks kitsamalt valimiseks vaheta <strong>Organisatsioon</strong> meeskonna vastu lehe ülaosas. Lülita sisse <strong>Lukusta, kus mudelid töötavad kõigi meeskondade jaoks</strong>, et takistada meeskondi enda valikuid tegemast."
-      ],
+    "thinking": {
+      "title": "Mõtlemine",
+      "intro": "Mõtlemine määrab, kui kaua agendi mudel enne iga sammu mõtleb. Iga tase on seadistatud mõtlema teatud hulga aega ja Mõtlemine muudab agendi kiiremaks või hoolikamaks kui see tase. Seda näed mudeli välja all, kui agent on mingil tasemel.",
       "words": [
-        "<strong>Ainult Euroopa</strong> — Euroopa Liidus majutatud mudelid.",
-        "<strong>Euroopa ja Ameerika Ühendriigid</strong> — lisab Ameerika Ühendriikides majutatud mudelid.",
-        "<strong>Kus iganes</strong> — lisab kõik teised pakkujad, sealhulgas Hiinas majutatud. Sageli madalaim hind. Organisatsioon, kes pole midagi valinud, kasutab seda.",
-        "<strong>Selleks ei ole sellel Nessiel mudelit seadistatud</strong> — seda valikut ei saa valida. Küsi, kes sinu Nessiet haldab."
+        "<strong>Kiire</strong> — mõtleb enne iga sammu vähem. Vastused tulevad kiiremini.",
+        "<strong>Standardne</strong> — mõtlemise hulk, milleks tase on seadistatud. Iga agent algab siit.",
+        "<strong>Sügav</strong> — mõtleb enne iga sammu kauem. Vastused on aeglasemad ja käitus kasutab tavaliselt 10–30% rohkem krediite. Kui Sügav töötab mudeli kõrgeimal seadistusel, lisab väli, et pikk ülesanne võib võtta 30 minutit või rohkem."
       ],
       "notes": [
-        "Meeskond saab valida kitsama koha kui tema organisatsioon, mitte laiema.",
+        "Valik, mida tase ei paku, on hall ja selle all olev rida ütleb seda.",
+        "Nessiet käitavad inimesed otsustavad, mida Standardne ja Sügav igal tasemel tähendavad. Sinu valik säilitab oma tähenduse, kui viid agendi teisele tasemele.",
+        "Kui tase lõpetab agendi valiku pakkumise, kasutab agent Standardset ja mudeli väli ütleb seda.",
+        "Kiire või Sügav kuvatakse taseme kõrval agendi vahekaardil <strong>Teave</strong> ja kanali agendi paneelil, näiteks <strong>Kõrge · sügav mõtlemine</strong>. Standardne ei lisa midagi.",
+        "Sinu enda mudeli puhul mõtlemise juhtnuppu ei ole: <strong>Rohkem valikuid</strong> säilitab <strong>Pingutuse</strong> pakkuja enda skaalal."
+      ]
+    },
+    "residency": {
+      "title": "Kus mudelid töötavad",
+      "intro": "Omanikud ja administraatorid valivad, kus organisatsiooni mudelitele tehtud päringuid töödeldakse. Iga tasemel agent töötab siis ainult seal töödeldavatel mudelitel. See puudutab töötlemist: see ei muuda seda, kus Nessie sinu andmeid hoiab.",
+      "steps": [
+        "Ava <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>.",
+        "Jaotises <strong>Kus mudelid töötavad</strong> vali <strong>Kus iganes</strong>, <strong>Ainult Ameerika Ühendriigid</strong> või <strong>Ainult Euroopa Liit</strong>. Iga kaart näitab oma hinda ja mudeleid, millel selle tasemed töötavad.",
+        "Loe dialoogi. See loetleb, mis muutub: kus päringuid töödeldakse, hind ja kõik tasemed, mis töötavad selles kohas teisel mudelil. Kinnita nupuga, mis nimetab koha, näiteks <strong>Kasuta ainult Euroopa Liitu</strong>.",
+        "Et iga meeskond töötaks selles kohas organisatsiooni taseme seadetega, lülita sisse <strong>Nõua neid seadeid igalt meeskonnalt</strong>. Kui see on välja lülitatud, on koht ainult vaikeväärtus ja iga meeskond saab valida oma.",
+        "Kui soovid meeskonna jaoks valida, kui lüliti on välja lülitatud, lülitu sellele meeskonnale. Jaotises <strong>Kus mudelid töötavad meeskonnale</strong> ja meeskonna nime all vali <strong>Järgi organisatsiooni</strong> või üks kolmest kohast ning kinnita. Seda saavad teha ka meeskonna enda omanikud ja administraatorid."
+      ],
+      "words": [
+        "<strong>Kus iganes</strong> — iga pakkuja töötleb päringut selles oma piirkonnas, mille ta valib. <strong>Standardhind</strong>. Organisatsioon, kes pole midagi valinud, kasutab seda.",
+        "<strong>Ainult Ameerika Ühendriigid</strong> — iga päring töödeldakse Ameerika Ühendriikides. <strong>10% kallim</strong>.",
+        "<strong>Ainult Euroopa Liit</strong> — iga päring töödeldakse Euroopa Liidus. <strong>10% kallim</strong>.",
+        "<strong>Järgi organisatsiooni</strong> — meeskond kasutab organisatsiooni kohta ja muutub, kui organisatsioon seda muudab.",
+        "<strong>Pole saadaval</strong> — selles Nessies pole selle koha jaoks ühtegi mudelit seadistatud, seega seda ei saa valida. Küsi seda Nessiet käitavatelt inimestelt."
+      ],
+      "notes": [
+        "Meeskond, mis töötab ühes piirkonnas, maksab 10% rohkem kui Kus iganes. Mudelite pakkujad küsivad seda ühes piirkonnas töötlemise eest. See läheb neile, mitte Nessiele.",
+        "Kui lüliti on väljas, võib meeskond valida mis tahes koha, sealhulgas Kus iganes, isegi kui organisatsioon on valinud piirkonna. Meeskond, kes pole valinud, järgib organisatsiooni.",
+        "Lüliti sisselülitamine viib kõik meeskonnad organisatsiooni kohale; dialoog ütleb, mitu meeskonda liigub. Väljalülitamine annab iga meeskonna tagasi koha, mille ta enne valis.",
+        "Iga agent muutub oma järgmisel käitusel. Käimasolevad käitused lõpevad seal, kus alustasid. Isikliku mudeliga agente see ei mõjuta.",
+        "Tase võib ühes kohas töötada teisel mudelil kui teises, sest mudelit pakutakse ainult seal, kus selle pakkuja saab seda töödelda. <strong>Tasemed, mida inimesed valivad</strong> jaotis samal lehel näitab, mida iga tase meeskonnale käitab.",
+        "Kus iganes ei hõlma Hiinat: Nessie ei paku Hiina pakkujate mudeleid.",
+        "Kõik teised näevad jaotises <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>, kus nende meeskonna mudelid töötavad, kes selle otsustas, mis see maksab ja kelle poole pöörduda. Meeskonna lehel on see samuti, jaotises <strong>Erandid</strong>.",
         "Valik kehtib organisatsiooni poolt tasutud mudelitele. Inimese enda arvutil olev mudel jääb talle saadavaks; <strong>Tehisintellekt inimeste oma arvutites</strong> samal lehel lubab või keelab selle seadistuse."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kes saab taset valida",
+      "intro": "Omanikud ja administraatorid otsustavad taseme kaupa, kes võib agendi jaoks seda taset valida.",
+      "words": [
+        "<strong>Kõik</strong> — iga liige, kes võib agendi mudelit muuta. Iga tase algab siit.",
+        "<strong>Ainult administraatorid</strong> — ainult administraatorid: organisatsiooni omanikud ja administraatorid ning agendi meeskonna omanikud ja administraatorid.",
+        "<strong>Mitte keegi</strong> — tase ei ole mudeli väljal pakutud."
+      ],
+      "steps": [
+        "Ava <strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong> ja mine jaotisse <strong>Tasemed, mida inimesed valivad</strong>.",
+        "Taseme rea lõpus vali <strong>Kõik</strong>, <strong>Ainult administraatorid</strong> või <strong>Mitte keegi</strong>. Veerg <strong>Organisatsioon</strong> katab iga meeskonna; meeskonna nime all olev veerg katab ainult seda meeskonda. Meeskonna enda omanikud ja administraatorid saavad muuta meeskonna veergu.",
+        "Kui agendid on tasemel, mille oled seadnud väärtuseks <strong>Mitte keegi</strong>, ütleb dialoog, mitu neid on ja millisele tasemele nad lähevad. Kinnita nupuga <strong>Lõpeta pakkumine</strong> ja taseme nimega."
+      ],
+      "notes": [
+        "Meeskond võib taseme muuta organisatsioonist rangemaks, mitte lõdvemaks. Tema nimekiri algab <strong>Sama mis organisatsioonil</strong>.",
+        "Kui <strong>Nõua neid seadeid igalt meeskonnalt</strong> on sisse lülitatud, kasutab iga meeskond organisatsiooni seadeid ja igal tasemel on üks valik.",
+        "Agent, kes on juba tasemel, mis muutub väärtuseks <strong>Ainult administraatorid</strong>, jääb sinna. Mitteadministraator võib selle säilitada või viia agendi teisele tasemele, kuid ei saa agenti sinna viia.",
+        "Agent tasemel, mis muutub väärtuseks <strong>Mitte keegi</strong>, töötab järgmise pakutava madalama taseme või kõige madalama kõrgema taseme peal, alates oma järgmisest käitusest. Ta säilitab taseme oma salvestatud valikuna ja läheb sinna tagasi, kui tase on uuesti pakutud.",
+        "Vähemalt üks tase peab jääma saadavaks.",
+        "See otsustab, kes saab agendi jaoks taset valida. See ei otsusta, kes saab agendiga rääkida.",
+        "Kõik teised näevad samal lehel, millised tasemed on ainult administraatorite valitavad ja millised ei ole pakutud."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agendid õpivad töötades: kuidas sa soovid, et sind kutsutaks, hea töö sammud, faktid sinu töö kohta. <strong>Täpsemalt</strong> → <strong>Mälestused</strong> näitab, mida agent on õppinud.",
     "items": [
       "<strong>Sinu</strong> hoiab seda, kuidas sa soovid, et sinuga käitutaks, ja mida agent on sinuga koos õppinud. <strong>Jagatud meeskonnaga</strong> hoiab seda, mida ta kõigile hoiab.",
+      "Midagi, mida mainid enda kohta möödaminnes, näiteks toitumisviis, tunnid, mil sa ära oled, või kulupiirang, jäetakse meelde eraldi ülesandest, mille kohta küsisid. Agent peab seda seejärel silmas, kui küsid millegi muu kohta, ja ainult siis, kui küsid sina.",
       "Vali mälestus, et näha, kus see õpiti. <strong>Paranda</strong> salvestab sinu parandust mustandina ja kasutusel olev versioon jääb kasutusse kuni selle ajani. <strong>Unusta</strong> eemaldab selle kõigi jaoks, kellele see hoiti.",
       "Lüliti <strong>Hoia selle agendi mälestusi</strong> lõpetab õppimise. Olemasolevad mälestused jäävad loetavaks, nii et saad neid ikka unustada.",
       "Kui ütled agendile, et midagi, mida ta õppis, on muutunud, näiteks uus protsess või uus väärtus, hoiab ta uut versiooni ja lõpetab vana kasutamise. Selleks, et näha, kuidas midagi varem oli, küsi agendilt; ta saab loetleda varasemad versioonid koos muutmise kuupäevadega."

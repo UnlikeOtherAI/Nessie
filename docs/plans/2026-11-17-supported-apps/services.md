@@ -195,4 +195,5 @@ Notes from the vendors' documentation, read on 2026-11-17:
 - Slack stays a built-in: the agents read what a person's own Slack account
   imported, and post or reply in a thread as the person after they approve the
   exact text (user scope `chat:write`, which the Slack app registration must
-  list).
+  list before the operator sets `NESSIE_SLACK_POSTING_ENABLED`; see
+  [Posting to Slack](../../standards/comms-connector.md#posting-to-slack)).

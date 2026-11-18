@@ -54,7 +54,8 @@
       "Om te voorkomen dat elk team het voor zichzelf wijzigt, zet je ook <strong>Vergrendelen AI op de eigen computers van mensen voor elk team</strong> aan."
     ],
     "after": [
-      "De rij eronder, genoemd naar het team waarin je werkt, stelt het alleen voor dat team in. Om het voor een ander team in te stellen, schakel je eerst over naar dat team. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en wanneer de organisatie de instelling vergrendelt, wordt de rij van het team niet getoond."
+      "De rij eronder, genoemd naar het team waarin je werkt, stelt het alleen voor dat team in. Om het voor een ander team in te stellen, schakel je eerst over naar dat team. Een team kan niet aanzetten wat de organisatie heeft uitgezet, en wanneer de organisatie de instelling vergrendelt, wordt de rij van het team niet getoond.",
+      "Als Nessie de instelling niet kan controleren, verdwijnt de schakelaar. Probeer het opnieuw vanuit dezelfde rij."
     ]
   },
   "plan": {

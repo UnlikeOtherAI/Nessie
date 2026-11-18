@@ -21,7 +21,7 @@ PostgreSQL, route and Infisical adapter regressions; export `TZ=UTC` and the
 standard hosted encryption fixture inputs. Registration does not claim it passed.
 
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
-Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
+Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification); the Microsoft calendar: [family calendar](focused-gates/family-calendar.md).
 
 T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
@@ -36,7 +36,6 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
 - Sentry issue triage: [signed intake, grouped tickets and local browser journey](../standards/sentry-issue-triage.md#verification).
 - Error reporting: [focused SDK tests and local browser journey](../standards/error-reporting.md#verification).
 - Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
-Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification).
   `pnpm exec turbo run test:logical-tools --filter=@nessie/executor-manage`
   checks the server registry against the public protocol after a pin update,
   including operations that require server authority before they can be offered.
@@ -364,6 +363,8 @@ Public website language selection and chat use the [website focused checks](webs
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
 - Clients operator defaults, client language routing, the team's translation level, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
+
+- Creating a ticket from a Clients conversation (the draft, the linked create and each side's link) follows [conversation tickets](../standards/clients-conversation-tickets.md): run `test:clients-tickets` and `test:clients-translation` on `@nessie/api` through Turbo with `DATABASE_URL` exported.
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](../standards/clients-crm-records.md#lifecycle-stages).
@@ -981,7 +982,6 @@ fixture HTTP data at desktop and phone widths: dashboard previews, navigation,
 creation and tree discovery; Security tab order; saved-key redirects and filters;
 the personal add-key doorway; audit actor/action links and their retained filters; and computer detail's pending skeleton, failure
 and Retry. It captures no screenshots.
-
 
 ## Skeleton loading states
 

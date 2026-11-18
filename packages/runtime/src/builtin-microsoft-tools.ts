@@ -1,8 +1,10 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /**
- * Microsoft 365 tools: Outlook Calendar, Teams, OneDrive, SharePoint and
- * Excel, on the requesting person's own Microsoft connection.
+ * Microsoft 365 tools: Teams, OneDrive, SharePoint and Excel, on the
+ * requesting person's own Microsoft connection. Outlook Calendar is not here:
+ * the `calendar_*` tools serve a Microsoft calendar as they serve Google's
+ * (docs/standards/microsoft-calendar.md).
  *
  * Every one carries `requiresExplicitGrant`, so an owner grants them per agent
  * and a custom agent reaches them exactly as the Personal Assistant does. Each
@@ -38,79 +40,6 @@ const write = (
 ): BuiltinToolDefinition => ({ ...definition, requiresExplicitGrant: true, requiresApproval: true, safe: false })
 
 export const MICROSOFT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
-  read({
-    id: 'outlook_calendar_events_list',
-    microsoftCapability: 'outlook.calendar.read',
-    category: 'email-calendar',
-    label: 'Read Outlook Calendar',
-    summary: "List the requesting person's Outlook events in a time range.",
-    description: 'List the requesting person’s Outlook Calendar events between two times, with title, time, '
-      + 'place, organiser, attendees and Teams link. Times are ISO 8601 with a zone; answers are in UTC.',
-    parameters: {
-      type: 'object',
-      properties: {
-        start: range('Range start, ISO 8601 with Z or an offset.'),
-        end: range('Range end, ISO 8601 with Z or an offset. At most 62 days after start.'),
-        maxResults: maxResults(50, 100),
-      },
-      required: ['start', 'end'],
-    },
-  }),
-  read({
-    id: 'outlook_calendar_event_read',
-    microsoftCapability: 'outlook.calendar.read',
-    category: 'email-calendar',
-    label: 'Read Outlook Event',
-    summary: 'Read one Outlook event in full, with its notes.',
-    description: 'Read one Outlook Calendar event in full, including its notes as text. Use an eventId from '
-      + 'outlook_calendar_events_list.',
-    parameters: {
-      type: 'object',
-      properties: { eventId: { type: 'string', description: 'Outlook event id.' } },
-      required: ['eventId'],
-    },
-  }),
-  read({
-    id: 'outlook_calendar_free_times',
-    microsoftCapability: 'outlook.calendar.read',
-    category: 'email-calendar',
-    label: 'Outlook Free Times',
-    summary: 'See when the requesting person and people in their organisation are busy.',
-    description: 'Busy times for the requesting person and the colleagues you name, between two times. Only '
-      + 'statuses and times come back, never titles or places. Work or school accounts only.',
-    parameters: {
-      type: 'object',
-      properties: {
-        start: range('Range start, ISO 8601 with Z or an offset.'),
-        end: range('Range end, ISO 8601 with Z or an offset. At most 31 days after start.'),
-        attendees: { type: 'array', items: { type: 'string' }, description: 'Colleagues’ email addresses (up to 20).' },
-        intervalMinutes: { type: 'number', description: 'Slot length in minutes (5–1440, default 30).' },
-      },
-      required: ['start', 'end'],
-    },
-  }),
-  write({
-    id: 'outlook_calendar_event_create',
-    microsoftCapability: 'outlook.calendar.write',
-    category: 'email-calendar',
-    label: 'Create Outlook Event',
-    summary: "Create an event in the requesting person's Outlook calendar.",
-    description: 'Create an Outlook Calendar event as the requesting person. Outlook emails an invitation to '
-      + 'each attendee. The person approves this exact event before it is created.',
-    parameters: {
-      type: 'object',
-      properties: {
-        title: { type: 'string', description: 'Event title.' },
-        start: range('Start, ISO 8601 with Z or an offset.'),
-        end: range('End, ISO 8601 with Z or an offset.'),
-        description: { type: 'string', description: 'Notes, plain text.' },
-        location: { type: 'string', description: 'Where it happens.' },
-        attendees: { type: 'array', items: { type: 'string' }, description: 'Guests’ email addresses (up to 100).' },
-        addTeamsMeeting: { type: 'boolean', description: 'Add a Teams meeting to the event (work or school accounts).' },
-      },
-      required: ['title', 'start', 'end'],
-    },
-  }),
   read({
     id: 'teams_chats_list',
     microsoftCapability: 'teams.chats.read',

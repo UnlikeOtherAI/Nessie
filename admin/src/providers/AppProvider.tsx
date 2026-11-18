@@ -75,7 +75,9 @@ const TenantRouterBootstrap = ({ router }: { router: RouterSlot }) => {
     const timer = window.setTimeout(() => setExpired(true), 30_000)
     return () => window.clearTimeout(timer)
   }, [host.isLoading])
-  const interfaceApp = host.data?.kind === null && !isNativeShell() ? host.data.interfaceApp : undefined
+  // The app's folder is the document's, in a native shell too: Nessie Family
+  // loads the family address under `/app` (useTenantHost).
+  const interfaceApp = host.data?.kind === null ? host.data.interfaceApp : undefined
   useEffect(() => {
     if (interfaceApp) applyInterfaceManifest(interfaceApp)
   }, [interfaceApp])

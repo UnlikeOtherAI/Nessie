@@ -199,6 +199,12 @@ export const NessieConfigSchema = z.object({
       (value) => (typeof value === 'string' ? value.split(/[\s,]+/).filter(Boolean) : value),
       z.array(z.string().regex(/^[a-z]+\.[a-z]+$/)).min(1),
     ).optional(),
+    // Whether Slack sign-in asks for the `chat:write` user scope and agents may
+    // post as the person (`slack_message_post`). Off until the operator has
+    // added that scope to the Slack app registration, because Slack refuses a
+    // sign-in that asks for a scope the app does not list
+    // (docs/standards/comms-connector.md → "Posting to Slack").
+    slackPostingEnabled: z.boolean().default(false),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls

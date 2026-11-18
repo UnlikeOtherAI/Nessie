@@ -313,6 +313,7 @@ export const createSidebarMenuFixtures = ({
   groupDmWithAgent = false,
   navigationStyle = 'tree',
   session = (account) => account,
+  unreadByChannel = {},
 } = {}) => {
   const calls = []
   const conversationQueries = []
@@ -356,7 +357,8 @@ export const createSidebarMenuFixtures = ({
     }
     if (path === '/api/projects') return projects
     if (path === '/api/teams') return teams
-    if (path === '/api/channels') return channelList
+    if (path === '/api/channels') return channelList.map((channel) =>
+      unreadByChannel[channel.id] === undefined ? channel : { ...channel, unreadCount: unreadByChannel[channel.id] })
     if (path === '/api/users') return users
     if (path === '/api/agents' || path === '/api/agents/all') return agentList
     if (path === '/api/favorites') {

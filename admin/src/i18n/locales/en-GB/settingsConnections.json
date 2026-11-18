@@ -365,17 +365,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Read your Outlook mail",
       "description": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Read your Outlook calendar",
-      "description": "List and read your events, and see when you and the people you name are free."
+      "description": "List your calendars and read event details."
     },
-    "outlook.calendar.write": {
-      "label": "Create Outlook events",
-      "description": "Create events in your calendar and invite guests. Nessie asks you before each one."
+    "calendar.write": {
+      "label": "Manage calendar events",
+      "description": "Create, update and cancel events, and invite guests. This also grants reading event details."
     },
     "teams.teams.read": {
       "label": "See your teams and channels",
@@ -847,6 +847,7 @@
       "slack": {
         "name": "Slack",
         "about": "Nessie imports your Slack messages so the agents you talk to can search and read them. They post as you only after you approve each message.",
+        "aboutPostingOff": "Nessie imports your Slack messages so the agents you talk to can search and read them. Posting as you is not available yet: the Nessie operator has to enable it first.",
         "community": "The community Slack app is also in All apps. You do not need it for an account connected here.",
         "company": "Not available yet: each person connects their own Slack account.",
         "project": "Not offered: a Slack account belongs to one person.",
@@ -971,5 +972,20 @@
     "manageClients": "Manage Clients replies",
     "differentForFolder": "Different for a folder…",
     "add": "Add"
+  },
+  "calendarSharing": {
+    "title": "What your team sees of your calendar",
+    "description": "Your teammates see your connected calendar in the team's calendar as you choose here. You always see your own in full.",
+    "everything": "Everything",
+    "busy": "Only busy",
+    "nothing": "Nothing",
+    "everythingHelp": "Teammates see each event's title, time and place. Events you marked private show only as busy.",
+    "busyHelp": "Teammates see when you are busy, and nothing about what it is.",
+    "nothingHelp": "Teammates see nothing of your calendar.",
+    "saveFailed": "That didn't save. Try again.",
+    "microsoftNeedsCalendar": "{{account}} is connected for email only.",
+    "allowCalendar": "Allow calendar",
+    "microsoftReadOnly": "{{account}} lets agents read its calendar but not change it.",
+    "allowChanges": "Allow changes"
   }
 }

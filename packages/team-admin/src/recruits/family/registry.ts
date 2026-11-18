@@ -1,0 +1,105 @@
+import type { NessieRecruitKey, NessieRecruitOfferedTo, ToolCategoryId } from '@nessie/schemas'
+
+import type { NessieRecruit } from '../types.js'
+import * as atom from './atom-instructions.js'
+import * as basil from './basil-instructions.js'
+import * as clip from './clip-instructions.js'
+import * as coach from './coach-instructions.js'
+import * as digit from './digit-instructions.js'
+import * as lingo from './lingo-instructions.js'
+import * as sage from './sage-instructions.js'
+import * as tick from './tick-instructions.js'
+
+/*
+ * The helpers a family can add (docs/plans/2026-11-17-family-teams/overview.md,
+ * "The helpers"). Each is an ordinary recruit offered in the family interface.
+ * Its texts are the exported strings of its instruction file, used as written,
+ * and its method is one always-read platform skill with no page skills, so it
+ * has no setup rows beyond that skill's.
+ *
+ * The instruction files say who a helper is for in a family's words
+ * (`children`, `grownUps`); the store's universal words are the members a team
+ * supervises and its adults.
+ */
+
+const OFFERED_TO = { children: 'supervised', grownUps: 'adults' } as const satisfies
+  Record<string, NessieRecruitOfferedTo>
+
+/** A tutor talks and reads a photo of the homework; it needs nothing else. */
+const TUTOR_TOOLS = ['conversation', 'files'] as const satisfies readonly ToolCategoryId[]
+
+const familyRecruit = (input: {
+  audience: 'family'
+  for: keyof typeof OFFERED_TO
+  instructions: string
+  key: NessieRecruitKey
+  minimumAge?: number
+  name: string
+  personality: string
+  role: string
+  skillSlug: string
+  toolCategories: readonly ToolCategoryId[]
+}): NessieRecruit => ({
+  instructions: input.instructions,
+  interface: input.audience,
+  key: input.key,
+  minimumAge: input.minimumAge ?? null,
+  name: input.name,
+  offeredTo: OFFERED_TO[input.for],
+  pageSkillSlugs: [],
+  personality: input.personality,
+  role: input.role,
+  setupSteps: [],
+  skillSlug: input.skillSlug,
+  toolCategories: input.toolCategories,
+})
+
+export const FAMILY_RECRUITS: readonly NessieRecruit[] = [
+  familyRecruit({
+    audience: digit.DIGIT_AUDIENCE, for: digit.DIGIT_FOR, instructions: digit.DIGIT_INSTRUCTIONS, key: 'digit',
+    minimumAge: digit.DIGIT_MINIMUM_AGE, name: digit.DIGIT_NAME, personality: digit.DIGIT_PERSONALITY,
+    role: digit.DIGIT_ROLE, skillSlug: digit.DIGIT_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
+  }),
+  familyRecruit({
+    audience: lingo.LINGO_AUDIENCE, for: lingo.LINGO_FOR, instructions: lingo.LINGO_INSTRUCTIONS, key: 'lingo',
+    minimumAge: lingo.LINGO_MINIMUM_AGE, name: lingo.LINGO_NAME, personality: lingo.LINGO_PERSONALITY,
+    role: lingo.LINGO_ROLE, skillSlug: lingo.LINGO_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
+  }),
+  familyRecruit({
+    audience: atom.ATOM_AUDIENCE, for: atom.ATOM_FOR, instructions: atom.ATOM_INSTRUCTIONS, key: 'atom',
+    minimumAge: atom.ATOM_MINIMUM_AGE, name: atom.ATOM_NAME, personality: atom.ATOM_PERSONALITY,
+    role: atom.ATOM_ROLE, skillSlug: atom.ATOM_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
+  }),
+  familyRecruit({
+    audience: sage.SAGE_AUDIENCE, for: sage.SAGE_FOR, instructions: sage.SAGE_INSTRUCTIONS, key: 'sage',
+    minimumAge: sage.SAGE_MINIMUM_AGE, name: sage.SAGE_NAME, personality: sage.SAGE_PERSONALITY,
+    role: sage.SAGE_ROLE, skillSlug: sage.SAGE_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
+  }),
+  familyRecruit({
+    audience: coach.COACH_AUDIENCE, for: coach.COACH_FOR, instructions: coach.COACH_INSTRUCTIONS, key: 'coach',
+    minimumAge: coach.COACH_MINIMUM_AGE, name: coach.COACH_NAME, personality: coach.COACH_PERSONALITY,
+    role: coach.COACH_ROLE, skillSlug: coach.COACH_SKILL_SLUG, toolCategories: TUTOR_TOOLS,
+  }),
+  // Keeps the family's lists (boards), reads photos of the fridge, and fills a basket in the browser.
+  // The browser is an explicit grant a parent makes; board tools reach it once a shared agent may hold them.
+  familyRecruit({
+    audience: basil.BASIL_AUDIENCE, for: basil.BASIL_FOR, instructions: basil.BASIL_INSTRUCTIONS, key: 'basil',
+    name: basil.BASIL_NAME, personality: basil.BASIL_PERSONALITY, role: basil.BASIL_ROLE,
+    skillSlug: basil.BASIL_SKILL_SLUG, toolCategories: ['conversation', 'files', 'projects', 'web', 'browser'],
+  }),
+  // Reads and writes the family's calendars (explicit grants a parent makes), finds people, and reminds them.
+  familyRecruit({
+    audience: tick.TICK_AUDIENCE, for: tick.TICK_FOR, instructions: tick.TICK_INSTRUCTIONS, key: 'tick',
+    name: tick.TICK_NAME, personality: tick.TICK_PERSONALITY, role: tick.TICK_ROLE,
+    skillSlug: tick.TICK_SKILL_SLUG,
+    toolCategories: ['conversation', 'files', 'email-calendar', 'scheduling', 'team'],
+  }),
+  // Works with the family's notes and documents, asks for what is kept in the safe through the
+  // browser's secret requests (explicit grants), and chases deadlines.
+  familyRecruit({
+    audience: clip.CLIP_AUDIENCE, for: clip.CLIP_FOR, instructions: clip.CLIP_INSTRUCTIONS, key: 'clip',
+    name: clip.CLIP_NAME, personality: clip.CLIP_PERSONALITY, role: clip.CLIP_ROLE,
+    skillSlug: clip.CLIP_SKILL_SLUG,
+    toolCategories: ['conversation', 'files', 'knowledge', 'browser', 'scheduling'],
+  }),
+]

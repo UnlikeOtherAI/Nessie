@@ -17,7 +17,7 @@
     "title": "Ennen kuin aloitat",
     "items": [
       "Microsoft-kirjautumisen on oltava määritetty Nessiessäsi. Jos sivulla lukee, ettei Microsoftia ole määritetty, kysy järjestelmänvalvojalta.",
-      "Teams, SharePoint, vapaat ajat ja Excel vaativat työpaikan tai oppilaitoksen tilin. Henkilökohtaisella Microsoft-tilillä voi käyttää Outlookia ja OneDrivea.",
+      "Teams, SharePoint ja Excel vaativat työpaikan tai oppilaitoksen tilin. Henkilökohtaisella Microsoft-tilillä voi käyttää Outlookia ja OneDrivea.",
       "Teams-kanavien viestien lukeminen edellyttää, että Microsoft 365 -järjestelmänvalvojasi hyväksyy Nessien organisaatiollesi. Jotkin organisaatiot vaativat hyväksynnän jokaiselle käyttöoikeudelle."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Mitä agentit voivat tehdä kussakin sovelluksessa",
     "items": [
-      "<strong>Outlook Calendar</strong>: luetella ja lukea tapahtumiasi, nähdä milloin sinä ja mainitsemasi kollegat olette varattuja, ja luoda tapahtuman vieraineen.",
+      "<strong>Outlook Calendar</strong>: luetella ja lukea tapahtumiasi, nähdä milloin olet varattu, luoda, muuttaa ja perua tapahtumia sekä vastata kutsuihin.",
       "<strong>Microsoft Teams</strong>: luetella keskustelusi, tiimisi ja kanavasi, lukea niiden viimeisimmät viestit ja lähettää viestin keskusteluun tai kanavalle. Henkilökohtainen avustajasi voi myös luoda Teams-kokouslinkin tai aloittaa sillä puhelun.",
       "<strong>OneDrive</strong>: hakea OneDrivestasi, luetella sen kansiot ja lukea asiakirjan, PDF:n, laskentataulukon tai tekstitiedoston.",
       "<strong>SharePoint</strong>: löytää sivustot, jotka voit avata, luetella niiden tiedostokirjastot ja lukea niiden tiedostoja.",

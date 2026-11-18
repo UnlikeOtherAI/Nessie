@@ -1,4 +1,5 @@
 import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useConversationRouteBase } from './conversation-route-base'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigationType, useParams } from 'react-router-dom'
@@ -54,10 +55,12 @@ export const useReplyThread = ({
   // channel's default thread is the container.
   const activeThreadId = scopedThreadId ?? threadId ?? activeChannel?.defaultThreadId
   const openRootMessageId = rootMessageId ?? null
-  const ownerPath = activeChannel ? channelConversationPath(activeChannel) : `/channels/${channelId}`
+  const routeBase = useConversationRouteBase()
+  const integrated = Boolean(activeChannel?.dashboardId) || activeChannel?.scope === 'clients'
+  const ownerPath = activeChannel && integrated
+    ? channelConversationPath(activeChannel) : `${routeBase}/${activeChannel?.id ?? channelId}`
   const conversationPath = activeChannel?.scope === 'clients' ? `${ownerPath}/threads/${activeThreadId}` : ownerPath
-  const replyPath = activeChannel?.dashboardId || activeChannel?.scope === 'clients'
-    ? conversationPath : `/channels/${channelId}/threads/${activeThreadId}`
+  const replyPath = integrated ? conversationPath : `${routeBase}/${channelId}/threads/${activeThreadId}`
 
   // The panel leaves before the route does. `isClosing` is what the panel
   // animates on, and the navigation is held until that finishes so the panel

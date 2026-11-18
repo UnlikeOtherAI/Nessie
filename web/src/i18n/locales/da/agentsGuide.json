@@ -175,35 +175,83 @@
     "title": "Vælg dens model",
     "steps": [
       "Åbn agentens fane <strong>Om</strong>, og gå til <strong>Model</strong>.",
-      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hver viser den model, den kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau tænker mere og koster mere for det samme arbejde.",
+      "Under <strong>Hvor dygtig skal den være?</strong> vælger du et niveau, fra <strong>Lav</strong> til <strong>Ultra</strong>. Hvert viser den model, det kører på, og cirka hvor mange svar eller længere opgaver et antal kreditter køber; et højere niveau koster mere for det samme arbejde. Et niveau, du ikke må vælge, er gråt og siger hvorfor; se <levelAccess>Hvem kan vælge et niveau</levelAccess>.",
+      "Under <strong>Tænkning</strong> beholder du <strong>Standard</strong>, eller du vælger <strong>Hurtig</strong> for hurtigere svar eller <strong>Grundig</strong> for mere omhyggelige; se <thinking>Tænkning</thinking>.",
       "Tryk på <strong>Flere muligheder</strong> for i stedet at køre agenten på en af dine egne modeller, for at sætte <strong>Indsats</strong> (hvor hårdt modellen tænker) på din egen model, og for <strong>Arbejdskontekst</strong>, som kan lade agenten afgøre, hvad den skal huske i lange opgaver."
     ],
     "notes": [
       "Du vælger et niveau, aldrig en model ved navn. De personer, der driver Nessie, vælger modellen bag hvert niveau og hvor hårdt den tænker. Når de ændrer det, bruger din agent den nye model fra sin næste kørsel.",
       "Claude kan stadig tænke ved den laveste indstilling for ræsonneringsindsats.",
-      "Modellerne bag niveauerne afhænger også af, hvor din organisation lader sine modeller køre; se <residency>Hvor din organisations modeller kører</residency>.",
+      "Modellen bag et niveau afhænger også af, hvor dit teams modeller må køre; se <residency>Hvor modeller kører</residency>. Kører dit team kun i én region, siger linjen under niveauet det, for eksempel „Behandlet i Den Europæiske Union.“",
       "For at køre en agent på en AI-plan, du allerede betaler for, forbinder du den under <strong>Forbundne konti</strong>. En agent kan også køre på en model på din egen computer; se <localModels>AI-modeller på dine computere</localModels>.",
-      "Hvis der ikke er sat en model op for, hvor dit teams modeller må køre, siger modelfeltet det. Vælg en af dine egne modeller, eller bed en ejer eller administrator om at ændre, hvor modeller kører.",
+      "Hvis der ikke er sat en model op for det sted, hvor dit teams modeller må køre, siger modelfeltet det og nævner stedet. Vælg en af dine egne modeller, eller bed en ejer eller administrator om at vælge et andet sted.",
       "For at køre den på en model, du selv hoster, med Ollama eller en anden modelserver på din egen computer eller dit lokale netværk, se <localModels>AI-modeller på dine computere</localModels>. Lokale modeller falder aldrig tilbage til en cloududbyder."
     ],
-    "residency": {
-      "title": "Hvor din organisations modeller kører",
-      "intro": "Ejere og administratorer vælger, hvor organisationens modeller må køre. Hver agent på et niveau bruger så kun modeller, der hostes der.",
-      "steps": [
-        "Åbn <strong>Admin</strong> → <strong>AI-modeller</strong>.",
-        "Under <strong>Hvor modeller kører</strong> vælger du <strong>Kun Europa</strong>, <strong>Europa og USA</strong> eller <strong>Hvor som helst</strong>. Hvert valg viser de modeller, folk får med det.",
-        "Tryk på <strong>Skift</strong> for at bekræfte. Agenter bruger de nye modeller fra deres næste kørsel.",
-        "For at vælge et snævrere sted for ét team skifter du fra <strong>Organisation</strong> til teamet øverst på siden. Slå <strong>Lås, hvor modeller kører, for alle teams</strong> til for at forhindre teams i at vælge deres eget."
-      ],
+    "thinking": {
+      "title": "Tænkning",
+      "intro": "Tænkning angiver, hvor længe agentens model tænker før hvert trin. Hvert niveau er indstillet til at tænke et bestemt stykke tid, og Tænkning gør agenten hurtigere eller mere omhyggelig end det. Den vises under modelfeltet, mens agenten står på et niveau.",
       "words": [
-        "<strong>Kun Europa</strong> — modeller hostet i EU.",
-        "<strong>Europa og USA</strong> — tilføjer modeller hostet i USA.",
-        "<strong>Hvor som helst</strong> — tilføjer alle andre udbydere, herunder dem i Kina. Ofte den laveste pris. En organisation, der ikke har valgt noget, bruger denne.",
-        "<strong>Der er ikke sat en model op til dette på denne Nessie</strong> — dette valg kan ikke vælges. Spørg den, der driver din Nessie."
+        "<strong>Hurtig</strong> — tænker mindre før hvert trin. Svar kommer hurtigere.",
+        "<strong>Standard</strong> — den mængde tænkning, niveauet er indstillet til. Alle agenter starter her.",
+        "<strong>Grundig</strong> — tænker længere før hvert trin. Svar tager længere tid, og en kørsel bruger typisk 10–30 % flere kreditter. Hvor Grundig kører på modellens højeste indstilling, tilføjer feltet, at en lang opgave kan tage 30 minutter eller mere."
       ],
       "notes": [
-        "Et team kan vælge et snævrere sted end sin organisation, aldrig et bredere.",
+        "Et valg, niveauet ikke tilbyder, er gråt, og linjen under det siger det.",
+        "De personer, der driver Nessie, bestemmer, hvad Standard og Grundig betyder på hvert niveau. Dit valg beholder sin betydning, når du flytter agenten til et andet niveau.",
+        "Hvis et niveau ikke længere tilbyder agentens valg, bruger agenten Standard, og dens modelfelt siger det.",
+        "Hurtig eller Grundig vises ved siden af niveauet på agentens fane <strong>Om</strong> og i en kanals agentpanel, for eksempel <strong>Høj · Grundig tænkning</strong>. Standard tilføjer intet.",
+        "På en af dine egne modeller er der ingen styring for Tænkning: <strong>Flere muligheder</strong> beholder <strong>Indsats</strong> på udbyderens egen skala."
+      ]
+    },
+    "residency": {
+      "title": "Hvor modeller kører",
+      "intro": "Ejere og administratorer vælger, hvor forespørgsler til organisationens modeller behandles. Hver agent på et niveau kører så kun på modeller, der behandler der. Det handler om behandlingen: Det ændrer ikke, hvor Nessie gemmer dine data.",
+      "steps": [
+        "Åbn <strong>Admin</strong> → <strong>AI-modeller</strong>.",
+        "Under <strong>Hvor modeller kører</strong> vælger du <strong>Hvor som helst</strong>, <strong>Kun USA</strong> eller <strong>Kun Den Europæiske Union</strong>. Hvert kort viser sin pris og de modeller, dets niveauer kører på.",
+        "Læs dialogen. Den viser, hvad der ændres: hvor forespørgsler behandles, prisen og ethvert niveau, der kører på en anden model dér. Bekræft med knappen, der nævner stedet, for eksempel <strong>Brug kun Den Europæiske Union</strong>.",
+        "For at alle teams kører på dette sted med organisationens niveauindstillinger, slår du <strong>Kræv disse indstillinger for alle teams</strong> til. Er den slået fra, er stedet kun en standard, og hvert team kan vælge sit eget.",
+        "For at vælge for ét team, mens kontakten er slået fra, skifter du til det team. Under <strong>Hvor modeller kører for</strong> og teamets navn vælger du <strong>Følg organisationen</strong> eller et af de tre steder og bekræfter. Teamets egne ejere og administratorer kan også gøre dette."
+      ],
+      "words": [
+        "<strong>Hvor som helst</strong> — hver udbyder behandler en forespørgsel i den region, den selv vælger. <strong>Standardpris</strong>. En organisation, der ikke har valgt noget, bruger denne.",
+        "<strong>Kun USA</strong> — hver forespørgsel behandles i USA. <strong>10 % mere</strong>.",
+        "<strong>Kun Den Europæiske Union</strong> — hver forespørgsel behandles i Den Europæiske Union. <strong>10 % mere</strong>.",
+        "<strong>Følg organisationen</strong> — teamet bruger organisationens sted og ændrer sig, når organisationen ændrer det.",
+        "<strong>Ikke tilgængelig</strong> — der er ingen modeller sat op til dette sted på denne Nessie, så det kan ikke vælges. Spørg den, der driver din Nessie."
+      ],
+      "notes": [
+        "Et team, der kører i én region, koster 10 % mere end Hvor som helst. Modeludbyderne tager dette for behandling i én region. Det går til dem, ikke til Nessie.",
+        "Mens kontakten er slået fra, kan et team vælge ethvert sted, også Hvor som helst, når organisationen har valgt en region. Et team, der ikke har valgt, følger organisationen.",
+        "Slår du kontakten til, flyttes hvert team til organisationens sted; dialogen siger, hvor mange teams der flyttes. Slår du den fra igen, får hvert team det sted tilbage, det valgte før.",
+        "Hver agent skifter ved sin næste kørsel. Kørsler i gang færdiggøres, hvor de startede. Agenter på en persons egen model påvirkes ikke.",
+        "Et niveau kan køre på en anden model ét sted end et andet, fordi en model kun tilbydes, hvor dens udbyder kan behandle den. <strong>Niveauer, folk kan vælge</strong> på samme side viser, hvad hvert niveau kører på for teamet.",
+        "Hvor som helst inkluderer ikke Kina: Nessie tilbyder ingen modeller fra kinesiske udbydere.",
+        "Alle andre ser under <strong>Admin</strong> → <strong>AI-modeller</strong>, hvor deres teams modeller kører, hvem der besluttede det, prisen og hvem de skal spørge. Teamets side viser det også, under <strong>Tilsidesættelser</strong>.",
         "Valget dækker de modeller, din organisation betaler for. En model på en persons egen computer forbliver tilgængelig for dem; <strong>AI på folks egne computere</strong> på samme side tillader eller stopper den opsætning."
+      ]
+    },
+    "levelAccess": {
+      "title": "Hvem kan vælge et niveau",
+      "intro": "Ejere og administratorer afgør, niveau for niveau, hvem der må vælge det niveau for en agent.",
+      "words": [
+        "<strong>Alle</strong> — ethvert medlem, der må ændre agentens model. Hvert niveau starter her.",
+        "<strong>Kun administratorer</strong> — kun administratorer: organisationens ejere og administratorer samt ejerne og administratorerne for agentens team.",
+        "<strong>Ingen</strong> — niveauet tilbydes ikke i modelfeltet."
+      ],
+      "steps": [
+        "Åbn <strong>Admin</strong> → <strong>AI-modeller</strong> og gå til <strong>Niveauer, folk kan vælge</strong>.",
+        "Vælg i slutningen af et niveaus række <strong>Alle</strong>, <strong>Kun administratorer</strong> eller <strong>Ingen</strong>. Kolonnen <strong>Organisation</strong> dækker alle teams; kolonnen under teamets navn dækker kun det team. Teamets egne ejere og administratorer kan ændre teamets kolonne.",
+        "Står der agenter på et niveau, du har sat til <strong>Ingen</strong>, siger en dialog, hvor mange der er, og hvilket niveau de kommer til at køre på. Bekræft med <strong>Stop med at tilbyde</strong> og niveauets navn."
+      ],
+      "notes": [
+        "Et team kan gøre et niveau strengere end organisationen, aldrig løsere. Dets liste starter med <strong>Samme som organisationen</strong>.",
+        "Med <strong>Kræv disse indstillinger for alle teams</strong> slået til bruger hvert team organisationens indstillinger, og hvert niveau har ét valg.",
+        "En agent, der allerede er på et niveau, som bliver til <strong>Kun administratorer</strong>, beholder det. En person, der ikke er administrator, kan beholde det eller flytte agenten til et andet niveau, men kan ikke flytte en agent over på det.",
+        "En agent på et niveau, der bliver til <strong>Ingen</strong>, kører fra sin næste kørsel på det nærmeste niveau under, der stadig tilbydes, eller det laveste ovenfor. Den beholder niveauet som sit gemte valg og vender tilbage til det, hvis niveauet tilbydes igen.",
+        "Mindst ét niveau skal forblive tilgængeligt.",
+        "Dette afgør, hvem der kan vælge et niveau for en agent. Det afgør ikke, hvem der kan tale med en agent.",
+        "Alle andre ser på samme side, hvilke niveauer kun administratorer kan vælge, og hvilke der ikke tilbydes."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agenter lærer, mens de arbejder: hvordan du vil tiltales, trinene i et job, de gjorde godt, fakta om dit arbejde. <strong>Avanceret</strong> → <strong>Erindringer</strong> viser, hvad en agent har lært.",
     "items": [
       "<strong>Dine</strong> rummer, hvordan du vil behandles, og hvad agenten lærte sammen med dig. <strong>Delt med teamet</strong> rummer det, den gemmer for alle.",
+      "Noget, du nævner om dig selv i forbifarten, fx en kost, de timer, hvor du er væk, eller en beløbsgrænse, huskes adskilt fra den opgave, du spurgte om. Agenten har det derefter i tankerne, når du spørger om noget andet, og kun når det er dig, der spørger.",
       "Vælg en erindring for at se, hvor den blev lært. <strong>Ret</strong> gemmer din rettelse som et udkast, og versionen i brug forbliver i brug indtil da. <strong>Glem</strong> fjerner den for alle, den blev gemt for.",
       "Kontakten <strong>Gem erindringer for denne agent</strong> stopper, at den lærer. Eksisterende erindringer kan stadig læses, så du kan glemme dem.",
       "Når du fortæller en agent, at noget, den har lært, er ændret, fx en ny proces eller en ny værdi, beholder den den nye version og holder op med at bruge den gamle. For at se, hvordan noget plejede at være, så spørg agenten; den kan liste de tidligere versioner med datoerne for ændringerne."

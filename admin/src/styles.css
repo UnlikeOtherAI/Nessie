@@ -3731,13 +3731,18 @@ form.fb-address {
   white-space: nowrap;
 }
 
-.sidebar-menu-header-count {
+.sidebar-menu-header-count,
+.sidebar-menu-header-unread {
   margin-left: auto;
   letter-spacing: normal;
 }
 
 .sidebar-menu-header-icon ~ .sidebar-menu-chevron {
   margin-left: auto;
+}
+
+.sidebar-menu-header-unread + .sidebar-menu-chevron {
+  margin-left: 0;
 }
 
 .sidebar-menu-header-icon[data-icon='star'] {
@@ -6862,6 +6867,16 @@ select.admin-input.admin-input-compact {
   font-size: var(--page-header-action-font-size);
 }
 
+.tab-navigation-menu {
+  border-radius: var(--radius-lg);
+}
+
+.tab-navigation-menu .admin-page-menu-row {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
+}
+
 /* Knowledge's New menu uses the same compact rhythm as the Channels menu. */
 .admin-page-menu-row-sidebar {
   min-height: 32px;
@@ -8370,6 +8385,24 @@ select.admin-input.admin-input-compact {
 .signin-actions .signin-teams,
 .signin-actions button.signin-team {
   width: 100%;
+}
+
+/* A logo that carries its own name (the family address): its mark as tall as
+   the square mark it replaces, as wide as its lettering needs. */
+/* The file keeps clear space around the logo, about a sixth of its height on
+   each side; the negative margin gives that space back to the column. */
+.signin-wordmark-lockup {
+  display: block;
+  width: auto;
+  height: 84px;
+  margin-block: -14px;
+}
+
+@media (max-width: 40rem) {
+  .signin-wordmark-lockup {
+    height: 72px;
+    margin-block: -12px;
+  }
 }
 
 .signin-actions button.signin-team:hover:not(:disabled) {

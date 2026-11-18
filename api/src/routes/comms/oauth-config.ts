@@ -7,9 +7,9 @@ import {
   GoogleCapabilityListSchema,
   MicrosoftCapabilityListSchema,
   microsoftScopesForCapabilities,
+  scopesForCapabilities,
   type CommsProvider,
   type GoogleCapabilityId,
-  type MicrosoftCapabilityId,
 } from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
 import { approvedGoogleCapabilities } from '@nessie/team-admin'
@@ -55,8 +55,6 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
       'mpim:read',
       'users:read',
       'search:read',
-      // Posting a message as the person, after they approve its exact text (`slack_message_post`).
-      'chat:write',
     ],
     usePkce: false,
     extraParams: {},
@@ -89,8 +87,11 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
     // claims before any connection is persisted.
     authorizeEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     scopeParam: 'scope',
-    // The default first connection: Outlook mail import only. A capability
-    // picker request names its scopes from the Microsoft catalog instead.
+    // The catalog's default, mail import only (`microsoft-capabilities.ts`):
+    // Mail.Read supplies message bodies for the CommsEvent store, and User.Read
+    // lets Graph `/me` prove the account after code exchange. Mail.Send and
+    // Mail.ReadWrite are intentionally absent: this connector imports mail.
+    // Calendar is asked for by naming its capability on `/start`.
     scopes: microsoftScopesForCapabilities(DEFAULT_MICROSOFT_CAPABILITIES),
     usePkce: true,
     useNonce: true,
@@ -99,9 +100,26 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
   },
 }
 
+/** The Slack user scope that lets agents post as the person (`slack_message_post`). */
+export const SLACK_POSTING_SCOPE = 'chat:write'
+
+/**
+ * Operator settings that change what a sign-in asks for. Required, so no start
+ * can forget one: Slack refuses a sign-in that asks for a scope its app
+ * registration does not list, so `chat:write` is asked for only once the
+ * operator has said the registration lists it
+ * (docs/standards/comms-connector.md → "Posting to Slack").
+ */
+export type CommsOAuthGates = { slackPostingEnabled: boolean }
+
 export const getCommsOAuthConfig = (
   provider: CommsProvider,
-): CommsOAuthProviderConfig | undefined => COMMS_OAUTH_CONFIG[provider]
+  gates: CommsOAuthGates,
+): CommsOAuthProviderConfig | undefined => {
+  const config = COMMS_OAUTH_CONFIG[provider]
+  if (!config || provider !== 'slack' || !gates.slackPostingEnabled) return config
+  return { ...config, scopes: [...config.scopes, SLACK_POSTING_SCOPE] }
+}
 
 /**
  * Whether this deployment can carry a connect for `provider` all the way
@@ -115,40 +133,40 @@ export const getCommsOAuthConfig = (
  * refuses on deployment config, and the refusal reads as a fault.
  */
 export const isCommsProviderConnectable = (provider: CommsProvider): boolean => {
-  const config = getCommsOAuthConfig(provider)
+  const config = COMMS_OAUTH_CONFIG[provider]
   if (!config) return false
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
 }
 
-type RequestedCapabilities =
-  | { provider: 'google'; ids: GoogleCapabilityId[] }
-  | { provider: 'microsoft'; ids: MicrosoftCapabilityId[] }
-
 /**
- * The capability list this start asks for, checked against the provider's own
- * catalog: an empty body keeps each provider's default, and a list that names
- * another provider's capability, or any for a provider with no catalog, is
- * refused. A Google capability the installation's Google sign-in is not
- * approved for is refused too (`not_approved`): asking Google for a scope its
- * consent screen does not list shows the person the unverified-app warning.
+ * What a `/start` asks for, from the provider's own capability catalog.
+ * Google always asks from its catalog (its default set when none is named).
+ * Microsoft asks from its catalog only when capabilities are named, so an
+ * unchanged client keeps the config's default mail scopes. A provider naming
+ * another's capabilities, or any for a provider without a catalog, is refused.
+ * `scopes` is what the named capabilities need, before the union with what an
+ * existing connection already holds. A Google capability the installation's
+ * Google sign-in is not approved for is refused too (`notApproved`): asking
+ * Google for a scope its consent screen does not list shows the person the
+ * unverified-app warning.
  */
-export const capabilitiesFor = (
+export const resolveStartCapabilities = (
   provider: CommsProvider,
-  requested: readonly string[] | undefined,
+  named: readonly string[] | undefined,
   approvedGoogle: ReadonlySet<GoogleCapabilityId> = approvedGoogleCapabilities(),
-): RequestedCapabilities | undefined | 'invalid' | 'not_approved' => {
+): { ok: false; notApproved?: true } | { ok: true; capabilities?: string[]; scopes?: string[] } => {
   if (provider === 'google') {
-    const ids = requested ? GoogleCapabilityListSchema.safeParse(requested) : undefined
-    if (ids && !ids.success) return 'invalid'
-    const capabilities = ids?.data ?? [...DEFAULT_GOOGLE_CAPABILITIES]
-    return capabilities.every((id) => approvedGoogle.has(id)) ? { provider, ids: capabilities } : 'not_approved'
+    const parsed = named ? GoogleCapabilityListSchema.safeParse(named) : null
+    if (parsed && !parsed.success) return { ok: false }
+    const capabilities = parsed?.success ? parsed.data : [...DEFAULT_GOOGLE_CAPABILITIES]
+    if (!capabilities.every((id) => approvedGoogle.has(id))) return { ok: false, notApproved: true }
+    return { ok: true, capabilities, scopes: scopesForCapabilities(capabilities) }
   }
-  if (provider === 'microsoft') {
-    if (!requested) return { provider, ids: [...DEFAULT_MICROSOFT_CAPABILITIES] }
-    const parsed = MicrosoftCapabilityListSchema.safeParse(requested)
-    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
-  }
-  return requested ? 'invalid' : undefined
+  if (!named) return { ok: true }
+  if (provider !== 'microsoft') return { ok: false }
+  const parsed = MicrosoftCapabilityListSchema.safeParse(named)
+  if (!parsed.success) return { ok: false }
+  return { ok: true, capabilities: parsed.data, scopes: microsoftScopesForCapabilities(parsed.data) }
 }
 
 /** A generated PKCE pair; the verifier is persisted in the OAuth state row. */

@@ -319,6 +319,12 @@ it never renders another team beneath the previous team's URL.
 ### Installed native shells
 
 Installed native shells retain their pinned frontend origin and in-app routes.
+On a phone, an unmatched route waits for session restoration. If the person
+is signed out, it follows the ordinary Channels entry to sign-in or local
+bootstrap. Signed-in people still see the missing-page screen for broken links.
+On a hosted app address under `/app`, an installed shell can identify just
+its origin. The admin resolves that address before starting the router so a
+signed-out launch opens sign-in under the same folder.
 The legacy host remains served for them and for cached clients. They do not
 follow browser team addresses or use browser cookie handoffs. Removing their
 origin requires a separate native release and IPC/deep-link verification.
@@ -433,6 +439,14 @@ sends `/app` and everything under it, `/admin-assets/`, `/illustrations/`,
 `/family/` and the admin's root scripts, manifest and icons to the admin
 container, and the rest to the static site; the work site's block stays the
 default server.
+
+The sign-in screen on the family address is Nessie Family's own doorway
+(`admin/src/lib/sign-in-brand.ts`): the family logo, a welcome line from the
+`family-sign-in` catalogue, the two family languages, and no list of work
+teams, download link or documentation link. The layout, the button and the
+sign-in itself are the same as everywhere else. The tab's icons and the
+installed app's manifest are the family's too (`admin/src/lib/interface-app.ts`,
+`admin/public/family.webmanifest`).
 
 ## Existing edge compatibility
 

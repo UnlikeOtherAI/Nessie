@@ -127,7 +127,7 @@ const CHAT_PAGE = { value: [{ id: 'm1', messageType: 'message', createdDateTime:
   from: { user: { displayName: 'Sam' } }, body: { contentType: 'text', content: 'Budget is approved' } }] }
 
 test('every Microsoft tool declares its capability, its category and a handler', () => {
-  assert.equal(MICROSOFT_TOOL_DEFINITIONS.length, 21)
+  assert.equal(MICROSOFT_TOOL_DEFINITIONS.length, 17)
   assert.deepEqual([...MICROSOFT_TOOL_HANDLER_IDS].sort(), MICROSOFT_TOOL_DEFINITIONS.map(({ id }) => id).sort())
   for (const tool of MICROSOFT_TOOL_DEFINITIONS) {
     assert.ok(tool.microsoftCapability, `${tool.id} names no capability`)
@@ -140,8 +140,7 @@ test('every Microsoft tool declares its capability, its category and a handler',
   }
 })
 
-const WRITES = ['outlook_calendar_event_create', 'teams_chat_message_send', 'teams_channel_message_send',
-  'excel_rows_append', 'excel_range_update']
+const WRITES = ['teams_chat_message_send', 'teams_channel_message_send', 'excel_rows_append', 'excel_range_update']
 
 test('every Microsoft write is approval-gated in code, and reads are not', async () => {
   const writes = MICROSOFT_TOOL_DEFINITIONS.filter((tool) => !tool.safe).map(({ id }) => id)

@@ -25,7 +25,7 @@ test('a Sheet write shows every cell, row by row', () => {
     ?.headline, 'Replace the cells in B2:C2')
 })
 
-test('Microsoft 365 writes use the same card: the whole message, every cell, the event in full', () => {
+test('Microsoft 365 writes use the same card: the whole message, every cell', () => {
   const message = `${'A long Teams message. '.repeat(200)}Signed, Alex.`
   assert.deepEqual(describeProviderWrite('teams_chat_message_send', { chatId: 'chat-1', text: message }), {
     audience: 'The people in the chat will see it',
@@ -36,15 +36,6 @@ test('Microsoft 365 writes use the same card: the whole message, every cell, the
   assert.equal(describeProviderWrite('excel_range_update', {
     itemId: 'item-1', range: 'B2:C2', values: [[1300, 'won']], worksheet: 'Leads',
   })?.inputSummary, 'Workbook: item-1\nRange: Leads!B2:C2\n\n1300\twon')
-  const event = describeProviderWrite('outlook_calendar_event_create', {
-    attendees: ['jana@example.com'], description: 'Agenda attached.', end: { dateTime: '2026-11-20T10:30:00',
-      timeZone: 'Europe/Prague' }, start: { dateTime: '2026-11-20T10:00:00', timeZone: 'Europe/Prague' },
-    title: 'Pipeline review',
-  })
-  assert.equal(event?.headline, 'Create “Pipeline review” in Outlook')
-  assert.equal(event?.audience, '1 guest will be emailed')
-  assert.equal(event?.inputSummary, 'Title: Pipeline review\nStart: 2026-11-20T10:00:00 Europe/Prague\n'
-    + 'End: 2026-11-20T10:30:00 Europe/Prague\nGuests: jana@example.com\n\nAgenda attached.')
 })
 
 test('a Slack post shows the whole message it will post as the person', () => {

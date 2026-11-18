@@ -124,6 +124,23 @@
       "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: pozvati nazad u petak, poslati ponudu. Dodajte jedan iz zapisa osobe ili preduzeća pomoću <strong>Sledeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Istorija</strong> — i otvorite zadatak da ga <strong>Označite kao završen</strong>, izaberete novi datum ili postavite podsetnik."
     ]
   },
+  "tickets": {
+    "title": "Pretvorite razgovor u zadatak",
+    "text": [
+      "Kada kupac prijavi grešku ili traži nešto što vaši programeri treba da naprave, napravite zadatak direktno iz razgovora. Nessie ga priprema iz onoga što je kupac napisao, u stilu i jeziku nedavnih zadataka na tabli, a vi ga pregledate pre nego što se bilo šta kreira."
+    ],
+    "steps": [
+      "U razgovoru pritisnite <strong>Više</strong> i izaberite <strong>Kreiraj zadatak</strong>. Da biste počeli od jedne poruke, otvorite meni te poruke i izaberite <strong>Kreiraj zadatak iz ove poruke</strong>.",
+      "Zadatak se otvara na projektu i tabli koje ste poslednji put koristili, sa popunjenim naslovom, sažetkom, opisom, tipom i prioritetom. Ako pripada drugoj tabli, izaberite tu tablu i pritisnite <strong>Napiši ponovo</strong>.",
+      "Označite fajlove iz razgovora koji treba da idu uz zadatak, na primer snimke ekrana. Red ispod njih kaže ko će moći da čita zadatak.",
+      "Promenite šta god želite i pritisnite <strong>Kreiraj zadatak</strong>."
+    ],
+    "after": [
+      "Zadatak prikazuje <strong>Kreirano iz razgovora u Klijentima</strong>, a osobe koje ga mogu videti dobijaju <strong>Otvori razgovor</strong>. Razgovor navodi svoje zadatke ispod zaglavlja.",
+      "Označeni fajlovi se kopiraju u zadatak. Svi koji mogu da otvore projekat mogu da čitaju zadatak i te fajlove, čak i bez pristupa razgovoru.",
+      "Ako AI nacrt nije dostupan ili vašem timu više nema kredita, napišite zadatak sami u istom dijalogu. Kreiranje ne košta ništa."
+    ]
+  },
   "words": {
     "title": "Šta znače reči",
     "terms": [

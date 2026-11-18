@@ -350,7 +350,7 @@
         "Wählen Sie <strong>Slack verbinden</strong>, melden Sie sich im sich öffnenden Fenster bei Slack an und erlauben Sie den Zugriff.",
         "Öffnen Sie unter <strong>Konten</strong> das Slack-Konto und schalten Sie jeden Kanal und jede Direktnachricht ein, die Nessie importieren soll. Kanäle sind anfangs ein, Direktnachrichten aus."
       ],
-      "goodToKnow": "Agenten lesen nur, was Nessie importiert hat, und nur, wenn Sie fragen oder nach einem Zeitplan, den Sie selbst eingerichtet haben. Ihr persönlicher Assistent kann es sofort nutzen; ein anderer Agent braucht eingeschaltete Slack-Werkzeuge. Bevor ein Agent in Ihrem Namen postet, zeigt er Ihnen den genauen Text, und nichts wird gepostet, bevor Sie zustimmen. Ein Konto, das vor dem Posten verbunden wurde, muss zuerst neu verbunden werden. Agenten können in Slack auf nichts reagieren und nichts bearbeiten oder löschen."
+      "goodToKnow": "Agenten lesen nur, was Nessie importiert hat, und nur, wenn Sie fragen oder nach einem Zeitplan, den Sie selbst eingerichtet haben. Ihr persönlicher Assistent kann es sofort nutzen; ein anderer Agent braucht eingeschaltete Slack-Werkzeuge. Bevor ein Agent in Ihrem Namen postet, zeigt er Ihnen den genauen Text, und nichts wird gepostet, bevor Sie zustimmen. Ein Konto, das vor dem Posten verbunden wurde, muss zuerst neu verbunden werden. Agenten können in Slack auf nichts reagieren und nichts bearbeiten oder löschen. Das Posten muss zuerst der Betreiber von Nessie aktivieren; bis dahin steht auf der Slack-Seite, dass es noch nicht verfügbar ist."
     },
     "twilio": {
       "heading": "Twilio",

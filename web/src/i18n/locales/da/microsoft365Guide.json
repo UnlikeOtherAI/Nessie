@@ -17,7 +17,7 @@
     "title": "Før du begynder",
     "items": [
       "Microsoft-login skal være sat op på din Nessie. Står der på siden, at Microsoft ikke er sat op, så spørg en administrator.",
-      "Teams, SharePoint, ledig tid og Excel kræver en arbejds- eller skolekonto. En personlig Microsoft-konto kan bruge Outlook og OneDrive.",
+      "Teams, SharePoint og Excel kræver en arbejds- eller skolekonto. En personlig Microsoft-konto kan bruge Outlook og OneDrive.",
       "For at læse beskeder i Teams-kanaler skal din Microsoft 365-administrator godkende Nessie for din organisation. Nogle organisationer kræver den godkendelse for hver tilladelse."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Hvad agenter kan i hver app",
     "items": [
-      "<strong>Outlook Calendar</strong>: vise og læse dine begivenheder, se hvornår du og de kolleger, du nævner, er optaget, og oprette en begivenhed med gæster.",
+      "<strong>Outlook Calendar</strong>: vise og læse dine begivenheder, se hvornår du er optaget, oprette, ændre og aflyse begivenheder og svare på invitationer.",
       "<strong>Microsoft Teams</strong>: vise dine chats, teams og kanaler, læse deres seneste beskeder og sende en besked i en chat eller en kanal. Din personlige assistent kan også lave et Teams-mødelink eller starte et opkald med det.",
       "<strong>OneDrive</strong>: søge i din OneDrive, vise dens mapper og læse et dokument, en PDF, et regneark eller en tekstfil.",
       "<strong>SharePoint</strong>: finde de websteder, du kan åbne, vise deres dokumentbiblioteker og læse deres filer.",

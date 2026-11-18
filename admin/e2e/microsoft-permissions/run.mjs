@@ -36,7 +36,7 @@ const BUILTIN_APP_LISTINGS = (await Promise.all(manifestFiles
 // the branch's rows are the Microsoft catalog read against the same grant.
 const GRANTED = ['Mail.Read', 'User.Read', 'openid', 'profile', 'email', 'offline_access', 'Calendars.Read',
   'Chat.Read', 'Files.Read']
-const REQUESTED = new Set(['outlook.mail.read', 'outlook.calendar.read', 'teams.chats.read', 'onedrive.read',
+const REQUESTED = new Set(['mail.read', 'calendar.read', 'teams.chats.read', 'onedrive.read',
   'sharepoint.read'])
 const capabilities = mode === 'before' ? [] : schemas.MICROSOFT_CAPABILITIES.map((capability) => {
   const granted = schemas.microsoftCapabilityIsGranted(capability.id, GRANTED)
