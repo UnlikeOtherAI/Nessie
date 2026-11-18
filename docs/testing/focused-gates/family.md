@@ -35,7 +35,8 @@ Each tranche keeps its own gates and its headless journey:
   supervisor and the safeguarding review: [focused checks](family-outcomes.md).
 - Parents (each child, people and invitations, the plan):
   [focused checks](family-parents.md).
-- Notes and the Safe: [focused checks](family-notes-safe.md).
+- Notes and the Safe: [focused checks](family-notes-safe.md); showing and
+  editing a saved login or key: [focused checks](family-safe-secrets.md).
 - Setup, the hosted sign-in page and connection alerts:
   [focused checks](family-setup.md).
 

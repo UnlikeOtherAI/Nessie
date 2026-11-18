@@ -7,6 +7,7 @@
     "A new family is taken through first steps: connect email and calendar, choose helpers, add the family. Somebody who joins by invitation gets a shorter version, and Me offers to finish or repeat it.",
     "A family has Lists: Shopping, To do and any list they add. Items are ticked off, given to a person and a day, and a dated item shows on the family calendar. A photo of the fridge can be sent to the helper who keeps the list.",
     "A family has Notes, shared and each person's own, saved as they are typed, and a Safe for logins and documents that only parents open. A parent chooses which other grown-ups may open the Safe; children never can.",
+    "A saved login in the Safe can be shown, copied and edited: its user name, web address, note and password. Showing a password asks you to sign in again first, and it hides itself after 30 seconds.",
     "Everyone has a Me page: their picture, their colour, what helpers call them and their language. Work teams set the colour and form of address under Settings, Profile.",
     "Signing in from the family address shows the family's name, logo and colours on the sign-in service's page too.",
     "Any team: an invitation can be sent as a supervised member (Admin, People, Invite by email), so the person is supervised from the moment they join.",
@@ -14,6 +15,9 @@
     "Any team: when a conversation with a supervised member turns to something an admin should know, the team's admins get an alert that opens it. Admins choose which kinds they get; safety is always on.",
     "Any team: when a supervised member says an admin may be the one harming them, nobody in the team is alerted. The conversation is withheld from admins and goes to a safeguarding reviewer, who records a decision.",
     "Any team: when a connected Google or Microsoft account stops signing in, or its calendar was not allowed, its owner gets one alert that says what to do and opens Connected accounts.",
-    "Adding a helper shows what it needs to do its job, such as the family's lists, calendars or a browser, and the person adding it grants that access. Helpers with calendar access can read the week the family shares."
-  ]
+    "Adding a helper shows what it needs to do its job, such as the family's lists, calendars or a browser, and the person adding it grants that access. Helpers with calendar access can read the week the family shares.",
+    "Any team: an access key you may change can be shown and copied under Security, Access keys, after signing in again, and its name, user name, web address and note can be edited. That means your own keys, any key for an organisation owner or admin, and a project's keys for members of a protected project. Every Show and Copy is recorded in the audit log, and a supervised member cannot see values.",
+    "Any team: marking a member as supervised takes them out of protected projects, and error reports no longer include request bodies, which could carry a password or a key."
+  ],
+  "pullRequest": 1808
 }
