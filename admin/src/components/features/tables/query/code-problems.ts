@@ -88,9 +88,13 @@ const fieldUses = (query: TableQuery): FieldUse[] => {
 const lookups = (query: TableQuery): Array<{ table: string; at: string }> => {
   const out: Array<{ table: string; at: string }> = []
   const walk = (node: TablePredicate, at: string) => {
-    if (node.kind === 'and' || node.kind === 'or') node.items.forEach((item, index) => walk(item, `${at}/items/${index}`))
-    else if (node.kind === 'not') walk(node.item, `${at}/item`)
-    else if (node.op === 'inTable' || node.op === 'notInTable') out.push({ table: node.table, at: `${at}/table` })
+    if (node.kind === 'and' || node.kind === 'or') {
+      node.items.forEach((item, index) => walk(item, `${at}/items/${index}`))
+    } else if (node.kind === 'not') {
+      walk(node.item, `${at}/item`)
+    } else if (node.op === 'inTable' || node.op === 'notInTable') {
+      out.push({ table: node.table, at: `${at}/table` })
+    }
   }
   if (query.where) walk(query.where, '/where')
   return out
