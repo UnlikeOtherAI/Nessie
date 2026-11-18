@@ -140,7 +140,7 @@ try {
     { from: 'sales-lead', purpose: 'Hand it a contact. It returns a booked time.', to: 'meeting-booker' })
 
   // Store text of an agent hired from the store.
-  await page.goto(fixture(`${LIST}/sales-director`, { tab: 'listing' }), { waitUntil: 'domcontentloaded' })
+  await page.goto(fixture(`${LIST}/sales-director?tab=listing`), { waitUntil: 'domcontentloaded' })
   await page.getByTestId('template-listing').getByLabel('Offered to').waitFor()
   await shot(page, 'listing-1280')
 
