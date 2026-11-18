@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Beaufsichtigte Mitglieder",
       "description": "Wenn ein Gespräch einer Person, die Sie beaufsichtigen, etwas berührt, das Sie wissen sollten, erhalten Sie eine Benachrichtigung. Wählen Sie, welche Arten. Sicherheitsbenachrichtigungen sind immer an.",
+      "saveFailed": "Ihre Auswahl der Hinweise konnte nicht gespeichert werden. Versuchen Sie es erneut.",
       "kinds": {
         "safety": {
           "label": "Sicherheit",
