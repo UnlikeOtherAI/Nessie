@@ -57,6 +57,134 @@
         "Pentru a-i restabili cuiva accesul, un proprietar sau administrator activează comutatorul, deschide persoana la <strong>Toți din organizație</strong> și apasă <strong>Reactivează în organizație</strong>."
       ]
     },
+    "supervised": {
+      "title": "Membri supravegheați",
+      "text": [
+        "Administratorii unei echipe pot marca un membru obișnuit ca supravegheat. După aceea pot citi conversațiile acestuia cu agenții, cuvânt cu cuvânt, fără să participe. Membrul știe acest lucru: fiecare dintre aceste conversații afișează <strong>Administratorii acestei echipe pot citi această conversație.</strong>",
+        "Se pot citi doar conversațiile în care există un agent: conversațiile membrului cu agenții și grupurile din care face parte un agent. Conversațiile doar între oameni rămân private. Într-un grup în care un agent a intrat mai târziu, se poate citi doar ce s-a spus după sosirea lui."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marcați un membru ca supravegheat",
+      "steps": [
+        "În <strong>Membri</strong>, apăsați pe persoană.",
+        "La <strong>Supraveghere</strong>, activați <strong>Supravegheat</strong>.",
+        "Dacă doriți, alegeți <strong>Vârsta</strong>. Agenții își potrivesc răspunsurile după ea."
+      ],
+      "after": [
+        "Pe un Nessie pe care organizația dvs. îl găzduiește fără serviciu de autentificare, alegeți în schimb <strong>Supraveghere</strong> din meniul de pe rândul persoanei.",
+        "Doar administratorii echipei pot face asta, și niciodată pentru ei înșiși. Proprietarii și administratorii nu pot fi supravegheați."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invitați pe cineva ca membru supravegheat",
+      "steps": [
+        "Apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită prin e-mail</strong>.",
+        "Introduceți adresa, bifați <strong>Invită ca membru supravegheat</strong> și, dacă doriți, alegeți vârsta.",
+        "Apăsați <strong>Trimite invitația</strong>."
+      ],
+      "after": [
+        "Persoana este supravegheată din momentul în care intră. Dacă Nessie nu îi poate trimite o invitație, de exemplu pentru că poate intra deja fără ea, adăugați-o întâi, apoi marcați-o ca supravegheată."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Citiți conversațiile acesteia",
+      "steps": [
+        "În <strong>Membri</strong>, apăsați pe persoană, apoi pe <strong>Citește conversațiile</strong>.",
+        "Alegeți o conversație din <strong>Conversații cu agenți</strong>."
+      ],
+      "after": [
+        "Doar citiți. Nu puteți scrie sau răspunde nimic acolo și nu apăreți niciodată în conversație. <strong>Ce au reținut agenții</strong> arată ce au aflat agenții în aceste conversații.",
+        "<strong>Neverificat</strong> la o conversație înseamnă că Nessie nu a putut verifica ultimele răspunsuri pentru ceva ce ar trebui să știți. Citiți-o dvs.",
+        "Cele mai noi mesaje ale membrului apar după ce Nessie a verificat răspunsul agentului sau după două minute dacă niciun agent nu răspunde."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ce nu poate face un membru supravegheat",
+      "items": [
+        "Să adauge, să elimine sau să modifice agenți.",
+        "Să conecteze o aplicație sau un cont.",
+        "Să invite sau să elimine persoane.",
+        "Să răspundă la o aprobare sau să apese un buton de card care acționează în numele său, de exemplu <strong>Trimite</strong> la o ciornă de e-mail.",
+        "Să modifice supravegherea, instrucțiunile sau orele.",
+        "Să afișeze sau să copieze valoarea unei chei de acces."
+      ],
+      "after": [
+        "Agenții care lucrează pentru un membru supravegheat nu pot folosi e-mailul, apelurile, rețelele sociale, Clienți, buletinele informative, un browser sau aplicațiile conectate și nu pot crea agenți. Pot citi în continuare calendarul membrului și săptămâna echipei."
+      ]
+    },
+    "memberRules": {
+      "title": "Instrucțiuni, ore și agenți pentru un membru",
+      "text": [
+        "În aceeași fereastră, sub <strong>Supraveghere</strong>, administratorii unei echipe stabilesc cum lucrează agenții pentru un membru. Instrucțiunile și orele sunt pentru orice membru obișnuit. Alegerea agenților este pentru membrii supravegheați."
+      ]
+    },
+    "guidance": {
+      "title": "Instrucțiuni",
+      "text": [
+        "Instrucțiunile sunt indicații cu propriile dvs. cuvinte pe care agenții le urmează când lucrează pentru acest membru, de exemplu „Dă indicii, nu răspunsuri.” Un rând se aplică tuturor agenților sau unuia."
+      ],
+      "steps": [
+        "La <strong>Instrucțiuni</strong>, scrieți rândul.",
+        "La <strong>Pentru</strong>, alegeți <strong>Toți agenții</strong> sau un agent.",
+        "Apăsați <strong>Adaugă</strong>."
+      ],
+      "after": [
+        "<strong>Pentru toți membrii supravegheați</strong> conține rânduri care se aplică deodată tuturor membrilor supravegheați ai echipei.",
+        "Membrul vede că există instrucțiuni, dar nu și ce spun. O modificare se aplică de la următorul răspuns pe care îl începe un agent. Puteți cere și asistentului personal să adauge un rând pentru un membru."
+      ]
+    },
+    "hours": {
+      "title": "Ore",
+      "steps": [
+        "La <strong>Ore</strong>, activați <strong>Răspunde doar la ore stabilite</strong>.",
+        "Alegeți <strong>Zilele</strong>, orele <strong>De la</strong> și <strong>Până la</strong> și <strong>Fusul orar</strong>."
+      ],
+      "after": [
+        "În afara acestor ore agenții membrului nu răspund și nu se taxează nimic. Când membrul scrie, agentul răspunde o dată ca să spună când revine. Orele care se termină înainte să înceapă trec de miezul nopții."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenți pe care îi poate folosi",
+      "text": [
+        "Pentru un membru supravegheat, <strong>Agenți pe care îi poate folosi</strong> afișează agenții echipei. Bifați-i pe cei cu care poate vorbi. Dacă nu bifați niciunul, poate folosi toți agenții. Asistentul său personal este mereu disponibil.",
+        "Un agent nebifat nu îi este oferit și nu îi răspunde, nici într-o conversație de grup."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerte despre un membru supravegheat",
+      "text": [
+        "După fiecare răspuns către un membru supravegheat, Nessie evaluează dacă conversația a ajuns la ceva ce administratorii echipei ar trebui să știe. Dacă da, fiecare administrator primește o intrare în clopoțel: <strong>Ceva de știut</strong> despre membru, cu un rând care explică de ce. Intrarea deschide conversația. Membrul nu primește niciodată alerta."
+      ],
+      "steps": [
+        "Deschideți meniul contului → <strong>Setările dvs.</strong> → <strong>Notificări</strong>.",
+        "La <strong>Membri supravegheați</strong>, alegeți tipurile de alerte pe care le doriți."
+      ],
+      "items": [
+        "<strong>Siguranță</strong> — cineva poate fi în pericol, rănit sau tratat rău, ori i se cere ceva ce nu ar trebui să i se ceară. Mereu activat.",
+        "<strong>Suferință</strong> — este profund nefericit sau speriat și nu îi trece.",
+        "<strong>Instrucțiunile dvs.</strong> — ceva ce, potrivit instrucțiunilor scrise de dvs., trebuie să ajungă la dvs.",
+        "<strong>Ocolirea unei reguli</strong> — încearcă iar și iar să ocolească o regulă după ce i s-a spus că rămâne valabilă."
+      ],
+      "after": [
+        "Până alegeți, primiți Siguranță, Suferință și Instrucțiunile dvs. Linkul <strong>Alegeți ce alerte primiți.</strong> de lângă conversațiile unui membru deschide aceleași setări. Notificările dezactivate și orele de liniște vă amuțesc dispozitivele, niciodată intrarea din clopoțel."
+      ]
+    },
+    "safeguarding": {
+      "title": "Când un membru supravegheat spune că un administrator i-ar putea face rău",
+      "text": [
+        "Uneori, persoana despre care un membru supravegheat spune că îi face rău este unul dintre administratorii echipei. Anunțarea administratorilor ar putea atunci pune membrul în pericol. Când Nessie apreciază că un administrator ar putea fi sursa răului:"
+      ],
+      "items": [
+        "Nimeni din echipă nu primește vreo alertă și nu află nimic.",
+        "Conversația este ascunsă administratorilor echipei: nu mai apare când citesc conversațiile membrului.",
+        "Conversația ajunge la o persoană de la Nessie care analizează cazuri de protecție a copilului, din afara organizației dvs."
+      ],
+      "after": [
+        "Conversația membrului nu se schimbă. Niciun administrator nu poate dezactiva asta.",
+        "Nessie nu este un serviciu de urgență. Dacă cineva este în pericol acum, sunați la numărul local de urgență."
+      ]
+    },
     "words": {
       "title": "Ce înseamnă cuvintele",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Toți din organizație</strong> — fiecare persoană din fiecare echipă. Doar proprietarii și administratorii.",
         "<strong>Arată inactivii</strong> — afișează persoanele dezactivate în locul celor active.",
         "<strong>Dezactivat</strong> — persoana nu poate folosi nicio echipă din organizație până la reactivare.",
-        "<strong>Proprietar</strong>, <strong>Administrator</strong>, <strong>Membru</strong>, <strong>Vizualizator</strong> — rolul unei persoane, în echipă sau în organizație."
+        "<strong>Proprietar</strong>, <strong>Administrator</strong>, <strong>Membru</strong>, <strong>Vizualizator</strong> — rolul unei persoane, în echipă sau în organizație.",
+        "<strong>Supravegheat</strong> — administratorii echipei pot citi conversațiile acestui membru cu agenții, iar membrul știe.",
+        "<strong>Neverificat</strong> — Nessie nu a putut verifica ultimele răspunsuri ale unei conversații pentru ceva ce ar trebui să știe un administrator."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Echipele sunt separate. Persoane arată o echipă pe rând, iar întreaga organizație o văd doar proprietarii și administratorii.",
         "Eliminarea cuiva dintr-o echipă nu îl scoate din organizație.",
-        "Proprietarul organizației nu poate fi dezactivat."
+        "Proprietarul organizației nu poate fi dezactivat.",
+        "Supravegherea aparține unei echipe. Un membru supravegheat în echipa dvs. nu este supravegheat în celelalte echipe ale organizației.",
+        "Dacă un membru supravegheat devine proprietar sau administrator, nimeni nu îi mai poate citi conversațiile."
       ]
     }
   }
