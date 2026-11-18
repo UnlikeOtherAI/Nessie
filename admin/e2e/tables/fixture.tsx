@@ -11,8 +11,10 @@ import { TablePage, TableRowPage, TablesDeletedPage, TablesImportPage, TablesPag
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { TableCard } from '../../src/components/features/tables/card/TableCard'
 import { installTablesApi, type TablesFixtureSwitches } from './mock-api'
-import { ORG, TABLE_ID, TEAM, USER } from './mock-data'
+import { ORG, PROJECT, TABLE_ID, TEAM, USER, VIEW_ID } from './mock-data'
+import { HIDDEN_TABLE } from './mock-transfer'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -58,6 +60,17 @@ import '../../src/providers/notifications.css'
  *   live=agent             Scout writes to Venues every four seconds
  *   preview=converts|empties
  *                          what a column's type change would empty, before saving
+ *   file=ok|workbook|unsupported|unreadable|tooMany
+ *                          what reading an import's file meets (./mock-transfer.ts): a
+ *                          CSV, an Excel file with two sheets, or a refusal
+ *   run=done|skipped|failed
+ *                          the import: every row in, 22 rows skipped, or stopped part way
+ *   firstImport=1          the team's first import: the database is made first
+ *   into=1                 with page=import: the rows go into Venues
+ *   upload=1               with page=import: a file is already uploaded (step 2)
+ *   history=full           History lists one change of each kind, with Restore
+ *   page=card              the table card in a conversation; card=table|view|project|deleted
+ *   tables=off             Tables are switched off for the deployment (features.tables)
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
  *                          screen is drawn (a dialog: "New table", "Table settings"…)
@@ -86,6 +99,12 @@ const switches: TablesFixtureSwitches = {
     live: pick('live', ['off', 'agent'] as const, 'off'),
     preview: pick('preview', ['converts', 'empties'] as const, 'converts'),
   },
+  transfer: {
+    file: pick('file', ['ok', 'workbook', 'unsupported', 'unreadable', 'tooMany'] as const, 'ok'),
+    run: pick('run', ['done', 'skipped', 'failed'] as const, 'done'),
+    firstImport: params.get('firstImport') === '1',
+    history: pick('history', ['off', 'full'] as const, 'off'),
+  },
 }
 const fixture = installTablesApi(switches)
 Object.assign(window, { tablesFixture: fixture })
@@ -93,8 +112,23 @@ Object.assign(window, { tablesFixture: fixture })
 const tableId = params.get('tableId') === 'plain' ? TABLE_ID.plain : TABLE_ID.venues
 const page = params.get('page') ?? 'list'
 const entry = page === 'table' ? `/tables/${tableId}` : page === 'deleted' ? '/tables/deleted'
-  : page === 'import' ? '/tables/import' : page === 'row' ? `/tables/${tableId}/rows/r-1` : '/tables'
-const entrySearch = params.get('view') ? `?view=${encodeURIComponent(params.get('view') ?? '')}` : ''
+  : page === 'import' ? '/tables/import' : page === 'row' ? `/tables/${tableId}/rows/r-1`
+    : page === 'card' ? '/card' : '/tables'
+const importSearch = new URLSearchParams({
+  ...(params.get('into') === '1' ? { into: TABLE_ID.venues } : {}),
+  ...(params.get('upload') === '1' ? { upload: '7f000000-0000-4000-8000-000000000001' } : {}),
+}).toString()
+const entrySearch = params.get('view') ? `?view=${encodeURIComponent(params.get('view') ?? '')}`
+  : page === 'import' && importSearch ? `?${importSearch}` : ''
+
+/** `page=card`: the table card as a conversation shows it, in each of its forms. */
+const CARD_REFS = {
+  table: { tableId: TABLE_ID.venues },
+  view: { tableId: TABLE_ID.venues, viewId: VIEW_ID.research },
+  project: { tableId: HIDDEN_TABLE, projectId: PROJECT.public },
+  deleted: { tableId: TABLE_ID.deleted },
+}
+const cardRef = CARD_REFS[pick('card', ['table', 'view', 'project', 'deleted'] as const, 'table')]
 
 /** `open=<label>`: press that control once it is on screen, as a person would. */
 const PressOnArrival = () => {
@@ -132,6 +166,8 @@ const Screen = () => {
         <Route element={<TablesImportPage />} path="/tables/import" />
         <Route element={<TablePage />} path="/tables/:tableId" />
         <Route element={<TableRowPage />} path="/tables/:tableId/rows/:rowId" />
+        <Route element={<div className="max-w-xl p-4"><TableCard metadata={{ tableRef: cardRef }} /></div>}
+          path="/card" />
         <Route element={<p className="p-6 text-sm">A page outside Tables.</p>} path="*" />
       </Routes>
       <PressOnArrival />
@@ -144,6 +180,7 @@ const me = {
   user: { id: USER, displayName: 'Asha Vellacott', roleIds: params.get('admin') === '1' ? ['owner'] : [],
     superAdmin: false, preferences: {} },
   context: { organizationId: ORG, teamId: TEAM },
+  features: { automaticMembership: false, tables: params.get('tables') !== 'off' },
   memberships: [{ organizationId: ORG, organizationName: 'Harbour Lane', projects: [] }],
 }
 if (!readTeamContentContext().key) {

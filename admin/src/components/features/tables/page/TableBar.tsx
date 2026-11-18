@@ -13,6 +13,8 @@ import type { TableBarPopover, TableQueryState } from '../useTableQueryState'
 type TableBarProps = {
   detail: TableDetailResponse
   state: TableQueryState
+  /** Export these rows, beside the count while a filter, search, sort or summary is on. */
+  onExport: () => void
 }
 
 type BarButtonProps = {
@@ -64,8 +66,9 @@ export const TableSearchField = ({ className = '', state }: { className?: string
  * drawn above the bar, beside Ask a question.
  * docs/plans/2026-11-17-team-databases/interface.md → "3. A table" and "Phones"
  */
-export const TableBar = ({ detail, state }: TableBarProps) => {
+export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
   const { t } = useTranslation('tables')
+  const { t: transfer } = useTranslation('tablesTransfer')
   const anchors = {
     filter: useRef<HTMLButtonElement>(null),
     sort: useRef<HTMLButtonElement>(null),
@@ -119,6 +122,13 @@ export const TableBar = ({ detail, state }: TableBarProps) => {
           data-testid="table-count">
           {count}
         </span>
+        {state.refined || state.narrowed ? (
+          <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5" onClick={onExport}
+            type="button">
+            <Icon name="download" size="sm" />
+            {transfer('export.theseRows')}
+          </button>
+        ) : null}
       </div>
       <ContextMenu
         anchor={more}

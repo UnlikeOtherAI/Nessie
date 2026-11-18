@@ -18,7 +18,7 @@ import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
 import { useTableQueryState } from '../useTableQueryState'
 import { TableBar, TableSearchField } from './TableBar'
 import { TableDeletedState } from './TableDeletedState'
-import type { TableOverlay } from './slot-props'
+import type { TableExportRowsTarget, TableOverlay } from './slot-props'
 import { ALL_ROWS_TAB, TableViewsStrip } from './TableViewsStrip'
 
 /**
@@ -41,6 +41,8 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   const restore = useRestoreTable()
   const [asking, setAsking] = useState(false)
   const [overlay, setOverlay] = useState<TableOverlay | null>(null)
+  // What Export selected or Export these rows named; null for More › Export and the bar.
+  const [exportRows, setExportRows] = useState<TableExportRowsTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [addRowRequest, setAddRowRequest] = useState(0)
@@ -56,12 +58,16 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     )
   }
 
+  const openExport = (target: TableExportRowsTarget | null) => {
+    setExportRows(target)
+    setOverlay('export')
+  }
   const copyLink = () => {
     void navigator.clipboard?.writeText(window.location.href).then(() => pushToast({ body: '', title: t('page.linkCopied') }))
   }
   const menu: PageHeaderMenuItem[] = [
     { href: tableImportIntoPath(table.id), icon: 'upload', id: 'import-rows', label: t('page.importRows') },
-    { icon: 'download', id: 'export', label: t('page.export'), onSelect: () => setOverlay('export') },
+    { icon: 'download', id: 'export', label: t('page.export'), onSelect: () => openExport(null) },
     { icon: 'history', id: 'history', label: t('page.history'), onSelect: () => setOverlay('history') },
     { icon: 'link', id: 'copy-link', label: t('page.copyLink'), onSelect: copyLink },
     ...(phone ? [{ checkbox: true, checked: showAsTable, icon: 'columns' as const, id: 'show-as-table',
@@ -98,15 +104,17 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
             {t('page.ask')}
           </button>
         </div>
-        <TableBar detail={detail} state={state} />
-        <TableQueryPanelSlot detail={detail} onClose={() => setAsking(false)} open={asking} state={state} />
+        <TableBar detail={detail} onExport={() => openExport(null)} state={state} />
+        <TableQueryPanelSlot detail={detail} onClose={() => setAsking(false)} onExportRows={openExport} open={asking}
+          state={state} />
         <div className="flex min-h-0 flex-1 flex-col">
           <TableGridSlot addRowRequest={addRowRequest} detail={detail} onImportRows={() =>
-            void openRoute(tableImportIntoPath(table.id))} onOpenHistory={() => setOverlay('history')}
-          showAsTable={showAsTable} state={state} />
+            void openRoute(tableImportIntoPath(table.id))} onExportRows={openExport}
+          onOpenHistory={() => setOverlay('history')} showAsTable={showAsTable} state={state} />
         </div>
       </div>
-      <TableOverlaysSlot detail={detail} onClose={() => setOverlay(null)} overlay={overlay} state={state} />
+      <TableOverlaysSlot detail={detail} exportRows={exportRows} onClose={() => setOverlay(null)} overlay={overlay}
+        state={state} />
       <TableSettingsDialog detail={detail} key={`${table.id}:${settingsOpen}`} onClose={() => setSettingsOpen(false)}
         onDelete={() => { setSettingsOpen(false); setDeleting(true) }} open={settingsOpen} />
       <DeleteTableDialog error={remove.error ? tableRefusalMessage(remove.error) : null}

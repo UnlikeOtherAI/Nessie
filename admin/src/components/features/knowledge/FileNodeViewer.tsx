@@ -27,6 +27,9 @@ import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 import { classifyUpload } from '@nessie/schemas'
+import { tableImportFromDocumentPath } from '../tables/transfer/import-address'
+import { isImportableName } from '../tables/transfer/import-failure'
+import { useTablesEnabled } from '../tables/useTablesEnabled'
 import { useDocumentContentController } from '../../../facades/knowledge/document-content'
 import { StreamingMediaPreview } from '../../shared/StreamingMediaPreview'
 import { ReadableFilePagination, ReadableFilePreview } from './ReadableFilePreview'
@@ -73,6 +76,8 @@ export const FileNodeViewer = ({
   const { t: commonT } = useTranslation('common')
   const { openPageDeepLink, pages } = useKnowledge()
   const navigate = useOpenRoute()
+  const tablesEnabled = useTablesEnabled()
+  const { t: tables } = useTranslation('tablesTransfer')
   const { token } = useAuthSession()
   const version = page.latestVersion
   const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
@@ -190,6 +195,18 @@ export const FileNodeViewer = ({
           onSelect: onOpenAsSpreadsheet,
           priority: 80,
           title: t('openAsSpreadsheet'),
+        } satisfies PageHeaderAction]
+      : []),
+    // A CSV or Excel file becomes a table through the import's second step (Tables, when it is on).
+    ...(tablesEnabled && isImportableName(page.title)
+      ? [{
+          compact: true,
+          icon: 'columns',
+          id: 'make-table',
+          label: tables('documents.makeTable'),
+          onSelect: () => navigate(tableImportFromDocumentPath(page.id)),
+          priority: 20,
+          title: tables('documents.makeTable'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite && markdownPreview && downloadPath && onSaveMarkdown

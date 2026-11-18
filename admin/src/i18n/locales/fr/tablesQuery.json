@@ -14,7 +14,7 @@
     "groupMatch": "Lignes qui remplissent <choice/> de ces conditions",
     "groupMatchLabel": "Ce groupe est rempli par toutes ses conditions ou par l’une d’elles",
     "none": "Pas encore de condition : toutes les lignes s’affichent.",
-    "undrawable": "Ce filtre ne peut pas être affiché ici. Modifiez-le dans Poser une question › Modifier en code (avancé), ou retirez-le.",
+    "undrawable": "Ce filtre est plus détaillé que ce qui peut être affiché ici. Modifiez-le dans Poser une question › Modifier en code (avancé), ou retirez-le.",
     "clear": "Retirer le filtre",
     "removeGroup": "Retirer ce groupe",
     "addCondition": "Ajouter une condition",
@@ -81,7 +81,7 @@
     "label": "Colonnes affichées"
   },
   "summarise": {
-    "undrawable": "Ce résumé ne peut pas être affiché ici. Modifiez-le dans Poser une question › Modifier en code (avancé), ou affichez les lignes.",
+    "undrawable": "Ce résumé est plus détaillé que ce qui peut être affiché ici. Modifiez-le dans Poser une question › Modifier en code (avancé), ou affichez les lignes.",
     "showRows": "Afficher les lignes",
     "groupBy": "Regrouper les lignes par",
     "noGroups": "Choisissez une colonne pour regrouper les lignes.",
@@ -151,23 +151,23 @@
     "summariseBy": "Résumer par",
     "sort": "Trier",
     "showColumns": "Afficher les colonnes",
-    "undrawable": "Ceci ne peut pas être dessiné ici : cela va au-delà d’un groupe. Cela reste en code, et Lancer l’exécute tel qu’il est écrit."
+    "undrawable": "Ce filtre est plus détaillé que ce que l’éditeur peut afficher. Il reste en code, et Lancer l’utilise tel qu’il est écrit."
   },
   "code": {
     "label": "En code",
     "apply": "Appliquer",
     "close": "Fermer le code",
-    "kept": "Ceci ne peut pas être dessiné dans l’éditeur, donc cela reste ici en code. Lancer l’exécute tel qu’il est écrit.",
+    "kept": "L’éditeur ne peut pas afficher ceci, donc cela reste ici en code. Lancer l’utilise tel qu’il est écrit.",
     "problems": {
       "json": "Ce n’est pas du JSON valide. Vérifiez les crochets, les virgules et les guillemets.",
       "oneOf": "À {{at}}, utilisez l’une de ces valeurs : {{allowed}}.",
       "exactly": "À {{at}}, utilisez {{allowed}}.",
-      "unknownKeys": "À {{at}}, il y a quelque chose qui n’est pas accepté ici : {{keys}}.",
+      "unknownKeys": "À {{at}}, ces éléments ne sont pas reconnus : {{keys}}.",
       "missing": "Il manque quelque chose à {{at}}.",
-      "wrongType": "À {{at}}, la valeur n’est pas du bon type : un mot, un nombre, une liste ou oui/non.",
-      "tooSmall": "À {{at}}, il y en a trop peu : cela ne peut pas être vide ni en dessous du minimum.",
-      "tooBig": "À {{at}}, il y en a trop : c’est plus long ou plus grand qu’autorisé.",
-      "notAKey": "À {{at}}, écrivez le nom comme les agents l’utilisent : minuscules, chiffres et _.",
+      "wrongType": "À {{at}}, la valeur n’est pas du bon type. Vérifiez s’il faut du texte entre guillemets, un nombre, une liste ou true/false.",
+      "tooSmall": "À {{at}}, la valeur est vide ou trop petite.",
+      "tooBig": "À {{at}}, la valeur est trop longue ou trop grande.",
+      "notAKey": "À {{at}}, utilisez le nom que les agents lui donnent : minuscules, chiffres et _.",
       "notRight": "Quelque chose ne va pas à {{at}}.",
       "otherTable": "Ceci est écrit pour une autre table. Utilisez « {{key}} » après \"from\".",
       "unknownColumn": "Il n’y a pas de colonne nommée « {{key}} » (à {{at}}). Cette table a : {{columns}}.",
@@ -231,7 +231,7 @@
       "inPrevious_month": "{{column}} était le mois dernier",
       "inTable": "{{column}} figure dans {{table}}",
       "notInTable": "{{column}} ne figure pas dans {{table}}",
-      "matchCapitals": "{{condition}} (majuscules respectées)",
+      "matchCapitals": "{{condition}} (en respectant les majuscules)",
       "not": "non ({{condition}})",
       "group": "({{conditions}})"
     },
@@ -253,7 +253,7 @@
     "filled_one": "{{formatted}} ligne avec une valeur dans {{column}}",
     "filled_many": "{{formatted}} lignes avec une valeur dans {{column}}",
     "filled_other": "{{formatted}} lignes avec une valeur dans {{column}}",
-    "sum": "{{value}} au total dans {{column}}"
+    "sum": "Un total de {{column}} de {{value}}"
   },
   "live": {
     "agentLine": "{{name}} met à jour cette table · <button>Voir ce qui a changé</button>"

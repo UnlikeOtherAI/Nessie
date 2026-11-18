@@ -36,7 +36,7 @@ test('every operator of every kind has its phrase in en-GB', async () => {
   await i18n.changeLanguage('en-GB')
   const say = (predicate: TablePredicate) => conditionPhrase(predicate, context('en-GB'))
   const cases: Array<[TablePredicate, string]> = [
-    [leaf({ field: 'town', op: 'eq', value: 'York' }), 'Town is York (capitals matching)'],
+    [leaf({ field: 'town', op: 'eq', value: 'York' }), 'Town is York (matching capitals)'],
     [leaf({ field: 'town', op: 'ne', value: 'York', caseInsensitive: true }), 'Town is not York'],
     [leaf({ field: 'name', op: 'contains', value: 'kettle', caseInsensitive: true }), 'Name contains “kettle”'],
     [leaf({ field: 'name', op: 'startsWith', value: 'The', caseInsensitive: true }), 'Name starts with “The”'],
