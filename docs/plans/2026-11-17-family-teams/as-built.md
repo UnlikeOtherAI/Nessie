@@ -839,3 +839,43 @@ with the Helpers section's `HelperCard` and `HelperAccess`; Add hires with
 `recordCommsConnectionHealth`, `markMailboxNeedsReauthorizationWithHealth`,
 `noteCalendarFailure`; `healthReason` on the connection list; words `inbox` →
 `alertRow.connectionHealth.*`, opening `/settings/accounts?tab=mail`.
+
+## Wave 3: Home
+
+Branch `family/w3-home`, built on Maxis. Rules in [the family shell](../../standards/family-shell.md#shared-parts),
+[navigation → Family shell](../../navigation/overview.md#family-shell),
+[setup flows → consent](../../standards/setup-flows.md#coming-back-from-a-consent-screen) and
+[person settings](../../standards/person-settings.md#notices-a-person-dismissed); gates in
+[family Home](../../testing/focused-gates/family-home.md).
+
+**The page** (`admin/src/family/home`, namespace `family-home`). `home-model.ts`
+(pure) decides the cards per person (`homeLayout`): above the columns Ask
+(`AskNessie`), Setup's `SetupDoorwayCard` while a step waits and `RulesNotice`;
+then Today (`useTeamCalendarWeek` and `CalendarEntry`, the Calendar's week),
+From your helpers (`HelperRepliesCard`, each chat's newest page through
+`useThreadMessages`), Shopping and To do (`ListCards`: `useListItems`,
+`ItemRow`, `AddItemField`), Children (`useFamilyMembers`,
+`useSupervisedConversations`). A child gets `ChildHelpersCard` first and no
+replies or Children. Every card is a `HomeCard` that loads and fails alone.
+
+**Moved to be shared.** `useAssistantChat` (`family/chat`): the person's
+Nessie chat, bootstrapped when missing, optionally sending a message first;
+Home, Helpers' Nessie card and Lists' photo use it. `familyConversationPath`
+and `FAMILY_CHAT_ROOT` moved to `family/chat/paths.ts`. `entryPeopleOf`
+(`calendar/week.ts`). One person-colour rule in `family-shell.css`
+(`data-person-colour` → `--family-person`); `FamilyPicture` is exported.
+
+**Universal.** Setting `person.dismissedNotices` (`person-notices.ts`,
+personal-only; first name `member-guidance`). `returnTo` on
+`POST /api/comms/connections/:provider/start` (`return-address.ts`,
+`400 RETURN_ADDRESS_REFUSED`). `personalAssistant` on the supervised read's
+agents. `useGuidanceForYouIn` (several rooms' `guidanceForYou`).
+`ComposerPolicyContext` (a plain message box), `RichTextEditor` `plain`
+(`PageEditorForm` `plainFormatting`), `useFamilyAssistantName` /
+`shownAgentName`. The gate's `landingFor` asks `familyAddressOf`.
+
+**Found, not changed.** A member's Personal Assistant home lives in the
+organisation's system team, so the supervisors' read (scoped to the selected
+team) never lists a child's chats with their own Nessie, and Children counts
+only their chats with hired helpers. Locally the assistant bootstrap answers
+503 for its portrait after making the assistant (no image model).
