@@ -1,4 +1,5 @@
 import type {
+  NessieRecruitAccess,
   NessieRecruitKey,
   NessieRecruitOfferedTo,
   NessieRecruitSetupKind,
@@ -14,6 +15,12 @@ import type {
  * used as written.
  */
 export type NessieRecruit = {
+  /**
+   * What its job needs beyond the tools it keeps, in its setup list as one
+   * row each; the person who hires it may grant them with the hire. Empty for
+   * a recruit whose job needs nothing more.
+   */
+  access: readonly NessieRecruitAccess[]
   /** `AGENTS.md` of the hired agent. */
   instructions: string
   /** The interface it is offered in: a team is offered only its own interface's recruits. */

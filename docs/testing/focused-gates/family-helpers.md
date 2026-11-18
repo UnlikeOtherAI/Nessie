@@ -57,6 +57,6 @@ refuses any database not on `127.0.0.1` or `localhost`). At 1280 and 390 px a
 parent sees their own Nessie first, adds two helpers from Add a helper, renames
 one, removes the other after the question, opens the renamed one's chat
 (`POST /api/channels/conversations`, then Chat) and Nessie's; an ordinary
-member sees the helpers and Chat but no Add, Rename or Remove; a Czech reader
+member sees the helpers, Chat and Add but no Rename or Remove; a Czech reader
 gets the Czech page. Screenshots of each state go to
 `FAMILY_HELPERS_EVIDENCE_DIR`.

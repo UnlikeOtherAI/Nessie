@@ -23,7 +23,7 @@ import { agentStoreTestDeps, dbTest, withPublisher, type PublisherSeed } from '.
  * a team is offered only its own interface's recruits, a hire of another
  * interface's is refused as unknown, a family helper is hired with its texts,
  * its one portrait (never drawn, in any style) and the tools of its job, and
- * it has no setup list beyond its skill.
+ * its setup list is the access its job needs, which the hire never grants.
  */
 
 const FAMILY_KEYS = ['digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip']
@@ -101,6 +101,18 @@ dbTest('a work team is offered the work recruits and a family the family helpers
     assert.deepEqual([coach?.offeredTo, coach?.minimumAge], ['supervised', 10])
     const basil = family.recruits.find((recruit) => recruit.key === 'basil')
     assert.deepEqual([basil?.offeredTo, basil?.minimumAge], ['adults', null])
+    // The shelf lists what each job needs before the hire, and what this reader's press would give.
+    assert.deepEqual(basil?.access, [
+      { access: 'lists', canGrant: true }, { access: 'calendar_read', canGrant: false },
+      { access: 'browser', canGrant: false },
+    ])
+    assert.deepEqual(digit && 'access' in digit ? digit.access : null, [], 'a tutor only talks and reads photos')
+    const asAdmin = await listNessieRecruits(prisma, seed.actor(seed.admin.id, 'admin', seed.teamB.id))
+    assert.deepEqual(asAdmin.recruits.find((recruit) => recruit.key === 'tick')?.access, [
+      { access: 'calendar_read', canGrant: true }, { access: 'calendar_write', canGrant: true },
+      { access: 'lists', canGrant: true },
+    ])
+    assert.deepEqual(work.recruits[0]?.access, [], 'the Sales Director is offered as before')
   })
 })
 
@@ -134,7 +146,13 @@ dbTest('a family helper is hired with its texts, its one portrait undrawn even i
       const actor = seed.actor(seed.owner.id, 'member', seed.teamB.id)
       const hired = await hireNessieRecruit(prisma, deps, actor, 'basil')
       assert.equal(hired.created, true)
-      assert.deepEqual(hired.setup, { items: [], recruitKey: 'basil' }, 'a helper has no setup list of its own')
+      // Its setup list is the access its job needs, nothing granted by the hire itself: a member who
+      // adds it may give its lists (it is theirs), and a calendar or the browser only an admin may give.
+      assert.deepEqual(hired.setup, { items: [
+        { access: 'lists', canAct: true, done: false, kind: 'access' },
+        { access: 'calendar_read', canAct: false, done: false, kind: 'access' },
+        { access: 'browser', canAct: false, done: false, kind: 'access' },
+      ], recruitKey: 'basil' }, 'the access a helper needs is on its setup list, not granted by the hire')
       const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
       assert.deepEqual([agent.name, agent.recruitKey, agent.teamId, agent.visibility],
         ['Basil', 'basil', seed.teamB.id, 'team'])
@@ -161,8 +179,9 @@ dbTest('a family helper is hired with its texts, its one portrait undrawn even i
       assert.equal(policy.web_search, undefined)
       assert.equal(policy.skill_read, undefined, 'the skill readers stay')
 
+      assert.equal(policy.kb_search, undefined, 'its Meals note: the knowledge tools stay')
       const setup = await readNessieRecruitSetup(prisma, deps, actor, agent.id)
-      assert.deepEqual(setup.items, [])
+      assert.deepEqual(setup.items, hired.setup.items, 'the list reads the same afterwards')
     })
   })
 

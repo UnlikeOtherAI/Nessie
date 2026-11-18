@@ -70,12 +70,14 @@ const answerRecruits = (): NessieRecruitsResponse => {
   const superAdmin = params.get('superAdmin') === '1'
   const available = mood !== 'unavailable'
   return { recruits: [{
+    // The Sales Director's job needs nothing beyond its setup rows.
+    access: [],
     available,
     canHire: mood !== 'reader',
     hiredAgentId: mood === 'hired' ? HIRED_SALES_DIRECTOR : null,
     key: 'sales-director',
     minimumAge: null,
-    offeredTo: 'everyone',
+    offeredTo: 'adults',
     skillReview: !available && superAdmin ? { skillId: SALES_SKILL } : null,
   }] }
 }
