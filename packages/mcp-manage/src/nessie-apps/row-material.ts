@@ -94,7 +94,8 @@ const provenance = (entry: NessieAppEntry, made: boolean): Pick<NessieAppListing
   contentOrigin: made ? 'nessie' : null,
 })
 
-const listingFields = (listing: NessieAppListing): Omit<NessieAppListingColumns, keyof ReturnType<typeof provenance>> => ({
+type ListingCopy = Omit<NessieAppListingColumns, keyof ReturnType<typeof provenance>>
+const listingFields = (listing: NessieAppListing): ListingCopy => ({
   displayName: listing.displayName,
   shortDescription: listing.shortDescription,
   longDescription: listing.longDescription,
@@ -147,7 +148,8 @@ const apiRow = (entry: NessieApiAppEntry): NessieAppRowMaterial => {
   return {
     remote: false,
     material: {
-      ...publishedRow(definition.name, definition.listing.shortDescription, definition.vendor, definition.documentation),
+      ...publishedRow(definition.name, definition.listing.shortDescription, definition.vendor,
+        definition.documentation),
       protocol: 'http',
       ...apiAppAuth(definition),
       // The reviewed definition travels with the row: the `api` provider reads it from here (`firstPartySourceOf`).
@@ -191,7 +193,8 @@ const firstPartyRow = (entry: NessieFirstPartyAppEntry): NessieAppRowMaterial =>
 const productRow = (entry: NessieProductAppEntry, context: NessieAppSyncContext): NessieAppRowMaterial => ({
   remote: false,
   material: entry.remote ? {
-    ...publishedRow(entry.listing.displayName, entry.listing.shortDescription, entry.listing.vendor, entry.remote.sourceUrl),
+    ...publishedRow(entry.listing.displayName, entry.listing.shortDescription, entry.listing.vendor,
+      entry.remote.sourceUrl),
     protocol: entry.remote.transport,
     authMethod: entry.remote.auth,
     authConfig: { method: entry.remote.auth },
