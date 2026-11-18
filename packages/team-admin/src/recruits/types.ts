@@ -1,11 +1,11 @@
 import type {
-  AgentPackageSetupStep,
   NessieRecruitAccess,
   NessieRecruitKey,
   NessieRecruitOfferedTo,
   TeamInterface,
   ToolCategoryId,
 } from '@nessie/schemas'
+import type { AgentPackageSetupStep } from '@nessie/schemas/agent-packages'
 
 /*
  * A recruit: an agent definition in code that a team hires
