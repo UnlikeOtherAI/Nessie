@@ -190,9 +190,10 @@ export const useReorderColumns = (tableId: string) => {
 }
 
 /** Deleted tables, and per live table its removed columns and deleted rows. */
-export const useTablesBin = () => {
+export const useTablesBin = (enabled = true) => {
   const api = useApiClient()
-  return useQuery({ queryKey: tableKeys.bin, queryFn: () => api.get('/api/tables/bin', TableBinResponseSchema) })
+  return useQuery({ enabled, queryKey: tableKeys.bin,
+    queryFn: () => api.get('/api/tables/bin', TableBinResponseSchema) })
 }
 
 /** Delete everything in the bin for good: a person's, asked twice in the interface. */

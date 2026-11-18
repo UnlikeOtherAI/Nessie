@@ -119,6 +119,40 @@ pinned by tests; and the import has its heading-row switch. The website
 page has no pictures yet; four places for them are named in its report and
 the fixture behind `test:e2e:tables` can produce them.
 
+### What the fix tranche handed on
+
+Branch `t3/team-tables-fix`, from the integration branch at `2db1d64100`.
+
+- **The first row is the headings.** `firstRowIsHeadings` (true when
+  absent) sits beside `sheet` in `TableImportSourceRequestSchema`, so the
+  preview's body and the start's `source` carry it; `table_import` and
+  `nessie_table_import` take it as a top-level parameter
+  (`TABLE_IMPORT_FIRST_ROW_DESCRIPTION`, the plan's words), and their `source`
+  is `TableImportFileRequestSchema`, without it. The import stores it in
+  `td.imports.source`, so start and the job read the file alike; the job's
+  payload stays ids only and reads the setting from that record. Without a
+  heading row the columns are known by place, as many as the widest row, and
+  start refuses a column past it at `/mapping/N/source`. The proposal and
+  the import answer `firstRowIsHeadings`. The admin keeps the switch in the
+  address (`?headings=no`), reads the file again when it changes, and names
+  the columns "Column 1" in the person's language
+  (`tablesTransfer:import.columns.placeName`).
+- **Operating guide.** The `tables` guide has the spreadsheet sentence, and
+  [access and agents](access-and-agents.md) mirrors it and the parameter.
+- **Card.** A table the viewer cannot read is "deleted" only when their
+  Recently deleted lists it (`useTablesBin`, read only then); otherwise
+  "You can't open this table." (`card.cantOpen`).
+- **History.** A column whose name is gone has sentences of its own
+  (`columnRemoveUnnamed` and the add, change and restore ones): "removed a
+  column".
+- **Docs.** The standard and `/docs/tables` in 41 languages say the off
+  switch removes the agent tools and the MCP mirrors, name the two room tests,
+  and describe the heading-row switch.
+- **First-time screen.** The code was right (the link shows only when the
+  bin holds a table); the fixture gave a team with no database a full bin.
+  It now gives `list=first` an empty one, and the journey checks the link is
+  absent.
+
 ### What the last interface tranche left
 
 UI3b is merged: the import screens, the export dialog, the history drawer,

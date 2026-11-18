@@ -14,6 +14,8 @@ import { COLUMN_TYPES, columnType, typeStorage, type ColumnType } from '../grid/
 export type ImportColumnDraft = {
   source: number
   heading: string
+  /** What the file calls the column: its heading, or "Column 3" in the person's language when it has none. */
+  label: string
   include: boolean
   name: string
   type: ColumnType
@@ -28,12 +30,20 @@ export type ImportColumnDraft = {
   options: TableImportProposedColumn['options']
 }
 
-export const draftsFromProposal = (proposal: TableImportProposal): ImportColumnDraft[] =>
+/**
+ * The proposal as step 2's drafts. A file without a heading row has its
+ * columns named by place: `placeName(3)` is "Column 3" in the person's
+ * language, which they may still change.
+ */
+export const draftsFromProposal = (
+  proposal: TableImportProposal, placeName: (number: number) => string,
+): ImportColumnDraft[] =>
   proposal.columns.map((column) => {
     const type = columnType({ kind: column.kind, options: column.options })
-    return { source: column.source, heading: column.heading, include: true, name: column.name, type,
-      suggested: type, reason: column.reason, samples: column.samples, key: column.key, proposedName: column.name,
-      options: column.options }
+    const byPlace = proposal.firstRowIsHeadings ? null : placeName(column.source + 1)
+    return { source: column.source, heading: column.heading, label: byPlace ?? column.heading, include: true,
+      name: byPlace ?? column.name, type, suggested: type, reason: column.reason, samples: column.samples,
+      key: column.key, proposedName: column.name, options: column.options }
   })
 
 const choicesOf = (draft: ImportColumnDraft): TableChoice[] | null =>

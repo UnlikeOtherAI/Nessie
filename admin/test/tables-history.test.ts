@@ -82,6 +82,36 @@ const ALL: Array<[TableHistoryEntry, string]> = [
   [entry('column.restore', { columnId: FAX.id }), 'Asha restored the column Fax'],
 ]
 
+/** A column purged after 30 days: the history keeps its id, and nothing names it any more. */
+const PURGED = '7e000000-0000-4000-8000-0000000000ee'
+const PURGED_CHANGES: Array<[TableHistoryEntry, string, string]> = [
+  [entry('column.remove', { columnId: PURGED }, 0, false, SCOUT), 'Scout removed a column', 'Scout odebral(a) sloupec'],
+  [entry('column.add', { columnId: PURGED }), 'Asha added a column', 'Asha přidal(a) sloupec'],
+  [entry('column.update', { columnId: PURGED, fields: { kind: { before: 'text', after: 'integer' } } }),
+    'Asha changed a column', 'Asha změnil(a) sloupec'],
+  [entry('column.restore', { columnId: PURGED }), 'Asha restored a column', 'Asha obnovil(a) sloupec'],
+]
+
+test('a column whose name is gone reads "removed a column", in every locale', async () => {
+  for (const [item, english, czech] of PURGED_CHANGES) {
+    await i18n.changeLanguage('en-GB')
+    assert.equal(say(item, 'en-GB'), english, item.kind)
+    await i18n.changeLanguage('cs')
+    assert.equal(say(item, 'cs'), czech, item.kind)
+  }
+  for (const locale of ['de', 'en-US', 'es', 'fr', 'it']) {
+    await i18n.changeLanguage(locale)
+    for (const [item] of PURGED_CHANGES) {
+      const text = say(item, locale)
+      assert.ok(!text.includes('history.change') && !text.includes('{{'), `${locale} ${item.kind}: ${text}`)
+      assert.equal(text.includes(i18n.t('tablesTransfer:history.aColumn')), true,
+        `${locale} ${item.kind} names "a column" once: ${text}`)
+      assert.equal(text.split(i18n.t('tablesTransfer:history.aColumn')).length, 2, `${locale}: ${text}`)
+    }
+  }
+  await i18n.changeLanguage('en-GB')
+})
+
 test('every change kind reads as one sentence in en-GB, naming the row by its first column', async () => {
   await i18n.changeLanguage('en-GB')
   for (const [item, sentence] of ALL) assert.equal(say(item, 'en-GB'), sentence, item.kind)

@@ -105,8 +105,9 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       return ok(detail(created.id))
     }
     if (path === '/api/tables/bin' && method === 'GET') {
-      return ok({ deletedTables: switches.bin === 'some' || switches.list === 'firstDeleted'
-        ? [...tables.values()].filter((table) => table.deletedAt) : [], tables: [] })
+      // A team that has never made a table has no database, so nothing in its bin, whatever `bin` says.
+      const holds = switches.list === 'firstDeleted' || (switches.bin === 'some' && switches.list !== 'first')
+      return ok({ deletedTables: holds ? [...tables.values()].filter((table) => table.deletedAt) : [], tables: [] })
     }
     if (path === '/api/tables/bin/empty' && method === 'POST') {
       for (const table of tables.values()) if (table.deletedAt) tables.delete(table.id)

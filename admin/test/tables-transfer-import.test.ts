@@ -15,10 +15,12 @@ import { VENUE_COLUMNS } from './support/tables-query'
 
 // What the import screen sends: include, rename, type change, and into a table that exists.
 
+const byPlace = (number: number) => `Sloupec ${number}`
+
 const PAGE = '7f000000-0000-4000-8000-000000000001'
 const proposal: TableImportProposal = {
   source: { kind: 'page', id: PAGE, name: 'Venues master.xlsx', format: 'xlsx' },
-  sheets: ['Venues', 'Notes'], sheet: 'Venues', rowCount: 4_340,
+  sheets: ['Venues', 'Notes'], sheet: 'Venues', rowCount: 4_340, firstRowIsHeadings: true,
   columns: [
     { source: 0, heading: 'Venue name', name: 'Venue name', key: 'venue_name', kind: 'text', options: { format: 'plain' },
       reason: 'text', samples: ['The Copper Kettle', 'Gull & Anchor', 'Saltwick Hall'] },
@@ -33,7 +35,7 @@ const proposal: TableImportProposal = {
 }
 
 test('a new table imports every included column under the name and type chosen', () => {
-  const drafts = draftsFromProposal(proposal)
+  const drafts = draftsFromProposal(proposal, byPlace)
   assert.deepEqual(drafts.map((draft) => draft.type), ['text', 'integer', 'enum', 'email'])
   assert.deepEqual(drafts.map((draft) => draft.include), [true, true, true, true])
   // Untouched: the proposal's names, keys and options go back as they came.
@@ -60,13 +62,13 @@ test('a new table imports every included column under the name and type chosen',
 })
 
 test('Choice is offered only where the file gave its choices', () => {
-  const [name, , category] = draftsFromProposal(proposal)
+  const [name, , category] = draftsFromProposal(proposal, byPlace)
   assert.equal(typesFor(name!).includes('enum'), false)
   assert.equal(typesFor(category!).includes('enum'), true)
 })
 
 test('a missing or repeated name is refused in place, and a left-out column never counts', () => {
-  const drafts = draftsFromProposal(proposal)
+  const drafts = draftsFromProposal(proposal, byPlace)
   const problems = draftProblems(drafts.map((draft) => draft.source === 1 ? { ...draft, name: ' ' }
     : draft.source === 2 ? { ...draft, name: 'venue NAME' } : draft.source === 3 ? { ...draft, include: false, name: '' }
       : draft))
@@ -74,7 +76,7 @@ test('a missing or repeated name is refused in place, and a left-out column neve
 })
 
 test('into a table that exists, each file column takes the column of the same key or name, once', () => {
-  const drafts = draftsFromProposal(proposal)
+  const drafts = draftsFromProposal(proposal, byPlace)
   const targets = defaultTargets(drafts, VENUE_COLUMNS)
   assert.deepEqual([...targets], [
     [0, { kind: 'skip' }], [1, { kind: 'into', key: 'seats' }], [2, { kind: 'into', key: 'category' }],
@@ -128,4 +130,20 @@ test('the skipped rows download as a CSV built in the browser, every field safe 
     + '30,Email,"a, ""b""",That doesn\'t fit.\r\n41,,"\'=HYPERLINK(""x"")",Another row already has this value.\r\n')
   assert.equal(csvField('-1'), "'-1")
   assert.equal(skippedRowsFileName('Venues master.xlsx', 'skipped rows'), 'Venues master skipped rows.csv')
+})
+
+test('a file without a heading row names its columns by place, in the person\'s language, and sends no heading', () => {
+  const headingless: TableImportProposal = { ...proposal, firstRowIsHeadings: false, columns: proposal.columns
+    .slice(0, 2).map((column, index) => ({ ...column, heading: '', name: `Column ${index + 1}`,
+      key: `column_${index + 1}` })) }
+  const drafts = draftsFromProposal(headingless, byPlace)
+  assert.deepEqual(drafts.map((draft) => [draft.label, draft.name]), [['Sloupec 1', 'Sloupec 1'],
+    ['Sloupec 2', 'Sloupec 2']])
+  const mapping = newTableMapping(drafts.map((draft) => draft.source === 1 ? { ...draft, name: 'Seats' } : draft))
+  assert.deepEqual(mapping.map((entry) => [entry.source, entry.heading, 'column' in entry && entry.column.name]),
+    [[0, '', 'Sloupec 1'], [1, '', 'Seats']], 'the person may still rename one')
+  assert.equal(mapping.some((entry) => 'column' in entry && entry.column.key === 'column_1'), false,
+    'a translated name is not the server\'s proposal, so the server makes its key')
+  const withHeadings = draftsFromProposal(proposal, byPlace)
+  assert.deepEqual(withHeadings.map((draft) => draft.label).slice(0, 2), ['Venue name', 'Seats'])
 })

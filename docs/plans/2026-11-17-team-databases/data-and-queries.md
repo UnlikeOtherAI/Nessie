@@ -242,6 +242,13 @@ distinct values that repeat; otherwise Text, or Email or Link when every
 value has that shape. A person changes any of it in the import screen. For a
 workbook the preview lists its sheets and the person picks one.
 
+The first row is the headings unless the request says
+`firstRowIsHeadings: false`. Then the first row is data and counted, the
+columns are known only by their place (as many as the widest row), and the
+proposal names them Column 1, Column 2 and so on. The import records the
+setting, so start and the job read the file the same way, and start checks
+a mapped column's place instead of its heading.
+
 **Start** takes the source again with the reviewed mapping, and either a new
 table's name or an existing table to add to (columns matched by key). The
 server reads the file's headings again and refuses a mapping that names a

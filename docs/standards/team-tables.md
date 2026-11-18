@@ -258,7 +258,9 @@ team or public material writes; a protected project's document refuses the
 team's table and is allowed into that project's table; a filter into a
 protected project's table cannot write the team's table; a person alone with
 a shared agent writes a dictated row once; an unattended run carrying a
-private conversation is refused; reads stamp the team or the project),
+private conversation is refused; reads stamp the team or the project; a run
+in a public room of a protected project writes that project's table, and a
+run in a private room of that project is refused with the plain reason),
 `packages/team-data/test/tools-db.test.ts`.
 
 ## No SQL reaches a team database
@@ -378,22 +380,38 @@ with no content; a refused version names who changed the row),
 `NESSIE_TEAM_DATA=off` turns Tables off on a deployment. `GET /api/auth/me`
 answers `features.tables: false` and the admin hides the section, its
 doorways and its routes (`useTablesEnabled`). Every `/api/tables` route
-answers `not_available` before anything opens a team database. The `table_*`
-builtins and the `nessie_table_*` mirrors answer "Tables are not available on
-this deployment." to every call, and the purge sweep does not start. Nothing
-is created while the switch is off.
+answers `not_available` before anything opens a team database. The agent
+tools go too: a run is offered none of the `table_*` builtins (they are in
+its withheld set, `resolveWithheldRunToolIds`, so they never reach its
+catalog), and a paired program's MCP listing has none of the
+`nessie_table_*` mirrors. A call that reaches a table tool anyway answers
+"Tables are not available on this deployment.", and the purge sweep does not
+start. Nothing is created while the switch is off.
 
 Tests: `api/test/tables-routes-db.test.ts` (with Tables off every route
 answers `not_available` and nothing is created),
-`api/test/tables-routes-refusals.test.ts`.
+`api/test/tables-routes-refusals.test.ts`,
+`worker/src/run/pa-tools/table-tools.test.ts` (with Tables off a run is
+offered none of the table tools), `api/test/mcp-table-tools.test.ts` (the
+mirrors are listed only when Tables are on).
 
 ## Import and export
 
 - **The preview stores nothing.** `POST /api/tables/imports/preview` reads the
   header and a sample, proposes a name, a key and a type per column, and
   creates no database and no record. Looking at a file is not using Tables.
+- **The first row is the headings unless the request says not.** The
+  preview, the start and `table_import` take `firstRowIsHeadings` (true when
+  absent; in the HTTP routes beside `sheet` in the source). False reads the
+  first row as data and counts it, knows the columns by their place only (as
+  many as the widest row) and proposes Column 1, Column 2 and so on. The
+  import records the setting with its source (`td.imports.source`), so start
+  and the job read the file the same way; the admin's import screen has the
+  switch "The first row is the headings" and names the columns in the
+  person's language.
 - **Start trusts nothing it sent back.** Start reads the file's headings again
-  and refuses a mapping that names a column the file does not have, then
+  and refuses a mapping that names a column the file does not have (without
+  a heading row, a column past the widest row), then
   creates the database if needed, records the import in `td.imports` and
   queues the `team-data.import` worker job, which inserts 500 rows a
   transaction and records `rows_done` after each. Any worker resumes a job

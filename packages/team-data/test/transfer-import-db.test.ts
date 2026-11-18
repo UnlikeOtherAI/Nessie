@@ -151,3 +151,37 @@ dbTest('an import whose table is deleted meanwhile fails with the reason, and ke
   assert.equal(failed?.failure?.code, 'not_available')
   assert.equal(failed?.rowsDone, 500)
 })
+
+dbTest('a file without a heading row keeps its first row, through preview, start and the job', async (t) => {
+  const f = await tablesFixture(t)
+  cleanQueue(t, f)
+  const files = {
+    csv: csvSource([['Hall', '120'], ['Barn', '80', null], [null, null], ['Loft', '30']]),
+    xlsx: memorySource({ Venues: [['Hall', 120], ['Barn', 80], ['Loft', 30, null]] }),
+  }
+  for (const [format, file] of Object.entries(files)) {
+    const proposal = await previewImport(f.deps, file, { firstRowIsHeadings: false })
+    assert.equal(proposal.firstRowIsHeadings, false)
+    assert.equal(proposal.rowCount, 3, `${format}: the first row is data and is counted`)
+    assert.deepEqual(proposal.columns.map((column) => [column.source, column.heading, column.name, column.kind]), [
+      [0, '', 'Column 1', 'text'], [1, '', 'Column 2', 'integer'],
+    ], `${format}: columns are named by place`)
+    assert.equal(proposal.columns[0]!.samples[0], 'Hall')
+    const name = `Venues ${format}`
+    const started = await start(f, { source: file, name, firstRowIsHeadings: false, mapping: [
+      newColumn(0, '', { name: 'Venue', kind: 'text' }), newColumn(1, '', { name: 'Seats', kind: 'integer' })] })
+    assert.equal(started.rowsTotal, 3)
+    assert.equal(started.source.firstRowIsHeadings, false)
+    const done = await run(f, started.id, file)
+    assert.deepEqual([done?.state, done?.rowsDone, done?.rowsSkipped], ['done', 3, 0])
+    const live = await liveRows(f, `venues_${format}`, 'venue')
+    assert.deepEqual([live.rows, live.uniques], [3, 3], `${format}: Hall, the first row, is in the table`)
+    await assert.rejects(start(f, { source: file, name: `${name} again`, firstRowIsHeadings: false,
+      mapping: [newColumn(2, '', { name: 'Extra', kind: 'text' })] }), (error) =>
+      isTeamDataRefusal(error, 'unknown_column') && error.refusal.path === '/mapping/0/source',
+    'a column past the widest row is not in the file')
+  }
+  const withHeadings = await previewImport(f.deps, files.csv)
+  assert.deepEqual([withHeadings.firstRowIsHeadings, withHeadings.rowCount, withHeadings.columns[0]!.name],
+    [true, 2, 'Hall'], 'by default the first row is the headings')
+})
