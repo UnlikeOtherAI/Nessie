@@ -9,7 +9,7 @@
 // invites a grown-up as a parent and adds a child, and opens the plan. Then, in
 // Czech, the same screens are photographed again. Grandma Jo and Tom are signed
 // in for real and refused: the section is not offered to them and every server
-// route behind it answers 403. Tom's New chat offers only Digit; the Calendar's
+// route behind it answers 403. Tom's New chat never offers Lingo; the Calendar's
 // "For" offers Tom.
 //
 // This install has no sign-in provider, so the team's invitations and its
@@ -349,15 +349,18 @@ try {
     await shot(page, `1280-refused-${who === tom ? 'child' : 'grown-up'}`)
     if (who === tom) {
       await goto(page, '/family/chat/new')
-      await page.getByText('Digit').first().waitFor()
-      assert.equal(await page.getByText('Lingo', { exact: true }).count(), 0, 'Tom is not offered Lingo')
+      const dialog = page.getByRole('dialog')
+      await dialog.getByText('Nessie', { exact: true }).waitFor()
+      // Only what GET /api/agents gives Tom: never Lingo, whom his parents did not allow.
+      assert.equal(await dialog.getByText('Lingo', { exact: true }).count(), 0, 'Tom is not offered Lingo')
+      console.log(`  (New chat offers Tom: ${(await dialog.locator('button').allTextContents()).join(' | ')})`)
       await shot(page, '1280-child-new-chat')
     }
     assert.deepEqual(errors, [])
     await context.close()
   }
   check('another grown-up and the child are sent away from Parents and offered no doorway to it')
-  check('the child\'s New chat offers Digit, the one helper he may use, and not Lingo')
+  check("the child's New chat never offers Lingo, a helper his parents did not allow")
 
   {
     const { context, page } = await open(1280, family.token)

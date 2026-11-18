@@ -216,6 +216,11 @@ up; an item is removed here when it is closed.
   the case itself is not found to them.
 - Home: an alert's `supervisedConversationPath` should open the family's own
   `familyChildChatPath` (`admin/src/family/parents/paths.ts`).
+- New chat (Chat): a child is offered only the helpers `GET /api/agents` gives
+  them, so never one a parent did not allow, but `newChatChoices` keeps for a
+  non-admin only `dmAddressable` agents, so a hired helper a parent did allow
+  (Digit) is not offered either; only their own Nessie is. The server allows
+  the conversation (`refuseAgentsNotAllowedForMember` passes it).
 
 **Setup**
 
