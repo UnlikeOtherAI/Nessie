@@ -28,8 +28,9 @@ end.
      table**.
   2. In Documents: a spreadsheet's and a CSV or Excel file's More menu has
      **Make a table from this**, which opens the import at its second step.
-  3. In a spreadsheet import's refusal: the 10,000-cell message ends with
-     **Import it as a table instead**.
+  3. For an agent: the `tables` operating guide says a spreadsheet too
+     large to read in one call is better imported as a table. (There is no
+     such refusal for a person: the 10,000-cell limit is the agent tools'.)
   4. In an agent's tools (Agents › the agent › Advanced › Access): the
      Tables group, switched like any other.
 - With `NESSIE_TEAM_DATA=off` the section, the doorways and the tools are

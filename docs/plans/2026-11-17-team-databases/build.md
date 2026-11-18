@@ -107,6 +107,28 @@ afterwards and belong to the tranche named, which adds them to
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
 
+### What the last interface tranche left
+
+UI3b is merged: the import screens, the export dialog, the history drawer,
+the conversation card, the Documents doorways and the off switch
+(`features.tables`). Four things remain, for one last fix tranche after the
+tools are merged:
+
+- **"The first row is the headings."** The import always takes the first
+  row as headings, so the switch was left out. A file with no heading row
+  loses its first row and gets data as column names. The preview and the
+  start take a heading-row option; without headings the columns are named
+  Column 1, Column 2 and the first row is data.
+- **The doorway from a spreadsheet that is too large.** The plan placed it
+  on a 10,000-cell refusal in the spreadsheet import, which does not exist
+  for a person: that limit is the agent tools'. The doorway is an agent's:
+  the `tables` operating guide says a spreadsheet too large to read in one
+  call is better imported as a table.
+- **A card whose project the viewer cannot name** says "This table was
+  deleted". It says "You can't open this table." instead.
+- **A history entry for a column purged after 30 days** reads "removed the
+  column a column". It reads "removed a column".
+
 ### What the IO tranche handed on
 
 Merged: preview, start, the resumable import job, export, their four routes
