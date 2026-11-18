@@ -147,6 +147,7 @@
     "test:family-home": "node scripts/run-tests.mjs unit test/family-home.test.ts test/family-helpers.test.ts test/family-shell-navigation.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts",
     "test:family-member-chat": "node scripts/run-tests.mjs unit test/family-chat.test.ts test/channel-compose-recipients.test.ts test/family-home.test.ts test/agent-template-view.test.ts",
     "test:e2e:family-home": "node --max-old-space-size=2048 e2e/family-home/run.mjs",
+    "test:e2e:family-member-chat": "node --max-old-space-size=2048 e2e/family-member-chat/run.mjs",
     "test:e2e:family-setup": "node --max-old-space-size=2048 e2e/family-setup/run.mjs",
     "test:ui:team-interface": "node scripts/run-tests.mjs ui test/team-interface-shell.test.ts",
     "test:ui:member-supervision": "node scripts/run-tests.mjs ui test/supervision-notice.test.tsx",

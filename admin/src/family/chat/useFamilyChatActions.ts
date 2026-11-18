@@ -41,14 +41,14 @@ export const useFamilyChatActions = () => {
     for (const agentId of chosen.agentIds) await bindAgent.mutateAsync({ agentId, channelId })
   }, [addMember, bindAgent])
 
-  const startChat = useCallback((plan: NewChatPlan, home: { projectId: string; teamId: string }) =>
+  const startChat = useCallback((plan: NewChatPlan, home: { projectId: string; teamId: string } | null) =>
     run(async (): Promise<ChannelRecord | null> => {
       if (plan.kind === 'one-to-one') {
         return startConversation.mutateAsync({
           agentIds: plan.agentId ? [plan.agentId] : [], userIds: plan.userId ? [plan.userId] : [],
         })
       }
-      if (plan.kind !== 'group') return null
+      if (plan.kind !== 'group' || !home) return null
       const channel = await createChannel.mutateAsync({
         label: newGroupChatLabel(), projectId: home.projectId, teamId: home.teamId, visibility: 'protected',
       })

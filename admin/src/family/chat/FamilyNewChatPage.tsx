@@ -40,16 +40,18 @@ export const FamilyNewChatPage = () => {
   const plan = planNewChat({ agentIds: [...helpers], name, userIds: [...people] },
     (id) => { const agent = helpersById.get(id); return agent ? chatsOneToOneOnly(agent, family) : false })
   const home = family.familyChat?.channel
-  const ready = (plan.kind === 'one-to-one' || plan.kind === 'group') && Boolean(home) && !actions.pending
+  // A group chat is made in the family chat's project; a one-to-one chat needs nothing of it.
+  const groupHome = home?.projectId ? { projectId: home.projectId, teamId: home.teamId } : null
+  const ready = !actions.pending && (plan.kind === 'one-to-one' || (plan.kind === 'group' && groupHome !== null))
 
   // A phone's New chat is a pushed screen, so Back returns; wider than a phone it
   // is a dialog over the page it was opened from.
   const close = () => (phoneLayout && navigation ? navigation.performBack()
     : openRoute(newChatReturnPath(state) ?? FAMILY_CHAT_ROOT, { replace: true }))
   const start = () => {
-    if (!ready || !home?.projectId) return
+    if (!ready) return
     setFailed(false)
-    void actions.startChat(plan, { projectId: home.projectId, teamId: home.teamId }).then((channel) => {
+    void actions.startChat(plan, groupHome).then((channel) => {
       if (channel) openRoute(`${FAMILY_CHAT_ROOT}/${channel.id}`, { replace: true })
     }, () => setFailed(true))
   }
