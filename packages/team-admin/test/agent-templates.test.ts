@@ -192,24 +192,21 @@ const fullPackage = (): AgentPackage => {
   return AgentPackageSchema.parse({
     ...pkg,
     afterImport: 'Go through the schedules with the person.',
-    agents: pkg.agents.map((agent, index) => (index === 0 ? {
+    agents: pkg.agents.map(({ pageSkills: _pages, skill: _skill, ...agent }, index) => (index === 0 ? {
       ...agent,
       checklists: [
         { description: 'Every Monday.', name: 'Weekly review', steps: [{ instructions: 'Collect the week.', title: 'Collect' }] },
         { name: 'Weekly Review!', steps: [{ instructions: '', title: 'Close' }] },
       ],
       documents: [{ body: '# Pricing\n\nList prices only.', path: 'Knowledge/Pricing.md', role: 'knowledge', title: 'Pricing' }],
-      pageSkills: undefined,
       settings: { effort: 'high', runLimits: { maxToolCalls: 40 } },
-      skill: undefined,
       skillPolicy: { mode: 'selected_only', selections: [
         { loadMode: 'always', slug: 'sales-method' }, { loadMode: 'available', slug: 'pricing-notes' },
         { loadMode: 'excluded', slug: 'old-method' },
       ] },
       thinking: 'deep',
-      toolCategories: undefined,
       tools: { off: ['web_search'], on: [] },
-    } : agent)),
+    } : { ...agent, ...(_skill ? { skill: _skill } : {}), ...(_pages ? { pageSkills: _pages } : {}) })),
     install: 'Connect the CRM under Apps.',
   })
 }
