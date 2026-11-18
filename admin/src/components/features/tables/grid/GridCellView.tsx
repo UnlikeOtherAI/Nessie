@@ -21,13 +21,15 @@ export const GridCellView = ({ column, locale, value, yesNo }: GridCellViewProps
   if (value === null || value === undefined || value === '') return null
   const text = formatCell(column, value, locale, yesNo)
   if (type === 'boolean') {
+    // A ticked or empty box, as a spreadsheet's checkbox column draws it.
     return value === true ? (
-      <span className="inline-flex text-[color:var(--accent)]" title={text}>
-        <Icon name="check" size="sm" title={text} />
+      <span className="inline-flex h-4 w-4 items-center justify-center rounded-sm bg-[color:var(--sheet-cursor)]
+        text-[color:var(--on-accent)]" title={text}>
+        <Icon name="check" size="xs" title={text} />
       </span>
     ) : (
-      <span aria-label={text} className="inline-block h-3.5 w-3.5 rounded-[var(--radius-sm)] border
-        border-[color:var(--border-strong)]" role="img" />
+      <span aria-label={text} className="inline-block h-4 w-4 rounded-sm border-[1.5px]
+        border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-bg)]" role="img" title={text} />
     )
   }
   if (type === 'enum') return <Pill radius="chip" size="sm" tone="muted">{text}</Pill>
