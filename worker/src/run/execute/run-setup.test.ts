@@ -35,18 +35,21 @@ test('specialist project work retains only its own granted project tools and ori
 // service's run alone (`clients-service-setup.ts`), so every other run withholds both.
 test('an ordinary turn of a to-do agent withholds nothing but the two result tools', () => {
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
+      tablesEnabled: true })],
     [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
 })
 
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true })],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true,
+      tablesEnabled: true })],
     ['delegate', CAPABILITY_USE_TOOL_ID, EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false })].sort(),
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false,
+      tablesEnabled: true })].sort(),
     [...TODO_IDS, EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID].sort(),
   )
 })
