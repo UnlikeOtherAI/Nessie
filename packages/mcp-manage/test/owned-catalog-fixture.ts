@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 
 import { catalogMaterialDigest, catalogSha256 } from '../src/owned-catalog/material.js'
-import { OwnedCatalogEntrySchema, OwnedCatalogManifestSchema } from '../src/owned-catalog/schema.js'
+import { OwnedCatalogEntrySchema, OwnedCatalogManifestSchema } from '@nessie/schemas/owned-catalog-wire'
 import type { OwnedCatalogSnapshot } from '../src/owned-catalog/client.js'
 
 export const catalogFixture = (name: string): string =>

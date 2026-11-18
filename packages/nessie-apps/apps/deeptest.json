@@ -1,0 +1,35 @@
+{
+  "catalogId": "8f3a5a00-0e64-4d10-a517-0d0b69c1d112",
+  "slug": "deeptest",
+  "kind": "product",
+  "product": "deeptest",
+  "listing": {
+    "name": "deeptest",
+    "displayName": "DeepTest",
+    "vendor": "UnlikeOtherAI",
+    "shortDescription": "Puts a codebase through a security review and hands back findings, without the source ever leaving your side.",
+    "longDescription": "DeepTest reviews code the way a security engineer would — hunting the weaknesses that actually get exploited rather than listing every lint warning — and returns a report you can hand straight to whoever has to fix it.\n\nThe review runs against your own checkout on a runner you control, so source, diffs, and raw findings stay yours and only the share-safe report comes back. Ask an agent for a review before a release and read the summary in the channel where the release is being planned.",
+    "websiteUrl": "https://deeptest.live",
+    "primaryCategory": "development",
+    "secondaryCategories": [
+      "infrastructure"
+    ],
+    "tags": [
+      "security",
+      "code review",
+      "vulnerabilities",
+      "testing"
+    ],
+    "aliases": [
+      "security",
+      "pentest",
+      "scan",
+      "penetration testing",
+      "vulnerability scan",
+      "security review",
+      "deeptest",
+      "appsec"
+    ],
+    "featuredOrder": 3
+  }
+}

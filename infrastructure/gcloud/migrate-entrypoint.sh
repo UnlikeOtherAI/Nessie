@@ -8,7 +8,7 @@
 # Order matters and is the same as the Hetzner path:
 #   1. clear any migration that died mid-deploy and can be replayed,
 #   2. prisma migrate deploy,
-#   3. App Store catalogue seeds,
+#   3. Nessie's apps into the App Store catalogue (sync:apps),
 #   4. reconcile.
 #
 # Step 4 is not optional. Boot connects and listens and nothing else
@@ -117,14 +117,12 @@ done
 echo "==> Applying database migrations"
 pnpm --filter @nessie/api prisma:migrate:deploy
 
-# The App Store's first-party rows are seeded by migration, but their curated
-# copy, categories, trust and Featured flags — and the two curated connectors —
-# come from these. Both are idempotent upserts keyed on stable ids and both
-# preserve any field a curator has since edited. The ~5,500 registry apps are
-# NOT seeded here; that is the worker's scheduled sync.
-echo "==> Seeding App Store catalogue"
-pnpm --filter @nessie/api seed:connectors
-pnpm --filter @nessie/api seed:apps
+# Nessie's own apps (packages/nessie-apps/apps/*.json): only changed entries
+# are written, removed ones retired, and an advisory lock keeps concurrent runs
+# from writing twice. The public catalogue is NOT synced here; that is the
+# worker's scheduled sync.
+echo "==> Syncing Nessie's apps"
+pnpm --filter @nessie/api sync:apps
 
 echo "==> Reconciling policy defaults and tool grants"
 pnpm --filter @nessie/api reconcile

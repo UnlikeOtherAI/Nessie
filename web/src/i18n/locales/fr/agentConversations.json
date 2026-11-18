@@ -117,7 +117,8 @@
       "Appuyer sur un bouton d’une carte écrit un message ordinaire de votre part dans la conversation, afin que chacun voie ce qui a été décidé et par qui.",
       "Lorsqu’un site web ou un service demande un mot de passe ou un code, l’agent publie une carte de saisie sécurisée. Ce que vous saisissez est transmis directement à l’endroit où il est nécessaire ; l’agent ne le voit jamais et il n’apparaît jamais dans la conversation.",
       "Lorsqu’un agent ne peut pas ouvrir quelque chose parce qu’un compte est nécessaire, par exemple un lien vers un fichier dans un dépôt privé, il vous propose la connexion dans une carte. Choisissez l’application et connectez-vous directement dans la carte ; vous seul pouvez l’utiliser. Si votre demande a besoin de cette connexion, l’agent reprend dès qu’elle fonctionne.",
-      "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée."
+      "La carte propose les applications créées ou vérifiées par Nessie, les applications propres à votre organisation et celles que vous avez déjà connectées. Une application que Nessie n’a pas vérifiée n’est proposée que si l’éditeur du service la publie lui-même, et l’agent vous précise que Nessie ne l’a pas vérifiée.",
+      "Gmail, Google Calendar, Google Meet et Outlook Mail figurent aussi dans <strong>Applications</strong>, et un agent peut les proposer dans cette carte. <strong>Connecter</strong> ouvre dans Nessie la page Google Workspace ou Microsoft 365, où vous vous connectez. L’agent n’attend pas pendant ce temps : dites-lui quand le compte est connecté et il reprend."
     ]
   },
   "files": {

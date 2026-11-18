@@ -1,7 +1,7 @@
 import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { canStartOAuthForInstance, firstPartyProviderOf, healthcheckInstance, mcpRoleFromRoles,
+import { canStartOAuthForInstance, healthcheckInstance, mcpRoleFromRoles,
   resolveCredentialRef, resolveMcpUserAccess, storeInstanceSecret, testInstance } from '@nessie/mcp-manage'
 import type { AppConnectContext } from '@nessie/mcp-manage'
 import { isAdminActor } from '@nessie/schemas'
@@ -20,7 +20,7 @@ function refuse(message: string): never {
 
 /** Masked browser submission. Keys never become message text, model arguments or response fields. */
 export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
-  context: AppConnectContext, requestId: string, secret: string,
+  context: AppConnectContext, requestId: string, secret: string, connectionFields?: Record<string, string>,
 ): Promise<void> => {
   const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const { instance, attemptRevision } = await prisma.$transaction(async (tx) => {
@@ -41,15 +41,13 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
       refuse('This connection cannot accept a credential.')
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
-    if (firstPartyProviderOf(selected.catalogEntry.defaultTransportConfig) === 'odoo') {
-      refuse('Open Odoo in Apps to enter its server address and API key together.')
-    }
     const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
       context.actorContext.actor.actorId, teamId, role, context.actorContext)
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
       authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig,
-      defaultTransportConfig: selected.catalogEntry.defaultTransportConfig, secret })
+      defaultTransportConfig: selected.catalogEntry.defaultTransportConfig, secret,
+      ...(connectionFields === undefined ? {} : { connectionFields }) })
     return { instance: selected, attemptRevision: request.connectAttemptRevision }
   })
   const probeOptions = { sourceActor: context.actorContext, secretResolver: context.secretResolver,

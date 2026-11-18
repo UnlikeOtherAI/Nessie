@@ -19,7 +19,8 @@ export type AppConnectOutcome =
   | { status: 'connected'; connectionId: string }
   | { status: 'authorize'; connectionId: string; authorizationUrl: string }
   | { status: 'needs_secret'; connectionId: string }
-  | { status: 'needs_client'; connectionId: string }
+  /** `serviceAccount`: the client is a service account's id and secret, with no browser sign-in. */
+  | { status: 'needs_client'; connectionId: string; serviceAccount?: true }
 
 /** Dependencies shared by connect, reconnect, and custom-server connection. */
 export type AppConnectContext = {
@@ -35,6 +36,12 @@ export type AppConnectContext = {
     resolveHost?: McpUrlSafetyOptions['resolveHost']
     /** Binds an agent-requested OAuth callback to this card attempt. */
     requestBinding?: { requestId: string; attemptRevision: number }
+    /**
+     * This attempt's values for the app's declared connection fields: where a
+     * templated sign-in happens (`oauth-connection-destination.ts`). Absent,
+     * a reconnect signs in again where the current credential was issued.
+     */
+    connectionFields?: unknown
   }
   secretResolver?: SecretResolver
   managerFactory?: ManagerFactory

@@ -2,7 +2,9 @@ import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db
 import type { PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
+  builtinIntegrationPaths,
   loadAppClassifications,
+  loadBuiltinApps,
   mcpRegistryDescriptorName,
   mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
@@ -217,7 +219,12 @@ export const getAppConnectionRequestPresenter = async (
     },
     select: STORE_CATALOG_SELECT,
   })
-  const classifications = await loadAppClassifications(prisma, currentRows.map((row) => row.id))
+  const [classifications, builtinApps] = await Promise.all([
+    loadAppClassifications(prisma, currentRows.map((row) => row.id)),
+    // A built-in candidate connects on its Integrations page, so the card opens that page.
+    loadBuiltinApps(prisma, { id: { in: currentRows.map((row) => row.id) } }),
+  ])
+  const integrationPaths = builtinIntegrationPaths(builtinApps)
   const currentById = new Map(currentRows.map((row) => [row.id, presentAppSummary(row, {
     classification: classifications.get(row.id), connectionStatuses: [], locks: [], serverUnreachable: false,
   })]))
@@ -226,8 +233,13 @@ export const getAppConnectionRequestPresenter = async (
     return {
       ...candidate,
       authMethod: current?.authMethod ?? candidate.authMethod,
+      // Only an app that declares connection fields carries them; absent means none.
+      ...(current?.connectionFields?.length ? { connectionFields: current.connectionFields } : {}),
+      ...(current?.fieldsBeforeConnect ? { fieldsBeforeConnect: true as const } : {}),
       // An entry this requester can no longer see is vouched for by nobody.
       trust: current ? appTrustState(current) : 'notReviewed' as const,
+      ...(current && integrationPaths.has(candidate.catalogEntryId)
+        ? { integrationPath: integrationPaths.get(candidate.catalogEntryId) } : {}),
     }
   })
 

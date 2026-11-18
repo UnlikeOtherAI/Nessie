@@ -82,6 +82,11 @@
       "title": "MCP un savienotie rīki",
       "summary": "Savienojiet Nessie ar MCP serveriem un savienojiet ārēju aģentu, lai tas varētu strādāt Nessie jūsu vārdā."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Pievienojiet Microsoft 365",
+      "summary": "Ļaujiet saviem aģentiem jūsu vārdā strādāt ar Outlook, Teams, OneDrive, SharePoint un Excel, un izvēlieties, ko viņi drīkst darīt."
+    },
     "executors": {
       "navLabel": "Nessie dators",
       "title": "Nessie dators",

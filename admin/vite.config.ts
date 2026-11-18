@@ -374,13 +374,16 @@ export default defineConfig(({ command, mode }) => {
     ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
-      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: {
-      '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
-      '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
-      '@nessie/executor-protocol': resolve(__dirname, '../executor/packages/protocol/src'),
-      '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),
-      '@nessie/screen-bar': resolve(__dirname, '../packages/screen-bar/src/index.ts'),
-    } } : {}),
+      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
+      { find: '@nessie/client-core', replacement: resolve(__dirname, '../packages/client-core/src/index.ts') },
+      // A subpath export (`@nessie/schemas/team-interface`) is a source file of its own, never a path under index.ts.
+      { find: /^@nessie\/schemas\/(.+)$/, replacement: `${resolve(__dirname, '../packages/schemas/src')}/$1` },
+      { find: '@nessie/schemas', replacement: resolve(__dirname, '../packages/schemas/src/index.ts') },
+      { find: '@nessie/executor-protocol', replacement: resolve(__dirname, '../executor/packages/protocol/src') },
+      { find: '@unlikeotherai/billing-statement-protocol',
+        replacement: resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts') },
+      { find: '@nessie/screen-bar', replacement: resolve(__dirname, '../packages/screen-bar/src/index.ts') },
+    ] } : {}),
     dedupe: ['react', 'react-dom'],
   },
   server: {

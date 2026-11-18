@@ -20,7 +20,6 @@ import { ConversationCard } from './ConversationCard'
 import { DocumentRefChip } from './DocumentRefChip'
 import { EmailAccountConnectCard } from './EmailAccountConnectCard'
 import { GmailDraftCard } from './GmailDraftCard'
-import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
@@ -54,6 +53,9 @@ const AppSetupCard = lazy(() => import('./AppSetupCard')
 // Nor do they load the table card and the Tables hooks behind it.
 const TableCard = lazy(() => import('../tables/card/TableCard')
   .then(module => ({ default: module.TableCard })))
+// Nor the provider permission card, with its product marks and both permission catalogs.
+const ScopeRequestCard = lazy(() => import('./ScopeRequestCard')
+  .then(module => ({ default: module.ScopeRequestCard })))
 
 interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
@@ -257,7 +259,9 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? (
         <MailSurfaceDoorwayChip messageId={message.id} metadata={message.metadata} />
       ) : null}
-      {!isEditingMessage ? <GoogleScopeRequestCard metadata={message.metadata} /> : null}
+      {!isEditingMessage && Boolean(message.metadata?.card) ? (
+        <Suspense fallback={null}><ScopeRequestCard metadata={message.metadata} /></Suspense>
+      ) : null}
       {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
       {!isEditingMessage && Boolean(message.metadata?.appSetupCard) ? (
         <Suspense fallback={null}><AppSetupCard metadata={message.metadata} /></Suspense>

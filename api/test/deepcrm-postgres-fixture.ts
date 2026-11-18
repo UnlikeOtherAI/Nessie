@@ -9,7 +9,7 @@ import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
 import { captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
-import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
+import { DEEPCRM_CATALOG_ID } from '@nessie/schemas'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepCrmFreshList, DeepCrmProbeFn, DeepCrmProbeInput } from '../src/services/deepcrm-sync.js'
 import { createDeepCrmAuthorityFixture } from './deepcrm-authority-fixture.js'

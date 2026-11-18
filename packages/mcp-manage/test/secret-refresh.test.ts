@@ -220,3 +220,28 @@ test('refreshes legacy and prior-version credentials without dropping a rotated 
     assert.ok(typeof refreshed.expiresAt === 'number' && refreshed.expiresAt > Date.now(), name)
   }
 })
+
+test('a service account\'s expired token is renewed with its own client, not a refresh token', async () => {
+  const { prisma, state } = makePrisma()
+  const store = createPgSecretStore(prisma, SECRET)
+  const ref = await store.put({
+    accessToken: 'stale-token', expiresIn: -10, tokenEndpoint: TOKEN_ENDPOINT,
+    clientId: 'mdb_sa_id_1', clientSecret: 'mdb_sa_sk_1', grant: 'client_credentials', scope: 'mcp',
+  })
+  let sent: { body: URLSearchParams; authorization: string | null } | null = null
+  const fetchImpl = (async (_url: string | URL | Request, init?: RequestInit) => {
+    sent = { body: new URLSearchParams(String(init?.body)),
+      authorization: new Headers(init?.headers).get('authorization') }
+    return Response.json({ access_token: 'fresh-sa-token', expires_in: 3600, token_type: 'Bearer' })
+  }) as typeof fetch
+  const resolver = createPgSecretResolver(prisma, SECRET, { fetchImpl })
+  assert.equal(await resolver.resolve(ref), 'fresh-sa-token')
+  assert.equal(state.updates, 1)
+  assert.equal(sent!.body.get('grant_type'), 'client_credentials')
+  assert.equal(sent!.body.get('scope'), 'mcp')
+  assert.equal(sent!.body.get('refresh_token'), null)
+  assert.equal(sent!.authorization, `Basic ${Buffer.from('mdb_sa_id_1:mdb_sa_sk_1').toString('base64')}`)
+  // Fresh now: no second token request.
+  assert.equal(await resolver.resolve(ref), 'fresh-sa-token')
+  assert.equal(state.updates, 1)
+})

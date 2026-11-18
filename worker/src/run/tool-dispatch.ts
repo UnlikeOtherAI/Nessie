@@ -79,7 +79,8 @@ export const applyBearerSecretToMcpTransport = (
   secret?: string | null,
 ): McpTransportConfig => {
   // A first-party transport carries no headers; `runMcpTool` refuses it anyway.
-  if (!secret || transport.transport === 'stdio' || transport.transport === 'first_party') return transport
+  if (!secret || transport.transport === 'stdio' || transport.transport === 'first_party'
+    || transport.transport === 'builtin') return transport
   return {
     ...transport,
     headers: {

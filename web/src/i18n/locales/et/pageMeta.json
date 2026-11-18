@@ -82,6 +82,11 @@
       "title": "MCP ja ühendatud tööriistad",
       "summary": "Ühendage Nessie MCP-serveritega ja siduge väline agent, et see saaks Nessies teie nimel töötada."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Microsoft 365 ühendamine",
+      "summary": "Las oma agentidel töötada sinu nimel Outlooki, Teamsi, OneDrive'i, SharePointi ja Exceliga ning vali, mida nad tohivad teha."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

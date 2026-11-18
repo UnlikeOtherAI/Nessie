@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": [
+      "Prijunkite savo Microsoft 365 paskyrą, ir agentai, su kuriais kalbate, galės jūsų vardu dirbti su Outlook, Teams, OneDrive, SharePoint ir Excel: skaityti jūsų kalendorių ir rasti laisvo laiko, skaityti jūsų pokalbius ir kanalus, rasti ir skaityti failus bei skaityti darbaknyges. Kai agentas nori sukurti įvykį, išsiųsti žinutę ar pakeisti darbaknygę, Nessie pirmiausia klausia jūsų."
+    ]
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: prisijunkite ir pasirinkite, ką agentams leidžiama. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint ir Microsoft Excel skiltyje <strong>Apps</strong> atveria tą patį puslapį.",
+      "Jūsų paskyros puslapis, iš to puslapio sąrašo arba per <strong>Jūsų nustatymai</strong> → <strong>Prijungtos paskyros</strong>: jo <strong>Leidimai</strong>.",
+      "Pokalbyje: kai agentui reikia leidimo, kurio nesuteikėte, jis paskelbia kortelę su mygtuku į Microsoft 365 puslapį."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "Jūsų Nessie turi būti nustatytas prisijungimas per Microsoft. Jei puslapyje parašyta, kad Microsoft nenustatytas, kreipkitės į administratorių.",
+      "Teams, SharePoint ir Excel reikalauja darbo arba mokymo įstaigos paskyros. Asmeninė Microsoft paskyra gali naudoti Outlook ir OneDrive.",
+      "Norint skaityti Teams kanalų žinutes, jūsų Microsoft 365 administratorius turi patvirtinti Nessie jūsų organizacijai. Kai kurios organizacijos reikalauja tokio patvirtinimo kiekvienam leidimui."
+    ]
+  },
+  "connect": {
+    "title": "Prijunkite paskyrą",
+    "steps": [
+      "Atidarykite <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Įjunkite norimus leidimus. Pažymėti <strong>Reikia administratoriaus patvirtinimo</strong> iš pradžių yra išjungti.",
+      "Pasirinkite <strong>Suteikti pasirinktus leidimus</strong> arba <strong>Suteikti viską, ką galite suteikti patys</strong>.",
+      "Prisijunkite prie Microsoft ir sutikite. Grįšite į Nessie, o jūsų paskyra atsiras skiltyje <strong>Paskyros</strong>."
+    ],
+    "after": [
+      "Norėdami vėliau pridėti leidimą, atidarykite paskyrą ir šalia jo pasirinkite <strong>Suteikti</strong>. <strong>Blokuoti</strong> jį išjungia Nessie."
+    ]
+  },
+  "products": {
+    "title": "Ką agentai gali kiekvienoje programoje",
+    "items": [
+      "<strong>Outlook Calendar</strong>: rodyti ir skaityti jūsų įvykius, matyti, kada esate užimti, kurti, keisti ir atšaukti įvykius bei atsakyti į kvietimus.",
+      "<strong>Microsoft Teams</strong>: rodyti jūsų pokalbius, komandas ir kanalus, skaityti naujausias jų žinutes ir siųsti žinutę į pokalbį ar kanalą. Jūsų asmeninis asistentas taip pat gali sukurti Teams susitikimo nuorodą arba ja pradėti skambutį.",
+      "<strong>OneDrive</strong>: ieškoti jūsų OneDrive, rodyti jo aplankus ir skaityti dokumentą, PDF, skaičiuoklę ar tekstinį failą.",
+      "<strong>SharePoint</strong>: rasti svetaines, kurias galite atidaryti, rodyti jų dokumentų bibliotekas ir skaityti jų failus.",
+      "<strong>Microsoft Excel</strong>: skaityti darbaknygės langelius, pridėti eilutes ir keisti langelius."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie klausia prieš ką nors pakeisdama",
+    "text": [
+      "Outlook įvykio kūrimas, Teams žinutės siuntimas, įrašas kanale, eilučių pridėjimas ir langelių keitimas laukia jūsų patvirtinimo. Kortelėje matyti, kas bus išsiųsta ar įrašyta, o patvirtinus įvykdoma būtent tai. Jei atsisakysite ar prašymas pasibaigs, niekas nebus išsiųsta ar pakeista."
+    ]
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "terms": [
+      {
+        "term": "Suteikta",
+        "meaning": "Microsoft tai leidžia, ir agentai gali tai naudoti."
+      },
+      {
+        "term": "Užblokuota čia",
+        "meaning": "Microsoft tai leidžia, bet jūs tai išjungėte Nessie. Kad pašalintumėte tai ir Microsoft, atjunkite paskyrą ir pašalinkite Nessie iš savo Microsoft paskyros."
+      },
+      {
+        "term": "Reikia administratoriaus patvirtinimo",
+        "meaning": "Jūsų Microsoft 365 administratorius turi patvirtinti Nessie, kad galėtumėte tai suteikti."
+      },
+      {
+        "term": "Microsoft nesuteikė",
+        "meaning": "Nessie to paprašė, o Microsoft nesuteikė. Pasirinkite Prašyti dar kartą arba kreipkitės į administratorių."
+      }
+    ]
+  },
+  "good": {
+    "title": "Verta žinoti",
+    "items": [
+      "Jūsų paskyra naudojama tik jūsų pačių pokalbiuose, kai paprašote, arba pagal tvarkaraštį, kurį nustatėte patys. Tai, ką agentas iš jos perskaito, matote tik jūs.",
+      "Failai skaitomi, o ne kopijuojami į Nessie, o didesnis nei 20 MB failas neskaitomas.",
+      "Agentai keičia tik jūsų OneDrive darbaknyges. SharePoint darbaknyges galima skaityti, bet ne keisti.",
+      "Nessie skaito jūsų Outlook laiškus, bet niekada jų nesiunčia, neperkelia ir netrina."
+    ]
+  }
+}

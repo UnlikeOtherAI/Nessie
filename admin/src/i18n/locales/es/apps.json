@@ -92,8 +92,6 @@
     "featured": "Destacada",
     "builtIn": "Integrada",
     "remote": "Remota",
-    "internal": "Interna",
-    "builtInHelp": "Se ejecuta dentro de Nessie.",
     "remoteHelp": "Se conecta a un servicio remoto.",
     "capability_one": "{{count}} capacidad",
     "capability_other": "{{count}} capacidades",
@@ -105,7 +103,9 @@
     "account_few": "{{count}} cuentas",
     "statusNeedsSignIn": "debe volver a iniciar sesión",
     "statusCouldNotReach": "no se pudo contactar",
-    "capability": "{{count}} capacidades"
+    "capability": "{{count}} capacidades",
+    "notAvailableYet": "Aún no disponible",
+    "operatorNotEnabled": "El operador de esta instalación de Nessie tiene que habilitar este servicio de Google antes de poder conectarlo."
   },
   "detail": {
     "back": "Volver a aplicaciones",
@@ -193,6 +193,7 @@
     "keyNeeded": "Se necesita una clave de API",
     "checked": "Comprobado antes de conectar",
     "providerPublished": "Publicado por {{vendor}}",
+    "providerReviewed": "Publicado por {{vendor}} · revisado por Nessie",
     "providerCommunity": "Publicado por {{vendor}} · listado comunitario, no verificado por Nessie",
     "askSignIn": "Nessie preguntará a {{publisher}} qué inicio de sesión necesita.",
     "oauthSignIn": "Al conectar se abrirá una ventana de inicio de sesión de {{name}}.",
@@ -262,8 +263,11 @@
     "blockedHelp": "Desactivada para esta organización.",
     "reviewed": "Revisada por Nessie",
     "reviewedHelp": "Nessie revisó esta versión de la aplicación.",
+    "reviewedListingHelp": "Nessie comprobó que el propio proveedor publica este conector y cómo se inicia sesión. Nessie no lo ha probado con una cuenta real.",
     "made": "Creada por Nessie",
     "madeHelp": "Nessie creó esta aplicación.",
+    "builtIn": "Integrada en Nessie",
+    "builtInHelp": "Nessie conecta este servicio con su propio conector, así que no interviene ninguna aplicación de terceros.",
     "notReviewed": "Sin revisar",
     "notReviewedHelp": "Nessie no ha revisado esta aplicación. Conéctala solo si confías en quien la creó."
   },
@@ -316,7 +320,9 @@
     "oauthDiscoveryFailed": "No se pudo determinar cómo iniciar sesión automáticamente en {{app}}. Si administras este servidor, revisa su configuración de inicio de sesión; si no, vuelve a intentarlo más tarde.",
     "clientRegistrationFailed": "No se pudo registrar Nessie en {{app}} para iniciar sesión. Vuelve a intentarlo; si persiste, pregunta al proveedor si permite el inicio de sesión de terceros.",
     "clientApprovalRequired": "{{app}} solo acepta clientes de inicio de sesión preaprobados. Pide al proveedor que apruebe Nessie y vuelve a conectar la aplicación.",
-    "connectionFailed": "Se produjo un error al conectar con {{app}}. No se guardó nada. Vuelve a intentarlo."
+    "connectionFailed": "Se produjo un error al conectar con {{app}}. No se guardó nada. Vuelve a intentarlo.",
+    "connectionFieldsInvalid": "Nessie no puede usar esa dirección de {{app}}. Cierra esta ventana, revisa la dirección y vuelve a conectar.",
+    "connectionAddressDifferent": "{{app}} ya está conectado aquí con otra dirección. Para usar esta, quita esa conexión en Aplicaciones y vuelve a conectar."
   },
   "locked": {
     "title": "Aplicaciones bloqueadas",
@@ -369,7 +375,14 @@
   },
   "integrations": {
     "verified": "Verificada por Nessie",
-    "verifiedLead": "Creadas y mantenidas por Nessie. Todo lo demás que se ha publicado está en el Store público.",
+    "verifiedLead": "Aplicaciones creadas por Nessie y los conectores propios de cada proveedor que Nessie ha revisado. Todo lo demás que se ha publicado está en el Store público.",
+    "moreApps": "Todas las aplicaciones que admite Nessie",
+    "moreAppsCount_one": "{{count}} aplicación",
+    "moreAppsCount_other": "{{count}} aplicaciones",
+    "moreAppsSearch": "Buscar entre las aplicaciones que admite Nessie",
+    "moreAppsSearchPlaceholder": "Buscar en estas aplicaciones…",
+    "moreAppsEmpty": "Ninguna aplicación que admite Nessie coincide con «{{query}}».",
+    "moreAppsError": "No se pudieron cargar estas aplicaciones. Inténtalo de nuevo en un momento.",
     "groups": {
       "mail": "Correo y calendario",
       "chat": "Chat",
@@ -390,7 +403,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Mensajes y canales de tu espacio de trabajo de Slack."
+        "description": "Los agentes buscan y leen tus mensajes de Slack importados y publican en tu nombre cuando lo apruebas.",
+        "descriptionPostingOff": "Los agentes buscan y leen tus mensajes de Slack importados. Publicar aún no está disponible."
       },
       "jira": {
         "name": "Jira",
@@ -554,13 +568,102 @@
     "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
   },
   "odoo": {
-    "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. No compartas la clave en conversaciones.",
-    "urlLabel": "Dirección del sitio de Odoo",
-    "databaseLabel": "Nombre de la base de datos (opcional)",
-    "invalidUrl": "Introduce una dirección HTTPS sin ruta, contraseña ni consulta.",
-    "invalidDatabase": "Introduce un nombre de base de datos de hasta 200 caracteres en una sola línea."
+    "setup": "Usa Odoo 19 o posterior con acceso a la API externa. Introduce la dirección de tu sitio de Odoo y una clave API de tu cuenta de Odoo. Añade el nombre de la base de datos solo si tu servidor lo requiere. No compartas la clave en conversaciones."
   },
   "googleAnalytics": {
     "setup": "Inicia sesión con una cuenta de Google que pueda leer tus propiedades de Google Analytics 4. Nessie solicita acceso de solo lectura a Analytics; no puede modificar tus propiedades."
+  },
+  "fields": {
+    "optional": "{{label}} (opcional)",
+    "required": "Escríbelo para conectar.",
+    "unreachable": "Nessie no puede llegar a esta dirección. Revísala e inténtalo de nuevo.",
+    "unknown": "Nessie no reconoce este dato.",
+    "subdomain": {
+      "label": "Subdominio de {{app}}",
+      "help": "El nombre al principio de tu dirección de {{app}}, antes del primer punto.",
+      "invalid": "Escribe solo el subdominio: letras, números y guiones, sin puntos ni https://."
+    },
+    "host": {
+      "label": "Nombre del servidor de {{app}}",
+      "help": "El nombre del servidor, sin https:// ni ruta, por ejemplo {{example}}.",
+      "invalid": "Escribe un nombre de servidor como {{example}}, sin https:// ni ruta."
+    },
+    "store_domain": {
+      "label": "Dominio de la tienda",
+      "help": "El dominio de tu tienda, por ejemplo {{example}}.",
+      "invalid": "Escribe un dominio como {{example}}, sin https:// ni ruta."
+    },
+    "server_url": {
+      "label": "Dirección web de {{app}}",
+      "help": "Empieza por https://, sin nada después de la dirección.",
+      "invalid": "Escribe una dirección web HTTPS sin ruta, contraseña ni consulta."
+    },
+    "account_email": {
+      "label": "Correo de la cuenta",
+      "help": "La dirección de correo con la que inicias sesión en {{app}}.",
+      "invalid": "Escribe una dirección de correo."
+    },
+    "database": {
+      "label": "Nombre de la base de datos",
+      "help": "Añádelo solo si tu servidor lo pide.",
+      "invalid": "Escribe un nombre de base de datos de hasta 200 caracteres en una sola línea."
+    },
+    "username": {
+      "label": "Nombre de usuario de {{app}}",
+      "help": "El nombre de usuario con el que inicias sesión en {{app}}.",
+      "invalid": "Escribe el nombre de usuario en una sola línea, sin dos puntos."
+    },
+    "company_id": {
+      "label": "ID de empresa de {{app}}",
+      "help": "El número que {{app}} muestra como ID de tu empresa, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el ID de empresa, por ejemplo {{example}}."
+    },
+    "different": "{{app}} ya está conectado aquí con otra dirección. Escribe esa dirección o quita antes la otra conexión en Aplicaciones.",
+    "mcp_url": {
+      "label": "Dirección del servidor MCP de {{app}}",
+      "help": "Copia la dirección completa que {{app}} muestra para su servidor MCP. Empieza por https://.",
+      "invalid": "Escribe la dirección https:// completa que muestra {{app}}, sin contraseña, ? ni #."
+    },
+    "server_name": {
+      "label": "Nombre del servidor MCP de {{app}}",
+      "help": "El nombre del servidor MCP que configuraste en {{app}}, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el nombre del servidor, por ejemplo {{example}}, sin espacios ni barras."
+    },
+    "database_name": {
+      "label": "Base de datos de {{app}}",
+      "help": "La base de datos que contiene el servidor MCP, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el nombre de la base de datos, por ejemplo {{example}}, sin espacios ni barras."
+    },
+    "schema_name": {
+      "label": "Esquema de {{app}}",
+      "help": "El esquema que contiene el servidor MCP, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el nombre del esquema, por ejemplo {{example}}, sin espacios ni barras."
+    },
+    "account_id": {
+      "label": "ID de cuenta de {{app}}",
+      "help": "El ID que {{app}} muestra para tu cuenta, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el ID de cuenta, por ejemplo {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID del número de teléfono de {{app}}",
+      "help": "El ID que {{app}} muestra para el número de teléfono, no el número en sí, por ejemplo {{example}}.",
+      "invalid": "Escribe solo el ID del número de teléfono, por ejemplo {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID de la cuenta de administrador de {{app}}",
+      "help": "Solo si accedes a la cuenta a través de una cuenta de administrador: el ID de esa cuenta, por ejemplo {{example}}.",
+      "invalid": "Escribe el ID de la cuenta de administrador, por ejemplo {{example}}."
+    }
+  },
+  "ownClient": {
+    "detail": "Crea una aplicación web en el portal de desarrolladores de {{app}} con la URI de redirección de abajo y pega aquí su ID de cliente y su secreto.",
+    "serviceAccountDetail": "Crea una cuenta de servicio en {{app}} para Nessie y pega aquí su ID de cliente y su secreto. Nessie inicia sesión con ella por sí mismo; no se abre ninguna ventana de inicio de sesión.",
+    "redirectUri": "URI de redirección",
+    "clientId": "ID de cliente",
+    "clientSecret": "Secreto de cliente",
+    "secretNote": "Nessie guarda el secreto cifrado y no vuelve a mostrarlo.",
+    "secretNoteAgent": "{{name}} nunca ve el secreto y no se guarda en este chat.",
+    "save": "Guardar y conectar",
+    "saving": "Guardando…"
   }
 }

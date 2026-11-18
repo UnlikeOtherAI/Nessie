@@ -3,7 +3,7 @@ import {
   bindTicketExecutors,
   recordTicketWorkRunCost,
 } from '@nessie/executor-manage'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, GOOGLE_FILE_TOOL_DEFINITIONS, MICROSOFT_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TICKET_WORK_PURPOSE,
@@ -55,7 +55,7 @@ export const TICKET_WORK_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
  * Withheld from a `ticket.work` run and refused if called: without a person
  * behind the run they would fall back to the agent's own authority, which is
  * exactly the authority a ticket must not widen — an unattended schedule, a
- * mailbox granted to the agent, a person's Google account. `card_post` too: an
+ * mailbox granted to the agent, a person's Google or Microsoft account. `card_post` too: an
  * unattended run's card is answerable by anyone who reads the channel, and an
  * answer would steer the work from outside the board's editors, so the agent
  * asks through the ticket's comments instead.
@@ -70,6 +70,10 @@ export const TICKET_WORK_PERSON_TOOL_IDS: ReadonlySet<string> = new Set([
   'calendar_list', 'calendar_events_list', 'calendar_freebusy', 'calendar_event_create',
   'calendar_event_update', 'calendar_event_cancel', 'calendar_event_respond', 'contacts_search',
   'mailbox_search', 'mailbox_read', 'mailbox_compose', 'mailbox_send', 'mail_present',
+  'slack_conversations_list', 'slack_messages_search', 'slack_thread_read', 'slack_message_post',
+  // A person's Google Drive and Microsoft 365 accounts, like their Gmail.
+  ...GOOGLE_FILE_TOOL_DEFINITIONS.map((tool) => tool.id),
+  ...MICROSOFT_TOOL_DEFINITIONS.map((tool) => tool.id),
 ])
 
 /** Structural, from the run's own action purpose. A context-less caller (a partial fixture) is no ticket work. */

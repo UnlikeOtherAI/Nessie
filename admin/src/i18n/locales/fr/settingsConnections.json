@@ -157,7 +157,9 @@
     "grant": "Autoriser",
     "requestError": "Impossible de démarrer la demande d'autorisation. Veuillez réessayer.",
     "blockedDescription": "Bloqué dans Nessie. Google ne permet pas de révoquer une autorisation isolée. Déconnectez ce compte pour retirer l’accès également chez Google.",
-    "rowLabel": "Autorisations"
+    "rowLabel": "Autorisations",
+    "notAvailable": "Pas encore disponible",
+    "notEnabled": "L’opérateur de cette installation Nessie doit activer cette autorisation avant qu’elle puisse être accordée."
   },
   "google": {
     "dialogDescription": "Choisissez uniquement ce que vous souhaitez que vos agents utilisent. Cela n'accorde pas l'accès à Gmail.",
@@ -336,6 +338,80 @@
     "contacts.read": {
       "label": "Rechercher vos contacts",
       "description": "Associer un nom mentionné à une adresse e-mail à partir de vos contacts et de l’annuaire de votre organisation."
+    },
+    "drive.read": {
+      "label": "Trouver et lire vos fichiers Google Drive",
+      "description": "Rechercher dans votre Drive, voir les détails des fichiers et lire leur texte. Rien n’est modifié dans Drive."
+    },
+    "docs.read": {
+      "label": "Lire vos Google Docs",
+      "description": "Lire le texte d’un document que vous nommez ou dont vous donnez le lien."
+    },
+    "docs.write": {
+      "label": "Créer des Google Docs et y ajouter du texte",
+      "description": "Créer des documents et y ajouter du texte. Cette autorisation permet aussi de lire vos documents ; Nessie vous demande avant chaque modification."
+    },
+    "sheets.read": {
+      "label": "Lire vos Google Sheets",
+      "description": "Lire les cellules et les onglets d’une feuille de calcul que vous nommez ou dont vous donnez le lien."
+    },
+    "sheets.write": {
+      "label": "Ajouter et modifier des lignes dans vos Google Sheets",
+      "description": "Ajouter des lignes à une feuille de calcul et remplacer les valeurs d’une plage. Cette autorisation permet aussi de lire vos feuilles de calcul ; Nessie vous demande avant chaque modification."
+    },
+    "slides.read": {
+      "label": "Lire vos Google Slides",
+      "description": "Lire le texte et les notes du présentateur d’une présentation que vous nommez ou dont vous donnez le lien."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Lire vos e-mails Outlook",
+      "description": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
+    },
+    "calendar.read": {
+      "label": "Lire votre calendrier Outlook",
+      "description": "Lister vos agendas et consulter les détails des événements."
+    },
+    "calendar.write": {
+      "label": "Gérer les événements de l’agenda",
+      "description": "Créer, modifier et annuler des événements, et inviter des personnes. Cette autorisation permet aussi de lire les détails des événements."
+    },
+    "teams.teams.read": {
+      "label": "Voir vos équipes et canaux",
+      "description": "Lister les équipes Teams dont vous faites partie et leurs canaux. Pas leurs messages."
+    },
+    "teams.channels.read": {
+      "label": "Lire les messages des canaux",
+      "description": "Lire les messages récents des canaux Teams dont vous faites partie."
+    },
+    "teams.channels.send": {
+      "label": "Publier dans les canaux",
+      "description": "Publier un message en votre nom dans un canal Teams. Nessie vous demande avant chacun."
+    },
+    "teams.chats.read": {
+      "label": "Lire vos conversations",
+      "description": "Lister vos conversations Teams et lire leurs messages récents."
+    },
+    "teams.chats.send": {
+      "label": "Envoyer des messages de conversation",
+      "description": "Envoyer un message en votre nom dans une conversation Teams. Nessie vous demande avant chacun."
+    },
+    "teams.meetings.create": {
+      "label": "Créer des liens de réunion Teams",
+      "description": "Créer une réunion Teams pour qu’un appel puisse être lancé pour vous."
+    },
+    "onedrive.read": {
+      "label": "Lire vos fichiers OneDrive",
+      "description": "Rechercher, lister et lire les fichiers de votre OneDrive, classeurs Excel compris."
+    },
+    "sharepoint.read": {
+      "label": "Lire les sites SharePoint",
+      "description": "Trouver les sites SharePoint que vous pouvez ouvrir, lister leurs bibliothèques de documents et lire leurs fichiers."
+    },
+    "excel.write": {
+      "label": "Modifier vos classeurs Excel",
+      "description": "Ajouter des lignes et modifier des cellules dans les classeurs de votre OneDrive. Microsoft autorise ainsi la modification de n’importe quel fichier de votre OneDrive ; Nessie n’écrit que des cellules et vous demande avant chaque modification."
     }
   },
   "userTabs": {
@@ -747,7 +823,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Votre messagerie, agenda et Meet Google pour vos agents, avec des autorisations accordées séparément.",
+        "about": "Votre messagerie, agenda, Meet, Drive, Docs, Sheets et Slides Google pour vos agents, avec des autorisations accordées séparément.",
         "community": "L’application communautaire Gmail figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte Google connecté ici.",
         "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
         "project": "Non proposé : un compte Google appartient à une personne et n’est utilisé qu’à sa demande.",
@@ -762,7 +838,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Votre messagerie Microsoft est importée pour vos automatisations et votre Chief of Staff.",
+        "about": "Votre compte Microsoft 365 pour vos agents : e-mail et calendrier Outlook, Teams, OneDrive, SharePoint et Excel.",
         "community": "L’application communautaire Outlook peut aussi figurer dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
         "company": "Une boîte partagée se connecte comme boîte partagée dans Connexions de l’entreprise.",
         "project": "Non proposé : un compte Microsoft appartient à une personne.",
@@ -770,7 +846,8 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Vos messages Slack sont importés pour vos automatisations et votre Chief of Staff.",
+        "about": "Nessie importe vos messages Slack pour que les agents avec qui vous parlez puissent les rechercher et les lire. Ils ne publient en votre nom qu’après votre approbation de chaque message.",
+        "aboutPostingOff": "Nessie importe vos messages Slack pour que les agents avec qui vous parlez puissent les rechercher et les lire. La publication en votre nom n’est pas encore disponible : l’opérateur de Nessie doit d’abord l’activer.",
         "community": "L’application communautaire Slack figure aussi dans Toutes les applications. Elle n’est pas nécessaire pour un compte connecté ici.",
         "company": "Pas encore disponible : chaque personne connecte son propre compte Slack.",
         "project": "Non proposé : un compte Slack appartient à une personne.",
@@ -813,9 +890,22 @@
     "back": "Retour à Google",
     "grantAll": "Accorder toutes les autorisations",
     "grantSelected": "Accorder les autorisations sélectionnées",
-    "description": "Connectez Gmail, Agenda, Meet et Contacts et choisissez les accès de Nessie.",
+    "description": "Connectez Gmail, Agenda, Meet, Contacts, Drive, Docs, Sheets et Slides et choisissez les accès de Nessie.",
     "localBlocks": "Les autorisations bloquées dans Nessie le restent après le consentement Google. Débloquez-les individuellement ci-dessous.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Connecter Microsoft",
+    "manage": "Gérer Microsoft 365",
+    "grantAll": "Accorder tout ce que vous pouvez accorder vous-même",
+    "adminApproval": "Approbation de l’administrateur requise",
+    "adminApprovalNote": "Une autorisation marquée Approbation de l’administrateur requise ne fonctionne qu’une fois que votre administrateur Microsoft 365 a approuvé Nessie pour votre organisation ; d’ici là, Microsoft arrête toute connexion qui la demande. Votre organisation peut aussi exiger une approbation pour d’autres.",
+    "description": "Choisissez ce que vos agents peuvent utiliser dans Outlook, Teams, OneDrive, SharePoint et Excel. Vous pourrez le changer plus tard sur la page du compte.",
+    "manageBelow": "Ouvrez votre compte ci-dessous pour accorder ou bloquer chaque autorisation.",
+    "connectAnother": "Se connecter avec un autre compte Microsoft",
+    "declined": "Non accordé par Microsoft",
+    "blockedDescription": "Bloqué dans Nessie. Microsoft ne peut pas retirer une seule autorisation : déconnectez ce compte et retirez Nessie de votre compte Microsoft pour la révoquer là-bas.",
+    "localBlocks": "Les autorisations bloquées dans Nessie restent bloquées après une nouvelle connexion à Microsoft. Débloquez-les une par une ci-dessous."
   },
   "funding": {
     "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."

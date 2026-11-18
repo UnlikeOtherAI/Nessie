@@ -123,6 +123,16 @@ the first render, so the entry carries only what every screen needs:
   side effects in `admin/vite.config.ts`, so they ride with the chunks that
   use them and the entry keeps only `team-data/pointers` (the realtime hint
   and the card's pointer).
+  A message loads the provider permission card (with its product marks and
+  both permission catalogs) only when it carries a card, and Connect a mailbox
+  loads Google's sign-in and permission picker only when Gmail is chosen.
+  Server-only `@nessie/schemas` modules, such as the owned catalogue wire and
+  remote addresses, and the labelled Google and Microsoft capability catalogs
+  (`@nessie/schemas/google-capabilities`, `@nessie/schemas/microsoft-capabilities`)
+  are subpath exports outside the index the entry reads; the index keeps only
+  the capability ids (`google-capability-ids.ts`, `microsoft-capability-ids.ts`).
+  Rollup keeps a module in one chunk, so a catalog reachable from the index
+  would sit in the entry even when only a lazy page uses it.
   Production-size checks must enable `VITE_SENTRY_DSN`
   and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`

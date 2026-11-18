@@ -1,0 +1,43 @@
+{
+  "catalogId": "3a5a2a48-5dbf-40d4-abfd-b930a8c7dc25",
+  "slug": "typeform",
+  "kind": "connector",
+  "name": "nessie-typeform",
+  "metadata": {
+    "name": "typeform",
+    "displayName": "Typeform",
+    "description": "Build and edit forms, pages, themes, automations and contacts, and analyse responses in Typeform.",
+    "vendor": "Typeform",
+    "websiteUrl": "https://www.typeform.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.typeform.com/developers/mcp",
+    "categories": [
+      "productivity",
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.typeform.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Typeform account. EU-hosted accounts use a different address.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Typeform account. EU-hosted accounts use a different address.",
+    "aliases": [
+      "typeform",
+      "forms",
+      "surveys"
+    ]
+  }
+}
