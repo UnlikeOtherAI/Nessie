@@ -32,7 +32,8 @@ const pages = [
       'when-an-account-stops-working', 'access-keys', 'show-or-copy-a-key', 'edit-a-key', 'good-to-know'],
     paths: { cs: '/cs/dokumentace/vase-nastaveni', en: '/docs/your-settings' },
   },
-  { ids: ['hire', 'hire-access'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
+  { ids: ['hire', 'hire-access', 'sharing', 'members-may-start-a-chat'],
+    paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
 ]
 
 let browser
@@ -68,6 +69,11 @@ try {
         }
         const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
         assert.ok(fits, `${path} does not scroll sideways at ${width}`)
+        const evidence = process.env.DOCS_SECTIONS_EVIDENCE_DIR
+        if (evidence && ids.includes('members-may-start-a-chat')) {
+          await page.locator('#members-may-start-a-chat').scrollIntoViewIfNeeded()
+          await page.screenshot({ path: resolve(evidence, `${width}-${language}-members-may-start-a-chat.png`) })
+        }
       }
     }
     await context.close()
