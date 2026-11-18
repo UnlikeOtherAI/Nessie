@@ -1,0 +1,115 @@
+{
+  "intro": "Jūsų nustatymuose yra tai, kas priklauso tik jums: kaip atrodote, ką jūsų komanda mato iš jūsų kalendoriaus, prijungtos paskyros ir išsaugoti raktai. Niekas kitas negali jų pakeisti už jus.",
+  "sections": {
+    "where": {
+      "title": "Kur tai rasti",
+      "text": [
+        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong>."
+      ],
+      "items": [
+        "<strong>Profilis</strong> — kaip atrodote.",
+        "<strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> — jūsų pašto ir kalendoriaus paskyros ir tai, ką jūsų komanda mato iš jūsų kalendoriaus.",
+        "<strong>Pranešimai</strong> — kas pasiekia jūsų varpelį ir įrenginius.",
+        "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> — integracijoms išsaugoti raktai ir prisijungimo duomenys."
+      ]
+    },
+    "appear": {
+      "title": "Kaip atrodote",
+      "text": [
+        "Skiltyje <strong>Profilis</strong> → <strong>Kaip atrodote</strong> pasirinkite du dalykus šiai organizacijai:"
+      ],
+      "items": [
+        "<strong>Jūsų spalva</strong> — žymi jus visur, kur jūsų komanda rodoma greta, pavyzdžiui, komandos kalendoriuje. Išsaugoma spustelėjus.",
+        "<strong>Kaip į jus kreipiasi agentai</strong> — vardas ar kreipinys, pavyzdžiui, Tomai ar ponia Carter, vienoje iki 60 ženklų eilutėje. Spustelėkite <strong>Išsaugoti</strong>. Jį naudoja kiekvienas jums dirbantis agentas."
+      ]
+    },
+    "calendar": {
+      "title": "Ką jūsų komanda mato iš jūsų kalendoriaus",
+      "text": [
+        "Skiltyje <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong> nustatymas <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong> lemia, kiek jūsų prijungto kalendoriaus mato kolegos. Jis išsaugomas spustelėjus ir taikomas visoms organizacijos komandoms."
+      ],
+      "items": [
+        "<strong>Viską</strong> — kiekvieno įvykio pavadinimą, laiką ir vietą. Įvykiai, pažymėti kaip privatūs, rodomi tik kaip užimtas laikas.",
+        "<strong>Tik užimtumą</strong> — kada esate užsiėmę, ir nieko apie tai, kas tai yra. Nuo to pradeda visi.",
+        "<strong>Nieko</strong> — nieko iš jūsų kalendoriaus."
+      ],
+      "after": [
+        "Savo kalendorių visada matote visą. Niekas kitas negali to už jus išplėsti, net savininkas ar administratorius."
+      ]
+    },
+    "microsoft": {
+      "title": "Prijungti Microsoft kalendorių",
+      "text": [
+        "Jūsų kalendorius gali būti Google arba Microsoft. Google kalendorius prijungiamas skiltyje <strong>Kalendorius ir Meet</strong>. Microsoft atveju:"
+      ],
+      "steps": [
+        "Skiltyje <strong>El. paštas</strong> spustelėkite <strong>Prijungti pašto dėžutę</strong>, pasirinkite <strong>Microsoft</strong> ir prisijunkite. Paskyra prijungiama el. paštui.",
+        "Skiltyje <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong> šalia paskyros spustelėkite <strong>Leisti kalendorių</strong> ir sutikite Microsoft svetainėje.",
+        "Kad agentai galėtų ir keisti įrašus, spustelėkite <strong>Leisti keisti</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Ką skaito agentas, turintis prieigą prie kalendoriaus",
+      "text": [
+        "Agentas, kuriam leidžiama skaityti kalendorius, skaito jūsų paties kalendorių ir komandos savaitę. Jis niekada nemato daugiau, nei matytų žmogus, kuriam jis dirba."
+      ],
+      "items": [
+        "Kolegų kalendorius jis mato tik taip, kaip kiekvienas iš jų pasirinko skiltyje <strong>Ką jūsų komanda mato iš jūsų kalendoriaus</strong>.",
+        "Kai jis atsako bendrame pokalbyje, tai, ką perskaitė kalendoriuje, pasiekia tik tuos, kurie patys galėtų tai matyti.",
+        "Įrašus jis keičia tik prašančiojo kalendoriuje ir tik tada, jei jam leidžiama keisti kalendoriaus įrašus.",
+        "Jūsų asmeninis asistentas gali skaityti kalendorius. Bet kuriam kitam agentui tai įjungia organizacijos savininkas arba administratorius."
+      ]
+    },
+    "health": {
+      "title": "Kai prijungta paskyra nustoja veikti",
+      "text": [
+        "Kai jūsų Google ar Microsoft paskyra arba slaptažodžiu prijungta pašto dėžutė nustoja veikti, gaunate vieną įrašą varpelyje. Niekas kitas apie tai nesužino. Įrašas pasako, ką daryti:"
+      ],
+      "items": [
+        "<strong>Prisijungti iš naujo</strong> — paslaugų teikėjas atmetė išsaugotą prisijungimą arba pašto dėžutė atmetė slaptažodį. Prijunkite paskyrą iš naujo; pašto dėžutei — su dabartiniu slaptažodžiu.",
+        "<strong>Vėl leisti kalendorių</strong> — paskyra vis dar prisijungia, bet paslaugų teikėjas nebeleidžia Nessie skaityti jos kalendoriaus. Spustelėkite šalia <strong>Leisti kalendorių</strong>."
+      ],
+      "after": [
+        "Įrašas atidaro <strong>Prijungtos paskyros</strong> → <strong>El. paštas</strong>, kur tai sutvarkote. Jis dingsta, kai paskyra vėl veikia. Lėtas ar trumpam nepasiekiamas paslaugų teikėjas nėra gedimas ir nieko nesiunčia."
+      ]
+    },
+    "keys": {
+      "title": "Prieigos raktai",
+      "text": [
+        "<strong>Sauga</strong> → <strong>Prieigos raktai</strong> pateikia integracijoms išsaugotus raktus ir prisijungimo duomenis: jūsų, organizacijos, komandos, kurioje dirbate, ir jos projektų. Jų reikšmės lieka saugykloje."
+      ]
+    },
+    "showKey": {
+      "title": "Rodyti arba kopijuoti raktą",
+      "text": [
+        "Galite rodyti arba kopijuoti rakto, kurį galite keisti, reikšmę: savo raktų, visų puslapio raktų, jei esate organizacijos savininkas ar administratorius, ir projekto raktų, jei projektas apsaugotas (atidaryti gali tik jo nariai), o jūs esate vienas iš jų."
+      ],
+      "steps": [
+        "Rakto eilutėje spustelėkite <strong>Rodyti</strong> arba <strong>Kopijuoti</strong>.",
+        "Kai atsidaro <strong>Prisijungti iš naujo</strong>, įrodykite, kad tai jūs. Su Nessie paskyra įveskite kodą, kurį Nessie atsiunčia el. paštu, ir, jei ją naudojate, autentifikavimo programėlės kodą. Nessie, kurią jūsų organizacija talpina be prisijungimo paslaugos, įveskite savo slaptažodį.",
+        "Reikšmė parodoma. Po 30 sekundžių arba vos išėjus iš lango ji vėl paslepiama."
+      ],
+      "after": [
+        "Prisijungę iš naujo, toje naršyklėje penkias minutes galite rodyti reikšmes, neklausiami dar kartą. Kopijuoti po to neišvalo iškarpinės. Per dešimt minučių galite parodyti 30 reikšmių. Kiekvienas Rodyti ir Kopijuoti įrašomas į audito žurnalą. Prižiūrimas narys reikšmių matyti negali."
+      ]
+    },
+    "editKey": {
+      "title": "Redaguoti raktą",
+      "steps": [
+        "Spustelėkite <strong>Redaguoti</strong> prie rakto, kurį galite keisti.",
+        "Pakeiskite jo pavadinimą, <strong>Aprašą</strong>, <strong>Naudotojo vardą</strong>, <strong>Žiniatinklio adresą</strong> ar <strong>Pastabą</strong>. Norėdami pakeisti reikšmę, įrašykite ją lauke <strong>Nauja reikšmė</strong>; palikus tuščią, reikšmė lieka tokia pati.",
+        "Spustelėkite <strong>Išsaugoti pakeitimus</strong>."
+      ],
+      "after": [
+        "Integracijos ieško rakto pagal jo pavadinimą. Pervadinus raktą, šis pavadinimas pasikeičia, todėl atnaujinkite viską, kas naudoja senąjį."
+      ]
+    },
+    "good": {
+      "title": "Verta žinoti",
+      "items": [
+        "Jūsų spalva, kaip į jus kreipiasi agentai ir ką jūsų komanda mato iš jūsų kalendoriaus, galioja vienoje organizacijoje. Kitoje organizacijoje renkatės iš naujo.",
+        "Google ar Microsoft paskyra priklauso komandai, kurioje ją prijungėte."
+      ]
+    }
+  }
+}

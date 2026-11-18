@@ -231,6 +231,11 @@
       "navLabel": "Žmonės",
       "title": "Žmonės jūsų komandoje",
       "summary": "Peržiūrėkite, kas yra jūsų komandoje, pakvieskite naują žmogų ir tvarkykite visus organizacijoje."
+    },
+    "yourSettings": {
+      "navLabel": "Jūsų nustatymai",
+      "title": "Jūsų nustatymai",
+      "summary": "Pasirinkite, kaip atrodote ir ką jūsų komanda mato iš jūsų kalendoriaus, ir rūpinkitės prijungtomis paskyromis bei prieigos raktais."
     }
   }
 }

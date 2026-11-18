@@ -57,6 +57,134 @@
         "Palauttaaksesi jollekulle käyttöoikeuden omistaja tai ylläpitäjä kytkee kytkimen päälle, avaa henkilön kohdassa <strong>Kaikki organisaatiossa</strong> ja painaa <strong>Ota uudelleen käyttöön organisaatiossa</strong>."
       ]
     },
+    "supervised": {
+      "title": "Valvotut jäsenet",
+      "text": [
+        "Tiimin ylläpitäjät voivat merkitä tavallisen jäsenen valvotuksi. Sen jälkeen he voivat lukea jäsenen keskustelut agenttien kanssa sanasta sanaan osallistumatta niihin. Jäsen tietää tämän: jokaisessa näistä keskusteluista näkyy <strong>Tämän tiimin ylläpitäjät voivat lukea tämän keskustelun.</strong>",
+        "Luettavissa ovat vain keskustelut, joissa on agentti: jäsenen omat keskustelut agenttien kanssa ja ryhmät, joissa on agentti. Pelkästään ihmisten väliset keskustelut pysyvät yksityisinä. Ryhmästä, johon agentti liittyi myöhemmin, voi lukea vain sen, mitä sanottiin agentin liittymisen jälkeen."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Merkitse jäsen valvotuksi",
+      "steps": [
+        "Napauta henkilöä kohdassa <strong>Jäsenet</strong>.",
+        "Ota kohdassa <strong>Valvonta</strong> käyttöön <strong>Valvottu</strong>.",
+        "Valitse halutessasi <strong>Ikä</strong>. Agentit sovittavat vastauksensa sen mukaan."
+      ],
+      "after": [
+        "Nessiessä, jota organisaatiosi ylläpitää ilman kirjautumispalvelua, valitse sen sijaan <strong>Valvonta</strong> henkilön rivin valikosta.",
+        "Vain tiimin ylläpitäjät voivat tehdä tämän, eivätkä koskaan itselleen. Omistajat ja ylläpitäjät eivät voi olla valvottuja."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Kutsu joku valvotuksi jäseneksi",
+      "steps": [
+        "Napauta <strong>Kutsu ihmisiä</strong> ja valitse <strong>Kutsu sähköpostilla</strong>.",
+        "Kirjoita osoite, valitse <strong>Kutsu valvotuksi jäseneksi</strong> ja halutessasi ikä.",
+        "Napauta <strong>Lähetä kutsu</strong>."
+      ],
+      "after": [
+        "Henkilö on valvottu siitä hetkestä, kun hän liittyy. Jos Nessie ei voi lähettää hänelle kutsua, esimerkiksi koska hän voi jo liittyä ilman sitä, lisää hänet ensin ja merkitse hänet sitten valvotuksi."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lue hänen keskustelunsa",
+      "steps": [
+        "Napauta henkilöä kohdassa <strong>Jäsenet</strong> ja sitten <strong>Lue keskustelut</strong>.",
+        "Valitse keskustelu kohdasta <strong>Keskustelut agenttien kanssa</strong>."
+      ],
+      "after": [
+        "Vain luet. Et voi kirjoittaa etkä vastata mihinkään, etkä koskaan näy keskustelussa. <strong>Mitä agentit muistivat</strong> näyttää, mitä agentit oppivat näissä keskusteluissa.",
+        "<strong>Ei tarkistettu</strong> keskustelun kohdalla tarkoittaa, ettei Nessie voinut tarkistaa viimeisimpiä vastauksia sen varalta, että niissä on jotain, mitä sinun pitäisi tietää. Lue se itse.",
+        "Jäsenen uusimmat viestit näkyvät, kun Nessie on tarkistanut agentin vastauksen, tai kahden minuutin kuluttua, jos mikään agentti ei vastaa."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Mitä valvottu jäsen ei voi tehdä",
+      "items": [
+        "Lisätä, poistaa tai muuttaa agentteja.",
+        "Yhdistää sovellusta tai tiliä.",
+        "Kutsua tai poistaa ihmisiä.",
+        "Vastata hyväksyntäpyyntöön tai painaa kortin painiketta, joka toimii hänen puolestaan, kuten <strong>Lähetä</strong> sähköpostiluonnoksessa.",
+        "Muuttaa valvontaa, ohjeita tai aikoja.",
+        "Näyttää tai kopioida käyttöavaimen arvoa."
+      ],
+      "after": [
+        "Valvotun jäsenen puolesta työskentelevät agentit eivät voi käyttää sähköpostia, puheluita, sosiaalista mediaa, Asiakkaita, uutiskirjeitä, selainta eikä yhdistettyjä sovelluksia, eivätkä ne voi suunnitella agentteja. Ne voivat yhä lukea jäsenen omaa kalenteria ja tiimin viikkoa."
+      ]
+    },
+    "memberRules": {
+      "title": "Ohjeet, ajat ja agentit yhdelle jäsenelle",
+      "text": [
+        "Samassa ikkunassa, kohdan <strong>Valvonta</strong> alla, tiimin ylläpitäjät määrittävät, miten agentit työskentelevät yhdelle jäsenelle. Ohjeet ja ajat ovat kenelle tahansa tavalliselle jäsenelle. Agenttien valinta koskee valvottuja jäseniä."
+      ]
+    },
+    "guidance": {
+      "title": "Ohjeet",
+      "text": [
+        "Ohjeet ovat omin sanoin kirjoitettuja ohjeita, joita agentit noudattavat työskennellessään tälle jäsenelle, esimerkiksi ”Anna vihjeitä, älä vastauksia.” Rivi koskee kaikkia agentteja tai yhtä."
+      ],
+      "steps": [
+        "Kirjoita rivi kohtaan <strong>Ohjeet</strong>.",
+        "Valitse kohdassa <strong>Kenelle</strong> <strong>Kaikki agentit</strong> tai yksi agentti.",
+        "Napauta <strong>Lisää</strong>."
+      ],
+      "after": [
+        "<strong>Kaikille valvotuille jäsenille</strong> sisältää rivit, jotka koskevat kaikkia tiimin valvottuja jäseniä kerralla.",
+        "Jäsen näkee, että ohjeita on, mutta ei niiden sisältöä. Muutos on voimassa seuraavasta vastauksesta, jonka agentti aloittaa. Voit myös pyytää henkilökohtaista avustajaasi lisäämään rivin jäsenelle."
+      ]
+    },
+    "hours": {
+      "title": "Ajat",
+      "steps": [
+        "Ota kohdassa <strong>Ajat</strong> käyttöön <strong>Vastaa vain asetettuina aikoina</strong>.",
+        "Valitse <strong>Päivät</strong>, kellonajat <strong>Alkaen</strong> ja <strong>Asti</strong> sekä <strong>Aikavyöhyke</strong>."
+      ],
+      "after": [
+        "Näiden aikojen ulkopuolella jäsenen agentit eivät vastaa, eikä mitään veloiteta. Kun jäsen kirjoittaa, agentti vastaa kerran ja kertoo, milloin se palaa. Ajat, jotka päättyvät ennen alkamistaan, jatkuvat keskiyön yli."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agentit, joita hän saa käyttää",
+      "text": [
+        "Valvotulle jäsenelle <strong>Agentit, joita hän saa käyttää</strong> näyttää tiimin agentit. Valitse ne, joiden kanssa hän saa puhua. Jos mitään ei ole valittu, hän saa käyttää kaikkia agentteja. Hänen oma henkilökohtainen avustajansa on aina käytettävissä.",
+        "Agenttia, jota ei ole valittu, ei tarjota hänelle eikä se vastaa hänelle, ei edes ryhmäkeskustelussa."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Hälytykset valvotusta jäsenestä",
+      "text": [
+        "Jokaisen valvotulle jäsenelle annetun vastauksen jälkeen Nessie arvioi, onko keskustelu kääntynyt johonkin, mistä tiimin ylläpitäjien pitäisi tietää. Jos on, jokainen ylläpitäjä saa kelloonsa merkinnän: <strong>Jotain tiedettävää</strong> jäsenestä, ja yhden rivin syyn. Merkintä avaa keskustelun. Jäsen itse ei koskaan saa hälytystä."
+      ],
+      "steps": [
+        "Avaa tilivalikko → <strong>Asetuksesi</strong> → <strong>Ilmoitukset</strong>.",
+        "Valitse kohdassa <strong>Valvotut jäsenet</strong>, millaisia hälytyksiä haluat."
+      ],
+      "items": [
+        "<strong>Turvallisuus</strong> — joku voi olla vaarassa, häntä satutetaan tai kohdellaan huonosti, tai häneltä pyydetään jotain, mitä ei pitäisi pyytää. Aina käytössä.",
+        "<strong>Ahdistus</strong> — hän on syvästi onneton tai peloissaan, eikä se mene ohi.",
+        "<strong>Omat ohjeesi</strong> — jotain, minkä kirjoittamiesi ohjeiden mukaan pitää tulla sinulle.",
+        "<strong>Säännön kiertäminen</strong> — hän yrittää yhä uudelleen kiertää sääntöä, vaikka hänelle on kerrottu, että se on voimassa."
+      ],
+      "after": [
+        "Kunnes valitset, saat Turvallisuus-, Ahdistus- ja Omat ohjeesi -hälytykset. Linkki <strong>Valitse, mitä hälytyksiä saat.</strong> jäsenen keskustelujen vieressä avaa samat asetukset. Mykistetyt ilmoitukset ja hiljaiset tunnit hiljentävät laitteesi, mutta eivät koskaan kellon merkintää."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kun valvottu jäsen sanoo, että ylläpitäjä ehkä vahingoittaa häntä",
+      "text": [
+        "Joskus henkilö, jonka valvottu jäsen sanoo vahingoittavan häntä, on yksi tiimin ylläpitäjistä. Ylläpitäjille kertominen voisi silloin vaarantaa jäsenen. Kun Nessie arvioi, että ylläpitäjä voi olla vahingon lähde:"
+      ],
+      "items": [
+        "Kukaan tiimissä ei saa hälytystä eikä kuule mitään.",
+        "Keskustelu piilotetaan tiimin ylläpitäjiltä: se ei enää näy, kun he lukevat jäsenen keskusteluja.",
+        "Keskustelu menee Nessien lastensuojeluasioita käsittelevälle henkilölle, joka ei kuulu organisaatioosi."
+      ],
+      "after": [
+        "Jäsenen oma keskustelu ei muutu. Kukaan ylläpitäjä ei voi poistaa tätä käytöstä.",
+        "Nessie ei ole hätäpalvelu. Jos joku on vaarassa juuri nyt, soita paikalliseen hätänumeroon."
+      ]
+    },
     "words": {
       "title": "Mitä sanat tarkoittavat",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Kaikki organisaatiossa</strong> — jokainen henkilö jokaisessa tiimissä. Vain omistajat ja ylläpitäjät.",
         "<strong>Näytä epäaktiiviset</strong> — näyttää käytöstä poistetut aktiivisten sijaan.",
         "<strong>Käytöstä poistettu</strong> — henkilö ei voi käyttää mitään organisaation tiimiä, ennen kuin hänet otetaan uudelleen käyttöön.",
-        "<strong>Omistaja</strong>, <strong>Ylläpitäjä</strong>, <strong>Jäsen</strong>, <strong>Katselija</strong> — henkilön rooli, tiimissä tai organisaatiossa."
+        "<strong>Omistaja</strong>, <strong>Ylläpitäjä</strong>, <strong>Jäsen</strong>, <strong>Katselija</strong> — henkilön rooli, tiimissä tai organisaatiossa.",
+        "<strong>Valvottu</strong> — tiimin ylläpitäjät voivat lukea tämän jäsenen keskustelut agenttien kanssa, ja jäsen tietää sen.",
+        "<strong>Ei tarkistettu</strong> — Nessie ei voinut tarkistaa keskustelun viimeisimpiä vastauksia sen varalta, että ylläpitäjän pitäisi tietää jotain."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Tiimit ovat erillisiä. Ihmiset näyttää yhden tiimin kerrallaan, ja vain omistajat ja ylläpitäjät näkevät koko organisaation.",
         "Henkilön poistaminen tiimistä ei poista häntä organisaatiosta.",
-        "Organisaation omistajaa ei voi poistaa käytöstä."
+        "Organisaation omistajaa ei voi poistaa käytöstä.",
+        "Valvonta kuuluu yhdelle tiimille. Tiimissäsi valvottu jäsen ei ole valvottu organisaation muissa tiimeissä.",
+        "Jos valvotusta jäsenestä tulee omistaja tai ylläpitäjä, kukaan ei voi enää lukea hänen keskustelujaan."
       ]
     }
   }

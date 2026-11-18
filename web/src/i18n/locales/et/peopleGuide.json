@@ -57,6 +57,134 @@
         "Et kellelegi juurdepääs tagasi anda, lülitab omanik või administraator lüliti sisse, avab inimese vahekaardil <strong>Kõik organisatsioonis</strong> ja vajutab <strong>Aktiveeri organisatsioonis uuesti</strong>."
       ]
     },
+    "supervised": {
+      "title": "Järelevalve all olevad liikmed",
+      "text": [
+        "Tiimi administraatorid saavad märkida tavalise liikme järelevalve alla. Seejärel saavad nad lugeda selle liikme vestlusi agentidega sõna-sõnalt, ise osalemata. Liige teab seda: igas sellises vestluses on näha <strong>Selle tiimi administraatorid saavad seda vestlust lugeda.</strong>",
+        "Lugeda saab ainult vestlusi, kus on agent: liikme enda vestlusi agentidega ja gruppe, kus on agent. Ainult inimeste vahelised vestlused jäävad privaatseks. Grupis, kuhu agent lisandus hiljem, saab lugeda ainult seda, mida öeldi pärast agendi lisandumist."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Märgi liige järelevalve alla",
+      "steps": [
+        "Vajuta jaotises <strong>Liikmed</strong> inimesele.",
+        "Lülita jaotises <strong>Järelevalve</strong> sisse <strong>Järelevalve all</strong>.",
+        "Soovi korral vali <strong>Vanus</strong>. Agendid kohandavad oma vastuseid selle järgi."
+      ],
+      "after": [
+        "Nessies, mida sinu organisatsioon majutab ilma sisselogimisteenuseta, vali selle asemel inimese rea menüüst <strong>Järelevalve</strong>.",
+        "Seda saavad teha ainult tiimi administraatorid ja mitte kunagi iseenda jaoks. Omanikud ja administraatorid ei saa olla järelevalve all."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Kutsu keegi järelevalve all olevaks liikmeks",
+      "steps": [
+        "Vajuta <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu e-posti teel</strong>.",
+        "Sisesta aadress, märgi <strong>Kutsu järelevalve all oleva liikmena</strong> ja soovi korral vali vanus.",
+        "Vajuta <strong>Saada kutse</strong>."
+      ],
+      "after": [
+        "Inimene on järelevalve all hetkest, mil ta liitub. Kui Nessie ei saa talle kutset saata, näiteks seetõttu, et ta saab juba ilma kutseta liituda, lisa ta esmalt ja märgi seejärel järelevalve alla."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Loe tema vestlusi",
+      "steps": [
+        "Vajuta jaotises <strong>Liikmed</strong> inimesele ja seejärel <strong>Loe vestlusi</strong>.",
+        "Vali vestlus jaotisest <strong>Vestlused agentidega</strong>."
+      ],
+      "after": [
+        "Sa ainult loed. Sa ei saa seal midagi kirjutada ega vastata ja sind ei kuvata kunagi vestluses. <strong>Mida agendid meelde jätsid</strong> näitab, mida agendid nendest vestlustest teada said.",
+        "<strong>Kontrollimata</strong> vestluse juures tähendab, et Nessie ei saanud viimaseid vastuseid kontrollida, kas seal on midagi, mida peaksid teadma. Loe see ise läbi.",
+        "Liikme uusimad sõnumid ilmuvad siis, kui Nessie on agendi vastuse kontrollinud, või kahe minuti pärast, kui ükski agent ei vasta."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Mida järelevalve all olev liige teha ei saa",
+      "items": [
+        "Agente lisada, eemaldada ega muuta.",
+        "Ühendada rakendust ega kontot.",
+        "Inimesi kutsuda ega eemaldada.",
+        "Vastata kinnitustaotlusele ega vajutada kaardi nuppu, mis tegutseb tema nimel, näiteks <strong>Saada</strong> e-kirja mustandil.",
+        "Muuta järelevalvet, juhiseid ega aegu.",
+        "Näidata ega kopeerida juurdepääsuvõtme väärtust."
+      ],
+      "after": [
+        "Järelevalve all oleva liikme jaoks töötavad agendid ei saa kasutada e-posti, kõnesid, sotsiaalmeediat, Kliente, uudiskirju, brauserit ega ühendatud rakendusi ega saa agente kujundada. Liikme enda kalendrit ja tiimi nädalat saavad nad endiselt lugeda."
+      ]
+    },
+    "memberRules": {
+      "title": "Juhised, ajad ja agendid ühe liikme jaoks",
+      "text": [
+        "Samas aknas, jaotise <strong>Järelevalve</strong> all, määravad tiimi administraatorid, kuidas agendid ühe liikme jaoks töötavad. Juhised ja ajad on iga tavalise liikme jaoks. Agentide valik on järelevalve all olevate liikmete jaoks."
+      ]
+    },
+    "guidance": {
+      "title": "Juhised",
+      "text": [
+        "Juhised on sinu enda sõnadega kirjutatud juhendid, mida agendid järgivad, kui nad selle liikme jaoks töötavad, näiteks „Anna vihjeid, mitte vastuseid.” Rida kehtib kõigile agentidele või ühele."
+      ],
+      "steps": [
+        "Kirjuta rida jaotisse <strong>Juhised</strong>.",
+        "Vali väljal <strong>Kellele</strong> <strong>Kõik agendid</strong> või üks agent.",
+        "Vajuta <strong>Lisa</strong>."
+      ],
+      "after": [
+        "<strong>Kõigile järelevalve all olevatele liikmetele</strong> sisaldab ridu, mis kehtivad korraga kõigile tiimi järelevalve all olevatele liikmetele.",
+        "Liige näeb, et juhised on olemas, kuid mitte nende sisu. Muudatus kehtib alates järgmisest vastusest, mida agent alustab. Võid ka paluda oma isiklikul assistendil liikme jaoks rea lisada."
+      ]
+    },
+    "hours": {
+      "title": "Ajad",
+      "steps": [
+        "Lülita jaotises <strong>Ajad</strong> sisse <strong>Vasta ainult kindlatel aegadel</strong>.",
+        "Vali <strong>Päevad</strong>, kellaajad <strong>Alates</strong> ja <strong>Kuni</strong> ning <strong>Ajavöönd</strong>."
+      ],
+      "after": [
+        "Väljaspool neid aegu liikme agendid ei vasta ja midagi ei arveldata. Kui liige kirjutab, vastab agent üks kord ja ütleb, millal ta tagasi on. Ajad, mis lõppevad enne algust, kestavad üle kesköö."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agendid, keda ta tohib kasutada",
+      "text": [
+        "Järelevalve all oleva liikme puhul loetleb <strong>Agendid, keda ta tohib kasutada</strong> tiimi agendid. Märgi need, kellega ta tohib rääkida. Kui ühtegi pole märgitud, tohib ta kasutada kõiki agente. Tema enda isiklik assistent on alati olemas.",
+        "Märkimata agenti talle ei pakuta ja see ei vasta talle, ka mitte grupivestluses."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Teavitused järelevalve all oleva liikme kohta",
+      "text": [
+        "Pärast iga vastust järelevalve all olevale liikmele hindab Nessie, kas vestlus on pöördunud millegi poole, mida tiimi administraatorid peaksid teadma. Kui jah, saab iga administraator oma kellukesse kirje: <strong>Midagi, mida teada</strong> liikme kohta, koos ühe rea põhjendusega. Kirje avab vestluse. Liige ise ei saa kunagi teavitust."
+      ],
+      "steps": [
+        "Ava oma konto menüü → <strong>Sinu seaded</strong> → <strong>Teatised</strong>.",
+        "Vali jaotises <strong>Järelevalve all olevad liikmed</strong>, milliseid teavitusi soovid."
+      ],
+      "items": [
+        "<strong>Turvalisus</strong> — keegi võib olla ohus, saada haiget või halba kohtlemist või temalt palutakse midagi, mida ei tohiks paluda. Alati sees.",
+        "<strong>Ahastus</strong> — ta on sügavalt õnnetu või hirmul ja see ei möödu.",
+        "<strong>Sinu juhised</strong> — midagi, mis sinu kirjutatud juhiste järgi peab jõudma sinuni.",
+        "<strong>Reegli vältimine</strong> — ta püüab ikka ja jälle reeglist mööda hiilida, kuigi talle on öeldud, et see kehtib."
+      ],
+      "after": [
+        "Kuni sa valid, saad teavitusi Turvalisus, Ahastus ja Sinu juhised. Link <strong>Vali, milliseid teavitusi saad.</strong> liikme vestluste kõrval avab samad seaded. Vaigistatud teatised ja vaiksed tunnid vaigistavad su seadmed, kuid mitte kunagi kirjet kellukeses."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kui järelevalve all olev liige ütleb, et administraator võib talle haiget teha",
+      "text": [
+        "Mõnikord on see, kes järelevalve all oleva liikme sõnul talle haiget teeb, üks tiimi administraatoritest. Administraatoritele teatamine võiks siis liikme ohtu seada. Kui Nessie hindab, et kahju allikas võib olla administraator:"
+      ],
+      "items": [
+        "Kedagi tiimis ei teavitata ega räägita midagi.",
+        "Vestlus peidetakse tiimi administraatorite eest: seda pole enam, kui nad liikme vestlusi loevad.",
+        "Vestlus läheb Nessie lastekaitsejuhtumeid läbivaatavale inimesele, kes ei kuulu sinu organisatsiooni."
+      ],
+      "after": [
+        "Liikme enda vestlus ei muutu. Ükski administraator ei saa seda välja lülitada.",
+        "Nessie ei ole hädaabiteenus. Kui keegi on praegu ohus, helista kohalikule hädaabinumbrile."
+      ]
+    },
     "words": {
       "title": "Mida sõnad tähendavad",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Kõik organisatsioonis</strong> — iga inimene igas meeskonnas. Ainult omanikud ja administraatorid.",
         "<strong>Näita mitteaktiivseid</strong> — näitab aktiivsete asemel deaktiveeritud inimesi.",
         "<strong>Deaktiveeritud</strong> — inimene ei saa kasutada ühtegi organisatsiooni meeskonda, kuni ta uuesti aktiveeritakse.",
-        "<strong>Omanik</strong>, <strong>Administraator</strong>, <strong>Liige</strong>, <strong>Vaataja</strong> — inimese roll meeskonnas või organisatsioonis."
+        "<strong>Omanik</strong>, <strong>Administraator</strong>, <strong>Liige</strong>, <strong>Vaataja</strong> — inimese roll meeskonnas või organisatsioonis.",
+        "<strong>Järelevalve all</strong> — tiimi administraatorid saavad lugeda selle liikme vestlusi agentidega ja liige teab seda.",
+        "<strong>Kontrollimata</strong> — Nessie ei saanud vestluse viimaseid vastuseid kontrollida, kas administraator peaks midagi teadma."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Meeskonnad on eraldi. Inimesed näitab korraga ühte meeskonda ning ainult omanikud ja administraatorid näevad kogu organisatsiooni.",
         "Inimese eemaldamine meeskonnast ei eemalda teda organisatsioonist.",
-        "Organisatsiooni omanikku ei saa deaktiveerida."
+        "Organisatsiooni omanikku ei saa deaktiveerida.",
+        "Järelevalve kuulub ühele tiimile. Sinu tiimis järelevalve all olev liige ei ole järelevalve all organisatsiooni teistes tiimides.",
+        "Kui järelevalve all olevast liikmest saab omanik või administraator, ei saa keegi enam tema vestlusi lugeda."
       ]
     }
   }
