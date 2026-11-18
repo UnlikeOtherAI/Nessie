@@ -9,6 +9,7 @@ import {
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  ConnectionHealthAlertMetadataSchema,
   ExecutorFolderSyncAlertSummarySchema,
   ExecutorSessionAlertMetadataSchema,
   SmsApplicationDecisionSummarySchema,
@@ -241,6 +242,10 @@ const mapAlertRecord = (
   // Only which case: no team, member or reason reaches the bell.
   ...(alert.kind === 'safeguarding_case'
     ? { safeguardingCase: alert.safeguardingCase ? { caseId: alert.safeguardingCase.id } : null }
+    : {}),
+  // Which of the person's own accounts stopped working and why, for its owner alone.
+  ...(alert.kind === 'connection_health'
+    ? { connectionHealth: ConnectionHealthAlertMetadataSchema.safeParse(alert.metadata).data ?? null }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
