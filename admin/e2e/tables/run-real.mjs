@@ -218,11 +218,12 @@ const main = async () => {
   const scenario = parseScenario({ name: 'tables-real-draft', turns: [{ text: DRAFT }], utility: { text: DRAFT } })
   const mock = await createMockLlmServer({ host: '127.0.0.1', port: MOCK_PORT, scenario })
   process.env.NESSIE_MODEL_BASE_URL = `http://127.0.0.1:${MOCK_PORT}/v1`
-  const api = await startApi({ reuseExisting: false })
+  let api = null
   let admin = null
   let browser = null
   const steps = []
   try {
+    api = await startApi({ reuseExisting: false })
     admin = await startAdmin({ reuseExisting: false })
     console.log(`tables real journey: API ${API_URL}, admin ${ADMIN_URL}, model ${process.env.NESSIE_MODEL_BASE_URL}`)
     const token = await signIn(api)
