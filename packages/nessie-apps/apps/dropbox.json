@@ -1,0 +1,42 @@
+{
+  "catalogId": "74dacdb1-0c12-4653-882f-9ed9ab65aeda",
+  "slug": "dropbox",
+  "kind": "connector",
+  "name": "nessie-dropbox",
+  "metadata": {
+    "name": "dropbox",
+    "displayName": "Dropbox",
+    "description": "Browse, search, read, organise and share files and folders in Dropbox, and work with file requests.",
+    "vendor": "Dropbox",
+    "websiteUrl": "https://www.dropbox.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://help.dropbox.com/integrations/connect-dropbox-mcp-server",
+    "categories": [
+      "files_documents"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.dropbox.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Dropbox account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Dropbox account when prompted.",
+    "aliases": [
+      "dropbox",
+      "files",
+      "file storage"
+    ]
+  }
+}

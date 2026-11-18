@@ -432,6 +432,15 @@ creates an agent, changes one the person may edit, and gives agents sub-agents.
   the Agent Store stays a person's act too.
 - A refusal comes back as a tool result with the service's own code and words
   (`agentsCall`), so a program can read why and say so.
+- **A platform superuser's connection also reaches agent templates**
+  ([agent templates](agent-templates.md#from-a-connected-program)):
+  `nessie_agent_template_list` and `nessie_agent_template_get` under
+  `agents_read`, `nessie_agent_template_save` and
+  `nessie_agent_template_check` under `agents_write`. Each re-reads
+  `User.superAdmin`; anybody else is refused with `SUPERUSER_REQUIRED`. A
+  save writes a working copy and starts its safety check. Publishing has no
+  tool: it is a person's press in the admin. The consent screen tells a
+  superuser that Create and change agents covers this too.
 
 `api/test/mcp-agent-tools-db.test.ts` drives the eight tools through an MCP
 client against Postgres; the focused gate is `test:sub-agent-templates`

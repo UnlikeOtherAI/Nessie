@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Connect WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn",
+  "changes": [
+    "Nine new apps made by Nessie are in Apps: WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn. Agents can read each one, and every change they make waits for your approval in the conversation.",
+    "WordPress.com and Square can also create drafts without asking: a WordPress.com post stays a draft until you approve publishing it, and a Square invoice stays a draft until you publish it in Square.",
+    "WooCommerce asks for your store's domain and your WordPress user name beside the application password. QuickBooks Online asks for your company ID before you sign in.",
+    "A Discord message an agent posts no longer notifies anyone through a mention, including @everyone and roles.",
+    "The nessie.works docs explain how to connect each new app."
+  ]
+}

@@ -1,8 +1,8 @@
 import type {
+  AgentPackageSetupStep,
   NessieRecruitAccess,
   NessieRecruitKey,
   NessieRecruitOfferedTo,
-  NessieRecruitSetupKind,
   TeamInterface,
   ToolCategoryId,
 } from '@nessie/schemas'
@@ -38,8 +38,11 @@ export type NessieRecruit = {
   skillSlug: string
   /** The skills holding the pages that skill's index names. The agent reads them on demand. */
   pageSkillSlugs: readonly string[]
-  /** The rows of its setup list besides the skill's own (`setup.ts`). */
-  setupSteps: readonly Exclude<NessieRecruitSetupKind, 'skill_published'>[]
+  /**
+   * The rows of its setup list besides the skill's own and one per `access`
+   * (`setup.ts`): the steps a package may name.
+   */
+  setupSteps: readonly AgentPackageSetupStep[]
   /**
    * The tool categories a hire keeps; every other default builtin starts
    * switched off. Absent: the ordinary defaults, with no tool policy written.

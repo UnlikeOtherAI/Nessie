@@ -78,7 +78,8 @@
       "Dopóki Nessie nie opublikuje metody sprzedaży, według której pracuje Dyrektor sprzedaży, jego karta mówi <strong>Dyrektor sprzedaży nie jest jeszcze dostępny. Nessie musi najpierw opublikować jego metodę sprzedaży.</strong> Do tego czasu nie można go zatrudnić.",
       "Zespół ma jednego Dyrektora sprzedaży. Po zatrudnieniu karta mówi <strong>W tym zespole</strong> i go otwiera. Jeśli inny agent w zespole ma już jego nazwę, zmień nazwę tamtego agenta i zatrudnij ponownie.",
       "Zatrudnienie nie przyznaje niczego ponad to, co wymienia karta. Badania, dane klientów i resztę <strong>Pierwszych kroków</strong> przyznają osoby, które zawsze je przyznają.",
-      "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana."
+      "Metodę sprzedaży czyta na początku każdego zadania. Jeśli metoda zostanie wycofana, nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana.",
+      "Agent od Nessie może mieć własnych podagentów. Jego karta mówi, ilu ich jest, a zatrudnienie go tworzy ich wszystkich, od razu połączonych z nim. Znajdziesz ich na karcie <strong>Podagenci</strong> agenta."
     ],
     "access": {
       "title": "O co prosi zatrudniony agent",

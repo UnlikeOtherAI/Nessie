@@ -78,7 +78,8 @@
       "Dokud Nessie nezveřejní obchodní metodu, podle které Obchodní ředitel pracuje, jeho karta říká <strong>Obchodní ředitel zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho obchodní metodu.</strong> Do té doby ho nelze najmout.",
       "Tým má jednoho obchodního ředitele. Po najmutí karta říká <strong>V tomto týmu</strong> a otevře ho. Pokud už jiný agent v týmu nese jeho jméno, přejmenujte ho a najměte znovu.",
       "Najmutím se nepovolí nic víc, než co uvádí karta. Výzkum, záznamy klientů a zbytek části <strong>Začínáme</strong> povolují lidé, kteří je povolují vždy.",
-      "Obchodní metodu čte na začátku každého úkolu. Pokud je metoda stažena, nemůže začít žádný úkol, dokud se znovu nezveřejní."
+      "Obchodní metodu čte na začátku každého úkolu. Pokud je metoda stažena, nemůže začít žádný úkol, dokud se znovu nezveřejní.",
+      "Agent od Nessie může přijít s vlastními podřízenými agenty. Jeho karta říká, kolik jich je, a jeho najmutím se vytvoří všichni, rovnou s ním propojení. Najdete je na jeho kartě <strong>Podřízení agenti</strong>."
     ],
     "access": {
       "title": "Co si najatý agent vyžádá",

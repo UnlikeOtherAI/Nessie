@@ -81,7 +81,7 @@ export const settleAppConnectionRequest = async (
         || live.mcpInstanceId !== request.mcpInstanceId
         || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== provider) return
       await consume(tx, live.resumeState)
-      const names = new Set(firstPartyToolDescriptors(provider).map((tool) => tool.name))
+      const names = new Set(firstPartyToolDescriptors({ provider }).map((tool) => tool.name))
       const tools = live.mcpInstance.toolRegistryEntries.filter((tool) => {
         const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
         const config = tool.transportConfig as { toolName?: string }

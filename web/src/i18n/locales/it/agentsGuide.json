@@ -78,7 +78,8 @@
       "Finché Nessie non ha pubblicato il metodo di vendita su cui lavora il Direttore commerciale, la sua scheda dice <strong>Il Direttore commerciale non è ancora disponibile. Nessie deve prima pubblicare il suo metodo di vendita.</strong> Fino ad allora non si può assumere.",
       "Un team ha un solo Direttore commerciale. Una volta assunto, la scheda dice <strong>In questo team</strong> e lo apre. Se un altro agente del team ha già il suo nome, rinomina quell’agente e assumi di nuovo.",
       "L’assunzione non concede nulla oltre ciò che indica la sua scheda. Ricerca, schede clienti e il resto di <strong>Per iniziare</strong> li concedono le persone che li concedono sempre.",
-      "Legge il suo metodo di vendita all’inizio di ogni attività. Se il metodo viene ritirato, non può iniziare alcuna attività finché non viene pubblicato di nuovo."
+      "Legge il suo metodo di vendita all’inizio di ogni attività. Se il metodo viene ritirato, non può iniziare alcuna attività finché non viene pubblicato di nuovo.",
+      "Un agente fornito da Nessie può avere dei sottoagenti propri. La sua scheda dice quanti sono, e assumerlo li crea tutti, già collegati a lui. Li trovi nella scheda <strong>Sottoagenti</strong> dell’agente."
     ],
     "access": {
       "title": "Cosa chiede un agente assunto",

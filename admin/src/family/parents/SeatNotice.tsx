@@ -23,17 +23,21 @@ export const useSeatPrice = (): string | null => {
   return monthly.charge_basis === 'per_seat' && monthly.amount_role === 'per_seat_unit' ? monthly.display : null
 }
 
-/** `adults`: the parents and other grown-ups the family has, or will have once its invitations are accepted. */
-export const SeatNotice = ({ adults, name }: { adults: number; name: string | null }) => {
+/**
+ * `adults`: the parents and other grown-ups the family has, or will have once
+ * its invitations are accepted. The sentence speaks of the invitation, never
+ * the person: their name is optional, and a name in the middle of a Czech
+ * sentence would need its gender.
+ */
+export const SeatNotice = ({ adults }: { adults: number }) => {
   const { t } = useTranslation('family-parents')
   const price = useSeatPrice()
-  const who = name?.trim() || t('seat.thisPerson')
   if (adults < INCLUDED_GROWN_UPS) {
-    return <p className="fpar-seat" data-testid="fpar-seat-notice" data-seat="included">{t('seat.included', { name: who })}</p>
+    return <p className="fpar-seat" data-testid="fpar-seat-notice" data-seat="included">{t('seat.included')}</p>
   }
   return (
     <p className="fpar-seat" data-testid="fpar-seat-notice" data-seat="paid">
-      {price ? t('seat.paidWithPrice', { name: who, price }) : t('seat.paid', { name: who })}
+      {price ? t('seat.paidWithPrice', { price }) : t('seat.paid')}
     </p>
   )
 }

@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Conectores oficiais",
-    "intro": "A Nessie oferece conectores oficiais para alguns serviços. Encontre-os e faça a gestão em <strong>Apps</strong>; estes passos abrangem Odoo e Google Analytics.",
+    "intro": "O Nessie oferece conectores oficiais para alguns serviços. Pode encontrá-los e geri-los em <strong>Apps</strong>; estes passos abrangem o Google, Odoo, o Google Analytics, o Brave Search, o Discord, o Freshdesk, o Zendesk, o Telegram, o WordPress.com, o WooCommerce, o Shopify, o Square, o QuickBooks Online, o Mailchimp, o Vercel, o BambooHR, o LinkedIn, o Slack, o Twilio, o WhatsApp Business e o Google Ads.",
+    "supported": {
+      "heading": "Todas as aplicações que o Nessie suporta",
+      "body": "Abra <strong>Apps</strong> e escolha <strong>Verified by Nessie</strong>. Em <strong>Every app Nessie supports</strong> pode pesquisar todos os serviços que o Nessie liga; <strong>Load more</strong> mostra o resto da lista. <strong>Made by Nessie</strong> assinala uma aplicação que o Nessie executa, <strong>Built into Nessie</strong> um dos conectores do próprio Nessie e <strong>Reviewed by Nessie</strong> o conector do próprio fornecedor: o Nessie verificou que o fornecedor o publica e como inicia sessão, mas não o experimentou com uma conta real."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ligue uma conta Odoo para que um agente possa ler registos como contactos, produtos e encomendas de venda. A ligação é só de leitura e o acesso segue as permissões da conta Odoo.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "Introduza a chave API apenas no campo mascarado, nunca numa conversa. Os agentes podem ler registos como contactos, produtos e encomendas de venda conforme as permissões da conta Odoo, mas não podem alterar registos. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets e Slides",
+      "purpose": "Ligue a sua conta Google para que os agentes com quem fala possam trabalhar com o seu Gmail, Google Calendar, Meet, contactos, Drive, Docs, Sheets e Slides. Escolhe cada permissão, e os agentes só usam a sua conta nas suas próprias conversas.",
+      "where": "Nas definições, selecione <strong>Google</strong>. Em <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets e Google Slides também levam lá: selecione <strong>Connect</strong> e depois <strong>Manage Google services</strong>.",
+      "before": "Use a sua própria conta Google. Numa organização Google Workspace, o administrador decide que permissões podem ser concedidas.",
+      "steps": [
+        "Em <strong>Permissions</strong>, ative o que os agentes podem fazer, por exemplo <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ou <strong>Add and change rows in your Google Sheets</strong>.",
+        "Selecione <strong>Grant selected permissions</strong>, ou <strong>Grant all permissions</strong> para toda a lista.",
+        "Aprove as permissões no ecrã de consentimento da Google. Volta ao Nessie, onde a sua conta aparece na lista.",
+        "Para adicionar uma permissão mais tarde, abra a conta e selecione <strong>Grant</strong> ao lado dela. Para parar uma sem desligar a conta, selecione <strong>Block</strong>."
+      ],
+      "goodToKnow": "Os agentes agem em seu nome e só veem o que a sua conta Google consegue abrir. Antes de um agente criar um documento Google, acrescentar-lhe texto ou alterar uma folha de cálculo Google, o Nessie mostra-lhe o texto exato ou cada célula e espera pela sua aprovação. Os agentes não alteram, movem, partilham nem eliminam ficheiros no Drive. Se um agente precisar de uma permissão que não concedeu, coloca um botão para as suas definições Google na conversa com o seu Assistente pessoal. Uma permissão marcada como <strong>Not available yet</strong> ainda não está ativada na sua instalação do Nessie; quem a gere pode ativá-la."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Ligue o Google Analytics 4 para que um agente possa ler detalhes das propriedades, relatórios e atividade em tempo real. A Nessie solicita acesso só de leitura.",
@@ -161,6 +178,216 @@
         "Depois de a Nessie verificar a ligação, esta fica pronta para o público que selecionou."
       ],
       "goodToKnow": "A ligação não pode alterar as definições nem os dados do Analytics. Em <strong>Accounts</strong>, pode atualizar o acesso ou desligá-la. Uma ligação pessoal está disponível para os agentes nas suas execuções, salvo se o acesso for negado. Para uma ligação de projeto ou canal, conceda acesso a cada agente em <strong>Agents with access</strong>. Uma ligação de projeto ou canal não partilha a sua sessão Google; cada pessoa cujas execuções a utilizem tem de ligar a sua própria conta Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Ligue uma chave de API do Brave Search para que um agente possa pesquisar na web, em notícias e em imagens. A ligação apenas lê resultados de pesquisa.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Brave Search. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Crie uma chave de API no painel do Brave Search API. Cada pesquisa, incluindo a verificação da ligação, conta para o seu plano Brave.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Para uma ligação de projeto ou canal, escolha <strong>Shared key</strong> para que os agentes com acesso a possam usar. Uma <strong>Personal key</strong> só funciona em execuções que agem em seu nome. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Brave Search. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Introduza a chave apenas no formulário mascarado, nunca numa conversa. Uma ligação pessoal pode ser usada nas suas conversas pelos agentes com quem fala, a menos que o acesso lhes seja negado. Uma ligação de projeto ou canal só pode ser usada pelos agentes que lá trabalham, depois de lhes ser concedido acesso em <strong>Agents with access</strong>. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Ligue um bot do Discord para que um agente possa listar os servidores e canais que o bot vê, ler mensagens recentes e publicar mensagens como o bot.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Discord. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "No Discord Developer Portal, crie uma aplicação com um bot e copie o token do bot. Convide o bot para o seu servidor com permissão para ver canais, ler o histórico de mensagens e enviar mensagens. Para ler o texto das mensagens, ative o Message Content intent do bot.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Para uma ligação de projeto ou canal, escolha <strong>Shared key</strong> para que os agentes com acesso a possam usar. Uma <strong>Personal key</strong> só funciona em execuções que agem em seu nome. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Discord. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de publicar uma mensagem, o agente pergunta-lhe na conversa, e a mensagem só é publicada depois de a aprovar. Isto aplica-se sejam quais forem as definições de aprovação do próprio agente. Introduza a chave apenas no formulário mascarado, nunca numa conversa. Uma ligação pessoal pode ser usada nas suas conversas pelos agentes com quem fala, a menos que o acesso lhes seja negado. Uma ligação de projeto ou canal só pode ser usada pelos agentes que lá trabalham, depois de lhes ser concedido acesso em <strong>Agents with access</strong>. Em <strong>Accounts</strong>, pode voltar a ligar, atualizar ou desligar a conta."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ligue uma conta do Freshdesk para que um agente possa ler pedidos, as respetivas conversas e contactos, responder a clientes e adicionar notas privadas.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Freshdesk. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o seu subdomínio do Freshdesk: a primeira parte do seu endereço, como yourcompany em yourcompany.freshdesk.com. Copie a sua chave de API nas definições do seu perfil do Freshdesk. O agente trabalha com as permissões do utilizador do Freshdesk cuja chave usa.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza o seu <strong>Freshdesk subdomain</strong>. Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Freshdesk. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de responder a um cliente ou adicionar uma nota, o agente pergunta-lhe na conversa e nada é enviado até aprovar. Uma chave do Freshdesk é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua. Introduza a chave apenas no formulário oculto, nunca numa conversa."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ligue uma conta do Zendesk para que um agente possa ler e pesquisar pedidos, os respetivos comentários e utilizadores, e adicionar a um pedido uma resposta pública ou uma nota interna.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Zendesk. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o seu subdomínio do Zendesk: a primeira parte do seu endereço, como yourcompany em yourcompany.zendesk.com. O Zendesk inicia sessão por OAuth. Se o Nessie pedir o seu próprio cliente OAuth, um administrador do Zendesk cria-o no Admin Center, em Apps and integrations → APIs → OAuth clients, com o endereço de redirecionamento que o Nessie mostra.",
+      "steps": [
+        "Introduza o seu <strong>Zendesk subdomain</strong> e escolha <strong>Connect Zendesk</strong>.",
+        "Inicie sessão no Zendesk na janela que abre e permita o acesso. Quando o Zendesk o enviar de volta, a ligação está pronta.",
+        "Se o Nessie precisar do seu próprio cliente OAuth, ligue a partir de uma conversa: quando um agente oferecer o Zendesk, escolha <strong>Connect Zendesk</strong>, introduza o subdomínio, escolha <strong>Continue to Zendesk sign-in</strong> e depois introduza o identificador e o segredo do cliente."
+      ],
+      "goodToKnow": "Antes de adicionar um comentário, o agente pergunta-lhe na conversa e nada é enviado até aprovar. O agente trabalha com as permissões do utilizador do Zendesk que iniciou sessão. Em <strong>Accounts</strong>, pode voltar a ligar ou desligar a conta."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ligue um bot do Telegram para que um agente possa ler as mensagens que as pessoas enviam ao bot, consultar um chat e enviar mensagens como o bot.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Telegram. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "No Telegram, abra @BotFather, crie um bot com /newbot e copie o token que recebe. Adicione o bot aos grupos ou canais onde deve trabalhar. O Nessie lê as atualizações à espera do bot, por isso o bot não pode ter um webhook definido.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Telegram. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de enviar uma mensagem, o agente pergunta-lhe na conversa e nada é enviado até aprovar. O Telegram guarda as atualizações de um bot durante 24 horas, e lê-las não as marca como tratadas. Um token de bot é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu. Introduza o token apenas no formulário oculto, nunca numa conversa."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Ligue o WordPress.com para que um agente possa ler os artigos e páginas dos seus sites, escrever novos rascunhos e publicar um rascunho.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise WordPress.com. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Inicie sessão com a conta WordPress.com que gere o site. Os sites ligados ao WordPress.com através do Jetpack também funcionam; um site alojado por si sem Jetpack não.",
+      "steps": [
+        "Escolha <strong>Connect WordPress.com</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Um agente pode guardar um rascunho sem perguntar, porque ninguém o vê até ser publicado. Antes de publicar, pergunta-lhe na conversa, e nada é publicado até aprovar."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Ligue uma loja WooCommerce para que um agente possa ler encomendas, as suas notas, produtos e clientes, e acrescentar uma nota a uma encomenda.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise WooCommerce. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "No WordPress, abra o seu perfil de utilizador e crie uma palavra-passe de aplicação. Tenha à mão o domínio da loja, por exemplo shop.example.com, e o seu nome de utilizador do WordPress. O agente trabalha com as permissões desse utilizador.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza <strong>Store domain</strong> e <strong>WooCommerce user name</strong>. Cole a palavra-passe de aplicação em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a WooCommerce. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de acrescentar uma nota, o agente pergunta-lhe na conversa, e nada é acrescentado até aprovar. O WooCommerce envia por email ao cliente uma nota destinada a ele. A palavra-passe é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Ligue uma loja Shopify para que um agente possa ler encomendas, produtos e clientes, e substituir a nota de uma encomenda.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Shopify. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o subdomínio da loja: a parte antes de .myshopify.com. Enquanto o Nessie não tiver uma app Shopify própria, o dono da loja cria uma app no Shopify Dev Dashboard com o endereço de redirecionamento que o Nessie mostra, e introduz o ID de cliente e o segredo quando um agente oferece o Shopify numa conversa.",
+      "steps": [
+        "Introduza o seu <strong>Shopify subdomain</strong> e escolha <strong>Connect Shopify</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Antes de alterar a nota de uma encomenda, o agente pergunta-lhe na conversa, e nada muda até aprovar. A nova nota substitui a anterior."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Ligue o Square para que um agente possa ler os seus locais, pagamentos, encomendas, clientes e faturas, criar uma encomenda e preparar um rascunho de fatura para ela.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Square. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Na Square Developer Console, abra a sua aplicação, escolha Production e copie o token de acesso. O token dá acesso a toda a sua conta Square.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Square. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de criar uma encomenda, o agente pergunta-lhe na conversa. Pode preparar um rascunho de fatura sem perguntar, porque o Square não envia nada ao cliente até publicar a fatura no Square. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Ligue o QuickBooks Online para que um agente possa procurar clientes, faturas, faturas de fornecedores e outros registos, gerar a demonstração de resultados, o balanço e os fluxos de caixa, e criar uma fatura.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise QuickBooks Online. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o ID da empresa no QuickBooks; o QuickBooks mostra-o nas definições da conta da sua empresa. Enquanto o Nessie não tiver uma app Intuit própria, use uma app do portal Intuit Developer com o endereço de redirecionamento que o Nessie mostra.",
+      "steps": [
+        "Introduza <strong>QuickBooks Online company ID</strong> e escolha <strong>Connect QuickBooks Online</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "O QuickBooks não tem rascunhos de fatura, por isso uma fatura aprovada entra logo na sua contabilidade. Antes de criar uma, o agente pergunta-lhe na conversa, e o Nessie nunca a envia por email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Ligue o Mailchimp para que um agente possa ler as suas audiências, contactos e resultados de campanhas, e acrescentar um contacto a uma audiência.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Mailchimp. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Crie uma chave de API na secção API Keys da sua conta Mailchimp. A chave dá acesso a toda a sua conta Mailchimp.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Mailchimp. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de acrescentar um contacto, o agente pergunta-lhe na conversa, e nada é acrescentado até aprovar. Um contacto acrescentado como pending recebe um email do Mailchimp para confirmar. A chave é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Ligue o Vercel para que um agente possa ler as suas equipas, projetos, implementações e registos de compilação, e voltar a implementar uma implementação existente.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Vercel. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Crie um token de acesso nas definições da sua conta Vercel, com acesso às equipas que o agente deve ver.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Vercel. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de voltar a implementar, o agente pergunta-lhe na conversa, e nada é compilado até aprovar. Uma nova implementação em produção muda o que os seus visitantes veem. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Ligue o BambooHR para que um agente possa ler o diretório da empresa, os dados de um colaborador, os pedidos de ausência e quem está fora.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise BambooHR. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Tenha à mão o domínio da empresa: a parte antes de .bamboohr.com no seu endereço BambooHR. Para criar uma chave de API, selecione o seu nome no BambooHR e escolha API Keys. O agente vê apenas o que esse utilizador pode ver.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza o seu <strong>BambooHR subdomain</strong>. Cole a chave em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a BambooHR. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "A ligação apenas lê: os agentes não podem alterar nada no BambooHR. A chave é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona a sua."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Ligue o LinkedIn para que um agente possa ler as páginas de empresa que gere e as respetivas publicações, e publicar uma publicação.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise LinkedIn. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Inicie sessão com a conta LinkedIn que gere as páginas. O LinkedIn tem de aprovar a app com que o Nessie inicia sessão antes de permitir o acesso às páginas; até lá, o LinkedIn recusa o início de sessão.",
+      "steps": [
+        "Escolha <strong>Connect LinkedIn</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Antes de publicar, o agente pergunta-lhe na conversa, e nada é publicado até aprovar. O LinkedIn não tem rascunhos, por isso uma publicação aprovada fica logo pública."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Ligue a sua própria conta do Slack para que os agentes com quem fala possam pesquisar as mensagens do Slack que o Nessie importa para si, ler conversas inteiras e publicar em seu nome depois de aprovar.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Slack. O botão Connect abre a página do Slack, onde inicia sessão.",
+      "before": "Cada pessoa liga a sua própria conta do Slack. Pode ser preciso que um administrador do espaço de trabalho do Slack autorize primeiro a app do Slack do Nessie.",
+      "steps": [
+        "Escolha <strong>Connect Slack</strong>, inicie sessão no Slack na janela que se abre e autorize o acesso.",
+        "Em <strong>Accounts</strong>, abra a conta do Slack e ative cada canal ou mensagem direta que o Nessie deve importar. Os canais começam ativos e as mensagens diretas desativadas."
+      ],
+      "goodToKnow": "Os agentes só leem o que o Nessie importou, e só quando pergunta ou segundo um agendamento que definiu. O seu Assistente Pessoal pode usá-lo de imediato; outro agente precisa de ter as ferramentas do Slack ativas. Antes de publicar em seu nome, o agente mostra-lhe o texto exato, e nada é publicado até aprovar. Uma conta ligada antes de existir a publicação tem de ser ligada de novo primeiro. Os agentes não podem reagir, editar nem apagar nada no Slack. A publicação tem de ser ativada primeiro pelo operador do Nessie; até lá, a página do Slack indica que ainda não está disponível."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Ligue a sua própria conta do Twilio para que um agente possa ler as mensagens, chamadas e números de telefone, enviar um SMS e fazer uma chamada.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Twilio. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Na Twilio Console, copie o Account SID e o Auth Token do painel da sua conta. O token dá acesso a toda a sua conta do Twilio.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza o Account SID, que começa por AC, em <strong>Twilio account ID</strong>. Cole o Auth Token em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Twilio. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de enviar um SMS ou fazer uma chamada, o agente pergunta-lhe na conversa, e nada sai até aprovar. O Twilio cobra cada um à sua conta. Uma chamada segue as instruções TwiML no endereço que o agente indica. Os números de telefone dos agentes do próprio Nessie não usam esta conta. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Ligue um número do WhatsApp Business através da Cloud API da Meta para que um agente possa ler os dados do número e os seus modelos de mensagem, e enviar mensagens do WhatsApp.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise WhatsApp Business. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Nas Meta Business Settings, crie um utilizador do sistema para a sua conta do WhatsApp Business e gere o token com as permissões whatsapp_business_messaging e whatsapp_business_management. Copie o ID do número de telefone e o ID da conta do WhatsApp Business da página WhatsApp API Setup da sua app.",
+      "steps": [
+        "Escolha <strong>Add the key</strong>.",
+        "Introduza os dois IDs em <strong>WhatsApp Business phone number ID</strong> e <strong>WhatsApp Business account ID</strong>. Cole o token em <strong>API key or token</strong>. Selecione <strong>Save key</strong>.",
+        "O Nessie verifica a chave com um pedido a Meta. Quando a verificação é bem-sucedida, a ligação fica pronta para o público que escolheu."
+      ],
+      "goodToKnow": "Antes de enviar uma mensagem, o agente pergunta-lhe na conversa, e nada sai até aprovar. Um modelo aprovado pode ser enviado a qualquer momento; um texto livre só chega a alguém nas 24 horas seguintes à última mensagem dessa pessoa para si. A Meta cobra as mensagens à sua conta. Isto não adiciona o WhatsApp a <strong>Clients</strong>, onde ainda não está disponível. O token é pessoal: numa ligação de projeto ou canal, cada pessoa adiciona o seu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Ligue o Google Ads para que um agente possa listar as contas de anúncios a que tem acesso e reportar campanhas, palavras-chave, orçamentos e os seus resultados. A ligação apenas lê.",
+      "where": "Abra <strong>Apps</strong>, escolha <strong>Public store</strong> e pesquise Google Ads. Abra a aplicação e escolha <strong>Connect for you</strong> ou <strong>Connect for a project or channel</strong>.",
+      "before": "Inicie sessão com a conta Google que gere os seus anúncios. Se chega à conta através de uma conta de gestor, introduza primeiro o ID de 10 dígitos dessa conta em <strong>Google Ads manager account ID</strong>. A Google só responde para contas de anúncios reais quando o projeto Google por trás do início de sessão do Nessie tem acesso Explorer ou superior à Google Ads API.",
+      "steps": [
+        "Escolha <strong>Connect Google Ads</strong>.",
+        "Inicie sessão na janela que se abre e permita o acesso. Quando voltar ao Nessie, a ligação está pronta."
+      ],
+      "goodToKnow": "Os agentes não podem alterar uma campanha, uma licitação nem um orçamento, e a Google aplica as permissões da conta que iniciou sessão. Diga que datas e campanhas pretende, por exemplo cliques e custo por campanha nos últimos 30 dias."
     }
   }
 }

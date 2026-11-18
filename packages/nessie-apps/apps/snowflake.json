@@ -1,0 +1,72 @@
+{
+  "catalogId": "1a557d12-9f60-4f66-bf56-c0e4b8e4bbf7",
+  "slug": "snowflake",
+  "kind": "connector",
+  "name": "nessie-snowflake",
+  "metadata": {
+    "name": "snowflake",
+    "displayName": "Snowflake",
+    "description": "Query governed Snowflake data through an MCP server in your Snowflake account.",
+    "vendor": "Snowflake",
+    "websiteUrl": "https://www.snowflake.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{accountHost}/api/v2/databases/{database}/schemas/{schema}/mcp-servers/{serverName}",
+      "connectionFields": [
+        {
+          "key": "accountHost",
+          "kind": "host",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.snowflakecomputing\\.com$",
+          "example": "acme-xy12345.snowflakecomputing.com",
+          "required": true
+        },
+        {
+          "key": "database",
+          "kind": "database_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_$.-]{0,254}$",
+          "example": "ANALYTICS",
+          "required": true
+        },
+        {
+          "key": "schema",
+          "kind": "schema_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_$.-]{0,254}$",
+          "example": "PUBLIC",
+          "required": true
+        },
+        {
+          "key": "serverName",
+          "kind": "server_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_$.-]{0,254}$",
+          "example": "sales_mcp",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "An account administrator creates the MCP server and an OAuth security integration in Snowflake. Then sign in; your Snowflake role decides what you can reach.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "An account administrator creates the MCP server and an OAuth security integration in Snowflake. Then sign in; your Snowflake role decides what you can reach.",
+    "aliases": [
+      "snowflake",
+      "data warehouse",
+      "sql"
+    ]
+  }
+}

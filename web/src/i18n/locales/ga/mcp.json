@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
-    "intro": "Cuireann Nessie cónascairí oifigiúla ar fáil do roinnt seirbhísí. Aimsigh agus bainistigh iad in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo agus Google Analytics.",
+    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business agus Google Ads.",
+    "supported": {
+      "heading": "Gach aip a dtacaíonn Nessie léi",
+      "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ceangail cuntas Odoo ionas gur féidir le gníomhaire taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh. Is nasc inléite amháin é, agus leanann an rochtain ceadanna an chuntais Odoo.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "Cuir an eochair API isteach sa réimse folaithe amháin, ní i gcomhrá riamh. Is féidir le gníomhairí taifid amhail teagmhálacha, táirgí agus orduithe díolacháin a léamh de réir cheadanna an chuntais Odoo, ach ní féidir leo taifid a athrú. In <strong>Accounts</strong> is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets agus Slides",
+      "purpose": "Ceangail do chuntas Google ionas gur féidir leis na gníomhairí a labhraíonn tú leo oibriú le do Gmail, Google Calendar, Meet, teagmhálacha, Drive, Docs, Sheets agus Slides. Roghnaíonn tú gach cead, agus ní úsáideann gníomhairí do chuntas ach i do chomhráite féin.",
+      "where": "I do shocruithe, roghnaigh <strong>Google</strong>. In <strong>Apps</strong>, téann Gmail, Google Drive, Google Docs, Google Sheets agus Google Slides ann freisin: roghnaigh <strong>Connect</strong>, ansin <strong>Manage Google services</strong>.",
+      "before": "Úsáid do chuntas Google féin. In eagraíocht Google Workspace, socraíonn do riarthóir na ceadanna is féidir le daoine a thabhairt.",
+      "steps": [
+        "Faoi <strong>Permissions</strong>, cas air an méid is féidir le gníomhairí a dhéanamh, mar shampla <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> nó <strong>Add and change rows in your Google Sheets</strong>.",
+        "Roghnaigh <strong>Grant selected permissions</strong>, nó <strong>Grant all permissions</strong> don liosta ar fad.",
+        "Faomh na ceadanna ar scáileán toilithe Google. Filleann tú ar Nessie, áit a bhfuil do chuntas liostaithe.",
+        "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Grant</strong> lena thaobh. Chun ceann a stopadh gan dícheangal, roghnaigh <strong>Block</strong>."
+      ],
+      "goodToKnow": "Oibríonn gníomhairí mar thusa agus ní fheiceann siad ach an méid is féidir le do chuntas Google a oscailt. Sula gcruthaíonn gníomhaire Google Doc, sula gcuireann sé téacs le ceann, nó sula n-athraíonn sé Google Sheet, taispeánann Nessie an téacs cruinn nó gach cill duit agus fanann sé le do cheadú. Ní athraíonn, ní bhogann, ní roinneann agus ní scriosann gníomhairí comhaid in Drive. Má theastaíonn cead nach bhfuil tugtha agat ó ghníomhaire, cuireann sé cnaipe chuig do shocruithe Google i do chomhrá le do Chúntóir Pearsanta. Níl cead marcáilte <strong>Not available yet</strong> casta air i do shuiteáil Nessie fós; is féidir le cibé duine a ritheann í é a chumasú."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Ceangail Google Analytics 4 ionas gur féidir le gníomhaire sonraí faoi airíonna, tuarascálacha agus gníomhaíocht fhíorama a léamh. Iarrann Nessie rochtain inléite amháin.",
@@ -161,6 +178,216 @@
         "Nuair a sheiceálann Nessie an nasc, beidh sé réidh don lucht féachana a roghnaigh tú."
       ],
       "goodToKnow": "Ní féidir leis an nasc socruithe ná sonraí Analytics a athrú. In <strong>Accounts</strong> is féidir leat an rochtain a athnuachan nó an nasc a dhínascadh. Tá nasc pearsanta ar fáil do ghníomhairí i do rith, mura ndiúltaítear rochtain. I gcás nasc tionscadail nó cainéil, tabhair rochtain do gach gníomhaire in <strong>Agents with access</strong>. Ní chomhroinneann nasc tionscadail nó cainéil do shíniú isteach Google; ní mór do gach duine a n-úsáideann a rith an nasc a chuntas Google féin a cheangal."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Nasc eochair API Brave Search ionas gur féidir le gníomhaire cuardach a dhéanamh ar an ngréasán, sa nuacht agus in íomhánna. Ní léann an nasc ach torthaí cuardaigh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Brave Search. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Cruthaigh eochair API i ndeais Brave Search API. Áirítear gach cuardach, seiceáil an naisc san áireamh, ar do phlean Brave.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Le haghaidh nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu í a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rití a ghníomhaíonn ar do shon. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Brave Search. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá. Is féidir leis na gníomhairí a labhraíonn tú leo nasc pearsanta a úsáid i do chomhráite, mura ndiúltaítear rochtain dóibh. Ní féidir ach leis na gníomhairí a oibríonn ann nasc tionscadail nó cainéil a úsáid, tar éis rochtain a thabhairt dóibh in <strong>Agents with access</strong>. In <strong>Accounts</strong>, is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Nasc bot Discord ionas gur féidir le gníomhaire liosta a dhéanamh de na freastalaithe agus na cainéil a fheiceann an bot, teachtaireachtaí le déanaí a léamh agus teachtaireachtaí a phostáil mar an bot.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Discord. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Discord Developer Portal, cruthaigh feidhmchlár le bot agus cóipeáil comhartha an bhota. Tabhair cuireadh don bhot chuig do fhreastalaí le cead cainéil a fheiceáil, stair teachtaireachtaí a léamh agus teachtaireachtaí a sheoladh. Chun téacs teachtaireachtaí a léamh, cuir Message Content intent an bhota ar siúl.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Le haghaidh nasc tionscadail nó cainéil, roghnaigh <strong>Shared key</strong> ionas gur féidir le gníomhairí a bhfuil rochtain acu í a úsáid. Ní oibríonn <strong>Personal key</strong> ach i rití a ghníomhaíonn ar do shon. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Discord. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula bpostálann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá, agus ní phostáiltear an teachtaireacht go dtí go gceadaíonn tú í. Baineann sé seo is cuma cad iad socruithe ceadaithe an ghníomhaire féin. Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá. Is féidir leis na gníomhairí a labhraíonn tú leo nasc pearsanta a úsáid i do chomhráite, mura ndiúltaítear rochtain dóibh. Ní féidir ach leis na gníomhairí a oibríonn ann nasc tionscadail nó cainéil a úsáid, tar éis rochtain a thabhairt dóibh in <strong>Agents with access</strong>. In <strong>Accounts</strong>, is féidir leat an cuntas a athnascadh, a athnuachan nó a dhínascadh."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ceangail cuntas Freshdesk ionas gur féidir le gníomhaire ticéid, a gcomhráite agus teagmhálaithe a léamh, freagra a thabhairt ar chustaiméirí agus nótaí príobháideacha a chur leis.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Freshdesk. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh d’fhofhearann Freshdesk réidh agat: an chéad chuid de do sheoladh, mar shampla yourcompany in yourcompany.freshdesk.com. Cóipeáil d’eochair API ó shocruithe do phróifíle Freshdesk. Oibríonn an gníomhaire le ceadanna an úsáideora Freshdesk a bhfuil a eochair in úsáid agat.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach <strong>Freshdesk subdomain</strong>. Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Freshdesk. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula dtugann gníomhaire freagra ar chustaiméir nó sula gcuireann sé nóta leis, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Is pearsanta í eochair Freshdesk: ar nasc tionscadail nó cainéil, cuireann gach duine a eochair féin leis. Ná cuir an eochair isteach ach san fhoirm cheilte, riamh i gcomhrá."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ceangail cuntas Zendesk ionas gur féidir le gníomhaire ticéid, a dtráchtanna agus úsáideoirí a léamh agus a chuardach, agus freagra poiblí nó nóta inmheánach a chur le ticéad.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Zendesk. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh d’fhofhearann Zendesk réidh agat: an chéad chuid de do sheoladh, mar shampla yourcompany in yourcompany.zendesk.com. Logálann Zendesk isteach thú le OAuth. Má iarrann Nessie do chliant OAuth féin, cruthaíonn riarthóir Zendesk ceann in Admin Center faoi Apps and integrations → APIs → OAuth clients, leis an seoladh atreoraithe a thaispeánann Nessie.",
+      "steps": [
+        "Cuir isteach <strong>Zendesk subdomain</strong> agus roghnaigh <strong>Connect Zendesk</strong>.",
+        "Logáil isteach i Zendesk san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a sheolann Zendesk ar ais thú, tá an nasc réidh.",
+        "Má tá do chliant OAuth féin de dhíth ar Nessie, ceangail ó chomhrá ina ionad: nuair a thairgeann gníomhaire Zendesk, roghnaigh <strong>Connect Zendesk</strong>, cuir isteach an fofhearann, roghnaigh <strong>Continue to Zendesk sign-in</strong>, agus ansin cuir isteach aitheantóir agus rún do chliaint."
+      ],
+      "goodToKnow": "Sula gcuireann gníomhaire trácht leis, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Oibríonn an gníomhaire le ceadanna an úsáideora Zendesk a logáil isteach. In <strong>Accounts</strong>, is féidir leat an cuntas a athcheangal nó a dhícheangal."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ceangail bot Telegram ionas gur féidir le gníomhaire na teachtaireachtaí a sheolann daoine chuig an mbot a léamh, comhrá a sheiceáil agus teachtaireachtaí a sheoladh mar an bot.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Telegram. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Telegram, oscail @BotFather, cruthaigh bot le /newbot agus cóipeáil an comhartha a fhaigheann tú. Cuir an bot leis na grúpaí nó na cainéil ina n-oibreoidh sé. Léann Nessie na nuashonruithe atá ag fanacht leis an mbot, mar sin ní féidir webhook a bheith socraithe ag an mbot.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Telegram. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá agus ní sheoltar aon rud go dtí go gceadaíonn tú é. Coinníonn Telegram nuashonruithe boit ar feadh 24 uair an chloig, agus ní mharcálann léamh iad mar láimhseáilte. Is pearsanta é comhartha boit: ar nasc tionscadail nó cainéil, cuireann gach duine a chomhartha féin leis. Ná cuir an comhartha isteach ach san fhoirm cheilte, riamh i gcomhrá."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Ceangail WordPress.com ionas gur féidir le gníomhaire postálacha agus leathanaigh do shuíomhanna a léamh, dréachtaí nua a scríobh agus dréacht a fhoilsiú.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh WordPress.com. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Sínigh isteach leis an gcuntas WordPress.com a bhainistíonn an suíomh. Oibríonn suíomhanna atá ceangailte le WordPress.com trí Jetpack freisin; ní oibríonn suíomh féinóstáilte gan Jetpack.",
+      "steps": [
+        "Roghnaigh <strong>Connect WordPress.com</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Is féidir le gníomhaire dréacht a shábháil gan fiafraí, mar ní fheiceann aon duine dréacht go dtí go bhfoilsítear é. Sula bhfoilsíonn sé, fiafraíonn sé díot sa chomhrá agus ní fhoilsítear aon rud go dtí go gceadaíonn tú é."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Ceangail siopa WooCommerce ionas gur féidir le gníomhaire orduithe, a nótaí, táirgí agus custaiméirí a léamh agus nóta a chur le hordú.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh WooCommerce. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In WordPress, oscail do phróifíl úsáideora agus cruthaigh pasfhocal feidhmchláir. Bíodh fearann an tsiopa réidh agat, mar shampla shop.example.com, agus d’ainm úsáideora WordPress. Oibríonn an gníomhaire le ceadanna an úsáideora sin.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach <strong>Store domain</strong> agus <strong>WooCommerce user name</strong>. Greamaigh pasfhocal an fheidhmchláir in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig WooCommerce. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula gcuireann gníomhaire nóta leis, fiafraíonn sé díot sa chomhrá agus ní chuirtear aon rud leis go dtí go gceadaíonn tú é. Seolann WooCommerce nóta custaiméara chuig an gcustaiméir trí ríomhphost. Is pearsanta é an pasfhocal: ar nasc tionscadail nó cainéil, cuireann gach duine a phasfhocal féin leis."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Ceangail siopa Shopify ionas gur féidir le gníomhaire orduithe, táirgí agus custaiméirí a léamh agus nóta ordaithe a athsholáthar.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Shopify. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh fofhearann an tsiopa réidh agat: an chuid roimh .myshopify.com. Go dtí go mbeidh a fheidhmchlár Shopify féin ag Nessie, cruthaíonn úinéir an tsiopa feidhmchlár sa Shopify Dev Dashboard leis an seoladh atreoraithe a thaispeánann Nessie, agus cuireann sé isteach a aitheantas cliaint agus a rún nuair a thairgeann gníomhaire Shopify i gcomhrá.",
+      "steps": [
+        "Cuir isteach <strong>Shopify subdomain</strong> agus roghnaigh <strong>Connect Shopify</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Sula n-athraíonn gníomhaire nóta ordaithe, fiafraíonn sé díot sa chomhrá agus ní athraítear aon rud go dtí go gceadaíonn tú é. Tagann an nóta nua in áit an tseannóta."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Ceangail Square ionas gur féidir le gníomhaire do láithreacha, d’íocaíochtaí, d’orduithe, do chustaiméirí agus d’invoicí a léamh, ordú a chruthú agus dréacht-invoice a ullmhú dó.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Square. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Sa Square Developer Console, oscail d’fheidhmchlár, roghnaigh Production agus cóipeáil a chomhartha rochtana. Tugann an comhartha rochtain ar do chuntas Square ar fad.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Square. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula gcruthaíonn gníomhaire ordú, fiafraíonn sé díot sa chomhrá. Is féidir leis dréacht-invoice a ullmhú gan fiafraí, mar ní sheolann Square aon rud chuig an gcustaiméir go dtí go bhfoilsíonn tú an invoice in Square. Is pearsanta é an comhartha: ar nasc tionscadail nó cainéil, cuireann gach duine a chomhartha féin leis."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Ceangail QuickBooks Online ionas gur féidir le gníomhaire custaiméirí, invoicí, billí agus taifid eile a chuardach, an cuntas brabúis agus caillteanais, an clár comhardaithe agus an sreabhadh airgid a rith, agus invoice a chruthú.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh QuickBooks Online. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh aitheantas do chomhlachta in QuickBooks réidh agat; taispeánann QuickBooks é i socruithe cuntais do chomhlachta. Go dtí go mbeidh a fheidhmchlár Intuit féin ag Nessie, úsáid feidhmchlár ón tairseach Intuit Developer leis an seoladh atreoraithe a thaispeánann Nessie.",
+      "steps": [
+        "Cuir isteach <strong>QuickBooks Online company ID</strong> agus roghnaigh <strong>Connect QuickBooks Online</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Níl dréacht-invoicí in QuickBooks, mar sin téann invoice cheadaithe díreach isteach i do chuntais. Sula gcruthaíonn gníomhaire ceann, fiafraíonn sé díot sa chomhrá, agus ní sheolann Nessie riamh é trí ríomhphost."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Ceangail Mailchimp ionas gur féidir le gníomhaire do lucht féachana, do theagmhálaithe agus torthaí feachtas a léamh agus teagmhálaí a chur le lucht féachana.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Mailchimp. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Cruthaigh eochair API sa chuid API Keys de do chuntas Mailchimp. Tugann an eochair rochtain ar do chuntas Mailchimp ar fad.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Mailchimp. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula gcuireann gníomhaire teagmhálaí leis, fiafraíonn sé díot sa chomhrá agus ní chuirtear aon rud leis go dtí go gceadaíonn tú é. Faigheann teagmhálaí a chuirtear leis mar pending ríomhphost ó Mailchimp le deimhniú. Is pearsanta í an eochair: ar nasc tionscadail nó cainéil, cuireann gach duine a eochair féin leis."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Ceangail Vercel ionas gur féidir le gníomhaire d’fhoirne, do thionscadail, d’imscaradh agus logaí tógála a léamh agus imscaradh atá ann cheana a athimscaradh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Vercel. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Cruthaigh comhartha rochtana i socruithe do chuntais Vercel, le rochtain ar na foirne ar chóir don ghníomhaire iad a fheiceáil.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Vercel. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula n-athimscarann gníomhaire, fiafraíonn sé díot sa chomhrá agus ní thógtar aon rud go dtí go gceadaíonn tú é. Athraíonn athimscaradh chuig táirgeadh an méid a fheiceann do chuairteoirí. Is pearsanta é an comhartha: ar nasc tionscadail nó cainéil, cuireann gach duine a chomhartha féin leis."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Ceangail BambooHR ionas gur féidir le gníomhaire eolaire an chomhlachta, sonraí fostaí, iarratais ar shaoire agus cé atá as láthair a léamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh BambooHR. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Bíodh fearann do chomhlachta réidh agat: an chuid roimh .bamboohr.com i do sheoladh BambooHR. Chun eochair API a chruthú, roghnaigh d’ainm in BambooHR agus ansin API Keys. Ní fheiceann an gníomhaire ach an méid a bhfuil cead ag an úsáideoir sin a fheiceáil.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach <strong>BambooHR subdomain</strong>. Greamaigh an eochair in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig BambooHR. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Ní dhéanann an nasc ach léamh: ní féidir le gníomhairí aon rud a athrú in BambooHR. Is pearsanta í an eochair: ar nasc tionscadail nó cainéil, cuireann gach duine a eochair féin leis."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Ceangail LinkedIn ionas gur féidir le gníomhaire na leathanaigh chomhlachta a bhainistíonn tú agus a bpostálacha a léamh agus postáil a fhoilsiú.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh LinkedIn. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Sínigh isteach leis an gcuntas LinkedIn a bhainistíonn na leathanaigh. Caithfidh LinkedIn an feidhmchlár a úsáideann Nessie chun síniú isteach a cheadú sula gceadaíonn sé rochtain ar leathanaigh; go dtí sin, diúltaíonn LinkedIn don síniú isteach.",
+      "steps": [
+        "Roghnaigh <strong>Connect LinkedIn</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Sula bhfoilsíonn gníomhaire postáil, fiafraíonn sé díot sa chomhrá agus ní fhoilsítear aon rud go dtí go gceadaíonn tú é. Níl dréachtaí ag LinkedIn, mar sin bíonn postáil cheadaithe poiblí láithreach."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Ceangail do chuntas Slack féin ionas gur féidir leis na gníomhairí a labhraíonn tú leo cuardach a dhéanamh sna teachtaireachtaí Slack a iompórtálann Nessie duit, snáitheanna iomlána a léamh, agus postáil ar do shon nuair a cheadaíonn tú é.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Slack. Osclaíonn a Connect leathanach Slack, áit a sínítear isteach thú.",
+      "before": "Ceanglaíonn gach duine a chuntas Slack féin. B'fhéidir go gcaithfidh riarthóir an spáis oibre Slack cead a thabhairt ar dtús d'aip Slack Nessie.",
+      "steps": [
+        "Roghnaigh <strong>Connect Slack</strong>, sínigh isteach i Slack san fhuinneog a osclaíonn agus tabhair rochtain.",
+        "In <strong>Accounts</strong>, oscail an cuntas Slack agus cas air gach cainéal nó teachtaireacht dhíreach ar cheart do Nessie a iompórtáil. Bíonn cainéil ar siúl ar dtús agus teachtaireachtaí díreacha múchta."
+      ],
+      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Sula bpostálann gníomhaire ar do shon, taispeánann sé an téacs cruinn duit, agus ní phostáiltear aon rud go dtí go gceadaíonn tú é. Ní mór cuntas a ceanglaíodh sular cuireadh postáil leis a cheangal arís ar dtús. Ní féidir le gníomhairí freagairt, eagarthóireacht ná scriosadh a dhéanamh ar aon rud in Slack. Caithfidh oibreoir Nessie an postáil a chur ar siúl ar dtús; go dtí sin, deir leathanach Slack nach bhfuil sí ar fáil fós."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Ceangail do chuntas Twilio féin ionas gur féidir le gníomhaire a theachtaireachtaí, a ghlaonna agus a uimhreacha gutháin a léamh, SMS a sheoladh agus glao a dhéanamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Twilio. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "I Twilio Console, cóipeáil an Account SID agus an Auth Token ó dheais do chuntais. Tugann an comhartha rochtain ar do chuntas Twilio ar fad.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach an Account SID, a thosaíonn le AC, in <strong>Twilio account ID</strong>. Greamaigh an Auth Token in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Twilio. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire SMS nó sula ndéanann sé glao, fiafraíonn sé díot sa chomhrá, agus ní théann aon rud amach go dtí go gceadaíonn tú é. Gearrann Twilio do chuntas as gach ceann. Leanann glao na treoracha TwiML ag an seoladh a thugann an gníomhaire. Ní úsáideann uimhreacha gutháin gníomhairí Nessie féin an cuntas seo. Is pearsanta an comhartha: ar cheangal tionscadail nó cainéil, cuireann gach duine a cheann féin leis."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Ceangail uimhir WhatsApp Business trí Cloud API Meta ionas gur féidir le gníomhaire sonraí na huimhreach agus do theimpléid teachtaireachtaí a léamh, agus teachtaireachtaí WhatsApp a sheoladh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh WhatsApp Business. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Meta Business Settings, cruthaigh úsáideoir córais do do chuntas WhatsApp Business agus gin a chomhartha leis na ceadanna whatsapp_business_messaging agus whatsapp_business_management. Cóipeáil ID na huimhreach gutháin agus ID an chuntais WhatsApp Business ó leathanach WhatsApp API Setup d'aipe.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir an dá ID isteach in <strong>WhatsApp Business phone number ID</strong> agus <strong>WhatsApp Business account ID</strong>. Greamaigh an comhartha in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Meta. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá, agus ní théann aon rud amach go dtí go gceadaíonn tú é. Is féidir teimpléad ceadaithe a sheoladh am ar bith; ní shroicheann téacs saor duine ach laistigh de 24 uair an chloig óna theachtaireacht dheireanach chugat. Gearrann Meta do chuntas as teachtaireachtaí. Ní chuireann sé seo WhatsApp le <strong>Clients</strong>, áit nach bhfuil sé ar fáil fós. Is pearsanta an comhartha: ar cheangal tionscadail nó cainéil, cuireann gach duine a cheann féin leis."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Ceangail Google Ads ionas gur féidir le gníomhaire liosta a dhéanamh de na cuntais fógraíochta a bhfuil rochtain agat orthu agus tuairisc a thabhairt ar fheachtais, eochairfhocail, buiséid agus a dtorthaí. Ní dhéanann an ceangal ach léamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Google Ads. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Sínigh isteach leis an gcuntas Google a bhainistíonn d'fhógraí. Má shroicheann tú an cuntas trí chuntas bainisteora, cuir a ID 10 ndigit isteach in <strong>Google Ads manager account ID</strong> ar dtús. Ní fhreagraíonn Google do chuntais fógraíochta fíora ach amháin nuair atá rochtain Explorer nó níos airde ar Google Ads API ag an tionscadal Google taobh thiar de shíniú isteach Nessie.",
+      "steps": [
+        "Roghnaigh <strong>Connect Google Ads</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Ní féidir le gníomhairí feachtas, tairiscint ná buiséad a athrú, agus cuireann Google ceadanna an chuntais a shínigh isteach i bhfeidhm. Abair cé na dátaí agus na feachtais atá i gceist agat, mar shampla cliceanna agus costas in aghaidh an fheachtais le 30 lá anuas."
     }
   }
 }

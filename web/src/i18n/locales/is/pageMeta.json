@@ -82,6 +82,11 @@
       "title": "MCP og tengd verkfæri",
       "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi umboðsmann svo hann geti unnið í Nessie í þínu nafni."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Tengja Microsoft 365",
+      "summary": "Leyfðu umboðsmönnunum þínum að vinna með Outlook, Teams, OneDrive, SharePoint og Excel fyrir þína hönd og veldu hvað þeir mega gera."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

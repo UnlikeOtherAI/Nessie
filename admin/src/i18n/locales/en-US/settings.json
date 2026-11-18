@@ -918,7 +918,8 @@
     "openingTeam": "Opening {{team}}…",
     "teamBlocked": "{{team}} could not be opened without signing in to it again.",
     "continueWithout": "Continue without {{team}}",
-    "cancelConnecting": "Cancel"
+    "cancelConnecting": "Cancel",
+    "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin."
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

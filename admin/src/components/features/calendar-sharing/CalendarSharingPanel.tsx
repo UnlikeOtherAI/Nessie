@@ -1,4 +1,4 @@
-import { microsoftCapabilityIsGranted } from '@nessie/schemas'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import { useTranslation } from 'react-i18next'
 
 import { useCommsConnections } from '../../../facades/connections/hooks'

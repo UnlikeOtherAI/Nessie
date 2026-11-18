@@ -82,6 +82,11 @@
       "title": "MCP och anslutna verktyg",
       "summary": "Anslut Nessie till MCP-servrar och koppla en extern agent så att den kan arbeta i Nessie som du."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Anslut Microsoft 365",
+      "summary": "Låt dina agenter arbeta med Outlook, Teams, OneDrive, SharePoint och Excel för din räkning, och välj vad de får göra."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

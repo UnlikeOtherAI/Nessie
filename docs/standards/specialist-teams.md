@@ -68,6 +68,15 @@ is hired once per team from the Agent Store and works from a published skill; a
 ready-made sub-agent is made per coordinator and carries its whole method in its
 instructions.
 
+What is offered is a template ([agent templates](agent-templates.md)): the
+version a platform superuser published under the key, else the definition in
+code. A superuser can change the Researcher, or publish another ready-made
+sub-agent, without a release. One whose template has a team of its own brings
+every agent in it, connected, or nothing is added. `listSubAgentTemplates`
+answers each with its name, summary and how many agents it brings; the tab
+shows the app's own translated words while those still describe it
+(`appCopy`), and the template's words otherwise.
+
 `addSubAgentTemplate` (`sub-agent-templates/add.ts`) is the one function behind
 the tab's button (`POST /api/agents/:agentId/specialists/templates/:key`), the
 Designer's `agent_specialists_hire`, an agent's own `agent_specialist_hire` and

@@ -1,0 +1,33 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000120",
+  "slug": "slack",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-slack",
+    "displayName": "Slack",
+    "vendor": "Slack",
+    "integration": "slack",
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents search the Slack messages Nessie imports for you, and post as you once posting is switched on and you approve.",
+    "longDescription": "Sign in with Slack on the Slack page and choose which channels and direct messages Nessie imports. The agents you talk to can then list your conversations, search the imported messages and read a whole thread, so you can ask what was decided or who asked you for something. Once posting is switched on for your Nessie, they can also post a message or a thread reply as you, and each one goes only after you approve its exact text.\n\nYour messages are used only in your own conversations, when you ask. Nessie does not react, edit or delete anything in Slack.",
+    "websiteUrl": "https://slack.com",
+    "primaryCategory": "communication",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "chat",
+      "messages",
+      "channels",
+      "threads",
+      "direct messages"
+    ],
+    "aliases": [
+      "slack",
+      "slack messages",
+      "slack channels",
+      "slack search",
+      "chat"
+    ]
+  }
+}

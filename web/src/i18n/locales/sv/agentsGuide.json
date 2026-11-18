@@ -78,7 +78,8 @@
       "Tills Nessie har publicerat den säljmetod som Säljchefen arbetar efter står det på dess kort <strong>Säljchefen är inte tillgänglig ännu. Nessie måste först publicera sin säljmetod.</strong> Den kan inte anlitas före dess.",
       "Ett team har en Säljchef. När den är anlitad står det <strong>I det här teamet</strong> på kortet, och kortet öppnar den. Om en annan agent i teamet redan har dess namn, byt namn på den agenten och anlita igen.",
       "Att anlita ger inget utöver det som kortet listar. Research, kunduppgifter och resten av <strong>Kom igång</strong> ges av de personer som alltid ger dem.",
-      "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen."
+      "Den läser sin säljmetod i början av varje uppgift. Om metoden dras tillbaka kan den inte starta en uppgift förrän den publiceras igen.",
+      "En agent som Nessie tillhandahåller kan komma med egna underagenter. Kortet visar hur många det är, och när du anlitar agenten skapas alla, redan kopplade till den. Du hittar dem under agentens flik <strong>Underagenter</strong>."
     ],
     "access": {
       "title": "Vad en anlitad agent ber om",

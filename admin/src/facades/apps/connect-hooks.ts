@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { appKeys } from './keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { AppDetailRecord, McpServerScopeType, OdooConnectionConfig } from '@nessie/schemas'
+import type { AppDetailRecord, ConnectionFieldInput, McpServerScopeType } from '@nessie/schemas'
 
 import { normalizeConnectError } from './connect-error-copy'
 import {
@@ -36,7 +36,7 @@ import {
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { APPS_QUERY_KEY } from './hooks'
-import { useReconnectAppConnection } from './connection-hooks'
+import { useReconnectAppConnection, useSaveOwnAppClient } from './connection-hooks'
 
 /**
  * Driving the universal Connect flow.
@@ -59,6 +59,8 @@ export type AppConnectScope = {
   /** Absent for `user` scope, where the server resolves the caller. */
   scopeId?: string
   scopeType: McpServerScopeType
+  /** Values for an OAuth app's declared connection fields: where its sign-in happens. */
+  connectionFields?: ConnectionFieldInput
 }
 
 export type AppConnectFlow = {
@@ -75,7 +77,11 @@ export type AppConnectFlow = {
   /** Run the last connect again after an error. */
   retry: () => void
   state: ConnectState
+  /** In `needs_client`: the person's own client for this connection, then its sign-in. */
+  submitClient: (client: AppOwnClientInput) => void
 }
+
+export type AppOwnClientInput = { clientId: string; clientSecret: string; connectionFields?: Record<string, string> }
 
 export type CustomAppInput = {
   name?: string
@@ -131,9 +137,11 @@ export const useConnectApp = (slug: string) => {
 
   return useMutation({
     mutationFn: (scope: AppConnectScope) => {
-      const body = scope.scopeId
-        ? { scopeId: scope.scopeId, scopeType: scope.scopeType }
-        : { scopeType: scope.scopeType }
+      const body = {
+        scopeType: scope.scopeType,
+        ...(scope.scopeId ? { scopeId: scope.scopeId } : {}),
+        ...(scope.connectionFields ? { connectionFields: scope.connectionFields } : {}),
+      }
       return apiClient.post<unknown>(`/api/apps/${encodeURIComponent(slug)}/connect`, body)
     },
     onSettled: () => {
@@ -177,12 +185,12 @@ export const useSetAppConnectionSecret = () => {
       connectionId: string
       secret: string
       shared: boolean
-      odoo?: OdooConnectionConfig
+      connectionFields?: ConnectionFieldInput
     }) =>
       apiClient.post<{ placement: string }>(`/api/mcp/instances/${input.connectionId}/secret`, {
         secret: input.secret,
         shared: input.shared,
-        ...(input.odoo ? { odoo: input.odoo } : {}),
+        ...(input.connectionFields ? { connectionFields: input.connectionFields } : {}),
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
@@ -202,6 +210,7 @@ export const useAppConnectFlow = (input: {
   const queryClient = useQueryClient()
   const connectApp = useConnectApp(slug)
   const reconnectApp = useReconnectAppConnection()
+  const submitOwnClient = useSaveOwnAppClient()
   const [state, dispatch] = useReducer(connectReducer, initialConnectState)
 
   const launcher = useMemo(
@@ -283,17 +292,19 @@ export const useAppConnectFlow = (input: {
     [launcher],
   )
 
-  const begin = useCallback(
-    async (scope: AppConnectScope) => {
-      attemptRef.current = { kind: 'connect', scope }
+  /**
+   * One server step of the flow — connect, reconnect or an own client — read
+   * the same way: a body this client does not understand is not a success,
+   * because reading it optimistically would tell somebody they were connected
+   * when the server said something else entirely.
+   */
+  const runStep = useCallback(
+    async (request: () => Promise<unknown>) => {
       startedAtRef.current = Date.now()
       dispatch({ type: 'start' })
       try {
-        const result = parseAppConnectResponse(await connectApp.mutateAsync(scope))
+        const result = parseAppConnectResponse(await request())
         if (!result) {
-          // A body this client does not understand is not a success. Reading it
-          // optimistically would tell somebody they were connected when the
-          // server said something else entirely.
           dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' })
           return
         }
@@ -307,31 +318,34 @@ export const useAppConnectFlow = (input: {
         dispatch({ code, detail, type: 'failed' })
       }
     },
-    [connectApp, launch, rememberMarker],
+    [launch, rememberMarker],
+  )
+
+  const begin = useCallback(
+    async (scope: AppConnectScope) => {
+      attemptRef.current = { kind: 'connect', scope }
+      await runStep(() => connectApp.mutateAsync(scope))
+    },
+    [connectApp, runStep],
   )
 
   const beginReconnect = useCallback(
     async (connectionId: string) => {
       attemptRef.current = { connectionId, kind: 'reconnect' }
-      startedAtRef.current = Date.now()
-      dispatch({ type: 'start' })
-      try {
-        const result = parseAppConnectResponse(await reconnectApp.mutateAsync(connectionId))
-        if (!result) {
-          dispatch({ code: 'CONNECTION_FAILED', detail: null, type: 'failed' })
-          return
-        }
-        dispatch({ result, type: 'server_result' })
-        if (result.status === 'authorize') {
-          rememberMarker(result.connectionId, result.authorizationUrl, startedAtRef.current)
-          launch(result.authorizationUrl)
-        }
-      } catch (error) {
-        const { code, detail } = normalizeConnectError(error)
-        dispatch({ code, detail, type: 'failed' })
-      }
+      await runStep(() => reconnectApp.mutateAsync(connectionId))
     },
-    [launch, reconnectApp, rememberMarker],
+    [reconnectApp, runStep],
+  )
+
+  /** The person's own client for the pending connection; its sign-in opens as any other. */
+  const submitClient = useCallback(
+    async (client: AppOwnClientInput) => {
+      const connectionId = state.connectionId
+      if (!connectionId) return
+      attemptRef.current = { connectionId, kind: 'reconnect' }
+      await runStep(() => submitOwnClient.mutateAsync({ connectionId, ...client }))
+    },
+    [runStep, state.connectionId, submitOwnClient],
   )
 
   // A flow this tab started and walked away from. Without this the page looks
@@ -446,7 +460,7 @@ export const useAppConnectFlow = (input: {
 
   // ─── Settling ─────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (phase !== 'connected' && phase !== 'error' && phase !== 'needs_secret') return
+    if (phase !== 'connected' && phase !== 'error' && phase !== 'needs_secret' && phase !== 'needs_client') return
     forgetMarker()
     handleRef.current?.close()
     handleRef.current = null
@@ -501,5 +515,6 @@ export const useAppConnectFlow = (input: {
     [beginReconnect],
   )
 
-  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state }
+  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state,
+    submitClient: (client) => void submitClient(client) }
 }

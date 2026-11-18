@@ -4,7 +4,7 @@ import test from 'node:test'
 import {
   fetchOwnedCatalog, validateOwnedCatalog, parseCatalogLocation,
 } from '../src/owned-catalog/client.js'
-import { NESSIE_CATALOG_REPOSITORY_ID } from '../src/owned-catalog/schema.js'
+import { NESSIE_CATALOG_REPOSITORY_ID } from '@nessie/schemas/owned-catalog-wire'
 import { effectiveNessieApproval, effectiveNessieAuthorship } from '../src/owned-catalog/material.js'
 import { catalogFixture, snapshotFixture } from './owned-catalog-fixture.js'
 

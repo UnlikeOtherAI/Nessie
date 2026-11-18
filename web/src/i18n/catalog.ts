@@ -54,6 +54,7 @@ import type installation from './locales/en-gb/installation.json'
 import type localAi from './locales/en-gb/localAi.json'
 import type localModelsGuide from './locales/en-gb/localModelsGuide.json'
 import type mcp from './locales/en-gb/mcp.json'
+import type microsoft365Guide from './locales/en-gb/microsoft365Guide.json'
 import type newsletter from './locales/en-gb/newsletter.json'
 import type peopleGuide from './locales/en-gb/peopleGuide.json'
 import type privacy from './locales/en-gb/privacy.json'
@@ -114,6 +115,7 @@ export type Catalogs = {
   localAi: typeof localAi
   localModelsGuide: typeof localModelsGuide
   mcp: typeof mcp
+  microsoft365Guide: typeof microsoft365Guide
   newsletter: typeof newsletter
   pageMeta: typeof pageMeta
   peopleGuide: typeof peopleGuide

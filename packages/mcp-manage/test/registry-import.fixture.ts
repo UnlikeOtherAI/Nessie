@@ -97,7 +97,7 @@ export const pageOf = (servers: unknown[]): typeof fetch =>
       headers: { 'content-type': 'application/json' },
     })) as typeof fetch
 
-/** As `seed-connectors.ts` writes it: instance-global, public, no registry name. */
+/** As Nessie's app manifest sync writes it: instance-global, public, no registry name. */
 export const seededRow = (url: string, overrides: Row = {}): Row => ({
   id: 'seed-context7',
   organizationId: null,

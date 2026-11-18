@@ -78,6 +78,17 @@ export const listOwnedCommsConnections = async (
   }))
 }
 
+/**
+ * The provider and status of each connection the list above returns, and
+ * nothing else: what a built-in app reads to say whether its caller is
+ * connected, through the same ownership predicate as Connected accounts.
+ */
+export const listOwnedCommsConnectionStates = async (
+  prisma: Pick<PrismaClient, 'commsConnection'>,
+  input: { organizationId: string; teamId: string; userId: string },
+): Promise<Array<{ provider: CommsProvider; status: CommsConnectionRow['status'] }>> =>
+  prisma.commsConnection.findMany({ where: ownedWhere(input), select: { provider: true, status: true } })
+
 /** One provider connection, with the same ownership predicate as the list. */
 export const loadOwnedCommsConnection = async (
   prisma: PrismaClient,

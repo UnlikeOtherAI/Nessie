@@ -78,7 +78,8 @@
       "Kol Nessie nepaskelbs pardavimų metodo, pagal kurį dirba Pardavimų direktorius, jo kortelėje parašyta <strong>Pardavimų direktorius dar nepasiekiamas. Nessie turi paskelbti savo pardavimų metodą.</strong> Iki tol jo pasamdyti negalima.",
       "Komanda turi vieną Pardavimų direktorių. Kai jis pasamdytas, kortelėje parašyta <strong>Šioje komandoje</strong> ir ji jį atidaro. Jei kitas komandos agentas jau turi tokį pavadinimą, pervadinkite tą agentą ir samdykite dar kartą.",
       "Pasamdymas nesuteikia nieko daugiau, nei nurodyta kortelėje. Tyrimus, klientų įrašus ir kitką iš <strong>Darbo pradžia</strong> suteikia žmonės, kurie juos visada suteikia.",
-      "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas."
+      "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas.",
+      "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>."
     ],
     "access": {
       "title": "Ko prašo pasamdytas agentas",
