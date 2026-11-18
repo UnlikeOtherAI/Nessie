@@ -1450,5 +1450,56 @@
       "uncheckedHint": "Nessie non ha potuto controllare se le ultime risposte qui contengono qualcosa che dovresti sapere. Leggi tu questa conversazione.",
       "alertSettings": "Scegli quali avvisi ricevere."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Indicazioni",
+      "description": "Istruzioni che ogni agente segue quando lavora per {{name}}. {{name}} vede che ci sono indicazioni, ma non cosa dicono.",
+      "supervisedTitle": "Per tutti i membri supervisionati",
+      "supervisedDescription": "Valgono per {{name}} e per tutti gli altri membri supervisionati di questo team.",
+      "forLabel": "Per",
+      "allAgents": "Tutti gli agenti",
+      "forWhom": "Per: {{agent}}",
+      "formerAgent": "Un agente che non esiste più",
+      "empty": "Nessuna indicazione per ora.",
+      "placeholder": "Per esempio: Dai suggerimenti, non le risposte.",
+      "textLabel": "Indicazione",
+      "add": "Aggiungi",
+      "edit": "Modifica",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "remove": "Rimuovi",
+      "loadFailed": "Impossibile caricare le indicazioni. Riprova.",
+      "saveFailed": "Impossibile salvare. Riprova."
+    },
+    "hours": {
+      "title": "Orari",
+      "switch": "Rispondere solo in orari stabiliti",
+      "description": "Fuori da questi orari gli agenti di {{name}} non rispondono. Dicono una volta quando tornano, e non viene addebitato nulla.",
+      "days": "Giorni",
+      "from": "Dalle",
+      "to": "Alle",
+      "overnight": "Prosegue oltre la mezzanotte fino al giorno dopo.",
+      "timeZone": "Fuso orario",
+      "loadFailed": "Impossibile caricare gli orari. Riprova.",
+      "saveFailed": "Impossibile salvare. Riprova."
+    },
+    "allowed": {
+      "title": "Agenti che può usare",
+      "description": "Seleziona gli agenti con cui {{name}} può parlare. Il suo assistente personale è sempre disponibile.",
+      "empty": "Questo team non ha ancora agenti da scegliere.",
+      "all": "Nessuno selezionato: può usare tutti gli agenti.",
+      "some_one": "Può usare 1 agente e il suo assistente personale.",
+      "some_many": "Può usare {{count}} agenti e il suo assistente personale.",
+      "some_other": "Può usare {{count}} agenti e il suo assistente personale.",
+      "saveFailed": "Impossibile salvare. Riprova."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} potrà ricevere indicazioni e orari dopo aver effettuato l’accesso.",
+      "self": "Te li imposta un altro amministratore di questo team.",
+      "administrator": "Proprietari e amministratori non ricevono indicazioni né orari.",
+      "not_in_team": "{{name}} non fa parte di questo team."
+    },
+    "notice": "Gli amministratori di questo team hanno scritto indicazioni che gli agenti qui seguono quando lavorano per te."
   }
 }

@@ -5135,6 +5135,9 @@ model Run {
   /// admission and reused by its retries, resumes and continuations; null on every other lane.
   organisationModelPin Json? @map("organisation_model_pin")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
+  /// What the run was told about the person it works for (`RunMemberInstructionsSnapshotSchema`): supervised,
+  /// age band and the applicable admin guidance, pinned at first admission and reused by retries and resumes.
+  memberInstructionsSnapshot Json? @map("member_instructions_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")

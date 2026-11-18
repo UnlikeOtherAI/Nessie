@@ -29,6 +29,13 @@ file is the rule**.
   (`ToolPicker`, `readOnly` for a viewer who cannot change a tool); the
   separate read-only renderer that used to exist had drifted to its own
   grouping, its own cards and no search at all.
+- **`calendarRead` is a declaration beside the category, not a category.**
+  A builtin that only reads a calendar — the person's own or the team's week,
+  never another address — declares `calendarRead: true` and stays in
+  `email-calendar`. A supervised member's agents keep exactly these while the
+  rest of the category is withheld
+  ([member agent rules](member-agent-rules.md#calendar-reading)); a new
+  calendar read declares it, or it is withheld.
 - **`coding-sessions` holds the protected coding-session permissions.**
   The agent’s Advanced → Access picker separates these from computer pairing
   and local programs in `executors`. Read, execute and named-operation grants

@@ -1450,5 +1450,56 @@
       "uncheckedHint": "Nessie n’a pas pu vérifier si les dernières réponses ici contiennent quelque chose que vous devriez savoir. Lisez cette conversation vous-même.",
       "alertSettings": "Choisissez les alertes que vous recevez."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Consignes",
+      "description": "Des instructions que chaque agent suit lorsqu’il travaille pour {{name}}. {{name}} voit qu’il existe des consignes, mais pas leur contenu.",
+      "supervisedTitle": "Pour tous les membres supervisés",
+      "supervisedDescription": "Elles s’appliquent à {{name}} et à tous les autres membres supervisés de cette équipe.",
+      "forLabel": "Pour",
+      "allAgents": "Tous les agents",
+      "forWhom": "Pour : {{agent}}",
+      "formerAgent": "Un agent qui n’existe plus",
+      "empty": "Aucune consigne pour l’instant.",
+      "placeholder": "Par exemple : Donne des indices, pas les réponses.",
+      "textLabel": "Consigne",
+      "add": "Ajouter",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Retirer",
+      "loadFailed": "Impossible de charger les consignes. Réessayez.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "hours": {
+      "title": "Horaires",
+      "switch": "Répondre seulement à certaines heures",
+      "description": "En dehors de ces heures, les agents de {{name}} ne répondent pas. Ils indiquent une fois quand ils reviennent, et rien n’est facturé.",
+      "days": "Jours",
+      "from": "De",
+      "to": "À",
+      "overnight": "Se poursuit après minuit jusqu’au lendemain.",
+      "timeZone": "Fuseau horaire",
+      "loadFailed": "Impossible de charger les horaires. Réessayez.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "allowed": {
+      "title": "Agents autorisés",
+      "description": "Cochez les agents avec lesquels {{name}} peut parler. Son assistant personnel reste toujours disponible.",
+      "empty": "Cette équipe n’a pas encore d’agents à choisir.",
+      "all": "Aucun coché : tous les agents sont disponibles.",
+      "some_one": "1 agent est disponible, en plus de son assistant personnel.",
+      "some_many": "{{count}} agents sont disponibles, en plus de son assistant personnel.",
+      "some_other": "{{count}} agents sont disponibles, en plus de son assistant personnel.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} pourra recevoir des consignes et des horaires une fois connecté.",
+      "self": "Un autre administrateur de cette équipe les définit pour vous.",
+      "administrator": "Les propriétaires et les administrateurs n’ont ni consignes ni horaires.",
+      "not_in_team": "{{name}} ne fait pas partie de cette équipe."
+    },
+    "notice": "Les administrateurs de cette équipe ont écrit des consignes que les agents d’ici suivent lorsqu’ils travaillent pour vous."
   }
 }

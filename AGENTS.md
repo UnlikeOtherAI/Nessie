@@ -525,7 +525,7 @@ when one changes, the same turn updates it, not this section.
   they ask to be shared becomes the room's own content.
   Authorized executor access has no additional private-conversation write veto.
   Private conversation directory output and search follow the same
-  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here. Its one exception, a team's admins reading a supervised member's conversations with agents (the member is told), follows [member supervision](docs/standards/member-supervision.md); what such a conversation's run concludes — tell a supervisor, or withhold it for a safeguarding reviewer and tell nobody in the team — follows [the safeguarding review](docs/standards/safeguarding-review.md).
+  [disclosure standard](docs/standards/disclosure-boundaries.md); read it before writing code here. Its one exception, a team's admins reading a supervised member's conversations with agents (the member is told), follows [member supervision](docs/standards/member-supervision.md); what such a conversation's run concludes — tell a supervisor, or withhold it for a safeguarding reviewer and tell nobody in the team — follows [the safeguarding review](docs/standards/safeguarding-review.md); admin-written guidance, agent hours and the agents a member may use follow [member agent rules](docs/standards/member-agent-rules.md).
 - **Agent ownership, visibility and edit authority.** An agent belongs to a
   person, the org tree is a read-time JOIN, and ownership — not the org-owner
   role — decides who may edit which field.

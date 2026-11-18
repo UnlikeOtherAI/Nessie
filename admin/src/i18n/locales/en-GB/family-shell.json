@@ -53,5 +53,55 @@
       "uncheckedHint": "Nessie couldn’t check the latest replies in this chat. Read it yourself.",
       "alertSettings": "Choose which alerts you get."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "House rules",
+      "description": "What every helper sticks to when it helps {{name}}. {{name}} can see that there are house rules, but not what they say.",
+      "supervisedTitle": "For every child",
+      "supervisedDescription": "These apply to {{name}} and to every other child in the family.",
+      "forLabel": "For",
+      "allAgents": "Every helper",
+      "forWhom": "For: {{agent}}",
+      "formerAgent": "A helper that’s gone",
+      "empty": "No house rules yet.",
+      "placeholder": "For example: Give hints, not answers.",
+      "textLabel": "House rule",
+      "add": "Add",
+      "edit": "Change",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "loadFailed": "The house rules didn’t load. Try again.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "hours": {
+      "title": "Helper hours",
+      "switch": "Helpers only answer at set times",
+      "description": "Outside these times, {{name}}’s helpers don’t answer. They say once when they’ll be back.",
+      "days": "Days",
+      "from": "From",
+      "to": "Until",
+      "overnight": "Goes past midnight into the next day.",
+      "timeZone": "Time zone",
+      "loadFailed": "Helper hours didn’t load. Try again.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "allowed": {
+      "title": "Helpers they can use",
+      "description": "Tick the helpers {{name}} can chat with. Their own Nessie is always there.",
+      "empty": "The family has no helpers to pick yet.",
+      "all": "None ticked, so they can use every helper.",
+      "some_one": "They can use 1 helper and their own Nessie.",
+      "some_other": "They can use {{count}} helpers and their own Nessie.",
+      "saveFailed": "That didn’t save. Try again."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} can have house rules once they’ve signed in.",
+      "self": "Another parent sets these for you.",
+      "administrator": "Parents don’t have house rules.",
+      "not_in_team": "{{name}} isn’t in this family."
+    },
+    "notice": "Your parents have set some rules for helpers."
   }
 }
