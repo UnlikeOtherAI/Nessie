@@ -1219,6 +1219,7 @@
     "credits_exhausted": "Ihr Team hat keine KI-Credits mehr. Bitten Sie eine für die Abrechnung zuständige Person, unter Credits und Abrechnung (/admin/billing) Credits hinzuzufügen oder die Abrechnung zu aktualisieren, und versuchen Sie es erneut.",
     "root_allowance_exhausted": "Das Ausführungskontingent dieser Aufgabe ist aufgebraucht. Ich habe vor dem Abschluss angehalten; ein erneuter Versuch erhöht das Kontingent nicht.",
     "root_input_allowance": "Die nächste Anfrage passt nicht in das verbleibende Tokenkontingent dieser Aufgabe. Ich habe vor dem Abschluss angehalten. Ein erneuter Versuch erhöht das Kontingent nicht.",
+    "context_evidence_capacity": "Ich habe angehalten: Diese Aufgabe hat mehr Werkzeugergebnisse aufbewahrt, als ihr 32-MB-Arbeitsarchiv fasst, auch nachdem die ältesten entfernt wurden. Die bisher gespeicherte Arbeit ist erhalten. Bitte mich in einer neuen Nachricht, weiterzumachen; ein neuer Lauf beginnt mit einem frischen Archiv.",
     "local_inference": "Das lokale Modell auf Ihrem Computer konnte diese Anfrage nicht beantworten. Versuchen Sie es erneut. Falls das Problem weiterhin auftritt, öffnen Sie diesen Computer unter Computer und prüfen Sie die darauf laufende KI.",
     "local_configuration": "Die Konfiguration des lokalen Modells auf Ihrem Computer hat sich geändert. Wählen Sie das Modell unter Modell und Limits dieses Agenten erneut aus.",
     "local_endpoint_unavailable": "Der lokale Modellserver auf Ihrem Computer hat nicht geantwortet. Prüfen Sie, ob er läuft, und versuchen Sie es erneut.",

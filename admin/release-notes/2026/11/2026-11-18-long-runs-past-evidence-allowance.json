@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Long agent runs keep working past their tool-result archive limit",
+  "changes": [
+    "An agent run that has archived more than 32 MB of full tool results now retires its oldest archived originals and carries on, instead of stopping. Results already shortened in the conversation stay as they were; asking for a retired original gets a plain answer that it is no longer kept.",
+    "If a run still cannot fit what it needs, it stops with a message that names the archive limit and says to continue in a new message, instead of a bare \"unknown\". The queue no longer retries such a run only to fail the same way."
+  ]
+}
