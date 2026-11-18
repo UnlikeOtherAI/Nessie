@@ -87,10 +87,13 @@
   },
   "people": {
     "title": "Přidejte svou rodinu",
-    "lede": "Rodiče a další dospělí dostanou pozvánku e-mailem. Děti dostanou kód, který napíšou na svém zařízení.",
+    "lede": "Každý dostane pozvánku e-mailem. Váš tarif zahrnuje dva dospělé a všechny vaše děti.",
     "slotTitle": "Kdo patří do vaší rodiny",
-    "slotBody": "Rodiče, dalšího dospělého nebo dítě pozvete v části Lidé u Rodičů.",
-    "open": "Otevřít Lidi",
+    "roles": {
+      "parent": "Rodič",
+      "grown-up": "Dospělý",
+      "child": "Dítě"
+    },
     "supervision": "Rodiče si můžou číst chaty dětí s pomocníky a nastavit jim pravidla. Děti o tom vědí."
   },
   "done": {

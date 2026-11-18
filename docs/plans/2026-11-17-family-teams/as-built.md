@@ -822,9 +822,11 @@ another mailbox opens `MailboxConnectionForm` (`scope="user"`);
 `CalendarVisibilityChoice` gained `suggestion` (shown until the person presses,
 saves nothing). Helpers suggests from the website's `help` (`suggestedHelpers`)
 with the Helpers section's `HelperCard` and `HelperAccess`; Add hires with
-`accessToGrant`, the web off (`initialAccessChoice`). **Add your family is a
-slot**: `admin/src/family/setup/FamilyInvitationsSlot.tsx`, a placeholder that
-opens `/family/parents/people`, for the Parents section's forms. Me shows
+`accessToGrant`, the web off (`initialAccessChoice`). **Add your family**:
+`admin/src/family/setup/FamilyInvitationsSlot.tsx` lists who is in and waiting
+(`useFamilyMembers`) and places the Parents section's `InviteGrownUpDialog`
+(opening on "A parent") and `AddChildDialog`; the shared counting is
+`admin/src/family/parents/invitations.ts`. Me shows
 `SetupDoorwayCard`; `setup/doorway.ts` also exports `useSetupProgress` for Home.
 
 **Hosted sign-in page.** `api/src/services/uoa-sign-in-theme.ts`
