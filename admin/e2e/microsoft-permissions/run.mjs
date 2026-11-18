@@ -133,15 +133,10 @@ try {
       await photograph(page, 'microsoft-365-page-connected', size)
     }
 
-    // 4. Apps → All apps: the built-in rows.
+    // 4. Apps → All apps, searched for Microsoft: the built-in rows it finds.
     await page.goto(`${ADMIN_URL}/admin/apps?tier=all`)
-    try {
-      await page.getByText('Outlook Mail', { exact: true }).first().waitFor({ timeout: 20000 })
-    } catch (error) {
-      await page.screenshot({ path: resolve(shots, `apps-failure-${size}.png`), fullPage: true })
-      console.error((await page.locator('body').innerText()).slice(0, 2000))
-      throw error
-    }
+    await page.getByPlaceholder('Search apps…').fill('Microsoft')
+    await page.getByText('Outlook Mail', { exact: true }).first().waitFor()
     if (mode === 'after') {
       for (const name of ['Outlook Calendar', 'Microsoft Teams', 'OneDrive', 'SharePoint', 'Microsoft Excel']) {
         await page.getByText(name, { exact: true }).first().waitFor()
