@@ -16,6 +16,7 @@ import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
 
 export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: string; jobOnly?: boolean }) => {
   const { t, i18n } = useTranslation('specialistTeams')
+  const { t: tiersT } = useTranslation('modelTiers')
   const [searchParams, setSearchParams] = useSearchParams()
   const rootRunId = searchParams.get('job') ?? ''
   const setRootRunId = (nextRunId: string) => setSearchParams((current) => {
@@ -96,7 +97,9 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
                           </div>
                           <p className="break-words text-[color:var(--tx2)]">{relation.purpose}</p>
                           <p className="text-xs text-[color:var(--tx2)]">
-                            {specialist.model ?? t('deploymentModel')}{' · '}
+                            {specialist.modelTier
+                              ? t('level', { level: tiersT(`tiers.${specialist.modelTier}.name`) })
+                              : specialist.model ?? t('deploymentModel')}{' · '}
                             {relation.enabled
                               ? graph.assignments.some((item) => item.agentId === specialist.agentId)
                                 ? t('inSelectedJob') : agentStatusSentence(specialist.status).sentence

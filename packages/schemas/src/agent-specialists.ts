@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { GenericWorkerResultSchema } from './generic-workers.js'
+import { AgentModelTierSchema } from './model-tier-plan.js'
 
 /** One viewer-authorized projection shared by chat and the agent page. */
 export const AgentSpecialistNodeSchema = z.object({
@@ -8,6 +9,8 @@ export const AgentSpecialistNodeSchema = z.object({
   role: z.string(),
   provider: z.string().nullable(),
   model: z.string().nullable(),
+  /** The level of an agent on the organisation's models; absent on a person's own model. */
+  modelTier: AgentModelTierSchema.optional(),
   status: z.string(),
   canEdit: z.boolean(),
   temporary: z.boolean().optional(),
@@ -62,3 +65,42 @@ export const UpsertAgentSpecialistBodySchema = z.object({
   enabled: z.boolean(),
 }).strict()
 export type UpsertAgentSpecialistBody = z.infer<typeof UpsertAgentSpecialistBodySchema>
+
+/**
+ * The ready-made sub-agents an agent can be given
+ * (docs/standards/specialist-teams.md → "Ready-made sub-agents"). The
+ * definitions are in `@nessie/team-admin`; a test holds the two lists equal.
+ */
+export const SUB_AGENT_TEMPLATE_KEYS = ['researcher'] as const
+export const SubAgentTemplateKeySchema = z.enum(SUB_AGENT_TEMPLATE_KEYS)
+export type SubAgentTemplateKey = z.infer<typeof SubAgentTemplateKeySchema>
+
+/** One ready-made sub-agent as this reader may add it to this agent. */
+export const SubAgentTemplateSummarySchema = z.object({
+  key: SubAgentTemplateKeySchema,
+  /** The sub-agent this agent already has from the template, when the reader can open it. */
+  addedAgentId: z.string().uuid().nullable(),
+}).strict()
+export type SubAgentTemplateSummary = z.infer<typeof SubAgentTemplateSummarySchema>
+
+export const SubAgentTemplatesSchema = z.object({
+  /** Whether this reader may add one: an editor of the agent who may create agents in its team. */
+  canAdd: z.boolean(),
+  templates: z.array(SubAgentTemplateSummarySchema),
+}).strict()
+export type SubAgentTemplates = z.infer<typeof SubAgentTemplatesSchema>
+
+export const AddSubAgentTemplateBodySchema = z.object({
+  /** What the agent hands to it; the template's own wording when omitted. */
+  purpose: z.string().trim().min(1).max(1000).optional(),
+}).strict()
+export type AddSubAgentTemplateBody = z.infer<typeof AddSubAgentTemplateBodySchema>
+
+export const SubAgentTemplateAddedSchema = z.object({
+  agentId: z.string().uuid(),
+  name: z.string(),
+  /** False when the agent already had this sub-agent and it was only switched back on. */
+  created: z.boolean(),
+  graph: AgentSpecialistGraphSchema,
+}).strict()
+export type SubAgentTemplateAdded = z.infer<typeof SubAgentTemplateAddedSchema>

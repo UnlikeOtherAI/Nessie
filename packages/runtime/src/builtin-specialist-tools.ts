@@ -1,6 +1,18 @@
+import { SUB_AGENT_TEMPLATE_KEYS } from '@nessie/schemas'
+
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 const agentId = { type: 'string', format: 'uuid', description: 'Agent ID from agent_list or the specialist roster.' }
+// What each ready-made specialist is, said once for both tools that add one.
+const template = {
+  type: 'string', enum: [...SUB_AGENT_TEMPLATE_KEYS],
+  description: 'researcher: looks things up on the public web and reports back with sources, '
+    + 'on the lowest-cost model level the person may choose.',
+}
+const purpose = {
+  type: 'string', maxLength: 1000,
+  description: 'When to hand it work and what it returns. Omit for its standard wording.',
+}
 
 export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
@@ -37,6 +49,24 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         enabled: { type: 'boolean', description: 'Whether the coordinator may delegate to this specialist.' },
       },
       required: ['coordinatorAgentId', 'specialistAgentId', 'purpose', 'enabled'],
+    },
+  },
+  {
+    id: 'agent_specialists_hire',
+    category: 'agents',
+    label: 'Add Ready-Made Specialist',
+    summary: 'Create a ready-made specialist and connect it to a coordinator.',
+    description: 'Create a ready-made specialist and make it available to a coordinator in one step. '
+      + 'Prefer it to agent_create when one fits the job. The person must be able to edit the coordinator. '
+      + 'A coordinator keeps one of each: adding it again returns the one it has. '
+      + 'It starts with web search and page reading; grant a browser or deep research separately.',
+    personalAssistantOnly: true,
+    identityDelegatedOnly: true,
+    safe: false,
+    parameters: {
+      type: 'object',
+      properties: { coordinatorAgentId: agentId, template, purpose },
+      required: ['coordinatorAgentId', 'template'],
     },
   },
   {
@@ -89,6 +119,24 @@ export const SPECIALIST_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         dependsOn: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: 8 },
       },
       required: ['agentId', 'brief'],
+    },
+  },
+  {
+    id: 'agent_specialist_hire',
+    category: 'agents',
+    label: 'Add Ready-Made Specialist to Yourself',
+    summary: 'Add a ready-made specialist to your own roster when the person asks for one.',
+    description: 'Add a ready-made specialist to your own roster, acting as the person you are talking to. '
+      + 'Use it when they ask you to use a sub-agent or a cheaper helper and agent_specialist_status shows '
+      + 'none that fits. It stays on your roster for later work. The result gives its agent ID for '
+      + 'agent_specialist_delegate. Tell the person what you added. Refused when they may not edit you.',
+    sharedAgentOnly: true,
+    requiresLiveRequester: true,
+    safe: false,
+    parameters: {
+      type: 'object',
+      properties: { template, purpose },
+      required: ['template'],
     },
   },
   {

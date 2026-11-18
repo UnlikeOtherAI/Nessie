@@ -374,6 +374,7 @@ export const prepareRunExecution = async (
         hasHistoryLookup: resolvedToolIds.has('history_lookup'),
         hasSpawnSubtask: resolvedToolIds.has('spawn_subtask'),
         hasSpecialistDelegate: resolvedToolIds.has('agent_specialist_delegate'),
+        hasSpecialistHire: resolvedToolIds.has('agent_specialist_hire'),
         hasSpecialistStatus: resolvedToolIds.has('agent_specialist_status'),
       },
       outcomeJobs: admission.outcomeJobs,

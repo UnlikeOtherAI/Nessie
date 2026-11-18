@@ -4140,6 +4140,12 @@ model Agent {
   /// cannot express it) holds one live agent per team and key; a deleted agent
   /// leaves it, so a later hire makes a new one.
   recruitKey                     String?                         @map("recruit_key")
+  /// The ready-made sub-agent this agent was made from ('researcher', ...), set
+  /// once when it is added to another agent (docs/standards/specialist-teams.md
+  /// → "Ready-made sub-agents"). NULL for every other agent. Adding the same
+  /// template to the same agent again finds this row through its relationship
+  /// instead of making a second one.
+  subAgentTemplate               String?                         @map("sub_agent_template")
   surfacePolicy                AgentSurfacePolicy              @default(shared) @map("surface_policy")
   delegationMode                 AgentDelegationMode             @default(none) @map("delegation_mode")
   visibility                     AgentVisibility                 @default(team) @map("visibility")
