@@ -65,7 +65,7 @@ calls; neither is written to Nessie's own token ledger.
 | A new agent, a Generate press, a team redraw that draws | The team whose agent it is, as the person who asked |
 | A Custom-style hire | The hiring team |
 | A listing's stock, drawn when it is listed | Whoever listed it: the publishing team, or the reviewer's team for an approved public listing |
-| A recruit's stock | Nobody per team: it ships in `packages/team-admin/assets/recruit-portraits/<key>/<preset>.webp` |
+| A recruit's stock | Nobody per team: it ships in `packages/team-admin/assets/recruit-portraits/<key>/<preset>.webp`, or `portrait.webp` for a family helper |
 | The one-off redraw of every agent | The super-admin's own selected team |
 | A stock copy into a hire, an install or a redraw | Nobody: it is a copy |
 
@@ -85,8 +85,14 @@ except by the one-off redraw.
 ## Stock portraits
 
 - **Recruits** ship one portrait per house style with their tile colour in
-  `RECRUIT_PORTRAIT_BACKGROUNDS`. The shelf shows the one a hire in the
+  `RECRUIT_PORTRAITS`. The shelf shows the one a hire in the
   reader's team style would receive (`GET /api/recruits/:key/portrait`).
+- **Family helpers** ([Nessie recruits](nessie-recruits.md#audience)) ship
+  one portrait each, `portrait.webp`, a copy of
+  `admin/public/family/helpers/<key>-512.webp`; the registry test fails when
+  the two differ. Every hire copies it whatever the team's style, Custom
+  included, so no helper is drawn or billed at hire. It is recorded as drawn in
+  `little-nessies`, and a redraw copies the same picture.
 - **Listings** keep `AgentListingPortrait` rows (one per listing and preset,
   stored in the publishing organisation). Listing a version enqueues the
   missing presets. The listing picture route serves the stock in the viewer's

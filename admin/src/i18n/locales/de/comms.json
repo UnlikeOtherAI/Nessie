@@ -1184,5 +1184,36 @@
       "expired": "Niemand hat innerhalb eines Tages entschieden.",
       "crm_refused": "Das CRM hat die Änderung abgelehnt. Prüfen Sie den Kundendatensatz."
     }
+  },
+  "tickets": {
+    "create": "Ticket erstellen",
+    "createFromMessage": "Ticket aus dieser Nachricht erstellen",
+    "from": "Aus der Unterhaltung mit {{name}}",
+    "writtenIn": "Verfasst auf {{language}}",
+    "drafting": "Das Ticket wird aus der Unterhaltung entworfen…",
+    "writeMyself": "Selbst schreiben",
+    "draftFailed": "Der Entwurf konnte nicht geschrieben werden. Versuchen Sie es erneut oder schreiben Sie das Ticket selbst.",
+    "modelUnavailable": "Für den Ort, an dem die Modelle dieses Teams laufen dürfen, ist kein KI-Modell eingerichtet. Schreiben Sie das Ticket selbst.",
+    "noCredits": "Für einen KI-Entwurf sind keine Credits mehr übrig. Schreiben Sie das Ticket selbst; das Erstellen kostet nichts.",
+    "retry": "Erneut versuchen",
+    "draftAgain": "Neu entwerfen",
+    "draftWithAi": "Mit KI entwerfen",
+    "draft": "Entwerfen",
+    "cancel": "Abbrechen",
+    "instructionLabel": "Worauf sich der Entwurf konzentrieren soll",
+    "instructionPlaceholder": "Optional, zum Beispiel: das Exportproblem, nicht die Frage zur Anmeldung",
+    "boardChanged": "Der Entwurf wurde für ein anderes Board geschrieben.",
+    "replaceTitle": "Ihre Änderungen ersetzen?",
+    "replaceBody": "Ein neuer Entwurf ersetzt den aktuellen Titel, die Zusammenfassung und die Beschreibung.",
+    "replace": "Ersetzen",
+    "files": "Dateien aus der Unterhaltung",
+    "audience": "Alle, die {{project}} öffnen können, können dieses Ticket lesen.",
+    "audienceWithFiles": "Alle, die {{project}} öffnen können, können dieses Ticket und die angehakten Dateien lesen.",
+    "projectRequired": "Wählen Sie ein Projekt für das Ticket.",
+    "chip": "Ticket: {{title}}",
+    "open": "Öffnen",
+    "hidden_one": "{{count}} Ticket, das Sie nicht öffnen können",
+    "hidden_other": "{{count}} Tickets, die Sie nicht öffnen können",
+    "hidden": "{{count}} Tickets, die Sie nicht öffnen können"
   }
 }

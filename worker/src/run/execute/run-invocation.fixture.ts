@@ -19,6 +19,12 @@ export const createInvocationFixture = (root: Row) => {
       && (rootId === undefined || row.rootRunId === rootId)
   const query = ({ text, values: v }: Sql): Row[] | undefined => {
     if (!text.includes('run_invocations')) return undefined
+    if (text.includes('closed_reason IN')) {
+      const [rootId, ...rest] = v
+      const reasons = rest.slice(-2), ids = rest.slice(0, -2)
+      return [...rows.values()].filter(row => row.rootRunId === rootId && ids.includes(row.id)
+        && row.state === 'closed_unknown' && reasons.includes(row.closedReason)).map(row => ({ id: row.id }))
+    }
     if (text.includes('INSERT INTO run_invocations')) {
       const [runId, token, id, rootId, insertedToken, kind, tokens, calls, tools, activeMs, orchestration] = v
       if (root.id !== runId || root.executorToken !== token || root.status !== 'running') return []
@@ -64,6 +70,21 @@ export const createInvocationFixture = (root: Row) => {
   }
   const execute = ({ text, values: v }: Sql): number | undefined => {
     if (!text.includes('run_invocations')) return undefined
+    if (text.includes("'execution_abandoned'")) {
+      const [id, rootId, runId, kind, tokens, calls, tools, activeMs, orchestration, token] = v
+      const row = rows.get(String(id))
+      if (!row) {
+        rows.set(String(id), { id, rootRunId: rootId, runId, executorToken: null, kind, state: 'closed_unknown',
+          reservedTokens: tokens, reservedCalls: calls, reservedToolCalls: tools, reservedActiveMs: activeMs,
+          orchestration, reconcileAfter: null, settledAt: new Date(), closedReason: 'execution_abandoned',
+          actualTokens: null, actualCalls: null, actualToolCalls: null, actualActiveMs: null })
+        return 1
+      }
+      if (row.rootRunId !== rootId || row.runId !== runId || row.state !== 'closed_unknown'
+        || row.closedReason === 'owner_lease_expired' || row.executorToken === token) return 0
+      row.closedReason = 'execution_abandoned'
+      return 1
+    }
     const [id, runId, token] = v
     if (text.includes('SET reconcile_after')) {
       const row = rows.get(String(id))

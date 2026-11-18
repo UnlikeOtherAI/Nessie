@@ -143,6 +143,8 @@ export type AgenticLoopInput = {
   toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
   tools: ToolSchemaDescriptor[]
   windDownInstruction?: string
+  /** Given to the model once, before its first new turn, when this run was taken over in place. */
+  resumeInstruction?: string
   onWindDown?: () => void
   drainSignal?: AbortSignal
   /**

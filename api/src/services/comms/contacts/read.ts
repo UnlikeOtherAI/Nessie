@@ -152,7 +152,7 @@ const contactPictureUrl = (newestFirstRows: IdentityWithEndpoints[]): string | n
     .find((stream) => stream.customerPictureAttachmentId)?.customerPictureAttachmentId ?? null)
 
 /** What a list row says of a contact: its name, and its linked record's lifecycle stage key. */
-export type ContactRowFacts = { label: string; stage: string | null }
+export type ContactRowFacts = { label: string; stage: string | null; company: string | null }
 
 /** Names and stages for the Inbox rows, from one read of each linked record. */
 export const loadContactRowFacts = async (
@@ -170,6 +170,7 @@ export const loadContactRowFacts = async (
     return [id, {
       label: record?.displayName ?? contactLocalLabel(identities.get(id) ?? []),
       stage: record?.lifecycle ?? null,
+      company: record?.companyLabel ?? null,
     }]
   }))
 }

@@ -1,6 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto'
 import Fastify from 'fastify'
 import { registerTeamProvisioningRoutes } from '../../src/routes/team-provisioning.js'
+import { withTeamInterfaces } from './team-interface-fakes.js'
 
 const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   type: 'pkcs8', format: 'pem' }).toString()
@@ -42,7 +43,7 @@ export const buildHostApp = (options: HostOptions = {}) => {
   const app = Fastify()
   const deps = { fetchImpl, resolveHost: async () => ['93.184.216.34'] }
   registerTeamProvisioningRoutes(app, {
-    prisma: { team: { findMany: async () => { throw new Error('Local roster must never be read') } } },
+    prisma: withTeamInterfaces({ team: { findMany: async () => { throw new Error('Local roster must never be read') } } }),
     requireActorContext: () => ({ actor: { actorType: 'user', actorId: 'local-person' },
       tenant: { organizationId: 'local-org' }, actionContext: options.uoa === false ? {} : {
         uoaIdentity: { subject: 'person', organizationId: 'org-acme', teamId: 'team-design', tokenVersion: 1 } } }),

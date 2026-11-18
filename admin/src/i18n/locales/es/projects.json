@@ -344,7 +344,9 @@
     "typeLeavesEpicAndSprint": "Saldrá de «{{title}}» y de su sprint",
     "typeLeavesSprint": "Saldrá de su sprint",
     "assigneeNotLinked": "No se pudo confirmar la asignación: esta cuenta no está vinculada a la fuente. Comprueba la persona asignada y elige una persona vinculada o pide al propietario de la conexión que revise Configuración → Fuentes → Personas.",
-    "titleRequired": "Una tarea necesita un título. Hasta entonces conserva el anterior."
+    "titleRequired": "Una tarea necesita un título. Hasta entonces conserva el anterior.",
+    "fromConversation": "Creado a partir de una conversación de Clientes",
+    "openConversation": "Abrir conversación"
   },
   "comments": {
     "connectionOwner": "la persona propietaria de la conexión",

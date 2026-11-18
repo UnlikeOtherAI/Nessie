@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { UoaProvisionedTeam } from '@nessie/team-admin'
+import { DEFAULT_TEAM_INTERFACE, parseTeamInterface, type TeamInterface } from '@nessie/schemas'
 
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
 
@@ -118,7 +119,7 @@ export const findPriorProvisioning = async (
     userId: string
     idempotencyKey: string
   },
-): Promise<UoaProvisionedTeam | null> => {
+): Promise<(UoaProvisionedTeam & { teamInterface: TeamInterface }) | null> => {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000)
   const prior = await tx.auditLog.findFirst({
     where: {
@@ -135,7 +136,21 @@ export const findPriorProvisioning = async (
   const metadata = prior?.metadata as Record<string, unknown> | null | undefined
   const externalOrgId = typeof metadata?.externalOrgId === 'string' ? metadata.externalOrgId : null
   const externalTeamId = typeof metadata?.externalTeamId === 'string' ? metadata.externalTeamId : null
-  return externalOrgId && externalTeamId ? { externalOrgId, externalTeamId } : null
+  return externalOrgId && externalTeamId
+    ? { externalOrgId, externalTeamId, teamInterface: parseTeamInterface(metadata?.teamInterface) }
+    : null
+}
+
+/**
+ * A retry that reuses an earlier attempt's idempotency key but asks for a
+ * different interface. It is a different intent, so it never replays the
+ * earlier result and never creates a second organisation.
+ */
+export class ProvisioningKeyReusedError extends Error {
+  constructor() {
+    super('This idempotency key already created something else.')
+    this.name = 'ProvisioningKeyReusedError'
+  }
 }
 
 /**
@@ -161,14 +176,26 @@ export const provisionOnce = async (
     name: string
     slug?: string
     resourceType: string
+    /**
+     * The interface of the team being created, recorded on the ledger row so
+     * the team is born with it where it is materialized
+     * (`provisioned-team-interface.ts`). Absent is `work`.
+     */
+    teamInterface?: TeamInterface
+    /** The creator's language, for the names of the team's starting set. */
+    language?: string
   },
   create: () => Promise<UoaProvisionedTeam>,
 ): Promise<UoaProvisionedTeam> => prisma.$transaction(
   async (tx) => {
     await lockUserProvisioning(tx, input.userId)
 
+    const teamInterface = input.teamInterface ?? DEFAULT_TEAM_INTERFACE
     const prior = await findPriorProvisioning(tx, input)
-    if (prior) return prior
+    if (prior) {
+      if (prior.teamInterface !== teamInterface) throw new ProvisioningKeyReusedError()
+      return { externalOrgId: prior.externalOrgId, externalTeamId: prior.externalTeamId }
+    }
 
     const team = await create()
 
@@ -192,6 +219,9 @@ export const provisionOnce = async (
         slug: input.slug ?? null,
         externalOrgId: team.externalOrgId,
         externalTeamId: team.externalTeamId,
+        // Only a team that is not `work` says so; an older row without it reads as `work`.
+        ...(teamInterface === DEFAULT_TEAM_INTERFACE ? {} : { teamInterface }),
+        ...(input.language ? { language: input.language } : {}),
       },
       ...requestMeta,
     })

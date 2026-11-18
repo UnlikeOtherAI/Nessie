@@ -20,11 +20,11 @@ import {
  * (docs/standards/agent-portraits.md).
  *
  * Two shelves hold them. A Nessie recruit is defined in code, so its portraits
- * ship with the code under `assets/recruit-portraits/<key>/<preset>.webp`. An
+ * ship with the code under `assets/recruit-portraits/<key>/` (below). An
  * Agent Store listing is published by a team, so its portraits are drawn when
  * it is published and kept as `AgentListingPortrait` rows in the publishing
  * organisation. Custom has no stock: it is the team's own words, drawn and
- * billed per agent.
+ * billed per agent, except for a family helper, whose one portrait is its stock.
  */
 
 export type StockPortrait = {
@@ -34,31 +34,67 @@ export type StockPortrait = {
   open: (files: Pick<FileService, 'openStream'>) => Promise<{ mime: string; stream: Readable } | null>
 }
 
-/** The tile colour each recruit portrait was drawn on, per house style. */
-const RECRUIT_PORTRAIT_BACKGROUNDS: Record<NessieRecruitKey, Record<AgentAvatarPreset, AgentAvatarBackgroundColor>> = {
+/**
+ * How each recruit's portraits were drawn. A work recruit was drawn once per
+ * house style, on that style's tile colour, under `<preset>.webp`. A family
+ * helper has one portrait, `portrait.webp`, a copy of its picture in
+ * `admin/public/family/helpers/<key>-512.webp` (a test keeps the two
+ * identical): every hire gets it, whatever the team's style, so none is drawn
+ * and none is billed, Custom included. It is recorded as drawn in the
+ * Little Nessies style, which is what it is.
+ */
+type RecruitPortraits =
+  | { kind: 'per-style'; backgrounds: Record<AgentAvatarPreset, AgentAvatarBackgroundColor> }
+  | { kind: 'one'; backgroundColor: AgentAvatarBackgroundColor; preset: AgentAvatarPreset }
+
+const FAMILY_HELPER_PORTRAIT: RecruitPortraits = { backgroundColor: '#D5E8FA', kind: 'one', preset: 'little-nessies' }
+
+const RECRUIT_PORTRAITS: Record<NessieRecruitKey, RecruitPortraits> = {
   'sales-director': {
-    'enchanted-desk': '#E1D8FA',
-    'friendly-professionals': '#D5E8FA',
-    'little-nessies': '#CDEDE7',
-    'photo-professionals': '#FCE1C3',
-    'retro-helpers': '#CDEDE7',
-    'woodland-guides': '#D9F0D3',
+    backgrounds: {
+      'enchanted-desk': '#E1D8FA',
+      'friendly-professionals': '#D5E8FA',
+      'little-nessies': '#CDEDE7',
+      'photo-professionals': '#FCE1C3',
+      'retro-helpers': '#CDEDE7',
+      'woodland-guides': '#D9F0D3',
+    },
+    kind: 'per-style',
   },
+  atom: FAMILY_HELPER_PORTRAIT,
+  basil: FAMILY_HELPER_PORTRAIT,
+  clip: FAMILY_HELPER_PORTRAIT,
+  coach: FAMILY_HELPER_PORTRAIT,
+  digit: FAMILY_HELPER_PORTRAIT,
+  lingo: FAMILY_HELPER_PORTRAIT,
+  sage: FAMILY_HELPER_PORTRAIT,
+  tick: FAMILY_HELPER_PORTRAIT,
 }
 
-const recruitPortraitPath = (key: NessieRecruitKey, preset: AgentAvatarPreset): string =>
-  fileURLToPath(new URL(`../assets/recruit-portraits/${key}/${preset}.webp`, import.meta.url))
+/** Where a recruit's portrait file is: one per house style, or its one portrait. */
+export const recruitPortraitPath = (key: NessieRecruitKey, preset: AgentAvatarPreset | null): string =>
+  fileURLToPath(new URL(`../assets/recruit-portraits/${key}/${preset ?? 'portrait'}.webp`, import.meta.url))
 
 export const recruitStockPortrait = (
   key: NessieRecruitKey,
   style: AgentAvatarStyle,
 ): StockPortrait | null => {
+  const portraits = RECRUIT_PORTRAITS[key]
+  if (portraits.kind === 'one') {
+    const path = recruitPortraitPath(key, null)
+    if (!existsSync(path)) return null
+    return {
+      backgroundColor: portraits.backgroundColor,
+      open: async () => ({ mime: 'image/webp', stream: createReadStream(path) }),
+      style: { preset: portraits.preset },
+    }
+  }
   if (style.preset === 'custom') return null
   const preset = style.preset
   const path = recruitPortraitPath(key, preset)
   if (!existsSync(path)) return null
   return {
-    backgroundColor: RECRUIT_PORTRAIT_BACKGROUNDS[key][preset],
+    backgroundColor: portraits.backgrounds[preset],
     open: async () => ({ mime: 'image/webp', stream: createReadStream(path) }),
     style: { preset },
   }

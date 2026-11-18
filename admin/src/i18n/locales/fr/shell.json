@@ -99,6 +99,7 @@
   "sidebar": {
     "threads": "Fils de discussion",
     "unreadMessages": "Messages non lus",
+    "unreadCount": "Non lus ({{count}})",
     "createChannel": "Créer un canal",
     "sharedChannels": "Canaux partagés",
     "noSharedChannels": "Il n’y a pas encore de canaux partagés.",
@@ -351,7 +352,7 @@
   },
   "teams": {
     "title": "Équipes",
-    "addTeam": "Ajouter une équipe",
+    "addTeam": "Ajouter une équipe ou une famille",
     "invitations": "Invitations",
     "invitedBy": "Invitation de {{name}}",
     "accepting": "Acceptation…",
@@ -379,7 +380,15 @@
     "cancel": "Annuler",
     "creating": "Création…",
     "createOrganization": "Créer l’organisation",
-    "createTeam": "Créer l’équipe"
+    "createTeam": "Créer l’équipe",
+    "family": "Famille",
+    "createFamilyTitle": "Créer une famille",
+    "familyExplanation": "Une famille a son propre Nessie : un chat familial, des assistants pour les devoirs et les courses, et une présentation plus simple. Personne chez {{name}} ne peut la voir.",
+    "familyExplanationAlone": "Une famille a son propre Nessie : un chat familial, des assistants pour les devoirs et les courses, et une présentation plus simple. Personne dans vos équipes de travail ne peut la voir.",
+    "familyName": "Nom de la famille",
+    "familyExample": "par ex. Les Martin",
+    "familyNext": "Vous devenez le premier parent de la famille, puis vous ajoutez les autres membres.",
+    "createFamily": "Créer la famille"
   },
   "teamAddress": {
     "taken": "Cette adresse est déjà utilisée.",

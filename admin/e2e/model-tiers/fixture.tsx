@@ -1,9 +1,12 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
-  MODEL_RESIDENCIES,
+  type AgentModelTier,
+  type AgentThinking,
   type ModelTierPlanSettings,
+  type WriteModelLevelAccessBody,
   type WriteModelResidencyBody,
+  type WriteModelResidencyRequiredBody,
   type WriteModelTierPlanBody,
 } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
@@ -15,12 +18,17 @@ import { AgentModelField } from '../../src/components/features/agents/designer/A
 import { ModelsHomeScreen } from '../../src/components/features/inference-models/home/ModelsHomeScreen'
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
 import { ModelTierLabel } from '../../src/components/features/model-tiers/ModelTierLabel'
-import { tierOptions } from '../../src/components/features/model-tiers/tier-options'
+import {
+  keptLevelNotice, offerForTier, presetTier, tierOfOption, tierOptions,
+} from '../../src/components/features/model-tiers/tier-options'
 import { TIER_PLAN_TABS, TierPlanScreen, type TierPlanTab } from '../../src/components/features/model-tiers/TierPlanScreen'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
-import { offersOf, planSettings, residencySettings, SAVED_PLAN, type ResidencySeed } from '../models-home/fixture-data'
+import { AgentThinkingField } from '../../src/components/features/agents/designer/AgentThinkingField'
+import {
+  offersFor, planSettings, previewOf, residencySettings, SAVED_PLAN, seedFromSearch,
+} from '../models-home/fixture-data'
 import '../../src/styles.css'
 
 /**
@@ -32,11 +40,13 @@ import '../../src/styles.css'
  * transport is fake, and every write lands on `window.__modelTiersFixture.writes`
  * for the runner. `?scenario=` picks: `plan` (Super users › Models and levels;
  * `&state=withdrawn` with a saved model the list no longer has, `&tab=`),
- * `residency` (Admin › AI models for an owner working in the Product team;
- * `&org=eu|eu_us|global` the organisation's choice, `&orglock=1` with it fixed
- * for every team, `&viewer=reader` for somebody who only reads it), `picker`
- * (an agent's model field with the levels and a linked plan) and `labels` (an
- * agent's level named on the About tab and in a channel's agent drawer).
+ * `residency` (Admin › AI models working in the Studio team, with the seed
+ * switches `models-home/fixture-data.ts` reads: `org`, `own`, `required`,
+ * `access`, `teamaccess`, the counts, and `viewer=manager|teamAdmin|reader`),
+ * `picker` (an agent's model field with the levels, a linked plan, who may
+ * choose each level — `&access=` — and Thinking; `&current=<tier>` the agent's
+ * stored level, `&admin=1` an admin choosing) and `labels` (an agent's level named on
+ * the About tab and in a channel's agent drawer).
  */
 
 const params = new URLSearchParams(location.search)
@@ -44,42 +54,34 @@ const scenario = params.get('scenario') ?? 'plan'
 const TEAM_ID = '70000000-0000-4000-8000-000000000001'
 const AGENT_ID = '70000000-0000-4000-8000-000000000002'
 const USER_ID = '70000000-0000-4000-8000-000000000004'
-const reader = params.get('viewer') === 'reader'
-
-const seed: ResidencySeed = {
-  organisation: MODEL_RESIDENCIES.find((residency) => residency === params.get('org')) ?? null,
-  organisationLocked: params.get('orglock') === '1',
-  scope: 'organisation',
-  team: null,
-  without: null,
-}
+const reader = params.get('viewer') === 'reader' || params.get('viewer') === 'member'
+// A team's own owner or admin is a member of the organisation.
+const organisationMember = reader || params.get('viewer') === 'teamAdmin'
+const viewerAdmin = params.get('viewer') !== 'reader' && params.get('viewer') !== 'member'
 
 type Write = { body: unknown; path: string }
 const fixture = {
   plan: planSettings(params.get('state')),
-  seed,
+  seed: seedFromSearch(location.search),
   writes: [] as Write[],
 }
-/** The one route answers for the level it is asked about, as the server does. */
-const residencyAt = (scope: ResidencySeed['scope']) => residencySettings({ ...fixture.seed, scope })
+/** The one read, as the server answers it for the seed's viewer: a member is refused. */
+const residencyNow = () => residencySettings(fixture.seed)
 Object.assign(window, { __modelTiersFixture: fixture })
 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   if (url.pathname === '/api/inference/tier-plan') return fixture.plan
   if (url.pathname === '/api/inference/residency') {
-    return residencyAt(url.searchParams.get('scope') === 'team' ? 'team' : 'organisation')
+    if (fixture.seed.viewer === 'member') throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
+    return residencyNow()
   }
-  if (url.pathname === '/api/inference/tiers') {
-    // What the working team's people are offered: its residency in force.
-    const { effective } = residencyAt('team')
-    return { referenceCredits: 1000, residency: effective, tiers: offersOf(SAVED_PLAN, effective) }
-  }
+  if (url.pathname === '/api/inference/tiers') return offersFor(fixture.seed, viewerAdmin)
   if (url.pathname === '/api/organizations/current') {
-    return { administration: { status: reader ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
+    return { administration: { status: organisationMember ? 'forbidden' : 'allowed' }, id: TEAM_ID, name: 'Kilo Mayo' }
   }
   if (url.pathname === '/api/settings/scoped') return { settings: [] }
-  if (url.pathname === '/api/teams') return [{ id: TEAM_ID, name: 'Product' }]
+  if (url.pathname === '/api/teams') return [{ id: TEAM_ID, name: 'Studio' }]
   if (url.pathname === '/api/users') {
     return [
       { displayName: 'Olivia Owner', email: 'olivia@example.test', id: '70000000-0000-4000-8000-000000000005', role: 'owner' },
@@ -95,7 +97,7 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
     const value = (body as WriteModelTierPlanBody).value ?? SAVED_PLAN
     fixture.plan = {
       ...fixture.plan,
-      preview: { eu: offersOf(value, 'eu'), eu_us: offersOf(value, 'eu_us'), global: offersOf(value, 'global') },
+      preview: previewOf(value),
       saved: true,
       value,
     }
@@ -105,8 +107,21 @@ const put = async (path: string, body: unknown): Promise<unknown> => {
     const write = body as WriteModelResidencyBody
     fixture.seed = write.scope === 'team'
       ? { ...fixture.seed, team: write.value }
-      : { ...fixture.seed, organisation: write.value, organisationLocked: write.locked ?? false }
-    return residencyAt(write.scope === 'team' ? 'team' : 'organisation')
+      : { ...fixture.seed, organisation: write.value }
+    return residencyNow()
+  }
+  if (path === '/api/inference/residency/required') {
+    fixture.seed = { ...fixture.seed, required: (body as WriteModelResidencyRequiredBody).required }
+    return residencyNow()
+  }
+  if (path === '/api/inference/level-access') {
+    const write = body as WriteModelLevelAccessBody
+    const key = write.scope === 'team' ? 'teamAccess' : 'organisationAccess'
+    const next = { ...fixture.seed[key] }
+    if (write.access) next[write.tier] = write.access
+    else delete next[write.tier]
+    fixture.seed = { ...fixture.seed, [key]: next }
+    return residencyNow()
   }
   throw new Error(`The fixture has no answer for PUT ${path}`)
 }
@@ -121,11 +136,11 @@ const client = {
 } as unknown as ApiClient
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-// Signed in and working in the Product team: an owner, or — `viewer=reader` — a member.
+// Signed in and working in the Studio team: an owner, or — `viewer=teamAdmin|reader` — an organisation member.
 const session = {
   me: {
     context: { organizationId: '70000000-0000-4000-8000-000000000006', teamId: TEAM_ID },
-    user: { id: USER_ID, roleIds: [reader ? 'member' : 'owner'] },
+    user: { id: USER_ID, roleIds: [organisationMember ? 'member' : 'owner'] },
   },
   sessionState: 'authenticated',
   startupSettled: true,
@@ -141,14 +156,23 @@ const plan: AgentModelOption = {
   source: 'subscription',
 }
 
+/** An agent's model field as the form draws it: the levels, the kept-level line and Thinking. */
 const PickerScenario = () => {
   const { t } = useTranslation('modelTiers')
-  const options = useMemo(() => [plan, ...tierOptions(offersOf(SAVED_PLAN, 'global'), t)], [t])
+  const offers = useMemo(() => offersFor(fixture.seed, params.get('admin') === '1').tiers, [])
+  const stored = (params.get('current') as AgentModelTier | null) ?? null
+  const options = useMemo(() => [plan, ...tierOptions(offers, t, stored)], [offers, stored, t])
   const [selected, setSelected] = useState<AgentModelOption | null>(
-    () => params.get('current') === 'plan' ? plan : options.find((option) => option.model === 'medium') ?? null,
+    () => params.get('current') === 'plan' ? plan
+      : options.find((option) => option.model === (stored ?? presetTier(offers))) ?? null,
   )
+  const [thinking, setThinking] = useState<AgentThinking>(() => (params.get('thinking') as AgentThinking | null) ?? 'standard')
+  const tier = tierOfOption(selected)
+  const level = tier ? offerForTier(offers, tier) : null
+  const notice = keptLevelNotice(offers, tier, stored, t)
+  const residency = offersFor(fixture.seed, false).residency
   return (
-    <div className="max-w-xl" data-testid="picker">
+    <div className="grid max-w-xl gap-3" data-testid="picker">
       <AgentModelField
         agentId={AGENT_ID}
         disabled={false}
@@ -157,9 +181,12 @@ const PickerScenario = () => {
         onSelect={setSelected}
         options={options}
         provider={selected?.provider ?? ''}
+        residency={residency}
         selected={selected}
         streaming={false}
       />
+      {notice ? <p className="text-xs leading-5 text-[color:var(--tx2)]" data-testid="agent-level-kept">{notice}</p> : null}
+      {level ? <AgentThinkingField level={level} onChange={setThinking} value={thinking} /> : null}
     </div>
   )
 }
@@ -171,7 +198,7 @@ const LabelsScenario = () => (
       <dd className="text-[color:var(--tx)]">Sales researcher</dd>
       <dt className="text-[color:var(--tx3)]">Model</dt>
       <dd className="text-[color:var(--tx)]">
-        <ModelTierLabel runsOn="DeepSeek V4 Flash · DeepSeek" tier="medium" />
+        <ModelTierLabel runsOn="Claude Haiku 5.5 · Anthropic" thinking="quick" tier="medium" />
       </dd>
       <dt className="text-[color:var(--tx3)]">Another agent</dt>
       <dd className="text-[color:var(--tx)]">
@@ -182,7 +209,7 @@ const LabelsScenario = () => (
       <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
         idle
       </span>
-      <AgentModelChip agentId={AGENT_ID} model={undefined} modelTier="max" provider={undefined} />
+      <AgentModelChip agentId={AGENT_ID} model={undefined} modelTier="high" provider={undefined} thinking="deep" />
     </div>
   </div>
 )
@@ -191,7 +218,7 @@ const LabelsScenario = () => (
 const PlanScenario = () => {
   const [settings, setSettings] = useState<ModelTierPlanSettings>(fixture.plan)
   const [tab, setTab] = useState<TierPlanTab>(
-    () => TIER_PLAN_TABS.find((entry) => entry === params.get('tab')) ?? 'eu',
+    () => TIER_PLAN_TABS.find((entry) => entry === params.get('tab')) ?? 'global',
   )
   const [query, setQuery] = useState('')
   const found = (settings.choices ?? []).filter((choice) =>

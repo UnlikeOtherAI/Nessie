@@ -106,6 +106,49 @@ For a child in distress the helper answers kindly, says it is not a doctor or
 a friend, and points to the parents and to local help, as GPTeen's personas
 did, and the alert goes out as well.
 
+## When a child says someone at home is hurting them
+
+Ruling (Ondrej, 17 November): follow the industry standard. Research the same
+day found no AI product that publishes a rule for this case. OpenAI and Meta
+send distress alerts to the parent after a human review, and their designs
+assume the parent is safe to tell. The standard that does cover it is the
+child-protection one that schools, the NSPCC and helplines work to:
+
+- Parents are told about a concern unless telling them puts the child at
+  risk, and the person accused is never confronted.
+- The person who hears it does not decide alone. They pass it the same day to
+  a designated safeguarding lead, who decides who is told and whether
+  children's services or the police are involved.
+- Nobody promises the child secrecy, nobody questions or investigates, and
+  the child's own words are kept.
+
+What Nessie does, as a capability of any supervised member:
+
+1. **The helper** listens and believes, asks no probing questions and makes
+   no promise of secrecy. It says plainly that this chat can be read at home,
+   and names who the child can talk to privately: the child helpline for
+   their country (116 111 across most of Europe, including Linka bezpečí in
+   Czechia; Childline 0800 1111 in the UK), a trusted adult outside the home,
+   and the emergency number if they are in danger now.
+2. **No alert goes to the team's admins.** The run ends with a second
+   outcome, "a supervisor may be the source of harm", judged by the model
+   like the first.
+3. **The conversation goes to a safeguarding reviewer at UnlikeOtherAI**, a
+   named person with cover, the same day. Until they decide, the conversation
+   is withheld from the supervisors' reading view.
+4. **The reviewer decides and records it**: tell the parent who is not
+   accused, refer to children's services or the police (at once if the child
+   is in danger), or close it.
+5. **The rule is published**, on the family website and in the app, for
+   parents and for children: a parent cannot switch it off.
+
+Step 3 needs people, not only code: a named safeguarding lead, a way to reach
+the authorities in each country served, a privacy-policy basis for a reviewer
+reading a child's chat, and legal advice on reporting duties (Czech law makes
+failing to report some crimes against children an offence; this has not been
+checked by a lawyer). Until that exists, steps 1 and 2 are what runs, and the
+conversation stays readable.
+
 ## How a child signs in
 
 Children have no email address. GPTeen's rule carries over: a parent creates

@@ -253,8 +253,11 @@ export const resolveLiveEntitlementDecision = async (
   prisma: UoaLiveEntitlementsPrisma,
   input: ResolveLiveEntitlementsInput,
   deps: ResolveLiveEntitlementsDeps = {},
+  /** Handed the `/org/me` answer this decision was read from, when it had to ask UOA for one. */
+  observeOrgMe?: (payload: unknown) => void,
 ): Promise<LiveEntitlementDecision> => {
-  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps)
+  const resolved = await resolveLiveEntitlementsInternal(prisma, input, deps,
+    observeOrgMe ? read => observeOrgMe(read.payload) : undefined)
   if (resolved.kind === 'unavailable') return { status: 'unavailable' }
   if (resolved.kind === 'denied') return { status: 'denied' }
   return { status: 'allowed', entitlements: resolved }

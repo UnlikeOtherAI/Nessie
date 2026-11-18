@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Innskráning",
-    "intro": "Nessie auðkennir fólk í gegnum UnlikeOtherAI, sem sér einnig um stofnanir og teymi. Innskráningarsíða stjórnborðsins sýnir einn hnapp: “Login / Register”.",
+    "intro": "Nessie auðkennir fólk í gegnum UnlikeOtherAI, sem sér einnig um stofnanir og teymi. Innskráningarsíða stjórnborðsins sýnir einn hnapp: “Login / Register”. Ef Nessie biður þig um að skrá þig inn þegar þú opnar forritið í símanum skaltu nota reikninginn sem þú átt nú þegar.",
     "flow": "Tengingin notar config-JWT-flæði en ekki hefðbundið OIDC: API-gestgjafinn birtir undirritað RS256-stillingaskjal á <code>GET /api/auth/sso/config</code> og samsvarandi JWKS á <code>GET /.well-known/jwks.json</code>. Þetta er sett upp einu sinni: búðu til RSA-2048 lyklapar og stilltu <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> og <code>UOA_CONTACT_EMAIL</code>; ýttu einu sinni á hnappinn til að senda tengibeiðni; þegar hún hefur verið samþykkt berst einnota tengill með leyndarmáli biðlarans á tengiliðanetfangið; stilltu <code>UOA_CLIENT_SECRET</code> og endurræstu API-ið. <code>kid</code> verður að vera einstakt fyrir hvert lén.",
     "switchHeading": "Skipta um teymi",
     "switchSteps": "Veldu teymistáknið í Nessie og veldu síðan teymi af listanum.",

@@ -44,7 +44,8 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
-    const blocker = root?.goalBudgetState ? goalBudgetBlocker(root.goalBudgetState)
+    const blocker = root?.goalBudgetState
+      ? await goalBudgetBlocker(prisma, metadata.budgetRootRunId, root.goalBudgetState)
       : 'The goal budget root is unavailable'
     if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
       blocker, canResume: false }
@@ -193,7 +194,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
       const root = await tx.run.findUniqueOrThrow({ where: { id: goal.budgetRootRunId },
         select: { goalBudgetState: true } })
-      const spendingBlocker = goalBudgetBlocker(root.goalBudgetState)
+      const spendingBlocker = await goalBudgetBlocker(tx, goal.budgetRootRunId, root.goalBudgetState)
       if (spendingBlocker) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', spendingBlocker, 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {

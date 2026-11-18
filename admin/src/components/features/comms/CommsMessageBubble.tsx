@@ -96,6 +96,7 @@ export const CommsMessageBubble = ({
   conversationId,
   message,
   onDisposition,
+  onCreateTicket,
   provider,
   translation,
 }: {
@@ -103,6 +104,8 @@ export const CommsMessageBubble = ({
   conversationId: string
   message: CommsMessage
   onDisposition: (message: CommsMessage) => void
+  /** Starts a ticket around this message (docs/standards/clients-conversation-tickets.md). */
+  onCreateTicket?: (messageId: string) => void
   provider: CommsEndpointProvider
   translation?: CommsConversationDetail['translation']
 }) => {
@@ -178,6 +181,12 @@ export const CommsMessageBubble = ({
     items.push({
       kind: 'item', id: 'copy', label: t('timeline.copyText'),
       onSelect: () => void navigator.clipboard?.writeText(displayedBody),
+    })
+  }
+  if (onCreateTicket && !message.deletedByCustomer) {
+    items.push({
+      kind: 'item', id: 'create-ticket', label: t('tickets.createFromMessage'),
+      onSelect: () => onCreateTicket(message.id),
     })
   }
   const failureSentence = message.deliveryState === 'failed' && message.deliveryErrorCode

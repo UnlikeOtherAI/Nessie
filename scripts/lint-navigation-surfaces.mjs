@@ -21,8 +21,19 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
+// A family section owns its routes and its surface rows in its own folder
+// (admin/src/family/<section>/routes.tsx and surfaces.ts); the sections are
+// declared once, in admin/src/navigation/family-sections.json.
+export const FAMILY_SECTION_IDS = JSON.parse(
+  fs.readFileSync(path.resolve(REPO_ROOT, 'admin/src/navigation/family-sections.json'), 'utf8'),
+)
+export const FAMILY_ROUTER_FILES = [
+  'admin/src/family/shell/routes.tsx',
+  ...FAMILY_SECTION_IDS.map((id) => `admin/src/family/${id}/routes.tsx`),
+]
 export const DECLARED_ROUTER_FILES = [
   'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-public-routes.tsx',
+  ...FAMILY_ROUTER_FILES,
 ]
 const SURFACE_FILES = [
   'admin/src/navigation/surfaces.ts',
@@ -36,6 +47,7 @@ const SURFACE_FILES = [
   'admin/src/navigation/finance-surfaces.ts',
   'admin/src/navigation/sms-surfaces.ts',
   'admin/src/navigation/email-address-surfaces.ts',
+  ...FAMILY_SECTION_IDS.map((id) => `admin/src/family/${id}/surfaces.ts`),
 ]
 
 const readRepoFile = (relativePath) =>

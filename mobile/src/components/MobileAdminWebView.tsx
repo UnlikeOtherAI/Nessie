@@ -16,6 +16,8 @@ import {
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
 import { isNativeFileExportAvailable } from '../lib/native-file-storage'
+import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from '../app-variant'
+import { adminOwnsOrigin } from '../lib/variant-identity'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
@@ -81,11 +83,13 @@ export const MobileAdminWebView = ({
     voiceCall: isNativeVoiceCallAvailable(),
     connectorAuthorizationAcknowledgement: true,
     fileExport: isNativeFileExportAvailable(),
+    authCallbackUrl: AUTH_CALLBACK_URL,
+    app: APP_VARIANT.id,
   }
   const bootstrapScript = `window.__nessieNativeAdminOrigin = ${JSON.stringify(new URL(sourceUri).origin)};\n`
     + nativeShellInfoScript(shellInfo)
 
-  const cachedDocument = platform === 'ios' ? nativeAdminDocumentSource(sourceUri) : null
+  const cachedDocument = platform === 'ios' && adminOwnsOrigin(ADMIN_URL) ? nativeAdminDocumentSource(sourceUri) : null
   const endLoad = (): void => {
     if (cachedDocument && (cachePhase.current !== 'ready' || loadCompleted.current)) return
     loadCompleted.current = true

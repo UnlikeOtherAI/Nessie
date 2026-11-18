@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
+import { INTERFACE_APP_BASE_PATH } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -12,6 +13,7 @@ import {
 } from '../../lib/tenant-team-storage'
 import { currentTeamPath, tenantTeamQuery } from '../../lib/team-path'
 import { isNativeShell } from '../../lib/tenant-navigation'
+import { nativeInterfaceApp } from '../../lib/native-shell'
 export type { TenantHost, TenantOrganisation, TenantTeam } from '../../lib/tenant-host'
 
 /**
@@ -37,11 +39,23 @@ const couldBeTenantHost = (hostname: string): boolean => {
   return hostname.split('.').filter(Boolean).length >= 2
 }
 
+const canonicalNativeHost = (): TenantHost => {
+  const interfaceApp = nativeInterfaceApp()
+  return interfaceApp ? { kind: null, interfaceApp } : { kind: null }
+}
+
 export const useTenantHost = () => {
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
   const canonicalNative = typeof window !== 'undefined' && isNativeShell()
     && (window as Window & { __nessieNativeAdminOrigin?: string }).__nessieNativeAdminOrigin === window.location.origin
-  const enabled = couldBeTenantHost(hostname) && !canonicalNative
+  // Older shells publish only their origin. When launched under the interface
+  // folder, ask the host resolver which app lives there before creating the router.
+  const pathname = typeof window === 'undefined' ? '' : window.location.pathname
+  const inAppFolder = pathname === INTERFACE_APP_BASE_PATH || pathname.startsWith(`${INTERFACE_APP_BASE_PATH}/`)
+  // A shell that names its app (Nessie Family), or one at its origin's root,
+  // needs no lookup: the answer is known before the router exists.
+  const knownNative = canonicalNative && (nativeInterfaceApp() !== null || !inAppFolder)
+  const enabled = couldBeTenantHost(hostname) && !knownNative
   // One answer per document, read by the bootstrap, the gate and screens
   // inside a team's own client alike (session-query-client.ts).
   const queryClient = useSessionQueryClient()
@@ -51,7 +65,9 @@ export const useTenantHost = () => {
     enabled,
     // The installed wrapper owns its canonical origin. This is routing only:
     // selected-team access is still admitted by the API, never by this hint.
-    initialData: canonicalNative ? { kind: null } as TenantHost : undefined,
+    // Nessie Family's origin is the family address, whose app lives in a
+    // folder; the app says which it is, so it routes as a browser there does.
+    initialData: knownNative ? canonicalNativeHost() : undefined,
     // The answer cannot change while the page is open — the hostname is fixed
     // for the document — so never refetch it.
     staleTime: Infinity,

@@ -1,4 +1,4 @@
-import type { AgentContextStrategy } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentThinking } from '@nessie/schemas'
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import type { AgentModelOption } from '../../../../lib/api-client'
@@ -31,6 +31,7 @@ const DEFAULT_STATE: AgentFormState = {
   speakingStyle: '',
   streamingField: null,
   systemPrompt: '',
+  thinking: 'standard',
   todosEnabled: false,
   tools: {},
   visibility: 'team',
@@ -60,6 +61,8 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
       return { ...state, contextStrategy: action.value }
     case 'set_effort':
       return { ...state, effort: action.effort }
+    case 'set_thinking':
+      return { ...state, thinking: action.thinking }
     case 'set_todos_enabled':
       return { ...state, todosEnabled: action.enabled }
     case 'set_speaking_style':
@@ -73,7 +76,13 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
     case 'set_visibility':
       return { ...state, visibility: action.visibility }
     case 'restore':
-      return { ...action.state, contextStrategy: action.state.contextStrategy ?? 'standard', streamingField: null }
+      // A draft stored before Thinking existed has none: Standard.
+      return {
+        ...action.state,
+        contextStrategy: action.state.contextStrategy ?? 'standard',
+        streamingField: null,
+        thinking: action.state.thinking ?? 'standard',
+      }
     case 'restore_fields':
       return { ...state, ...action.fields }
     case 'set_streaming':
@@ -175,6 +184,10 @@ export const useAgentDesignerState = (
     (effort: AgentEffortValue) => dispatch({ type: 'set_effort', effort }),
     [],
   )
+  const setThinking = useCallback(
+    (thinking: AgentThinking) => dispatch({ thinking, type: 'set_thinking' }),
+    [],
+  )
   const toggleTool = useCallback(
     (toolId: string, enabled: boolean) => dispatch({ type: 'toggle_tool', toolId, enabled }),
     [],
@@ -198,7 +211,7 @@ export const useAgentDesignerState = (
 
   const actions: Omit<AgentDesignerActions, 'applyToolCall'> = {
     dispatch, setEffort, setContextStrategy, setModelSelection, setName, setRole,
-    setSpeakingStyle, setSystemPrompt, setVisibility, setTodosEnabled, setVoiceName, toggleTool,
+    setSpeakingStyle, setSystemPrompt, setThinking, setVisibility, setTodosEnabled, setVoiceName, toggleTool,
   }
   return { actions, clearDraft, state }
 }

@@ -149,7 +149,7 @@ try {
     const { context, page } = await open(1280)
     await page.goto(`${origin}/sales`, { waitUntil: 'networkidle' })
     await assert.doesNotReject(page.getByRole('heading', { level: 1, name: 'That page is not here.' }).waitFor())
-    await assert.doesNotReject(page.getByRole('link', { name: 'Nessie Family' }).waitFor())
+    await assert.doesNotReject(page.getByRole('banner').getByRole('link', { name: 'Nessie Family' }).waitFor())
     await context.close()
   }
 

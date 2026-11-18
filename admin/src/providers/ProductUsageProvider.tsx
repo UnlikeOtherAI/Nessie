@@ -5,6 +5,7 @@ import { attachProductUsage, USAGE_ENDPOINTS, type ProductUsage } from '../lib/p
 import { NATIVE_SHELL_INFO_EVENT } from '../lib/native-shell'
 import { matchSurface } from '../navigation/surfaces'
 import { useAuthSession } from './AuthSessionProvider'
+import { isFamilySurfaceSection } from '../navigation/family-sections'
 
 const ProductUsageContext = createContext<ProductUsage | null>(null)
 export const useProductUsage = () => useContext(ProductUsageContext)
@@ -20,7 +21,8 @@ export const ProductUsageProvider = ({ children }: { children: ReactNode }) => {
   const organizationId = me?.context.organizationId
   const teamId = me?.context.teamId
   const section = matchSurface(pathname)?.surface.section ?? null
-  const area = section === 'finance' ? null : section
+  // Family sections are not usage areas yet; adding one changes the usage contract.
+  const area = section === 'finance' || isFamilySurfaceSection(section) ? null : section
 
   useEffect(() => {
     const readPlatform = () => setPlatform(readUsagePlatform())

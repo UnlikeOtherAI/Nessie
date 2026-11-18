@@ -3,6 +3,9 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
+      "Deschideți <strong>Mesaje necitite</strong> în <strong>Canale</strong> pentru a vedea mesajele incluse în numărul de pe filă.",
+      "În <strong>Canale</strong>, fiecare secțiune restrânsă afișează numărul total de elemente necitite din ea.",
+      "În aplicația mobilă, atingeți <strong>Mai multe</strong> în bara de navigare de jos. Butonul plus este ascuns cât timp meniul este deschis.",
       "<strong>Asistentul personal</strong> din meniul din stânga este conversația cu asistentul dvs. personal.",
       "Fiecare agent cu care vorbiți are conversațiile sale sub numele lui din meniu. <strong>Conversație nouă</strong> începe una nouă.",
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
@@ -28,6 +31,22 @@
       "Cât timp lucrează pornind de la un mesaj, acel mesaj primește o reacție 👀.",
       "Fără o mențiune, Jev, modelul de decizie al Nessie, judecă dacă un mesaj are nevoie de un agent. <strong>Detalii</strong> → <strong>Cum răspund agenții</strong> stabilește aceste alegeri pentru canal: ce reacții pot folosi agenții și ce decizii duc la lucru ulterior.",
       "Când un agent vă menționează cu <strong>@</strong> sau publică un card care vă numește pe dvs. să răspundeți, primiți o intrare în clopoțelul dvs. și aceeași notificare pe dispozitivele dvs. ca atunci când vă menționează o persoană. <strong>Setări › Notificări › Mențiuni</strong> activează sau dezactivează notificarea pe dispozitive. O oprește și dezactivarea sunetului pentru canal; intrarea din clopoțel rămâne."
+    ]
+  },
+  "direct": {
+    "title": "Vorbiți singur cu un agent partajat",
+    "intro": "Conversația dvs. cu un agent partajat, deschisă cu <strong>Deschideți conversația</strong> pe pagina lui, este privată pentru dvs. Acolo agentul poate folosi ce ați putea folosi dvs. înșivă, atât timp cât tot ce citește privat acolo vine de la dvs.",
+    "items": [
+      "<strong>Cercetare.</strong> Poate porni o cercetare din ce ați scris, dacă are voie să facă cercetări. Raportul îl pot citi doar persoanele care pot citi ce a stat la baza cercetării.",
+      "<strong>Fișe de client.</strong> Dacă poate folosi fișele de client, le citește ca dvs. și poate salva pentru dvs. o urmărire pe o fișă. Modifică o fișă doar când ați cerut exact acea modificare.",
+      "<strong>Documente, tichete și pașii următori.</strong> Când cereți exact asta, poate comenta un document, crea sau actualiza un tichet, adăuga un pas următor pentru un client sau pregăti mesaje în Cutia de ieșire."
+    ],
+    "notes": [
+      "Ce scrie agentul acolo este al dvs. până îl partajați. O ciornă sau un raport făcute din conversația dvs. pot fi citite de dvs., nu de restul echipei.",
+      "De acolo nu trimite e-mail. Trimiteți-l dvs. sau cereți-i agentului în conversația unui proiect.",
+      "De acolo nu folosește browserul echipei.",
+      "O programare pe care o face acolo raportează în acea conversație.",
+      "Într-un canal privat sau într-o conversație de grup, în rulare pot fi cuvinte private ale altcuiva. Atunci agentul le păstrează unde au fost scrise, iar cele de mai sus nu se aplică."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenții folosesc carduri pentru tot ce trebuie să decideți sau să completați: un proiect de e-mail de trimis, o alegere între variante, un plan de aprobat.",
       "Apăsarea unui buton de pe un card scrie în conversație un mesaj obișnuit din partea dvs., astfel încât toată lumea să vadă ce s-a hotărât și de către cine.",
-      "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație."
+      "Când un site web sau un serviciu cere o parolă sau un cod, agentul publică un card de introducere securizată. Ce tastați ajunge direct acolo unde este nevoie; agentul nu îl vede niciodată, iar acesta nu apare în conversație.",
+      "Când un agent nu poate deschide ceva pentru că este nevoie de un cont, de exemplu un link către un fișier dintr-un depozit privat, vă propune conectarea într-un card. Alegeți aplicația și conectați-vă direct în card; doar dumneavoastră îl puteți folosi. Dacă solicitarea dumneavoastră are nevoie de această conexiune, agentul continuă imediat ce aceasta funcționează.",
+      "Cardul sugerează aplicații create sau verificate de Nessie, aplicațiile proprii ale organizației dumneavoastră și aplicațiile pe care le-ați conectat deja. O aplicație pe care Nessie nu a verificat-o este sugerată doar atunci când o publică chiar producătorul serviciului, iar agentul vă spune că Nessie nu a verificat-o."
     ]
   },
   "files": {

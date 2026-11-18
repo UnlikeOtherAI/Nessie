@@ -1,0 +1,252 @@
+/* The family shell's own layout. Colours, radii and the font come from the
+   `:root[data-shell='family']` tokens in admin/src/styles.css; nothing here
+   names a colour. Class names start with `family-`. */
+
+.family-frame {
+  position: fixed;
+  top: var(--app-viewport-top, 0px);
+  right: 0;
+  left: 0;
+  display: flex;
+  height: var(--app-live-height, 100dvh);
+  background: var(--family-paper);
+  color: var(--family-ink);
+  font-family: var(--family-font);
+}
+
+.family-frame[data-navigation='single'] { flex-direction: column; }
+
+.family-main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: clip;
+  background: var(--family-paper);
+}
+
+/* ── Rail (wider than a phone) ── */
+.family-rail {
+  display: flex;
+  width: 96px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--family-line);
+  background: var(--family-card);
+}
+
+.family-rail-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  place-items: center;
+  border-radius: var(--family-radius-item);
+}
+
+.family-rail-mark img { width: 52px; height: 52px; object-fit: contain; }
+
+.family-nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 76px;
+  padding: 9px 0 7px;
+  border: 0;
+  border-radius: var(--family-radius-item);
+  background: transparent;
+  color: var(--family-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.family-nav-item svg { width: 26px; height: 26px; }
+.family-nav-item:hover { background: var(--family-soft); }
+.family-nav-item[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
+.family-nav-item:focus-visible,
+.family-picture-button:focus-visible,
+.family-more-row:focus-visible,
+.family-button:focus-visible {
+  outline: 3px solid var(--family-blue);
+  outline-offset: 2px;
+}
+
+.family-rail-picture { margin-top: auto; padding-top: 10px; }
+
+.family-picture-button {
+  display: inline-flex;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--family-radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.family-picture-button[aria-current='page'] { box-shadow: 0 0 0 3px var(--family-blue); }
+
+/* ── Phone tab bar ── */
+.family-tabbar {
+  display: flex;
+  flex: none;
+  justify-content: space-around;
+  align-items: center;
+  min-height: 74px;
+  padding: 4px 4px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--family-line);
+  background: var(--family-card);
+}
+
+.family-tabbar .family-nav-item { width: auto; min-width: 64px; flex: 1 1 0; max-width: 84px; padding: 6px 0; }
+
+/* ── More sheet ── */
+.family-more-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: var(--family-radius-card) var(--family-radius-card) 0 0;
+  background: var(--family-card);
+  color: var(--family-ink);
+  font-family: var(--family-font);
+}
+
+.family-more-handle {
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 8px;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-rule);
+}
+
+.family-more-title { margin: 0 4px 6px; font-size: 18px; font-weight: 800; }
+
+.family-more-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--family-radius-item);
+  background: transparent;
+  color: var(--family-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.family-more-row svg { width: 26px; height: 26px; color: var(--family-muted); }
+.family-more-row:hover { background: var(--family-soft); }
+.family-more-row[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
+.family-more-row[aria-current='page'] svg { color: var(--family-blue); }
+
+/* ── Shared parts: page frame, card, buttons, empty state, portrait ── */
+.family-page {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  background: var(--family-paper);
+  color: var(--family-ink);
+  font-family: var(--family-font);
+  /* The shared ScreenHeader's own sizes, at the family's scale. */
+  --page-gutter: 32px;
+  --page-header-height: 76px;
+  --page-header-title-font-size: 30px;
+}
+
+/* The header block closes with no rule: the paper is the edge. */
+.family-page > header { border-bottom-color: transparent; }
+.family-page > header h1 { font-weight: 800; letter-spacing: -0.02em; }
+/* A root has no Back, so the empty leading lane takes no room beside the title. */
+.family-page > header .page-header-leading:empty { display: none; }
+
+.family-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px var(--page-gutter) 32px;
+}
+
+.family-frame[data-navigation='single'] .family-page {
+  --page-gutter: 18px;
+  --page-header-height: 60px;
+  --page-header-title-font-size: 26px;
+}
+
+.family-frame[data-navigation='single'] .family-page-body { gap: 14px; padding-bottom: 24px; }
+
+.family-card {
+  padding: 16px 20px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+}
+
+.family-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+
+.family-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-blue);
+  box-shadow: 0 4px 0 var(--family-blue-deep);
+  color: var(--family-on-colour);
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.family-button:hover { box-shadow: 0 2px 0 var(--family-blue-deep); transform: translateY(2px); }
+.family-button:disabled { cursor: default; opacity: 0.55; transform: none; }
+
+.family-button[data-tone='quiet'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--family-ink);
+  color: var(--family-ink);
+}
+
+.family-button[data-tone='quiet']:hover { background: var(--family-soft); transform: none; }
+
+.family-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  margin: 24px auto 0;
+  padding: 32px 28px;
+  border: 1px solid var(--family-line);
+  border-radius: var(--family-radius-card);
+  background: var(--family-card);
+  text-align: center;
+}
+
+.family-empty-title { margin: 0; font-size: 20px; font-weight: 800; }
+.family-empty-body { margin: 0; color: var(--family-muted); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+
+.family-portrait {
+  display: block;
+  flex: none;
+  border-radius: var(--family-radius-item);
+  background: var(--family-loch);
+  object-fit: cover;
+}

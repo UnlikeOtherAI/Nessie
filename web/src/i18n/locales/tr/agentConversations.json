@@ -3,6 +3,9 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
+      "Sekmede sayılan iletileri görmek için <strong>Kanallar</strong> içinden <strong>Okunmamış iletiler</strong> bölümünü açın.",
+      "<strong>Kanallar</strong> görünümünde, daraltılan her bölüm içindeki okunmamış öğelerin toplam sayısını gösterir.",
+      "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
@@ -28,6 +31,22 @@
       "Bir mesajdan çalışırken o mesajda 👀 tepkisi görünür.",
       "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını.",
       "Bir ajan sizi <strong>@</strong> ile andığında ya da yanıtlamanız için sizi belirten bir kart paylaştığında, zil simgenizde bir kayıt oluşur ve cihazlarınıza bir kişi sizi andığında gelen bildirimin aynısı gelir. <strong>Ayarlar › Bildirimler › Anmalar</strong>, cihazlardaki bildirimi açar ya da kapatır. Kanalı sessize almak da bildirimi durdurur; zil simgenizdeki kayıt kalır."
+    ]
+  },
+  "direct": {
+    "title": "Paylaşılan bir ajanla tek başınıza konuşun",
+    "intro": "Paylaşılan bir ajanla kendi görüşmeniz, ajanın sayfasındaki <strong>Görüşmeyi aç</strong> ile açılır ve yalnızca size aittir. Orada ajan, sizin kullanabildiğiniz her şeyi kullanabilir; yeter ki orada okuduğu özel her şey sizden gelmiş olsun.",
+    "items": [
+      "<strong>Araştırma.</strong> Araştırma yürütmesine izin varsa yazdıklarınızdan bir araştırma başlatabilir. Raporu yalnızca araştırmanın dayandığı şeyi okuyabilen kişiler okuyabilir.",
+      "<strong>Müşteri kayıtları.</strong> Müşteri kayıtlarını kullanabiliyorsa onları sizin adınıza okur ve sizin için bir kayıt üzerinde izleme kaydedebilir. Bir kaydı yalnızca tam olarak o değişikliği istediğinizde değiştirir.",
+      "<strong>Belgeler, görevler ve sonraki adımlar.</strong> Tam olarak bunu istediğinizde bir belgeye yorum yazabilir, bir görev oluşturabilir veya güncelleyebilir, bir müşteri sonraki adımı ekleyebilir ya da Outbox’ta iletiler hazırlayabilir."
+    ],
+    "notes": [
+      "Ajanın orada yazdıkları siz paylaşana kadar sizindir. Görüşmenizden çıkan bir taslağı veya raporu siz okuyabilirsiniz, ekibin geri kalanı okuyamaz.",
+      "Oradan e-posta göndermez. Kendiniz gönderin ya da bir projenin görüşmesinde ajandan isteyin.",
+      "Oradan ekibin tarayıcısını kullanmaz.",
+      "Orada oluşturduğu bir zamanlama sonucu o görüşmeye bildirir.",
+      "Özel bir kanalda veya grup görüşmesinde çalışmada başkasının özel sözleri bulunabilir. O zaman ajan onları yazıldıkları yerde tutar ve bunlar geçerli olmaz."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Ajanlar, karar vermeniz ya da doldurmanız gereken her şey için kart kullanır: gönderilecek bir e-posta taslağı, seçenekler arasında bir tercih, onaylanacak bir plan.",
       "Bir kartta bir düğmeye basmak, sohbete sizden sıradan bir mesaj yazar; böylece herkes neyin ne zaman ve kim tarafından kararlaştırıldığını görür.",
-      "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez."
+      "Bir web sitesi ya da bir hizmet parola ya da kod istediğinde, ajan güvenli bir giriş kartı gönderir. Yazdığınız şey doğrudan ihtiyaç duyulan yere gider; ajan onu hiç görmez ve sohbette hiçbir zaman görünmez.",
+      "Bir ajan, özel bir depodaki bir dosyanın bağlantısı gibi, hesap gerektirdiği için bir şeyi açamadığında, bağlantıyı bir kartta önerir. Uygulamayı seçin ve doğrudan kartın içinde oturum açın; kartı yalnızca siz kullanabilirsiniz. İsteğiniz bu bağlantıya ihtiyaç duyuyorsa ajan, bağlantı çalışır çalışmaz devam eder.",
+      "Kart; Nessie’nin yaptığı ya da incelediği uygulamaları, kuruluşunuzun kendi uygulamalarını ve zaten bağladığınız uygulamaları önerir. Nessie’nin incelemediği bir uygulama yalnızca hizmeti yapan şirketin kendisi yayımladığında önerilir ve ajan size Nessie’nin onu incelemediğini söyler."
     ]
   },
   "files": {

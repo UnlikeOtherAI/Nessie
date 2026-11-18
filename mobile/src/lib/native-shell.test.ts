@@ -55,6 +55,8 @@ test('caches a cold-start push path before the WebView application mounts', () =
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
     fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback',
+    app: 'nessie',
   }))
 
   assert.equal(window.__nessiePendingPushPath, '/channels/channel-a/threads/thread-a/replies/root-a')
@@ -68,10 +70,13 @@ test('caches a cold-start push path before the WebView application mounts', () =
     linkShare: true,
     projectShortcuts: true,
     navigationTabs: true,
-    screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev'],
+    screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev',
+      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me'],
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
     fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback',
+    app: 'nessie',
   })
   // The icon in effect rides every load, so a reload never forgets a switch.
   assert.equal(window.__nessieNativeAppIcon, 'dark')
@@ -90,6 +95,8 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
     fileExport: false,
+    authCallbackUrl: 'nessie-family://auth/callback',
+    app: 'family',
   }))
 
   assert.deepEqual(window.__nessieNativeShell, {
@@ -102,10 +109,13 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     linkShare: true,
     projectShortcuts: true,
     navigationTabs: true,
-    screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev'],
+    screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev',
+      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me'],
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
     fileExport: false,
+    authCallbackUrl: 'nessie-family://auth/callback',
+    app: 'family',
   })
   assert.equal(window.__nessieNativeAppIcon, undefined)
   assert.equal(events.at(-1)?.type, 'nessie:native-shell-info')
@@ -187,6 +197,7 @@ for (const formFactor of ['ipad', 'tablet'] as const) {
       appIcon: null, bottomInset: 20, clientId: 'tablet', formFactor,
       pendingPushPath: null, platform: formFactor === 'ipad' ? 'ios' : 'android',
       voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+      authCallbackUrl: 'nessie://auth/callback', app: 'nessie',
     }))
     const shell = window.__nessieNativeShell as { navigation: string; tabletToolbar: boolean }
     assert.equal(shell.navigation, 'sidebar')

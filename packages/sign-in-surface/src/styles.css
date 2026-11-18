@@ -488,3 +488,12 @@
     transition: none;
   }
 }
+
+/* A choice with a line of explanation under its label (the admin's "family or work" step). */
+.signin-choice {
+  height: auto;
+  min-height: 3rem;
+  padding-block: 0.75rem;
+  justify-content: flex-start;
+  text-align: left;
+}

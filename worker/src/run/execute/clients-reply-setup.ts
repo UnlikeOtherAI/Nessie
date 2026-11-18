@@ -1,5 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { clientsWritersEnabled } from '@nessie/config'
 import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
   CLIENTS_AFFILIATION_CREATE_TOOL_ID, CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID,
   CLIENTS_IDENTITY_ASSIGN_TOOL_ID, CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
@@ -132,14 +131,6 @@ export const WEBSITE_CHAT_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(
 export const WEBSITE_CHAT_RUN_REFUSAL = 'A website visitor\'s message woke this run, so it holds only the tools '
   + 'that read and answer this conversation and the folders this chat answers from: it cannot use this tool.'
 
-/**
- * The customer-run tools held back until the writers release (`NESSIE_CLIENTS_WRITERS`,
- * docs/deployment/configuration.md): `clients_record` writes alerts, approvals and timed returns
- * the previous build cannot read. Read at call time, so run setup and the per-call gate agree.
- */
-export const clientsReplyHeldBackToolIds = (): readonly string[] =>
-  clientsWritersEnabled() ? [] : [CLIENTS_RECORD_TOOL_ID]
-
 export const isClientsReplyRun = (actorContext: { actionContext: { purpose?: string | null } }): boolean =>
   actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
 
@@ -154,9 +145,6 @@ export const clientsReplyRunRefusal = (
   websiteChat = false,
 ): string | null => {
   if (!isClientsReplyRun(actorContext)) return null
-  if (clientsReplyHeldBackToolIds().includes(toolName)) {
-    return websiteChat ? WEBSITE_CHAT_RUN_REFUSAL : CLIENTS_REPLY_RUN_REFUSAL
-  }
   if (websiteChat) return websiteChatRunHolds(toolName) ? null : WEBSITE_CHAT_RUN_REFUSAL
   return clientsReplyRunHolds(toolName) ? null : CLIENTS_REPLY_RUN_REFUSAL
 }

@@ -6,9 +6,26 @@ import { z } from 'zod'
  * of the selected team. These are the wire shapes of its routes.
  */
 
-export const NESSIE_RECRUIT_KEYS = ['sales-director'] as const
+/**
+ * Every recruit, whichever interface it is offered in: the work recruit first,
+ * then the helpers a family can add. A team is offered only the recruits of
+ * its own interface (`docs/standards/nessie-recruits.md` → "Audience").
+ */
+export const NESSIE_RECRUIT_KEYS = [
+  'sales-director',
+  'digit', 'lingo', 'atom', 'sage', 'coach', 'basil', 'tick', 'clip',
+] as const
 export const NessieRecruitKeySchema = z.enum(NESSIE_RECRUIT_KEYS)
 export type NessieRecruitKey = z.infer<typeof NessieRecruitKeySchema>
+
+/**
+ * Who a recruit is meant for, shown beside it in the store. Data only: nothing
+ * enforces it yet. Supervised members are the ones an admin supervises
+ * (children, in a family).
+ */
+export const NESSIE_RECRUIT_OFFERED_TO = ['everyone', 'adults', 'supervised'] as const
+export const NessieRecruitOfferedToSchema = z.enum(NESSIE_RECRUIT_OFFERED_TO)
+export type NessieRecruitOfferedTo = z.infer<typeof NessieRecruitOfferedToSchema>
 
 /**
  * One shelf entry: whether this team already has it, whether it can be hired
@@ -23,6 +40,10 @@ export const NessieRecruitSummarySchema = z.object({
   /** The team already has this recruit, but the reader cannot open that agent. */
   hireAccessRequired: z.boolean().optional(),
   key: NessieRecruitKeySchema,
+  /** The youngest age it is meant for, as the store shows it; null when it names none. Not enforced. */
+  minimumAge: z.number().int().positive().nullable(),
+  /** Who it is meant for, as the store shows it. Not enforced. */
+  offeredTo: NessieRecruitOfferedToSchema,
   /**
    * The pre-drawn portrait a hire in this team receives in its portrait style,
    * at no charge. Null in the Custom style, where each hire is drawn and billed.

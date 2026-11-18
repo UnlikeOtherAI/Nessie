@@ -242,7 +242,7 @@
       "<strong>Verificar acesso</strong> no separador <strong>Acesso</strong> do agente indica, por palavras simples, o que ele consegue alcançar e porquê.",
       "A pesquisa do agente corre no seu modelo e usa os créditos da sua equipa, a menos que o modelo corra num computador seu: veja <localModels>Modelos de IA nos seus próprios computadores</localModels>.",
       "As mensagens da Caixa de saída são para uma pessoa de cada vez. Para enviar a mesma mensagem a uma lista inteira, use um lote de prospeção: veja <outreach>Prospeção e a Caixa de saída</outreach>.",
-      "O agente lê a Caixa de saída dos seus canais em todas as listas, incluindo o que foi enviado, se chegou e se o cliente respondeu. O trabalho agendado dele também pode ler Clientes, por isso uma revisão semanal não precisa de ninguém presente.",
+      "O agente lê a Caixa de saída dos seus canais em todas as listas, incluindo o que foi enviado, se chegou e se o cliente respondeu. O trabalho agendado dele também pode ler Clientes, por isso uma revisão semanal não precisa de ninguém presente. Os registos de clientes no trabalho agendado são lidos como a pessoa que criou a agenda.",
       "A Caixa de saída contém emails e mensagens de texto. Uma primeira mensagem a uma empresa no Facebook ou no Instagram sai antes do navegador da equipa, enquanto está com o agente na conversa do projeto. O agente mostra-lhe a conta e as palavras exatas e só envia depois de concordar. O Nessie não volta a perguntar antes de enviar, por isso leia as palavras antes de aceitar. Envia uma mensagem de cada vez, nunca em massa nem com agendamento. O navegador da equipa precisa de uma autorização de um proprietário ou administrador: veja <browsers>agentes com navegador</browsers>."
     ]
   }

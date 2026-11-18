@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Open sign-in when Nessie starts on an outdated mobile link",
+  "changes": ["When Nessie opens a missing page on a signed-out phone, it now takes you to sign-in automatically. Nessie Family also recognises its own sign-in address on launch."]
+}

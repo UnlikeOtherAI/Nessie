@@ -3,6 +3,9 @@
   "where": {
     "title": "On trobar-ho",
     "items": [
+      "Obriu <strong>Missatges sense llegir</strong> a <strong>Canals</strong> per veure els missatges que compta la pestanya.",
+      "A <strong>Canals</strong>, cada secció plegada mostra el nombre total d’elements pendents de llegir que conté.",
+      "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
       "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
@@ -28,6 +31,22 @@
       "Mentre treballa a partir d'un missatge, aquest missatge porta una reacció 👀.",
       "Sense menció, Jev, el model de decisió de Nessie, jutja si un missatge necessita un agent. <strong>Detalls</strong> → <strong>Com responen els agents</strong> defineix aquestes opcions per al canal: quines reaccions poden fer servir els agents i quines decisions porten a una feina de seguiment.",
       "Quan un agent et menciona amb <strong>@</strong>, o publica una targeta que t'anomena perquè responguis, reps una entrada a la campana i la mateixa notificació als teus dispositius que quan et menciona una persona. <strong>Configuració › Notificacions › Mencions</strong> activa o desactiva la notificació als dispositius. Silenciar el canal també l'atura; l'entrada a la campana es manté."
+    ]
+  },
+  "direct": {
+    "title": "Parla a soles amb un agent compartit",
+    "intro": "La teva pròpia conversa amb un agent compartit, oberta amb <strong>Obre la conversa</strong> a la seva pàgina, és privada per a tu. Allà l'agent pot fer servir el que podries fer servir tu mateix, sempre que tot el que hi llegeix de privat vingui de tu.",
+    "items": [
+      "<strong>Recerca.</strong> Pot iniciar una recerca a partir del que has escrit, si pot fer recerques. Només poden llegir l'informe les persones que poden llegir allò en què es va basar la recerca.",
+      "<strong>Registres de clients.</strong> Si pot fer servir registres de clients, els llegeix com tu i pot desar per a tu un seguiment d'un registre. Només canvia un registre quan has demanat exactament aquest canvi.",
+      "<strong>Documents, tiquets i propers passos.</strong> Quan ho demanes exactament, pot comentar un document, crear o actualitzar un tiquet, afegir un proper pas d'un client o preparar missatges a la Safata de sortida."
+    ],
+    "notes": [
+      "El que l'agent hi escriu és teu fins que ho comparteixis. Un esborrany o informe fet a partir de la teva conversa el pots llegir tu, no la resta de l'equip.",
+      "Des d'allà no envia correu. Envia'l tu, o demana-ho a l'agent a la conversa d'un projecte.",
+      "Des d'allà no fa servir el navegador de l'equip.",
+      "Una programació que hi fa informa en aquella conversa.",
+      "En un canal privat o una conversa de grup, a l'execució hi pot haver paraules privades d'una altra persona. Llavors l'agent les manté on es van escriure, i el que hi ha dalt no s'aplica."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Els agents fan servir targetes per a tot el que hauries de decidir o omplir: un esborrany de correu per enviar, una elecció entre opcions, un pla per aprovar.",
       "Prémer un botó d'una targeta escriu un missatge normal teu a la conversa, perquè tothom pugui veure què s'ha decidit i qui ho ha decidit.",
-      "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa."
+      "Quan un lloc web o un servei necessita una contrasenya o un codi, l'agent publica una targeta d'entrada segura. Allò que escrius va directament on cal; l'agent mai no ho veu i no apareix a la conversa.",
+      "Quan un agent no pot obrir alguna cosa perquè cal un compte, com ara un enllaç a un fitxer d'un repositori privat, t'ofereix la connexió en una targeta. Tria l'aplicació i inicia la sessió dins de la targeta; només tu la pots fer servir. Si la teva petició necessita aquesta connexió, l'agent continua tan bon punt funciona.",
+      "La targeta suggereix aplicacions creades o revisades per Nessie, les aplicacions pròpies de la teva organització i les que ja has connectat. Una aplicació que Nessie no ha revisat només se suggereix quan la publica el mateix creador del servei, i l'agent et diu que Nessie no l'ha revisada."
     ]
   },
   "files": {

@@ -13,10 +13,6 @@ import { mergeTriggerConfigPreservingIdentity } from '../src/trigger-config-iden
  * destination they approved (docs/standards/clients-crm-records.md → "Reads").
  */
 
-// The carried approval is a writer the readers release holds back (`NESSIE_CLIENTS_WRITERS`,
-// docs/deployment/configuration.md), so this suite turns it on; node --test runs each file in its own process.
-process.env['NESSIE_CLIENTS_WRITERS'] = 'on'
-
 const HOME = { targetChannelId: 'room-1', targetThreadId: 'thread-1' }
 const approved = stampCarriedAuthority({ prompt: 'Review Alice’s pipeline', cron: '0 9 * * 1' }, 'alice', HOME)
 

@@ -23,10 +23,13 @@ import {
   AutomaticMembershipRulesPanel,
 } from './AutomaticMembershipRulesPanel'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { MemberInvitationDialog } from './MemberInvitationDialog'
 import { MemberDetailsDialog } from './MemberDetailsDialog'
+import { SupervisedConversationsDialog } from '../supervision/SupervisionDialogs'
+import type { SupervisedMember } from '../supervision/SupervisedConversationsReader'
 import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
 
 /** A list of the roster on screen: its members, its invitations, or the people switched off. */
@@ -129,6 +132,9 @@ export const MembersRosterPanel = ({
   const [inviteOpen, setInviteOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<ProviderPerson | null>(null)
   const [selectedInvitation, setSelectedInvitation] = useState<TeamInvitationRecord | null>(null)
+  const [readingMember, setReadingMember] = useState<SupervisedMember | null>(null)
+  // Supervision is a fact of the working team, decided by its admins.
+  const isAdmin = useIsOrganizationAdmin()
   // Every value the strip can hold, regardless of whether `canSeeAutomatic`
   // currently renders that pill — `?tab=automatic` must keep validating
   // while the permissions read that would confirm it is still in flight.
@@ -349,7 +355,10 @@ export const MembersRosterPanel = ({
         permissions={roster.query.data?.data.permissions}
         scope={scope}
         teamId={teamId}
+        {...(scope === 'team' && isAdmin && teamId && teamId === me?.context.teamId
+          ? { onReadConversations: setReadingMember } : {})}
       />
+      <SupervisedConversationsDialog member={readingMember} onClose={() => setReadingMember(null)} />
       <MemberInvitationDetailsDialog
         canManage={invitations.query.data?.data.permissions.addMember === true}
         invitation={selectedInvitation}

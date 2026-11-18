@@ -175,35 +175,83 @@
     "title": "Agħżel il-mudell tiegħu",
     "steps": [
       "Iftaħ it-tab <strong>Dwar</strong> tal-aġent u mur għal <strong>Mudell</strong>.",
-      "Taħt <strong>Kemm għandu jkun kapaċi?</strong>, agħżel livell, minn <strong>Baxx</strong> sa <strong>Ultra</strong>. Kull wieħed juri l-mudell li fuqu jaħdem u madwar kemm tweġibiet jew kompiti itwal ix-xiri ta’ numru ta’ kredits; livell ogħla jaħseb aktar u jiswa aktar għall-istess xogħol.",
+      "Taħt <strong>Kemm għandu jkun kapaċi?</strong>, agħżel livell, minn <strong>Baxx</strong> sa <strong>Ultra</strong>. Kull wieħed juri l-mudell li fuqu jaħdem u madwar kemm tweġibiet jew kompiti itwal tixtri b’ammont ta’ kredits; livell ogħla jiswa aktar għall-istess xogħol. Livell li ma tistax tagħżel ikun griż u jgħid għaliex; ara <levelAccess>Min jista’ jagħżel livell</levelAccess>.",
+      "Taħt <strong>Ħsieb</strong>, żomm <strong>Standard</strong>, jew agħżel <strong>Mgħaġġel</strong> għal tweġibiet aktar malajr jew <strong>Profond</strong> għal dawk aktar bir-reqqa; ara <thinking>Ħsieb</thinking>.",
       "Iftaħ <strong>Aktar għażliet</strong> biex taħdem l-aġent fuq wieħed mill-mudelli tiegħek minflok, biex tissettja l-<strong>Sforz</strong> (kemm jaħseb il-mudell) fuq il-mudell tiegħek, u għall-<strong>Kuntest tax-xogħol</strong>, li jista’ jħalli l-aġent jiddeċiedi x’jibqa’ f’moħħu f’kompiti twal."
     ],
     "notes": [
-      "Tagħżel livell, qatt mudell b’isimu. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mit-tmexxija li jmiss.",
+      "Tagħżel livell, qatt mudell b’isem. In-nies li jmexxu Nessie jagħżlu l-mudell wara kull livell u kemm jaħseb. Meta jbiddluh, l-aġent tiegħek juża l-mudell il-ġdid mill-eżekuzzjoni li jmiss.",
       "Claude jista’ jaħseb anki bl-inqas livell ta’ sforz fir-raġunament.",
-      "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli tal-organizzazzjoni tiegħek</residency>.",
+      "Il-mudelli wara l-livelli jiddependu wkoll minn fejn l-organizzazzjoni tiegħek tħalli l-mudelli tagħha jaħdmu; ara <residency>Fejn jaħdmu l-mudelli</residency>. Meta t-tim tiegħek jaħdem f’reġjun wieħed, il-linja taħt il-livell tgħid dan, pereżempju “Ippruċessata fl-Unjoni Ewropea.”",
       "Biex taħdem aġent fuq pjan tal-IA li diġà tħallas għalih, ikkonnettjah f’<strong>Kontijiet konnessi</strong>. Aġent jista’ wkoll jaħdem fuq mudell fuq il-kompjuter tiegħek stess; ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>.",
-      "Jekk ma jkun hemm l-ebda mudell imwaqqaf għal fejn jistgħu jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid hekk. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex ibiddel fejn jaħdmu l-mudelli.",
+      "Jekk ma jkun hemm l-ebda mudell imwaqqaf għall-post fejn jaħdmu l-mudelli tat-tim tiegħek, il-kamp tal-mudell jgħid dan u jsemmi l-post. Agħżel wieħed mill-mudelli tiegħek, jew itlob lil sid jew amministratur biex jagħżel post ieħor.",
       "Biex taħdmu fuq mudell li tospita int, b’Ollama jew server ieħor tal-mudelli fuq il-kompjuter tiegħek jew fuq in-netwerk lokali, ara <localModels>mudelli tal-IA fuq il-kompjuters tiegħek</localModels>. Mudelli lokali qatt ma jaqbżu għal fornitur tal-cloud."
     ],
-    "residency": {
-      "title": "Fejn jaħdmu l-mudelli tal-organizzazzjoni tiegħek",
-      "intro": "Sidien u amministraturi jagħżlu fejn jistgħu jaħdmu l-mudelli tal-organizzazzjoni. Kull aġent f’livell imbagħad juża biss mudelli li jiġu ospitati hemm.",
-      "steps": [
-        "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong>.",
-        "Taħt <strong>Fejn jaħdmu l-mudelli</strong>, agħżel <strong>Ewropa biss</strong>, <strong>Ewropa u l-Istati Uniti</strong> jew <strong>Kullimkien</strong>. Kull għażla turi l-mudelli li jiksbu n-nies magħha.",
-        "Agħfas <strong>Ibdel</strong> biex tikkonferma. L-aġenti jużaw il-mudelli l-ġodda mit-tmexxija li jmiss.",
-        "Biex tagħżel post iktar ristrett għal tim wieħed, aqleb minn <strong>Organizzazzjoni</strong> għat-tim fil-quċċata tal-paġna. Ixgħel <strong>Iġġebbed fejn jaħdmu l-mudelli għal kull tim</strong> biex timpedixxi lit-timijiet milli jagħżlu tagħhom."
-      ],
+    "thinking": {
+      "title": "Ħsieb",
+      "intro": "Il-Ħsieb jiddetermina kemm il-mudell tal-aġent jaħseb qabel kull pass. Kull livell huwa stabbilit biex jaħseb ammont partikolari, u l-Ħsieb jagħmel l-aġent aktar mgħaġġel jew aktar bir-reqqa minn dak il-livell. Jidher taħt il-kamp tal-mudell waqt li l-aġent ikun fuq livell.",
       "words": [
-        "<strong>Ewropa biss</strong> — mudelli ospitati fl-Unjoni Ewropea.",
-        "<strong>Ewropa u l-Istati Uniti</strong> — iżid mudelli ospitati fl-Istati Uniti.",
-        "<strong>Kullimkien</strong> — iżid kull fornitur ieħor, inklużi dawk ospitati fiċ-Ċina. Ta’ spiss bl-inqas kost. Organizzazzjoni li ma għażlet xejn tuża din.",
-        "<strong>M’hemm l-ebda mudell imwaqqaf għal dan f’dan Nessie</strong> — din l-għażla ma tistax tintgħażel. Staqsi lil min imexxi Nessie tiegħek."
+        "<strong>Mgħaġġel</strong> — jaħseb inqas qabel kull pass. It-tweġibiet jaslu aktar kmieni.",
+        "<strong>Standard</strong> — l-ammont ta’ ħsieb li l-livell huwa stabbilit għalih. Kull aġent jibda hawn.",
+        "<strong>Profond</strong> — jaħseb aktar qabel kull pass. It-tweġibiet huma aktar bil-mod, u eżekuzzjoni normalment tuża 10–30% aktar kredits. Meta Profond jaħdem fuq l-ogħla issettjar tal-mudell, il-kamp iżid li kompitu twil jista’ jieħu 30 minuta jew aktar."
       ],
       "notes": [
-        "Tim jista’ jagħżel post iktar ristrett mill-organizzazzjoni tiegħu, qatt iktar wiesa’.",
+        "Għażla li l-livell ma joffrix tkun griża, u l-linja taħtha tgħid dan.",
+        "In-nies li jmexxu Nessie jiddeċiedu x’tfisser Standard u Profond fuq kull livell. L-għażla tiegħek iżżomm it-tifsira tagħha meta tgħaddi l-aġent għal livell ieħor.",
+        "Jekk livell jieqaf joffri l-għażla tal-aġent, l-aġent juża Standard, u l-kamp tal-mudell tiegħu jgħid dan.",
+        "Mgħaġġel jew Profond jidher ħdejn il-livell fit-tab <strong>Dwar</strong> tal-aġent u fil-pannell tal-aġent ta’ kanal, pereżempju <strong>Għoli · ħsieb profond</strong>. Standard ma żżid xejn.",
+        "Fuq mudell tiegħek stess ma hemm l-ebda kontroll tal-Ħsieb: <strong>Aktar għażliet</strong> iżżomm <strong>Sforz</strong>, fuq l-iskala tal-fornitur stess."
+      ]
+    },
+    "residency": {
+      "title": "Fejn jaħdmu l-mudelli",
+      "intro": "Sidien u amministraturi jagħżlu fejn jiġu pproċessati t-talbiet lill-mudelli tal-organizzazzjoni. Kull aġent f’livell imbagħad jaħdem biss fuq mudelli pproċessati hemm. Dan jikkonċerna l-ipproċessar: ma jbiddilx fejn Nessie taħżen id-dejta tiegħek.",
+      "steps": [
+        "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong>.",
+        "Taħt <strong>Fejn jaħdmu l-mudelli</strong>, agħżel <strong>Kullimkien</strong>, <strong>L-Istati Uniti biss</strong> jew <strong>L-Unjoni Ewropea biss</strong>. Kull kartuna turi l-prezz tagħha u l-mudelli li fuqhom jaħdmu l-livelli tagħha.",
+        "Aqra d-djalogu. Jelenka x’jinbidel: fejn jiġu pproċessati t-talbiet, il-prezz, u kull livell li jaħdem fuq mudell differenti hemm. Ikkonferma bil-buttuna li tismi l-post, pereżempju <strong>Uża l-Unjoni Ewropea biss</strong>.",
+        "Biex kull tim jaħdem f’dan il-post bl-issettjar tal-livelli tal-organizzazzjoni, ixgħel <strong>Ħtieġ dawn l-issettjar għal kull tim</strong>. Mingħajr dan, il-post huwa biss default, u kull tim jista’ jagħżel tiegħu.",
+        "Biex tagħżel għal tim wieħed waqt li l-iswiċċ ikun mitfi, aqleb għat-tim taħt <strong>Fejn jaħdmu l-mudelli għal</strong> u ismu, u agħżel <strong>Segwi l-organizzazzjoni</strong> jew wieħed mit-tliet postijiet, u ikkonferma. Is-sidien u l-amministraturi tat-tim stess jistgħu jagħmlu dan ukoll."
+      ],
+      "words": [
+        "<strong>Kullimkien</strong> — kull fornitur jipproċessa talba fi kwalunkwe reġjun tiegħu li jagħżel. <strong>Prezz standard</strong>. Organizzazzjoni li ma għażlet xejn tuża dan.",
+        "<strong>L-Istati Uniti biss</strong> — kull talba tiġi pproċessata fl-Istati Uniti. <strong>10% aktar</strong>.",
+        "<strong>L-Unjoni Ewropea biss</strong> — kull talba tiġi pproċessata fl-Unjoni Ewropea. <strong>10% aktar</strong>.",
+        "<strong>Segwi l-organizzazzjoni</strong> — it-tim juża l-post tal-organizzazzjoni u jinbidel meta l-organizzazzjoni tbiddlu.",
+        "<strong>Mhux disponibbli</strong> — ebda mudell ma huwa stabbilit għal dak il-post f’dan Nessie, għalhekk ma jistax jintgħażel. Staqsi lill-persuni li jmexxu n-Nessie tiegħek."
+      ],
+      "notes": [
+        "Tim li jaħdem f’reġjun wieħed jiswa 10% aktar minn Kullimkien. Il-fornituri tal-mudelli jiċċarġjaw dan għall-ipproċessar f’reġjun wieħed. Jmur għalihom, mhux għal Nessie.",
+        "Waqt li l-iswiċċ ikun mitfi, tim jista’ jagħżel kwalunkwe post, inkluż Kullimkien, anke meta l-organizzazzjoni tkun għażlet reġjun. Tim li ma għażel xejn isegwi l-organizzazzjoni.",
+        "Meta tixgħel l-iswiċċ, it-timijiet kollha jitħarrku għall-post tal-organizzazzjoni; id-djalogu jgħid kemm tim se jitħarrek. Meta titfih mill-ġdid, kull tim jerġa’ jieħu l-post li kien għażel qabel.",
+        "Kull aġent jinbidel fl-eżekuzzjoni li jmiss tiegħu. Eżekuzzjonijiet li għaddejjin jispiċċaw fejn bdew. L-aġenti fuq mudell personali ta’ persuna ma jiġux affettwati.",
+        "Livell jista’ jaħdem fuq mudell differenti f’post minn ieħor, għax mudell jiġi offrut biss fejn il-fornitur tiegħu jista’ jipproċessah. <strong>Livelli li n-nies jagħżlu minnhom</strong> fuq l-istess paġna juri x’jaħdem kull livell għat-tim.",
+        "Kullimkien ma jinkludix iċ-Ċina: Nessie ma joffrix mudelli minn fornituri Ċiniżi.",
+        "Kull ħadd ieħor jara fuq <strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong> fejn jaħdmu l-mudelli tat-tim tagħhom, min iddeċieda hekk, il-prezz tiegħu u lil min għandhom jistaqsu. Il-paġna tat-tim turih ukoll, taħt <strong>Eċċezzjonijiet</strong>.",
         "L-għażla tkopri l-mudelli li l-organizzazzjoni tiegħek tħallas għalihom. Mudell fuq il-kompjuter ta’ persuna jibqa’ disponibbli għaliha; <strong>IA fuq il-kompjuters ta’ persuni</strong> fl-istess paġna tippermetti jew tieqaf dak is-setup."
+      ]
+    },
+    "levelAccess": {
+      "title": "Min jista’ jagħżel livell",
+      "intro": "Sidien u amministraturi jiddeċiedu, livell b’livell, min jista’ jagħżel dak il-livell għal aġent.",
+      "words": [
+        "<strong>Kulħadd</strong> — kull membru li jista’ jbiddel il-mudell tal-aġent. Kull livell jibda hawn.",
+        "<strong>Amministraturi biss</strong> — amministraturi biss: is-sidien u l-amministraturi tal-organizzazzjoni, u s-sidien u l-amministraturi tat-tim tal-aġent.",
+        "<strong>Ħadd</strong> — il-livell ma jiġix offrut fil-kamp tal-mudell."
+      ],
+      "steps": [
+        "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Mudelli tal-IA</strong> u mur għal <strong>Livelli li n-nies jagħżlu minnhom</strong>.",
+        "Fl-aħħar tar-ringiela ta’ livell, agħżel <strong>Kulħadd</strong>, <strong>Amministraturi biss</strong> jew <strong>Ħadd</strong>. Il-kolonna <strong>Organizzazzjoni</strong> tkopri kull tim; il-kolonna taħt isem it-tim tkopri dak it-tim biss. Is-sidien u l-amministraturi tat-tim stess jistgħu jbiddlu l-kolonna tat-tim.",
+        "Jekk l-aġenti jkunu fuq livell li ssettja għal <strong>Ħadd</strong>, djalogu jgħid kemm minnhom u fuq liema livell se jaħdmu. Ikkonferma b’<strong>Waqqaf l-offerta</strong> u b’isem il-livell."
+      ],
+      "notes": [
+        "Tim jista’ jagħmel livell aktar strett mill-organizzazzjoni, mhux aktar laxk. Il-lista tiegħu tibda b’<strong>L-istess bħall-organizzazzjoni</strong>.",
+        "Bi <strong>Ħtieġ dawn l-issettjar għal kull tim</strong> ixgħel, kull tim juża l-issettjar tal-organizzazzjoni, u kull livell għandu għażla waħda.",
+        "Aġent li diġà jkun fuq livell li jsir <strong>Amministraturi biss</strong> iżommu. Min mhuwiex amministratur jista’ jħallih hekk jew jgħaddi l-aġent għal livell ieħor, iżda ma jistax jgħaddi aġent għalih.",
+        "Aġent fuq livell li jsir <strong>Ħadd</strong> jaħdem fuq l-eqreb livell aktar baxx li għadu offrut, jew l-aktar baxx ta’ fuq, mill-eżekuzzjoni li jmiss tiegħu. Iżomm il-livell bħala l-għażla salvata tiegħu u jerġa’ jmur lura għaliha jekk il-livell jerġa’ jiġi offrut.",
+        "Mill-inqas livell wieħed irid jibqa’ disponibbli.",
+        "Dan jiddeċiedi min jista’ jagħżel livell għal aġent. Ma jiddeċiedix min jista’ jitkellem mal-aġent.",
+        "Kull ħadd ieħor jara fuq l-istess paġna liema livelli jistgħu jagħżlu amministraturi biss u liema mhumiex offruti."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "L-aġenti jitgħallmu waqt li jaħdmu: kif tixtieq li jitkellmu miegħek, l-passi ta’ xogħol li għamlu tajjeb, fatti dwar ix-xogħol tiegħek. <strong>Avvanzat</strong> → <strong>Memorji</strong> juri dak li tgħallem aġent.",
     "items": [
       "<strong>Tiegħek</strong> jżomm kif tixtieq li tiġi trattat u dak li l-aġent tgħallem miegħek. <strong>Kondiviż mat-tim</strong> jżomm dak li jżomm għal kulħadd.",
+      "Xi ħaġa li ssemmi dwarek innifsek bla ma tagħmel enfasi fuqha, bħal dieta, is-sigħat li fihom ma tkunx hemm jew limitu ta’ nfiq, tinżamm fil-memorja separatament mill-kompitu li kont qed tistaqsi dwaru. L-aġent imbagħad iżommha f’moħħu meta tistaqsi dwar xi ħaġa oħra, u biss meta tkun int li tistaqsi.",
       "Agħżel memorja biex tara fejn tgħallmet. <strong>Ikkoreġi</strong> issejvja l-korrezzjoni tiegħek bħala abbozz, u l-verżjoni fl-użu tibqa’ fl-użu sakemm ma jsirx. <strong>Insa</strong> tneħħiha għal kulħadd li kienet miżmuma għalih.",
       "Is-switch <strong>Żomm memorji għal dan l-aġent</strong> iwaqqaf it-tgħallim. Memorji eżistenti jibqgħu jinqraw, sabiex tkun tista’ tinsiehom.",
       "Meta tgħid lil aġent li xi ħaġa li tgħallem inbidlet, bħal proċess ġdid jew valur ġdid, iżomm il-verżjoni l-ġdida u jieqaf juża l-antika. Biex tara kif kienet xi ħaġa qabel, staqsi lill-aġent; jista’ jelenka l-verżjonijiet preċedenti bid-dati meta nbidlu."

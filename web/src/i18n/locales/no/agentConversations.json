@@ -3,6 +3,9 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
+      "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til.",
+      "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
+      "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
       "<strong>Personlig assistent</strong> i den venstre menyen er samtalen med din egen assistent.",
       "Hver agent du snakker med, har sine samtaler under navnet sitt i menyen. <strong>Ny samtale</strong> starter en ny.",
       "På agentens side: <strong>Åpne samtale</strong>.",
@@ -28,6 +31,22 @@
       "Mens den jobber ut fra en melding, får meldingen en 👀-reaksjon.",
       "Uten en nevning avgjør Jev, Nessies beslutningsmodell, om en melding i det hele tatt trenger en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> setter disse valgene for kanalen: hvilke reaksjoner agenter kan bruke, og hvilke avgjørelser som fører til oppfølgingsarbeid.",
       "Når en agent nevner deg med <strong>@</strong>, eller legger ut et kort som peker ut deg til å svare, får du en oppføring i varselklokken din og det samme varselet på enhetene dine som når en person nevner deg. <strong>Innstillinger › Varsler › Omtaler</strong> slår varselet på enhetene av eller på. Det stopper også når du demper kanalen; oppføringen i varselklokken blir stående."
+    ]
+  },
+  "direct": {
+    "title": "Snakk med en delt agent på tomannshånd",
+    "intro": "Din egen samtale med en delt agent, åpnet med <strong>Åpne samtale</strong> på siden dens, er privat for deg. Der kan agenten bruke det du selv kunne brukt, så lenge alt privat den leste der, kom fra deg.",
+    "items": [
+      "<strong>Research.</strong> Den kan starte research ut fra det du skrev, hvis den kan kjøre research. Bare personer som kan lese det researchen bygde på, kan lese rapporten.",
+      "<strong>Kundeposter.</strong> Hvis den kan bruke kundeposter, leser den dem som deg og kan lagre en overvåking av en post for deg. Den endrer en post bare når du ba om akkurat den endringen.",
+      "<strong>Dokumenter, tickets og neste steg.</strong> Når du ber om akkurat det, kan den kommentere et dokument, opprette eller oppdatere en ticket, legge til et neste steg for en kunde eller forberede meldinger i Utboksen."
+    ],
+    "notes": [
+      "Det agenten skriver der, er ditt til du deler det. Et utkast eller en rapport fra samtalen din kan du lese, men ikke resten av teamet.",
+      "Den sender ikke e-post derfra. Send den selv, eller be agenten i et prosjekts samtale.",
+      "Den bruker ikke teamets nettleser derfra.",
+      "En tidsplan den lager der, rapporterer tilbake til den samtalen.",
+      "I en privat kanal eller gruppesamtale kan andres private ord være med i kjøringen. Da beholder agenten dem der de ble skrevet, og det ovenfor gjelder ikke."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenter bruker kort til alt du bør bestemme eller fylle ut: et e-postutkast som skal sendes, et valg mellom alternativer, en plan som skal godkjennes.",
       "Når du trykker på en knapp på et kort, skrives en vanlig melding fra deg inn i samtalen, slik at alle kan se hva som ble bestemt, og av hvem.",
-      "Når en nettside eller en tjeneste trenger et passord eller en kode, legger agenten ut et kort for sikker inntasting. Det du skriver, går rett dit det trengs; agenten ser det aldri, og det vises aldri i samtalen."
+      "Når en nettside eller en tjeneste trenger et passord eller en kode, legger agenten ut et kort for sikker inntasting. Det du skriver, går rett dit det trengs; agenten ser det aldri, og det vises aldri i samtalen.",
+      "Når en agent ikke kan åpne noe fordi det krever en konto, for eksempel en lenke til en fil i et privat repository, tilbyr den tilkoblingen i et kort. Velg appen og logg inn direkte i kortet; bare du kan bruke det. Hvis forespørselen din trenger tilkoblingen, fortsetter agenten så snart den virker.",
+      "Kortet foreslår apper som Nessie har laget eller gjennomgått, organisasjonens egne apper og apper du allerede har koblet til. En app som Nessie ikke har gjennomgått, foreslås bare når tjenestens egen utvikler publiserer den, og agenten forteller deg at Nessie ikke har gjennomgått den."
     ]
   },
   "files": {

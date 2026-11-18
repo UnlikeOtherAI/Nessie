@@ -452,6 +452,13 @@ predicates and the takeover window (`EXECUTOR_TAKEOVER_MS`) live in
   cleared so the next worker claims it at once — the nack announces the topic —
   rather than waiting out
   the takeover window, and the job is nacked with reason `worker_drain`.
+- **What the stopped worker left is adopted, not a failure.** A call still in
+  flight when the old process exits keeps its invocation lease until it lapses;
+  the successor waits that out, then closes the call unknown with its full
+  reserved liability and resumes. An inference is asked again as a new request; a
+  tool is never dispatched again and answers the model that its outcome is
+  unknown. Only an unknown the live execution observed stops the run
+  ([run budgets](../tech-and-run-budgets.md)).
 - **An intentional retry hands the run claim back before it nacks the job.** A
   non-final `FatalToolExecutionError` keeps the run `running`, along with its
   crash checkpoint and tool-effect rows, but stops the heartbeat and clears the

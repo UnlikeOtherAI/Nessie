@@ -9,6 +9,7 @@ import { admitsLandingEntry, issueLandingEntry, type LandingEntry } from '../src
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
 import { UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
 import { settings } from './support/tenant-host-live-fixture.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 
 const SECRET = 'landing-recovery-test-secret'
 const CANONICAL = 'https://nessie.works'
@@ -31,6 +32,7 @@ const fixture = () => {
     providerId: 'uoa', providerType: 'uoa', tokenHash: hashRefreshToken('held-cookie'),
     expiresAt: new Date(Date.now() + 600_000), revokedAt: null, replacedById: null, replayProtectedUntil: null }
   const prisma = {
+    ...withTeamInterfaces({}),
     refreshToken: { findUnique: async () => record, findFirst: async () => record },
     authSession: { findUnique: async () => ({ revokedAt: null }) },
     user: { findUnique: async () => ({ tokenVersion: 2 }) },
@@ -39,6 +41,7 @@ const fixture = () => {
     uoaAssuranceCredential: { findUnique: async () => ({ id: ORIGINAL, ...identity, familyId: FAMILY,
       clientDomain: settings.sourceDomain, revokedAt: null, expiresAt: record.expiresAt }) },
     team: { findFirst: async () => ({ id: 'local-team', project: { id: 'local-project', organizationId: 'local-org' } }) },
+    scopedSetting: { findMany: async () => [] },
     productAccountLink: { findUnique: async () => ({ id: 'link', status: linked ? 'linked' : 'unlinked',
       uoaSub: identity.subject, uoaTokenVersion: identity.tokenVersion }) },
     // The HTTP tests stop at the actual consume boundary rather than mocking

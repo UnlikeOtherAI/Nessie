@@ -1,6 +1,7 @@
 import { AuthSessionApiError, type AuthSessionState, type SessionPayload } from '@nessie/client-core'
 import { readTeamAddressHandoffUrl, readTenantHandoffUrl } from './browser-handoff'
 import { readInvitationTarget } from './invitation-return'
+import { CHOOSE_USE_PATH } from './family-sign-up'
 import { claimPendingExternalAuth, clearPendingExternalAuthMatching,
   clearTeamAuthorizationRetry, readPendingExternalAuth, rememberTeamAuthorizationRetry } from './pkce'
 import type {
@@ -198,6 +199,12 @@ export const completeExternalAuthCallback = async (input: {
   // The server verified the target and minted its handoff with the session:
   // the browser goes straight there instead of asking for the address and a
   // proof one request at a time (docs/standards/team-hosts.md).
+  // A person signing in for the first time, from no particular doorway, is
+  // asked what they will use Nessie for before they are taken anywhere
+  // (docs/plans/2026-11-17-family-teams/overview.md, decision 7).
+  if (payload?.firstSignIn && carriesDestination && !handoffTarget && successPath === DEFAULT_RETURN_PATH) {
+    return finish({ claimed: true, outcome: 'completed', returnPath: CHOOSE_USE_PATH })
+  }
   const tenantHandoffUrl = handoffTarget
     ? readTenantHandoffUrl(payload, new URL(handoffTarget).origin)
     : teamDomain !== null ? readTeamAddressHandoffUrl(payload, teamDomain) : null

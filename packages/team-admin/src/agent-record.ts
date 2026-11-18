@@ -13,6 +13,7 @@ import type {
   AgentOwnerState,
   AgentRecord,
   AgentRunLimits,
+  StoredAgentThinking,
   VoiceName,
 } from '@nessie/schemas'
 import {
@@ -113,6 +114,59 @@ export const buildDisclosureReadableThreadWhere = (
     : {}
 
 export { buildAgentVisibilityWhere }
+
+/**
+ * The supervisors' arm (docs/standards/member-supervision.md): the rooms of
+ * the selected team in which a supervised member talks with an agent — the
+ * member is in the room and at least one agent is bound to it, whether the
+ * room is the member's own conversation with that agent or a group. A room of
+ * people only never matches, and neither does a mail or Clients activity
+ * room, which is a record of an agent's correspondence rather than a
+ * conversation with the member.
+ *
+ * It is the same team-first shape as `buildAccessibleChannelWhere` and is
+ * checked after the selected team like every other arm, but it is never
+ * OR-ed into that predicate: only the supervision routes ask it, after the
+ * reader has been found to be one of the team's admins and the member to be
+ * supervised in the team. So the ordinary conversation list, search, recall
+ * and every write path never see these rooms, and the reader gains no
+ * membership, presence or authority in them.
+ */
+export const buildSupervisedConversationChannelWhere = (input: {
+  organizationId: string
+  teamId: string
+  memberUserId: string
+}): Prisma.ChannelWhereInput => ({
+  organizationId: input.organizationId,
+  deletedAt: null,
+  dashboardId: null,
+  AND: [
+    channelInTeamWhere(input.teamId),
+    { OR: [{ systemChannelType: null }, { systemChannelType: { notIn: ['agent_email', 'client_channel'] } }] },
+    { members: { some: { userId: input.memberUserId } } },
+    { agentBindings: { some: {} } },
+  ],
+})
+
+/**
+ * The threads of those rooms the supervisors may read. A mail or customer
+ * conversation thread is never one.
+ */
+export const buildSupervisedConversationThreadWhere = (input: {
+  organizationId: string
+  teamId: string
+  memberUserId: string
+}): Prisma.ThreadWhereInput => ({
+  channel: buildSupervisedConversationChannelWhere(input),
+  emailConversation: { is: null },
+  commsConversation: { is: null },
+  // Safeguarding review (build.md → "Supervisor outcomes"): the condition
+  // that withholds a conversation from its supervisors while a safeguarding
+  // reviewer looks at it goes here, as one more clause of this predicate.
+  // Every supervisors' read — the list, a conversation's messages and the
+  // memories — is built on it, so one clause withholds all three.
+})
+
 
 export const isSystemManagedAgent = (agent: {
   agentKind: string
@@ -294,6 +348,8 @@ export const mapAgentRecord = (agent: {
   localInferenceBindingId?: string | null
   /** Present on a full agent row; a narrower select that omits it leaves the record without one. */
   modelTier?: AgentModelTier
+  /** Present on a full agent row: Thinking on the level, null for Standard. */
+  thinking?: StoredAgentThinking
   effort: AgentEffort
   agentKind: 'personal_assistant' | 'shared'
   systemManaged: boolean
@@ -372,6 +428,7 @@ export const mapAgentRecord = (agent: {
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
     ...(agent.modelTier ? { modelTier: agent.modelTier } : {}),
+    ...(agent.thinking === undefined ? {} : { thinking: agent.thinking }),
     effort: agent.effort,
     contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
     defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,

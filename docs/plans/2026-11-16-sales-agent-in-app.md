@@ -396,7 +396,7 @@ build rejects some values this work stores or sends, so the work ships as two
 releases ([readers ship before writers](../standards/horizontal-scaling/overview.md)).
 
 The first release holds every reader and writes none of those values. While
-`NESSIE_CLIENTS_WRITERS` is off ([rollout switches](../deployment/configuration.md#rollout-switches)):
+its temporary switch `NESSIE_CLIENTS_WRITERS` is off:
 no agent can be given the Reads only role, because the previous build fails on
 a stored `read` row; Outbox items do not carry `canChange`, because the
 previous admin's strict reader fails on an unknown field, and the admin reads

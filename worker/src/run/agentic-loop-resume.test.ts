@@ -259,3 +259,27 @@ test('a Stop pressed during a batch of executor calls sends none of the rest', a
   assert.deepEqual(dispatched, ['exec-1'])
   assert.equal(result.cancelled, true)
 })
+
+test('a run taken over in place tells the model once, before its first new turn', async () => {
+  const note = 'Platform note: interrupted and resumed.'
+  const seen: ProviderMessage[][] = []
+  let call = 0
+  await runAgenticLoop({
+    budget: budget({ maxIterations: 5 }),
+    callbacks: noopCallbacks(),
+    executeTool: async () => ({ inputSummary: 'step', output: 'done', success: true }),
+    initialMessages: initial,
+    resume: resumeStateFrom({}),
+    resumeInstruction: note,
+    runInference: async (messages) => {
+      seen.push([...messages])
+      call += 1
+      return call === 1 ? { ...toolCallInference('one more step'),
+        toolCalls: [{ arguments: {}, toolCallId: 'after-resume', toolName: 'step' }] } : finalAnswerInference('finished')
+    },
+    tools: [],
+  })
+  const notes = (messages: ProviderMessage[]) => messages.filter(message => message.content === note).length
+  assert.equal(notes(seen[0]!), 1, 'the first turn after the takeover carries the note')
+  assert.equal(notes(seen.at(-1)!), 1, 'later turns keep the one note and add no other')
+})

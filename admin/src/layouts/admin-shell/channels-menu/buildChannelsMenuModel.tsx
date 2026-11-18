@@ -1,6 +1,6 @@
 import type {
+  SidebarMenuCount,
   SidebarMenuGroup,
-  SidebarMenuItem,
   SidebarMenuModel,
   SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
@@ -61,8 +61,15 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     personalAssistantRow,
     productAssistantRow,
     projectRow,
+    projectUnread,
     starredEntry,
+    starredUnread,
+    unreadIn,
   } = channelsMenuRows(input)
+
+  const unreadBadge = (count: number): SidebarMenuCount | undefined => count > 0
+    ? { label: t.shell('sidebar.unreadCount', { count }), text: String(count) }
+    : undefined
 
   const isStarredPerson = (person: SidebarPerson): boolean =>
     input.starredUserIds.has(person.id)
@@ -76,7 +83,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     || (input.personalAssistantChannelId && input.starredChannelIds.has(input.personalAssistantChannelId)),
   )
 
-  const directMessages: SidebarMenuItem[] = [
+  const directMessages: SidebarMenuRow[] = [
     ...(assistantStarred ? [] : [personalAssistantRow()]),
     ...people(viewer ? [viewer] : []),
     ...input.sidebarProductAssistants
@@ -111,7 +118,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             label: t.shell('sidebar.unreadMessages'),
             onSelect: () => input.onNavigateUnreadMessages(),
             selection: input.pathname === '/unread-messages' ? 'current' : undefined,
-            unread: input.unreadDirectMessageCount,
+            unread: input.unreadMessageCount,
           },
         ],
         status: 'ready',
@@ -119,7 +126,11 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     },
     ...(input.visibleStarredEntries.length === 0 ? [] : [{
       domId: 'sidebar-nav-starred',
-      header: { icon: 'star' as const, label: t.shell('sidebar.starred') },
+      header: {
+        icon: 'star' as const,
+        label: t.shell('sidebar.starred'),
+        unreadWhenCollapsed: unreadBadge(starredUnread()),
+      },
       id: 'starred',
       starActions: 'menu' as const,
       items: { items: input.visibleStarredEntries.map(starredEntry), status: 'ready' as const },
@@ -134,6 +145,9 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: input.onOpenCreateProject,
         },
         label: t.shell('navigation.projects'),
+        unreadWhenCollapsed: unreadBadge(input.visibleSidebarProjects.reduce(
+          (sum, project) => sum + projectUnread(project), 0,
+        )),
       },
       id: 'projects',
       items: {
@@ -153,6 +167,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: () => input.onOpenCreateChannel({ scope: 'standalone' }),
         },
         label: t.shell('sidebar.sharedChannels'),
+        unreadWhenCollapsed: unreadBadge(unreadIn(input.standaloneChannels)),
       },
       id: 'channels',
       items: {
@@ -173,6 +188,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
           onPress: input.onNavigateNewConversation,
         },
         label: t.shell('sidebar.directMessages'),
+        unreadWhenCollapsed: unreadBadge(directMessages.reduce((sum, row) => sum + (row.unread ?? 0), 0)),
       },
       id: 'dms',
       items: { items: directMessages, status: 'ready' },

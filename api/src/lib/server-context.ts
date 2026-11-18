@@ -24,6 +24,7 @@ import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
+import { assertFamilyOriginConfigured, readFamilyOrigin } from './family-origin.js'
 import { readTeamHostBaseDomain } from './team-host-base-domain.js'
 import {
   createRequestAdmission,
@@ -126,7 +127,11 @@ export const createServerContext = () => {
    */
   const tlsCheckKey = process.env.NESSIE_TLS_CHECK_KEY?.trim() || undefined
 
+  // The family address is admitted by exact comparison, like every other
+  // configured origin; it is never inferred from a hostname's shape.
+  assertFamilyOriginConfigured()
   const allowedCorsOrigins = parseOriginList(
+    readFamilyOrigin(),
     process.env.NESSIE_CORS_ORIGINS,
     process.env.NESSIE_ALLOWED_ORIGINS,
     process.env.NESSIE_ADMIN_ORIGIN,

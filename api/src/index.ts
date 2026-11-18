@@ -1,4 +1,5 @@
 import { registerBillingAccessHook } from './lib/billing-access-hook.js'
+import { registerSupervisedMemberHook } from './lib/supervised-member-hook.js'
 import './instrument.js'
 import { createApiLoggerOptions, registerApiErrorReporting } from './lib/error-reporting.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
@@ -264,7 +265,7 @@ export const buildApp = async (
   })
   // Server-Timing and Timing-Allow-Origin; before the rate limiter so its database time counts.
   registerRequestTiming(app, { allowedOrigins: allowedCorsOrigins, mode: config.mode, teamHostBaseDomain,
-    uoaBaseUrl: resolveUoaBaseUrl() })
+    uoaBaseUrl: resolveUoaBaseUrl(), slowRequestMs: config.slowRequestMs })
   // Ordering matters and is unchanged: the hub goes first (it stops the LISTEN
   // client before ending the pool it owns — the same pool `memoryPool` aliases,
   // so there is no second `end()` here), then Prisma disconnects.
@@ -279,6 +280,7 @@ export const buildApp = async (
     authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
       { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerBillingAccessHook(app, prisma, { assuranceResolver: uoaAssuranceResolver })
+  registerSupervisedMemberHook(app, prisma)
   registerAccountSlotGuard(app)
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),

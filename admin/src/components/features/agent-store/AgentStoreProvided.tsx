@@ -20,8 +20,14 @@ import {
   recruitParamId,
 } from '../recruits/recruit-setup-view'
 
-/** The recruit's words; one case per key, so every key is a literal the translation lint checks. */
-const recruitCopy = (key: NessieRecruitKey, t: TFunction<'recruits'>) => {
+type RecruitCopy = { name: string; summary: string; unavailable: string }
+
+/**
+ * The recruit's words; one case per key, so every key is a literal the
+ * translation lint checks. Null for a recruit offered in another interface:
+ * the server never lists one here, and this shelf has no words for it.
+ */
+const recruitCopy = (key: NessieRecruitKey, t: TFunction<'recruits'>): RecruitCopy | null => {
   switch (key) {
     case 'sales-director':
       return {
@@ -29,6 +35,8 @@ const recruitCopy = (key: NessieRecruitKey, t: TFunction<'recruits'>) => {
         summary: t('recruit.salesDirector.summary'),
         unavailable: t('recruit.salesDirector.unavailable'),
       }
+    default:
+      return null
   }
 }
 
@@ -42,9 +50,10 @@ const matchesQuery = (copy: { name: string; summary: string }, query: string): b
 export const useProvidedRecruitMatches = (query: string): NessieRecruitKey[] => {
   const { t } = useTranslation('recruits')
   const recruits = useNessieRecruits()
-  return (recruits.data?.recruits ?? [])
-    .filter((recruit) => matchesQuery(recruitCopy(recruit.key, t), query))
-    .map((recruit) => recruit.key)
+  return (recruits.data?.recruits ?? []).flatMap((recruit) => {
+    const copy = recruitCopy(recruit.key, t)
+    return copy && matchesQuery(copy, query) ? [recruit.key] : []
+  })
 }
 
 /**
@@ -107,12 +116,14 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
   const forChannel = useForChannel()
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
-  const rows = (recruits.data?.recruits ?? []).filter((recruit) => !keys || keys.includes(recruit.key))
+  const rows = (recruits.data?.recruits ?? []).flatMap((recruit) => {
+    const copy = recruitCopy(recruit.key, t)
+    return copy && (!keys || keys.includes(recruit.key)) ? [{ copy, recruit }] : []
+  })
   if (recruits.isSuccess && rows.length === 0) return null
 
-  const hireRecruit = (recruit: NessieRecruitSummary) => {
+  const hireRecruit = (recruit: NessieRecruitSummary, copy: RecruitCopy) => {
     setError(null)
-    const copy = recruitCopy(recruit.key, t)
     hire.mutate(recruit.key, {
       onError: (cause) => {
         const code = cause instanceof ApiClientError ? cause.code : undefined
@@ -134,8 +145,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
         <QueryState className="py-4" errorLabel={t('shelf.error')} loadingLabel={t('shelf.loading')} query={recruits}>
           {() => (
             <RowList label={t('shelf.title')}>
-              {rows.map((recruit) => {
-                const copy = recruitCopy(recruit.key, t)
+              {rows.map(({ copy, recruit }) => {
                 const leading = <IdentityTile fallback={{ kind: 'initials', text: initialsOf(copy.name) }}
                   imageUrl={null} label={copy.name} size={32} />
                 if (recruit.hiredAgentId) {
@@ -163,7 +173,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                         className="admin-button admin-button-primary admin-button-compact"
                         data-testid={`recruit-hire-${recruit.key}`}
                         disabled={hire.isPending}
-                        onClick={() => hireRecruit(recruit)}
+                        onClick={() => hireRecruit(recruit, copy)}
                         type="button"
                       >
                         {hire.isPending ? t('shelf.hiring') : t('shelf.hire')}

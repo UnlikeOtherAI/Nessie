@@ -3,6 +3,9 @@
   "where": {
     "title": "Where to find it",
     "items": [
+      "Open <strong>Unread messages</strong> in <strong>Channels</strong> to see the messages counted on the Channels tab.",
+      "In <strong>Channels</strong>, each collapsed section shows its total unread count.",
+      "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
       "On an agent’s page, <strong>Open conversation</strong>.",
@@ -28,6 +31,22 @@
       "While it is working from a message, that message carries a 👀 reaction.",
       "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work.",
       "When an agent mentions you with <strong>@</strong>, or posts a card that names you to answer, you get an entry in your bell and the same notification on your devices as when a person mentions you. <strong>Settings › Notifications › Mentions</strong> turns the device notification on or off. Muting the channel also stops it; the entry in your bell stays."
+    ]
+  },
+  "direct": {
+    "title": "Talk to a shared agent on your own",
+    "intro": "Your own conversation with a shared agent, opened with <strong>Open conversation</strong> on its page, is private to you. There the agent can use what you could use yourself, as long as everything private it read there came from you.",
+    "items": [
+      "<strong>Research.</strong> It can start research from what you wrote, if it may run research. Only people who may read what the research was based on can read the report.",
+      "<strong>Client records.</strong> If it may use client records, it reads them as you and can save a watch on a record for you. It changes a record only when you asked for exactly that change.",
+      "<strong>Documents, tickets and next steps.</strong> When you ask for exactly that, it can comment on a document, create or update a ticket, add a client next step or prepare messages in the Outbox."
+    ],
+    "notes": [
+      "What the agent writes there is yours until you share it. A draft or report made from your conversation is readable by you, not by the rest of the team.",
+      "It does not send email from there. Send it yourself, or ask the agent in a project’s conversation.",
+      "It does not use the team’s browser from there.",
+      "A schedule it makes there reports back to that conversation.",
+      "In a private channel or group conversation, someone else’s private words may be in the run. Then the agent keeps them where they were written, and these do not apply."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agents use cards for anything you should decide or fill in: an email draft to send, a choice between options, a plan to approve.",
       "Pressing a button on a card writes an ordinary message from you into the conversation, so everybody can see what was decided and by whom.",
-      "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation."
+      "When a website or a service needs a password or a code, the agent posts a secure entry card. What you type goes straight to where it is needed; the agent never sees it and it never appears in the conversation.",
+      "When an agent cannot open something because it needs an account, such as a link to a file in a private repository, it offers the connection in a card. Choose the app and sign in inside the card; only you can use it. If your request needs that connection, the agent carries on once it works.",
+      "The card suggests apps Nessie made or reviewed, your organization’s own apps and apps you have already connected. An app Nessie has not reviewed is suggested only when the maker of the service publishes it, and the agent tells you that Nessie has not reviewed it."
     ]
   },
   "files": {

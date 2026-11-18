@@ -148,6 +148,13 @@ export type BoardTasksResponse = z.infer<typeof BoardTasksResponseSchema>
  * therefore use this projection instead of trying to reproduce
  * `resolveBoardPlacement` in the client.
  */
+/** On a ticket: the Clients conversation it came from, and whether this reader may open it. */
+export const TaskClientConversationSchema = z.object({
+  conversationId: z.string().uuid(),
+  readable: z.boolean(),
+}).strict()
+export type TaskClientConversation = z.infer<typeof TaskClientConversationSchema>
+
 export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   boardPlacement: z.object({
     boardId: z.string().uuid(),
@@ -162,5 +169,7 @@ export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   parent: EpicSummarySchema.nullable().default(null),
   /** For an epic: how far along its tickets are, as the viewer may read them. */
   progress: EpicProgressSchema.nullable().default(null),
+  /** The Clients conversation it was created from, and whether this viewer may open it. */
+  clientConversation: TaskClientConversationSchema.nullable().default(null),
 })
 export type TaskDetailRecord = z.infer<typeof TaskDetailRecordSchema>

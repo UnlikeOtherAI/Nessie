@@ -10,6 +10,7 @@ import {
   resolveUoaTeamAddress,
   UoaRosterUnavailableError,
 } from '../services/uoa-org-roster.js'
+import { interfaceAppUrlOfTeam } from '../services/team-app-address.js'
 
 export const LANDING_TEAMS_PATH = '/api/auth/landing-teams'
 
@@ -76,6 +77,7 @@ export const registerAuthLandingTeamsRoute = (
           adminOrigin: deps.adminOrigin,
           teamHostBaseDomain: deps.teamHostBaseDomain,
           resolveTeamAddress: deps.resolveTeamAddress ?? resolveTeamAddressOrNull,
+          resolveInterfaceAppUrl: (teamId) => interfaceAppUrlOfTeam(deps.prisma, teamId),
           uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps },
         })
       : []

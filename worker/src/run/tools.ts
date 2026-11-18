@@ -417,7 +417,7 @@ const executeBuiltinToolUncorrected = async (
       )
     }
     case 'web_fetch':
-      return wrapTool(inputSummary, () => runWebFetchTool(String(args.url ?? ''), context.signal))
+      return wrapTool(inputSummary, () => runWebFetchTool(context, String(args.url ?? '')))
     case 'schedule_message':
       return wrapTool(inputSummary, () => runScheduleMessageTool(context, args))
     case 'schedule_task':

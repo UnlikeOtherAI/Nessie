@@ -88,7 +88,9 @@ read, and rule 4 never applies to it.
    default.
 3. **Raw conversation history is searched on request, not automatically.**
    Automatic recall is the keyed card read plus one indexed query — until the
-   card exists, the one indexed memory query alone. Earlier conversations stay
+   card exists, the one indexed memory query alone — and a keyed read of the
+   asking person's standing facts in the same audiences
+   ([agent memories](agent-memories.md#standing-facts-about-the-person-asking)). Earlier conversations stay
    reachable through `message_search`, `message_history` and `history_lookup`,
    which stamp the run like any other deliberate read.
 
@@ -139,6 +141,14 @@ read, and rule 4 never applies to it.
   is the room's own content (rule 4).
   Details: `AGENTS.md` → "Disclosure boundaries"; spec and build status:
   `docs/plans/2026-08-11-disclosure-boundaries-build.md`.
+
+## Supervised members: the one exception
+
+Everything above makes the asking person the gate. The one exception is
+[supervised members](member-supervision.md): a team's admins may read,
+read-only, a supervised member's conversations with agents, through an arm of
+its own (`buildSupervisedConversationChannelWhere`) that is never part of
+`buildAccessibleChannelWhere`, `resolveDisclosureViewer`, recall or search.
 
 ## Detail
 
@@ -868,14 +878,17 @@ Facts not restated there:
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
 - **A team-wide write with no basis of its own takes only the team's
   material.** The Outbox and an outreach batch are read by every member of the
-  channel's team, so `teamAudienceBeyondProjects` (`crm-write-disclosure.ts`)
+  channel's team, so `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`)
   refuses any scope the team and organisation do not imply — a person's, a
-  protected project's, a restricted room's, a document's — and only the
-  exact-request permit
+  protected project's, a restricted room's, a private agent's, a document's —
+  and only the exact-request permit
   releases a private conversation's own scope, never the others
-  ([Outbox source admission](clients-outbox.md#agent-tools)). A public
-  project of the team is implied: every member of the team may read it, so
-  an agent that read its project's documents can still prepare messages.
+  ([Outbox source admission](clients-outbox.md#agent-tools)). What every
+  member of the team may read is implied: a public project, an ordinary public channel
+  and a team-readable agent. A run carries its own room and its own agent as
+  sources before it reads anything, so without this no run in a project's
+  public channel could prepare a message. A document keeps the sources of the
+  run that wrote it, and reading it brings them into the next run.
 - **Scheduled tasks.** `schedule_task` saves the creating run's complete basis
   and private lineage beside its instructions (`config.taskDisclosure`), and an
   amendment adds its own; listing a task reads them back into the run. The fire
@@ -973,3 +986,10 @@ Retained membership/binding rows after soft deletion never admit historical docu
 
 See [exact source-version and owner-memory proofs](source-provenance.md) for
 retrieval, native page locking and the focused source-provenance gate.
+
+## A teammate's calendar, shown by its owner's choice
+
+The team's week (`GET /api/calendar/team-week`) is the one place a person's
+connected calendar reaches another person, by the owner's own choice
+(`calendar.teamVisibility`) and nothing else. It is not a run and feeds no
+`ConsumedSourceSink`. The rules are in [the team calendar](team-calendar.md).

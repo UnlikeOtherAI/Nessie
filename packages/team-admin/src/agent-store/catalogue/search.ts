@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AgentStoreCategorySchema, type AgentStoreAudience, type AgentStoreCategory } from '@nessie/schemas'
 
-import { agentListingVisibleSql, type AgentStoreViewer } from '../visibility.js'
+import { agentListingVisibleSql, type AgentStoreReader } from '../visibility.js'
 
 /**
  * The store's one search box, ranked and sliced in Postgres — the app
@@ -41,7 +41,7 @@ const audienceNarrowing = (audience: AgentStoreAudience | null): Prisma.Sql =>
 type SearchInput = {
   audience: AgentStoreAudience | null
   query: string
-  viewer: AgentStoreViewer
+  viewer: AgentStoreReader
 }
 
 const fullTextMatches = (input: SearchInput): Prisma.Sql => Prisma.sql`

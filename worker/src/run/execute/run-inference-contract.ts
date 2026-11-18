@@ -2,6 +2,7 @@ import { KB_DOCUMENT_COMPOSE_TOOL_ID, type ProviderMessage, type ToolSchemaDescr
   type InferenceResult, type JsonObjectResponseFormat, type RunDecisionEvaluator } from '@nessie/runtime'
 import type { WorkerModelSnapshot } from '@nessie/schemas'
 import type { DelegateToolResultCapture } from '../delegate.js'
+import type { LowCostHelperWork } from '../tool-types.js'
 import type { PrepareProviderMessages } from '../inference.js'
 
 export type RunUtilityOptions = {
@@ -35,7 +36,15 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
-  documentUtility?: { configured: boolean; run: RunInference['runUtility'] }
+  /**
+   * The helper builtin tools call (document research, app vetting): the
+   * organisation's Low tier, or the run's own model on a person's own lane.
+   * `work` labels each invocation.
+   */
+  lowCostHelper?: {
+    configured: boolean
+    run: (work: LowCostHelperWork, messages: ProviderMessage[], options?: RunUtilityOptions) => Promise<InferenceResult>
+  }
   /** The lane every call of this run takes; the completion review's form follows it. */
   lane: WorkerModelSnapshot['lane']
   workerModelSnapshot: WorkerModelSnapshot

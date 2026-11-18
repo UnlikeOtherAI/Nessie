@@ -242,7 +242,7 @@
       "<strong>Provjeri pristup</strong> na kartici <strong>Pristup</strong> agenta običnim riječima kaže čemu može doći i zašto.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvodi na vašem računalu: pogledajte <localModels>AI modele na vlastitim računalima</localModels>.",
       "Poruke Outboxa su za jednu osobu svaka. Da pošaljete istu poruku cijelom popisu, koristite izlaznu seriju: pogledajte <outreach>Izlaznu komunikaciju i Outbox</outreach>.",
-      "Agent čita odlaznu poštu svojih kanala u svim popisima, uključujući što je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Clients, pa tjedni pregled ne treba nikoga uz sebe.",
+      "Agent čita odlaznu poštu svojih kanala u svim popisima, uključujući što je poslano, je li stiglo i je li kupac odgovorio. Njegov planirani rad može čitati i Clients, pa tjedni pregled ne treba nikoga uz sebe. Zapisi klijenata u planiranom radu čitaju se kao osoba koja je napravila raspored.",
       "Odlazna pošta sadrži e-poštu i tekstualne poruke. Prva poruka tvrtki na Facebooku ili Instagramu umjesto toga odlazi iz preglednika tima, dok ste s agentom u razgovoru projekta. Agent vam pokazuje račun i točne riječi te šalje tek kad pristanete. Nessie vas prije slanja ne pita ponovno, zato pročitajte riječi prije nego pristanete. Šalje jednu po jednu poruku, nikad skupno niti po rasporedu. Preglednik tima treba dopuštenje vlasnika ili administratora: pogledajte <browsers>Agente s preglednicima</browsers>."
     ]
   }

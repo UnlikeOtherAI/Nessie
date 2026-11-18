@@ -1,0 +1,56 @@
+{
+  "navigation": {
+    "main": "Rodina",
+    "more": "Další",
+    "logo": "Nessie Family"
+  },
+  "sections": {
+    "home": "Domů",
+    "chat": "Chat",
+    "lists": "Seznamy",
+    "calendar": "Kalendář",
+    "notes": "Poznámky",
+    "helpers": "Pomocníci",
+    "safe": "Trezor",
+    "parents": "Rodiče",
+    "me": "Já",
+    "setup": "První kroky"
+  },
+  "helpers": {
+    "nessie": "Nessie",
+    "digit": "Digit",
+    "lingo": "Lingo",
+    "atom": "Atom",
+    "sage": "Sage",
+    "coach": "Coach",
+    "basil": "Basil",
+    "tick": "Tick",
+    "clip": "Clip"
+  },
+  "supervision": {
+    "notice_one": "Tento chat může číst {{names}}",
+    "notice_few": "Tento chat mohou číst {{names}}",
+    "notice_many": "Tento chat mohou číst {{names}}",
+    "notice_other": "Tento chat mohou číst {{names}}",
+    "noticeFallback": "Tento chat mohou číst rodiče",
+    "reader": {
+      "title": "Chaty – {{name}}",
+      "readOnly": "Jen čtete. Nic, co tu uděláte, se v chatech neobjeví, a {{name}} vidí, že rodiče mohou tyto chaty číst.",
+      "readOnlyBadge": "Jen čtení",
+      "conversations": "Chaty s pomocníky",
+      "empty": "Zatím žádné chaty s pomocníky.",
+      "loading": "Načítání…",
+      "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
+      "choose": "Vyberte chat, který si chcete přečíst.",
+      "withAgents": "Pomocníci: {{agents}}",
+      "group": "Rodinný chat, pomocníci: {{agents}}",
+      "earlier": "Zobrazit starší zprávy",
+      "noMessages": "Zatím tu není co číst.",
+      "memories": "Co si pomocníci zapamatovali",
+      "memoriesHint": "Z chatů s pomocníky",
+      "memoriesEmpty": "Pomocníci si z chatů zatím nic nezapamatovali.",
+      "truncated": "Zobrazuje se 100 nejnovějších chatů.",
+      "back": "Chaty"
+    }
+  }
+}

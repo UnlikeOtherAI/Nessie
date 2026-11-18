@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Reach billing recovery when team access is paused",
+  "changes": [
+    "Opening a team address during a billing hold reaches the recovery screen instead of a sign-in error.",
+    "Resending an invitation that needs seat payment shows the next step and lets organisation billing managers open Credits and billing."
+  ]
+}

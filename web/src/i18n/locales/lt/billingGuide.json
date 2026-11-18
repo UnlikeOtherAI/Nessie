@@ -8,7 +8,8 @@
   "seats": {
     "title": "Vietos ir kvietimai",
     "text": [
-      "Naujos organizacijos ir pereinančios iš nemokamo į mokamą planą gauna 7 dienų nemokamų vietų esamiems nariams. Naujo žmogaus pakvietimas užbaigia šį laikotarpį: prieš siunčiant kvietimą reikia apmokėti visas vietas, įskaitant naują. Mokamame plane nauja vieta apmokestinama siunčiant kvietimą. Sumokėję už sulaikytą kvietimą, išsiųskite jį dar kartą. Priėmimas pakartotinai neapmokestinamas."
+      "Naujos organizacijos ir pereinančios iš nemokamo į mokamą planą gauna 7 dienų nemokamų vietų esamiems nariams. Naujo žmogaus pakvietimas užbaigia šį laikotarpį: prieš siunčiant kvietimą reikia apmokėti visas vietas, įskaitant naują. Mokamame plane nauja vieta apmokestinama siunčiant kvietimą. Sumokėję už sulaikytą kvietimą, išsiųskite jį dar kartą. Priėmimas pakartotinai neapmokestinamas.",
+      "Jei kvietimo pakartotiniam siuntimui reikia mokėjimo, langas lieka atidarytas ir rodo kitą žingsnį. Organizacijos savininkas ar administratorius gali atidaryti Kreditai ir atsiskaitymas, sumokėti, grįžti ir išsiųsti kvietimą dar kartą."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Prieigos atkūrimas",
     "text": [
-      "Kai reikia veiksmų, po viršutine juosta rodomas priminimas. Atsiskaitymų tvarkytojai mato mokėjimo duomenis ir terminus; kiti nariai prašomi kreiptis į organizacijos administratorių. Pasibaigus terminui niekas organizacijoje negali naudoti Nessie, kol vietos neapmokėtos. Atsiskaitymai ir atsijungimas lieka pasiekiami. Sumokėkite, patikrinkite dar kartą ir pakartokite pradinį veiksmą."
+      "Kai reikia veiksmų, po viršutine juosta rodomas priminimas. Atsiskaitymų tvarkytojai mato mokėjimo duomenis ir terminus; kiti nariai prašomi kreiptis į organizacijos administratorių. Pasibaigus terminui niekas organizacijoje negali naudoti Nessie, kol vietos neapmokėtos. Atsiskaitymai ir atsijungimas lieka pasiekiami. Sumokėkite, patikrinkite dar kartą ir pakartokite pradinį veiksmą.",
+      "Net kai prieiga sustabdyta, atidarius ar iš naujo įkėlus komandos adresą galima pasiekti pranešimą ir Kreditai ir atsiskaitymas."
     ]
   }
 }

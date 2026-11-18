@@ -20,6 +20,7 @@ const fixture = () => {
   let revoked = false
   let unavailable = false
   let principal = identity.subject
+  let reported: Record<string, unknown> | undefined
   const paths: string[] = []
   let custodyReads = 0
   const prisma = {
@@ -46,9 +47,14 @@ const fixture = () => {
         ok: true, active: true, assurance_id: 'original-assurance', policy_generation: 1, method: 'sso',
         expires_at: new Date(now + 600_000).toISOString(), recheck_by: new Date(now + 60_000).toISOString(),
       } : { org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
-        team_roles: { [identity.teamId]: 'member' } } }), { status: 200 })
+        team_roles: { [identity.teamId]: 'member' } },
+      // A UOA that says what `/org/me` validated, in the validate route's own fields.
+      ...(reported ? { assurance: { active: true, assurance_id: 'original-assurance', policy_generation: 1,
+        method: 'sso', expires_at: new Date(now + 600_000).toISOString(),
+        recheck_by: new Date(now + 60_000).toISOString(), ...reported } } : {}) }), { status: 200 })
     } }
   return { prisma, deps, paths, now: () => now, reads: () => custodyReads,
+    report: (statement: Record<string, unknown>) => { reported = statement },
     advance: (ms: number) => { now += ms }, revoke: () => { revoked = true },
     outage: () => { unavailable = true }, rebind: () => { principal = 'different-person' } }
 }
@@ -81,9 +87,9 @@ test('expired authority is freshly checked and an outage never reuses an earlier
   f.advance(60_001)
   f.outage()
   assert.deepEqual(await admit(scope), { status: 'unavailable' })
-  // The GET read retries a transient outage; the POST validation does not.
-  assert.deepEqual([...new Set(f.paths.slice(2))].sort(), ['/org/assurance/validate', '/org/me'],
-    'a miss asks both questions together, and neither failure reuses the earlier allow')
+  // The GET read retries a transient outage. A read that got no answer decides the admission:
+  // the proof is not asked about, and the earlier allow is not reused.
+  assert.deepEqual([...new Set(f.paths.slice(2))], ['/org/me'])
 })
 
 test('fresh preparation skips the held decision and replaces it for later reads', async () => {
@@ -138,12 +144,51 @@ test('a request scope lets the handler reuse the admission read without another 
   assert.equal(payload.org.org_id, identity.organizationId)
   assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me'])
   retireUoaOrgMeRequestScope(uoaReadScope)
+  // A later read admitted on the held decision renders from the answer that decision was read from.
+  type Answer = { org: { org_id: string; org_role: string } }
   const held = createUoaOrgMeRequestScope()
   assert.equal((await admit.prepare(scope, { uoaReadScope: held })).decision.status, 'allowed')
-  assert.equal(f.paths.length, 2, 'a held decision leaves the scope for the handler to fill')
+  const reused = await readUoaOrgMe(settings, identity, transport, held) as Answer
   await readUoaOrgMe(settings, identity, transport, held)
-  await readUoaOrgMe(settings, identity, transport, held)
-  assert.deepEqual(f.paths.filter(path => path === '/org/me'), ['/org/me', '/org/me'])
+  assert.equal(reused.org.org_id, identity.organizationId)
+  assert.equal(f.paths.length, 2, 'the handler of a read admitted on a held decision asks UOA nothing')
+  // Each request gets its own copy: what one handler does to it never reaches the next.
+  reused.org.org_role = 'owner'
+  retireUoaOrgMeRequestScope(held)
+  const next = createUoaOrgMeRequestScope()
+  await admit.prepare(scope, { uoaReadScope: next })
+  assert.equal((await readUoaOrgMe(settings, identity, transport, next) as Answer).org.org_role, 'admin')
+  assert.equal(f.paths.length, 2)
+  // A write is never handed the held answer, and a revocation signal drops it with the decision.
+  assert.equal((await admit.prepare(scope, { fresh: true })).decision.status, 'allowed')
+  assert.equal(f.paths.length, 4)
+  invalidateUoaLiveCaches(identity.organizationId)
+  const after = createUoaOrgMeRequestScope()
+  await admit.prepare(scope, { uoaReadScope: after })
+  await readUoaOrgMe(settings, identity, transport, after)
+  assert.equal(f.paths.length, 6, 'after the signal the next read asks UOA again, and its handler shares that answer')
+})
+
+test('a UOA that reports the proof it validated is asked once, for this exact organisation and team only', async () => {
+  const combined = fixture()
+  combined.report({ org_id: identity.organizationId, team_id: identity.teamId })
+  const decision = await createUoaHumanAdmission(combined.prisma, combined.deps, combined.now)(scope)
+  assert.equal(decision.status, 'allowed')
+  assert.deepEqual(combined.paths, ['/org/me'])
+  if (decision.status === 'allowed') assert.ok(decision.recheckBy!.getTime() <= combined.now() + 60_000)
+
+  // A statement about another team, or one that is not active, is not this identity's proof.
+  for (const statement of [
+    { org_id: identity.organizationId, team_id: 'another-team' },
+    { org_id: 'another-org', team_id: identity.teamId },
+    { org_id: identity.organizationId, team_id: identity.teamId, active: false },
+    { org_id: identity.organizationId, team_id: identity.teamId, expires_at: new Date(Date.now() - 1).toISOString() },
+  ]) {
+    const separate = fixture()
+    separate.report(statement)
+    assert.equal((await createUoaHumanAdmission(separate.prisma, separate.deps, separate.now)(scope)).status, 'allowed')
+    assert.deepEqual(separate.paths, ['/org/me', '/org/assurance/validate'], JSON.stringify(statement))
+  }
 })
 
 test('a receipt with a floor is never cut from a nearly spent held decision', async () => {

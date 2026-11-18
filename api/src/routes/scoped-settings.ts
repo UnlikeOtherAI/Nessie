@@ -16,12 +16,18 @@ import {
 } from '@nessie/runtime'
 
 import {
+  isAdminRole,
   MODEL_HOSTING_REGIONS_SETTING_KEY,
+  MODEL_LEVEL_ACCESS_SETTING_KEY,
   MODEL_RESIDENCY_SETTING_KEY,
   MODEL_TIERS_SETTING_KEY,
   AGENT_AVATAR_STYLE_SETTING_KEY,
   AgentAvatarStyleSchema,
+  CALENDAR_VISIBILITY_SETTING_KEY,
+  CalendarVisibilitySchema,
   ModelHostingRegionsSettingValueSchema,
+  TEAM_INTERFACE_SETTING_KEY,
+  MEMBER_SUPERVISION_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -43,10 +49,15 @@ import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
 const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A level must name a model the scope may use, read from the live catalogue.
   [MODEL_TIERS_SETTING_KEY, 'PUT /api/inference/model-tiers/settings'],
-  // A team may only narrow its organisation's residency, and only to one this
-  // installation has models for.
+  // A place must be one this installation has models for, a team's only while
+  // its organisation's switch is off, and the switch locks both keys at once.
   [MODEL_RESIDENCY_SETTING_KEY, 'PUT /api/inference/residency'],
+  // A team may only make a level stricter, and one level must stay open.
+  [MODEL_LEVEL_ACCESS_SETTING_KEY, 'PUT /api/inference/level-access'],
   [THEME_CATALOG_KEY, '/api/themes'],
+  // A team admin marks one member, never themselves or another admin, and the
+  // change is audited (docs/standards/member-supervision.md).
+  [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
 ])
 
 /**
@@ -116,7 +127,6 @@ export const registerScopedSettingsRoutes = (
     reply: FastifyReply,
     input: {
       organizationId: string
-      userId: string
       isOwnerOrAdmin: boolean
       scope: SettingScope
       teamId?: string | undefined
@@ -141,42 +151,59 @@ export const registerScopedSettingsRoutes = (
     return true
   }
 
-  const resolveRole = async (
-    organizationId: string,
-    userId: string,
-  ): Promise<{ isOwnerOrAdmin: boolean } | null> => {
-    // Re-read live, never the run's enqueue-time snapshot: a deactivated
-    // membership must not keep writing settings.
-    const membership = await prisma.organizationMember.findFirst({
+  const activeMembership = (organizationId: string, userId: string) =>
+    prisma.organizationMember.findFirst({
       where: { organizationId, userId, deactivatedAt: null },
       select: { role: true },
     })
-    if (!membership) return null
-    return { isOwnerOrAdmin: membership.role === 'owner' || membership.role === 'admin' }
-  }
 
-  const authorizeAdminAuthoredKey = async (
+  const authorizeSettings = async (
     reply: FastifyReply,
-    key: string,
     actorContext: NonNullable<ReturnType<typeof requireActorContext>>,
-    organizationId: string,
-    userId: string,
+    keys: readonly string[],
+    scope: SettingScope,
+    teamId?: string | null,
   ): Promise<boolean> => {
-    if (!isAdminAuthoredScopedSettingKey(key)) return true
+    const { organizationId } = actorContext.tenant
+    const userId = actorContext.actor.actorId
+    const policyOnly = keys.length === 1 && keys[0] === LOCAL_INFERENCE_ENABLED_SETTING_KEY
+      && (scope === 'organization' || scope === 'team')
+
+    // Only this organisation/team policy uses administration standing alone.
+    // Personal, mixed-key and ordinary requests retain their membership gate.
+    const membership = policyOnly ? null : await activeMembership(organizationId, userId)
+    if (!policyOnly) {
+      if (!membership) {
+        sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
+        return false
+      }
+      const isOwnerOrAdmin = isAdminRole(membership.role)
+      if (!await authorizeScope(reply, { isOwnerOrAdmin, organizationId, scope, teamId: teamId ?? undefined })) {
+        return false
+      }
+    }
+    if (!keys.some(isAdminAuthoredScopedSettingKey)) return true
+
     const organization = await prisma.organization.findUnique({
       where: { id: organizationId },
       select: { externalOrgId: true },
     })
-    const localRole = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId, deactivatedAt: null },
-      select: { role: true },
-    })
+    if (!organization) {
+      sendApiError(reply, 404, 'NOT_FOUND', 'Organisation not found')
+      return false
+    }
+    const localRole = organization.externalOrgId ? null : membership ?? await activeMembership(organizationId, userId)
     const access = await resolveOrganizationAdministrationAccess({
-      actorContext,
-      localRole: localRole?.role ?? null,
-      organization: { externalOrgId: organization?.externalOrgId ?? null },
+      actorContext, localRole: localRole?.role ?? null, organization,
     }, rosterDeps)
-    if (access.status === 'allowed') return true
+    if (access.status === 'allowed') {
+      if (scope === 'team' && (!teamId || teamId !== actorContext.tenant.teamId
+        || !await isTeamInOrganization(prisma, organizationId, teamId))) {
+        sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+        return false
+      }
+      return true
+    }
     if (access.status === 'unavailable') {
       sendApiError(reply, 503, 'UOA_ORGANIZATION_ACCESS_UNAVAILABLE',
         'UnlikeOtherAI could not confirm organisation administrator access. Try again shortly.')
@@ -198,18 +225,15 @@ export const registerScopedSettingsRoutes = (
       sendApiError(reply, 403, 'RESERVED_SETTING', 'Read themes through /api/themes.')
       return reply
     }
+    if (keys.includes(MEMBER_SUPERVISION_SETTING_KEY)) {
+      // Its value names every team that supervises the person; each team's
+      // answer is read through People, one team at a time.
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
+      return reply
+    }
     const scope = (query.scope ?? 'user') as SettingScope
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
-
-    const role = await resolveRole(organizationId, userId)
-    if (!role) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
-      return reply
-    }
-    if (!(await authorizeScope(reply, { ...role, organizationId, scope, teamId: query.teamId, userId }))) {
-      return reply
-    }
 
     // An administrator may inspect the effective decision for one selected
     // person, but only for the registered administrator-authored local
@@ -227,11 +251,7 @@ export const registerScopedSettingsRoutes = (
       return reply
     }
 
-    for (const key of keys) {
-      if (!await authorizeAdminAuthoredKey(reply, key, actorContext, organizationId, userId)) {
-        return reply
-      }
-    }
+    if (!await authorizeSettings(reply, actorContext, keys, scope, query.teamId)) return reply
 
     let resolvedUserId = userId
     if (targetedLocalInferenceRead) {
@@ -251,24 +271,13 @@ export const registerScopedSettingsRoutes = (
       }
     }
 
-    const personalTeamId = scope === 'user'
-      ? targetedLocalInferenceRead
-        ? query.teamId
-          ? await prisma.team.findFirst({
-            where: {
-              id: query.teamId,
-              members: { some: { userId: resolvedUserId } },
-              project: { organizationId },
-            },
-            select: { id: true },
-          }).then((team) => team?.id ?? null)
-          : null
-        : await memberTeamId(prisma, organizationId, userId, query.teamId)
-      : query.teamId ?? null
+    const teamId = scope === 'user'
+      ? await memberTeamId(prisma, organizationId, resolvedUserId, query.teamId)
+      : scope === 'organization' && keys.includes(LOCAL_INFERENCE_ENABLED_SETTING_KEY) ? null : query.teamId ?? null
 
     const resolved = await resolveScopedSettings(prisma, {
       organizationId,
-      teamId: personalTeamId,
+      teamId,
       userId: scope === 'user' ? resolvedUserId : null,
     }, keys)
 
@@ -294,6 +303,11 @@ export const registerScopedSettingsRoutes = (
     if (!requireUserActor(actorContext, reply)) return reply
 
     const { key } = request.params as { key: string }
+    if (key === TEAM_INTERFACE_SETTING_KEY) {
+      // Fixed when the team is created; no route changes it afterwards.
+      sendApiError(reply, 400, 'SETTING_KEY_RESERVED', "A team's interface is set when the team is created.")
+      return reply
+    }
     const reservedRoute = RESERVED_SETTING_WRITES.get(key)
     if (reservedRoute) {
       sendApiError(reply, 400, 'SETTING_KEY_RESERVED',
@@ -329,43 +343,41 @@ export const registerScopedSettingsRoutes = (
       }
     }
 
+    // What teammates see of a person's calendar is theirs alone: written at the
+    // personal level, unlocked, as one of three values (docs/standards/team-calendar.md).
+    if (key === CALENDAR_VISIBILITY_SETTING_KEY) {
+      if (body.scope !== 'user' || body.locked) {
+        sendApiError(reply, 400, 'SETTING_PERSONAL_ONLY', 'What others see of your calendar is your own choice.')
+        return reply
+      }
+      if (body.value !== null && body.value !== undefined && !CalendarVisibilitySchema.safeParse(body.value).success) {
+        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose everything, only busy, or nothing.')
+        return reply
+      }
+    }
+
     const organizationId = actorContext.tenant.organizationId
     const userId = actorContext.actor.actorId
-    const role = await resolveRole(organizationId, userId)
-    if (!role) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Your access to this organisation is not active.')
-      return reply
-    }
+    if (!await authorizeSettings(reply, actorContext, [key], body.scope, body.teamId)) return reply
     if (isAdminAuthoredScopedSettingKey(key)) {
       if (!isLocalInferenceEnabledValue(body.value)) {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'Local Ollama enablement must be a boolean.')
         return reply
       }
-      if (body.scope === 'user' && !body.userId) {
-        sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose the person this administrative setting applies to.')
-        return reply
+      if (body.scope === 'user') {
+        if (!body.userId) {
+          sendApiError(reply, 400, 'VALIDATION_ERROR', 'Choose the person this administrative setting applies to.')
+          return reply
+        }
+        const target = await prisma.organizationMember.findFirst({
+          where: { organizationId, userId: body.userId, deactivatedAt: null },
+          select: { userId: true },
+        })
+        if (!target) {
+          sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
+          return reply
+        }
       }
-      if (!await authorizeAdminAuthoredKey(reply, key, actorContext, organizationId, userId)) {
-        return reply
-      }
-      if (body.scope === 'team' && (!body.teamId || !await isTeamInOrganization(prisma, organizationId, body.teamId))) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-        return reply
-      }
-      const targetUserId = body.userId ?? userId
-      const target = await prisma.organizationMember.findFirst({
-        where: { organizationId, userId: targetUserId, deactivatedAt: null },
-        select: { userId: true },
-      })
-      if (!target) {
-        sendApiError(reply, 404, 'NOT_FOUND', 'Member not found')
-        return reply
-      }
-    }
-    if (!isAdminAuthoredScopedSettingKey(key) && !(await authorizeScope(reply, {
-      ...role, organizationId, scope: body.scope, teamId: body.teamId ?? undefined, userId,
-    }))) {
-      return reply
     }
 
     // A personal write sits under the caller's own team as well as the

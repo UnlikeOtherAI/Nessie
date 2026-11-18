@@ -2,6 +2,7 @@ import { learningMetadataOf, type SearchResult } from '@nessie/memory'
 
 import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { MemoryEntry } from './memory-budget.js'
+import { isStandingFact, standingFactEntry } from './standing-facts.js'
 
 export type RecalledThought = Pick<SearchResult, 'content' | 'id' | 'similarity'> & {
   metadata?: unknown; relevanceSimilarity?: number | null; memoryType?: string }
@@ -11,6 +12,8 @@ export const isSavedProcedure = (memory: RecalledThought): boolean =>
   memory.memoryType === 'procedural' && memoryRecordKind(memory.metadata) === 'saved_memory'
 
 export const memoryIndexEntry = (memory: RecalledThought): MemoryEntry => {
+  // Read by key, not ranked: it carries no score, and its line says whom it is about.
+  if (isStandingFact(memory)) return standingFactEntry(memory)
   const learning = learningMetadataOf(memory.metadata)
   return {
     id: memory.id,

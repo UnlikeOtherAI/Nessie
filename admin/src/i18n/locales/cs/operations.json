@@ -395,7 +395,7 @@
     "keys": "Přístupové klíče",
     "models": "Modely AI",
     "whoseModels": "Čí modely AI",
-    "modelsRefusal": "Modely AI vybírají pouze vlastníci a správci organizace.",
+    "modelsRefusal": "Kde modely běží, volí jen vlastníci a správci organizace.",
     "people": "Lidé",
     "peopleRefusal": "Zatím nejste v žádném týmu, takže není co zobrazit.",
     "addMember": "Přidat člena",

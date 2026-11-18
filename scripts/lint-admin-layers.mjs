@@ -60,6 +60,8 @@ const LAYERS = [
   ],
   ['layouts', ['lib', 'hooks', 'navigation', 'facades', 'providers', 'bridges', 'components/primitives', 'components/overlays', 'components/shared', 'components', 'layouts']],
   ['pages', ['*']],
+  // A family section's folder is a page tree of its own (admin/src/family/<section>/).
+  ['family', ['*']],
   ['', ['*']], // router.tsx, main.tsx, styles
 ]
 
@@ -73,6 +75,10 @@ const EXCEPTIONS = new Map([
   // AppProvider is the composition root: it mounts the router and the desktop
   // window frame *under* the providers, which is what a root does.
   ['admin/src/providers/AppProvider.tsx', ['layouts', '']],
+  // Each family section declares its own screens' registry rows in its folder
+  // (family/<section>/surfaces.ts, which imports only navigation's types), so
+  // a section is one folder; the registry gathers them here and nowhere else.
+  ['admin/src/navigation/family-surfaces.ts', ['family']],
 ])
 
 // Every entry is a real offending edge today, with the reason it is not a move.

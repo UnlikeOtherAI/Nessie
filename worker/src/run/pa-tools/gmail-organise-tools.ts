@@ -7,7 +7,6 @@ import {
   GoogleResponseTooLargeError,
   listGmailLabels,
   modifyGmailThread,
-  respondToEvent,
   searchGoogleContacts,
   trashGmailThread,
   type GmailMessageDetail,
@@ -123,13 +122,6 @@ const AttachmentSchema = z.object({
 }).strict()
 
 const ContactsSchema = z.object({ query: z.string().min(1).max(200) }).strict()
-
-const RespondSchema = z.object({
-  calendarId: z.string().optional(),
-  eventId: z.string().min(1),
-  response: z.enum(['accepted', 'declined', 'tentative']),
-  comment: z.string().max(2000).optional(),
-}).strict()
 
 export const runGmailLabelsListTool = async (
   context: BuiltinToolRuntimeContext,
@@ -387,30 +379,5 @@ export const runContactsSearchTool = async (
           },
     ),
     toolName: 'contacts_search',
-  }
-}
-
-export const runCalendarEventRespondTool = async (
-  context: BuiltinToolRuntimeContext,
-  input: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const args = RespondSchema.parse(input)
-  const userId = resolveGoogleActingUserId(context)
-  const credential = await credentialFor(context, 'calendar.write', userId)
-  recordGoogleRead(context, credential.ownerUserId)
-  const event = await respondToEvent(
-    googleFetch,
-    credential.credential.accessToken,
-    {
-      ...args,
-      // The account's own address decides which attendee row is ours; a caller
-      // must not be able to answer on somebody else's behalf.
-      selfEmail: credential.externalUserId,
-    },
-  )
-  return {
-    inputSummary: `eventId=${args.eventId} ${args.response}`,
-    outputPreview: JSON.stringify({ id: event.id, title: event.title, response: args.response }),
-    toolName: 'calendar_event_respond',
   }
 }

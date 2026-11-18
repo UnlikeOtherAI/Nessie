@@ -27,7 +27,7 @@ import type { ZodError } from 'zod'
 
 import { openApprovalCard } from '../approval-card.js'
 import { clientsBatchApprover } from '../execute/clients-batch-gate.js'
-import { teamAudienceBeyondProjects, teamAudienceRefusal } from '../execute/crm-write-disclosure.js'
+import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from '../execute/crm-write-disclosure.js'
 import { toolPersonReader } from '../person-displays.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
@@ -128,13 +128,13 @@ const leftOut = (preview: OutreachBatchPreview): string => Object.entries(previe
 /**
  * A batch has no disclosure basis either: the team reads it and its
  * customers receive it. What the run read must be the team's to read, as for
- * the Outbox (`teamAudienceBeyondProjects`); a shared agent's private conversation is
+ * the Outbox (`teamAudienceBeyondTeamReadable`); a shared agent's private conversation is
  * refused outright, because no exact-request permit covers a batch.
  */
 const assertBatchSourcesShareable = async (context: BuiltinToolRuntimeContext): Promise<void> => {
   const sources = context.consumedSources
   if (!sources) throw new Error(BATCH_NOT_PROPOSED)
-  const { blocking, privateConversation } = await teamAudienceBeyondProjects(context.prisma, sources, {
+  const { blocking, privateConversation } = await teamAudienceBeyondTeamReadable(context.prisma, sources, {
     organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
   if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'an outreach batch', 'no batch was proposed'))
   if (context.agentKind === 'shared' && (privateConversation.length > 0

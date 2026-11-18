@@ -1,0 +1,54 @@
+{
+  "navigation": {
+    "main": "Family",
+    "more": "More",
+    "logo": "Nessie Family"
+  },
+  "sections": {
+    "home": "Home",
+    "chat": "Chat",
+    "lists": "Lists",
+    "calendar": "Calendar",
+    "notes": "Notes",
+    "helpers": "Helpers",
+    "safe": "Safe",
+    "parents": "Parents",
+    "me": "Me",
+    "setup": "First steps"
+  },
+  "helpers": {
+    "nessie": "Nessie",
+    "digit": "Digit",
+    "lingo": "Lingo",
+    "atom": "Atom",
+    "sage": "Sage",
+    "coach": "Coach",
+    "basil": "Basil",
+    "tick": "Tick",
+    "clip": "Clip"
+  },
+  "supervision": {
+    "notice_one": "{{names}} can read this chat",
+    "notice_other": "{{names}} can read this chat",
+    "noticeFallback": "Parents can read this chat",
+    "reader": {
+      "title": "{{name}}’s chats",
+      "readOnly": "You’re only reading. Nothing you do here shows in these chats, and {{name}} can see that parents can read them.",
+      "readOnlyBadge": "Only reading",
+      "conversations": "Chats with helpers",
+      "empty": "{{name}} hasn’t chatted with a helper yet.",
+      "loading": "Loading…",
+      "loadFailed": "That didn’t load. Try again.",
+      "choose": "Pick a chat to read it.",
+      "withAgents": "With {{agents}}",
+      "group": "Family chat with {{agents}}",
+      "earlier": "Show earlier messages",
+      "noMessages": "Nothing to read yet.",
+      "memories": "What helpers remembered",
+      "memoriesHint": "From {{name}}’s chats",
+      "memoriesEmpty": "Helpers haven’t remembered anything from {{name}}’s chats yet.",
+      "truncated": "Showing the 100 most recent chats.",
+      "back": "Chats"
+    }
+  }
+}

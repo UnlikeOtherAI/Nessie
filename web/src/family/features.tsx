@@ -23,7 +23,7 @@ export function Helpers() {
             const item = copy.items[key]
             return (
               <li className="f-helper-card" key={key}>
-                <Helper name={key} size={92} />
+                <Helper alt="" name={key} size={92} />
                 <h3>{item.name}</h3>
                 <p className="f-helper-role" style={{ color: helperColour(key) }}>{item.role}</p>
                 <p>{item.text}</p>
@@ -101,7 +101,7 @@ function CalendarArt() {
           </div>
         ))}
       </div>
-      <p className="f-cal-note"><Helper name="tick" size={36} /> {copy.clash}</p>
+      <p className="f-cal-note"><Helper alt="" name="tick" size={36} /> {copy.clash}</p>
     </div>
   )
 }

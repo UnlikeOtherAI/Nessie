@@ -2,6 +2,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkDictationCatalogs } from './lint-dictation-translations.mjs';
+import {
+  namespaceScope, readInterfaceScopes, requiredInLocale, scopedRegistrationErrors,
+} from './lint-translation-scopes.mjs';
 
 export const LOCALES = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es'];
 // Tauri/WiX does not support en-GB as an MSI culture; en-US is the English MSI.
@@ -121,7 +124,7 @@ function staticTranslationCalls(source) {
   return calls;
 }
 
-async function checkCatalogRegistration(i18nRoot, namespaces) {
+async function checkCatalogRegistration(i18nRoot, namespaces, scopedFiles = new Map()) {
   const errors = [];
   let source;
   try {
@@ -159,12 +162,15 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
       localImports.set(match[2], match[1]);
     }
     const block = localSource.match(/export default\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
+    // A scoped namespace's name has a hyphen, so it is mapped as a quoted key.
     const mappings = new Map(
-      [...block.matchAll(/^\s{2}(\w+)(?::\s*(\w+))?,?\s*$/gm)]
-        .map((match) => [match[1], match[2] ?? match[1]]),
+      [...block.matchAll(/^\s{2}(?:(\w+)|'([\w-]+)')(?::\s*(\w+))?,?\s*$/gm)]
+        .map((match) => [match[1] ?? match[2], match[3] ?? match[1]]),
     );
-    for (const namespace of namespaces) {
-      const expectedImport = localImports.get(namespace);
+    const scoped = scopedFiles.get(locale) ?? [];
+    for (const namespace of [...namespaces, ...scoped]) {
+      const importName = localImports.get(namespace);
+      const expectedImport = importName;
       const actualImport = mappings.get(namespace);
       if (!expectedImport) errors.push(`${label}: missing import for ${locale}/${namespace}.json`);
       if (!actualImport) errors.push(`${label}: missing runtime mapping for ${locale}/${namespace}`);
@@ -173,7 +179,9 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
       }
     }
     for (const namespace of mappings.keys()) {
-      if (!namespaces.includes(namespace)) errors.push(`${label}: unexpected runtime mapping for ${locale}/${namespace}`);
+      if (!namespaces.includes(namespace) && !scoped.includes(namespace)) {
+        errors.push(`${label}: unexpected runtime mapping for ${locale}/${namespace}`);
+      }
     }
   }
   return errors;
@@ -196,14 +204,19 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
   if (new Set(registeredNamespaces).size !== registeredNamespaces.length) {
     errors.push('namespaces.ts: translationNamespaces contains duplicate names');
   }
-  errors.push(...await checkCatalogRegistration(i18nRoot, registeredNamespaces));
+  const scopes = await readInterfaceScopes(i18nRoot, LOCALES, errors);
+  errors.push(...scopedRegistrationErrors(scopes, registeredNamespaces));
+  const namespaceOf = (file) => file.slice(0, -'.json'.length);
 
   const localeFiles = new Map();
+  const scopedFiles = new Map();
   for (const locale of LOCALES) {
     const files = await jsonFiles(join(i18nRoot, 'locales', locale));
     localeFiles.set(locale, files);
+    scopedFiles.set(locale, files.map(namespaceOf).filter((namespace) => namespaceScope(scopes, namespace)));
     if (!files.length) errors.push(`${locale}: no namespace JSON catalogs found`);
   }
+  errors.push(...await checkCatalogRegistration(i18nRoot, registeredNamespaces, scopedFiles));
 
   const referenceFiles = localeFiles.get('en-GB') ?? [];
   const registeredFiles = registeredNamespaces.map((namespace) => `${namespace}.json`).sort();
@@ -211,11 +224,14 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
     if (!referenceFiles.includes(file)) errors.push(`en-GB: registered namespace has no catalog: ${file}`);
   }
   for (const file of referenceFiles) {
+    if (namespaceScope(scopes, namespaceOf(file))) continue;
     if (!registeredFiles.includes(file)) errors.push(`en-GB: catalog is not registered in namespaces.ts: ${file}`);
   }
   for (const locale of LOCALES.slice(1)) {
     const files = localeFiles.get(locale) ?? [];
-    const missing = referenceFiles.filter((file) => !files.includes(file));
+    // A scoped namespace is required only in its interface's languages.
+    const missing = referenceFiles.filter((file) => !files.includes(file)
+      && requiredInLocale(scopes, namespaceOf(file), locale));
     const extra = files.filter((file) => !referenceFiles.includes(file));
     if (missing.length) errors.push(`${locale}: missing namespace file(s): ${missing.join(', ')}`);
     if (extra.length) errors.push(`${locale}: unexpected namespace file(s): ${extra.join(', ')}`);

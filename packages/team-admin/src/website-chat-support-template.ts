@@ -1,4 +1,3 @@
-import { clientsWritersEnabled } from '@nessie/config'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   CLIENTS_HANDOVER_TOOL_ID,
@@ -89,23 +88,15 @@ export const SUPPORT_AGENT_TOOLS: readonly string[] = [
 ]
 
 /**
- * `SUPPORT_AGENT_TOOLS` as this release leaves them on: without `clients_record`
- * until the writers release (`NESSIE_CLIENTS_WRITERS`, docs/deployment/configuration.md).
- */
-export const supportAgentTools = (): readonly string[] => clientsWritersEnabled()
-  ? SUPPORT_AGENT_TOOLS : SUPPORT_AGENT_TOOLS.filter((id) => id !== CLIENTS_RECORD_TOOL_ID)
-
-/**
- * Every builtin off except `supportAgentTools()`. Explicit-grant builtins are
+ * Every builtin off except `SUPPORT_AGENT_TOOLS`. Explicit-grant builtins are
  * not policy keys at all (`assertGenericAgentToolPolicyInput` refuses them)
  * and are off until somebody grants one, so they are left out.
  */
-export const supportAgentToolPolicy = (): Record<string, boolean> => {
-  const on = supportAgentTools()
-  return Object.fromEntries(BUILTIN_TOOL_DEFINITIONS
+export const supportAgentToolPolicy = (): Record<string, boolean> => Object.fromEntries(
+  BUILTIN_TOOL_DEFINITIONS
     .filter((tool) => !tool.requiresExplicitGrant)
-    .map((tool) => [tool.id, on.includes(tool.id)]))
-}
+    .map((tool) => [tool.id, SUPPORT_AGENT_TOOLS.includes(tool.id)]),
+)
 
 /**
  * The tile the agent wears; it has no generated portrait. The blueprint's

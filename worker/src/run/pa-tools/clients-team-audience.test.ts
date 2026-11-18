@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { projectInTeamWhere } from '@nessie/db'
+import { buildTeamReadableAgentWhere, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
 
 import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
@@ -15,9 +15,10 @@ import { assertOutboxSourcesShareable, runClientsMessageReviseTool } from './cli
  * What a run read decides where its words may go
  * (docs/standards/disclosure-boundaries.md). Next steps are one person's to
  * read; the Outbox and a batch are the whole team's, with no basis of their
- * own, so they take the team's material and a public project's, which every
- * member of the team may read; a private conversation's own words reach a
- * team surface only on their sole author's exact request.
+ * own, so they take the team's material and what every member of the team
+ * may read: a public project, a public channel, a team-readable agent; a
+ * private conversation's own words reach a team surface only on their sole
+ * author's exact request.
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -36,18 +37,33 @@ type ProjectQuery = { where: { id: { in: string[] }; organizationId: string; del
 
 const context = (input: { live?: boolean; toolId?: string; sources?: (sink: ConsumedSourceSink) => void
   /** The team's live projects, as the store would answer for the ids asked. */
-  projects?: ProjectRow[] } = {}) => {
+  projects?: ProjectRow[]
+  /** Ids of the team's public channels and of the agents every member can read. */
+  publicChannels?: string[]; teamReadableAgents?: string[] } = {}) => {
   const calls: CommsContactAgentRequest[] = []
   const projectQueries: ProjectQuery[] = []
+  const channelQueries: Array<{ where: Record<string, unknown> & { id: { in: string[] } } }> = []
+  const agentQueries: Array<{ where: { AND: [unknown, { id: { in: string[] } }] } }> = []
   const sources = createConsumedSourceSink()
   input.sources?.(sources)
   const live = input.live ?? false
-  return { calls, projectQueries, context: { agentId: AGENT, agentKind: 'shared', toolCallId: 'call-1',
-    consumedSources: sources,
-    prisma: { project: { findMany: async (query: ProjectQuery) => {
-      projectQueries.push(query)
-      return (input.projects ?? []).filter((project) => query.where.id.in.includes(project.id))
-    } } },
+  return { calls, projectQueries, channelQueries, agentQueries, context: { agentId: AGENT, agentKind: 'shared',
+    toolCallId: 'call-1', consumedSources: sources,
+    prisma: {
+      project: { findMany: async (query: ProjectQuery) => {
+        projectQueries.push(query)
+        return (input.projects ?? []).filter((project) => query.where.id.in.includes(project.id))
+      } },
+      channel: { findMany: async (query: (typeof channelQueries)[number]) => {
+        channelQueries.push(query)
+        return (input.publicChannels ?? []).filter((id) => query.where.id.in.includes(id)).map((id) => ({ id }))
+      } },
+      agent: { findMany: async (query: (typeof agentQueries)[number]) => {
+        agentQueries.push(query)
+        return (input.teamReadableAgents ?? []).filter((id) => query.where.AND[1].id.in.includes(id))
+          .map((id) => ({ id }))
+      } },
+    },
     actorContext: {
       actor: live ? { actorType: 'user', actorId: ALICE } : { actorType: 'agent', actorId: AGENT },
       tenant: { organizationId: parseOrganizationId(ORG), teamId: parseTeamId(TEAM) },
@@ -119,6 +135,36 @@ test('a public project of the team is the team’s to read; a protected or unkno
   const none = context({ sources: (sink) => sink.add({ scopeType: 'team', scopeId: TEAM }) })
   await assertOutboxSourcesShareable(none.context, 'clients_message_prepare', {})
   assert.equal(none.projectQueries.length, 0)
+})
+
+test('a run in a public room as a team-readable agent may prepare; a closed room or private agent may not', async () => {
+  // What every run in a project's public channel carries before it reads anything: its room and its own agent.
+  const ownContext = (sink: ConsumedSourceSink) => {
+    sink.add({ scopeType: 'channel', scopeId: 'sales-room' })
+    sink.add({ scopeType: 'agent', scopeId: AGENT })
+  }
+  const open = context({ sources: ownContext, publicChannels: ['sales-room'], teamReadableAgents: [AGENT] })
+  await assertOutboxSourcesShareable(open.context, 'clients_message_prepare', {})
+  // Both questions are bounded by the run's organisation and team; the agent one is the canonical predicate.
+  assert.deepEqual(open.channelQueries.map((query) => query.where), [{ id: { in: ['sales-room'] },
+    organizationId: ORG, deletedAt: null, type: 'standard', systemChannelType: null, dashboardId: null,
+    visibility: 'public', AND: [channelInTeamWhere(TEAM)] }])
+  assert.deepEqual(open.agentQueries.map((query) => query.where), [{ AND: [
+    buildTeamReadableAgentWhere({ organizationId: ORG, teamId: TEAM }), { id: { in: [AGENT] } }] }])
+
+  const closedRoom = context({ sources: ownContext, teamReadableAgents: [AGENT] })
+  await assert.rejects(assertOutboxSourcesShareable(closedRoom.context, 'clients_message_prepare', {}),
+    /not every member of the team may read/u)
+  const privateAgent = context({ sources: ownContext, publicChannels: ['sales-room'] })
+  await assert.rejects(assertOutboxSourcesShareable(privateAgent.context, 'clients_message_prepare', {}),
+    /agent not every member of the team can read/u)
+  // Another agent's private material beside the run's own readable agent still refuses.
+  const otherAgent = context({
+    sources: (sink) => { ownContext(sink); sink.add({ scopeType: 'agent', scopeId: BOB }) },
+    publicChannels: ['sales-room'], teamReadableAgents: [AGENT],
+  })
+  await assert.rejects(assertOutboxSourcesShareable(otherAgent.context, 'clients_message_prepare', {}),
+    /agent not every member of the team can read/u)
 })
 
 const TASK = { action: 'create', title: 'Call the Crown', dueDate: '2026-11-20T09:00:00Z', assigneeUserId: ALICE,

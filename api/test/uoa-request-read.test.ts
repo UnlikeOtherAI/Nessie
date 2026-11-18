@@ -232,7 +232,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   assert.ok(escaped)
   assert.throws(() => readUoaOrgMe(settings, identity, transport, escaped), UoaOrgMeRequestScopeError)
   await counted({ calls: 0, assurance: 0 }, 'a read inside recheck_by makes no UOA call', { url: '/api/plain', headers })
-  const warm = await counted({ calls: 1, assurance: 0 }, 'a handler read fills the scope itself',
+  const warm = await counted({ calls: 0, assurance: 0 }, 'a held read hands its handler the answer it was admitted on',
     { url: '/api/proof', headers })
   assert.deepEqual(warm.json(), { kind: 'uoa', scoped: true })
   const write = await counted({ calls: 2, assurance: 1 }, 'a write is admitted freshly and gets no scope',
@@ -275,7 +275,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   await counted({ calls: 1, assurance: 1 }, 'restored membership is admitted on the next read', { url: '/api/proof', headers })
   revoked = true
   invalidateUoaLiveCaches(identity.organizationId)
-  await counted({ calls: 1, assurance: 1, status: 403 }, 'a signalled UOA revocation refuses the next read',
+  await counted({ calls: 1, assurance: 0, status: 403 }, 'a signalled UOA revocation refuses the next read on /org/me alone',
     { url: '/api/proof', headers })
   revoked = false
   role = 'member'
@@ -289,7 +289,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   await counted({ calls: 1, assurance: 1 }, 'a write observes the demotion', { method: 'POST', url: '/api/plain', headers })
   const consumer = await app.inject({ url: '/api/consume-context', headers })
   assert.deepEqual(consumer.json(), { role: 'member' }, 'the fresh decision replaces the held role for later reads')
-  const currentMe = await counted({ calls: 1, assurance: 0 }, 'Me shares one /org/me with nothing else',
+  const currentMe = await counted({ calls: 0, assurance: 0 }, 'Me renders from the answer the write was admitted on',
     { url: '/api/context-me', headers })
   assert.deepEqual(currentMe.json().user.roleIds, ['member'], 'Me never falls back to signed owner roles')
   assert.equal((await prisma.user.findUniqueOrThrow({ where: { id } })).displayName, null)
@@ -340,9 +340,9 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
     `/api/hosts/address?teamId=${identity.teamId}&shape=path`,
   ]) {
     hostScope = undefined
-    // A path-shaped address needs no directory, so its request reads nothing from /org/me.
-    const response = await counted({ calls: url.includes('shape=path') ? 0 : 1, assurance: 0 },
-      `${url}: a held admission plus at most one request read; no duplicate hydration/directory read`, { url, headers })
+    // The held admission's answer is the directory each of these reads.
+    const response = await counted({ calls: 0, assurance: 0 },
+      `${url}: a held admission and its answer; no hydration or directory read of its own`, { url, headers })
     if (url.startsWith('/api/hosts/team')) {
       assert.deepEqual(response.json().data.team, {
         externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
@@ -355,7 +355,7 @@ databaseTest('reads rely on admission until recheck_by while writes, upgrades an
   const beforeHostRevocation = addressReads
   revoked = true
   invalidateUoaLiveCaches(identity.organizationId)
-  await counted({ calls: 1, assurance: 1, status: 403 }, 'a signalled revocation refuses the next host request',
+  await counted({ calls: 1, assurance: 0, status: 403 }, 'a signalled revocation refuses the next host request',
     { url: '/api/hosts/team?host=acme.nessie.test&team=design', headers })
   assert.equal(addressReads, beforeHostRevocation, 'revocation prevents even address resolution')
   revoked = false

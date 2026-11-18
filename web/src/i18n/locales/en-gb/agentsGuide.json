@@ -175,35 +175,83 @@
     "title": "Choose its model",
     "steps": [
       "Open the agent’s <strong>About</strong> tab and go to <strong>Model</strong>.",
-      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level thinks harder and costs more for the same work.",
+      "Under <strong>How capable should it be?</strong>, pick a level, from <strong>Low</strong> to <strong>Ultra</strong>. Each shows the model it runs on and roughly how many replies or longer tasks a number of credits buys; a higher level costs more for the same work. A level you may not choose is greyed out and says why; see <levelAccess>Who can choose a level</levelAccess>.",
+      "Under <strong>Thinking</strong>, keep <strong>Standard</strong>, or choose <strong>Quick</strong> for faster replies or <strong>Deep</strong> for more careful ones; see <thinking>Thinking</thinking>.",
       "Open <strong>More options</strong> to run the agent on one of your own models instead, to set <strong>Effort</strong> (how hard the model thinks) on your own model, and for <strong>Working context</strong>, which can let the agent decide what to keep in mind on long tasks."
     ],
     "notes": [
-      "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how hard it thinks. When they change it, your agent uses the new model from its next run.",
+      "You pick a level, never a model by name. The people who run Nessie choose the model behind each level and how much it thinks. When they change it, your agent uses the new model from its next run.",
       "Claude may still think at the lowest reasoning effort setting.",
-      "The models behind the levels also depend on where your organisation lets its models run; see <residency>Where your organisation’s models run</residency>.",
+      "The model behind a level can also depend on where your team’s models run; see <residency>Where models run</residency>. When your team runs in one region, the line under the level says so, for example “Processed in the European Union.”",
       "To run an agent on an AI plan you already pay for, link it in <strong>Connected accounts</strong>. An agent can also run on a model on your own computer; see <localModels>AI models on your own computers</localModels>.",
-      "If no model is set up for where your team’s models may run, the model field says so. Choose one of your own models, or ask an owner or admin to change where models run.",
+      "If no model is set up for the place where your team’s models run, the model field says so and names the place. Choose one of your own models, or ask an owner or admin to choose another place.",
       "To run it on a model you host, with Ollama or another model server on your own computer or local network, see <localModels>AI models on your own computers</localModels>. Local models never fall back to a cloud provider."
     ],
-    "residency": {
-      "title": "Where your organisation’s models run",
-      "intro": "Owners and admins choose where the organisation’s models may run. Every agent on a level then uses only models hosted there.",
-      "steps": [
-        "Open <strong>Admin</strong> → <strong>AI models</strong>.",
-        "Under <strong>Where models run</strong>, pick <strong>Europe only</strong>, <strong>Europe and United States</strong> or <strong>Anywhere</strong>. Each choice lists the models people get with it.",
-        "Press <strong>Change</strong> to confirm. Agents use the new models from their next run.",
-        "To choose somewhere narrower for one team, switch from <strong>Organisation</strong> to the team at the top of the page. Switch on <strong>Lock where models run for every team</strong> to stop teams choosing their own."
-      ],
+    "thinking": {
+      "title": "Thinking",
+      "intro": "Thinking sets how long the agent’s model thinks before each step. Each level is set up to think a certain amount, and Thinking makes the agent quicker or more careful than that. It appears under the model field while the agent is on a level.",
       "words": [
-        "<strong>Europe only</strong> — models hosted in the European Union.",
-        "<strong>Europe and United States</strong> — adds models hosted in the United States.",
-        "<strong>Anywhere</strong> — adds every other provider, including ones hosted in China. Often the lowest cost. An organisation that has chosen nothing uses this.",
-        "<strong>No model is set up for this on this Nessie</strong> — that choice cannot be picked. Ask whoever runs your Nessie."
+        "<strong>Quick</strong> — thinks less before each step. Replies arrive sooner.",
+        "<strong>Standard</strong> — the amount of thinking the level is set up for. Every agent starts here.",
+        "<strong>Deep</strong> — thinks longer before each step. Replies are slower, and a run usually uses 10–30% more credits. Where Deep runs at the model’s highest setting, the field adds that a long task can take 30 minutes or more."
       ],
       "notes": [
-        "A team can choose somewhere narrower than its organisation, never wider.",
+        "A choice the level does not offer is greyed out, and the line under it says so.",
+        "The people who run Nessie decide what Standard and Deep mean on each level. Your choice keeps its meaning when you move the agent to another level.",
+        "If a level stops offering the agent’s choice, the agent uses Standard, and its model field says so.",
+        "Quick or Deep shows beside the level on the agent’s <strong>About</strong> tab and in a channel’s agent drawer, for example <strong>High · Deep thinking</strong>. Standard adds nothing.",
+        "On one of your own models there is no Thinking control: <strong>More options</strong> keeps <strong>Effort</strong>, on the provider’s own scale."
+      ]
+    },
+    "residency": {
+      "title": "Where models run",
+      "intro": "Owners and admins choose where requests to the organisation’s models are processed. Every agent on a level then runs only on models processed there. This is about processing: it does not change where Nessie stores your data.",
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI models</strong>.",
+        "Under <strong>Where models run</strong>, pick <strong>Anywhere</strong>, <strong>United States only</strong> or <strong>European Union only</strong>. Each card shows its price and the models its levels run on.",
+        "Read the dialog. It lists what changes: where requests are processed, the price, and any level that runs on a different model there. Confirm with the button that names the place, such as <strong>Use European Union only</strong>.",
+        "To make every team run in this place with the organisation’s level settings, switch on <strong>Require these settings for every team</strong>. With it off, the place is only a default, and each team can choose its own.",
+        "To choose for one team while the switch is off, switch to that team. Under <strong>Where models run for</strong> and the team’s name, pick <strong>Follow the organisation</strong> or one of the three places, and confirm. The team’s own owners and admins can do this too."
+      ],
+      "words": [
+        "<strong>Anywhere</strong> — each provider processes a request in whichever of its regions it chooses. <strong>Standard price</strong>. An organisation that has chosen nothing uses this.",
+        "<strong>United States only</strong> — every request is processed in the United States. <strong>10% more</strong>.",
+        "<strong>European Union only</strong> — every request is processed in the European Union. <strong>10% more</strong>.",
+        "<strong>Follow the organisation</strong> — the team uses the organisation’s place and changes when the organisation changes it.",
+        "<strong>Not available</strong> — no models are set up for that place on this Nessie, so it cannot be picked. Ask the people who run your Nessie."
+      ],
+      "notes": [
+        "A team that runs in one region costs 10% more than Anywhere. The model providers charge this for processing in one region. It goes to them, not to Nessie.",
+        "While the switch is off, a team can choose any place, including Anywhere when the organisation chose a region. A team that has not chosen follows the organisation.",
+        "Turning the switch on moves every team to the organisation’s place; the dialog says how many teams move. Turning it off again gives each team back the place it chose before.",
+        "Each agent changes on its next run. Runs in progress finish where they started. Agents on a person’s own model are not affected.",
+        "A level can run on a different model in one place than in another, because a model is offered only where its provider can process it. <strong>Levels people choose from</strong> on the same page shows what each level runs on for the team.",
+        "Anywhere does not include China: Nessie offers no models from Chinese providers.",
+        "Everyone else sees on <strong>Admin</strong> → <strong>AI models</strong> where their team’s models run, who decided it, its price and whom to ask. The team’s page shows it too, under <strong>Overrides</strong>.",
         "The choice covers the models your organisation pays for. A model on a person’s own computer stays available to them; <strong>AI on people’s own computers</strong> on the same page allows or stops that setup."
+      ]
+    },
+    "levelAccess": {
+      "title": "Who can choose a level",
+      "intro": "Owners and admins decide, level by level, who may choose that level for an agent.",
+      "words": [
+        "<strong>Everyone</strong> — any member who may change the agent’s model. Every level starts here.",
+        "<strong>Admins only</strong> — only admins: the organisation’s owners and admins, and the owners and admins of the agent’s team.",
+        "<strong>No one</strong> — the level is not offered in the model field."
+      ],
+      "steps": [
+        "Open <strong>Admin</strong> → <strong>AI models</strong> and go to <strong>Levels people choose from</strong>.",
+        "At the end of a level’s row, choose <strong>Everyone</strong>, <strong>Admins only</strong> or <strong>No one</strong>. The <strong>Organisation</strong> column covers every team; the column under the team’s name covers only that team. The team’s own owners and admins can change the team’s column.",
+        "If agents are on a level you set to <strong>No one</strong>, a dialog says how many and which level they will run on. Confirm with <strong>Stop offering</strong> and the level’s name."
+      ],
+      "notes": [
+        "A team can make a level stricter than the organisation, never looser. Its list starts with <strong>Same as the organisation</strong>.",
+        "With <strong>Require these settings for every team</strong> on, every team uses the organisation’s settings, and each level has one choice.",
+        "An agent already on a level that becomes <strong>Admins only</strong> keeps it. Someone who is not an admin can keep it or move the agent to another level, but cannot move an agent onto it.",
+        "An agent on a level that becomes <strong>No one</strong> runs on the nearest level below that is still offered, or the lowest one above, from its next run. It keeps the level as its saved choice and goes back to it if the level is offered again.",
+        "At least one level must stay available.",
+        "This decides who can choose a level for an agent. It does not decide who can talk to an agent.",
+        "Everyone else sees on the same page which levels only admins can choose and which are not offered."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. <strong>Advanced</strong> → <strong>Memories</strong> shows what an agent has learned.",
     "items": [
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
+      "Something you mention about yourself in passing, such as a diet, the hours you are away or a spending limit, is remembered separately from the task you were asking about. The agent then keeps it in mind when you ask about something else, and only when it is you who asks.",
       "Choose a memory to see where it was learned. <strong>Correct</strong> saves your correction as a draft, and the version in use stays in use until then. <strong>Forget</strong> removes it for everyone it was kept for.",
       "The <strong>Keep memories for this agent</strong> switch stops it learning. Existing memories stay readable, so you can still forget them.",
       "When you tell an agent that something it learned has changed, such as a new process or a new value, it keeps the new version and stops using the old one. To see how something used to be, ask the agent; it can list the earlier versions with the dates they changed."

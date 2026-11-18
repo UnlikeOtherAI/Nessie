@@ -6,7 +6,6 @@ import { CLIENTS_CARRIED_PERSON_REFUSED, type CommsContactAgentRequest } from '@
 import { runClientsTasksReadTool } from '../../src/run/pa-tools/clients-identity-tool.js'
 import { CLIENTS_CARRIED_PERSON_REFUSAL } from '../../src/run/pa-tools/clients-carried-person.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { enableClientsWriters } from '../clients-writers.js'
 import { withClients } from './clients-fixture.js'
 
 /*
@@ -19,9 +18,7 @@ import { withClients } from './clients-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('a refused carried person pauses the schedule for reauthorization; a verified one reads', async (t) => {
-  // The Reads only role is a writer the readers release holds back.
-  enableClientsWriters(t)
+databaseTest('a refused carried person pauses the schedule for reauthorization; a verified one reads', async () => {
   await withClients(async (fixture) => {
     await fixture.grant('read')
     const trigger = await fixture.prisma.agentTrigger.create({ data: { type: 'scheduled', agentId: fixture.agentId,

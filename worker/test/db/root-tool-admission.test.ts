@@ -40,7 +40,7 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     assert(Number(reservationFor(state, 'measured')?.activeMs) >= 1)
     await assert.rejects(runRootBudgetedTool(prisma, input, () => {
       assert.fail('reservation identity is not a cached effect receipt')
-    }), /replay requires/)
+    }), /NOT known whether it took effect/)
     const refusedClient = { $transaction: async () => {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Revoked before dispatch')
     } } as unknown as PrismaClient

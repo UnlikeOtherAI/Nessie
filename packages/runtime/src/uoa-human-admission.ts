@@ -1,13 +1,13 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
-import { validateUoaAssurance } from './uoa-assurance-validation.js'
+import { assuranceReportedByOrgMe, validateUoaAssurance } from './uoa-assurance-validation.js'
 import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 import { registerUoaLiveCache } from './uoa-live-cache.js'
-import type { UoaOrgMeRequestScope } from './uoa-org-me.js'
+import { seedUoaOrgMeRequestScope, type UoaOrgMeRequestScope } from './uoa-org-me.js'
 
 export type HumanAuthorityScope = {
   organizationId: string
@@ -63,7 +63,8 @@ export const createUoaHumanAdmission = (
 ): HumanAuthorityAdmission => {
   type Pending = { read: Promise<HumanAuthorityDecision>; externalOrgId: string; invalidated: boolean }
   const decisions = {
-    allowed: new Map<string, { result: Allowed; deadline: number; externalOrgId: string }>(),
+    // `orgMe` is the `/org/me` answer the decision was read from; an admitted read renders from it.
+    allowed: new Map<string, { result: Allowed; deadline: number; externalOrgId: string; orgMe?: unknown }>(),
     inFlight: new Map<string, Pending>(),
     invalidateOrganization(externalOrgId: string) {
       for (const [key, entry] of decisions.allowed) {
@@ -122,27 +123,39 @@ export const createUoaHumanAdmission = (
       throw error
     }
     const key = scopeKey(scope)
+    // A read admitted on a held decision renders from the answer that decision was read from.
+    const shareAnswer = (held: { orgMe?: unknown } | undefined): void => {
+      if (!options.uoaReadScope || held?.orgMe === undefined) return
+      seedUoaOrgMeRequestScope(options.uoaReadScope, settings, { ...identity, tokenVersion: identity.tokenVersion! },
+        { fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost, assuranceResolver: resolver }, held.orgMe)
+    }
     const cached = decisions.allowed.get(key)
     if (!options.fresh && cached && cached.deadline > clock()) {
+      shareAnswer(cached)
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
     decisions.allowed.delete(key)
     const joined = decisions.inFlight.get(key)
     if (joined) {
       const result = await joined.read
+      if (result.status === 'allowed') shareAnswer(decisions.allowed.get(key))
       return result.status === 'allowed' ? copyAllowed(result) : result
     }
     const read = async (): Promise<HumanAuthorityDecision> => {
       const startedAt = clock()
-      // Both questions are independent reads of the same proof; asking them together halves a miss.
-      const [assurance, live] = await Promise.all([
-        validateUoaAssurance(settings, identity, deps),
-        resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
-          { ...deps, settings }),
-      ])
-      if (assurance.status !== 'allowed') return assurance
+      // `/org/me` validates the proof its assertion carries inside its own transaction. A UOA that
+      // also reports what it validated has answered both questions in one read; one that does
+      // not is asked the second question separately.
+      let orgMe: unknown
+      const live = await resolveLiveEntitlementDecision(prisma, { ...scope, uoaReadScope: options.uoaReadScope },
+        { ...deps, settings }, (payload) => { orgMe = payload })
+      // A read UOA refused or could not answer has decided this admission: nothing is admitted on
+      // the proof alone, so a session UOA no longer accepts costs one call, not two.
       if (live.status !== 'allowed') return live.status === 'unavailable'
         ? live : { status: 'denied', interactionRequired: true }
+      const assurance = assuranceReportedByOrgMe(orgMe, identity)
+        ?? await validateUoaAssurance(settings, identity, deps)
+      if (assurance.status !== 'allowed') return assurance
       if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
         || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
         || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
@@ -164,7 +177,7 @@ export const createUoaHumanAdmission = (
       if (!pending.invalidated) {
         if (decisions.allowed.size >= 256) decisions.allowed.delete(decisions.allowed.keys().next().value!)
         decisions.allowed.set(key, { result: copyAllowed(result), deadline: recheckBy.getTime(),
-          externalOrgId: identity.organizationId })
+          externalOrgId: identity.organizationId, orgMe })
       }
       return copyAllowed(result)
     }

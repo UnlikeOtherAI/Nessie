@@ -80,8 +80,8 @@
     "title": "Veldu hver svarar",
     "text": [
       "Á síðu rásar sýnir <strong>Hver getur svarað</strong> fólkið: <strong>Svarandi</strong> les og svarar, <strong>Stjórnandi</strong> ákveður líka hver hefur aðgang og hvernig rásin er sett upp. Ýttu á <strong>Bæta við manneskju</strong>, veldu <strong>Hlutverk</strong> og ýttu á <strong>Bæta við aðgangi</strong>.",
-      "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong>, velur hlutverk hans og ýtir á <strong>Bæta við umboðsmanni</strong>. Einn umboðsmaður á hverri rás semur drög eða svarar. Hver sem er í teyminu getur tekið samtal yfir frá honum hvenær sem er.",
-      "Sérhver umboðsmaður á rás getur lesið hana: samtöl rásarinnar, skilaboð hennar í hverjum lista Útsendingarhólfsins, líka þau sem hafa verið send, og útsendingarlotur hennar. Hann les þau þegar einhver biður um það og í tímasettri vinnu sinni.",
+      "Undir <strong>Umboðsmenn</strong> ýtirðu á <strong>Veldu umboðsmann</strong>, velur hlutverk hans og ýtir á <strong>Bæta við umboðsmanni</strong>. Einn umboðsmaður á hverri rás semur drög eða svarar; aðrir umboðsmenn á henni hjálpa þegar beðið er eða lesa aðeins. Hver sem er í teyminu getur tekið samtal yfir frá honum hvenær sem er.",
+      "Sérhver umboðsmaður á rás getur lesið hana: samtöl rásarinnar, skilaboð hennar í hverjum lista Útsendingarhólfsins, líka þau sem hafa verið send, og útsendingarlotur hennar. Hann les þau þegar einhver biður um það og í tímasettri vinnu sinni. Umboðsmaður með <strong>Aðeins lestur</strong> stoppar þar. Hin hlutverkin hjálpa einnig, semja drög eða svara.",
       "Þegar enginn á rásinni semur drög eða svarar býður umboðsmannavalið <strong>Eða ráðið Sölustjórann sem Nessie býður</strong>. Sjá <hire>Ráða umboðsmann sem Nessie býður</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Þarf að tengja aftur",
         "meaning": "Þjónustan hætti að taka við aðgangi Nessie. Ýttu á <strong>Tengja aftur</strong>."
+      },
+      {
+        "term": "Aðeins lestur",
+        "meaning": "Umboðsmaðurinn les samtöl rásarinnar, skilaboð hennar í Útsendingarhólfinu og útsendingar. Hann svarar aldrei, semur ekki drög og útbýr ekki skilaboð."
       }
     ]
   },

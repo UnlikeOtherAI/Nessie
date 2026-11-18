@@ -54,7 +54,8 @@
       "For at forhindre hvert team i at ændre det selv, slå også <strong>Lås AI på folks egne computere for alle teams</strong> til."
     ],
     "after": [
-      "Rækken under den, opkaldt efter det team, du arbejder i, sætter det kun for det team. Hvis du vil sætte det for et andet team, skal du først skifte til det team. Et team kan ikke slå til, hvad organisationen har slået fra, og når organisationen låser indstillingen, vises teamets række ikke."
+      "Rækken under den, opkaldt efter det team, du arbejder i, sætter det kun for det team. Hvis du vil sætte det for et andet team, skal du først skifte til det team. Et team kan ikke slå til, hvad organisationen har slået fra, og når organisationen låser indstillingen, vises teamets række ikke.",
+      "Hvis Nessie ikke kan kontrollere indstillingen, skjules kontakten. Prøv igen fra samme række."
     ]
   },
   "plan": {

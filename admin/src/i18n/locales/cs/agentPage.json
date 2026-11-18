@@ -114,7 +114,7 @@
     "homeConversation": "Vaše konverzace s ním je soukromá a agent v ní pracuje s vašimi oprávněními."
   },
   "config": {
-    "effort": "Úsilí",
+    "effort": "Přemýšlení",
     "effortHelp": "Jak tvrdě modelka přemýšlí. Neomezuje to, co může úkol utratit.",
     "personalEffortRequired": "Tento model ChatGPT vyžaduje uvažování. Vyberte podporovanou úroveň nebo jiný model.",
     "effortHints": {

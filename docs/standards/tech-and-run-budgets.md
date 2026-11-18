@@ -605,15 +605,29 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     lasts two minutes and refreshes every thirty seconds while the actual call
     promise remains alive, including after run hand-back. A successor waits on
     that lease without dispatching. Only the captured invocation epoch may renew
-    or settle it; an expired lease cannot be revived. Otherwise the abandoned
-    reservation retains its full unknown liability and ends through the existing
-    `root_usage_unknown` failure path. This releases the thread without replaying
-    the unreceipted call. Sibling reservations and current-epoch calls stay intact.
-    This is the conservative legacy recovery boundary, not the full invocation
-    evidence adoption and per-invocation failure isolation planned in
-    `run-liveness-and-ownership.md`. Late evidence enriches a closed-unknown row
-    without reopening it or lowering aggregate liability below reserved or observed
-    usage, including overages.
+    or settle it; an expired lease cannot be revived. Otherwise the takeover
+    **adopts** what its predecessor left and the run resumes in place
+    (`assertPhysicalRunResumeSettled`): the reservation keeps its full reserved
+    amount as `unknown` liability, never zero, and its receipt is closed
+    `owner_lease_expired`; a reservation with no receipt (local attempts, legacy
+    JSON) is written `closed_unknown` with `execution_abandoned`, and an unknown the
+    predecessor settled itself is marked `execution_abandoned`. Those two reasons
+    (`ABANDONED_INVOCATION_REASONS`) never block further spending; any other unknown
+    — one the live execution observed itself, or inconsistent evidence — still
+    stops it with `root_usage_unknown`. The interrupted inference is asked again as
+    a new, separately reserved request. A tool call the predecessor entered is
+    never dispatched again: its reservation replay answers the model with the
+    unknown-outcome message (`RootToolOutcomeUnknownError`, the effect ledger's
+    wording), and the model checks before calling again under a new id. Stop is
+    honoured by the claim and Pause by admission, as for any run. Sibling
+    reservations and current-epoch calls stay intact. Late evidence enriches a
+    closed-unknown row without reopening it or lowering aggregate liability below
+    reserved or observed usage, including overages. The resumed loop gives the
+    model `RUN_RESUMED_INSTRUCTION` once, before its first new turn, on interactive
+    non-handoff runs, so the model tells the person in their language that the work
+    was interrupted and carried on; nobody else is told. Evidence adoption of a
+    finished local answer and per-invocation isolation remain planned in
+    `run-liveness-and-ownership.md`.
     Run `test:run-recovery --filter=@nessie/worker` through Turbo with an exclusive
     migrated `DATABASE_URL` to verify receipt reconciliation, fencing, bounded
     queue recovery, real drain/crash settlement, steering and checkpoints.
@@ -874,7 +888,8 @@ usage as a real worker, and a legacy checkpoint without that allowance fails clo
 Crash-takeover fixtures also hold the outstanding provider receipt explicitly:
 the first takeover receives the existing delayed queue retry without dispatch,
 and only confirmed settlement permits the next attempt against the same root.
-An unavailable receipt retains its full unknown liability and fails closed.
+An unavailable receipt retains its full unknown liability; the takeover adopts it
+and resumes from the checkpoint, asking only the lost turn again.
 Native timeout and cancellation errors retain their classification while their
 messages are redacted. A getter-only `DOMException.message` must not replace the
 original timeout with a secondary handler error; unknown usage still prevents
@@ -935,7 +950,8 @@ Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
 These are server/unit checks; browser/native UI suites never enter CI.
 
 Physical-run takeover is fenced independently of technical caps: its unfinished
-inference or tool receipt must settle before the successor resumes. Inference
+inference or tool receipt must settle, or its lease lapse and be adopted, before
+the successor resumes. Inference
 uses the existing opaque reservation identity to record its physical run, like
 tool reservations; no additional budget JSON field is required. Unrelated
 children may still run concurrently. A legacy anonymous inference hold remains

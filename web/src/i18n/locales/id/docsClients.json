@@ -52,6 +52,47 @@
       "Tekan <strong>Ambil alih</strong> untuk menjawab sendiri; agen berhenti membalas dalam percakapan itu. Tekan <strong>Lanjutkan balasan otomatis</strong> untuk mengembalikannya, atau <strong>Lanjutkan penyusunan</strong> pada email. Draf yang menunggu Anda memiliki <strong>Tinjau</strong>. <strong>Aktivitas agen</strong> menampilkan semua yang dilakukan agen di saluran."
     ]
   },
+  "records": {
+    "title": "Apa yang dicatat agen setelah berbicara dengan pelanggan",
+    "text": [
+      "Saat agen menjawab pelanggan, ia dapat mencatat perkembangan percakapan. Setiap catatan adalah satu baris di bawah pesan pelanggan, dengan nama agen, dan tim Anda melihatnya di percakapan."
+    ],
+    "items": [
+      "<strong>Hasil</strong> — tertarik, belum sekarang, tidak cocok, ingin ditelepon, berhasil, keluhan, spam, atau lainnya.",
+      "<strong>Catatan</strong> — catatan internal singkat, hingga 500 karakter, yang hanya dilihat tim Anda.",
+      "<strong>Waktu untuk kembali</strong> — hingga 30 hari ke depan, agen melihat percakapan itu lagi. Jika pelanggan menulis lebih dulu, agen menjawab pesan itu. Di Facebook dan Instagram, ia tidak kembali setelah 24 jam untuk membalas lewat.",
+      "<strong>Notifikasi</strong> — prospek yang menjanjikan, keluhan, atau percakapan yang perlu dilihat. Notifikasi masuk ke <strong>Notifikasi</strong> orang yang ditugaskan pada percakapan, atau jika tidak ada, ke manajer saluran. Balasan otomatis tetap berjalan."
+    ]
+  },
+  "approval": {
+    "title": "Setujui perubahan tahap atau langkah berikutnya",
+    "text": [
+      "Agen tidak mengubah catatan klien dari pesan pelanggan. Ia mengusulkan perubahan, dan orang yang menjawab di saluran memutuskan. Ia dapat mengusulkan dua hal: memindahkan klien ke tahap siklus hidup lain, atau langkah berikutnya dengan judul, orang yang dituju, dan tenggat."
+    ],
+    "steps": [
+      "Usulan berupa satu baris di bawah pesan pelanggan, bertanda <strong>Saran agen berdasarkan pesan pelanggan.</strong> Baris itu menyebut klien dan seluruh perubahan: tahap saat ini dan tahap yang diusulkan, atau langkah berikutnya, untuk siapa, dan kapan tenggatnya. Kartu dengan usulan yang sama ada di <strong>Aktivitas agen</strong> saluran.",
+      "Untuk memeriksa catatan lebih dulu, tekan <strong>Buka catatan klien</strong>.",
+      "Tekan <strong>Setujui</strong> untuk membuat perubahan atas nama Anda, atau <strong>Batal</strong>."
+    ],
+    "after": [
+      "Hanya orang yang menjawab di saluran yang dapat memutuskan. Orang lain melihat <strong>Menunggu orang yang menjawab di saluran ini</strong>. Jika Anda dapat memutuskan tetapi tidak dapat membuka aktivitas saluran, kartu itu juga masuk ke percakapan Asisten Pribadi Anda.",
+      "Usulan yang tidak diputuskan siapa pun dalam sehari kedaluwarsa dan menampilkan <strong>Tidak ada yang memutuskan tepat waktu</strong>. Tidak ada yang berubah, dan percakapan berlanjut.",
+      "Jika percakapan kini mengarah ke catatan klien lain, atau CRM menolak perubahan, baris menampilkan <strong>Tidak dapat diterapkan</strong> beserta alasannya, dan tidak ada yang diubah.",
+      "Pengunjung obrolan situs web tidak memiliki catatan klien, jadi di sana agen hanya mencatat hasil, catatan, waktu untuk kembali, dan notifikasi."
+    ]
+  },
+  "flagged": {
+    "title": "Pesan yang mencoba memberi perintah kepada agen",
+    "text": [
+      "Di saluran tempat agen membalas otomatis, Nessie memeriksa setiap pesan pelanggan baru sebelum balasan agen dikirim. Pesan yang terbaca seperti perintah untuk agen, atau mencoba mendapatkan informasi pribadi, kata sandi, atau klik pada tautan yang meragukan, diberi satu baris di bawahnya: <strong>Periksa pesan ini sebelum membalas. Pesan ini mungkin berisi instruksi yang ditujukan kepada agen.</strong>",
+      "Balasan agen dalam percakapan itu lalu menunggu sebagai draf untuk seseorang, bukan dikirim. Orang yang ditugaskan pada percakapan, atau jika tidak ada, manajer saluran, mendapat notifikasi: <strong>Pesan dari … tidak terbaca sebagai pesan pelanggan biasa</strong>. Agen tidak dapat mengusulkan perubahan tahap atau langkah berikutnya dari pesan itu."
+    ],
+    "after": [
+      "Balasan otomatis hanya dikirim jika setiap pesan yang dijawabnya sudah diperiksa dan terbaca sebagai pesan pelanggan biasa. Jika pemeriksaan tidak dapat berjalan atau terlalu lama, balasan juga menunggu sebagai draf.",
+      "Balasan otomatis dengan tautan ke situs web mana pun selain domain email terverifikasi organisasi Anda dan <strong>Situs web yang diizinkan</strong> pada obrolan situs web Anda juga menunggu sebagai draf.",
+      "Satu saluran memeriksa hingga 300 pesan per hari. Setelah itu balasan agen menunggu seseorang sampai hari berikutnya, dan sebuah notifikasi memberi tahu hal itu."
+    ]
+  },
   "email": {
     "title": "Menulis email",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Pantau tindak lanjut di Tugas",
     "text": [
       "<strong>Tugas</strong> mencantumkan tindakan yang dijanjikan tim Anda kepada pelanggan: menelepon kembali hari Jumat, mengirim penawaran. Tambahkan dari catatan orang atau bisnis dengan <strong>Langkah berikutnya</strong> atau <strong>Tambah tindak lanjut</strong>. Filter dengan <strong>Ditugaskan kepada</strong> dan <strong>Tampilkan</strong> — <strong>Terbuka</strong>, <strong>Terlambat</strong>, atau <strong>Riwayat</strong> — dan buka sebuah tugas untuk <strong>Tandai selesai</strong>, memilih tanggal baru, atau mengatur pengingat."
+    ]
+  },
+  "tickets": {
+    "title": "Ubah percakapan menjadi tiket",
+    "text": [
+      "Ketika pelanggan melaporkan bug atau meminta sesuatu yang perlu dibangun tim pengembang Anda, buat tiket langsung dari percakapan. Nessie menyusun drafnya dari apa yang ditulis pelanggan, dengan gaya dan bahasa tiket terbaru di papan, dan Anda meninjaunya sebelum apa pun dibuat."
+    ],
+    "steps": [
+      "Dalam percakapan, tekan <strong>Lainnya</strong> lalu pilih <strong>Buat tiket</strong>. Untuk memulai dari satu pesan, buka menu pesan itu dan pilih <strong>Buat tiket dari pesan ini</strong>.",
+      "Tiket akan terbuka di proyek dan papan yang terakhir Anda gunakan, dengan judul, ringkasan, deskripsi, jenis, dan prioritas sudah terisi. Jika tiket seharusnya ada di papan lain, pilih papan itu lalu tekan <strong>Susun ulang</strong>.",
+      "Centang file dari percakapan yang harus disertakan dengan tiket, misalnya tangkapan layar. Baris di bawahnya menunjukkan siapa yang bisa membaca tiket.",
+      "Ubah apa saja yang Anda mau, lalu tekan <strong>Buat tugas</strong>."
+    ],
+    "after": [
+      "Tiket menampilkan <strong>Dibuat dari percakapan Clients</strong>, dengan <strong>Buka percakapan</strong> untuk orang yang bisa membacanya. Percakapan mencantumkan tiketnya di bawah judulnya.",
+      "File yang dicentang disalin ke dalam tiket. Semua orang yang bisa membuka proyek dapat membaca tiket dan file tersebut, bahkan tanpa akses ke percakapan.",
+      "Jika draf AI tidak tersedia atau tim Anda sudah kehabisan kredit, tulis tiketnya sendiri di dialog yang sama. Membuatnya tidak dikenai biaya."
     ]
   },
   "words": {

@@ -52,6 +52,47 @@
       "Pritisnite <strong>Preuzmi razgovor</strong> da odgovorite sami; agent prestaje da odgovara u tom razgovoru. Pritisnite <strong>Nastavi automatske odgovore</strong> da mu ga vratite, ili <strong>Nastavi pripremanje</strong> za imejl. Nacrt koji čeka vas ima <strong>Pregled</strong>. <strong>Aktivnost agenta</strong> prikazuje sve što je agent uradio na kanalu."
     ]
   },
+  "records": {
+    "title": "Šta agent zabeleži nakon razgovora sa kupcem",
+    "text": [
+      "Kada agent odgovori kupcu, može da zabeleži kako razgovor stoji. Svaki unos je red ispod kupčeve poruke sa imenom agenta, a vaš ga tim vidi u razgovoru."
+    ],
+    "items": [
+      "<strong>Ishod</strong> — zainteresovan, ne sada, ne odgovara, želi poziv, dobijeno, žalba, nepoželjna pošta ili ostalo.",
+      "<strong>Beleška</strong> — kratka interna beleška, do 500 znakova, koju vidi samo vaš tim.",
+      "<strong>Vreme povratka</strong> — do 30 dana unapred agent ponovo pogleda razgovor. Ako kupac napiše pre, agent odgovara na tu poruku. Na Facebooku i Instagramu ne vraća se kada je prošlo 24 sata za odgovor.",
+      "<strong>Upozorenje</strong> — vruć potencijalni kupac, žalba ili razgovor koji treba pogledati. Stiže u <strong>Upozorenja</strong> osobe kojoj je razgovor dodeljen, inače menadžera kanala. Automatski odgovori se nastavljaju."
+    ]
+  },
+  "approval": {
+    "title": "Odobrite promenu faze ili sledeći korak",
+    "text": [
+      "Agent ne menja zapis klijenta na osnovu kupčeve poruke. Predlaže promenu, a odlučuje osoba koja odgovara na kanalu. Može da predloži dve stvari: premeštanje klijenta u drugu fazu životnog ciklusa ili sledeći korak sa naslovom, osobom za koju je i rokom."
+    ],
+    "steps": [
+      "Predlog je red ispod kupčeve poruke sa oznakom <strong>Predlog agenta na osnovu kupčeve poruke.</strong> Imenuje klijenta i celu promenu: sadašnju i predloženu fazu ili sledeći korak, za koga je i kada je rok. Kartica sa istim predlogom nalazi se u <strong>Aktivnosti agenta</strong> kanala.",
+      "Da prvo proverite zapis, pritisnite <strong>Otvori zapis klijenta</strong>.",
+      "Pritisnite <strong>Odobri</strong> da promenu napravite kao vi, ili <strong>Otkaži</strong>."
+    ],
+    "after": [
+      "Odlučiti može samo osoba koja odgovara na kanalu. Svi ostali vide <strong>Čeka osobu koja odgovara na ovom kanalu</strong>. Ako možete da odlučite, ali ne možete da otvorite aktivnost kanala, kartica stiže i u vaš razgovor sa Ličnim asistentom.",
+      "Predlog o kome niko ne odluči u roku od jednog dana ističe i prikazuje <strong>Niko nije odlučio na vreme</strong>. Ništa se ne menja, a razgovor se nastavlja.",
+      "Ako razgovor sada upućuje na drugi zapis klijenta ili CRM odbije promenu, red prikazuje <strong>Nije moglo da se primeni</strong> sa razlogom i ništa se ne menja.",
+      "Posetilac razgovora na sajtu nema zapis klijenta, pa tamo agent beleži samo ishode, beleške, vremena povratka i upozorenja."
+    ]
+  },
+  "flagged": {
+    "title": "Poruke koje pokušavaju da daju uputstva agentu",
+    "text": [
+      "Na kanalu na kome agent odgovara automatski, Nessie proverava svaku novu kupčevu poruku pre nego što agentov odgovor ode. Poruka koja zvuči kao uputstva agentu ili pokušava da dođe do privatnih podataka, lozinki ili klika na sumnjivu vezu, dobija ispod sebe red: <strong>Proverite ovu poruku pre odgovora. Možda sadrži uputstva namenjena agentu.</strong>",
+      "Agentov odgovor u tom razgovoru tada čeka kao nacrt za osobu umesto da bude poslat. Osoba kojoj je razgovor dodeljen, inače menadžeri kanala, dobija upozorenje: <strong>Poruka od … nije izgledala kao obična kupčeva poruka</strong>. Agent iz te poruke ne može da predloži promenu faze ili sledeći korak."
+    ],
+    "after": [
+      "Automatski odgovor odlazi samo kada je svaka poruka na koju odgovara proverena i izgledala je kao obična kupčeva poruka. Kada provera ne može da se izvrši ili traje predugo, odgovor takođe čeka kao nacrt.",
+      "Automatski odgovor sa vezom na bilo koji sajt osim potvrđenih imejl domena vaše organizacije i <strong>Dozvoljenih sajtova</strong> vaših razgovora na sajtu takođe čeka kao nacrt.",
+      "Kanal proverava do 300 poruka dnevno. Nakon toga agentovi odgovori čekaju osobu do sledećeg dana, a upozorenje to javlja."
+    ]
+  },
   "email": {
     "title": "Napišite imejl",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Pratite praćenja u Zadacima",
     "text": [
       "<strong>Zadaci</strong> navode radnje koje je vaš tim obećao kupcu: pozvati nazad u petak, poslati ponudu. Dodajte jedan iz zapisa osobe ili preduzeća pomoću <strong>Sledeći koraci</strong> ili <strong>Dodaj praćenje</strong>. Filtrirajte po <strong>Dodeljeno</strong> i <strong>Prikaži</strong> — <strong>Otvoreno</strong>, <strong>Kasni</strong> ili <strong>Istorija</strong> — i otvorite zadatak da ga <strong>Označite kao završen</strong>, izaberete novi datum ili postavite podsetnik."
+    ]
+  },
+  "tickets": {
+    "title": "Pretvorite razgovor u zadatak",
+    "text": [
+      "Kada kupac prijavi grešku ili traži nešto što vaši programeri treba da naprave, napravite zadatak direktno iz razgovora. Nessie ga priprema iz onoga što je kupac napisao, u stilu i jeziku nedavnih zadataka na tabli, a vi ga pregledate pre nego što se bilo šta kreira."
+    ],
+    "steps": [
+      "U razgovoru pritisnite <strong>Više</strong> i izaberite <strong>Kreiraj zadatak</strong>. Da biste počeli od jedne poruke, otvorite meni te poruke i izaberite <strong>Kreiraj zadatak iz ove poruke</strong>.",
+      "Zadatak se otvara na projektu i tabli koje ste poslednji put koristili, sa popunjenim naslovom, sažetkom, opisom, tipom i prioritetom. Ako pripada drugoj tabli, izaberite tu tablu i pritisnite <strong>Napiši ponovo</strong>.",
+      "Označite fajlove iz razgovora koji treba da idu uz zadatak, na primer snimke ekrana. Red ispod njih kaže ko će moći da čita zadatak.",
+      "Promenite šta god želite i pritisnite <strong>Kreiraj zadatak</strong>."
+    ],
+    "after": [
+      "Zadatak prikazuje <strong>Kreirano iz razgovora u Klijentima</strong>, a osobe koje ga mogu videti dobijaju <strong>Otvori razgovor</strong>. Razgovor navodi svoje zadatke ispod zaglavlja.",
+      "Označeni fajlovi se kopiraju u zadatak. Svi koji mogu da otvore projekat mogu da čitaju zadatak i te fajlove, čak i bez pristupa razgovoru.",
+      "Ako AI nacrt nije dostupan ili vašem timu više nema kredita, napišite zadatak sami u istom dijalogu. Kreiranje ne košta ništa."
     ]
   },
   "words": {

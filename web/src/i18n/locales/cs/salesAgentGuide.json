@@ -242,7 +242,7 @@
       "<strong>Zkontrolovat přístup</strong> na záložce <strong>Přístup</strong> agenta srozumitelně říká, čeho může dosáhnout a proč.",
       "Výzkum agenta běží na jeho modelu a čerpá kredity vašeho týmu, pokud jeho model neběží na vašem počítači: viz <localModels>Modely AI na vašich vlastních počítačích</localModels>.",
       "Zprávy ve frontě K odeslání jsou určeny vždy jedné osobě. Chcete-li poslat stejnou zprávu celému seznamu, použijte dávku oslovení: viz <outreach>Oslovování a fronta K odeslání</outreach>.",
-      "Agent čte K odeslání svých kanálů ve všech seznamech, včetně toho, co bylo odesláno, zda to dorazilo a zda zákazník odpověděl. Jeho plánovaná práce může číst i Klienty, takže týdenní kontrola nepotřebuje nikoho u toho.",
+      "Agent čte K odeslání svých kanálů ve všech seznamech, včetně toho, co bylo odesláno, zda to dorazilo a zda zákazník odpověděl. Jeho plánovaná práce může číst i Klienty, takže týdenní kontrola nepotřebuje nikoho u toho. Záznamy klientů se v plánované práci čtou jako osoba, která plán vytvořila.",
       "K odeslání obsahuje e-maily a textové zprávy. První zpráva firmě na Facebooku nebo Instagramu odchází místo toho z prohlížeče týmu, zatímco jste s agentem v konverzaci projektu. Agent vám ukáže účet i přesná slova a odešle je, až když souhlasíte. Nessie se před odesláním neptá znovu, proto si slova přečtěte, než souhlasíte. Posílá jednu zprávu po druhé, nikdy hromadně ani podle plánu. Prohlížeč týmu potřebuje oprávnění od vlastníka nebo správce: viz <browsers>Agenti s prohlížeči</browsers>."
     ]
   }

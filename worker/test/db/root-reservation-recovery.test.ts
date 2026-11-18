@@ -58,7 +58,7 @@ runDatabaseTest('a superseded epoch cannot reconcile and a current epoch receipt
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState, budget)
 })
 
-runDatabaseTest('unknown dispatch evidence keeps full liability across repeated recovery', async t => {
+runDatabaseTest('a predecessor\'s unknown receipt keeps full liability and is adopted once', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const started = await h.startRun(room, 'Do not invent unused capacity.')
   const token = randomUUID(), invocationId = rootInferenceInvocationId(started.runId, randomUUID())
@@ -73,11 +73,33 @@ runDatabaseTest('unknown dispatch evidence keeps full liability across repeated 
     actualToolCalls: 0, actualActiveMs: 0,
   } })
   const input = { rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token }
-  await assert.rejects(assertPhysicalRunResumeSettled(h.prisma, input), { code: 'GOAL_USAGE_UNKNOWN' })
+  await assertPhysicalRunResumeSettled(h.prisma, input)
   const saved = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
   assert.deepEqual((saved as unknown as typeof budget).reservations[0], { ...budget.reservations[0], state: 'unknown' })
-  await assert.rejects(assertPhysicalRunResumeSettled(h.prisma, input), { code: 'GOAL_USAGE_UNKNOWN' })
+  const receipt = await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })
+  assert.deepEqual([receipt.state, receipt.closedReason, receipt.actualTokens], ['closed_unknown',
+    'execution_abandoned', 0n], 'adoption keeps the receipt and its evidence')
+  await assertPhysicalRunResumeSettled(h.prisma, input)
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState, saved)
+})
+
+runDatabaseTest('a local reservation with no receipt is written closed and adopted at takeover', async t => {
+  const h = await useHarness(), room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'The computer lost the attempt during a deploy.')
+  const token = randomUUID(), invocationId = rootInferenceInvocationId(started.runId, randomUUID())
+  const budget = initialGoalBudget()
+  budget.reservations.push({ invocationId, state: 'reserved', tokens: 4096, calls: 1, toolCalls: 0, activeMs: 0,
+    unboundedTokens: true, unboundedActiveMs: true })
+  await h.prisma.run.update({ where: { id: started.runId }, data: {
+    status: 'running', executorToken: token, goalBudgetRootRunId: started.runId, goalBudgetState: budget,
+  } })
+  await assertPhysicalRunResumeSettled(h.prisma, { rootRunId: started.runId, runId: started.runId,
+    includeAnonymous: true, executorToken: token })
+  const receipt = await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })
+  assert.deepEqual([receipt.kind, receipt.state, receipt.closedReason, receipt.executorToken, receipt.reservedTokens],
+    ['inference', 'closed_unknown', 'execution_abandoned', null, null], 'unbounded liability stays unbounded')
+  const saved = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
+  assert.deepEqual((saved as unknown as typeof budget).reservations[0], { ...budget.reservations[0], state: 'unknown' })
 })
 
 runDatabaseTest('invalid and foreign receipts never release a takeover reservation', async t => {
@@ -108,7 +130,7 @@ runDatabaseTest('invalid and foreign receipts never release a takeover reservati
   }
 })
 
-runDatabaseTest('legacy abandoned inference ends once and lets the next queued run execute without replay', async t => {
+runDatabaseTest('an abandoned legacy inference keeps its liability and the run resumes by itself', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
   const abandoned = await h.startRun(room, 'Interrupted before its provider receipt was stored.')
   const nextRoom = await h.seedRoom(t), next = await h.startRun(nextRoom, 'Answer the next person.')
@@ -120,7 +142,7 @@ runDatabaseTest('legacy abandoned inference ends once and lets the next queued r
     status: 'running', executorToken: null, executorHeartbeatAt: null,
     goalBudgetRootRunId: abandoned.runId, goalBudgetState: budget,
   } })
-  h.script([{ text: 'The next request completed.' }])
+  h.script([{ text: 'The request completed.' }])
   const topic = `test.run-reservation-recovery.${randomUUID()}`
   await enqueueQueueJob(h.prisma, { topic, payload: abandoned.payload, maxAttempts: 1 })
   await enqueueQueueJob(h.prisma, { topic, payload: next.payload })
@@ -137,15 +159,17 @@ runDatabaseTest('legacy abandoned inference ends once and lets the next queued r
       if (jobs.every(job => job.status === 'done' || job.status === 'dead')) break
       await delay(100)
     }
-    assert.deepEqual(claims, [abandoned.runId, next.runId], 'no indefinite reservation redelivery')
+    assert.deepEqual(claims, [abandoned.runId, next.runId], 'no reservation redelivery and nobody pressed anything')
     const run = await h.prisma.run.findUniqueOrThrow({ where: { id: abandoned.runId } })
-    assert.equal(run.status, 'failed')
-    assert.equal((run.goalBudgetState as unknown as typeof budget).reservations[0]?.state, 'unknown')
-    assert.equal((run.goalBudgetState as unknown as typeof budget).reservations[0]?.tokens, 453913)
-    assert.equal(h.requests.length, 1, 'only the following run reaches the provider')
+    assert.equal(run.status, 'completed')
+    const kept = (run.goalBudgetState as unknown as typeof budget).reservations[0]
+    assert.deepEqual([kept?.invocationId, kept?.state, kept?.tokens], [invocationId, 'unknown', 453913],
+      'the lost call is never counted as zero')
+    assert.equal(h.requests.length, 2, 'the resumed run asks again, once; the next run once')
     assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: next.runId } })).status, 'completed')
     const jobs = await h.prisma.queueJob.findMany({ where: { topic }, orderBy: { enqueuedAt: 'asc' } })
-    assert.deepEqual(jobs.map(job => [job.status, job.attempt, job.maxAttempts]), [['dead', 1, 1], ['done', 1, 3]])
+    assert.deepEqual(jobs.map(job => job.status), ['done', 'done'])
+    await h.deliver(abandoned.runId)
     await h.deliver(next.runId)
   } finally {
     subscription.stop()

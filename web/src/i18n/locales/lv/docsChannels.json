@@ -80,8 +80,8 @@
     "title": "Izvēlieties, kas atbild",
     "text": [
       "Kanāla lapā <strong>Kas var atbildēt</strong> uzskaita cilvēkus: <strong>Atbildētājs</strong> lasa un atbild, <strong>Pārvaldnieks</strong> arī izlemj, kam ir piekļuve un kā kanāls ir iestatīts. Nospiediet <strong>Pievienot personu</strong>, izvēlieties <strong>Lomu</strong> un nospiediet <strong>Pievienot piekļuvi</strong>.",
-      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong>, izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>. Vienā kanālā viens aģents sagatavo vai atbild. Ikviens komandā jebkurā laikā var pārņemt sarunu no tā.",
-      "Katrs kanāla aģents var to lasīt: kanāla sarunas, tā ziņas katrā Izejošo ziņu sarakstā, arī nosūtītās, un tā izsūtīšanas partijas. Tas tās lasa, kad kāds lūdz, un savā plānotajā darbā.",
+      "Sadaļā <strong>Aģenti</strong> nospiediet <strong>Izvēlēties aģentu</strong>, izvēlieties tā lomu un nospiediet <strong>Pievienot aģentu</strong>. Vienā kanālā viens aģents sagatavo vai atbild; pārējie tajā palīdz, kad lūgts, vai tikai lasa. Ikviens komandā jebkurā laikā var pārņemt sarunu no tā.",
+      "Katrs kanāla aģents var to lasīt: kanāla sarunas, tā ziņas katrā Izejošo ziņu sarakstā, arī nosūtītās, un tā izsūtīšanas partijas. Tas tās lasa, kad kāds lūdz, un savā plānotajā darbā. Aģents ar lomu <strong>Tikai lasa</strong> tur arī apstājas. Pārējās lomas arī palīdz, gatavo melnrakstus vai atbild.",
       "Kad kanālā neviens negatavo melnrakstus un neatbild, aģenta izvēle piedāvā <strong>Vai pieņemiet darbā Pārdošanas direktoru, ko nodrošina Nessie</strong>. Skatiet <hire>Pieņemiet darbā aģentu, ko nodrošina Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Nepieciešams atkārtoti savienot",
         "meaning": "Pakalpojums pārtrauca pieņemt Nessie piekļuvi. Nospiediet <strong>Savienot atkārtoti</strong>."
+      },
+      {
+        "term": "Tikai lasa",
+        "meaning": "Aģents lasa kanāla sarunas, tā ziņas Izejošajās ziņās un tā izsūtīšanas. Tas nekad neatbild, negatavo melnrakstus un nesagatavo ziņas."
       }
     ]
   },

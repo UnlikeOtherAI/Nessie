@@ -52,6 +52,47 @@
       "Brúigh <strong>Tóg seilbh</strong> chun freagairt tú féin; stopann an gníomhaire ag freagairt sa chomhrá sin. Brúigh <strong>Atosaigh freagraí uathoibríocha</strong> chun é a thabhairt ar ais, nó <strong>Atosaigh dréachtú</strong> ar ríomhphost. Tá <strong>Athbhreithnigh</strong> ar dhréacht a fhanann leat. Taispeánann <strong>Gníomhaíocht gníomhaire</strong> gach rud a rinne an gníomhaire ar an gcainéal."
     ]
   },
+  "records": {
+    "title": "Cad a thaifeadann an gníomhaire tar éis dó labhairt le custaiméir",
+    "text": [
+      "Nuair a fhreagraíonn gníomhaire do chustaiméir, is féidir leis a thaifeadadh cá bhfuil an comhrá. Is líne faoi theachtaireacht an chustaiméara gach iontráil, le hainm an ghníomhaire, agus feiceann d’fhoireann sa chomhrá í."
+    ],
+    "items": [
+      "<strong>An toradh</strong> — suim aige, ní anois, ní oireann, ag iarraidh glao, buaite, gearán, turscar nó eile.",
+      "<strong>Nóta</strong> — nóta inmheánach gearr, suas le 500 carachtar, nach bhfeiceann ach d’fhoireann.",
+      "<strong>Am le filleadh</strong> — suas le 30 lá amach romhainn, féachann an gníomhaire ar an gcomhrá arís. Má scríobhann an custaiméir ar dtús, freagraíonn an gníomhaire an teachtaireacht sin ina háit. Ar Facebook agus Instagram ní fhilleann sé nuair a bheidh na 24 uair an chloig chun freagra a thabhairt caite.",
+      "<strong>Rabhadh</strong> — duine a bhfuil suim mhór aige, gearán, nó comhrá a theastaíonn súil air. Téann sé chuig <strong>Rabhaidh</strong> an duine ar sannadh an comhrá dó, nó chuig bainisteoirí an chainéil seachas sin. Leanann freagraí uathoibríocha ar aghaidh."
+    ]
+  },
+  "approval": {
+    "title": "Ceadaigh athrú céime nó chéad chéim eile",
+    "text": [
+      "Ní athraíonn gníomhaire taifead cliaint ó theachtaireacht chustaiméara. Molann sé an t-athrú, agus socraíonn duine a fhreagraíonn ar an gcainéal. Is féidir leis dhá rud a mholadh: an cliant a bhogadh go céim eile den saolré, nó chéad chéim eile le teideal, an duine a bhfuil sí dó agus dáta dlite."
+    ],
+    "steps": [
+      "Is líne faoi theachtaireacht an chustaiméara an moladh, marcáilte <strong>Agent suggestion based on the customer’s message.</strong> Ainmníonn sé an cliant agus an t-athrú iomlán: an chéim anois agus an chéim a mholtar, nó an chéad chéim eile, cé dó í agus cathain atá sí dlite. Tá cárta leis an moladh céanna i <strong>Ngníomhaíocht gníomhaire</strong> an chainéil.",
+      "Chun an taifead a sheiceáil ar dtús, brúigh <strong>Open the client record</strong>.",
+      "Brúigh <strong>Ceadaigh</strong> chun an t-athrú a dhéanamh mar thusa, nó <strong>Cealaigh</strong>."
+    ],
+    "after": [
+      "Ní féidir ach le duine a fhreagraíonn ar an gcainéal cinneadh a dhéanamh. Feiceann gach duine eile <strong>Waiting for a person who answers this channel</strong>. Más féidir leat cinneadh a dhéanamh ach nach féidir leat gníomhaíocht an chainéil a oscailt, tagann an cárta chuig do chomhrá le do Chúntóir Pearsanta freisin.",
+      "Téann moladh nach gcinneann aon duine laistigh de lá in éag agus taispeánann sé <strong>Nobody decided in time</strong>. Ní athraíonn aon rud agus leanann an comhrá ar aghaidh.",
+      "Má thugann an comhrá le tuiscint anois go bhfuil taifead cliaint eile i gceist, nó má dhiúltaíonn an CRM don athrú, taispeánann an líne <strong>Could not be applied</strong> leis an gcúis, agus ní athraítear aon rud.",
+      "Níl taifead cliaint ag cuairteoir ar chomhrá suímh gréasáin, mar sin ansin ní thaifeadann gníomhaire ach torthaí, nótaí, amanna le filleadh agus rabhaidh."
+    ]
+  },
+  "flagged": {
+    "title": "Teachtaireachtaí a dhéanann iarracht treoir a thabhairt don ghníomhaire",
+    "text": [
+      "Ar chainéal a bhfreagraíonn gníomhaire go huathoibríoch air, seiceálann Nessie gach teachtaireacht chustaiméara nua sula dtéann freagra an ghníomhaire amach. Faigheann teachtaireacht a léitear mar threoracha don ghníomhaire, nó a dhéanann iarracht eolas príobháideach, pasfhocail nó cliceáil ar nasc amhrasach a fháil, líne faoina bun: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Ansin fanann freagra an ghníomhaire sa chomhrá sin mar dhréacht do dhuine in ionad a sheoladh. Faigheann an duine ar sannadh an comhrá dó, nó bainisteoirí an chainéil seachas sin, rabhadh: <strong>A message from … did not read as an ordinary customer message</strong>. Ní féidir leis an ngníomhaire athrú céime nó chéad chéim eile a mholadh ón teachtaireacht sin."
+    ],
+    "after": [
+      "Ní théann freagra uathoibríoch amach ach nuair a seiceáladh gach teachtaireacht a bhfreagraíonn sé di agus a léadh í mar ghnáth-theachtaireacht chustaiméara. Nuair nach féidir leis an seiceáil rith nó nuair a thógann sí rófhada, fanann an freagra mar dhréacht freisin.",
+      "Fanann freagra uathoibríoch le nasc chuig aon suíomh gréasáin seachas fearainn ríomhphoist fhíoraithe d’eagraíochta agus <strong>Suímh ghréasáin cheadaithe</strong> do chomhráite suímh gréasáin mar dhréacht freisin.",
+      "Seiceálann cainéal suas le 300 teachtaireacht in aghaidh an lae. Ina dhiaidh sin fanann freagraí an ghníomhaire le duine go dtí an lá dár gcionn, agus deir rabhadh é sin."
+    ]
+  },
   "email": {
     "title": "Scríobh ríomhphost",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Coinnigh súil ar leanúintí i dTascanna",
     "text": [
       "Liostálann <strong>Tascanna</strong> na gníomhartha a gheall d’fhoireann do chustaiméir: glao ar ais Dé hAoine, an luachan a sheoladh. Cuir ceann leis ó thaifead duine nó gnólachta le <strong>Chéad chéimeanna eile</strong> nó <strong>Cuir leanúint leis</strong>. Scagaigh de réir <strong>Sannta do</strong> agus <strong>Taispeáin</strong> — <strong>Oscailte</strong>, <strong>Thar am</strong> nó <strong>Stair</strong> — agus oscail tasc chun <strong>Marcáil déanta</strong>, dáta nua a roghnú nó meabhrúchán a shocrú."
+    ]
+  },
+  "tickets": {
+    "title": "Comhrá a iompú ina thicéad",
+    "text": [
+      "Nuair a thuairisceoidh custaiméir fabht nó nuair a iarrann sé rud a bhfuil do fhorbróirí ag teastáil uathu a thógáil, cruthaigh ticéad go díreach ón gcomhrá. Drochaíonn Nessie é ón méid a scríobh an custaiméir, i stíl agus i dteanga thicéid le déanaí an bhoird, agus athbhreithníonn tú é sula gcruthaítear aon rud."
+    ],
+    "steps": [
+      "Sa chomhrá, brúigh <strong>Tuilleadh</strong> agus roghnaigh <strong>Cruthaigh ticéad</strong>. Chun tosú ó theachtaireacht amháin, oscail roghchlár na teachtaireachta sin agus roghnaigh <strong>Cruthaigh ticéad ón teachtaireacht seo</strong>.",
+      "Osclaíonn an ticéad ar an tionscadal agus ar an gclár a d’úsáid tú an uair dheireanach, agus an teideal, an achoimre, an tuairisc, an cineál agus an tosaíocht líonta isteach. Má bhaineann sé le clár eile, roghnaigh an clár sin agus brúigh <strong>Dréachtaigh arís</strong>.",
+      "Roghnaigh na comhaid ón gcomhrá a chaithfidh dul leis an ticéad, mar shampla grianghraif scáileáin. Deir an líne faoi na comhaid cé a bheidh in ann an ticéad a léamh.",
+      "Athraigh aon rud is maith leat agus brúigh <strong>Cruthaigh tasc</strong>."
+    ],
+    "after": [
+      "Taispeánann an ticéad <strong>Cruthaithe ó chomhrá Clients</strong>, le <strong>Oscail comhrá</strong> do dhaoine a bhfuil cead acu é a léamh. Liostaíonn an comhrá a thicéid faoina cheannlíne.",
+      "Cóipeáiltear na comhaid roghnaithe isteach sa ticéad. Is féidir le gach duine a bhfuil cead aige an tionscadal a oscailt an ticéad agus na comhaid sin a léamh, fiú gan rochtain ar an gcomhrá.",
+      "Mura bhfuil dréacht AI ar fáil nó mura bhfuil creidiúint fágtha ag d’fhoireann, scríobh an ticéad féin sa dialóg chéanna. Ní chosnaíonn sé aon rud a chruthú."
     ]
   },
   "words": {

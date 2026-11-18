@@ -1,7 +1,10 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
+  DEFAULT_TEAM_INTERFACE,
   isAdminActor,
+  TeamInterfaceSchema,
+  UiLanguageSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
@@ -11,6 +14,7 @@ import {
   createUoaOrganisation,
   createUoaTeamTeam,
   provisionOnce,
+  ProvisioningKeyReusedError,
   resolveUoaRosterTeam,
   UoaRosterIdentityError,
   UoaRosterRejectedError,
@@ -21,12 +25,14 @@ import {
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
+import { ORGANIZATION_CREATED_ACTION } from '../services/provisioned-team-interface.js'
+import { generatedOrganisationAddress } from '../services/generated-organisation-address.js'
 
 
 // Shared by both routes: an organisation's address and a team's address are
 // different things, but the field they arrive in has the same shape and the
 // same rules, and UOA validates each against the right scope.
-const CreateOrganizationBodySchema = z.object({
+const ProvisioningBodySchema = z.object({
   name: z.string().trim().min(1).max(100),
   // The address the person chose. Omitted lets UOA derive one from the name;
   // supplied, UOA validates it and refuses with a reason rather than storing
@@ -39,10 +45,22 @@ const CreateOrganizationBodySchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(200),
 })
 
+// A new organisation and its one team. `interface` is that team's interface
+// (absent is `work`, so a request from an older admin is unchanged).
+// `family` makes the organisation a family: the person sees only the family,
+// and its address is generated here, never chosen, never shown and never a
+// tenant host (docs/standards/team-hosts.md, "A family has no address of its own").
+const CreateOrganizationBodySchema = ProvisioningBodySchema.extend({
+  interface: TeamInterfaceSchema.optional(),
+  // The creator's language, which the names of the team's starting set are
+  // written in (`team-starting-set.ts` in @nessie/team-admin). Absent is English.
+  language: UiLanguageSchema.optional(),
+})
+
 // A further team inside the organisation. `organizationWide` makes it the
 // organisation's own team — everyone in the organisation is in it
 // (docs/standards/team-model.md); only an owner or admin reaches this route.
-const CreateTeamBodySchema = CreateOrganizationBodySchema.extend({
+const CreateTeamBodySchema = ProvisioningBodySchema.extend({
   organizationWide: z.boolean().optional(),
 })
 
@@ -53,7 +71,7 @@ const SlugAvailableQuerySchema = z.object({
   orgId: z.string().trim().min(1).optional(),
 })
 
-const ORG_CREATED_ACTION = 'organization.external_created'
+const ORG_CREATED_ACTION = ORGANIZATION_CREATED_ACTION
 const TEAM_CREATED_ACTION = 'team.external_created'
 
 export const LEGACY_TEAM_CREATED_ACTIONS = [
@@ -77,6 +95,11 @@ const sendProvisioningError = (
   reply: FastifyReply,
   error: unknown,
 ): boolean => {
+  if (error instanceof ProvisioningKeyReusedError) {
+    sendApiError(reply, 409, 'IDEMPOTENCY_KEY_REUSED',
+      'This request was already used to create something else. Try again.')
+    return true
+  }
   if (error instanceof UoaRosterRejectedError) {
     // UOA never suffixes an organisation's address: a taken one is refused so
     // the person picks another name instead of landing on `acme-k4f2`.
@@ -155,8 +178,17 @@ export const registerTeamProvisioningRoutes = (
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(CreateOrganizationBodySchema, request.body, reply)
     if (!body) return reply
+    const teamInterface = body.interface ?? DEFAULT_TEAM_INTERFACE
+    if (teamInterface !== DEFAULT_TEAM_INTERFACE && body.slug !== undefined) {
+      return sendApiError(reply, 400, 'ADDRESS_NOT_CHOSEN',
+        'A family has no address to choose.')
+    }
     const ownerUoaSub = requireUoaSubject(actorContext, reply)
     if (!ownerUoaSub) return reply
+    // UOA refuses a taken address rather than suffixing it, so two families
+    // with the same name would collide on a derived one. A family's address is
+    // random instead: it is never shown and never served (see the schema above).
+    const slug = teamInterface === DEFAULT_TEAM_INTERFACE ? body.slug : generatedOrganisationAddress()
 
     try {
       const team = await provisionOnce(
@@ -168,12 +200,14 @@ export const registerTeamProvisioningRoutes = (
           userId: actorContext.actor.actorId,
           idempotencyKey: body.idempotencyKey,
           name: body.name,
-          slug: body.slug,
+          slug,
           resourceType: 'organization',
+          teamInterface,
+          ...(body.language ? { language: body.language } : {}),
         },
-        () => createUoaOrganisation({ name: body.name, slug: body.slug, ownerUoaSub }, rosterDeps),
+        () => createUoaOrganisation({ name: body.name, slug, ownerUoaSub }, rosterDeps),
       )
-      return createApiResponse(team)
+      return createApiResponse({ ...team, interface: teamInterface })
     } catch (error) {
       if (sendProvisioningError(request, reply, error)) return reply
       throw error

@@ -1,5 +1,7 @@
 import {
+  AGENT_EFFORTS,
   AGENT_MODEL_TIERS,
+  isEffortAbove,
   DEFAULT_AGENT_EFFORT,
   MODEL_RESIDENCIES,
   MODEL_TIER_CREDITS_PER_USD_MAX,
@@ -15,8 +17,8 @@ import {
 
 /**
  * The installation's plan as Super users › AI models edits it: for each
- * residency, six tiers that each have a model and an effort or are not
- * offered; and the two numbers a credit estimate is stated in, kept as typed
+ * place, six tiers that each have a model, a Standard and maybe a Deep
+ * thinking, or are not offered; and the two numbers a credit estimate is stated in, kept as typed
  * so a half-typed figure is a field to finish rather than a value that jumps.
  *
  * Pure, so what a draft saves and when it may be saved are tested without
@@ -25,8 +27,25 @@ import {
 
 export type ModelPair = { model: string; provider: string }
 
-/** One tier of one residency: the model that answers, or none, and the effort it runs at. */
-export type TierDraft = { effort: AgentEffort; pair: ModelPair | null }
+/**
+ * One tier of one place: the model that answers, or none; the effort it runs
+ * at (its Standard thinking); and the effort a person may raise it to (its
+ * Deep thinking), or null when Deep is not offered.
+ */
+export type TierDraft = { deepEffort: AgentEffort | null; effort: AgentEffort; pair: ModelPair | null }
+
+/** The efforts Deep may be on a tier whose Standard is `effort`: every one above it. */
+export const deepChoices = (effort: AgentEffort): AgentEffort[] =>
+  AGENT_EFFORTS.filter((candidate) => isEffortAbove(candidate, effort))
+
+/**
+ * A tier's Standard moved. Deep stays above it: moved to or past Deep, Deep
+ * becomes one step above the new Standard, or not offered at the top.
+ */
+export const withStandard = (draft: TierDraft, effort: AgentEffort): TierDraft => {
+  if (draft.deepEffort === null || isEffortAbove(draft.deepEffort, effort)) return { ...draft, effort }
+  return { ...draft, deepEffort: deepChoices(effort)[0] ?? null, effort }
+}
 
 /** A residency's six tiers, in the ladder's order. */
 export type LadderDraft = readonly TierDraft[]
@@ -58,16 +77,20 @@ const ladderFrom = (plan: ModelTierPlan, residency: ModelResidency): LadderDraft
   AGENT_MODEL_TIERS.map((tier) => {
     const assignment = plan.ladders[residency].find((candidate) => candidate.tier === tier)
     return assignment
-      ? { effort: assignment.effort, pair: { model: assignment.model, provider: assignment.provider } }
-      : { effort: DEFAULT_AGENT_EFFORT, pair: null }
+      ? {
+        deepEffort: assignment.deepEffort ?? null,
+        effort: assignment.effort,
+        pair: { model: assignment.model, provider: assignment.provider },
+      }
+      : { deepEffort: null, effort: DEFAULT_AGENT_EFFORT, pair: null }
   })
 
 export const draftFromPlan = (plan: ModelTierPlan): PlanDraft => ({
   creditsPerUsd: plan.creditsPerUsd?.toString() ?? '',
   ladders: {
     eu: ladderFrom(plan, 'eu'),
-    eu_us: ladderFrom(plan, 'eu_us'),
     global: ladderFrom(plan, 'global'),
+    us: ladderFrom(plan, 'us'),
   },
   referenceCredits: String(plan.referenceCredits),
 })
@@ -85,14 +108,20 @@ const ladderOf = (draft: PlanDraft, residency: ModelResidency): ModelTierPlan['l
   draft.ladders[residency].flatMap((tier, index) => {
     const name = AGENT_MODEL_TIERS[index]
     return tier.pair && name
-      ? [{ effort: tier.effort, model: tier.pair.model, provider: tier.pair.provider, tier: name }]
+      ? [{
+        ...(tier.deepEffort ? { deepEffort: tier.deepEffort } : {}),
+        effort: tier.effort,
+        model: tier.pair.model,
+        provider: tier.pair.provider,
+        tier: name,
+      }]
       : []
   })
 
 /** The plan a valid draft means. Only a tier with a model is on a ladder. */
 export const planFromDraft = (draft: PlanDraft): ModelTierPlan => ({
   creditsPerUsd: draft.creditsPerUsd.trim() ? wholeNumber(draft.creditsPerUsd) : null,
-  ladders: { eu: ladderOf(draft, 'eu'), eu_us: ladderOf(draft, 'eu_us'), global: ladderOf(draft, 'global') },
+  ladders: { eu: ladderOf(draft, 'eu'), global: ladderOf(draft, 'global'), us: ladderOf(draft, 'us') },
   referenceCredits: wholeNumber(draft.referenceCredits) ?? MODEL_TIER_REFERENCE_CREDITS_DEFAULT,
 })
 

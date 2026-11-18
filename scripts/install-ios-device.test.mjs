@@ -5,18 +5,25 @@ import { installIosDevice } from './install-ios-device.mjs';
 
 const current = 'com.unlikeotherai.nessie';
 const legacy = 'com.km.nessie';
+const family = 'works.nessie.family';
 const options = { app: '/release/Nessie.app', device: 'physical-ipad' };
+const familyOptions = { app: '/release/NessieFamily.app', device: 'physical-ipad', bundleId: family };
 
 function deviceFixture(installed = [current], overrides = {}) {
   const commands = [];
   const run = (command, args) => {
     commands.push([command, ...args]);
-    if (command.endsWith('PlistBuddy')) return { stdout: `${overrides.bundleId ?? current}\n`, stderr: '' };
+    if (command.endsWith('PlistBuddy')) {
+      const key = args[1];
+      if (key === 'Print :CFBundleShortVersionString') return { stdout: '0.1.3\n', stderr: '' };
+      if (key === 'Print :CFBundleVersion') return { stdout: '26\n', stderr: '' };
+      return { stdout: `${overrides.bundleId ?? current}\n`, stderr: '' };
+    }
     if (command === 'codesign' && args.includes('--verify') && overrides.invalidSignature) {
       throw new Error('Invalid code signature');
     }
     if (command === 'codesign') return {
-      stdout: '', stderr: `Identifier=${current}\nTeamIdentifier=${overrides.team ?? '23B7GTLBN7'}\n`,
+      stdout: '', stderr: `Identifier=${overrides.signedIdentifier ?? overrides.bundleId ?? current}\nTeamIdentifier=${overrides.team ?? '23B7GTLBN7'}\n`,
     };
     if (args.includes('info')) return { stdout: JSON.stringify(overrides.inventory ?? {
       result: {
@@ -133,6 +140,41 @@ test('stale or contradictory install intent cannot mutate the device', () => {
   ]) {
     const fixture = deviceFixture();
     assert.throws(() => installIosDevice({ ...options, ...intent }, fixture.run));
+    assert.deepEqual(fixture.mutations(), []);
+  }
+});
+
+test('Nessie Family installs and updates as its own app, reporting the artifact build', () => {
+  const fresh = deviceFixture([current, legacy], { bundleId: family });
+  const installed = installIosDevice(familyOptions, fresh.run);
+  assert.equal(installed.action, 'new-install');
+  assert.equal(installed.version, '0.1.3 (26)');
+  assert.equal(fresh.mutations().at(-1).at(-1), family);
+  const update = deviceFixture([current, family], { bundleId: family });
+  assert.equal(installIosDevice({ ...familyOptions, replacingBundleId: family }, update.run).action, 'update');
+  assert.equal(update.mutations().some(command => command.includes('uninstall')), false);
+});
+
+test('neither app can be installed over the other app\'s container', () => {
+  const familyOverNessie = deviceFixture([current], { bundleId: family });
+  assert.throws(() => installIosDevice({ ...familyOptions, replacingBundleId: current }, familyOverNessie.run),
+    /cannot update.*separate app containers/);
+  assert.deepEqual(familyOverNessie.mutations(), []);
+  const nessieOverFamily = deviceFixture([family]);
+  assert.throws(() => installIosDevice({ ...options, replacingBundleId: family }, nessieOverFamily.run),
+    /cannot update.*separate app containers/);
+  assert.deepEqual(nessieOverFamily.mutations(), []);
+});
+
+test('an artifact must be the app the caller named, signed as that app', () => {
+  for (const [opts, overrides] of [
+    [options, { bundleId: family }],
+    [familyOptions, {}],
+    [familyOptions, { bundleId: family, signedIdentifier: current }],
+    [{ ...options, bundleId: 'works.nessie.other' }, { bundleId: 'works.nessie.other' }],
+  ]) {
+    const fixture = deviceFixture([], overrides);
+    assert.throws(() => installIosDevice(opts, fixture.run), /identity|signature|knows/);
     assert.deepEqual(fixture.mutations(), []);
   }
 });

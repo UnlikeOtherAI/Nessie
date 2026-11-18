@@ -24,6 +24,11 @@ export type LandingTeamsDeps = {
   resolveTeamAddress: (
     externalTeamId: string,
   ) => Promise<{ teamSlug: string; orgSlug: string } | null>
+  /**
+   * The family address of a team whose interface has one (a family), or null
+   * for a team opened at its tenant address (team-app-address.ts).
+   */
+  resolveInterfaceAppUrl?: (externalTeamId: string) => Promise<string | null>
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
   now?: Date
 }
@@ -96,15 +101,18 @@ const toLandingTeam = async (
 ): Promise<LandingTeam> => {
   // UOA's domain lookup verifies that this deployment serves the address.
   // Directory labels alone may belong to another product's client domain.
-  const address = deps.teamHostBaseDomain && candidate.externalTeamId
+  // A family has no tenant address; its tile opens the family address.
+  const interfaceUrl = candidate.externalTeamId && deps.resolveInterfaceAppUrl
+    ? await deps.resolveInterfaceAppUrl(candidate.externalTeamId) : null
+  const address = !interfaceUrl && deps.teamHostBaseDomain && candidate.externalTeamId
     ? await deps.resolveTeamAddress(candidate.externalTeamId)
     : null
-  const teamUrl = address && deps.teamHostBaseDomain
+  const teamUrl = interfaceUrl ?? (address && deps.teamHostBaseDomain
     ? tenantTeamPathUrl({
       baseDomain: deps.teamHostBaseDomain,
       orgSlug: address.orgSlug,
       teamSlug: address.teamSlug,
-    }) : null
+    }) : null)
   const href = teamUrl ? `${teamUrl}${TEAM_LANDING_PATH}`
     : deps.teamHostBaseDomain && candidate.externalTeamId ? null : fallbackHref
   const canonicalOrigin = fallbackHref ? new URL(fallbackHref).origin : null

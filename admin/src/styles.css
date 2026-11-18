@@ -3731,13 +3731,18 @@ form.fb-address {
   white-space: nowrap;
 }
 
-.sidebar-menu-header-count {
+.sidebar-menu-header-count,
+.sidebar-menu-header-unread {
   margin-left: auto;
   letter-spacing: normal;
 }
 
 .sidebar-menu-header-icon ~ .sidebar-menu-chevron {
   margin-left: auto;
+}
+
+.sidebar-menu-header-unread + .sidebar-menu-chevron {
+  margin-left: 0;
 }
 
 .sidebar-menu-header-icon[data-icon='star'] {
@@ -6862,6 +6867,16 @@ select.admin-input.admin-input-compact {
   font-size: var(--page-header-action-font-size);
 }
 
+.tab-navigation-menu {
+  border-radius: var(--radius-lg);
+}
+
+.tab-navigation-menu .admin-page-menu-row {
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
+}
+
 /* Knowledge's New menu uses the same compact rhythm as the Channels menu. */
 .admin-page-menu-row-sidebar {
   min-height: 32px;
@@ -8370,6 +8385,24 @@ select.admin-input.admin-input-compact {
 .signin-actions .signin-teams,
 .signin-actions button.signin-team {
   width: 100%;
+}
+
+/* A logo that carries its own name (the family address): its mark as tall as
+   the square mark it replaces, as wide as its lettering needs. */
+/* The file keeps clear space around the logo, about a sixth of its height on
+   each side; the negative margin gives that space back to the column. */
+.signin-wordmark-lockup {
+  display: block;
+  width: auto;
+  height: 84px;
+  margin-block: -14px;
+}
+
+@media (max-width: 40rem) {
+  .signin-wordmark-lockup {
+    height: 72px;
+    margin-block: -12px;
+  }
 }
 
 .signin-actions button.signin-team:hover:not(:disabled) {
@@ -10785,4 +10818,50 @@ select.admin-input:disabled {
 
 .todo-step-editor-remove:hover:not(:disabled) {
   color: var(--danger-text);
+}
+
+/* ── Nessie Family ──────────────────────────────────────────────────────────
+   A team whose interface is `family` (ThemeProvider writes data-shell) wears
+   the family look of mockups/ and web/src/family/family.css: warm paper, white
+   cards with large radii, the logo's four colours and chunky rounded buttons.
+   Every family colour is a token here; family components read only these.
+   The block sits after the themes and matches with the same weight as
+   `:root[data-theme=…]`, so a family keeps its look whatever theme a person
+   picked for work. The shared tokens below it repaint the work components a
+   family screen reuses. Rules: docs/standards/design-system.md → Family. */
+:root[data-shell='family'] {
+  color-scheme: light;
+  --family-paper: #fff7ec;
+  --family-card: #ffffff;
+  --family-ink: #0b172a;
+  --family-muted: #5d6779;
+  --family-line: #f0e2cc;
+  --family-rule: #e3e8f0;
+  --family-soft: #f3f5f9;
+  --family-loch: #e3f1ff;
+  --family-blue: #0266fa;
+  --family-blue-deep: #0149b8;
+  --family-green: #06bc90;
+  --family-sun: #fcc503;
+  --family-pink: #ff2e8b;
+  --family-on-colour: #ffffff;
+  --family-shadow: 0 1px 3px rgba(11, 23, 42, 0.12);
+  --family-radius-card: 24px;
+  --family-radius-item: 18px;
+  --family-radius-pill: 999px;
+  --family-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --rail: var(--family-card);
+  --sb: var(--family-card);
+  --main: var(--family-paper);
+  --panel: var(--family-card);
+  --line: var(--family-line);
+  --sep: var(--family-line);
+  --tx: var(--family-ink);
+  --tx2: var(--family-muted);
+  --tx3: var(--family-muted);
+  --accent: var(--family-blue);
+  --accent-soft: var(--family-loch);
+  --on-accent: var(--family-on-colour);
+  --scrim: rgba(11, 23, 42, 0.32);
 }

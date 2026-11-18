@@ -15,9 +15,11 @@ import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
 import { copyStockPortrait, recruitStockPortrait, stockAvatarFields } from '../agent-portrait-stock.js'
 import { auditAgentStoreMutation } from '../agent-store/audit.js'
 import { isAgentStoreReviewer, mayCreateAgentsInSelectedTeam } from '../agent-store/authority.js'
+import { readTeamInterface } from '../team-interface.js'
 import { NessieRecruitError } from './errors.js'
 import { readRecruitSkillPublication } from './publication.js'
-import { findNessieRecruit, NESSIE_RECRUITS, recruitSkillPolicy, type NessieRecruit } from './registry.js'
+import { findNessieRecruit, nessieRecruitsOfferedIn, recruitSkillPolicy, type NessieRecruit } from './registry.js'
+import { recruitToolPolicy } from './tool-policy.js'
 import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupDeps } from './setup.js'
 
 /*
@@ -40,13 +42,22 @@ export type NessieRecruitDeps = NessieRecruitSetupDeps & {
     'actorContext' | 'agent' | 'fileService' | 'style'>
 }
 
-const recruitOf = (key: string): NessieRecruit => {
+/**
+ * The recruit a key names, as this team is offered it. A recruit offered in
+ * another interface is not on this team's shelf, so it answers as unknown.
+ */
+const recruitOf = async (prisma: PrismaClient, key: string, teamId: string): Promise<NessieRecruit> => {
   const recruit = findNessieRecruit(key)
-  if (!recruit) throw new NessieRecruitError('RECRUIT_NOT_FOUND', 'Nessie provides no such agent')
+  if (!recruit || recruit.interface !== await readTeamInterface(prisma, teamId)) {
+    throw new NessieRecruitError('RECRUIT_NOT_FOUND', 'Nessie provides no such agent')
+  }
   return recruit
 }
 
-/** `GET /api/recruits` — each recruit, whether this team has it, whether it can be hired, and by this reader. */
+/**
+ * `GET /api/recruits` — each recruit offered in this team's interface, whether
+ * this team has it, whether it can be hired, and by this reader.
+ */
 export const listNessieRecruits = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
@@ -54,8 +65,11 @@ export const listNessieRecruits = async (
   const canHire = mayCreateAgentsInSelectedTeam(actor)
   const teamId = selectedTeamIdOf(actor.tenant)
   const reviewer = await isAgentStoreReviewer(prisma, actor)
-  const style = await resolveAgentAvatarStyleSafely(prisma, { organizationId: actor.tenant.organizationId, teamId })
-  const recruits = await Promise.all(NESSIE_RECRUITS.map(async (recruit) => {
+  const [style, teamInterface] = await Promise.all([
+    resolveAgentAvatarStyleSafely(prisma, { organizationId: actor.tenant.organizationId, teamId }),
+    readTeamInterface(prisma, teamId),
+  ])
+  const recruits = await Promise.all(nessieRecruitsOfferedIn(teamInterface).map(async (recruit) => {
     const [hired, skill] = await Promise.all([
       canHire
         ? findHiredRecruitAgent(prisma, { organizationId: actor.tenant.organizationId, recruit, teamId })
@@ -69,6 +83,8 @@ export const listNessieRecruits = async (
       hiredAgentId: accessRequired ? null : hired?.id ?? null,
       ...(accessRequired ? { hireAccessRequired: true } : {}),
       key: recruit.key,
+      minimumAge: recruit.minimumAge,
+      offeredTo: recruit.offeredTo,
       portrait: recruitPortraitSummary(recruit.key, style),
       skillReview: reviewer && !skill.published ? { skillId: skill.skillId } : null,
     }
@@ -95,6 +111,7 @@ const createRecruitAgent = async (
   recruit: NessieRecruit,
   place: { organizationId: string; teamId: string },
 ): Promise<{ agent: { id: string; name: string }; created: boolean }> => {
+  const toolPolicy = recruitToolPolicy(recruit)
   try {
     const agent = await createAgentRecord(prisma, {
       sourceActor: actor,
@@ -106,6 +123,8 @@ const createRecruitAgent = async (
       recruitKey: recruit.key,
       role: recruit.role,
       skillPolicy: recruitSkillPolicy(recruit),
+      // A recruit made for one job keeps the tools for it; none is ever an explicit grant.
+      ...(toolPolicy ? { toolPolicy } : {}),
       // The two columns seed AGENTS.md and personality.md, as a form-made agent's do.
       speakingStyle: recruit.personality,
       systemPrompt: recruit.instructions,
@@ -134,12 +153,12 @@ export const hireNessieRecruit = async (
   actor: AuthorizedActionContext,
   key: string,
 ): Promise<NessieRecruitHired> => {
-  const recruit = recruitOf(key)
+  // The selected team is the session's, never a value the caller sends.
+  const place = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant) }
+  const recruit = await recruitOf(prisma, key, place.teamId)
   if (!mayCreateAgentsInSelectedTeam(actor)) {
     throw new NessieRecruitError('RECRUIT_HIRE_REFUSED', 'You cannot add an agent to this team.')
   }
-  // The selected team is the session's, never a value the caller sends.
-  const place = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant) }
   const hired = await findHiredRecruitAgent(prisma, { ...place, recruit })
   if (!hired && !(await readRecruitSkillPublication(prisma, recruit)).published) {
     // Every run of an agent whose always-read skill is unavailable is refused.

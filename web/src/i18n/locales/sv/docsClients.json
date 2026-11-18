@@ -52,6 +52,47 @@
       "Tryck på <strong>Ta över</strong> för att svara själv; agenten slutar svara i den konversationen. Tryck på <strong>Återuppta automatiska svar</strong> för att lämna tillbaka den, eller <strong>Återuppta utkast</strong> på e-post. Ett utkast som väntar på dig har <strong>Granska</strong>. <strong>Agentaktivitet</strong> visar allt agenten gjorde på kanalen."
     ]
   },
+  "records": {
+    "title": "Vad agenten registrerar efter att ha pratat med en kund",
+    "text": [
+      "När en agent svarar en kund kan den registrera hur konversationen står. Varje post är en rad under kundens meddelande, med agentens namn, och ditt team ser den i konversationen."
+    ],
+    "items": [
+      "<strong>Utfallet</strong> — intresserad, inte nu, passar inte, vill ha ett samtal, vunnen, klagomål, skräppost eller annat.",
+      "<strong>En anteckning</strong> — en kort intern anteckning på upp till 500 tecken som bara ditt team ser.",
+      "<strong>En tid att komma tillbaka</strong> — upp till 30 dagar framåt tittar agenten på konversationen igen. Skriver kunden först svarar agenten på det meddelandet i stället. På Facebook och Instagram kommer den inte tillbaka när de 24 timmarna för att svara har gått.",
+      "<strong>En avisering</strong> — en het lead, ett klagomål eller en konversation som behöver en titt. Den går till <strong>Aviseringar</strong> hos personen som konversationen är tilldelad, annars hos kanalens chefer. Automatiska svar fortsätter."
+    ]
+  },
+  "approval": {
+    "title": "Godkänn ett stegbyte eller ett nästa steg",
+    "text": [
+      "En agent ändrar inte en kundpost utifrån en kunds meddelande. Den föreslår ändringen, och en person som besvarar kanalen avgör. Den kan föreslå två saker: att flytta kunden till ett annat steg i livscykeln, eller ett nästa steg med en titel, den person det gäller och ett förfallodatum."
+    ],
+    "steps": [
+      "Förslaget är en rad under kundens meddelande, markerad <strong>Agentens förslag utifrån kundens meddelande.</strong> Den nämner kunden och hela ändringen: nuvarande och föreslaget steg, eller nästa steg, vem det gäller och när det förfaller. Ett kort med samma förslag finns i kanalens <strong>Agentaktivitet</strong>.",
+      "För att först titta på posten, tryck på <strong>Öppna kundposten</strong>.",
+      "Tryck på <strong>Godkänn</strong> för att göra ändringen som dig själv, eller på <strong>Avbryt</strong>."
+    ],
+    "after": [
+      "Bara en person som besvarar kanalen kan avgöra. Alla andra ser <strong>Väntar på en person som besvarar den här kanalen</strong>. Kan du avgöra men inte öppna kanalens aktivitet kommer kortet också till din konversation med din Personal Assistant.",
+      "Ett förslag som ingen avgör inom ett dygn upphör och visar <strong>Ingen hann avgöra</strong>. Inget ändras, och konversationen fortsätter.",
+      "Om konversationen nu pekar på en annan kundpost, eller CRM:et avvisar ändringen, visar raden <strong>Kunde inte genomföras</strong> med orsaken, och inget ändras.",
+      "En besökare i en webbplatschatt har ingen kundpost, så där registrerar en agent bara utfall, anteckningar, tider att komma tillbaka och aviseringar."
+    ]
+  },
+  "flagged": {
+    "title": "Meddelanden som försöker ge agenten order",
+    "text": [
+      "På en kanal där en agent svarar automatiskt kontrollerar Nessie varje nytt kundmeddelande innan agentens svar går iväg. Ett meddelande som låter som instruktioner till agenten, eller försöker få ut privat information, lösenord eller ett klick på en tvivelaktig länk, får en rad under sig: <strong>Granska det här meddelandet innan du svarar. Det kan innehålla instruktioner riktade till agenten.</strong>",
+      "Agentens svar i den konversationen väntar då som utkast på en person i stället för att skickas. Personen som konversationen är tilldelad, annars kanalens chefer, får en avisering: <strong>Ett meddelande från … såg inte ut som ett vanligt kundmeddelande</strong>. Agenten kan inte föreslå ett stegbyte eller ett nästa steg utifrån det meddelandet."
+    ],
+    "after": [
+      "Ett automatiskt svar går bara iväg när varje meddelande det besvarar har kontrollerats och såg ut som ett vanligt kundmeddelande. Kan kontrollen inte köras eller tar för lång tid väntar svaret också som utkast.",
+      "Ett automatiskt svar med en länk till en annan webbplats än organisationens verifierade e-postdomäner och dina webbplatschattars <strong>Tillåtna webbplatser</strong> väntar också som utkast.",
+      "En kanal kontrollerar upp till 300 meddelanden per dag. Därefter väntar agentens svar på en person till nästa dag, och en avisering säger det."
+    ]
+  },
   "email": {
     "title": "Skriv ett mejl",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Håll koll på uppföljningar i Uppgifter",
     "text": [
       "<strong>Uppgifter</strong> listar de åtgärder ditt team lovat en kund: ring tillbaka på fredag, skicka offerten. Lägg till en från en persons eller ett företags post med <strong>Nästa steg</strong> eller <strong>Lägg till uppföljning</strong>. Filtrera med <strong>Tilldelad till</strong> och <strong>Visa</strong> — <strong>Öppna</strong>, <strong>Försenade</strong> eller <strong>Historik</strong> — och öppna en uppgift för att <strong>Markera som klar</strong>, välja ett nytt datum eller sätta en påminnelse."
+    ]
+  },
+  "tickets": {
+    "title": "Gör en konversation till en uppgift",
+    "text": [
+      "När en kund rapporterar ett fel eller ber om något som dina utvecklare behöver bygga, skapa en uppgift direkt från konversationen. Nessie skriver ett utkast utifrån det kunden skrev, i stil och språk med de senaste uppgifterna på tavlan, och du granskar det innan något skapas."
+    ],
+    "steps": [
+      "I konversationen trycker du på <strong>Mer</strong> och väljer <strong>Skapa uppgift</strong>. För att börja från ett meddelande öppnar du det meddelandets meny och väljer <strong>Skapa uppgift från det här meddelandet</strong>.",
+      "Uppgiften öppnas i projektet och på tavlan du använde senast, med titel, sammanfattning, beskrivning, typ och prioritet ifyllda. Om den hör hemma på en annan tavla väljer du den tavlan och trycker på <strong>Skriv utkast igen</strong>.",
+      "Markera filerna från konversationen som ska följa med uppgiften, till exempel skärmbilder. Raden under dem säger vem som kommer att kunna läsa uppgiften.",
+      "Ändra det du vill och tryck på <strong>Skapa uppgift</strong>."
+    ],
+    "after": [
+      "Uppgiften visar <strong>Skapad från en konversation i Clients</strong>, med <strong>Öppna konversation</strong> för personer som kan läsa den. Konversationen listar sina uppgifter under sin rubrik.",
+      "Markerade filer kopieras till uppgiften. Alla som kan öppna projektet kan läsa uppgiften och filerna, även utan åtkomst till konversationen.",
+      "Om AI-utkastet inte är tillgängligt eller ditt team har slut på krediter skriver du uppgiften själv i samma dialogruta. Att skapa den kostar ingenting."
     ]
   },
   "words": {

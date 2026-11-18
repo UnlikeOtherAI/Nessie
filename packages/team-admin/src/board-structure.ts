@@ -207,6 +207,62 @@ export type BoardMutationError =
 const isError = <T>(value: T | BoardMutationError): value is BoardMutationError =>
   typeof value === 'object' && value !== null && 'error' in value
 
+/** A column a new board is created with: its name, category and built-in key, if any. */
+export type NewBoardColumn = {
+  name: string
+  category: ColumnCategory
+  systemNameKey?: 'todo' | 'in_progress' | 'review' | 'done' | null
+  iconEmoji?: string | null
+  stateBindings?: Prisma.InputJsonValue
+}
+
+/**
+ * A new board after the project's others, with its columns and ticket types,
+ * in the caller's transaction: `createBoard` runs it in its own, a team's
+ * starting set in the one that creates the team (`team-starting-set.ts`).
+ */
+export const createBoardInTransaction = async (
+  tx: Prisma.TransactionClient,
+  project: { id: string; organizationId: string },
+  input: {
+    name: string
+    iconEmoji?: string | null
+    columns?: readonly NewBoardColumn[]
+    createdByUserId?: string
+    /** The board whose ticket types the new one starts with; the built-in three otherwise. */
+    copyTypesFromBoardId?: string
+  },
+): Promise<BoardWithColumns> => {
+  const columns: Prisma.BoardColumnUncheckedCreateWithoutBoardInput[] = input.columns
+    ? input.columns.map((column, index) => ({
+        organizationId: project.organizationId,
+        name: column.name,
+        iconEmoji: column.iconEmoji ?? null,
+        category: column.category,
+        systemNameKey: column.systemNameKey ?? null,
+        position: index,
+        ...(column.stateBindings === undefined ? {} : { stateBindings: column.stateBindings }),
+      }))
+    : defaultColumnRows(project.organizationId)
+  const last = await tx.board.aggregate({ where: { projectId: project.id }, _max: { position: true } })
+  const position = (last._max.position ?? -1) + 1
+  const created = await tx.board.create({
+    data: {
+      projectId: project.id,
+      organizationId: project.organizationId,
+      name: input.name,
+      systemNameKey: null,
+      iconEmoji: input.iconEmoji ?? null,
+      position,
+      createdByUserId: input.createdByUserId ?? null,
+      columns: { create: columns },
+    },
+    include: boardInclude,
+  })
+  await seedBoardTaskTypes(tx, created, input.copyTypesFromBoardId ? { id: input.copyTypesFromBoardId } : null)
+  return created
+}
+
 export const createBoard = async (
   prisma: PrismaClient,
   project: { id: string; organizationId: string },
@@ -217,7 +273,7 @@ export const createBoard = async (
     createdByUserId?: string
   },
 ): Promise<BoardRecord | BoardMutationError> => {
-  let columns: Prisma.BoardColumnUncheckedCreateWithoutBoardInput[] = defaultColumnRows(project.organizationId)
+  let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
       where: { id: input.copyColumnsFromBoardId, projectId: project.id },
@@ -226,42 +282,23 @@ export const createBoard = async (
     if (!source) return { error: 'BOARD_NOT_FOUND' }
     // Column state bindings name a source attached to this project, so they
     // copy across boards unchanged.
-    columns = source.columns.map((column, index) => ({
-      organizationId: project.organizationId,
+    columns = source.columns.map((column) => ({
       name: column.name,
       iconEmoji: column.iconEmoji,
       category: column.category,
       systemNameKey: column.systemNameKey,
-      position: index,
       stateBindings: column.stateBindings as Prisma.InputJsonValue,
     }))
   }
-  const position =
-    ((
-      await prisma.board.aggregate({
-        where: { projectId: project.id },
-        _max: { position: true },
-      })
-    )._max.position ?? -1) + 1
   // The board and its ticket types commit together: a board made from another
   // starts with that board's vocabulary, any other with the built-in three.
-  const board = await prisma.$transaction(async (tx) => {
-    const created = await tx.board.create({
-      data: {
-        projectId: project.id,
-        organizationId: project.organizationId,
-        name: input.name,
-        systemNameKey: null,
-        iconEmoji: input.iconEmoji ?? null,
-        position,
-        createdByUserId: input.createdByUserId ?? null,
-        columns: { create: columns },
-      },
-      include: boardInclude,
-    })
-    await seedBoardTaskTypes(tx, created, input.copyColumnsFromBoardId ? { id: input.copyColumnsFromBoardId } : null)
-    return created
-  })
+  const board = await prisma.$transaction((tx) => createBoardInTransaction(tx, project, {
+    name: input.name,
+    iconEmoji: input.iconEmoji,
+    createdByUserId: input.createdByUserId,
+    ...(columns ? { columns } : {}),
+    ...(input.copyColumnsFromBoardId ? { copyTypesFromBoardId: input.copyColumnsFromBoardId } : {}),
+  }))
   return mapBoard(board)
 }
 

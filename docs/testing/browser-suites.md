@@ -94,6 +94,20 @@ They run locally on request, never in GitHub Actions; the rules are in
   second, checking the real transport query and both viewport sizes. The design is
   [`docs/plans/2026-10-16-website-chat/admin.md`](../plans/2026-10-16-website-chat/admin.md).
   `node web/e2e/website-chat.mjs` pictures the bubble on the landing page in every state.
+- **Sales agent screens:** run `pnpm --filter @nessie/admin test:e2e:sales-agent`
+  manually. Over fixtures, at 1280 and 390 px, it photographs a hired Sales
+  Director's Getting started list (manager, member and ready), an agent's
+  Clients channels on its Access tab (rows, loading, error, empty), a Clients
+  channel's Agents section with its instructions box (empty, saving, filled, at
+  4,000 characters), the hire doorway and the return from a hire, a website
+  chat's Who answers step and its no-agent status, the Outbox for a read-only
+  reader beside one who can send, a conversation's customer-run records for a
+  reader who can decide and one who cannot, and the bell's customer-run alerts;
+  the Getting started list, the Agents section and the records again in Czech
+  and German. The Agent Store's Provided by Nessie shelf is the Agent Store
+  suite's `provided` step (`AGENT_STORE_STEPS=provided`). See
+  [Clients records](../standards/clients-records.md) and
+  [Nessie recruits](../standards/nessie-recruits.md).
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,
@@ -687,7 +701,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   Your settings, Clients and the Documents tree at 1280 px, at 390 px and in
   the phone shell. The comparison sets each pair side by side and fails when
   what a menu holds changed — rows, order, depth, state, controls — while
-  spacing and type may move. The plan it serves is
+  spacing and type may move. The Channels collapse case also checks unread
+  totals on closed categories and their removal when the categories reopen.
+  The plan it serves is
   [`docs/plans/2026-09-28-sidebar-menu-component.md`](../plans/2026-09-28-sidebar-menu-component.md).
 - **Sidebar menu component coverage:** run
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component`. A pure fixture

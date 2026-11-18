@@ -83,7 +83,8 @@ interface ChannelOverlaysProps {
   onCloseCallerDialog: () => void
   onCloseStartCallFailure: () => void
   onFinishCall: () => void
-  onOpenAgentActivity: (agentId: string) => void
+  /** Absent outside the work shell, which is what opens an agent's activity. */
+  onOpenAgentActivity?: (agentId: string) => void
   onSendAsFile?: (text: string) => Promise<void>
 }
 

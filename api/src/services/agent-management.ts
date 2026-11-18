@@ -68,6 +68,7 @@ export const cloneAgentRecord = async (
       effort: true,
       contextStrategy: true,
       modelTier: true,
+      thinking: true,
       name: true,
       organizationId: true,
       projectId: true,
@@ -86,7 +87,7 @@ export const cloneAgentRecord = async (
   })
   if (!source || !source.organizationId || isSystemManagedAgent(source)) return null
 
-  // A clone belongs to whoever cloned it and keeps its source's tier. A
+  // A clone belongs to whoever cloned it and keeps its source's tier and Thinking. A
   // person's own model never travels: a subscription would spend the original
   // owner's plan and a local binding carries their computer's consent, so the
   // copy runs on the organisation's models at the source's tier.
@@ -107,6 +108,7 @@ export const cloneAgentRecord = async (
     effort: source.effort,
     contextStrategy: source.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',
     modelTier: source.modelTier,
+    ...(source.thinking ? { thinking: source.thinking } : {}),
     name: `${source.name} (copy)`,
     organizationId: source.organizationId,
     ownerUserId: clonedByUserId,
