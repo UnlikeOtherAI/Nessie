@@ -1222,6 +1222,15 @@ enum McpAppDistribution {
   builtin
 }
 
+/// Which kind of Nessie app a manifest row is (`NessieAppKindSchema`, `@nessie/schemas`).
+enum NessieAppKind {
+  api
+  builtin
+  connector
+  first_party
+  product
+}
+
 enum ToolRegistrySource {
   builtin
   custom
@@ -6919,6 +6928,17 @@ model McpCatalogEntry {
   madeByNessie               Boolean   @default(false) @map("made_by_nessie")
   ownedCatalogEvidence       Json      @default("{}") @map("owned_catalog_evidence")
   catalogFieldOwnership      Json      @default("{}") @map("catalog_field_ownership")
+  /// A row from Nessie's own app manifest (`@nessie/nessie-apps`), written only
+  /// by the deploy-time sync (`syncNessieApps`); null on every other row.
+  nessieAppKind              NessieAppKind? @map("nessie_app_kind")
+  /// The content the sync last wrote, so an unchanged entry writes nothing.
+  nessieAppHash              String?   @map("nessie_app_hash")
+  /// Set when the entry left the manifest: unpublished and hidden, never deleted.
+  nessieAppRetiredAt         DateTime? @map("nessie_app_retired_at")
+  /// The default transport's fixed endpoint, normalised by a trigger (see the
+  /// migration). Never written by application code. Apps listing hides an
+  /// instance-wide row whose key equals a Nessie connector's.
+  endpointKey                String?   @map("endpoint_key")
   /// Cached capability counts, so a card can say "42 capabilities" without a
   /// probe. Refreshed on install, reconnect, and registry sync.
   toolCount         Int?                     @map("tool_count")
@@ -6955,6 +6975,8 @@ model McpCatalogEntry {
   @@index([moderationState, trustLevel])
   @@index([primaryCategory, moderationState])
   @@index([featured, featuredOrder])
+  @@index([nessieAppKind])
+  @@index([endpointKey])
   // registry_name uniqueness is a PARTIAL index (WHERE registry_name IS NOT
   // NULL) — hand-authored connectors leave it null and must stay unconstrained,
   // which `@@unique` cannot express. Declared in the migration.

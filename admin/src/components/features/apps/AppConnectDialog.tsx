@@ -21,6 +21,9 @@ import {
 } from './app-connect-scope'
 import { AppConnectionGuide } from './AppConnectionGuide'
 import { AppSecretDialog } from './AppSecretDialog'
+import { ConnectionFieldInputs } from './ConnectionFieldInputs'
+import { AppOwnClientForm, AppRedirectUri } from './AppOwnClientForm'
+import { checkConnectionFields } from './connection-field-copy'
 import { ConnectProgress } from './ConnectProgress'
 import { appText } from '../../../i18n/apps'
 
@@ -64,6 +67,12 @@ export const AppConnectDialog = ({
   useEffect(() => {
     if (open) setScopeChoice(initialScope)
   }, [initialScope, open])
+  // An app that signs in at the customer's own address (Zendesk) asks where
+  // before the sign-in opens, and so does a remote MCP server whose address the
+  // fields build (`fieldsBeforeConnect`); a key-based app asks in the key dialog.
+  const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [channelId, setChannelId] = useState('')
   const [projectId, setProjectId] = useState('')
   const channels = useChannels({ enabled: open && scopeChoice === 'channel' })
@@ -89,6 +98,8 @@ export const AppConnectDialog = ({
     setScopeChoice('user')
     setChannelId('')
     setProjectId('')
+    setFieldValues({})
+    setFieldErrors({})
     setSecretConnectionId(null)
     onClose()
   }
@@ -127,6 +138,21 @@ export const AppConnectDialog = ({
             <p className="text-sm text-[color:var(--tx2)]">
               {appText('connect.review')}
             </p>
+            {signInFields.length ? (
+              <div className="grid gap-4" data-testid="app-connect-fields">
+                <ConnectionFieldInputs
+                  appName={app.displayName}
+                  errors={fieldErrors}
+                  fields={signInFields}
+                  onChange={(key, value) => {
+                    setFieldValues((current) => ({ ...current, [key]: value }))
+                    setFieldErrors((current) => Object.fromEntries(
+                      Object.entries(current).filter(([name]) => name !== key)))
+                  }}
+                  values={fieldValues}
+                />
+              </div>
+            ) : null}
             <div className="rounded-[var(--radius-md)] border border-[color:var(--sep)] bg-[color:var(--panel-soft)] p-3">
               <KeyValueList
                 items={[
@@ -234,7 +260,11 @@ export const AppConnectDialog = ({
                 data-testid="app-connect-confirm"
                 disabled={!scope}
                 onClick={() => {
-                  if (scope) connect.connect(scope)
+                  if (!scope) return
+                  const checked = checkConnectionFields(signInFields, fieldValues, app.displayName)
+                  setFieldErrors(checked.errors)
+                  if (Object.keys(checked.errors).length) return
+                  connect.connect(signInFields.length ? { ...scope, connectionFields: { ...checked.values } } : scope)
                 }}
                 ref={confirmRef}
                 type="button"
@@ -252,8 +282,24 @@ export const AppConnectDialog = ({
                 ? appText('connect.readyToUse', { name: app.displayName })
                 : phase === 'needs_secret'
                   ? appText('connect.keyRequired', { name: app.displayName })
-                  : authExpectation}
+                  : phase === 'needs_client'
+                    ? appText(connect.state.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail',
+                      { app: app.displayName })
+                    : authExpectation}
             </p>
+            {phase === 'needs_client' ? (
+              <div data-testid="app-connect-own-client">
+                {connect.state.redirectUri ? <AppRedirectUri value={connect.state.redirectUri} /> : null}
+                {/* The same form as the chat card; the address already typed is filled in. */}
+                <AppOwnClientForm
+                  appName={app.displayName}
+                  connectionFields={app.connectionFields ?? []}
+                  initialFieldValues={fieldValues}
+                  onSubmit={(client) => connect.submitClient(client)}
+                  pending={false}
+                />
+              </div>
+            ) : null}
             <ConnectProgress
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}
@@ -278,9 +324,11 @@ export const AppConnectDialog = ({
         )}
       </Dialog>
       <AppSecretDialog
-        appSlug={app.slug}
+        app={app}
         canShare={canShareAppConnectionKey(app.authMethod, scopeChoice)}
         connectionId={secretConnectionId}
+        // The address the connection was made with is asked again beside the key, already filled.
+        initialFieldValues={app.fieldsBeforeConnect ? fieldValues : undefined}
         onClose={() => setSecretConnectionId(null)}
         onSaved={() => {
           connect.retry()

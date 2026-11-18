@@ -1,14 +1,15 @@
 import type { Prisma } from '@prisma/client'
 import {
-  GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
-  capabilityIsGranted,
+  MicrosoftCapabilityIdSchema,
   type CommsCapabilityState,
   type CommsConnectionDetail,
   type CommsConnectionSummary,
   type CommsResourceRecord,
   type CommsSyncJobRecord,
 } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { MICROSOFT_CAPABILITIES, microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
 /**
  * Response mappers for the communications connector surface. These translate
@@ -80,29 +81,43 @@ export const serializeConnectionSummary = (
 export const serializeCapabilities = (
   row: ConnectionRow,
 ): CommsCapabilityState[] => {
-  if (row.provider !== 'google') return []
   const granted = toStringArray(row.grantedScopes)
   const requested = new Set(toStringArray(row.requestedCapabilities))
   const blocked = new Set(toStringArray(row.disabledCapabilities))
-  return GOOGLE_CAPABILITIES.map((capability) => {
-    const isGranted = capabilityIsGranted(capability.id, granted)
-    return {
-      id: capability.id,
-      label: capability.label,
-      explains: capability.explains,
-      risk: capability.risk,
-      granted: isGranted,
-      declined: !isGranted && requested.has(capability.id),
-      blocked: blocked.has(capability.id),
-    }
+  const state = (
+    capability: { id: CommsCapabilityState['id']; label: string; explains: string; risk: CommsCapabilityState['risk'] },
+    isGranted: boolean,
+  ): CommsCapabilityState => ({
+    id: capability.id,
+    label: capability.label,
+    explains: capability.explains,
+    risk: capability.risk,
+    granted: isGranted,
+    declined: !isGranted && requested.has(capability.id),
+    blocked: blocked.has(capability.id),
   })
+  if (row.provider === 'google') {
+    return GOOGLE_CAPABILITIES.map((capability) =>
+      state(capability, capabilityIsGranted(capability.id, granted)))
+  }
+  if (row.provider === 'microsoft') {
+    return MICROSOFT_CAPABILITIES.map((capability) => ({
+      ...state(capability, microsoftCapabilityIsGranted(capability.id, granted)),
+      adminConsent: capability.adminConsent,
+    }))
+  }
+  return []
 }
 
-/** Capability ids stored on a row, ignoring anything not in the catalog. */
+/** The capability ids a provider's catalog knows; a block outside it is refused. */
+export const isProviderCapability = (provider: string, id: string): boolean =>
+  provider === 'google'
+    ? GoogleCapabilityIdSchema.safeParse(id).success
+    : provider === 'microsoft' && MicrosoftCapabilityIdSchema.safeParse(id).success
+
+/** Capability ids stored on a row, ignoring anything not in its provider's catalog. */
 export const readDisabledCapabilities = (row: ConnectionRow): string[] =>
-  toStringArray(row.disabledCapabilities).filter(
-    (entry) => GoogleCapabilityIdSchema.safeParse(entry).success,
-  )
+  toStringArray(row.disabledCapabilities).filter((entry) => isProviderCapability(row.provider, entry))
 
 export const serializeConnectionDetail = (
   row: ConnectionRow,

@@ -18,11 +18,12 @@ import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { DEEP_CRM_GROUPS } from '../deepcrm-tools/fixture-tools.ts'
 
 const fromRepo = (path) => import(pathToFileURL(resolve(REPO_ROOT, path)).href)
-const { projectDeepCrmTeamTools, runWithProductTransitionLock } = await fromRepo('packages/mcp-manage/dist/index.js')
-// The seeds a fresh install runs (`pnpm --filter @nessie/api seed:connectors`, then `seed:apps`): the
-// public `deep-crm` entry, then its App Store listing (slug, category, words).
-const { DEEPCRM_CATALOG_ID, seedPublicConnectors } = await fromRepo('api/src/db/seed-connectors.ts')
-const { seedAppStoreListings } = await fromRepo('api/src/db/seed-apps.ts')
+const { projectDeepCrmTeamTools, runWithProductTransitionLock, syncNessieApps } =
+  await fromRepo('packages/mcp-manage/dist/index.js')
+// What a fresh install's deploy runs (`pnpm --filter @nessie/api sync:apps`): Nessie's apps, the public
+// `deep-crm` entry and its App Store listing (slug, category, words) among them.
+const { loadNessieAppManifest } = await fromRepo('packages/nessie-apps/dist/load.js')
+const { DEEPCRM_CATALOG_ID } = await fromRepo('packages/schemas/dist/index.js')
 
 export const UOA = { organizationId: 'uoa-org-deepcrm-e2e', teamId: 'uoa-team-deepcrm-e2e' }
 export const MCP_URL = 'https://api.deepcrm.live/mcp'
@@ -47,8 +48,7 @@ export const deepCrmDescriptors = () => DEEP_CRM_GROUPS.flatMap((group, index) =
  * shows a team's DeepCRM to its members.
  */
 export const prepareTeam = async (prisma, { teamId, ownerId }) => {
-  await seedPublicConnectors(prisma, MCP_URL)
-  await seedAppStoreListings(prisma)
+  await syncNessieApps(prisma, loadNessieAppManifest(), { deepCrmMcpUrl: MCP_URL })
   await prisma.team.update({
     where: { id: teamId },
     data: { externalOrgId: UOA.organizationId, externalTeamId: UOA.teamId },

@@ -166,11 +166,24 @@ export const offerableCatalogWhere = (
   }
 }
 
+/** What the tool says when it did not park the run, because a built-in app connects on its own page. */
+export const BUILTIN_APP_CONNECT_NOTE = 'This app connects on its own page in Nessie, so the run did not pause. '
+  + 'Tell the person you will carry on when they say it is connected.'
+
+/**
+ * Whether the offer parks the run. A built-in app connects on its
+ * Integrations page, and nothing there tells a waiting run when it is done,
+ * so an offer that includes one never waits and says so instead.
+ */
+export const appConnectOffer = (requestedWait: boolean | undefined, offersBuiltin: boolean):
+{ wait: boolean; note?: string } =>
+  offersBuiltin ? { wait: false, note: BUILTIN_APP_CONNECT_NOTE } : { wait: requestedWait === true }
+
 const loadVisibleCandidates = async (
   tx: Prisma.TransactionClient,
   member: LiveMember,
   candidateCatalogEntryIds: readonly string[],
-): Promise<AppStoreSafePresentation[]> => {
+): Promise<{ candidates: AppStoreSafePresentation[]; builtin: boolean }> => {
   const rows = await tx.mcpCatalogEntry.findMany({
     where: offerableCatalogWhere(member, candidateCatalogEntryIds),
     select: STORE_CATALOG_SELECT,
@@ -183,15 +196,16 @@ const loadVisibleCandidates = async (
   if (candidates.length !== candidateCatalogEntryIds.length) {
     throw new Error('One or more selected Apps are no longer available to you.')
   }
-  return candidates
+  // A built-in app connects on its Integrations page, which tells no waiting run when it is done.
+  return { candidates, builtin: rows.some((row) => row.distribution === 'builtin') }
 }
 
 export const runAppConnectRequestTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = AppConnectRequestToolInputSchema.parse(input)
-  requireUniqueCandidates(args.candidateCatalogEntryIds)
+  const parsedArgs = AppConnectRequestToolInputSchema.parse(input)
+  requireUniqueCandidates(parsedArgs.candidateCatalogEntryIds)
   const userId = requireLiveOfferContext(context)
   const runContext = context.runContext
   if (!runContext) {
@@ -207,11 +221,12 @@ export const runAppConnectRequestTool = async (
       )
     `
     const member = await resolveLiveOfferContext(tx, context, userId, preparedMember)
-    const candidates = await loadVisibleCandidates(
+    const { candidates, builtin } = await loadVisibleCandidates(
       tx,
       member,
-      args.candidateCatalogEntryIds,
+      parsedArgs.candidateCatalogEntryIds,
     )
+    const args = { ...parsedArgs, wait: appConnectOffer(parsedArgs.wait, builtin).wait }
     const now = new Date()
     const activeRequest = await tx.agentAppConnectionRequest.findFirst({
       where: {
@@ -230,7 +245,7 @@ export const runAppConnectRequestTool = async (
         resumeState: { wait: true, actorContext: context.actorContext,
           interactive: context.run.interactive ?? false, messageId: context.run.messageId } as Prisma.InputJsonValue,
       } })
-      return { kind: 'existing' as const, requestId: activeRequest.id }
+      return { builtin, kind: 'existing' as const, requestId: activeRequest.id }
     }
     if (activeRequest) {
       await tx.agentAppConnectionRequest.update({
@@ -283,7 +298,7 @@ export const runAppConnectRequestTool = async (
         threadId: context.run.threadId,
       },
     })
-    return { kind: 'created' as const, message, requestId }
+    return { builtin, kind: 'created' as const, message, requestId }
   })
 
   if (result.kind === 'created') {
@@ -303,10 +318,14 @@ export const runAppConnectRequestTool = async (
     })
   }
 
-  const output = AppConnectRequestToolOutputSchema.parse({ status: 'offered' })
+  const offer = appConnectOffer(parsedArgs.wait, result.builtin)
+  const output = AppConnectRequestToolOutputSchema.parse({
+    status: 'offered',
+    ...(offer.note ? { note: offer.note } : {}),
+  })
   return {
-    ...(args.wait ? { pendingInput: { appConnectionRequestId: result.requestId } } : {}),
-    inputSummary: `candidates=${args.candidateCatalogEntryIds.length}`,
+    ...(offer.wait ? { pendingInput: { appConnectionRequestId: result.requestId } } : {}),
+    inputSummary: `candidates=${parsedArgs.candidateCatalogEntryIds.length}`,
     outputPreview: JSON.stringify(output),
     toolName: 'app_connect_request',
   }

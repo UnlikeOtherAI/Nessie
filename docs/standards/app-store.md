@@ -57,6 +57,11 @@ file is the rule**.
   (help: “Nessie hasn't checked this app. Connect it only if you trust who made
   it.”) or **Blocked**. A card shows the chip only when it is news, so
   Not reviewed appears on the detail page and not on every registry card.
+  A built-in row (`distribution: 'builtin'`) keeps the trust state `made` but
+  reads **Built into Nessie** (help: “Nessie connects this with its own
+  connector, so no third-party app is involved.”), because Nessie made the
+  connector, not Gmail; its card's cube badge reads the same words. The
+  conversation card knows a built-in candidate by its `integrationPath`.
   Draft saves leave live content intact. Changing content requires a complete,
   successful check of that exact immutable candidate before Apply. Authorship
   and endorsement changes for unchanged content remain separate decisions.
@@ -125,6 +130,25 @@ file is the rule**.
   connections without an override use the corrected catalogue transport when
   next probed or reconnected. Registry and managed product entries have no
   correction control here.
+- **A remote at the customer's own address is connected at the address its
+  fields fill.** A ServiceNow, Dataverse, Snowflake, Databricks, n8n or Zoho CRM
+  row from the owned catalogue declares connection fields for its address
+  template ([mcp-connectors.md](mcp-connectors.md) → "Remotes at the
+  customer's own address"). The Apps connect dialog and the chat card ask for
+  them before connecting (`fieldsBeforeConnect`), with the same
+  `ConnectionFieldInputs` the API apps use; the connection is created at the
+  filled address, and a later connect, key or sign-in at that scope must name
+  the same address. Like the custom-app correction above, no flow changes an
+  existing connection's address. A refusal names the field: an invalid value,
+  an address Nessie cannot reach, or a different address than the existing
+  connection's.
+- **A person's own sign-in client is asked for wherever a sign-in is.** When a
+  vendor registers no client for Nessie (`needs_client`), the Apps connect
+  dialog shows the same `AppOwnClientForm` as the chat card: the redirect URI
+  to register, the app's connection fields already filled, then the client id
+  and a masked secret, saved through the one `storeOwnOAuthClient`
+  ([mcp-connectors.md](mcp-connectors.md) → "A person's own sign-in client").
+  Only a personal connection takes one.
 - **Connection cards are available to every agent.** `app_connect_request` is
   available on the requesting person's live turn, under the normal builtin
   authority rules. It checks current membership, conversation access and agent
@@ -164,9 +188,18 @@ file is the rule**.
   ranked search, then keeps only entries the card would accept (the same
   `offerableCatalogWhere` the connect request reads: visible, not locked for
   the organisation, not deprecated). Each result says why it is offered, first
-  match wins: `connected` (the person already has a connection), `nessie_made`,
-  `nessie_reviewed`, `organisation` (the caller's organisation owns the entry),
-  otherwise `not_reviewed`. Supported results keep search rank, connected first.
+  match wins: `connected` (the person already has a connection), `nessie_made`
+  (every API app, built-in, first-party and product row of Nessie's manifest),
+  `nessie_reviewed` (every connector of Nessie's manifest, and a current review),
+  `nessie_curated`, `organisation` (the caller's organisation owns the entry),
+  otherwise `not_reviewed`. A public row at a Nessie connector's endpoint never
+  reaches the result, because the store's search leaves it out (below). `nessie_curated` is an
+  instance-wide row whose owned-catalogue lifecycle is active and whose stored
+  `ownedCatalogEvidence.sourceRefs` holds a `nessie-curation` reference: the
+  service's own app, listed by Nessie and not yet tested by it. It is a
+  supported result and never goes to the helper, while the trust chip still
+  says Not reviewed until Nessie approves it. Supported results keep search
+  rank, connected first.
   Unreviewed matches are considered only when nothing supported matched or the
   agent passes `includeUnreviewed: true`; the top 20 in rank go to the run's
   low-cost helper (`work: 'app-vetting'`, see
@@ -182,6 +215,47 @@ file is the rule**.
   helper's text never reaches the tool result. A server-written `note` tells
   the agent what the result is and what to do next. Nothing in the search reads
   the words of the query or a listing; the model judges them.
+- **Built-in apps list Nessie's own connectors.** Gmail, Google Calendar,
+  Google Meet, Google Drive, Google Docs, Google Sheets, Google Slides,
+  Outlook Mail, Outlook Calendar, Microsoft Teams, OneDrive, SharePoint and
+  Microsoft Excel are catalogue rows with `distribution: 'builtin'`
+  and the `builtin` transport (`{ transport: 'builtin', integration }`, plus
+  `googleCapabilities` for a Google product, from its file's
+  `listing.googleCapabilities`), each one file of kind `builtin` in Nessie's
+  app manifest (below). Each
+  is made by Nessie (`contentOrigin: 'nessie'`; the chip reads Built into
+  Nessie), so `listStoreApps`, the store's search and `app_search` return it as
+  `nessie_made`. A built-in app has no tools and no instance: `connectApp`
+  (`BUILTIN_APP`) and `createInstance` (`MCP_INSTANCE_BUILTIN_APP`) refuse it,
+  and its Connect, on a card, on its page and on the conversation card, opens
+  the named Integrations page through `useOpenRoute`. A `?connect=true` link to
+  one redirects there with `useRedirect`. Its page shows About only. Its
+  connection is the caller's own account on that connector, read with the
+  Connected accounts ownership predicate (`listOwnedCommsConnectionStates`):
+  the caller's own, in the selected team, with a disconnected account not
+  counted. `AppSummaryRecord.integrationPath` and the card candidate's
+  `integrationPath` carry the page as a Nessie-relative path. An
+  `app_connect_request` that offers a built-in app never parks the run, because
+  nothing on the Integrations page tells a waiting run when it is done; the
+  result carries a `note` saying so. A product is listed only when its
+  connector does something for it today. Slack is one: its row opens the
+  Slack page, and the agents a person talks to search and read the messages
+  their own Slack account imported (`slack_conversations_list`,
+  `slack_messages_search`, `slack_thread_read`, explicit-grant builtins like
+  the Gmail tools, each read stamping the person's own scope), and post as the
+  person with `slack_message_post`, each post after the person approves its
+  exact text, once the operator has enabled posting; the row's copy says so,
+  and until then the Slack page says posting is not available yet
+  ([Posting to Slack](comms-connector.md#posting-to-slack)). The five
+  Microsoft 365 products' tools and permissions follow
+  [Microsoft 365](microsoft-365.md); the four Google file products' follow
+  [Google Workspace](google-workspace.md#drive-docs-sheets-and-slides). A
+  Google row whose capabilities the operator has not approved for the Google
+  sign-in says so instead of offering Connect
+  ([approved capabilities](google-workspace.md#approved-capabilities)). Twilio
+  and WhatsApp Business are API apps on the person's own account
+  ([API apps](api-apps.md)), apart from Nessie's operator telephone stack and
+  from the Clients WhatsApp channel, which still shows as not available yet.
 - **A private source is a reason to connect.** A `web_fetch` that answers 401,
   403 or 404 carries a note pointing at `app_search` and `app_connect_request`
   when the run is the requesting person's live turn and both tools are
@@ -227,6 +301,76 @@ file is the rule**.
   audience of Company connections) returns every app the store lists that is
   locked for the caller's organisation, whole, in the same shape
   (`LockedAppRecordSchema`).
+- **Verified by Nessie lists every app Nessie supports.** Its groups of
+  Integrations cards are hand-written (`integrations-shelf.ts`, slugs from
+  `INTEGRATION_SLUGS`) and stay setup doorways; one more group, **Every app
+  Nessie supports**, comes from the store: `GET /api/apps?vouched=true` is the
+  store's own flat list narrowed to the rows of Nessie's manifest
+  (`nessieAppKind` set, `nessie-apps/listing.ts`), built-ins and the apps with
+  an Integrations card included, so a search for Gmail finds Gmail there too.
+  It takes `query`, `limit` and `offset` and runs through the one listing path:
+  a search is the store's ranked Postgres search with an offset, no search is
+  an alphabetical page, and the per-category counts are SQL totals over the
+  same set, which the client sums for "N apps" and "Load more". It refuses only
+  the Installed filter. Each item is the ordinary `AppCard`, opens its own page
+  and connects as its kind does: a key or sign-in for an API app, the
+  Integrations page for a built-in, a sign-in or key for a connector.
+
+- **Nessie's apps come from one manifest in the repository.** Every app Nessie
+  lists as its own is one file, `packages/nessie-apps/apps/<slug>.json`, checked
+  by the closed schema `@nessie/nessie-apps` exports: a discriminated union on
+  `kind` with a stable `catalogId` (the row's id forever) and `slug` on every
+  entry. `api` holds an API app definition ([API apps](api-apps.md)); `builtin`
+  the listing of a product one of Nessie's connectors covers; `connector` a
+  vendor's remote MCP server in the owned catalogue's own shapes (`metadata`,
+  `remotes`, address templates and connection fields included) plus listing
+  copy; `first_party` Xero, Odoo and Google Analytics; `product` DeepCRM,
+  Deep Water, DeepSignal and DeepTest. `packages/nessie-apps/test/coverage.test.ts`
+  holds every slug of the supported-services list to exactly one file; its
+  `PENDING` list, for a service still being built through an older mechanism,
+  is empty.
+  The files are read only by `pnpm --filter @nessie/api sync:apps` and by
+  tests, never by a request and never by the admin bundle.
+  - **The sync runs at deploy**, after the migrations and before the rollout
+    (`redeploy.sh`, `migrate-entrypoint.sh`), where the two seeds it replaced
+    ran. `syncNessieApps` (`packages/mcp-manage/src/nessie-apps/`) holds one
+    transaction-scoped advisory lock, so a second replica or deploy waits and
+    then writes nothing. Each row stores the hash of what it holds for its
+    entry (`nessieAppHash`); an entry whose row matches is not written. A
+    connector is mapped by the owned catalogue's own `mapOwnedCatalogFields`,
+    so its transport and sign-in reach the row exactly as a public catalogue
+    row's do, and once a connection inherits its address and sign-in those
+    freeze, as the projection's do, while its listing still updates. An API
+    app's row carries its definition on its transport. A product's listing is
+    written onto the row its own migration made. The public catalogue's rows
+    stay its own: the database refuses to detach an owned row
+    (`protect_owned_mcp_catalog_projection`), so a manifest id whose row the
+    feed owns is left alone and reported (`heldByCatalogue`), and the
+    projection never adopts or updates a manifest row (`nessieAppKind` set).
+    Context7's manifest entry therefore has an id of its own rather than the
+    seed-era row the feed adopts by its legacy name; that old row is then a
+    duplicate of Nessie's and is not listed.
+  - **A removed entry is retired**, never deleted: status `deprecated`,
+    moderation `hidden`, `nessieAppRetiredAt` set, its id kept, so every
+    connection keeps its reference (an instance would cascade with a deleted
+    row). Put back, the same row is listed again.
+  - **Trust.** An `api`, `builtin`, `first_party` or `product` row is made by
+    Nessie (`made`); a `connector` row is reviewed by Nessie (`reviewed`):
+    Nessie checked that the vendor publishes the endpoint and how a person
+    signs in, and did not test it live. `appTrustState` reads the row's kind
+    (`AppSummaryRecord.nessieApp`) before any other fact but a block, so a
+    curator's classification never overrides the manifest. The reviewed
+    connector's chip says that sentence rather than the tested-version one
+    ("Nessie checked that the vendor publishes this connector and how you sign
+    in. Nessie hasn't tried it with a real account."), and the connect dialog
+    names it "Published by <vendor> · reviewed by Nessie".
+  - **No duplicates.** `endpointKey`, a trigger-maintained normalisation of a
+    row's fixed endpoint (scheme and host lower-cased, a default port dropped,
+    the path without trailing slashes, no query), lets listing and search leave
+    out any instance-wide row, not Nessie's, at a live Nessie connector's
+    endpoint (`loadNessieDuplicateFilter`), so Apps and `app_search` offer only
+    Nessie's row. A direct read never filters it: a connection on such a row
+    keeps working, its page still opens, and Installed still lists it.
 
 ## Detail
 
@@ -311,8 +455,8 @@ Facts not restated there:
   (SVG dropped) and stored through `FileService`. The client reads it as an
   authed blob (`useAuthedObjectUrlFromPath`): `<img src="/api/…">` fails both on
   cross-origin (`app.` vs `api.`) and on the missing `Authorization` header.
-- Service in `packages/mcp-manage/src/apps/`; seeds
-  `pnpm --filter @nessie/api seed:apps` and `sync:registry`.
+- Service in `packages/mcp-manage/src/apps/`; Nessie's own rows come from
+  `pnpm --filter @nessie/api sync:apps`, the registry's from `sync:registry`.
 
 ## Shared catalogue components
 

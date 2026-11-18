@@ -41,6 +41,8 @@ const defaultManagerFactory = (): McpClientManager => new McpClientManager()
 
 /** A first-party connector's tools run in-process (`mcp-first-party.ts`); one reaching here is refused. */
 const FIRST_PARTY_NOT_DIALLED = 'A first-party connector is never dialled over MCP; its tools run inside Nessie'
+/** A built-in app lists a Nessie connector and has no tools of its own; one reaching here is refused. */
+const BUILTIN_NOT_DIALLED = 'A built-in app is never dialled over MCP; it connects on its Integrations page'
 
 const assertTransportSafe = async (
   config: McpTransportConfig,
@@ -56,6 +58,8 @@ const assertTransportSafe = async (
       return
     case 'first_party':
       throw new Error(FIRST_PARTY_NOT_DIALLED)
+    case 'builtin':
+      throw new Error(BUILTIN_NOT_DIALLED)
     default: {
       const _never: never = config
       void _never
@@ -80,6 +84,8 @@ const toConnectionSpec = (config: McpTransportConfig): Parameters<McpClientManag
       throw new Error('ws transport is not yet supported by the MCP client')
     case 'first_party':
       throw new Error(FIRST_PARTY_NOT_DIALLED)
+    case 'builtin':
+      throw new Error(BUILTIN_NOT_DIALLED)
     default: {
       const _never: never = config
       void _never

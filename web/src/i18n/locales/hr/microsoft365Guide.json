@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Povežite svoj Microsoft 365 račun i agenti s kojima razgovarate mogu u vaše ime raditi s Outlookom, Teamsom, OneDriveom, SharePointom i Excelom: čitati vaš kalendar i pronaći slobodno vrijeme, čitati vaše razgovore i kanale, pronaći i čitati datoteke te čitati radne knjige. Kad agent želi stvoriti događaj, poslati poruku ili promijeniti radnu knjigu, Nessie vas najprije pita."
+    ]
+  },
+  "where": {
+    "title": "Gdje to pronaći",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: prijavite se i odaberite što agenti smiju. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint i Microsoft Excel u <strong>Apps</strong> otvaraju istu stranicu.",
+      "Stranica vašeg računa, s popisa na toj stranici ili iz <strong>Vaše postavke</strong> → <strong>Povezani računi</strong>: njezina <strong>Dopuštenja</strong>.",
+      "U razgovoru: kad agentu treba dopuštenje koje niste dodijelili, objavi karticu s gumbom za stranicu Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Prije nego što počnete",
+    "items": [
+      "Prijava putem Microsofta mora biti postavljena u vašem Nessieju. Ako stranica kaže da Microsoft nije postavljen, obratite se administratoru.",
+      "Teams, SharePoint i Excel traže poslovni ili školski račun. Osobni Microsoft račun može koristiti Outlook i OneDrive.",
+      "Za čitanje poruka u Teams kanalima administrator Microsofta 365 mora odobriti Nessie za vašu organizaciju. Neke organizacije traže to odobrenje za svako dopuštenje."
+    ]
+  },
+  "connect": {
+    "title": "Povežite svoj račun",
+    "steps": [
+      "Otvorite <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Uključite dopuštenja koja želite. Ona označena s <strong>Potrebno je odobrenje administratora</strong> na početku su isključena.",
+      "Odaberite <strong>Dodijeli odabrana dopuštenja</strong> ili <strong>Dodijeli sve što možete dodijeliti sami</strong>.",
+      "Prijavite se kod Microsofta i prihvatite. Vraćate se u Nessie, a vaš je račun naveden pod <strong>Računi</strong>."
+    ],
+    "after": [
+      "Za kasnije dodavanje dopuštenja otvorite račun i pokraj njega odaberite <strong>Dodijeli</strong>. <strong>Blokiraj</strong> ga isključuje u Nessieju."
+    ]
+  },
+  "products": {
+    "title": "Što agenti mogu u svakoj aplikaciji",
+    "items": [
+      "<strong>Outlook Calendar</strong>: navesti i čitati vaše događaje, vidjeti kad ste zauzeti, stvarati, mijenjati i otkazivati događaje te odgovarati na pozivnice.",
+      "<strong>Microsoft Teams</strong>: navesti vaše razgovore, timove i kanale, čitati njihove nedavne poruke i poslati poruku u razgovor ili kanal. Vaš osobni asistent može i stvoriti poveznicu za Teams sastanak ili njome započeti poziv.",
+      "<strong>OneDrive</strong>: pretraživati vaš OneDrive, navesti njegove mape i čitati dokument, PDF, proračunsku tablicu ili tekstnu datoteku.",
+      "<strong>SharePoint</strong>: pronaći web-mjesta koja možete otvoriti, navesti njihove biblioteke dokumenata i čitati njihove datoteke.",
+      "<strong>Microsoft Excel</strong>: čitati ćelije u radnoj knjizi, dodavati retke i mijenjati ćelije."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie pita prije nego što se išta promijeni",
+    "text": [
+      "Stvaranje događaja u Outlooku, slanje poruke u Teamsu, objava u kanalu, dodavanje redaka i promjena ćelija čekaju vaše odobrenje. Kartica pokazuje što će biti poslano ili zapisano, a odobrenje izvršava točno to. Ako odbijete ili zahtjev istekne, ništa se ne šalje niti mijenja."
+    ]
+  },
+  "words": {
+    "title": "Što znače izrazi",
+    "terms": [
+      {
+        "term": "Dodijeljeno",
+        "meaning": "Microsoft to dopušta i agenti to mogu koristiti."
+      },
+      {
+        "term": "Blokirano ovdje",
+        "meaning": "Microsoft to dopušta, ali ste to isključili u Nessieju. Da biste to uklonili i kod Microsofta, odspojite račun i uklonite Nessie iz svog Microsoft računa."
+      },
+      {
+        "term": "Potrebno je odobrenje administratora",
+        "meaning": "Administrator Microsofta 365 mora odobriti Nessie prije nego što to možete dodijeliti."
+      },
+      {
+        "term": "Microsoft nije dodijelio",
+        "meaning": "Nessie je to zatražio, a Microsoft nije dodijelio. Odaberite Zatraži ponovno ili pitajte administratora."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Vaš se račun koristi samo u vašim razgovorima, kad to zatražite, ili prema rasporedu koji ste sami postavili. Ono što agent iz njega pročita vidite samo vi.",
+      "Datoteke se čitaju, ne kopiraju se u Nessie, a datoteka veća od 20 MB ne čita se.",
+      "Agenti mijenjaju samo radne knjige u vašem OneDriveu. Radne knjige u SharePointu mogu se čitati, ali ne i mijenjati.",
+      "Nessie čita vašu poštu u Outlooku, ali je nikad ne šalje, ne premješta niti briše."
+    ]
+  }
+}

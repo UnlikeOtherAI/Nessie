@@ -6,7 +6,7 @@ import {
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { appTrustBadge, type AppTrustIconId, type AppTrustState } from './app-trust'
+import { appTrustBadge, type AppTrustIconId, type AppTrustOrigin, type AppTrustState } from './app-trust'
 import { AppIconBadge } from './AppIconBadge'
 import { Pill } from '../../primitives/Pill'
 
@@ -22,14 +22,16 @@ type AppTrustBadgeProps = {
   iconOnly?: boolean
   /** False where the hero already says the chip's sentence beside it. */
   describe?: boolean
+  /** A built-in connector's row says so rather than claiming Nessie made the service. */
+  origin?: AppTrustOrigin
   state: AppTrustState
 }
 
 // How far Nessie vouches for this app. The detail hero keeps the named chip;
 // a card uses the same model as an icon-only badge so its compactness never
 // erases the meaning.
-export const AppTrustBadge = ({ describe = true, iconOnly = false, state }: AppTrustBadgeProps) => {
-  const badge = appTrustBadge(state)
+export const AppTrustBadge = ({ describe = true, iconOnly = false, origin, state }: AppTrustBadgeProps) => {
+  const badge = appTrustBadge(state, origin)
   if (iconOnly) {
     return (
       <AppIconBadge

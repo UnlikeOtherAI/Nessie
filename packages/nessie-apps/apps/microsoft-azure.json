@@ -1,0 +1,42 @@
+{
+  "catalogId": "a07b4138-328b-41ea-b363-5526b62fa0d8",
+  "slug": "microsoft-azure",
+  "kind": "connector",
+  "name": "nessie-microsoft-azure",
+  "metadata": {
+    "name": "azure-resource-manager",
+    "displayName": "Microsoft Azure",
+    "description": "Query Azure resources, preview and deploy ARM templates, update resources and read costs.",
+    "vendor": "Microsoft",
+    "websiteUrl": "https://azure.microsoft.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-resource-manager-mcp-overview",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.management.azure.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with a Microsoft Entra account. This needs an Entra app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with a Microsoft Entra account. This needs an Entra app registered by the Nessie operator.",
+    "aliases": [
+      "azure",
+      "microsoft azure",
+      "cloud"
+    ]
+  }
+}

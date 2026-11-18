@@ -18,7 +18,7 @@ import { ConnectedMailConversationView } from '../../src/components/features/con
 import { CommsTimeline } from '../../src/components/features/comms/CommsTimeline'
 import { CommsSenderReader } from '../../src/components/features/comms/CommsSenderReader'
 import VoiceCallDialog from '../../src/components/features/channels/VoiceCallDialog'
-import { AppSetupOwnAppForm } from '../../src/components/features/channels/AppSetupOwnApp'
+import { AppOwnClientForm } from '../../src/components/features/apps/AppOwnClientForm'
 import { VirtualTranscript } from '../../src/components/primitives/VirtualTranscript'
 import { virtualTranscriptFor } from '../../src/lib/virtual-transcript'
 import '../../src/styles.css'
@@ -160,7 +160,7 @@ const App = () => {
   else if (mode === 'form') surface = h('div', { 'data-testid': 'adapter-history', className: 'min-h-0 flex-1 overflow-y-auto' },
     h(VirtualTranscript, { items: messages, scopeKey: scope, itemKey: (row) => row.id,
       renderItem: (entry) => h('article', { 'data-message-id': entry.id, className: 'p-4' },
-        entry.id === initialTailId ? h(AppSetupOwnAppForm, { agentName: 'Designer', pending: false, onSubmit: noop })
+        entry.id === initialTailId ? h(AppOwnClientForm, { agentName: 'Designer', appName: 'Xero', pending: false, onSubmit: noop })
           : h('p', null, entry.content)) }))
   else if (mode === 'voice') surface = h(VoiceCallDialog, { open: true, onClose: noop, onEnd: noop,
     onRetry: noop, onToggleMute: noop, state: { phase: 'live', startedAt: callStartedAt, agentName: 'Maren', muted: false,

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Connect an MCP server that runs at your own company's address",
+  "changes": [
+    "Apps can now list an MCP server whose address belongs to each customer, such as a ServiceNow instance, a Dynamics 365 environment, a Snowflake account, a Databricks workspace, a self-hosted n8n or Zoho CRM. These six appear once Nessie's catalogue publishes them.",
+    "Connecting one asks for its address details first, in Apps and in the card an agent posts: for ServiceNow, the instance name and the MCP server name. Nessie checks each value, builds the address, and refuses a value that would move the address elsewhere or an address it cannot reach.",
+    "Each key or sign-in is kept with the address you typed and is only ever sent there. On a shared connection, everyone enters the same address; a different one is refused, and Nessie says so beside the field.",
+    "Address fields gain four kinds with words in every admin language: an MCP server address, an MCP server name, a database and a schema."
+  ]
+}

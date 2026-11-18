@@ -1,0 +1,40 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000101",
+  "slug": "gmail",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-gmail",
+    "displayName": "Gmail",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "gmail.read",
+      "gmail.compose",
+      "gmail.send",
+      "gmail.modify"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents search, read and draft your Gmail. Nessie asks before anything is sent.",
+    "longDescription": "Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the agents you talk to can search your mail, read threads and open attachments. With drafting on, they write and edit drafts and send them as you, and Nessie asks you before each one goes. With organising on, they apply labels, archive messages and move them to the bin.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://mail.google.com",
+    "primaryCategory": "communication",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "email",
+      "inbox",
+      "drafts",
+      "labels",
+      "attachments"
+    ],
+    "aliases": [
+      "gmail",
+      "google mail",
+      "email",
+      "mail",
+      "inbox",
+      "google workspace"
+    ]
+  }
+}

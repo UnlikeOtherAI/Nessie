@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "连接你的 Microsoft 365 账户后，与你对话的代理就能以你的身份使用 Outlook、Teams、OneDrive、SharePoint 和 Excel：读取日历并找出空闲时间，读取聊天和频道，查找并读取文件，读取工作簿。当代理想要创建日程、发送消息或修改工作簿时，Nessie 会先征求你的同意。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>：登录并选择代理可以做什么。<strong>Apps</strong> 中的 Outlook Calendar、Microsoft Teams、OneDrive、SharePoint 和 Microsoft Excel 都会打开同一个页面。",
+      "账户自己的页面（从该页面的列表，或从 <strong>你的设置</strong> → <strong>已连接的账户</strong> 进入）：其中的 <strong>权限</strong>。",
+      "在对话中：当代理需要你尚未授予的权限时，它会发布一张卡片，上面有前往 Microsoft 365 页面的按钮。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你的 Nessie 必须已设置 Microsoft 登录。如果页面提示 Microsoft 未设置，请联系管理员。",
+      "Teams、SharePoint 和 Excel 需要工作或学校账户。个人 Microsoft 账户可以使用 Outlook 和 OneDrive。",
+      "读取 Teams 频道消息需要你的 Microsoft 365 管理员为你的组织批准 Nessie。有些组织对每项权限都要求这种批准。"
+    ]
+  },
+  "connect": {
+    "title": "连接你的账户",
+    "steps": [
+      "打开 <strong>Apps</strong> → <strong>Microsoft 365</strong>。",
+      "打开你想授予的权限。标有 <strong>需要管理员批准</strong> 的权限默认是关闭的。",
+      "选择 <strong>授予所选权限</strong>，或 <strong>授予你自己能授予的全部权限</strong>。",
+      "在 Microsoft 登录并同意。你会回到 Nessie，你的账户会列在 <strong>账户</strong> 下。"
+    ],
+    "after": [
+      "以后要添加权限，打开账户并选择旁边的 <strong>授予</strong>。<strong>阻止</strong> 会在 Nessie 中关闭该权限。"
+    ]
+  },
+  "products": {
+    "title": "代理在每个应用中能做什么",
+    "items": [
+      "<strong>Outlook Calendar</strong>：列出并读取你的日程，查看你何时忙碌，创建、更改和取消日程，并回复邀请。",
+      "<strong>Microsoft Teams</strong>：列出你的聊天、团队和频道，读取最近的消息，并在聊天或频道中发送消息。你的个人助理还可以创建 Teams 会议链接，或用它发起通话。",
+      "<strong>OneDrive</strong>：搜索你的 OneDrive，列出文件夹，读取文档、PDF、电子表格或文本文件。",
+      "<strong>SharePoint</strong>：找到你能打开的网站，列出其文档库，并读取其中的文件。",
+      "<strong>Microsoft Excel</strong>：读取工作簿中的单元格，添加行，修改单元格。"
+    ]
+  },
+  "approvals": {
+    "title": "任何更改之前 Nessie 都会先问你",
+    "text": [
+      "创建 Outlook 日程、发送 Teams 消息、在频道中发帖、添加行和修改单元格，都要等待你的批准。卡片会显示将要发送或写入的内容，批准后会严格照此执行。如果你拒绝或请求过期，就不会发送或更改任何内容。"
+    ]
+  },
+  "words": {
+    "title": "术语含义",
+    "terms": [
+      {
+        "term": "已授予",
+        "meaning": "Microsoft 允许，代理可以使用。"
+      },
+      {
+        "term": "已在此阻止",
+        "meaning": "Microsoft 允许，但你在 Nessie 中关闭了它。若要在 Microsoft 那边也撤销，请断开该账户，并从你的 Microsoft 账户中移除 Nessie。"
+      },
+      {
+        "term": "需要管理员批准",
+        "meaning": "你的 Microsoft 365 管理员必须先批准 Nessie，你才能授予它。"
+      },
+      {
+        "term": "Microsoft 未授予",
+        "meaning": "Nessie 请求了该权限，但 Microsoft 未授予。请选择“再次请求”，或联系管理员。"
+      }
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "你的账户只会在你自己的对话中、在你提出要求时，或按你自己设置的计划使用。代理从中读取的内容只对你显示。",
+      "文件只会被读取，不会复制到 Nessie，超过 20 MB 的文件不会被读取。",
+      "代理只修改你 OneDrive 中的工作簿。SharePoint 中的工作簿可以读取，但不能修改。",
+      "Nessie 会读取你的 Outlook 邮件，但从不发送、移动或删除邮件。"
+    ]
+  }
+}

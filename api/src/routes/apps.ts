@@ -56,10 +56,11 @@ const AppListQuerySchema = z.object({
   // A query string carries no booleans, and the catalogue's filter control has
   // exactly one narrowing today ("Installed"), so the enum is the vocabulary.
   installed: z.enum(['true', 'false']).optional(),
-  // Paging is a property of a flat list — a category page, or the Installed
-  // view, which spans every category. The default shelf and a search have
-  // fixed sizes the server owns, so `limit`/`offset` are simply ignored there
-  // rather than quietly resizing a view the client did not ask to page.
+  // Paging is a property of a flat list — a category page, the Installed
+  // view, which spans every category, or Nessie's apps with or without a
+  // search. The default shelf and the store's search have fixed sizes the
+  // server owns, so `limit`/`offset` are simply ignored there rather than
+  // quietly resizing a view the client did not ask to page.
   limit: z.coerce.number().int().min(1).max(CATEGORY_PAGE_LIMIT_MAX).optional(),
   // Offset rather than an opaque cursor: `SHELF_ORDER` is a total order on
   // (label, id), so a page boundary is stable without one, and a deep link to
@@ -69,6 +70,9 @@ const AppListQuerySchema = z.object({
   // connections' Locked apps. Its own read with its own audience, so it takes
   // none of the catalogue's narrowing and there is no `false`.
   locked: z.literal('true').optional(),
+  // Apps › Verified by Nessie's own group: every app in Nessie's manifest,
+  // searched and paged like a category page.
+  vouched: z.literal('true').optional(),
 })
 
 const AppSlugParamsSchema = z.object({
@@ -94,7 +98,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       // page's audience — the organisation's owners and admins — rather than to
       // every member the catalogue itself answers.
       if (!requireOrgAdmin(actorContext, reply)) return reply
-      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset]
+      const narrowing = [query.query, query.category, query.installed, query.limit, query.offset, query.vouched]
       if (narrowing.some((value) => value !== undefined)) {
         sendApiError(
           reply,
@@ -108,6 +112,12 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       return createApiResponse(await listLockedStoreApps(prisma, actorContext))
     }
 
+    if (query.vouched === 'true' && query.installed !== undefined) {
+      sendApiError(reply, 400, 'VALIDATION_ERROR',
+        'Nessie\'s apps are a list of their own; ask for them without the Installed filter.', 'query')
+      return reply
+    }
+
     const result = await listStoreApps(prisma, actorContext, {
       query: query.query,
       category: query.category,
@@ -117,6 +127,7 @@ export const registerAppRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       installed: query.installed === undefined ? undefined : query.installed === 'true',
       limit: query.limit ?? CATEGORY_PAGE_LIMIT,
       offset: query.offset,
+      vouched: query.vouched === 'true',
     })
     return createApiResponse(result)
   })

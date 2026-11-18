@@ -1,9 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import {
-  capabilityIsGranted,
-  type ConnectedMailSource,
-  type MailSurfaceDoorwayMode,
-} from '@nessie/schemas'
+import { type ConnectedMailSource, type MailSurfaceDoorwayMode } from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 
 import {
   MailboxAccessError,

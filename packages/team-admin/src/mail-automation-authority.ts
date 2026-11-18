@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { agentHoldsExplicitBuiltin, GMAIL_SEARCH_TOOL_ID, MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID } from '@nessie/runtime'
-import { capabilityIsGranted } from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { listReachableMailboxes } from './mailbox-connection-access.js'
 import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 

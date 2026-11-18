@@ -94,6 +94,17 @@ test('a non-community entry is named without the unverified qualifier', () => {
   )
 })
 
+test('a vendor connector from Nessie\'s manifest is named as reviewed by Nessie, never as community-listed', () => {
+  assert.equal(
+    connectPublisherLine(app({ trustLevel: 'verified', vendor: 'ServiceNow', nessieApp: 'connector' })),
+    'Published by ServiceNow · reviewed by Nessie',
+  )
+  assert.equal(
+    connectPublisherLine(app({ trustLevel: 'community', vendor: 'ServiceNow', nessieApp: 'connector' })),
+    'Published by ServiceNow · reviewed by Nessie',
+  )
+})
+
 test('an entry naming no publisher renders no line rather than an empty one', () => {
   assert.equal(connectPublisherLine(app({ vendor: null })), null)
   // …and the expectation still reads, falling back to the app's own name.

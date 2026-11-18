@@ -1,0 +1,42 @@
+{
+  "catalogId": "0aaaa50a-5d44-473c-9973-8803fb3e635d",
+  "slug": "apify",
+  "kind": "connector",
+  "name": "nessie-apify",
+  "metadata": {
+    "name": "apify",
+    "displayName": "Apify",
+    "description": "Find and run Apify Actors, read their results, and manage runs, storage and schedules.",
+    "vendor": "Apify",
+    "websiteUrl": "https://apify.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.apify.com/mcp",
+    "categories": [
+      "ai_search"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.apify.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Apify account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Apify account when prompted.",
+    "aliases": [
+      "apify",
+      "web scraping",
+      "actors"
+    ]
+  }
+}

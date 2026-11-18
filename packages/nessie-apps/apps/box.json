@@ -1,0 +1,42 @@
+{
+  "catalogId": "561a55e9-b6a5-4e18-bba9-69ac31bbe371",
+  "slug": "box",
+  "kind": "connector",
+  "name": "nessie-box",
+  "metadata": {
+    "name": "box",
+    "displayName": "Box",
+    "description": "Search and read files and folders in Box and use Box AI on them.",
+    "vendor": "Box",
+    "websiteUrl": "https://www.box.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.box.com/guides/box-mcp",
+    "categories": [
+      "files_documents"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.box.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "A Box admin must enable MCP and issue integration credentials; then sign in with your Box account.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "A Box admin must enable MCP and issue integration credentials; then sign in with your Box account.",
+    "aliases": [
+      "box",
+      "files",
+      "file storage"
+    ]
+  }
+}
