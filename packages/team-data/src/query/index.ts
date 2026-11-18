@@ -14,3 +14,4 @@ export {
 } from './cursor.js'
 export { TableQueryRefusedError, pointer as tableQueryPointer } from './refusals.js'
 export { fieldKeys as tableFieldKeys, resolveField as resolveTableField, type ResolvedField } from './fields.js'
+export { loadTableQueryScope, queryTable, type TableQueryOptions } from './table-query.js'
