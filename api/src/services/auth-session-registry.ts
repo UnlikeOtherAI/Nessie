@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { DEFAULT_TEAM_INTERFACE, parseTeamInterface, type TeamInterface } from '@nessie/schemas'
 
 /**
  * The `AuthSession` registry is the revocation authority for a login session
@@ -22,24 +23,46 @@ const isUuid = (value: string): boolean =>
  * rotation mints a new access token under the SAME sid: on conflict the row
  * is left alone except for `lastSeenAt`/`userAgent` refreshes. It never
  * clears `revokedAt` — a rotation must not un-revoke a deleted session.
+ *
+ * It answers the app the session belongs to. That is written once, when the
+ * row is created (a fresh sign-in names it), and never by a rotation, so a
+ * renewal or a team switch keeps it whatever the request says; a session
+ * from before apps has the column's default, work
+ * (docs/standards/team-hosts.md, "Two apps, one sign-in").
  */
 export const recordAuthSession = async (
   tx: AuthSessionStore,
-  input: { sessionId: string; userAgent?: string | null; userId: string },
-): Promise<void> => {
-  if (!isUuid(input.sessionId)) return
-  await tx.authSession.upsert({
+  input: { sessionId: string; userAgent?: string | null; userId: string; appInterface?: TeamInterface },
+): Promise<TeamInterface> => {
+  if (!isUuid(input.sessionId)) return input.appInterface ?? DEFAULT_TEAM_INTERFACE
+  const row = await tx.authSession.upsert({
     where: { id: input.sessionId },
     create: {
       id: input.sessionId,
       userId: input.userId,
       userAgent: input.userAgent ?? null,
+      appInterface: input.appInterface ?? DEFAULT_TEAM_INTERFACE,
     },
     update: {
       lastSeenAt: new Date(),
       ...(input.userAgent ? { userAgent: input.userAgent } : {}),
     },
+    select: { appInterface: true },
   })
+  return parseTeamInterface(row.appInterface)
+}
+
+/** The app each of these sessions belongs to; a session with no row is work. */
+export const readSessionApps = async (
+  prisma: Pick<PrismaClient, 'authSession'>,
+  sessionIds: readonly string[],
+): Promise<Map<string, TeamInterface>> => {
+  const ids = [...new Set(sessionIds.filter(isUuid))]
+  const apps = new Map<string, TeamInterface>()
+  if (ids.length === 0) return apps
+  const rows = await prisma.authSession.findMany({ where: { id: { in: ids } }, select: { id: true, appInterface: true } })
+  for (const row of rows) apps.set(row.id, parseTeamInterface(row.appInterface))
+  return apps
 }
 
 /**

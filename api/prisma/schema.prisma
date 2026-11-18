@@ -1637,6 +1637,10 @@ model AuthSession {
   lastSeenAt DateTime? @map("last_seen_at")
   revokedAt  DateTime? @map("revoked_at")
   userAgent  String?   @map("user_agent")
+  /// The app this session belongs to, `work` or `family`, fixed when it is
+  /// issued and kept by every renewal (docs/standards/team-hosts.md,
+  /// "Two apps, one sign-in").
+  appInterface String  @default("work") @map("app_interface")
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// The organisation-wide team this session entered. The identity provider
   /// proves only a team the person is a member of, so a refresh rebuilds the
@@ -11218,6 +11222,8 @@ model DeviceToken {
   registrationVersion   BigInt               @default(0) @map("registration_version")
   ownershipProofHash    String?              @map("ownership_proof_hash")
   deviceRecoveryKeyHash String?              @map("device_recovery_key_hash")
+  /// The app the registering session belonged to; push for a team goes only to its app's devices.
+  appInterface          String               @default("work") @map("app_interface")
   inactiveAt            DateTime?            @map("inactive_at")
   lastSeenAt            DateTime             @default(now()) @map("last_seen_at")
   createdAt             DateTime             @default(now()) @map("created_at")
@@ -11245,6 +11251,8 @@ model WebPushSubscription {
   p256dh         String
   auth           String
   userAgent      String?      @map("user_agent")
+  /// The app the registering session belonged to; push for a team goes only to its app's browsers.
+  appInterface   String       @default("work") @map("app_interface")
   inactiveAt     DateTime?    @map("inactive_at")
   lastSeenAt     DateTime     @default(now()) @map("last_seen_at")
   createdAt      DateTime     @default(now()) @map("created_at")

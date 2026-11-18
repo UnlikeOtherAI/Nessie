@@ -73,11 +73,11 @@ export const answerLoginHandoff = async (
     const tenantHandoff = browserHandoff
       ? await issueBrowserHandoffFor({
           session,
-          actor: { identity: claims.uoaIdentity, organizationId: claims.org, userId: claims.sub },
+          actor: { identity: claims.uoaIdentity, organizationId: claims.org, userId: claims.sub, app: claims.app },
           targetUrl: browserHandoff.targetUrl,
         }, browserHandoffDepsOf(deps))
       : await issueTeamAddressHandoff({
-          session,
+          session, app: claims.app,
           team: { externalOrgId: claims.uoaIdentity.organizationId, externalTeamId: claims.uoaIdentity.teamId },
         }, browserHandoffDepsOf(deps))
     return tenantHandoff ? { tenantHandoff } : {}
@@ -92,7 +92,8 @@ export const teamSwitchHandoff = (
   request: FastifyRequest, deps: HandoffRouteDeps, team: HandoffTeam,
 ) => async (session: BrowserSessionBinding): Promise<{ url: string } | null> => {
   try {
-    return await issueTeamAddressHandoff({ session, team }, browserHandoffDepsOf(deps))
+    return await issueTeamAddressHandoff({ session, team, app: request.sessionApp ?? undefined },
+      browserHandoffDepsOf(deps))
   } catch (error) {
     request.log.error({ err: error }, 'team_switch_browser_handoff_failed')
     return null

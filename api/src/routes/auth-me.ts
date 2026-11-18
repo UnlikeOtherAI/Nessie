@@ -12,7 +12,7 @@ type AuthMeDeps = Pick<RouteDeps,
 /** A fresh selected context is required before publishing a content-capable Me DTO. */
 export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): void => {
   const { authenticateRequest, getAuthorizationToken, resolveBootstrapState, prisma, config } = deps
-  app.get('/api/auth/me', { config: { public: true, sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.get('/api/auth/me', { config: { public: true, sessionAuthority: 'organization', withoutAppTeam: true } }, async (request, reply) => {
     const token = getAuthorizationToken(request)
     if (!token) {
       const state = await resolveBootstrapState()
@@ -27,7 +27,12 @@ export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): voi
     }
     const authenticatedState = await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
-    if (authenticatedState.authority === 'organization' && !authenticatedState.selectedTeamAdmitted) {
+    // A session whose team is of the other app is signed in with no team in
+    // its app: it is answered, naming that app's teams and the one to enter
+    // (`appTeam`), so the app can open it or offer to make one. Anything else
+    // not admitted to its team renews first.
+    if (authenticatedState.authority === 'organization' && !authenticatedState.selectedTeamAdmitted
+      && !authenticatedState.selectedTeamOutsideApp) {
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', 'Renew your session to verify your current team access.')
     }
     const me = await buildMeResponse(

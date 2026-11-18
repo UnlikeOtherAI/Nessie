@@ -256,6 +256,7 @@ export const buildApp = async (
   // per deploy from `pnpm --filter @nessie/api reconcile`
   // (docs/standards/horizontal-scaling/overview.md §5).
   app.decorateRequest('actorContext', null)
+  app.decorateRequest('sessionApp', null)
 
   // Root every Fastify request in its own async context before authentication.
   // Knowledge routes fill in the authenticated actor later; transactional

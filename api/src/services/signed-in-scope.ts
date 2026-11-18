@@ -1,10 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
-import type { MeMembership, MeResponse, UoaSessionIdentity } from '@nessie/schemas'
+import type { MeMembership, MeResponse, TeamInterface, UoaSessionIdentity } from '@nessie/schemas'
 import { isUoaAuthorizationUnavailableRejection, UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError } from '@nessie/runtime'
 
-import { isAuthSessionRevoked } from './auth-session-registry.js'
+import { isAuthSessionRevoked, readSessionApps } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
+import { scopeMeToApp } from './me-app-scope.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { hashRefreshToken } from './refresh-token-crypto.js'
 import { readReplayDescendant, refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
@@ -47,7 +48,10 @@ export type SignedInContext = {
  * from an access token: the public landing and the account switcher both
  * describe sign-ins this browser holds but is not currently using.
  */
-export type SignedInScope =
+export type SignedInScope = {
+  /** The app the sign-in belongs to; its teams below are that app's only. */
+  app: TeamInterface
+} & (
   | {
       context: SignedInContext
       identity: UoaSessionIdentity
@@ -59,6 +63,7 @@ export type SignedInScope =
       kind: 'local'
       memberships: MeMembership[]
     }
+)
 
 /**
  * The live refresh session a cookie names, read without consuming it.
@@ -135,19 +140,24 @@ export const loadSignedInScope = async (
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
   options: { strict?: boolean } = {},
 ): Promise<SignedInScope | null> => {
+  // A sign-in's teams are its own app's (docs/standards/team-hosts.md, "Two apps, one sign-in").
+  const app = (await readSessionApps(prisma, [record.sessionId])).get(record.sessionId) ?? 'work'
   if (record.providerType !== 'uoa') {
     const [scope, memberships] = await Promise.all([
-      loadLocalSessionScope(prisma, record.userId),
+      loadLocalSessionScope(prisma, record.userId, app),
       loadUserMemberships(prisma, record.userId),
     ])
+    const scoped = await scopeMeToApp(prisma, { app, userId: record.userId, teamInterface: app, memberships,
+      uoaTeams: undefined, uoaPendingInvites: undefined })
     return {
+      app,
       context: {
         organizationId: scope.organizationId,
         projectId: scope.projectId,
         teamId: scope.teamId,
       },
       kind: 'local',
-      memberships,
+      memberships: scoped.memberships,
     }
   }
 
@@ -177,7 +187,9 @@ export const loadSignedInScope = async (
       { identity, organizationId: context.organizationId, providerType: record.providerType },
       uoaDirectoryRefreshDeps,
     )
-    return { context, identity, kind: 'uoa', uoaTeams }
+    const scoped = await scopeMeToApp(prisma, { app, userId: record.userId, teamInterface: app, memberships: [],
+      uoaTeams, uoaPendingInvites: undefined })
+    return { app, context, identity, kind: 'uoa', uoaTeams: scoped.uoaTeams }
   } catch (error) {
     if (options.strict) return refuseOrThrow(error)
     throw error

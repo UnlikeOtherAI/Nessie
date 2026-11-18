@@ -18,6 +18,7 @@ import {
 } from '@nessie/push'
 import { deliverWebPush } from './web-push-delivery.js'
 import { deliverNativeTokens } from './push-native-delivery.js'
+import { pushAppInterface } from './push-app.js'
 import { findRecipientsViewingPushSurface, type PushSurfaceTarget } from './push-surface-presence.js'
 
 /**
@@ -168,6 +169,10 @@ export const deliverToRecipients = async (
   if (recipientIds.length === 0) {
     return summary
   }
+  // Only the devices and browsers of the app this push belongs to.
+  const appInterface = await pushAppInterface(input.prisma as PrismaClient, {
+    organizationId: input.organizationId, teamId: input.authorityTeamId,
+  })
   const localeByRecipient = new Map<string, UiLanguage>()
   const prepareRecipient = async (endpoint: PushEndpointReference, payload: PushPayload): Promise<PushPayload> => {
     const context = await admitPushRecipient({ ...input, prisma: input.prisma as PrismaClient }, endpoint)
@@ -215,6 +220,7 @@ export const deliverToRecipients = async (
       ...(payloadByRecipient ? { payloadByRecipient } : {}),
       recipientIds,
       organizationId: input.organizationId,
+      appInterface,
       messageId,
       notificationKey: input.notificationKey,
       surface: input.surface,
@@ -249,6 +255,7 @@ export const deliverToRecipients = async (
         ? { payloadByRecipient: webPayloadByRecipient }
         : payloadByRecipient ? { payloadByRecipient } : {}),
       organizationId: input.organizationId,
+      appInterface,
       messageId,
       notificationKey: input.notificationKey,
       deepLinkUrl: input.deepLinkUrl,

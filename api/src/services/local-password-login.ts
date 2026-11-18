@@ -1,4 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
+import { appOfLocalSignIn } from '../lib/app-interface.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { MeResponseSchema } from '@nessie/schemas'
 
@@ -71,7 +72,8 @@ export const authenticateLocalPassword = async (
     user.id,
     [primaryOrganizationMember.role],
     undefined,
-    { userAgent: request.headers['user-agent'] ?? null },
+    // A password sign-in finishes where its request came from (its Origin).
+    { userAgent: request.headers['user-agent'] ?? null, appInterface: appOfLocalSignIn(request) },
   )
   const actorContext = createActorContextFromClaims(session.claims)
   await ensureSystemAgentsForMember(

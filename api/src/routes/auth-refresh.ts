@@ -31,6 +31,8 @@ import { registerSiteAgentSessionEndRoute } from './site-agent-session.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
 import { interfaceAppUrlOfTeam } from '../services/team-app-address.js'
+import { sessionSignedInHere } from '../lib/app-interface.js'
+import { readSessionApps } from '../services/auth-session-registry.js'
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
@@ -120,7 +122,7 @@ export const registerAuthRefreshRoute = (
     // counter binds to the credential itself, before any rotation work runs.
     const tokenHint = await prisma.refreshToken.findUnique({
       where: { tokenHash: hashRefreshToken(rawToken) },
-      select: { userId: true },
+      select: { userId: true, sessionId: true },
     })
     if (
       tokenHint
@@ -133,6 +135,17 @@ export const registerAuthRefreshRoute = (
       ))
     ) {
       return reply
+    }
+    // The cookies are the API's, so both apps' sign-ins reach this route from
+    // either address. At the other app's address a sign-in is not there at
+    // all: answered as no cookie is, and nothing is rotated, revoked or cleared,
+    // because it is still signed in where it belongs.
+    if (tokenHint) {
+      const sessionApp = (await readSessionApps(prisma, [tokenHint.sessionId])).get(tokenHint.sessionId) ?? 'work'
+      if (!sessionSignedInHere(sessionApp, request)) {
+        sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')
+        return reply
+      }
     }
 
     if (handoff && !await matchesLiveTenantHandoff(prisma, handoff, rawToken)) {

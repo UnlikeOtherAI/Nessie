@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { LandingTeam } from '@nessie/schemas'
+import type { LandingTeam, TeamInterface } from '@nessie/schemas'
 
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import {
@@ -30,6 +30,8 @@ export type LandingTeamsDeps = {
    */
   resolveInterfaceAppUrl?: (externalTeamId: string) => Promise<string | null>
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  /** The app of the page asking (`appOfRequest`): only its sign-ins' teams are listed. */
+  here?: TeamInterface | null
   now?: Date
 }
 
@@ -150,7 +152,8 @@ export const readLandingTeams = async (
     const record = await readLiveRefreshSession(prisma, cookie.rawToken, now)
     if (!record) continue
     const scope = await loadSignedInScope(prisma, record, deps.uoaDirectoryRefreshDeps)
-    if (!scope) continue
+    // A sign-in of the other app lists nothing here (docs/standards/team-hosts.md, "Two apps, one sign-in").
+    if (!scope || (deps.here != null && scope.app !== deps.here)) continue
     const source = await loadLandingEntrySource(prisma, record, scope, cookie.slot, now)
     if (!source) continue
     const found = scope.kind === 'uoa' ? uoaCandidates(scope) : localCandidates(scope)

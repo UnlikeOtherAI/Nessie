@@ -1,4 +1,5 @@
 import type { DeviceToken } from '@prisma/client'
+import type { TeamInterface } from '@nessie/schemas'
 import { PushRecipientDeniedError, type PushEndpointReference } from './push-recipient-authority.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PushPayload, PushResult, ApnsCredentials, FcmCredentials } from '@nessie/push'
@@ -170,6 +171,8 @@ export type NativeDeliveryInput = {
   payloadByRecipient?: ReadonlyMap<string, PushPayload>
   recipientIds: string[]
   organizationId: string
+  /** The app this push belongs to; only its app's devices receive it. `null`: every device (one app). */
+  appInterface?: TeamInterface | null
   messageId: string | null
   notificationKey: string
   surface: PushSurfaceTarget
@@ -197,6 +200,7 @@ export const deliverNativeTokens = async (
       organizationId: input.organizationId,
       userId: { in: input.recipientIds },
       inactiveAt: null,
+      ...(input.appInterface ? { appInterface: input.appInterface } : {}),
     },
   })
   if (tokens.length === 0) {

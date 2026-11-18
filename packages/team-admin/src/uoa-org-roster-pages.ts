@@ -157,12 +157,19 @@ export const createTeamInvitation = async (
   team: UoaRosterTeam,
   input: CreateMemberInvitationRequest,
   deps: UoaRosterDeps = {},
+  /**
+   * Another registered sign-in the server chose for this team: the sign-in of
+   * the app the team lives in, when that is not the default one, so the
+   * invitation is accepted there (docs/standards/team-hosts.md, "Two apps,
+   * one sign-in"). Never a value a client sent.
+   */
+  returnUrl?: string | null,
 ): Promise<void> => {
   const settings = requireSettings()
   await rosterRequest(
     settings,
     `${teamPath(team)}/invitations`,
-    { method: 'POST', body: { ...input, redirectUrl: invitationRedirectUrl(settings) } },
+    { method: 'POST', body: { ...input, redirectUrl: returnUrl ?? invitationRedirectUrl(settings) } },
     deps,
   )
 }

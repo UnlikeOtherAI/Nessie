@@ -189,6 +189,11 @@ export const MeSessionSchema = z.object({
   sessionId: NonEmptyStringSchema,
   issuedAt: TimestampSchema,
   expiresAt: TimestampSchema.optional(),
+  // The app the session belongs to, `work` (Nessie) or `family` (Nessie
+  // Family), fixed when it was issued. Where a deployment keeps the two apart,
+  // every team this answer names is of this interface; absent reads as work
+  // (docs/standards/team-hosts.md, "Two apps, one sign-in").
+  interface: TeamInterfaceFieldSchema,
 })
 export type MeSession = z.infer<typeof MeSessionSchema>
 
@@ -225,6 +230,12 @@ export const MeContextSchema = z.object({
   // (docs/standards/member-supervision.md). Absent from an older answer, which
   // reads as not supervised.
   supervised: z.boolean().default(false),
+  // The session's team is of the other app (its sign-in ended there), so the
+  // session has no team in its own app yet: the app opens `appTeam` or asks
+  // the person to make one, and shows nothing of this team. Only ever true
+  // where a deployment keeps two apps (docs/standards/team-hosts.md, "Two
+  // apps, one sign-in"); absent reads as false.
+  outsideApp: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
 })
@@ -322,6 +333,11 @@ export const MeResponseSchema = z.object({
   // a tab whose every request 404s is worse than no tab.
   features: z.object({ automaticMembership: z.boolean() }).optional(),
   uoaTeams: z.array(UoaTeamDirectoryEntrySchema).optional(),
+  // Only while the session's own team is of the other app (its sign-in ended
+  // there): the `uoaTeams` entry of the session's app it should enter, the
+  // one the person was in last in this app or else a stable choice. Absent
+  // when the session's team is in its app, or it has no team there at all.
+  appTeam: z.object({ organizationId: z.string().min(1), teamId: z.string().min(1) }).optional(),
   // Present (including as []) only when this process has a verified UOA
   // directory response. A cold-cache local fallback has no invite knowledge.
   uoaPendingInvites: z.array(UoaPendingTeamInviteSchema).optional(),

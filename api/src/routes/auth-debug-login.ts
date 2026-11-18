@@ -1,4 +1,5 @@
 import { persistUoaExchangeAssurance } from '../services/uoa-assurance.js'
+import { appOfLocalSignIn } from '../lib/app-interface.js'
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { MeResponseSchema } from '@nessie/schemas'
@@ -146,7 +147,8 @@ export const registerAuthDebugLoginRoutes = (
       stage = 'session'
       const session = await deps.buildSessionForUser({ userId: user.id,
         organizationId: context.organizationId, projectId: context.projectId,
-        teamId: context.teamId, roles: [roles.orgRole], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
+        teamId: context.teamId, roles: [roles.orgRole], providerId: 'uoa', providerType: 'uoa', uoaIdentity,
+        appInterface: appOfLocalSignIn(request) })
       stage = 'profile'
       const me = MeResponseSchema.parse(
         await upstream.buildMe(deps.prisma, user, session.claims, deps.config, authority))

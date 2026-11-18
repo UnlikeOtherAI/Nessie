@@ -2,7 +2,7 @@ import type { TeamInterface } from '@nessie/schemas'
 import type { UoaSettings } from '@nessie/team-admin'
 
 import type { SsoTheme } from '../contracts/auth.js'
-import { familyNativeSignInRedirectUrl, familySignInRedirectUrl } from '../lib/family-origin.js'
+import { appOfSignInRedirect } from '../lib/app-interface.js'
 
 /**
  * How UOA's hosted sign-in page looks, sent as concrete values in the signed
@@ -217,12 +217,10 @@ export const SIGN_IN_INTERFACE_PARAM = 'interface'
  * Nessie Family app's own callback are the family's; every other address,
  * the work address and each tenant address, is Nessie's. Both are registered
  * redirects that only a sign-in started there can ask for, so a visitor
- * cannot choose the family look by typing anything into a request.
+ * cannot choose the family look by typing anything into a request. The same
+ * comparison fixes the app the session belongs to (`appOfSignInRedirect`).
  */
-export const signInInterfaceOf = (redirectUri: string): TeamInterface => {
-  const family = [familySignInRedirectUrl(), familyNativeSignInRedirectUrl()]
-  return family.some((url) => url !== null && url === redirectUri) ? 'family' : 'work'
-}
+export const signInInterfaceOf = (redirectUri: string): TeamInterface => appOfSignInRedirect(redirectUri)
 
 /** The address UOA loads a brand's logo from: it must be on the config's own domain. */
 export const signInLogoUrl = (settings: Pick<UoaSettings, 'domain'>, signInInterface: TeamInterface): string =>

@@ -3,7 +3,6 @@ import { z } from 'zod'
 import {
   DEFAULT_TEAM_INTERFACE,
   isAdminActor,
-  TeamInterfaceSchema,
   UiLanguageSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -25,7 +24,7 @@ import {
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { registerTenantHostRoutes } from './tenant-hosts.js'
-import { ORGANIZATION_CREATED_ACTION } from '../services/provisioned-team-interface.js'
+import { ORGANIZATION_CREATED_ACTION, TEAM_CREATED_ACTION } from '../services/provisioned-team-interface.js'
 import { generatedOrganisationAddress } from '../services/generated-organisation-address.js'
 
 
@@ -45,13 +44,14 @@ const ProvisioningBodySchema = z.object({
   idempotencyKey: z.string().trim().min(8).max(200),
 })
 
-// A new organisation and its one team. `interface` is that team's interface
-// (absent is `work`, so a request from an older admin is unchanged).
-// `family` makes the organisation a family: the person sees only the family,
-// and its address is generated here, never chosen, never shown and never a
-// tenant host (docs/standards/team-hosts.md, "A family has no address of its own").
+// A new organisation and its one team. The team's interface is the app the
+// creating session belongs to, never anything the request says: the family
+// app makes families and the work app makes work organisations
+// (docs/standards/team-hosts.md, "Two apps, one sign-in"). A family's address
+// is generated here, never chosen, never shown and never a tenant host
+// (docs/standards/team-hosts.md, "A family has no address of its own").
+// An `interface` an older admin still sends is dropped by the schema, unread.
 const CreateOrganizationBodySchema = ProvisioningBodySchema.extend({
-  interface: TeamInterfaceSchema.optional(),
   // The creator's language, which the names of the team's starting set are
   // written in (`team-starting-set.ts` in @nessie/team-admin). Absent is English.
   language: UiLanguageSchema.optional(),
@@ -72,7 +72,6 @@ const SlugAvailableQuerySchema = z.object({
 })
 
 const ORG_CREATED_ACTION = ORGANIZATION_CREATED_ACTION
-const TEAM_CREATED_ACTION = 'team.external_created'
 
 export const LEGACY_TEAM_CREATED_ACTIONS = [
   'workspace.external_created',
@@ -172,13 +171,13 @@ export const registerTeamProvisioningRoutes = (
     requireUserActor,
   } = deps
 
-    app.post('/api/teams/organizations', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+    app.post('/api/teams/organizations', { config: { sessionAuthority: 'organization', withoutAppTeam: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
     const body = parseInput(CreateOrganizationBodySchema, request.body, reply)
     if (!body) return reply
-    const teamInterface = body.interface ?? DEFAULT_TEAM_INTERFACE
+    const teamInterface = request.sessionApp ?? DEFAULT_TEAM_INTERFACE
     if (teamInterface !== DEFAULT_TEAM_INTERFACE && body.slug !== undefined) {
       return sendApiError(reply, 400, 'ADDRESS_NOT_CHOSEN',
         'A family has no address to choose.')
@@ -290,6 +289,8 @@ export const registerTeamProvisioningRoutes = (
           name: body.name,
           slug: body.slug,
           resourceType: 'team',
+          // A team made in an organisation belongs to the app that made it too.
+          teamInterface: request.sessionApp ?? DEFAULT_TEAM_INTERFACE,
         },
         async () => createUoaTeamTeam(
           team,

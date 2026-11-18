@@ -1,6 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { Prisma, type DeviceToken, type PrismaClient } from '@prisma/client'
-import type { RegisterDeviceRequest, UoaSessionIdentity } from '@nessie/schemas'
+import { DEFAULT_TEAM_INTERFACE, type RegisterDeviceRequest, type TeamInterface, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DeviceRegistrationResult =
   | { device: DeviceToken; kind: 'registered'; ownershipProof?: string }
@@ -11,6 +11,8 @@ type RegistrationInput = RegisterDeviceRequest & {
   registrationVersion: bigint
   userId: string
   uoaIdentity?: UoaSessionIdentity
+  /** The app of the session registering it: push for a team reaches only its app's devices. */
+  appInterface?: TeamInterface
 }
 
 const ownershipProofHash = (proof: string): string =>
@@ -50,6 +52,7 @@ export const registerDeviceToken = async (
     registrationVersion: input.registrationVersion,
     userId: input.userId,
     uoaIdentity: input.uoaIdentity ?? Prisma.DbNull,
+    appInterface: input.appInterface ?? DEFAULT_TEAM_INTERFACE,
   }
 
   // A concurrent first registration can win the unique token race. Re-read it

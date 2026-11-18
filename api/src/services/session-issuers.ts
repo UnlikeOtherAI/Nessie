@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { TeamInterface, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   issueSessionToken,
@@ -32,13 +33,21 @@ export const createSessionIssuers = (input: {
       sessionId?: string
       uoaIdentity?: UoaSessionIdentity
       userAgent?: string | null
+      /** The app a fresh session belongs to; a renewal keeps the one it was issued with. */
+      appInterface?: TeamInterface
     },
   ) => {
     if ((provider?.providerType ?? input.defaultProviderType) === 'uoa') {
       throw new UoaSessionAdmissionError('refused')
     }
-    const { sessionId, uoaIdentity, userAgent } = options ?? {}
-    const scope = await loadLocalSessionScope(input.prisma, userId)
+    const { uoaIdentity, userAgent } = options ?? {}
+    // The AuthSession row makes this sid revocable (workstream 1e) and holds
+    // the session's app: upsert, since a refresh rotation reissues the same sid.
+    const sessionId = options?.sessionId ?? randomUUID()
+    const app = await recordAuthSession(input.prisma, {
+      sessionId, userAgent, userId, appInterface: options?.appInterface,
+    })
+    const scope = await loadLocalSessionScope(input.prisma, userId, app)
     const resolvedRoles = roles.length > 0 ? roles : [scope.role]
 
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
@@ -53,19 +62,13 @@ export const createSessionIssuers = (input: {
         providerType: provider?.providerType ?? input.defaultProviderType,
         tv: scope.tokenVersion,
         pv: pushRegistrationVersion,
+        app,
         ...(uoaIdentity ? { uoaIdentity } : {}),
       },
       input.authSecret,
       input.tokenTtlSeconds,
       sessionId,
     ))
-    // The AuthSession row makes this sid revocable (workstream 1e): upsert,
-    // since a refresh rotation reissues the same sid.
-    await recordAuthSession(input.prisma, {
-      sessionId: issued.sessionId,
-      userAgent,
-      userId,
-    })
     return issued
   }
 
@@ -80,6 +83,8 @@ export const createSessionIssuers = (input: {
     uoaIdentity?: UoaSessionIdentity
     userAgent?: string | null
     userId: string
+    /** The app a fresh session belongs to; a renewal keeps the one it was issued with. */
+    appInterface?: TeamInterface
   }) => {
     const admittedRole = await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
     // Stamp the current revocation generation so a logout that happened between
@@ -107,6 +112,13 @@ export const createSessionIssuers = (input: {
       ttlSeconds = Math.min(ttlSeconds, Math.floor((custody.expiresAt.getTime() - Date.now()) / 1000))
       if (ttlSeconds <= 0) throw new UoaSessionAdmissionError('refused')
     }
+    // Same registry write as buildLocalSession — both issuance funnels record
+    // the sid they mint so DELETE /sessions and password change can revoke it,
+    // and read back the app the session was first issued in.
+    const sessionId = session.sessionId ?? randomUUID()
+    const app = await recordAuthSession(input.prisma, {
+      sessionId, userAgent: session.userAgent, userId: session.userId, appInterface: session.appInterface,
+    })
     const issued = (await issueSessionToken(
       {
         sub: session.userId,
@@ -118,19 +130,13 @@ export const createSessionIssuers = (input: {
         providerType: session.providerType,
         tv: user?.tokenVersion ?? 0,
         pv: pushRegistrationVersion,
+        app,
         ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
       },
       input.authSecret,
       ttlSeconds,
-      session.sessionId,
+      sessionId,
     ))
-    // Same registry write as buildLocalSession — both issuance funnels record
-    // the sid they mint so DELETE /sessions and password change can revoke it.
-    await recordAuthSession(input.prisma, {
-      sessionId: issued.sessionId,
-      userAgent: session.userAgent,
-      userId: session.userId,
-    })
     return issued
   }
 

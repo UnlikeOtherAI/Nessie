@@ -12,11 +12,14 @@ import {
   forgetSupervisedInvitations,
   listTeamInvitations,
   readSupervisedInvitations,
+  readTeamInterface,
   recordSupervisedInvitation,
   revokeTeamInvitation,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from '@nessie/team-admin'
+
+import { interfaceSignInRedirectUrl } from '../lib/family-origin.js'
 
 /**
  * `POST /api/team/invitations` with `supervision`, and what the invitation
@@ -85,13 +88,15 @@ export const sendTeamInvitation = async (
   actorContext: AuthorizedActionContext,
   deps: UoaRosterDeps,
 ): Promise<{ ok: true }> => {
+  // Accepted in the app the team lives in: its own sign-in, when it has one.
+  const returnUrl = interfaceSignInRedirectUrl(await readTeamInterface(prisma, team.teamId))
   if (!body.supervision) {
-    await createTeamInvitation(team, upstreamBody(body), deps)
+    await createTeamInvitation(team, upstreamBody(body), deps, returnUrl)
     return { ok: true }
   }
   const refusal = supervisedInvitationRefusal(actorContext, body)
   if (refusal) throw new SupervisedInvitationRefusedError(refusal)
-  await createTeamInvitation(team, upstreamBody(body), deps)
+  await createTeamInvitation(team, upstreamBody(body), deps, returnUrl)
   const inviteId = await findPendingInvitation(team, body.email, deps)
   if (!inviteId) {
     // UOA sent nothing: the address already belongs to somebody it lets in

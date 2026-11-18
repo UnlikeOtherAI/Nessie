@@ -200,7 +200,7 @@ export const registerAuthSecurityRoutes = (
     return createApiResponse({ ok: true })
   })
 
-  app.post('/api/auth/switch-context', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
+  app.post('/api/auth/switch-context', { config: { sessionAuthority: 'organization', withoutAppTeam: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(SwitchContextBodySchema, request.body, reply)

@@ -1,6 +1,6 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, TeamInterface } from '@nessie/schemas'
 import type { RequestTiming } from '@nessie/runtime'
 
 declare module 'fastify' {
@@ -16,6 +16,14 @@ declare module 'fastify' {
     billingRecovery?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team' | 'billing'
+    /**
+     * This organisation route also serves a session with no team in its app
+     * (its sign-in ended in a team of the other app): reading who it is,
+     * entering a team of its app, making one. Every other route refuses that
+     * session, so the other app's organisation is never read through it
+     * (docs/standards/team-hosts.md, "Two apps, one sign-in").
+     */
+    withoutAppTeam?: true
     /**
      * This route also accepts the voice-scoped device credential.
      *
@@ -46,6 +54,13 @@ declare module 'fastify' {
 
   interface FastifyRequest {
     actorContext: AuthorizedActionContext | null
+    /**
+     * The app the admitted session belongs to (`work` or `family`), set by
+     * request admission beside `actorContext`. A route that makes something
+     * belonging to an app, such as a new team, reads it here, never from the
+     * request (docs/standards/team-hosts.md, "Two apps, one sign-in").
+     */
+    sessionApp?: TeamInterface | null
     /**
      * Set only when the request authenticated with a voice device credential.
      * A route that must behave differently for the phone reads this; a route

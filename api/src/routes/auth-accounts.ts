@@ -7,6 +7,7 @@ import {
   readPresentedRefreshCookies,
 } from '../lib/refresh-cookie.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
+import { appOfRequest } from '../lib/app-interface.js'
 import { readSignedInAccounts } from '../services/signed-in-accounts.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
@@ -58,7 +59,8 @@ export const registerAuthAccountsRoute = (
     const { accounts, endedSlots } = await readSignedInAccounts(
       deps.prisma,
       readPresentedRefreshCookies(request),
-      { uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps } },
+      { uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps },
+        here: appOfRequest(request) },
     )
     for (const slot of endedSlots) clearAccountSlotCookie(reply, deps.config.mode, slot)
     return createApiResponse(SignedInAccountsResponseSchema.parse({ accounts }))

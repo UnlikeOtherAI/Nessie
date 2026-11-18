@@ -201,6 +201,10 @@ services:
       NESSIE_ADMIN_PUBLIC_URL: https://nessie.works
       UOA_REDIRECT_URL: https://nessie.works/login
       NESSIE_NATIVE_ADMIN_PUBLIC_URL: https://app.nessie.works
+      # The family address, as the api service has it: with it the worker keeps
+      # the two apps' push apart, a family's push reaching only devices and
+      # browsers registered through Nessie Family (worker/src/control/push-app.ts).
+      NESSIE_FAMILY_ORIGIN: https://family.nessie.works
       # The memory service agents learn through (docs/standards/agent-memories.md
       # → "Pairing"). This address and NESSIE_REMEMBER_SECRET in the host .env
       # are the whole pairing; API and worker must name the same service. With

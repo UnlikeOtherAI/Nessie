@@ -6,6 +6,7 @@ import {
   parseTeamId,
   parseUserId,
   type SignedInAccount,
+  type TeamInterface,
 } from '@nessie/schemas'
 
 import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
@@ -33,6 +34,7 @@ const readPresented = async (
   cookie: PresentedRefreshCookie,
   now: Date,
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps,
+  here: TeamInterface | null,
 ): Promise<PresentedRead> => {
   const record = await readLiveRefreshSession(prisma, cookie.rawToken, now)
   if (!record) {
@@ -51,6 +53,8 @@ const readPresented = async (
   ])
   const providerType = AuthProviderResponseTypeSchema.safeParse(record.providerType)
   if (!scope || (!user && scope.kind === 'local') || !providerType.success) return { kind: 'skipped' }
+  // A sign-in of the other app is not signed in at this address: not listed, and not forgotten either.
+  if (here !== null && scope.app !== here) return { kind: 'skipped' }
   const profile = scope.kind === 'uoa' ? await readCurrentUoaSelfProfile(scope.identity, uoaDirectoryRefreshDeps)
     : { email: user?.email ?? null, displayName: user?.displayName ?? null, avatarUrl: user?.avatarUrl ?? undefined }
   return {
@@ -86,11 +90,16 @@ const readPresented = async (
 export const readSignedInAccounts = async (
   prisma: PrismaClient,
   presented: readonly PresentedRefreshCookie[],
-  deps: { now?: Date; uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps } = {},
+  deps: {
+    now?: Date
+    uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+    /** The app of the address asking (`appOfRequest`); only its sign-ins are listed. `null`: every one. */
+    here?: TeamInterface | null
+  } = {},
 ): Promise<SignedInAccountsRead> => {
   const now = deps.now ?? new Date()
   const reads = await Promise.all(presented.map((cookie) =>
-    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {})))
+    readPresented(prisma, cookie, now, deps.uoaDirectoryRefreshDeps ?? {}, deps.here ?? null)))
   return {
     accounts: reads.flatMap((read) => read.kind === 'live' ? [read.account] : []),
     endedSlots: reads.flatMap((read) => read.kind === 'ended' ? [read.slot] : []),

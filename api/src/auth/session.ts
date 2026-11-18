@@ -3,6 +3,7 @@ import { compactVerify, errors, jwtVerify, SignJWT } from 'jose'
 import { z } from 'zod'
 import {
   AuthProviderResponseTypeSchema,
+  TeamInterfaceSchema,
   UoaSessionIdentitySchema,
 } from '@nessie/schemas'
 
@@ -43,6 +44,10 @@ const SessionTokenClaimsSchema = z.object({
   // Historical tokens without tv are checked as generation zero below.
   tv: z.number().int().nonnegative().safe().optional(),
   uoaIdentity: UoaSessionIdentitySchema.optional(),
+  // The app the session belongs to, fixed when it is issued and stored with
+  // it (`AuthSession.appInterface`); a token from before apps has none and is
+  // work (docs/standards/team-hosts.md, "Two apps, one sign-in").
+  app: TeamInterfaceSchema.optional(),
 })
 
 export type SessionTokenClaims = z.infer<typeof SessionTokenClaimsSchema>

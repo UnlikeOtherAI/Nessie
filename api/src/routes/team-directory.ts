@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TeamDirectoryRecordSchema } from '@nessie/schemas'
-import { createTeamForUser, isCallLinkProviderConfigured, listTeamsForOrganization,
-  ProjectValidationError, UoaBoundOrganizationError, type CallLinkProvider, type UoaRosterDeps } from '@nessie/team-admin'
+import { applyTeamInterface, createTeamForUser, isCallLinkProviderConfigured, listTeamsForOrganization,
+  ProjectValidationError, readTeamInterfaces, UoaBoundOrganizationError, type CallLinkProvider,
+  type UoaRosterDeps } from '@nessie/team-admin'
+import { appsArePartitioned } from '../lib/app-interface.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
@@ -49,8 +51,11 @@ export const registerTeamDirectoryRoutes = (
     }, { ...rosterDeps, uoaReadScope: requestUoaReadOf(actorContext) })
 
     const callProviderAvailability = configuredCallProviders()
+    // The organisation's teams of this session's app only (docs/standards/team-hosts.md, "Two apps, one sign-in").
+    const interfaces = appsArePartitioned() ? await readTeamInterfaces(prisma, teams.map((team) => team.id)) : null
+    const inApp = interfaces ? teams.filter((team) => interfaces.get(team.id) === (request.sessionApp ?? 'work')) : teams
 
-    return createApiResponse(teams.map((team) => TeamDirectoryRecordSchema.parse({
+    return createApiResponse(inApp.map((team) => TeamDirectoryRecordSchema.parse({
       ...team,
       callProviderAvailability,
     })))
@@ -105,6 +110,14 @@ export const registerTeamDirectoryRoutes = (
     if (!team) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
       return reply
+    }
+    // A team is made in the app it belongs to: one made from a session of an
+    // app other than work is born with that interface and its starting set.
+    const teamInterface = request.sessionApp ?? 'work'
+    if (teamInterface !== 'work') {
+      const created = team
+      await prisma.$transaction((tx) => applyTeamInterface(tx, { teamId: created.id, teamInterface,
+        updatedByUserId: actorContext.actor.actorId, familyName: body.name ?? null, language: null }))
     }
 
     await emitAuditEvent(prisma, {

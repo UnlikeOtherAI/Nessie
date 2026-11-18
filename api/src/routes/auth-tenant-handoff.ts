@@ -45,6 +45,7 @@ export const registerAuthTenantHandoffRoute = (
     try {
       verdict = await verifyHandoffTarget(target, {
         identity: actor.actionContext.uoaIdentity, organizationId: actor.tenant.organizationId, userId: record.userId,
+        app: verified.claims.app,
       }, handoffDeps, { pathTeam: false })
     } catch (error) {
       if (!(error instanceof UoaRosterUnavailableError)) throw error

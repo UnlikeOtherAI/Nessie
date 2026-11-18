@@ -1,4 +1,5 @@
 import { callActionSubscriptionDigest } from '@nessie/team-admin'
+import type { TeamInterface } from '@nessie/schemas'
 import type { WebPushSubscription } from '@prisma/client'
 import { PushRecipientDeniedError, type PushEndpointReference } from './push-recipient-authority.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -68,6 +69,8 @@ export type DeliverWebPushInput = {
   /** Optional per-recipient copy prepared by the shared delivery core. */
   payloadByRecipient?: ReadonlyMap<string, PushPayload>
   organizationId: string
+  /** The app this push belongs to; only its app's browsers receive it. `null`: every browser (one app). */
+  appInterface?: TeamInterface | null
   /** Optional source message; null for non-message notifications (budget alerts). */
   messageId: string | null
   /**
@@ -161,7 +164,8 @@ export const deliverWebPush = async (
   }
 
   const subscriptions = await input.prisma.webPushSubscription.findMany({
-    where: { userId: { in: input.recipientIds }, organizationId: input.organizationId, inactiveAt: null },
+    where: { userId: { in: input.recipientIds }, organizationId: input.organizationId, inactiveAt: null,
+      ...(input.appInterface ? { appInterface: input.appInterface } : {}) },
   })
   if (subscriptions.length === 0) {
     return summary

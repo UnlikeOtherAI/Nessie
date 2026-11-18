@@ -13,6 +13,8 @@ import {
 } from '../services/uoa-org-roster.js'
 import { applyAcceptedSupervisedInvitation } from '../services/supervised-team-invitation.js'
 import type { RouteDeps } from './types.js'
+import { teamInApp } from '../lib/app-interface.js'
+import { readUoaTeamAppInterfaces } from '../services/uoa-team-app.js'
 
 const AcceptTeamInvitationBodySchema = z.object({
   organizationId: z.string().trim().min(1),
@@ -67,6 +69,16 @@ export const registerTeamInvitationAcceptanceRoute = (
       if (!body) return reply
       const inviteId = request.params.inviteId.trim()
       if (!inviteId) {
+        sendApiError(reply, 400, 'INVITATION_NOT_ACCEPTABLE', NOT_ACCEPTABLE_MESSAGE)
+        return reply
+      }
+      // An invitation to a team of the other app is accepted in that app, never
+      // from this session: here it is as unusable as one that does not exist
+      // (docs/standards/team-hosts.md, "Two apps, one sign-in").
+      const invited = { organizationId: body.organizationId, teamId: body.teamId }
+      const invitedInterface = (await readUoaTeamAppInterfaces(deps.prisma, [invited],
+        actorContext.actor.actorId))(invited)
+      if (!teamInApp(invitedInterface, request.sessionApp ?? 'work')) {
         sendApiError(reply, 400, 'INVITATION_NOT_ACCEPTABLE', NOT_ACCEPTABLE_MESSAGE)
         return reply
       }

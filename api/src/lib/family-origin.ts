@@ -55,11 +55,18 @@ export const interfaceAppUrl = (teamInterface: TeamInterface): string | null => 
   return origin ? `${origin}${INTERFACE_APP_BASE_PATH}` : null
 }
 
-/** The sign-in a browser on the family address returns to: a registered redirect of its own. */
-export const familySignInRedirectUrl = (): string | null => {
-  const app = interfaceAppUrl('family')
+/**
+ * The sign-in of the app a team with this interface lives in, when that app
+ * has an address of its own: a registered redirect, so it is also where an
+ * invitation to such a team returns once accepted.
+ */
+export const interfaceSignInRedirectUrl = (teamInterface: TeamInterface): string | null => {
+  const app = interfaceAppUrl(teamInterface)
   return app ? `${app}/login` : null
 }
+
+/** The sign-in a browser on the family address returns to: a registered redirect of its own. */
+export const familySignInRedirectUrl = (): string | null => interfaceSignInRedirectUrl('family')
 
 /**
  * The Nessie Family app's sign-in return, `nessie-family://auth/callback`.

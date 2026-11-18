@@ -2,7 +2,7 @@ import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
-import { readMemberSupervision, readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
+import { readMemberSupervision, readTeamInterface, readTeamInterfaces } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -18,6 +18,9 @@ import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
+import { appOfClaims, teamInApp } from '../lib/app-interface.js'
+import { scopeMeToApp } from './me-app-scope.js'
+import { readUoaTeamAppInterfaces } from './uoa-team-app.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
   readCurrentUoaTeamDirectory,
@@ -241,16 +244,17 @@ const uoaTeamDirectoryFromEntries = (
 const withLocalTeamInterfaces = async (
   prisma: PrismaClient,
   teams: MeResponse['uoaTeams'],
+  userId: string,
 ): Promise<MeResponse['uoaTeams']> => {
   if (!teams?.length) return teams
-  const interfaceOf = await readUoaTeamInterfaces(prisma, teams)
+  const interfaceOf = await readUoaTeamAppInterfaces(prisma, teams, userId)
   return teams.map((team) => ({ ...team, interface: interfaceOf(team) }))
 }
 
 // Live UOA hierarchy only; no local membership or name fallback.
 export const loadUoaTeamDirectory = async (
   prisma: PrismaClient,
-  _userId: string,
+  userId: string,
   session: {
     providerType: string
     /** The local organisation of the session's active team. */
@@ -272,7 +276,7 @@ export const loadUoaTeamDirectory = async (
   )
   return {
     uoaPendingInvites: directory.pendingInvites,
-    uoaTeams: await withLocalTeamInterfaces(prisma, teams),
+    uoaTeams: await withLocalTeamInterfaces(prisma, teams, userId),
   }
 }
 
@@ -325,9 +329,15 @@ export const buildMeResponse = async (
   const inOrganizationWideTeam = memberships.some((membership) => membership.projects.some(
     (project) => project.teams.some((team) => team.teamId === sessionTeamId && team.organizationWide),
   ))
-  const uoaTeams = inOrganizationWideTeam
-    ? uoaDirectory.uoaTeams?.map((team) => ({ ...team, active: team.avatarTeamId === sessionTeamId }))
-    : uoaDirectory.uoaTeams
+  const app = appOfClaims(claims)
+  const scoped = await scopeMeToApp(prisma, {
+    app, userId: user.id, teamInterface, memberships,
+    uoaTeams: inOrganizationWideTeam
+      ? uoaDirectory.uoaTeams?.map((team) => ({ ...team, active: team.avatarTeamId === sessionTeamId }))
+      : uoaDirectory.uoaTeams,
+    uoaPendingInvites: uoaDirectory.uoaPendingInvites,
+  })
+  const uoaTeams = scoped.uoaTeams
 
   const preferences = user.preferences
     ? { ...(user.preferences as Record<string, unknown>) }
@@ -359,13 +369,15 @@ export const buildMeResponse = async (
       sessionId: claims.sid,
       issuedAt: new Date(claims.iat * 1000).toISOString(),
       expiresAt: new Date(claims.exp * 1000).toISOString(),
+      interface: app,
     },
     context: {
       organizationId: parseOrganizationId(claims.org),
       projectId: parseProjectId(claims.proj),
       teamId: parseTeamId(claims.team),
       teamInterface,
-      supervised: supervision !== null,
+      supervised: supervision !== null && teamInApp(teamInterface, app),
+      outsideApp: !teamInApp(teamInterface, app),
       channelId: null,
       bootstrapMode: false,
     },
@@ -377,12 +389,13 @@ export const buildMeResponse = async (
         ? { uoaSubject: claims.uoaIdentity.subject } : {}),
     },
     features: { automaticMembership: config.automaticMembership.enabled },
-    memberships,
+    memberships: scoped.memberships,
     ...(uoaTeams
       ? { uoaTeams }
       : {}),
-    ...(uoaDirectory.uoaPendingInvites !== undefined
-      ? { uoaPendingInvites: uoaDirectory.uoaPendingInvites }
+    ...(scoped.appTeam ? { appTeam: scoped.appTeam } : {}),
+    ...(scoped.uoaPendingInvites !== undefined
+      ? { uoaPendingInvites: scoped.uoaPendingInvites }
       : {}),
   }
 }

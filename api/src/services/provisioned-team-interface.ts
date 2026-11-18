@@ -17,6 +17,10 @@ import { applyTeamInterface } from '@nessie/team-admin'
  * the organisation the creator was standing in, one of their own.
  */
 export const ORGANIZATION_CREATED_ACTION = 'organization.external_created'
+/** A further team made inside an organisation (`POST /api/teams/teams`), with the interface of its creator's app. */
+export const TEAM_CREATED_ACTION = 'team.external_created'
+/** The creations whose ledger rows name the interface their team is born with. */
+export const TEAM_CREATION_ACTIONS = [ORGANIZATION_CREATED_ACTION, TEAM_CREATED_ACTION]
 
 type LedgerReader = Pick<Prisma.TransactionClient, 'auditLog' | 'organizationMember' | 'user'>
 
@@ -45,11 +49,13 @@ export const readProvisionedTeamInterface = async (
   const row = await tx.auditLog.findFirst({
     where: {
       organizationId: { in: memberships.map((membership) => membership.organizationId) },
-      resourceType: 'organization',
+      resourceType: { in: ['organization', 'team'] },
       resourceId: input.externalOrgId,
-      action: ORGANIZATION_CREATED_ACTION,
+      action: { in: TEAM_CREATION_ACTIONS },
       actorId: creator.id,
       outcome: 'success',
+      // An organisation's ledger can name several teams its creator made.
+      metadata: { path: ['externalTeamId'], equals: input.externalTeamId },
     },
     orderBy: { createdAt: 'desc' },
     select: { metadata: true },

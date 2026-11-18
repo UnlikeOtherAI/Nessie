@@ -8,6 +8,9 @@ import {
   type HumanAuthorityAdmission,
 } from '@nessie/runtime'
 
+import { readTeamInterface } from '@nessie/team-admin'
+
+import { appOfClaims, appsArePartitioned, sessionSignedInHere } from '../lib/app-interface.js'
 import {
   isSessionTokenRevoked,
   verifySessionToken,
@@ -29,7 +32,17 @@ export type AuthenticatedRequestState = {
   user: User
 } & (
   | { authority: 'selected-team' }
-  | { authority: 'organization'; selectedTeamAdmitted: boolean }
+  | {
+      authority: 'organization'
+      selectedTeamAdmitted: boolean
+      /**
+       * The session's selected team belongs to the other app (its interface is
+       * not the session's), so the session has no team in its app: it is
+       * admitted to organisation routes only, with no selected team
+       * (docs/standards/team-hosts.md, "Two apps, one sign-in").
+       */
+      selectedTeamOutsideApp?: true
+    }
 )
 
 type RequestAdmissionDependencies = {
@@ -124,11 +137,18 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     const verification = (await verifySessionToken(token, deps.authSecret))
     if (!verification.ok) return reject(401, verification.code, verification.message)
 
+    // A session belongs to one app, and at the other app's address it is not
+    // signed in: refused as a missing sign-in is, before anything is read.
+    const { claims } = verification
+    const sessionApp = appOfClaims(claims)
+    if (!sessionSignedInHere(sessionApp, request)) {
+      return reject(401, 'AUTH_REQUIRED', 'Missing or invalid authorization header')
+    }
+
     // The local checks are independent reads of the verified claims, so they share one round trip.
     // Their refusals are still decided in this order: person, token version, session, organisation, team.
-    const { claims } = verification
     const identity = claims.uoaIdentity
-    const [user, sessionRevoked, sessionActive, organization, selected] = await Promise.all([
+    const [user, sessionRevoked, sessionActive, organization, selected, teamInterface] = await Promise.all([
       deps.prisma.user.findUnique({ where: { id: claims.sub } }),
       deps.isSessionRevokedById(claims.sid),
       hasActiveUserSession(deps.prisma, claims.sub, claims.sid),
@@ -136,6 +156,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       identity ? deps.prisma.team.findFirst({ where: { id: claims.team,
         project: { organizationId: claims.org }, externalOrgId: identity.organizationId,
         externalTeamId: identity.teamId, systemManaged: false }, select: { id: true } }) : null,
+      appsArePartitioned() ? readTeamInterface(deps.prisma, claims.team) : null,
     ])
     if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
 
@@ -171,6 +192,35 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       if (membership.deactivatedAt) return reject(403, 'ACCOUNT_DEACTIVATED',
         'Your access to this organisation has been deactivated')
       localRole = membership.role
+    }
+
+    // The selected team is checked before every other arm, and a team of the
+    // other app is not this session's: a route answers as for a team the
+    // person is not in, except the few that let it find or make a team of its
+    // app (`withoutAppTeam`), which run with no selected team.
+    const outsideApp = teamInterface !== null && teamInterface !== sessionApp
+    if (outsideApp) {
+      if (request.routeOptions.config.sessionAuthority !== 'organization' || !request.routeOptions.config.withoutAppTeam) {
+        return organization.externalOrgId
+          ? reject(403, 'UOA_SELECTED_TEAM_REQUIRED', 'Renew your session to verify your current team access.')
+          : reject(403, 'NOT_A_MEMBER', 'Your access to this team is not active.')
+      }
+      const actorContext = createActorContextFromClaims(verification.claims)
+      actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
+      if (localRole) actorContext.actor.roles = [localRole]
+      if (organization.externalOrgId) {
+        const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
+        if (authorization.status === 'unavailable') {
+          return reject(UOA_UNAVAILABLE.status, UOA_UNAVAILABLE.code, UOA_UNAVAILABLE.message)
+        }
+        if (authorization.status === 'forbidden') return reject(UOA_REVOKED.status, UOA_REVOKED.code, UOA_REVOKED.message)
+        actorContext.actor.roles = [authorization.role]
+        actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
+      }
+      request.actorContext = actorContext
+      request.sessionApp = sessionApp
+      return { authority: 'organization', actorContext, claims: verification.claims, user,
+        selectedTeamAdmitted: false, selectedTeamOutsideApp: true }
     }
 
     let actorContext = createActorContextFromClaims(verification.claims)
@@ -221,6 +271,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       if (prepared.actorContext) actorContext = prepared.actorContext
     }
     request.actorContext = actorContext
+    request.sessionApp = sessionApp
 
     return organizationAuthority
       ? { authority: 'organization', actorContext, claims: verification.claims, user, selectedTeamAdmitted }

@@ -99,6 +99,8 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         userAgent,
         lastSeenAt: new Date(),
         uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        // The registering session's app: push for a team reaches only its app's browsers.
+        appInterface: request.sessionApp ?? 'work',
         inactiveAt: null,
       },
       update: {
@@ -107,6 +109,7 @@ export const registerWebPushRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         userAgent,
         lastSeenAt: new Date(),
         uoaIdentity: actorContext.actionContext.uoaIdentity ?? Prisma.DbNull,
+        appInterface: request.sessionApp ?? 'work',
         inactiveAt: null,
       },
     })

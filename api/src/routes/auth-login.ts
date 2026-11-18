@@ -8,6 +8,7 @@ import type { SessionTokenClaims } from '../auth/session.js'
 import { LoginRequestSchema } from '../contracts/auth.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
+import { appOfClaims, appOfSignInRedirect } from '../lib/app-interface.js'
 import {
   buildMeResponse,
   createActorContextFromClaims,
@@ -396,6 +397,10 @@ export const registerAuthLoginRoute = (
           teamId: context.teamId,
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
+          // The app is where the sign-in finished: the registered redirect the
+          // code was bound to, compared exactly (docs/standards/team-hosts.md,
+          // "Two apps, one sign-in"). A recovery stays in its source's app.
+          appInterface: recoveryClaims ? appOfClaims(recoveryClaims) : appOfSignInRedirect(body.redirectUri),
         })
         const actorContext = createActorContextFromClaims(session.claims)
         await ensureSystemAgentsForMember(

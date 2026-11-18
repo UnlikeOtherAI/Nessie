@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { TeamInterface, UoaSessionIdentity } from '@nessie/schemas'
 
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
+import { appOfOrigin } from '../lib/app-interface.js'
 import type { AppConfig } from '../lib/server-context.js'
 import type { BrowserSessionBinding } from './browser-session-proof.js'
 import { isPathAddressableTeamSlug, soleTeamInOrganisation } from './tenant-host-address.js'
@@ -42,6 +43,8 @@ export type HandoffActor = {
   /** The local organisation of the session's active team. */
   organizationId: string
   userId: string
+  /** The app the session belongs to: it is carried only to that app's addresses. Absent is work. */
+  app?: TeamInterface
 }
 
 /** `tenant` says whether the refused target was a tenant address or no permitted origin at all. */
@@ -82,6 +85,9 @@ export const verifyHandoffTarget = async (
   target: URL, actor: HandoffActor, deps: BrowserHandoffDeps, { pathTeam }: { pathTeam: boolean },
 ): Promise<HandoffTargetVerdict> => {
   const tenant = parseTenantHost(target.hostname, deps.teamHostBaseDomain)
+  // Never across apps: the other app's address is not one this session is signed in at.
+  const targetApp = appOfOrigin(target.origin)
+  if (targetApp !== null && targetApp !== (actor.app ?? 'work')) return { held: false, tenant: Boolean(tenant) }
   if (!tenant) {
     return deps.allowedCorsOrigins.has(target.origin) ? { held: true, team: null } : { held: false, tenant: false }
   }
@@ -154,12 +160,15 @@ export const issueBrowserHandoffFor = async (
  * it is held. Null when the team has no address.
  */
 export const issueTeamAddressHandoff = async (
-  input: { session: BrowserSessionBinding; team: HandoffTeam },
+  input: { session: BrowserSessionBinding; team: HandoffTeam; app?: TeamInterface },
   deps: BrowserHandoffDeps,
 ): Promise<{ url: string } | null> => {
   try {
     const teamUrl = await resolveTeamAppUrl(deps, input.team.externalTeamId)
     const target = teamUrl ? readHandoffTarget(`${teamUrl}/channels`, deps, { originOnly: false }) : null
+    // A team that lives at the other app's address is not where this session goes.
+    const targetApp = target ? appOfOrigin(target.origin) : null
+    if (targetApp !== null && targetApp !== (input.app ?? 'work')) return null
     return target ? handoffAddress(target, input.session, input.team, deps) : null
   } catch (error) {
     if (error instanceof UoaRosterUnavailableError) return null

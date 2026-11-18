@@ -12,7 +12,9 @@ import { parseTenantHost } from '../services/tenant-host-parser.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
-import { organisationHasTenantHost, resolveTeamAppUrl, teamHasTenantHost } from '../services/team-app-address.js'
+import { organisationHasTenantHost, readUoaTeamInterface, resolveTeamAppUrl, teamHasTenantHost } from '../services/team-app-address.js'
+import { teamInApp } from '../lib/app-interface.js'
+import { readUoaOrganisationInterface } from '@nessie/team-admin'
 import { interfaceAppOfHost, readFamilyOrigin } from '../lib/family-origin.js'
 
 const ResolveHostQuerySchema = z.object({
@@ -237,6 +239,14 @@ export const registerTenantHostRoutes = (
     if (!query) return reply
 
     try {
+      // A team or organisation of the other app has no address for this session, as one nobody holds.
+      const sessionApp = request.sessionApp ?? 'work'
+      if (query.teamId && !teamInApp(await readUoaTeamInterface(prisma, query.teamId), sessionApp)) {
+        return createApiResponse({ url: null })
+      }
+      if (query.orgId && !teamInApp(await readUoaOrganisationInterface(prisma, query.orgId), sessionApp)) {
+        return createApiResponse({ url: null })
+      }
       // A family is opened at the family address whatever shape is asked for.
       if (query.teamId && !await teamHasTenantHost(prisma, query.teamId)) {
         return createApiResponse({ url: await resolveTeamAppUrl({ prisma, teamHostBaseDomain }, query.teamId) })

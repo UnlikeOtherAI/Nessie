@@ -47,6 +47,7 @@ import {
   loadUoaSettings,
 } from '../services/uoa-auth.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { appOfLocalSignIn } from '../lib/app-interface.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
 import { registerAuthMeRoute } from './auth-me.js'
 import { registerNavigationSectionRoutes } from './auth-navigation-sections.js'
@@ -309,7 +310,7 @@ export const registerAuthCoreRoutes = (
       result.user.id,
       ['owner'],
       undefined,
-      { userAgent: request.headers['user-agent'] ?? null },
+      { userAgent: request.headers['user-agent'] ?? null, appInterface: appOfLocalSignIn(request) },
     )
     const actorContext = createActorContextFromClaims(session.claims)
     await ensureSystemAgentsForMember(
@@ -371,7 +372,7 @@ export const registerAuthCoreRoutes = (
       user.id,
       [organizationMember.role],
       undefined,
-      { userAgent: request.headers['user-agent'] ?? null },
+      { userAgent: request.headers['user-agent'] ?? null, appInterface: appOfLocalSignIn(request) },
     )
     await issueRefreshCookie(request, reply, {
       userId: user.id,
