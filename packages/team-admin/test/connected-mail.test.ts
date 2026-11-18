@@ -62,6 +62,7 @@ test('account listing classifies non-active mailbox credentials without exposing
 
 test('a Gmail 401 transitions the selected live connection to reauthorization', async () => {
   const updates: unknown[] = []
+  const health: unknown[][] = []
   const prisma = {
     commsConnection: {
       findMany: async () => [{
@@ -79,6 +80,8 @@ test('a Gmail 401 transitions the selected live connection to reauthorization', 
       }),
       updateMany: async (args: unknown) => { updates.push(args); return { count: 1 } },
     },
+    // The transition also records the account's health for its owner's alert.
+    $queryRaw: async (query: { values?: unknown[] }) => { health.push(query.values ?? []); return [] },
   } as unknown as PrismaClient
   await assert.rejects(
     () => listConnectedMailThreads(prisma, { organizationId: ORGANIZATION_ID, teamId: TEAM_ID, userId: USER_ID }, {
@@ -96,6 +99,7 @@ test('a Gmail 401 transitions the selected live connection to reauthorization', 
     data: { status: 'needs_reauthorization' },
     where: { id: CONNECTION_ID, status: { not: 'disconnected' } },
   }])
+  assert.deepEqual(health.map((values) => values.slice(0, 2)), [['sign_in_again', CONNECTION_ID]])
 })
 
 test('an SMTP failure is delivery_unknown and the same idempotency key never dials again', async () => {
