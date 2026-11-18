@@ -30,8 +30,11 @@ import { PrismaClient } from '@prisma/client'
 
 const PROXY_PORT = Number(process.env.NESSIE_FAMILY_PROXY_PORT ?? 5612)
 const FAMILY_ORIGIN = `http://family.localhost:${PROXY_PORT}`
-// Before the API starts: it reads the family address at start.
+// Before the API starts: it reads the family address at start. The owner signs in twice in each of four
+// passes, past the per-account sign-in limit a real person meets.
 process.env.NESSIE_FAMILY_ORIGIN = FAMILY_ORIGIN
+process.env.NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX = '1000'
+process.env.NESSIE_RATE_LIMIT_LOGIN_IP_MAX = '1000'
 
 const { launchBrowser } = await import('../navigation/lib/browser.mjs')
 const { ADMIN_PORT, ADMIN_URL, API_URL, REPO_ROOT, databaseUrl } = await import('../navigation/lib/config.mjs')

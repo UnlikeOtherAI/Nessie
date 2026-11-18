@@ -31,7 +31,7 @@ import { registerSiteAgentSessionEndRoute } from './site-agent-session.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
 import { interfaceAppUrlOfTeam } from '../services/team-app-address.js'
-import { sessionSignedInHere } from '../lib/app-interface.js'
+import { appsArePartitioned, sessionSignedInHere } from '../lib/app-interface.js'
 import { readSessionApps } from '../services/auth-session-registry.js'
 
 const RefreshLocaleSchema = z.object({
@@ -140,7 +140,7 @@ export const registerAuthRefreshRoute = (
     // either address. At the other app's address a sign-in is not there at
     // all: answered as no cookie is, and nothing is rotated, revoked or cleared,
     // because it is still signed in where it belongs.
-    if (tokenHint) {
+    if (tokenHint && appsArePartitioned()) {
       const sessionApp = (await readSessionApps(prisma, [tokenHint.sessionId])).get(tokenHint.sessionId) ?? 'work'
       if (!sessionSignedInHere(sessionApp, request)) {
         sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')

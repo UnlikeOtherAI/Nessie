@@ -1,7 +1,7 @@
 import type { PrismaClient, User } from '@prisma/client'
 import { enterOrganizationWideTeam, readTeamInterface, resolveProjectAccess, resolveTeamProject } from '@nessie/team-admin'
 
-import { appOfClaims, teamInApp } from '../lib/app-interface.js'
+import { appOfClaims, appsArePartitioned, teamInApp } from '../lib/app-interface.js'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
@@ -67,12 +67,12 @@ export const switchActorContext = async (
     prisma.project.findUnique({ where: { id: projectId } }),
     prisma.team.findUnique({ where: { id: teamId } }),
     resolveTeamProject(prisma, { organizationId, projectId, teamId }),
-    readTeamInterface(prisma, teamId),
+    appsArePartitioned() ? readTeamInterface(prisma, teamId) : null,
   ])
   // A team of the other app is not one this session can enter: refused as a
   // team the person is not in (docs/standards/team-hosts.md, "Two apps, one sign-in").
   if (!organization || !project || project.deletedAt || project.organizationId !== organizationId
-    || !team || !ownership || !teamInApp(teamInterface, appOfClaims(currentClaims))) {
+    || !team || !ownership || (teamInterface !== null && !teamInApp(teamInterface, appOfClaims(currentClaims)))) {
     throw new ActorContextSwitchError('NOT_A_MEMBER', 'Not a member of this project/team')
   }
   const boundOrganization = Boolean(organization.externalOrgId)

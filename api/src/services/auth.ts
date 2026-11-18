@@ -2,7 +2,7 @@ import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
-import { readMemberSupervision, readTeamInterface, readTeamInterfaces } from '@nessie/team-admin'
+import { readMemberSupervision, readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseProjectId,
@@ -18,7 +18,7 @@ import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import { resolveUoaBaseUrl } from './uoa-base-url.js'
 import { isUoaConfigured, loadUoaSettings, uoaTeamSignIn } from './uoa-auth.js'
 import type { SessionTokenClaims } from '../auth/session.js'
-import { appOfClaims, teamInApp } from '../lib/app-interface.js'
+import { appOfClaims, appsArePartitioned, teamInApp } from '../lib/app-interface.js'
 import { scopeMeToApp } from './me-app-scope.js'
 import { readUoaTeamAppInterfaces } from './uoa-team-app.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
@@ -247,7 +247,8 @@ const withLocalTeamInterfaces = async (
   userId: string,
 ): Promise<MeResponse['uoaTeams']> => {
   if (!teams?.length) return teams
-  const interfaceOf = await readUoaTeamAppInterfaces(prisma, teams, userId)
+  const interfaceOf = appsArePartitioned()
+    ? await readUoaTeamAppInterfaces(prisma, teams, userId) : await readUoaTeamInterfaces(prisma, teams)
   return teams.map((team) => ({ ...team, interface: interfaceOf(team) }))
 }
 

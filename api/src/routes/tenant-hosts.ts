@@ -13,7 +13,7 @@ import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.
 import type { RouteDeps } from './types.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { organisationHasTenantHost, readUoaTeamInterface, resolveTeamAppUrl, teamHasTenantHost } from '../services/team-app-address.js'
-import { teamInApp } from '../lib/app-interface.js'
+import { appsArePartitioned, teamInApp } from '../lib/app-interface.js'
 import { readUoaOrganisationInterface } from '@nessie/team-admin'
 import { interfaceAppOfHost, readFamilyOrigin } from '../lib/family-origin.js'
 
@@ -241,10 +241,12 @@ export const registerTenantHostRoutes = (
     try {
       // A team or organisation of the other app has no address for this session, as one nobody holds.
       const sessionApp = request.sessionApp ?? 'work'
-      if (query.teamId && !teamInApp(await readUoaTeamInterface(prisma, query.teamId), sessionApp)) {
+      if (appsArePartitioned() && query.teamId
+        && !teamInApp(await readUoaTeamInterface(prisma, query.teamId), sessionApp)) {
         return createApiResponse({ url: null })
       }
-      if (query.orgId && !teamInApp(await readUoaOrganisationInterface(prisma, query.orgId), sessionApp)) {
+      if (appsArePartitioned() && query.orgId
+        && !teamInApp(await readUoaOrganisationInterface(prisma, query.orgId), sessionApp)) {
         return createApiResponse({ url: null })
       }
       // A family is opened at the family address whatever shape is asked for.

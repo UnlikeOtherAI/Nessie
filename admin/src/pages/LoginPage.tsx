@@ -35,7 +35,7 @@ import {
   readFamilySignUpAnswers,
 } from '../lib/family-sign-up'
 import { FamilyEntryStep } from './login/FamilyEntrySteps'
-import { FamilyLoginLogo, LoginLogo } from './login/LoginLogo'
+import { FamilyLoginLogo, LoginLogo } from '../components/shared/LoginLogo'
 import { FamilySignInHeadline } from './login/FamilySignInHeadline'
 import { useSignInBrand } from './login/sign-in-brand'
 import { interfaceLanguages } from '../i18n/interface-languages'

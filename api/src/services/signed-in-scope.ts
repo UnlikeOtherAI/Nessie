@@ -6,6 +6,7 @@ import { isUoaAuthorizationUnavailableRejection, UoaOrgRequestRejectedError,
 import { isAuthSessionRevoked, readSessionApps } from './auth-session-registry.js'
 import { loadUoaTeamDirectory, loadUserMemberships } from './auth.js'
 import { scopeMeToApp } from './me-app-scope.js'
+import { appsArePartitioned } from '../lib/app-interface.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { hashRefreshToken } from './refresh-token-crypto.js'
 import { readReplayDescendant, refreshTokenSelect, type RefreshTokenRecord } from './refresh-token-family.js'
@@ -141,7 +142,8 @@ export const loadSignedInScope = async (
   options: { strict?: boolean } = {},
 ): Promise<SignedInScope | null> => {
   // A sign-in's teams are its own app's (docs/standards/team-hosts.md, "Two apps, one sign-in").
-  const app = (await readSessionApps(prisma, [record.sessionId])).get(record.sessionId) ?? 'work'
+  const app = appsArePartitioned()
+    ? (await readSessionApps(prisma, [record.sessionId])).get(record.sessionId) ?? 'work' : 'work'
   if (record.providerType !== 'uoa') {
     const [scope, memberships] = await Promise.all([
       loadLocalSessionScope(prisma, record.userId, app),

@@ -953,7 +953,7 @@ refresh, UOA switch, invitation acceptance, `GET /api/teams`,
 invitations return to `<family origin>/app/login`. Push: `pushAppInterface`;
 the worker now needs `NESSIE_FAMILY_ORIGIN` (prod compose updated).
 
-**Admin.** `AppTeamEntry` (`pages/login/`) in `AdminShellLayout`: opens
+**Admin.** `AppTeamEntry` (`layouts/`) in `AdminShellLayout`: opens
 `appTeam`, or Make your family (`family-sign-in` → `make.*`), or the work app's
 Choose or create a team. Removed: the create dialog's Family choice and its
 strings, `useCreateFamily`'s `interface`, the `choose-use` question, the

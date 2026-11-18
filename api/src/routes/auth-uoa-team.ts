@@ -20,7 +20,7 @@ import {
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
-import { appOfClaims, teamInApp } from '../lib/app-interface.js'
+import { appOfClaims, appsArePartitioned, teamInApp } from '../lib/app-interface.js'
 import { readUoaTeamAppInterfaces } from '../services/uoa-team-app.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import { teamSwitchHandoff } from './auth-browser-handoff.js'
@@ -80,8 +80,8 @@ export const registerAuthUoaTeamRoute = (
     // A team of the other app is not one this session can enter: answered as
     // a team the sign-in service does not offer, before anything is consumed
     // (docs/standards/team-hosts.md, "Two apps, one sign-in").
-    const targetInterface = (await readUoaTeamAppInterfaces(prisma, [body], source.sub))(body)
-    if (!teamInApp(targetInterface, appOfClaims(source))) {
+    if (appsArePartitioned()
+      && !teamInApp((await readUoaTeamAppInterfaces(prisma, [body], source.sub))(body), appOfClaims(source))) {
       sendApiError(reply, 403, 'TEAM_NOT_AVAILABLE', 'That UnlikeOtherAI team is not available for Nessie.')
       return reply
     }

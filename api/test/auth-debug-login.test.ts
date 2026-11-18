@@ -103,7 +103,9 @@ test('redeem creates a fresh session using current UOA roles and a matching inde
       headers: { 'x-nessie-account-slot': '0123456789abcdef' }, payload: { token } })
     assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(built, { userId, organizationId, projectId, teamId,
-      roles: ['member'], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
+      roles: ['member'], providerId: 'uoa', providerType: 'uoa', uoaIdentity,
+      // A redemption request naming no browser address is the work app's (docs/standards/two-apps.md).
+      appInterface: 'work' })
     assert.deepEqual(issued, { userId, organizationId, sessionId: 'fresh-session',
       providerId: 'uoa', providerType: 'uoa', uoaSession: { exchange, identity: uoaIdentity } })
     assert.equal(response.json().data.token, 'fresh-local-access')

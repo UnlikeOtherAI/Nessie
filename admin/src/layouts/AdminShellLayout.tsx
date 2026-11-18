@@ -15,7 +15,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
 import { sessionOutsideApp, useTeamInterface } from '../facades/team/interface';
-import { AppTeamEntry } from '../pages/login/AppTeamEntry';
+import { AppTeamEntry } from './AppTeamEntry';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';

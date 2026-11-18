@@ -2,20 +2,20 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SignInSurface } from '@nessie/sign-in-surface'
 
-import { Input } from '../../components/shared/FormControls'
-import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
-import { useDetectedBillingRegion } from '../../facades/billing/region'
-import { sessionApp } from '../../facades/team/interface'
-import { newIdempotencyKey, useCreateFamily } from '../../facades/team/provisioning'
-import { readTenantHandoffUrl } from '../../lib/browser-handoff'
-import { readKeptFamilySignUpAnswers } from '../../lib/family-sign-up'
-import { openingTeamIdentity } from '../../lib/opening-team'
-import { TEAM_CHOOSER_INTENT } from '../../lib/tenant-return'
-import { useRedirect } from '../../navigation/redirect'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { EntryHold } from '../../providers/EntryStageProvider'
-import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
-import { LoginLogo } from './LoginLogo'
+import { Input } from '../components/shared/FormControls'
+import { TeamEntryFailure } from '../components/primitives/TeamEntryFailure'
+import { useDetectedBillingRegion } from '../facades/billing/region'
+import { sessionApp } from '../facades/team/interface'
+import { newIdempotencyKey, useCreateFamily } from '../facades/team/provisioning'
+import { readTenantHandoffUrl } from '../lib/browser-handoff'
+import { readKeptFamilySignUpAnswers } from '../lib/family-sign-up'
+import { openingTeamIdentity } from '../lib/opening-team'
+import { TEAM_CHOOSER_INTENT } from '../lib/tenant-return'
+import { useRedirect } from '../navigation/redirect'
+import { useAuthSession } from '../providers/AuthSessionProvider'
+import { EntryHold } from '../providers/EntryStageProvider'
+import { useTeamSwitchNavigation } from '../providers/useTeamSwitchNavigation'
+import { FamilyLoginLogo, LoginLogo } from '../components/shared/LoginLogo'
 
 /**
  * A session whose team is of the other app (docs/standards/team-hosts.md,
@@ -78,7 +78,7 @@ const MakeFamily = () => {
     }
   }
   return (
-    <SignInSurface logo={<LoginLogo />} productName={t('brand')} signInLabel={t('make.title')}
+    <SignInSurface logo={<FamilyLoginLogo name={t('brand')} />} productName="" signInLabel={t('make.title')}
       title={t('make.title')} lede={t('make.lede')}>
       <form className="grid w-full gap-3" noValidate onSubmit={(event) => void submit(event)}>
         <label className="signin-field text-left">

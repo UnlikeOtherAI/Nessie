@@ -11,7 +11,7 @@ import {
 } from '../../lib/family-sign-up'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
-import { LoginLogo } from './LoginLogo'
+import { LoginLogo } from '../../components/shared/LoginLogo'
 
 /**
  * The family website's sign-up, back from the provider in the family app
