@@ -796,7 +796,9 @@
       "separator": ", ",
       "websiteTools": "outils des sites web",
       "codingSessionsRead": "Lire les conversations de programmation",
-      "codingSessionsExecute": "Contrôler les travaux de programmation"
+      "codingSessionsExecute": "Contrôler les travaux de programmation",
+      "agentsRead": "Lire les agents",
+      "agentsWrite": "Créer et modifier des agents"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -887,6 +889,14 @@
       "coding_sessions_execute": {
         "label": "Contrôler les travaux de programmation",
         "detail": "Créer des conversations de programmation, envoyer des instructions et contrôler les travaux que vous êtes autorisé à gérer. Cela peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique nécessite une autorisation distincte."
+      },
+      "agents_read": {
+        "label": "Lire les agents",
+        "detail": "Consulter les agents que vous pouvez voir, la configuration de chacun et les sous-agents auxquels il confie du travail."
+      },
+      "agents_write": {
+        "label": "Créer et modifier des agents",
+        "detail": "Créer des agents qui vous appartiennent, modifier les instructions et le niveau de modèle des agents que vous pouvez modifier, et leur donner des sous-agents. Désactivé tant que vous ne l’activez pas."
       }
     },
     "revokedAt": "révoqué le {{date}}",

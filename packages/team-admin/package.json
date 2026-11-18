@@ -40,6 +40,7 @@
   "scripts": {
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",
+    "test:sub-agent-templates": "node --test --test-concurrency=1 --import tsx test/sub-agent-templates.test.ts test/sub-agent-templates-db.test.ts test/agent-specialists-db.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-seam.test.ts test/agent-avatar-style-db.test.ts test/agent-portrait-redraw-db.test.ts test/nessie-recruits-hire-db.test.ts",
     "test:browser-contract": "node ../../scripts/run-browser-billing-contract.mjs",
     "test:app-release-agent": "node --test --test-concurrency=1 --import tsx test/app-release-agent.test.ts",

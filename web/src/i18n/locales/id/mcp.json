@@ -106,7 +106,9 @@
         "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, buletin, dan formulir kontak",
         "clientsWrite": "Catatan, mengambil, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan buletin",
         "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu mencentangnya",
-        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya"
+        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
+        "agentsWrite": "Membuat agen, mengubah instruksi dan tingkat modelnya, serta memberinya sub-agen. Tidak pernah dicentang kecuali orang itu mencentangnya"
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."

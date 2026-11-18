@@ -21,6 +21,8 @@ import {
   runAgentSpecialistsSetTool,
   runAgentSpecialistsRemoveTool,
   runAgentSpecialistsPresentTool,
+  runAgentSpecialistHireTool,
+  runAgentSpecialistsHireTool,
 } from '../pa-tools.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 
@@ -52,6 +54,9 @@ const RUNNERS: Readonly<Record<string, AgentManagementRunner>> = {
   agent_specialists_set: runAgentSpecialistsSetTool,
   agent_specialists_remove: runAgentSpecialistsRemoveTool,
   agent_specialists_present: runAgentSpecialistsPresentTool,
+  agent_specialists_hire: runAgentSpecialistsHireTool,
+  // An ordinary agent adding a ready-made specialist to itself, as the person asking.
+  agent_specialist_hire: runAgentSpecialistHireTool,
 }
 
 export const agentManagementTool = (

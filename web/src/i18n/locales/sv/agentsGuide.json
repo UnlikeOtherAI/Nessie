@@ -89,7 +89,7 @@
       "<strong>Om</strong> — det som kräver uppmärksamhet, dess namn och korta beskrivning, dess instruktioner, dess modell och var den arbetar. En agent som anlitats från <strong>Tillhandahålls av Nessie</strong> visar också <strong>Kom igång</strong> här.",
       "<strong>Färdigheter</strong> — de färdigheter som styr hur den arbetar.",
       "<strong>Att göra</strong> — återanvändbara checklistor som den arbetar igenom, när att-göra-listor är på.",
-      "<strong>Underagenter</strong> — de specialister den kan lämna arbete till.",
+      "<strong>Underagenter</strong> — de agenter den kan lämna arbete till.",
       "<strong>Utlösare</strong> — allt som väcker den: scheman, händelser, webhooks och manuella starter. Se <automations>utlösare och automatiseringar</automations>.",
       "<strong>Avancerat</strong> — det du sällan öppnar: dess <strong>Dokument</strong>, dess <strong>Minnen</strong>, dess <strong>Åtkomst</strong> (vad den får använda och vem som får använda den) och dess <strong>Aktivitet</strong> (konversationer och körningar som misslyckades), följt av reglaget för att-göra-listor och att ta bort den."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Minnen: läs, rätta eller glöm vad agenten lärt sig."
   },
   "specialists": {
-    "title": "Ge den ett team av specialister",
-    "intro": "En agent kan lämna delar av ett jobb till andra agenter: en forskare, en granskare, en skribent. Varje specialist är en vanlig agent med egen modell, egna instruktioner och egen åtkomst.",
+    "title": "Ge den underagenter",
+    "intro": "En agent kan lämna delar av ett jobb till andra agenter, som kallas dess underagenter: en forskare, en granskare, en skribent. Varje underagent är en vanlig agent med egen modellnivå, egna instruktioner och egen åtkomst.",
     "steps": [
-      "Öppna den samordnande agentens flik <strong>Underagenter</strong>.",
-      "Tryck på <strong>Lägg till specialist</strong> och välj agenten under <strong>Välj en agent</strong>.",
-      "Under <strong>Ansvar</strong> skriver du när specialisten ska frågas, vad den ska återlämna och hur samordnaren kontrollerar det.",
-      "Tryck på <strong>Lägg till specialist</strong>. Senare kan du slå av <strong>Tillgänglig för delegering</strong> för att sluta lämna arbete till den, eller <strong>Ta bort</strong> den från teamet."
+      "Öppna agentens flik <strong>Underagenter</strong>.",
+      "För en färdig underagent trycker du på <strong>Lägg till Researcher</strong>. Nessie skapar den och kopplar den. Researcher söker på webben och rapporterar tillbaka till agenten, på den billigaste nivån du får välja.",
+      "För att använda en agent du redan har trycker du på <strong>Lägg till underagent</strong>, eller på <strong>Använd en agent du redan har</strong> första gången. Välj den under <strong>Agent</strong>, skriv under <strong>Vad den gör för den här agenten</strong> när agenten ska lämna arbete till den och vad den ska skicka tillbaka, och tryck på <strong>Lägg till den här agenten</strong>.",
+      "Senare trycker du på <strong>Redigera</strong> för att ändra vad en underagent gör, eller stänger av <strong>Den här agenten får lämna arbete till den</strong>. Tryck på <strong>Ta bort</strong> för att sluta lämna arbete till den. Agenten i sig finns kvar när du tar bort."
     ],
     "notes": [
-      "Agent Designer kan designa hela teamet tillsammans med dig i dess konversation, och visar diagrammet innan det sparas.",
-      "En samordnare lånar aldrig ut sin egen åtkomst. Varje specialist arbetar med sin egen uppsättning och åtkomsten hos den person som bad om arbetet.",
+      "Du kan också bara be om det. Säg till en agent att använda en underagent eller en billigare hjälpare för ett jobb, så lägger den till Researcher i sitt eget team, eller skapar en underagent för ett annat jobb som du beskriver. Den gör det bara för någon som får redigera den.",
+      "Agent Designer kan designa hela teamet tillsammans med dig i konversationen, och visar diagrammet innan det sparas.",
+      "Researcher börjar med webbsökning och läsning av sidor. Om den ska kunna använda en webbläsare eller djup forskning ger du behörigheten på dess <strong>Avancerat</strong> → <strong>Åtkomst</strong>-sida.",
+      "En agent lånar aldrig ut sin egen åtkomst. Varje underagent arbetar med sina egna inställningar och åtkomsten hos personen som bad om arbetet.",
+      "Diagrammet visar vem som lämnar arbete till vem. Under det visas agentens egna underagenter först, var och en med vad den gör och dess nivå.",
       "För ett enskilt jobb kan en agent också starta en tillfällig hjälpare. Hjälpare visas under <strong>Avancerat</strong> → <strong>Aktivitet</strong> → <strong>Hjälpare den startade</strong> och sparas aldrig i teamet.",
-      "När ett jobb körs väljer du det i diagrammet för att se dess grenar; <strong>Stoppa jobbet</strong> stoppar det."
+      "När ett jobb körs väljer du det under <strong>Visa</strong> för att se dess grenar. <strong>Stoppa jobbet</strong> stoppar det."
     ],
-    "figureAlt": "Ett specialistteam ritat som ett diagram: en samordnande agent med en projektledare, en forskare och en granskare",
-    "figureCaption": "Ett team visas som ett diagram innan det sparas."
+    "figureAlt": "Fliken Underagenter för en agent: ett diagram med agenten överst och de underagenter den lämnar arbete till under den",
+    "figureCaption": "Underagenter: diagrammet visar vem som lämnar arbete till vem."
   },
   "delete": {
     "title": "Ta bort en agent",

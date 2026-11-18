@@ -106,7 +106,9 @@
         "clientsRead": "Kundeinnboksen, kontakter, kontaktlister, nyhetsbrev og kontaktskjemaer",
         "clientsWrite": "Notater, å ta, tildele og lukke samtaler, kontaktlister og forberede nyhetsbrev",
         "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekst. Aldri avkrysset med mindre personen krysser det av",
-        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere. Aldri avkrysset med mindre personen krysser det av"
+        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere. Aldri avkrysset med mindre personen krysser det av",
+        "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
+        "agentsWrite": "Å opprette agenter, endre instruksjonene og modellnivået deres, og gi dem underagenter. Aldri avkrysset med mindre personen krysser det av"
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."

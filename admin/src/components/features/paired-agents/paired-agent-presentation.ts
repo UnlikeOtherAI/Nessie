@@ -20,14 +20,17 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'website_tools',
   'coding_sessions_read',
   'coding_sessions_execute',
+  'agents_read',
+  'agents_write',
 ]
 
 /**
- * Customer messages, website operations and coding conversation access require
- * the person to choose each permission. Reading and directing work are separate.
+ * Customer messages, website operations, coding conversation access and
+ * creating or changing agents require the person to choose each permission.
+ * Reading and directing work are separate.
  */
 export const UNTICKED_SCOPES: readonly AgentAccessScope[] = [
-  'clients_send', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute',
+  'clients_send', 'website_tools', 'coding_sessions_read', 'coding_sessions_execute', 'agents_write',
 ]
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
@@ -99,7 +102,12 @@ export const describeScopes = (
   const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
   const codingRead = scopes.includes('coding_sessions_read') ? t('pairedAgents.scopeSummary.codingSessionsRead') : null
   const codingExecute = scopes.includes('coding_sessions_execute') ? t('pairedAgents.scopeSummary.codingSessionsExecute') : null
-  const labels = [boards, documents, clients, send, website, codingRead, codingExecute]
+  const agents = scopes.includes('agents_write')
+    ? t('pairedAgents.scopeSummary.agentsWrite')
+    : scopes.includes('agents_read')
+      ? t('pairedAgents.scopeSummary.agentsRead')
+      : null
+  const labels = [boards, documents, clients, send, website, codingRead, codingExecute, agents]
     .filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')

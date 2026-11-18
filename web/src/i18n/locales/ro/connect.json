@@ -36,7 +36,7 @@
     "heading": "Ce decideți când vă conectați",
     "intro": "Aplicația lucrează în Nessie în numele dumneavoastră și ajunge doar la ce puteți ajunge dumneavoastră. Pe ecranul de aprobare alegeți:",
     "items": [
-      "<strong>Ce poate face.</strong> Citi și modifica panouri, citi documente și scrie în ele ca ciorne, lucra cu Clienți, scrie clienților și opera site-ul web al echipei. Mesajele către clienți și operarea site-ului sunt dezactivate dacă nu le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
+      "<strong>Ce poate face.</strong> Citi și modifica panouri, citi documente și scrie în ele ca ciorne, citi Clienți, lucra cu Clienți, scrie clienților, opera site-ul web al echipei, citi agenții dumneavoastră și crea și modifica agenți. Mesajele către clienți, operarea site-ului și crearea și modificarea agenților sunt dezactivate dacă nu le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Echipa în care sunteți și orice altă echipă a organizației dvs. pe care o bifați. Aplicația lucrează într-o singură echipă pe rând și nu mută nimic între ele."
     ],
     "lifetime": "O conexiune durează 90 de zile. După aceea, conectați din nou aplicația."

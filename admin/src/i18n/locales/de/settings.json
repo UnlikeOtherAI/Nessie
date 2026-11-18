@@ -796,7 +796,9 @@
       "separator": ", ",
       "websiteTools": "Website-Werkzeuge",
       "codingSessionsRead": "Programmiergespräche lesen",
-      "codingSessionsExecute": "Programmierarbeiten steuern"
+      "codingSessionsExecute": "Programmierarbeiten steuern",
+      "agentsRead": "Agenten lesen",
+      "agentsWrite": "Agenten erstellen und ändern"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -887,6 +889,14 @@
       "coding_sessions_execute": {
         "label": "Programmierarbeiten steuern",
         "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
+      },
+      "agents_read": {
+        "label": "Agenten lesen",
+        "detail": "Die Agenten ansehen, die Sie sehen können, wie jeder eingerichtet ist und welchen Unteragenten er Arbeit übergibt."
+      },
+      "agents_write": {
+        "label": "Agenten erstellen und ändern",
+        "detail": "Agenten erstellen, die Ihnen gehören, Anweisungen und Modellstufe von Agenten ändern, die Sie bearbeiten dürfen, und ihnen Unteragenten geben. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",

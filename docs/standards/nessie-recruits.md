@@ -261,10 +261,12 @@ viewer (remembered in that browser only).
 
 ## No MCP tool
 
-Hiring is done by a person in the admin, as a deliberate decision. No
-paired-agent scope reaches agents in general ([paired agents](paired-agents.md)):
-`clients_write` is for the team's Clients data, and lending it must not let a
-program add agents to the team. There is no `nessie_recruit_hire` tool.
+Hiring is done by a person in the admin, as a deliberate decision. A program
+may be lent `agents_write` to create agents and give them sub-agents
+([paired agents](paired-agents.md#agents)), and that scope hires no recruit:
+a recruit takes its place on a Clients channel and in the team's records, which
+is the team's to decide. `clients_write` is for the team's Clients data and
+adds no agent. There is no `nessie_recruit_hire` tool.
 
 ## Verification
 
