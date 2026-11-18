@@ -106,6 +106,13 @@ export const selectUserCalendarConnection = async (
   // Microsoft account connected without the calendar, names the real remedy;
   // otherwise Google's own refusal stands.
   if (capable[0]) throw new MicrosoftCalendarConnectionError('NEEDS_REAUTHORIZATION', capable[0].id)
+  // Granted at Microsoft but switched off on the account page: the remedy is
+  // that switch, never a new consent Microsoft would answer with the same grant.
+  const blockedHere = microsoft.find((row) =>
+    calendarCapabilityUsable({ ...row, disabledCapabilities: [] }, input.capabilityId))
+  if (blockedHere && googleError?.code === 'CONNECTION_NOT_FOUND') {
+    throw new MicrosoftCalendarConnectionError('CAPABILITY_BLOCKED', blockedHere.id)
+  }
   if (microsoft[0] && googleError?.code === 'CONNECTION_NOT_FOUND') {
     throw new MicrosoftCalendarConnectionError('SCOPE_MISSING', microsoft[0].id)
   }
@@ -115,11 +122,15 @@ export const selectUserCalendarConnection = async (
 /**
  * A refusal about the person's Microsoft calendar, so the words name the right
  * account: `SCOPE_MISSING` is a Microsoft account connected without its
- * calendar (allowed from the person's settings), `NEEDS_REAUTHORIZATION` one
- * that must be signed in again.
+ * calendar (allowed from the person's settings), `CAPABILITY_BLOCKED` one whose
+ * calendar the person switched off on its account page, `NEEDS_REAUTHORIZATION`
+ * one that must be signed in again.
  */
 export class MicrosoftCalendarConnectionError extends CommsCredentialCoordinatorError {
-  constructor(code: 'SCOPE_MISSING' | 'NEEDS_REAUTHORIZATION', readonly connectionId: string) {
+  constructor(
+    code: 'SCOPE_MISSING' | 'CAPABILITY_BLOCKED' | 'NEEDS_REAUTHORIZATION',
+    readonly connectionId: string,
+  ) {
     super(code)
     this.name = 'MicrosoftCalendarConnectionError'
   }
