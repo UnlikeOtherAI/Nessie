@@ -68,7 +68,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
       {edge ? null : <ReadyMadeSubAgents coordinatorAgentId={coordinatorAgentId} onAdded={onClose} />}
       <form className="grid gap-4" noValidate onSubmit={create}>
         {edge ? <p className="font-medium text-[color:var(--tx)]">{target?.name}</p> : (
-          <SectionLabel as="h2" className="admin-section-heading mt-2" size="sm">{t('existingAgent')}</SectionLabel>
+          <SectionLabel className="mt-2" size="sm">{t('existingAgent')}</SectionLabel>
         )}
         {edge ? null : (
           <QueryState query={candidates} loadingLabel={t('loading')} errorLabel={t('candidatesUnavailable')}>

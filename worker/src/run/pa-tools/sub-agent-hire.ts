@@ -1,6 +1,10 @@
 import { loadConfig } from '@nessie/config'
-import { SubAgentTemplateKeySchema } from '@nessie/schemas'
-import { addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders } from '@nessie/team-admin'
+import {
+  AddCustomSubAgentBodySchema, SubAgentTemplateKeySchema, type AuthorizedActionContext, type SubAgentTemplateAdded,
+} from '@nessie/schemas'
+import {
+  addCustomSubAgent, addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders, type SubAgentTemplateDeps,
+} from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { fileServiceFor } from '../file-service.js'
@@ -10,25 +14,26 @@ import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { requireConsumedSources } from './tool-message-basis.js'
 import { formatAgentMarkdownLink } from './tool-output.js'
 
-const Hire = z.object({
+const ReadyMade = z.object({
   template: SubAgentTemplateKeySchema,
   purpose: z.string().trim().min(1).max(1000).optional(),
 }).strict()
-const DesignerHire = Hire.extend({ coordinatorAgentId: z.string().uuid() })
+const DesignerHire = ReadyMade.extend({ coordinatorAgentId: z.string().uuid() })
+/** A ready-made one by its template, or one made for a job no template covers. */
+const OwnHire = z.union([ReadyMade, AddCustomSubAgentBodySchema])
 
 /**
- * Both tools call the function the Sub-agents tab's button calls, as the
- * person the run acts for, so each takes exactly what that press takes
+ * Both tools call the functions behind the Sub-agents tab, as the person the
+ * run acts for, so each takes exactly what that person's own press takes
  * (docs/standards/specialist-teams.md → "Ready-made sub-agents").
  */
 const hire = async (
   context: BuiltinToolRuntimeContext,
-  coordinatorAgentId: string,
-  args: z.infer<typeof Hire>,
+  add: (deps: SubAgentTemplateDeps, actor: AuthorizedActionContext) => Promise<SubAgentTemplateAdded>,
 ) => {
   const member = await resolveActingMember(context)
   const model = loadConfig().model
-  const added = await addSubAgentTemplate(context.prisma, {
+  const added = await add({
     avatarGeneration: {
       config: model,
       ledgerIdentity: context.ledgerIdentity,
@@ -44,7 +49,7 @@ const hire = async (
         actorContext: member.actorContext, ledgerIdentity: context.ledgerIdentity,
       }),
     },
-  }, member.actorContext, coordinatorAgentId, args.template, args.purpose ? { purpose: args.purpose } : {})
+  }, member.actorContext)
   // The result names an agent, as a roster read does.
   requireConsumedSources(context).add({ scopeId: added.agentId, scopeType: 'agent' })
   const level = added.graph.nodes.find((node) => node.agentId === added.agentId)?.modelTier
@@ -60,10 +65,11 @@ export const runAgentSpecialistsHireTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const { coordinatorAgentId, ...args } = DesignerHire.parse(input)
-  const added = await hire(context, coordinatorAgentId, args)
+  const { coordinatorAgentId, purpose, template } = DesignerHire.parse(input)
+  const added = await hire(context, (deps, actor) =>
+    addSubAgentTemplate(context.prisma, deps, actor, coordinatorAgentId, template, purpose ? { purpose } : {}))
   return {
-    inputSummary: `coordinator=${coordinatorAgentId} template=${args.template}`,
+    inputSummary: `coordinator=${coordinatorAgentId} template=${template}`,
     outputPreview: [
       added.created
         ? `Created ${added.described} and made it available to the coordinator.`
@@ -79,10 +85,13 @@ export const runAgentSpecialistHireTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = Hire.parse(input)
-  const added = await hire(context, context.agentId, args)
+  const args = OwnHire.parse(input)
+  const added = await hire(context, (deps, actor) => 'template' in args
+    ? addSubAgentTemplate(context.prisma, deps, actor, context.agentId, args.template,
+      args.purpose ? { purpose: args.purpose } : {})
+    : addCustomSubAgent(context.prisma, deps, actor, context.agentId, args))
   return {
-    inputSummary: `template=${args.template}`,
+    inputSummary: 'template' in args ? `template=${args.template}` : `name="${args.name}"`,
     outputPreview: [
       added.created
         ? `Added ${added.described} to your roster.`

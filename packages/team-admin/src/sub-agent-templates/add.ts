@@ -2,8 +2,10 @@ import type { Agent, PrismaClient } from '@prisma/client'
 import { ensureCanonicalAgentCore, type KnowledgeProvider } from '@nessie/knowledge'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
+  AddCustomSubAgentBodySchema,
   AddSubAgentTemplateBodySchema,
   modelTierRank,
+  type AddCustomSubAgentBody,
   type AddSubAgentTemplateBody,
   type AgentModelTier,
   type AuthorizedActionContext,
@@ -121,20 +123,32 @@ const lowestTierFor = async (
   }))
 }
 
-/** A team's agent names are unique: the plain name, then the coordinator's beside it. */
-const nameCandidates = (template: SubAgentTemplate, coordinatorName: string): string[] => {
-  const beside = `${template.name} (${coordinatorName.trim().slice(0, 60)})`
-  return [template.name, beside, ...[2, 3, 4, 5].map((number) => `${beside} ${number}`)]
+/** What a new sub-agent is made from: a template, or what an agent was asked to make for itself. */
+type NewSubAgent = {
+  instructions: string
+  /** The names to try, in order: a team's agent names are unique. */
+  names: readonly string[]
+  personality?: string
+  role: string
+  templateKey?: string
+  /** Absent: the ordinary tools every new agent starts with. */
+  toolPolicy?: Record<string, boolean>
+}
+
+/** The plain name, then the coordinator's beside it. */
+const nameCandidates = (name: string, coordinatorName: string): string[] => {
+  const beside = `${name} (${coordinatorName.trim().slice(0, 60)})`
+  return [name, beside, ...[2, 3, 4, 5].map((number) => `${beside} ${number}`)]
 }
 
 const createSubAgent = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
-  template: SubAgentTemplate,
+  definition: NewSubAgent,
   coordinator: Agent,
   modelTier: AgentModelTier | undefined,
 ) => {
-  for (const name of nameCandidates(template, coordinator.name)) {
+  for (const name of definition.names) {
     try {
       return await createAgentRecord(prisma, {
         sourceActor: actor,
@@ -144,13 +158,13 @@ const createSubAgent = async (
         organizationId: actor.tenant.organizationId,
         ownerUserId: actor.actor.actorId,
         ...(actor.tenant.projectId ? { projectId: actor.tenant.projectId } : {}),
-        role: template.role,
+        role: definition.role,
         // The two columns seed AGENTS.md and personality.md, as a form-made agent's do.
-        speakingStyle: template.personality,
-        subAgentTemplate: template.key,
-        systemPrompt: template.instructions,
+        ...(definition.personality ? { speakingStyle: definition.personality } : {}),
+        ...(definition.templateKey ? { subAgentTemplate: definition.templateKey } : {}),
+        systemPrompt: definition.instructions,
         ...(coordinator.teamId ? { teamId: coordinator.teamId } : {}),
-        toolPolicy: toolPolicyKeepingCategories(template.toolCategories),
+        ...(definition.toolPolicy ? { toolPolicy: definition.toolPolicy } : {}),
         // Whoever can reach the coordinator can reach what it hands work to.
         visibility: coordinator.visibility,
       })
@@ -161,7 +175,7 @@ const createSubAgent = async (
     }
   }
   throw new AgentSpecialistError('SUB_AGENT_NAME_TAKEN',
-    `This team already has agents named ${template.name}. Rename one to add another.`, 409)
+    `This team already has an agent named ${definition.names[0]}. Choose another name.`, 409)
 }
 
 /**
@@ -172,8 +186,7 @@ const giveSubAgentPortrait = async (
   prisma: PrismaClient,
   deps: SubAgentTemplateDeps,
   actor: AuthorizedActionContext,
-  agent: { id: string; name: string; role: string; teamId: string | null },
-  template: SubAgentTemplate,
+  agent: { id: string; instructions: string; name: string; role: string; teamId: string | null },
 ): Promise<void> => {
   if (!deps.avatarGeneration) return
   try {
@@ -181,7 +194,7 @@ const giveSubAgentPortrait = async (
     const generated = await generateAvatarForNewAgent({
       ...deps.avatarGeneration,
       actorContext: actor,
-      agent: { name: agent.name, role: agent.role, systemPrompt: template.instructions },
+      agent: { name: agent.name, role: agent.role, systemPrompt: agent.instructions },
       fileService: deps.files,
       style: await resolveAgentAvatarStyleSafely(prisma, place),
     })
@@ -195,39 +208,34 @@ const giveSubAgentPortrait = async (
   }
 }
 
-/** `POST /api/agents/:agentId/specialists/templates/:key`. */
-export const addSubAgentTemplate = async (
+/** The coordinator, when this person may give it a sub-agent. */
+const requireEditableCoordinator = async (
   prisma: PrismaClient,
-  deps: SubAgentTemplateDeps,
   actor: AuthorizedActionContext,
   coordinatorAgentId: string,
-  key: string,
-  input: AddSubAgentTemplateBody = {},
-): Promise<SubAgentTemplateAdded> => {
-  const body = AddSubAgentTemplateBodySchema.parse(input)
-  const template = templateOf(key)
+) => {
   const viewer = await resolveSpecialistViewer(prisma, actor)
   const coordinator = await requireSpecialistAgent(prisma, viewer, coordinatorAgentId)
   if (!mayCreateAgentsInSelectedTeam(actor) || !await viewer.canEdit(coordinator)) {
     throw new AgentSpecialistError('SPECIALIST_EDIT_DENIED',
       'Only somebody who can edit this agent can give it a sub-agent.')
   }
+  return { coordinator, viewer }
+}
 
-  // Once per coordinator: a second press, or a tool call sent twice, finds the first.
-  const added = await findAddedSubAgent(prisma, viewer, coordinatorAgentId, template.key)
-  if (added) {
-    const graph = added.enabled && !body.purpose
-      ? await loadAgentSpecialistGraph(prisma, actor, coordinatorAgentId)
-      : await upsertAgentSpecialist(prisma, actor, coordinatorAgentId, added.agent.id,
-        { enabled: true, purpose: body.purpose ?? added.purpose })
-    return { agentId: added.agent.id, created: false, graph, name: added.agent.name }
-  }
-
+/** Makes the agent on the cheapest level its hirer may choose and connects it. */
+const makeAndConnect = async (
+  prisma: PrismaClient,
+  deps: SubAgentTemplateDeps,
+  actor: AuthorizedActionContext,
+  coordinator: Agent,
+  definition: NewSubAgent,
+  purpose: string,
+): Promise<SubAgentTemplateAdded> => {
   const modelTier = await lowestTierFor(prisma, deps, actor, coordinator.teamId)
-  const agent = await createSubAgent(prisma, actor, template, coordinator, modelTier)
+  const agent = await createSubAgent(prisma, actor, definition, coordinator, modelTier)
   // A brand-new agent has no relationships, so this cannot refuse for a cycle.
-  const graph = await upsertAgentSpecialist(prisma, actor, coordinatorAgentId, agent.id,
-    { enabled: true, purpose: body.purpose ?? template.purpose })
+  const graph = await upsertAgentSpecialist(prisma, actor, coordinator.id, agent.id, { enabled: true, purpose })
   // Idempotent: a complete core is left alone, so a press that failed here
   // finishes the documents the next time the agent is opened or run.
   await ensureCanonicalAgentCore(prisma, deps.knowledge, deps.files, {
@@ -240,9 +248,78 @@ export const addSubAgentTemplate = async (
     uploaderId: actor.actor.actorId,
   })
   await prisma.$transaction((tx) => auditAgentStoreMutation(tx, actor, 'agent.created', agent.id, {
-    coordinatorAgentId, ownerUserId: actor.actor.actorId, subAgentTemplate: template.key,
+    coordinatorAgentId: coordinator.id, ownerUserId: actor.actor.actorId,
+    ...(definition.templateKey ? { subAgentTemplate: definition.templateKey } : {}),
   }))
-  await giveSubAgentPortrait(prisma, deps, actor,
-    { id: agent.id, name: agent.name, role: template.role, teamId: coordinator.teamId }, template)
+  await giveSubAgentPortrait(prisma, deps, actor, {
+    id: agent.id, instructions: definition.instructions, name: agent.name, role: definition.role,
+    teamId: coordinator.teamId,
+  })
   return { agentId: agent.id, created: true, graph, name: agent.name }
+}
+
+/** `POST /api/agents/:agentId/specialists/templates/:key`. */
+export const addSubAgentTemplate = async (
+  prisma: PrismaClient,
+  deps: SubAgentTemplateDeps,
+  actor: AuthorizedActionContext,
+  coordinatorAgentId: string,
+  key: string,
+  input: AddSubAgentTemplateBody = {},
+): Promise<SubAgentTemplateAdded> => {
+  const body = AddSubAgentTemplateBodySchema.parse(input)
+  const template = templateOf(key)
+  const { coordinator, viewer } = await requireEditableCoordinator(prisma, actor, coordinatorAgentId)
+
+  // Once per coordinator: a second press, or a tool call sent twice, finds the first.
+  const added = await findAddedSubAgent(prisma, viewer, coordinatorAgentId, template.key)
+  if (added) {
+    const graph = added.enabled && !body.purpose
+      ? await loadAgentSpecialistGraph(prisma, actor, coordinatorAgentId)
+      : await upsertAgentSpecialist(prisma, actor, coordinatorAgentId, added.agent.id,
+        { enabled: true, purpose: body.purpose ?? added.purpose })
+    return { agentId: added.agent.id, created: false, graph, name: added.agent.name }
+  }
+  return makeAndConnect(prisma, deps, actor, coordinator, {
+    instructions: template.instructions,
+    names: nameCandidates(template.name, coordinator.name),
+    personality: template.personality,
+    role: template.role,
+    templateKey: template.key,
+    toolPolicy: toolPolicyKeepingCategories(template.toolCategories),
+  }, body.purpose ?? template.purpose)
+}
+
+/**
+ * A sub-agent made for a job no template covers: what an agent makes for
+ * itself when the person it is working for asks. An ordinary agent with the
+ * ordinary tools every new agent starts with, on the cheapest level its hirer
+ * may choose, connected to the agent that asked. A sub-agent of that name the
+ * coordinator already has is returned instead of a second one.
+ */
+export const addCustomSubAgent = async (
+  prisma: PrismaClient,
+  deps: SubAgentTemplateDeps,
+  actor: AuthorizedActionContext,
+  coordinatorAgentId: string,
+  input: AddCustomSubAgentBody,
+): Promise<SubAgentTemplateAdded> => {
+  const body = AddCustomSubAgentBodySchema.parse(input)
+  const { coordinator, viewer } = await requireEditableCoordinator(prisma, actor, coordinatorAgentId)
+  const existing = await prisma.agentSpecialist.findFirst({
+    include: { specialist: true },
+    where: {
+      coordinatorAgentId,
+      organizationId: viewer.actor.organizationId,
+      specialist: { AND: [viewer.where], name: { equals: body.name, mode: 'insensitive' } },
+    },
+  })
+  if (existing) {
+    const graph = await upsertAgentSpecialist(prisma, actor, coordinatorAgentId, existing.specialistAgentId,
+      { enabled: true, purpose: body.purpose })
+    return { agentId: existing.specialistAgentId, created: false, graph, name: existing.specialist.name }
+  }
+  return makeAndConnect(prisma, deps, actor, coordinator, {
+    instructions: body.instructions, names: [body.name], role: body.role,
+  }, body.purpose)
 }

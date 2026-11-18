@@ -70,6 +70,20 @@ dbTest('an agent gives itself a ready-made researcher as the person asking, once
       { template: 'researcher' }))
     await assert.rejects(runAgentSpecialistHireTool(context, { template: 'nobody' }))
 
+    // A job no template covers: the agent names the sub-agent it needs.
+    const custom = await runAgentSpecialistHireTool(buildContext(prisma, team), {
+      instructions: 'Check each invoice total against its lines.', name: 'Invoice checker',
+      purpose: 'Hand it an invoice; it returns any mismatch.', role: 'checks invoices',
+    })
+    assert.match(custom.outputPreview, /^Added \[Invoice checker\]/)
+    const checker = await prisma.agent.findFirstOrThrow({
+      where: { name: 'Invoice checker', organizationId: team.organizationId },
+    })
+    assert.deepEqual({ owner: checker.ownerUserId, template: checker.subAgentTemplate, policy: checker.toolPolicy },
+      { owner: team.ownerId, template: null, policy: null })
+    // Neither a template nor a whole definition is refused before anything is made.
+    await assert.rejects(runAgentSpecialistHireTool(context, { name: 'Half a definition' }))
+
     // The Designer's verb does the same for any agent the person may edit.
     const other = await prisma.agent.create({ data: {
       name: 'Planner', organizationId: team.organizationId, ownerUserId: team.ownerId, role: 'plans work',

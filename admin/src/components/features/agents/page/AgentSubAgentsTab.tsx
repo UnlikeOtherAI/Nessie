@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
 import { SpecialistTeamDiagram } from '../../../shared/SpecialistTeamDiagram'
+import { ReadyMadeSubAgents } from './ReadyMadeSubAgents'
 import { SpecialistRelationshipEditor } from './SpecialistRelationshipEditor'
 import { SpecialistJobRuns } from './SpecialistJobRuns'
 import { OutcomeJobDetails } from '../../channels/OutcomeJobMessage'
@@ -78,7 +79,12 @@ export const AgentSubAgentsTab = ({ agentId, jobOnly = false }: { agentId: strin
               ) : null}
               {graph.truncated ? <p className="text-sm text-[color:var(--tx2)]">{t('truncated')}</p> : null}
               {graph.edges.filter((relation) => !relation.temporary).length === 0 ? (
-                <p className="text-sm text-[color:var(--tx2)]">{t('empty')}</p>
+                <>
+                  <p className="max-w-prose text-sm text-[color:var(--tx2)]">{t('empty')}</p>
+                  {/* The first step, where the person is: one press adds a ready-made one. */}
+                  {graph.canEdit && !graph.rootRunId
+                    ? <ReadyMadeSubAgents coordinatorAgentId={agentId} /> : null}
+                </>
               ) : (
                 <ul className="divide-y divide-[color:var(--sep)]" data-testid="specialist-relationships">
                   {graph.edges.filter((relation) => !relation.temporary).map((relation) => {
