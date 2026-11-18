@@ -97,8 +97,8 @@ const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
   ['Google Drive', 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
     'Connect your Google account on the Google Workspace page and allow Drive. The agents you talk to can then '
       + 'search your Drive and shared drives, see a file\'s details and read the text of Google Docs, Sheets, Slides '
-      + 'and text files. They can save a PDF or an Office file into Nessie to read it. They do not change, move, '
-      + 'share or delete anything in Drive.\n\nYour account is used only in your own conversations, when you ask.'],
+      + 'and text files, PDFs and Office documents included. They do not change, move, share or delete anything in '
+      + 'Drive.\n\nYour account is used only in your own conversations, when you ask.'],
   ['Google Docs', 'Your agents read your Google Docs, create new ones and add to them. Nessie asks before each change.',
     'Connect your Google account on the Google Workspace page and choose what agents may do. With reading on, the '
       + 'agents you talk to can read a document you link to. With writing on, they create documents in your Drive '
@@ -114,9 +114,12 @@ const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
       + 'read the text and speaker notes of each slide in a presentation you link to. They do not change '
       + 'presentations.\n\nYour account is used only in your own conversations, when you ask.'],
 ]
+// `?google=operator-default`: the operator has not approved their permissions for the Google sign-in yet.
+const operatorDefault = new URLSearchParams(location.search).get('google') === 'operator-default'
 const googleFiles = GOOGLE_FILE_APPS.map(([name, shortDescription], index) => app(303 + index, 'files_documents', name, {
   appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
   integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google', shortDescription,
+  ...(operatorDefault ? { operatorNotEnabled: true as const } : {}),
 }))
 const LONG_DESCRIPTIONS = new Map(GOOGLE_FILE_APPS.map(([name, , long]) => [name, long]))
 

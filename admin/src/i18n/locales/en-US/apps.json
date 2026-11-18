@@ -103,7 +103,9 @@
     "account_few": "{{count}} account",
     "statusNeedsSignIn": "needs signing in again",
     "statusCouldNotReach": "could not be reached",
-    "capability": "{{count}} capabilities"
+    "capability": "{{count}} capabilities",
+    "notAvailableYet": "Not available yet",
+    "operatorNotEnabled": "The operator of this Nessie installation has to enable this Google service before it can be connected."
   },
   "detail": {
     "back": "Back to Apps",

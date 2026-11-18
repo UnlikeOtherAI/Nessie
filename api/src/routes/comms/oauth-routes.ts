@@ -17,6 +17,7 @@ import {
   resolveConnector,
 } from '@nessie/comms-connect'
 import { enqueueQueueJob, isSelectedTeam, selectedTeamIdOf, writeAuditEntry } from '@nessie/db'
+import { approvedGoogleCapabilities } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
@@ -126,6 +127,9 @@ export const registerCommsOAuthRoutes = (
         providers: CommsProviderSchema.options.map((provider) => ({
           provider,
           available: isCommsProviderConnectable(provider),
+          // Only these Google permissions can be offered: the rest show as not
+          // available yet until the operator approves them for the sign-in.
+          ...(provider === 'google' ? { approvedCapabilities: [...approvedGoogleCapabilities()] } : {}),
         })),
       }),
     )
@@ -187,6 +191,15 @@ export const registerCommsOAuthRoutes = (
         400,
         'VALIDATION_ERROR',
         `${provider} does not support those capabilities`,
+      )
+      return reply
+    }
+    if (requestedCapabilities === 'not_approved') {
+      sendApiError(
+        reply,
+        400,
+        'CAPABILITY_NOT_APPROVED',
+        'This Nessie installation is not enabled for one of those Google permissions yet.',
       )
       return reply
     }

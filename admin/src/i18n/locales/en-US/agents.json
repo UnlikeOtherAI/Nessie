@@ -794,10 +794,6 @@
         "label": "Email & calendar",
         "description": "Reading and writing the person’s mailbox, calendar, and contacts."
       },
-      "google-drive": {
-        "label": "Google Drive, Docs, Sheets & Slides",
-        "description": "Finding and reading the person’s Google Drive files, and working in their Google Docs, Sheets, and Slides."
-      },
       "agent-mailbox": {
         "label": "Agent mailbox",
         "description": "Sending and reading mail at the agent’s own address."

@@ -16,7 +16,9 @@ import {
   type AppAccessRegistryRow,
 } from './app-agent-access.js'
 import { deriveConnectionStatus, presentAppConnection } from './app-connections.js'
-import { builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses } from './app-builtin-integration.js'
+import {
+  builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
+} from './app-builtin-integration.js'
 import { canManageAppConnectionScope } from './app-connection-management.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
@@ -178,6 +180,7 @@ export const getStoreApp = async (
     ],
     serverUnreachable: unreachable.has(row.id),
     integrationPath: builtinIntegrationPaths(builtinApps).get(row.id) ?? null,
+    operatorNotEnabled: builtinAppsNotEnabled(builtinApps).has(row.id),
     capabilities: presentAppCapabilities(projections),
     connections: await Promise.all(instances.map(async (instance) => {
       const canManage = canManageAppConnectionScope(

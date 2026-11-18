@@ -1,4 +1,4 @@
-import { GOOGLE_CAPABILITIES, type AccountRecord } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES, type AccountRecord } from '@nessie/schemas'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -51,7 +51,12 @@ const client = {
     }
     if (path === '/api/comms/providers') {
       if (sessionStorage.getItem('google-fixture-provider-error')) throw Error('Provider read failed')
-      return { providers: [{ provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable') }] }
+      return { providers: [{
+        provider: 'google', available: !sessionStorage.getItem('google-fixture-unavailable'),
+        // `google-fixture-operator-default`: the operator approved only the registration default.
+        ...(sessionStorage.getItem('google-fixture-operator-default')
+          ? { approvedCapabilities: [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES] } : {}),
+      }] }
     }
     if (path === '/api/comms/connections') return { connections: [readConnection()] }
     if (path === '/api/comms/connections/google-fixture') return readConnection()

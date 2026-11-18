@@ -160,7 +160,7 @@
         "Hyväksy luvat Googlen suostumusnäkymässä. Palaat Nessieen, jossa tilisi näkyy luettelossa.",
         "Jos haluat lisätä luvan myöhemmin, avaa tili ja valitse sen vierestä <strong>Grant</strong>. Jos haluat pysäyttää luvan katkaisematta yhteyttä, valitse <strong>Block</strong>."
       ],
-      "goodToKnow": "Agentit toimivat puolestasi ja näkevät vain sen, minkä Google-tilisi voi avata. Ennen kuin agentti luo Google-dokumentin, lisää siihen tekstiä tai muuttaa Google-taulukkoa, Nessie näyttää sinulle tarkan tekstin tai jokaisen solun ja odottaa hyväksyntääsi. Agentit eivät muuta, siirrä, jaa tai poista Driven tiedostoja. Jos agentti tarvitsee luvan, jota et ole antanut, se lisää painikkeen Google-asetuksiisi keskusteluusi henkilökohtaisen avustajasi kanssa."
+      "goodToKnow": "Agentit toimivat puolestasi ja näkevät vain sen, minkä Google-tilisi voi avata. Ennen kuin agentti luo Google-dokumentin, lisää siihen tekstiä tai muuttaa Google-taulukkoa, Nessie näyttää sinulle tarkan tekstin tai jokaisen solun ja odottaa hyväksyntääsi. Agentit eivät muuta, siirrä, jaa tai poista Driven tiedostoja. Jos agentti tarvitsee luvan, jota et ole antanut, se lisää painikkeen Google-asetuksiisi keskusteluusi henkilökohtaisen avustajasi kanssa. Lupa, jossa on merkintä <strong>Not available yet</strong>, ei ole vielä käytössä Nessie-asennuksessasi; asennuksen ylläpitäjä voi ottaa sen käyttöön."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -157,7 +157,9 @@
     "grant": "Udělit",
     "requestError": "Žádost o povolení nelze spustit. Zkuste to prosím znovu.",
     "blockedDescription": "V Nessie zablokováno. Google neumí odebrat jednotlivá oprávnění. Chcete-li oprávnění odebrat také u Googlu, odpojte tento účet.",
-    "rowLabel": "Oprávnění"
+    "rowLabel": "Oprávnění",
+    "notAvailable": "Zatím není k dispozici",
+    "notEnabled": "Provozovatel této instalace Nessie musí toto oprávnění nejdřív povolit, než ho půjde udělit."
   },
   "google": {
     "dialogDescription": "Vyberte pouze to, co chcete, aby vaši agenti používali. To neuděluje přístup ke službě Gmail.",

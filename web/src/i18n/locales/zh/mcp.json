@@ -160,7 +160,7 @@
         "在 Google 的同意页面上批准这些权限。您会回到 Nessie，您的账号会显示在列表中。",
         "以后要添加权限，请打开账号并选择旁边的 <strong>Grant</strong>。要在不断开连接的情况下停用某项权限，请选择 <strong>Block</strong>。"
       ],
-      "goodToKnow": "智能体以您的身份工作，只能看到您的 Google 账号能打开的内容。智能体在创建 Google 文档、向其中添加文字或更改 Google 表格之前，Nessie 会向您显示确切的文字或每个单元格，并等待您的批准。智能体不会更改、移动、共享或删除 Drive 中的文件。如果智能体需要您尚未授予的权限，它会在您与个人助理的对话中放置一个前往 Google 设置的按钮。"
+      "goodToKnow": "智能体以您的身份工作，只能看到您的 Google 账号能打开的内容。智能体在创建 Google 文档、向其中添加文字或更改 Google 表格之前，Nessie 会向您显示确切的文字或每个单元格，并等待您的批准。智能体不会更改、移动、共享或删除 Drive 中的文件。如果智能体需要您尚未授予的权限，它会在您与个人助理的对话中放置一个前往 Google 设置的按钮。 标为 <strong>Not available yet</strong> 的权限尚未在您的 Nessie 安装中开启；由负责运行它的人启用即可。"
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

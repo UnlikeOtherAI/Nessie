@@ -155,6 +155,14 @@ export const explainGoogleFailure = async (
   if (code === 'SCOPE_MISSING') {
     throw new Error(await requestGoogleCapability(context, capabilityId, ownerUserId, 'grant'))
   }
+  // Nothing to connect or grant: the installation's Google sign-in is not
+  // approved for this permission, so no card would lead anywhere.
+  if (code === 'CAPABILITY_NOT_APPROVED') {
+    throw new Error(
+      `I cannot ${CAPABILITY_ASK[capabilityId]} yet: the operator of this Nessie installation has to `
+        + 'enable that Google permission first. There is nothing for you to connect or grant until they do.',
+    )
+  }
   if (code === 'CAPABILITY_BLOCKED') {
     throw new Error(
       `You have switched off "${CAPABILITY_ASK[capabilityId]}" for this account. `

@@ -27,14 +27,15 @@ test('every write to a person’s Google Docs or Sheets waits for their approval
   assert.equal(save?.requiresApproval, undefined)
 })
 
-test('each tool names its own product’s capability, is granted explicitly and lives in its own category', () => {
+test('each tool names its own product’s capability, is granted explicitly and sits beside Microsoft’s', () => {
   const product = { docs: 'docs', drive: 'drive', sheets: 'sheets', slides: 'slides' } as const
   for (const tool of GOOGLE_FILE_TOOL_DEFINITIONS) {
     const [, name] = /^google_(drive|docs|sheets|slides)_/.exec(tool.id) ?? []
     assert.ok(name, tool.id)
     assert.equal(tool.googleCapability?.split('.')[0], product[name as keyof typeof product], tool.id)
     assert.equal(tool.requiresExplicitGrant, true, tool.id)
-    assert.equal(tool.category, 'google-drive', tool.id)
+    // Beside Microsoft's: Drive, Docs and Slides with the files, Sheets with the spreadsheets.
+    assert.equal(tool.category, name === 'sheets' ? 'spreadsheets' : 'files', tool.id)
     assert.ok(BUILTIN_TOOL_DEFINITIONS.some((builtin) => builtin.id === tool.id), `${tool.id} is registered`)
   }
   assert.equal(GOOGLE_FILE_TOOL_DEFINITIONS.length, 11)

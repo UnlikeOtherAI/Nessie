@@ -796,10 +796,6 @@
         "label": "E-mail a kalendář",
         "description": "Čtení a úpravy pošty, kalendáře a kontaktů uživatele."
       },
-      "google-drive": {
-        "label": "Disk, Dokumenty, Tabulky a Prezentace Google",
-        "description": "Vyhledávání a čtení souborů uživatele na Disku Google a práce v jeho Dokumentech, Tabulkách a Prezentacích Google."
-      },
       "agent-mailbox": {
         "label": "Pošta agenta",
         "description": "Odesílání a čtení pošty na vlastní adrese agenta."

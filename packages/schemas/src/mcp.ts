@@ -4,6 +4,7 @@ import type { ConnectionField } from './connection-fields.js'
 import { CapabilityPurposeDescriptorSchema } from '@nessie/executor-protocol/capability-purpose'
 
 import { IntegrationSlugSchema } from './integration-pages.js'
+import { GoogleCapabilityIdSchema } from './google-capabilities.js'
 
 /**
  * MCP universal client + connector plugin system — type contracts (Slice B).
@@ -289,6 +290,12 @@ export type McpFirstPartyTransportConfig = z.infer<typeof McpFirstPartyTransport
 export const McpBuiltinTransportConfigSchema = z.object({
   transport: z.literal('builtin'),
   integration: IntegrationSlugSchema,
+  /**
+   * The Google capabilities a Google product's row offers. When the operator
+   * has approved none of them for the Google sign-in, the row says the
+   * product is not available yet instead of offering Connect.
+   */
+  googleCapabilities: z.array(GoogleCapabilityIdSchema).min(1).optional(),
 })
 export type McpBuiltinTransportConfig = z.infer<typeof McpBuiltinTransportConfigSchema>
 

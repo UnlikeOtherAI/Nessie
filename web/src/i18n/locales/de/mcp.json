@@ -160,7 +160,7 @@
         "Bestätigen Sie die Berechtigungen auf dem Zustimmungsbildschirm von Google. Sie kehren zu Nessie zurück, wo Ihr Konto aufgeführt ist.",
         "Um später eine Berechtigung hinzuzufügen, öffnen Sie das Konto und wählen daneben <strong>Erteilen</strong>. Um eine zu stoppen, ohne die Verbindung zu trennen, wählen Sie <strong>Blockieren</strong>."
       ],
-      "goodToKnow": "Agenten arbeiten in Ihrem Namen und sehen nur, was Ihr Google-Konto öffnen kann. Bevor ein Agent ein Google-Dokument erstellt, Text hinzufügt oder eine Google-Tabelle ändert, zeigt Nessie Ihnen den genauen Text oder jede Zelle und wartet auf Ihre Freigabe. Agenten ändern, verschieben, teilen oder löschen keine Dateien in Drive. Braucht ein Agent eine Berechtigung, die Sie nicht erteilt haben, legt er eine Schaltfläche zu Ihren Google-Einstellungen in Ihre Unterhaltung mit Ihrem Persönlichen Assistenten."
+      "goodToKnow": "Agenten arbeiten in Ihrem Namen und sehen nur, was Ihr Google-Konto öffnen kann. Bevor ein Agent ein Google-Dokument erstellt, Text hinzufügt oder eine Google-Tabelle ändert, zeigt Nessie Ihnen den genauen Text oder jede Zelle und wartet auf Ihre Freigabe. Agenten ändern, verschieben, teilen oder löschen keine Dateien in Drive. Braucht ein Agent eine Berechtigung, die Sie nicht erteilt haben, legt er eine Schaltfläche zu Ihren Google-Einstellungen in Ihre Unterhaltung mit Ihrem Persönlichen Assistenten. Eine Berechtigung mit <strong>Noch nicht verfügbar</strong> ist in Ihrer Nessie-Installation noch nicht freigeschaltet; wer sie betreibt, kann sie freischalten."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

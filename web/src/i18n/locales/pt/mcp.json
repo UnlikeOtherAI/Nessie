@@ -160,7 +160,7 @@
         "Aprove as permissões no ecrã de consentimento da Google. Volta ao Nessie, onde a sua conta aparece na lista.",
         "Para adicionar uma permissão mais tarde, abra a conta e selecione <strong>Grant</strong> ao lado dela. Para parar uma sem desligar a conta, selecione <strong>Block</strong>."
       ],
-      "goodToKnow": "Os agentes agem em seu nome e só veem o que a sua conta Google consegue abrir. Antes de um agente criar um documento Google, acrescentar-lhe texto ou alterar uma folha de cálculo Google, o Nessie mostra-lhe o texto exato ou cada célula e espera pela sua aprovação. Os agentes não alteram, movem, partilham nem eliminam ficheiros no Drive. Se um agente precisar de uma permissão que não concedeu, coloca um botão para as suas definições Google na conversa com o seu Assistente pessoal."
+      "goodToKnow": "Os agentes agem em seu nome e só veem o que a sua conta Google consegue abrir. Antes de um agente criar um documento Google, acrescentar-lhe texto ou alterar uma folha de cálculo Google, o Nessie mostra-lhe o texto exato ou cada célula e espera pela sua aprovação. Os agentes não alteram, movem, partilham nem eliminam ficheiros no Drive. Se um agente precisar de uma permissão que não concedeu, coloca um botão para as suas definições Google na conversa com o seu Assistente pessoal. Uma permissão marcada como <strong>Not available yet</strong> ainda não está ativada na sua instalação do Nessie; quem a gere pode ativá-la."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

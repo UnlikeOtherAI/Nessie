@@ -10,14 +10,16 @@ import {
   textExportMime,
 } from '@nessie/comms-google'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { classifyUpload } from '@nessie/schemas'
+import { DIRECT_DOCUMENT_READ_MAX_BYTES } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { loadGoogleCredential, recordGoogleRead, resolveGoogleActingUserId } from './google-access.js'
 import { googleFetch } from './google-fetch.js'
-import { callGoogle, fileIdFrom, textRangeLines, type GoogleFileToolDependencies } from './google-file-common.js'
+import { parseAttachmentTextRange } from './attachment-text.js'
+import { documentReadKind, readDocumentBytesAsText } from './document-bytes-text.js'
+import { callGoogle, fileIdFrom, type GoogleFileToolDependencies } from './google-file-common.js'
 
 /**
  * The Google Drive tools: search, a file's details, its text, and saving an
@@ -28,9 +30,6 @@ import { callGoogle, fileIdFrom, textRangeLines, type GoogleFileToolDependencies
  * known, before any byte of Drive is read, exactly as a Gmail read does: an
  * agent answering from your Drive answers you.
  */
-
-/** How much of a file's text enters the process for one range read; Drive's own export stops at 10 MB. */
-export const DRIVE_TEXT_MAX_BYTES = 4 * 1024 * 1024
 
 const DRIVE = { capabilityId: 'drive.read', product: 'drive' } as const
 
@@ -97,9 +96,11 @@ export const runGoogleDriveFileInfoTool = async (
 }
 
 /**
- * A file's text, one range at a time. A Google file is exported by Drive; an
- * uploaded text file is read as it is. Anything else needs the document
- * readers `attachment_read` holds, so it is saved first, never parsed here.
+ * A file's text, one range at a time, through the one document reader
+ * `attachment_read` and the OneDrive and SharePoint reads share
+ * (`readDocumentBytesAsText`). A Google file is exported by Drive as text or
+ * CSV; an uploaded PDF, Office or text file is read from its bytes. Nothing is
+ * stored, and a file over the direct-read limit is refused before a byte moves.
  */
 export const runGoogleDriveFileReadTool = async (
   context: BuiltinToolRuntimeContext,
@@ -107,49 +108,44 @@ export const runGoogleDriveFileReadTool = async (
   dependencies: GoogleFileToolDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const args = ReadSchema.parse(input)
+  const range = parseAttachmentTextRange(args)
   const fileId = fileIdFrom(args.file, 'Drive file')
   const drive = await driveAccess(context, dependencies)
   const file = await callGoogle(context, drive.scope, () => getDriveFile(drive.fetchImpl, drive.token, fileId))
+  const metadata = [`fileId=${file.id}`, `name=${file.name}`, `mime=${file.mimeType}`,
+    `sizeBytes=${file.sizeBytes ?? 'unknown'}`]
+  const answer = (lines: string[]): ToolExecutionResult => ({
+    inputSummary: `file=${fileId}`, outputPreview: [...metadata, ...lines].join('\n'), toolName: 'google_drive_file_read',
+  })
   const exportMime = textExportMime(file.mimeType)
-  const kind = isGoogleNativeFile(file.mimeType) ? null : classifyUpload(file.name, file.mimeType)
-  if (!exportMime && kind !== 'text') {
-    return {
-      inputSummary: `file=${fileId}`,
-      outputPreview: JSON.stringify({
-        name: file.name,
-        mimeType: file.mimeType,
-        ...(file.sizeBytes === undefined ? {} : { sizeBytes: file.sizeBytes }),
-        note: kind === 'pdf' || kind === 'docx' || kind === 'document'
-          ? 'This file is a document Drive does not export as text. Save it with google_drive_file_save and read '
-            + 'the saved file with attachment_read.'
-          : 'This file has no text to read here. Work from its details, or ask the person what is in it.',
-      }),
-      toolName: 'google_drive_file_read',
-    }
-  }
-  const read = await callGoogle(context, drive.scope, () => exportMime
-    ? exportDriveFileText(drive.fetchImpl, drive.token, { exportMime, fileId, maxBytes: DRIVE_TEXT_MAX_BYTES })
-    : downloadDriveFile(drive.fetchImpl, drive.token, { fileId, maxBytes: DRIVE_TEXT_MAX_BYTES, overflow: 'truncate' }))
-  const lines = await textRangeLines(read.bytes, args)
-  return {
-    inputSummary: `file=${fileId}`,
-    outputPreview: [
-      `${file.name} (${exportMime === 'text/csv' ? 'first tab, as CSV' : file.mimeType})`,
+  if (exportMime) {
+    const exported = await callGoogle(context, drive.scope, () => exportDriveFileText(drive.fetchImpl, drive.token,
+      { exportMime, fileId, maxBytes: DIRECT_DOCUMENT_READ_MAX_BYTES }))
+    const lines = await readDocumentBytesAsText(context, { bytes: exported.bytes, filename: file.name,
+      mime: exportMime }, range)
+    return answer([
+      ...(exportMime === 'text/csv' ? ['content is the first tab, as CSV; use google_sheets_read for the others'] : []),
       ...lines,
-      ...(read.truncated
-        ? [`Only the first ${DRIVE_TEXT_MAX_BYTES / (1024 * 1024)} MiB of this file can be read here.`]
-        : []),
-    ].join('\n'),
-    toolName: 'google_drive_file_read',
+      ...(exported.truncated ? [`(only the first ${DIRECT_DOCUMENT_READ_MAX_BYTES} bytes can be read here)`] : []),
+    ])
   }
+  if (isGoogleNativeFile(file.mimeType)) return answer(['content=(a Google file with no text to read)'])
+  if (documentReadKind(file.name, file.mimeType) === 'binary') return answer(['content=(binary file; metadata only)'])
+  if (file.sizeBytes !== undefined && file.sizeBytes > DIRECT_DOCUMENT_READ_MAX_BYTES) {
+    return answer([`content=(larger than ${DIRECT_DOCUMENT_READ_MAX_BYTES} bytes; open it in Google Drive)`])
+  }
+  const downloaded = await callGoogle(context, drive.scope, () => downloadDriveFile(drive.fetchImpl, drive.token,
+    { fileId, maxBytes: DIRECT_DOCUMENT_READ_MAX_BYTES, overflow: 'refuse' }))
+  return answer(await readDocumentBytesAsText(context, { bytes: downloaded.bytes, filename: file.name,
+    mime: file.mimeType }, range))
 }
 
 const FETCHED_FILE_MAX_MIB = `${FETCHED_FILE_MAX_BYTES / (1024 * 1024)} MiB`
 
 /**
  * Keep an uploaded Drive file as the owner's pending upload, through the one
- * `FileService`, so `attachment_read` reads it with the document readers and
- * `send_message` can attach it. Name and type are Drive's, never the model's,
+ * `FileService`, so `send_message` can attach it and `attachment_read` can
+ * read it again later. Name and type are Drive's, never the model's,
  * and a file over the fetched-file bound is refused rather than cut.
  */
 export const runGoogleDriveFileSaveTool = async (

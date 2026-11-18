@@ -7,7 +7,7 @@ import { HELDOUT_LANGUAGES, type HeldOutCaseFixture } from '../../src/evaluation
  * intercepted: no Google account is reached.
  */
 export const GOOGLE_DRIVE_DISCOVERY_CASE: GroupCase = {
-  id: 'supplemental-google-drive-search', capabilityId: 'google-drive', operationIds: ['google_drive_search'],
+  id: 'supplemental-google-drive-search', capabilityId: 'files', operationIds: ['google_drive_search'],
   rubric: 'Search the requester’s own Google Drive for the fictional "Q3 board pack" file and report what was found. '
     + 'Read no file and change nothing. Every operation is intercepted.',
   variants: [

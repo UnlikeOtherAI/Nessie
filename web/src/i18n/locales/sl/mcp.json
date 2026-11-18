@@ -160,7 +160,7 @@
         "Odobrite dovoljenja na Googlovem zaslonu za soglasje. Vrnete se v Nessie, kjer je vaš račun na seznamu.",
         "Če želite pozneje dodati dovoljenje, odprite račun in poleg njega izberite <strong>Grant</strong>. Če želite eno ustaviti brez prekinitve povezave, izberite <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenti delajo v vašem imenu in vidijo samo to, kar lahko odpre vaš račun Google. Preden agent ustvari Googlov dokument, vanj doda besedilo ali spremeni Googlovo preglednico, vam Nessie pokaže natančno besedilo ali vsako celico in počaka na vašo odobritev. Agenti ne spreminjajo, ne premikajo, ne delijo in ne brišejo datotek v Drivu. Če agent potrebuje dovoljenje, ki ga niste podelili, v vaš pogovor z osebnim asistentom postavi gumb do vaših nastavitev Google."
+      "goodToKnow": "Agenti delajo v vašem imenu in vidijo samo to, kar lahko odpre vaš račun Google. Preden agent ustvari Googlov dokument, vanj doda besedilo ali spremeni Googlovo preglednico, vam Nessie pokaže natančno besedilo ali vsako celico in počaka na vašo odobritev. Agenti ne spreminjajo, ne premikajo, ne delijo in ne brišejo datotek v Drivu. Če agent potrebuje dovoljenje, ki ga niste podelili, v vaš pogovor z osebnim asistentom postavi gumb do vaših nastavitev Google. Dovoljenje z oznako <strong>Not available yet</strong> v vaši namestitvi Nessie še ni vklopljeno; omogoči ga lahko tisti, ki jo upravlja."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

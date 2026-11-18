@@ -59,6 +59,7 @@ export const TOOL_CATEGORIES = [
       'Use exact IDs returned by search or listing for subsequent reads and writes. Private file content may narrow the allowed reply audience.',
       'For example, locate a message attachment, read it, then attach or summarize it in an authorized destination.',
       'OneDrive and SharePoint operations read the requester’s own Microsoft files: search or list to get an itemId (and a library’s driveId), then read the file.',
+      'Google Drive, Docs and Slides operations act as the requester through their own Google account, each product on its own permission: search Drive or use the link the person gave, then read; creating or adding to a Google Doc waits for the person to approve the exact text.',
     ],
     id: 'files',
     label: 'Files & attachments',
@@ -71,6 +72,7 @@ export const TOOL_CATEGORIES = [
       'Keep formulas and range coordinates exact; verify the returned changed cells or sheet state.',
       'For example, read a table range, add the requested formula to its calculated column, and inspect the resulting cells.',
       'Excel operations work on Microsoft workbooks, not Nessie sheets: read the range first, then append rows or update cells; the person approves each change.',
+      'Google Sheets operations work on the requester’s own Google spreadsheets, not Nessie sheets: read the tabs, then the range, before adding rows or replacing cells; the person approves every cell.',
     ],
     id: 'spreadsheets',
     label: 'Spreadsheets',
@@ -115,22 +117,6 @@ export const TOOL_CATEGORIES = [
     ],
     id: 'email-calendar',
     label: 'Email & calendar',
-  },
-  {
-    // Its own place, not a corner of `email-calendar`: a person deciding
-    // whether an agent may open their Drive is not deciding about their mail.
-    // Like Gmail, these act as the requester through their own Google account.
-    description: 'Find and read the person’s Google Drive files, and work in their Google Docs, Sheets and Slides.',
-    discoveryBrief: 'Search the requester’s Google Drive, read files, Docs, Sheets and Slides, create or add to a Google Doc, and add or change rows in a Google Sheet. Each product is its own Google permission, and every write waits for the person’s approval.',
-    operatingGuide: [
-      'Every operation acts as the requester through their own Google account. Drive, Docs, Sheets and Slides are separate permissions granted at /settings/google; a missing one opens its existing consent card, then retry after consent.',
-      'Find a file with google_drive_search, or use the link or ID the person gives. Docs, Sheets and Slides operations accept the file’s link as it is.',
-      'Read before you write: read a sheet’s tabs before naming a range, and a document before adding to it. Writes are shown to the person with their exact content and run only after they approve that content.',
-      'A PDF, Word or other uploaded file in Drive is read by saving it with google_drive_file_save and reading the saved file with attachment_read.',
-      'For example, search Drive for the quarterly report, read the spreadsheet’s tabs, read the range you need, then append the new rows and report what the person approved.',
-    ],
-    id: 'google-drive',
-    label: 'Google Drive, Docs, Sheets & Slides',
   },
   {
     // Deliberately separate from `email-calendar`: that acts as the *person*
@@ -362,9 +348,8 @@ export type ToolCategoryId = ToolCategory['id']
  *
  * The line is not "does this write something" — nearly every non-`safe` tool
  * writes something. It is **whose** artefact a duplicate becomes: mail at a
- * provider, rows or text in a person's Google Doc or Sheet, a meeting
- * somebody is rung for, a ticket, channel or newsletter draft a team acts on, a
- * schedule that fires again unattended, an app authorised at a third party, a
+ * provider, a meeting somebody is rung for, a ticket, channel or newsletter draft
+ * a team acts on, a schedule that fires again unattended, an app authorised at a third party, a
  * click on a real page. Those are the duplicates a person sees and cannot undo
  * from inside the agent's turn.
  *
@@ -392,7 +377,6 @@ export const EFFECTFUL_TOOL_CATEGORY_IDS: ReadonlySet<ToolCategoryId> = new Set(
   'conversation',
   'email-calendar',
   'executors',
-  'google-drive',
   'newsletter',
   'projects',
   'scheduling',

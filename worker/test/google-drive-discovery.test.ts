@@ -14,7 +14,7 @@ const answer = (call: ProviderToolCall): InferenceResult => ({
   invocations: [], outputText: '', toolCalls: [call],
 })
 
-test('Drive search questions open the Google Drive group and select search, with every effect intercepted', async () => {
+test('Drive search questions open the files group and select Drive search, with every effect intercepted', async () => {
   assert(!CASES.some(scenario => scenario.id === GOOGLE_DRIVE_DISCOVERY_CASE.id))
   assert(!HELDOUT_CASES.some(scenario => scenario.id === GOOGLE_DRIVE_HELDOUT_CASE.id))
   assert.equal(GOOGLE_DRIVE_DISCOVERY_CASE.variants.length, 6)
@@ -32,7 +32,7 @@ test('Drive search questions open the Google Drive group and select search, with
     const result = await probeGroup({ scenario: GOOGLE_DRIVE_DISCOVERY_CASE, variant, infer: async request => {
       const toolCallId = `drive-${++turn}`
       if (turn === 1) return answer({ toolCallId, toolName: 'tool_catalog',
-        arguments: { action: 'open', capabilityId: 'google-drive' } })
+        arguments: { action: 'open', capabilityId: 'files' } })
       if (turn === 2) return answer({ toolCallId, toolName: 'tool_catalog',
         arguments: { action: 'load', operationIds: ['google_drive_search'] } })
       assert(request.tools?.some(tool => tool.toolName === 'google_drive_search'))

@@ -160,7 +160,7 @@
         "Godkänn behörigheterna på Googles samtyckesskärm. Du kommer tillbaka till Nessie, där ditt konto finns i listan.",
         "Vill du lägga till en behörighet senare öppnar du kontot och väljer <strong>Grant</strong> bredvid den. Vill du stoppa en utan att koppla från väljer du <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenter arbetar som du och ser bara det ditt Google-konto kan öppna. Innan en agent skapar ett Google-dokument, lägger till text i ett eller ändrar ett Google-kalkylark visar Nessie dig den exakta texten eller varje cell och väntar på ditt godkännande. Agenter ändrar, flyttar, delar eller raderar inte filer i Drive. Behöver en agent en behörighet du inte har gett lägger den en knapp till dina Google-inställningar i ditt samtal med din personliga assistent."
+      "goodToKnow": "Agenter arbetar som du och ser bara det ditt Google-konto kan öppna. Innan en agent skapar ett Google-dokument, lägger till text i ett eller ändrar ett Google-kalkylark visar Nessie dig den exakta texten eller varje cell och väntar på ditt godkännande. Agenter ändrar, flyttar, delar eller raderar inte filer i Drive. Behöver en agent en behörighet du inte har gett lägger den en knapp till dina Google-inställningar i ditt samtal med din personliga assistent. En behörighet märkt <strong>Not available yet</strong> är ännu inte påslagen i din Nessie-installation; den som driver den kan slå på den."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

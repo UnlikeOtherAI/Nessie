@@ -157,7 +157,9 @@
     "grant": "Conceder",
     "requestError": "No se pudo iniciar la solicitud de permiso. Por favor inténtalo de nuevo.",
     "blockedDescription": "Bloqueado en Nessie. Google no permite revocar permisos individuales. Desconecta esta cuenta para retirar el acceso también en Google.",
-    "rowLabel": "Permisos"
+    "rowLabel": "Permisos",
+    "notAvailable": "Aún no disponible",
+    "notEnabled": "El operador de esta instalación de Nessie tiene que habilitar este permiso antes de poder concederlo."
   },
   "google": {
     "dialogDescription": "Elija solo lo que desea que utilicen sus agentes. Esto no otorga acceso a Gmail.",

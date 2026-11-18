@@ -160,7 +160,7 @@
         "Aprueba los permisos en la pantalla de consentimiento de Google. Vuelves a Nessie, donde aparece tu cuenta.",
         "Para añadir un permiso más tarde, abre la cuenta y selecciona <strong>Conceder</strong> junto a él. Para detener uno sin desconectar la cuenta, selecciona <strong>Bloquear</strong>."
       ],
-      "goodToKnow": "Los agentes actúan en tu nombre y solo ven lo que tu cuenta de Google puede abrir. Antes de que un agente cree un documento de Google, le añada texto o cambie una hoja de cálculo de Google, Nessie te muestra el texto exacto o cada celda y espera tu aprobación. Los agentes no cambian, mueven, comparten ni eliminan archivos en Drive. Si un agente necesita un permiso que no has concedido, pone un botón a tu configuración de Google en tu conversación con tu Asistente personal."
+      "goodToKnow": "Los agentes actúan en tu nombre y solo ven lo que tu cuenta de Google puede abrir. Antes de que un agente cree un documento de Google, le añada texto o cambie una hoja de cálculo de Google, Nessie te muestra el texto exacto o cada celda y espera tu aprobación. Los agentes no cambian, mueven, comparten ni eliminan archivos en Drive. Si un agente necesita un permiso que no has concedido, pone un botón a tu configuración de Google en tu conversación con tu Asistente personal. Un permiso marcado <strong>Aún no disponible</strong> todavía no está activado en tu instalación de Nessie; quien la gestiona puede habilitarlo."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

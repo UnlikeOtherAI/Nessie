@@ -51,8 +51,11 @@ file is the rule**.
 - **Personal → Google is the one authorization home for every supported Google service.**
   `/settings/google` lists the caller's Google accounts from the entitled
   accounts read and offers a catalog-driven permission picker for Gmail,
-  Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides. **Grant all
-  permissions** requests every capability
+  Calendar, Meet, Contacts, Drive, Docs, Sheets and Slides. A capability the
+  operator has not approved for this installation's Google sign-in reads
+  **Not available yet** and is never requested
+  ([approved capabilities](#approved-capabilities)). **Grant all
+  permissions** requests every approved capability
   in the shared Google catalog; **Grant selected permissions** requests only
   the checked capabilities. The provider must be available before either can start.
   The Google Workspace integration and in-chat Google connection/scope cards
@@ -142,26 +145,33 @@ agent read a document they link to without opening their whole Drive. Like
 `calendar.write`, a write scope also reads; the read capability still asks for
 its read scope.
 
-The tools are `requiresExplicitGrant`, category `google-drive`
-(`packages/runtime/src/builtin-google-file-tools.ts`), act as the requester
-through `loadGoogleCredential` (`worker/src/run/pa-tools/google-access.ts`) and
-put the owner's `user` scope in the run's sink before Google is asked anything.
-They are withheld from ticket work, like Gmail. Every write declares
-`requiresApproval`: the approval binds the frozen arguments, which hold the
-exact title, text or cells, and the card shows them open
-(`contentPreview`, `worker/src/run/execute/google-file-approval.ts`). One write
-is bounded to what one card shows in full (20,000 characters; for Sheets also
-500 rows and 2,000 cells). Standing send grants never apply: they resolve only
-for `calendar_` tools. Sheets writes use `USER_ENTERED`, as a person typing.
+The tools are `requiresExplicitGrant` and sit beside Microsoft's equivalents:
+Drive, Docs and Slides in `files` (with OneDrive and SharePoint), Sheets in
+`spreadsheets` (with Excel) (`packages/runtime/src/builtin-google-file-tools.ts`).
+They act as the requester through `loadGoogleCredential`
+(`worker/src/run/pa-tools/google-access.ts`) and put the owner's `user` scope in
+the run's sink before Google is asked anything. They are withheld from ticket
+work, like Gmail. Every write declares `requiresApproval`: the approval binds
+the frozen arguments, which hold the exact title, text or cells, and the card
+shows them open. That card is one table for every write to a person's own
+provider account, Google's and Microsoft 365's alike
+(`describeProviderWrite`, `worker/src/run/execute/provider-write-approval.ts`,
+with `contentPreview` drawn open by `ApprovalGate`). One Google write is bounded
+to what one card shows in full (20,000 characters; for Sheets also 500 rows
+and 2,000 cells). Standing send grants never apply: they resolve only for
+`calendar_` tools. Sheets writes use `USER_ENTERED`, as a person typing.
 
-`google_drive_file_read` reads a Google file through Drive's export (a Doc or
-Slides file as plain text, a Sheet's first tab as CSV) and an uploaded text
-file as it is, at most 4 MiB per read, a character range at a time through the
-`attachment_read` text reader. A PDF, Word or other uploaded document is never
-parsed here: `google_drive_file_save` stores it through the one `FileService`
-as the owner's pending upload (25 MiB at most, refused rather than cut, refused
-when its owner disallows downloads) and `attachment_read` reads it with the
-document readers ([file storage](file-storage.md)).
+`google_drive_file_read` reads through the one document reader
+`attachment_read`, OneDrive and SharePoint share (`readDocumentBytesAsText`,
+`worker/src/run/pa-tools/document-bytes-text.ts`): a Google file through Drive's
+export (a Doc or Slides file as plain text, a Sheet's first tab as CSV), an
+uploaded PDF page by page, and Office, iWork and text files as text, a
+character range at a time, within `DIRECT_DOCUMENT_READ_MAX_BYTES` (20 MiB). A
+larger file or an image is answered from its details before a byte is
+downloaded, and nothing is stored. Docs and Slides text takes the same reader.
+`google_drive_file_save` stores an uploaded file through the one `FileService`
+as the owner's pending upload so it can be sent (25 MiB at most, refused rather
+than cut, refused when its owner disallows downloads) ([file storage](file-storage.md)).
 
 Google's refusals reach the model as fixed words
 (`worker/src/run/pa-tools/google-file-common.ts`): a token missing the scope
@@ -172,28 +182,62 @@ raises the same permission card as a missing grant; `accessNotConfigured` or
 (`packages/comms-google/src/http.ts`), because `PERMISSION_DENIED` alone covers
 both a missing scope and a disabled API.
 
-**Before real accounts can grant them**, the UnlikeOtherAI Google Cloud project
-must enable the Google Drive, Docs, Sheets and Slides APIs, and its OAuth
-consent screen must list the six scopes above, with a justification and demo
-video for each. `drive.readonly` is restricted: a public app needs restricted
-scope verification and the annual CASA security assessment covering it, as the
+### Approved capabilities
+
+A Google sign-in client may request only the scopes its consent screen lists
+and Google has verified; asking for any other shows every person Google's
+unverified-app warning, including someone who only wants Gmail. So the
+installation offers only the capabilities its operator has approved:
+
+- **Setting:** `NESSIE_GOOGLE_APPROVED_CAPABILITIES` (config
+  `integrations.googleApprovedCapabilities`), capability ids separated by
+  commas. Unset, it is `GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES`
+  (`packages/schemas/src/google-capabilities.ts`): `gmail.read`,
+  `gmail.compose`, `gmail.send`, `gmail.modify`, `calendar.read`,
+  `calendar.freebusy`, `calendar.write`, `meet.create` and `contacts.read`. An
+  unknown id stops the process.
+- **To turn on Drive, Docs, Sheets and Slides**, once the Google Cloud project
+  below is ready, set it to that default list plus `drive.read`, `docs.read`,
+  `docs.write`, `sheets.read`, `sheets.write` and `slides.read` (any subset
+  works; each product needs only its own).
+- **Enforced** in one place for tools: `selectUserGoogleConnection` refuses an
+  unapproved capability with `CAPABILITY_NOT_APPROVED` before an account is
+  read (`packages/team-admin/src/comms-account-selection.ts`), and the worker
+  answers in words with no card, because there is nothing to connect or grant.
+  `POST /api/comms/connections/google/start` refuses one with 400
+  `CAPABILITY_NOT_APPROVED`, and `GET /api/comms/providers` publishes the list
+  (`approvedCapabilities`).
+- **Shown** by the shared `CapabilityPicker` and an account's Permissions: an
+  unapproved capability reads **Not available yet** with one sentence that the
+  operator has to enable it, cannot be switched on, and is never part of
+  **Grant all permissions** or **Grant selected permissions**. A built-in Google
+  row on Apps whose capabilities are all unapproved (`googleCapabilities` on
+  its listing, written onto its `builtin` transport) says **Not available yet**
+  instead of offering Connect (`operatorNotEnabled`).
+
+**Before turning them on**, the UnlikeOtherAI Google Cloud project must enable
+the Google Drive, Docs, Sheets and Slides APIs, and its OAuth consent screen
+must list the six scopes above, with a justification and demo video for each.
+`drive.readonly` is restricted: a public app needs restricted scope
+verification and the annual CASA security assessment covering it, as the
 Gmail scopes already do. The five others are sensitive: verification without
-CASA. Until then the capabilities appear in the picker and **Grant all
-permissions** requests them, and Google shows its unverified-app warning or
-refuses; nothing is usable until Google returns the scope in the token
-response, so every tool stays refused with its permission card.
+CASA.
 
 Pinned by `packages/schemas/src/__tests__/google-capabilities.test.ts`,
 `packages/runtime/test/builtin-google-file-tools.test.ts`,
 `packages/comms-google/test/drive-client.test.ts`,
 `worker/src/run/pa-tools/google-access.test.ts` (the real coordinator refuses
-each tool on a connection holding every other Google scope),
+each tool on a connection holding every other Google scope, and refuses every
+file tool while the operator has not approved it),
 `worker/src/run/pa-tools/google-file-tools.test.ts`,
+`worker/test/google-drive-read.test.ts`,
 `worker/src/run/execute/tool-standing-consent.test.ts`,
-`worker/src/run/execute/google-file-approval.test.ts`, the Drive save case in
+`worker/src/run/execute/provider-write-approval.test.ts`,
+`api/test/comms-google-approved-capabilities.test.ts`,
+`packages/mcp-manage/test/builtin-apps-not-enabled.test.ts`,
+`admin/test/apps-card-presentation.test.ts`, the Drive save case in
 `worker/test/db/attachment-evidence.test.ts`, and the supplemental discovery
-case (`worker/test/google-drive-discovery.test.ts`) that keeps the
-`google-drive` group in the tool-group evaluation coverage.
+case (`worker/test/google-drive-discovery.test.ts`).
 
 ### Outbound files
 

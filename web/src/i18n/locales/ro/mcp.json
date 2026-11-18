@@ -160,7 +160,7 @@
         "Aprobați permisiunile pe ecranul de consimțământ Google. Reveniți în Nessie, unde contul apare în listă.",
         "Pentru a adăuga mai târziu o permisiune, deschideți contul și selectați <strong>Grant</strong> lângă ea. Pentru a opri una fără a deconecta contul, selectați <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenții lucrează în numele dvs. și văd doar ce poate deschide contul dvs. Google. Înainte ca un agent să creeze un document Google, să adauge text în el sau să modifice o foaie Google, Nessie vă arată textul exact sau fiecare celulă și așteaptă aprobarea dvs. Agenții nu modifică, nu mută, nu partajează și nu șterg fișiere din Drive. Dacă un agent are nevoie de o permisiune pe care nu ați acordat-o, pune un buton către setările Google în conversația cu asistentul personal."
+      "goodToKnow": "Agenții lucrează în numele dvs. și văd doar ce poate deschide contul dvs. Google. Înainte ca un agent să creeze un document Google, să adauge text în el sau să modifice o foaie Google, Nessie vă arată textul exact sau fiecare celulă și așteaptă aprobarea dvs. Agenții nu modifică, nu mută, nu partajează și nu șterg fișiere din Drive. Dacă un agent are nevoie de o permisiune pe care nu ați acordat-o, pune un buton către setările Google în conversația cu asistentul personal. O permisiune marcată <strong>Not available yet</strong> nu este încă activată în instalarea dvs. Nessie; cine o administrează o poate activa."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -160,7 +160,7 @@
         "Kinnitage load Google’i nõusolekukuval. Naasete Nessiesse, kus teie konto on loendis.",
         "Hiljem loa lisamiseks avage konto ja valige selle kõrval <strong>Grant</strong>. Loa peatamiseks ühendust katkestamata valige <strong>Block</strong>."
       ],
-      "goodToKnow": "Agendid tegutsevad teie nimel ja näevad ainult seda, mida teie Google’i konto avada saab. Enne kui agent loob Google’i dokumendi, lisab sellele teksti või muudab Google’i tabelit, näitab Nessie teile täpset teksti või iga lahtrit ja ootab teie heakskiitu. Agendid ei muuda, teisalda, jaga ega kustuta Drive’is faile. Kui agent vajab luba, mida te pole andnud, paneb ta teie vestlusse isikliku assistendiga nupu teie Google’i seadetesse."
+      "goodToKnow": "Agendid tegutsevad teie nimel ja näevad ainult seda, mida teie Google’i konto avada saab. Enne kui agent loob Google’i dokumendi, lisab sellele teksti või muudab Google’i tabelit, näitab Nessie teile täpset teksti või iga lahtrit ja ootab teie heakskiitu. Agendid ei muuda, teisalda, jaga ega kustuta Drive’is faile. Kui agent vajab luba, mida te pole andnud, paneb ta teie vestlusse isikliku assistendiga nupu teie Google’i seadetesse. Luba märkega <strong>Not available yet</strong> pole teie Nessie paigalduses veel sisse lülitatud; selle haldaja saab selle lubada."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

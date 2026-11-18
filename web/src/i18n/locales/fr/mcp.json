@@ -160,7 +160,7 @@
         "Approuvez les autorisations sur l’écran de consentement de Google. Vous revenez dans Nessie, où votre compte apparaît.",
         "Pour ajouter une autorisation plus tard, ouvrez le compte et sélectionnez <strong>Autoriser</strong> à côté. Pour en arrêter une sans déconnecter le compte, sélectionnez <strong>Bloquer</strong>."
       ],
-      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel."
+      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel. Une autorisation marquée <strong>Pas encore disponible</strong> n’est pas encore activée sur votre installation Nessie ; la personne qui la gère peut l’activer."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

@@ -160,7 +160,7 @@
         "Apstipriniet atļaujas Google piekrišanas ekrānā. Jūs atgriežaties Nessie, kur ir redzams jūsu konts.",
         "Lai vēlāk pievienotu atļauju, atveriet kontu un blakus tai izvēlieties <strong>Grant</strong>. Lai apturētu kādu, neatvienojot kontu, izvēlieties <strong>Block</strong>."
       ],
-      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu."
+      "goodToKnow": "Aģenti darbojas jūsu vārdā un redz tikai to, ko var atvērt jūsu Google konts. Pirms aģents izveido Google dokumentu, pievieno tam tekstu vai maina Google izklājlapu, Nessie parāda precīzo tekstu vai katru šūnu un gaida jūsu apstiprinājumu. Aģenti nemaina, nepārvieto, nekopīgo un nedzēš failus Drive. Ja aģentam vajag atļauju, ko neesat piešķīris, tas ieliek pogu uz jūsu Google iestatījumiem jūsu sarunā ar personīgo asistentu. Atļauja ar atzīmi <strong>Not available yet</strong> jūsu Nessie instalācijā vēl nav ieslēgta; to var ieslēgt tas, kurš instalāciju uztur."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

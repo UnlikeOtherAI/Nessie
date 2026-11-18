@@ -160,7 +160,7 @@
         "Zatwierdź uprawnienia na ekranie zgody Google. Wracasz do Nessie, gdzie Twoje konto jest na liście.",
         "Aby później dodać uprawnienie, otwórz konto i wybierz <strong>Grant</strong> obok niego. Aby zatrzymać jedno bez rozłączania, wybierz <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenci działają w Twoim imieniu i widzą tylko to, co może otworzyć Twoje konto Google. Zanim agent utworzy dokument Google, doda do niego tekst lub zmieni arkusz Google, Nessie pokazuje Ci dokładny tekst albo każdą komórkę i czeka na Twoją zgodę. Agenci nie zmieniają, nie przenoszą, nie udostępniają i nie usuwają plików na Drive. Jeśli agent potrzebuje uprawnienia, którego nie przyznałeś, umieszcza przycisk do ustawień Google w Twojej rozmowie z osobistym asystentem."
+      "goodToKnow": "Agenci działają w Twoim imieniu i widzą tylko to, co może otworzyć Twoje konto Google. Zanim agent utworzy dokument Google, doda do niego tekst lub zmieni arkusz Google, Nessie pokazuje Ci dokładny tekst albo każdą komórkę i czeka na Twoją zgodę. Agenci nie zmieniają, nie przenoszą, nie udostępniają i nie usuwają plików na Drive. Jeśli agent potrzebuje uprawnienia, którego nie przyznałeś, umieszcza przycisk do ustawień Google w Twojej rozmowie z osobistym asystentem. Uprawnienie oznaczone <strong>Not available yet</strong> nie jest jeszcze włączone w Twojej instalacji Nessie; może je włączyć osoba, która ją prowadzi."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

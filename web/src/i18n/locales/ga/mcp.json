@@ -160,7 +160,7 @@
         "Faomh na ceadanna ar scáileán toilithe Google. Filleann tú ar Nessie, áit a bhfuil do chuntas liostaithe.",
         "Chun cead a chur leis níos déanaí, oscail an cuntas agus roghnaigh <strong>Grant</strong> lena thaobh. Chun ceann a stopadh gan dícheangal, roghnaigh <strong>Block</strong>."
       ],
-      "goodToKnow": "Oibríonn gníomhairí mar thusa agus ní fheiceann siad ach an méid is féidir le do chuntas Google a oscailt. Sula gcruthaíonn gníomhaire Google Doc, sula gcuireann sé téacs le ceann, nó sula n-athraíonn sé Google Sheet, taispeánann Nessie an téacs cruinn nó gach cill duit agus fanann sé le do cheadú. Ní athraíonn, ní bhogann, ní roinneann agus ní scriosann gníomhairí comhaid in Drive. Má theastaíonn cead nach bhfuil tugtha agat ó ghníomhaire, cuireann sé cnaipe chuig do shocruithe Google i do chomhrá le do Chúntóir Pearsanta."
+      "goodToKnow": "Oibríonn gníomhairí mar thusa agus ní fheiceann siad ach an méid is féidir le do chuntas Google a oscailt. Sula gcruthaíonn gníomhaire Google Doc, sula gcuireann sé téacs le ceann, nó sula n-athraíonn sé Google Sheet, taispeánann Nessie an téacs cruinn nó gach cill duit agus fanann sé le do cheadú. Ní athraíonn, ní bhogann, ní roinneann agus ní scriosann gníomhairí comhaid in Drive. Má theastaíonn cead nach bhfuil tugtha agat ó ghníomhaire, cuireann sé cnaipe chuig do shocruithe Google i do chomhrá le do Chúntóir Pearsanta. Níl cead marcáilte <strong>Not available yet</strong> casta air i do shuiteáil Nessie fós; is féidir le cibé duine a ritheann í é a chumasú."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

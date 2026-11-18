@@ -160,7 +160,7 @@
         "Godkend tilladelserne på Googles samtykkeskærm. Du kommer tilbage til Nessie, hvor din konto står på listen.",
         "Vil du tilføje en tilladelse senere, så åbn kontoen og vælg <strong>Grant</strong> ud for den. Vil du stoppe en uden at afbryde forbindelsen, så vælg <strong>Block</strong>."
       ],
-      "goodToKnow": "Agenter arbejder som dig og ser kun det, din Google-konto kan åbne. Før en agent opretter et Google-dokument, tilføjer tekst til et eller ændrer et Google-regneark, viser Nessie dig den præcise tekst eller hver celle og venter på din godkendelse. Agenter ændrer, flytter, deler eller sletter ikke filer i Drive. Hvis en agent mangler en tilladelse, du ikke har givet, lægger den en knap til dine Google-indstillinger i din samtale med din personlige assistent."
+      "goodToKnow": "Agenter arbejder som dig og ser kun det, din Google-konto kan åbne. Før en agent opretter et Google-dokument, tilføjer tekst til et eller ændrer et Google-regneark, viser Nessie dig den præcise tekst eller hver celle og venter på din godkendelse. Agenter ændrer, flytter, deler eller sletter ikke filer i Drive. Hvis en agent mangler en tilladelse, du ikke har givet, lægger den en knap til dine Google-indstillinger i din samtale med din personlige assistent. En tilladelse markeret <strong>Not available yet</strong> er endnu ikke slået til i din Nessie-installation; den, der driver den, kan slå den til."
     },
     "googleAnalytics": {
       "heading": "Google Analytics",

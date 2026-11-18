@@ -1,10 +1,9 @@
-import { Readable } from 'node:stream'
-
 import { GmailApiError, googleFileIdFrom, GoogleResponseTooLargeError, type FetchLike } from '@nessie/comms-google'
 import type { GoogleCapabilityId } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { parseAttachmentTextRange, readAttachmentText } from './attachment-text.js'
+import { parseAttachmentTextRange } from './attachment-text.js'
+import { readDocumentBytesAsText } from './document-bytes-text.js'
 import { requestGoogleCapability, type loadGoogleCredential } from './google-access.js'
 
 /**
@@ -90,11 +89,10 @@ export const callGoogle = async <T>(
 export type TextRangeInput = { offset?: unknown; limit?: unknown }
 
 /**
- * One range of a long text, with the next offset when there is more — the
- * same contract `attachment_read` gives a stored file, through its reader.
+ * Text a Docs or Slides read returned, one range at a time with the next
+ * offset when there is more, through the one document reader
+ * (`readDocumentBytesAsText`) `attachment_read` and the Drive read use.
  */
-export const textRangeLines = async (text: Buffer | string, range: TextRangeInput): Promise<string[]> => {
-  const bytes = typeof text === 'string' ? Buffer.from(text) : text
-  const { lines } = await readAttachmentText(Readable.from([bytes]), parseAttachmentTextRange(range))
-  return lines
-}
+export const textLines = (context: BuiltinToolRuntimeContext, text: string, range: TextRangeInput): Promise<string[]> =>
+  readDocumentBytesAsText(context, { bytes: Buffer.from(text), filename: 'text.txt', mime: 'text/plain' },
+    parseAttachmentTextRange(range))
