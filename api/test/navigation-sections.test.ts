@@ -29,7 +29,8 @@ databaseTest('navigation saves isolate users and teams, authorize projects and m
   let team = 0
   const app = Fastify()
   registerNavigationSectionRoutes(app, { prisma,
-    config: { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false } },
+    config: { auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
+      teamData: { enabled: false } },
     authenticateRequest: async () => {
       const user = await prisma.user.findUniqueOrThrow({ where: { id: people[person].id } })
       return { user, claims: { sub: user.id, org: organization.id, proj: anchor.id, team: teams[team].id,

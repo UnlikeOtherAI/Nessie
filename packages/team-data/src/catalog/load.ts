@@ -76,3 +76,18 @@ export const readableTables = async <T extends { projectId: string | null }>(
   const allowed = await Promise.all(tables.map(async (table) => (await tableAccess(viewer, table)).canRead))
   return tables.filter((_, index) => allowed[index])
 }
+
+/**
+ * Every live table of the team the viewer may read, but `exceptTableId`, with
+ * its live columns: what `inTable` and `notInTable` may look into, and what a
+ * query draft is told about the team's other tables.
+ */
+export const loadReadableCatalogs = async (
+  session: TeamDbSession, viewer: TableViewer, options: { exceptTableId?: string } = {},
+): Promise<TableCatalog[]> => {
+  const tables = (await readableTables(viewer, await selectTables(session.client, { by: 'live' })))
+    .filter((table) => table.id !== options.exceptTableId)
+  const catalogs: TableCatalog[] = []
+  for (const table of tables) catalogs.push({ table, columns: await selectColumns(session.client, table.id) })
+  return catalogs
+}
