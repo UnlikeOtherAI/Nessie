@@ -28,6 +28,8 @@ import {
   ModelHostingRegionsSettingValueSchema,
   TEAM_INTERFACE_SETTING_KEY,
   MEMBER_SUPERVISION_SETTING_KEY,
+  MEMBER_AGENT_RULES_SETTING_KEY,
+  SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY,
   THEME_CATALOG_KEY,
 } from '@nessie/schemas'
 
@@ -58,6 +60,10 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // A team admin marks one member, never themselves or another admin, and the
   // change is audited (docs/standards/member-supervision.md).
   [MEMBER_SUPERVISION_SETTING_KEY, 'PUT /api/people/:userId/supervision'],
+  // Guidance, agent hours and allowed agents: a team admin for an ordinary
+  // member, audited (docs/standards/member-agent-rules.md).
+  [MEMBER_AGENT_RULES_SETTING_KEY, '/api/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
+  [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/supervision/guidance'],
 ])
 
 /**
@@ -229,6 +235,12 @@ export const registerScopedSettingsRoutes = (
       // Its value names every team that supervises the person; each team's
       // answer is read through People, one team at a time.
       sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's supervision through /api/people.")
+      return reply
+    }
+    if (keys.includes(MEMBER_AGENT_RULES_SETTING_KEY) || keys.includes(SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY)) {
+      // The guidance text is for the agents and the team's admins; the member
+      // it is for must never read it, so it is read only through People.
+      sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's agent rules through /api/people.")
       return reply
     }
     const scope = (query.scope ?? 'user') as SettingScope

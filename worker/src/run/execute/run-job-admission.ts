@@ -14,13 +14,14 @@ import {
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
 import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
+import { admitMemberRules, type MemberRulesDecision } from './member-rules-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 // Everything a run job decides before it may claim its run: whether there is
 // still a run to execute at all, and where its reply will land. Nothing here
 // holds an executor claim, so every status written here is written unfenced.
 
-const cancelRunBeforeExecution = async (
+export const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
   context: RunContext,
 ): Promise<void> => {
@@ -64,6 +65,8 @@ export type RunJobTriggerMessage = NonNullable<Awaited<ReturnType<typeof loadTri
 export type AdmittedRunJob = {
   context: RunContext
   message: RunJobTriggerMessage
+  /** Set when the member's agent hours are closed: the run answers with one line and stops. */
+  outsideHours?: Extract<MemberRulesDecision, { kind: 'outside_hours' }>
 }
 
 /**
@@ -134,11 +137,22 @@ export const admitRunJob = async (
     return null
   }
 
+  // The member's agent rules: an agent a supervised member may not use does
+  // not answer them, quietly, as a deleted agent does not.
+  const memberRules = await admitMemberRules(deps.prisma, context, payload, {
+    continuationOfRunId: existingRun?.continuationOfRunId ?? null,
+    delegationRootRunId: existingRun?.delegationRootRunId ?? null,
+  })
+  if (memberRules.kind === 'agent_not_allowed') {
+    await cancelRunBeforeExecution(deps, context)
+    return null
+  }
+
   const message = await loadTriggerMessage(deps, payload.messageId)
   if (!message) {
     return null
   }
-  return { context, message }
+  return { context, message, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }
 }
 
 /** Where an admitted run's reply lands, and the DeepWater handoff it may carry. */

@@ -230,6 +230,12 @@ export type RunContext = {
    * set in a family, absent in a work team and for every other agent.
    */
   interfaceInstructions?: { addendum: string; name: string } | null
+  /**
+   * What the agent is told about the person it works for, above its own
+   * instructions: the supervision layer, or the team's admins' guidance
+   * (`admitMemberRules`, pinned on the run). Null or absent when there is none.
+   */
+  memberInstructions?: string | null
   // Exact published core revisions pinned when this run starts. A later draft
   // or publication cannot alter an admitted run's instruction authority.
   coreDocuments?: Array<{

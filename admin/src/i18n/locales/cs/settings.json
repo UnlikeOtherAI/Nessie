@@ -1450,5 +1450,57 @@
       "uncheckedHint": "Nessie nemohla u posledních odpovědí zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si tuto konverzaci sami.",
       "alertSettings": "Vyberte, která upozornění chcete dostávat."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Pokyny",
+      "description": "Pokyny, kterými se řídí každý agent, když pracuje pro osobu {{name}}. {{name}} vidí, že pokyny existují, ale ne, co v nich stojí.",
+      "supervisedTitle": "Pro všechny členy pod dohledem",
+      "supervisedDescription": "Platí pro osobu {{name}} i pro všechny ostatní členy tohoto týmu pod dohledem.",
+      "forLabel": "Pro",
+      "allAgents": "Všechny agenty",
+      "forWhom": "Pro: {{agent}}",
+      "formerAgent": "Agent, který už neexistuje",
+      "empty": "Zatím žádné pokyny.",
+      "placeholder": "Například: Dávej nápovědy, ne odpovědi.",
+      "textLabel": "Pokyn",
+      "add": "Přidat",
+      "edit": "Upravit",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "remove": "Odebrat",
+      "loadFailed": "Pokyny se nepodařilo načíst. Zkuste to znovu.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "hours": {
+      "title": "Hodiny",
+      "switch": "Odpovídat jen v nastavený čas",
+      "description": "Mimo tento čas agenti osoby {{name}} neodpovídají. Jednou napíší, kdy budou zpět, a nic se neúčtuje.",
+      "days": "Dny",
+      "from": "Od",
+      "to": "Do",
+      "overnight": "Pokračuje přes půlnoc do dalšího dne.",
+      "timeZone": "Časové pásmo",
+      "loadFailed": "Hodiny se nepodařilo načíst. Zkuste to znovu.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "allowed": {
+      "title": "Agenti, které smí používat",
+      "description": "Zaškrtněte agenty, se kterými smí {{name}} mluvit. Vlastní osobní asistent je k dispozici vždy.",
+      "empty": "Tento tým zatím nemá žádné agenty na výběr.",
+      "all": "Nic není zaškrtnuto, smí tedy používat všechny agenty.",
+      "some_one": "Smí používat 1 agenta a svého osobního asistenta.",
+      "some_few": "Smí používat {{count}} agenty a svého osobního asistenta.",
+      "some_many": "Smí používat {{count}} agenta a svého osobního asistenta.",
+      "some_other": "Smí používat {{count}} agentů a svého osobního asistenta.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "refusal": {
+      "not_signed_in": "Pokyny a hodiny může {{name}} dostat, až se přihlásí.",
+      "self": "Ty vám nastavuje jiný správce tohoto týmu.",
+      "administrator": "Vlastníci a správci pokyny ani hodiny nedostávají.",
+      "not_in_team": "{{name}} není v tomto týmu."
+    },
+    "notice": "Správci tohoto týmu napsali pokyny, kterými se tu agenti řídí, když pracují pro vás."
   }
 }

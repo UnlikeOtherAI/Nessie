@@ -524,9 +524,21 @@ only for a Personal Assistant's run and puts the result on
 `RunContext.interfaceInstructions`, which `buildModelPrompt` renders. A work
 team's assistant, and every other agent anywhere, gets exactly the prompt it
 had. The stored agent row keeps its name; the family's screens call it Nessie
-and draw `admin/public/family/helpers/nessie-*.webp`. The child addendum
-beside it waits for the supervised-member capability. Focused gate:
-`test:family-helpers` on `@nessie/worker` and `@nessie/team-admin`.
+and draw `admin/public/family/helpers/nessie-*.webp`. When the person the run
+works for is supervised in the team, `FAMILY_ASSISTANT_CHILD_ADDENDUM` takes
+the household addendum's place (`personalAssistantInstructionsFor(interface,
+{ supervised: true })`, applied with the pinned member instructions by
+`admitMemberRules`), and the supervision layer sits above the whole prompt
+([member agent rules](member-agent-rules.md#in-the-agents-instructions)).
+Focused gates: `test:family-helpers` on `@nessie/worker` and
+`@nessie/team-admin`, `test:family-rules`.
+
+`member_guidance_add` mirrors `POST /api/people/:userId/guidance` exactly: a
+live requester who is one of the run's team's admins by their live role,
+adding a line for an ordinary member of that team — never themselves, never
+another admin — through the same `resolveSupervisionStanding` and the same
+`addGuidanceLine`, which writes and audits it
+([member agent rules](member-agent-rules.md#from-the-personal-assistant)).
 
 ## The Personal Assistant's own triggers
 

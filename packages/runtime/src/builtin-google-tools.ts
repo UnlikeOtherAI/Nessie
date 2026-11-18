@@ -194,6 +194,7 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: CALENDAR_LIST_TOOL_ID,
+    calendarRead: true,
     googleCapability: 'calendar.read',
     category: 'email-calendar',
     summary: "List the requesting person's calendars.",
@@ -205,6 +206,7 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: CALENDAR_EVENTS_LIST_TOOL_ID,
+    calendarRead: true,
     googleCapability: 'calendar.read',
     category: 'email-calendar',
     summary: "Read events from the requesting person's calendar.",

@@ -261,6 +261,19 @@ Things a finished tranche left for a later one. The tranche named picks it up.
   may delete it, is a decision for people (Ondrej, with legal advice).
 - Create dialog: the selected-tab highlight does not sit under "Family".
   Me fixes it.
+- Member rules: Parents places `MemberAgentRulesPanels` (or its three panels)
+  on each child's page, words from `family-shell` → `memberRules.*`; Home says
+  "Your parents have set some rules for helpers" once, from
+  `GET /api/channels/:channelId/supervision` → `guidanceForYou` or its own read.
+- Member rules: New chat's `newChatChoices` (`new-chat.ts`) still offers a
+  child every helper; it should list only `GET /api/agents` (already narrowed
+  to the agents the child may use). Parents or Home changes that one function.
+- Member rules: the team's-week read Helper tools adds must declare
+  `calendarRead: true`, or a child's helpers lose it with the rest of
+  `email-calendar`.
+- Member rules: the composer still offers to @mention an agent bound to a room
+  that the member may not use; the server does not run it. Home narrows the
+  mention list for a family.
 
 ## As built
 
@@ -823,3 +836,41 @@ members. The flag is set with `pnpm --filter @nessie/api safeguarding:reviewer`.
 the family interface, and pass the reader an `alertSettingsPath`. The
 supervision layer's "When a supervisor should know" now says the platform
 decides after each reply (`assistant-instructions.ts`).
+
+### Wave 2: Member rules
+
+Branch `family/w2-rules`, built on Maxis. The rule is
+[member agent rules](../../standards/member-agent-rules.md); checks are in
+[focused gates](../../testing/focused-gates/family-rules.md). Closes the open
+items on the child addendum, the supervision layer and a child's calendar.
+
+**Names.** Settings `member.agentRules` (`MEMBER_AGENT_RULES_SETTING_KEY`,
+person scope, team id → `{ guidance, hours, allowedAgentIds }`) and
+`supervision.teamGuidance` (`SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY`, team
+scope, `{ lines }`); no table. Contract in `@nessie/schemas`
+`member-agent-rules.ts` (`GuidanceLine`, `AgentHours`, `applicableGuidance`)
+and `agent-hours.ts` (`agentHoursState`, `agentHoursAwayLine`). Reads and
+writes in `@nessie/team-admin` (`readMemberRunRules`, `addGuidanceLine`,
+`updateGuidanceLine`, `removeGuidanceLine`, `setMemberAgentHours`,
+`setMemberAllowedAgents`, `agentsRefusedToMember`), standing
+`resolveSupervisionStanding` (moved there). Column
+`runs.member_instructions_snapshot`. Audit `member.guidance.*`,
+`supervision.guidance.*`, `member.agent_hours.updated`,
+`member.allowed_agents.updated`.
+
+**Routes.** `GET|POST /api/people/:userId/guidance`, `PATCH|DELETE …/:lineId`;
+`GET|POST /api/supervision/guidance`, `PATCH|DELETE …/:lineId`;
+`GET|PUT /api/people/:userId/agent-hours` and `…/allowed-agents`;
+`guidanceForYou` on `GET /api/channels/:channelId/supervision`. Assistant tool
+`member_guidance_add`.
+
+**For a screen.** Import from `admin/src/components/features/member-rules/`:
+`MemberAgentRulesPanels`, or `MemberGuidancePanel`, `AgentHoursPanel` and
+`AllowedAgentsPanel`, each taking `{ member: { userId, name } }`. Hooks in
+`admin/src/facades/member-rules/hooks.ts`. Words: `settings` and
+`family-shell` → `memberRules.*`, chosen by `useMemberRulesCopy`.
+
+**Bent.** Nessie has no team time zone, so hours carry their own
+(`timeZone`), filled from the admin's device. The away line is posted only
+when the member wrote the message that started the run; a wake or trigger
+outside hours posts nothing. The age is the band, read as "8 to 9".

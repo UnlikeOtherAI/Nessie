@@ -129,5 +129,11 @@ export type SupervisedMemoryList = z.infer<typeof SupervisedMemoryListSchema>
 /** `GET /api/channels/:channelId/supervision`: whether the supervisors' read reaches this room. */
 export const ChannelSupervisionSchema = z.object({
   readableBySupervisors: z.boolean(),
+  /**
+   * Whether the team's admins wrote guidance that an agent in this room
+   * follows when it works for the caller (docs/standards/member-agent-rules.md).
+   * Only that it exists: the caller never reads the text.
+   */
+  guidanceForYou: z.boolean().default(false),
 })
 export type ChannelSupervision = z.infer<typeof ChannelSupervisionSchema>

@@ -1450,5 +1450,55 @@
       "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
       "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Vorgaben",
+      "description": "Anweisungen, denen jeder Agent folgt, wenn er für {{name}} arbeitet. {{name}} sieht, dass es Vorgaben gibt, aber nicht, was darin steht.",
+      "supervisedTitle": "Für alle Mitglieder unter Aufsicht",
+      "supervisedDescription": "Diese gelten für {{name}} und für alle anderen Mitglieder dieses Teams unter Aufsicht.",
+      "forLabel": "Für",
+      "allAgents": "Alle Agenten",
+      "forWhom": "Für: {{agent}}",
+      "formerAgent": "Ein Agent, den es nicht mehr gibt",
+      "empty": "Noch keine Vorgaben.",
+      "placeholder": "Zum Beispiel: Gib Hinweise, keine Antworten.",
+      "textLabel": "Vorgabe",
+      "add": "Hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "loadFailed": "Vorgaben konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "hours": {
+      "title": "Zeiten",
+      "switch": "Nur zu festen Zeiten antworten",
+      "description": "Außerhalb dieser Zeiten antworten die Agenten von {{name}} nicht. Sie sagen einmal, wann sie wieder da sind, und es wird nichts berechnet.",
+      "days": "Tage",
+      "from": "Von",
+      "to": "Bis",
+      "overnight": "Geht über Mitternacht in den nächsten Tag.",
+      "timeZone": "Zeitzone",
+      "loadFailed": "Zeiten konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "allowed": {
+      "title": "Agenten, die sie nutzen dürfen",
+      "description": "Wählen Sie die Agenten, mit denen {{name}} sprechen darf. Der eigene persönliche Assistent ist immer verfügbar.",
+      "empty": "Dieses Team hat noch keine Agenten zur Auswahl.",
+      "all": "Keiner ausgewählt, also stehen alle Agenten zur Verfügung.",
+      "some_one": "Verfügbar sind 1 Agent und der eigene persönliche Assistent.",
+      "some_other": "Verfügbar sind {{count}} Agenten und der eigene persönliche Assistent.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} kann Vorgaben und Zeiten bekommen, sobald er oder sie sich angemeldet hat.",
+      "self": "Diese legt ein anderer Admin dieses Teams für Sie fest.",
+      "administrator": "Inhaber und Admins bekommen keine Vorgaben oder Zeiten.",
+      "not_in_team": "{{name}} ist nicht in diesem Team."
+    },
+    "notice": "Die Admins dieses Teams haben Vorgaben geschrieben, denen die Agenten hier folgen, wenn sie für Sie arbeiten."
   }
 }

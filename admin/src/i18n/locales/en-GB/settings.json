@@ -1450,5 +1450,55 @@
       "uncheckedHint": "Nessie couldn’t check the latest replies here for anything you should know. Read this conversation yourself.",
       "alertSettings": "Choose which alerts you get."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Guidance",
+      "description": "Instructions every agent follows when it works for {{name}}. {{name}} can see that there is guidance, but not what it says.",
+      "supervisedTitle": "For every supervised member",
+      "supervisedDescription": "These apply to {{name}} and to every other supervised member of this team.",
+      "forLabel": "For",
+      "allAgents": "Every agent",
+      "forWhom": "For: {{agent}}",
+      "formerAgent": "An agent that no longer exists",
+      "empty": "No guidance yet.",
+      "placeholder": "For example: Give hints, not answers.",
+      "textLabel": "Guidance",
+      "add": "Add",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "loadFailed": "Couldn’t load guidance. Try again.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "hours": {
+      "title": "Hours",
+      "switch": "Only answer at set times",
+      "description": "Outside these times, {{name}}’s agents don’t answer. They reply once to say when they’re back, and nothing is charged.",
+      "days": "Days",
+      "from": "From",
+      "to": "Until",
+      "overnight": "Runs past midnight into the next day.",
+      "timeZone": "Time zone",
+      "loadFailed": "Couldn’t load hours. Try again.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "allowed": {
+      "title": "Agents they may use",
+      "description": "Tick the agents {{name}} may talk to. Their own Personal Assistant is always available.",
+      "empty": "This team has no agents to choose from yet.",
+      "all": "None ticked, so they can use every agent.",
+      "some_one": "They can use 1 agent and their Personal Assistant.",
+      "some_other": "They can use {{count}} agents and their Personal Assistant.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} can be given guidance and hours once they have signed in.",
+      "self": "Another of this team’s admins sets these for you.",
+      "administrator": "Owners and admins aren’t given guidance or hours.",
+      "not_in_team": "{{name}} isn’t in this team."
+    },
+    "notice": "This team’s admins wrote guidance that agents here follow when they work for you."
   }
 }

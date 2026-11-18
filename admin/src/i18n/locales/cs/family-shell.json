@@ -55,5 +55,57 @@
       "uncheckedHint": "Nessie nemohla zkontrolovat poslední odpovědi v tomto chatu. Přečtěte si ho sami.",
       "alertSettings": "Vyberte, která upozornění chcete dostávat."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Domácí pravidla",
+      "description": "Čeho se drží každý pomocník, když pomáhá osobě {{name}}. {{name}} vidí, že domácí pravidla existují, ale ne, co v nich stojí.",
+      "supervisedTitle": "Pro všechny děti",
+      "supervisedDescription": "Platí pro osobu {{name}} i pro všechny ostatní děti v rodině.",
+      "forLabel": "Pro",
+      "allAgents": "Všechny pomocníky",
+      "forWhom": "Pro: {{agent}}",
+      "formerAgent": "Pomocník, který už tu není",
+      "empty": "Zatím žádná domácí pravidla.",
+      "placeholder": "Například: Dávej nápovědy, ne odpovědi.",
+      "textLabel": "Domácí pravidlo",
+      "add": "Přidat",
+      "edit": "Změnit",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "remove": "Odebrat",
+      "loadFailed": "Domácí pravidla se nenačetla. Zkuste to znovu.",
+      "saveFailed": "Neuložilo se to. Zkuste to znovu."
+    },
+    "hours": {
+      "title": "Čas pomocníků",
+      "switch": "Pomocníci odpovídají jen v nastavený čas",
+      "description": "Mimo tento čas pomocníci osoby {{name}} neodpovídají. Jednou napíší, kdy budou zpátky.",
+      "days": "Dny",
+      "from": "Od",
+      "to": "Do",
+      "overnight": "Pokračuje přes půlnoc do dalšího dne.",
+      "timeZone": "Časové pásmo",
+      "loadFailed": "Čas pomocníků se nenačetl. Zkuste to znovu.",
+      "saveFailed": "Neuložilo se to. Zkuste to znovu."
+    },
+    "allowed": {
+      "title": "Pomocníci, které smí používat",
+      "description": "Zaškrtněte pomocníky, se kterými smí {{name}} chatovat. Vlastní Nessie je tu vždycky.",
+      "empty": "Rodina zatím nemá žádné pomocníky na výběr.",
+      "all": "Nic není zaškrtnuto, smí tedy používat všechny pomocníky.",
+      "some_one": "Smí používat 1 pomocníka a svou Nessie.",
+      "some_few": "Smí používat {{count}} pomocníky a svou Nessie.",
+      "some_many": "Smí používat {{count}} pomocníka a svou Nessie.",
+      "some_other": "Smí používat {{count}} pomocníků a svou Nessie.",
+      "saveFailed": "Neuložilo se to. Zkuste to znovu."
+    },
+    "refusal": {
+      "not_signed_in": "Domácí pravidla může {{name}} mít, až se přihlásí.",
+      "self": "Ty vám nastavuje druhý rodič.",
+      "administrator": "Rodiče domácí pravidla nemají.",
+      "not_in_team": "{{name}} není v této rodině."
+    },
+    "notice": "Rodiče nastavili pro pomocníky pár pravidel."
   }
 }

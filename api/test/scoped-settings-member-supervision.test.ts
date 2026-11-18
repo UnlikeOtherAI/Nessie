@@ -3,7 +3,12 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { ScopedSettingError, writeScopedSetting } from '@nessie/runtime'
-import { MEMBER_SUPERVISION_SETTING_KEY, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  MEMBER_AGENT_RULES_SETTING_KEY,
+  MEMBER_SUPERVISION_SETTING_KEY,
+  SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
 
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -75,3 +80,38 @@ test('the generic writer refuses it before touching the database', async () => {
     (error: unknown) => error instanceof ScopedSettingError && error.code === 'RESERVED_SETTING',
   )
 })
+
+/*
+ * A member's agent rules and the supervised members' guidance: the same, for
+ * the reason that matters most here — the member they are for must never read
+ * the guidance text (docs/standards/member-agent-rules.md).
+ */
+for (const key of [MEMBER_AGENT_RULES_SETTING_KEY, SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY]) {
+  test(`the generic route refuses to read or write ${key}`, async () => {
+    const { app, touched } = appWithoutDatabase()
+    try {
+      for (const scope of ['organization', 'team', 'user'] as const) {
+        const write = await app.inject({ method: 'PUT', url: `/api/settings/scoped/${key}`,
+          payload: { scope, value: { anything: true }, locked: false, userId } })
+        assert.equal(write.statusCode, 400)
+        assert.equal(write.json().error.code, 'SETTING_KEY_RESERVED')
+      }
+      const read = await app.inject({ method: 'GET', url: `/api/settings/scoped?keys=${key}&scope=user` })
+      assert.equal(read.statusCode, 403)
+      assert.equal(read.json().error.code, 'RESERVED_SETTING')
+      assert.equal(touched(), 0)
+    } finally {
+      await app.close()
+    }
+  })
+
+  test(`the generic writer refuses ${key}`, async () => {
+    const prisma = new Proxy({}, { get: () => { throw new Error('No database access expected') } })
+    await assert.rejects(
+      writeScopedSetting(prisma as PrismaClient, {
+        organizationId: orgId, scope: 'user', userId, key, value: {}, locked: false, updatedByUserId: userId,
+      }),
+      (error: unknown) => error instanceof ScopedSettingError && error.code === 'RESERVED_SETTING',
+    )
+  })
+}

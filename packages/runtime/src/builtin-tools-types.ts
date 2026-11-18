@@ -13,6 +13,14 @@ export type BuiltinToolDefinition = {
    * A new tool now has to say where it lives, or it does not compile.
    */
   category: ToolCategoryId
+  /**
+   * The tool only reads a calendar: the requesting person's own, or the team's
+   * week as each person allows. It sends, books and changes nothing and asks
+   * about no address outside the team. An agent working for a supervised
+   * member keeps these while the rest of the `email-calendar` category is
+   * withheld (docs/standards/member-agent-rules.md → "Calendar reading").
+   */
+  calendarRead?: true
   /** Provider capability checked by the Google credential selector before this operation. */
   googleCapability?: GoogleCapabilityId
   parameters: {

@@ -3,6 +3,7 @@ import { selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import {
   ChannelSupervisionSchema,
   MemberSupervisionSchema,
+  applicableGuidance,
   SupervisedConversationListSchema,
   SupervisedMemoryListSchema,
   UpdateMemberSupervisionBodySchema,
@@ -16,6 +17,7 @@ import {
   findSupervisedConversation,
   listSupervisedConversations,
   listSupervisedMemories,
+  readMemberRunRules,
   readMemberSupervision,
   readSupervisedMemberIds,
   writeMemberSupervision,
@@ -25,8 +27,9 @@ import { z } from 'zod'
 import { ListThreadMessagesQuerySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listThreadMessages } from '../services/message-read-model.js'
-import { resolveSupervisionStanding, type SupervisionStandingDeps } from '../services/member-supervision.js'
+import type { SupervisionStandingDeps } from '../services/member-supervision.js'
 import { sendMemberManagementError } from './member-management-errors.js'
+import { createMemberStanding, MEMBER_CHANGE_REFUSALS } from './member-standing.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -57,12 +60,6 @@ const SupervisedMessagesQuerySchema = ListThreadMessagesQuerySchema.pick({
   before: true, limit: true, rootMessageId: true,
 })
 
-const REFUSAL_MESSAGES = {
-  administrator: 'Owners and admins are never supervised.',
-  not_signed_in: 'They can be supervised once they have signed in.',
-  self: 'You cannot supervise yourself.',
-} as const
-
 export const registerMemberSupervisionRoutes = (
   app: FastifyInstance,
   deps: MemberSupervisionRouteDeps,
@@ -75,19 +72,7 @@ export const registerMemberSupervisionRoutes = (
   }
 
   /** The member's standing, or a refusal already sent. */
-  const standingOf = async (
-    request: Parameters<typeof sendMemberManagementError>[0],
-    reply: FastifyReply,
-    actorContext: AuthorizedActionContext,
-    userId: string,
-  ) => {
-    try {
-      return await resolveSupervisionStanding(prisma, actorContext, userId, standingOptions)
-    } catch (error) {
-      if (sendMemberManagementError(request, reply, error, 'team')) return null
-      throw error
-    }
-  }
+  const standingOf = createMemberStanding(prisma, standingOptions)
 
   const userParams = (params: unknown, reply: FastifyReply) => parseInput(UserParamsSchema, params, reply)
 
@@ -135,7 +120,7 @@ export const registerMemberSupervisionRoutes = (
     }
     if (standing.kind === 'refused') {
       if (standing.refusal === 'not_in_team') sendApiError(reply, 404, 'MEMBER_NOT_FOUND', 'Member not found')
-      else sendApiError(reply, 403, 'SUPERVISION_REFUSED', REFUSAL_MESSAGES[standing.refusal])
+      else sendApiError(reply, 403, 'SUPERVISION_REFUSED', MEMBER_CHANGE_REFUSALS[standing.refusal])
       return reply
     }
     const target = { organizationId: standing.organizationId, teamId: standing.teamId, userId: standing.userId }
@@ -260,7 +245,7 @@ export const registerMemberSupervisionRoutes = (
         organizationId, teamId, userId: actorContext.actor.actorId,
         includeAllOrgChannels: false, isOrganizationAdmin: isAdminActor(actorContext),
       }) },
-      select: { id: true, members: { select: { userId: true } } },
+      select: { id: true, members: { select: { userId: true } }, agentBindings: { select: { agentId: true } } },
     })
     if (!channel) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
@@ -274,6 +259,13 @@ export const registerMemberSupervisionRoutes = (
       OR: supervised.map((memberUserId) =>
         buildSupervisedConversationChannelWhere({ organizationId, teamId, memberUserId })),
     } }) > 0
-    return createApiResponse(ChannelSupervisionSchema.parse({ readableBySupervisors }))
+    // Whether an agent here follows guidance the team's admins wrote for the
+    // caller: that it exists, never what it says.
+    const own = await readMemberRunRules(prisma, { organizationId, teamId, userId: actorContext.actor.actorId })
+    const guidanceForYou = channel.agentBindings.some((binding) => applicableGuidance({
+      agentId: binding.agentId, memberLines: own.rules.guidance,
+      supervisedLines: own.supervisedLines, supervised: own.supervision !== null,
+    }).length > 0)
+    return createApiResponse(ChannelSupervisionSchema.parse({ readableBySupervisors, guidanceForYou }))
   })
 }

@@ -208,6 +208,9 @@ export const buildModelPrompt = (
   const systemParts = [
     `You are ${context.interfaceInstructions?.name ?? context.agent.name}.`,
     ...AGENT_BEHAVIOR_INSTRUCTIONS,
+    // About the person this run works for, from the platform and the team's
+    // admins: above the agent's own instructions, which it outranks.
+    context.memberInstructions ?? '',
     coreInstructionBlock(context),
     // A family's Personal Assistant: the household addendum follows its own instructions.
     context.interfaceInstructions?.addendum ?? '',

@@ -152,21 +152,28 @@ the API declares, so a rename cannot silently reopen one.
 supervised in the run's team (`runWorksForSupervisedMember`,
 `worker/src/run/execute/supervised-run-confinement.ts`) — hold no builtin of
 the categories `email-calendar`, `agent-mailbox`, `calls`, `clients`,
-`social`, `newsletter`, `browser` and `apps`, and none flagged
-`identityDelegatedOnly` (designing an agent). Run setup decides it once and
+`social`, `newsletter`, `browser` and `apps` — except the tools that declare
+`calendarRead`, which keep the person's own calendar and the team's week
+readable ([member agent rules](member-agent-rules.md#calendar-reading)) — and
+none flagged `identityDelegatedOnly` (designing an agent). Run setup decides it once and
 keeps it as `RunContext.supervisedMember`; the tools are withheld from the
 run's catalogue and refused per call from that answer (`runToolConfinement`). The run builds
 no connector toolset: a connector's tools declare no category, so they are
 not offered rather than guessed at. Decided by declaration, never by name, so
 a new email or browser tool is withheld the day it is added.
 
+## Built beside it
+
+Member guidance (house rules), agent hours, the agents a supervised member may
+use and the supervision layer in a run's instructions, with the member's age
+band, are [member agent rules](member-agent-rules.md). They share this file's
+standing check (`resolveSupervisionStanding`, now in `@nessie/team-admin`).
+
 ## Not built here
 
-Member guidance (house rules), agent hours, the agents a member may use and
-the supervision layer's wiring into a run's instructions are later tranches
-([build contract](../plans/2026-11-17-family-teams/build.md#wave-2-tranches)).
 Tell a supervisor and the safeguarding review are
-[their own standard](safeguarding-review.md).
+[their own standard](safeguarding-review.md); guidance, hours and the agents
+a member may use are [member agent rules](member-agent-rules.md).
 Attachments in a read conversation are listed by the feed but their bytes are
 served only to people who can open the room; the supervisors' read does not
 serve them.
