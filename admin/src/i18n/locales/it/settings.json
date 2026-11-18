@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Membri supervisionati",
       "description": "Quando una conversazione di una persona che supervisioni tocca qualcosa che dovresti sapere, ricevi un avviso. Scegli quali tipi. Gli avvisi sulla sicurezza sono sempre attivi.",
+      "saveFailed": "Impossibile salvare quali avvisi ricevi. Riprova.",
       "kinds": {
         "safety": {
           "label": "Sicurezza",

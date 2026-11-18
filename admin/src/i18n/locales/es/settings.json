@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Miembros supervisados",
       "description": "Cuando una conversación de alguien a quien supervisas trata algo que deberías saber, recibes un aviso. Elige de qué tipo. Los avisos de seguridad están siempre activados.",
+      "saveFailed": "No se pudo guardar qué avisos recibes. Inténtalo de nuevo.",
       "kinds": {
         "safety": {
           "label": "Seguridad",

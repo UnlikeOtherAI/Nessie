@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Členové pod dohledem",
       "description": "Když se konverzace někoho, na koho dohlížíte, stočí k něčemu, o čem byste měli vědět, dostanete upozornění. Vyberte, o čem chcete vědět. Upozornění na bezpečnost jsou vždy zapnutá.",
+      "saveFailed": "Nepodařilo se uložit, která upozornění dostáváte. Zkuste to znovu.",
       "kinds": {
         "safety": {
           "label": "Bezpečnost",
