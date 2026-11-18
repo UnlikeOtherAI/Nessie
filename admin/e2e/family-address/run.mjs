@@ -228,6 +228,8 @@ try {
           switched = true
           return data({ token: jwt(created.externalTeamId), me: session() })
         }
+        // The setup screen reads the person's own first-run record, as the real API answers it: none yet.
+        if (path === '/api/settings/scoped') return data({ settings: [] })
         if (path === '/api/billing/region' && request.method() === 'POST') return data({ region: 'UK', can_set: false })
         if (path === '/api/billing/region') return data({ region: null, suggested_region: 'UK', can_set: true })
         if (path === '/api/hosts/address') { steps.push('land'); return data({ url: `${FAMILY_ORIGIN}/app` }) }
