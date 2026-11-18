@@ -4,7 +4,9 @@ import { SignedInTeamsList } from '@nessie/sign-in-surface'
 
 import { useSignedInAccounts } from '../../facades/auth/accounts'
 import { useLandingTeams } from '../../facades/auth/landing-teams'
-import { SignedInAccountsChooser } from './SignedInAccountsChooser'
+import { distinctSignedInAccounts } from '../../lib/signed-in-accounts'
+import { SignedInAccountsChooser } from '../../components/shared/SignedInAccountsChooser'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 /**
  * What this browser is already signed into, for the sign-in page's right-hand
@@ -22,6 +24,7 @@ export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: 
   teamsEnabled: boolean
 }): ReactNode => {
   const { t } = useTranslation('auth')
+  const navigate = useOpenRoute()
   const landing = useLandingTeams({ enabled: teamsEnabled })
   const accounts = useSignedInAccounts({ enabled: accountsEnabled })
 
@@ -48,5 +51,11 @@ export const useSignedInAside = ({ accountsEnabled, hiddenSlot, teamsEnabled }: 
     ? (accounts.data ?? []).filter((account) => hiddenSlot === undefined || account.slot !== hiddenSlot)
     : []
   if (listedAccounts.length === 0) return null
-  return <SignedInAccountsChooser accounts={listedAccounts} onStale={() => void accounts.refetch()} />
+  return (
+    <SignedInAccountsChooser
+      accounts={distinctSignedInAccounts(listedAccounts)}
+      onContinued={() => void navigate('/channels', { replace: true })}
+      onStale={() => void accounts.refetch()}
+    />
+  )
 }
