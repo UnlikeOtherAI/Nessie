@@ -98,8 +98,9 @@ try {
   // Members of the family's own project, as the parent is, so the family chat is theirs too.
   const teamRow = await prisma.team.findUniqueOrThrow({ where: { id: family.teamId }, select: { projectId: true } })
   for (const member of [tom, jo]) {
-    await prisma.projectMember.upsert({ where: { projectId_userId: { projectId: teamRow.projectId, userId: member.id } },
-      create: { projectId: teamRow.projectId, role: 'member', userId: member.id }, update: {} })
+    const membership = { projectId: teamRow.projectId, userId: member.id }
+    await prisma.projectMember.upsert({ where: { projectId_userId: membership },
+      create: { ...membership, role: 'member' }, update: {} })
   }
   assert.equal((await asParent(`/api/people/${tom.id}/supervision`, {
     body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })).status, 200)
