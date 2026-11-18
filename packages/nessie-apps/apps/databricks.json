@@ -1,0 +1,58 @@
+{
+  "catalogId": "06592ba9-5fc2-4399-88dc-1bb58edde92d",
+  "slug": "databricks",
+  "kind": "connector",
+  "name": "nessie-databricks",
+  "metadata": {
+    "name": "databricks",
+    "displayName": "Databricks",
+    "description": "Use the MCP services your Databricks workspace publishes through its AI Gateway.",
+    "vendor": "Databricks",
+    "websiteUrl": "https://www.databricks.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.databricks.com/aws/en/agents/mcp-tools/built-in-mcp-services",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{workspaceHost}/ai-gateway/mcp-services/{serviceName}",
+      "connectionFields": [
+        {
+          "key": "workspaceHost",
+          "kind": "host",
+          "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.(cloud\\.databricks\\.com|azuredatabricks\\.net|gcp\\.databricks\\.com)$",
+          "example": "dbc-1234abcd-5678.cloud.databricks.com",
+          "required": true
+        },
+        {
+          "key": "serviceName",
+          "kind": "server_name",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "example": "sales-genie",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with Databricks. Your workspace grants decide which MCP services you can use.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with Databricks. Your workspace grants decide which MCP services you can use.",
+    "aliases": [
+      "databricks",
+      "lakehouse",
+      "data"
+    ]
+  }
+}

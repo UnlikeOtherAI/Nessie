@@ -1,0 +1,43 @@
+{
+  "catalogId": "a0eec39f-956f-4386-abd3-af69d54af062",
+  "slug": "paypal",
+  "kind": "connector",
+  "name": "nessie-paypal",
+  "metadata": {
+    "name": "paypal",
+    "displayName": "PayPal",
+    "description": "Create and manage PayPal invoices, orders, payments and disputes.",
+    "vendor": "PayPal",
+    "websiteUrl": "https://www.paypal.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.paypal.com/ai-tools/mcp-server",
+    "categories": [
+      "finance",
+      "commerce"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.paypal.com/http",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your PayPal account and authorise the connection.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your PayPal account and authorise the connection.",
+    "aliases": [
+      "paypal",
+      "payments",
+      "invoices"
+    ]
+  }
+}

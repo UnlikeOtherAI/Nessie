@@ -1,0 +1,36 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000110",
+  "slug": "google-drive",
+  "kind": "builtin",
+  "listing": {
+    "name": "nessie-builtin-google-drive",
+    "displayName": "Google Drive",
+    "vendor": "Google",
+    "integration": "google-workspace",
+    "googleCapabilities": [
+      "drive.read"
+    ],
+    "authMethod": "oauth2",
+    "shortDescription": "Your agents search your Google Drive and read your files. They change nothing in Drive.",
+    "longDescription": "Connect your Google account on the Google Workspace page and allow Drive. The agents you talk to can then search your Drive and shared drives, see a file's details and read the text of Google Docs, Sheets, Slides and text files, PDFs and Office documents included. They do not change, move, share or delete anything in Drive.\n\nYour account is used only in your own conversations, when you ask.",
+    "websiteUrl": "https://drive.google.com",
+    "primaryCategory": "files_documents",
+    "secondaryCategories": [
+      "productivity"
+    ],
+    "tags": [
+      "files",
+      "search",
+      "documents",
+      "shared drives"
+    ],
+    "aliases": [
+      "google drive",
+      "drive",
+      "gdrive",
+      "my drive",
+      "shared drive",
+      "google workspace"
+    ]
+  }
+}

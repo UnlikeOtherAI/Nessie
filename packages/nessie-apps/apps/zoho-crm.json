@@ -1,0 +1,51 @@
+{
+  "catalogId": "95984c2f-74c6-4404-9d15-39f46deb7c80",
+  "slug": "zoho-crm",
+  "kind": "connector",
+  "name": "nessie-zoho-crm",
+  "metadata": {
+    "name": "zoho-crm",
+    "displayName": "Zoho CRM",
+    "description": "Read and update Zoho CRM records through the MCP server you set up in Zoho CRM.",
+    "vendor": "Zoho",
+    "websiteUrl": "https://www.zoho.com/crm/",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.zoho.com/crm/developer/docs/mcp/overview.html",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "{serverAddress}",
+      "connectionFields": [
+        {
+          "key": "serverAddress",
+          "kind": "mcp_url",
+          "pattern": "^https://.+$",
+          "example": "https://acme-12345.zohomcp.com/mcp/message",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "In Zoho CRM, open Setup, Developer Hub, MCP for AI Agents, choose the server and copy its address. Then sign in with your Zoho account.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "In Zoho CRM, open Setup, Developer Hub, MCP for AI Agents, choose the server and copy its address. Then sign in with your Zoho account.",
+    "aliases": [
+      "zoho",
+      "zoho crm",
+      "crm"
+    ]
+  }
+}

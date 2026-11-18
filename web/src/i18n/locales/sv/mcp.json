@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Officiella anslutningar",
     "intro": "Nessie erbjuder officiella kopplingar för vissa tjänster. Du hittar och hanterar dem i <strong>Apps</strong>; de här stegen gäller Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business och Google Ads.",
+    "supported": {
+      "heading": "Alla appar som Nessie stöder",
+      "body": "Öppna <strong>Apps</strong> och välj <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du söka bland alla tjänster som Nessie ansluter; <strong>Load more</strong> visar resten av listan. <strong>Made by Nessie</strong> anger en app som Nessie kör själv, <strong>Built into Nessie</strong> en av Nessies egna kopplingar och <strong>Reviewed by Nessie</strong> en leverantörs egen koppling: Nessie har kontrollerat att leverantören publicerar den och hur du loggar in, men har inte provat den med ett riktigt konto."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Anslut ett Odoo-konto så att en agent kan läsa poster som kontakter, produkter och försäljningsorder. Anslutningen är skrivskyddad och åtkomsten följer Odoo-kontots behörigheter.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Anslut ditt eget Slack-konto så att agenterna du pratar med kan söka i de Slack-meddelanden som Nessie importerar åt dig och läsa hela trådar.",
+      "purpose": "Anslut ditt eget Slack-konto så att agenterna du pratar med kan söka i de Slack-meddelanden som Nessie importerar åt dig, läsa hela trådar och posta som dig när du har godkänt det.",
       "where": "Öppna <strong>Apps</strong>, välj <strong>Public store</strong> och sök efter Slack. Dess Connect öppnar Slack-sidan, där du loggar in.",
       "before": "Varje person ansluter sitt eget Slack-konto. En administratör för Slack-arbetsytan kan först behöva tillåta Nessies Slack-app.",
       "steps": [
         "Välj <strong>Connect Slack</strong>, logga in på Slack i fönstret som öppnas och ge åtkomst.",
         "Öppna Slack-kontot under <strong>Accounts</strong> och slå på varje kanal eller direktmeddelande som Nessie ska importera. Kanaler är på från början, direktmeddelanden av."
       ],
-      "goodToKnow": "Agenter läser bara det Nessie har importerat, och bara när du frågar eller enligt ett schema du har satt upp. Din personliga assistent kan använda det direkt; en annan agent behöver ha sina Slack-verktyg påslagna. Agenter kan inte posta, reagera eller ändra något i Slack."
+      "goodToKnow": "Agenter läser bara det Nessie har importerat, och bara när du frågar eller enligt ett schema du har satt upp. Din personliga assistent kan använda det direkt; en annan agent behöver ha sina Slack-verktyg påslagna. Innan en agent postar som dig visar den dig den exakta texten, och inget postas förrän du godkänner. Ett konto som anslöts innan postning tillkom måste först anslutas igen. Agenter kan inte reagera på, redigera eller ta bort något i Slack."
     },
     "twilio": {
       "heading": "Twilio",

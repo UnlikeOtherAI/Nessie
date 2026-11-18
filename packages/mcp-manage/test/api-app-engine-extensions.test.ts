@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiAppDefinitionSchema, findApiAppDefinition, type ApiAppDefinition } from '@nessie/api-apps'
+import { ApiAppDefinitionSchema } from '@nessie/api-apps'
 
 import { callFirstPartyTool, sealConnectionCredential } from '../src/index.js'
 import { buildApiAppRequest, callApiAppTool } from '../src/providers/api-app.js'
 import { createStandIn } from './api-app-stand-in.js'
+import { apiAppDefinition, apiAppSource } from './api-app-fixtures.js'
 
 /**
  * The executor's side of the third tranche's extensions, with their refusals:
@@ -15,11 +16,11 @@ import { createStandIn } from './api-app-stand-in.js'
 
 const { seen, http, json, reset } = createStandIn()
 const woo = (values: Record<string, string>, password: string) => callFirstPartyTool(
-  { provider: 'api', definition: 'woocommerce' }, 'orders_list', {},
+  apiAppSource('woocommerce'), 'orders_list', {},
   { accessToken: sealConnectionCredential(values, password), tenant: null, http })
 
 test('a listed object is built from its declared fields only, with the definition\'s fixed values', () => {
-  const quickbooks = findApiAppDefinition('quickbooks-online') as ApiAppDefinition
+  const quickbooks = apiAppDefinition('quickbooks-online')
   const create = quickbooks.operations.find((operation) => operation.name === 'invoice_create')!
   const built = buildApiAppRequest({ baseUrl: 'https://quickbooks.api.intuit.com/v3/company/1' }, create, {
     customer_id: '5', lines: [{ item_id: '2', amount: 10, DetailType: 'DiscountLineDetail', Amount: 999 }],
@@ -49,7 +50,7 @@ test('a WooCommerce user name comes from the sealed fields, and a credential wit
 
 test('an email user name holding a colon never reaches a Basic header', async () => {
   const definition = ApiAppDefinitionSchema.parse({
-    ...findApiAppDefinition('woocommerce'),
+    ...apiAppDefinition('woocommerce'),
     connectionFields: [
       { key: 'storeDomain', kind: 'store_domain', pattern: '^[a-z0-9.-]+$', example: 'shop.example.com', required: true },
       { key: 'userName', kind: 'account_email', pattern: '^.+$', example: 'jana@example.com', required: true },
@@ -67,25 +68,25 @@ test('an email user name holding a colon never reaches a Basic header', async ()
 test('a QuickBooks company id stays one segment of the base path, and a tampered one sends nothing', async () => {
   for (const companyId of ['123/../456', '123?x=1', '..', '1%2F2', 'abc']) {
     reset()
-    const result = await callFirstPartyTool({ provider: 'api', definition: 'quickbooks-online' }, 'company_get', {},
+    const result = await callFirstPartyTool(apiAppSource('quickbooks-online'), 'company_get', {},
       { accessToken: sealConnectionCredential({ companyId }, 'qbo-token'), tenant: null, http })
     assert.deepEqual([result.success, seen.length], [false, 0], companyId)
   }
   reset(json(200, { QueryResponse: {} }))
-  await callFirstPartyTool({ provider: 'api', definition: 'quickbooks-online' }, 'company_get', {},
+  await callFirstPartyTool(apiAppSource('quickbooks-online'), 'company_get', {},
     { accessToken: sealConnectionCredential({ companyId: '123' }, 'qbo-token'), tenant: null, http })
   assert.equal(seen[0]?.path, '/v3/company/123/query?query=select+*+from+CompanyInfo&minorversion=75')
 })
 
 test('an empty successful answer is a success with no data, and an empty failure stays a failure', async () => {
   reset((res) => { res.writeHead(200, { 'content-type': 'application/json' }).end() })
-  const empty = await callFirstPartyTool({ provider: 'api', definition: 'vercel' }, 'user_get', {},
+  const empty = await callFirstPartyTool(apiAppSource('vercel'), 'user_get', {},
     { accessToken: 'vc-token', tenant: null, http })
   assert.deepEqual([empty.success, empty.output], [true, 'null'])
   reset((res) => { res.writeHead(200, { 'content-type': 'application/json' }).end('{not json') })
-  assert.equal((await callFirstPartyTool({ provider: 'api', definition: 'vercel' }, 'user_get', {},
+  assert.equal((await callFirstPartyTool(apiAppSource('vercel'), 'user_get', {},
     { accessToken: 'vc-token', tenant: null, http })).success, false)
   reset((res) => { res.writeHead(500).end() })
-  assert.equal((await callFirstPartyTool({ provider: 'api', definition: 'vercel' }, 'user_get', {},
+  assert.equal((await callFirstPartyTool(apiAppSource('vercel'), 'user_get', {},
     { accessToken: 'vc-token', tenant: null, http })).success, false)
 })

@@ -1,0 +1,44 @@
+{
+  "catalogId": "a76eae52-54f9-43f4-b0d4-88ec4ea5cdab",
+  "slug": "clay",
+  "kind": "connector",
+  "name": "nessie-clay",
+  "metadata": {
+    "name": "clay",
+    "displayName": "Clay",
+    "description": "Run Clay's find-and-enrich tools and custom functions in a chosen workspace.",
+    "vendor": "Clay",
+    "websiteUrl": "https://www.clay.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://university.clay.com/docs/connect-to-clay-mcp",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.clay.com/v3/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Clay account. A workspace admin must allow unlisted MCP clients.",
+        "scopes": [
+          "mcp"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Clay account. A workspace admin must allow unlisted MCP clients.",
+    "aliases": [
+      "clay",
+      "enrichment",
+      "prospecting"
+    ]
+  }
+}

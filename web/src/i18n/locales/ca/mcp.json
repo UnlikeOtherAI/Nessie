@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Connectors oficials",
     "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
+    "supported": {
+      "heading": "Totes les aplicacions que Nessie admet",
+      "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu i llegir fils sencers.",
+      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu, llegir fils sencers i publicar en nom teu quan ho aprovis.",
       "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Slack. El seu botó Connect obre la pàgina de Slack, on inicies la sessió.",
       "before": "Cada persona connecta el seu propi compte de Slack. Potser cal que un administrador de l’espai de treball de Slack permeti primer l’app de Slack de Nessie.",
       "steps": [
         "Tria <strong>Connect Slack</strong>, inicia la sessió a Slack a la finestra que s’obre i permet l’accés.",
         "A <strong>Accounts</strong>, obre el compte de Slack i activa cada canal o missatge directe que Nessie hagi d’importar. Els canals comencen activats i els missatges directes, desactivats."
       ],
-      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Els agents no poden publicar, reaccionar ni canviar res a Slack."
+      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Abans de publicar en nom teu, l’agent et mostra el text exacte, i no es publica res fins que ho aproves. Un compte connectat abans que hi hagués la publicació s’ha de tornar a connectar primer. Els agents no poden reaccionar, editar ni esborrar res a Slack."
     },
     "twilio": {
       "heading": "Twilio",

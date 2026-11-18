@@ -1,0 +1,43 @@
+{
+  "catalogId": "e1564203-49bb-44db-a88b-7a5424f9b5a3",
+  "slug": "deel",
+  "kind": "connector",
+  "name": "nessie-deel",
+  "metadata": {
+    "name": "deel",
+    "displayName": "Deel",
+    "description": "Read Deel organization and worker data and act on supported Deel operations for the signed-in user.",
+    "vendor": "Deel",
+    "websiteUrl": "https://www.deel.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developer.deel.com/mcp/introduction",
+    "categories": [
+      "other"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.letsdeel.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Deel account. Clients without OAuth can use a Deel personal access token.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Deel account. Clients without OAuth can use a Deel personal access token.",
+    "aliases": [
+      "deel",
+      "payroll",
+      "contractors",
+      "hr"
+    ]
+  }
+}

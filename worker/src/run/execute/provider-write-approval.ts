@@ -3,12 +3,13 @@ import {
   GOOGLE_DOCS_CREATE_TOOL_ID,
   GOOGLE_SHEETS_APPEND_TOOL_ID,
   GOOGLE_SHEETS_UPDATE_TOOL_ID,
+  SLACK_MESSAGE_POST_TOOL_ID,
 } from '@nessie/runtime'
 
 /**
- * What the approval card says about a write to a person's own Google or
- * Microsoft 365 account: a Google Doc or Sheet, an Excel workbook, a Teams
- * message, an Outlook event. The approval binds the frozen arguments, so the
+ * What the approval card says about a write to a person's own Google,
+ * Microsoft 365 or Slack account: a Google Doc or Sheet, an Excel workbook, a
+ * Teams message, an Outlook event, a Slack post. The approval binds the frozen arguments, so the
  * card's details are those arguments in full — the exact text, every cell, the
  * whole message — shown open, never a truncated summary: a person approves
  * content they could read. Each tool bounds its own input, and the row is
@@ -70,6 +71,10 @@ const DESCRIBERS: Readonly<Record<string, (args: Record<string, unknown>) => Pro
   teams_channel_message_send: (args) => card('Post in a Teams channel as you', 'Members of the channel will see it',
     [`Channel: ${text(args.channelId)}`, ...(args.subject ? [`Subject: ${text(args.subject)}`] : []), '',
       text(args.text)]),
+  [SLACK_MESSAGE_POST_TOOL_ID]: (args) => card(args.threadId ? 'Reply in a Slack thread as you'
+    : 'Post a Slack message as you', 'Everyone in the conversation will see it',
+  [`Conversation: ${text(args.conversationId)}`, ...(args.threadId ? [`Thread: ${text(args.threadId)}`] : []), '',
+    text(args.text)]),
   outlook_calendar_event_create: (args) => {
     const attendees = Array.isArray(args.attendees) ? args.attendees.map(String) : []
     return card(args.title ? `Create “${text(args.title)}” in Outlook` : 'Create an Outlook event',

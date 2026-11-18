@@ -28,7 +28,7 @@ export type AppListFilters = {
   installed?: boolean
   query?: string
   offset?: number
-  /** Only what Nessie made or reviewed beyond the Integrations shelf, read whole. */
+  /** Only Nessie's own apps (Apps › Verified by Nessie), searched and paged on the server. */
   vouched?: boolean
 }
 
@@ -157,6 +157,34 @@ export const useAppShelfPages = (input: {
     },
   })
 }
+
+/**
+ * Nessie's own apps, a page at a time, searched on the server: Apps › Verified
+ * by Nessie's group of every app in Nessie's manifest. The total is the SQL
+ * count of the same set (each app counted once, under its primary category),
+ * so "there is more" is the database's answer, as for a shelf.
+ */
+export const useNessieApps = (query: string) => {
+  const apiClient = useApiClient()
+  const trimmed = query.trim()
+
+  return useInfiniteQuery({
+    initialPageParam: 0,
+    // Keeps the previous answer painted while the next search loads, as the catalogue does.
+    placeholderData: (previous) => previous,
+    queryKey: appKeys.nessie(trimmed),
+    queryFn: ({ pageParam }): Promise<AppListResponse> =>
+      apiClient.get<AppListResponse>(`/api/apps${buildSearch({ query: trimmed, offset: pageParam, vouched: true })}`),
+    getNextPageParam: (lastPage: AppListResponse, allPages: AppListResponse[]) => {
+      const loaded = allPages.reduce((sum, page) => sum + page.apps.length, 0)
+      return lastPage.apps.length > 0 && loaded < nessieAppsTotal(lastPage) ? loaded : undefined
+    },
+  })
+}
+
+/** How many of Nessie's apps the server counted for this read. */
+export const nessieAppsTotal = (page: AppListResponse): number =>
+  page.categories.reduce((sum, entry) => sum + entry.count, 0)
 
 /**
  * One app by its slug. `slug` is the route parameter, so it is optional here

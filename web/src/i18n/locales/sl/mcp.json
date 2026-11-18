@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Uradni povezovalniki",
     "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete jih in upravljate v <strong>Apps</strong>; ti koraki zajemajo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business in Google Ads.",
+    "supported": {
+      "heading": "Vse aplikacije, ki jih Nessie podpira",
+      "body": "Odprite <strong>Apps</strong> in izberite <strong>Verified by Nessie</strong>. V razdelku <strong>Every app Nessie supports</strong> lahko poiščete vsako storitev, ki jo Nessie poveže; <strong>Load more</strong> prikaže preostanek seznama. <strong>Made by Nessie</strong> označuje aplikacijo, ki jo Nessie izvaja sam, <strong>Built into Nessie</strong> enega od Nessiejevih lastnih priključkov, <strong>Reviewed by Nessie</strong> pa ponudnikov lastni priključek: Nessie je preveril, da ga ponudnik objavlja in kako se prijavite, vendar ga ni preizkusil s pravim računom."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite račun Odoo, da lahko agent bere zapise, kot so stiki, izdelki in prodajna naročila. Povezava omogoča samo branje, dostop pa sledi dovoljenjem računa Odoo.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Povežite svoj račun Slack, da bodo agenti, s katerimi se pogovarjate, lahko iskali po sporočilih Slack, ki jih Nessie uvozi za vas, in brali cele niti.",
+      "purpose": "Povežite svoj račun Slack, da bodo agenti, s katerimi se pogovarjate, lahko iskali po sporočilih Slack, ki jih Nessie uvozi za vas, brali cele niti in objavljali v vašem imenu, ko odobrite.",
       "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Slack. Njegov gumb Connect odpre stran Slacka, kjer se prijavite.",
       "before": "Vsak poveže svoj račun Slack. Morda bo moral skrbnik delovnega prostora Slack najprej dovoliti aplikacijo Slack podjetja Nessie.",
       "steps": [
         "Izberite <strong>Connect Slack</strong>, se v oknu, ki se odpre, prijavite v Slack in dovolite dostop.",
         "V <strong>Accounts</strong> odprite račun Slack in vklopite vsak kanal ali neposredno sporočilo, ki naj ga Nessie uvozi. Kanali so na začetku vklopljeni, neposredna sporočila izklopljena."
       ],
-      "goodToKnow": "Agenti berejo samo to, kar je Nessie uvozil, in samo, ko vprašate ali po urniku, ki ste ga nastavili. Vaš osebni asistent ga lahko uporablja takoj; drug agent mora imeti vklopljena orodja za Slack. Agenti v Slacku ne morejo ničesar objaviti, se odzvati ali spremeniti."
+      "goodToKnow": "Agenti berejo samo to, kar je Nessie uvozil, in samo, ko vprašate ali po urniku, ki ste ga nastavili. Vaš osebni asistent ga lahko uporablja takoj; drug agent mora imeti vklopljena orodja za Slack. Preden agent objavi v vašem imenu, vam pokaže natančno besedilo, in nič se ne objavi, dokler ne odobrite. Račun, povezan pred uvedbo objavljanja, je treba najprej znova povezati. Agenti v Slacku ne morejo reagirati, urejati ali brisati ničesar."
     },
     "twilio": {
       "heading": "Twilio",

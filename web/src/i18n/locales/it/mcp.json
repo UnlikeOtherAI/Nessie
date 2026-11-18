@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Connettori ufficiali",
     "intro": "Nessie offre connettori ufficiali per alcuni servizi. Puoi trovarli e gestirli in <strong>Apps</strong>; questi passaggi riguardano Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business e Google Ads.",
+    "supported": {
+      "heading": "Tutte le app supportate da Nessie",
+      "body": "Apri <strong>Apps</strong> e scegli <strong>Verificata da Nessie</strong>. In <strong>Tutte le app supportate da Nessie</strong> puoi cercare ogni servizio che Nessie collega; <strong>Carica altro</strong> mostra il resto dell’elenco. <strong>Creata da Nessie</strong> indica un’app che Nessie esegue da sé, <strong>Integrata in Nessie</strong> uno dei connettori di Nessie e <strong>Verificata da Nessie</strong> il connettore di un fornitore: Nessie ha verificato che il fornitore lo pubblica e come si accede, ma non l’ha provato con un account reale."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Collega un account Odoo affinché un agente possa leggere record come contatti, prodotti e ordini di vendita. La connessione è di sola lettura e l'accesso segue le autorizzazioni dell'account Odoo.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Collega il tuo account Slack perché gli agenti con cui parli possano cercare i messaggi Slack che Nessie importa per te e leggere interi thread.",
+      "purpose": "Collega il tuo account Slack perché gli agenti con cui parli possano cercare i messaggi Slack che Nessie importa per te, leggere interi thread e pubblicare a tuo nome dopo la tua approvazione.",
       "where": "Apri <strong>Apps</strong>, scegli <strong>Store pubblico</strong> e cerca Slack. Il suo Connetti apre la pagina di Slack, dove accedi.",
       "before": "Ogni persona collega il proprio account Slack. Potrebbe servire che un amministratore dello spazio di lavoro Slack autorizzi prima l’app Slack di Nessie.",
       "steps": [
         "Scegli <strong>Connetti Slack</strong>, accedi a Slack nella finestra che si apre e consenti l’accesso.",
         "In <strong>Account</strong>, apri l’account Slack e attiva ogni canale o messaggio diretto che Nessie deve importare. I canali partono attivi, i messaggi diretti disattivati."
       ],
-      "goodToKnow": "Gli agenti leggono solo ciò che Nessie ha importato, e solo quando lo chiedi o secondo una programmazione che hai impostato. Il tuo assistente personale può usarlo subito; un altro agente deve avere attivi gli strumenti Slack. Gli agenti non possono pubblicare, reagire né modificare nulla in Slack."
+      "goodToKnow": "Gli agenti leggono solo ciò che Nessie ha importato, e solo quando lo chiedi o secondo una programmazione che hai impostato. Il tuo assistente personale può usarlo subito; un altro agente deve avere attivi gli strumenti Slack. Prima di pubblicare a tuo nome, un agente ti mostra il testo esatto, e non viene pubblicato nulla finché non approvi. Un account collegato prima dell’arrivo della pubblicazione va prima ricollegato. Gli agenti non possono reagire, modificare o eliminare nulla in Slack."
     },
     "twilio": {
       "heading": "Twilio",

@@ -47,6 +47,18 @@ test('Microsoft 365 writes use the same card: the whole message, every cell, the
     + 'End: 2026-11-20T10:30:00 Europe/Prague\nGuests: jana@example.com\n\nAgenda attached.')
 })
 
+test('a Slack post shows the whole message it will post as the person', () => {
+  const message = `${'Spuštění je v pondělí. '.repeat(150)}Díky!`
+  assert.deepEqual(describeProviderWrite('slack_message_post', { conversationId: 'C0LAUNCH', text: message }), {
+    audience: 'Everyone in the conversation will see it',
+    contentPreview: true,
+    headline: 'Post a Slack message as you',
+    inputSummary: `Conversation: C0LAUNCH\n\n${message}`,
+  })
+  assert.equal(describeProviderWrite('slack_message_post', { conversationId: 'C0LAUNCH', text: 'Ano', threadId: '1.2' })
+    ?.inputSummary, 'Conversation: C0LAUNCH\nThread: 1.2\n\nAno')
+})
+
 test('a new document names its title, and other tools keep their own card', () => {
   assert.equal(describeProviderWrite('google_docs_create', { title: 'Notes' })?.inputSummary, 'Title: Notes\n\n(no text)')
   assert.equal(describeProviderWrite('google_docs_read', {}), null)

@@ -89,10 +89,10 @@ const gmail = app(301, 'communication', 'Gmail', {
 const slack = app(302, 'communication', 'Slack', {
   appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
   integrationPath: '/admin/apps/integrations/slack', toolCount: null, vendor: 'Slack',
-  shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+  shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
 })
 
-// Google's file products on the same connector, with the listing copy `api/src/db/builtin-apps.ts` seeds.
+// Google's file products on the same connector, with the copy of `packages/nessie-apps/apps/google-*.json`.
 const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
   ['Google Drive', 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
     'Connect your Google account on the Google Workspace page and allow Drive. The agents you talk to can then '

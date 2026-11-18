@@ -82,9 +82,26 @@ Additional facts:
   disconnected one excluded), each message at its latest version with deleted
   messages left out, and stamp the owner's `user` scope in the run's
   disclosure sink before returning anything. They are withheld from ticket
-  work (`TICKET_WORK_PERSON_TOOL_IDS`). Nothing posts to Slack: the user token
-  is requested without `chat:write`; posting needs that user scope added to the
-  Slack app registration and to `oauth-config.ts`, and a reconnect.
+  work (`TICKET_WORK_PERSON_TOOL_IDS`).
+- `slack_message_post` (`worker/src/run/pa-tools/slack-post.ts`) posts a
+  message, or a thread reply, as the person with the user token's
+  `chat:write` scope, requested beside the read scopes in `oauth-config.ts`.
+  It carries `requiresApproval`, so every call joins
+  `STRUCTURALLY_APPROVAL_GATED_TOOL_IDS` and asks the person whatever the
+  policy says; the approval proof is bound to the call's arguments
+  (conversation, thread and text), so other text needs a new approval. Its
+  card shows that conversation, thread and the whole text open, from the one
+  provider-write table (`describeProviderWrite`,
+  `worker/src/run/execute/provider-write-approval.ts`). It
+  posts only in a conversation the person's own connection in the run's team
+  imported, refuses before Slack is called (and before the token is opened)
+  when the connection's granted scopes lack `chat:write`, which every
+  connection made before the scope was requested does, and asks for a
+  reconnect then and when Slack answers `missing_scope` or a revoked token
+  (which also marks the connection for reauthorization). It is never retried:
+  an unclear answer may mean the message was posted, and it says so. The Slack
+  app registration must list `chat:write` under User Token Scopes, or Slack
+  refuses the sign-in that asks for it.
 - Chat-first: the `comms_connect_card` PA tool drives connect;
   `/settings/accounts` is the secondary UI, where each connection is a row of
   the one accounts list ([accounts](accounts.md)) and opens its account page

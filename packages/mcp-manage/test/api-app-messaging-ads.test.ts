@@ -8,6 +8,7 @@ import {
   sealConnectionCredential,
   type McpCatalogEntryRow,
 } from '../src/index.js'
+import { apiAppSource, apiAppTransport } from './api-app-fixtures.js'
 import { createStandIn, type Seen } from './api-app-stand-in.js'
 import {
   actorContext, baseInstance, makePrismaStub, oauthCatalogEntry, publicResolver, startOAuth, USER_A,
@@ -23,7 +24,7 @@ import {
 
 const { seen, http, json, reset } = createStandIn()
 const call = (definition: string, tool: string, args: unknown, accessToken: string) => callFirstPartyTool(
-  { provider: 'api', definition }, tool, args, { accessToken, tenant: null, http })
+  apiAppSource(definition), tool, args, { accessToken, tenant: null, http })
 const request = (): Seen => {
   assert.equal(seen.length, 1)
   return seen[0]!
@@ -128,7 +129,7 @@ const adsEntry = (authorizationUrl: string): McpCatalogEntryRow => ({
     scopes: ['https://www.googleapis.com/auth/adwords'], resourceIndicator: false,
     clientSource: 'operator_or_instance',
   },
-  defaultTransportConfig: { transport: 'first_party', provider: 'api', definition: 'google-ads' },
+  defaultTransportConfig: apiAppTransport('google-ads'),
 })
 const personal = { ...baseInstance, catalogEntryId: 'catalog-google-ads', scopeType: 'user' as const, scopeId: USER_A }
 const operator = { operatorClients: [{ issuer: 'https://oauth2.googleapis.com', clientId: 'nessie-google' }] }
@@ -166,7 +167,7 @@ test('an app whose definition fixes nothing gets no extra parameters', async () 
     authConfig: { method: 'oauth2', authorizationUrl: 'https://{subdomain}.zendesk.com/oauth/authorizations/new',
       tokenUrl: 'https://{subdomain}.zendesk.com/oauth/tokens', scopes: ['read'], resourceIndicator: false,
       clientSource: 'operator_or_instance' },
-    defaultTransportConfig: { transport: 'first_party', provider: 'api', definition: 'zendesk' } }
+    defaultTransportConfig: apiAppTransport('zendesk') }
   const { prisma } = makePrismaStub({ instance: personal, catalogEntry: zendesk })
   const result = await startOAuth({ prisma, store: createInMemoryStateStore(), instanceId: personal.id, actorContext,
     callbackUrl: 'https://api.nessie.example/api/mcp/oauth/callback', resolveHost: publicResolver,

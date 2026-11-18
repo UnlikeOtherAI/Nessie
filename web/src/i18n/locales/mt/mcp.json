@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Konnetturi uffiċjali",
     "intro": "Nessie jipprovdi konnetturi uffiċjali għal xi servizzi. Tista’ ssibhom u timmaniġġjahom f’<strong>Apps</strong>; dawn il-passi jkopru Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business u Google Ads.",
+    "supported": {
+      "heading": "Kull app li Nessie jappoġġja",
+      "body": "Iftaħ <strong>Apps</strong> u agħżel <strong>Verified by Nessie</strong>. Taħt <strong>Every app Nessie supports</strong> tista’ tfittex kull servizz li Nessie jgħaqqad; <strong>Load more</strong> juri l-bqija tal-lista. <strong>Made by Nessie</strong> jimmarka app li Nessie jħaddem hu stess, <strong>Built into Nessie</strong> wieħed mill-connectors ta’ Nessie stess, u <strong>Reviewed by Nessie</strong> il-connector tal-fornitur stess: Nessie ċċekkja li l-fornitur jippubblikah u kif tidħol, iżda ma ppruvahx b’kont reali."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Qabbad kont ta' Odoo biex aġent ikun jista' jaqra rekords bħal kuntatti, prodotti u ordnijiet tal-bejgħ. Il-konnessjoni hija għall-qari biss u l-aċċess isegwi l-permessi tal-kont ta' Odoo.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Qabbad il-kont Slack tiegħek biex l-aġenti li titkellem magħhom ikunu jistgħu jfittxu fil-messaġġi Slack li Nessie timporta għalik u jaqraw ħjut sħaħ.",
+      "purpose": "Qabbad il-kont Slack tiegħek biex l-aġenti li titkellem magħhom ikunu jistgħu jfittxu fil-messaġġi Slack li Nessie timporta għalik, jaqraw ħjut sħaħ u jippostjaw f’ismek ladarba tapprova.",
       "where": "Iftaħ <strong>Apps</strong>, agħżel <strong>Public store</strong> u fittex Slack. Il-Connect tiegħu jiftaħ il-paġna ta’ Slack, fejn tidħol.",
       "before": "Kull persuna tqabbad il-kont Slack tagħha. Jista’ jkun li amministratur tal-ispazju tax-xogħol Slack ikollu l-ewwel jippermetti l-app Slack ta’ Nessie.",
       "steps": [
         "Agħżel <strong>Connect Slack</strong>, idħol f’Slack fit-tieqa li tinfetaħ u ippermetti l-aċċess.",
         "F’<strong>Accounts</strong>, iftaħ il-kont Slack u xgħel kull kanal jew messaġġ dirett li Nessie għandha timporta. Il-kanali jibdew mixgħula, il-messaġġi diretti mitfija."
       ],
-      "goodToKnow": "L-aġenti jaqraw biss dak li importat Nessie, u biss meta tistaqsi jew fuq skeda li ssettjajt int. L-Assistent Personali tiegħek jista’ jużah minnufih; aġent ieħor jeħtieġ l-għodod Slack tiegħu mixgħula. L-aġenti ma jistgħu jippostjaw, jirreaġixxu jew jibdlu xejn f’Slack."
+      "goodToKnow": "L-aġenti jaqraw biss dak li importat Nessie, u biss meta tistaqsi jew fuq skeda li ssettjajt int. L-Assistent Personali tiegħek jista’ jużah minnufih; aġent ieħor jeħtieġ l-għodod Slack tiegħu mixgħula. Qabel ma jippostja f’ismek, l-aġent jurik it-test eżatt, u xejn ma jiġi ppostjat sakemm tapprova. Kont imqabbad qabel ma żdied l-ippostjar irid jerġa’ jitqabbad l-ewwel. L-aġenti ma jistgħux jirreaġixxu, jeditjaw jew iħassru xejn f’Slack."
     },
     "twilio": {
       "heading": "Twilio",
