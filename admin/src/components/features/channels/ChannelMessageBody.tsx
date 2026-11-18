@@ -20,7 +20,7 @@ import { ConversationCard } from './ConversationCard'
 import { DocumentRefChip } from './DocumentRefChip'
 import { EmailAccountConnectCard } from './EmailAccountConnectCard'
 import { GmailDraftCard } from './GmailDraftCard'
-import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
+import { ScopeRequestCard } from './ScopeRequestCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
@@ -252,7 +252,7 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? (
         <MailSurfaceDoorwayChip messageId={message.id} metadata={message.metadata} />
       ) : null}
-      {!isEditingMessage ? <GoogleScopeRequestCard metadata={message.metadata} /> : null}
+      {!isEditingMessage ? <ScopeRequestCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <AllowedByRuleCard metadata={message.metadata} /> : null}
       {!isEditingMessage && Boolean(message.metadata?.appSetupCard) ? (
         <Suspense fallback={null}><AppSetupCard metadata={message.metadata} /></Suspense>

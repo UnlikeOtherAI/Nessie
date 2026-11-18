@@ -518,6 +518,10 @@
         "meetScopeMissing": "Verbinde Google erneut, damit Nessie Google-Meet-Links erstellen kann.",
         "googleReauthRequired": "Verbinde Google erneut, bevor du diesen Anruf startest.",
         "microsoftNotConnected": "Verbinde Microsoft, bevor du einen Teams-Anruf startest.",
+        "teamsScopeMissing": "Erlauben Sie Nessie auf der Microsoft-365-Seite, Teams-Besprechungslinks zu erstellen.",
+        "microsoftReauthRequired": "Melden Sie sich erneut bei Microsoft an, bevor Sie diesen Anruf starten.",
+        "microsoftAccountAmbiguous": "Es ist mehr als ein Microsoft-Konto verbunden. Trennen Sie das, das nicht verwendet werden soll.",
+        "teamsLinkFailed": "Microsoft Teams konnte keinen Link erstellen. Teams-Besprechungen brauchen ein Geschäfts- oder Schulkonto.",
         "alreadyRunning": "In diesem Kanal läuft bereits ein Anruf.",
         "startFailed": "Anruf kann gerade nicht gestartet werden. Versuche es erneut."
       },
@@ -635,18 +639,9 @@
       "actionFailed": "Die Aktion wurde nicht abgeschlossen. Ihre Routinen bleiben pausiert; prüfen Sie die Verbindung und versuchen Sie es erneut.",
       "saveKey": "Schlüssel speichern und prüfen",
       "needsOwnApp": "Braucht deine API-App",
-      "needsOwnAppDetail": "Erstelle eine Web-App im Entwicklerportal von {{app}} und füge ihre Angaben hier ein.",
       "failedFixableDetail": "Die Verbindung wurde nicht abgeschlossen.",
       "tryAgain": "Erneut versuchen",
       "chooseResource": "Wähle die Organisation, in der {{name}} arbeiten soll.",
-      "ownApp": {
-        "redirectUri": "Weiterleitungs-URI",
-        "clientId": "Client-ID",
-        "clientSecret": "Client-Geheimnis",
-        "secretNote": "{{name}} sieht das Geheimnis nie, und es wird in diesem Chat nicht gespeichert.",
-        "save": "Speichern und verbinden",
-        "saving": "Wird gespeichert…"
-      },
       "failure": {
         "oauth_invalid_client": "{{app}} hat diese Client-ID und dieses Geheimnis nicht akzeptiert.",
         "oauth_redirect_mismatch": "Die Weiterleitungs-URI in deiner {{app}}-App stimmt nicht überein. Kopiere die untenstehende hinein und versuche es erneut.",
@@ -1004,6 +999,9 @@
   "googleScope": {
     "needed": "Berechtigung erforderlich",
     "connectNeeded": "Google-Konto erforderlich"
+  },
+  "microsoftScope": {
+    "connectNeeded": "Microsoft-Konto nötig"
   },
   "workflowRun": {
     "view": "Lauf anzeigen",

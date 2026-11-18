@@ -85,6 +85,13 @@ const gmail = app(301, 'communication', 'Gmail', {
   ...(googleConnected ? { connectionCount: 1, state: 'connected' } : {}),
 })
 
+// Slack is built in the same way: its Connect opens the Slack page.
+const slack = app(302, 'communication', 'Slack', {
+  appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
+  integrationPath: '/admin/apps/integrations/slack', toolCount: null, vendor: 'Slack',
+  shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+})
+
 // Google's file products on the same connector, with the listing copy `api/src/db/builtin-apps.ts` seeds.
 const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
   ['Google Drive', 'Your agents search your Google Drive and read your files. They change nothing in Drive.',
@@ -107,13 +114,14 @@ const GOOGLE_FILE_APPS: ReadonlyArray<readonly [string, string, string]> = [
       + 'read the text and speaker notes of each slide in a presentation you link to. They do not change '
       + 'presentations.\n\nYour account is used only in your own conversations, when you ask.'],
 ]
-const googleFiles = GOOGLE_FILE_APPS.map(([name, shortDescription], index) => app(302 + index, 'files_documents', name, {
+const googleFiles = GOOGLE_FILE_APPS.map(([name, shortDescription], index) => app(303 + index, 'files_documents', name, {
   appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
   integrationPath: '/admin/apps/integrations/google-workspace', toolCount: null, vendor: 'Google', shortDescription,
 }))
 const LONG_DESCRIPTIONS = new Map(GOOGLE_FILE_APPS.map(([name, , long]) => [name, long]))
 
-const ALL: AppSummaryRecord[] = [...communication, gmail, ...googleFiles, ...development, ...productivity]
+
+const ALL: AppSummaryRecord[] = [...communication, gmail, slack, ...googleFiles, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'files_documents', 'development', 'productivity']
 let recoveredAccount = false
 

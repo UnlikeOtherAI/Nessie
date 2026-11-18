@@ -30,6 +30,8 @@ const openKeyForm = async (page, query = '', connector = 'odoo', label = 'Odoo w
 const labelled = (name) => new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?\\*)?$`)
 const fixtureCalls = (page) => page.evaluate(() => window.__appConnectScopeFixture.calls)
 const SUBDOMAIN_REFUSAL = 'Enter only the subdomain: letters, numbers and hyphens, without dots or https://.'
+const SERVER_NAME_REFUSAL = 'Enter only the server name, such as now-assist-mcp, without spaces or slashes.'
+const SERVICENOW_FIELDS = { instance: 'acme', serverName: 'now-assist-mcp' }
 try {
   admin = await startAdmin({ reuseExisting: false, env: { NESSIE_APP_CONNECT_SCOPE_E2E_FIXTURE: '1' } })
   browser = await launchBrowser()
@@ -59,9 +61,9 @@ try {
     await moreApps.waitFor()
     await page.getByRole('heading', { name: 'More apps Nessie made or reviewed', exact: true }).waitFor()
     assert.deepEqual(await moreApps.getByTestId('app-card-open').allInnerTexts(),
-      ['Brave Search', 'DeepCRM', 'Discord', 'Xero'])
+      ['Brave Search', 'DeepCRM', 'Discord', 'Xero', 'Twilio', 'WhatsApp Business', 'Google Ads'])
     assert.equal(await moreApps.getByTestId('app-card-open').nth(3).getAttribute('href'), '/admin/apps/xero')
-    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 4)
+    assert.equal(await moreApps.getByRole('button', { name: /^Made by Nessie/ }).count(), 7)
     assert.equal(await moreApps.getByRole('button', { name: /^Built into Nessie/ }).count(), 0)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .filter((call) => call.path.startsWith('/api/apps?')).map((call) => call.path).join()), '/api/apps?vouched=true')
@@ -115,6 +117,16 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await openIntegration.click()
     await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/google-workspace')
+    // Slack is built in too: its card opens the Slack page, where the person signs in.
+    await page.goto(`${fixture}?view=builtin&connector=odoo&builtin=slack`)
+    await openIntegration.waitFor()
+    assert.equal((await openIntegration.innerText()).trim(), 'Connect Slack')
+    await page.getByText('They cannot post.', { exact: false }).waitFor()
+    await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
+    await capture(page, `slack-builtin-card-${width}`)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await openIntegration.click()
+    await page.waitForURL((url) => url.pathname === '/admin/apps/integrations/slack')
     // A store card on the shelf opens that app's own page.
     await page.goto(`${fixture}?view=shelf`)
     await page.getByTestId('integrations-more-apps').getByRole('link', { name: 'Xero', exact: true }).click()
@@ -267,6 +279,218 @@ try {
     assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
       { scopeType: 'user', connectionFields: { companyId: '123145' } })
 
+    // ServiceNow is a remote MCP server at the person's own instance: Apps asks for the
+    // instance and the server name before connecting, and refuses a value that moves the address.
+    await page.goto(`${fixture}?view=connect&connector=servicenow`)
+    const snInstance = page.getByLabel(labelled('ServiceNow subdomain'))
+    const snServer = page.getByLabel(labelled('ServiceNow MCP server name'))
+    await snInstance.waitFor()
+    assert.equal(await snInstance.getAttribute('placeholder'), 'acme')
+    assert.equal(await snServer.getAttribute('placeholder'), 'now-assist-mcp')
+    await page.getByText('The name at the start of your ServiceNow address, before the first dot.', { exact: true }).waitFor()
+    await page.getByText('The name of the MCP server you set up in ServiceNow, such as now-assist-mcp.', { exact: true })
+      .waitFor()
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('Enter this to connect.', { exact: true }).first().waitFor()
+    await snInstance.fill('acme.service-now.com')
+    await snServer.fill('now-assist/mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText(SUBDOMAIN_REFUSAL, { exact: true }).waitFor()
+    await page.getByText(SERVER_NAME_REFUSAL, { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/connect')), false)
+    await capture(page, `servicenow-connect-refused-${width}`)
+    await snInstance.fill('Acme')
+    await snServer.fill('now-assist-mcp')
+    await capture(page, `servicenow-connect-dialog-${width}`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    await page.getByText('Published by ServiceNow', { exact: false }).first().waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: SERVICENOW_FIELDS })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/acme\.service-now\.com\//)
+    // An existing connection at another address is named as that, not as a bad address.
+    await page.goto(`${fixture}?view=connect&connector=servicenow&failConnect=different`)
+    await snInstance.fill('acme')
+    await snServer.fill('now-assist-mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByText('ServiceNow is already connected here at a different address. To use this one, remove that '
+      + 'connection in Apps, then connect again.', { exact: true }).waitFor()
+    await capture(page, `servicenow-connect-different-${width}`)
+
+    // In a conversation the card asks for the same two fields before the sign-in.
+    await page.goto(`${fixture}?view=sign-in&connector=servicenow`)
+    await page.getByRole('button', { name: 'Connect ServiceNow', exact: true }).click()
+    const snCard = page.getByTestId('app-setup-sign-in-fields')
+    await snCard.waitFor()
+    await snCard.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await snCard.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await capture(page, `servicenow-card-${width}`)
+    await snCard.getByRole('button', { name: 'Continue to ServiceNow sign-in', exact: true }).click()
+    await page.getByTestId('app-setup-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/begin')).body,
+      { catalogEntryId: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a1', connectionFields: SERVICENOW_FIELDS })
+    await page.goto(`${fixture}?view=sign-in&connector=servicenow&failConnect=different`)
+    await page.getByRole('button', { name: 'Connect ServiceNow', exact: true }).click()
+    await snCard.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await snCard.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await snCard.getByRole('button', { name: 'Continue to ServiceNow sign-in', exact: true }).click()
+    const different = snCard.getByText('ServiceNow is already connected here at a different address. Enter that '
+      + 'address, or remove the other connection in Apps first.', { exact: true })
+    await different.waitFor()
+    // One fact about the whole address, said once rather than under every field.
+    assert.equal(await different.count(), 1)
+    await capture(page, `servicenow-card-different-${width}`)
+
+    // ServiceNow registers no client for Nessie: Apps asks for the person's own app after the
+    // address, with the redirect URI to register and the address already filled in.
+    const OWN_CLIENT_DETAIL = 'Create a web app in ServiceNow’s developer portal with the redirect URI below, then '
+      + 'paste its client ID and secret here.'
+    await page.goto(`${fixture}?view=connect&connector=servicenow&ownClient=1`)
+    await snInstance.fill('acme')
+    await snServer.fill('now-assist-mcp')
+    await page.getByTestId('app-connect-confirm').click()
+    const ownClient = page.getByTestId('app-connect-own-client')
+    await ownClient.waitFor()
+    await page.getByText(OWN_CLIENT_DETAIL, { exact: true }).waitFor()
+    await ownClient.getByText('https://api.nessie.works/api/mcp/oauth/callback').waitFor()
+    assert.equal(await ownClient.getByLabel(labelled('ServiceNow subdomain')).inputValue(), 'acme')
+    assert.equal(await ownClient.getByLabel(labelled('ServiceNow MCP server name')).inputValue(), 'now-assist-mcp')
+    await ownClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    assert.equal(await ownClient.getByText('Required', { exact: false }).count() > 0, true)
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/client')), false)
+    await ownClient.getByLabel(labelled('Client ID')).fill('synthetic-servicenow-client')
+    await ownClient.getByLabel(labelled('Client secret')).fill('synthetic-servicenow-secret')
+    assert.equal(await ownClient.getByLabel(labelled('Client secret')).getAttribute('type'), 'password')
+    await page.getByText('Nessie keeps the secret encrypted and never shows it again.', { exact: true }).waitFor()
+    await capture(page, `own-client-dialog-${width}`)
+    await ownClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')),
+      { path: '/api/app-connections/33333333-3333-3333-3333-333333333333/client', body: {
+        clientId: 'synthetic-servicenow-client', clientSecret: 'synthetic-servicenow-secret',
+        connectionFields: SERVICENOW_FIELDS } })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/acme\.service-now\.com\/oauth_auth\.do/)
+    assert.equal(await page.getByText('synthetic-servicenow-secret', { exact: true }).count(), 0)
+
+    // MongoDB Atlas signs in with a service account: the same form, no redirect URI, no sign-in window.
+    await page.goto(`${fixture}?view=connect&connector=mongodb-atlas`)
+    await page.getByTestId('app-connect-confirm').click()
+    const atlasClient = page.getByTestId('app-connect-own-client')
+    await atlasClient.waitFor()
+    await page.getByText('Create a service account in MongoDB Atlas for Nessie, then paste its client ID and secret '
+      + 'here. Nessie signs in with it by itself; no sign-in window opens.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('app-setup-redirect-uri').count(), 0)
+    await atlasClient.getByLabel(labelled('Client ID')).fill('mdb_sa_id_synthetic')
+    await atlasClient.getByLabel(labelled('Client secret')).fill('mdb_sa_sk_synthetic')
+    await capture(page, `service-account-dialog-${width}`)
+    await atlasClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body,
+      { clientId: 'mdb_sa_id_synthetic', clientSecret: 'mdb_sa_sk_synthetic' })
+
+    // The card asks for the same app in the same form, its words naming the agent.
+    await page.goto(`${fixture}?view=request&connector=servicenow&ownClient=1`)
+    const cardClient = page.getByTestId('app-setup-own-app')
+    await cardClient.waitFor()
+    await page.getByText(OWN_CLIENT_DETAIL, { exact: true }).waitFor()
+    await page.getByTestId('app-setup-redirect-uri').waitFor()
+    await cardClient.getByLabel(labelled('ServiceNow subdomain')).fill('acme')
+    await cardClient.getByLabel(labelled('ServiceNow MCP server name')).fill('now-assist-mcp')
+    await cardClient.getByLabel(labelled('Client ID')).fill('synthetic-servicenow-client')
+    await cardClient.getByLabel(labelled('Client secret')).fill('synthetic-servicenow-secret')
+    await cardClient.getByText('Fixture researcher never sees the secret and it is not kept in this chat.',
+      { exact: true }).waitFor()
+    await capture(page, `own-client-card-${width}`)
+    await cardClient.getByRole('button', { name: 'Save and connect', exact: true }).click()
+    await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/client')))
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/client')).body, {
+      clientId: 'synthetic-servicenow-client', clientSecret: 'synthetic-servicenow-secret',
+      connectionFields: SERVICENOW_FIELDS })
+
+    // n8n signs in with a key: its address is asked first, then shown filled beside the key.
+    await page.goto(`${fixture}?view=connect&connector=n8n`)
+    await page.getByLabel(labelled('n8n server name')).fill('Automation.Example.com')
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByRole('button', { name: 'Add the key', exact: true }).click()
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-n8n-token')
+    assert.equal(await page.getByLabel(labelled('n8n server name')).inputValue(), 'Automation.Example.com')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    const n8nCalls = await fixtureCalls(page)
+    assert.deepEqual(n8nCalls.find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { instanceHost: 'automation.example.com' } })
+    assert.deepEqual(n8nCalls.find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-n8n-token', shared: false, connectionFields: { instanceHost: 'automation.example.com' } })
+
+    // Twilio: the Account SID is the sign-in name and the address, so it is checked before anything is sent.
+    await openKeyForm(page, '', 'twilio', 'Twilio account ID')
+    const accountSid = page.getByLabel(labelled('Twilio account ID'))
+    assert.equal(await accountSid.getAttribute('placeholder'), 'AC0123456789abcdef0123456789abcdef')
+    await accountSid.fill('AC12:34')
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-twilio-token')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText('Enter only the account ID, such as AC0123456789abcdef0123456789abcdef.', { exact: true })
+      .waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await accountSid.fill('AC0123456789abcdef0123456789abcdef')
+    await capture(page, `twilio-key-${width}`)
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-twilio-token', shared: false,
+        connectionFields: { accountSid: 'AC0123456789abcdef0123456789abcdef' } })
+
+    // WhatsApp Business: the sending number's id and the account's id, both above the token.
+    await openKeyForm(page, '', 'whatsapp-business', 'WhatsApp Business phone number ID')
+    await page.getByText('The ID WhatsApp Business shows for the phone number, not the number itself, such as '
+      + '106540352242922.', { exact: true }).waitFor()
+    await page.getByLabel(labelled('WhatsApp Business phone number ID')).fill('+420 601 234 567')
+    await page.getByLabel(labelled('WhatsApp Business account ID')).fill('102290129340398')
+    await page.getByLabel(labelled('API key or token')).fill('synthetic-system-user-token')
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByText('Enter only the phone number ID, such as 106540352242922.', { exact: true }).waitFor()
+    assert.equal((await fixtureCalls(page)).some((call) => call.path.endsWith('/secret')), false)
+    await page.getByLabel(labelled('WhatsApp Business phone number ID')).fill('106540352242922')
+    await capture(page, `whatsapp-key-${width}`)
+    await page.getByRole('button', { name: 'Save key', exact: true }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-system-user-token', shared: false,
+        connectionFields: { phoneNumberId: '106540352242922', businessAccountId: '102290129340398' } })
+    // The same fields on the conversation card.
+    await page.goto(`${fixture}?view=request&connector=whatsapp-business`)
+    const whatsappCard = page.getByTestId('app-setup-key-form')
+    await whatsappCard.getByLabel(labelled('WhatsApp Business phone number ID')).fill('106540352242922')
+    await whatsappCard.getByLabel(labelled('WhatsApp Business account ID')).fill('102290129340398')
+    await capture(page, `whatsapp-card-${width}`)
+    await whatsappCard.getByLabel(labelled('API key or token')).fill('synthetic-card-token')
+    await whatsappCard.getByRole('button', { name: 'Save and verify key', exact: true }).click()
+    await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some((call) => call.path.endsWith('/secret')))
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/secret')).body,
+      { secret: 'synthetic-card-token',
+        connectionFields: { phoneNumberId: '106540352242922', businessAccountId: '102290129340398' } })
+
+    // Google Ads: the manager account is optional, written with or without Google's hyphens.
+    await page.goto(`${fixture}?view=connect&connector=google-ads`)
+    const manager = page.getByLabel(labelled('Google Ads manager account ID (optional)'))
+    await manager.waitFor()
+    assert.equal(await manager.getAttribute('placeholder'), '1234567890')
+    await manager.fill('123-456-7890')
+    await capture(page, `google-ads-connect-${width}`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: { loginCustomerId: '1234567890' } })
+    assert.match(await page.getByRole('link', { name: 'Open sign-in' }).getAttribute('href'),
+      /^https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth\?access_type=offline&prompt=consent/)
+    await page.goto(`${fixture}?view=connect&connector=google-ads`)
+    await page.getByTestId('app-connect-confirm').click()
+    await page.getByTestId('app-connect-popup-blocked').waitFor()
+    assert.deepEqual((await fixtureCalls(page)).find((call) => call.path.endsWith('/connect')).body,
+      { scopeType: 'user', connectionFields: {} })
+
     await page.goto(`${fixture}?view=connect&connector=google-analytics`)
     await page.getByTestId('app-connect-confirm').click()
     await page.getByTestId('app-connect-popup-blocked').waitFor()
@@ -274,8 +498,9 @@ try {
     assert.equal(await page.getByLabel(labelled('API key or token')).count(), 0)
     await context.close()
   }
-  console.log('Verified connector shelf and its store group, built-in trust wording, Odoo, Freshdesk, Zendesk, '
-    + `WooCommerce and QuickBooks Online connection fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
+  console.log('Verified connector shelf and its store group, built-in trust wording, the Slack card, Odoo, Freshdesk, '
+    + 'Zendesk, WooCommerce, QuickBooks Online, ServiceNow, n8n, Twilio, WhatsApp Business and Google Ads connection '
+    + `fields, and the Google OAuth doorway passed at ${widths.join(' and ')} px.`)
 } catch (error) {
   if (currentPage && !currentPage.isClosed()) {
     await capture(currentPage, 'connector-fixture-failure').catch(() => undefined)

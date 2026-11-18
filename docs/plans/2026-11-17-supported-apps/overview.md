@@ -2,19 +2,29 @@
 
 Status: plan, 2026-11-17. Built so far:
 
-- Steps 1 and 2 except Google Ads: the API app engine, connection fields (Odoo
-  moved onto them), Basic, OAuth and credential-in-the-address sign-in, nested
-  bodies, fixed values and listed objects, and fourteen definitions
-  ([API apps](../../standards/api-apps.md)).
+- Steps 1 and 2: the API app engine, connection fields (Odoo moved onto
+  them), Basic, OAuth and credential-in-the-address sign-in, nested bodies,
+  fixed values, listed objects, fixed authorization parameters, form bodies
+  and fields in paths and headers, and seventeen definitions; Twilio and
+  WhatsApp Business are API apps on the person's own account rather than
+  built-ins ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
   Calendar, Google Meet, Google Drive, Google Docs, Google Sheets, Google
-  Slides and Outlook Mail are built-in rows beside Xero and Google Analytics;
-  the other eight built-ins are not listed yet. Drive, Docs, Sheets and Slides
-  needed new Google capabilities and tools first
-  ([services](services.md#google-drive-docs-sheets-and-slides-as-built)).
+  Slides, Outlook Mail, Outlook Calendar, Microsoft Teams, OneDrive,
+  SharePoint, Microsoft Excel and Slack are built-in rows beside Xero and
+  Google Analytics. Agents read a person's imported Slack messages, and the
+  five Microsoft 365 products got their agent tools, permission picker and
+  Teams call links in the same change
+  ([Microsoft 365](../../standards/microsoft-365.md)). Drive, Docs, Sheets and
+  Slides got their Google capabilities and tools
+  ([services](services.md#google-drive-docs-sheets-and-slides-as-built)); they
+  are offered only once the operator lists their capabilities as approved for
+  the Google sign-in ([Google Workspace](../../standards/google-workspace.md#approved-capabilities)).
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
-  repository, none approved. The six with a customer's own address wait for
-  endpoint templates.
+  repository, none approved. For the six with a customer's own address, Nessie
+  accepts a remote whose address is a template filled from connection fields
+  ([the wire shape](templated-remotes.md)); the catalogue does not publish
+  those entries yet.
 
 The per-service decisions are in [services.md](services.md); the list as
 supplied is [services.json](services.json).
@@ -23,6 +33,8 @@ supplied is [services.json](services.json).
 
 - This overview: the goal, the three kinds of supported app, and the order of work.
 - [The 100 services](services.md): the kind, address, sign-in and catalogue state chosen for each service.
+- [Remotes at the customer's own address](templated-remotes.md): the catalogue wire shape for an address template and its fields, with a complete ServiceNow entry.
+- [Sign-in clients](sign-in-clients.md): the person's own registered client in Apps and the card, and which services it unblocks.
 
 ## Goal
 
@@ -132,7 +144,8 @@ a row declares its fields, the connect dialog and the chat card render them,
 the server validates each against its pattern, builds the address, checks it
 with `assertMcpUrlSafe`, and seals it with the credential. Odoo moves onto it.
 Connectors with a customer-specific endpoint (ServiceNow, Dynamics, Snowflake,
-Databricks, n8n) use the same fields once the catalogue can carry a template.
+Databricks, n8n, Zoho CRM) use the same fields: Nessie accepts an address
+template on an owned-catalogue remote ([templated remotes](templated-remotes.md)).
 
 ## Built-ins
 
@@ -159,6 +172,8 @@ For each connector in [services.md](services.md):
 2. Approval evidence by that repository's own procedure.
 3. The catalogue wire format and Nessie's mapping learn endpoint templates, so
    a customer-specific endpoint is a usable remote with connection fields.
+   Nessie's side is built; the catalogue publishes the shape in
+   [templated remotes](templated-remotes.md) once that Nessie is deployed.
 
 ## Sign-in clients
 
@@ -166,10 +181,12 @@ Many vendors only let a registered application sign people in. Nessie already
 has three ways to supply one (`fixed-oauth-client.ts`): a client the vendor
 registers on request, a client the operator configures
 (`NESSIE_MCP_OAUTH_CLIENTS`), and a client the person enters in the card
-("your own API app"). Until UnlikeOtherAI holds a client at a vendor, that
-service connects through the person's own client or a key. The vendors that
-need one are the rows in [services.md](services.md) whose sign-in names a
-registered app, an admin step, an allowlist or a pilot. Registering them is
+("your own API app", in the card and the Apps connect dialog alike). Until
+UnlikeOtherAI holds a client at a vendor, that service connects through the
+person's own client or a key. Which of the rows in [services.md](services.md)
+whose sign-in names a registered app, an admin step, an allowlist or a pilot
+the person's own client unblocks, and why the rest it does not, is in
+[sign-in clients](sign-in-clients.md). Registering Nessie's own clients is
 account work at each vendor, not code.
 
 ## A person's way in
@@ -199,19 +216,22 @@ account work at each vendor, not code.
    Odoo moved onto them, Basic, OAuth and credential-in-the-address sign-in,
    nested bodies and lists, and five definitions: Brave Search (key, read
    only), Discord (bot token), Freshdesk (subdomain, Basic), Zendesk
-   (subdomain, OAuth) and Telegram (token in the address). Still open: an
-   own-client form in the Apps connect dialog (the chat card has one), and
-   choosing a resource after an API app's sign-in.
+   (subdomain, OAuth) and Telegram (token in the address). The own-client
+   form is in the Apps connect dialog too (2026-11-17,
+   [sign-in clients](sign-in-clients.md)). Still open: choosing a resource
+   after an API app's sign-in.
 2. The other ten API definitions. Built in a third tranche: fixed values (and
    Discord's mentions turned off with them), query parameter names, numbers,
    listed objects, a Basic half from a connection field, the `username` and
    `company_id` field kinds, and nine definitions: WordPress.com, WooCommerce,
    Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and
-   LinkedIn. Google Ads is left out until an API app's authorization address
-   can ask Google for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
+   LinkedIn. A fourth tranche added Twilio, WhatsApp Business and Google Ads,
+   with the engine rules they need ([API apps](../../standards/api-apps.md)).
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
-   templates.
+   templates. Nessie accepts endpoint templates (built 2026-11-17); the
+   catalogue entries for ServiceNow, Dataverse, Snowflake, Databricks, n8n and
+   Zoho CRM are the next catalogue change.
 5. Sign-in clients at the vendors, as accounts allow.
 
 ## What cannot be verified without accounts

@@ -46,6 +46,7 @@
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP-API:t bakom alla Nessie-klienter och hur du autentiserar dig mot det." },
     "connect": { "navLabel": "Anslut ChatGPT och Claude", "title": "Anslut ChatGPT, Claude och andra AI-appar", "summary": "Lägg till Nessie i ChatGPT, Claude, Claude Code eller valfri MCP-klient och välj vad den får göra som du." },
     "mcp": { "navLabel": "MCP", "title": "MCP och anslutna verktyg", "summary": "Anslut Nessie till MCP-servrar och koppla en extern agent så att den kan arbeta i Nessie som du." },
+    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Anslut Microsoft 365","summary":"Låt dina agenter arbeta med Outlook, Teams, OneDrive, SharePoint och Excel för din räkning, och välj vad de får göra."},
     "executors": { "navLabel": "Nessie Computer", "title": "Nessie Computer", "summary": "Ge en agent en riktig dator att arbeta på — med Linux, macOS eller Windows." },
     "executorSetup": { "navLabel": "Installera Nessie Computer", "title": "Konfigurera Nessie Computer", "summary": "Installera, koppla och hantera en dator som arbetar med Nessie-agenter." },
     "browsersGuide": { "navLabel": "Webbläsare", "title": "Arbeta tillsammans med en agents webbläsare", "summary": "Följ agentens webbläsare i konversationen, öppna den i ett eget fönster och ta över när du behöver." },

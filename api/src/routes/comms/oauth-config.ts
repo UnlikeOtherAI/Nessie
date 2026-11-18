@@ -1,7 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { FastifyRequest } from 'fastify'
-import type { CommsProvider } from '@nessie/schemas'
+import {
+  DEFAULT_GOOGLE_CAPABILITIES,
+  DEFAULT_MICROSOFT_CAPABILITIES,
+  GoogleCapabilityListSchema,
+  MicrosoftCapabilityListSchema,
+  microsoftScopesForCapabilities,
+  type CommsProvider,
+  type GoogleCapabilityId,
+  type MicrosoftCapabilityId,
+} from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
 
 import { localAdminOrigin } from '../../lib/local-admin.js'
@@ -77,18 +86,9 @@ const COMMS_OAUTH_CONFIG: Partial<Record<CommsProvider, CommsOAuthProviderConfig
     // claims before any connection is persisted.
     authorizeEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     scopeParam: 'scope',
-    scopes: [
-      // Mail.Read supplies message body/bodyPreview for the CommsEvent store.
-      // Mail.Send / Mail.ReadWrite are intentionally absent: this connector
-      // contract owns import, not outbound mail or mailbox mutation.
-      'Mail.Read',
-      // Graph `/me` is the account authority after code exchange.
-      'User.Read',
-      'openid',
-      'profile',
-      'email',
-      'offline_access',
-    ],
+    // The default first connection: Outlook mail import only. A capability
+    // picker request names its scopes from the Microsoft catalog instead.
+    scopes: microsoftScopesForCapabilities(DEFAULT_MICROSOFT_CAPABILITIES),
     usePkce: true,
     useNonce: true,
     extraParams: { response_type: 'code' },
@@ -115,6 +115,33 @@ export const isCommsProviderConnectable = (provider: CommsProvider): boolean => 
   const config = getCommsOAuthConfig(provider)
   if (!config) return false
   return hasConnector(provider) && Boolean(process.env[config.clientIdEnv])
+}
+
+type RequestedCapabilities =
+  | { provider: 'google'; ids: GoogleCapabilityId[] }
+  | { provider: 'microsoft'; ids: MicrosoftCapabilityId[] }
+
+/**
+ * The capability list this start asks for, checked against the provider's own
+ * catalog: an empty body keeps each provider's default, and a list that names
+ * another provider's capability, or any for a provider with no catalog, is
+ * refused.
+ */
+export const capabilitiesFor = (
+  provider: CommsProvider,
+  requested: readonly string[] | undefined,
+): RequestedCapabilities | undefined | 'invalid' => {
+  if (provider === 'google') {
+    if (!requested) return { provider, ids: [...DEFAULT_GOOGLE_CAPABILITIES] }
+    const parsed = GoogleCapabilityListSchema.safeParse(requested)
+    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
+  }
+  if (provider === 'microsoft') {
+    if (!requested) return { provider, ids: [...DEFAULT_MICROSOFT_CAPABILITIES] }
+    const parsed = MicrosoftCapabilityListSchema.safeParse(requested)
+    return parsed.success ? { provider, ids: parsed.data } : 'invalid'
+  }
+  return requested ? 'invalid' : undefined
 }
 
 /** A generated PKCE pair; the verifier is persisted in the OAuth state row. */
@@ -171,8 +198,8 @@ export type BuildAuthorizeUrlInput = {
   nonce?: string
   /**
    * The exact scopes to request. Overrides the provider's static list, which
-   * remains the default for providers with no capability catalog. Google is
-   * driven from `@nessie/schemas` `scopesForCapabilities`.
+   * remains the default when a request names no capabilities. Google and
+   * Microsoft are driven from their `@nessie/schemas` capability catalogs.
    */
   scopes?: readonly string[]
   /**

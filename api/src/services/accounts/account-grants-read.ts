@@ -4,6 +4,7 @@ import {
   BROWSER_OPEN_TOOL_ID,
   CALENDAR_EVENTS_LIST_TOOL_ID,
   GMAIL_SEARCH_TOOL_ID,
+  MICROSOFT_TOOL_DEFINITIONS,
   MAILBOX_READ_TOOL_ID,
   MAILBOX_SEARCH_TOOL_ID,
   agentHoldsExplicitBuiltin,
@@ -104,6 +105,10 @@ export const googleToolsState = (agent: ToolHolder): 'on' | 'off' =>
     || agentHoldsExplicitBuiltin(agent, CALENDAR_EVENTS_LIST_TOOL_ID)
     ? 'on'
     : 'off'
+
+/** The agent's own switch for a Microsoft account: may it read the calendar, chats or files. */
+export const microsoftToolsState = (agent: ToolHolder): 'on' | 'off' =>
+  MICROSOFT_TOOL_DEFINITIONS.some((tool) => tool.safe && agentHoldsExplicitBuiltin(agent, tool.id)) ? 'on' : 'off'
 
 const readMailboxGrants = async (
   prisma: PrismaClient,

@@ -69,7 +69,7 @@
   },
   "officialConnectors": {
     "heading": "Official connectors",
-    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and LinkedIn.",
+    "intro": "Nessie provides official connectors for some services. You can find and manage them in <strong>Apps</strong>; these steps cover Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business and Google Ads.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connect an Odoo account so an agent can read records such as contacts, products and sales orders. The connection is read-only, and access follows the permissions on the Odoo account.",
@@ -269,6 +269,52 @@
         "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
       ],
       "goodToKnow": "An agent asks you in the conversation before it publishes a post, and nothing is posted until you approve it. LinkedIn has no drafts, so an approved post is public at once."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connect your own Slack account so the agents you talk to can search the Slack messages Nessie imports for you and read whole threads.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Slack. Its Connect opens the Slack page, where you sign in.",
+      "before": "Each person connects their own Slack account. A Slack workspace administrator may first have to allow Nessie's Slack app.",
+      "steps": [
+        "Choose <strong>Connect Slack</strong>, then sign in to Slack in the window that opens and allow access.",
+        "In <strong>Accounts</strong>, open the Slack account and switch on each channel or direct message Nessie should import. Channels start on, direct messages off."
+      ],
+      "goodToKnow": "Agents read only what Nessie imported, and only when you ask or on a schedule you set up. Your Personal Assistant can use it straight away; another agent needs its Slack tools turned on. Agents cannot post, react or change anything in Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connect your own Twilio account so an agent can read its messages, calls and phone numbers, send an SMS and place a call.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Twilio. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In the Twilio Console, copy the Account SID and Auth Token from your account dashboard. The token reaches your whole Twilio account.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter the Account SID, which starts with AC, in <strong>Twilio account ID</strong>. Paste the Auth Token into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Twilio. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it sends an SMS or places a call, and nothing goes until you approve it. Twilio charges your account for each one. A call follows the TwiML instructions at the address the agent gives. Nessie's own agent phone numbers do not use this account. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connect a WhatsApp Business number through Meta's Cloud API so an agent can read the number's details and your message templates, and send WhatsApp messages.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for WhatsApp Business. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "In Meta Business Settings, create a system user for your WhatsApp Business account and generate its token with the whatsapp_business_messaging and whatsapp_business_management permissions. Copy the phone number ID and the WhatsApp Business account ID from your app's WhatsApp API Setup page.",
+      "steps": [
+        "Choose <strong>Add the key</strong>.",
+        "Enter the two IDs in <strong>WhatsApp Business phone number ID</strong> and <strong>WhatsApp Business account ID</strong>. Paste the token into <strong>API key or token</strong>. Select <strong>Save key</strong>.",
+        "Nessie checks the key with one request to Meta. When the check succeeds, the connection is ready for the audience you selected."
+      ],
+      "goodToKnow": "An agent asks you in the conversation before it sends a message, and nothing goes until you approve it. An approved template can be sent at any time; a free-form text reaches someone only within 24 hours of their last message to you. Meta charges your account for messages. This does not add WhatsApp to <strong>Clients</strong>, where it is still not available. The token is personal: on a project or channel connection, each person adds their own."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connect Google Ads so an agent can list the ad accounts you can reach and report on campaigns, keywords, budgets and their results. The connection only reads.",
+      "where": "Open <strong>Apps</strong>, choose <strong>Public store</strong> and search for Google Ads. Open it, then choose <strong>Connect for you</strong> or <strong>Connect for a project or channel</strong>.",
+      "before": "Sign in with the Google account that manages your ads. If you reach the account through a manager account, enter that account's 10-digit ID in <strong>Google Ads manager account ID</strong> first. Google answers for real ad accounts only when the Google project behind Nessie's sign-in has Explorer access or above to the Google Ads API.",
+      "steps": [
+        "Choose <strong>Connect Google Ads</strong>.",
+        "Sign in in the window that opens and allow access. When you are back in Nessie, the connection is ready."
+      ],
+      "goodToKnow": "Agents cannot change a campaign, a bid or a budget, and Google applies the permissions of the account that signed in. Say which dates and campaigns you mean, such as clicks and cost per campaign over the last 30 days."
     }
   },
   "inbound": {

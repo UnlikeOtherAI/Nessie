@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Resmî bağlayıcılar",
-    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR ve LinkedIn’ı kapsar.",
+    "intro": "Nessie bazı hizmetler için resmi bağlayıcılar sunar. Bunları <strong>Apps</strong> bölümünde bulup yönetebilirsiniz; bu adımlar Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business ve Google Ads’ı kapsar.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Bir ajanın kişiler, ürünler ve satış siparişleri gibi kayıtları okuyabilmesi için bir Odoo hesabı bağlayın. Bağlantı salt okunurdur ve erişim Odoo hesabının izinlerine tabidir.",
@@ -336,6 +336,52 @@
         "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
       ],
       "goodToKnow": "Ajan bir gönderi yayımlamadan önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey paylaşılmaz. LinkedIn’de taslak yoktur; onaylanan gönderi hemen herkese açık olur."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Konuştuğunuz ajanların Nessie'nin sizin için içe aktardığı Slack mesajlarında arama yapabilmesi ve konu dizilerinin tamamını okuyabilmesi için kendi Slack hesabınızı bağlayın.",
+      "where": "<strong>Apps</strong> sayfasını açın, <strong>Public store</strong> seçeneğini seçin ve Slack'i arayın. Connect düğmesi, oturum açtığınız Slack sayfasını açar.",
+      "before": "Herkes kendi Slack hesabını bağlar. Önce bir Slack çalışma alanı yöneticisinin Nessie'nin Slack uygulamasına izin vermesi gerekebilir.",
+      "steps": [
+        "<strong>Connect Slack</strong> seçeneğini seçin, açılan pencerede Slack'te oturum açın ve erişime izin verin.",
+        "<strong>Accounts</strong> bölümünde Slack hesabını açın ve Nessie'nin içe aktarması gereken her kanalı veya doğrudan mesajı açın. Kanallar başta açık, doğrudan mesajlar kapalıdır."
+      ],
+      "goodToKnow": "Ajanlar yalnızca Nessie'nin içe aktardıklarını okur; bunu da yalnızca siz sorduğunuzda ya da kendi kurduğunuz bir zamanlamaya göre yapar. Kişisel Asistanınız bunu hemen kullanabilir; başka bir ajanın Slack araçlarının açık olması gerekir. Ajanlar Slack'te hiçbir şey paylaşamaz, tepki veremez veya değiştiremez."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Bir ajanın mesajlarını, aramalarını ve telefon numaralarını okuyabilmesi, SMS gönderebilmesi ve arama yapabilmesi için kendi Twilio hesabınızı bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Twilio uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Twilio Console'da hesap panonuzdan Account SID ve Auth Token değerlerini kopyalayın. Belirteç tüm Twilio hesabınıza erişir.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "AC ile başlayan Account SID değerini <strong>Twilio account ID</strong> alanına girin. Auth Token değerini <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Twilio hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan SMS göndermeden veya arama yapmadan önce konuşmada size sorar ve siz onaylayana kadar hiçbir şey gitmez. Twilio her biri için hesabınızdan ücret alır. Bir arama, ajanın verdiği adresteki TwiML talimatlarını izler. Nessie'nin kendi ajan telefon numaraları bu hesabı kullanmaz. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Bir ajanın numaranın ayrıntılarını ve mesaj şablonlarınızı okuyabilmesi ve WhatsApp mesajları gönderebilmesi için bir WhatsApp Business numarasını Meta'nın Cloud API'si üzerinden bağlayın.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve WhatsApp Business uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Meta Business Settings'te WhatsApp Business hesabınız için bir sistem kullanıcısı oluşturun ve whatsapp_business_messaging ile whatsapp_business_management izinleriyle belirtecini üretin. Uygulamanızın WhatsApp API Setup sayfasından telefon numarası kimliğini ve WhatsApp Business hesap kimliğini kopyalayın.",
+      "steps": [
+        "<strong>Add the key</strong> seçeneğini seçin.",
+        "İki kimliği <strong>WhatsApp Business phone number ID</strong> ve <strong>WhatsApp Business account ID</strong> alanlarına girin. Belirteci <strong>API key or token</strong> alanına yapıştırın. <strong>Save key</strong> seçeneğini seçin.",
+        "Nessie anahtarı Meta hizmetine tek bir istekle kontrol eder. Kontrol başarılı olunca bağlantı seçtiğiniz kitle için hazır olur."
+      ],
+      "goodToKnow": "Ajan mesaj göndermeden önce konuşmada size sorar ve siz onaylayana kadar hiçbir şey gitmez. Onaylı bir şablon her zaman gönderilebilir; serbest metin ise kişiye yalnızca size gönderdiği son mesajdan sonraki 24 saat içinde ulaşır. Meta mesajlar için hesabınızdan ücret alır. Bu, WhatsApp'ı henüz kullanılamadığı <strong>Clients</strong> bölümüne eklemez. Belirteç kişiseldir: proje veya kanal bağlantısında herkes kendi belirtecini ekler."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Bir ajanın erişebildiğiniz reklam hesaplarını listeleyebilmesi ve kampanyalar, anahtar kelimeler, bütçeler ve sonuçları hakkında rapor verebilmesi için Google Ads'i bağlayın. Bağlantı yalnızca okur.",
+      "where": "<strong>Apps</strong> bölümünü açın, <strong>Public store</strong> seçeneğini seçin ve Google Ads uygulamasını arayın. Uygulamayı açın, ardından <strong>Connect for you</strong> veya <strong>Connect for a project or channel</strong> seçeneğini seçin.",
+      "before": "Reklamlarınızı yöneten Google hesabıyla oturum açın. Hesaba bir yönetici hesabı üzerinden erişiyorsanız önce o hesabın 10 haneli kimliğini <strong>Google Ads manager account ID</strong> alanına girin. Google, gerçek reklam hesapları için yalnızca Nessie oturum açmasının arkasındaki Google projesi Google Ads API'ye Explorer veya daha yüksek erişime sahipse yanıt verir.",
+      "steps": [
+        "<strong>Connect Google Ads</strong> seçeneğini seçin.",
+        "Açılan pencerede oturum açın ve erişime izin verin. Nessie’ye döndüğünüzde bağlantı hazırdır."
+      ],
+      "goodToKnow": "Ajanlar bir kampanyayı, teklifi veya bütçeyi değiştiremez ve Google, oturum açan hesabın izinlerini uygular. Hangi tarihleri ve kampanyaları kastettiğinizi söyleyin; örneğin son 30 gündeki kampanya başına tıklamalar ve maliyet."
     }
   }
 }

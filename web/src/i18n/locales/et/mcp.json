@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
-    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Google’it, Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi ja LinkedIni.",
+    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Google’it, Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi, LinkedIni, Slacki, Twilioi, WhatsApp Businessi ja Google Adsi.",
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
@@ -336,6 +336,52 @@
         "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
       ],
       "goodToKnow": "Enne postituse avaldamist küsib agent sinult vestluses ja midagi ei postitata enne, kui oled selle heaks kiitnud. LinkedInis pole mustandeid, nii et heaks kiidetud postitus on kohe avalik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Ühenda oma Slacki konto, et agendid, kellega räägid, saaksid otsida Slacki sõnumeid, mida Nessie sinu jaoks impordib, ja lugeda terveid lõimi.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Slacki. Selle Connect avab Slacki lehe, kus logid sisse.",
+      "before": "Iga inimene ühendab oma Slacki konto. Slacki tööruumi administraator peab võib-olla kõigepealt Nessie Slacki rakenduse lubama.",
+      "steps": [
+        "Vali <strong>Connect Slack</strong>, logi avanevas aknas Slacki sisse ja luba juurdepääs.",
+        "Ava jaotises <strong>Accounts</strong> Slacki konto ja lülita sisse iga kanal või otsesõnum, mida Nessie peab importima. Kanalid on alguses sees, otsesõnumid väljas."
+      ],
+      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Agendid ei saa Slackis midagi postitada, reageerida ega muuta."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Ühenda oma Twilio konto, et agent saaks lugeda selle sõnumeid, kõnesid ja telefoninumbreid, saata SMS-i ja teha kõne.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Twilio. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Kopeeri Twilio Console'is konto ülevaatest Account SID ja Auth Token. Token annab juurdepääsu kogu sinu Twilio kontole.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta Account SID, mis algab tähtedega AC, välja <strong>Twilio account ID</strong>. Kleebi Auth Token välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Twilio. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne SMS-i saatmist või kõne tegemist küsib agent sinult vestluses ja midagi ei lähe teele enne, kui kinnitad. Twilio võtab igaühe eest tasu sinu kontolt. Kõne järgib TwiML-juhiseid aadressil, mille agent annab. Nessie enda agentide telefoninumbrid seda kontot ei kasuta. Token on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Ühenda WhatsApp Businessi number Meta Cloud API kaudu, et agent saaks lugeda numbri andmeid ja sinu sõnumimalle ning saata WhatsAppi sõnumeid.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi WhatsApp Business. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo Meta Business Settingsis oma WhatsApp Businessi kontole süsteemikasutaja ja genereeri talle token õigustega whatsapp_business_messaging ja whatsapp_business_management. Kopeeri rakenduse lehelt WhatsApp API Setup telefoninumbri ID ja WhatsApp Businessi konto ID.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta mõlemad ID-d väljadele <strong>WhatsApp Business phone number ID</strong> ja <strong>WhatsApp Business account ID</strong>. Kleebi token välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Meta. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne sõnumi saatmist küsib agent sinult vestluses ja midagi ei lähe teele enne, kui kinnitad. Kinnitatud malli saab saata igal ajal; vaba tekst jõuab inimeseni ainult 24 tunni jooksul pärast tema viimast sõnumit sulle. Meta võtab sõnumite eest tasu sinu kontolt. See ei lisa WhatsAppi jaotisse <strong>Clients</strong>, kus see pole veel saadaval. Token on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Ühenda Google Ads, et agent saaks loetleda reklaamikontod, millele sul on juurdepääs, ja anda aru kampaaniatest, märksõnadest, eelarvetest ja nende tulemustest. Ühendus ainult loeb.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Google Ads. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Logi sisse Google'i kontoga, mis haldab sinu reklaame. Kui jõuad kontole halduskonto kaudu, sisesta kõigepealt selle 10-kohaline ID välja <strong>Google Ads manager account ID</strong>. Google vastab päris reklaamikontode kohta ainult siis, kui Nessie sisselogimise taga oleval Google'i projektil on Google Ads API-le Explorer-taseme või kõrgem juurdepääs.",
+      "steps": [
+        "Vali <strong>Connect Google Ads</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "Agendid ei saa muuta kampaaniat, pakkumist ega eelarvet ning Google rakendab sisse loginud konto õigusi. Ütle, milliseid kuupäevi ja kampaaniaid mõtled, näiteks klikid ja kulu kampaania kaupa viimase 30 päeva jooksul."
     }
   }
 }

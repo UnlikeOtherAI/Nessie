@@ -1,7 +1,11 @@
 import {
   GOOGLE_CAPABILITIES,
+  GoogleCapabilityIdSchema,
+  MICROSOFT_CAPABILITIES,
+  MicrosoftCapabilityIdSchema,
   formatAccountId,
   usableCapabilities,
+  usableMicrosoftCapabilities,
   type AccountAction,
   type AccountOwner,
   type AccountRecord,
@@ -51,7 +55,8 @@ export const COMMS_SERVICE: Record<CommsProviderKey, {
 
 export type CommsAccountInput = {
   createdAt: Date
-  disabledCapabilities: GoogleCapabilityId[]
+  /** Locally blocked capability ids, in the connection's own provider catalog. */
+  disabledCapabilities: string[]
   externalTenantId: string
   externalUserId: string
   grantedScopes: string[]
@@ -62,13 +67,34 @@ export type CommsAccountInput = {
   status: 'active' | 'needs_reauthorization' | 'disconnected' | 'error'
 }
 
+const googleBlocks = (ids: readonly string[]): GoogleCapabilityId[] =>
+  ids.filter((id): id is GoogleCapabilityId => GoogleCapabilityIdSchema.safeParse(id).success)
+
 /** What a Google account lets agents do: the catalog's own labels, granted and not blocked. */
 export const googleCapabilityLabels = (input: {
-  disabledCapabilities: readonly GoogleCapabilityId[]
+  disabledCapabilities: readonly string[]
   grantedScopes: readonly string[]
 }): string[] => {
-  const usable = new Set(usableCapabilities(input))
+  const usable = new Set(usableCapabilities({
+    grantedScopes: input.grantedScopes, disabledCapabilities: googleBlocks(input.disabledCapabilities),
+  }))
   return GOOGLE_CAPABILITIES.filter((capability) => usable.has(capability.id))
+    .map((capability) => capability.label)
+}
+
+/** The same for a Microsoft account, from the Microsoft catalog. */
+export const microsoftCapabilityLabels = (input: {
+  disabledCapabilities: readonly string[]
+  grantedScopes: readonly string[]
+}): string[] => {
+  const usable = new Set(usableMicrosoftCapabilities({
+    grantedScopes: input.grantedScopes,
+    disabledCapabilities: input.disabledCapabilities.flatMap((id) => {
+      const parsed = MicrosoftCapabilityIdSchema.safeParse(id)
+      return parsed.success ? [parsed.data] : []
+    }),
+  }))
+  return MICROSOFT_CAPABILITIES.filter((capability) => usable.has(capability.id))
     .map((capability) => capability.label)
 }
 
@@ -76,11 +102,12 @@ export const projectCommsAccount = (input: CommsAccountInput): AccountRecord => 
   const service = COMMS_SERVICE[input.provider]
   const capabilities = input.provider === 'google'
     ? googleCapabilityLabels(input)
-    : input.provider === 'microsoft' ? ['Read your email'] : ['Read your messages']
+    : input.provider === 'microsoft' ? microsoftCapabilityLabels(input) : ['Read your messages']
   const off = input.status === 'disconnected'
   const actions: AccountAction[] = []
   if (input.provider === 'google' && input.status === 'active'
-    && usableCapabilities(input).includes('gmail.read')) {
+    && usableCapabilities({ grantedScopes: input.grantedScopes,
+      disabledCapabilities: googleBlocks(input.disabledCapabilities) }).includes('gmail.read')) {
     actions.push('open_mail')
   }
   if (!off) actions.push('resync')
@@ -88,13 +115,13 @@ export const projectCommsAccount = (input: CommsAccountInput): AccountRecord => 
   if (!off) actions.push('disconnect')
   return {
     actions,
-    // Google's tools act as the person asking, in their own conversations. No
-    // agent tool reads a Microsoft or Slack account: their mail and messages
-    // are imported, and what they wake is an automation, not an agent's reach.
+    // Google's and Microsoft's tools act as the person asking, in their own
+    // conversations. No agent tool reads a Slack account: its messages are
+    // imported, and what they wake is an automation, not an agent's reach.
     agents: {
       canManage: false,
       count: null,
-      rule: input.provider === 'google' ? 'requester' : 'not_used',
+      rule: input.provider === 'slack' ? 'not_used' : 'requester',
     },
     capabilities,
     connectedAt: input.createdAt.toISOString(),
