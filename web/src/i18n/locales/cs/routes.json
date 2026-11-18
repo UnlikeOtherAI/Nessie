@@ -48,5 +48,6 @@
   "start": "zacit",
   "privacy": "soukromi",
   "development": "development",
-  "local-ai": "vlastni-ai"
+  "local-ai": "vlastni-ai",
+  "help": "napoveda"
 }
