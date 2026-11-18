@@ -398,5 +398,14 @@ export type TableChangedPayload = z.infer<typeof TableChangedPayloadSchema>
 export const TableCardRefSchema = z.object({
   tableId: z.string().uuid(),
   viewId: z.string().uuid().optional(),
+  /** When the table is limited to a project: a viewer outside it is told which project it is for. */
+  projectId: z.string().uuid().optional(),
 }).strict()
 export type TableCardRef = z.infer<typeof TableCardRefSchema>
+
+/** A message's table card pointer, or null when it carries none (or one the server did not write). */
+export const readTableCardRef = (metadata: unknown): TableCardRef | null => {
+  if (typeof metadata !== 'object' || metadata === null) return null
+  const parsed = TableCardRefSchema.safeParse((metadata as { tableRef?: unknown }).tableRef)
+  return parsed.success ? parsed.data : null
+}

@@ -4,6 +4,8 @@ import { ResponsivePageHeader, type PageHeaderAction } from '../../../shared/Res
 import { pageHeaderRenderProps } from '../../../shared/screen-bar-actions'
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import { tableImportFromDocumentPath } from '../../tables/transfer/import-address'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 export type SpreadsheetActionId =
   | 'export'
@@ -37,6 +39,8 @@ type SpreadsheetActionBarProps = {
   formatBarVisible?: boolean
   fullscreen?: boolean
   onSelect: (id: SpreadsheetActionId) => void
+  /** The spreadsheet's page: with Tables on, More offers Make a table from this. */
+  pageId?: string
   /** Only drawn on the phone layout, where IronCalc's toolbar costs grid height. */
   showFormatToggle?: boolean
 }
@@ -50,9 +54,12 @@ export const SpreadsheetActionBar = ({
   formatBarVisible = true,
   fullscreen = false,
   onSelect,
+  pageId,
   showFormatToggle = false,
 }: SpreadsheetActionBarProps) => {
   const { t } = useTranslation('spreadsheet')
+  const { t: tables } = useTranslation('tablesTransfer')
+  const tablesEnabled = useTablesEnabled()
   const navigate = useOpenRoute()
   const actions: Action[] = [
     { icon: 'arrowDownAZ', id: 'sort', label: t('sort'), title: t('sortRange'), writeOnly: true },
@@ -118,6 +125,12 @@ export const SpreadsheetActionBar = ({
       pressed: action.pressed,
       onSelect: () => onSelect(action.id),
     }))
+  // The import's second step, with this spreadsheet as the source; it sits in More.
+  if (tablesEnabled && pageId) {
+    controls.push({ compact: true, icon: 'columns', id: 'make-table', label: tables('documents.makeTable'),
+      onSelect: () => navigate(tableImportFromDocumentPath(pageId)), priority: 0,
+      title: tables('documents.makeTable') })
+  }
 
   return <ResponsivePageHeader actionBar actionBarLabel={t('spreadsheetActions')}
     {...pageHeaderRenderProps(controls, navigate)} title="" />
