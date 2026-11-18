@@ -7,6 +7,7 @@ import {
   TaskDetailRecordSchema,
   TaskPrioritySchema,
   PaginationParamsSchema,
+  PersonColourSchema,
   TaskRecordSchema,
   TaskStatusSchema,
   UserIdSchema,
@@ -168,9 +169,13 @@ export const TransitionTaskBodySchema = z.object({
   status: TaskStatusSchema,
 })
 
+// `colour` is the person's own choice (`person.colour`, read through
+// `readPersonColours`), null for none: the assignee list shows people side by
+// side, so it carries what docs/standards/person-settings.md lets such a read show.
 export const AssignableUserSchema = z.object({
   id: UserIdSchema,
   displayName: NonEmptyStringSchema.nullable(),
+  colour: PersonColourSchema.nullable(),
 })
 export type AssignableUser = z.infer<typeof AssignableUserSchema>
 
