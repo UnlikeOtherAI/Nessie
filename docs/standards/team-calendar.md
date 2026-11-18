@@ -33,7 +33,8 @@ draws it as its Calendar; it is a capability of every team
 ## The team's week: `GET /api/calendar/team-week?from&to`
 
 `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) and
-`readTeamCalendarWeek` (`api/src/services/team-calendar-week.ts`). `from` and
+`readTeamCalendarWeek` (`packages/team-admin/src/team-calendar-week.ts`, so the
+worker calls the same read; [below](#an-agent-reading-the-week)). `from` and
 `to` are instants, at most 31 days apart (`TeamCalendarQuerySchema`). The
 answer (`TeamCalendarWeekSchema`) is the selected team's people and its dated
 tickets. Each person carries the colour they chose (`colour`, null for none),
@@ -90,7 +91,34 @@ read.
 
 Disclosure: this read is the exception named in
 [disclosure boundaries](disclosure-boundaries.md#a-teammates-calendar-shown-by-its-owners-choice).
-Agents do not read the team's week; their calendar tools act on the person
-they work for ([Microsoft calendar](microsoft-calendar.md)).
+
+## An agent reading the week
+
+`calendar_events_list` with `scope: "team"` (`worker/src/run/pa-tools/team-week-read.ts`)
+is the same read for an agent: `readTeamCalendarWeek`, called with the actor
+context of the person the run acts for, with their live role
+(`resolveActingMember`), the run's team and their own ticket visibility
+(`projectTaskVisibilityFor`). So it never shows more than that person would
+see on the Calendar page, and a person outside the team gets nothing.
+
+- It is `calendar_events_list`, an explicit grant: the Personal Assistant
+  holds it, an ordinary agent holds it with the `calendar_read` access
+  ([Nessie recruits](nessie-recruits.md#access)) or the Access tab's switch.
+  The helper skills' "the calendar the family shares" is this call.
+- It takes only `timeMin` and `timeMax` (the coming week when absent, at most
+  31 days); `calendarId` and `query` are refused with it.
+- A run with no person behind it has no reader, so it reads nothing.
+- The answer is stamped `user` (the person's own events), `team` (what
+  teammates show the team, and projectless tickets) and `project` (a
+  project's tickets, except for an organisation owner or admin), so a reply
+  in a room reaches only people who could read what it drew on
+  ([disclosure boundaries](disclosure-boundaries.md#a-teammates-calendar-shown-by-its-owners-choice)).
+- Changing an entry stays on the person's own calendar
+  (`calendar_event_create`, `_update`, `_cancel`, each asking first when it
+  notifies guests); another person's calendar is never written.
+
+Pinned by `worker/test/team-week-tool-db.test.ts`: the tool's answer equals
+the page's for the same person, busy is a time only, nothing shown is nothing
+read, a private event is busy, another team is absent.
 
 Gates: [family calendar](../testing/focused-gates/family-calendar.md).

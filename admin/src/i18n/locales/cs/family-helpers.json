@@ -89,5 +89,24 @@
       "job": "Papírování",
       "about": "Hlídá školní formuláře, prodloužení a účty a včas je připomene."
     }
+  },
+  "access": {
+    "title": "Přidat pomocníka {{name}}?",
+    "willBeAble": "Pomocník {{name}} bude moct:",
+    "parentLater": "Rodič to může povolit později.",
+    "addWithoutRest": "Pomocníka {{name}} můžete přidat hned. Zbytek může rodič povolit na jeho kartě.",
+    "confirm": "Přidat pomocníka {{name}}",
+    "cancel": "Teď ne",
+    "cardHeading": "Co smí pomocník {{name}} dělat",
+    "allowed": "Povoleno",
+    "notAllowed": "Nepovoleno",
+    "askParent": "Nepovoleno. Povolit to může rodič.",
+    "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "error": "Co smí tento pomocník dělat, se nepodařilo načíst.",
+    "lists": "Starat se o rodinné seznamy",
+    "calendarRead": "Vidět týden rodiny tak, jak ho kdo sdílí",
+    "calendarWrite": "Změnit událost v kalendáři, když o to požádá její majitel",
+    "browser": "Používat za vás webové stránky v prohlížeči",
+    "emailRead": "Číst váš e-mail, když ho o to požádáte"
   }
 }

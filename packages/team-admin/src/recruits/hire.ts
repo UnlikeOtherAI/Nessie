@@ -20,6 +20,7 @@ import { NessieRecruitError } from './errors.js'
 import { readRecruitSkillPublication } from './publication.js'
 import { findNessieRecruit, nessieRecruitsOfferedIn, recruitSkillPolicy, type NessieRecruit } from './registry.js'
 import { recruitToolPolicy } from './tool-policy.js'
+import { recruitAccessOffers } from './access.js'
 import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupDeps } from './setup.js'
 
 /*
@@ -28,11 +29,12 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
  * may create an agent there — and so is the shape of what it makes: an
  * ordinary shared agent of the selected team, owned by the hirer, through the
  * one creation chokepoint, marked with its `recruitKey`, its two instruction
- * documents through the one core provisioner. The hire sets no tool policy,
- * so the agent starts with the ordinary defaults and never with an
- * explicit-grant tool; those are the setup list's rows. A new agent is made
- * only while the recruit's skill is published. A second hire in the same team
- * opens the first when the person can access it.
+ * documents through the one core provisioner. The hire itself never grants an
+ * explicit-grant or lent tool; the access the recruit's job needs is the setup
+ * list's rows, which the hire route grants afterwards, as the hirer, for each
+ * one they confirmed and may grant (`api/src/services/nessie-recruit-access.ts`).
+ * A new agent is made only while the recruit's skill is published. A second
+ * hire in the same team opens the first when the person can access it.
  */
 
 export type NessieRecruitDeps = NessieRecruitSetupDeps & {
@@ -78,6 +80,7 @@ export const listNessieRecruits = async (
     ])
     const accessRequired = hired !== null && !(await isAgentAccessibleToActor(prisma, actor, hired.id))
     return {
+      access: recruitAccessOffers(recruit, actor, canHire && !accessRequired),
       available: skill.published,
       canHire: canHire && !accessRequired,
       hiredAgentId: accessRequired ? null : hired?.id ?? null,

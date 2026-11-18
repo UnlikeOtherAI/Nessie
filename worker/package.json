@@ -74,6 +74,7 @@
     "test:product-awareness": "node --test --test-concurrency=1 --import tsx src/run/execute/product-awareness.test.ts src/run/execute/inline-workers.test.ts src/run/delegate.test.ts src/run/history-lookup.test.ts src/run/execute/prompt.test.ts src/run/execute/prompt-history.test.ts src/run/execute/native-app-reach.test.ts src/run/execute/browser-grant-revocation.test.ts src/run/external-conversation.test.ts src/task-sets/processor.test.ts test/db/product-awareness-run.test.ts",
     "test:family-helpers": "node --test --test-concurrency=1 --import tsx src/run/execute/prompt-household.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx src/run/execute/form-of-address.test.ts",
+    "test:family-helper-tools": "node --test --test-concurrency=1 --import tsx test/helper-list-tools-db.test.ts test/team-week-tool-db.test.ts test/helper-purchase-gate.test.ts",
     "test:local-cli-engines": "node --test --test-concurrency=1 --import tsx src/run/execute/local-cli-engine.test.ts src/run/execute/local-inference-dispatch.test.ts",
     "eval:product-awareness": "tsx test-harness/product-awareness-live.ts",
     "test:todo-source-admission": "node --test --test-concurrency=1 --import tsx src/run/execute/agent-todo-disclosure.test.ts src/run/execute/agent-todo-scope.test.ts src/run/execute/memory.test.ts src/run/pa-tools/personal-todos.test.ts test/db/project-write-recall.test.ts",

@@ -1,5 +1,8 @@
 import {
+  NessieRecruitAccessSchema,
+  NessieRecruitAccessUpdateSchema,
   NessieRecruitHiredSchema,
+  NessieRecruitHireRequestSchema,
   NessieRecruitKeySchema,
   NessieRecruitSetupSchema,
   NessieRecruitsResponseSchema,
@@ -17,8 +20,10 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
+import { grantConfirmedRecruitAccess, setNessieRecruitAccess } from '../services/nessie-recruit-access.js'
 import { createNessieRecruitDeps } from '../services/nessie-recruits.js'
 import { sendAgentManagementError, sendProtectedPolicyError } from './agent-route-errors.js'
+import { sendMcpError } from './mcp/shared.js'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import type { RouteDeps } from './types.js'
 
@@ -32,6 +37,7 @@ import type { RouteDeps } from './types.js'
 
 const KeyParamsSchema = z.object({ key: z.string().min(1).max(80) }).strict()
 const AgentParamsSchema = z.object({ agentId: z.string().uuid() }).strict()
+const AccessParamsSchema = z.object({ access: NessieRecruitAccessSchema, agentId: z.string().uuid() }).strict()
 
 const sendRecruitError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof NessieRecruitError)) return false
@@ -41,6 +47,7 @@ const sendRecruitError = (reply: FastifyReply, error: unknown): boolean => {
 
 export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
+  const accessDeps = { humanAuthority: deps.humanAuthority, prisma, realtimeHub: deps.realtimeHub }
   const recruits = createNessieRecruitDeps({
     fileService: deps.fileService,
     humanAuthority: deps.humanAuthority,
@@ -89,16 +96,46 @@ export const registerRecruitRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!actor) return reply
     const params = parseInput(KeyParamsSchema, request.params, reply, 'params')
     if (!params) return reply
+    const body = parseInput(NessieRecruitHireRequestSchema, request.body ?? {}, reply)
+    if (!body) return reply
     try {
       // The instruction documents that follow attribute their inference to
       // this person, as `POST /api/agents` and a store install arrange.
       enterKnowledgeInferenceActorContext(actor)
       const hired = await hireNessieRecruit(prisma, recruits, actor, params.key)
+      // What the person saw listed and confirmed, granted as them; the rest
+      // stays on the setup list, which names who can give it.
+      if (body.access?.length) {
+        await grantConfirmedRecruitAccess(accessDeps, actor, { access: body.access, agentId: hired.agentId })
+        hired.setup = await readNessieRecruitSetup(prisma, recruits, actor, hired.agentId)
+      }
       return reply.code(hired.created ? 201 : 200).send(createApiResponse(NessieRecruitHiredSchema.parse(hired)))
     } catch (error) {
       if (sendRecruitError(reply, error)) return reply
       if (sendProtectedPolicyError(reply, error)) return reply
       if (sendAgentManagementError(reply, error)) return reply
+      if (sendMcpError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  // One access the recruit's job needs, given later or taken away, by a person
+  // who could do it by hand (`setNessieRecruitAccess`). Answers the new list.
+  app.put('/api/recruits/agents/:agentId/access/:access', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    const params = parseInput(AccessParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const body = parseInput(NessieRecruitAccessUpdateSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      await setNessieRecruitAccess(accessDeps, actor, { ...params, enabled: body.enabled })
+      return createApiResponse(NessieRecruitSetupSchema.parse(
+        await readNessieRecruitSetup(prisma, recruits, actor, params.agentId),
+      ))
+    } catch (error) {
+      if (sendRecruitError(reply, error)) return reply
+      if (sendMcpError(reply, error)) return reply
       throw error
     }
   })

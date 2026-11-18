@@ -209,16 +209,26 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     calendarRead: true,
     googleCapability: 'calendar.read',
     category: 'email-calendar',
-    summary: "Read events from the requesting person's calendar.",
+    summary: "Read events from the requesting person's calendar, or the team's week.",
     label: 'Read Calendar',
     requiresExplicitGrant: true,
     safe: true,
     description:
       'List calendar events in a time range, with title, time, location and '
-      + 'attendees.',
+      + 'attendees. With scope "team": the selected team’s shared week, read as '
+      + 'the person asking sees it on the Calendar page — each teammate’s '
+      + 'calendar as far as that teammate shows the team (everything, only busy '
+      + 'blocks, or nothing), the asker’s own in full, and the team’s dated '
+      + 'tickets the asker can see. A busy block is all you know of it. Give '
+      + 'timeMin and timeMax, at most 31 days apart.',
     parameters: {
       type: 'object',
       properties: {
+        scope: {
+          type: 'string',
+          enum: ['mine', 'team'],
+          description: 'mine (the default): the asker’s own calendar. team: the team’s shared week.',
+        },
         calendarId: { type: 'string', description: 'Calendar id; defaults to primary.' },
         timeMin: { type: 'string', description: 'ISO 8601 start of the range.' },
         timeMax: { type: 'string', description: 'ISO 8601 end of the range.' },
