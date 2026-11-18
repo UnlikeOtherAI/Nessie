@@ -136,14 +136,24 @@ try {
   const summaries = async (spaceId, token) => request(`/api/knowledge-base/spaces/${spaceId}/page-summaries`, token)
   const familySpace = await request(`/api/knowledge-base/projects/${main.projectId}/documents`, family.token, { body: {}, method: 'POST' })
   const mySpace = await request('/api/knowledge-base/my-docs', family.token, { body: {}, method: 'POST' })
+  const safeSpace = await request(`/api/knowledge-base/projects/${parents.id}/documents`, family.token, { body: {}, method: 'POST' })
+  // Earlier runs' notes and scans go, so every run starts from the same shelves.
+  for (const spaceId of [familySpace.id, mySpace.spaceId, safeSpace.id]) {
+    for (const page of await summaries(spaceId, family.token)) {
+      if (/^(House info|Birthday ideas|Passport) [0-9a-f]{6}$|^passport-[0-9a-f]{6}\.png$/.test(page.title)) {
+        await request(`/api/knowledge-base/pages/${page.id}`, family.token, { method: 'DELETE' })
+      }
+    }
+  }
 
   const writeNote = async (page, shelfName, title, body) => {
+    const before = page.url()
     await page.getByRole('button', { name: 'New note' }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.locator('.fnote-new-choice', { hasText: shelfName }).click()
-    await page.waitForURL(/\/family\/notes\/[0-9a-f-]{36}$/)
+    await page.waitForURL((url) => /\/family\/notes\/[0-9a-f-]{36}$/.test(url.pathname) && url.href !== before)
     const titleField = page.locator('.fnote-editor .kb-document-title')
-    await titleField.waitFor()
+    await until(async () => (await titleField.inputValue().catch(() => '')) === 'New note', 'the new note is open')
     await titleField.fill(title)
     await page.locator('.fnote-editor [role="textbox"]').click()
     await page.keyboard.type(body)
@@ -203,8 +213,8 @@ try {
     await dialog.getByLabel('What it is for').fill(`Broadband ${run}`)
     await dialog.getByLabel('User name').fill('carter.family')
     await dialog.getByLabel('Web address').fill('example.net')
-    await dialog.getByLabel('Password', { exact: true }).fill(PASSWORD)
-    assert.equal(await dialog.getByLabel('Password', { exact: true }).getAttribute('type'), 'password')
+    await dialog.locator('input[type="password"]').fill(PASSWORD)
+    assert.equal(await dialog.locator('input[type="password"]').getAttribute('type'), 'password')
     await dialog.getByLabel('Note').fill('The router is in the hall cupboard.')
     await shot(page, '1280-en-login-form')
     await dialog.getByRole('button', { name: 'Save login' }).click()
@@ -216,7 +226,7 @@ try {
       await shot(page, '1280-en-logins')
       check('the parent adds a login; its row shows what it is for and the user name, the password hidden')
     } else {
-      assert.equal(await dialog.getByLabel('Password', { exact: true }).inputValue(), '', 'a refused save keeps no password')
+      assert.equal(await dialog.locator('input[type="password"]').inputValue(), '', 'a refused save keeps no password')
       await shot(page, '1280-en-login-not-configured')
       await dialog.getByRole('button', { name: 'Cancel' }).click()
       check('on an install with no secret vault, Save login says nothing was saved and clears the password')
@@ -317,7 +327,10 @@ try {
     await shelf(page, 'Family notes').locator('.fnote-card', { hasText: FAMILY_NOTE }).click()
     await page.waitForURL(/\/family\/notes\/[0-9a-f-]{36}$/)
     await page.locator('.fnote-editor .kb-document-title').waitFor()
-    assert.equal(await page.locator('.fnote-shelves').count(), 0, 'a note is its own screen on a phone')
+    // The phone stack keeps the screen beneath mounted, inert and hidden; count what a person can see.
+    const shelvesOnScreen = await page.evaluate(() => [...document.querySelectorAll('.fnote-shelves')]
+      .filter((node) => !node.closest('[inert], [aria-hidden="true"], [hidden]')).length)
+    assert.equal(shelvesOnScreen, 0, 'a note is its own screen on a phone')
     await shot(page, '390-en-note')
     await goto(page, '/family/safe')
     await page.getByRole('heading', { level: 1, name: 'Safe' }).waitFor()

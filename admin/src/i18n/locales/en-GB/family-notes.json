@@ -17,13 +17,15 @@
       "title": "Family notes",
       "one": "Family note",
       "who": "Everyone in the family can read and change these.",
-      "empty": "Nothing here yet. Notes everyone needs, like the Wi-Fi name or bin days, go here."
+      "empty": "Nothing here yet. Notes everyone needs, like the Wi-Fi name or bin days, go here.",
+      "whoOne": "Everyone in the family can read and change this note."
     },
     "mine": {
       "title": "My notes",
       "one": "My note",
       "who": "Only you can see these.",
-      "empty": "Nothing here yet. Notes only you can see go here."
+      "empty": "Nothing here yet. Notes only you can see go here.",
+      "whoOne": "Only you can see this note."
     }
   },
   "changed": {

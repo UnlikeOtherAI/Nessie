@@ -45,7 +45,9 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
   const other: NoteShelf = shelf === 'family' ? 'mine' : 'family'
 
   const actions: PageHeaderAction[] = [{
+    // Beside the shelves it is a labelled button; on a phone an icon, so the header keeps its title.
     collapse: 'never',
+    compact: !panel,
     icon: 'paperclip',
     id: 'family-note-files',
     label: t('note.files'),
@@ -93,7 +95,7 @@ export const NoteView = ({ onGone, page, panel, shelf, targetSpaceId }: {
       <ScreenHeader
         actions={actions}
         role={panel ? 'panel' : 'screen'}
-        subtitle={t(`shelf.${shelf}.who`)}
+        subtitle={t(`shelf.${shelf}.whoOne`)}
         title={t(`shelf.${shelf}.one`)}
         titleAside={(
           <div className="fnote-note-status">

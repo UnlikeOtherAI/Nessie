@@ -27,18 +27,21 @@ export const useSectionFeatures = () => {
   const isSuperAdmin = me?.user.superAdmin === true
   const keepsSafe = useSafeKeeper(family && me?.context.supervised !== true
     && !(me?.user.roleIds.some(isAdminRole) ?? false))
-  const viewer = familyViewer(me, { keepsSafe })
-  const { parent, supervised } = viewer
+  const { parent, supervised } = familyViewer(me)
   const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
   const { projects } = useProjectShortcuts()
   return useMemo(() => {
-    const current = { keepsSafe, parent, supervised }
+    // The menu shows the Safe once membership of the parents' project is known;
+    // its address is let through while that read is on its way, and the page
+    // waits on the same read (`useSafeProject`) before drawing anything.
+    const current = { keepsSafe: keepsSafe === true, parent, supervised }
+    const reaching = { keepsSafe: keepsSafe !== false, parent, supervised }
     if (family) {
       return {
         // A family opens its own sections, each to the people it is for.
         enabled: (section: string | null | undefined) => {
           const entry = familySectionOf(section)
-          return entry !== null && familySectionVisible(entry, current)
+          return entry !== null && familySectionVisible(entry, reaching)
         },
         home: FAMILY_HOME_PATH,
         items: familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[],

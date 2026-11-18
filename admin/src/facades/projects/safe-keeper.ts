@@ -11,10 +11,12 @@ import { useProjects } from './hooks'
  * (docs/standards/team-model/family.md → "What a family starts with"). Only
  * asked for a grown-up who is not a parent; a parent opens it anyway.
  */
-export const useSafeKeeper = (enabled: boolean): boolean => {
+export const useSafeKeeper = (enabled: boolean): boolean | undefined => {
   const channels = useChannels({ enabled })
   const projects = useProjects(enabled)
   if (!enabled) return false
+  // Not yet an answer while either read is on its way.
+  if (channels.isPending || projects.isPending) return undefined
   const homeProjectId = findTeamMainChat(channels.data ?? [])?.projectId
   return Boolean(homeProjectId && findTeamAdminProject(projects.data ?? [], homeProjectId))
 }
