@@ -9,7 +9,7 @@
     "title": "Posti e inviti",
     "text": [
       "Le nuove organizzazioni e quelle che passano da gratis a pagamento ricevono 7 giorni di posti gratuiti per i membri attuali. Invitare una nuova persona termina il periodo gratuito: tutti i posti, incluso quello nuovo, devono essere pagati prima dell’invio. Con un piano a pagamento, il nuovo posto viene addebitato quando invii l’invito. Dopo aver pagato un invito trattenuto, invialo di nuovo. Accettarlo non comporta un secondo addebito.",
-      "Se inviare di nuovo un invito richiede un pagamento, la finestra resta aperta e mostra il passo successivo. Un proprietario o amministratore dell’organizzazione può aprire Crediti e fatturazione, completare il pagamento, poi tornare e inviare di nuovo l’invito."
+      "Se inviare di nuovo un invito richiede un pagamento, la finestra resta aperta e mostra il passo successivo. Un proprietario o amministratore dell’organizzazione può aprire Crediti e fatturazione, completare il pagamento, poi tornare e inviare di nuovo l’invito. Se non viene indicato un motivo preciso, controlla la configurazione e le azioni richieste in Crediti e fatturazione prima di inviare nuovamente l’invito."
     ]
   },
   "credits": {

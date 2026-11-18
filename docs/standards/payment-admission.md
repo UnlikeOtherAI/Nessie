@@ -222,3 +222,11 @@ out-of-tokens notice for organisation admins, team-only admins and members at
 desktop and phone widths using synthetic billing authority.
 Run `test:credit-notice --filter=@nessie/api` through Turbo with `DATABASE_URL`
 exported for Designer credit-refusal classification and sanitized failure reporting.
+
+Member mutations preserve HTTP 402 as `MEMBER_BILLING_REQUIRED` even when UOA's
+production error body omits its detailed code. A known seat-payment code keeps
+its specific recovery. Other 402 responses open the shared billing recovery
+notice without asserting a debt, missing card or trial state; only the billing
+surface reads those details. Non-managers retain the neutral administrator
+notice. Test both the generic production body and billing-setup refusal through
+the actual roster HTTP boundary, including organisation Resend.

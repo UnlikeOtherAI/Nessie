@@ -9,7 +9,7 @@
     "title": "Paikat ja kutsut",
     "text": [
       "Uudet organisaatiot ja maksuttomasta maksulliseen siirtyvät saavat nykyisille jäsenilleen 7 päivää maksuttomia paikkoja. Uuden henkilön kutsuminen päättää jakson: kaikki paikat, myös uusi, on maksettava ennen kutsun lähettämistä. Maksullisessa tilauksessa uusi paikka veloitetaan kutsua lähetettäessä. Lähetä pidätetty kutsu maksun jälkeen uudelleen. Hyväksymisestä ei veloiteta uudestaan.",
-      "Jos kutsun lähettäminen uudelleen edellyttää maksua, ikkuna pysyy auki ja näyttää seuraavan vaiheen. Organisaation omistaja tai ylläpitäjä voi avata Krediitit ja laskutus, maksaa ja palata lähettämään kutsun uudelleen."
+      "Jos kutsun lähettäminen uudelleen edellyttää maksua, ikkuna pysyy auki ja näyttää seuraavan vaiheen. Organisaation omistaja tai ylläpitäjä voi avata Krediitit ja laskutus, maksaa ja palata lähettämään kutsun uudelleen. Jos tarkkaa syytä ei näytetä, tarkista laskutusasetukset ja tarvittavat toimet kohdasta Krediitit ja laskutus ennen kutsun lähettämistä uudelleen."
     ]
   },
   "credits": {

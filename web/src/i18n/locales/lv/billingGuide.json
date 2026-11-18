@@ -9,7 +9,7 @@
     "title": "Vietas un uzaicinājumi",
     "text": [
       "Jaunas organizācijas un tās, kas pāriet no bezmaksas uz maksas plānu, saņem 7 dienu bezmaksas vietas pašreizējiem dalībniekiem. Jauna cilvēka uzaicināšana beidz šo periodu: pirms ielūguma nosūtīšanas jāapmaksā visas vietas, arī jaunā. Maksas plānā jaunā vieta tiek iekasēta, nosūtot ielūgumu. Pēc aizturēta ielūguma apmaksas nosūtiet to vēlreiz. Pieņemšana netiek apmaksāta atkārtoti.",
-      "Ja ielūguma atkārtotai nosūtīšanai nepieciešams maksājums, logs paliek atvērts un parāda nākamo soli. Organizācijas īpašnieks vai administrators var atvērt Kredīti un norēķini, samaksāt, atgriezties un nosūtīt ielūgumu vēlreiz."
+      "Ja ielūguma atkārtotai nosūtīšanai nepieciešams maksājums, logs paliek atvērts un parāda nākamo soli. Organizācijas īpašnieks vai administrators var atvērt Kredīti un norēķini, samaksāt, atgriezties un nosūtīt ielūgumu vēlreiz. Ja konkrēts iemesls nav norādīts, pirms uzaicinājuma atkārtotas nosūtīšanas sadaļā Kredīti un norēķini pārbaudiet norēķinu iestatījumus un nepieciešamās darbības."
     ]
   },
   "credits": {
