@@ -518,3 +518,37 @@ that no commit, file or requirement was lost before the next wave starts.
   export.
 - Screens reviewed by a first-time-user reader, per the UI design skill.
 - What was not run is reported as not run.
+
+### How the integrated check went
+
+- **`main` is merged in** (256 commits). Tables and the Family interface
+  both register sections, so the section gate, `useSectionFeatures`, the
+  surface registry, the locale catalogues and the native shell's section
+  list carry both. A family shows its own sections; Tables is a work
+  section.
+- **The admin's start-up script.** With `main` merged the entry was 6.5 kB
+  over its budget, 31 kB of it Tables: the conversation feed imported the
+  table card statically, and the card brought the Tables hooks and every
+  wire schema with it. The feed now loads the card for a message that
+  carries one (`card/carries-table-card.ts` decides), the realtime hint and
+  the card's pointer are `team-data/pointers.ts`, and `admin/vite.config.ts`
+  marks the other Tables schemas free of side effects. Tables adds under
+  6 kB to the entry and the budgets are unchanged. The rule to keep: nothing
+  outside the section statically imports a file under
+  `components/features/tables/` except `card/carries-table-card.ts` and
+  `useTablesEnabled.ts`, and no schema outside `team-data/` imports a
+  `team-data` module other than `pointers.ts`.
+- **In a browser, on Maxis:** the fixture journey passes at 1280 and 390 px,
+  and the real journey (`run-real.mjs`: a real API, worker, Postgres and the
+  mock model) passes from the first-time screen to the export.
+- **A first-time-user reader** went through all 117 pictures. Fourteen
+  findings were fixed (the polish tranche above). Left as designed: the
+  shared not-found page for a switched-off section and a missing table, and
+  "You can't open this table." without a reason, because a reason would say
+  whether the table exists.
+- **Not run:** a real agent run with a model; Ask a question against a real
+  model; the heading-row parameter, an import from a Documents page and an
+  export through a live run or a paired program; the dark theme; the
+  local-only `test:ui` suite; `/docs/tables` in a browser; a UOA-bound
+  organisation; a native app build (the native shell's section list gained
+  `tables`, and no app was built or installed).
