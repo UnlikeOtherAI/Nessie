@@ -347,7 +347,8 @@ const listJourneys = async (page) => {
   // A project's table is offered only with a project chosen.
   await page.goto(`${FIXTURE}?list=returning&open=New table`)
   await page.getByText('Only one project', { exact: true }).click()
-  await page.getByLabel('Project', { exact: true }).waitFor()
+  // The field's name carries the required mark after it.
+  await page.getByRole('combobox', { name: /^Project\b/ }).waitFor()
   // Widening a project's table to the whole team is said first.
   await page.goto(`${FIXTURE}?page=table&tableId=plain&open=More`)
   await page.getByRole('menuitem', { name: 'Table settings' }).click()
