@@ -54,9 +54,9 @@ const request = async (path, token, options) => {
 }
 
 const run = randomUUID().slice(0, 6)
-const GRAN = { displayName: 'Gran Carter', email: 'gran-family-secrets@example.test', password: 'family-secrets-gran-password' }
-const TOM = { displayName: 'Tom Carter', email: 'tom-family-secrets@example.test', password: 'family-secrets-tom-password' }
-const UMA = { displayName: 'Uma Carter', email: 'uma-family-secrets@example.test', password: 'family-secrets-uma-password' }
+const GRAN = { displayName: 'Grandma Jo', email: 'gran-family-secrets@example.test', password: 'family-secrets-gran-password' }
+const TOM = { displayName: 'Theo Carter', email: 'tom-family-secrets@example.test', password: 'family-secrets-tom-password' }
+const UMA = { displayName: 'Uncle Uma', email: 'uma-family-secrets@example.test', password: 'family-secrets-uma-password' }
 const FAKE = `obviously-fake-${run}-Hunter2`
 const FAKE_CHANGED = `obviously-fake-${run}-changed`
 const GRAN_FAKE = `obviously-fake-${run}-gran`

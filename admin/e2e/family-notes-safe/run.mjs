@@ -268,7 +268,8 @@ try {
     await page.getByRole('heading', { level: 1, name: 'Safe' }).waitFor()
     assert.ok((await navLabels(page)).includes('family-safe'), 'the Safe is in Gran\'s menu')
     assert.equal(await page.getByRole('tab', { name: 'Who can open it' }).count(), 0, 'only a parent decides who')
-    assert.equal(await page.getByRole('button', { name: 'Add a login' }).count(), 1, 'a project\'s members keep its logins too')
+    // A project's members keep its logins too.
+    await page.getByRole('button', { name: 'Add a login' }).waitFor()
     await page.getByRole('tab', { name: 'Documents' }).click()
     await page.locator('.fsafe-row', { hasText: `Passport ${run}` }).waitFor()
     await shot(page, '1280-en-gran-safe')
