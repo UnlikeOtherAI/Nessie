@@ -120,8 +120,10 @@ databaseTest('member agent rules: who may write them, and that the member never 
     // Guard: never for themselves, never for another admin.
     const self = await post(actors.admin, users.admin)
     assert.equal(self.body.error?.code, 'MEMBER_RULES_REFUSED')
+    assert.match(self.raw, /Another of the team's admins/u, 'refused as themselves, not only as an admin')
     const otherAdmin = await post(actors.adminInTeamTwo, users.otherTeamAdmin)
     assert.equal(otherAdmin.body.error?.code, 'MEMBER_RULES_REFUSED')
+    assert.match(otherAdmin.raw, /owner's or admin's agents/u)
     // Hours and allowed agents answer the same.
     assert.equal((await call(prisma, actors.member, 'PUT', `/api/people/${users.child}/agent-hours`, { hours })).status, 403)
     assert.equal((await call(prisma, actors.admin, 'PUT', `/api/people/${users.admin}/agent-hours`, { hours })).status, 403)
