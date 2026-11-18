@@ -215,7 +215,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     // the product, so every team is `work`. Host and handoff answers read the
     // team's interface setting the same way.
     auditLog: { findFirst: async () => (record('auditLog.findFirst'), null) },
-    scopedSetting: { findMany: async () => (record('scopedSetting.findMany'), []) },
+    // Nobody here was invited as a supervised member, so entry marks nobody.
+    scopedSetting: { findFirst: async () => null, findMany: async () => (record('scopedSetting.findMany'), []) },
     uoaAssuranceCredential: {
       upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
         if (!assurances.has(where.id)) assurances.set(where.id, { revokedAt: null, ...create })
@@ -416,7 +417,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
     // The team interface read; nothing stored means work.
-    scopedSetting: { findMany: async () => [] },
+    scopedSetting: { findFirst: async () => null, findMany: async () => [] },
     team: {
       create: async ({ data }: { data: Row }) => {
         record('team.create')
