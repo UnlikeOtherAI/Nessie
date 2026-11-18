@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { INTERNAL_EVENTS, TABLE_TOOL_IDS, TABLE_WRITE_TOOL_IDS, parseOrganizationId, parseTeamId } from '@nessie/schemas'
+import type { TableAudience } from '@nessie/team-data/tools'
 
 import { clientsReplyRunHolds, websiteChatRunHolds } from '../execute/clients-reply-setup.js'
 import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
@@ -61,8 +62,11 @@ const runContext = (input: { live?: boolean; toolId?: string; sources?: (sink: C
   } as unknown as Context
 }
 
-const TEAM_TABLE = { scopeType: 'team' as const, scopeId: TEAM }
-const BIDS_TABLE = { scopeType: 'project' as const, scopeId: BIDS }
+/** The run context the private-conversation gate reads: its sources and its agent's kind. */
+const asRun = (context: Context) => ({ ...context, agent: { agentKind: 'shared' } }) as never
+
+const TEAM_TABLE: TableAudience = { scopeType: 'team', scopeId: TEAM }
+const BIDS_TABLE: TableAudience = { scopeType: 'project', scopeId: BIDS }
 const ROW = { table: 'venues', mode: 'insert', rows: [{ values: { name: 'Hospoda U Kocoura' } }] }
 const write = (context: Context, audience = TEAM_TABLE) =>
   assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience, [])
@@ -117,7 +121,7 @@ const dictation = (authors: string[]) => {
 test('a person alone with a shared agent who dictates a row writes it, on their exact request once', async () => {
   for (const tool of TABLE_WRITE_TOOL_IDS) assert.equal(ownWordsExportTool(tool), true, `${tool} is an own-words write`)
   const own = dictation([ALICE])
-  assert.equal(blocksPrivateConversationWrite({ context: own.context as never, isExternal: false,
+  assert.equal(blocksPrivateConversationWrite({ context: asRun(own.context), isExternal: false,
     requesterUserId: ALICE, toolName: 'table_rows_write', args: ROW }), false, 'the gate lets their own words through')
   await assert.rejects(write(own.context), /exact request from the person who wrote all of them/u,
     'without the permit their own words stay out')
@@ -135,7 +139,7 @@ test('a person alone with a shared agent who dictates a row writes it, on their 
 test('an unattended run carrying a private conversation is refused', async () => {
   const unattended = runContext({ sources: (sink) =>
     sink.addPrivateConversationSource({ sourceAuthorUserId: ALICE, sourceChannelId: DM }) })
-  assert.equal(blocksPrivateConversationWrite({ context: unattended as never, isExternal: false,
+  assert.equal(blocksPrivateConversationWrite({ context: asRun(unattended), isExternal: false,
     requesterUserId: null, toolName: 'table_create', args: {} }), true)
   await assert.rejects(write(unattended), /exact request/u)
   await assert.rejects(write({ ...unattended, consumedSources: undefined } as unknown as Context),

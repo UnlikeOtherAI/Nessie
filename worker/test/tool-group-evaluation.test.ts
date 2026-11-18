@@ -6,6 +6,7 @@ import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
   type InferenceResult, type ProviderToolCall } from '@nessie/runtime'
 import { HTTP_DISCOVERY_CASE } from './fixtures/web-http-discovery.js'
 import { RUN_UPDATE_DISCOVERY_CASE } from './fixtures/web-run-update-discovery.js'
+import { TABLES_DISCOVERY_CASE } from './fixtures/tables-discovery.js'
 import { CASES } from '../src/evaluation/tool-groups/cases.js'
 import { discoveryCatalog, discoveryInventory,
   discoveryMembers } from '../src/evaluation/tool-groups/catalog.js'
@@ -27,7 +28,7 @@ const todo = () => {
 
 test('frozen and supplemental fixtures cover every current catalog group across languages', () => {
   const members = discoveryMembers()
-  const coverage = [...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE]
+  const coverage = [...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE, TABLES_DISCOVERY_CASE]
   const cases = new Set(coverage.map(scenario => scenario.capabilityId))
   const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))
   for (const category of callableCategories) assert.ok(cases.has(category), `Missing callable category ${category}`)
