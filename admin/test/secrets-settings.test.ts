@@ -113,7 +113,8 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   // `max(…, 100%)`: the scroll viewport's own `min-width: 100%` is a stylesheet
   // rule an inline `min-width` outranks, which left the table narrower than the
   // frame drawn around it.
-  assert.match(html, /<table class="admin-table w-full border-collapse" style="min-width:max\(62rem, 100%\)">/)
+  // Fixed widths keep Actions in view beside the settings sidebar at 1280 px.
+  assert.match(html, /<table class="admin-table w-full border-collapse" data-layout="fixed" style="min-width:max\(52rem, 100%\);table-layout:fixed">/)
   assert.match(html, /<caption class="sr-only">Secrets table<\/caption>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Secret key<\/span><\/th>/)
   assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Reference<\/span><\/th>/)
@@ -122,8 +123,7 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   assert.match(html, /aria-label="Copy Secret key"/)
   assert.match(html, /aria-label="Copy Reference"/)
   assert.match(html, /type="button"[^>]*>Revoke<\/button>/)
-  // The value is behind Show and Copy, in private DOM, for a key the viewer may manage.
-  assert.match(html, /<th[^>]*scope="col"[^>]*><span[^>]*>Value<\/span><\/th>/)
+  // The value is behind Show and Copy, in private DOM, under the key the viewer may manage.
   assert.match(html, /data-nessie-private="secret-value"/)
   assert.match(html, /aria-label="Show the value of STRIPE_API_KEY"/)
   assert.match(html, /aria-label="Copy the value of STRIPE_API_KEY"/)

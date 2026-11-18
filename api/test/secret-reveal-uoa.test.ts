@@ -96,7 +96,7 @@ dbTest('a bound person proves presence with the sign-in service\'s code, once, a
 
   const wrong = await app.inject({ method: 'POST', url: '/api/secrets/reveal-verification',
     payload: { verification: { challengeId, code: '000000' } } })
-  assert.equal(wrong.statusCode, 401, wrong.body)
+  assert.equal(wrong.statusCode, 403, wrong.body)
   assert.equal(wrong.json().error.code, 'SECRET_REVEAL_VERIFICATION_FAILED')
   assert.equal((await app.inject({ method: 'POST', url: `/api/secrets/${reference}/reveal`, payload: {} }))
     .json().error.code, 'SECRET_REVEAL_VERIFICATION_REQUIRED')

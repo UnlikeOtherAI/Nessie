@@ -10,6 +10,10 @@
  * place, and an install with neither refuses. A proof is one row bound to the
  * exact session, person, organisation and team, good for
  * `SECRET_REVEAL_FRESHNESS_SECONDS`.
+ *
+ * A wrong password or code is `403 SECRET_REVEAL_VERIFICATION_FAILED`, never
+ * a 401: the session itself is fine, and a 401 makes a client renew the
+ * session and send the same password again.
  */
 import { createHash, randomBytes } from 'node:crypto'
 import type { FastifyRequest } from 'fastify'
@@ -38,7 +42,7 @@ import { verifyPassword } from '../auth/password.js'
 
 export class SecretRevealError extends Error {
   constructor(
-    readonly status: 400 | 401 | 403 | 404 | 409 | 429 | 502 | 503,
+    readonly status: 400 | 403 | 404 | 409 | 429 | 502 | 503,
     readonly code: string,
     message: string,
     readonly details?: Record<string, unknown>,
@@ -143,7 +147,7 @@ const fromUoa = (error: unknown): never => {
   if (error instanceof UoaOrgRequestRejectedError) {
     if (error.statusCode === 429) throw new SecretRevealError(429, 'SECRET_REVEAL_VERIFICATION_RATE_LIMITED',
       'Too many attempts. Wait a few minutes and try again.')
-    throw new SecretRevealError(401, 'SECRET_REVEAL_VERIFICATION_FAILED',
+    throw new SecretRevealError(403, 'SECRET_REVEAL_VERIFICATION_FAILED',
       error.upstreamCode === 'TWOFA_ENROLLMENT_REQUIRED'
         ? 'Your organisation requires an authenticator. Set it up with your sign-in provider first.'
         : 'That code did not work. Check it, or send a new one.')
@@ -201,7 +205,7 @@ export const verifyRevealPresence = async (
       'Enter your password.')
     const user = await prisma.user.findUnique({ where: { id: presence.userId }, select: { passwordHash: true } })
     if (!user?.passwordHash || !(await verifyPassword(body.currentPassword, user.passwordHash))) {
-      throw new SecretRevealError(401, 'SECRET_REVEAL_VERIFICATION_FAILED', 'That password is not right.')
+      throw new SecretRevealError(403, 'SECRET_REVEAL_VERIFICATION_FAILED', 'That password is not right.')
     }
   } else {
     if (!('verification' in body)) throw new SecretRevealError(400, 'SECRET_REVEAL_CODE_REQUIRED',

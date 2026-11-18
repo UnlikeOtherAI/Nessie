@@ -59,7 +59,7 @@ test('Show asks to sign in again, comes back with the value, and the value hides
       posts.push({ body, path })
       if (path === '/api/secrets/reveal-verification') {
         verified = (body as { currentPassword?: string }).currentPassword === 'right'
-        if (!verified) throw new ApiClientError('That password is not right.', 'SECRET_REVEAL_VERIFICATION_FAILED', 401)
+        if (!verified) throw new ApiClientError('That password is not right.', 'SECRET_REVEAL_VERIFICATION_FAILED', 403)
         return { method: 'password', verifiedUntil: new Date(Date.now() + 300_000).toISOString() }
       }
       if (!verified) {

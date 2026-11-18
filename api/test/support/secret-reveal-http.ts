@@ -29,7 +29,7 @@ export const exerciseRevealOverHttp = async (envelopes: string[]) => {
     scopeType: 'project', value: `create-${value}` })
   assert.equal(created.status, 201, created.text)
   const reference = (JSON.parse(created.text) as { data: { reference: string } }).data.reference
-  assert.equal((await post('/api/secrets/reveal-verification', { currentPassword: wrong })).status, 401)
+  assert.equal((await post('/api/secrets/reveal-verification', { currentPassword: wrong })).status, 403)
   assert.equal((await post('/api/secrets/reveal-verification', { currentPassword: PASSWORD })).status, 200)
   assert.equal((await post(`/api/secrets/${reference}/rotate`, { value })).status, 200)
   const shown = await post(`/api/secrets/${reference}/reveal`, {})
