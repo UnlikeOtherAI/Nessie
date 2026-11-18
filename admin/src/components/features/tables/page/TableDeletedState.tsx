@@ -17,7 +17,8 @@ export const TableDeletedState = ({ error, onRestore, restoring, table }: TableD
   const { t } = useTranslation('tables')
   const deletedAt = table.deletedAt ?? table.updatedAt
   return (
-    <div className="mx-auto grid w-full max-w-md justify-items-center gap-3 py-16 text-center" data-testid="table-deleted">
+    <div className="mx-auto grid w-full max-w-md justify-items-center gap-3 px-[var(--page-gutter)] py-16 text-center"
+      data-testid="table-deleted">
       <p className="text-sm leading-6 text-[color:var(--tx2)]">
         <Trans components={{ strong: <strong className="text-[color:var(--tx)]" /> }} i18nKey="deleted.body" ns="tables"
           values={{ date: formatDay(deletedAt), name: actorName(table.deletedByDisplay),
