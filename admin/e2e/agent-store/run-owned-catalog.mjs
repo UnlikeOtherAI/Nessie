@@ -81,6 +81,8 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: chromiumPath() })
 const results = []
 const failures = []
+// Requests a page started and never finished: what keeps a navigation from reaching `load`.
+const inFlight = new Set()
 let activePage
 try {
   await mkdir(directory, { recursive: true })
@@ -98,6 +100,9 @@ try {
     page.setDefaultNavigationTimeout(180_000)
     page.on('pageerror', (error) => failures.push(error.message))
     page.on('console', (message) => { if (message.type() === 'error') failures.push(message.text()) })
+    page.on('request', (request) => inFlight.add(request))
+    page.on('requestfinished', (request) => inFlight.delete(request))
+    page.on('requestfailed', (request) => inFlight.delete(request))
     const fixture = `${ADMIN_URL}/e2e/agent-store/index.html?scenario=apps`
     await page.goto(fixture)
     await page.getByTestId('app-category-section-communication').waitFor({ timeout: 30_000 })
@@ -191,11 +196,15 @@ try {
   await writeFile(resolve(directory, 'catalog-journey.json'), JSON.stringify(results, null, 2) + '\n')
   console.log(`Public catalog: ${results.length} flag combinations, expiry, withdrawal, existing accounts and card doorway passed`)
 } catch (error) {
+  // The journey's own error first: a failure picture that cannot be taken must not hide it.
+  console.error('Catalog journey failed:', error)
   console.error('Catalog browser diagnostics:', failures)
+  console.error('Requests still open:', [...inFlight].map((request) => `${request.method()} ${request.url()}`))
   console.error(admin.output().slice(-6000))
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: resolve(directory, 'catalog-failure.png'), fullPage: true })
-    console.error((await activePage.locator('body').innerText()).slice(0, 2000))
+      .catch((pictureError) => console.error('Failure picture not taken:', pictureError.message))
+    console.error((await activePage.locator('body').innerText().catch(() => '')).slice(0, 2000))
   }
   throw error
 } finally {

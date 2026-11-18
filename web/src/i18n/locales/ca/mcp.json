@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu i llegir fils sencers.",
+      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu, llegir fils sencers i publicar en nom teu quan ho aprovis.",
       "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Slack. El seu botó Connect obre la pàgina de Slack, on inicies la sessió.",
       "before": "Cada persona connecta el seu propi compte de Slack. Potser cal que un administrador de l’espai de treball de Slack permeti primer l’app de Slack de Nessie.",
       "steps": [
         "Tria <strong>Connect Slack</strong>, inicia la sessió a Slack a la finestra que s’obre i permet l’accés.",
         "A <strong>Accounts</strong>, obre el compte de Slack i activa cada canal o missatge directe que Nessie hagi d’importar. Els canals comencen activats i els missatges directes, desactivats."
       ],
-      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Els agents no poden publicar, reaccionar ni canviar res a Slack."
+      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Abans de publicar en nom teu, l’agent et mostra el text exacte, i no es publica res fins que ho aproves. Un compte connectat abans que hi hagués la publicació s’ha de tornar a connectar primer. Els agents no poden reaccionar, editar ni esborrar res a Slack."
     },
     "twilio": {
       "heading": "Twilio",

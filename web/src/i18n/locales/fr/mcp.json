@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Connectez votre propre compte Slack pour que les agents avec qui vous parlez puissent rechercher les messages Slack que Nessie importe pour vous et lire des fils entiers.",
+      "purpose": "Connectez votre propre compte Slack pour que les agents avec qui vous parlez puissent rechercher les messages Slack que Nessie importe pour vous, lire des fils entiers et publier en votre nom une fois que vous approuvez.",
       "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Slack. Son bouton Connecter ouvre la page Slack, où vous vous connectez.",
       "before": "Chaque personne connecte son propre compte Slack. Un administrateur de l’espace de travail Slack devra peut-être d’abord autoriser l’app Slack de Nessie.",
       "steps": [
         "Choisissez <strong>Connecter Slack</strong>, connectez-vous à Slack dans la fenêtre qui s’ouvre et autorisez l’accès.",
         "Dans <strong>Comptes</strong>, ouvrez le compte Slack et activez chaque canal ou message direct que Nessie doit importer. Les canaux sont activés au départ, les messages directs désactivés."
       ],
-      "goodToKnow": "Les agents ne lisent que ce que Nessie a importé, et seulement quand vous le demandez ou selon une planification que vous avez créée. Votre assistant personnel peut s’en servir tout de suite ; un autre agent doit avoir ses outils Slack activés. Les agents ne peuvent rien publier, réagir ni modifier dans Slack."
+      "goodToKnow": "Les agents ne lisent que ce que Nessie a importé, et seulement quand vous le demandez ou selon une planification que vous avez créée. Votre assistant personnel peut s’en servir tout de suite ; un autre agent doit avoir ses outils Slack activés. Avant de publier en votre nom, un agent vous montre le texte exact, et rien n’est publié tant que vous n’avez pas approuvé. Un compte connecté avant l’arrivée de la publication doit d’abord être reconnecté. Les agents ne peuvent ni réagir, ni modifier, ni supprimer quoi que ce soit dans Slack."
     },
     "twilio": {
       "heading": "Twilio",

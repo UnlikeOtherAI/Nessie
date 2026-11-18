@@ -394,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku."
+        "description": "Agenti prohledávají a čtou vaše importované zprávy ze Slacku a po vašem schválení píšou za vás."
       },
       "jira": {
         "name": "Jira",

@@ -123,12 +123,13 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     vendor: 'Slack',
     integration: 'slack',
     authMethod: 'oauth2',
-    shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+    shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
     longDescription: 'Sign in with Slack on the Slack page and choose which channels and direct messages Nessie '
       + 'imports. The agents you talk to can then list your conversations, search the imported messages and read '
-      + 'a whole thread, so you can ask what was decided or who asked you for something.\n\n'
-      + 'Your messages are used only in your own conversations, when you ask. Nessie does not post, react or '
-      + 'change anything in Slack.',
+      + 'a whole thread, so you can ask what was decided or who asked you for something. They can also post a '
+      + 'message or a thread reply as you, and each one goes only after you approve its exact text.\n\n'
+      + 'Your messages are used only in your own conversations, when you ask. Nessie does not react, edit or delete '
+      + 'anything in Slack.',
     websiteUrl: 'https://slack.com',
     primaryCategory: 'communication',
     secondaryCategories: ['productivity'],

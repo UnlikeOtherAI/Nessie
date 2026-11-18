@@ -89,7 +89,7 @@ const gmail = app(301, 'communication', 'Gmail', {
 const slack = app(302, 'communication', 'Slack', {
   appSource: 'nessie', classification: 'nessie_made', distribution: 'builtin', trustLevel: 'nessie',
   integrationPath: '/admin/apps/integrations/slack', toolCount: null, vendor: 'Slack',
-  shortDescription: 'Your agents search and read the Slack messages Nessie imports for you. They cannot post.',
+  shortDescription: 'Your agents search the Slack messages Nessie imports for you, and post as you once you approve.',
 })
 
 const ALL: AppSummaryRecord[] = [...communication, gmail, slack, ...development, ...productivity]

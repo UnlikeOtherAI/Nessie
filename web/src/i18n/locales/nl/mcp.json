@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Koppel je eigen Slack-account, zodat de agents met wie je praat kunnen zoeken in de Slack-berichten die Nessie voor je importeert en hele threads kunnen lezen.",
+      "purpose": "Koppel je eigen Slack-account, zodat de agents met wie je praat kunnen zoeken in de Slack-berichten die Nessie voor je importeert, hele threads kunnen lezen en namens jou kunnen posten zodra je akkoord geeft.",
       "where": "Open <strong>Apps</strong>, kies <strong>Public store</strong> en zoek op Slack. De knop Connect opent de Slack-pagina, waar je inlogt.",
       "before": "Iedereen koppelt een eigen Slack-account. Mogelijk moet een beheerder van de Slack-werkruimte de Slack-app van Nessie eerst toestaan.",
       "steps": [
         "Kies <strong>Connect Slack</strong>, log in bij Slack in het venster dat opent en geef toegang.",
         "Open bij <strong>Accounts</strong> het Slack-account en zet elk kanaal of direct bericht aan dat Nessie moet importeren. Kanalen staan eerst aan, directe berichten uit."
       ],
-      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Agents kunnen in Slack niets plaatsen, op niets reageren en niets wijzigen."
+      "goodToKnow": "Agents lezen alleen wat Nessie heeft geïmporteerd, en alleen als je erom vraagt of volgens een planning die je zelf hebt ingesteld. Je persoonlijke assistent kan het meteen gebruiken; een andere agent moet zijn Slack-tools aan hebben staan. Voordat een agent namens jou post, laat hij je de exacte tekst zien, en er wordt niets geplaatst tot je akkoord geeft. Een account dat gekoppeld is voordat posten erbij kwam, moet eerst opnieuw gekoppeld worden. Agents kunnen in Slack nergens op reageren en niets bewerken of verwijderen."
     },
     "twilio": {
       "heading": "Twilio",

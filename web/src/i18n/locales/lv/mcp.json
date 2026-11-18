@@ -326,14 +326,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, un lasīt veselus pavedienus.",
+      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, lasīt veselus pavedienus un pēc jūsu apstiprinājuma publicēt jūsu vārdā.",
       "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Slack. Tā poga Connect atver Slack lapu, kurā pierakstāties.",
       "before": "Katrs pievieno savu Slack kontu. Iespējams, Slack darbvietas administratoram vispirms būs jāatļauj Nessie Slack lietotne.",
       "steps": [
         "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
         "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
       ],
-      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Aģenti Slack neko nevar publicēt, uz neko reaģēt vai mainīt."
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst."
     },
     "twilio": {
       "heading": "Twilio",

@@ -394,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Les agents recherchent et lisent vos messages Slack importés."
+        "description": "Les agents recherchent et lisent vos messages Slack importés, et publient en votre nom une fois que vous approuvez."
       },
       "jira": {
         "name": "Jira",

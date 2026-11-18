@@ -11,9 +11,9 @@ Status: plan, 2026-11-17. Built so far:
 - Step 3 for the products the connectors already cover: Gmail, Google
   Calendar, Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams,
   OneDrive, SharePoint, Microsoft Excel and Slack are built-in rows beside Xero
-  and Google Analytics. Agents read a person's imported Slack messages, and
-  the five Microsoft 365 products got their agent tools, permission picker and
-  Teams call links in the same change
+  and Google Analytics. Agents read a person's imported Slack messages and post
+  as the person after approval, and the five Microsoft 365 products got their
+  agent tools, permission picker and Teams call links in the same change
   ([Microsoft 365](../../standards/microsoft-365.md)). Google Drive, Docs,
   Sheets and Slides are not listed yet.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue

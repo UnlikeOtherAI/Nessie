@@ -121,7 +121,7 @@ try {
     await page.goto(`${fixture}?view=builtin&connector=odoo&builtin=slack`)
     await openIntegration.waitFor()
     assert.equal((await openIntegration.innerText()).trim(), 'Connect Slack')
-    await page.getByText('They cannot post.', { exact: false }).waitFor()
+    await page.getByText('post as you once you approve.', { exact: false }).waitFor()
     await page.getByTestId('app-setup-trust').getByText('Built into Nessie').waitFor()
     await capture(page, `slack-builtin-card-${width}`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

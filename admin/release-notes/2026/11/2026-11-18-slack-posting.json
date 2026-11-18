@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents can post to Slack as you, after you approve",
+  "changes": [
+    "The agents you talk to can post a Slack message or reply in a thread as you. Each post waits for you to approve its exact text in the conversation, and nothing is posted until you do.",
+    "Slack accounts connected before this change need to be connected again to allow posting. Until then, an agent asking to post says so and posts nothing.",
+    "The Slack page, the Slack app on Apps and the nessie.works docs now say what agents can post."
+  ]
+}

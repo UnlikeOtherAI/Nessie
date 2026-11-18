@@ -394,7 +394,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Agenten durchsuchen und lesen deine importierten Slack-Nachrichten."
+        "description": "Agenten durchsuchen und lesen deine importierten Slack-Nachrichten und posten nach deiner Zustimmung in deinem Namen."
       },
       "jira": {
         "name": "Jira",
