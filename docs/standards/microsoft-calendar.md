@@ -67,8 +67,10 @@ One account per call: `selectUserCalendarConnection` (`@nessie/team-admin`
 `calendar-connections.ts`) keeps Google's own selection and refusals and adds
 a usable Microsoft calendar beside it; two usable calendars of any providers
 are `AMBIGUOUS_ACCOUNT`. Microsoft refusals are a typed
-`MicrosoftCalendarConnectionError` (`SCOPE_MISSING`,
-`NEEDS_REAUTHORIZATION`), so the words name Microsoft and the panel above.
+`MicrosoftCalendarConnectionError` (`SCOPE_MISSING`, `CAPABILITY_BLOCKED`,
+`NEEDS_REAUTHORIZATION`), so the words name Microsoft and the panel above; a
+blocked calendar names its account page's switch instead, because a granted
+calendar shows no Allow calendar step.
 
 The worker's calendar tools (`worker/src/run/pa-tools/calendar-tools.ts`,
 credentials in `calendar-credential.ts`) keep their Google shapes and work on
