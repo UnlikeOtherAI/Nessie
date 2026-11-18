@@ -337,7 +337,7 @@
         "Zvolte <strong>Připojit Slack</strong>, v okně, které se otevře, se přihlaste do Slacku a povolte přístup.",
         "V <strong>Účty</strong> otevřete účet Slack a zapněte každý kanál nebo přímou zprávu, které má Nessie importovat. Kanály jsou na začátku zapnuté, přímé zprávy vypnuté."
       ],
-      "goodToKnow": "Agenti čtou jen to, co Nessie naimportovala, a jen když se zeptáte nebo podle plánu, který si nastavíte. Váš osobní asistent to může používat hned; jiný agent musí mít zapnuté nástroje pro Slack. Než agent napíše za vás, ukáže vám přesný text a nic se neodešle, dokud to neschválíte. Účet připojený předtím, než přibylo psaní, je nejdřív potřeba připojit znovu. Agenti ve Slacku nemohou na nic reagovat ani nic upravit či smazat."
+      "goodToKnow": "Agenti čtou jen to, co Nessie naimportovala, a jen když se zeptáte nebo podle plánu, který si nastavíte. Váš osobní asistent to může používat hned; jiný agent musí mít zapnuté nástroje pro Slack. Než agent napíše za vás, ukáže vám přesný text a nic se neodešle, dokud to neschválíte. Účet připojený předtím, než přibylo psaní, je nejdřív potřeba připojit znovu. Agenti ve Slacku nemohou na nic reagovat ani nic upravit či smazat. Psaní zpráv musí nejdřív zapnout provozovatel Nessie; do té doby stránka Slack uvádí, že zatím není k dispozici."
     },
     "twilio": {
       "heading": "Twilio",

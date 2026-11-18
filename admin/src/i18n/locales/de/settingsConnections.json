@@ -821,6 +821,7 @@
       "slack": {
         "name": "Slack",
         "about": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. In deinem Namen posten sie nur Nachrichten, denen du vorher zustimmst.",
+        "aboutPostingOff": "Nessie importiert deine Slack-Nachrichten, damit die Agenten, mit denen du sprichst, sie durchsuchen und lesen können. Posten in deinem Namen ist noch nicht verfügbar: Der Betreiber von Nessie muss es zuerst aktivieren.",
         "community": "Die Community-Slack-App ist auch unter Alle Apps. Für ein hier verbundenes Konto brauchst du sie nicht.",
         "company": "Noch nicht verfügbar: Jede Person verbindet ihr eigenes Slack-Konto.",
         "project": "Nicht verfügbar: Ein Slack-Konto gehört einer Person.",

@@ -337,7 +337,7 @@
         "Pasirinkite <strong>Connect Slack</strong>, atsidariusiame lange prisijunkite prie „Slack“ ir suteikite prieigą.",
         "Skiltyje <strong>Accounts</strong> atidarykite „Slack“ paskyrą ir įjunkite kiekvieną kanalą ar tiesioginę žinutę, kurią Nessie turi importuoti. Iš pradžių kanalai įjungti, tiesioginės žinutės išjungtos."
       ],
-      "goodToKnow": "Agentai skaito tik tai, ką Nessie importavo, ir tik kai paklausiate arba pagal jūsų nustatytą tvarkaraštį. Jūsų asmeninis asistentas gali tuo naudotis iškart; kitam agentui reikia įjungti „Slack“ įrankius. Prieš skelbdamas jūsų vardu, agentas parodo tikslų tekstą, ir niekas neskelbiama, kol nepatvirtinate. Paskyrą, prijungtą prieš atsirandant skelbimui, pirmiausia reikia prijungti iš naujo. Agentai negali „Slack“ niekam reaguoti, nieko redaguoti ar trinti."
+      "goodToKnow": "Agentai skaito tik tai, ką Nessie importavo, ir tik kai paklausiate arba pagal jūsų nustatytą tvarkaraštį. Jūsų asmeninis asistentas gali tuo naudotis iškart; kitam agentui reikia įjungti „Slack“ įrankius. Prieš skelbdamas jūsų vardu, agentas parodo tikslų tekstą, ir niekas neskelbiama, kol nepatvirtinate. Paskyrą, prijungtą prieš atsirandant skelbimui, pirmiausia reikia prijungti iš naujo. Agentai negali „Slack“ niekam reaguoti, nieko redaguoti ar trinti. Skelbimą pirmiausia turi įjungti Nessie operatorius; iki tol „Slack“ puslapyje rašoma, kad jis dar nepasiekiamas."
     },
     "twilio": {
       "heading": "Twilio",

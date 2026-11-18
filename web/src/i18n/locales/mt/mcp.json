@@ -337,7 +337,7 @@
         "Agħżel <strong>Connect Slack</strong>, idħol f’Slack fit-tieqa li tinfetaħ u ippermetti l-aċċess.",
         "F’<strong>Accounts</strong>, iftaħ il-kont Slack u xgħel kull kanal jew messaġġ dirett li Nessie għandha timporta. Il-kanali jibdew mixgħula, il-messaġġi diretti mitfija."
       ],
-      "goodToKnow": "L-aġenti jaqraw biss dak li importat Nessie, u biss meta tistaqsi jew fuq skeda li ssettjajt int. L-Assistent Personali tiegħek jista’ jużah minnufih; aġent ieħor jeħtieġ l-għodod Slack tiegħu mixgħula. Qabel ma jippostja f’ismek, l-aġent jurik it-test eżatt, u xejn ma jiġi ppostjat sakemm tapprova. Kont imqabbad qabel ma żdied l-ippostjar irid jerġa’ jitqabbad l-ewwel. L-aġenti ma jistgħux jirreaġixxu, jeditjaw jew iħassru xejn f’Slack."
+      "goodToKnow": "L-aġenti jaqraw biss dak li importat Nessie, u biss meta tistaqsi jew fuq skeda li ssettjajt int. L-Assistent Personali tiegħek jista’ jużah minnufih; aġent ieħor jeħtieġ l-għodod Slack tiegħu mixgħula. Qabel ma jippostja f’ismek, l-aġent jurik it-test eżatt, u xejn ma jiġi ppostjat sakemm tapprova. Kont imqabbad qabel ma żdied l-ippostjar irid jerġa’ jitqabbad l-ewwel. L-aġenti ma jistgħux jirreaġixxu, jeditjaw jew iħassru xejn f’Slack. L-operatur ta’ Nessie irid jixgħel il-pubblikazzjoni l-ewwel; sa dakinhar, il-paġna ta’ Slack tgħid li għadha mhix disponibbli."
     },
     "twilio": {
       "heading": "Twilio",
