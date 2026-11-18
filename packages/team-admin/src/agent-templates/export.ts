@@ -117,7 +117,10 @@ const readBytes = async (stream: AsyncIterable<unknown>, max: number): Promise<B
 const recordOf = (value: unknown): Record<string, unknown> =>
   (typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {})
 
-/** The agent's triggers as the import note describes them. A person's one-off or exact message is theirs, not the agent's. */
+/**
+ * The agent's triggers as the import note describes them. A person's one-off
+ * or exact message is theirs, not the agent's.
+ */
 const loadTriggers = async (
   prisma: PrismaClient,
   agentId: string,
@@ -142,7 +145,8 @@ const loadTriggers = async (
       kind: cron || minutes ? 'schedule' : 'other',
       name: row.name?.trim() || 'Schedule',
       prompt: prompt?.trim() ?? null,
-      timing: cron ? { cron: cron.cron, timezone: cron.timezone ?? null } : minutes ? { intervalMinutes: minutes } : null,
+      timing: cron ? { cron: cron.cron, timezone: cron.timezone ?? null }
+        : minutes ? { intervalMinutes: minutes } : null,
       type: row.type,
     }]
   })

@@ -214,7 +214,8 @@ export const givePackagePortraits = async (
         isLead: agent.id === input.leadId, key: input.key, memberId: agent.member.id, style,
       }) : null
       const copied = picture && teamId
-        ? await copyStockPortrait(deps.files, picture.stock, { organizationId, teamId, uploaderId: actor.actor.actorId },
+        ? await copyStockPortrait(deps.files, picture.stock,
+          { organizationId, teamId, uploaderId: actor.actor.actorId },
           attributionFromActorContext(actor, { agentId: agent.id, systemComponent: 'agent-avatar-image' }))
         : null
       if (picture && copied) {
