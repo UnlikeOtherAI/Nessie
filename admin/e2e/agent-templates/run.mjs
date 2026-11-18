@@ -1,0 +1,219 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
+
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+/*
+ * The Agent templates screens over the fixture (docs/standards/agent-templates.md):
+ * the list, one template with its next step, an upload landing on its own
+ * review, a safety check that passes and one that finds something, publishing,
+ * an agent's own page, and the reader who is not a platform superuser.
+ * Desktop and phone. Screenshots go outside the checkout.
+ */
+
+const LIST = '/admin/advanced/agent-templates'
+const screenshots = resolve(process.env.NESSIE_AGENT_TEMPLATES_SCREENSHOTS
+  ?? resolve(homedir(), '.nessie', 'testing', 'agent-templates'))
+const fixture = (at, extra = {}) =>
+  `${ADMIN_URL}/e2e/agent-templates/index.html?${new URLSearchParams({ at, ...extra })}`
+
+await assertFreshServersAvailable()
+const admin = await startAdmin()
+const browser = await launchBrowser()
+const errors = []
+let activePage
+const open = async (viewport, at, extra) => {
+  const page = await browser.newPage({ viewport })
+  activePage = page
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.setDefaultTimeout(30_000)
+  await page.goto(fixture(at, extra), { timeout: 180_000, waitUntil: 'domcontentloaded' })
+  return page
+}
+const shot = (page, name) => page.screenshot({ path: resolve(screenshots, `${name}.png`) })
+const calls = (page) => page.evaluate(() => window.__agentTemplates.calls)
+const noSidewaysScroll = async (page, where) => {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  assert.ok(overflow <= 1, `${where} scrolls sideways by ${overflow}px`)
+}
+const DESKTOP = { height: 900, width: 1280 }
+const PHONE = { height: 844, width: 390 }
+
+try {
+  await mkdir(screenshots, { recursive: true })
+
+  // The list: built-ins are always there, and only a template with news says so.
+  const page = await open(DESKTOP, LIST)
+  const list = page.getByTestId('agent-templates-page')
+  await list.getByText('Sales Director', { exact: true }).waitFor()
+  await list.getByText('Changes not published', { exact: true }).waitFor()
+  assert.equal(await list.getByText('The version that ships with Nessie', { exact: true }).count(), 1,
+    'only the unchanged built-in says it is as shipped')
+  await shot(page, 'list-1280')
+
+  // One template with changes waiting: the next step is where the person is.
+  await page.getByRole('button', { name: 'Open: Researcher' }).click()
+  const detail = page.getByTestId('agent-template-page')
+  await detail.getByTestId('template-teams-get').getByText('Teams get the version that ships with Nessie.').waitFor()
+  await detail.getByTestId('template-next-step').getByText('These changes have not had their safety check.').waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Publish', exact: true }).isDisabled(), true,
+    'unchecked changes cannot be published')
+  await shot(page, 'detail-unchecked-1280')
+  await detail.getByTestId('template-run-check').click()
+  await detail.getByText('The safety check passed. Publish when you are ready.').waitFor()
+  await shot(page, 'detail-ready-1280')
+
+  // What publishing would change, line by line.
+  await page.getByRole('tab', { name: /Changes/u }).click()
+  const changes = page.getByTestId('template-changes')
+  await changes.getByText('Researcher · Instructions').waitFor()
+  await changes.locator('[data-diff="added"]').getByText('Always name the page each fact came from.').waitFor()
+  await shot(page, 'changes-1280')
+
+  // Publishing asks once, then teams get it.
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  const confirm = page.getByRole('dialog')
+  await confirm.getByText('Every team is offered this version of Researcher from now on.', { exact: false }).waitFor()
+  await confirm.getByRole('button', { name: 'Publish', exact: true }).click()
+  await detail.getByTestId('template-teams-get').getByText(/Teams get version 1, published on/u).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Publish', exact: true }).count(), 0,
+    'nothing is left to publish')
+  assert.ok((await calls(page)).some((call) => call.path.endsWith('/researcher/publish')))
+  await shot(page, 'detail-published-1280')
+
+  // Uploading a package: no file is said so, then the upload lands on its own review.
+  await page.goto(fixture(LIST), { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: 'Upload package' }).click()
+  const upload = page.getByRole('dialog', { name: 'Upload a package' })
+  await upload.getByRole('button', { name: 'Upload', exact: true }).click()
+  await upload.getByText('Choose a package file.').waitFor()
+  await upload.getByTestId('template-upload-file').setInputFiles({
+    buffer: Buffer.from('PK fixture'), mimeType: 'application/zip', name: 'sales-team.nessie-agent.zip',
+  })
+  await shot(page, 'upload-dialog-1280')
+  await upload.getByRole('button', { name: 'Upload', exact: true }).click()
+  await page.getByTestId('agent-template-page').getByText('Not offered yet', { exact: true }).waitFor()
+  await page.getByText('The safety check passed. Publish when you are ready.').waitFor()
+  assert.match(page.url(), /index\.html/u)
+  await shot(page, 'uploaded-check-1280')
+
+  // Its team: the chart and every agent, lead first.
+  await page.getByRole('tab', { name: 'Team', exact: true }).click()
+  const team = page.getByTestId('template-team')
+  await team.locator('.team-diagram-svg svg').waitFor()
+  assert.equal(await team.locator('.team-diagram-svg .node').count(), 6)
+  await team.getByText('Lead', { exact: true }).waitFor()
+  await page.waitForTimeout(600)
+  await shot(page, 'team-1280')
+
+  // One agent's own page: change its job, and the template has a change to publish.
+  await page.getByRole('button', { name: 'Open: Proposal writer' }).click()
+  const form = page.getByTestId('template-agent-form')
+  await form.getByLabel('Job').fill('drafts proposals, follow-ups and replies')
+  await shot(page, 'agent-1280')
+  await form.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByTestId('template-team').getByText('drafts proposals, follow-ups and replies').waitFor()
+  await page.getByTestId('template-next-step').getByText('These changes have not had their safety check.').waitFor()
+
+  // Adding an agent says who hands it work; an unfinished form says what is missing.
+  await page.getByTestId('template-add-agent').click()
+  const added = page.getByTestId('template-agent-form')
+  await added.getByRole('button', { name: 'Add this agent' }).click()
+  assert.ok(await added.getByText('Fill this in.').count() >= 3)
+  await added.getByLabel('Name').fill('Meeting booker')
+  await added.getByLabel('Job').fill('offers times and books the call')
+  await added.getByLabel('When to hand it work, and what comes back').fill('Hand it a contact. It returns a booked time.')
+  await added.getByLabel('Instructions').fill('You book meetings. Offer three times and confirm the one chosen.')
+  await added.getByRole('button', { name: 'Add this agent' }).click()
+  await page.getByTestId('template-team').getByText('Meeting booker', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('template-team').locator('.team-diagram-svg .node').count(), 7)
+  const saved = (await calls(page)).filter((call) => call.method === 'PUT').at(-1)
+  assert.deepEqual(saved.body.package.team.at(-1),
+    { from: 'sales-lead', purpose: 'Hand it a contact. It returns a booked time.', to: 'meeting-booker' })
+
+  // Store text of an agent hired from the store.
+  await page.goto(fixture(`${LIST}/sales-director`, { tab: 'listing' }), { waitUntil: 'domcontentloaded' })
+  await page.getByTestId('template-listing').getByLabel('Offered to').waitFor()
+  await shot(page, 'listing-1280')
+
+  // A check that finds something: Publish stays shut, and the page says where to look.
+  const found = await open(DESKTOP, `${LIST}/researcher`, { check: 'blocked' })
+  await found.getByTestId('template-run-check').click()
+  await found.getByTestId('template-next-step').getByText('The safety check found a problem.', { exact: false }).waitFor()
+  assert.equal(await found.getByRole('button', { name: 'Publish', exact: true }).isDisabled(), true)
+  await found.getByRole('button', { name: 'See what it found' }).click()
+  const check = found.getByTestId('template-check')
+  await check.getByTestId('template-check-found').waitFor()
+  await check.getByText('Check details').click()
+  await check.getByText('agents/researcher/AGENTS.md').waitFor()
+  await shot(found, 'check-found-1280')
+  await found.close()
+
+  // A package that cannot be read says every reason, and nothing is stored.
+  const refused = await open(DESKTOP, LIST, { upload: 'invalid' })
+  await refused.getByRole('button', { name: 'Upload package' }).click()
+  const refusedDialog = refused.getByRole('dialog', { name: 'Upload a package' })
+  await refusedDialog.getByTestId('template-upload-file').setInputFiles({
+    buffer: Buffer.from('PK fixture'), mimeType: 'application/zip', name: 'broken.zip',
+  })
+  await refusedDialog.getByRole('button', { name: 'Upload', exact: true }).click()
+  const problems = refusedDialog.getByTestId('template-problems')
+  await problems.getByText('agents/reviewer/AGENTS.md is missing.').waitFor()
+  await problems.getByText('notes.txt does not belong to any agent in package.json.').waitFor()
+  await shot(refused, 'upload-refused-1280')
+  await refused.close()
+
+  // Somebody who is not a platform superuser is told so, and nothing is read.
+  const stranger = await open(DESKTOP, LIST, { superAdmin: '0' })
+  await stranger.getByTestId('templates-not-superuser').waitFor()
+  assert.equal(await stranger.getByRole('button', { name: 'Upload package' }).count(), 0)
+  await stranger.close()
+
+  // A phone: the list, a template with a team, and an agent's page.
+  const phone = await open(PHONE, LIST)
+  await phone.getByTestId('agent-templates-page').getByText('Sales Director', { exact: true }).waitFor()
+  await noSidewaysScroll(phone, 'the list')
+  await shot(phone, 'list-390')
+  await phone.getByRole('button', { name: 'Upload package' }).click()
+  const phoneUpload = phone.getByRole('dialog', { name: 'Upload a package' })
+  await phoneUpload.getByTestId('template-upload-file').setInputFiles({
+    buffer: Buffer.from('PK fixture'), mimeType: 'application/zip', name: 'sales-team.nessie-agent.zip',
+  })
+  await phoneUpload.getByRole('button', { name: 'Upload', exact: true }).click()
+  await phone.getByText('The safety check passed. Publish when you are ready.').waitFor()
+  await noSidewaysScroll(phone, 'the uploaded template')
+  await shot(phone, 'uploaded-check-390')
+  await phone.getByRole('tab', { name: 'Team', exact: true }).click()
+  await phone.getByTestId('template-team').locator('.team-diagram-svg svg').waitFor()
+  await phone.waitForTimeout(600)
+  await noSidewaysScroll(phone, 'the team')
+  await shot(phone, 'team-390')
+  await phone.getByRole('button', { name: 'Open: Sales lead' }).click()
+  await phone.getByTestId('template-agent-form').getByLabel('Instructions').waitFor()
+  await noSidewaysScroll(phone, 'an agent')
+  await shot(phone, 'agent-390')
+
+  assert.deepEqual(errors, [])
+  await writeFile(resolve(screenshots, 'verification.json'), JSON.stringify({
+    adminUrl: ADMIN_URL, errors, mode: 'mock-api fixture', passed: true,
+    revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),
+    viewports: [DESKTOP, PHONE],
+  }, null, 2))
+  console.log(`Agent templates browser checks passed; screenshots: ${screenshots}`)
+} catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    await activePage.screenshot({ fullPage: true, path: resolve(screenshots, 'failure.png') })
+    await writeFile(resolve(screenshots, 'failure.json'), JSON.stringify({
+      body: await activePage.locator('body').innerText(), errors, failure: String(error), url: activePage.url(),
+    }, null, 2))
+  }
+  throw error
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}
