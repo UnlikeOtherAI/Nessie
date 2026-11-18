@@ -12,6 +12,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSaveAgentTemplate } from '../../../facades/agent-templates/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Checkbox } from '../../primitives/Checkbox'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Input, Select, Textarea } from '../../shared/FormControls'
@@ -201,7 +202,9 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
           {problems.map((problem) => <li key={problem}>{problem}</li>)}
         </ul>
       ) : null}
-      {save.isError ? <TemplateProblems error={save.error} fallback={t('templates.saveFailed')} /> : null}
+      {save.isError ? (
+        <TemplateProblems error={save.error} message={formErrorMessage(save.error, t('templates.saveFailed'))} />
+      ) : null}
       {/* The form is long: Save stays in view wherever the person is in it. */}
       <div className={[
         'sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-[color:var(--sep)]',

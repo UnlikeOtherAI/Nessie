@@ -614,7 +614,7 @@
       "checking": "The safety check is running. This takes a few seconds.",
       "ready": "The safety check passed. Publish when you are ready.",
       "check_found_problem": "The safety check found a problem. Change the text it names, then check again.",
-      "check_unsure": "The safety check could not tell whether this is safe. Change the text it names, then check again.",
+      "check_unsure": "The safety check could not reach a verdict. Change the text it names, then check again.",
       "check_could_not_finish": "The safety check could not finish.",
       "check_too_large": "This package is too large to check as one piece. Shorten its texts, then check again."
     },
