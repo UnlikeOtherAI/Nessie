@@ -115,6 +115,7 @@ const client = {
     if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/personal-assistant') return { agent: null }
     if (path.includes('billing')) throw Error('Billing unavailable in fixture')
+    console.warn(`microsoft fixture: unexpected GET ${path}`)
     throw Error(`Unexpected GET ${path}`)
   },
   post: async (path: string, body: unknown) => {
