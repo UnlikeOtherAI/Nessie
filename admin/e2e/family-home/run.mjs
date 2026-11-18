@@ -104,6 +104,8 @@ try {
     await page.getByTestId('fhome-toDo-empty').waitFor()
     await page.getByTestId('fhome-helpers-add').waitFor()
     await page.getByTestId('family-setup-doorway').waitFor()
+    // The family's people are read by then too; with no children there is never a Children card.
+    await page.waitForTimeout(1500)
     assert.equal(await page.getByTestId('fhome-children').count(), 0, 'no children, no card')
     await inside(page)
     await shot(page, `${width}-parent-empty`)
@@ -341,6 +343,10 @@ try {
     await page.getByTestId('fme-allow-calendar').click()
     await until(async () => started.length, 1, 'Allow calendar starts the consent')
     assert.deepEqual([started[0].connectionId, started[0].capabilities], ['7d8f4d0e-5d0a-4a2a-9b1e-2f3c4d5e6f70', ['calendar.read']])
+    // A refusal is said once, on the card, not again by the app-wide toast.
+    await page.locator('.fme-connections [role="alert"]').waitFor()
+    await page.waitForTimeout(1000)
+    assert.equal(await page.getByText('Something went wrong').count(), 0, 'no second, app-wide message')
     await shot(page, '1280-me-allow-calendar')
     check('Me offers Allow calendar on an account whose calendar is no longer allowed, widening that account')
 

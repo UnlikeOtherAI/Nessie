@@ -42,19 +42,20 @@ const ChildRow = ({ child, now }: { child: FamilyMember & { userId: string }; no
 /**
  * Children, for parents only: a row per child with how their chats with
  * helpers went today, from the conversations a parent may already read (the
- * Parents section's own reads). With no children the card is not shown.
+ * Parents section's own reads). With no children, or while the family's
+ * people are still being read, the card is not shown.
  */
 export const ChildrenCard = ({ now }: { now: Date }) => {
   const { t } = useTranslation('family-home')
   const members = useFamilyMembers()
   const children = members.children.flatMap((child) => (child.userId ? [{ ...child, userId: child.userId }] : []))
+  // Nothing until the family's people are known: a card that might not exist never flashes up empty.
   const pending = members.query.isPending || members.supervisionPending
-  if (!members.query.isError && !pending && children.length === 0) return null
+  if (!members.query.isError && (pending || children.length === 0)) return null
   return (
     <HomeCard
       action={<span className="fhome-card-note">{t('children.onlyParents')}</span>}
       failed={members.query.isError}
-      loading={pending && children.length === 0}
       onRetry={() => void members.query.refetch()}
       testId="fhome-children"
       title={t('children.title')}

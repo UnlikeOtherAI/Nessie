@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { CalendarVisibilityChoice } from '../../components/features/calendar-sharing/CalendarVisibilityChoice'
 import { useAuthorizeCommsConnection } from '../../facades/connections/authorization'
 import { useCommsConnections, useCommsProviders } from '../../facades/connections/hooks'
+import { claimError } from '../../lib/claimed-errors'
 import { useConnectCalendar } from '../../facades/team-calendar/hooks'
 import { FamilyButton, FamilyCard } from '../shell'
 
@@ -37,7 +38,9 @@ export const ConnectionsCard = () => {
     setFailed(false)
     try {
       await calendar.connect({ provider, connectionId })
-    } catch {
+    } catch (error) {
+      // The card says it in its own line, so the app-wide toast stays quiet.
+      claimError(error)
       setFailed(true)
     }
   }
@@ -46,7 +49,8 @@ export const ConnectionsCard = () => {
     setFailed(false)
     try {
       await consent.authorize({ provider, ...(connectionId ? { connectionId } : {}) })
-    } catch {
+    } catch (error) {
+      claimError(error)
       setFailed(true)
     }
   }
