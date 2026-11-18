@@ -418,9 +418,66 @@ things used to be.
 Pinned by `packages/memory/test/consolidation-candidates.test.ts` and
 `worker/test/db/memory-gating.test.ts`.
 
+## Standing facts about the person asking
+
+What a person says about themselves in passing (a diet, the hours they are
+away, a spending limit) should shape later requests about other things. No such
+request resembles the fact, so the ranked search does not find it: on the
+[recall benchmark](../testing/memory-recall-benchmark.md#buried-clues-17-november-2026)
+it came back for 0% to 5% of the requests it should change. Automatic recall
+therefore reads those facts by key, beside the search. It is part of the
+ordinary Thoughts pipeline and needs neither the memory service nor the agent's
+switch.
+
+- **Filed as a memory of its own.** The extraction instruction
+  (`BASE_INSTRUCTION`, `worker/src/run/memory-candidate-extraction.ts`) asks
+  for a standing fact a person mentions about themselves as a separate
+  candidate, apart from the task it came up in, brief but with its
+  particulars, with `subject: person`. The model judges what is such a fact;
+  nothing matches words.
+- **Marked with whom it is about.** `planMemoryWrites` names the one human
+  whose words a `subject: person` candidate cites, and `memoryMetadata` stores
+  them as `subject_user_id`. Several authors, or none, name nobody. Where the
+  memory is filed does not change: a fact stays with its room, a preference is
+  the person's own.
+- **Read by key.** `recallStandingFacts`
+  (`worker/src/run/execute/standing-fact-recall.ts`) reads the asking person's
+  live facts and preferences (`STANDING_FACT_KINDS`; never an episode or a
+  decision, and never a card slot, which has its own path), newest first, at
+  most `MAX_STANDING_FACTS` (20). It reads in the audiences the search itself
+  was given and holds each row to the search's row rules and its team and
+  lineage gates, so it loads nothing the search could not have returned: in a shared room what was
+  said in that room, in the person's own assistant's home whatever they may
+  open. A fact is loaded only for the person it is about, and never for a
+  search a person asked for.
+- **After ranked recall, in the room it left.** `packMemorySection` takes
+  standing facts last, as thoughts, into the budget the ranked entries did not
+  use. They never displace one, and a 240-token block usually holds none. Each
+  line reads `About the person asking: …`, because the stored sentence names
+  nobody.
+- **A source of the run only when shown.** The lineage and version of a fact
+  the block keeps enter the run's sources (`retrieveRunRecall`); one the block
+  left out does not. A keyed read writes no recall-ledger row and does not
+  refresh a memory's access time, so it never lifts a fact in a later ranking.
+- **Loaded once, and never at the search's expense.** A fact the search
+  already took is not read again, and one the memory service offers as a
+  learned entry is left to it. A keyed read that fails is logged with the run
+  id and costs only the facts: what the search found still loads.
+
+A memory filed before 17 November 2026 has no `subject_user_id` and is not read
+this way.
+
+Pinned by `packages/memory/test/consolidation-writes.test.ts`, the packer and
+index tests in `worker/src/run/execute/memory.test.ts` and
+`memory-index.test.ts`, and `worker/test/db/standing-facts-recall.test.ts`,
+which drives the real recall entry point: a fact loads for its person in its
+room and not for another, never crosses a room or a team, and leaves every
+ranked memory in place.
+
 ## The budget
 
-No generative model call and no new grant. A search or a run's discover may
+No generative model call and no new grant. Automatic recall adds one keyed read
+of the asking person's standing facts, with no embedding. A search or a run's discover may
 cost Remember at most one query embedding (its own), and none when the
 question's message embedding is supplied; the card is a keyed, revision-cached
 read; inspection, edits, forgets and each admission are single requests plus

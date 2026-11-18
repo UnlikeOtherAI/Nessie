@@ -2,6 +2,7 @@ import { selectWithinBudget, type BudgetOmissionReason } from '@deep/agent'
 
 import { DEFAULT_CONTEXT_WINDOW_TOKENS } from '../context-window.js'
 import { estimateTokens } from '../context-management.js'
+import { MAX_STANDING_FACTS } from './standing-facts.js'
 
 /**
  * The memory section of a run's prompt is one bounded block: sized by the
@@ -175,9 +176,15 @@ const interleave = <T>(left: readonly T[], right: readonly T[]): T[] =>
  * spent. Below-floor procedures and thoughts cost nothing and are omitted; a
  * block with nothing kept renders nothing. `thoughtFloor` is the embedding
  * model's (`thoughtFloorFor`); without one no thought is floored.
+ *
+ * `standing` holds the asking person's standing facts
+ * (`recallStandingFacts`). They are thoughts no question ranks, so they come
+ * last and take only the budget the ranked entries left: they never displace
+ * one, and a small window's block may hold none.
  */
 export const packMemorySection = (
-  input: MemorySectionInput & { budgetTokens: number; thoughtFloor?: number | null },
+  input: MemorySectionInput & { budgetTokens: number; thoughtFloor?: number | null
+    standing?: readonly MemoryEntry[] },
 ): PackedMemorySection => {
   const floored: PackedMemorySection['omitted'] = []
   const procedures: MemoryEntry[] = []
@@ -197,6 +204,7 @@ export const packMemorySection = (
     ...procedures.map((entry) => ({ entry, key: 'procedures' as const })),
     ...interleave<Candidate>(thoughts.map((entry) => ({ entry, key: 'thoughts' as const })),
       input.learned.map((entry) => ({ entry, key: 'learned' as const }))),
+    ...(input.standing ?? []).slice(0, MAX_STANDING_FACTS).map((entry) => ({ entry, key: 'thoughts' as const })),
   ]
   const grouped = (chosen: readonly Candidate[]): MemorySectionInput => ({
     cards: chosen.filter((item) => item.key === 'cards').map((item) => item.entry),

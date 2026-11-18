@@ -24,7 +24,8 @@ property this benchmark found broken is pinned by an ordinary database test,
 | Processes that changed | Whether the current version is found, and whether a replaced one comes with it |
 | What reaches the prompt | Tokens, entries and noise share of the packed block at the 240, 480 and 900 token budgets |
 | Similarity | Cosine of wanted memories against the nearest memory of a prompt nothing answers: what a floor could separate |
-| Latency | Median and 95th percentile of one search |
+| Latency | Median and 95th percentile of one search, and the median of the keyed read of standing facts |
+| Buried clues | Whether the fact was filed at all, whether the search kept it, and whether it reached the block with and without the keyed read |
 
 ## The corpus
 
@@ -39,7 +40,25 @@ returned is noise.
 | `changes.json` | Processes and facts that changed, oldest to newest. A question about now wants the newest only; a history question wants the chain | 34 memories, 48 questions |
 | `singles.json` | One right memory beside close neighbours: paraphrases with no shared word, ticket and error codes, opposite rules, other languages, misspellings | 66 memories, 62 questions |
 | `no-answer.json` | Prompts nothing answers: 30 unrelated, 30 in the store's own vocabulary about things it does not hold | 60 prompts |
+| `clues.json` | Buried clues: a standing fact a person mentioned in passing (their diet, time zone, spend limit), and later requests it should change that never mention it. Beside each sit memories about the requests' own topics | 14 facts, 42 memories about the requests' topics, 42 questions |
 | `filler.ts` | Generated filler, seeded. About half uses the labelled sets' vocabulary about other clients, services and people | up to 20,000 |
+
+A buried clue keeps the conversation it was said in and the memory the
+extraction call made of it, with its kind, under each wording of the extraction
+instruction. `own` and `own-b` are two samples of the wording in use, and `own`
+is what `export` writes unless `--clue-text` names another. `plain` and
+`plain-b` are two samples of the instruction before 17 November 2026, and
+`bearing` one of a wording that was not kept. The memories were written by a
+small model (Claude Haiku) given only the instruction and the conversation,
+never the questions. A wording that filed no memory of the fact leaves its
+questions with nothing to find.
+
+Every question is asked by the one person the facts are about. The thought run
+reads that person's standing facts through the real keyed read
+(`standingFactCandidates`), refuses to continue unless it returns exactly the
+facts the corpus marks, and times it. The report then packs every block twice:
+with what the search kept alone, and with the standing facts beside it, as
+`retrieveRunRecall` packs a run's.
 
 The labelled memories are present at every store size; filler grows the store
 around them. Each size runs twice: `raw`, where every version of a changed
@@ -210,6 +229,54 @@ and 604 ms at 20,000 (p95 912 ms, over Nessie's 800 ms wait). A team past about
 (`decideMemoryMerge`) would fire for 6 of the 18 changes, against 1 with the
 stand-in: the median similarity of a new version to the old one is 0.83.
 
+## Buried clues, 17 November 2026
+
+One run on Maxis against pgvector pg16 on Minis, with the 10 November stand-in
+model (`qwen3-embedding` 0.6B), thought search only, at 1,000 and 10,000
+memories. 14 standing facts about one person, 42 memories about the requests'
+own topics, 42 requests. The range in a cell is the two store sizes.
+
+| Wording of the extraction instruction | Fact was filed | Search kept it in five | In the block, search alone | With the keyed read, at 240 | at 480 | at 900 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Before, sample 1 (`plain`) | 93% | 0% | 0% | 5% to 10% | 36% to 43% | 71% |
+| Before, sample 2 (`plain-b`) | 93% | 0% to 5% | 0% to 5% | 14% to 17% | 45% to 50% | 93% |
+| Not kept (`bearing`) | 100% | 2% to 5% | 2% to 5% | 5% | 36% to 38% | 86% |
+| In use, sample 1 (`own`) | 100% | 0% | 0% | 5% to 7% | 52% | 100% |
+| In use, sample 2 (`own-b`) | 100% | 0% | 0% | 5% to 7% | 48% to 52% | 100% |
+
+- **The search does not find a buried clue.** The fact is about the person and
+  the request is about lunch, a chart or a venue. Its median cosine to a
+  request it should change is 0.40 to 0.47, where a wanted memory sits at 0.69.
+- **Saying what a fact bears on does not help.** `bearing` ended each memory
+  with the kinds of request it matters to. The search kept it for 2% to 5% of
+  requests, and the longer lines fit fewer facts in the block.
+- **Ranking the facts among themselves does not help enough.** With no other
+  memory competing, the right fact of the 14 came first for 28% to 33% of
+  requests and in the top three for 48% to 69%. Slots reserved for the best
+  matches would miss half.
+- **Reading them by key does.** Every fact the block has room for reaches the
+  prompt, whatever was asked.
+- **The instruction decides what there is to read.** Before, one fact in 14 was
+  never filed, in both samples: the call kept the facilities contact from that
+  conversation and not that the person uses a wheelchair. In sample 1 three
+  more were filed as episodes, mixed with the fix they came up in. With the
+  sentence in use every fact was filed as a fact, in both samples.
+
+What it costs, with all 14 facts on file for the person asking, at 10,000
+memories:
+
+| Budget | Block tokens, search alone | With standing facts | Entries | Tokens for a prompt nothing answers |
+| --- | --- | --- | --- | --- |
+| 240 | 189 | 227 | 5.0 to 5.9 | 163 to 224 |
+| 480 | 190 | 464 | 5.0 to 11.4 | 163 to 459 |
+| 900 | 190 | 843 | 5.0 to 19.0 | 163 to 816 |
+
+The five the search kept are in the block either way: standing facts take only
+what they left. A fact costs about 47 tokens, so a person with three adds about
+140 and the 900 tier is reached only with a dozen or more. The keyed read took
+a median of 3 ms at 1,000 memories and 7 ms at 10,000, against 134 ms for the
+search it runs beside, and makes no model call.
+
 ## What the results changed
 
 - **Recency is a bounded prior** (`20261110190000_thought_recall_bounded_recency`).
@@ -234,6 +301,11 @@ stand-in: the median similarity of a new version to the old one is 0.83.
   has no floor; measure it before adding one.
 - **The memory service** switched PostgreSQL's JIT off for its search and its
   deploy can install an embedding key (remember.ninja#30).
+- **Standing facts are read by key** (17 November 2026): the extraction
+  instruction files a standing fact as a memory of its own, consolidation
+  records whom it is about, and automatic recall loads the asking person's
+  facts into the budget the ranked entries left
+  ([agent memories](../standards/agent-memories.md#standing-facts-about-the-person-asking)).
 
 ## Limits
 
@@ -246,3 +318,7 @@ stand-in: the median similarity of a new version to the old one is 0.83.
 - Document search and message search fuse in `packages/retrieval/src/fusion.ts`
   with the same added recency term and were not measured.
 - The corpus is English with a few Czech, German and Spanish prompts.
+- Buried clues were measured on the stand-in model and thought search only, for
+  one person with 14 facts, each wording sampled once or twice from one small
+  model. The keyed read does not depend on the embedding model; what the search
+  alone finds may differ on `jina-embeddings-v3`.

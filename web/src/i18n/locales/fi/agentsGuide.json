@@ -300,6 +300,7 @@
     "intro": "Agentit oppivat työskennellessään: miten haluat tulla puhutelluksi, onnistuneen työn vaiheet ja tietoja työstäsi. <strong>Tarkemmat</strong> → <strong>Muistot</strong> näyttää, mitä agentti on oppinut.",
     "items": [
       "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
+      "Jokin, minkä mainitset itsestäsi ohimennen, kuten ruokavalio, tunnit, jolloin olet poissa, tai kulutusraja, muistetaan erillään tehtävästä, josta kysyit. Agentti pitää sen sitten mielessä, kun kysyt jotain muuta, ja vain silloin, kun kysyjä olet sinä.",
       "Valitse muisto nähdäksesi, mistä se on opittu. <strong>Korjaa</strong> tallentaa korjauksesi luonnoksena, ja käytössä oleva versio pysyy käytössä siihen asti. <strong>Unohda</strong> poistaa sen kaikilta, joille se oli tallennettu.",
       "Kytkin <strong>Säilytä muistot tälle agentille</strong> lopettaa oppimisen. Olemassa olevat muistot pysyvät luettavina, joten voit yhä unohtaa ne.",
       "Kun kerrot agentille, että jokin sen oppimista asioista on muuttunut, kuten uusi prosessi tai uusi arvo, se säilyttää uuden version ja lopettaa vanhan käytön. Nähdäksesi, miten jokin oli ennen, kysy agentilta; se voi luetella aiemmat versiot muutospäivineen."

@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { cluePool, summariseClues, type CluePool, type ClueSummary } from './clues.js'
 import { storeAt } from './corpus.js'
 import type { EmbeddingCache } from './embeddings.js'
-import { packRuns, summarisePack, type PackSummary } from './pack.js'
+import { BUDGET_TIERS, packRuns, summarisePack, type PackSummary } from './pack.js'
 import { cosineFacts, policySweep, quantile, summarise, type PolicyRow, type RunSummary } from './score.js'
 import { supersedeChecks, type SupersedeCheck } from './supersede.js'
 import type { BenchCorpus, EngineRun } from './types.js'
@@ -28,12 +29,13 @@ const table = (head: string[], rows: string[][]): string =>
 type Report = {
   embeddingModel: string
   corpus: { labelled: number; filler: number; queries: number }
-  runs: RunSummary[]
+  runs: Array<RunSummary & { standingMs: number | null }>
   cosine: Array<{ engine: string; size: number; relevantFound: number; relevantP05: number; relevantP25: number
     relevantP50: number; offP50: number; offP95: number; nearP50: number; nearP95: number }>
   policies: Array<{ engine: string; size: number; rows: PolicyRow[] }>
-  packs: Array<{ size: number; store: string; tiers: PackSummary[] }>
+  packs: Array<{ size: number; store: string; tiers: PackSummary[]; searched: PackSummary[] }>
   supersede: Array<{ size: number; checks: SupersedeCheck[] }>
+  clues: { runs: ClueSummary[]; pool: CluePool }
 }
 
 export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCache): void => {
@@ -48,7 +50,8 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
   const report: Report = {
     embeddingModel: manifest.model,
     corpus: { labelled: corpus.core.length, filler: corpus.filler.length, queries: corpus.queries.length },
-    runs: runs.map(run => summarise(corpus, run)),
+    runs: runs.map(run => ({ ...summarise(corpus, run),
+      standingMs: run.standing ? quantile(run.standing.elapsedMs, 0.5) : null })),
     cosine: raw.map(run => {
       const facts = cosineFacts(corpus, run)
       const found = facts.relevant.filter((value): value is number => value !== null)
@@ -62,9 +65,16 @@ export const writeReport = (out: string, corpus: BenchCorpus, cache: EmbeddingCa
       const thoughts = runs.find(run => run.engine === 'thoughts' && run.size === size && run.store === store) ?? null
       const learned = runs.find(run => run.engine === 'remember' && run.size === size && run.store === store) ?? null
       return thoughts || learned
-        ? [{ size, store, tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned)) }] : []
+        ? [{ size, store, tiers: summarisePack(corpus, packRuns(corpus, thoughts, learned, { standing: true })),
+          searched: summarisePack(corpus, packRuns(corpus, thoughts, learned)) }] : []
     })),
     supersede: sizes.map(size => ({ size, checks: supersedeChecks(corpus, storeAt(corpus, size), cache) })),
+    // Each engine's own results packed alone, so the block columns say what that engine's recall delivered.
+    clues: { pool: cluePool(corpus, cache), runs: runs.map((run) => {
+      const [thoughts, learned] = run.engine === 'thoughts' ? [run, null] : [null, run]
+      return summariseClues(corpus, run, { searched: packRuns(corpus, thoughts, learned),
+        withStanding: packRuns(corpus, thoughts, learned, { standing: true }) })
+    }) },
   }
   writeFileSync(resolve(out, 'report.json'), JSON.stringify(report, null, 2))
   writeFileSync(resolve(out, 'report.md'), render(report))
@@ -99,6 +109,16 @@ const render = (report: Report): string => {
   const styles = [...new Set(report.runs.flatMap(run => Object.keys(run.byStyle)))]
   parts.push(table(['Engine', 'Size', ...styles], report.runs.filter(run => run.store === 'raw').map(run =>
     [run.engine, String(run.size), ...styles.map(style => run.byStyle[style] ? pct(run.byStyle[style]!.hit5) : '–')])), '')
+  parts.push('## Buried clues: a standing fact a request should change and never mentions', '',
+    table(['Engine', 'Store', 'Size', 'Fact was filed', 'Search: first', 'Search: in top 5',
+      ...BUDGET_TIERS.map(budget => `Search alone, block at ${budget}`),
+      ...BUDGET_TIERS.map(budget => `With standing facts, block at ${budget}`)],
+    report.clues.runs.map(run => [run.engine, run.store, String(run.size), pct(run.filed), pct(run.hit1),
+      pct(run.hit5), ...BUDGET_TIERS.map(budget => pct(run.searchedIntoBlock[budget] ?? 0)),
+      ...BUDGET_TIERS.map(budget => pct(run.inBlock[budget] ?? 0))])), '',
+    `Ranked among the ${report.clues.pool.count} filed questions' standing facts alone, with no topical memory `
+      + `competing: the right one first for ${pct(report.clues.pool.first)}, in the top three for `
+      + `${pct(report.clues.pool.topThree)}; median cosine to its question ${num(report.clues.pool.cosineP50, 2)}.`, '')
   parts.push('## Processes that changed', '',
     table(['Engine', 'Store', 'Size', 'Current version in top 5', 'Replaced version kept', 'Replaced version first',
       'History: every version', 'History: any older'],
@@ -126,17 +146,21 @@ const render = (report: Report): string => {
         num(row.noise), pct(row.harmfulAny), `${num(row.offReturned)} (${pct(row.offAny)})`,
         `${num(row.nearReturned)} (${pct(row.nearAny)})`])), '')
   }
-  parts.push('## What reaches the prompt', '')
-  for (const { size, store, tiers } of report.packs) {
+  parts.push('## What reaches the prompt', '',
+    'Each budget twice: what the search kept alone, then with the asking person\'s standing facts beside it.', '')
+  const packRow = (label: string, tier: PackSummary): string[] => [label, num(tier.answerable.tokens, 0),
+    num(tier.answerable.entries), pct(tier.answerable.hit), pct(tier.answerable.noiseShare),
+    pct(tier.answerable.harmfulAny), pct(tier.answerable.truncated), num(tier.off.tokens, 0), num(tier.near.tokens, 0)]
+  for (const { size, store, tiers, searched } of report.packs) {
     parts.push(`### ${size} memories, ${store} store`, '',
       table(['Budget', 'Tokens (answerable)', 'Entries', 'Right one in the block', 'Noise share of entries',
         'Wrong answer in the block', 'Entries cut short', 'Tokens (unrelated prompt)', 'Tokens (look-alike prompt)'],
-      tiers.map(tier => [String(tier.budget), num(tier.answerable.tokens, 0), num(tier.answerable.entries),
-        pct(tier.answerable.hit), pct(tier.answerable.noiseShare), pct(tier.answerable.harmfulAny),
-        pct(tier.answerable.truncated), num(tier.off.tokens, 0), num(tier.near.tokens, 0)])), '')
+      tiers.flatMap((tier, index) => [packRow(`${tier.budget}, search alone`, searched[index]!),
+        packRow(`${tier.budget}, with standing facts`, tier)])), '')
   }
-  parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms'],
+  parts.push('## Latency', '', table(['Engine', 'Size', 'Median ms', 'p95 ms', 'Standing facts read, median ms'],
     report.runs.filter(run => run.store === 'raw').map(run =>
-      [run.engine, String(run.size), num(run.latencyMs.p50, 0), num(run.latencyMs.p95, 0)])), '')
+      [run.engine, String(run.size), num(run.latencyMs.p50, 0), num(run.latencyMs.p95, 0),
+        run.standingMs === null ? '–' : num(run.standingMs, 0)])), '')
   return parts.join('\n')
 }
