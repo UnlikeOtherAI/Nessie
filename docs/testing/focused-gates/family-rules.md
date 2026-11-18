@@ -82,4 +82,23 @@ one failed the tests named, and all passed again once it was restored.
 
 | Guard removed | Tests that then fail |
 | --- | --- |
-| See the table at the end of this tranche's run (filled in below) | |
+| The reader is one of the team's admins (`isAdminActor` in `resolveSupervisionStanding`) | the member never reads the text; the assistant adds guidance and refuses as the doorway does |
+| Nobody sets rules for themselves (`resolveSupervisionStanding`) | nobody but one of the team's admins writes it; the assistant refuses as the doorway does |
+| Nobody sets rules for an owner or admin (`resolveSupervisionStanding`) | nobody but one of the team's admins writes it; the assistant refuses as the doorway does |
+| A reader of a member's rules is an admin (`readableRulesTarget`) | the member never reads the text |
+| A writer is an admin, for an ordinary member (`requireRulesTarget`) | nobody but one of the team's admins writes it |
+| The supervised members' list is the admins' (`adminTeam`) | the lines for every supervised member are the team admins' alone |
+| A named agent is the team's (`assertTeamAgents`) | a line is changed and removed by id, and an agent outside the team is refused |
+| The allowed list needs a supervised member (the route) | the allowed list: only for a supervised member… |
+| The list applies only while supervised (`readMemberAllowedAgentIds`) | the allowed list applies only while supervised, and never to their own assistant |
+| The agent list narrows to the list (`buildAgentEntitlementWhere`) | the allowed list: … narrows what they can pick and open |
+| Opening a conversation with an agent not chosen (`refuseAgentsNotAllowedForMember`) | the allowed list: … narrows what they can pick and open |
+| The generic settings read refuses both keys | the generic route refuses to read or write `member.agentRules` / `supervision.teamGuidance` |
+| Concurrent writes lock the row (`FOR UPDATE`) | lines written at once in two teams and twice in one are all kept |
+| A line for another agent is left out (`applicableGuidance`) | guidance applies to every agent or to the one it names |
+| The layer is in the prompt (`buildModelPrompt`) | a supervised member's agent is given the supervision layer … once |
+| An agent not chosen does not answer (`admitMemberRules`) | an agent the supervised member may not use does not answer them |
+| Outside hours the run is not started (`admitMemberRules`) | outside hours the member's own message gets one line…; a mention, a wake and a trigger do not start either |
+| Only the member's own message gets the line (`answerOutsideAgentHours`) | a mention, a scheduled wake and a trigger do not start either |
+| The assistant tool refuses a non-admin (`runMemberGuidanceAddTool`) | the assistant adds guidance and refuses as the doorway does |
+| Only `calendarRead` tools of the category are kept | the withheld set by declaration; calendar reading is kept and the rest withheld |
