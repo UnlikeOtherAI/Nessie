@@ -35,6 +35,8 @@
     "test:e2e:member-rules": "node --max-old-space-size=2048 e2e/member-rules/run.mjs",
     "test:family-lists": "node scripts/run-tests.mjs unit test/family-lists.test.ts test/family-calendar-week.test.ts test/family-shell-navigation.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts",
     "test:e2e:family-lists": "node --max-old-space-size=2048 e2e/family-lists/run.mjs",
+    "test:family-notes-safe": "node scripts/run-tests.mjs unit test/family-notes-safe.test.ts test/family-shell-navigation.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts test/knowledge-page-editor.test.ts",
+    "test:e2e:family-notes-safe": "node --max-old-space-size=2048 e2e/family-notes-safe/run.mjs",
     "test:e2e:family-helper-tools": "node --max-old-space-size=2048 e2e/family-helper-tools/run.mjs",
     "test:section-features": "node scripts/run-tests.mjs unit test/section-feature-flags.test.ts",
     "test:e2e:section-features": "node e2e/finance-mock/section-features.mjs",

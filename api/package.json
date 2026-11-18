@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:family-lists": "node --test --test-concurrency=1 --import tsx test/board-writes-realtime.test.ts test/task-labels-routes.test.ts",
+    "test:family-notes-safe": "node --test --test-concurrency=1 --import tsx test/family-notes-safe-db.test.ts",
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/team-calendar-week-db.test.ts test/scoped-settings-calendar-visibility.test.ts test/comms-microsoft-calendar-start.test.ts test/comms-oauth-config.test.ts",
     "test:family-me": "node --test --test-concurrency=1 --import tsx test/scoped-settings-person.test.ts test/scoped-settings-calendar-visibility.test.ts test/team-calendar-week-db.test.ts",
     "test:family-helper-tools": "node --test --test-concurrency=1 --import tsx test/nessie-recruit-access-db.test.ts test/team-calendar-week-db.test.ts",
