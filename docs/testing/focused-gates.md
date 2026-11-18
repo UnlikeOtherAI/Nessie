@@ -426,7 +426,7 @@ Contact forms follow [contact forms](../standards/contact-forms.md#verification)
   It photographs every tab, every surface Advanced opens and the manager, reader, built-in, helper,
   working, attention, to-dos-off, loading and error states at 1280 and 390 px, and asserts the strip,
   that `?tab=settings` and `?tab=instructions` open About, that `?tab=access`, `memories`, `activity`
-  and `documents` open their surface under Advanced, and that Back returns to Advanced first.
+  and `documents` open their surface under Advanced, and that Back returns to Advanced first. Adding sub-agents on that tab, in conversation and over MCP follows [sub-agent checks](focused-gates/sub-agents.md).
 - A conversation with one agent has no Agent section: its header's **Open agent page** action is
   pinned by `admin/test/agent-page-doorway.test.ts`, the strip and the retired `?tab=agent` value by
   `admin/test/channel-agent-tabs.test.ts` (both in `@nessie/admin` `test`), and the old link's read by the
@@ -465,8 +465,6 @@ journey are in [folder-sync verification](folder-sync-verification.md#focused-ga
 ## Agents, conversations and boards
 
 - Board columns, ticket types, board placement and connected sources: see [board settings checks](focused-gates/board-settings.md).
-
-- Ready-made and custom sub-agents, the Designer's and an agent's own hire tools, the chat path through the real executor, and the MCP agent tools run with `DATABASE_URL=… pnpm exec turbo run test:sub-agent-templates --filter=@nessie/team-admin --filter=@nessie/api --filter=@nessie/worker --concurrency=1` against a migrated database the worker may use exclusively. The tab's first-time view, the Add sub-agent dialog and the chart are in the local-only `test:e2e:specialist-teams` browser suite. See [specialist team delegation](specialist-team-delegation.md).
 
 - Memory outcome attribution — the run id on recall-ledger rows, applied memories, the verifier, reaction, next-turn and terminal outcomes, failed-run episodes, the ranking prior and the `use` outcome report — runs with `DATABASE_URL=… pnpm exec turbo run test:memory-outcomes --filter=@nessie/memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2` against a migrated database the worker may use exclusively; see [agent memories](../standards/agent-memories.md#learned-recall-and-admission) → "Use".
 
