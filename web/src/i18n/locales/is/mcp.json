@@ -337,7 +337,7 @@
         "Veldu <strong>Connect Slack</strong>, skráðu þig inn á Slack í glugganum sem opnast og leyfðu aðgang.",
         "Í <strong>Accounts</strong> skaltu opna Slack-reikninginn og kveikja á hverri rás eða beinum skilaboðum sem Nessie á að flytja inn. Rásir eru í upphafi á, bein skilaboð af."
       ],
-      "goodToKnow": "Fulltrúar lesa aðeins það sem Nessie flutti inn, og aðeins þegar þú spyrð eða samkvæmt tímaáætlun sem þú settir upp. Persónulegi aðstoðarmaðurinn þinn getur notað þetta strax; annar fulltrúi þarf að hafa kveikt á Slack-verkfærunum sínum. Áður en fulltrúi birtir í þínu nafni sýnir hann þér nákvæman texta og ekkert er birt fyrr en þú samþykkir. Reikning sem var tengdur áður en birtingum var bætt við þarf fyrst að tengja aftur. Fulltrúar geta ekki brugðist við, breytt né eytt neinu í Slack."
+      "goodToKnow": "Fulltrúar lesa aðeins það sem Nessie flutti inn, og aðeins þegar þú spyrð eða samkvæmt tímaáætlun sem þú settir upp. Persónulegi aðstoðarmaðurinn þinn getur notað þetta strax; annar fulltrúi þarf að hafa kveikt á Slack-verkfærunum sínum. Áður en fulltrúi birtir í þínu nafni sýnir hann þér nákvæman texta og ekkert er birt fyrr en þú samþykkir. Reikning sem var tengdur áður en birtingum var bætt við þarf fyrst að tengja aftur. Fulltrúar geta ekki brugðist við, breytt né eytt neinu í Slack. Rekstraraðili Nessie þarf fyrst að kveikja á birtingu; þangað til stendur á Slack-síðunni að hún sé ekki enn í boði."
     },
     "twilio": {
       "heading": "Twilio",

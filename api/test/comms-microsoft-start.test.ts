@@ -17,7 +17,7 @@ import { isProviderCapability, serializeCapabilities } from '../src/routes/comms
 
 test('an empty Microsoft start keeps the mail-only grant', () => {
   assert.deepEqual(capabilitiesFor('microsoft', undefined), { provider: 'microsoft', ids: ['outlook.mail.read'] })
-  const config = getCommsOAuthConfig('microsoft')
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   assert.deepEqual([...config.scopes].sort(), ['Mail.Read', 'User.Read', 'email', 'offline_access', 'openid', 'profile'])
 })
@@ -32,7 +32,7 @@ test('a capability list must be wholly the provider’s own', () => {
 })
 
 test('the authorize address asks Microsoft for exactly the catalog’s scopes', () => {
-  const config = getCommsOAuthConfig('microsoft')
+  const config = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })
   assert.ok(config)
   const url = new URL(buildAuthorizeUrl({
     config, clientId: 'client', redirectUri: 'https://api.example/cb', state: 'state', codeChallenge: 'challenge',

@@ -337,7 +337,7 @@
         "Scegli <strong>Connetti Slack</strong>, accedi a Slack nella finestra che si apre e consenti l’accesso.",
         "In <strong>Account</strong>, apri l’account Slack e attiva ogni canale o messaggio diretto che Nessie deve importare. I canali partono attivi, i messaggi diretti disattivati."
       ],
-      "goodToKnow": "Gli agenti leggono solo ciò che Nessie ha importato, e solo quando lo chiedi o secondo una programmazione che hai impostato. Il tuo assistente personale può usarlo subito; un altro agente deve avere attivi gli strumenti Slack. Prima di pubblicare a tuo nome, un agente ti mostra il testo esatto, e non viene pubblicato nulla finché non approvi. Un account collegato prima dell’arrivo della pubblicazione va prima ricollegato. Gli agenti non possono reagire, modificare o eliminare nulla in Slack."
+      "goodToKnow": "Gli agenti leggono solo ciò che Nessie ha importato, e solo quando lo chiedi o secondo una programmazione che hai impostato. Il tuo assistente personale può usarlo subito; un altro agente deve avere attivi gli strumenti Slack. Prima di pubblicare a tuo nome, un agente ti mostra il testo esatto, e non viene pubblicato nulla finché non approvi. Un account collegato prima dell’arrivo della pubblicazione va prima ricollegato. Gli agenti non possono reagire, modificare o eliminare nulla in Slack. La pubblicazione deve prima essere attivata dall’operatore di Nessie; fino ad allora la pagina di Slack indica che non è ancora disponibile."
     },
     "twilio": {
       "heading": "Twilio",

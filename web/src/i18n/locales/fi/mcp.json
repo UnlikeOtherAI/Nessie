@@ -337,7 +337,7 @@
         "Valitse <strong>Connect Slack</strong>, kirjaudu Slackiin avautuvassa ikkunassa ja salli pääsy.",
         "Avaa kohdassa <strong>Accounts</strong> Slack-tili ja kytke päälle jokainen kanava tai yksityisviesti, jonka Nessien pitää tuoda. Kanavat ovat aluksi päällä, yksityisviestit pois."
       ],
-      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Ennen kuin agentti julkaisee puolestasi, se näyttää sinulle tarkan tekstin, eikä mitään julkaista ennen hyväksyntääsi. Tili, joka yhdistettiin ennen julkaisemisen lisäämistä, on ensin yhdistettävä uudelleen. Agentit eivät voi reagoida mihinkään, muokata tai poistaa mitään Slackissa."
+      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Ennen kuin agentti julkaisee puolestasi, se näyttää sinulle tarkan tekstin, eikä mitään julkaista ennen hyväksyntääsi. Tili, joka yhdistettiin ennen julkaisemisen lisäämistä, on ensin yhdistettävä uudelleen. Agentit eivät voi reagoida mihinkään, muokata tai poistaa mitään Slackissa. Nessien ylläpitäjän on ensin otettava julkaiseminen käyttöön; siihen asti Slack-sivulla lukee, ettei se ole vielä käytettävissä."
     },
     "twilio": {
       "heading": "Twilio",

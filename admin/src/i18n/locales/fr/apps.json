@@ -401,7 +401,8 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Les agents recherchent et lisent vos messages Slack importés, et publient en votre nom une fois que vous approuvez."
+        "description": "Les agents recherchent et lisent vos messages Slack importés, et publient en votre nom une fois que vous approuvez.",
+        "descriptionPostingOff": "Les agents recherchent et lisent vos messages Slack importés. La publication n’est pas encore disponible."
       },
       "jira": {
         "name": "Jira",
