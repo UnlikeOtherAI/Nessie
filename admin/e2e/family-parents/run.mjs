@@ -118,7 +118,8 @@ try {
     slug: `parents-journey-${randomUUID().slice(0, 8)}`, visibility: 'private', organizationId: scope.organizationId,
     projectId: scope.projectId ?? null, teamId: scope.teamId } })
   await prisma.channelMember.create({ data: { channelId: room.id, userId: tom.id } })
-  await prisma.agentBinding.create({ data: { agentId: helpers.digit, channelId: room.id, createdAt: new Date(Date.now() - 3_600_000) } })
+  await prisma.agentBinding.create({ data: {
+    agentId: helpers.digit, channelId: room.id, createdAt: new Date(Date.now() - 3_600_000) } })
   const thread = await prisma.thread.create({ data: { channelId: room.id, title: 'Fractions homework' } })
   const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000)
   await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: tom.id, content: 'What is 3/4 + 1/8?', createdAt: minutesAgo(30) } })
@@ -166,7 +167,8 @@ try {
           ...(invite.supervision ? { supervision: { ageBand: invite.supervision.ageBand ?? null } } : {}) })
         return route.fulfill({ json: { data: { ok: true } } })
       }
-      return route.fulfill({ json: { data: { items: waiting, permissions: { addMember: true, viewPendingInvitations: true } },
+      const permissions = { addMember: true, viewPendingInvitations: true }
+      return route.fulfill({ json: { data: { items: waiting, permissions },
         meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     })
   }
