@@ -14,7 +14,7 @@
     "groupMatch": "Rows that match <choice/> of these",
     "groupMatchLabel": "This group matches all or any of its conditions",
     "none": "No conditions yet: every row shows.",
-    "undrawable": "This filter can't be shown here. Change it with Ask a question › Edit as code (advanced), or clear it.",
+    "undrawable": "This filter is more detailed than can be shown here. Change it with Ask a question › Edit as code (advanced), or clear it.",
     "clear": "Clear the filter",
     "removeGroup": "Remove this group",
     "addCondition": "Add a condition",
@@ -80,7 +80,7 @@
     "label": "Columns to show"
   },
   "summarise": {
-    "undrawable": "This summary can't be shown here. Change it with Ask a question › Edit as code (advanced), or show the rows.",
+    "undrawable": "This summary is more detailed than can be shown here. Change it with Ask a question › Edit as code (advanced), or show the rows.",
     "showRows": "Show the rows",
     "groupBy": "Group rows by",
     "noGroups": "Pick a column to group the rows by.",
@@ -150,23 +150,23 @@
     "summariseBy": "Summarize by",
     "sort": "Sort",
     "showColumns": "Show columns",
-    "undrawable": "This can't be drawn here: it goes deeper than one group. It stays as code, and Run runs it as written."
+    "undrawable": "This filter is more detailed than the builder can show. It stays as code, and Run uses it as written."
   },
   "code": {
     "label": "As code",
     "apply": "Apply",
     "close": "Close the code",
-    "kept": "This can't be drawn in the builder, so it stays here as code. Run runs it as written.",
+    "kept": "The builder can't show this, so it stays here as code. Run uses it as written.",
     "problems": {
       "json": "This isn't valid JSON. Check the brackets, the commas and the quotation marks.",
       "oneOf": "At {{at}}, use one of: {{allowed}}.",
       "exactly": "At {{at}}, use {{allowed}}.",
-      "unknownKeys": "At {{at}}, there is something this doesn't take: {{keys}}.",
+      "unknownKeys": "At {{at}}, these aren't recognised: {{keys}}.",
       "missing": "Something is missing at {{at}}.",
-      "wrongType": "At {{at}}, the value is the wrong kind: a word, a number, a list or yes/no.",
-      "tooSmall": "At {{at}}, there is too little: it can't be empty or below its smallest.",
-      "tooBig": "At {{at}}, there is too much: it is longer or larger than allowed.",
-      "notAKey": "At {{at}}, write the name the way agents call it: lower-case letters, numbers and _.",
+      "wrongType": "At {{at}}, the value is the wrong kind. Check whether it should be text in quotes, a number, a list or true/false.",
+      "tooSmall": "At {{at}}, the value is empty or too small.",
+      "tooBig": "At {{at}}, the value is too long or too large.",
+      "notAKey": "At {{at}}, use the name agents call it by: lower-case letters, numbers and _.",
       "notRight": "Something at {{at}} isn't right.",
       "otherTable": "This is written for another table. Use “{{key}}” after \"from\".",
       "unknownColumn": "There is no column called “{{key}}” (at {{at}}). This table has: {{columns}}.",
@@ -227,7 +227,7 @@
       "inPrevious_month": "{{column}} is last month",
       "inTable": "{{column}} is in {{table}}",
       "notInTable": "{{column}} is not in {{table}}",
-      "matchCapitals": "{{condition}} (capitals matching)",
+      "matchCapitals": "{{condition}} (matching capitals)",
       "not": "not ({{condition}})",
       "group": "({{conditions}})"
     },
@@ -247,7 +247,7 @@
     "count_other": "{{formatted}} rows",
     "filled_one": "{{formatted}} row with a value in {{column}}",
     "filled_other": "{{formatted}} rows with a value in {{column}}",
-    "sum": "{{value}} in total of {{column}}"
+    "sum": "A total {{column}} of {{value}}"
   },
   "live": {
     "agentLine": "{{name}} is updating this table · <button>See what changed</button>"

@@ -14,7 +14,7 @@
     "groupMatch": "Zeilen, die <choice/> dieser Bedingungen entsprechen",
     "groupMatchLabel": "Diese Gruppe trifft zu, wenn alle oder eine ihrer Bedingungen zutreffen",
     "none": "Noch keine Bedingungen: Alle Zeilen werden angezeigt.",
-    "undrawable": "Dieser Filter lässt sich hier nicht darstellen. Ändern Sie ihn über Eine Frage stellen › Als Code bearbeiten (erweitert), oder entfernen Sie ihn.",
+    "undrawable": "Dieser Filter ist detaillierter, als sich hier darstellen lässt. Ändern Sie ihn über Eine Frage stellen › Als Code bearbeiten (erweitert), oder entfernen Sie ihn.",
     "clear": "Filter entfernen",
     "removeGroup": "Diese Gruppe entfernen",
     "addCondition": "Bedingung hinzufügen",
@@ -80,7 +80,7 @@
     "label": "Angezeigte Spalten"
   },
   "summarise": {
-    "undrawable": "Diese Zusammenfassung lässt sich hier nicht darstellen. Ändern Sie sie über Eine Frage stellen › Als Code bearbeiten (erweitert), oder zeigen Sie die Zeilen an.",
+    "undrawable": "Diese Zusammenfassung ist detaillierter, als sich hier darstellen lässt. Ändern Sie sie über Eine Frage stellen › Als Code bearbeiten (erweitert), oder zeigen Sie die Zeilen an.",
     "showRows": "Zeilen anzeigen",
     "groupBy": "Zeilen gruppieren nach",
     "noGroups": "Wählen Sie eine Spalte, nach der die Zeilen gruppiert werden.",
@@ -150,23 +150,23 @@
     "summariseBy": "Zusammenfassen nach",
     "sort": "Sortieren",
     "showColumns": "Spalten anzeigen",
-    "undrawable": "Das lässt sich hier nicht darstellen: Es geht tiefer als eine Gruppe. Es bleibt als Code, und Ausführen führt es so aus, wie es geschrieben ist."
+    "undrawable": "Dieser Filter ist detaillierter, als der Editor darstellen kann. Er bleibt als Code, und Ausführen verwendet ihn so, wie er geschrieben ist."
   },
   "code": {
     "label": "Als Code",
     "apply": "Übernehmen",
     "close": "Code schließen",
-    "kept": "Das lässt sich im Editor nicht darstellen und bleibt daher hier als Code. Ausführen führt es so aus, wie es geschrieben ist.",
+    "kept": "Der Editor kann das nicht darstellen, daher bleibt es hier als Code. Ausführen verwendet es so, wie es geschrieben ist.",
     "problems": {
       "json": "Das ist kein gültiges JSON. Prüfen Sie Klammern, Kommas und Anführungszeichen.",
       "oneOf": "Bei {{at}} verwenden Sie eines davon: {{allowed}}.",
       "exactly": "Bei {{at}} verwenden Sie {{allowed}}.",
-      "unknownKeys": "Bei {{at}} steht etwas, das hier nicht erlaubt ist: {{keys}}.",
+      "unknownKeys": "Bei {{at}} wird Folgendes nicht erkannt: {{keys}}.",
       "missing": "Bei {{at}} fehlt etwas.",
-      "wrongType": "Bei {{at}} hat der Wert die falsche Art: ein Wort, eine Zahl, eine Liste oder ja/nein.",
-      "tooSmall": "Bei {{at}} ist es zu wenig: Es darf nicht leer sein oder unter dem Kleinsten liegen.",
-      "tooBig": "Bei {{at}} ist es zu viel: Es ist länger oder größer als erlaubt.",
-      "notAKey": "Bei {{at}} schreiben Sie den Namen so, wie Agenten ihn nennen: Kleinbuchstaben, Ziffern und _.",
+      "wrongType": "Bei {{at}} hat der Wert die falsche Art. Prüfen Sie, ob es Text in Anführungszeichen, eine Zahl, eine Liste oder true/false sein soll.",
+      "tooSmall": "Bei {{at}} ist der Wert leer oder zu klein.",
+      "tooBig": "Bei {{at}} ist der Wert zu lang oder zu groß.",
+      "notAKey": "Bei {{at}} verwenden Sie den Namen, unter dem Agenten es kennen: Kleinbuchstaben, Ziffern und _.",
       "notRight": "Bei {{at}} stimmt etwas nicht.",
       "otherTable": "Das ist für eine andere Tabelle geschrieben. Verwenden Sie „{{key}}“ nach \"from\".",
       "unknownColumn": "Es gibt keine Spalte namens „{{key}}“ (bei {{at}}). Diese Tabelle hat: {{columns}}.",
@@ -227,7 +227,7 @@
       "inPrevious_month": "{{column}} im letzten Monat liegt",
       "inTable": "{{column}} in {{table}} steht",
       "notInTable": "{{column}} nicht in {{table}} steht",
-      "matchCapitals": "{{condition}} (mit Groß- und Kleinschreibung)",
+      "matchCapitals": "{{condition}} (mit passender Groß- und Kleinschreibung)",
       "not": "nicht ({{condition}})",
       "group": "({{conditions}})"
     },
@@ -247,7 +247,7 @@
     "count_other": "{{formatted}} Zeilen",
     "filled_one": "{{formatted}} Zeile mit einem Wert in {{column}}",
     "filled_other": "{{formatted}} Zeilen mit einem Wert in {{column}}",
-    "sum": "{{value}} insgesamt in {{column}}"
+    "sum": "Insgesamt {{column}}: {{value}}"
   },
   "live": {
     "agentLine": "{{name}} aktualisiert diese Tabelle · <button>Änderungen ansehen</button>"

@@ -14,7 +14,7 @@
     "groupMatch": "Filas que cumplan <choice/> de estas condiciones",
     "groupMatchLabel": "Este grupo se cumple con todas o alguna de sus condiciones",
     "none": "Aún no hay condiciones: se muestran todas las filas.",
-    "undrawable": "Este filtro no se puede mostrar aquí. Cámbialo en Hacer una pregunta › Editar como código (avanzado), o quítalo.",
+    "undrawable": "Este filtro tiene más detalle del que se puede mostrar aquí. Cámbialo en Hacer una pregunta › Editar como código (avanzado), o quítalo.",
     "clear": "Quitar el filtro",
     "removeGroup": "Quitar este grupo",
     "addCondition": "Añadir una condición",
@@ -81,7 +81,7 @@
     "label": "Columnas que se muestran"
   },
   "summarise": {
-    "undrawable": "Este resumen no se puede mostrar aquí. Cámbialo en Hacer una pregunta › Editar como código (avanzado), o muestra las filas.",
+    "undrawable": "Este resumen tiene más detalle del que se puede mostrar aquí. Cámbialo en Hacer una pregunta › Editar como código (avanzado), o muestra las filas.",
     "showRows": "Mostrar las filas",
     "groupBy": "Agrupar filas por",
     "noGroups": "Elige una columna por la que agrupar las filas.",
@@ -151,23 +151,23 @@
     "summariseBy": "Resumir por",
     "sort": "Ordenar",
     "showColumns": "Mostrar columnas",
-    "undrawable": "Esto no se puede dibujar aquí: va más allá de un grupo. Se queda como código y Ejecutar lo ejecuta tal como está escrito."
+    "undrawable": "Este filtro tiene más detalle del que el editor puede mostrar. Se queda como código y Ejecutar lo usa tal como está escrito."
   },
   "code": {
     "label": "Como código",
     "apply": "Aplicar",
     "close": "Cerrar el código",
-    "kept": "Esto no se puede dibujar en el editor, así que se queda aquí como código. Ejecutar lo ejecuta tal como está escrito.",
+    "kept": "El editor no puede mostrar esto, así que se queda aquí como código. Ejecutar lo usa tal como está escrito.",
     "problems": {
       "json": "Esto no es JSON válido. Revisa los corchetes, las comas y las comillas.",
       "oneOf": "En {{at}}, usa uno de estos: {{allowed}}.",
       "exactly": "En {{at}}, usa {{allowed}}.",
-      "unknownKeys": "En {{at}} hay algo que aquí no se admite: {{keys}}.",
+      "unknownKeys": "En {{at}}, no se reconoce esto: {{keys}}.",
       "missing": "Falta algo en {{at}}.",
-      "wrongType": "En {{at}}, el valor es de otro tipo: una palabra, un número, una lista o sí/no.",
-      "tooSmall": "En {{at}} hay demasiado poco: no puede estar vacío ni por debajo de su mínimo.",
-      "tooBig": "En {{at}} hay demasiado: es más largo o más grande de lo permitido.",
-      "notAKey": "En {{at}}, escribe el nombre como lo usan los agentes: minúsculas, números y _.",
+      "wrongType": "En {{at}}, el valor es de otro tipo. Comprueba si debe ser texto entre comillas, un número, una lista o true/false.",
+      "tooSmall": "En {{at}}, el valor está vacío o es demasiado pequeño.",
+      "tooBig": "En {{at}}, el valor es demasiado largo o demasiado grande.",
+      "notAKey": "En {{at}}, usa el nombre con el que lo llaman los agentes: minúsculas, números y _.",
       "notRight": "Algo en {{at}} no está bien.",
       "otherTable": "Esto está escrito para otra tabla. Usa «{{key}}» después de \"from\".",
       "unknownColumn": "No hay ninguna columna llamada «{{key}}» (en {{at}}). Esta tabla tiene: {{columns}}.",
@@ -253,7 +253,7 @@
     "filled_one": "{{formatted}} fila con un valor en {{column}}",
     "filled_many": "{{formatted}} filas con un valor en {{column}}",
     "filled_other": "{{formatted}} filas con un valor en {{column}}",
-    "sum": "{{value}} en total de {{column}}"
+    "sum": "Un total de {{column}} de {{value}}"
   },
   "live": {
     "agentLine": "{{name}} está actualizando esta tabla · <button>Ver qué ha cambiado</button>"
