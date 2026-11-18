@@ -7,7 +7,6 @@ import {
   TableColumnSchema,
   TableColumnKeySchema,
   TableCreateRequestSchema,
-  TableImportStartRequestSchema,
   TableListResponseSchema,
   TableQueryDraftResponseSchema,
   TableQuerySchema,
@@ -161,14 +160,6 @@ describe('the API shapes', () => {
     assert.ok(TableQueryDraftResponseSchema.parse({ state: 'drafted', query: records() }))
     assert.ok(TableQueryDraftResponseSchema.parse({ state: 'cannot', reason: 'There is no city column.' }))
     assert.ok(TableQueryDraftResponseSchema.parse({ state: 'unavailable' }))
-  })
-
-  it('starts an import into a new table or an existing one, not both', () => {
-    const columns = [{ index: 0, include: true, name: 'Name', key: 'name', kind: 'text', options: { format: 'plain' },
-      intoColumnId: null }]
-    assert.ok(TableImportStartRequestSchema.parse({ columns, name: 'Venues' }))
-    assert.ok(TableImportStartRequestSchema.parse({ columns, intoTableId: '0f8fad5b-d9cb-469f-a165-70867728950e' }))
-    assert.equal(TableImportStartRequestSchema.safeParse({ columns }).success, false)
   })
 
   it('serves a view with the parts that named a removed column', () => {

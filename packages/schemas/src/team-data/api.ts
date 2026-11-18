@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 import {
+  TableColumnDefinitionSchema,
+  TableColumnKeySchema,
   TableColumnKindSchema,
   TableColumnSchema,
   TableAnyColumnOptionsSchema,
@@ -11,6 +13,7 @@ import {
   TABLE_FIXED_LIMITS,
   TableCellValueSchema,
   TableLimitsSchema,
+  TableRefusalCodeSchema,
   TableRefusalSchema,
   TeamDatabaseFailureCodeSchema,
   TeamDatabaseStateSchema,
@@ -225,7 +228,7 @@ export const TableBinResponseSchema = z.object({
 }).strict()
 export type TableBinResponse = z.infer<typeof TableBinResponseSchema>
 
-/** Where an import reads from: an upload, or a document already in Documents. */
+/** Where an import reads from: an upload, or a document already in Documents. `sheet` picks a workbook's sheet. */
 export const TableImportSourceRequestSchema = z.union([
   z.object({ attachmentId: z.string().uuid(), sheet: z.string().min(1).max(200).optional() }).strict(),
   z.object({ pageId: z.string().uuid(), sheet: z.string().min(1).max(200).optional() }).strict(),
@@ -237,71 +240,126 @@ export const TABLE_IMPORT_TYPE_REASONS = [
   'every_value_decimal', 'every_value_integer', 'every_value_date', 'every_value_instant',
   'every_value_boolean', 'few_repeating_values', 'every_value_email', 'every_value_url', 'text',
 ] as const
+export const TableImportTypeReasonSchema = z.enum(TABLE_IMPORT_TYPE_REASONS)
+export type TableImportTypeReason = z.infer<typeof TableImportTypeReasonSchema>
 
-/** One source column: what stage proposed, and what the person chose. */
-export const TableImportColumnSchema = z.object({
-  index: z.number().int().nonnegative(),
-  sourceName: z.string().max(1_000),
-  include: z.boolean(),
+/** The files an import reads: delimited text, or an Excel workbook. */
+export const TABLE_IMPORT_FORMATS = ['csv', 'tsv', 'xlsx'] as const
+export const TableImportFormatSchema = z.enum(TABLE_IMPORT_FORMATS)
+export type TableImportFormat = z.infer<typeof TableImportFormatSchema>
+
+/** A file's column, by its place from 0 and the heading the file gives it. */
+const ImportFileColumnSchema = {
+  source: z.number().int().nonnegative().max(16_383),
+  heading: z.string().max(1_000),
+}
+
+/** What the source is, as the person sees it. */
+export const TableImportSourceSummarySchema = z.object({
+  kind: z.enum(['attachment', 'page']),
+  id: z.string().uuid(),
+  name: z.string().max(500),
+  format: TableImportFormatSchema,
+}).strict()
+export type TableImportSourceSummary = z.infer<typeof TableImportSourceSummarySchema>
+
+/** One proposed column: a name, a key and a type, why that type, and three of its values. */
+export const TableImportProposedColumnSchema = z.object({
+  ...ImportFileColumnSchema,
   name: z.string().trim().min(1).max(200),
   key: TableKeySchema,
   kind: TableColumnKindSchema,
   options: TableAnyColumnOptionsSchema,
-  reason: z.enum(TABLE_IMPORT_TYPE_REASONS),
+  reason: TableImportTypeReasonSchema,
   samples: z.array(z.string().max(500)).max(3),
-  /** When adding to an existing table: the column it fills, or null for a new one. */
-  intoColumnId: z.string().uuid().nullable(),
 }).strict()
-export type TableImportColumn = z.infer<typeof TableImportColumnSchema>
+export type TableImportProposedColumn = z.infer<typeof TableImportProposedColumnSchema>
 
-export const TABLE_IMPORT_STATES = ['staged', 'queued', 'running', 'done', 'failed'] as const
+/**
+ * `POST /api/tables/imports/preview`: what the file holds and what the server
+ * proposes. Nothing is stored and no database is created for it.
+ */
+export const TableImportProposalSchema = z.object({
+  source: TableImportSourceSummarySchema,
+  /** A workbook's sheets in order, and the one read; empty and null for a delimited file. */
+  sheets: z.array(z.string().max(200)).max(200),
+  sheet: z.string().max(200).nullable(),
+  columns: z.array(TableImportProposedColumnSchema).max(1_000),
+  /** Rows below the heading row that hold anything. */
+  rowCount: z.number().int().nonnegative(),
+}).strict()
+export type TableImportProposal = z.infer<typeof TableImportProposalSchema>
 
+/**
+ * One file column the import reads: into an existing column of the table, by
+ * key, or into a new column. `heading` is checked against the file again.
+ */
+export const TableImportMappingEntrySchema = z.union([
+  z.object({ ...ImportFileColumnSchema, into: TableColumnKeySchema }).strict(),
+  z.object({ ...ImportFileColumnSchema, column: TableColumnDefinitionSchema }).strict(),
+])
+export type TableImportMappingEntry = z.infer<typeof TableImportMappingEntrySchema>
+
+/** `POST /api/tables/imports`: the source again, the reviewed mapping, and a new table or the table to add to. */
+export const TableImportStartRequestSchema = z.object({
+  source: TableImportSourceRequestSchema,
+  mapping: z.array(TableImportMappingEntrySchema).min(1).max(1_000),
+  name: z.string().trim().min(1).max(200).optional(),
+  description: z.string().max(2_000).optional(),
+  projectId: z.string().uuid().nullable().optional(),
+  /** The table to add the rows to, by key or id. */
+  intoTable: z.union([z.string().uuid(), TableKeySchema]).optional(),
+}).strict().refine((start) => (start.name === undefined) !== (start.intoTable === undefined), {
+  message: 'Name a new table, or the table to add the rows to, not both.',
+}).refine((start) => start.intoTable !== undefined || start.mapping.every((entry) => 'column' in entry), {
+  message: 'A new table\'s columns are all new: give each a column, not "into".', path: ['mapping'],
+}).refine((start) => start.intoTable === undefined || (start.description === undefined
+  && start.projectId === undefined), {
+  message: 'A description and a project are for a new table.',
+})
+export type TableImportStartRequest = z.infer<typeof TableImportStartRequestSchema>
+
+export const TABLE_IMPORT_STATES = ['queued', 'running', 'done', 'failed'] as const
+export const TableImportStateSchema = z.enum(TABLE_IMPORT_STATES)
+export type TableImportState = z.infer<typeof TableImportStateSchema>
+
+/** A row the import left out: its row in the file, the column, the value, and the rule it broke. */
 export const TableImportSkippedRowSchema = z.object({
   row: z.number().int().positive(),
   column: z.string().max(200).nullable(),
   value: z.string().max(500).nullable(),
-  reason: TableRefusalSchema,
+  reason: TableRefusalCodeSchema,
 }).strict()
 export type TableImportSkippedRow = z.infer<typeof TableImportSkippedRowSchema>
 
-/** `POST /api/tables/imports` and `GET /api/tables/imports/:importId`: the proposal, then progress. */
+/** `POST /api/tables/imports` and `GET /api/tables/imports/:importId`: the import and its progress. */
 export const TableImportSchema = z.object({
   id: z.string().uuid(),
-  state: z.enum(TABLE_IMPORT_STATES),
-  source: z.object({
-    kind: z.enum(['attachment', 'page']),
-    id: z.string().uuid(),
-    name: z.string().max(500),
-    /** Every sheet of a workbook, and the one being read. */
-    sheets: z.array(z.string().max(200)).max(200),
-    sheet: z.string().max(200).nullable(),
-  }).strict(),
-  headerRow: z.boolean(),
-  columns: z.array(TableImportColumnSchema),
-  rowsTotal: z.number().int().nonnegative().nullable(),
+  state: TableImportStateSchema,
+  tableId: z.string().uuid(),
+  source: TableImportSourceSummarySchema.extend({ sheet: z.string().max(200).nullable() }).strict(),
+  rowsTotal: z.number().int().nonnegative(),
   rowsDone: z.number().int().nonnegative(),
   rowsSkipped: z.number().int().nonnegative(),
+  /** The first 1,000 skipped rows; `rowsSkipped` counts them all. */
   skipped: z.array(TableImportSkippedRowSchema).max(TABLE_FIXED_LIMITS.importMaxSkippedRecorded),
-  /** The table it fills, once started. */
-  tableId: z.string().uuid().nullable(),
+  /** Why a failed import stopped. Rows it inserted before stay in the table. */
   failure: TableRefusalSchema.nullable(),
+  createdAt: InstantSchema,
+  updatedAt: InstantSchema,
 }).strict()
 export type TableImport = z.infer<typeof TableImportSchema>
 
-/** Start an import with the reviewed mapping: a new table's name, or an existing table to add to. */
-export const TableImportStartRequestSchema = z.object({
-  headerRow: z.boolean().optional(),
-  columns: z.array(TableImportColumnSchema.pick({
-    index: true, include: true, name: true, key: true, kind: true, options: true, intoColumnId: true,
-  }).strict()).min(1).max(1_000),
-  name: z.string().trim().min(1).max(200).optional(),
-  description: z.string().max(2_000).optional(),
-  projectId: z.string().uuid().nullable().optional(),
-  intoTableId: z.string().uuid().optional(),
-}).strict().refine((start) => (start.name === undefined) !== (start.intoTableId === undefined), {
-  message: 'Name a new table, or the table to add the rows to, not both.',
-})
-export type TableImportStartRequest = z.infer<typeof TableImportStartRequestSchema>
+/** The `team-data.import` job: the worker reads the source the import recorded and inserts its rows. */
+export const TEAM_DATA_IMPORT_TOPIC = 'team-data.import'
+export const TeamDataImportJobPayloadSchema = z.object({
+  organizationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  importId: z.string().uuid(),
+  /** The person who started it; the job reads and writes as them. */
+  userId: z.string().min(1),
+}).strict()
+export type TeamDataImportJobPayload = z.infer<typeof TeamDataImportJobPayloadSchema>
 
 /** `POST /api/tables/:tableId/export`: the whole table, or every row a query matches. */
 export const TableExportRequestSchema = z.object({
