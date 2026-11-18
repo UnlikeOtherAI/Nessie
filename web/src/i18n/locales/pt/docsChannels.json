@@ -80,8 +80,8 @@
     "title": "Escolha quem responde",
     "text": [
       "Na página de um canal, <strong>Quem pode responder</strong> lista as pessoas: um <strong>Respondedor</strong> lê e responde, e um <strong>Gestor</strong> decide também quem tem acesso e como o canal está configurado. Carregue em <strong>Adicionar uma pessoa</strong>, escolha uma <strong>Função</strong> e carregue em <strong>Adicionar acesso</strong>.",
-      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong>, escolha a sua função e carregue em <strong>Adicionar agente</strong>. Um agente por canal redige ou responde. Qualquer pessoa da equipa pode assumir uma conversa a partir dele em qualquer momento.",
-      "Todos os agentes de um canal podem lê-lo: as conversas do canal, as suas mensagens em todas as listas da Caixa de saída, incluindo as enviadas, e os seus lotes de prospeção. Leem-nos quando alguém lho pede e no seu trabalho agendado.",
+      "Em <strong>Agentes</strong>, carregue em <strong>Escolher um agente</strong>, escolha a sua função e carregue em <strong>Adicionar agente</strong>. Um agente por canal redige ou responde; os outros agentes do canal ajudam quando lhes pedem ou só leem. Qualquer pessoa da equipa pode assumir uma conversa a partir dele em qualquer momento.",
+      "Todos os agentes de um canal podem lê-lo: as conversas do canal, as suas mensagens em todas as listas da Caixa de saída, incluindo as enviadas, e os seus lotes de prospeção. Leem-nos quando alguém lho pede e no seu trabalho agendado. Um agente com <strong>Só de leitura</strong> fica por aí. As outras funções também ajudam, redigem ou respondem.",
       "Quando ninguém no canal redige ou responde, o seletor de agente oferece <strong>Ou contrate o Diretor de Vendas fornecido pelo Nessie</strong>. Veja <hire>Contratar um agente fornecido pelo Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Precisa de ser ligado de novo",
         "meaning": "O serviço deixou de aceitar o acesso do Nessie. Carregue em <strong>Voltar a ligar</strong>."
+      },
+      {
+        "term": "Só de leitura",
+        "meaning": "O agente lê as conversas do canal, as suas mensagens da Caixa de saída e a sua prospeção. Nunca responde, redige nem prepara mensagens."
       }
     ]
   },

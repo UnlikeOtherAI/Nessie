@@ -113,6 +113,33 @@ Tests that compare catalogs read all seven from `admin/test/support/catalogs.ts`
 A locale chunk that 404s after a deploy is a stale-build failure and reloads
 through `admin/src/lib/build-freshness.ts`, like any other lazy chunk.
 
+### Interface-scoped namespaces
+
+An interface published in fewer languages than the admin declares itself in
+`admin/src/i18n/interface-languages.json`: a namespace prefix and its
+languages, British English first. Today that is the family interface,
+`family-` in `en-GB` and `cs`; the website does the same for its family site in
+`web/src/i18n/site-languages.json`. Every namespace whose name starts with the
+prefix is then:
+
+- required in the interface's languages and optional in the others. A language
+  that carries one anyway is checked against `en-GB` like any other catalog;
+- registered only in the `catalog.ts` of the languages that have it, as a quoted
+  key (`'family-home': familyHome,`), and never in `translationNamespaces`, so a
+  work session never loads it;
+- loaded on demand by the screen that uses it (`useTranslation('family-home')`).
+  A language without it reads it from the interface's first language through
+  the same catalog backend, so a family member reading German still sees
+  English family words rather than keys.
+
+`scripts/lint-translations.mjs` reads the declaration through
+`scripts/lint-translation-scopes.mjs`, so a new namespace with the prefix is
+covered without changing the check; `scripts/lint-translation-scopes.test.mjs`
+holds the rules. The family's language choice (`LanguageSelect`) offers the
+interface's languages only (`interfaceLanguages`). The family namespaces are
+`family-shell` (the rail, tab bar and More) and one per section,
+`family-<section>` ([the family shell](../navigation/overview.md#family-shell)).
+
 Catalogs are JSON objects whose leaf keys and value types match across all
 seven languages. Prefer short semantic keys, for example:
 

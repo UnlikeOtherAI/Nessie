@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Agents offer to connect a service when a link needs an account",
+  "changes": [
+    "When an agent cannot open a link because it needs an account, such as a file in a private GitHub repository, it now offers a card to connect that service instead of only reporting the error. After you connect, the agent can carry on with what you asked.",
+    "The apps an agent suggests are ones Nessie made or reviewed, your organisation's own and ones you already connected. An app Nessie has not reviewed is suggested only after a low-cost check confirms the service's own maker publishes it and it connects straight to that service; if the check cannot run, nothing unreviewed is suggested.",
+    "A connection card now says how far Nessie vouches for each app: Reviewed by Nessie, Made by Nessie or Not reviewed. An app Nessie has not reviewed also says what that means. The card shows one app first, the one Nessie made when there is one; the other suggestions open from \"Third-party apps that might help us get there\" beneath it.",
+    "The line above a connection card is now the agent's own sentence about why it needs the connection, in your language, instead of a fixed English one."
+  ]
+}

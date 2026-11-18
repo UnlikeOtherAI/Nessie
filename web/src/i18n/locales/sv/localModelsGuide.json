@@ -54,7 +54,8 @@
       "För att hindra varje team från att ändra det för sig självt, slå också på <strong>Lås AI på människors egna datorer för alla team</strong>."
     ],
     "after": [
-      "Raden under, uppkallad efter det team du arbetar i, ställer in det bara för det teamet. Om du vill ställa in det för ett annat team byter du först till det teamet. Ett team kan inte slå på det organisationen stängt av, och när organisationen låser inställningen visas inte teamets rad."
+      "Raden under, uppkallad efter det team du arbetar i, ställer in det bara för det teamet. Om du vill ställa in det för ett annat team byter du först till det teamet. Ett team kan inte slå på det organisationen stängt av, och när organisationen låser inställningen visas inte teamets rad.",
+      "Om Nessie inte kan kontrollera inställningen döljs reglaget. Försök igen från samma rad."
     ]
   },
   "plan": {

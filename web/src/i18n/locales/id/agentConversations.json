@@ -3,6 +3,9 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
+      "Buka <strong>Pesan belum dibaca</strong> di <strong>Saluran</strong> untuk melihat pesan yang dihitung pada tab.",
+      "Di <strong>Saluran</strong>, setiap bagian yang diciutkan menampilkan jumlah semua item yang belum dibaca di dalamnya.",
+      "Di aplikasi seluler, ketuk <strong>Lainnya</strong> di bilah navigasi bawah. Tombol plus disembunyikan selama menu terbuka.",
       "<strong>Asisten Pribadi</strong> di menu kiri adalah percakapan dengan asisten Anda sendiri.",
       "Setiap agen yang Anda ajak bicara memiliki percakapannya di bawah namanya di menu. <strong>Percakapan baru</strong> memulai percakapan lain.",
       "Di halaman agen, <strong>Buka percakapan</strong>.",
@@ -28,6 +31,22 @@
       "Selagi agen bekerja berdasarkan sebuah pesan, pesan tersebut diberi reaksi 👀.",
       "Tanpa sebutan, Jev, model keputusan Nessie, menilai apakah sebuah pesan memerlukan agen. <strong>Rincian</strong> → <strong>Cara agen merespons</strong> mengatur pilihan tersebut untuk saluran: reaksi apa yang boleh digunakan agen, dan keputusan mana yang memicu pekerjaan lanjutan.",
       "Saat agen menyebut Anda dengan <strong>@</strong>, atau mengirim kartu yang menunjuk Anda untuk menjawab, Anda mendapat entri di lonceng Anda dan notifikasi yang sama di perangkat Anda seperti saat seseorang menyebut Anda. <strong>Pengaturan › Notifikasi › Sebutan</strong> menghidupkan atau mematikan notifikasi di perangkat. Membisukan saluran juga menghentikannya; entri di lonceng Anda tetap ada."
+    ]
+  },
+  "direct": {
+    "title": "Berbicara dengan agen bersama secara pribadi",
+    "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa yang dapat Anda pakai sendiri, selama semua yang bersifat pribadi yang dibacanya di sana berasal dari Anda.",
+    "items": [
+      "<strong>Riset.</strong> Ia dapat memulai riset dari apa yang Anda tulis, jika ia boleh menjalankan riset. Hanya orang yang boleh membaca dasar riset itu yang dapat membaca laporannya.",
+      "<strong>Catatan klien.</strong> Jika ia boleh memakai catatan klien, ia membacanya sebagai Anda dan dapat menyimpan pantauan pada sebuah catatan untuk Anda. Ia mengubah catatan hanya jika Anda meminta perubahan persis itu.",
+      "<strong>Dokumen, tiket, dan langkah berikutnya.</strong> Jika Anda memintanya dengan tepat, ia dapat mengomentari dokumen, membuat atau memperbarui tiket, menambahkan langkah berikutnya untuk klien, atau menyiapkan pesan di Kotak Keluar."
+    ],
+    "notes": [
+      "Apa yang ditulis agen di sana adalah milik Anda sampai Anda membagikannya. Draf atau laporan yang dibuat dari percakapan Anda dapat dibaca oleh Anda, bukan oleh anggota tim lainnya.",
+      "Ia tidak mengirim email dari sana. Kirim sendiri, atau minta agen di percakapan proyek.",
+      "Ia tidak memakai peramban tim dari sana.",
+      "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
+      "Di saluran pribadi atau percakapan grup, ucapan pribadi orang lain mungkin ada dalam proses. Agen lalu menyimpannya di tempat ia ditulis, dan hal-hal di atas tidak berlaku."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agen menggunakan kartu untuk apa pun yang perlu Anda putuskan atau isi: draf email yang akan dikirim, pilihan di antara beberapa opsi, atau rencana untuk disetujui.",
       "Menekan tombol pada kartu menulis pesan biasa dari Anda ke dalam percakapan, sehingga semua orang dapat melihat apa yang diputuskan dan oleh siapa.",
-      "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan."
+      "Ketika sebuah situs web atau layanan memerlukan kata sandi atau kode, agen memposting kartu entri aman. Apa yang Anda ketik langsung dikirim ke tempat yang membutuhkannya; agen tidak pernah melihatnya dan tidak pernah muncul dalam percakapan.",
+      "Ketika agen tidak bisa membuka sesuatu karena memerlukan akun, misalnya tautan ke file di repositori pribadi, agen menawarkan koneksi dalam sebuah kartu. Pilih aplikasinya dan masuk langsung di dalam kartu; hanya Anda yang bisa menggunakannya. Jika permintaan Anda memerlukan koneksi itu, agen melanjutkan begitu koneksi berfungsi.",
+      "Kartu menyarankan aplikasi buatan Nessie atau yang sudah ditinjau Nessie, aplikasi milik organisasi Anda sendiri, dan aplikasi yang sudah Anda hubungkan. Aplikasi yang belum ditinjau Nessie hanya disarankan jika diterbitkan langsung oleh pembuat layanannya, dan agen memberi tahu Anda bahwa Nessie belum meninjaunya."
     ]
   },
   "files": {

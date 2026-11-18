@@ -52,6 +52,47 @@
       "Carregue em <strong>Assumir</strong> para responder você mesmo; o agente deixa de responder nessa conversa. Carregue em <strong>Retomar respostas automáticas</strong> para lha devolver, ou em <strong>Retomar a redação</strong> no email. Um rascunho à sua espera tem <strong>Rever</strong>. A <strong>Atividade do agente</strong> mostra tudo o que o agente fez no canal."
     ]
   },
+  "records": {
+    "title": "O que o agente regista depois de falar com um cliente",
+    "text": [
+      "Quando um agente responde a um cliente, pode registar em que ponto está a conversa. Cada entrada é uma linha por baixo da mensagem do cliente, com o nome do agente, e a sua equipa vê-a na conversa."
+    ],
+    "items": [
+      "<strong>O resultado</strong> — interessado, agora não, não se adequa, quer uma chamada, ganho, reclamação, spam ou outro.",
+      "<strong>Uma nota</strong> — uma nota interna curta, até 500 carateres, que só a sua equipa vê.",
+      "<strong>Um momento para voltar</strong> — até 30 dias depois, o agente volta a ver a conversa. Se o cliente escrever antes, o agente responde a essa mensagem. No Facebook e no Instagram, não volta depois de passadas as 24 horas para responder.",
+      "<strong>Um alerta</strong> — um contacto muito interessado, uma reclamação ou uma conversa que merece uma vista de olhos. Vai para os <strong>Alertas</strong> da pessoa a quem a conversa está atribuída ou, se não houver, dos gestores do canal. As respostas automáticas continuam."
+    ]
+  },
+  "approval": {
+    "title": "Aprovar uma mudança de fase ou um próximo passo",
+    "text": [
+      "Um agente não altera um registo de cliente a partir da mensagem de um cliente. Propõe a alteração, e decide uma pessoa que responde no canal. Pode propor duas coisas: passar o cliente para outra fase do ciclo de vida, ou um próximo passo com um título, a pessoa a quem cabe e uma data limite."
+    ],
+    "steps": [
+      "A proposta é uma linha por baixo da mensagem do cliente, marcada <strong>Sugestão do agente com base na mensagem do cliente.</strong> Indica o cliente e a alteração completa: a fase atual e a proposta, ou o próximo passo, para quem e para quando. Um cartão com a mesma proposta está na <strong>Atividade do agente</strong> do canal.",
+      "Para ver primeiro o registo, carregue em <strong>Abrir o registo do cliente</strong>.",
+      "Carregue em <strong>Aprovar</strong> para fazer a alteração em seu nome, ou em <strong>Cancelar</strong>."
+    ],
+    "after": [
+      "Só uma pessoa que responde no canal pode decidir. As outras veem <strong>À espera de uma pessoa que responda neste canal</strong>. Se pode decidir mas não consegue abrir a atividade do canal, o cartão também chega à sua conversa com o Assistente Pessoal.",
+      "Uma proposta que ninguém decide num dia expira e mostra <strong>Ninguém decidiu a tempo</strong>. Nada muda e a conversa continua.",
+      "Se a conversa passou a apontar para outro registo de cliente, ou o CRM recusa a alteração, a linha mostra <strong>Não foi possível aplicar</strong> com o motivo, e nada é alterado.",
+      "Um visitante de um chat do site não tem registo de cliente, por isso aí o agente só regista resultados, notas, momentos para voltar e alertas."
+    ]
+  },
+  "flagged": {
+    "title": "Mensagens que tentam dar ordens ao agente",
+    "text": [
+      "Num canal em que um agente responde automaticamente, o Nessie verifica cada mensagem nova de um cliente antes de a resposta do agente sair. Uma mensagem que parece instruções para o agente, ou que tenta obter informação privada, palavras-passe ou um clique numa ligação duvidosa, recebe uma linha por baixo: <strong>Verifique esta mensagem antes de responder. Pode conter instruções dirigidas ao agente.</strong>",
+      "A resposta do agente nessa conversa fica então à espera como rascunho para uma pessoa, em vez de ser enviada. A pessoa a quem a conversa está atribuída ou, se não houver, os gestores do canal recebem um alerta: <strong>Uma mensagem de … não parecia uma mensagem normal de um cliente</strong>. O agente não pode propor uma mudança de fase nem um próximo passo a partir dessa mensagem."
+    ],
+    "after": [
+      "Uma resposta automática só sai quando todas as mensagens a que responde foram verificadas e pareciam mensagens normais de clientes. Quando a verificação não pode ser feita ou demora demasiado, a resposta também fica à espera como rascunho.",
+      "Uma resposta automática com uma ligação para qualquer site que não seja os domínios de email verificados da sua organização e os <strong>Sites permitidos</strong> dos seus chats do site também fica à espera como rascunho.",
+      "Um canal verifica até 300 mensagens por dia. Depois disso, as respostas do agente esperam por uma pessoa até ao dia seguinte, e um alerta di-lo."
+    ]
+  },
   "email": {
     "title": "Escrever um email",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Acompanhe os seguimentos em Tarefas",
     "text": [
       "<strong>Tarefas</strong> lista as ações que a sua equipa prometeu a um cliente: ligar de volta na sexta-feira, enviar o orçamento. Acrescente uma a partir do registo de uma pessoa ou de uma empresa com <strong>Próximos passos</strong> ou <strong>Adicionar seguimento</strong>. Filtre por <strong>Atribuído a</strong> e por <strong>Mostrar</strong> — <strong>Abertas</strong>, <strong>Em atraso</strong> ou <strong>Histórico</strong> — e abra uma tarefa para <strong>Marcar como concluída</strong>, escolher uma nova data ou definir um lembrete."
+    ]
+  },
+  "tickets": {
+    "title": "Transforme uma conversa num ticket",
+    "text": [
+      "Quando um cliente comunica um erro ou pede algo que as suas equipas de desenvolvimento têm de criar, crie um ticket diretamente a partir da conversa. O Nessie redige-o a partir do que o cliente escreveu, no estilo e na língua dos tickets recentes do quadro, e você revê-o antes de qualquer coisa ser criada."
+    ],
+    "steps": [
+      "Na conversa, carregue em <strong>Mais</strong> e escolha <strong>Criar ticket</strong>. Para começar a partir de uma mensagem, abra o menu dessa mensagem e escolha <strong>Criar ticket a partir desta mensagem</strong>.",
+      "O ticket abre no projeto e no quadro que usou por último, com o título, o resumo, a descrição, o tipo e a prioridade preenchidos. Se pertencer a outro quadro, escolha esse quadro e carregue em <strong>Redigir novamente</strong>.",
+      "Marque os ficheiros da conversa que devem acompanhar o ticket, como capturas de ecrã. A linha abaixo deles indica quem poderá ler o ticket.",
+      "Altere o que quiser e carregue em <strong>Criar tarefa</strong>."
+    ],
+    "after": [
+      "O ticket mostra <strong>Criado a partir de uma conversa de Clientes</strong>, com <strong>Abrir a conversa</strong> para as pessoas que a podem ler. A conversa lista os seus tickets por baixo do cabeçalho.",
+      "Os ficheiros marcados são copiados para o ticket. Todas as pessoas que podem abrir o projeto podem ler o ticket e esses ficheiros, mesmo sem acesso à conversa.",
+      "Se o rascunho de IA não estiver disponível ou a sua equipa já não tiver créditos, escreva o ticket você mesmo no mesmo diálogo. Criá-lo não tem custos."
     ]
   },
   "words": {

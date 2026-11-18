@@ -12,7 +12,6 @@ import { useCopy } from '../i18n/catalog'
 import { LanguagePicker } from '../i18n/LanguagePicker'
 import { LocalLink } from '../i18n/paths'
 import { familySignInUrl, privacyUrl, startPath, termsUrl, workSiteUrl } from './content'
-import { Helper } from './helper'
 
 const sections = [
   { href: '#helpers', key: 'helpers' },
@@ -27,9 +26,8 @@ export function FamilyHeader() {
   return (
     <header className="f-header">
       <div className="f-header-inner">
-        <LocalLink className="f-brand" to="/">
-          <Helper name="nessie" size={40} />
-          {copy.brand}
+        <LocalLink aria-label={copy.brand} className="f-brand" to="/">
+          <img alt="" height={48} loading="eager" src="/media/family/logo/lockup-light-288.webp" width={144} />
         </LocalLink>
         <nav aria-label={copy.navLabel} className={open ? 'f-nav f-nav-open' : 'f-nav'}>
           {sections.map((section) => (
@@ -57,7 +55,12 @@ export function FamilyFooter() {
   return (
     <footer className="f-footer">
       <div className="f-container f-footer-inner">
-        <p>{copy.maker}</p>
+        <div className="f-footer-brand">
+          <LocalLink to="/">
+            <img alt="Nessie Family" height={48} loading="lazy" src="/media/family/logo/lockup-dark-288.webp" width={144} />
+          </LocalLink>
+          <p>{copy.maker}</p>
+        </div>
         <nav>
           <a href={workSiteUrl}>{copy.work}</a>
           <a href={privacyUrl}>{copy.privacy}</a>

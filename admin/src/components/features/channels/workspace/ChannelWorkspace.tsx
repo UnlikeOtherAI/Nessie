@@ -13,7 +13,7 @@ import {
 import { useConversation } from '../../../../facades/threads/hooks'
 import { usePersonalAssistantCall, useVoiceCapability } from '../../../../facades/voice/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
-import { useShellActions } from '../../../../providers/ShellStateContext'
+import { useShellState } from '../../../../providers/ShellStateContext'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
@@ -43,7 +43,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
 }) => {
   const { t } = useTranslation('channels')
   const { me, token } = useAuthSession()
-  const { onSelectAgent } = useShellActions()
+  // The work shell opens an agent's activity; a surface without it (the family's) offers no doorway.
+  const onSelectAgent = useShellState()?.onSelectAgent
   const { data: channels = [], isPending: channelsPending } = useChannels()
   const {
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
@@ -157,7 +158,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     todosTabAvailable,
     visibleActiveTab,
   } = useChannelTab({
-    messagesOnly: Boolean(scope?.wireframeContext),
+    messagesOnly: Boolean(scope?.wireframeContext || scope?.messagesOnly),
     activeChannel,
     boundAgents,
     conversationsColumnFits: conversationsColumn.fits,
@@ -282,13 +283,13 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
   // In a conversation the message reaches exactly one agent — that is what a
   // conversation is — so the placeholder names it rather than the room. While a
   // run works the surface says what a message does to it (`useFeedSteering`).
-  const composePlaceholder = inConversation && conversationThreadAgent
+  const composePlaceholder = scope?.placeholder ?? (inConversation && conversationThreadAgent
     ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
       ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
         ? t('channels.messageRecipient', { recipient: activeChannel.label })
-        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
+        : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') }))
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
@@ -331,7 +332,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         <div className={scope && (routeTool || messageSurface.replyThread.openRootMessageId)
           ? 'hidden' : 'flex min-h-0 min-w-0 flex-1'} ref={conversationsColumn.ref}>
           {details.screen ?? <ChannelConversationSurface
-            packageEditor={Boolean(scope?.wireframeContext)}
+            packageEditor={Boolean(scope?.wireframeContext)} messagesOnly={Boolean(scope?.messagesOnly)}
             header={scope?.header([...chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }), ...agentPageHeaderActions({
@@ -489,10 +490,10 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           onCloseCallerDialog={onCloseCallerDialog}
           onCloseStartCallFailure={onCloseStartCallFailure}
           onFinishCall={onFinishCall}
-          onOpenAgentActivity={(agentId) => {
+          onOpenAgentActivity={onSelectAgent ? (agentId) => {
             setSelectedMessageAgent(null)
             onSelectAgent(agentId)
-          }}
+          } : undefined}
           onSendAsFile={scope?.wireframeContext ? undefined : messageSurface.composer.sendAsFile}
         />
         {!scope ? <Outlet /> : null}

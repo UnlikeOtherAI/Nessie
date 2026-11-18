@@ -1,6 +1,5 @@
 import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { clientsWritersEnabled } from '@nessie/config'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { COMMS_AGENT_INSTRUCTIONS_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -33,7 +32,6 @@ import { normalizeToolPolicy } from './agent-tool-policy-core.js'
 
 export type CommsEndpointAgentErrorCode =
   | 'NOT_FOUND' | 'AGENT_ACCESS_UNAVAILABLE' | 'AGENT_NOT_ELIGIBLE' | 'RESPONDER_EXISTS' | 'INSTRUCTIONS_TOO_LONG'
-  | 'ROLE_NOT_AVAILABLE'
 
 const STATUS: Readonly<Record<CommsEndpointAgentErrorCode, number>> = {
   NOT_FOUND: 404,
@@ -41,7 +39,6 @@ const STATUS: Readonly<Record<CommsEndpointAgentErrorCode, number>> = {
   AGENT_NOT_ELIGIBLE: 409,
   RESPONDER_EXISTS: 409,
   INSTRUCTIONS_TOO_LONG: 400,
-  ROLE_NOT_AVAILABLE: 409,
 }
 
 export class CommsEndpointAgentError extends Error {
@@ -104,18 +101,6 @@ export const normalizeCommsAgentInstructions = (value: string | null): string | 
 }
 
 /**
- * The one write-side check on a role. `read` is readable everywhere, but the
- * previous build rejects a stored `read` row, so nothing stores one until the
- * writers release (`NESSIE_CLIENTS_WRITERS`, docs/deployment/configuration.md).
- */
-export const assertCommsAgentModeWritable = (mode: CommsAgentMode | null): void => {
-  if (mode === 'read' && !clientsWritersEnabled()) {
-    throw new CommsEndpointAgentError('ROLE_NOT_AVAILABLE',
-      'The Reads only role cannot be given yet. Choose Helps when asked, Drafts for approval or Replies automatically.')
-  }
-}
-
-/**
  * Give an agent a role on a channel, change it, or (`mode: null`) remove it.
  * Under the endpoint's advisory lock, in one transaction: refuses what §2
  * refuses, keeps the room and one binding per agent with access, stamps the
@@ -144,7 +129,6 @@ export const setCommsEndpointAgentAccess = async (
     beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
-  assertCommsAgentModeWritable(input.mode)
   const instructions = input.instructions !== undefined
     ? { instructions: normalizeCommsAgentInstructions(input.instructions) } : {}
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,

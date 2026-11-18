@@ -114,7 +114,7 @@
     "homeConversation": "Ihre Unterhaltung mit ihm ist privat, und er arbeitet dort mit Ihren Berechtigungen."
   },
   "config": {
-    "effort": "Bemühung",
+    "effort": "Denken",
     "effortHelp": "Wie intensiv das Modell denkt. Es schränkt nicht ein, was eine Aufgabe ausgeben darf.",
     "personalEffortRequired": "Dieses ChatGPT-Modell benötigt Schlussfolgerungen. Wählen Sie eine unterstützte Stufe oder ein anderes Modell.",
     "effortHints": {

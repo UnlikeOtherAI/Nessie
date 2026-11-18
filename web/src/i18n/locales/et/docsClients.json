@@ -52,6 +52,47 @@
       "Vajuta <strong>Võta üle</strong>, et vastata ise; agent lõpetab vastamise selles vestluses. Vajuta <strong>Jätka automaatseid vastuseid</strong>, et see talle tagasi anda, või e-posti puhul <strong>Jätka mustandite koostamist</strong>. Sinu oodatav mustand on märgitud <strong>Vaata üle</strong>. <strong>Agendi tegevus</strong> näitab kõike, mida agent kanalil tegi."
     ]
   },
+  "records": {
+    "title": "Mida agent pärast kliendiga rääkimist üles kirjutab",
+    "text": [
+      "Kui agent kliendile vastab, saab ta kirja panna, kuidas vestlusega lood on. Iga kirje on rida kliendi sõnumi all agendi nimega ja sinu meeskond näeb seda vestluses."
+    ],
+    "items": [
+      "<strong>Tulemus</strong> — huvitatud, mitte praegu, ei sobi, soovib kõnet, võidetud, kaebus, rämpspost või muu.",
+      "<strong>Märkus</strong> — lühike sisemine märkus kuni 500 tähemärki, mida näeb ainult sinu meeskond.",
+      "<strong>Tagasituleku aeg</strong> — kuni 30 päeva ette vaatab agent vestlust uuesti. Kui klient kirjutab enne, vastab agent sellele sõnumile. Facebookis ja Instagramis ta tagasi ei tule, kui vastamiseks antud 24 tundi on möödas.",
+      "<strong>Teade</strong> — kuum müügivihje, kaebus või vestlus, mida tuleb vaadata. See läheb selle inimese <strong>Teadete</strong> hulka, kellele vestlus on määratud, muidu kanali haldurite omade hulka. Automaatsed vastused jätkuvad."
+    ]
+  },
+  "approval": {
+    "title": "Kinnita etapi muutus või järgmine samm",
+    "text": [
+      "Agent ei muuda kliendikirjet kliendi sõnumi põhjal. Ta teeb muudatuse ettepaneku ja otsustab inimene, kes kanalis vastab. Ta saab teha kaks ettepanekut: viia klient elutsükli teise etappi või järgmine samm pealkirja, selle saaja ja tähtajaga."
+    ],
+    "steps": [
+      "Ettepanek on rida kliendi sõnumi all märkega <strong>Agendi ettepanek kliendi sõnumi põhjal.</strong> See nimetab kliendi ja kogu muudatuse: praeguse ja pakutud etapi või järgmise sammu, kellele see on ja millal tähtaeg. Sama ettepanekuga kaart on kanali jaotises <strong>Agendi tegevus</strong>.",
+      "Kirje esmalt kontrollimiseks vajuta <strong>Ava kliendikirje</strong>.",
+      "Vajuta <strong>Kinnita</strong>, et teha muudatus enda nimel, või <strong>Tühista</strong>."
+    ],
+    "after": [
+      "Otsustada saab ainult inimene, kes kanalis vastab. Kõik teised näevad <strong>Ootab inimest, kes selles kanalis vastab</strong>. Kui sa saad otsustada, aga ei saa kanali tegevust avada, tuleb kaart ka sinu isikliku assistendi vestlusse.",
+      "Ettepanek, mille kohta keegi ööpäeva jooksul ei otsusta, aegub ja näitab <strong>Keegi ei otsustanud õigel ajal</strong>. Midagi ei muutu ja vestlus jätkub.",
+      "Kui vestlus osutab nüüd teisele kliendikirjele või CRM lükkab muudatuse tagasi, näitab rida <strong>Ei saanud rakendada</strong> koos põhjusega ja midagi ei muudeta.",
+      "Veebivestluse külastajal pole kliendikirjet, seega kirjutab agent seal üles ainult tulemused, märkused, tagasituleku ajad ja teated."
+    ]
+  },
+  "flagged": {
+    "title": "Sõnumid, mis üritavad agendile korraldusi anda",
+    "text": [
+      "Kanalis, kus agent vastab automaatselt, kontrollib Nessie iga uut kliendi sõnumit enne, kui agendi vastus välja läheb. Sõnum, mis näeb välja nagu korraldused agendile või üritab saada privaatset teavet, paroole või klõpsu kahtlasel lingil, saab enda alla rea: <strong>Kontrolli seda sõnumit enne vastamist. See võib sisaldada agendile suunatud korraldusi.</strong>",
+      "Agendi vastus selles vestluses ootab siis mustandina inimest, selle asemel et välja minna. Inimene, kellele vestlus on määratud, muidu kanali haldurid, saavad teate: <strong>Sõnum saatjalt … ei tundunud tavalise kliendi sõnumina</strong>. Agent ei saa selle sõnumi põhjal teha etapi muutuse ega järgmise sammu ettepanekut."
+    ],
+    "after": [
+      "Automaatne vastus läheb välja ainult siis, kui iga sõnum, millele see vastab, on kontrollitud ja tundus tavalise kliendi sõnumina. Kui kontrolli ei saa teha või see võtab liiga kaua, ootab vastus samuti mustandina.",
+      "Automaatne vastus lingiga mis tahes muule veebilehele kui sinu organisatsiooni kinnitatud e-posti domeenid ja sinu veebivestluste <strong>Lubatud veebilehed</strong>, ootab samuti mustandina.",
+      "Kanal kontrollib kuni 300 sõnumit päevas. Pärast seda ootavad agendi vastused inimest järgmise päevani ja teade ütleb seda."
+    ]
+  },
   "email": {
     "title": "Kirjuta e-kiri",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Hoia järelkontaktid jaotises Ülesanded",
     "text": [
       "<strong>Ülesanded</strong> loetleb toimingud, mille sinu meeskond on kliendile lubanud: helista reede tagasi, saada pakkumine. Lisa üks inimese või ettevõtte kirjelt nupuga <strong>Järgmised sammud</strong> või <strong>Lisa järelkontakt</strong>. Filtreeri <strong>Määratud</strong> järgi ja <strong>Näita</strong> — <strong>Avatud</strong>, <strong>Tähtaja ületanud</strong> või <strong>Ajalugu</strong> — ning ava ülesanne, et <strong>Märgi tehtuks</strong>, vali uus kuupäev või seadista meeldetuletus."
+    ]
+  },
+  "tickets": {
+    "title": "Vestluse muutmine ticketiks",
+    "text": [
+      "Kui klient teatab veast või palub midagi, mida arendajad peavad ehitama, loo ticket otse vestlusest. Nessie koostab selle kliendi sõnumi põhjal, tahvli hiljutiste ticketite stiilis ja keeles, ning sina vaatad selle enne üle, kui midagi luuakse."
+    ],
+    "steps": [
+      "Vestluses vajuta <strong>Veel</strong> ja vali <strong>Loo ticket</strong>. Ühest sõnumist alustamiseks ava selle sõnumi menüü ja vali <strong>Loo ticket sellest sõnumist</strong>.",
+      "Ticket avaneb viimati kasutatud projektis ja tahvlil, pealkiri, kokkuvõte, kirjeldus, tüüp ja prioriteet on juba täidetud. Kui see kuulub mõnda teise tahvlisse, vali see tahvel ja vajuta <strong>Koosta uuesti</strong>.",
+      "Märgi vestlusest failid, mis peaksid ticketiga kaasas olema, näiteks ekraanitõmmised. Nende all olev rida ütleb, kes ticketit lugeda saavad.",
+      "Muuda, mida soovid, ja vajuta <strong>Loo ülesanne</strong>."
+    ],
+    "after": [
+      "Ticketil on märge <strong>Loodud Clients-vestlusest</strong> ja neile, kes seda lugeda saavad, nupp <strong>Ava vestlus</strong>. Vestlus loetleb oma ticketid päise all.",
+      "Märgitud failid kopeeritakse ticketisse. Kõik, kes projekti avada saavad, saavad ticketit ja neid faile lugeda, isegi ilma juurdepääsuta vestlusele.",
+      "Kui AI-mustand pole saadaval või meeskonnal pole krediite, kirjuta ticket ise samas dialoogis. Loomine ei maksa midagi."
     ]
   },
   "words": {

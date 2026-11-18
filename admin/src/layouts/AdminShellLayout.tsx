@@ -13,7 +13,8 @@ import { BrowserFloatProvider } from '../components/features/browser-cloud/pip/B
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation, useOutlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useOutlet } from 'react-router-dom';
+import { useTeamInterface } from '../facades/team/interface';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -77,7 +78,6 @@ import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
-import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
 import { useFocusMode } from '../providers/FocusModeProvider';
 import { AnnouncementStrip } from '../components/features/announcements/AnnouncementStrip';
 import { NewsNotificationBridge } from '../components/features/announcements/NewsNotificationBridge';
@@ -104,6 +104,7 @@ export const AdminShellLayout = () => {
   const contentContext = useTeamContentContext();
   const location = useLocation();
   const departing = useEntryDeparting();
+  const family = useTeamInterface() === 'family';
 
   // The document is leaving for a team's own address (providers/EntryStageProvider.tsx).
   // The session it leaves with is already the destination's, so mounting the
@@ -138,7 +139,8 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
+          {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
+          {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
@@ -175,7 +177,6 @@ const AuthenticatedAdminShellLayout = () => {
   useAppViewport();
   const attention = useAttentionSummary();
   const threadActivity = useThreadActivity();
-  const unreadDirectMessages = useUnreadDirectMessages();
   useThreadActivityEvents();
   // Mounted once for the whole shell: a `realtime.gap` frame says this
   // connection's replay was cut short, and the answer is one REST bootstrap for
@@ -303,7 +304,6 @@ const AuthenticatedAdminShellLayout = () => {
   });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
-    unreadDirectMessageCount: unreadDirectMessages.data?.length ?? 0,
   });
 
   // A cold start seeds the screens beneath the landed route

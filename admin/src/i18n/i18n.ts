@@ -1,11 +1,12 @@
 import i18n, { type BackendModule, type InitOptions, type ResourceKey } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { loadCatalog } from './catalogs'
-import { translationNamespaces, type TranslationNamespace } from './namespaces'
+import { translationNamespaces } from './namespaces'
 import {
   DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageFromCountry, languageFromInterface, type Language,
 } from './languages'
 import { readPendingLanguage } from './locale-cookie'
+import { namespaceScope } from './interface-languages'
 
 export const LANGUAGE_STORAGE_KEY = 'nessie.language'
 
@@ -74,8 +75,16 @@ export const catalogBackend: BackendModule = {
       callback(new Error(`Unsupported language ${language}`), false)
       return
     }
-    loadCatalog(language).then(
-      (catalog) => callback(null, catalog[namespace as TranslationNamespace] as ResourceKey),
+    // A scoped namespace (a family screen's) that this language does not have
+    // is read from its interface's first language, so it never shows raw keys.
+    const scope = namespaceScope(namespace)
+    loadCatalog(language).then(async (catalog) => {
+      const own = (catalog as Record<string, unknown>)[namespace]
+      const source = scope?.languages[0]
+      if (own !== undefined || !source) return own
+      return ((await loadCatalog(source)) as Record<string, unknown>)[namespace]
+    }).then(
+      (resources) => callback(null, resources as ResourceKey),
       // A missing chunk after a deploy is handled by Vite's preload error and
       // build-freshness reload; retrying the same file would only fail again.
       (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),

@@ -242,7 +242,7 @@
       "<strong>Periksa akses</strong> di tab <strong>Akses</strong> agen menjelaskan dengan kata-kata sederhana apa yang dapat dijangkaunya dan mengapa.",
       "Riset agen berjalan dengan modelnya dan menggunakan kredit tim Anda, kecuali modelnya berjalan di komputer milik Anda: lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
       "Pesan Kotak Keluar untuk satu orang masing-masing. Untuk mengirim pesan yang sama ke seluruh daftar, gunakan kumpulan penjangkauan: lihat <outreach>Penjangkauan dan Kotak Keluar</outreach>.",
-      "Agen membaca Kotak Keluar saluran-salurannya di setiap daftar, termasuk yang terkirim, apakah sudah sampai, dan apakah pelanggan membalas. Pekerjaan terjadwalnya juga dapat membaca Klien, jadi tinjauan mingguan tidak membutuhkan siapa pun hadir.",
+      "Agen membaca Kotak Keluar saluran-salurannya di setiap daftar, termasuk yang terkirim, apakah sudah sampai, dan apakah pelanggan membalas. Pekerjaan terjadwalnya juga dapat membaca Klien, jadi tinjauan mingguan tidak membutuhkan siapa pun hadir. Catatan klien dalam pekerjaan terjadwal dibaca sebagai orang yang membuat jadwalnya.",
       "Kotak Keluar berisi pesan email dan teks. Pesan pertama kepada bisnis di Facebook atau Instagram justru dikirim dari peramban tim, saat Anda bersama agen di percakapan proyek. Agen menunjukkan akun dan kata-kata persisnya, dan hanya mengirim setelah Anda setuju. Nessie tidak bertanya lagi sebelum mengirim, jadi baca kata-katanya sebelum Anda setuju. Ia mengirim satu pesan sekali, tidak pernah massal atau terjadwal. Peramban tim membutuhkan izin dari pemilik atau admin: lihat <browsers>Agen dengan peramban</browsers>."
     ]
   }

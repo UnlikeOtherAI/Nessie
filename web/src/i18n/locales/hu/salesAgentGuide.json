@@ -242,7 +242,7 @@
       "A <strong>Hozzáférés ellenőrzése</strong> az ügynök <strong>Hozzáférés</strong> lapján egyszerű szavakkal megmondja, mit érhet el, és miért.",
       "Az ügynök kutatása a modelljén fut, és a csapata kreditjeit használja, hacsak a modellje nem Ön egyik számítógépén fut: lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>.",
-      "Az ügynök a csatornái Kimenő üzeneteit minden listában olvassa, az elküldötteket is, azt, hogy megérkeztek-e, és hogy az ügyfél válaszolt-e. Az ütemezett munkája a Clients tartalmát is olvashatja, így egy heti áttekintéshez nem kell senkinek jelen lennie.",
+      "Az ügynök a csatornái Kimenő üzeneteit minden listában olvassa, az elküldötteket is, azt, hogy megérkeztek-e, és hogy az ügyfél válaszolt-e. Az ütemezett munkája a Clients tartalmát is olvashatja, így egy heti áttekintéshez nem kell senkinek jelen lennie. Az ütemezett munkában az ügyfélrekordokat az olvassa, aki az ütemezést létrehozta.",
       "A Kimenő üzenetek e-mail- és szöveges üzeneteket tartalmaznak. A Facebookon vagy Instagramon egy vállalkozásnak szóló első üzenet ehelyett a csapat böngészőjéből megy, miközben Ön az ügynökkel van a projekt beszélgetésében. Az ügynök megmutatja a fiókot és a pontos szöveget, és csak az Ön egyetértése után küld. A Nessie küldés előtt nem kérdez újra, ezért olvassa el a szöveget, mielőtt egyetért. Egyszerre egy üzenetet küld, soha nem tömegesen vagy ütemezve. A csapat böngészőjéhez tulajdonos vagy admin engedélye kell: lásd <browsers>Böngészős ügynökök</browsers>."
     ]
   }

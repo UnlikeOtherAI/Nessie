@@ -45,14 +45,14 @@
     "createTicket": "Crear ticket"
   },
   "updates": {
-    "title": "¿Actualizar Nessie?",
+    "title": "¿Actualizar {app}?",
     "ready": "La versión {version} está lista para descargar. Android te pedirá que confirmes la instalación.",
     "skip": "Omitir esta versión",
     "remindTomorrow": "Recordármelo mañana",
     "update": "Actualizar"
   },
   "connection": {
-    "title": "No se puede conectar con Nessie",
+    "title": "No se puede conectar con {app}",
     "description": "Comprueba tu conexión o vuelve a intentarlo en un minuto.",
     "retry": "Reintentar",
     "retrying": "Conectando…"

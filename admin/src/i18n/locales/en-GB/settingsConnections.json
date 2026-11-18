@@ -882,5 +882,20 @@
     "manageClients": "Manage Clients replies",
     "differentForFolder": "Different for a folder…",
     "add": "Add"
+  },
+  "calendarSharing": {
+    "title": "What your team sees of your calendar",
+    "description": "Your teammates see your connected calendar in the team's calendar as you choose here. You always see your own in full.",
+    "everything": "Everything",
+    "busy": "Only busy",
+    "nothing": "Nothing",
+    "everythingHelp": "Teammates see each event's title, time and place. Events you marked private show only as busy.",
+    "busyHelp": "Teammates see when you are busy, and nothing about what it is.",
+    "nothingHelp": "Teammates see nothing of your calendar.",
+    "saveFailed": "That didn't save. Try again.",
+    "microsoftNeedsCalendar": "{{account}} is connected for email only.",
+    "allowCalendar": "Allow calendar",
+    "microsoftReadOnly": "{{account}} lets agents read its calendar but not change it.",
+    "allowChanges": "Allow changes"
   }
 }

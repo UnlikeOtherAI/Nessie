@@ -8,14 +8,17 @@ import { useModelTierOffers } from '../../../../facades/inference-models/tiers'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
-import { DEFAULT_AGENT_MODEL_TIER, type AgentModelFundingSchema } from '@nessie/schemas'
+import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
   findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
 } from '../designer/model-options'
 import { fundingModelIdentity, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
-import { agentModelIdentity, offerForTier, tierOfOption, tierOptions } from '../../model-tiers/tier-options'
+import { storedThinking, thinkingOf, thinkingView } from '../../model-tiers/thinking-options'
+import {
+  agentModelIdentity, keptLevelNotice, offerForTier, onlyAdminLevels, presetTier, tierOfOption, tierOptions,
+} from '../../model-tiers/tier-options'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
 import { createBlockedReason } from '../designer/save-readiness'
@@ -83,6 +86,7 @@ export const useAgentConfigForm = ({
         ?? agent.speakingStyle ?? '',
       systemPrompt: coreDocuments?.find((document) => document.role === 'identity')?.markdown
         ?? agent.systemPrompt ?? '',
+      thinking: thinkingOf(agent.thinking),
       todosEnabled: agent.todosEnabled,
       tools: agent.toolPolicy ?? {},
       visibility: agent.visibility ?? 'team',
@@ -144,11 +148,11 @@ export const useAgentConfigForm = ({
   // never asked to pick one. Lead with the organisation's default tier — never
   // the picker's first row, which is the person's own plan: a default nobody
   // chose must not spend somebody's personal subscription. Where the default
-  // tier is not offered it is the nearest one that is, which is what a run
-  // would use — and it waits for the tiers to arrive.
+  // tier is not offered, or not open to this person, it is the nearest one
+  // that is — and it waits for the tiers to arrive.
   const { setModelSelection, setVisibility, dispatch } = actions
-  const defaultOffer = offerForTier(offers ?? [], DEFAULT_AGENT_MODEL_TIER)
-  const leadingModel = choosableModels.find((option) => defaultOffer && tierOfOption(option) === defaultOffer.tier)
+  const preset = presetTier(offers ?? [])
+  const leadingModel = choosableModels.find((option) => preset && tierOfOption(option) === preset)
   const tiersSettled = !offersQuery.isLoading
   useEffect(() => {
     if (isEdit || state.model || state.provider || !leadingModel || !tiersSettled) return
@@ -199,10 +203,19 @@ export const useAgentConfigForm = ({
       privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
     ) : undefined
 
+  // The level the selection runs on here, which decides what Thinking offers.
+  const selectedTier = tierOfOption(selectedModel)
+  // A kept level runs on another one, and thinks as that one does.
+  const thinkingLevel = selectedTier ? offerForTier(offers ?? [], selectedTier) : null
+
   const { edit } = autosave
   const onModelSelect = (option: AgentModelOption) => {
     if (option.selectionDisabled) return
-    edit.model(option)
+    // A Thinking the new level does not offer goes back to Standard in the same save.
+    const tier = tierOfOption(option)
+    const next = tier ? offerForTier(offers ?? [], tier) : null
+    const unfit = next && thinkingView(next, state.thinking).fellBack
+    edit.model(option, unfit ? 'standard' : undefined)
   }
 
   /** Creates the agent; resolves to it, or null when nothing was created. */
@@ -216,7 +229,10 @@ export const useAgentConfigForm = ({
       const modelSelection = localSelection ? {
         executorModelSelection: { hostId: selectedModel.localInferenceHostId!,
           modelName: selectedModel.model, manifestDigest: selectedModel.localManifestDigest! },
-      } : tierOfOption(selectedModel) ? { modelTier: tierOfOption(selectedModel) ?? undefined }
+      } : selectedTier ? {
+        modelTier: selectedTier,
+        thinking: thinkingLevel ? storedThinking(thinkingView(thinkingLevel, state.thinking).value) : null,
+      }
         : { model: state.model || undefined, modelSubscriptionId: selectedModel.modelSubscriptionId ?? null,
           provider: state.provider || undefined }
       const created = await createAgent.mutateAsync({
@@ -270,8 +286,20 @@ export const useAgentConfigForm = ({
     modelOptionsError,
     modelsLoading: modelOptions.length === 0 && (privateCreate
       ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
-    /** This Nessie has no model for where the team's models may run, so no tier can be chosen. */
+    /** This Nessie has no model for where the team's models run, so no tier can be chosen. */
     noTierOffered: tiersSettled && offers !== undefined && offers.length === 0,
+    /** Where the team's models run, for the region line and the notices that name it; null until read. */
+    tierResidency: offersQuery.data?.residency ?? null,
+    /**
+     * Said under a level the agent already has and its editor could not
+     * choose now: kept because only admins can choose it, or running on
+     * another level because it is no longer offered.
+     */
+    keptLevelNotice: modelOnly ? null : keptLevelNotice(offers ?? [], selectedTier, storedTier, tiersT),
+    /** Every level here is for admins only, and this person is not one. */
+    onlyAdminLevels: !modelOnly && onlyAdminLevels(offers ?? []),
+    /** The selected level as Thinking reads it — its Standard and Deep — or null on a person's own model. */
+    thinkingLevel: modelOnly ? null : thinkingLevel,
     /** The tiers have been read (or the read failed): what to draw is known. */
     modelLadderSettled: tiersSettled,
     /** The amount of credits the tiers' estimates are stated for; null when none is. */

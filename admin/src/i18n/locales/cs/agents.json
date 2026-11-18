@@ -495,7 +495,9 @@
     },
     "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části",
     "localReselect": "Agent na tomto modelu neodpoví, dokud ho znovu nevyberete.",
-    "localReselectAction": "Vybrat znovu"
+    "localReselectAction": "Vybrat znovu",
+    "modelUnavailableIn": "Pro místo {{residency}}, kde modely tohoto týmu běží, nejsou nastaveny žádné modely. Zvolte některý ze svých vlastních modelů, nebo požádejte vlastníka či správce, aby zvolil jiné místo.",
+    "modelUnavailableInAdmin": "Pro místo {{residency}}, kde modely tohoto týmu běží, nejsou nastaveny žádné modely. Zvolte jiné místo v sekci"
   },
   "email": {
     "loading": "Načítání e-mailu…",
@@ -1007,5 +1009,24 @@
       "write_denied": "Ke změně tohoto agenta potřebujete oprávnění.",
       "retired": "Tato verze byla vyřazena."
     }
+  },
+  "thinking": {
+    "label": "Přemýšlení",
+    "quick": {
+      "name": "Rychlé",
+      "hint": "Před každým krokem přemýšlí méně. Odpovědi přicházejí dřív.",
+      "notOffered": "Rychlé se na úrovni {{level}} nenabízí."
+    },
+    "standard": {
+      "name": "Standardní",
+      "hint": "Tolik přemýšlení, na kolik je úroveň {{level}} nastavená."
+    },
+    "deep": {
+      "name": "Hluboké",
+      "hint": "Před každým krokem přemýšlí déle. Odpovědi jsou pomalejší a běh obvykle spotřebuje o 10–30 % víc kreditů.",
+      "hintLong": "Dlouhý úkol může trvat 30 minut i déle.",
+      "notOffered": "Hluboké se na úrovni {{level}} nenabízí."
+    },
+    "fellBack": "{{choice}} se na úrovni {{level}} už nenabízí, takže tento agent používá Standardní."
   }
 }

@@ -503,6 +503,11 @@
       "ownerModels": "Only the organisation owner or admin chooses the organisation’s models.",
       "ownerKeys": "Only the organisation owner or admin manages keys.",
       "adminsConnections": "Only organisation owners and admins manage company connections.",
+      "residency": {
+        "follows": "{{residency}} · Follows the organisation",
+        "chosen": "{{residency}} · Chosen for this team",
+        "required": "{{residency}} · Required by the organisation"
+      },
       "agentsGroup": "Agents",
       "portraitTitle": "Agent portrait style",
       "portraitCustom": "Custom: {{description}}"
@@ -965,7 +970,7 @@
       "accessProblem": "This invitation wasn’t sent",
       "contactAdministrator": "Ask your organisation administrator for help, then try again.",
       "paymentRequired": "Complete the seat payment",
-      "paymentRecovery": "Complete the seat payment in Credits and billing, then send the invitation again. During the 14 free days, the payment covers every current seat as well as the new one.",
+      "paymentRecovery": "Complete the seat payment in Credits and billing, then send the invitation again. During a free trial, payment covers every current seat as well as the new one.",
       "seatsFull": "All seats are in use",
       "seatRecovery": "Cancel an unused invitation to free a seat, or contact support to add seats.",
       "supportRecovery": "Contact support for help restoring access, then try the invitation again.",
@@ -1375,5 +1380,50 @@
     },
     "teamLocked": "Every team uses the organisation’s style.",
     "lockedAbove": "The organisation’s style applies to every team. Turn off “Same style for every team” below to let {{team}} choose."
+  },
+  "supervision": {
+    "title": "Supervision",
+    "switch": "Supervised",
+    "description": "When on, this team’s admins can read, without taking part, any conversation {{name}} has that includes an agent, and {{name}} sees a notice saying so in each one.",
+    "ageBand": "Age",
+    "ageBandNone": "Not set",
+    "ageBandHint": "Agents use it to pitch their answers.",
+    "ageBands": {
+      "under-6": "Under 6",
+      "6-7": "6–7",
+      "8-9": "8–9",
+      "10-12": "10–12",
+      "13-15": "13–15",
+      "16-17": "16–17"
+    },
+    "read": "Read conversations",
+    "refusal": {
+      "self": "You can’t supervise yourself.",
+      "administrator": "Owners and admins can’t be supervised.",
+      "not_signed_in": "{{name}} can be supervised once they have signed in.",
+      "not_in_team": "{{name}} isn’t in this team."
+    },
+    "loadFailed": "Couldn’t load supervision. Try again.",
+    "saveFailed": "Couldn’t save. Try again.",
+    "notice": "Admins of this team can read this conversation.",
+    "reader": {
+      "title": "{{name}}’s conversations",
+      "readOnly": "You are only reading: nothing you do here appears in these conversations. {{name}} sees a notice that this team’s admins can read them.",
+      "readOnlyBadge": "Read-only",
+      "conversations": "Conversations with agents",
+      "empty": "{{name}} has no conversations with agents yet.",
+      "loading": "Loading…",
+      "loadFailed": "Couldn’t load. Try again.",
+      "choose": "Choose a conversation to read it.",
+      "withAgents": "With {{agents}}",
+      "group": "Group with {{agents}}",
+      "earlier": "Show earlier messages",
+      "noMessages": "Nothing to read here yet.",
+      "memories": "What agents remembered",
+      "memoriesHint": "From {{name}}’s conversations",
+      "memoriesEmpty": "Agents haven’t remembered anything from {{name}}’s conversations yet.",
+      "truncated": "Showing the 100 most recent conversations.",
+      "back": "Conversations"
+    }
   }
 }

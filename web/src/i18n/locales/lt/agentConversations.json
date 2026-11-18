@@ -3,6 +3,9 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
+      "Skiltyje <strong>Kanalai</strong> atidarykite <strong>Neskaityti pranešimai</strong>, kad pamatytumėte, kuriuos pranešimus rodo skirtuko skaitiklis.",
+      "Skiltyje <strong>Kanalai</strong> prie kiekvienos suskleistos kategorijos rodomas bendras joje esančių neskaitytų elementų skaičius.",
+      "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
       "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
       "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
@@ -28,6 +31,22 @@
       "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją.",
       "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo.",
       "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
+    ]
+  },
+  "direct": {
+    "title": "Kalbėkitės su bendru agentu atskirai",
+    "intro": "Jūsų pačių pokalbis su bendru agentu, atidaromas jo puslapyje paspaudus <strong>Atidaryti pokalbį</strong>, yra privatus jums. Ten agentas gali naudoti tai, ką galėtumėte naudoti patys, jei viskas, ką privataus jis ten perskaitė, atkeliavo iš jūsų.",
+    "items": [
+      "<strong>Tyrimas.</strong> Jis gali pradėti tyrimą pagal tai, ką parašėte, jei jam leista atlikti tyrimus. Ataskaitą gali skaityti tik žmonės, kuriems leista skaityti tai, kuo tyrimas buvo grindžiamas.",
+      "<strong>Klientų įrašai.</strong> Jei jam leista naudoti klientų įrašus, jis juos skaito kaip jūs ir gali jums išsaugoti įrašo stebėjimą. Įrašą keičia tik tada, kai prašėte būtent to pakeitimo.",
+      "<strong>Dokumentai, užduotys ir kiti žingsniai.</strong> Kai prašote būtent to, jis gali pakomentuoti dokumentą, sukurti ar atnaujinti užduotį, pridėti kitą žingsnį klientui arba paruošti žinutes Siuntimo dėžutėje."
+    ],
+    "notes": [
+      "Tai, ką agentas ten rašo, yra jūsų, kol jo nepasidalinate. Juodraštį ar ataskaitą, sukurtą iš jūsų pokalbio, galite skaityti jūs, o ne likusi komanda.",
+      "Iš ten jis nesiunčia el. laiškų. Išsiųskite patys arba paprašykite agento projekto pokalbyje.",
+      "Iš ten jis nenaudoja komandos naršyklės.",
+      "Tvarkaraštis, kurį jis ten sukuria, praneša atgal į tą pokalbį.",
+      "Privačiame kanale ar grupės pokalbyje vykdyme gali būti kito žmogaus privačių žodžių. Tada agentas juos laiko ten, kur jie parašyti, ir tai, kas aukščiau, netaikoma."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agentai naudoja korteles viskam, dėl ko turėtumėte nuspręsti ar ką nors užpildyti: laiškų juodraščiui išsiųsti, pasirinkimui tarp variantų, planui patvirtinti.",
       "Paspaudus kortelės mygtuką, į pokalbį įrašoma įprasta jūsų žinutė, kad visi matytų, kas ir kas nusprendė.",
-      "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje."
+      "Kai svetainei ar paslaugai reikia slaptažodžio ar kodo, agentas paskelbia saugaus įvedimo kortelę. Tai, ką įvedate, keliauja tiesiai ten, kur reikia; agentas to nemato ir tai niekada nepasirodo pokalbyje.",
+      "Kai agentas negali ko nors atidaryti, nes tam reikia paskyros, pavyzdžiui, nuorodos į failą privačioje saugykloje, jis pasiūlo prisijungimą kortelėje. Pasirinkite programą ir prisijunkite tiesiai kortelėje; ja galite naudotis tik jūs. Jei jūsų prašymui reikia šio ryšio, agentas tęsia, vos tik jis pradeda veikti.",
+      "Kortelėje siūlomos Nessie sukurtos arba peržiūrėtos programos, jūsų organizacijos nuosavos programos ir programos, kurias jau prijungėte. Programa, kurios Nessie nėra peržiūrėjusi, siūloma tik tada, kai ją skelbia pats paslaugos kūrėjas, o agentas jums pasako, kad Nessie jos nėra peržiūrėjusi."
     ]
   },
   "files": {

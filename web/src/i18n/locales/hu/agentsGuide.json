@@ -175,35 +175,83 @@
     "title": "Válassza ki a modelljét",
     "steps": [
       "Nyissa meg az ügynök <strong>Névjegy</strong> lapját, és lépjen a <strong>Modell</strong> részre.",
-      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint jobban gondolkodik, és ugyanannyi munkáért többet kerül.",
+      "A <strong>Mennyire legyen képes?</strong> alatt válasszon szintet, az <strong>Alacsony</strong> és az <strong>Ultra</strong> között. Mindegyik megmutatja a modellt, amelyen fut, és nagyjából azt, hány választ vagy hosszabb feladatot vásárol egy adott mennyiségű kredit; a magasabb szint ugyanannyi munkáért többet kerül. Az a szint, amelyet nem választhat, szürke, és megmondja, miért; lásd: <levelAccess>Ki választhat szintet</levelAccess>.",
+      "A <strong>Gondolkodás</strong> alatt hagyja a <strong>Standard</strong> beállítást, vagy válassza a <strong>Gyors</strong> lehetőséget a gyorsabb válaszokhoz, illetve a <strong>Mély</strong> lehetőséget az alaposabbakhoz; lásd: <thinking>Gondolkodás</thinking>.",
       "Nyissa meg a <strong>További beállítások</strong> részt, ha az ügynököt saját modelljei valamelyikén szeretné futtatni, az <strong>Erőfeszítést</strong> (mennyire gondolkodjon keményen a modell) a saját modelljén állítani, és a <strong>Munkakontextust</strong>, amely hosszú feladatoknál azt is eldöntheti, mit tartson szem előtt az ügynök."
     ],
     "notes": [
-      "Szintet választ, soha nem név szerint modellt. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
+      "Szintet választ, soha nem modellt név szerint. Azok, akik a Nessie-t üzemeltetik, választják ki az egyes szintek mögötti modellt és azt, mennyire gondolkodik keményen. Ha ezt megváltoztatják, az ügynöke az új modellt a következő futtatásától használja.",
       "Claude a következtetési ráfordítás legalacsonyabb beállításánál is gondolkodhat.",
-      "A szintek mögötti modellek attól is függnek, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a szervezete modelljei</residency>.",
+      "A szintek mögötti modell attól is függhet, hol engedélyezi a szervezete a modelljei futtatását; lásd: <residency>Hol futnak a modellek</residency>. Ha csapata egy régióban fut, a szint alatti sor ezt jelzi, például: „Az Európai Unióban dolgozzák fel.“",
       "Ha egy ügynököt már meglévő MI-előfizetésén szeretne futtatni, csatlakoztassa a <strong>Csatlakoztatott fiókok</strong> menüpontban. Egy ügynök saját számítógépen futó modellen is futhat; lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
-      "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy változtassa meg, hol futnak a modellek.",
+      "Ha nincs beállítva modell arra a helyre, ahol a csapat modelljei futhatnak, a modellmező ezt jelzi, és megnevezi a helyet. Válasszon egyet a saját modelljei közül, vagy kérje meg a tulajdonost vagy adminisztrátort, hogy válasszon másik helyet.",
       "Ha saját géppel vagy helyi hálózattal működő, Ollama vagy más modellszerver által üzemeltetett modellen szeretné futtatni, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>. A helyi modellek soha nem váltanak felhőszolgáltatóra."
     ],
+    "thinking": {
+      "title": "Gondolkodás",
+      "intro": "A Gondolkodás azt határozza meg, mennyit gondolkodik az ügynök modellje minden lépés előtt. Minden szint egy bizonyos mennyiségű gondolkodásra van beállítva, a Gondolkodás pedig ennél gyorsabbá vagy alaposabbá teszi az ügynököt. A modellmező alatt jelenik meg, amíg az ügynök szinten van.",
+      "words": [
+        "<strong>Gyors</strong> — minden lépés előtt kevesebbet gondolkodik. A válaszok hamarabb érkeznek.",
+        "<strong>Standard</strong> — annyi gondolkodás, amennyire a szint be van állítva. Minden ügynök ezen indul.",
+        "<strong>Mély</strong> — minden lépés előtt tovább gondolkodik. A válaszok lassabbak, egy futtatás pedig általában 10–30%-kal több kreditet használ. Ha a Mély a modell legmagasabb beállításán fut, a mező hozzáteszi, hogy egy hosszú feladat 30 percet vagy tovább is tarthat."
+      ],
+      "notes": [
+        "Az a választás, amelyet a szint nem kínál, szürke, és az alatta lévő sor ezt jelzi.",
+        "Azok, akik a Nessie-t üzemeltetik, döntik el, mit jelent a Standard és a Mély az egyes szinteken. Az Ön választása megtartja jelentését, ha az ügynököt másik szintre helyezi át.",
+        "Ha egy szint már nem kínálja az ügynök választását, az ügynök a Standardot használja, a modellmezője pedig ezt jelzi.",
+        "A Gyors vagy Mély a szint mellett jelenik meg az ügynök <strong>Névjegy</strong> lapján és a csatorna ügynök-panelén, például: <strong>Magas · Mély gondolkodás</strong>. A Standard nem tesz hozzá semmit.",
+        "Saját modellen nincs Gondolkodás-vezérlő: a <strong>További beállítások</strong> az <strong>Erőfeszítés</strong> beállítást a szolgáltató saját skáláján tartja meg."
+      ]
+    },
     "residency": {
-      "title": "Hol futnak a szervezete modelljei",
+      "title": "Hol futnak a modellek",
       "intro": "A tulajdonosok és adminisztrátorok döntik el, hogy a szervezet modelljei hol futhatnak. Ezután minden ügynök, amely egy szinten van, csak ott üzemeltetett modelleket használ.",
       "steps": [
         "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot.",
-        "A <strong>Hol futnak a modellek</strong> alatt válassza a <strong>Csak Európa</strong>, az <strong>Európa és az Egyesült Államok</strong> vagy a <strong>Bárhol</strong> lehetőséget. Minden lehetőség felsorolja, milyen modelleket kapnak vele az emberek.",
-        "Nyomja meg a <strong>Módosítás</strong> gombot a megerősítéshez. Az ügynökök a következő futtatásuktól kezdve az új modelleket használják.",
-        "Ha egyetlen csapatnak szűkebb helyet szeretne választani, váltson a <strong>Szervezet</strong> lehetőségről a lap tetején lévő csapatra. Kapcsolja be a <strong>Csapatonként zárolja, hol futnak a modellek</strong> lehetőséget, hogy a csapatok ne választhassanak saját helyet."
+        "A <strong>Hol futnak a modellek</strong> alatt válassza a <strong>Csak Európai Unió</strong>, a <strong>Csak Egyesült Államok</strong> vagy a <strong>Bárhol</strong> lehetőséget. Minden kártya megmutatja az árát és azokat a modelleket, amelyeken a szintjei futnak.",
+        "Olvassa el a párbeszédablakot. Felsorolja, mi változik: hol dolgozzák fel a kéréseket, az árat, és azokat a szinteket, amelyek ezen a helyen másik modellen futnak. A hely nevét viselő gombbal erősítse meg, például <strong>Csak Európai Unió használata</strong>.",
+        "Ha minden csapat ezen a helyen, a szervezet szintbeállításaival szeretne futni, kapcsolja be az <strong>Ezeket a beállításokat kötelezővé tenni minden csapatnak</strong> lehetőséget. Ha ki van kapcsolva, a hely csak alapértelmezés, és minden csapat választhat magának.",
+        "Ha egyetlen csapatnak szeretne helyet választani, miközben a kapcsoló ki van kapcsolva, váltson arra a csapatra. A <strong>Hol futnak a modellek ennél</strong> és a csapat neve alatt válassza a <strong>Kövesse a szervezetet</strong> lehetőséget vagy a három hely egyikét, majd erősítse meg. A csapat tulajdonosai és adminisztrátorai is megtehetik ezt."
       ],
       "words": [
-        "<strong>Csak Európa</strong> — az Európai Unióban üzemeltetett modellek.",
-        "<strong>Európa és az Egyesült Államok</strong> — hozzáadja az Egyesült Államokban üzemeltetett modelleket.",
-        "<strong>Bárhol</strong> — hozzáadja az összes többi szolgáltatót, köztük a Kínában üzemeltetetteket is. Gyakran ez a legolcsóbb. Ezt használja az a szervezet, amely semmit nem választott.",
-        "<strong>Ehhez nincs beállítva modell ezen a Nessie-n</strong> — ez a választás nem választható ki. Kérdezze meg azt, aki a Nessie-t üzemelteti."
+        "<strong>Bárhol</strong> — minden szolgáltató a kérést az általa választott régiók bármelyikében dolgozza fel. <strong>Standard ár</strong>. Az a szervezet, amely semmit nem választott, ezt használja.",
+        "<strong>Csak Egyesült Államok</strong> — minden kérést az Egyesült Államokban dolgoznak fel. <strong>10%-kal több</strong>.",
+        "<strong>Csak Európai Unió</strong> — minden kérést az Európai Unióban dolgoznak fel. <strong>10%-kal több</strong>.",
+        "<strong>Kövesse a szervezetet</strong> — a csapat a szervezet helyét használja, és változik, ha a szervezet megváltoztatja.",
+        "<strong>Nem elérhető</strong> — ezen a Nessie-n nincsenek modellek beállítva ehhez a helyhez, ezért nem választható. Kérdezze meg a Nessie-t üzemeltetőket."
       ],
       "notes": [
-        "Egy csapat nem választhat tágabb helyet, mint a szervezete, csak szűkebbet.",
+        "Az egy régióban futó csapat 10%-kal többe kerül, mint a Bárhol. A modellszolgáltatók ezt az egy régióban történő feldolgozásért számolják fel. Ez nekik megy, nem a Nessie-nek.",
+        "Amíg a kapcsoló ki van kapcsolva, a csapat bármelyik helyet választhatja, a Bárhol is, akkor is, ha a szervezet régiót választott. Az a csapat, amely nem választott, a szervezetet követi.",
+        "A kapcsoló bekapcsolása minden csapatot a szervezet helyére visz át; a párbeszédablak megmondja, hány csapat kerül át. Kikapcsolásakor minden csapat visszakapja a korábban választott helyét.",
+        "Minden ügynök a következő futtatásakor vált. A folyamatban lévő futtatások ott fejeződnek be, ahol elkezdődtek. A személy saját modelljén futó ügynököket ez nem érinti.",
+        "Egy szint az egyik helyen más modellen futhat, mint a másikon, mert egy modell csak ott érhető el, ahol szolgáltatója fel tudja dolgozni. A <strong>Szintek, amelyek közül az emberek választhatnak</strong> ugyanezen az oldalon mutatja, mire fut egy szint a csapat számára.",
+        "A Bárhol nem tartalmazza Kínát: a Nessie nem kínál kínai szolgáltatók modelljeit.",
+        "A többiek az <strong>Admin</strong> → <strong>MI-modellek</strong> menüben látják, hol futnak csapatuk modelljei, ki döntött róla, mi az ára, és kihez forduljanak. A csapat oldala is megmutatja ezt, a <strong>Felülírások</strong> alatt.",
         "A választás a szervezete által fizetett modellekre vonatkozik. Egy személy saját számítógépén lévő modell számára továbbra is elérhető marad; a <strong>MI a személyek saját számítógépein</strong> ugyanezen az oldalon engedélyezi vagy leállítja ezt a beállítást."
+      ]
+    },
+    "levelAccess": {
+      "title": "Ki választhat szintet",
+      "intro": "A tulajdonosok és adminisztrátorok szintenként döntik el, kik választhatják az adott szintet egy ügynöknek.",
+      "words": [
+        "<strong>Mindenki</strong> — bármelyik tag, aki módosíthatja az ügynök modelljét. Minden szint ezzel indul.",
+        "<strong>Csak adminisztrátorok</strong> — csak adminisztrátorok: a szervezet tulajdonosai és adminisztrátorai, valamint az ügynök csapatának tulajdonosai és adminisztrátorai.",
+        "<strong>Senki</strong> — a szint nem jelenik meg a modellmezőben."
+      ],
+      "steps": [
+        "Nyissa meg az <strong>Admin</strong> → <strong>MI-modellek</strong> menüpontot, és lépjen a <strong>Szintek, amelyek közül az emberek választhatnak</strong> részre.",
+        "A szint sorának végén válassza a <strong>Mindenki</strong>, a <strong>Csak adminisztrátorok</strong> vagy a <strong>Senki</strong> lehetőséget. A <strong>Szervezet</strong> oszlop minden csapatra vonatkozik; a csapat neve alatti oszlop csak arra a csapatra. A csapat tulajdonosai és adminisztrátorai módosíthatják a csapat oszlopát.",
+        "Ha vannak ügynökök olyan szinten, amelyet <strong>Senki</strong>-re állított, a párbeszédablak megmondja, hányan vannak és melyik szinten fognak futni. Erősítse meg a <strong>Kínálat leállítása</strong> gombbal és a szint nevével."
+      ],
+      "notes": [
+        "Egy csapat szigorúbbá teheti a szintet a szervezethez képest, lazábbá soha. Listája a <strong>Ugyanaz, mint a szervezet</strong> lehetőséggel indul.",
+        "Ha az <strong>Ezeket a beállításokat kötelezővé tenni minden csapatnak</strong> be van kapcsolva, minden csapat a szervezet beállításait használja, és minden szintnek egy választása van.",
+        "Az az ügynök, amely már olyan szinten van, amely <strong>Csak adminisztrátorok</strong> lesz, megtartja azt. Aki nem adminisztrátor, megtarthatja, vagy másik szintre helyezheti az ügynököt, de ráhelyezni nem tudja.",
+        "Az az ügynök, amely olyan szinten van, amely <strong>Senki</strong> lesz, a következő futtatásától a legközelebbi alacsonyabb, még elérhető szinten fut, vagy a fölötte lévők közül a legalacsonyabbon. A szintet mentett választásként megtartja, és visszatér rá, ha újra elérhető lesz.",
+        "Legalább egy szintnek elérhetőnek kell maradnia.",
+        "Ez azt határozza meg, ki választhat szintet egy ügynöknek. Nem azt, ki beszélhet az ügynökkel.",
+        "A többiek ugyanezen az oldalon látják, mely szinteket választhatják csak adminisztrátorok, és melyek nincsenek kínálva."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Az ügynökök munka közben tanulnak: hogyan szeretné, ha megszólítanák, egy sikeresen elvégzett feladat lépéseit, a munkájára vonatkozó tényeket. A <strong>Speciális</strong> → <strong>Emlékek</strong> mutatja, mit tanult meg egy ügynök.",
     "items": [
       "Az <strong>Öné</strong> tartalmazza, hogyan szeretné, ha bánnának Önnel, és amit az ügynök Önnel együtt tanult. A <strong>Megosztva a csapattal</strong> azt tartalmazza, amit mindenki számára megőriz.",
+      "Amit mellékesen megemlít magáról, például egy étrendet, azokat az órákat, amikor nem elérhető, vagy egy költési keretet, az ügynök külön jegyzi meg attól a feladattól, amelyről kérdezett. Ezután figyelembe veszi, amikor másról kérdez, és csak akkor, ha ön kérdez.",
       "Válasszon ki egy emléket, és lássa, hol tanulta meg. A <strong>Javítás</strong> a javítását piszkozatként menti, a használatban lévő változat addig használatban marad. Az <strong>Elfelejtés</strong> eltávolítja mindenki számára, akinek megőrizték.",
       "Az <strong>Emlékek megtartása ehhez az ügynökhöz</strong> kapcsoló megállítja a tanulását. A meglévő emlékek olvashatók maradnak, így azokat továbbra is elfelejttetheti.",
       "Ha azt mondja egy ügynöknek, hogy megváltozott valami, amit megtanult, például egy új folyamat vagy egy új érték, az új változatot tartja meg, és abbahagyja a régi használatát. Ha látni szeretné, hogyan volt korábban, kérdezze meg az ügynököt; felsorolhatja a korábbi változatokat a módosítás dátumával."

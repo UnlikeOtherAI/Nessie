@@ -22,6 +22,7 @@ import { useThemeSettings } from '../facades/organization/themes'
 import { useAuthSession } from './AuthSessionProvider'
 import { DEFAULT_THEME, resolveThemeChoice } from './theme-resolution'
 import { useTenantHost } from '../facades/team/tenant-host'
+import { selectedTeamInterface } from '../facades/team/interface'
 import {
   forgetLegacyTheme,
   ORGANIZATION_THEME_STYLE_ID,
@@ -153,6 +154,9 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
   // of this file behaves exactly as it did.
   const { data: tenantHost, isLoading: tenantHostLoading } = useTenantHost()
   const serverChoice = me?.user.preferences?.theme
+  // Which shell the selected team uses. It is part of the session, so it is
+  // painted with the theme and never after content has mounted.
+  const shell = selectedTeamInterface(me)
   const [localChoice, setLocalChoice] = useState<Theme | null>(() => readPendingThemeChoice())
   const [pendingChoice, setPendingChoice] = useState<{ choice: Theme; owner: string | null } | null>(() => {
     const choice = readPendingThemeChoice()
@@ -238,10 +242,11 @@ export const ThemeProvider = ({ children, renderPending }: PropsWithChildren<{
     writeOrganizationThemeCss(cachedCss)
 
     document.documentElement.dataset.theme = applied
+    document.documentElement.dataset.shell = shell
     writeAppliedTheme(applied)
     document.documentElement.dataset.appearance = 'ready'
     setPaintedScope(scope)
-  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope])
+  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope, shell])
 
   useEffect(() => {
     if (choice !== 'system' || typeof window === 'undefined') return undefined

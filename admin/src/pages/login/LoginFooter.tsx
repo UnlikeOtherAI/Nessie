@@ -44,9 +44,16 @@ export const LoginFooterLinks = ({ showDownloads }: { showDownloads: boolean }) 
 }
 
 /** The language of this screen and of the provider's that follows it. */
-export const LoginLanguageControl = () => {
+export const LoginLanguageControl = ({ languages = LANGUAGES }: {
+  /** The languages this doorway offers; every admin language unless told otherwise. */
+  languages?: readonly (typeof LANGUAGES)[number][]
+}) => {
   const { t } = useTranslation('auth')
   const { language, setLanguage } = useLocalization()
+  // A doorway that offers fewer languages than the one in use (the family
+  // address, read in German): the screen falls back to its first language,
+  // and so does the control.
+  const offered = languages.some((option) => option.code === language) ? language : languages[0]?.code
   return (
     <label className="signin-language">
       <FontAwesomeIcon aria-hidden="true" icon={faGlobe} />
@@ -54,9 +61,9 @@ export const LoginLanguageControl = () => {
         aria-label={t('login.language')}
         className="signin-language-select"
         onChange={(event) => setLanguage(event.target.value as Language)}
-        value={language}
+        value={offered}
       >
-        {LANGUAGES.map((option) => (
+        {languages.map((option) => (
           <option key={option.code} value={option.code}>
             {option.nativeName}
           </option>

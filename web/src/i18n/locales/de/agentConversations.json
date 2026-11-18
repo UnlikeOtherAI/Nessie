@@ -3,6 +3,9 @@
   "where": {
     "title": "So finden Sie es",
     "items": [
+      "Öffnen Sie unter <strong>Kanäle</strong> den Eintrag <strong>Ungelesene Nachrichten</strong>, um die Nachrichten hinter der Zahl auf dem Tab zu sehen.",
+      "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
+      "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
       "<strong>Personal Assistant</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
       "Auf der Seite eines Agenten: <strong>Unterhaltung öffnen</strong>.",
@@ -28,6 +31,22 @@
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Wie Agenten reagieren</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
+    ]
+  },
+  "direct": {
+    "title": "Allein mit einem geteilten Agenten sprechen",
+    "intro": "Ihre eigene Unterhaltung mit einem geteilten Agenten, die Sie auf seiner Seite mit <strong>Unterhaltung öffnen</strong> beginnen, ist nur für Sie sichtbar. Dort kann der Agent nutzen, was Sie selbst nutzen könnten, solange alles Private, was er dort gelesen hat, von Ihnen stammt.",
+    "items": [
+      "<strong>Recherche.</strong> Er kann aus Ihrem Text eine Recherche starten, wenn er Recherchen ausführen darf. Den Bericht können nur Personen lesen, die lesen dürfen, worauf die Recherche beruhte.",
+      "<strong>Kundendatensätze.</strong> Darf er Kundendatensätze nutzen, liest er sie als Sie und kann für Sie eine Beobachtung auf einem Datensatz speichern. Einen Datensatz ändert er nur, wenn Sie genau diese Änderung verlangt haben.",
+      "<strong>Dokumente, Tickets und nächste Schritte.</strong> Wenn Sie genau das verlangen, kann er ein Dokument kommentieren, ein Ticket erstellen oder aktualisieren, einen nächsten Schritt für einen Kunden hinzufügen oder Nachrichten in der Outbox vorbereiten."
+    ],
+    "notes": [
+      "Was der Agent dort schreibt, gehört Ihnen, bis Sie es teilen. Ein Entwurf oder Bericht aus Ihrer Unterhaltung ist für Sie lesbar, nicht für den Rest des Teams.",
+      "Er sendet von dort keine E-Mail. Senden Sie sie selbst oder bitten Sie den Agenten in der Unterhaltung eines Projekts.",
+      "Er nutzt von dort nicht den Browser des Teams.",
+      "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
+      "In einem privaten Kanal oder einer Gruppenunterhaltung können private Worte anderer im Lauf stecken. Dann behält der Agent sie dort, wo sie geschrieben wurden, und das Obige gilt nicht."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenten verwenden Karten für alles, worüber Sie entscheiden oder das Sie ausfüllen sollen: einen E-Mail-Entwurf zum Senden, eine Auswahl zwischen Optionen, einen Plan zur Genehmigung.",
       "Drücken Sie eine Schaltfläche auf einer Karte, schreibt das eine gewöhnliche Nachricht von Ihnen in die Unterhaltung, sodass alle sehen können, was entschieden wurde und von wem.",
-      "Braucht eine Website oder ein Dienst ein Passwort oder einen Code, veröffentlicht der Agent eine Karte für die sichere Eingabe. Was Sie eintippen, geht direkt an die Stelle, die es braucht; der Agent sieht es nie, und es erscheint nie in der Unterhaltung."
+      "Braucht eine Website oder ein Dienst ein Passwort oder einen Code, veröffentlicht der Agent eine Karte für die sichere Eingabe. Was Sie eintippen, geht direkt an die Stelle, die es braucht; der Agent sieht es nie, und es erscheint nie in der Unterhaltung.",
+      "Wenn ein Agent etwas nicht öffnen kann, weil dafür ein Konto nötig ist, etwa einen Link zu einer Datei in einem privaten Repository, bietet er die Verbindung in einer Karte an. Wählen Sie die App und melden Sie sich direkt in der Karte an; nur Sie können sie verwenden. Braucht Ihre Anfrage diese Verbindung, macht der Agent weiter, sobald sie funktioniert.",
+      "Die Karte schlägt Apps vor, die Nessie erstellt oder geprüft hat, die eigenen Apps Ihrer Organisation und Apps, die Sie bereits verbunden haben. Eine App, die Nessie nicht geprüft hat, wird nur vorgeschlagen, wenn der Anbieter des Dienstes sie selbst veröffentlicht, und der Agent sagt Ihnen, dass Nessie sie nicht geprüft hat."
     ]
   },
   "files": {

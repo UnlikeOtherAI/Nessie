@@ -8,7 +8,8 @@
   "seats": {
     "title": "Pladser og invitationer",
     "text": [
-      "Nye organisationer og organisationer, der går fra gratis til betalt, får 7 dages gratis pladser til deres nuværende medlemmer. En invitation til en ny person afslutter perioden: alle pladser, også den nye, skal betales før afsendelse. På en betalt plan opkræves den nye plads, når invitationen sendes. Send en tilbageholdt invitation igen efter betaling. Accept opkræves ikke igen."
+      "Nye organisationer og organisationer, der går fra gratis til betalt, får 7 dages gratis pladser til deres nuværende medlemmer. En invitation til en ny person afslutter perioden: alle pladser, også den nye, skal betales før afsendelse. På en betalt plan opkræves den nye plads, når invitationen sendes. Send en tilbageholdt invitation igen efter betaling. Accept opkræves ikke igen.",
+      "Hvis det kræver betaling at gensende en invitation, forbliver dialogen åben og viser næste trin. En organisationsejer eller administrator kan åbne Kreditter og fakturering, betale og vende tilbage for at gensende invitationen."
     ]
   },
   "credits": {
@@ -21,7 +22,8 @@
   "recovery": {
     "title": "Gendan adgang",
     "text": [
-      "Når handling er nødvendig, vises en påmindelse under den øverste bjælke. Faktureringsansvarlige ser betalingsoplysninger og frister; andre medlemmer bliver bedt om at kontakte organisationens administrator. Efter fristen kan ingen i organisationen bruge Nessie, før pladserne er betalt. Fakturering og log ud er stadig tilgængelige. Betal, kontrollér igen, og gentag din oprindelige handling."
+      "Når handling er nødvendig, vises en påmindelse under den øverste bjælke. Faktureringsansvarlige ser betalingsoplysninger og frister; andre medlemmer bliver bedt om at kontakte organisationens administrator. Efter fristen kan ingen i organisationen bruge Nessie, før pladserne er betalt. Fakturering og log ud er stadig tilgængelige. Betal, kontrollér igen, og gentag din oprindelige handling.",
+      "Selv når adgangen er sat på pause, kan du åbne eller genindlæse teamets adresse for at nå meddelelsen og Kreditter og fakturering."
     ]
   }
 }

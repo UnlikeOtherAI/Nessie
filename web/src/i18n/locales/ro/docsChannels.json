@@ -80,8 +80,8 @@
     "title": "Alegeți cine răspunde",
     "text": [
       "Pe pagina unui canal, <strong>Cine poate răspunde</strong> listează persoanele: un <strong>Răspunde</strong> citește și răspunde, iar un <strong>Manager</strong> decide și cine are acces și cum este configurat canalul. Apăsați <strong>Adăugați o persoană</strong>, alegeți un <strong>Rol</strong> și apăsați <strong>Adăugați acces</strong>.",
-      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți rolul lui și apăsați <strong>Adăugați agent</strong>. Un agent pe canal redactează sau răspunde. Oricine din echipă poate prelua oricând o conversație de la el.",
-      "Orice agent de pe un canal îl poate citi: conversațiile canalului, mesajele lui din fiecare listă a Cutiei de ieșire, inclusiv cele trimise, și loturile lui de outreach. Le citește când cineva îi cere și în munca lui programată.",
+      "Sub <strong>Agenți</strong>, apăsați <strong>Alegeți un agent</strong>, alegeți rolul lui și apăsați <strong>Adăugați agent</strong>. Un agent pe canal redactează sau răspunde; ceilalți agenți de pe canal ajută când sunt rugați sau doar citesc. Oricine din echipă poate prelua oricând o conversație de la el.",
+      "Orice agent de pe un canal îl poate citi: conversațiile canalului, mesajele lui din fiecare listă a Cutiei de ieșire, inclusiv cele trimise, și loturile lui de outreach. Le citește când cineva îi cere și în munca lui programată. Un agent cu <strong>Doar citire</strong> se oprește aici. Celelalte roluri ajută, redactează sau răspund în plus.",
       "Când nimeni de pe canal nu redactează și nu răspunde, selectorul de agenți oferă <strong>Sau angajați Directorul de vânzări furnizat de Nessie</strong>. Vedeți <hire>Angajați un agent furnizat de Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Needs reconnecting",
         "meaning": "Serviciul nu mai acceptă accesul Nessie. Apăsați <strong>Reconectați</strong>."
+      },
+      {
+        "term": "Doar citire",
+        "meaning": "Agentul citește conversațiile canalului, mesajele lui din Cutia de ieșire și outreach-ul. Nu răspunde, nu redactează și nu pregătește niciodată mesaje."
       }
     ]
   },

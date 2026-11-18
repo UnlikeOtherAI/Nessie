@@ -22,7 +22,11 @@ export type QueueAttempt = { attempt: number; maxAttempts: number }
 export const isFinalQueueAttempt = (attempt: QueueAttempt): boolean =>
   attempt.attempt >= attempt.maxAttempts
 
+/** A fatal error whose queue retry would rebuild the same state and fail the same way. */
+const repeatsOnRetry = (error: unknown): boolean =>
+  error instanceof Error && (error as Error & { repeatsOnRetry?: unknown }).repeatsOnRetry === true
+
 export const shouldRetryRunWithoutTerminalizing = (
   error: unknown,
   attempt: QueueAttempt,
-): boolean => isFatalToolExecutionError(error) && !isFinalQueueAttempt(attempt)
+): boolean => isFatalToolExecutionError(error) && !repeatsOnRetry(error) && !isFinalQueueAttempt(attempt)

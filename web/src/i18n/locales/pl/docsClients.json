@@ -52,6 +52,47 @@
       "Naciśnij <strong>Przejmij</strong>, by odpowiedzieć samemu; agent przestaje odpowiadać w tej rozmowie. Naciśnij <strong>Wznów automatyczne odpowiedzi</strong>, by oddać ją agentowi, albo <strong>Wznów przygotowywanie szkiców</strong> w przypadku e-maila. Szkic czekający na ciebie ma przycisk <strong>Przejrzyj</strong>. <strong>Aktywność agenta</strong> pokazuje wszystko, co agent zrobił na kanale."
     ]
   },
+  "records": {
+    "title": "Co agent zapisuje po rozmowie z klientem",
+    "text": [
+      "Gdy agent odpowiada klientowi, może zapisać, na jakim etapie jest rozmowa. Każdy wpis to wiersz pod wiadomością klienta z nazwą agenta, a twój zespół widzi go w rozmowie."
+    ],
+    "items": [
+      "<strong>Wynik</strong> — zainteresowany, nie teraz, nie pasuje, chce rozmowy, wygrane, skarga, spam lub inne.",
+      "<strong>Notatka</strong> — krótka notatka wewnętrzna, do 500 znaków, widoczna tylko dla twojego zespołu.",
+      "<strong>Termin powrotu</strong> — do 30 dni naprzód agent ponownie zajrzy do rozmowy. Jeśli klient napisze wcześniej, agent odpowie na tę wiadomość. Na Facebooku i Instagramie nie wraca, gdy minęły 24 godziny na odpowiedź.",
+      "<strong>Alert</strong> — gorący kontakt, skarga albo rozmowa, na którą trzeba spojrzeć. Trafia do <strong>Alertów</strong> osoby, której rozmowa jest przypisana, a jeśli nikogo nie ma, do zarządzających kanałem. Automatyczne odpowiedzi trwają dalej."
+    ]
+  },
+  "approval": {
+    "title": "Zatwierdź zmianę etapu albo następny krok",
+    "text": [
+      "Agent nie zmienia rekordu klienta na podstawie wiadomości klienta. Proponuje zmianę, a decyduje osoba, która odpowiada na kanale. Może zaproponować dwie rzeczy: przeniesienie klienta do innego etapu cyklu życia albo następny krok z tytułem, osobą, której dotyczy, i terminem."
+    ],
+    "steps": [
+      "Propozycja to wiersz pod wiadomością klienta oznaczony <strong>Propozycja agenta na podstawie wiadomości klienta.</strong> Wskazuje klienta i całą zmianę: obecny i proponowany etap albo następny krok, dla kogo jest i kiedy termin. Karta z tą samą propozycją jest w <strong>Aktywności agenta</strong> kanału.",
+      "Aby najpierw sprawdzić rekord, naciśnij <strong>Otwórz rekord klienta</strong>.",
+      "Naciśnij <strong>Zatwierdź</strong>, aby wprowadzić zmianę jako ty, albo <strong>Anuluj</strong>."
+    ],
+    "after": [
+      "Decydować może tylko osoba, która odpowiada na kanale. Pozostali widzą <strong>Czeka na osobę, która odpowiada na tym kanale</strong>. Jeśli możesz zdecydować, ale nie możesz otworzyć aktywności kanału, karta trafia też do twojej rozmowy z Osobistym asystentem.",
+      "Propozycja, o której nikt nie zdecyduje w ciągu doby, wygasa i pokazuje <strong>Nikt nie zdecydował na czas</strong>. Nic się nie zmienia, a rozmowa trwa dalej.",
+      "Jeśli rozmowa wskazuje teraz inny rekord klienta albo CRM odrzuci zmianę, wiersz pokazuje <strong>Nie udało się zastosować</strong> z powodem i nic się nie zmienia.",
+      "Odwiedzający czat na stronie nie ma rekordu klienta, więc agent zapisuje tam tylko wyniki, notatki, terminy powrotu i alerty."
+    ]
+  },
+  "flagged": {
+    "title": "Wiadomości, które próbują instruować agenta",
+    "text": [
+      "Na kanale, na którym agent odpowiada automatycznie, Nessie sprawdza każdą nową wiadomość klienta, zanim wyjdzie odpowiedź agenta. Wiadomość, która brzmi jak instrukcje dla agenta albo próbuje wyciągnąć prywatne informacje, hasła lub kliknięcie wątpliwego linku, dostaje pod sobą wiersz: <strong>Sprawdź tę wiadomość przed odpowiedzią. Może zawierać instrukcje skierowane do agenta.</strong>",
+      "Odpowiedź agenta w tej rozmowie czeka wtedy jako szkic na osobę, zamiast zostać wysłana. Osoba, której rozmowa jest przypisana, a jeśli nikogo nie ma, zarządzający kanałem dostają alert: <strong>Wiadomość od … nie wyglądała na zwykłą wiadomość klienta</strong>. Agent nie może na podstawie tej wiadomości zaproponować zmiany etapu ani następnego kroku."
+    ],
+    "after": [
+      "Automatyczna odpowiedź wychodzi tylko wtedy, gdy każda wiadomość, na którą odpowiada, została sprawdzona i wyglądała na zwykłą wiadomość klienta. Gdy sprawdzenie nie może się odbyć albo trwa za długo, odpowiedź także czeka jako szkic.",
+      "Automatyczna odpowiedź z linkiem do dowolnej strony innej niż zweryfikowane domeny e-mail twojej organizacji i <strong>Dozwolone strony</strong> twoich czatów na stronie także czeka jako szkic.",
+      "Kanał sprawdza do 300 wiadomości dziennie. Potem odpowiedzi agenta czekają na osobę do następnego dnia, a alert o tym informuje."
+    ]
+  },
   "email": {
     "title": "Napisz e-mail",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Pilnuj ustaleń w Zadaniach",
     "text": [
       "<strong>Zadania</strong> wymieniają działania, które zespół obiecał klientowi: oddzwonić w piątek, wysłać wycenę. Dodaj jedno z rekordu osoby lub firmy przez <strong>Następne kroki</strong> albo <strong>Dodaj kolejne działanie</strong>. Filtruj według <strong>Przypisane do</strong> i <strong>Pokaż</strong> — <strong>Otwarte</strong>, <strong>Zaległe</strong> lub <strong>Historia</strong> — a po otwarciu zadania naciśnij <strong>Oznacz jako zrobione</strong>, wybierz nową datę albo ustaw przypomnienie."
+    ]
+  },
+  "tickets": {
+    "title": "Zamień rozmowę w zgłoszenie",
+    "text": [
+      "Gdy klient zgłasza błąd albo prosi o coś, co Twoi programiści mają zbudować, utwórz zgłoszenie bezpośrednio z rozmowy. Nessie przygotowuje je na podstawie tego, co napisał klient, w stylu i języku ostatnich zgłoszeń na tablicy, a Ty sprawdzasz je, zanim cokolwiek zostanie utworzone."
+    ],
+    "steps": [
+      "W rozmowie naciśnij <strong>Więcej</strong> i wybierz <strong>Utwórz zgłoszenie</strong>. Aby zacząć od jednej wiadomości, otwórz jej menu i wybierz <strong>Utwórz zgłoszenie z tej wiadomości</strong>.",
+      "Zgłoszenie otwiera się w projekcie i tablicy, których użyłeś ostatnio, z uzupełnionym tytułem, podsumowaniem, opisem, typem i priorytetem. Jeśli powinno trafić na inną tablicę, wybierz ją i naciśnij <strong>Przygotuj ponownie</strong>.",
+      "Zaznacz pliki z rozmowy, które mają trafić do zgłoszenia, na przykład zrzuty ekranu. Wiersz pod nimi mówi, kto będzie mógł przeczytać zgłoszenie.",
+      "Zmień, co chcesz, i naciśnij <strong>Utwórz zadanie</strong>."
+    ],
+    "after": [
+      "Zgłoszenie pokazuje <strong>Utworzone z rozmowy w Clients</strong>, a osoby, które mogą je przeczytać, zobaczą przycisk <strong>Otwórz rozmowę</strong>. Rozmowa wypisuje swoje zgłoszenia pod nagłówkiem.",
+      "Zaznaczone pliki są kopiowane do zgłoszenia. Każdy, kto może otworzyć projekt, może przeczytać zgłoszenie i te pliki, nawet bez dostępu do rozmowy.",
+      "Jeśli szkic AI jest niedostępny albo Twój zespół wykorzystał wszystkie kredyty, napisz zgłoszenie samodzielnie w tym samym oknie. Utworzenie go nic nie kosztuje."
     ]
   },
   "words": {

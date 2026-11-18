@@ -52,6 +52,47 @@
       "Paina <strong>Ota haltuun</strong> vastataksesi itse; agentti lakkaa vastaamasta siinä keskustelussa. Paina <strong>Jatka automaattisia vastauksia</strong> antaaksesi sen takaisin, tai sähköpostissa <strong>Jatka luonnostelua</strong>. Sinulle odottava luonnos on merkitty <strong>Tarkista</strong>. <strong>Agentin toiminta</strong> näyttää kaiken, minkä agentti teki kanavalla."
     ]
   },
+  "records": {
+    "title": "Mitä agentti kirjaa puhuttuaan asiakkaan kanssa",
+    "text": [
+      "Kun agentti vastaa asiakkaalle, se voi kirjata, missä keskustelu on. Jokainen merkintä on rivi asiakkaan viestin alla agentin nimellä, ja tiimisi näkee sen keskustelussa."
+    ],
+    "items": [
+      "<strong>Lopputulos</strong> — kiinnostunut, ei nyt, ei sovi, haluaa puhelun, voitettu, valitus, roskaposti tai muu.",
+      "<strong>Muistiinpano</strong> — lyhyt sisäinen muistiinpano, enintään 500 merkkiä, jonka vain tiimisi näkee.",
+      "<strong>Aika palata asiaan</strong> — enintään 30 päivän päähän agentti katsoo keskustelua uudelleen. Jos asiakas kirjoittaa ensin, agentti vastaa siihen viestiin. Facebookissa ja Instagramissa se ei palaa, kun 24 tunnin vastausaika on kulunut.",
+      "<strong>Ilmoitus</strong> — kuuma liidi, valitus tai keskustelu, joka kaipaa katsomista. Se menee sen henkilön <strong>Ilmoituksiin</strong>, jolle keskustelu on osoitettu, muuten kanavan managereille. Automaattiset vastaukset jatkuvat."
+    ]
+  },
+  "approval": {
+    "title": "Hyväksy vaiheen vaihto tai seuraava vaihe",
+    "text": [
+      "Agentti ei muuta asiakastietuetta asiakkaan viestin perusteella. Se ehdottaa muutosta, ja kanavalle vastaava henkilö päättää. Se voi ehdottaa kahta asiaa: asiakkaan siirtämistä elinkaaren toiseen vaiheeseen tai seuraavaa vaihetta, jolla on otsikko, henkilö, jolle se kuuluu, ja eräpäivä."
+    ],
+    "steps": [
+      "Ehdotus on rivi asiakkaan viestin alla, merkitty <strong>Agentin ehdotus asiakkaan viestin perusteella.</strong> Siinä mainitaan asiakas ja koko muutos: nykyinen ja ehdotettu vaihe tai seuraava vaihe, kenelle se kuuluu ja milloin se erääntyy. Kortti samalla ehdotuksella on kanavan <strong>Agentin toiminta</strong> -kohdassa.",
+      "Jos haluat ensin katsoa tietuetta, paina <strong>Avaa asiakastietue</strong>.",
+      "Paina <strong>Hyväksy</strong> tehdäksesi muutoksen omana itsenäsi tai <strong>Peruuta</strong>."
+    ],
+    "after": [
+      "Vain kanavalle vastaava henkilö voi päättää. Kaikki muut näkevät <strong>Odottaa henkilöä, joka vastaa tälle kanavalle</strong>. Jos voit päättää mutta et voi avata kanavan toimintaa, kortti tulee myös Personal Assistant -keskusteluusi.",
+      "Ehdotus, jota kukaan ei päätä vuorokauden kuluessa, vanhenee ja näyttää <strong>Kukaan ei päättänyt ajoissa</strong>. Mikään ei muutu, ja keskustelu jatkuu.",
+      "Jos keskustelu viittaa nyt toiseen asiakastietueeseen tai CRM hylkää muutoksen, rivi näyttää <strong>Ei voitu toteuttaa</strong> ja syyn, eikä mitään muuteta.",
+      "Verkkosivuchatin kävijällä ei ole asiakastietuetta, joten siellä agentti kirjaa vain lopputulokset, muistiinpanot, ajat palata asiaan ja ilmoitukset."
+    ]
+  },
+  "flagged": {
+    "title": "Viestit, jotka yrittävät käskeä agenttia",
+    "text": [
+      "Kanavalla, jolla agentti vastaa automaattisesti, Nessie tarkistaa jokaisen uuden asiakasviestin ennen kuin agentin vastaus lähtee. Viesti, joka kuulostaa agentille annetuilta ohjeilta tai yrittää saada yksityisiä tietoja, salasanoja tai klikkauksen epäilyttävään linkkiin, saa alleen rivin: <strong>Tarkista tämä viesti ennen vastaamista. Siinä voi olla agenttiin kohdistettuja ohjeita.</strong>",
+      "Agentin vastaus siinä keskustelussa odottaa silloin luonnoksena henkilöä sen sijaan, että se lähetettäisiin. Henkilö, jolle keskustelu on osoitettu, muuten kanavan managerit, saa ilmoituksen: <strong>Viesti lähettäjältä … ei vaikuttanut tavalliselta asiakasviestiltä</strong>. Agentti ei voi ehdottaa tämän viestin perusteella vaiheen vaihtoa eikä seuraavaa vaihetta."
+    ],
+    "after": [
+      "Automaattinen vastaus lähtee vain, kun jokainen viesti, johon se vastaa, on tarkistettu ja vaikutti tavalliselta asiakasviestiltä. Jos tarkistus ei voi toimia tai kestää liian kauan, vastaus odottaa myös luonnoksena.",
+      "Automaattinen vastaus, jossa on linkki muulle verkkosivustolle kuin organisaatiosi vahvistetuille sähköpostin verkkotunnuksille ja verkkosivuchattiesi <strong>Sallitut verkkosivustot</strong> -kohdan sivustoille, odottaa myös luonnoksena.",
+      "Kanava tarkistaa enintään 300 viestiä päivässä. Sen jälkeen agentin vastaukset odottavat henkilöä seuraavaan päivään, ja ilmoitus kertoo siitä."
+    ]
+  },
   "email": {
     "title": "Kirjoita sähköposti",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Pidä kirjaa seurannoista Tehtävissä",
     "text": [
       "<strong>Tehtävät</strong> listaa toimet, jotka tiimisi lupasi asiakkaalle: soita takaisin perjantaina, lähetä tarjous. Lisää tehtävä henkilön tai yrityksen tietueelta kohdilla <strong>Seuraavat askeleet</strong> tai <strong>Lisää seuranta</strong>. Suodata kohdalla <strong>Vastuuhenkilö</strong> ja <strong>Näytä</strong> — <strong>Avoimet</strong>, <strong>Myöhässä</strong> tai <strong>Historia</strong> — ja avaa tehtävä merkitäksesi sen <strong>Valmiiksi</strong>, valitaksesi uuden päivämäärän tai asettaaksesi muistutuksen."
+    ]
+  },
+  "tickets": {
+    "title": "Keskustelun muuttaminen tiketiksi",
+    "text": [
+      "Kun asiakas ilmoittaa virheestä tai pyytää jotain, minkä kehittäjät tarvitsevat, luo tiketti suoraan keskustelusta. Nessie laatii sen asiakkaan kirjoituksen pohjalta taulun viimeaikaisten tikettien tyyliin ja kielellä, ja tarkistat sen ennen kuin mitään luodaan."
+    ],
+    "steps": [
+      "Paina keskustelussa <strong>Lisää</strong> ja valitse <strong>Luo tiketti</strong>. Jos haluat aloittaa yhdestä viestistä, avaa viestin valikko ja valitse <strong>Luo tiketti tästä viestistä</strong>.",
+      "Tiketti avautuu viimeksi käyttämässäsi projektissa ja taulussa. Otsikko, yhteenveto, kuvaus, tyyppi ja prioriteetti on täytetty. Jos tiketin kuuluu toiselle taululle, valitse se taulu ja paina <strong>Luonnostele uudelleen</strong>.",
+      "Valitse keskustelun tiedostot, jotka kuuluvat tikettiin, esimerkiksi kuvakaappaukset. Tiedostojen alla oleva rivi kertoo, ketkä voivat lukea tiketin.",
+      "Muuta mitä haluat ja paina <strong>Luo tehtävä</strong>."
+    ],
+    "after": [
+      "Tiketissä näkyy <strong>Luotu Clients-keskustelusta</strong>, ja niille, jotka voivat lukea keskustelun, myös <strong>Avaa keskustelu</strong>. Keskustelu listaa tikettinsä otsikkonsa alla.",
+      "Valitut tiedostot kopioidaan tikettiin. Kaikki, jotka voivat avata projektin, voivat lukea tiketin ja nämä tiedostot, vaikka heillä ei olisi pääsyä keskusteluun.",
+      "Jos tekoälyluonnos ei ole käytettävissä tai tiimilläsi ei ole krediittejä jäljellä, kirjoita tiketti itse samaan dialogiin. Luominen ei maksa mitään."
     ]
   },
   "words": {

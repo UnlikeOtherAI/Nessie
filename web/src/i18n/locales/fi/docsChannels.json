@@ -80,8 +80,8 @@
     "title": "Valitse, kuka vastaa",
     "text": [
       "Kanavan sivulla <strong>Kuka voi vastata</strong> listaa henkilöt: <strong>Vastaaja</strong> lukee ja vastaa, <strong>Manageri</strong> päättää lisäksi, kuka saa käyttöoikeuden ja miten kanava asetetaan. Paina <strong>Lisää henkilö</strong>, valitse <strong>Rooli</strong> ja paina <strong>Lisää käyttöoikeus</strong>.",
-      "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong>, valitse sen rooli ja paina <strong>Lisää agentti</strong>. Kanavalla yksi agentti luonnostelee tai vastaa. Kuka tahansa tiimissä voi ottaa keskustelun haltuunsa siltä milloin tahansa.",
-      "Jokainen kanavalla oleva agentti voi lukea sen: kanavan keskustelut, sen viestit Lähtevien jokaisessa listassa, myös lähetetyt, ja sen outreach-erät. Se lukee ne, kun joku pyytää, ja ajastetussa työssään.",
+      "Kohdassa <strong>Agentit</strong> paina <strong>Valitse agentti</strong>, valitse sen rooli ja paina <strong>Lisää agentti</strong>. Kanavalla yksi agentti luonnostelee tai vastaa; muut sen kanavan agentit auttavat pyydettäessä tai vain lukevat. Kuka tahansa tiimissä voi ottaa keskustelun haltuunsa siltä milloin tahansa.",
+      "Jokainen kanavalla oleva agentti voi lukea sen: kanavan keskustelut, sen viestit Lähtevien jokaisessa listassa, myös lähetetyt, ja sen outreach-erät. Se lukee ne, kun joku pyytää, ja ajastetussa työssään. Agentti, jolla on <strong>Vain luku</strong>, pysähtyy siihen. Muut roolit myös auttavat, luonnostelevat tai vastaavat.",
       "Kun kanavalla kukaan ei luonnostele tai vastaa, agenttivalitsin tarjoaa <strong>Tai palkkaa Myyntijohtaja, jonka Nessie tarjoaa</strong>. Katso <hire>Palkkaa agentti, jonka Nessie tarjoaa</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Tarvitsee yhdistämisen uudelleen",
         "meaning": "Palvelu lakkasi hyväksymästä Nessien käyttöoikeutta. Paina <strong>Yhdistä uudelleen</strong>."
+      },
+      {
+        "term": "Vain luku",
+        "meaning": "Agentti lukee kanavan keskustelut, sen viestit Lähtevissä ja sen outreachin. Se ei koskaan vastaa, luonnostele eikä valmistele viestejä."
       }
     ]
   },

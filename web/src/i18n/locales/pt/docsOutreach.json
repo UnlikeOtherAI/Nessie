@@ -78,7 +78,7 @@
     "after": [
       "Não está bem? <strong>Devolver ao agente…</strong> pede uma nova redação com a sua nota, que pode aplicar-se a todas as mensagens do mesmo pedido. <strong>Ignorar</strong> põe uma de parte; <strong>Rever de novo</strong> traz-a de volta.",
       "Para configurar um agente que pesquisa uma lista de empresas e prepara uma mensagem para cada uma, veja <salesAgent>Configurar um agente de pesquisa comercial</salesAgent>.",
-      "Toda a equipa pode ler a Caixa de saída. Enviar uma mensagem exige uma pessoa que responda no canal dela.",
+      "Toda a equipa pode ler a Caixa de saída. Enviar uma mensagem exige uma pessoa que responda no canal dela. Editar, ignorar e devolver exigem o mesmo, ou ser a pessoa que pediu as mensagens ao agente. Qualquer outra pessoa vê cada mensagem com a linha <strong>Pode ler estas mensagens. Quem responde neste canal pode alterá-las e enviá-las.</strong>",
       "Um agente do canal também lê a Caixa de saída, em todas as listas: o que espera revisão, o que está agendado, o que foi enviado e o que foi ignorado. De uma mensagem enviada vê se foi entregue e lida, e se o cliente escreveu desde então."
     ],
     "figure": {

@@ -52,6 +52,47 @@
       "Druk op <strong>Overnemen</strong> om zelf te antwoorden; de agent stopt dan met antwoorden in dat gesprek. Druk op <strong>Automatisch antwoorden hervatten</strong> om het terug te geven, of op <strong>Concepten opstellen hervatten</strong> bij e-mail. Een concept dat op jou wacht, heeft <strong>Beoordelen</strong>. <strong>Activiteit van agent</strong> toont alles wat de agent op het kanaal heeft gedaan."
     ]
   },
+  "records": {
+    "title": "Wat de agent vastlegt nadat hij met een klant heeft gesproken",
+    "text": [
+      "Als een agent een klant antwoordt, kan hij vastleggen hoe het gesprek ervoor staat. Elke vermelding is een regel onder het bericht van de klant, met de naam van de agent, en je team ziet haar in het gesprek."
+    ],
+    "items": [
+      "<strong>De uitkomst</strong> — geïnteresseerd, nu niet, past niet, wil een gesprek, gewonnen, klacht, spam of anders.",
+      "<strong>Een notitie</strong> — een korte interne notitie van maximaal 500 tekens die alleen je team ziet.",
+      "<strong>Een moment om terug te komen</strong> — tot 30 dagen vooruit kijkt de agent het gesprek opnieuw na. Schrijft de klant eerst, dan beantwoordt de agent dat bericht. Op Facebook en Instagram komt hij niet terug als de 24 uur om te antwoorden voorbij zijn.",
+      "<strong>Een melding</strong> — een hete lead, een klacht of een gesprek dat een blik nodig heeft. Ze gaat naar de <strong>Meldingen</strong> van de persoon aan wie het gesprek is toegewezen, anders naar die van de beheerders van het kanaal. Automatische antwoorden gaan door."
+    ]
+  },
+  "approval": {
+    "title": "Een fasewijziging of volgende stap goedkeuren",
+    "text": [
+      "Een agent wijzigt een klantrecord niet op basis van een bericht van een klant. Hij stelt de wijziging voor en een persoon die het kanaal beantwoordt, beslist. Hij kan twee dingen voorstellen: de klant naar een andere fase van de levenscyclus verplaatsen, of een volgende stap met een titel, de persoon voor wie hij is en een vervaldatum."
+    ],
+    "steps": [
+      "Het voorstel is een regel onder het bericht van de klant, gemarkeerd met <strong>Voorstel van de agent op basis van het bericht van de klant.</strong> Ze noemt de klant en de hele wijziging: de huidige en de voorgestelde fase, of de volgende stap, voor wie hij is en wanneer hij vervalt. Een kaart met hetzelfde voorstel staat in de <strong>Activiteit van agent</strong> van het kanaal.",
+      "Wil je eerst het record bekijken, druk dan op <strong>Klantrecord openen</strong>.",
+      "Druk op <strong>Goedkeuren</strong> om de wijziging als jezelf door te voeren, of op <strong>Annuleren</strong>."
+    ],
+    "after": [
+      "Alleen een persoon die het kanaal beantwoordt, kan beslissen. Iedereen anders ziet <strong>Wacht op een persoon die dit kanaal beantwoordt</strong>. Kun jij beslissen maar de activiteit van het kanaal niet openen, dan komt de kaart ook in je gesprek met je Personal Assistant.",
+      "Een voorstel dat binnen een dag niemand beslist, verloopt en toont <strong>Niemand heeft op tijd beslist</strong>. Er verandert niets en het gesprek gaat door.",
+      "Wijst het gesprek inmiddels naar een ander klantrecord, of weigert de CRM de wijziging, dan toont de regel <strong>Kon niet worden toegepast</strong> met de reden en wordt niets gewijzigd.",
+      "Een bezoeker van een websitechat heeft geen klantrecord, dus daar legt een agent alleen uitkomsten, notities, momenten om terug te komen en meldingen vast."
+    ]
+  },
+  "flagged": {
+    "title": "Berichten die de agent proberen te instrueren",
+    "text": [
+      "Op een kanaal waar een agent automatisch antwoordt, controleert Nessie elk nieuw bericht van een klant voordat het antwoord van de agent wordt verstuurd. Een bericht dat klinkt als instructies aan de agent, of probeert privégegevens, wachtwoorden of een klik op een twijfelachtige link los te krijgen, krijgt eronder een regel: <strong>Controleer dit bericht voordat je antwoordt. Het kan instructies bevatten die op de agent gericht zijn.</strong>",
+      "Het antwoord van de agent in dat gesprek wacht dan als concept op een persoon in plaats van te worden verstuurd. De persoon aan wie het gesprek is toegewezen, anders de beheerders van het kanaal, krijgt een melding: <strong>Een bericht van … leek niet op een gewoon klantbericht</strong>. Op basis van dat bericht kan de agent geen fasewijziging of volgende stap voorstellen."
+    ],
+    "after": [
+      "Een automatisch antwoord gaat alleen de deur uit als elk bericht waarop het antwoordt is gecontroleerd en eruitzag als een gewoon klantbericht. Kan de controle niet draaien of duurt ze te lang, dan wacht het antwoord ook als concept.",
+      "Een automatisch antwoord met een link naar een andere website dan de geverifieerde e-maildomeinen van je organisatie en de <strong>Toegestane websites</strong> van je websitechats wacht ook als concept.",
+      "Een kanaal controleert tot 300 berichten per dag. Daarna wachten de antwoorden van de agent tot de volgende dag op een persoon, en een melding zegt dat."
+    ]
+  },
   "email": {
     "title": "Een e-mail schrijven",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Vervolgacties bijhouden in Taken",
     "text": [
       "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen."
+    ]
+  },
+  "tickets": {
+    "title": "Een gesprek omzetten in een ticket",
+    "text": [
+      "Wanneer een klant een bug meldt of iets vraagt wat je ontwikkelaars moeten bouwen, maak dan rechtstreeks vanuit het gesprek een ticket aan. Nessie maakt er een concept van op basis van wat de klant schreef, in de stijl en taal van de recente tickets van het board, en jij bekijkt het voordat er iets wordt aangemaakt."
+    ],
+    "steps": [
+      "Druk in het gesprek op <strong>Meer</strong> en kies <strong>Ticket maken</strong>. Om vanuit één bericht te beginnen, open je het menu van dat bericht en kies je <strong>Ticket maken van dit bericht</strong>.",
+      "Het ticket opent op het project en board die je als laatste gebruikte, met titel, samenvatting, beschrijving, type en prioriteit ingevuld. Hoort het bij een ander board, kies dan dat board en druk op <strong>Opnieuw concipiëren</strong>.",
+      "Vink de bestanden uit het gesprek aan die bij het ticket horen, zoals screenshots. De regel eronder geeft aan wie het ticket kan lezen.",
+      "Pas aan wat je wilt en druk op <strong>Taak maken</strong>."
+    ],
+    "after": [
+      "Het ticket toont <strong>Gemaakt vanuit een Clients-gesprek</strong>, met <strong>Gesprek openen</strong> voor mensen die het kunnen lezen. Het gesprek toont zijn tickets onder de kop.",
+      "Aangevinkte bestanden worden naar het ticket gekopieerd. Iedereen die het project kan openen, kan het ticket en die bestanden lezen, ook zonder toegang tot het gesprek.",
+      "Als het AI-concept niet beschikbaar is of je team geen tegoed meer heeft, schrijf het ticket dan zelf in dezelfde dialoog. Aanmaken kost niets."
     ]
   },
   "words": {

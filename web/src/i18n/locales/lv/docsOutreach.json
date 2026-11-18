@@ -78,7 +78,7 @@
     "after": [
       "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi, un tā var attiekties uz katru ziņu no tā paša pieprasījuma. <strong>Izlaist</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
       "Lai iestatītu aģentu, kas pēta uzņēmumu sarakstu un sagatavo ziņu katram, skatiet <salesAgent>Iestatīt pārdošanas izpētes aģentu</salesAgent>.",
-      "Izejošās ziņas var lasīt ikviens komandā. Lai nosūtītu ziņu, vajadzīgs cilvēks, kas atbild tās kanālā.",
+      "Izejošās ziņas var lasīt ikviens komandā. Lai nosūtītu ziņu, vajadzīgs cilvēks, kas atbild tās kanālā. Lai rediģētu, izlaistu un nosūtītu atpakaļ, vajadzīgs tas pats vai jābūt tam, kas lūdza aģentam ziņas. Pārējie katru ziņu redz ar rindu <strong>Jūs varat lasīt šīs ziņas. Mainīt un sūtīt tās var tas, kas atbild šajā kanālā.</strong>",
       "Kanāla aģents Izejošās ziņas lasa arī katrā sarakstā: kas gaida pārskatīšanu, kas ir ieplānots, kas nosūtīts un kas izlaists. Nosūtītai ziņai tas redz, vai tā ir piegādāta un izlasīta un vai klients kopš tā laika rakstījis."
     ],
     "figure": {

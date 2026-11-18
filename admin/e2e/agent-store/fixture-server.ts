@@ -6,6 +6,8 @@ import type {
   AgentStoreCategory,
   AgentStoreListResponse,
   AgentStorePublication,
+  NessieRecruitHired,
+  NessieRecruitsResponse,
 } from '@nessie/schemas'
 
 import { answerApps, answerAppDetail, answerAppReconnect } from './fixture-apps'
@@ -48,8 +50,35 @@ export const fixtureState = {
   listingAudience: params.get('listingAudience') ?? 'global',
   /** Makes the install refuse with a known code. */
   failInstall: params.get('failInstall') === '1',
+  /**
+   * The Sales Director on the "Provided by Nessie" shelf: `hire` (it can be
+   * hired), `unavailable` (its sales method is not published yet; a platform
+   * superuser also gets the link to it), `hired` (the team has it), `reader`
+   * (published, but this reader may not create agents) or `none`.
+   */
+  recruit: params.get('recruit') ?? 'hire',
 }
 Object.assign(window, { __agentStore: fixtureState })
+
+/** The Sales Director this team hired, in `recruit=hired` and after a Hire. */
+export const HIRED_SALES_DIRECTOR = '7a000000-0000-4000-8000-000000000001'
+const SALES_SKILL = '7a000000-0000-4000-8000-000000000002'
+
+const answerRecruits = (): NessieRecruitsResponse => {
+  const mood = fixtureState.recruit
+  if (mood === 'none') return { recruits: [] }
+  const superAdmin = params.get('superAdmin') === '1'
+  const available = mood !== 'unavailable'
+  return { recruits: [{
+    available,
+    canHire: mood !== 'reader',
+    hiredAgentId: mood === 'hired' ? HIRED_SALES_DIRECTOR : null,
+    key: 'sales-director',
+    minimumAge: null,
+    offeredTo: 'everyone',
+    skillReview: !available && superAdmin ? { skillId: SALES_SKILL } : null,
+  }] }
+}
 
 const SHELF_LIMIT = 12
 const PAGE_LIMIT = 48
@@ -185,6 +214,7 @@ const get = async (path: string): Promise<unknown> => {
   if (url.pathname === '/api/agents/models') return MODEL_OPTIONS
   if (url.pathname === '/api/inference/tiers') return MODEL_TIERS
   if (url.pathname === '/api/agent-store/listings') return answerList(url.searchParams)
+  if (url.pathname === '/api/recruits') return answerRecruits()
   if (url.pathname === '/api/agent-store/mine') return { listings: MINE_ROWS }
   if (url.pathname === '/api/agent-store/publishable-agents') return { agents: PUBLISHABLE_AGENTS }
   // /api/agent-store/listings/:slug[/items[/:itemId] | /install-plan]
@@ -216,6 +246,12 @@ const write = (method: string) => async (path: string, body?: unknown): Promise<
   if (published !== undefined) return published
   const reviewed = answerReviewWrite(method, path, body)
   if (reviewed !== undefined) return reviewed
+  if (method === 'POST' && path === '/api/recruits/sales-director/hire') {
+    const created = fixtureState.recruit !== 'hired'
+    fixtureState.recruit = 'hired'
+    return { agentId: HIRED_SALES_DIRECTOR, created, name: 'Sales Director',
+      setup: { items: [], recruitKey: 'sales-director' } } satisfies NessieRecruitHired
+  }
   if (method === 'POST' && path === '/api/agent-store/listings/refund-desk/install') {
     if (fixtureState.failInstall) {
       throw new ApiClientError('Choice invalid', 'AGENT_STORE_INSTALL_CHOICE_INVALID', 409)

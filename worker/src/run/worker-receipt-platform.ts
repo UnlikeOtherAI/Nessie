@@ -18,10 +18,11 @@ export const workerReceiptPlatformDetails = async (
       cacheReadTokens: true, cacheWriteTokens: true,
       providerCostAmount: true, providerCostCurrency: true, estimatedCostAmount: true,
       estimatedCostCurrency: true, billingSource: true } })
-  const refs = await tx.runContextEvidence.findMany({ where: { ...runScope, contextKey: 'root' },
+  const refs = await tx.runContextEvidence.findMany({ where: { ...runScope, contextKey: 'root', retiredAt: null },
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 16,
     select: { id: true, runId: true, contextKey: true } })
-  const retainedEvidenceCount = await tx.runContextEvidence.count({ where: { ...runScope, contextKey: 'root' } })
+  const retainedEvidenceCount = await tx.runContextEvidence.count({ where: { ...runScope, contextKey: 'root',
+    retiredAt: null } })
   const groups = new Map<string, typeof usage>()
   for (const row of usage) {
     const key = JSON.stringify([row.provider, row.model, row.providerId, row.modelSubscriptionId,

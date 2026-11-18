@@ -37,7 +37,6 @@ import type { ExecutorToolset } from '../src/run/executor-toolset.js'
 import type { McpToolset } from '../src/run/mcp-toolset.js'
 import { createRunToolCatalog } from '../src/run/tool-catalog-adapter.js'
 import { resolveAgentTools } from '../src/run/tool-policy.js'
-import { enableClientsWriters } from './clients-writers.js'
 
 /*
  * A run woken by a customer holds only the Clients tools and knowledge reads
@@ -60,9 +59,6 @@ const personOnlyClients = new Set([CLIENTS_TASKS_TOOL_ID, CLIENTS_TEXT_TOOL_ID, 
   CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_OUTBOX_READ_TOOL_ID,
   // Other customers' conversations, Outreach, next steps and outcomes are never read in a stranger's run.
   CLIENTS_LIST_TOOL_ID, CLIENTS_OUTREACH_READ_TOOL_ID, CLIENTS_TASKS_READ_TOOL_ID, CLIENTS_OUTCOMES_READ_TOOL_ID])
-/** What a customer's wake is offered only once the writers release turns `NESSIE_CLIENTS_WRITERS` on. */
-const heldBack = new Set<string>([CLIENTS_RECORD_TOOL_ID])
-const customerClients = CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool) && !heldBack.has(tool))
 
 /** What the agent could reach on any other run: a CRM connector and a paired machine. */
 const connector = (): McpToolset => ({
@@ -143,8 +139,9 @@ test('a clients.reply run holds the Clients tools, tool_catalog and knowledge re
     return !(tool.category === 'knowledge' && tool.safe)
   })
   assert.deepEqual(outside, [], 'no connector, machine, browser, mail, delegation, schedule or write tool')
-  for (const id of customerClients) assert.ok(names.includes(id), `${id} is offered`)
-  for (const id of heldBack) assert.ok(!names.includes(id), `${id} waits for the writers release`)
+  for (const id of CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool))) {
+    assert.ok(names.includes(id), `${id} is offered`)
+  }
   // A customer's message never reaches the tool that texts someone else first.
   for (const id of personOnlyClients) assert.ok(!names.includes(id), `${id} is withheld`)
   assert.ok(!names.includes('crm_delete_contact'))
@@ -181,12 +178,9 @@ test('authorization refuses by name on a customer\'s wake, whatever view offered
     assert.ok(clientsReplyRunRefusal(name, wake), name)
     assert.equal(clientsReplyRunRefusal(name, person), null, `${name} is not confined outside a wake`)
   }
-  for (const name of [...customerClients, TOOL_CATALOG_NAME, 'kb_search']) {
+  for (const name of [...CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool)), TOOL_CATALOG_NAME,
+    'kb_search']) {
     assert.equal(clientsReplyRunRefusal(name, wake), null, name)
-  }
-  for (const id of heldBack) {
-    assert.ok(clientsReplyRunRefusal(id, wake), id)
-    assert.ok(clientsReplyRunRefusal(id, wake, true), id)
   }
   for (const id of personOnlyClients) {
     assert.ok(clientsReplyRunRefusal(id, wake))
@@ -256,8 +250,7 @@ test('a live person keeps their record read for an agent with no channel; nobody
   assert.ok(!offered({ modes: [], live: false }).has(CLIENTS_CRM_READ_TOOL_ID))
 })
 
-test('with the writers on, a customer\'s wake holds the closed form and never the outcomes read', async (t) => {
-  enableClientsWriters(t)
+test('a customer\'s wake holds the closed form and never the outcomes read', async () => {
   const { names } = await assemble({ clientsReply: true, clientsChannels: true })
   assert.ok(names.includes(CLIENTS_RECORD_TOOL_ID), 'clients_record is the customer run\'s one way to record')
   assert.ok(!names.includes(CLIENTS_OUTCOMES_READ_TOOL_ID), 'other conversations\' outcomes are not a customer\'s')

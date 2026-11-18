@@ -3,6 +3,9 @@
   "where": {
     "title": "Kde to najdete",
     "items": [
+      "V <strong>Kanálech</strong> otevřete <strong>Nepřečtené zprávy</strong> a uvidíte zprávy započítané do čísla na kartě.",
+      "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
+      "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
@@ -28,6 +31,22 @@
       "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀.",
       "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Jak agenti reagují</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
       "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
+    ]
+  },
+  "direct": {
+    "title": "Pracujte se sdíleným agentem sami",
+    "intro": "Vaše vlastní konverzace se sdíleným agentem, kterou otevřete tlačítkem <strong>Otevřít konverzaci</strong> na jeho stránce, je soukromá. Agent v ní smí používat to, co smíte používat vy, pokud všechno soukromé, co tam četl, pochází od vás.",
+    "items": [
+      "<strong>Průzkum.</strong> Z toho, co jste napsali, může zahájit průzkum, pokud smí průzkum provádět. Zprávu si přečtou jen lidé, kteří smějí číst to, z čeho průzkum vycházel.",
+      "<strong>Záznamy klientů.</strong> Pokud smí používat záznamy klientů, čte je jako vy a může vám uložit sledování záznamu. Záznam změní, jen když jste o přesně tuto změnu požádali.",
+      "<strong>Dokumenty, úkoly a další kroky.</strong> Když o to požádáte přesně, může okomentovat dokument, vytvořit nebo upravit úkol, přidat další krok u klienta nebo připravit zprávy v K odeslání."
+    ],
+    "notes": [
+      "To, co tam agent napíše, je vaše, dokud to nesdílíte. Koncept nebo zprávu vytvořenou z vaší konverzace čtete vy, ne zbytek týmu.",
+      "E-mail odtamtud neodesílá. Odešlete ho sami, nebo o to požádejte agenta v konverzaci projektu.",
+      "Prohlížeč týmu odtamtud nepoužívá.",
+      "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
+      "V soukromém kanálu nebo skupinové konverzaci mohou být v běhu cizí soukromá slova. Agent je pak ponechá tam, kde byla napsána, a výše uvedené neplatí."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agenti používají karty pro vše, o čem máte rozhodnout nebo co máte vyplnit: koncept e-mailu k odeslání, volbu mezi možnostmi, plán ke schválení.",
       "Stisknutí tlačítka na kartě zapíše do konverzace běžnou zprávu od vás, takže každý vidí, co bylo rozhodnuto a kým.",
-      "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví."
+      "Když web nebo služba potřebuje heslo nebo kód, agent zveřejní kartu pro bezpečné zadání. Co napíšete, jde přímo tam, kde je to potřeba; agent to nevidí a v konverzaci se to nikdy neobjeví.",
+      "Když agent nemůže něco otevřít, protože k tomu potřebuje účet, například odkaz na soubor v soukromém repozitáři, nabídne připojení v kartě. Vyberte aplikaci a přihlaste se přímo v kartě; použít ji můžete jen vy. Pokud vaše žádost toto připojení potřebuje, agent pokračuje, jakmile začne fungovat.",
+      "Karta navrhuje aplikace vytvořené nebo zkontrolované Nessie, vlastní aplikace vaší organizace a aplikace, které už máte připojené. Aplikaci, kterou Nessie nezkontrolovala, navrhne jen tehdy, když ji vydává přímo tvůrce dané služby, a agent vám řekne, že ji Nessie nezkontrolovala."
     ]
   },
   "files": {

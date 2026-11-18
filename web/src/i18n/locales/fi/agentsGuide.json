@@ -175,35 +175,83 @@
     "title": "Valitse sen malli",
     "steps": [
       "Avaa agentin <strong>Tietoja</strong>-välilehti ja siirry kohtaan <strong>Malli</strong>.",
-      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso ajattelee tarkemmin ja maksaa enemmän samasta työstä.",
+      "Kohdassa <strong>Kuinka kykenevän sen pitää olla?</strong> valitse taso väliltä <strong>Matala</strong> – <strong>Ultra</strong>. Kullakin tasolla näkyy, mitä mallia se käyttää ja suunnilleen kuinka monta vastausta tai pidempää tehtävää tietyllä määrällä krediittejä saa; korkeampi taso maksaa enemmän samasta työstä. Taso, jota et saa valita, on harmaana ja kertoo syyn; katso <levelAccess>Kuka voi valita tason</levelAccess>.",
+      "Kohdassa <strong>Ajattelu</strong> pidä <strong>Vakio</strong>, tai valitse <strong>Nopea</strong> nopeampiin vastauksiin tai <strong>Perusteellinen</strong> huolellisempiin; katso <thinking>Ajattelu</thinking>.",
       "Avaa <strong>Lisää asetuksia</strong> ajaaksesi agentin jollakin omalla mallillasi, asettaaksesi omalla mallillasi <strong>Ponnistelun</strong> (kuinka paljon malli ajattelee) ja <strong>Työskentelykontekstin</strong>, joka voi antaa agentin päättää, mitä se muistaa pitkissä tehtävissä."
     ],
     "notes": [
-      "Valitset tason, et koskaan mallia nimeltä. Nessieä käyttävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
+      "Valitset tason, et koskaan mallia nimeltä. Nessieä ylläpitävät ihmiset valitsevat kunkin tason takana olevan mallin ja sen, kuinka paljon se ajattelee. Kun he muuttavat sitä, agenttisi käyttää uutta mallia seuraavasta ajostaan alkaen.",
       "Claude voi ajatella myös silloin, kun päättelypanos on asetettu pienimmilleen.",
-      "Tasojen takana olevat mallit riippuvat myös siitä, missä organisaatiosi sallii mallien toimia; katso <residency>Missä organisaatiosi mallit toimivat</residency>.",
+      "Tasojen takana oleva malli riippuu myös siitä, missä tiimisi mallit saavat toimia; katso <residency>Missä mallit toimivat</residency>. Jos tiimisi toimii vain yhdellä alueella, tason alla oleva rivi kertoo sen, esimerkiksi ”Käsitelty Euroopan unionissa.”",
       "Agentin ajamiseksi tekoälytilauksella, jonka jo maksat, yhdistä se kohdassa <strong>Yhdistetyt tilit</strong>. Agentti voi myös käyttää mallia omalla tietokoneellasi; katso <localModels>tekoälymallit omilla tietokoneilla</localModels>.",
-      "Jos mallia ei ole asetettu sille, missä tiimin mallit saavat toimia, mallikenttä kertoo sen. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää muuttamaan, missä mallit toimivat.",
+      "Jos mallia ei ole asetettu paikalle, jossa tiimin mallit saavat toimia, mallikenttä kertoo sen ja nimeää paikan. Valitse yksi omista malleistasi tai pyydä omistajaa tai ylläpitäjää valitsemaan toinen paikka.",
       "Ajaaksesi sen mallilla, jota itse ylläpidät Ollaman tai toisen mallipalvelimen kautta omalla tietokoneellasi tai lähiverkossa, katso <localModels>tekoälymallit omilla tietokoneilla</localModels>. Paikalliset mallit eivät koskaan siirry pilvipalveluntarjoajalle."
     ],
-    "residency": {
-      "title": "Missä organisaatiosi mallit toimivat",
-      "intro": "Omistajat ja ylläpitäjät valitsevat, missä organisaation mallit saavat toimia. Jokainen taso käyttää silloin vain siellä isännöityjä malleja.",
-      "steps": [
-        "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>.",
-        "Kohdassa <strong>Missä mallit toimivat</strong> valitse <strong>Vain Eurooppa</strong>, <strong>Eurooppa ja Yhdysvallat</strong> tai <strong>Missä tahansa</strong>. Jokaisen valinnan kohdalla luetellaan mallit, jotka saat sen avulla.",
-        "Vahvista painamalla <strong>Vaihda</strong>. Agentit käyttävät uusia malleja seuraavasta ajostaan alkaen.",
-        "Kaventaaksesi valintaa yhdelle tiimille vaihda sivun yläreunassa <strong>Organisaatio</strong>-kohdasta tiimiin. Kytke päälle <strong>Lukitse, missä mallit toimivat kaikissa tiimeissä</strong>, jotta tiimit eivät voi valita omiaan."
-      ],
+    "thinking": {
+      "title": "Ajattelu",
+      "intro": "Ajattelu määrittää, kuinka kauan agentin malli ajattelee ennen jokaista vaihetta. Jokainen taso on asetettu ajattelemaan tietyn verran, ja Ajattelu tekee agentista nopeamman tai huolellisemman kuin se on. Se näkyy mallikentän alla, kun agentti on tasolla.",
       "words": [
-        "<strong>Vain Eurooppa</strong> — Euroopan unionissa isännöidyt mallit.",
-        "<strong>Eurooppa ja Yhdysvallat</strong> — lisää Yhdysvalloissa isännöidyt mallit.",
-        "<strong>Missä tahansa</strong> — lisää kaikki muut tarjoajat, mukaan lukien Kiinassa isännöidyt. Usein alhaisin hinta. Organisaatio, joka ei ole valinnut mitään, käyttää tätä.",
-        "<strong>Tällä Nessiellä ei ole mallia asetettuna tähän</strong> — tätä valintaa ei voi valita. Kysy Nessien ylläpitäjältä."
+        "<strong>Nopea</strong> — ajattelee vähemmän ennen jokaista vaihetta. Vastaukset tulevat aiemmin.",
+        "<strong>Vakio</strong> — se ajattelun määrä, jolle taso on asetettu. Jokainen agentti alkaa tästä.",
+        "<strong>Perusteellinen</strong> — ajattelee pidempään ennen jokaista vaihetta. Vastaukset ovat hitaampia, ja ajo käyttää yleensä 10–30 % enemmän krediittejä. Kun Perusteellinen toimii mallin korkeimmalla asetuksella, kenttään lisätään, että pitkä tehtävä voi kestää 30 minuuttia tai kauemmin."
       ],
       "notes": [
-        "Tiimi voi valita organisaatiotaan kapeamman paikan, ei laajempaa.",
+        "Valinta, jota taso ei tarjoa, on harmaana, ja sen alla oleva rivi kertoo sen.",
+        "Nessieä ylläpitävät ihmiset päättävät, mitä Vakio ja Perusteellinen tarkoittavat kullakin tasolla. Valintasi säilyttää merkityksensä, kun siirrät agentin toiselle tasolle.",
+        "Jos taso lakkaa tarjoamasta agentin valintaa, agentti käyttää Vakiota, ja sen mallikenttä kertoo sen.",
+        "Nopea tai Perusteellinen näkyy tason vieressä agentin <strong>Tietoja</strong>-välilehdellä ja kanavan agenttipaneelissa, esimerkiksi <strong>Korkea · Perusteellinen ajattelu</strong>. Vakio ei lisää mitään.",
+        "Omalla mallillasi ei ole Ajattelun säädintä: <strong>Lisää asetuksia</strong> pitää <strong>Ponnistelun</strong> palveluntarjoajan omalla asteikolla."
+      ]
+    },
+    "residency": {
+      "title": "Missä mallit toimivat",
+      "intro": "Omistajat ja ylläpitäjät valitsevat, missä organisaation mallien pyynnöt käsitellään. Jokainen agentti tasolla ajaa silloin vain malleilla, joita käsitellään siellä. Tämä koskee käsittelyä: se ei muuta sitä, missä Nessie tallentaa tietosi.",
+      "steps": [
+        "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>.",
+        "Kohdassa <strong>Missä mallit toimivat</strong> valitse <strong>Missä tahansa</strong>, <strong>Vain Yhdysvallat</strong> tai <strong>Vain Euroopan unioni</strong>. Jokainen kortti näyttää hintansa ja mallit, joilla sen tasot toimivat.",
+        "Lue valintaikkuna. Se kertoo, mikä muuttuu: missä pyyntöjä käsitellään, hinnan ja jokaisen tason, joka toimii siellä eri mallilla. Vahvista painikkeella, joka nimeää paikan, esimerkiksi <strong>Käytä vain Euroopan unionia</strong>.",
+        "Jos haluat, että kaikki tiimit toimivat tällä paikalla organisaation tasoasetuksilla, kytke päälle <strong>Vaadi nämä asetukset jokaiselle tiimille</strong>. Kun kytkin on pois päältä, paikka on vain oletus ja jokainen tiimi voi valita oman.",
+        "Valitaksesi yhdelle tiimille, kun kytkin on pois päältä, vaihda tuo tiimi. Kohdassa <strong>Missä mallit toimivat tiimille</strong> ja tiimin nimi valitse <strong>Seuraa organisaatiota</strong> tai yksi kolmesta paikasta ja vahvista. Tiimin omat omistajat ja ylläpitäjät voivat tehdä tämän myös."
+      ],
+      "words": [
+        "<strong>Missä tahansa</strong> — jokainen palveluntarjoaja käsittelee pyynnön alueella, jonka se itse valitsee. <strong>Vakiohinta</strong>. Organisaatio, joka ei ole valinnut mitään, käyttää tätä.",
+        "<strong>Vain Yhdysvallat</strong> — jokainen pyyntö käsitellään Yhdysvalloissa. <strong>10 % enemmän</strong>.",
+        "<strong>Vain Euroopan unioni</strong> — jokainen pyyntö käsitellään Euroopan unionissa. <strong>10 % enemmän</strong>.",
+        "<strong>Seuraa organisaatiota</strong> — tiimi käyttää organisaation paikkaa ja muuttuu, kun organisaatio muuttaa sitä.",
+        "<strong>Ei saatavilla</strong> — tälle paikalle ei ole asetettu malleja tällä Nessiellä, joten sitä ei voi valita. Kysy Nessien ylläpitäjältä."
+      ],
+      "notes": [
+        "Tiimi, joka toimii yhdellä alueella, maksaa 10 % enemmän kuin Missä tahansa. Mallien palveluntarjoajat perivät tämän käsittelystä yhdellä alueella. Maksu menee heille, ei Nessielle.",
+        "Kun kytkin on pois päältä, tiimi voi valita minkä paikan tahansa, myös Missä tahansa, vaikka organisaatio on valinnut alueen. Tiimi, joka ei ole valinnut, seuraa organisaatiota.",
+        "Kun kytkin kytketään päälle, jokainen tiimi siirtyy organisaation paikkaan; valintaikkuna kertoo, montako tiimiä siirtyy. Kun kytkin kytketään taas pois, jokainen tiimi saa takaisin paikan, jonka se valitsi aiemmin.",
+        "Jokainen agentti muuttuu seuraavassa ajossaan. Käynnissä olevat ajot päättyvät siihen paikkaan, josta ne alkoivat. Henkilön omalla mallilla toimivat agentit eivät muutu.",
+        "Taso voi toimia eri mallilla yhdessä paikassa kuin toisessa, koska malli tarjotaan vain siellä, missä sen palveluntarjoaja voi käsitellä sen. <strong>Tasot, joista ihmiset voivat valita</strong> -osio samalla sivulla näyttää, millä mallilla kukin taso toimii tiimille.",
+        "Missä tahansa ei sisällä Kiinaa: Nessie ei tarjoa malleja kiinalaisilta palveluntarjoajilta.",
+        "Muut näkevät kohdassa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong>, missä heidän tiiminsä mallit toimivat, kuka sen päätti, hinnan ja keneltä he voivat kysyä. Tiimin sivulla se näkyy myös kohdassa <strong>Ohitukset</strong>.",
         "Valinta koskee organisaation maksamia malleja. Henkilön oman tietokoneen malli pysyy hänen käytettävissään; <strong>Tekoäly ihmisten omilla tietokoneilla</strong> samalla sivulla sallii tai estää tämän asetuksen."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kuka voi valita tason",
+      "intro": "Omistajat ja ylläpitäjät päättävät tasokohtaisesti, kuka saa valita kyseisen tason agentille.",
+      "words": [
+        "<strong>Kaikki</strong> — jokainen jäsen, joka saa vaihtaa agentin mallin. Jokainen taso alkaa tästä.",
+        "<strong>Vain ylläpitäjät</strong> — vain ylläpitäjät: organisaation omistajat ja ylläpitäjät sekä agentin tiimin omistajat ja ylläpitäjät.",
+        "<strong>Ei kukaan</strong> — tasoa ei tarjota mallikentässä."
+      ],
+      "steps": [
+        "Avaa <strong>Ylläpito</strong> → <strong>Tekoälymallit</strong> ja siirry kohtaan <strong>Tasot, joista ihmiset voivat valita</strong>.",
+        "Valitse tason rivin lopussa <strong>Kaikki</strong>, <strong>Vain ylläpitäjät</strong> tai <strong>Ei kukaan</strong>. <strong>Organisaatio</strong>-sarake kattaa jokaisen tiimin; tiimin nimen alla oleva sarake kattaa vain sen tiimin. Tiimin omat omistajat ja ylläpitäjät voivat muuttaa tiimin saraketta.",
+        "Jos agentteja on tasolla, jonka asetit kohtaan <strong>Ei kukaan</strong>, valintaikkuna kertoo, montako niitä on ja millä tasolla ne ajavat. Vahvista painamalla <strong>Lopeta tarjoaminen</strong> ja tason nimi."
+      ],
+      "notes": [
+        "Tiimi voi tehdä tasosta tiukemman kuin organisaatio, ei koskaan löysemmän. Sen luettelo alkaa kohdalla <strong>Sama kuin organisaatio</strong>.",
+        "Kun <strong>Vaadi nämä asetukset jokaiselle tiimille</strong> on päällä, jokainen tiimi käyttää organisaation asetuksia, ja jokaisella tasolla on yksi valinta.",
+        "Agentti, joka on jo tasolla, joka muuttuu tilaan <strong>Vain ylläpitäjät</strong>, säilyttää sen. Henkilö, joka ei ole ylläpitäjä, voi säilyttää sen tai siirtää agentin toiselle tasolle, mutta ei voi siirtää agenttia sille tasolle.",
+        "Agentti tasolla, joka muuttuu tilaan <strong>Ei kukaan</strong>, ajaa seuraavasta ajostaan lähintä alempaa tasoa, jota vielä tarjotaan, tai alimman tason sen yläpuolella. Se säilyttää tason tallennettuna valintanaan ja palaa siihen, kun taso tarjotaan jälleen.",
+        "Vähintään yhden tason on pysyttävä saatavilla.",
+        "Tämä päättää, kuka voi valita tason agentille. Se ei päätä, kuka voi puhua agentille.",
+        "Muut näkevät samalta sivulta, mitkä tasot vain ylläpitäjät voivat valita ja mitkä eivät ole tarjolla."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agentit oppivat työskennellessään: miten haluat tulla puhutelluksi, onnistuneen työn vaiheet ja tietoja työstäsi. <strong>Tarkemmat</strong> → <strong>Muistot</strong> näyttää, mitä agentti on oppinut.",
     "items": [
       "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
+      "Jokin, minkä mainitset itsestäsi ohimennen, kuten ruokavalio, tunnit, jolloin olet poissa, tai kulutusraja, muistetaan erillään tehtävästä, josta kysyit. Agentti pitää sen sitten mielessä, kun kysyt jotain muuta, ja vain silloin, kun kysyjä olet sinä.",
       "Valitse muisto nähdäksesi, mistä se on opittu. <strong>Korjaa</strong> tallentaa korjauksesi luonnoksena, ja käytössä oleva versio pysyy käytössä siihen asti. <strong>Unohda</strong> poistaa sen kaikilta, joille se oli tallennettu.",
       "Kytkin <strong>Säilytä muistot tälle agentille</strong> lopettaa oppimisen. Olemassa olevat muistot pysyvät luettavina, joten voit yhä unohtaa ne.",
       "Kun kerrot agentille, että jokin sen oppimista asioista on muuttunut, kuten uusi prosessi tai uusi arvo, se säilyttää uuden version ja lopettaa vanhan käytön. Nähdäksesi, miten jokin oli ennen, kysy agentilta; se voi luetella aiemmat versiot muutospäivineen."

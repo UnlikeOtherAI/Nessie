@@ -3,6 +3,9 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
+      "Sadaļā <strong>Kanāli</strong> atveriet <strong>Nelasītie ziņojumi</strong>, lai redzētu ziņojumus, kas iekļauti cilnē norādītajā skaitā.",
+      "Sadaļā <strong>Kanāli</strong> pie katras sakļautās kategorijas ir redzams kopējais nelasīto vienumu skaits tajā.",
+      "Mobilās lietotnes apakšējā navigācijas joslā pieskarieties <strong>Vairāk</strong>. Kamēr izvēlne ir atvērta, plusa poga ir paslēpta.",
       "<strong>Personīgais asistents</strong> kreisajā izvēlnē ir jūsu pašu asistenta saruna.",
       "Katram aģentam, ar kuru runājat, sarunas atrodas zem tā nosaukuma izvēlnē. <strong>Jauna saruna</strong> sāk citu.",
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
@@ -28,6 +31,22 @@
       "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija.",
       "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba.",
       "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
+    ]
+  },
+  "direct": {
+    "title": "Runājiet ar kopīgu aģentu divatā",
+    "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot to, ko varētu izmantot jūs paši, ja viss privātais, ko tas tur izlasīja, nācis no jums.",
+    "items": [
+      "<strong>Izpēte.</strong> Tas var sākt izpēti pēc tā, ko uzrakstījāt, ja tam atļauts veikt izpēti. Pārskatu var lasīt tikai cilvēki, kam atļauts lasīt to, uz ko izpēte balstīta.",
+      "<strong>Klientu ieraksti.</strong> Ja tam atļauts izmantot klientu ierakstus, tas tos lasa kā jūs un var jums saglabāt ieraksta novērošanu. Ierakstu tas maina tikai tad, kad lūdzāt tieši šo izmaiņu.",
+      "<strong>Dokumenti, uzdevumi un nākamie soļi.</strong> Kad lūdzat tieši to, tas var komentēt dokumentu, izveidot vai atjaunināt uzdevumu, pievienot klienta nākamo soli vai sagatavot ziņas Izejošajās ziņās."
+    ],
+    "notes": [
+      "Tas, ko aģents tur raksta, ir jūsu, kamēr to nekopīgojat. Melnrakstu vai pārskatu, kas izveidots no jūsu sarunas, varat lasīt jūs, nevis pārējā komanda.",
+      "No turienes tas nesūta e-pastu. Nosūtiet to paši vai palūdziet aģentam projekta sarunā.",
+      "No turienes tas neizmanto komandas pārlūkprogrammu.",
+      "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
+      "Privātā kanālā vai grupas sarunā izpildē var būt cita cilvēka privāti vārdi. Tad aģents tos paturēs tur, kur tie rakstīti, un iepriekšminētais neattiecas."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Aģenti izmanto kartītes visam, par ko jums jālemj vai kas jāaizpilda: e-pasta melnrakstam, kas jānosūta, izvēlei starp variantiem, plānam, ko apstiprināt.",
       "Nospiežot pogu kartītē, sarunā no jums tiek ierakstīta parasta ziņa, lai ikviens varētu redzēt, kas ir nolemts un kurš to izlēma.",
-      "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā."
+      "Kad tīmekļa vietnei vai pakalpojumam nepieciešama parole vai kods, aģents ievieto drošas ievades kartīti. Ierakstītais nonāk tieši tur, kur tas vajadzīgs; aģents to nekad neredz, un tas nekad nepārādās sarunā.",
+      "Kad aģents nevar kaut ko atvērt, jo tam vajadzīgs konts, piemēram, saiti uz failu privātā repozitorijā, tas piedāvā savienojumu kartītē. Izvēlieties lietotni un pierakstieties tieši kartītē; to varat izmantot tikai jūs. Ja jūsu pieprasījumam šis savienojums ir vajadzīgs, aģents turpina, tiklīdz tas darbojas.",
+      "Kartītē tiek ieteiktas Nessie izveidotas vai pārskatītas lietotnes, jūsu organizācijas pašas lietotnes un lietotnes, kuras jau esat savienojis. Lietotne, ko Nessie nav pārskatījusi, tiek ieteikta tikai tad, ja to publicē pats pakalpojuma veidotājs, un aģents jums pasaka, ka Nessie to nav pārskatījusi."
     ]
   },
   "files": {

@@ -11,6 +11,9 @@ import { assignAgentModelFunding } from '../src/agent-model-funding.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const digest = 'a'.repeat(64)
 const modelName = 'strata-local:latest'
+/** The deployment's model is Claude on Amazon Bedrock's EU service, which promises to process in the EU. */
+const DEPLOYMENT_IN_THE_EU = { apiKey: '', baseUrl: '', modelName: 'claude-opus-5-5',
+  provider: 'openai-compatible', serviceId: 'bedrock-eu' } as never
 
 dbTest('each person runs their own copy of a built-in on a model on their own computer', async (t) => {
   const uoa = { domain: process.env.UOA_DOMAIN, config: process.env.UOA_CONFIG_URL }
@@ -32,7 +35,8 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   const [a, b] = people as [typeof people[number], typeof people[number]]
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Private local' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Private local team' } })
-  // The EU residency offers every tier under the built-in plan, so a tier choice needs no Ledger.
+  // European Union only, where the deployment's region-locked model is offered as Medium, so a tier
+  // choice needs no Ledger and no installation plan.
   await prisma.scopedSetting.create({ data: { organizationId: org.id, scope: 'organization',
     key: MODEL_RESIDENCY_SETTING_KEY, value: 'eu', updatedByUserId: a.id } })
   const assistant = await prisma.agent.create({ data: {
@@ -84,7 +88,7 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   const choose = (person: typeof a, agentId: string, expectedVersion: string | null,
     selection: SetAgentModelFunding['selection']) =>
     assignAgentModelFunding(prisma, { actor: actor(person), agentId, expectedVersion, selection, teamId: team.id,
-      config: { apiKey: '', baseUrl: '' } as never })
+      config: DEPLOYMENT_IN_THE_EU })
   const local = (bindingId: string) => ({ provider: 'local/ollama', model: modelName, localInferenceBindingId: bindingId })
   const choiceOf = (person: typeof a) => prisma.modelSubscriptionAgentGrant.findUnique({ where: {
     organizationId_agentId_scopeUserId: { organizationId: org.id, agentId: assistant.id, scopeUserId: person.id },
@@ -113,9 +117,9 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
     'a private choice never edits the shared built-in')
 
   // Moving to a tier of the organisation's models ends only this person's local binding.
-  await choose(a, assistant.id, choiceA!.version, { modelTier: 'high' })
+  await choose(a, assistant.id, choiceA!.version, { modelTier: 'medium' })
   assert.deepEqual([await statusOf(bindingA.id), await statusOf(bindingB.id)], ['revoked', 'active'])
-  assert.deepEqual([(await choiceOf(a))?.localInferenceBindingId, (await choiceOf(a))?.modelTier], [null, 'high'])
+  assert.deepEqual([(await choiceOf(a))?.localInferenceBindingId, (await choiceOf(a))?.modelTier], [null, 'medium'])
   // Returning to the shared model ends it too.
   await choose(b, assistant.id, choiceB!.version, null)
   assert.equal(await statusOf(bindingB.id), 'revoked')

@@ -12,6 +12,8 @@ import { parseTenantHost } from '../services/tenant-host-parser.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { organisationHasTenantHost, resolveTeamAppUrl, teamHasTenantHost } from '../services/team-app-address.js'
+import { interfaceAppOfHost, readFamilyOrigin } from '../lib/family-origin.js'
 
 const ResolveHostQuerySchema = z.object({
   host: z.string().trim().min(1).max(253),
@@ -69,16 +71,19 @@ export const registerTenantHostRoutes = (
     if (!parsed) return refuse()
 
     try {
+      // A family exists in UOA like any organisation, but it has no tenant
+      // host, so no certificate is ever requested for its generated address.
       if (parsed.kind === 'organisation') {
         const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
-        return organisation ? reply.code(204).send() : refuse()
+        return organisation && await organisationHasTenantHost(prisma, organisation.externalOrgId)
+          ? reply.code(204).send() : refuse()
       }
 
       const team = await resolveUoaTeamHost(
         { orgSlug: parsed.orgSlug, teamSlug: parsed.teamSlug },
         rosterDeps,
       )
-      return team ? reply.code(204).send() : refuse()
+      return team && await teamHasTenantHost(prisma, team.externalTeamId) ? reply.code(204).send() : refuse()
     } catch (error) {
       // EVERY failure refuses, not just the one error class this used to name.
       // The docblock promises an indistinguishable 404, and a 500 escaping here
@@ -99,6 +104,15 @@ export const registerTenantHostRoutes = (
     const query = parseInput(ResolveHostQuerySchema, request.query, reply)
     if (!query) return reply
 
+    // The family address is no tenant: the app there is served from its
+    // `/app` folder, and sign-in happens there rather than on the shared entry,
+    // because what the family website asked waits in that origin's storage.
+    const interfaceApp = interfaceAppOfHost(query.host)
+    if (interfaceApp) {
+      return createApiResponse({ kind: null, ...(teamHostBaseDomain ? { teamHostBaseDomain } : {}),
+        signInOrigin: readFamilyOrigin() ?? null, interfaceApp })
+    }
+
     const parsed = parseTenantHost(query.host, teamHostBaseDomain)
     if (!parsed) return createApiResponse({ kind: null, ...(teamHostBaseDomain ? {
       teamHostBaseDomain,
@@ -107,7 +121,11 @@ export const registerTenantHostRoutes = (
 
     try {
       const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
-      if (!organisation) return createApiResponse({ kind: null })
+      // A family's generated address resolves to nothing, exactly as a label
+      // nobody holds does, so it can never brand a page or open an app.
+      if (!organisation || !await organisationHasTenantHost(prisma, organisation.externalOrgId)) {
+        return createApiResponse({ kind: null })
+      }
 
       // The palette is this product's own record, keyed by the UOA id UOA just
       // vouched for — so an unknown organisation cannot reach a local row, and
@@ -144,7 +162,7 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/team', async (request, reply) => {
+  app.get('/api/hosts/team', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -180,12 +198,14 @@ export const registerTenantHostRoutes = (
           const team = await resolveUoaTeamHost({ orgSlug: parsed.orgSlug, teamSlug }, rosterDeps)
           const held = team !== null && teams.some((entry) =>
             entry.organizationId === team.externalOrgId && entry.teamId === team.externalTeamId)
-          return createApiResponse({ team: held ? team : null })
+          return createApiResponse({
+            team: held && await teamHasTenantHost(prisma, team.externalTeamId) ? team : null,
+          })
         }
 
         const organisation = await resolveUoaOrgHost({ orgSlug: parsed.orgSlug }, rosterDeps)
         return createApiResponse({
-          team: organisation
+          team: organisation && await organisationHasTenantHost(prisma, organisation.externalOrgId)
             ? soleTeamInOrganisation(teams, organisation.externalOrgId)
             : null,
         })
@@ -195,7 +215,7 @@ export const registerTenantHostRoutes = (
         { orgSlug: parsed.orgSlug, teamSlug: parsed.teamSlug },
         rosterDeps,
       )
-      if (!team) return createApiResponse({ team: null })
+      if (!team || !await teamHasTenantHost(prisma, team.externalTeamId)) return createApiResponse({ team: null })
 
       const mayLearn = await actorHoldsUoaTeam(prisma, { ...actor, team }, requestDirectoryDeps)
       return createApiResponse({ team: mayLearn ? team : null })
@@ -208,16 +228,20 @@ export const registerTenantHostRoutes = (
     }
   })
 
-  app.get('/api/hosts/address', async (request, reply) => {
+  app.get('/api/hosts/address', { config: { billingRecovery: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
 
     const query = parseInput(AddressQuerySchema, request.query, reply)
     if (!query) return reply
-    if (!teamHostBaseDomain) return createApiResponse({ url: null })
 
     try {
+      // A family is opened at the family address whatever shape is asked for.
+      if (query.teamId && !await teamHasTenantHost(prisma, query.teamId)) {
+        return createApiResponse({ url: await resolveTeamAppUrl({ prisma, teamHostBaseDomain }, query.teamId) })
+      }
+      if (!teamHostBaseDomain) return createApiResponse({ url: null })
       if (query.teamId) {
         const address = await resolveUoaTeamAddress({ teamId: query.teamId }, rosterDeps)
         if (!address) return createApiResponse({ url: null })
@@ -246,6 +270,8 @@ export const registerTenantHostRoutes = (
       }
 
       if (query.orgId) {
+        // A family's organisation has no address to offer.
+        if (!await organisationHasTenantHost(prisma, query.orgId)) return createApiResponse({ url: null })
         const address = await resolveUoaOrgAddress({ orgId: query.orgId }, rosterDeps)
         return createApiResponse({
           url: address ? `https://${address.orgSlug}.${teamHostBaseDomain}` : null,

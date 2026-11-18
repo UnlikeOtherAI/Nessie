@@ -11,7 +11,7 @@ import { withheldForInternalEvent } from './internal-event-run-setup.js'
 import { TICKET_WORK_PERSON_TOOL_IDS, TICKET_WORK_PROJECT_TOOL_IDS } from './ticket-work-setup.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from './ticket-work-standing-gate.js'
 import { CLIENTS_REPLY_WITHHELD_TOOL_IDS, CLIENTS_TOOL_ID_SET, WEBSITE_CHAT_SERVICE_TOOL_IDS,
-  WEBSITE_CHAT_WITHHELD_TOOL_IDS, clientsReplyHeldBackToolIds } from './clients-reply-setup.js'
+  WEBSITE_CHAT_WITHHELD_TOOL_IDS } from './clients-reply-setup.js'
 import { newsletterWithheldToolIds, type NewsletterRunAccess } from '../pa-tools/newsletter-access.js'
 
 const DELEGATE_TOOL_ID = 'delegate'
@@ -221,7 +221,6 @@ export const resolveWithheldRunToolIds = (input: {
       || input.internalEvent?.trust === 'untrusted' || input.clientsService === true,
   }),
   ...(input.clientsReply ? CLIENTS_REPLY_WITHHELD_TOOL_IDS : []),
-  ...(input.clientsReply || input.websiteChat ? clientsReplyHeldBackToolIds() : []),
   ...(input.websiteChat ? WEBSITE_CHAT_WITHHELD_TOOL_IDS : []),
   ...(input.websiteChat && !input.websiteChatServices ? WEBSITE_CHAT_SERVICE_TOOL_IDS : []),
   ...withheldForInternalEvent(input.internalEvent ?? null),

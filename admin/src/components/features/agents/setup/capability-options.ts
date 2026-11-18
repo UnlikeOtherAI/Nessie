@@ -1,7 +1,7 @@
 import type { ModelTierOffer } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { estimateShape } from '../../model-tiers/estimate-copy'
-import { tierOfOption } from '../../model-tiers/tier-options'
+import { isRestrictedTierOption, offerForTier, tierOfOption } from '../../model-tiers/tier-options'
 
 /**
  * Simple setup's "How capable should it be?": the tiers this team is offered,
@@ -17,21 +17,30 @@ export type CapabilityOption = {
   offer: ModelTierOffer
   /** The picker's own option for the tier: what choosing the card selects. */
   option: AgentModelOption
+  /** Why this person may not choose it — only admins can — or null when they may. */
+  restricted: string | null
 }
 
 /**
- * The offered tiers that are among `options`, least capable first.
+ * The tiers among `options` that this team runs, least capable first.
  *
- * `options` is the form's own list, so a tier it does not carry — an
- * assignment shown but not selectable — is simply not a card. A tier is never
- * matched to a person's plan or a local model.
+ * `options` is the form's own list (`tierOptions`), so a tier it does not
+ * carry — an assignment shown but not selectable, a level set to No one — is
+ * simply not a card. A level only admins can choose is a card that cannot be
+ * chosen and says why; a level an agent keeps after it stopped being offered
+ * is a card running on the level a run would use. A tier is never matched to
+ * a person's plan or a local model.
  */
 export const capabilityOptions = (
   offers: readonly ModelTierOffer[],
   options: readonly AgentModelOption[],
-): CapabilityOption[] => offers.flatMap((offer) => {
-  const option = options.find((candidate) => !candidate.selectionDisabled && tierOfOption(candidate) === offer.tier)
-  return option ? [{ offer, option }] : []
+): CapabilityOption[] => options.flatMap((option) => {
+  const tier = tierOfOption(option)
+  const restricted = isRestrictedTierOption(option)
+  if (!tier || (option.selectionDisabled && !restricted)) return []
+  const offer = offerForTier(offers, tier)
+  if (!offer) return []
+  return [{ offer: { ...offer, tier }, option, restricted: restricted ? option.providerDisplayName : null }]
 })
 
 /** The card the form's selection is, or null when it is not one of them. */

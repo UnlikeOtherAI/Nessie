@@ -18,7 +18,8 @@ const depsFor = (payload: unknown, status = 200) => ({ settings, resolveHost: as
 
 test('hierarchy reads use canonical UOA data without a durable membership or label fallback', async () => {
   const forbidden = () => { throw new Error('local hierarchy must not be an identity source') }
-  const prisma = { team: { findMany: async () => [] }, organizationMember: { findMany: forbidden },
+  const prisma = { team: { findMany: async () => [] }, scopedSetting: { findMany: async () => [] },
+    organizationMember: { findMany: forbidden },
     teamMember: { findMany: forbidden }, user: { findUnique: forbidden } }
   const result = await loadUoaTeamDirectory(prisma as never, 'product-reference', {
     identity, organizationId: 'local-container', providerType: 'uoa' }, depsFor(directory))

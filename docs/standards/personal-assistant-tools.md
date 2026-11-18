@@ -16,7 +16,11 @@ file is the rule**.
 - **App connection offers belong to all agents.** `app_search` and the live-turn
   `app_connect_request` use the Apps catalogue; a card grants nothing. Its
   authenticated presses reuse connection services and recheck the intended
-  person's access. Rejected credentials also produce server-authored recovery
+  person's access. `app_search` returns connected, Nessie-made or reviewed and
+  organisation-owned apps, and unreviewed ones only after the low-cost helper
+  confirms the service's own maker publishes them (failing closed). A
+  `web_fetch` answering 401, 403 or 404 on a live turn points the agent at the
+  card. Rejected credentials also produce server-authored recovery
   cards for ordinary agents and their saved routines. See
   [the Apps standard](app-store.md).
 - **A personal-assistant tool that does what a person does by clicking calls
@@ -505,6 +509,24 @@ read by the same collector `GET /api/knowledge-base/pages/:pageId/presence`
 uses, under `kb_page_read`'s admission. Every agent holds it where it holds `kb_page_read`;
 a shared-channel PA presence does not (`PA_PRESENCE_PRIVATE_READ_TOOL_IDS`). See
 [collaboration presence](collaboration-presence.md#agents).
+
+## In a household
+
+In a team whose interface is `family`, each adult's Personal Assistant is
+introduced as **Nessie** and its instructions are followed by
+`FAMILY_ASSISTANT_HOUSEHOLD_ADDENDUM`
+(`packages/team-admin/src/recruits/family/assistant-instructions.ts`), which
+says whose things are whose at home. Its tools do not change: it holds what
+the work Personal Assistant holds. `personalAssistantInstructionsFor`
+(`@nessie/team-admin`) makes the choice from the team's interface alone;
+`loadRunContext` (`worker/src/run/execute/run-context.ts`) reads that interface
+only for a Personal Assistant's run and puts the result on
+`RunContext.interfaceInstructions`, which `buildModelPrompt` renders. A work
+team's assistant, and every other agent anywhere, gets exactly the prompt it
+had. The stored agent row keeps its name; the family's screens call it Nessie
+and draw `admin/public/family/helpers/nessie-*.webp`. The child addendum
+beside it waits for the supervised-member capability. Focused gate:
+`test:family-helpers` on `@nessie/worker` and `@nessie/team-admin`.
 
 ## The Personal Assistant's own triggers
 

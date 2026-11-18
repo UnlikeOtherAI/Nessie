@@ -494,7 +494,9 @@
     },
     "localOllamaPrefix": "Pour exécuter cet agent localement, connectez Ollama sur votre ordinateur dans",
     "localReselect": "L’agent ne peut pas répondre avec ce modèle tant que vous ne l’avez pas choisi à nouveau.",
-    "localReselectAction": "Choisir à nouveau"
+    "localReselectAction": "Choisir à nouveau",
+    "modelUnavailableIn": "Aucun modèle n’est configuré pour {{residency}}, où fonctionnent les modèles de cette équipe. Choisissez l’un de vos propres modèles, ou demandez à un propriétaire ou à un administrateur de choisir un autre lieu.",
+    "modelUnavailableInAdmin": "Aucun modèle n’est configuré pour {{residency}}, où fonctionnent les modèles de cette équipe. Choisissez un autre lieu dans"
   },
   "email": {
     "loading": "Chargement des e-mails…",
@@ -1003,5 +1005,24 @@
       "write_denied": "Vous devez avoir la permission de modifier cet agent.",
       "retired": "Cette version a été retirée."
     }
+  },
+  "thinking": {
+    "label": "Réflexion",
+    "quick": {
+      "name": "Rapide",
+      "hint": "Réfléchit moins avant chaque étape. Les réponses arrivent plus tôt.",
+      "notOffered": "Rapide n’est pas proposée sur {{level}}."
+    },
+    "standard": {
+      "name": "Standard",
+      "hint": "La réflexion prévue pour {{level}}."
+    },
+    "deep": {
+      "name": "Approfondie",
+      "hint": "Réfléchit plus longtemps avant chaque étape. Les réponses sont plus lentes, et une exécution consomme généralement 10 à 30 % de crédits en plus.",
+      "hintLong": "Une longue tâche peut prendre 30 minutes ou plus.",
+      "notOffered": "Approfondie n’est pas proposée sur {{level}}."
+    },
+    "fellBack": "{{choice}} n’est plus proposée sur {{level}}, cet agent utilise donc Standard."
   }
 }

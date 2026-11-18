@@ -80,8 +80,8 @@
     "title": "Vyberte, kto odpovedá",
     "text": [
       "Na stránke kanála <strong>Kto môže odpovedať</strong> vypisuje ľudí: <strong>Odpovedajúci</strong> číta a odpovedá, <strong>Správca</strong> navyše rozhoduje, kto má prístup, a ako je kanál nastavený. Stlačte <strong>Pridať osobu</strong>, vyberte <strong>Rolu</strong> a stlačte <strong>Pridať prístup</strong>.",
-      "Pod <strong>Agenti</strong> stlačte <strong>Vybrať agenta</strong>, vyberte jeho rolu a stlačte <strong>Pridať agenta</strong>. Jeden agent na kanál pripravuje alebo odpovedá. Ktokoľvek z tímu môže konverzáciu od neho kedykoľvek prevziať.",
-      "Každý agent na kanáli ho môže čítať: konverzácie kanála, jeho správy vo všetkých zoznamoch Odchádzajúcich vrátane odoslaných a jeho dávky oslovenia. Číta ich, keď o to niekto požiada, a vo svojej plánovanej práci.",
+      "Pod <strong>Agenti</strong> stlačte <strong>Vybrať agenta</strong>, vyberte jeho rolu a stlačte <strong>Pridať agenta</strong>. Jeden agent na kanál pripravuje koncepty alebo odpovedá; ostatní agenti na ňom pomáhajú na požiadanie, alebo iba čítajú. Ktokoľvek z tímu môže konverzáciu od agenta kedykoľvek prevziať.",
+      "Každý agent na kanáli ho môže čítať: konverzácie kanála, jeho správy vo všetkých zoznamoch Odchádzajúcich vrátane odoslaných a jeho dávky oslovenia. Číta ich, keď o to niekto požiada, a vo svojej plánovanej práci. Agent s rolou <strong>Iba číta</strong> tým končí. Ostatné roly aj pomáhajú, pripravujú koncepty alebo odpovedajú.",
       "Keď na kanáli nikto nepripravuje koncepty ani neodpovedá, výber agenta ponúkne <strong>Alebo najmite obchodného riaditeľa od Nessie</strong>. Pozri <hire>Najmite agenta od Nessie</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Treba znova pripojiť",
         "meaning": "Služba prestala prijímať prístup Nessie. Stlačte <strong>Znovu pripojiť</strong>."
+      },
+      {
+        "term": "Iba číta",
+        "meaning": "Agent číta konverzácie kanála, jeho správy v Odchádzajúcich a jeho oslovovanie. Nikdy neodpovedá, nepripravuje koncepty ani správy."
       }
     ]
   },

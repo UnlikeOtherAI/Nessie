@@ -3,6 +3,9 @@
   "where": {
     "title": "Cá bhfaighear é",
     "items": [
+      "Oscail <strong>Teachtaireachtaí neamhléite</strong> faoi <strong>Cainéil</strong> chun na teachtaireachtaí san áireamh ar an táb a fheiceáil.",
+      "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
+      "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
       "<strong>Cúntóir Pearsanta</strong> sa roghchlár ar thaobh na láimhe clé is comhrá do do chúntóra féin é.",
       "Tá a chomhráite ag gach gníomhaire a labhraíonn tú leis faoina ainm sa roghchlár. Tosaíonn <strong>Comhrá nua</strong> ceann eile.",
       "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
@@ -28,6 +31,22 @@
       "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin.",
       "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach.",
       "Nuair a luann gníomhaire thú le <strong>@</strong>, nó nuair a phostálann sé cárta a ainmníonn thú chun freagra a thabhairt, faigheann tú iontráil i do chloigín agus an fógra céanna ar do ghléasanna is a fhaigheann tú nuair a luann duine thú. Casann <strong>Socruithe › Fógraí › Luanna</strong> an fógra ar na gléasanna air nó as. Stopann balbhú an chainéil é freisin; fanann an iontráil i do chloigín."
+    ]
+  },
+  "direct": {
+    "title": "Labhair le gníomhaire comhroinnte ort féin",
+    "intro": "Tá do chomhrá féin le gníomhaire comhroinnte, a osclaítear le <strong>Oscail comhrá</strong> ar leathanach an ghníomhaire, príobháideach duit. Ansin is féidir leis an ngníomhaire an méid is féidir leat féin a úsáid a úsáid, fad is a tháinig gach rud príobháideach a léigh sé ansin uait.",
+    "items": [
+      "<strong>Taighde.</strong> Is féidir leis taighde a thosú as an méid a scríobh tú, má cheadaítear dó taighde a reáchtáil. Ní féidir ach le daoine a fhéadann an méid ar bhunaigh an taighde air a léamh an tuarascáil a léamh.",
+      "<strong>Taifid chliant.</strong> Má cheadaítear dó taifid chliant a úsáid, léann sé iad mar thusa agus is féidir leis faire ar thaifead a shábháil duit. Ní athraíonn sé taifead ach amháin nuair a d’iarr tú go beacht an t-athrú sin.",
+      "<strong>Doiciméid, ticéid agus chéad chéimeanna eile.</strong> Nuair a iarrann tú go beacht é sin, is féidir leis trácht a dhéanamh ar dhoiciméad, ticéad a chruthú nó a nuashonrú, chéad chéim eile cliaint a chur leis nó teachtaireachtaí a ullmhú sa Bhosca Amach."
+    ],
+    "notes": [
+      "Is leatsa an méid a scríobhann an gníomhaire ansin go dtí go gcomhroinneann tú é. Léann tusa dréacht nó tuarascáil a rinneadh as do chomhrá, ní léann an chuid eile den fhoireann é.",
+      "Ní sheolann sé ríomhphost as sin. Seol é tú féin, nó iarr ar an ngníomhaire é i gcomhrá tionscadail.",
+      "Ní úsáideann sé brabhsálaí na foirne as sin.",
+      "Tuairiscíonn sceideal a dhéanann sé ansin ar ais chuig an gcomhrá sin.",
+      "In cainéal príobháideach nó i gcomhrá grúpa, d’fhéadfadh focail phríobháideacha duine éigin eile a bheith sa rith. Ansin coinníonn an gníomhaire iad san áit inar scríobhadh iad, agus ní bhaineann na rudaí seo leo."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Úsáideann gníomhairí cártaí le haghaidh gach rud ar cheart duit cinneadh a dhéanamh air nó a líonadh: dréacht ríomhphoist le seoladh, rogha idir roinnt roghanna, plean le ceadú.",
       "Nuair a bhrúnn tú cnaipe ar chárta, scríobhtar teachtaireacht ghnáthach uait sa chomhrá, ionas gur féidir le gach duine a fheiceáil cad a socraíodh agus cé a socraigh é.",
-      "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála sábháilte. Téann an méid a chlóscríobhann tú díreach chuig an áit a dteastaíonn sé; ní fheiceann an gníomhaire riamh é agus ní bhíonn sé le feiceáil sa chomhrá."
+      "Nuair a theastaíonn pasfhocal nó cód ó shuíomh gréasáin nó ó sheirbhís, postálann an gníomhaire cárta iontrála sábháilte. Téann an méid a chlóscríobhann tú díreach chuig an áit a dteastaíonn sé; ní fheiceann an gníomhaire riamh é agus ní bhíonn sé le feiceáil sa chomhrá.",
+      "Nuair nach féidir le gníomhaire rud a oscailt mar go bhfuil cuntas ag teastáil, mar shampla nasc chuig comhad i stór príobháideach, tairgeann sé an nasc i gcárta. Roghnaigh an aip agus sínigh isteach sa chárta féin; is tusa amháin a fhéadann é a úsáid. Má tá an nasc sin ag teastáil le d’iarratas, leanann an gníomhaire ar aghaidh a luaithe a oibríonn sé.",
+      "Molann an cárta aipeanna a rinne Nessie nó a d’athbhreithnigh sí, aipeanna d’eagraíochta féin agus aipeanna atá nasctha agat cheana. Ní mholtar aip nár athbhreithnigh Nessie ach amháin nuair a fhoilsíonn déantóir na seirbhíse féin í, agus insíonn an gníomhaire duit nár athbhreithnigh Nessie í."
     ]
   },
   "files": {

@@ -1,11 +1,14 @@
 import { z } from 'zod'
 
 import { AgentModelOptionFieldsSchema } from './agent-model-catalog.js'
+import { AGENT_MODEL_TIERS, AgentModelTierSchema, modelTierRank, type AgentModelTier } from './agent-model-tiers.js'
+import { isEffortAbove } from './agent-thinking.js'
+import { ModelLevelAccessSchema } from './model-level-access.js'
+import { ModelResidencySourceSchema } from './model-residency-source.js'
 import { AgentEffortSchema } from './lifecycle.js'
 import {
-  hostingRegionOf,
   ModelHostingRegionSchema,
-  type ModelHostingRegion,
+  regionLockOf,
 } from './model-hosting-regions.js'
 import {
   MODEL_TIER_CREDITS_PER_USD_MAX,
@@ -40,76 +43,58 @@ import {
 
 // ─── Tiers ──────────────────────────────────────────────────────────────────
 
-/** The six tiers, least to most capable. The order is the ladder's. */
-export const AGENT_MODEL_TIERS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'] as const
-export const AgentModelTierSchema = z.enum(AGENT_MODEL_TIERS)
-export type AgentModelTier = z.infer<typeof AgentModelTierSchema>
+export {
+  AGENT_MODEL_TIERS,
+  AgentModelTierSchema,
+  DEFAULT_AGENT_MODEL_TIER,
+  modelTierRank,
+  type AgentModelTier,
+} from './agent-model-tiers.js'
 
-/** What an agent uses until somebody chooses otherwise. */
-export const DEFAULT_AGENT_MODEL_TIER: AgentModelTier = 'medium'
-
-/** A tier's place on the ladder, 0 for Low. */
-export const modelTierRank = (tier: AgentModelTier): number => AGENT_MODEL_TIERS.indexOf(tier)
-
-// ─── Residency ──────────────────────────────────────────────────────────────
+// ─── Where models run ───────────────────────────────────────────────────────
 
 /**
- * Where the organisation's models may run, narrowest first: the European
- * Union only; the European Union and the United States; anywhere, which adds
- * hosts in China. Each contains the one before it, so a team's choice is
- * "at most as wide as the organisation's".
+ * Where a team's model requests are processed, in the order every list shows
+ * them: Anywhere (each provider uses any of its regions), the United States
+ * only, the European Union only. The places are alternatives, not a chain:
+ * with the organisation's switch off a team may choose any of them.
  */
-export const MODEL_RESIDENCIES = ['eu', 'eu_us', 'global'] as const
+export const MODEL_RESIDENCIES = ['global', 'us', 'eu'] as const
 export const ModelResidencySchema = z.enum(MODEL_RESIDENCIES)
 export type ModelResidency = z.infer<typeof ModelResidencySchema>
 
-/** An organisation that has chosen nothing may use every host, as before residency existed. */
+/** An organisation that has chosen nothing runs Anywhere. */
 export const DEFAULT_MODEL_RESIDENCY: ModelResidency = 'global'
 
-/** The one scoped-setting key (organisation → team; a team narrows, never widens). */
+/**
+ * The one scoped-setting key (organisation → team). The organisation's row is
+ * the default; its `locked` flag is the "Require these settings for every
+ * team" switch, which makes every team use the organisation's place.
+ */
 export const MODEL_RESIDENCY_SETTING_KEY = 'inference.residency'
 
-/** The hosting regions each residency admits. */
-export const MODEL_RESIDENCY_REGIONS: Record<ModelResidency, readonly ModelHostingRegion[]> = {
-  eu: ['eu'],
-  eu_us: ['eu', 'us'],
-  global: ['eu', 'us', 'cn'],
-}
-
-const residencyRank = (residency: ModelResidency): number => MODEL_RESIDENCIES.indexOf(residency)
-
-/** Whether `candidate` is no wider than `bound`. */
-export const isModelResidencyWithin = (candidate: ModelResidency, bound: ModelResidency): boolean =>
-  residencyRank(candidate) <= residencyRank(bound)
-
-/** The narrower of two residencies: what a team gets from its own choice and its organisation's. */
-export const narrowerModelResidency = (left: ModelResidency, right: ModelResidency): ModelResidency =>
-  isModelResidencyWithin(left, right) ? left : right
+/**
+ * The providers' surcharge for processing in one region, in percent of the
+ * Anywhere price. It is theirs, passed through, not Nessie's. One constant so
+ * no string or screen restates the figure.
+ */
+export const MODEL_RESIDENCY_SURCHARGE_PERCENT: Record<ModelResidency, number> = { global: 0, us: 10, eu: 10 }
 
 /**
- * Whether a model service may be used under a residency.
- *
- * Anywhere admits every host. The two narrower residencies are a promise
- * about where work is processed, so they admit only a host Nessie can place:
- * one whose region it does not know is refused, never assumed.
+ * Whether a model service may be used in a place. Anywhere admits every
+ * service. A region admits only a service that promises to process every
+ * request there (`REGION_LOCKED_SERVICES`); a service whose processing
+ * location is not promised is refused, never assumed.
  */
 export const isHostAllowedForResidency = (
   residency: ModelResidency,
   serviceId: string | null | undefined,
-): boolean => {
-  if (residency === 'global') return true
-  const region = hostingRegionOf(serviceId)
-  return region !== null && MODEL_RESIDENCY_REGIONS[residency].includes(region)
-}
+): boolean => residency === 'global' || regionLockOf(serviceId) === residency
 
-/**
- * The residency a pre-residency list of allowed hosting regions becomes: the
- * narrowest one that still admits every region the list allowed.
- */
-export const residencyForHostingRegions = (regions: Iterable<ModelHostingRegion>): ModelResidency => {
-  const allowed = new Set(regions)
-  if (allowed.has('cn')) return 'global'
-  return allowed.has('us') ? 'eu_us' : 'eu'
+/** A stored value as a place; anything unknown is "chosen nothing". */
+export const parseModelResidency = (value: unknown): ModelResidency | null => {
+  const parsed = ModelResidencySchema.safeParse(value)
+  return parsed.success ? parsed.data : null
 }
 
 // ─── The installation's plan ────────────────────────────────────────────────
@@ -120,8 +105,13 @@ export const ModelTierAssignmentSchema = z.object({
   /** The model service's id (Ledger's), never a credential or an endpoint. */
   provider: z.string().min(1),
   model: z.string().min(1),
-  /** The reasoning effort a run on this tier asks the model for. */
+  /** The reasoning effort a run on this tier asks the model for: its Standard thinking. */
   effort: AgentEffortSchema,
+  /**
+   * Deep thinking on this tier, above `effort`; absent when Deep is not offered.
+   * See `agent-thinking.ts`.
+   */
+  deepEffort: AgentEffortSchema.optional(),
 })
 export type ModelTierAssignment = z.infer<typeof ModelTierAssignmentSchema>
 
@@ -130,9 +120,9 @@ export const ModelTierLadderSchema = z.array(ModelTierAssignmentSchema).max(AGEN
 export type ModelTierLadder = z.infer<typeof ModelTierLadderSchema>
 
 export const ModelTierLaddersSchema = z.object({
-  eu: ModelTierLadderSchema,
-  eu_us: ModelTierLadderSchema,
   global: ModelTierLadderSchema,
+  us: ModelTierLadderSchema,
+  eu: ModelTierLadderSchema,
 })
 export type ModelTierLadders = z.infer<typeof ModelTierLaddersSchema>
 
@@ -158,33 +148,21 @@ export type ModelTierPlan = z.infer<typeof ModelTierPlanSchema>
 export const MODEL_TIER_PLAN_SETTING_KEY = 'inference.modelTierPlan'
 
 /**
- * Mistral's own platform is the one host in the estate that is European, so
- * it is what the two narrower residencies start on: Ministral for the
- * cheapest tier, Mistral Small 4 with and without reasoning, and Mistral
- * Large 4 at its three efforts. Mistral documents `none`/`high` for Small 4
- * and `low`/`medium`/`high` for Large 4.
- */
-const MISTRAL_LADDER: ModelTierLadder = [
-  { tier: 'low', provider: 'mistral', model: 'ministral-8b-2512', effort: 'none' },
-  { tier: 'medium', provider: 'mistral', model: 'mistral-small-2603', effort: 'none' },
-  { tier: 'high', provider: 'mistral', model: 'mistral-small-2603', effort: 'high' },
-  { tier: 'xhigh', provider: 'mistral', model: 'mistral-large-4-0', effort: 'low' },
-  { tier: 'max', provider: 'mistral', model: 'mistral-large-4-0', effort: 'medium' },
-  { tier: 'ultra', provider: 'mistral', model: 'mistral-large-4-0', effort: 'high' },
-]
-
-/**
  * The plan in force until the instance operator saves one. Anywhere has no
  * ladder of its own, so it runs on the deployment's configured model exactly
- * as an agent with no model always has.
+ * as an agent with no model always has. The two regions have none either:
+ * they need region-locked services the operator sets up, and until then they
+ * cannot be chosen.
  */
 export const BUILT_IN_MODEL_TIER_PLAN: ModelTierPlan = {
   creditsPerUsd: null,
-  ladders: { eu: MISTRAL_LADDER, eu_us: MISTRAL_LADDER, global: [] },
+  ladders: { global: [], us: [], eu: [] },
   referenceCredits: MODEL_TIER_REFERENCE_CREDITS_DEFAULT,
 }
 
 export const MODEL_TIER_PLAN_ERROR_CODES = {
+  /** Deep thinking must be above the tier's Standard effort. */
+  DEEP_NOT_ABOVE_STANDARD: 'MODEL_TIER_PLAN_DEEP_NOT_ABOVE_STANDARD',
   DUPLICATE_TIER: 'MODEL_TIER_PLAN_DUPLICATE_TIER',
   HOST_OUTSIDE_RESIDENCY: 'MODEL_TIER_PLAN_HOST_OUTSIDE_RESIDENCY',
   MODEL_UNAVAILABLE: 'MODEL_TIER_PLAN_MODEL_UNAVAILABLE',
@@ -218,6 +196,14 @@ export const findModelTierPlanProblem = (plan: Pick<ModelTierPlan, 'ladders'>): 
         }
       }
       seen.add(assignment.tier)
+      if (assignment.deepEffort !== undefined && !isEffortAbove(assignment.deepEffort, assignment.effort)) {
+        return {
+          code: MODEL_TIER_PLAN_ERROR_CODES.DEEP_NOT_ABOVE_STANDARD,
+          message: `The ${assignment.tier} tier's Deep thinking must be above its Standard thinking.`,
+          residency,
+          tier: assignment.tier,
+        }
+      }
       if (!isHostAllowedForResidency(residency, assignment.provider)) {
         return {
           code: MODEL_TIER_PLAN_ERROR_CODES.HOST_OUTSIDE_RESIDENCY,
@@ -262,23 +248,37 @@ export const ModelTierOfferSchema = ModelTierAssignmentSchema.extend({
 })
 export type ModelTierOffer = z.infer<typeof ModelTierOfferSchema>
 
+/** A tier as one person is offered it: the offer plus who may choose it and whether this person may. */
+export const ModelTierCallerOfferSchema = ModelTierOfferSchema.extend({
+  /** Who may choose this tier for an agent in this team (the stricter of organisation and team). */
+  access: ModelLevelAccessSchema,
+  /** Whether the person asking may choose it now. A `no_one` tier is never listed. */
+  selectable: z.boolean(),
+})
+export type ModelTierCallerOffer = z.infer<typeof ModelTierCallerOfferSchema>
+
 /**
  * `GET /api/inference/tiers` — the tiers one team's people may pick, in
- * order, under that team's residency. Empty when this installation has no
- * model for the residency. `referenceCredits` is the amount every estimate is
- * stated for, null when none carries one.
+ * order, in that team's place, each with who may choose it. A tier set to
+ * No one is left out. Empty when this installation has no model for the
+ * place. `referenceCredits` is the amount every estimate is stated for, null
+ * when none carries one.
  */
 export const ModelTierOffersSchema = z.object({
   residency: ModelResidencySchema,
-  tiers: z.array(ModelTierOfferSchema),
+  /** Why the team runs there; see `ModelResidencySource`. */
+  residencySource: ModelResidencySourceSchema,
+  /** The providers' regional surcharge in this place, in percent (0 for Anywhere). */
+  surchargePercent: z.number().int().nonnegative(),
+  tiers: z.array(ModelTierCallerOfferSchema),
   referenceCredits: z.number().int().positive().nullable(),
 })
 export type ModelTierOffers = z.infer<typeof ModelTierOffersSchema>
 
-const ModelTierOffersByResidencySchema = z.object({
-  eu: z.array(ModelTierOfferSchema),
-  eu_us: z.array(ModelTierOfferSchema),
+export const ModelTierOffersByResidencySchema = z.object({
   global: z.array(ModelTierOfferSchema),
+  us: z.array(ModelTierOfferSchema),
+  eu: z.array(ModelTierOfferSchema),
 })
 
 // ─── Super users › AI models ────────────────────────────────────────────────
@@ -319,52 +319,6 @@ export const WriteModelTierPlanBodySchema = z.object({
 })
 export type WriteModelTierPlanBody = z.infer<typeof WriteModelTierPlanBodySchema>
 
-// ─── Admin › AI models: an organisation's or a team's residency ─────────────
-
-export const ModelResidencyScopeSchema = z.enum(['organization', 'team'])
-export type ModelResidencyScope = z.infer<typeof ModelResidencyScopeSchema>
-
-/** `GET` / `PUT /api/inference/residency` — owners and admins. */
-export const ModelResidencySettingsSchema = z.object({
-  scope: ModelResidencyScopeSchema,
-  teamId: z.string().uuid().nullable(),
-  /** This scope's own row; value null means it has chosen nothing. */
-  own: z.object({ value: ModelResidencySchema.nullable(), locked: z.boolean() }),
-  /** What applies here once the organisation's bound is taken into account. */
-  effective: ModelResidencySchema,
-  /**
-   * At a team: the organisation's residency — the widest this team may choose
-   * — and whether the organisation fixed it for every team. Null at the
-   * organisation.
-   */
-  organisation: z.object({ value: ModelResidencySchema, locked: z.boolean() }).nullable(),
-  /**
-   * The tiers people would be offered under each residency. An empty list
-   * means this installation has no model for that residency, so it cannot be
-   * chosen.
-   */
-  ladders: ModelTierOffersByResidencySchema,
-  referenceCredits: z.number().int().positive().nullable(),
-})
-export type ModelResidencySettings = z.infer<typeof ModelResidencySettingsSchema>
-
-export const WriteModelResidencyBodySchema = z.object({
-  scope: ModelResidencyScopeSchema,
-  teamId: z.string().uuid().optional(),
-  /** null clears this scope's choice: a team then follows its organisation. */
-  value: ModelResidencySchema.nullable(),
-  /** Organisation only: teams may not choose their own. Ignored at a team. */
-  locked: z.boolean().optional(),
-})
-export type WriteModelResidencyBody = z.infer<typeof WriteModelResidencyBodySchema>
-
-export const MODEL_RESIDENCY_ERROR_CODES = {
-  /** No model is set up for that residency on this installation. */
-  UNAVAILABLE: 'MODEL_RESIDENCY_UNAVAILABLE',
-  /** A team asked for more than its organisation allows. */
-  WIDER_THAN_ORGANISATION: 'MODEL_RESIDENCY_WIDER_THAN_ORGANISATION',
-} as const
-
 // ─── An agent's choice ──────────────────────────────────────────────────────
 
 export const AGENT_MODEL_TIER_ERROR_CODES = {
@@ -374,4 +328,8 @@ export const AGENT_MODEL_TIER_ERROR_CODES = {
   TIER_UNAVAILABLE: 'AGENT_MODEL_TIER_UNAVAILABLE',
   /** A run could not start: its team's residency has no model on this installation. */
   RESIDENCY_HAS_NO_MODEL: 'MODEL_RESIDENCY_HAS_NO_MODEL',
+  /** The tier is open to admins only, and the person choosing is not one. */
+  TIER_ADMINS_ONLY: 'AGENT_MODEL_TIER_ADMINS_ONLY',
+  /** The Thinking option is not offered on the agent's tier. */
+  THINKING_UNAVAILABLE: 'AGENT_THINKING_UNAVAILABLE',
 } as const

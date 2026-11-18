@@ -16,6 +16,8 @@ import {
   type ModelTiersSettings,
 } from '@nessie/schemas'
 
+import { ledgerAgentEndpoint } from '@nessie/runtime'
+
 import { registerModelTierRoutes } from '../src/routes/model-tiers.js'
 import { registerScopedSettingsRoutes } from '../src/routes/scoped-settings.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -80,9 +82,8 @@ const catalogue: CatalogueEntry[] = [
   { id: 'claude-haiku', service: { id: ANTHROPIC, name: 'Anthropic' }, ...priced(15, 75) },
   // Switched off for Design only, and unpriced.
   { id: 'claude-sonnet', service: { id: ANTHROPIC, name: 'Anthropic' } },
-].map((entry) => ({ ...entry,
-  endpoints: [entry.service.id === ANTHROPIC ? 'messages' : 'chat/completions'], kind: 'service',
-}))
+// Each service is listed on the endpoint its agent turns go to (`ledgerAgentEndpoint`): Messages for Anthropic.
+].map((entry) => ({ ...entry, endpoints: [ledgerAgentEndpoint(entry.service.id)], kind: 'service' }))
 
 const actorFor = (
   userId: string,

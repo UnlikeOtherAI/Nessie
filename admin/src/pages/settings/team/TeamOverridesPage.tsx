@@ -19,7 +19,7 @@ import { Row, RowList } from '../../../components/shared/RowList'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { residencyName } from '../../../components/features/model-tiers/tier-copy'
-import { useModelResidency } from '../../../facades/inference-models/tiers'
+import { useModelResidency, type ModelResidencySettings } from '../../../facades/inference-models/tiers'
 import { useMailboxConnections } from '../../../facades/mailbox-connections/hooks'
 import { useOrganizationAdministration } from '../../../facades/organization/hooks'
 import { useSecrets } from '../../../facades/secrets/hooks'
@@ -39,6 +39,19 @@ import {
   portraitsDoorway,
   type SettingDoorway,
 } from './team-setting-doorways'
+
+/** Where the team runs and who decided: it follows the organisation, chose for itself, or is required to. */
+const residencyRowValue = (
+  settings: ModelResidencySettings | null,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  tiersT: (key: string) => string,
+): string => {
+  if (!settings?.team) return residencyName(settings?.organisation.value ?? 'global', tiersT)
+  const residency = residencyName(settings.team.effective, tiersT)
+  const source = settings.team.source === 'organisation_required' ? 'required'
+    : settings.team.source === 'team' ? 'chosen' : 'follows'
+  return t(`team.overrides.residency.${source}`, { residency })
+}
 
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
@@ -164,19 +177,11 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
       <div className="settings-content-stack">
         <Group title={t('team.overrides.modelsGroup')}>
           <Setting
-            chips={residency.data ? teamInheritanceChips({
-              canEdit: !residency.data.organisation?.locked,
-              key: 'inference.residency',
-              lockedAtScope: residency.data.organisation?.locked ? 'organization' : null,
-              lockedHere: false,
-              setAtScope: residency.data.own.value ? 'team' : 'organization',
-              value: residency.data.effective,
-            }) : []}
             target={models}
             title={t('team.overrides.residencyTitle')}
             value={'reason' in models
               ? models.reason
-              : once(residency, () => residencyName(residency.data?.effective ?? 'global', tiersT), t)}
+              : once(residency, () => residencyRowValue(residency.data ?? null, t, tiersT), t)}
           />
           <Setting
             chips={policyReadable ? teamInheritanceChips(policySetting) : []}

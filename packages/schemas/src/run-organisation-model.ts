@@ -16,7 +16,8 @@ export const OrganisationModelResolutionRecordSchema = z.object({
   tierRequested: AgentModelTierSchema,
   /** Null when the deployment's configured model answered. */
   tierUsed: AgentModelTierSchema.nullable(),
-  residency: ModelResidencySchema,
+  /** Existing pins and worker snapshots keep the place recorded before EU+US was removed as a new choice. */
+  residency: ModelResidencySchema.or(z.literal('eu_us')),
   deploymentDefault: z.boolean(),
 }).strict()
 export type OrganisationModelResolutionRecord = z.infer<typeof OrganisationModelResolutionRecordSchema>

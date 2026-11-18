@@ -37,7 +37,7 @@ runDatabaseTest('agent_create and agent_bind_channel hand back links, not ids', 
   assert.ok(homeId, 'a private agent is created with its home')
   const lines = privateResult.outputPreview.split('\n')
   assert.equal(lines[0], `Created agent [Night Owl](/admin/agents/${privateAgent.id}) (assistant)`
-    + ' | model level: medium (organisation\'s models)')
+    + ' | model level: medium (organisation\'s models), thinking: standard')
   assert.equal(lines[1], `Lives in: its private home, [#Night Owl](/channels/${homeId}).`)
   // No Ledger route on this deployment, so no picture — and the reason is data.
   assert.equal(lines[2], 'portrait: none (reason: "Image generation is not configured on this deployment: '

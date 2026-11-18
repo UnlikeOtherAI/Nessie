@@ -43,7 +43,7 @@ test('a visitor\'s wake holds the service tools only when its channel offers a s
   assert.deepEqual(SERVICE_TOOLS.filter((id) => visitor(true).has(id)), [])
   const held = BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id)
     .filter((id) => id !== TOOL_CATALOG_NAME && !visitor(true).has(id)).sort()
-  assert.deepEqual(held, ['clients_handover', 'clients_read', 'clients_reply', ...SERVICE_TOOLS,
+  assert.deepEqual(held, ['clients_handover', 'clients_read', 'clients_record', 'clients_reply', ...SERVICE_TOOLS,
     'kb_list', 'kb_page_read', 'kb_search'].sort())
   for (const id of SERVICE_TOOLS) assert.equal(clientsReplyRunRefusal(id, wake, true), null, id)
   assert.ok(clientsReplyRunRefusal('clients_list', wake, true), 'still nothing else')

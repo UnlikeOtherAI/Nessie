@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { MemberRosterPermissions, TeamMemberRecord } from '@nessie/schemas'
+import { isAdminRole, type MemberRosterPermissions, type TeamMemberRecord } from '@nessie/schemas'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { OwnershipTransferDialog } from '../people/OwnershipTransferDialog'
@@ -25,6 +25,7 @@ import {
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
 import { Notice } from '../../primitives/Notice'
+import { SupervisionPanel } from '../supervision/SupervisionPanel'
 
 type MemberDetailsDialogProps = {
   member: TeamMemberRecord | null
@@ -34,6 +35,12 @@ type MemberDetailsDialogProps = {
   scope: MemberRosterScope
   /** The team a team-scoped roster is showing: its role change and removal reach this team. */
   teamId?: string
+  /**
+   * Opens the supervisors' read for this member. Given on the working team's
+   * roster to its admins; the dialog closes itself first, so the reader never
+   * sits on top of it.
+   */
+  onReadConversations?: (member: { userId: string; name: string }) => void
 }
 
 const EMPTY_WORKSPACES: never[] = []
@@ -52,6 +59,7 @@ export const MemberDetailsDialog = ({
   permissions,
   scope,
   teamId,
+  onReadConversations,
 }: MemberDetailsDialogProps) => {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
@@ -246,6 +254,19 @@ export const MemberDetailsDialog = ({
             </Notice>
           )
         ) : null}
+
+        {scope === 'team' && onReadConversations && member && member.userId !== me?.user.id
+          && !isAdminRole(member.teamRole) && !isAdminRole(member.orgRole) ? (
+            <SupervisionPanel
+              name={name}
+              onReadConversations={() => {
+                if (!member.userId) return
+                onClose()
+                onReadConversations({ userId: member.userId, name })
+              }}
+              userId={member.userId ?? null}
+            />
+          ) : null}
 
         <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
         <FormError>{error}</FormError>

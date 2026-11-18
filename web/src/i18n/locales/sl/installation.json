@@ -93,7 +93,7 @@
   },
   "signIn": {
     "heading": "Prijava",
-    "intro": "Nessie overja osebe prek UnlikeOtherAI, ki upravlja tudi strukturo organizacij in ekip. Stran za prijavo na skrbniški plošči prikazuje en gumb »Prijava / Registracija«.",
+    "intro": "Nessie overja osebe prek UnlikeOtherAI, ki upravlja tudi strukturo organizacij in ekip. Stran za prijavo na skrbniški plošči prikazuje en gumb »Prijava / Registracija«. Če vas Nessie ob odprtju na telefonu pozove k prijavi, uporabite svoj obstoječi račun.",
     "flow": "Integracija je tok konfiguracijskega JWT, ne standardni OIDC: API na <code>GET /api/auth/sso/config</code> streže podpisan dokument konfiguracije RS256, ustrezen JWKS pa na <code>GET /.well-known/jwks.json</code>, oboje na gostitelju API. Vzpostavitev je enkraten zaporedje – ustvarite par ključev RSA-2048 in nastavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> in <code>UOA_CONTACT_EMAIL</code>; enkrat kliknite gumb, ki sproži zahtevo za integracijo; jo odobrite, kar pošlje enkratno povezavo na kontaktni naslov s skrivnostjo odjemalca; nato nastavite <code>UOA_CLIENT_SECRET</code> in znova zaženite API. Vrednost <code>kid</code> mora biti edinstvena za vsako domeno.",
     "switchHeading": "Preklapljanje med ekipami",
     "switchSteps": "V Nessie izberite ikono ekipe in nato ekipo s seznama.",

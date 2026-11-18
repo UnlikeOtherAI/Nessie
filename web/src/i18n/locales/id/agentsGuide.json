@@ -175,35 +175,83 @@
     "title": "Pilih modelnya",
     "steps": [
       "Buka tab <strong>Tentang</strong> agen dan buka <strong>Model</strong>.",
-      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang dapat dibeli sejumlah kredit; tingkat yang lebih tinggi berpikir lebih keras dan lebih mahal untuk pekerjaan yang sama.",
+      "Di bawah <strong>Seberapa cakap seharusnya agen ini?</strong>, pilih satu tingkat, dari <strong>Rendah</strong> sampai <strong>Ultra</strong>. Setiap tingkat menunjukkan model yang dijalankannya dan perkiraan berapa banyak balasan atau tugas yang lebih panjang yang bisa dibeli sejumlah kredit; tingkat yang lebih tinggi lebih mahal untuk pekerjaan yang sama. Tingkat yang tidak boleh Anda pilih akan abu-abu dan menjelaskan alasannya; lihat <levelAccess>Siapa yang bisa memilih tingkat</levelAccess>.",
+      "Di bawah <strong>Berpikir</strong>, pertahankan <strong>Standar</strong>, atau pilih <strong>Cepat</strong> untuk balasan yang lebih cepat atau <strong>Mendalam</strong> untuk balasan yang lebih cermat; lihat <thinking>Berpikir</thinking>.",
       "Buka <strong>Opsi lainnya</strong> untuk menjalankan agen dengan salah satu model Anda sendiri, untuk mengatur <strong>Usaha</strong> (seberapa keras model berpikir) pada model Anda sendiri, dan untuk <strong>Konteks kerja</strong>, yang dapat membiarkan agen memutuskan apa yang perlu diingat pada tugas panjang."
     ],
     "notes": [
       "Anda memilih tingkat, tidak pernah model menurut nama. Orang yang menjalankan Nessie memilih model di balik setiap tingkat dan seberapa keras ia berpikir. Ketika mereka mengubahnya, agen Anda memakai model baru mulai dari eksekusi berikutnya.",
       "Claude tetap dapat berpikir pada pengaturan upaya penalaran terendah.",
-      "Model di balik tingkat juga bergantung pada tempat organisasi Anda mengizinkan modelnya berjalan; lihat <residency>Tempat model organisasi Anda berjalan</residency>.",
+      "Model di balik tingkat juga bergantung pada tempat model organisasi Anda boleh berjalan; lihat <residency>Tempat model berjalan</residency>. Ketika tim Anda berjalan di satu wilayah, baris di bawah tingkat akan menyebutkannya, misalnya “Diproses di Uni Eropa.”",
       "Untuk menjalankan agen dengan paket AI yang sudah Anda bayar, hubungkan di <strong>Akun terhubung</strong>. Agen juga dapat berjalan dengan model di komputer Anda sendiri; lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
-      "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkan hal itu. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin untuk mengubah tempat model berjalan.",
+      "Jika tidak ada model yang disiapkan untuk tempat model tim Anda boleh berjalan, kolom model akan menyebutkannya dan menyebut tempatnya. Pilih salah satu model Anda sendiri, atau minta pemilik atau admin memilih tempat lain.",
       "Untuk menjalankannya pada model yang Anda hosting, dengan Ollama atau server model lain di komputer atau jaringan lokal Anda, lihat <localModels>model AI di komputer Anda sendiri</localModels>. Model lokal tidak pernah beralih ke penyedia cloud."
     ],
-    "residency": {
-      "title": "Tempat model organisasi Anda berjalan",
-      "intro": "Pemilik dan admin memilih tempat model organisasi boleh berjalan. Setiap agen pada suatu tingkat kemudian hanya menggunakan model yang di-hosting di sana.",
-      "steps": [
-        "Buka <strong>Admin</strong> → <strong>Model AI</strong>.",
-        "Di bawah <strong>Tempat model berjalan</strong>, pilih <strong>Hanya Eropa</strong>, <strong>Eropa dan Amerika Serikat</strong>, atau <strong>Di mana saja</strong>. Setiap pilihan mencantumkan model yang didapat orang dengannya.",
-        "Tekan <strong>Ubah</strong> untuk mengonfirmasi. Agen menggunakan model baru mulai dari eksekusi berikutnya.",
-        "Untuk memilih tempat yang lebih sempit untuk satu tim, pindah dari <strong>Organisasi</strong> ke tim di bagian atas halaman. Aktifkan <strong>Kunci tempat model berjalan untuk setiap tim</strong> agar tim tidak memilih sendiri."
-      ],
+    "thinking": {
+      "title": "Berpikir",
+      "intro": "Berpikir menentukan berapa lama model agen berpikir sebelum setiap langkah. Setiap tingkat diatur untuk berpikir dalam jumlah tertentu, dan Berpikir membuat agen lebih cepat atau lebih cermat daripada itu. Pengaturan ini muncul di bawah kolom model ketika agen berada pada suatu tingkat.",
       "words": [
-        "<strong>Hanya Eropa</strong> — model yang di-hosting di Uni Eropa.",
-        "<strong>Eropa dan Amerika Serikat</strong> — menambahkan model yang di-hosting di Amerika Serikat.",
-        "<strong>Di mana saja</strong> — menambahkan setiap penyedia lain, termasuk yang di-hosting di Tiongkok. Sering kali paling murah. Organisasi yang belum memilih apa pun menggunakan ini.",
-        "<strong>Belum ada model yang disiapkan untuk ini di Nessie ini</strong> — pilihan itu tidak dapat dipilih. Minta kepada orang yang menjalankan Nessie Anda."
+        "<strong>Cepat</strong> — berpikir lebih sedikit sebelum setiap langkah. Balasan datang lebih cepat.",
+        "<strong>Standar</strong> — jumlah berpikir yang diatur untuk tingkat tersebut. Setiap agen dimulai dari sini.",
+        "<strong>Mendalam</strong> — berpikir lebih lama sebelum setiap langkah. Balasan lebih lambat, dan satu eksekusi biasanya memakai 10–30% lebih banyak kredit. Jika Mendalam berjalan pada pengaturan tertinggi model, kolom menambahkan bahwa tugas panjang bisa memakan waktu 30 menit atau lebih."
       ],
       "notes": [
-        "Tim dapat memilih tempat yang lebih sempit daripada organisasinya, tidak pernah lebih luas.",
+        "Pilihan yang tidak ditawarkan tingkat akan abu-abu, dan baris di bawahnya menjelaskan hal itu.",
+        "Orang yang menjalankan Nessie menentukan arti Standar dan Mendalam di setiap tingkat. Pilihan Anda tetap bermakna ketika Anda memindahkan agen ke tingkat lain.",
+        "Jika suatu tingkat berhenti menawarkan pilihan agen, agen memakai Standar, dan kolom modelnya menyebutkan hal itu.",
+        "Cepat atau Mendalam tampil di samping tingkat pada tab <strong>Tentang</strong> agen dan di laci agen saluran, misalnya <strong>Tinggi · Berpikir mendalam</strong>. Standar tidak menambahkan apa pun.",
+        "Pada model Anda sendiri tidak ada kontrol Berpikir: <strong>Opsi lainnya</strong> tetap menyediakan <strong>Usaha</strong>, dalam skala milik penyedia."
+      ]
+    },
+    "residency": {
+      "title": "Tempat model berjalan",
+      "intro": "Pemilik dan admin memilih tempat permintaan ke model organisasi diproses. Setiap agen pada suatu tingkat kemudian hanya memakai model yang diproses di sana. Ini soal pemrosesan; tidak mengubah tempat Nessie menyimpan data Anda.",
+      "steps": [
+        "Buka <strong>Admin</strong> → <strong>Model AI</strong>.",
+        "Di bawah <strong>Tempat model berjalan</strong>, pilih <strong>Di mana saja</strong>, <strong>Hanya Amerika Serikat</strong>, atau <strong>Hanya Uni Eropa</strong>. Setiap kartu menampilkan harga dan model yang dijalankan tingkatnya.",
+        "Baca dialognya. Dialog itu mencantumkan apa yang berubah: tempat permintaan diproses, harga, dan tingkat mana pun yang berjalan pada model berbeda di sana. Konfirmasi dengan tombol yang menyebut tempatnya, misalnya <strong>Gunakan hanya Uni Eropa</strong>.",
+        "Agar setiap tim berjalan di tempat ini dengan pengaturan tingkat organisasi, aktifkan <strong>Wajibkan pengaturan ini untuk setiap tim</strong>. Dengan sakelar mati, tempat itu hanya default dan setiap tim boleh memilih sendiri.",
+        "Untuk memilih satu tim ketika sakelar mati, beralihlah ke tim itu. Di bawah <strong>Tempat model berjalan untuk</strong> dan nama tim, pilih <strong>Ikuti organisasi</strong> atau salah satu dari tiga tempat, lalu konfirmasi. Pemilik dan admin tim itu juga bisa melakukannya."
+      ],
+      "words": [
+        "<strong>Di mana saja</strong> — setiap penyedia memproses permintaan di wilayah mana pun yang dipilihnya. <strong>Harga standar</strong>. Organisasi yang belum memilih apa pun memakai ini.",
+        "<strong>Hanya Amerika Serikat</strong> — setiap permintaan diproses di Amerika Serikat. <strong>10% lebih mahal</strong>.",
+        "<strong>Hanya Uni Eropa</strong> — setiap permintaan diproses di Uni Eropa. <strong>10% lebih mahal</strong>.",
+        "<strong>Ikuti organisasi</strong> — tim memakai tempat organisasi dan berubah ketika organisasi mengubahnya.",
+        "<strong>Tidak tersedia</strong> — tidak ada model yang disiapkan untuk tempat itu di Nessie ini, sehingga tidak bisa dipilih. Tanyakan kepada orang yang menjalankan Nessie Anda."
+      ],
+      "notes": [
+        "Tim yang berjalan di satu wilayah membayar 10% lebih mahal daripada “Di mana saja”. Penyedia model membebankan ini untuk pemrosesan di satu wilayah. Biaya itu dibayarkan kepada mereka, bukan kepada Nessie.",
+        "Saat sakelar mati, tim boleh memilih tempat apa pun, termasuk “Di mana saja” ketika organisasi memilih satu wilayah. Tim yang belum memilih mengikuti organisasi.",
+        "Menyalakan sakelar memindahkan setiap tim ke tempat organisasi; dialog menyebut berapa banyak tim yang pindah. Mematikannya lagi mengembalikan setiap tim ke tempat yang dipilihnya sebelumnya.",
+        "Setiap agen berubah pada eksekusi berikutnya. Eksekusi yang sedang berjalan selesai di tempat ia dimulai. Agen yang memakai model pribadi seseorang tidak terpengaruh.",
+        "Sebuah model hanya tersedia di tempat penyedianya bisa memprosesnya, sehingga suatu tingkat bisa berjalan pada model berbeda di tempat yang berbeda. <strong>Tingkat yang dipilih orang</strong> di halaman yang sama menampilkan apa yang dijalankan tiap tingkat untuk tim.",
+        "“Di mana saja” tidak mencakup Tiongkok: Nessie tidak menawarkan model dari penyedia Tiongkok.",
+        "Orang lain dapat melihat di <strong>Admin</strong> → <strong>Model AI</strong> tempat model tim mereka berjalan, siapa yang memutuskannya, harganya, dan kepada siapa harus bertanya. Halaman tim juga menampilkannya, di bawah <strong>Penggantian</strong>.",
         "Pilihan ini mencakup model yang dibayar organisasi Anda. Model di komputer milik seseorang tetap tersedia bagi mereka; <strong>AI di komputer orang</strong> pada halaman yang sama mengizinkan atau menghentikan pengaturan itu."
+      ]
+    },
+    "levelAccess": {
+      "title": "Siapa yang bisa memilih tingkat",
+      "intro": "Pemilik dan admin memutuskan, tingkat demi tingkat, siapa yang boleh memilih tingkat itu untuk sebuah agen.",
+      "words": [
+        "<strong>Semua orang</strong> — anggota mana pun yang boleh mengubah model agen. Setiap tingkat dimulai dari sini.",
+        "<strong>Hanya admin</strong> — hanya admin: pemilik dan admin organisasi, serta pemilik dan admin tim agen.",
+        "<strong>Tidak ada</strong> — tingkat itu tidak ditawarkan di kolom model."
+      ],
+      "steps": [
+        "Buka <strong>Admin</strong> → <strong>Model AI</strong> dan buka <strong>Tingkat yang dipilih orang</strong>.",
+        "Di ujung baris tingkat, pilih <strong>Semua orang</strong>, <strong>Hanya admin</strong>, atau <strong>Tidak ada</strong>. Kolom <strong>Organisasi</strong> mencakup setiap tim; kolom di bawah nama tim hanya mencakup tim itu. Pemilik dan admin tim itu dapat mengubah kolom tim.",
+        "Jika ada agen pada tingkat yang Anda atur ke <strong>Tidak ada</strong>, dialog akan menyebut berapa banyak dan tingkat mana yang akan mereka jalankan. Konfirmasi dengan <strong>Hentikan penawaran</strong> dan nama tingkatnya."
+      ],
+      "notes": [
+        "Tim hanya bisa membuat suatu tingkat lebih ketat daripada organisasi, tidak pernah lebih longgar. Daftarnya dimulai dari <strong>Sama seperti organisasi</strong>.",
+        "Dengan <strong>Wajibkan pengaturan ini untuk setiap tim</strong> aktif, setiap tim memakai pengaturan organisasi, dan setiap tingkat hanya punya satu pilihan.",
+        "Agen yang sudah berada pada tingkat yang menjadi <strong>Hanya admin</strong> tetap di tingkat itu. Orang yang bukan admin boleh mempertahankan agen atau memindahkannya ke tingkat lain, tetapi tidak boleh memindahkan agen ke tingkat itu.",
+        "Agen pada tingkat yang menjadi <strong>Tidak ada</strong> berjalan pada tingkat terdekat di bawahnya yang masih ditawarkan, atau tingkat terendah di atasnya, mulai dari eksekusi berikutnya. Ia tetap menyimpan tingkat itu sebagai pilihan tersimpan dan kembali ke sana jika tingkat itu ditawarkan lagi.",
+        "Setidaknya satu tingkat harus tetap tersedia.",
+        "Ini menentukan siapa yang boleh memilih tingkat untuk agen. Ini tidak menentukan siapa yang boleh berbicara dengan agen.",
+        "Orang lain melihat di halaman yang sama tingkat mana yang hanya bisa dipilih admin dan mana yang tidak ditawarkan."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agen belajar selagi bekerja: cara Anda ingin disapa, langkah-langkah dari pekerjaan yang berhasil mereka lakukan, dan fakta tentang pekerjaan Anda. <strong>Lanjutan</strong> → <strong>Memori</strong> menampilkan apa yang telah dipelajari sebuah agen.",
     "items": [
       "<strong>Milik Anda</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Dibagikan dengan tim</strong> berisi apa yang disimpannya untuk semua orang.",
+      "Sesuatu yang Anda sebutkan sambil lalu tentang diri Anda, seperti pola makan, jam-jam ketika Anda tidak ada, atau batas pengeluaran, diingat terpisah dari tugas yang sedang Anda tanyakan. Agen kemudian mempertimbangkannya saat Anda bertanya tentang hal lain, dan hanya ketika Anda sendiri yang bertanya.",
       "Pilih sebuah memori untuk melihat di mana ia dipelajari. <strong>Koreksi</strong> menyimpan koreksi Anda sebagai draf, dan versi yang sedang dipakai tetap dipakai sampai saat itu. <strong>Lupakan</strong> menghapusnya untuk semua orang yang disimpan untuknya.",
       "Sakelar <strong>Simpan memori untuk agen ini</strong> menghentikannya dari belajar. Memori yang sudah ada tetap dapat dibaca, sehingga Anda tetap dapat melupakannya.",
       "Saat Anda memberi tahu agen bahwa sesuatu yang dipelajarinya telah berubah, seperti proses baru atau nilai baru, ia menyimpan versi baru dan berhenti menggunakan versi lama. Untuk melihat bagaimana sesuatu dahulu, tanyakan kepada agen; ia dapat mencantumkan versi sebelumnya beserta tanggal perubahannya."

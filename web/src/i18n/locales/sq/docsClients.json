@@ -52,6 +52,47 @@
       "Shtypni <strong>Merr përsipër</strong> për t’u përgjigjur vetë; agjenti ndalon së përgjigjuri në atë bisedë. Shtypni <strong>Rifillo përgjigjet automatike</strong> për ta kthyer, ose <strong>Rifillo hartimin</strong> te emaili. Një draft që pret ju ka <strong>Shqyrto</strong>. <strong>Aktiviteti i agjentit</strong> shfaq gjithçka që ka bërë agjenti në kanal."
     ]
   },
+  "records": {
+    "title": "Çfarë regjistron agjenti pasi flet me një klient",
+    "text": [
+      "Kur një agjent i përgjigjet një klienti, mund të regjistrojë në ç’pikë është biseda. Çdo hyrje është një rresht nën mesazhin e klientit, me emrin e agjentit, dhe ekipi juaj e sheh në bisedë."
+    ],
+    "items": [
+      "<strong>Rezultati</strong> — i interesuar, jo tani, nuk përshtatet, dëshiron një telefonatë, fituar, ankesë, spam ose tjetër.",
+      "<strong>Një shënim</strong> — një shënim i shkurtër i brendshëm, deri në 500 karaktere, që e sheh vetëm ekipi juaj.",
+      "<strong>Një kohë për t’u kthyer</strong> — deri në 30 ditë përpara, agjenti e shikon bisedën sërish. Nëse klienti shkruan i pari, agjenti i përgjigjet atij mesazhi. Në Facebook dhe Instagram nuk kthehet pasi të kenë kaluar 24 orët për të përgjigjur.",
+      "<strong>Një alarm</strong> — një klient i ngrohtë, një ankesë ose një bisedë që duhet parë. Shkon te <strong>Alarmet</strong> e personit të cilit i është caktuar biseda, ose përndryshe të menaxherëve të kanalit. Përgjigjet automatike vazhdojnë."
+    ]
+  },
+  "approval": {
+    "title": "Miratoni një ndryshim faze ose një hap të radhës",
+    "text": [
+      "Një agjent nuk e ndryshon një regjistrim klienti nga një mesazh klienti. E propozon ndryshimin dhe vendos një person që përgjigjet në kanal. Mund të propozojë dy gjëra: ta kalojë klientin në një fazë tjetër të ciklit jetësor, ose një hap të radhës me titull, personin për të cilin është dhe një afat."
+    ],
+    "steps": [
+      "Propozimi është një rresht nën mesazhin e klientit, i shënuar <strong>Agent suggestion based on the customer’s message.</strong> Emërton klientin dhe të gjithë ndryshimin: fazën tani dhe fazën e propozuar, ose hapin e radhës, për kë është dhe kur skadon. Një kartë me të njëjtin propozim është te <strong>Aktiviteti i agjentit</strong> i kanalit.",
+      "Për ta kontrolluar fillimisht regjistrimin, shtypni <strong>Open the client record</strong>.",
+      "Shtypni <strong>Miratoje</strong> për ta bërë ndryshimin si vetvetja, ose <strong>Anulo</strong>."
+    ],
+    "after": [
+      "Vetëm një person që përgjigjet në kanal mund të vendosë. Kushdo tjetër sheh <strong>Waiting for a person who answers this channel</strong>. Nëse mund të vendosni, por nuk mund ta hapni aktivitetin e kanalit, karta vjen edhe te biseda me Asistentin tuaj personal.",
+      "Një propozim që askush nuk e vendos brenda një dite skadon dhe shfaq <strong>Nobody decided in time</strong>. Asgjë nuk ndryshon dhe biseda vazhdon.",
+      "Nëse biseda tani drejton te një regjistrim tjetër klienti, ose CRM e refuzon ndryshimin, rreshti shfaq <strong>Could not be applied</strong> me arsyen, dhe asgjë nuk ndryshon.",
+      "Një vizitor i një bisede në faqe interneti nuk ka regjistrim klienti, ndaj aty agjenti regjistron vetëm rezultate, shënime, kohë kthimi dhe alarme."
+    ]
+  },
+  "flagged": {
+    "title": "Mesazhe që përpiqen t’i japin udhëzime agjentit",
+    "text": [
+      "Në një kanal ku një agjent përgjigjet automatikisht, Nessie e kontrollon çdo mesazh të ri klienti para se të dalë përgjigjja e agjentit. Një mesazh që duket si udhëzime për agjentin, ose përpiqet të nxjerrë informacion privat, fjalëkalime ose një klikim në një lidhje të dyshimtë, merr një rresht nën të: <strong>Check this message before replying. It may contain instructions aimed at the agent.</strong>",
+      "Atëherë përgjigjja e agjentit në atë bisedë pret si draft për një person në vend që të dërgohet. Personi të cilit i është caktuar biseda, ose përndryshe menaxherët e kanalit, marrin një alarm: <strong>A message from … did not read as an ordinary customer message</strong>. Agjenti nuk mund të propozojë ndryshim faze ose hap të radhës nga ai mesazh."
+    ],
+    "after": [
+      "Një përgjigje automatike del vetëm kur çdo mesazh të cilit i përgjigjet është kontrolluar dhe është lexuar si mesazh i zakonshëm klienti. Kur kontrolli nuk mund të ekzekutohet ose zgjat shumë, edhe përgjigjja pret si draft.",
+      "Një përgjigje automatike me lidhje te çdo faqe interneti tjetër përveç domeneve të verifikuara të emailit të organizatës suaj dhe <strong>Faqeve të lejuara</strong> të bisedave tuaja në faqe interneti pret gjithashtu si draft.",
+      "Një kanal kontrollon deri në 300 mesazhe në ditë. Pas kësaj përgjigjet e agjentit presin një person deri ditën tjetër, dhe një alarm e thotë këtë."
+    ]
+  },
   "email": {
     "title": "Shkruani një email",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Mbani gjurmën e ndjekjeve te Detyrat",
     "text": [
       "<strong>Detyrat</strong> liston veprimet që ekipi juaj i premtoi një klienti: të kthehet në telefon të premten, të dërgohet oferta. Shtoni një të tillë nga regjistri i një personi ose biznesi me <strong>Hapat e radhës</strong> ose <strong>Shto ndjekje</strong>. Filtroni sipas <strong>Caktuar te</strong> dhe <strong>Shfaq</strong> — <strong>Të hapura</strong>, <strong>Me vonesë</strong> ose <strong>Historiku</strong> — dhe hapni një detyrë për të <strong>Shënuar si të kryer</strong>, zgjedhur një datë të re ose vendosur një kujtesë."
+    ]
+  },
+  "tickets": {
+    "title": "Ktheni një bisedë në detyrë",
+    "text": [
+      "Kur një klient raporton një gabim ose kërkon diçka që zhvilluesit tuaj duhet ta ndërtojnë, krijoni një detyrë direkt nga biseda. Nessie e harton nga ajo që shkroi klienti, me stilin dhe gjuhën e detyrave të fundit në tabelë, dhe ju e shqyrtoni përpara se të krijohet çdo gjë."
+    ],
+    "steps": [
+      "Në bisedë, shtypni <strong>Më shumë</strong> dhe zgjidhni <strong>Krijo detyrë</strong>. Për të nisur nga një mesazh, hapni menynë e atij mesazhi dhe zgjidhni <strong>Krijo detyrë nga ky mesazh</strong>.",
+      "Detyra hapet në projektin dhe tabelën që përdorët të fundit, me titullin, përmbledhjen, përshkrimin, llojin dhe prioritetin e plotësuar. Nëse i përket një tabele tjetër, zgjidhni atë tabelë dhe shtypni <strong>Harto përsëri</strong>.",
+      "Shëno skedarët nga biseda që duhet të shkojnë me detyrën, si p.sh. pamjet e ekranit. Rreshti poshtë tyre thotë kush do ta lexojë detyrën.",
+      "Ndrysho çfarë të duash dhe shtyp <strong>Krijo detyrën</strong>."
+    ],
+    "after": [
+      "Detyra shfaq <strong>Krijuar nga një bisedë në Clients</strong>, dhe për personat që mund ta lexojnë, <strong>Hap bisedën</strong>. Biseda i liston detyrat e saj nën titullin e vet.",
+      "Skedarët e shënuar kopjohen në detyrë. Të gjithë ata që mund ta hapin projektin mund ta lexojnë detyrën dhe këta skedarë, edhe pa qasje në bisedë.",
+      "Nëse hartimi me IA nuk është i disponueshëm ose ekipi juaj ka mbetur pa kredite, shkruajeni vetë detyrën në të njëjtin dialog. Krijimi nuk kushton asgjë."
     ]
   },
   "words": {

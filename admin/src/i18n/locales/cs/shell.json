@@ -102,6 +102,7 @@
   "sidebar": {
     "threads": "Vlákna",
     "unreadMessages": "Nepřečtené zprávy",
+    "unreadCount": "Nepřečtené ({{count}})",
     "createChannel": "Vytvořit kanál",
     "sharedChannels": "Sdílené kanály",
     "noSharedChannels": "Zatím žádné sdílené kanály.",
@@ -354,7 +355,7 @@
   },
   "teams": {
     "title": "Týmy",
-    "addTeam": "Přidat tým",
+    "addTeam": "Přidat tým nebo rodinu",
     "invitations": "Pozvánky",
     "invitedBy": "Pozval(a) vás {{name}}",
     "accepting": "Přijímání…",
@@ -382,7 +383,15 @@
     "cancel": "Zrušit",
     "creating": "Vytváření…",
     "createOrganization": "Vytvořit organizaci",
-    "createTeam": "Vytvořit tým"
+    "createTeam": "Vytvořit tým",
+    "family": "Rodina",
+    "createFamilyTitle": "Vytvořit rodinu",
+    "familyExplanation": "Rodina dostane vlastní Nessie: rodinný chat, pomocníky na úkoly do školy a nákupy a jednodušší vzhled. Nikdo z organizace {{name}} ji neuvidí.",
+    "familyExplanationAlone": "Rodina dostane vlastní Nessie: rodinný chat, pomocníky na úkoly do školy a nákupy a jednodušší vzhled. Nikdo z vašich pracovních týmů ji neuvidí.",
+    "familyName": "Jméno rodiny",
+    "familyExample": "např. Novákovi",
+    "familyNext": "Stanete se prvním rodičem v rodině a ostatní přidáte hned potom.",
+    "createFamily": "Vytvořit rodinu"
   },
   "teamAddress": {
     "taken": "Tato adresa se již používá.",

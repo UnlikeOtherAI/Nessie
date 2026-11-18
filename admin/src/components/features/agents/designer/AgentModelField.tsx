@@ -1,8 +1,10 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import type { ModelResidency } from '../../../../facades/inference-models/tiers'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { FieldLabel } from '../../../primitives/FieldLabel'
+import { runsOnLine } from '../../model-tiers/tier-copy'
 import { tierOfOption } from '../../model-tiers/tier-options'
 import { ModelCombobox } from './ModelCombobox'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
@@ -26,6 +28,8 @@ type AgentModelFieldProps = {
   /** A person's own models and the organisation's tiers (`tierOptions`). */
   options: AgentModelOption[]
   provider: string
+  /** Where the team's models run: a region is said under a chosen level, and names a missing one. */
+  residency?: ModelResidency | null
   selected: AgentModelOption | null
   streaming: boolean
   /** A team agent, which teammates can use on its owner's computer once that is shared. */
@@ -37,7 +41,7 @@ type AgentModelFieldProps = {
  * small type, the model it runs on — the one fact a tier must never hide from
  * somebody who wants it. Anything else keeps the catalogue's own description.
  */
-const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
+const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | null; selected: AgentModelOption }) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
   if (selected.source === 'personal_plan') return null
@@ -46,7 +50,7 @@ const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
       <div className="grid gap-0.5">
         <p className="text-xs text-[color:var(--tx2)]">{selected.description}</p>
         <p className="text-[10px] leading-4 text-[color:var(--tx3)]">
-          {tiersT('runsOnModel', { model: selected.providerDisplayName })}
+          {runsOnLine(selected.providerDisplayName, residency, tiersT)}
         </p>
       </div>
     )
@@ -66,7 +70,7 @@ const SelectionDetail = ({ selected }: { selected: AgentModelOption }) => {
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, selected, streaming, teamAgent = false,
+  provider, residency = null, selected, streaming, teamAgent = false,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
@@ -90,8 +94,8 @@ export const AgentModelField = ({
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
         value={selected}
       />
-      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} /> : null}
-      {selected ? <SelectionDetail selected={selected} /> : null}
+      {unavailable ? <ModelUnavailableNotice model={model} provider={provider} residency={residency} /> : null}
+      {selected ? <SelectionDetail residency={residency} selected={selected} /> : null}
       {selected && modelOptionUsesExecutor(selected)
         ? <LocalModelNotice option={selected} teamAgent={teamAgent} /> : null}
       {selected && modelOptionUsesExecutor(selected) && !disabled

@@ -175,35 +175,83 @@
     "title": "Roghnaigh a shamhail",
     "steps": [
       "Oscail cluaisín <strong>Faoi</strong> an ghníomhaire agus téigh go <strong>Samhail</strong>.",
-      "Faoi <strong>Cé chomh cumasach is ba chóir dó a bheith?</strong>, roghnaigh leibhéal, ó <strong>Íseal</strong> go <strong>Ultra</strong>. Taispeánann gach ceann an tsamhail a rithfidh sé ar agus thart ar chomh minic agus a cheannaíonn líon creidmheasanna freagraí nó tascanna níos faide; déanann leibhéal níos airde níos mó smaoinimh agus costaíonn sé níos mó don obair chéanna.",
+      "Faoi <strong>Cé chomh cumasach is ba chóir dó a bheith?</strong>, roghnaigh leibhéal, ó <strong>Íseal</strong> go <strong>Ultra</strong>. Taispeánann gach ceann an tsamhail a rithfidh sé uirthi agus thart ar chomh minic agus a cheannaíonn líon creidmheasanna freagraí nó tascanna níos faide; costaíonn leibhéal níos airde níos mó don obair chéanna. Tá leibhéal nach féidir leat a roghnú liath agus insíonn sé cén fáth; féach <levelAccess>Cé is féidir leibhéal a roghnú</levelAccess>.",
+      "Faoi <strong>Smaoineamh</strong>, coinnigh <strong>Caighdeánach</strong>, nó roghnaigh <strong>Tapa</strong> le haghaidh freagraí níos tapúla nó <strong>Domhain</strong> le haghaidh freagraí níos cúramaí; féach <thinking>Smaoineamh</thinking>.",
       "Oscail <strong>Tuilleadh roghanna</strong> chun an gníomhaire a rith ar cheann de do shamhlacha féin ina ionad, chun an <strong>Iarracht</strong> (cé chomh crua is a smaoiníonn an tsamhail) a shocrú ar do shamhail féin, agus don <strong>Comhthéacs oibre</strong>, rud a fhágann go bhféadfaidh an gníomhaire cinneadh a dhéanamh cad atá le cuimhneamh ar thascanna fada."
     ],
     "notes": [
-      "Roghnaíonn tú leibhéal, ní samhail de ainm riamh. Roghnaíonn daoine a riarann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh crua is a smaoiníonn sé. Nuair a athraíonn siad é, úsáideann do ghníomhaire an tsamhail nua ón gcéad rith eile.",
+      "Roghnaíonn tú leibhéal, ní samhail de réir ainm riamh. Roghnaíonn daoine a riarann Nessie an tsamhail taobh thiar de gach leibhéal agus cé chomh crua is a smaoiníonn sí. Nuair a athraíonn siad í, úsáideann do ghníomhaire an tsamhail nua ón gcéad rith eile.",
       "Is féidir le Claude smaoineamh fós ag an socrú iarrachta réasúnaíochta is ísle.",
-      "Braitheann na samhlacha taobh thiar de na leibhéil freisin ar cá gceadaíonn d’eagraíocht a samhlacha a rith; féach <residency>Cá rithfidh samhlacha d’eagraíochta</residency>.",
+      "Braitheann na samhlacha taobh thiar de na leibhéil freisin ar cá gceadaíonn d’fhoireann samhlacha a rith; féach <residency>Cá rithfidh samhlacha</residency>. Nuair a rithfidh d’fhoireann i réigiún amháin, insíonn an líne faoin leibhéal é, mar shampla “Próiseáiltear san Aontas Eorpach.”",
       "Chun gníomhaire a rith ar phlean AI a íocann tú cheana, nasc é i <strong>Cuntais nasctha</strong>. Is féidir le gníomhaire rith ar shamhail ar do ríomhaire féin freisin; féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
       "Mura bhfuil samhail socraithe do na háiteanna ar féidir le samhlacha d’fhoirne rith ann, deir an réimse samhla é. Roghnaigh ceann de do shamhlacha féin, nó iarr ar úinéir nó riarthóir cá rithfidh samhlacha a athrú.",
       "Chun é a rith ar shamhail a óstálann tú féin, le Ollama nó freastalaí samhla eile ar do ríomhaire féin nó ar do líonra áitiúil, féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>. Ní thiteann samhlacha áitiúla siar go soláthraí scamaill riamh."
     ],
-    "residency": {
-      "title": "Cá rithfidh samhlacha d’eagraíochta",
-      "intro": "Socraíonn úinéirí agus riarthóirí cá gceadaítear do shamhlacha na heagraíochta a rith. Ansin ní úsáideann gach gníomhaire ar leibhéal ach samhlacha a óstáiltear ansin.",
-      "steps": [
-        "Oscail <strong>Admin</strong> → <strong>Samhlacha AI</strong>.",
-        "Faoi <strong>Cá rithfidh samhlacha</strong>, roghnaigh <strong>An Eoraip amháin</strong>, <strong>An Eoraip agus na Stáit Aontaithe</strong> nó <strong>Áit ar bith</strong>. Liostaíonn gach rogha na samhlacha a fhaigheann daoine leis.",
-        "Brúigh <strong>Athraigh</strong> chun a dhearbhú. Úsáideann gníomhairí na samhlacha nua ón gcéad rith eile.",
-        "Chun rogha níos cúinge a dhéanamh do fhoireann amháin, athraigh ó <strong>Eagraíocht</strong> go dtí an fhoireann ag barr an leathanaigh. Cas ar an lasc <strong>Glasáil cá rithfidh samhlacha do gach foireann</strong> chun stop a chur le foirne rogha a dhéanamh dóibh féin."
-      ],
+    "thinking": {
+      "title": "Smaoineamh",
+      "intro": "Socraíonn Smaoineamh cé chomh fada agus a smaoiníonn samhail an ghníomhaire roimh gach céim. Tá gach leibhéal socraithe chun méid áirithe smaointe a dhéanamh, agus déanann Smaoineamh an gníomhaire níos tapúla nó níos cúramaí ná mar a bheadh sé ar an leibhéal sin. Taispeántar é faoi réimse na samhla agus an gníomhaire ar leibhéal.",
       "words": [
-        "<strong>An Eoraip amháin</strong> — samhlacha a óstáiltear san Aontas Eorpach.",
-        "<strong>An Eoraip agus na Stáit Aontaithe</strong> — cuireann samhlacha a óstáiltear sna Stáit Aontaithe leis.",
-        "<strong>Áit ar bith</strong> — cuireann gach soláthraí eile leis, lena n-áirítear iad siúd a óstáiltear sa tSín. Is minic is é an costas is ísle é. Úsáideann eagraíocht nach bhfuil rogha déanta aici é seo.",
-        "<strong>Níl samhail socraithe don seo ar an Nessie seo</strong> — ní féidir an rogha sin a roghnú. Iarr ar an duine a rith do Nessie."
+        "<strong>Tapa</strong> — smaoiníonn sé níos lú roimh gach céim. Tagann freagraí níos luaithe.",
+        "<strong>Caighdeánach</strong> — an méid smaointe a bhfuil an leibhéal socraithe dó. Tosaíonn gach gníomhaire anseo.",
+        "<strong>Domhain</strong> — smaoiníonn sé níos faide roimh gach céim. Is moille na freagraí, agus úsáideann rith de ghnáth 10–30% níos mó creidmheasanna. Nuair a rithfidh Domhain ag socrú is airde na samhla, cuireann an réimse leis go bhféadfadh tasc fada 30 nóiméad nó níos mó a thógáil."
       ],
       "notes": [
-        "Ní féidir le foireann roghnú áit níos cúinge ná a heagraíocht, riamh níos leithne.",
+        "Tá rogha nach dtairgeann an leibhéal liath, agus insíonn an líne faoi é sin.",
+        "Socraíonn daoine a riarann Nessie cad a chiallaíonn Caighdeánach agus Domhain ar gach leibhéal. Coinníonn do rogha a bhrí nuair a bhogann tú an gníomhaire go leibhéal eile.",
+        "Má stopann leibhéal de rogha an ghníomhaire a thairiscint, úsáideann an gníomhaire Caighdeánach, agus insíonn a réimse samhla sin.",
+        "Taispeántar Tapa nó Domhain taobh leis an leibhéal ar chluaisín <strong>Faoi</strong> an ghníomhaire agus i bpainéal gníomhaire cainéil, mar shampla <strong>Ard · smaoineamh domhain</strong>. Ní chuireann Caighdeánach aon ní leis.",
+        "Ar do shamhail féin níl rialú Smaoinimh ann: coinníonn <strong>Tuilleadh roghanna</strong> <strong>Iarracht</strong>, ar scála an sholáthraí féin."
+      ]
+    },
+    "residency": {
+      "title": "Cá rithfidh samhlacha",
+      "intro": "Socraíonn úinéirí agus riarthóirí cá bpróiseáiltear iarratais ar shamhlacha na heagraíochta. Ansin ní rithfidh gach gníomhaire ar leibhéal ach ar shamhlacha a phróiseáiltear ansin. Baineann sé seo leis an bpróiseáil: ní athraíonn sé cá stórálann Nessie do shonraí.",
+      "steps": [
+        "Oscail <strong>Admin</strong> → <strong>Samhlacha AI</strong>.",
+        "Faoi <strong>Cá rithfidh samhlacha</strong>, roghnaigh <strong>Áit ar bith</strong>, <strong>Na Stáit Aontaithe amháin</strong> nó <strong>An tAontas Eorpach amháin</strong>. Taispeánann gach cárta a phraghas agus na samhlacha a rithfidh a leibhéil.",
+        "Léigh an dialóg. Liostaíonn sé cad a athraíonn: cá bpróiseáiltear iarratais, an praghas, agus aon leibhéal a rithfidh ar shamhail eile ansin. Dearbhaigh leis an gcnaipe a ainmníonn an áit, mar shampla <strong>Úsáid an tAontas Eorpach amháin</strong>.",
+        "Chun gach foireann a bheith ag rith san áit seo le socruithe leibhéal na heagraíochta, cas air <strong>Éiligh na socruithe seo do gach foireann</strong>. Gan é, is réamhshocrú amháin í an áit, agus is féidir le gach foireann a rogha féin a dhéanamh.",
+        "Chun foireann amháin a roghnú agus an lasc as, athraigh go dtí an fhoireann sin. Faoi <strong>Cá rithfidh samhlacha do</strong> agus ainm na foirne, roghnaigh <strong>Lean an eagraíocht</strong> nó ceann de na trí áit, agus dearbhaigh. Is féidir le húinéirí agus riarthóirí na foirne féin é seo a dhéanamh freisin."
+      ],
+      "words": [
+        "<strong>Áit ar bith</strong> — próiseálann gach soláthraí iarratas ina réigiún ar bith a roghnaíonn sé. <strong>Praghas caighdeánach</strong>. Úsáideann eagraíocht nach ndearna rogha ar bith an áit seo.",
+        "<strong>Na Stáit Aontaithe amháin</strong> — próiseáiltear gach iarratas sna Stáit Aontaithe. <strong>10% níos daoire</strong>.",
+        "<strong>An tAontas Eorpach amháin</strong> — próiseáiltear gach iarratas san Aontas Eorpach. <strong>10% níos daoire</strong>.",
+        "<strong>Lean an eagraíocht</strong> — úsáideann an fhoireann áit na heagraíochta agus athraíonn sí nuair a athraíonn an eagraíocht í.",
+        "<strong>Níl ar fáil</strong> — níl aon samhlacha socraithe don áit sin ar an Nessie seo, mar sin ní féidir í a roghnú. Iarr ar na daoine a riarann do Nessie."
+      ],
+      "notes": [
+        "Costaíonn foireann a rithfidh i réigiún amháin 10% níos mó ná Áit ar bith. Gearrann na soláthraithe samhlacha é seo as próiseáil i réigiún amháin. Téann sé chucu, ní chuig Nessie.",
+        "Fad atá an lasc as, is féidir le foireann aon áit a roghnú, Áit ar bith san áireamh, fiú nuair a roghnaigh an eagraíocht réigiún. Leanann foireann nach ndearna rogha an eagraíocht.",
+        "Má chasann tú an lasc air, bogtar gach foireann go háit na heagraíochta; insíonn an dialóg cé mhéad foireann a bhogfar. Má chasann tú as arís é, faigheann gach foireann ar ais an áit a roghnaigh sí roimhe sin.",
+        "Athraíonn gach gníomhaire ar a rith eile. Críochnaíonn rithe atá ar siúl san áit ina dtosaíonn siad. Ní théann sé seo i bhfeidhm ar ghníomhairí ar shamhail phearsanta duine.",
+        "Is féidir le leibhéal rith ar shamhail amháin in áit amháin agus ar shamhail eile in áit eile, toisc nach dtairgtear samhail ach san áit ar féidir lena soláthraí í a phróiseáil. Taispeánann <strong>Leibhéil a roghnaíonn daoine as</strong> ar an leathanach céanna cad a rithfidh gach leibhéal don fhoireann.",
+        "Ní chuimsíonn Áit ar bith an tSín: ní thairgeann Nessie samhlacha ó sholáthraithe Sínigh.",
+        "Feiceann gach duine eile faoi <strong>Admin</strong> → <strong>Samhlacha AI</strong> cá rithfidh samhlacha a bhfoirne, cé a shocraigh é, a bpraghas agus cé le hiarraidh. Taispeánann leathanach na foirne é freisin, faoi <strong>Sáruithe</strong>.",
         "Clúdaíonn an rogha na samhlacha a íocann d’eagraíocht astu. Fanann samhail ar ríomhaire duine a bhfuil rochtain aige ar fáil dó; <strong>AI ar ríomhairí daoine</strong> ar an leathanach céanna ceadaíonn nó stopann an socrú sin."
+      ]
+    },
+    "levelAccess": {
+      "title": "Cé is féidir leibhéal a roghnú",
+      "intro": "Socraíonn úinéirí agus riarthóirí, leibhéal ar leibhéal, cé atá in ann an leibhéal sin a roghnú do ghníomhaire.",
+      "words": [
+        "<strong>Gach duine</strong> — aon bhall a bhfuil cead aige samhail an ghníomhaire a athrú. Tosaíonn gach leibhéal anseo.",
+        "<strong>Riarthóirí amháin</strong> — riarthóirí amháin: úinéirí agus riarthóirí na heagraíochta, agus úinéirí agus riarthóirí fhoireann an ghníomhaire.",
+        "<strong>Gan duine</strong> — ní thairgtear an leibhéal sa réimse samhla."
+      ],
+      "steps": [
+        "Oscail <strong>Admin</strong> → <strong>Samhlacha AI</strong> agus téigh go <strong>Leibhéil a roghnaíonn daoine as</strong>.",
+        "Ag deireadh líne an leibhéil, roghnaigh <strong>Gach duine</strong>, <strong>Riarthóirí amháin</strong> nó <strong>Gan duine</strong>. Clúdaíonn an colún <strong>Eagraíocht</strong> gach foireann; clúdaíonn an colún faoi ainm na foirne an fhoireann sin amháin. Is féidir le húinéirí agus riarthóirí na foirne colún na foirne a athrú.",
+        "Má tá gníomhairí ar leibhéal a shocraigh tú go <strong>Gan duine</strong>, insíonn dialóg cé mhéad acu agus cé acu leibhéal a rithfidh siad air. Dearbhaigh le <strong>Stop a thairiscint</strong> agus ainm an leibhéil."
+      ],
+      "notes": [
+        "Is féidir le foireann leibhéal a dhéanamh níos déine ná mar atá san eagraíocht, ní níos scaoilte. Tosaíonn a liosta le <strong>Mar an eagraíocht</strong>.",
+        "Agus <strong>Éiligh na socruithe seo do gach foireann</strong> ar siúl, úsáideann gach foireann socruithe na heagraíochta, agus tá rogha amháin ag gach leibhéal.",
+        "Coinníonn gníomhaire atá ar leibhéal a bhíonn <strong>Riarthóirí amháin</strong> é sin. Is féidir le duine nach riarthóir é a fhágáil mar sin nó an gníomhaire a bhogadh go leibhéal eile, ach ní féidir leis an ngníomhaire a bhogadh air.",
+        "Ón gcéad rith eile, rithfidh gníomhaire ar leibhéal a bhíonn <strong>Gan duine</strong> ar an leibhéal is gaire thíos a thairgtear fós, nó ar an leibhéal is ísle thuas. Coinníonn sé an leibhéal mar a rogha shábháilte agus filleann sé air má thairgtear arís é.",
+        "Ní mór leibhéal amháin ar a laghad a bheith ar fáil.",
+        "Socraíonn sé seo cé atá in ann leibhéal a roghnú do ghníomhaire. Ní socraíonn sé cé atá in ann labhairt le gníomhaire.",
+        "Feiceann gach duine eile ar an leathanach céanna cé na leibhéil nach féidir ach le riarthóirí iad a roghnú, agus cé nach dtairgtear."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Foghlaimíonn gníomhairí agus iad ag obair: conas is maith leat a bheith seolta, céimeanna jab a rinne siad go maith, fíorais faoi d’obair. <strong>Ardchéimnithe</strong> → <strong>Cuimhní</strong> taispeánann cad a d’fhoghlaim gníomhaire.",
     "items": [
       "Coinníonn <strong>Leatsa</strong> conas is maith leat a bheith déileáilte leat agus an rud a d’fhoghlaim an gníomhaire leat. Coinníonn <strong>Comhroinnte leis an bhfoireann</strong> an méid a choinníonn sé do gach duine.",
+      "Rud a luann tú fút féin i gcaitheamh an chomhrá, mar aiste bia, na huaireanta a mbíonn tú as láthair nó teorainn chaiteachais, coinnítear i gcuimhne é ar leithligh ón tasc a raibh tú ag fiafraí faoi. Cuimhníonn an gníomhaire air ansin nuair a fhiafraíonn tú faoi rud eile, agus sin amháin nuair is tusa a fhiafraíonn.",
       "Roghnaigh cuimhne chun a fheiceáil cá bhfuarthas amach í. Sábhálann <strong>Ceartaigh</strong> do cheartú mar dhréacht, agus leanann an leagan reatha de bheith i bhfeidhm go dtí sin. Baintear <strong>Dearmad</strong> ar an gcuimhne do gach duine a coinníodh í dóibh.",
       "Stopann an lasc <strong>Coinnigh cuimhní don ghníomhaire seo</strong> é ó fhoghlaim. Fanann na cuimhní atá ann inléite, ionas gur féidir leat fós dearmad a dhéanamh orthu.",
       "Nuair a deir tú le gníomhaire go bhfuil athrú tagtha ar rud a d’fhoghlaim sé, mar phróiseas nua nó luach nua, coinníonn sé an leagan nua agus stopann sé de leagan na sean a úsáid. Chun a fheiceáil conas a bhí rud roimhe seo, iarr ar an ngníomhaire é; is féidir leis na leaganacha roimhe seo a liostáil leis na dátaí a athraíodh iad."

@@ -60,8 +60,26 @@ try {
       .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), false)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), false)
+    // A card offering several apps leads with one; the rest open from the link beneath it.
+    await page.goto(`${fixture}?view=offer&connector=odoo`)
+    const otherApps = page.getByTestId('app-setup-other-apps')
+    await otherApps.waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Connect GitHub', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).count(), 0)
+    assert.equal((await otherApps.innerText()).trim(), 'Third-party apps that might help us get there')
+    // The link is smaller than the card's text, measured as drawn.
+    const [linkSize, bodySize] = await otherApps.evaluate((button) => [
+      parseFloat(getComputedStyle(button.firstElementChild ?? button).fontSize),
+      parseFloat(getComputedStyle(document.body).fontSize),
+    ])
+    assert.ok(linkSize < bodySize, `link ${linkSize}px should be smaller than ${bodySize}px`)
+    await otherApps.click()
+    await page.getByRole('button', { name: 'Connect RepoReader fixture', exact: true }).waitFor()
+    assert.equal(await page.getByTestId('app-setup-trust').count(), 2)
+    assert.equal(await otherApps.count(), 0)
     await page.goto(`${fixture}?view=request&connector=odoo`)
     await page.getByTestId('odoo-app-setup-doorway').waitFor()
+    assert.equal(await page.getByTestId('app-setup-other-apps').count(), 0)
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
       .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), true)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls

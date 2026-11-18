@@ -12,6 +12,8 @@ declare module 'fastify' {
      */
     cors?: FastifyCorsOptions
     public?: boolean
+    /** Read-only shell bootstrap needed to reach billing recovery; authentication still applies. */
+    billingRecovery?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team' | 'billing'
     /**

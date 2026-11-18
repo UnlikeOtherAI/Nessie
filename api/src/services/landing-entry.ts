@@ -27,6 +27,11 @@ export type LandingEntryDeps = {
   adminOrigin: string | null
   teamHostBaseDomain: string | undefined
   resolveTeamAddress: (teamId: string) => Promise<{ orgSlug: string; teamSlug: string } | null>
+  /**
+   * The family address of a team whose interface has one (a family), or null
+   * for a team opened at its tenant address (team-app-address.ts).
+   */
+  resolveInterfaceAppUrl?: (externalTeamId: string) => Promise<string | null>
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
 }
 
@@ -101,7 +106,10 @@ export const matchesLandingEntryTarget = async (
   }
   const target = entry.target
   if (scope.kind !== 'uoa' || !scope.uoaTeams?.some(team => team.organizationId === target.organizationId
-    && team.teamId === target.teamId) || !deps.teamHostBaseDomain) return false
+    && team.teamId === target.teamId)) return false
+  const interfaceUrl = deps.resolveInterfaceAppUrl ? await deps.resolveInterfaceAppUrl(target.teamId) : null
+  if (interfaceUrl) return `${interfaceUrl}/channels` === entry.targetHref
+  if (!deps.teamHostBaseDomain) return false
   const address = await deps.resolveTeamAddress(target.teamId)
   const current = address ? tenantTeamPathUrl({ ...address, baseDomain: deps.teamHostBaseDomain }) : null
   return current !== null && `${current}/channels` === entry.targetHref

@@ -52,6 +52,47 @@
       "Drücken Sie <strong>Übernehmen</strong>, um selbst zu antworten; der Agent antwortet dann in dieser Unterhaltung nicht mehr. Drücken Sie <strong>Automatische Antworten fortsetzen</strong>, um sie zurückzugeben, oder bei E-Mail <strong>Entwürfe fortsetzen</strong>. Ein Entwurf, der auf Sie wartet, hat <strong>Prüfen</strong>. <strong>Agentenaktivität</strong> zeigt alles, was der Agent auf dem Kanal getan hat."
     ]
   },
+  "records": {
+    "title": "Was der Agent nach einem Gespräch mit einem Kunden festhält",
+    "text": [
+      "Wenn ein Agent einem Kunden antwortet, kann er festhalten, wie das Gespräch steht. Jeder Eintrag ist eine Zeile unter der Nachricht des Kunden, mit dem Namen des Agenten, und Ihr Team sieht sie in der Unterhaltung."
+    ],
+    "items": [
+      "<strong>Das Ergebnis</strong> – interessiert, jetzt nicht, passt nicht, möchte einen Anruf, gewonnen, Beschwerde, Spam oder sonstiges.",
+      "<strong>Eine Notiz</strong> – eine kurze interne Notiz mit bis zu 500 Zeichen, die nur Ihr Team sieht.",
+      "<strong>Ein Zeitpunkt zum Wiederkommen</strong> – bis zu 30 Tage im Voraus sieht der Agent die Unterhaltung erneut an. Schreibt der Kunde zuerst, antwortet der Agent auf diese Nachricht. Auf Facebook und Instagram kommt er nicht zurück, wenn die 24 Stunden zum Antworten vorbei sind.",
+      "<strong>Eine Meldung</strong> – ein heißer Lead, eine Beschwerde oder eine Unterhaltung, die einen Blick braucht. Sie geht an die <strong>Meldungen</strong> der Person, der die Unterhaltung zugewiesen ist, sonst an die der Verwalter des Kanals. Automatische Antworten laufen weiter."
+    ]
+  },
+  "approval": {
+    "title": "Einen Phasenwechsel oder nächsten Schritt freigeben",
+    "text": [
+      "Ein Agent ändert einen Kundendatensatz nicht anhand einer Kundennachricht. Er schlägt die Änderung vor, und eine Person, die den Kanal beantwortet, entscheidet. Er kann zwei Dinge vorschlagen: den Kunden in eine andere Phase des Lebenszyklus zu verschieben oder einen nächsten Schritt mit Titel, zuständiger Person und Fälligkeitsdatum."
+    ],
+    "steps": [
+      "Der Vorschlag ist eine Zeile unter der Nachricht des Kunden, markiert mit <strong>Vorschlag des Agenten auf Grundlage der Kundennachricht.</strong> Sie nennt den Kunden und die ganze Änderung: die jetzige und die vorgeschlagene Phase oder den nächsten Schritt, für wen er ist und wann er fällig ist. Eine Karte mit demselben Vorschlag liegt in der <strong>Agentenaktivität</strong> des Kanals.",
+      "Um zuerst den Datensatz zu prüfen, drücken Sie <strong>Kundendatensatz öffnen</strong>.",
+      "Drücken Sie <strong>Genehmigen</strong>, um die Änderung in Ihrem Namen vorzunehmen, oder <strong>Abbrechen</strong>."
+    ],
+    "after": [
+      "Nur eine Person, die den Kanal beantwortet, kann entscheiden. Alle anderen sehen <strong>Wartet auf eine Person, die in diesem Kanal antwortet</strong>. Wenn Sie entscheiden dürfen, aber die Aktivität des Kanals nicht öffnen können, kommt die Karte auch in Ihre Unterhaltung mit dem Personal Assistant.",
+      "Ein Vorschlag, den innerhalb eines Tages niemand entscheidet, läuft ab und zeigt <strong>Niemand hat rechtzeitig entschieden</strong>. Nichts ändert sich, und die Unterhaltung geht weiter.",
+      "Verweist die Unterhaltung inzwischen auf einen anderen Kundendatensatz oder lehnt das CRM die Änderung ab, zeigt die Zeile <strong>Konnte nicht übernommen werden</strong> mit dem Grund, und nichts wird geändert.",
+      "Ein Besucher eines Website-Chats hat keinen Kundendatensatz, deshalb hält ein Agent dort nur Ergebnisse, Notizen, Zeitpunkte zum Wiederkommen und Meldungen fest."
+    ]
+  },
+  "flagged": {
+    "title": "Nachrichten, die den Agenten anweisen wollen",
+    "text": [
+      "Auf einem Kanal, auf dem ein Agent automatisch antwortet, prüft Nessie jede neue Kundennachricht, bevor die Antwort des Agenten hinausgeht. Eine Nachricht, die wie Anweisungen an den Agenten klingt oder an private Informationen, Passwörter oder einen Klick auf einen zweifelhaften Link kommen will, bekommt darunter eine Zeile: <strong>Prüfen Sie diese Nachricht, bevor Sie antworten. Sie kann Anweisungen enthalten, die sich an den Agenten richten.</strong>",
+      "Die Antwort des Agenten in dieser Unterhaltung wartet dann als Entwurf auf eine Person, statt gesendet zu werden. Die Person, der die Unterhaltung zugewiesen ist, sonst die Verwalter des Kanals, erhalten eine Meldung: <strong>Eine Nachricht von … wirkt nicht wie eine gewöhnliche Kundennachricht</strong>. Aus dieser Nachricht kann der Agent keinen Phasenwechsel und keinen nächsten Schritt vorschlagen."
+    ],
+    "after": [
+      "Eine automatische Antwort geht nur hinaus, wenn jede Nachricht, auf die sie antwortet, geprüft wurde und wie eine gewöhnliche Kundennachricht aussah. Kann die Prüfung nicht laufen oder dauert sie zu lange, wartet die Antwort ebenfalls als Entwurf.",
+      "Eine automatische Antwort mit einem Link zu einer Website, die weder zu den verifizierten E-Mail-Domains Ihrer Organisation noch zu den <strong>Erlaubten Websites</strong> Ihrer Website-Chats gehört, wartet ebenfalls als Entwurf.",
+      "Ein Kanal prüft bis zu 300 Nachrichten am Tag. Danach warten die Antworten des Agenten bis zum nächsten Tag auf eine Person, und eine Meldung sagt das."
+    ]
+  },
   "email": {
     "title": "Eine E-Mail schreiben",
     "text": [
@@ -81,6 +122,23 @@
     "title": "Nachfassaktionen unter Aufgaben im Blick behalten",
     "text": [
       "<strong>Aufgaben</strong> listet die Zusagen auf, die Ihr Team einem Kunden gemacht hat: am Freitag zurückrufen, das Angebot senden. Fügen Sie eine aus dem Datensatz einer Person oder eines Unternehmens mit <strong>Nächste Schritte</strong> oder <strong>Nachfassen hinzufügen</strong> hinzu. Filtern Sie nach <strong>Zugewiesen an</strong> und <strong>Anzeigen</strong> – <strong>Offen</strong>, <strong>Überfällig</strong> oder <strong>Verlauf</strong> – und öffnen Sie eine Aufgabe, um sie <strong>als erledigt markieren</strong>, ein neues Datum zu wählen oder eine Erinnerung zu setzen."
+    ]
+  },
+  "tickets": {
+    "title": "Eine Unterhaltung in ein Ticket umwandeln",
+    "text": [
+      "Wenn ein Kunde einen Fehler meldet oder etwas wünscht, das Ihre Entwickler bauen müssen, erstellen Sie direkt aus der Unterhaltung ein Ticket. Nessie entwirft es aus dem, was der Kunde geschrieben hat, im Stil und in der Sprache der letzten Tickets auf dem Board. Sie prüfen es, bevor etwas angelegt wird."
+    ],
+    "steps": [
+      "Drücken Sie in der Unterhaltung auf <strong>Weitere Aktionen</strong> und wählen Sie <strong>Ticket erstellen</strong>. Um von einer einzelnen Nachricht auszugehen, öffnen Sie das Menü dieser Nachricht und wählen Sie <strong>Ticket aus dieser Nachricht erstellen</strong>.",
+      "Das Ticket öffnet sich im Projekt und Board, die Sie zuletzt verwendet haben, mit ausgefülltem Titel, Zusammenfassung, Beschreibung, Typ und Priorität. Gehört es auf ein anderes Board, wählen Sie dieses und drücken Sie <strong>Neu entwerfen</strong>.",
+      "Markieren Sie die Dateien aus der Unterhaltung, die zum Ticket gehören sollen, etwa Screenshots. Die Zeile darunter zeigt, wer das Ticket lesen kann.",
+      "Ändern Sie, was Sie möchten, und drücken Sie <strong>Aufgabe erstellen</strong>."
+    ],
+    "after": [
+      "Das Ticket zeigt <strong>Aus einer Unterhaltung in Klienten erstellt</strong> und für Berechtigte <strong>Unterhaltung öffnen</strong>. Die Unterhaltung listet ihre Tickets unter ihrer Kopfzeile auf.",
+      "Markierte Dateien werden in das Ticket kopiert. Alle, die das Projekt öffnen können, sehen das Ticket und diese Dateien, auch ohne Zugriff auf die Unterhaltung.",
+      "Wenn der KI-Entwurf nicht verfügbar ist oder Ihr Team keine Guthaben mehr hat, schreiben Sie das Ticket selbst im selben Dialog. Das Erstellen kostet nichts."
     ]
   },
   "words": {

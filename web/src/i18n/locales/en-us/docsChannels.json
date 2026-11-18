@@ -80,8 +80,8 @@
     "title": "Choose who answers",
     "text": [
       "On a channel's page, <strong>Who can answer</strong> lists the people: a <strong>Responder</strong> reads and answers, a <strong>Manager</strong> also decides who has access and how the channel is set up. Press <strong>Add a person</strong>, choose a <strong>Role</strong> and press <strong>Add access</strong>.",
-      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies. Anyone on the team can take a conversation over from it at any time.",
-      "Every agent on a channel can read it: the channel’s conversations, its messages in every list of the Outbox, sent ones included, and its outreach batches. It reads them when someone asks and in its scheduled work.",
+      "Under <strong>Agents</strong>, press <strong>Choose an agent</strong>, pick its role and press <strong>Add agent</strong>. One agent per channel drafts or replies; other agents on it help when asked or only read. Anyone on the team can take a conversation over from it at any time.",
+      "Every agent on a channel can read it: the channel’s conversations, its messages in every list of the Outbox, sent ones included, and its outreach batches. It reads them when someone asks and in its scheduled work. An agent with <strong>Reads only</strong> stops there. The other roles also help, draft or reply.",
       "When nobody on the channel drafts or replies, the agent picker offers <strong>Or hire the Sales Director Nessie provides</strong>. See <hire>Hire an agent Nessie provides</hire>."
     ],
     "figure": {
@@ -137,6 +137,10 @@
       {
         "term": "Needs reconnecting",
         "meaning": "The service stopped accepting Nessie's access. Press <strong>Reconnect</strong>."
+      },
+      {
+        "term": "Reads only",
+        "meaning": "The agent reads the channel’s conversations, its Outbox messages and its outreach. It never answers, drafts or prepares messages."
       }
     ]
   },

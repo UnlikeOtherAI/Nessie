@@ -175,35 +175,83 @@
     "title": "Zgjidhni modelin e tij",
     "steps": [
       "Hapni skedën <strong>Rreth</strong> të agjentit dhe shkoni te <strong>Modeli</strong>.",
-      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin funksionon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë mendon më shumë dhe kushton më shumë për të njëjtën punë.",
+      "Te <strong>Sa i aftë duhet të jetë?</strong>, zgjidhni një nivel, nga <strong>E ulët</strong> deri te <strong>Ultra</strong>. Çdo nivel tregon modelin mbi të cilin punon dhe përafërsisht sa përgjigje ose detyra më të gjata blen një numër kreditesh; një nivel më i aftë kushton më shumë për të njëjtën punë. Një nivel që nuk mund ta zgjidhni është gri dhe thotë arsyen; shihni <levelAccess>Kush mund të zgjedhë një nivel</levelAccess>.",
+      "Te <strong>Të menduarit</strong>, mbajeni <strong>Standard</strong>, ose zgjidhni <strong>E shpejtë</strong> për përgjigje më të shpejta ose <strong>E thellë</strong> për ato më të kujdesshme; shihni <thinking>Të menduarit</thinking>.",
       "Hapni <strong>Opsione të tjera</strong> për ta ekzekutuar agjentin me një nga modelet tuaja, për të vendosur <strong>Përpjekjen</strong> (sa fort mendon modeli) te modeli juaj dhe për <strong>Kontekstin e punës</strong>, që mund ta lejojë agjentin të vendosë çfarë të mbajë në mend në detyra të gjata."
     ],
     "notes": [
-      "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon. Kur e ndryshojnë, agjenti juaj përdor modelin e ri nga ekzekutimi i tij i ardhshëm.",
+      "Zgjidhni një nivel, kurrë një model me emër. Njerëzit që e drejtojnë Nessie zgjedhin modelin pas çdo niveli dhe sa fort mendon ai. Kur e ndryshojnë, agjenti juaj përdor modelin e ri që nga ekzekutimi i tij i ardhshëm.",
       "Claude mund të mendojë edhe me nivelin më të ulët të përpjekjes së arsyetimit.",
-      "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj i lejon modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet e organizatës suaj</residency>.",
+      "Modelet pas niveleve varen gjithashtu nga vendi ku organizata juaj lejon që modelet e saj të ekzekutohen; shihni <residency>Ku ekzekutohen modelet</residency>. Kur ekipi juaj ekzekutohet në një rajon, rreshti nën nivel e thotë këtë, për shembull “Përpunohet në Bashkimin Evropian.”",
       "Për ta ekzekutuar një agjent me një plan IA që e paguani tashmë, lidheni te <strong>Llogaritë e lidhura</strong>. Një agjent mund të ekzekutohet edhe me një model në kompjuterin tuaj; shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
-      "Nëse nuk është konfiguruar asnjë model për vendin ku modelet e ekipit tuaj mund të ekzekutohen, fusha e modelit e thotë këtë. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të ndryshojë vendin ku ekzekutohen modelet.",
+      "Nëse nuk është konfiguruar asnjë model për vendin ku ekzekutohen modelet e ekipit tuaj, fusha e modelit e thotë këtë dhe e emëron vendin. Zgjidhni një nga modelet tuaja ose kërkoni nga një pronar ose administrator të zgjedhë një vend tjetër.",
       "Për ta ekzekutuar me një model që e strehoni ju, me Ollama ose një server tjetër modelesh në kompjuterin tuaj ose në rrjetin lokal, shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>. Modelet lokale nuk kalojnë kurrë te një ofrues në cloud."
     ],
-    "residency": {
-      "title": "Ku ekzekutohen modelet e organizatës suaj",
-      "intro": "Pronarët dhe administratorët zgjedhin ku mund të ekzekutohen modelet e organizatës. Çdo agjent në një nivel përdor atëherë vetëm modelet e strehuara atje.",
-      "steps": [
-        "Hapni <strong>Admin</strong> → <strong>Modelet e IA-së</strong>.",
-        "Te <strong>Ku ekzekutohen modelet</strong>, zgjidhni <strong>Vetëm Evropa</strong>, <strong>Evropa dhe Shtetet e Bashkuara</strong> ose <strong>Kudo</strong>. Çdo zgjedhje liston modelet që marrin njerëzit me të.",
-        "Shtypni <strong>Ndrysho</strong> për ta konfirmuar. Agjentët përdorin modelet e reja nga ekzekutimi i tyre i ardhshëm.",
-        "Për të zgjedhur një vend më të ngushtë për një ekip, kaloni nga <strong>Organizata</strong> te ekipi në krye të faqes. Ndizni <strong>Kyç ku ekzekutohen modelet për çdo ekip</strong> për të ndaluar ekipet të zgjedhin të tyren."
-      ],
+    "thinking": {
+      "title": "Të menduarit",
+      "intro": "Të menduarit përcakton sa kohë mendon modeli i agjentit para çdo hapi. Çdo nivel është konfiguruar të mendojë një sasi të caktuar, dhe Të menduarit e bën agjentin më të shpejtë ose më të kujdesshëm se ai nivel. Shfaqet nën fushën e modelit, ndërsa agjenti është në një nivel.",
       "words": [
-        "<strong>Vetëm Evropa</strong> — modele të strehuara në Bashkimin Evropian.",
-        "<strong>Evropa dhe Shtetet e Bashkuara</strong> — shton modele të strehuara në Shtetet e Bashkuara.",
-        "<strong>Kudo</strong> — shton çdo ofrues tjetër, përfshirë ata të strehuar në Kinë. Shpesh kosto më e ulët. Një organizatë që nuk ka zgjedhur asgjë përdor këtë.",
-        "<strong>Asnjë model nuk është konfiguruar për këtë në këtë Nessie</strong> — kjo zgjedhje nuk mund të përzgjidhet. Pyesni atë që e menaxhon Nessie-n tuaj."
+        "<strong>E shpejtë</strong> — mendon më pak para çdo hapi. Përgjigjet vijnë më shpejt.",
+        "<strong>Standard</strong> — sasia e të menduarit për të cilën është konfiguruar niveli. Çdo agjent fillon këtu.",
+        "<strong>E thellë</strong> — mendon më gjatë para çdo hapi. Përgjigjet janë më të ngadalta dhe një ekzekutim zakonisht përdor 10–30% më shumë kredite. Kur E thellë punon te cilësimi më i lartë i modelit, fusha shton që një detyrë e gjatë mund të zgjasë 30 minuta ose më shumë."
       ],
       "notes": [
-        "Një ekip mund të zgjedhë një vend më të ngushtë se organizata e tij, kurrë më të gjerë.",
+        "Një zgjedhje që niveli nuk e ofron është gri, dhe rreshti nën të e thotë këtë.",
+        "Njerëzit që e drejtojnë Nessie vendosin çfarë do të thotë Standard dhe E thellë në çdo nivel. Zgjedhja juaj e ruan kuptimin e saj kur e zhvendosni agjentin te një nivel tjetër.",
+        "Nëse një nivel ndalon të ofrojë zgjedhjen e agjentit, agjenti përdor Standard, dhe fusha e tij e modelit e thotë këtë.",
+        "E shpejtë ose E thellë shfaqet pranë nivelit te skeda <strong>Rreth</strong> e agjentit dhe në panelin e agjentit të një kanali, për shembull <strong>E lartë · të menduarit e thellë</strong>. Standard nuk shton asgjë.",
+        "Në modelin tuaj vetjak nuk ka kontroll të Të menduarit: <strong>Opsione të tjera</strong> mban <strong>Përpjekjen</strong>, në shkallën e vetë ofruesit."
+      ]
+    },
+    "residency": {
+      "title": "Ku ekzekutohen modelet",
+      "intro": "Pronarët dhe administratorët zgjedhin ku përpunohen kërkesat për modelet e organizatës. Çdo agjent në një nivel ekzekutohet atëherë vetëm në modele të përpunuara atje. Kjo ka të bëjë me përpunimin: nuk e ndryshon vendin ku Nessie i ruan të dhënat tuaja.",
+      "steps": [
+        "Hapni <strong>Admin</strong> → <strong>Modelet e IA-së</strong>.",
+        "Te <strong>Ku ekzekutohen modelet</strong>, zgjidhni <strong>Kudo</strong>, <strong>Vetëm Shtetet e Bashkuara</strong> ose <strong>Vetëm Bashkimi Evropian</strong>. Çdo kartë tregon çmimin e saj dhe modelet mbi të cilat ekzekutohen nivelet e saj.",
+        "Lexoni dialogun. Ai liston çfarë ndryshon: ku përpunohen kërkesat, çmimi dhe çdo nivel që ekzekutohet në një model tjetër atje. Konfirmoni me butonin që emëron vendin, për shembull <strong>Përdor vetëm Bashkimin Evropian</strong>.",
+        "Për ta bërë që çdo ekip të ekzekutohet në këtë vend me cilësimet e niveleve të organizatës, ndizni <strong>Kërko këto cilësime për çdo ekip</strong>. Me të fikur, vendi është vetëm parazgjedhja, dhe çdo ekip mund të zgjedhë të vetin.",
+        "Për të zgjedhur për një ekip ndërsa çelësi është fikur, kaloni te ai ekip. Te <strong>Ku ekzekutohen modelet për</strong> dhe emri i ekipit, zgjidhni <strong>Ndiq organizatën</strong> ose një nga tre vendet, dhe konfirmoni. Pronarët dhe administratorët e vetë ekipit mund ta bëjnë këtë gjithashtu."
+      ],
+      "words": [
+        "<strong>Kudo</strong> — çdo ofrues përpunon një kërkesë në cilindo nga rajonet e tij që zgjedh. <strong>Çmimi standard</strong>. Një organizatë që nuk ka zgjedhur asgjë e përdor këtë.",
+        "<strong>Vetëm Shtetet e Bashkuara</strong> — çdo kërkesë përpunohet në Shtetet e Bashkuara. <strong>10% më shumë</strong>.",
+        "<strong>Vetëm Bashkimi Evropian</strong> — çdo kërkesë përpunohet në Bashkimin Evropian. <strong>10% më shumë</strong>.",
+        "<strong>Ndiq organizatën</strong> — ekipi përdor vendin e organizatës dhe ndryshon kur organizata e ndryshon atë.",
+        "<strong>Nuk ofrohet</strong> — asnjë model nuk është konfiguruar për atë vend në këtë Nessie, prandaj nuk mund të zgjidhet. Kërkojeni nga njerëzit që administrojnë këtë Nessie."
+      ],
+      "notes": [
+        "Një ekip që ekzekutohet në një rajon kushton 10% më shumë se Kudo. Ofruesit e modeleve e ngarkojnë këtë për përpunim në një rajon. Shkon te ata, jo te Nessie.",
+        "Me çelësin të fikur, një ekip mund të zgjedhë çdo vend, përfshirë Kudo, edhe kur organizata ka zgjedhur një rajon. Një ekip që nuk ka zgjedhur ndjek organizatën.",
+        "Kur ndizni çelësin, të gjitha ekipet zhvendosen te vendi i organizatës; dialogu thotë sa ekipe do të zhvendosen. Kur fikni përsëri, çdo ekip merr përsëri vendin që zgjodhi më parë.",
+        "Çdo agjent ndryshon te ekzekutimi i tij i ardhshëm. Ekzekutimet në vazhdim përfundojnë aty ku nisën. Nuk preken agjentët me model personal.",
+        "Një nivel mund të ekzekutohet në një model tjetër në një vend nga një tjetër, sepse një model ofrohet vetëm aty ku ofruesi i tij mund ta përpunojë. <strong>Nivelet nga të cilat zgjedhin njerëzit</strong> në të njëjtën faqe tregon çfarë ekzekuton çdo nivel për ekipin.",
+        "Kudo nuk përfshin Kinën: Nessie nuk ofron modele nga ofrues kinezë.",
+        "Të tjerët e shohin te <strong>Admin</strong> → <strong>Modelet e IA-së</strong> ku ekzekutohen modelet e ekipit të tyre, kush e vendosi, çmimin dhe kë duhet ta pyesin. Faqja e ekipit e tregon gjithashtu, nën <strong>Përjashtimet</strong>.",
         "Zgjedhja mbulon modelet për të cilat paguan organizata juaj. Një model në kompjuterin e një personi mbetet i disponueshëm për të; <strong>IA në kompjuterët e njerëzve</strong> në të njëjtën faqe lejon ose ndalon atë konfigurim."
+      ]
+    },
+    "levelAccess": {
+      "title": "Kush mund të zgjedhë një nivel",
+      "intro": "Pronarët dhe administratorët vendosin, nivel për nivel, kush mund ta zgjedhë atë nivel për një agjent.",
+      "words": [
+        "<strong>Të gjithë</strong> — çdo anëtar që mund ta ndryshojë modelin e agjentit. Çdo nivel fillon këtu.",
+        "<strong>Vetëm administratorët</strong> — vetëm administratorët: pronarët dhe administratorët e organizatës, dhe pronarët dhe administratorët e ekipit të agjentit.",
+        "<strong>Askush</strong> — niveli nuk ofrohet te fusha e modelit."
+      ],
+      "steps": [
+        "Hapni <strong>Admin</strong> → <strong>Modelet e IA-së</strong> dhe shkoni te <strong>Nivelet nga të cilat zgjedhin njerëzit</strong>.",
+        "Në fund të rreshtit të një niveli, zgjidhni <strong>Të gjithë</strong>, <strong>Vetëm administratorët</strong> ose <strong>Askush</strong>. Kolona <strong>Organizata</strong> mbulon çdo ekip; kolona nën emrin e ekipit mbulon vetëm atë ekip. Pronarët dhe administratorët e vetë ekipit mund ta ndryshojnë kolonën e ekipit.",
+        "Nëse agjentët janë në një nivel që e keni vendosur në <strong>Askush</strong>, një dialog thotë sa janë dhe në cilin nivel do të ekzekutohen. Konfirmoni me <strong>Ndalo ofrimin</strong> dhe emrin e nivelit."
+      ],
+      "notes": [
+        "Një ekip mund ta bëjë një nivel më të rreptë se organizata, kurrë më të lirë. Lista e tij fillon me <strong>E njëjtë me organizatën</strong>.",
+        "Me <strong>Kërko këto cilësime për çdo ekip</strong> të ndezur, çdo ekip përdor cilësimet e organizatës, dhe çdo nivel ka një zgjedhje.",
+        "Një agjent që tashmë është në një nivel që bëhet <strong>Vetëm administratorët</strong> e mban atë. Një jo-administrator mund ta lërë kështu ose ta zhvendosë agjentin te një nivel tjetër, por nuk mund ta zhvendosë agjentin atje.",
+        "Një agjent në një nivel që bëhet <strong>Askush</strong> ekzekutohet te niveli më i afërt poshtë që është ende i ofruar, ose më i ulëti sipër, nga ekzekutimi i tij i ardhshëm. Mban nivelin si zgjedhjen e tij të ruajtur dhe kthehet te ai nëse niveli ofrohet përsëri.",
+        "Të paktën një nivel duhet të mbetet i disponueshëm.",
+        "Kjo vendos kush mund të zgjedhë një nivel për një agjent. Nuk vendos kush mund të flasë me një agjent.",
+        "Të tjerët shohin në të njëjtën faqe cilat nivele mund t’i zgjedhin vetëm administratorët dhe cilët nuk ofrohen."
       ]
     },
     "computer": {
@@ -252,6 +300,7 @@
     "intro": "Agjentët mësojnë ndërsa punojnë: si ju pëlqen të trajtoheni, hapat e një pune që e kryen mirë, fakte për punën tuaj. <strong>Të avancuara</strong> → <strong>Kujtesa</strong> tregon atë që ka mësuar një agjent.",
     "items": [
       "<strong>Të tuajat</strong> mban si dëshironi të trajtoheni dhe atë që agjenti mësoi me ju. <strong>Të ndara me ekipin</strong> mban atë që ruan për të gjithë.",
+      "Diçka që e përmendni kalimthi për veten, si një dietë, orët kur mungoni ose një kufi shpenzimesh, mbahet mend veçmas nga detyra për të cilën po pyesnit. Më pas agjenti e ka parasysh kur pyesni për diçka tjetër, dhe vetëm kur jeni ju që pyesni.",
       "Zgjidhni një kujtesë për të parë ku u mësua. <strong>Korrigjo</strong> e ruan korrigjimin tuaj si draft, dhe versioni në përdorim mbetet në përdorim deri atëherë. <strong>Harro</strong> e heq për të gjithë ata për të cilët ishte ruajtur.",
       "Ndërrimi <strong>Ruaj kujtesat për këtë agjent</strong> ndalon mësimin e tij. Kujtesat ekzistuese mbeten të lexueshme, kështu që ende mund t’i harroni.",
       "Kur i thoni një agjenti se diçka që ka mësuar ka ndryshuar, si një proces i ri ose një vlerë e re, ai mban versionin e ri dhe ndalon së përdoruri atë të vjetrin. Për të parë si ishte më parë, pyeteni agjentin; mund të listojë versionet e mëparshme me datat kur ndryshuan."

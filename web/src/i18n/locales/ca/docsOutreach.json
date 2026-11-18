@@ -78,7 +78,7 @@
     "after": [
       "No és correcte? <strong>Envia-ho de nou a l'agent…</strong> demana una reescriptura amb la teva nota, que pot aplicar-se a tots els missatges de la mateixa petició. <strong>Omet</strong> en deixa un de banda; <strong>Torna a revisar</strong> el torna a portar.",
       "Per configurar un agent que investiga una llista d'empreses i prepara un missatge per a cadascuna, consulta <salesAgent>Configura un agent de recerca de vendes</salesAgent>.",
-      "Tot l'equip pot llegir la Safata de sortida. Enviar un missatge requereix una persona que respongui en el seu canal.",
+      "Tot l'equip pot llegir la Safata de sortida. Enviar un missatge requereix una persona que respongui en el seu canal. Editar, ometre i tornar a enviar a l'agent requereixen el mateix, o ser la persona que va demanar els missatges a l'agent. Qualsevol altra persona veu cada missatge amb la línia <strong>Pots llegir aquests missatges. Qui respon en aquest canal els pot canviar i enviar.</strong>",
       "Un agent del canal també llegeix la Safata de sortida, a cada llista: el que espera revisió, el que està programat, el que s'ha enviat i el que s'ha omès. D'un missatge enviat veu si s'ha lliurat i llegit, i si el client ha escrit des de llavors."
     ],
     "figure": {

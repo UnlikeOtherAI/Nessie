@@ -43,7 +43,7 @@ function HelperLine({ children, helper }: { children: ReactNode; helper: HelperK
   const copy = useCopy('family')
   return (
     <div className="f-msg f-msg-helper">
-      <span className="f-helper-face"><Helper name={helper} size={40} /></span>
+      <span className="f-helper-face"><Helper loading="eager" alt="" name={helper} size={40} /></span>
       <div className="f-msg-body">
         <span className="f-msg-name" style={{ color: helperColour(helper) }}>
           {copy.helpers.items[helper].name}
@@ -87,11 +87,11 @@ function FamilyChat() {
 function Loch() {
   return (
     <div aria-hidden="true" className="f-loch">
-      <Helper className="f-swim f-swim-a" name="digit" size={84} />
-      <Helper className="f-swim f-swim-b" name="lingo" size={64} />
-      <Helper className="f-swim f-swim-c" name="nessie" size={104} />
-      <Helper className="f-swim f-swim-d" name="coach" size={60} />
-      <Helper className="f-swim f-swim-e" name="atom" size={76} />
+      <Helper loading="eager" alt="" className="f-swim f-swim-a" name="digit" size={84} />
+      <Helper loading="eager" alt="" className="f-swim f-swim-b" name="lingo" size={64} />
+      <Helper loading="eager" alt="" className="f-swim f-swim-c" name="nessie" size={104} />
+      <Helper loading="eager" alt="" className="f-swim f-swim-d" name="coach" size={60} />
+      <Helper loading="eager" alt="" className="f-swim f-swim-e" name="atom" size={76} />
       <svg className="f-loch-water" preserveAspectRatio="none" viewBox="0 0 1200 60">
         <path d="M0 22C100 2 200 2 300 22S500 42 600 22S800 2 900 22S1100 42 1200 22V60H0Z" />
       </svg>

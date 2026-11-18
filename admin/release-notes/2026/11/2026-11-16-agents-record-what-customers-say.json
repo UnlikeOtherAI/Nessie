@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "title": "Agents record how customer conversations end, a Reads only role, and docs for the sales agent",
+  "changes": [
+    "After answering a customer, an agent can record how the conversation stands: an outcome, a short note for the team, a time to come back, or an alert for a hot lead or a complaint. Code applies each entry to that customer's own conversation and nothing else.",
+    "A stage change or a next step that an agent proposes after a customer conversation waits for a person. The approval shows the client, the stage or the next step with its assignee and due date, and is applied as the person who approves it.",
+    "A message that looks like an attempt to instruct the agent is marked in the conversation, and the team gets one alert.",
+    "Agents can be given a Reads only role on a Clients channel: they read the channel and never answer, prepare or propose.",
+    "A scheduled run can read client records and next steps as the person who set the schedule up, checked again on every read. If someone else changes the schedule's instructions, it stops reading as that person until a person reauthorises it.",
+    "An agent's review can count how customer conversations ended, by channel and by week.",
+    "The Outbox tells each reader what they may change, and hides the controls they cannot use.",
+    "The website docs describe hiring the Sales Director, channel instructions, what agents record, approvals, flagged messages, the Outbox and direct conversations, in all 41 languages.",
+    "This release turns on what the previous one prepared and removes its temporary switch. Deploy it only after the previous release is live everywhere. Afterwards a platform superuser publishes the sales-director skill, and teams can hire the Sales Director."
+  ]
+}

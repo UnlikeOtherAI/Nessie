@@ -9,6 +9,7 @@ import {
   AppConnectionRequestActionError,
   beginAppConnectionRequest,
 } from '../src/services/app-connection-request-actions.js'
+import { catalogRow } from './app-catalog-row.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
@@ -93,8 +94,9 @@ const makePrisma = (claimWins: boolean, catalogStillVisible = true) => {
     },
     mcpCatalogEntry: {
       findFirst: async () => catalogStillVisible ? { id: appId } : null,
-      findMany: async () => catalogStillVisible ? [{ id: appId, authMethod: 'oauth2' }] : [],
+      findMany: async () => catalogStillVisible ? [catalogRow(appId, 'oauth2')] : [],
     },
+    catalogContentReview: { findMany: async () => [] },
     toolGrant: { findMany: async () => [] },
   }
   const prisma = {

@@ -24,7 +24,7 @@ type Conversation = CommsConversationDetail['conversation']
  * from Meta's own apps says so, an agent's carries its pill, and a customer
  * Meta could not name reads as where they wrote from.
  */
-export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false,
+export const CommsMessageGroup = ({ conversation, messages, onDisposition, onCreateTicket, readOnly = false,
   serviceRequestsByMessage, recordsByMessage, flaggedMessageIds, suggestionsByMessage, translation, showMeta = true,
   showAvatar = true }: {
   showMeta?: boolean
@@ -33,6 +33,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
   conversation: Conversation
   messages: CommsMessage[]
   onDisposition: (message: CommsMessage) => void
+  onCreateTicket?: (messageId: string) => void
   suggestionsByMessage?: Map<string, CommsCrmSuggestion[]>
   /** The service requests each customer message led to. */
   serviceRequestsByMessage?: Map<string, CommsConversationServiceRequest[]>
@@ -63,6 +64,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
         canUpdateState={!readOnly && conversation.permissions.canUpdateState}
         message={message}
         onDisposition={onDisposition}
+        onCreateTicket={readOnly ? undefined : onCreateTicket}
         provider={conversation.streams.find((stream) => stream.id === message.streamId)?.provider ?? provider}
         conversationId={conversation.id}
         translation={translation}

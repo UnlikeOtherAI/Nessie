@@ -8,6 +8,7 @@ import {
   toSamplePathname,
 } from '../../scripts/lint-navigation-surfaces.mjs'
 import { surfaceParent, surfaceScreen } from '../src/navigation/surface-lookup'
+import { FAMILY_SECTION_IDS } from '../src/navigation/family-sections'
 import {
   OUTSIDE_STACK_PATHS,
   SURFACES,
@@ -127,7 +128,8 @@ test('one section owns each row, and a root exists for every section in use', ()
   }
   assert.deepEqual(
     [...roots.keys()].sort(),
-    ['admin', 'channels', 'comms', 'dev', 'finance', 'knowledge', 'projects', 'search', 'tables'],
+    ['admin', 'channels', 'comms', 'dev', 'finance', 'knowledge', 'projects', 'search', 'tables',
+      ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)].sort(),
   )
   for (const surface of SURFACES) {
     assert.ok(roots.get(surface.section)?.has(surface.root), String(surface.pattern))
@@ -136,7 +138,8 @@ test('one section owns each row, and a root exists for every section in use', ()
   // too: the section ids are a wire contract with the native shells, so the
   // avatar menu's pages keep the Admin id under a root of their own.
   assert.deepEqual([...roots.get('admin') ?? []].sort(), ['/admin', '/settings'])
-  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search', 'tables']) {
+  for (const section of ['channels', 'comms', 'knowledge', 'projects', 'search', 'tables',
+    ...FAMILY_SECTION_IDS.map((id) => `family-${id}`)]) {
     assert.equal(roots.get(section)?.size, 1, section)
   }
   for (const surface of SURFACES) {

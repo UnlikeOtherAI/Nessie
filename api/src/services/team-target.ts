@@ -14,6 +14,7 @@ import {
   type UoaRoleClaims,
 } from './uoa-roles.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
+import { applyProvisionedTeamInterface } from './provisioned-team-interface.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
 
@@ -86,6 +87,10 @@ export const materializeTeamTargetInTransaction = async (
   organizationId: string,
   externalTeamId: string,
   team: ExternalAuthTeam | undefined,
+  // The UOA subject of the person entering: when they created this
+  // organisation in the product, the interface they chose is applied to the
+  // team born here (provisioned-team-interface.ts).
+  enteringUoaSub?: string,
 ): Promise<TeamTarget> => {
   const externalOrgId = resolveExternalTeamSelection(team).organizationId
   const claims = requireUoaRoleClaims(resolveUoaRoleClaims(team, externalTeamId))
@@ -121,6 +126,9 @@ export const materializeTeamTargetInTransaction = async (
     organizationId,
     externalTeamId,
     externalOrgId,
+  })
+  await applyProvisionedTeamInterface(tx, {
+    teamId: created.teamId, externalOrgId, externalTeamId, uoaSub: enteringUoaSub,
   })
   return {
     projectId: created.projectId,

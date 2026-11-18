@@ -3,6 +3,9 @@
   "where": {
     "title": "Kust seda leida",
     "items": [
+      "Ava vaates <strong>Kanalid</strong> valik <strong>Lugemata sõnumid</strong>, et näha vahekaardi loendurisse arvestatud sõnumeid.",
+      "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
+      "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",
       "<strong>Isiklik assistent</strong> vasakus menüüs on sinu enda assistendi vestlus.",
       "Iga agent, kellega räägid, on menüüs oma nime all oma vestluste loendis. <strong>Uus vestlus</strong> alustab järgmist.",
       "Agendi lehel <strong>Ava vestlus</strong>.",
@@ -28,6 +31,22 @@
       "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀.",
       "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö.",
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
+    ]
+  },
+  "direct": {
+    "title": "Räägi jagatud agendiga kahekesi",
+    "intro": "Sinu enda vestlus jagatud agendiga, mille avab tema lehel <strong>Ava vestlus</strong>, on privaatne sinule. Seal tohib agent kasutada seda, mida saaksid kasutada ka sina ise, kui kõik privaatne, mida ta seal luges, tuli sinult.",
+    "items": [
+      "<strong>Uuring.</strong> Ta saab alustada uuringut sinu kirjutatu põhjal, kui ta tohib uuringuid teha. Aruannet saavad lugeda ainult inimesed, kes tohivad lugeda seda, millel uuring põhines.",
+      "<strong>Kliendikirjed.</strong> Kui ta tohib kliendikirjeid kasutada, loeb ta neid sinuna ja saab sulle salvestada kirje jälgimise. Kirjet muudab ta ainult siis, kui küsisid just seda muudatust.",
+      "<strong>Dokumendid, pileteid ja järgmised sammud.</strong> Kui küsid just seda, saab ta dokumenti kommenteerida, pileti luua või uuendada, kliendile järgmise sammu lisada või sõnumeid väljuvas kastis ette valmistada."
+    ],
+    "notes": [
+      "See, mida agent seal kirjutab, on sinu oma, kuni sa seda ei jaga. Sinu vestlusest tehtud mustandit või aruannet saad lugeda sina, mitte ülejäänud meeskond.",
+      "Sealt ta e-kirja ei saada. Saada see ise või palu agenti projekti vestluses.",
+      "Sealt ta meeskonna brauserit ei kasuta.",
+      "Ajakava, mille ta seal teeb, annab tagasi sellesse vestlusse aru.",
+      "Privaatses kanalis või grupivestluses võivad käivituses olla kellegi teise privaatsed sõnad. Siis hoiab agent need seal, kus need kirjutati, ja eelnev ei kehti."
     ]
   },
   "direct": {
@@ -96,7 +115,9 @@
     "items": [
       "Agendid kasutavad kaarte kõige jaoks, mille üle pead otsustama või mida pead täitma: e-kirja mustand, mida saata, valik variantide vahel, plaan kinnitamiseks.",
       "Kaardi nupu vajutamine kirjutab vestlusse tavalise sõnumi sinu nimel, nii et kõik näevad, mis otsustati ja kes seda tegi.",
-      "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse."
+      "Kui veebileht või teenus nõuab parooli või koodi, postitab agent turvalise sisestuskaardi. See, mida kirjutad, läheb otse sinna, kuhu vaja; agent seda ei näe ja see ei ilmu vestlusesse.",
+      "Kui agent ei saa midagi avada, sest selleks on vaja kontot, näiteks linki failile privaatses hoidlas, pakub ta ühendust kaardil. Vali rakendus ja logi sisse otse kaardil; seda saad kasutada ainult sina. Kui sinu soov vajab seda ühendust, jätkab agent kohe, kui ühendus töötab.",
+      "Kaart soovitab rakendusi, mille Nessie on teinud või üle vaadanud, sinu organisatsiooni enda rakendusi ja rakendusi, mille oled juba ühendanud. Rakendust, mida Nessie pole üle vaadanud, soovitatakse ainult siis, kui selle avaldab teenuse enda tegija, ja agent ütleb sulle, et Nessie pole seda üle vaadanud."
     ]
   },
   "files": {

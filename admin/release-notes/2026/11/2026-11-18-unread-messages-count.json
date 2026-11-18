@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Unread messages matches the Channels badge",
+  "changes": [
+    "Unread messages includes unread activity from project and shared channels, direct messages and agent conversations. Its badge counts messages, and each row opens the latest unread conversation it can show."
+  ]
+}

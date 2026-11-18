@@ -689,6 +689,11 @@ export default [
       '**/test-*.ts',
       '**/__fixtures__/**',
       '**/fixtures/**',
+      // Generated data, exempt by Ondrej's decision of 2026-11-17: the file is
+      // written by scripts/generate-platform-skills.mjs from the Markdown under
+      // docs/platform-skills, one readable block per document, and its length
+      // follows the number of platform skills, not a responsibility seam.
+      'api/src/services/platform-skill-seed-data.ts',
       // --- snapshot regenerated 2026-09-17; shrinking, no admissions ---
       // (count beside each entry is the code-line total that earned it)
       //

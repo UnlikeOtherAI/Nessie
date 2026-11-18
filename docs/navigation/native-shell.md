@@ -64,6 +64,9 @@ fixed tabs and the existing Clients-owned Finance doorway by identity; browser
 overflow slices its already-filtered tab list.
 An unsupported Finance list column retires the previous section's native
 creation controls instead of leaving them over the mock menu.
+While More is open on a phone, the hosted menu suspends the floating creation
+control through the existing native creation bridge. Closing More releases
+that suspension. The shared phone menu uses rows at least 44 CSS pixels high.
 
 Tablet shells advertise `navigation: sidebar` before the hosted UI loads. They
 render no native navigation tabs or floating creation controls. Builds with
@@ -669,15 +672,59 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
 ### Personal section order
 
 Shells advertising `navigationTabs: true` accept `nessie:navigation-tabs` with
-the authorized ordered list of `{ id, path, title }`. Built-in destinations and
-project UUID shortcuts are validated against fixed internal route shapes; icons
-come from the native library. The selected key survives reordering, and project
+the authorized ordered list of `{ id, path, title }`. Mobile accepts two closed
+lists: the existing work destinations and project UUID shortcuts, requiring
+`channels`, or the family destinations, requiring `family-home`. Family ids
+are `family-home`, `family-chat`, `family-lists`, `family-calendar`,
+`family-notes`, `family-helpers`, `family-safe`, `family-parents` and `family-me`.
+Home maps to `/family`; each other id maps to `/family/<suffix>`. Safe and
+Parents may be absent for members who are not parents. Mixed lists, duplicate
+or unknown ids, and paths that do not belong to their id are rejected. Icons
+come from the native library; titles come from the message in the reader's
+language. The tab-index resolver falls back to `family-home` in a family list or
+`channels` in a work list. The selected key survives reordering, and project
 detail paths select their shortcut when present. Native sign-out clears the list.
 The first four entries appear on iPhone with More for the rest. Android adds More
 after four direct entries when the list exceeds six. Tablets use the same web
 rail as desktop. This supersedes the fixed-order presentation above only on
 updated shells; older installations keep their accepted fixed tabs. See
 [Appearance navigation](../testing/appearance-navigation.md) for persistence and checks.
+
+`nessie:screen` accepts the same closed lists: `SCREEN_SECTIONS` in
+`mobile/src/lib/navigation-tabs.ts` is the work sections, Finance, Computers and
+the nine family ids, and it is both what `isScreenMessage` accepts and what the
+shell advertises as `screenSections`. A family screen therefore updates the
+native title and Back and selects its family tab. Shells older than this list
+discard family sections, as before.
+
+### Native sign-in callback
+
+Each app owns only its own URL scheme, so each signs in through its own
+callback: `nessie://auth/callback` for Nessie, `nessie-family://auth/callback`
+for Nessie Family. `AUTH_CALLBACK_URL` (`mobile/src/app-variant.ts`, from the
+variant's `scheme`) is published as `window.__nessieNativeShell.authCallbackUrl`.
+The admin's `nativeAuthRedirectUri()` asks the provider for that value (a shell
+that publishes none is the Nessie app) and sends it as `callbackUrl` with
+`nessie:external-auth`; the shell's auth session waits for exactly that
+callback, and a message without one is from a page older than per-app sign-in,
+which asked for `nessie://auth/callback`. The API registers the family app's
+callback beside the family address (`familyNativeSignInRedirectUrl`, from
+`INTERFACE_NATIVE_APP_SCHEMES` in `@nessie/schemas`). A callback the operating
+system opens the app with outside the auth session (Android restarting the app
+behind Custom Tabs) is queued the same way; the admin's callback hub drops one
+it has already completed. The shell's recovery reload stays under the entry
+address's folder (`/app` for the family app).
+
+The shell also publishes which app it is, `window.__nessieNativeShell.app`
+(`APP_VARIANT.id`: `nessie` or `family`). The page skips the host lookup on the
+shell's own origin, so `useTenantHost` takes the family interface app from
+`nativeInterfaceApp()` instead: the router's basename is `/app`, the family
+manifest applies and `useSignInBrand` shows the family sign-in screen, as a
+browser on the family address gets them. A shell that names no app is Nessie.
+The iOS cached admin release is used only when the admin owns its entry
+address's origin (`adminOwnsOrigin`); the family app loads
+`https://family.nessie.works/app` directly, because that host's root is the
+family website and the cache keeps its pointer and worker at the root.
 
 Native chrome strings use the seven matching catalogs at
 `mobile/src/i18n/locales/<language>/native.json` and
