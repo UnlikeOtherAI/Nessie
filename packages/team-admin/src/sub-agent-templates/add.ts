@@ -3,9 +3,11 @@ import { ensureCanonicalAgentCore, type KnowledgeProvider } from '@nessie/knowle
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
   AddSubAgentTemplateBodySchema,
+  modelTierRank,
   type AddSubAgentTemplateBody,
   type AgentModelTier,
   type AuthorizedActionContext,
+  type ModelLevelAccess,
   type SubAgentTemplateAdded,
   type SubAgentTemplates,
 } from '@nessie/schemas'
@@ -87,12 +89,26 @@ export const listSubAgentTemplates = async (
 }
 
 /**
- * The cheapest level this person may put an agent on in the team: the lowest
- * level the team's place offers that is open to them. Undefined when the place
- * offers none, which leaves the agent on the default level like any agent
- * created without a choice.
+ * The cheapest level a person may put an agent on: the lowest offered level
+ * that is open to them. Undefined when none is, which leaves the agent on the
+ * default level like any agent created without a choice. `isAdmin` is asked at
+ * most once, and only when a level is for admins.
  */
-const lowestChoosableTier = async (
+export const lowestChoosableTier = async (
+  offered: ReadonlyArray<{ access: ModelLevelAccess; tier: AgentModelTier }>,
+  isAdmin: () => Promise<boolean>,
+): Promise<AgentModelTier | undefined> => {
+  let admin: boolean | undefined
+  for (const offer of [...offered].sort((a, b) => modelTierRank(a.tier) - modelTierRank(b.tier))) {
+    if (offer.access === 'everyone') return offer.tier
+    if (offer.access !== 'admins') continue
+    admin ??= await isAdmin()
+    if (admin) return offer.tier
+  }
+  return undefined
+}
+
+const lowestTierFor = async (
   prisma: PrismaClient,
   deps: SubAgentTemplateDeps,
   actor: AuthorizedActionContext,
@@ -100,15 +116,9 @@ const lowestChoosableTier = async (
 ): Promise<AgentModelTier | undefined> => {
   const organizationId = actor.tenant.organizationId
   const offers = await listAdmittedModelTiers(prisma, { ...deps.models, organizationId, teamId })
-  let admin: boolean | undefined
-  for (const offer of offers.tiers) {
-    if (offer.access === 'everyone') return offer.tier
-    admin ??= await isModelLevelAdmin(prisma, {
-      organizationId, sourceActor: actor, teamId, userId: actor.actor.actorId,
-    })
-    if (admin) return offer.tier
-  }
-  return undefined
+  return lowestChoosableTier(offers.tiers, () => isModelLevelAdmin(prisma, {
+    organizationId, sourceActor: actor, teamId, userId: actor.actor.actorId,
+  }))
 }
 
 /** A team's agent names are unique: the plain name, then the coordinator's beside it. */
@@ -213,7 +223,7 @@ export const addSubAgentTemplate = async (
     return { agentId: added.agent.id, created: false, graph, name: added.agent.name }
   }
 
-  const modelTier = await lowestChoosableTier(prisma, deps, actor, coordinator.teamId)
+  const modelTier = await lowestTierFor(prisma, deps, actor, coordinator.teamId)
   const agent = await createSubAgent(prisma, actor, template, coordinator, modelTier)
   // A brand-new agent has no relationships, so this cannot refuse for a cycle.
   const graph = await upsertAgentSpecialist(prisma, actor, coordinatorAgentId, agent.id,
