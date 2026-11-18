@@ -17,7 +17,7 @@
     "title": "Preden začnete",
     "items": [
       "V vašem Nessieju mora biti nastavljena prijava z Microsoftom. Če stran pravi, da Microsoft ni nastavljen, vprašajte skrbnika.",
-      "Teams, SharePoint, prosti čas in Excel zahtevajo službeni ali šolski račun. Osebni račun Microsoft lahko uporablja Outlook in OneDrive.",
+      "Teams, SharePoint in Excel zahtevajo službeni ali šolski račun. Osebni račun Microsoft lahko uporablja Outlook in OneDrive.",
       "Za branje sporočil v kanalih Teams mora skrbnik Microsoft 365 odobriti Nessie za vašo organizacijo. Nekatere organizacije zahtevajo to odobritev za vsako dovoljenje."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Kaj agenti zmorejo v posamezni aplikaciji",
     "items": [
-      "<strong>Outlook Calendar</strong>: naštejejo in berejo vaše dogodke, vidijo, kdaj ste vi in sodelavci, ki jih navedete, zasedeni, in ustvarijo dogodek z gosti.",
+      "<strong>Outlook Calendar</strong>: naštejejo in berejo vaše dogodke, vidijo, kdaj ste zasedeni, ustvarijo, spremenijo in prekličejo dogodke ter odgovorijo na povabila.",
       "<strong>Microsoft Teams</strong>: naštejejo vaše klepete, ekipe in kanale, berejo njihova nedavna sporočila in pošljejo sporočilo v klepet ali kanal. Vaš osebni pomočnik lahko tudi ustvari povezavo do sestanka v Teams ali z njo začne klic.",
       "<strong>OneDrive</strong>: iščejo po vašem OneDrivu, naštejejo njegove mape in berejo dokument, PDF, preglednico ali besedilno datoteko.",
       "<strong>SharePoint</strong>: najdejo spletna mesta, ki jih lahko odprete, naštejejo njihove knjižnice dokumentov in berejo njihove datoteke.",

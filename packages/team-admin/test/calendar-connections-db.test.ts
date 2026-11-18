@@ -28,6 +28,13 @@ test('a connection is a calendar only by the provider\'s own catalog, all of it,
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'] }, 'calendar.freebusy'), true)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'] }, 'calendar.write'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'] }, 'calendar.write'), true)
+  // A Microsoft block is the account page's own switch, enforced here because Microsoft cannot revoke one permission.
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'],
+    disabledCapabilities: ['calendar.write'] }, 'calendar.write'), false)
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'],
+    disabledCapabilities: ['calendar.write'] }, 'calendar.read'), true)
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'],
+    disabledCapabilities: ['calendar.read'] }, 'calendar.freebusy'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'slack', grantedScopes: [GOOGLE_READ] }, 'calendar.read'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: 'Calendars.Read' }, 'calendar.read'), false)
 })

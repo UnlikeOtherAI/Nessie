@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Leggere la posta di Outlook",
       "description": "Importare la nuova posta così che il tuo assistente la esamini all’arrivo. Niente viene inviato, spostato o eliminato."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Leggere il calendario di Outlook",
-      "description": "Elencare e leggere i tuoi eventi e vedere quando tu e le persone che indichi siete liberi."
+      "description": "Elencare i calendari e leggere i dettagli degli eventi."
     },
-    "outlook.calendar.write": {
-      "label": "Creare eventi di Outlook",
-      "description": "Creare eventi nel tuo calendario e invitare ospiti. Nessie ti chiede conferma prima di ciascuno."
+    "calendar.write": {
+      "label": "Gestire gli eventi del calendario",
+      "description": "Creare, aggiornare e annullare eventi e invitare ospiti. Questo permesso include anche la lettura dei dettagli degli eventi."
     },
     "teams.teams.read": {
       "label": "Vedere i tuoi team e canali",

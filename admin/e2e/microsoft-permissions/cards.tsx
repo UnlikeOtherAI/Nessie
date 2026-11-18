@@ -10,7 +10,7 @@ const root = document.getElementById('root')
 if (!root) throw Error('Missing fixture root')
 createRoot(root).render(<BrowserRouter>
   <div className="grid max-w-2xl gap-4 bg-[color:var(--bg)] p-6 text-[color:var(--tx)]">
-    <ScopeRequestCard metadata={{ card: { capabilityId: 'outlook.calendar.read', kind: 'microsoft_scope_request', remedy: 'connect' } }} />
+    <ScopeRequestCard metadata={{ card: { capabilityId: 'calendar.read', kind: 'microsoft_scope_request', remedy: 'connect' } }} />
     <ScopeRequestCard metadata={{ card: { capabilityId: 'teams.chats.send', kind: 'microsoft_scope_request', remedy: 'grant' } }} />
   </div>
 </BrowserRouter>)

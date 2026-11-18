@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Lire vos e-mails Outlook",
       "description": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Lire votre calendrier Outlook",
-      "description": "Lister et lire vos événements, et voir quand vous et les personnes que vous nommez êtes disponibles."
+      "description": "Lister vos agendas et consulter les détails des événements."
     },
-    "outlook.calendar.write": {
-      "label": "Créer des événements Outlook",
-      "description": "Créer des événements dans votre calendrier et inviter des participants. Nessie vous demande avant chacun."
+    "calendar.write": {
+      "label": "Gérer les événements de l’agenda",
+      "description": "Créer, modifier et annuler des événements, et inviter des personnes. Cette autorisation permet aussi de lire les détails des événements."
     },
     "teams.teams.read": {
       "label": "Voir vos équipes et canaux",

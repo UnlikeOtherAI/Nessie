@@ -17,7 +17,7 @@
     "title": "Skôr než začnete",
     "items": [
       "Vo vašom Nessie musí byť nastavené prihlásenie cez Microsoft. Ak stránka uvádza, že Microsoft nie je nastavený, obráťte sa na správcu.",
-      "Teams, SharePoint, voľný čas a Excel vyžadujú pracovný alebo školský účet. Osobný účet Microsoft môže používať Outlook a OneDrive.",
+      "Teams, SharePoint a Excel vyžadujú pracovný alebo školský účet. Osobný účet Microsoft môže používať Outlook a OneDrive.",
       "Čítanie správ v kanáloch Teams vyžaduje, aby správca Microsoftu 365 schválil Nessie pre vašu organizáciu. Niektoré organizácie vyžadujú toto schválenie pri každom povolení."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Čo agenti zvládnu v jednotlivých aplikáciách",
     "items": [
-      "<strong>Outlook Calendar</strong>: vypísať a čítať vaše udalosti, zistiť, kedy ste vy a kolegovia, ktorých uvediete, zaneprázdnení, a vytvoriť udalosť s hosťami.",
+      "<strong>Outlook Calendar</strong>: vypísať a čítať vaše udalosti, zistiť, kedy ste zaneprázdnení, vytvárať, meniť a rušiť udalosti a odpovedať na pozvánky.",
       "<strong>Microsoft Teams</strong>: vypísať vaše chaty, tímy a kanály, čítať ich nedávne správy a poslať správu do chatu alebo kanála. Váš osobný asistent tiež vie vytvoriť odkaz na schôdzu Teams alebo s ním začať hovor.",
       "<strong>OneDrive</strong>: hľadať vo vašom OneDrive, vypísať jeho priečinky a čítať dokument, PDF, tabuľku alebo textový súbor.",
       "<strong>SharePoint</strong>: nájsť lokality, ktoré môžete otvoriť, vypísať ich knižnice dokumentov a čítať ich súbory.",

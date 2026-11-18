@@ -10,7 +10,7 @@ import { buildAuthorizeUrl, getCommsOAuthConfig, resolveStartCapabilities } from
 
 test('an unchanged Microsoft connect still asks for mail only', () => {
   assert.deepEqual(resolveStartCapabilities('microsoft', undefined), { ok: true })
-  const scopes = getCommsOAuthConfig('microsoft')!.scopes
+  const scopes = getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })!.scopes
   assert.ok(scopes.includes('Mail.Read'))
   assert.ok(!scopes.some((scope) => scope.startsWith('Calendars.')))
 })
@@ -29,7 +29,7 @@ test('allowing the calendar on a Microsoft account asks for the calendar and ide
   // The route asks for the union with what the connection holds, so a grant never narrows.
   const held = ['https://graph.microsoft.com/Mail.Read', 'https://graph.microsoft.com/User.Read', 'openid']
   const url = new URL(buildAuthorizeUrl({
-    config: getCommsOAuthConfig('microsoft')!,
+    config: getCommsOAuthConfig('microsoft', { slackPostingEnabled: false })!,
     clientId: 'client-id',
     redirectUri: 'https://api.example.test/api/comms/connections/microsoft/callback',
     state: 'state',

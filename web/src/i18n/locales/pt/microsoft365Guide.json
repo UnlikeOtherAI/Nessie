@@ -17,7 +17,7 @@
     "title": "Antes de começar",
     "items": [
       "O início de sessão com a Microsoft tem de estar configurado na sua Nessie. Se a página disser que a Microsoft não está configurada, pergunte a um administrador.",
-      "O Teams, o SharePoint, o tempo livre e o Excel precisam de uma conta escolar ou profissional. Uma conta Microsoft pessoal pode usar o Outlook e o OneDrive.",
+      "O Teams, o SharePoint e o Excel precisam de uma conta escolar ou profissional. Uma conta Microsoft pessoal pode usar o Outlook e o OneDrive.",
       "Para ler mensagens dos canais do Teams, o administrador do Microsoft 365 tem de aprovar a Nessie para a sua organização. Algumas organizações exigem essa aprovação para cada permissão."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "O que os agentes podem fazer em cada aplicação",
     "items": [
-      "<strong>Outlook Calendar</strong>: listar e ler os seus eventos, ver quando o utilizador e os colegas que indicar estão ocupados e criar um evento com convidados.",
+      "<strong>Outlook Calendar</strong>: listar e ler os seus eventos, ver quando está ocupado, criar, alterar e cancelar eventos e responder a convites.",
       "<strong>Microsoft Teams</strong>: listar os seus chats, equipas e canais, ler as mensagens recentes e enviar uma mensagem num chat ou num canal. O seu assistente pessoal também pode criar uma ligação para uma reunião do Teams ou iniciar uma chamada com ela.",
       "<strong>OneDrive</strong>: pesquisar no seu OneDrive, listar as pastas e ler um documento, PDF, folha de cálculo ou ficheiro de texto.",
       "<strong>SharePoint</strong>: encontrar os sites que pode abrir, listar as respetivas bibliotecas de documentos e ler os ficheiros.",

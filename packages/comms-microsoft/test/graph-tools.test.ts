@@ -4,11 +4,8 @@ import test from 'node:test'
 import {
   appendTarget,
   appendWorkbookRows,
-  createOutlookEvent,
   createTeamsMeeting,
   downloadDriveItem,
-  findOutlookFreeTimes,
-  listOutlookEvents,
   listTeamsChatMessages,
   MicrosoftApiError,
   readDriveItem,
@@ -48,77 +45,6 @@ const graph = (answer: (call: Call) => { status?: number; body?: unknown; bytes?
   }
   return { calls, fetch }
 }
-
-test('lists calendar events in UTC, keeping times and attendees', async () => {
-  const stub = graph(() => ({ body: { value: [{
-    id: 'AAMk1', subject: 'Planning', isAllDay: false, showAs: 'busy', isCancelled: false,
-    start: { dateTime: '2026-11-18T09:00:00.0000000', timeZone: 'UTC' },
-    end: { dateTime: '2026-11-18T09:30:00.0000000', timeZone: 'UTC' },
-    location: { displayName: 'Room 4' },
-    organizer: { emailAddress: { name: 'Alex', address: 'alex@example.com' } },
-    attendees: [{ emailAddress: { name: 'Sam', address: 'sam@example.com' }, type: 'required' }],
-    onlineMeeting: { joinUrl: 'https://teams.microsoft.com/l/meetup-join/1' },
-    webLink: 'https://outlook.office365.com/owa/?itemid=AAMk1',
-  }] } }))
-  const events = await listOutlookEvents(stub.fetch, 'token', {
-    start: '2026-11-18T00:00:00+01:00', end: '2026-11-19T00:00:00+01:00', top: 50,
-  })
-  const url = new URL(stub.calls[0]!.url)
-  assert.equal(url.pathname, '/v1.0/me/calendarView')
-  assert.equal(url.searchParams.get('startDateTime'), '2026-11-17T23:00:00.000Z')
-  assert.equal(stub.calls[0]!.headers.Prefer, 'outlook.timezone="UTC"')
-  assert.equal(stub.calls[0]!.headers.authorization, 'Bearer token')
-  assert.deepEqual(events[0], {
-    id: 'AAMk1', subject: 'Planning', start: '2026-11-18T09:00:00Z', end: '2026-11-18T09:30:00Z', isAllDay: false,
-    location: 'Room 4', organizer: 'Alex <alex@example.com>', attendees: ['Sam <sam@example.com>'], showAs: 'busy',
-    isCancelled: false, teamsJoinUrl: 'https://teams.microsoft.com/l/meetup-join/1',
-    webLink: 'https://outlook.office365.com/owa/?itemid=AAMk1',
-  })
-})
-
-test('free times carry statuses and times only, never a title or place', async () => {
-  const stub = graph(() => ({ body: { value: [{
-    scheduleId: 'alex@example.com', availabilityView: '0220',
-    scheduleItems: [
-      { status: 'busy', subject: 'Board review', location: 'HQ',
-        start: { dateTime: '2026-11-18T10:00:00.0000000', timeZone: 'UTC' },
-        end: { dateTime: '2026-11-18T11:00:00.0000000', timeZone: 'UTC' } },
-      { status: 'free', start: { dateTime: '2026-11-18T12:00:00.0000000' }, end: { dateTime: '2026-11-18T13:00:00' } },
-    ],
-  }] } }))
-  const result = await findOutlookFreeTimes(stub.fetch, 'token', {
-    start: '2026-11-18T08:00:00Z', end: '2026-11-18T18:00:00Z', schedules: ['alex@example.com'], intervalMinutes: 30,
-  })
-  assert.deepEqual(stub.calls[0]!.body, {
-    schedules: ['alex@example.com'],
-    startTime: { dateTime: '2026-11-18T08:00:00', timeZone: 'UTC' },
-    endTime: { dateTime: '2026-11-18T18:00:00', timeZone: 'UTC' },
-    availabilityViewInterval: 30,
-  })
-  assert.deepEqual(result, [{
-    who: 'alex@example.com', error: null,
-    busy: [{ status: 'busy', start: '2026-11-18T10:00:00Z', end: '2026-11-18T11:00:00Z' }],
-  }])
-  assert.doesNotMatch(JSON.stringify(result), /Board review|HQ/)
-})
-
-test('creates an event with plain-text notes, guests and an optional Teams meeting', async () => {
-  const stub = graph(() => ({ status: 201, body: { id: 'AAMk2', subject: 'Kick-off' } }))
-  await createOutlookEvent(stub.fetch, 'token', {
-    subject: 'Kick-off', start: '2026-11-20T09:00:00Z', end: '2026-11-20T10:00:00Z', body: 'Agenda <b>',
-    attendees: ['sam@example.com'], teamsMeeting: true,
-  })
-  assert.equal(stub.calls[0]!.method, 'POST')
-  assert.deepEqual(stub.calls[0]!.body, {
-    subject: 'Kick-off',
-    start: { dateTime: '2026-11-20T09:00:00', timeZone: 'UTC' },
-    end: { dateTime: '2026-11-20T10:00:00', timeZone: 'UTC' },
-    body: { contentType: 'text', content: 'Agenda <b>' },
-    attendees: [{ emailAddress: { address: 'sam@example.com' }, type: 'required' }],
-    isOnlineMeeting: true,
-    onlineMeetingProvider: 'teamsForBusiness',
-  })
-})
 
 test('reads Teams messages as text and sends plain text', async () => {
   const read = graph(() => ({ body: { value: [{

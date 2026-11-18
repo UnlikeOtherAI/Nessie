@@ -17,7 +17,7 @@
     "title": "Áður en þú byrjar",
     "items": [
       "Innskráning með Microsoft þarf að vera uppsett í Nessie hjá ykkur. Ef síðan segir að Microsoft sé ekki uppsett skaltu spyrja kerfisstjóra.",
-      "Teams, SharePoint, laus tími og Excel krefjast vinnu- eða skólareiknings. Persónulegur Microsoft-reikningur getur notað Outlook og OneDrive.",
+      "Teams, SharePoint og Excel krefjast vinnu- eða skólareiknings. Persónulegur Microsoft-reikningur getur notað Outlook og OneDrive.",
       "Til að lesa skilaboð á Teams-rásum þarf Microsoft 365-kerfisstjórinn þinn að samþykkja Nessie fyrir fyrirtækið þitt. Sum fyrirtæki krefjast þess samþykkis fyrir hverja heimild."
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "Hvað umboðsmenn geta gert í hverju forriti",
     "items": [
-      "<strong>Outlook Calendar</strong>: sýna og lesa viðburðina þína, sjá hvenær þú og samstarfsmennirnir sem þú nefnir eruð upptekin, og búa til viðburð með gestum.",
+      "<strong>Outlook Calendar</strong>: sýna og lesa viðburðina þína, sjá hvenær þú ert ekki laus, búa til, breyta og aflýsa viðburðum og svara boðum.",
       "<strong>Microsoft Teams</strong>: sýna spjöll, teymi og rásir, lesa nýleg skilaboð þeirra og senda skilaboð í spjall eða rás. Persónulegi aðstoðarmaðurinn þinn getur líka búið til Teams-fundartengil eða hafið símtal með honum.",
       "<strong>OneDrive</strong>: leita í OneDrive, sýna möppur og lesa skjal, PDF, töflureikni eða textaskrá.",
       "<strong>SharePoint</strong>: finna vefsvæðin sem þú getur opnað, sýna skjalasöfn þeirra og lesa skrár þeirra.",

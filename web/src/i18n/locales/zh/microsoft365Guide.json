@@ -17,7 +17,7 @@
     "title": "开始之前",
     "items": [
       "你的 Nessie 必须已设置 Microsoft 登录。如果页面提示 Microsoft 未设置，请联系管理员。",
-      "Teams、SharePoint、空闲时间和 Excel 需要工作或学校账户。个人 Microsoft 账户可以使用 Outlook 和 OneDrive。",
+      "Teams、SharePoint 和 Excel 需要工作或学校账户。个人 Microsoft 账户可以使用 Outlook 和 OneDrive。",
       "读取 Teams 频道消息需要你的 Microsoft 365 管理员为你的组织批准 Nessie。有些组织对每项权限都要求这种批准。"
     ]
   },
@@ -36,7 +36,7 @@
   "products": {
     "title": "代理在每个应用中能做什么",
     "items": [
-      "<strong>Outlook Calendar</strong>：列出并读取你的日程，查看你和你提到的同事何时忙碌，并创建带有来宾的日程。",
+      "<strong>Outlook Calendar</strong>：列出并读取你的日程，查看你何时忙碌，创建、更改和取消日程，并回复邀请。",
       "<strong>Microsoft Teams</strong>：列出你的聊天、团队和频道，读取最近的消息，并在聊天或频道中发送消息。你的个人助理还可以创建 Teams 会议链接，或用它发起通话。",
       "<strong>OneDrive</strong>：搜索你的 OneDrive，列出文件夹，读取文档、PDF、电子表格或文本文件。",
       "<strong>SharePoint</strong>：找到你能打开的网站，列出其文档库，并读取其中的文件。",

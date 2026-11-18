@@ -339,17 +339,17 @@
     }
   },
   "microsoftCapability": {
-    "outlook.mail.read": {
+    "mail.read": {
       "label": "Read your Outlook mail",
       "description": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
     },
-    "outlook.calendar.read": {
+    "calendar.read": {
       "label": "Read your Outlook calendar",
-      "description": "List and read your events, and see when you and the people you name are free."
+      "description": "List your calendars and read event details."
     },
-    "outlook.calendar.write": {
-      "label": "Create Outlook events",
-      "description": "Create events in your calendar and invite guests. Nessie asks you before each one."
+    "calendar.write": {
+      "label": "Manage calendar events",
+      "description": "Create, update and cancel events, and invite guests. This also grants reading event details."
     },
     "teams.teams.read": {
       "label": "See your teams and channels",
