@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Supervised members",
       "description": "When a conversation of someone you supervise turns to something you should know, you get an alert. Choose which kinds. Safety alerts are always on.",
+      "saveFailed": "Couldn’t save which alerts you get. Try again.",
       "kinds": {
         "safety": {
           "label": "Safety",

@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Membres supervisés",
       "description": "Quand une conversation d’une personne que vous supervisez touche à quelque chose que vous devriez savoir, vous recevez une alerte. Choisissez lesquelles. Les alertes de sécurité sont toujours actives.",
+      "saveFailed": "Impossible d’enregistrer les alertes que vous recevez. Réessayez.",
       "kinds": {
         "safety": {
           "label": "Sécurité",

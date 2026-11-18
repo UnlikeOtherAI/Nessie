@@ -29,7 +29,8 @@ pnpm exec turbo run test:family-shell test:family-calendar --filter=@nessie/admi
   outside the palette or not one plain line, and a `userId` naming somebody
   else; the writer refuses the same. The team's week (Postgres) gives each
   person on the roster their own colour, null for none, an unparsable one as
-  none, and nobody from another team.
+  none, and nobody from another team; the assignee list Lists draws gives the
+  same colours, never one chosen in another organisation.
 - `@nessie/worker`: the form of address reaches the model in exactly one
   system message, quoted as written (English, Czech, slang, a misspelling),
   behind the shared anchor so the cache key does not change; nothing is added

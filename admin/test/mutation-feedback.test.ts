@@ -64,6 +64,18 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
     'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
+  'components/features/person-settings/FormOfAddressField.tsx':
+    'Save renders save.isError as an inline alert under the field (labels.saveFailed), on Settings › Profile and Me.',
+  'components/features/person-settings/PersonColourChoice.tsx':
+    'The swatch saves when pressed and renders save.isError as an inline alert under the swatches (labels.saveFailed).',
+  'facades/person-settings/hooks.ts':
+    'useSetPersonColour and useSetFormOfAddress hand the scoped-setting write to their own mutation, so a refusal '
+    + 'reaches PersonColourChoice and FormOfAddressField, which show it under the control.',
+  'family/helpers/HelperAccess.tsx':
+    'A refused access switch renders update.isError as an inline alert under the helper’s access list (access.failed).',
+  'family/lists/FamilyListsPage.tsx':
+    'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
+    + '"could not create" under the name field.',
   'facades/team-calendar/hooks.ts':
     'useSetCalendarVisibility hands the scoped-setting write to its own mutation, so a refusal reaches the caller, '
     + 'CalendarVisibilityChoice, which shows it under the control.',

@@ -9,6 +9,7 @@ import {
 
 import { useMutation } from '../../providers/useContentMutation'
 import { settingFor, useScopedSettings, useWriteScopedSetting } from '../settings/hooks'
+import { taskKeys } from '../tasks/keys'
 import { teamCalendarKeys } from '../team-calendar/keys'
 
 const KEYS = [PERSON_COLOUR_SETTING_KEY, FORM_OF_ADDRESS_SETTING_KEY] as const
@@ -37,8 +38,11 @@ export const useSetPersonColour = () => {
     mutationFn: (colour: PersonColour | null) => write.mutateAsync({
       key: PERSON_COLOUR_SETTING_KEY, scope: 'user', value: colour, locked: false,
     }),
-    // The team's week draws each person in their colour.
-    onSuccess: () => { void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all }) },
+    // The team's week and the assignee list (Lists) draw each person in their colour.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all })
+      void queryClient.invalidateQueries({ queryKey: taskKeys.assignees })
+    },
   })
 }
 
