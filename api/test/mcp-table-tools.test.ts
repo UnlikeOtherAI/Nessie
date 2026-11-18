@@ -6,12 +6,16 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { DEFAULT_TEAM_DATA_CONFIG } from '@nessie/config'
-import { TABLE_CHANGED_EVENT, type AuthorizedActionContext, type WsScope } from '@nessie/schemas'
+import { TABLE_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { TABLE_CHANGED_EVENT, TABLE_TOOL_IDS, type AuthorizedActionContext, type WsScope } from '@nessie/schemas'
 import { createTeamDataConnections, dropTeamDatabase, resolveTeamDataSettings } from '@nessie/team-data'
+
+import { TABLE_TOOL_TIME_ZONE, parseTableToolCall, runTableTool } from '@nessie/team-data/tools'
 
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools, toolAnnotations } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { tableViewerFor } from '../src/services/tables/viewer.js'
 
 // The `nessie_table_*` mirrors: the plan's titles, effects and scopes, and
 // one call end to end against a real team database, as the paired person.
@@ -29,7 +33,9 @@ const PLAN: Array<[string, string, 'read' | 'write' | 'delete', AgentAccessScope
   ['nessie_table_query', 'Query a table', 'read', 'documents_read'],
   ['nessie_table_create', 'Create a table', 'write', 'documents_write'],
   ['nessie_table_alter', 'Change a table', 'delete', 'documents_write'],
+  ['nessie_table_export', 'Export a table', 'read', 'documents_read'],
   ['nessie_table_rows_write', 'Write table rows', 'delete', 'documents_write'],
+  ['nessie_table_import', 'Import into a table', 'write', 'documents_write'],
   ['nessie_table_view_save', 'Save a table view', 'write', 'documents_write'],
 ]
 
@@ -97,6 +103,12 @@ runDatabaseTest('a paired person creates a table, writes rows and queries them, 
   assert.equal((page as { rows: unknown[]; total: number }).rows.length, 250)
   assert.equal((page as { total: number }).total, 300)
 
+  // The mirror answers what the one implementation answers, which the builtin answers too.
+  const described = await tool('nessie_table_describe').run(context, { table: 'hospody' })
+  const shared = await runTableTool({ teamData, prisma }, await tableViewerFor(prisma, context.actorContext, team.id),
+    parseTableToolCall('table_describe', { table: 'hospody' }), { answerLimit: null, timeZone: TABLE_TOOL_TIME_ZONE })
+  assert.deepEqual(described, shared.result)
+
   const refused = await tool('nessie_table_describe').run(context, { table: 'neni_tu' })
   assert.equal((refused as { code: string }).code, 'not_available')
 })
@@ -119,4 +131,19 @@ test('with Tables off, the table tools are not in the MCP tool list', async () =
   assert.deepEqual((await listed(true)).sort(), PLAN.map(([name]) => name).sort())
   assert.deepEqual(await listed(false), [])
   assert.deepEqual(await listed(undefined), [], 'a connection that does not say Tables are on lists none')
+})
+
+test('the nine builtins and the nine mirrors are one set of tools, with the same arguments', () => {
+  const mirrors = nessieMcpTools().filter((entry) => entry.name.startsWith('nessie_table_'))
+  assert.deepEqual(TABLE_TOOL_DEFINITIONS.map((definition) => definition.id).sort(), [...TABLE_TOOL_IDS].sort())
+  assert.deepEqual(mirrors.map((mirror) => mirror.name).sort(), TABLE_TOOL_IDS.map((id) => `nessie_${id}`).sort())
+  // A paired program gets its export's file back instead of having it filed in Documents.
+  const surfaceOnly: Record<string, string[]> = { table_export: ['saveTo'] }
+  for (const definition of TABLE_TOOL_DEFINITIONS) {
+    const mirror = mirrors.find((entry) => entry.name === `nessie_${definition.id}`)!
+    const offered = Object.keys(definition.parameters.properties)
+      .filter((key) => !(surfaceOnly[definition.id] ?? []).includes(key)).sort()
+    assert.deepEqual(Object.keys(mirror.inputSchema).sort(), offered, `${definition.id} takes what its mirror takes`)
+    assert.equal(mirror.effect === 'read', definition.safe, `${definition.id} reads on both surfaces, or on neither`)
+  }
 })
