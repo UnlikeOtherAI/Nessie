@@ -80,7 +80,8 @@ export const scalarOf = (field: QueryField, text: string, locale: string): Table
   return parsed.ok && parsed.value !== null ? parsed.value : null
 }
 
-const leaf = (predicate: Omit<TableFieldPredicate, 'kind'>): TablePredicate =>
+/** A leaf from its parts; each call site names the parts its operator takes. */
+const leaf = (predicate: { field: string; op: TableFieldPredicate['op'] } & Record<string, unknown>): TablePredicate =>
   ({ kind: 'predicate', ...predicate } as TablePredicate)
 
 const ignoreCapitals = (field: QueryField, condition: Condition): { caseInsensitive?: true } =>

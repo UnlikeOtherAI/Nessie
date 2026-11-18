@@ -60,7 +60,7 @@ const fieldUses = (query: TableQuery): FieldUse[] => {
       return
     }
     if (node.kind === 'not') { walk(node.item, `${at}/item`); return }
-    const leaf: TableFieldPredicate = node
+    const leaf = node as TableFieldPredicate
     const use: FieldUse['use'] = leaf.op === 'contains' || leaf.op === 'startsWith' ? 'text'
       : leaf.op === 'inLast' || leaf.op === 'inCurrent' || leaf.op === 'inPrevious' ? 'time'
         : leaf.op === 'inTable' || leaf.op === 'notInTable' ? 'lookup' : 'field'
@@ -92,8 +92,9 @@ const lookups = (query: TableQuery): Array<{ table: string; at: string }> => {
       node.items.forEach((item, index) => walk(item, `${at}/items/${index}`))
     } else if (node.kind === 'not') {
       walk(node.item, `${at}/item`)
-    } else if (node.op === 'inTable' || node.op === 'notInTable') {
-      out.push({ table: node.table, at: `${at}/table` })
+    } else {
+      const leaf = node as TableFieldPredicate
+      if (leaf.op === 'inTable' || leaf.op === 'notInTable') out.push({ table: leaf.table, at: `${at}/table` })
     }
   }
   if (query.where) walk(query.where, '/where')
