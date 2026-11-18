@@ -71,7 +71,7 @@ export const AgentTemplatesPage = () => {
         const state = agentTemplateState(row)
         // Only a template with changes waiting, or one nobody is offered, is news.
         return state === 'changes' || state === 'not_offered' ? (
-          <Pill tone={state === 'changes' ? 'warning' : 'neutral'} uppercase={false}>
+          <Pill tone={state === 'changes' ? 'warning' : 'muted'} uppercase={false}>
             {t(`templates.state.${state}`)}
           </Pill>
         ) : <span className="text-[color:var(--tx2)]">{t(`templates.state.${state}`)}</span>

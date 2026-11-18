@@ -38,7 +38,7 @@ export const TemplateTeamTab = ({ pkg }: { pkg: AgentPackage }) => {
         <span className="flex min-w-0 flex-col">
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-medium text-[color:var(--tx)]">{agent.name}</span>
-            {agent.id === pkg.lead ? <Pill tone="neutral" uppercase={false}>{t('templates.team.lead')}</Pill> : null}
+            {agent.id === pkg.lead ? <Pill tone="muted" uppercase={false}>{t('templates.team.lead')}</Pill> : null}
           </span>
           <span className="truncate text-xs text-[color:var(--tx3)]">{agent.role}</span>
         </span>
