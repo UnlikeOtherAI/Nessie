@@ -15,8 +15,11 @@
   },
   "links": {
     "people": "People and invitations",
-    "peopleHint_one": "{{adults}} grown-up, {{children}} children",
-    "peopleHint_other": "{{adults}} grown-ups, {{children}} children",
+    "peopleHint": "{{adults}} · {{children}}",
+    "adults_one": "{{count}} grown-up",
+    "adults_other": "{{count}} grown-ups",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children",
     "plan": "Plan and payment",
     "planHint": "Your plan, what helpers have used and top-ups"
   },

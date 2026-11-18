@@ -103,7 +103,7 @@ export const FamilyChildPage = () => {
         {() => child && member ? (
           <div className="fpar-stack" data-testid="fpar-child">
             <div className="fpar-child-head">
-              <MemberPicture member={child} size={64} />
+              <MemberPicture member={child} size={phone ? 44 : 64} />
               <TabBar ariaLabel={t('child.tabsLabel', { name: child.name })} idPrefix="fpar-child"
                 items={TABS.map((value) => ({ label: t(`child.tabs.${value}`), value }))}
                 onChange={setTab} value={tab} />

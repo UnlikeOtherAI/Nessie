@@ -717,3 +717,43 @@ started has a switch per access, in all seven languages.
 **Bent.** Add is now every grown-up's in the family screen (`!supervised`), as
 the server always allowed; Rename and Remove stay parents'. This settles the
 two open items about Basil's lists and the helpers' week.
+
+## Wave 3: Parents
+
+Branch `family/w3-parents`, built on Maxis. Rules in
+[member supervision](../../standards/member-supervision.md) (inviting, held,
+files, memories) and [the safeguarding review](../../standards/safeguarding-review.md);
+gates in [family Parents](../../testing/focused-gates/family-parents.md).
+
+**Routes** (`admin/src/family/parents`, namespace `family-parents`):
+`/family/parents` (a `ChildCard` per child, then People and Plan),
+`/family/parents/children/:userId` (`?tab=chats|rules|helpers|settings`),
+`…/chats/:threadId` and `…/memories` (`splitInline`: beside the chats at 1280,
+pushed screens at 390), `/family/parents/people`, `/family/parents/plan`.
+Addresses: `paths.ts` (`familyChildPath`, `familyChildChatPath`, for Home's
+alert mapping). People are `useFamilyMembers` (`GET /api/people?team=` plus
+each member's `GET …/supervision`; nothing stored).
+
+**For Setup.** `InviteGrownUpDialog` (`{ adults, open, onClose, onSent? }`,
+parent = team role `admin`) and `AddChildDialog` (`{ open, onClose, onSent? }`)
+send `POST /api/team/invitations`; `SeatNotice` shows a price only from UOA's
+per-seat display model (`useSeatPrice`).
+
+**Universal server.** `supervision` on `POST /api/team/invitations` → marker
+`member.supervisionInvitations` by UOA invite id, applied by
+`changeMemberSupervisionInTransaction` at acceptance and in
+`resolveUoaTeamContext` (`applySupervisedInvitationsOnEntry`);
+`readTeamInvitation` (`@nessie/team-admin`). `supervisorHeldFrom` holds the
+read; `SupervisionReviewInput.guidance` from the run's snapshot; thoughts of a
+case's thread are retired in `openSafeguardingCaseInTransaction`;
+`requireOutsideSafeguardingReviewer` reads the reviewer's `/org/me`; files at
+`…/conversations/:threadId/messages/:messageId/attachments` and
+`…/attachments/:id(/thumbnail)`; `listSupervisedRememberedMemories`.
+
+**Shared components changed.** `SupervisedConversationsReader` takes
+`selection`/`onSelectionChange` and reads files through
+`MessageAttachmentSourceContext`; `SupervisionPanel` and
+`SupervisorAlertKindsSection` (moved to `components/features/supervision/`)
+follow the interface (`family-shell` → `supervision.*`, `supervision.alertKinds.*`).
+Work doorway: Admin › People › Invite by email → "Invite as a supervised member".
+Journey: `FAMILY_PARENTS_EVIDENCE_DIR=… pnpm --filter @nessie/admin test:e2e:family-parents`.
