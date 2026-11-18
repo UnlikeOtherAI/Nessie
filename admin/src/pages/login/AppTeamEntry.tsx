@@ -100,21 +100,21 @@ const MakeFamily = () => {
 }
 
 const WorkTeamChoice = () => {
-  const { t } = useTranslation('shell')
+  const { t: tShell } = useTranslation('shell')
   const { t: tAuth } = useTranslation('auth')
   const { logout } = useAuthSession()
   const redirect = useRedirect()
   return (
     <SignInSurface logo={<LoginLogo />} productName="Nessie" signInLabel={tAuth('surface.signInRegion')}
-      title={t('tenantPortal.noTeamHere')}>
+      title={tShell('tenantPortal.noTeamHere')}>
       <div className="grid w-full gap-3">
         <button className="signin-cta signin-cta-primary" onClick={() => redirect(`/login?intent=${TEAM_CHOOSER_INTENT}`)}
           type="button">
-          {t('tenantPortal.chooseOrCreateTeam')}
+          {tShell('tenantPortal.chooseOrCreateTeam')}
         </button>
         <button className="signin-cta signin-cta-secondary" onClick={() => void logout().then(() => redirect('/login'))}
           type="button">
-          {t('tenantPortal.signOut')}
+          {tShell('tenantPortal.signOut')}
         </button>
       </div>
     </SignInSurface>

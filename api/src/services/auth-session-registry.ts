@@ -49,7 +49,8 @@ export const recordAuthSession = async (
     },
     select: { appInterface: true },
   })
-  return parseTeamInterface(row.appInterface)
+  // A store that answers no row (an older test double) is a session from before apps: work.
+  return parseTeamInterface((row as { appInterface?: unknown } | undefined)?.appInterface)
 }
 
 /** The app each of these sessions belongs to; a session with no row is work. */

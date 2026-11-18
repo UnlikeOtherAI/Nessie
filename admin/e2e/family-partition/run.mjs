@@ -80,7 +80,8 @@ const seed = async (apiServer) => {
       + ` --name "${FAMILY}" --language en-GB`,
     { cwd: REPO_ROOT, encoding: 'utf8', env: { ...process.env, DATABASE_URL: databaseUrl() } })
     assert.match(output, new RegExp(`${family.id}: family`))
-    const workChannel = await prisma.channel.findFirst({ where: { projectId: workTeam.projectId }, select: { id: true } })
+    const workChannel = await prisma.channel.findFirst({ where: { projectId: workTeam.projectId },
+      select: { id: true } })
     return { familyTeamId: family.id, familyProjectId: project.id, organizationId, workChannelId: workChannel?.id,
       workProjectId: workTeam.projectId, workTeamId }
   } finally { await prisma.$disconnect() }
@@ -154,7 +155,7 @@ try {
   await mkdir(proofDir, { recursive: true })
   const world = await seed(api)
   browser = await launchBrowser()
-  for (const locale of ['en-GB', 'cs']) {
+  for (const locale of (process.env.FAMILY_PARTITION_LOCALES ?? 'en-GB,cs').split(',')) {
     const words = WORDS[locale]
     for (const viewport of viewports) {
       const tag = `${viewport.name}-${locale}`
@@ -190,7 +191,8 @@ try {
           const headers = { authorization: `Bearer ${localStorage.getItem('nessie.admin.token')}`,
             'content-type': 'application/json' }
           const switched = await fetch('/api/auth/switch-context', { method: 'POST', headers,
-            body: JSON.stringify({ organizationId: work.organizationId, projectId: work.projectId, teamId: work.teamId }) })
+            body: JSON.stringify({ organizationId: work.organizationId, projectId: work.projectId,
+              teamId: work.teamId }) })
           const read = channel ? await fetch(`/api/channels/${channel}`, { headers }) : null
           return { switched: switched.status, read: read?.status ?? null }
         }, { work: { organizationId: world.organizationId, projectId: world.workProjectId, teamId: world.workTeamId },
@@ -252,8 +254,12 @@ try {
         await carried.close()
         console.log(`PASS ${tag}: a work session is not signed in at the family address`)
       } catch (error) {
+        const pages = await Promise.all(context.pages().map(async (open, index) => {
+          await open.screenshot({ path: resolve(proofDir, `${tag}-diagnostic-${index}.png`) }).catch(() => {})
+          return `--- ${open.url()}\n${await bodyText(open).catch(() => '')}`
+        }))
         await writeFile(resolve(proofDir, `${tag}-diagnostic.txt`),
-          `${page.url()}\n${await bodyText(page).catch(() => '')}\n${errors.join('\n')}\n${error.stack}`)
+          `${pages.join('\n')}\n${errors.join('\n')}\n${error.stack}`)
         throw error
       } finally { await context.close() }
 
