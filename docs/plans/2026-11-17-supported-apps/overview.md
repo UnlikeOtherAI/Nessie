@@ -2,13 +2,15 @@
 
 Status: plan, 2026-11-17. Built so far:
 
-- Steps 1 and 2 except Google Ads: the API app engine, connection fields (Odoo
-  moved onto them), Basic, OAuth and credential-in-the-address sign-in, nested
-  bodies, fixed values and listed objects, and fourteen definitions
-  ([API apps](../../standards/api-apps.md)).
+- Steps 1 and 2: the API app engine, connection fields (Odoo moved onto
+  them), Basic, OAuth and credential-in-the-address sign-in, nested bodies,
+  fixed values, listed objects, fixed authorization parameters, form bodies
+  and fields in paths and headers, and seventeen definitions; Twilio and
+  WhatsApp Business are API apps on the person's own account rather than
+  built-ins ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
-  Calendar, Google Meet and Outlook Mail are built-in rows beside Xero and
-  Google Analytics; the other twelve built-ins are not listed yet.
+  Calendar, Google Meet, Outlook Mail and Slack are built-in rows beside Xero
+  and Google Analytics; agents read a person's imported Slack messages.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. For the six with a customer's own address, Nessie
   accepts a remote whose address is a template filled from connection fields
@@ -217,8 +219,8 @@ account work at each vendor, not code.
    listed objects, a Basic half from a connection field, the `username` and
    `company_id` field kinds, and nine definitions: WordPress.com, WooCommerce,
    Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR and
-   LinkedIn. Google Ads is left out until an API app's authorization address
-   can ask Google for offline access ([API apps](../../standards/api-apps.md#not-built-yet)).
+   LinkedIn. A fourth tranche added Twilio, WhatsApp Business and Google Ads,
+   with the engine rules they need ([API apps](../../standards/api-apps.md)).
 3. Built-in rows and their connect routing.
 4. Connector curation in the catalogue repository, by category, and endpoint
    templates. Nessie accepts endpoint templates (built 2026-11-17); the

@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
-    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR un LinkedIn.",
+    "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
     "supported": {
       "heading": "Visas lietotnes, ko atbalsta Nessie",
       "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu."
@@ -327,6 +327,52 @@
         "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
       ],
       "goodToKnow": "Pirms ieraksta publicēšanas aģents jums pajautā sarunā, un nekas netiek publicēts, kamēr neapstiprināt. LinkedIn nav melnrakstu, tāpēc apstiprināts ieraksts uzreiz ir publisks."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, un lasīt veselus pavedienus.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Slack. Tā poga Connect atver Slack lapu, kurā pierakstāties.",
+      "before": "Katrs pievieno savu Slack kontu. Iespējams, Slack darbvietas administratoram vispirms būs jāatļauj Nessie Slack lietotne.",
+      "steps": [
+        "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
+        "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
+      ],
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Aģenti Slack neko nevar publicēt, uz neko reaģēt vai mainīt."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Pievienojiet savu Twilio kontu, lai aģents varētu lasīt tā ziņas, zvanus un tālruņa numurus, sūtīt SMS un veikt zvanu.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Twilio. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Twilio Console konta pārskatā nokopējiet Account SID un Auth Token. Pilnvara dod piekļuvi visam jūsu Twilio kontam.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet Account SID, kas sākas ar AC, laukā <strong>Twilio account ID</strong>. Ielīmējiet Auth Token laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Twilio. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms SMS sūtīšanas vai zvana aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Twilio par katru iekasē maksu no jūsu konta. Zvans izpilda TwiML norādes adresē, ko norāda aģents. Paša Nessie aģentu tālruņa numuri šo kontu neizmanto. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Pievienojiet WhatsApp Business numuru, izmantojot Meta Cloud API, lai aģents varētu lasīt numura datus un jūsu ziņu veidnes un sūtīt WhatsApp ziņas.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet WhatsApp Business. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Meta Business Settings izveidojiet sistēmas lietotāju savam WhatsApp Business kontam un ģenerējiet tā pilnvaru ar atļaujām whatsapp_business_messaging un whatsapp_business_management. Nokopējiet tālruņa numura ID un WhatsApp Business konta ID no savas lietotnes lapas WhatsApp API Setup.",
+      "steps": [
+        "Izvēlieties <strong>Add the key</strong>.",
+        "Ievadiet abus ID laukos <strong>WhatsApp Business phone number ID</strong> un <strong>WhatsApp Business account ID</strong>. Ielīmējiet pilnvaru laukā <strong>API key or token</strong>. Izvēlieties <strong>Save key</strong>.",
+        "Nessie pārbauda atslēgu ar vienu pieprasījumu uz Meta. Kad pārbaude izdodas, savienojums ir gatavs jūsu izvēlētajai auditorijai."
+      ],
+      "goodToKnow": "Pirms ziņas sūtīšanas aģents jums pajautā sarunā, un nekas netiek sūtīts, līdz apstiprināt. Apstiprinātu veidni var sūtīt jebkurā laikā; brīvs teksts sasniedz cilvēku tikai 24 stundu laikā pēc viņa pēdējās ziņas jums. Meta par ziņām iekasē maksu no jūsu konta. Tas nepievieno WhatsApp sadaļai <strong>Clients</strong>, kur tas vēl nav pieejams. Pilnvara ir personiska: projekta vai kanāla savienojumā katrs pievieno savu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Pievienojiet Google Ads, lai aģents varētu uzskaitīt jums pieejamos reklāmas kontus un sniegt pārskatus par kampaņām, atslēgvārdiem, budžetiem un to rezultātiem. Savienojums tikai lasa.",
+      "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Google Ads. Atveriet lietotni un izvēlieties <strong>Connect for you</strong> vai <strong>Connect for a project or channel</strong>.",
+      "before": "Pierakstieties ar Google kontu, kas pārvalda jūsu reklāmas. Ja kontam piekļūstat caur pārvaldnieka kontu, vispirms ievadiet tā 10 ciparu ID laukā <strong>Google Ads manager account ID</strong>. Google atbild par īstiem reklāmas kontiem tikai tad, ja Google projektam aiz Nessie pierakstīšanās ir Explorer vai augstāka piekļuve Google Ads API.",
+      "steps": [
+        "Izvēlieties <strong>Connect Google Ads</strong>.",
+        "Pierakstieties logā, kas atveras, un atļaujiet piekļuvi. Kad esat atpakaļ Nessie, savienojums ir gatavs."
+      ],
+      "goodToKnow": "Aģenti nevar mainīt kampaņu, likmi vai budžetu, un Google piemēro pierakstījušās konta atļaujas. Pasakiet, kuri datumi un kampaņas jums domātas, piemēram, klikšķi un izmaksas pa kampaņām pēdējās 30 dienās."
     }
   }
 }

@@ -117,3 +117,26 @@ test('a user name keeps its case and refuses a colon or a control character', ()
       { success: false, issues: [{ key: 'userName', code: 'invalid' }] }, value)
   }
 })
+
+test('account, phone number and manager account ids: where each may stand, and how a value is written', () => {
+  const accountSid: ConnectionField = { key: 'accountSid', kind: 'account_id', pattern: '^AC[0-9a-fA-F]{32}$',
+    example: 'AC0123456789abcdef0123456789abcdef', required: true }
+  const phoneNumberId: ConnectionField = { key: 'phoneNumberId', kind: 'phone_number_id', pattern: '^[0-9]{5,20}$',
+    example: '106540352242922', required: true }
+  const manager: ConnectionField = { key: 'loginCustomerId', kind: 'manager_account_id', pattern: '^[0-9]{10}$',
+    example: '1234567890', required: false }
+  assert.equal(addressTemplateIssue('https://api.twilio.com/2010-04-01/Accounts/{accountSid}', [accountSid]), null)
+  assert.equal(addressTemplateIssue('https://graph.facebook.com/v27.0/{phoneNumberId}', [phoneNumberId]), null)
+  assert.match(addressTemplateIssue('https://{accountSid}.twilio.com', [accountSid]) ?? '', /stands where/)
+  const requiredManager = { ...manager, required: true }
+  assert.match(addressTemplateIssue('https://ads.example.com/{loginCustomerId}', [requiredManager]) ?? '',
+    /cannot be part of an address/)
+  assert.deepEqual(parseConnectionFieldValues([manager], { loginCustomerId: '123-456 7890' }),
+    { success: true, values: { loginCustomerId: '1234567890' } })
+  assert.deepEqual(parseConnectionFieldValues([manager], {}), { success: true, values: {} })
+  for (const [field, value] of [[accountSid, 'AC0123:abc'], [phoneNumberId, '1065/4035'],
+    [manager, '123\r\nX-Evil: 1']] as const) {
+    assert.deepEqual(parseConnectionFieldValues([field], { [field.key]: value }),
+      { success: false, issues: [{ key: field.key, code: 'invalid' }] }, value)
+  }
+})

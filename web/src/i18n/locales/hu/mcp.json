@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Hivatalos csatlakozók",
-    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR és a LinkedIn beállítását írják le.",
+    "intro": "A Nessie hivatalos csatlakozókat kínál néhány szolgáltatáshoz. Ezeket az <strong>Apps</strong> részben találhatod meg és kezelheted; ezek a lépések az Odoo, a Google Analytics, a Brave Search, a Discord, a Freshdesk, a Zendesk, a Telegram, a WordPress.com, a WooCommerce, a Shopify, a Square, a QuickBooks Online, a Mailchimp, a Vercel, a BambooHR, a LinkedIn, a Slack, a Twilio, a WhatsApp Business és a Google Ads beállítását írják le.",
     "supported": {
       "heading": "Minden alkalmazás, amelyet a Nessie támogat",
       "body": "Nyisd meg az <strong>Apps</strong> részt, és válaszd a <strong>Verified by Nessie</strong> lehetőséget. Az <strong>Every app Nessie supports</strong> részben minden szolgáltatásra rákereshetsz, amelyhez a Nessie csatlakozik; a <strong>Load more</strong> a lista többi részét mutatja. A <strong>Made by Nessie</strong> olyan alkalmazást jelöl, amelyet a Nessie maga futtat, a <strong>Built into Nessie</strong> a Nessie egyik saját összekötőjét, a <strong>Reviewed by Nessie</strong> pedig egy szolgáltató saját összekötőjét: a Nessie ellenőrizte, hogy a szolgáltató közzéteszi, és hogyan jelentkezel be, de valódi fiókkal nem próbálta ki."
@@ -327,6 +327,52 @@
         "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
       ],
       "goodToKnow": "Mielőtt az ügynök közzétesz egy bejegyzést, megkérdez a beszélgetésben, és semmi sem jelenik meg, amíg jóvá nem hagyod. A LinkedInen nincsenek piszkozatok, így a jóváhagyott bejegyzés azonnal nyilvános."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Kapcsold össze a saját Slack-fiókodat, hogy az ügynökök, akikkel beszélsz, kereshessenek a Nessie által neked importált Slack-üzenetekben, és teljes szálakat olvashassanak.",
+      "where": "Nyisd meg az <strong>Apps</strong> oldalt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá a Slackre. A Connect gomb a Slack oldalát nyitja meg, ahol bejelentkezel.",
+      "before": "Mindenki a saját Slack-fiókját kapcsolja össze. Lehet, hogy a Slack-munkaterület rendszergazdájának előbb engedélyeznie kell a Nessie Slack-alkalmazását.",
+      "steps": [
+        "Válaszd a <strong>Connect Slack</strong> lehetőséget, jelentkezz be a Slackbe a megnyíló ablakban, és engedélyezd a hozzáférést.",
+        "Az <strong>Accounts</strong> alatt nyisd meg a Slack-fiókot, és kapcsold be azokat a csatornákat és közvetlen üzeneteket, amelyeket a Nessie-nek importálnia kell. A csatornák eleinte be vannak kapcsolva, a közvetlen üzenetek ki."
+      ],
+      "goodToKnow": "Az ügynökök csak azt olvassák, amit a Nessie importált, és csak akkor, ha kérdezel, vagy az általad beállított ütemezés szerint. A személyi asszisztensed azonnal használhatja; egy másik ügynöknél be kell kapcsolni a Slack-eszközöket. Az ügynökök semmit sem tehetnek közzé, nem reagálhatnak és nem módosíthatnak a Slackben."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Kapcsold össze a saját Twilio-fiókodat, hogy egy ügynök olvashassa az üzeneteit, hívásait és telefonszámait, SMS-t küldhessen és hívást indíthasson.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Twilio. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Twilio Console-ban másold ki a fiókod irányítópultjáról az Account SID-t és az Auth Tokent. A token a teljes Twilio-fiókodhoz hozzáfér.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Írd be az AC-vel kezdődő Account SID-t a <strong>Twilio account ID</strong> mezőbe. Illeszd be az Auth Tokent a <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Twilio. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt SMS-t küld vagy hívást indít, az ügynök megkérdez a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. A Twilio mindegyikért a fiókodat terheli. Egy hívás az ügynök által megadott címen lévő TwiML-utasításokat követi. A Nessie saját ügynöki telefonszámai nem ezt a fiókot használják. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja hozzá."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Kapcsolj össze egy WhatsApp Business-számot a Meta Cloud API-ján keresztül, hogy egy ügynök olvashassa a szám adatait és az üzenetsablonjaidat, és WhatsApp-üzeneteket küldhessen.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: WhatsApp Business. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "A Meta Business Settingsben hozz létre egy rendszerfelhasználót a WhatsApp Business-fiókodhoz, és készítsd el a tokenjét a whatsapp_business_messaging és a whatsapp_business_management engedéllyel. Másold ki a telefonszám-azonosítót és a WhatsApp Business-fiókazonosítót az alkalmazásod WhatsApp API Setup oldaláról.",
+      "steps": [
+        "Válaszd az <strong>Add the key</strong> lehetőséget.",
+        "Írd be a két azonosítót a <strong>WhatsApp Business phone number ID</strong> és a <strong>WhatsApp Business account ID</strong> mezőbe. Illeszd be a tokent a <strong>API key or token</strong> mezőbe. Válaszd a <strong>Save key</strong> lehetőséget.",
+        "A Nessie egy kéréssel ellenőrzi a kulcsot ennél: Meta. Ha az ellenőrzés sikeres, a kapcsolat készen áll a kiválasztott közönség számára."
+      ],
+      "goodToKnow": "Mielőtt üzenetet küld, az ügynök megkérdez a beszélgetésben, és semmi sem megy el, amíg jóvá nem hagyod. Jóváhagyott sablon bármikor küldhető; szabad szöveg csak a címzett neked küldött utolsó üzenete után 24 órán belül jut el hozzá. A Meta az üzenetekért a fiókodat terheli. Ettől a WhatsApp nem kerül be a <strong>Clients</strong> részbe, ahol még nem érhető el. A token személyes: projekt- vagy csatornakapcsolatnál mindenki a sajátját adja hozzá."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Kapcsold össze a Google Adst, hogy egy ügynök felsorolhassa az elérhető hirdetési fiókjaidat, és beszámolhasson a kampányokról, kulcsszavakról, költségkeretekről és eredményeikről. A kapcsolat csak olvas.",
+      "where": "Nyisd meg az <strong>Apps</strong> részt, válaszd a <strong>Public store</strong> lehetőséget, és keress rá erre: Google Ads. Nyisd meg, majd válaszd a <strong>Connect for you</strong> vagy a <strong>Connect for a project or channel</strong> lehetőséget.",
+      "before": "Jelentkezz be azzal a Google-fiókkal, amely a hirdetéseidet kezeli. Ha a fiókot egy kezelői fiókon keresztül éred el, előbb írd be annak 10 jegyű azonosítóját a <strong>Google Ads manager account ID</strong> mezőbe. A Google csak akkor válaszol valódi hirdetési fiókokra, ha a Nessie bejelentkezése mögötti Google-projekt legalább Explorer szintű hozzáféréssel rendelkezik a Google Ads API-hoz.",
+      "steps": [
+        "Válaszd ezt: <strong>Connect Google Ads</strong>.",
+        "Jelentkezz be a megnyíló ablakban, és engedélyezd a hozzáférést. Amikor visszatérsz a Nessie-be, a kapcsolat kész."
+      ],
+      "goodToKnow": "Az ügynökök nem módosíthatnak kampányt, ajánlatot vagy költségkeretet, és a Google a bejelentkezett fiók engedélyeit alkalmazza. Mondd meg, melyik időszakra és kampányokra gondolsz, például kattintások és költség kampányonként az elmúlt 30 napban."
     }
   }
 }

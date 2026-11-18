@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
-    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR dhe LinkedIn.",
+    "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business dhe Google Ads.",
     "supported": {
       "heading": "Çdo aplikacion që mbështet Nessie",
       "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë."
@@ -327,6 +327,52 @@
         "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
       ],
       "goodToKnow": "Para se të publikojë një postim, agjenti ju pyet në bisedë dhe asgjë nuk publikohet derisa ta miratoni. LinkedIn nuk ka drafte, kështu që një postim i miratuar bëhet menjëherë publik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju dhe të lexojnë fije të plota.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Slack. Butoni i tij Connect hap faqen e Slack, ku identifikoheni.",
+      "before": "Çdo person lidh llogarinë e vet të Slack. Mund të duhet që një administrator i hapësirës së punës në Slack të lejojë fillimisht aplikacionin e Slack të Nessie.",
+      "steps": [
+        "Zgjidhni <strong>Connect Slack</strong>, identifikohuni në Slack në dritaren që hapet dhe lejoni qasjen.",
+        "Te <strong>Accounts</strong>, hapni llogarinë e Slack dhe aktivizoni çdo kanal ose mesazh të drejtpërdrejtë që Nessie duhet të importojë. Kanalet nisin të aktivizuara, mesazhet e drejtpërdrejta të çaktivizuara."
+      ],
+      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Agjentët nuk mund të postojnë, të reagojnë apo të ndryshojnë asgjë në Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Lidhni llogarinë tuaj të Twilio që një agjent të lexojë mesazhet, thirrjet dhe numrat e telefonit të saj, të dërgojë SMS dhe të bëjë një thirrje.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Twilio. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Twilio Console, kopjoni Account SID dhe Auth Token nga paneli i llogarisë. Tokeni ka qasje në gjithë llogarinë tuaj të Twilio.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni Account SID, që fillon me AC, te <strong>Twilio account ID</strong>. Ngjitni Auth Token te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Twilio. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një SMS ose të bëjë një thirrje, agjenti ju pyet në bisedë dhe asgjë nuk niset derisa ta miratoni. Twilio e tarifon llogarinë tuaj për secilën. Një thirrje ndjek udhëzimet TwiML në adresën që jep agjenti. Numrat e telefonit të vetë agjentëve të Nessie nuk e përdorin këtë llogari. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Lidhni një numër WhatsApp Business përmes Cloud API të Meta që një agjent të lexojë të dhënat e numrit dhe shabllonet tuaja të mesazheve, dhe të dërgojë mesazhe WhatsApp.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni WhatsApp Business. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Në Meta Business Settings, krijoni një përdorues sistemi për llogarinë tuaj WhatsApp Business dhe gjeneroni tokenin e tij me lejet whatsapp_business_messaging dhe whatsapp_business_management. Kopjoni ID-në e numrit të telefonit dhe ID-në e llogarisë WhatsApp Business nga faqja WhatsApp API Setup e aplikacionit tuaj.",
+      "steps": [
+        "Zgjidhni <strong>Add the key</strong>.",
+        "Futni të dy ID-të te <strong>WhatsApp Business phone number ID</strong> dhe <strong>WhatsApp Business account ID</strong>. Ngjitni tokenin te <strong>API key or token</strong>. Zgjidhni <strong>Save key</strong>.",
+        "Nessie e kontrollon çelësin me një kërkesë te Meta. Kur kontrolli ka sukses, lidhja është gati për audiencën që zgjodhët."
+      ],
+      "goodToKnow": "Para se të dërgojë një mesazh, agjenti ju pyet në bisedë dhe asgjë nuk niset derisa ta miratoni. Një shabllon i miratuar mund të dërgohet në çdo kohë; një tekst i lirë arrin te dikush vetëm brenda 24 orëve nga mesazhi i tij i fundit për ju. Meta e tarifon llogarinë tuaj për mesazhet. Kjo nuk e shton WhatsApp te <strong>Clients</strong>, ku ende nuk është i disponueshëm. Tokeni është personal: në një lidhje projekti ose kanali, secili shton të vetin."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Lidhni Google Ads që një agjent të listojë llogaritë e reklamave ku keni qasje dhe të raportojë për fushatat, fjalët kyçe, buxhetet dhe rezultatet e tyre. Lidhja vetëm lexon.",
+      "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Google Ads. Hapeni, pastaj zgjidhni <strong>Connect for you</strong> ose <strong>Connect for a project or channel</strong>.",
+      "before": "Identifikohuni me llogarinë Google që menaxhon reklamat tuaja. Nëse arrini te llogaria përmes një llogarie menaxheri, futni fillimisht ID-në e saj 10-shifrore te <strong>Google Ads manager account ID</strong>. Google përgjigjet për llogari reale reklamash vetëm kur projekti Google pas identifikimit të Nessie ka qasje Explorer ose më të lartë në Google Ads API.",
+      "steps": [
+        "Zgjidhni <strong>Connect Google Ads</strong>.",
+        "Hyni në dritaren që hapet dhe lejoni qasjen. Kur të ktheheni në Nessie, lidhja është gati."
+      ],
+      "goodToKnow": "Agjentët nuk mund të ndryshojnë një fushatë, një ofertë apo një buxhet, dhe Google zbaton lejet e llogarisë që u identifikua. Thoni cilat data dhe fushata keni parasysh, për shembull klikimet dhe kostoja për fushatë në 30 ditët e fundit."
     }
   }
 }

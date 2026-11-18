@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Cónascairí oifigiúla",
-    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR agus LinkedIn.",
+    "intro": "Soláthraíonn Nessie nascóirí oifigiúla do roinnt seirbhísí. Is féidir leat iad a aimsiú agus a bhainistiú in <strong>Apps</strong>; clúdaíonn na céimeanna seo Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business agus Google Ads.",
     "supported": {
       "heading": "Gach aip a dtacaíonn Nessie léi",
       "body": "Oscail <strong>Apps</strong> agus roghnaigh <strong>Verified by Nessie</strong>. Faoi <strong>Every app Nessie supports</strong> is féidir leat cuardach a dhéanamh ar gach seirbhís a nascann Nessie; taispeánann <strong>Load more</strong> an chuid eile den liosta. Ciallaíonn <strong>Made by Nessie</strong> aip a ritheann Nessie féin, <strong>Built into Nessie</strong> ceann de nascóirí Nessie féin, agus <strong>Reviewed by Nessie</strong> nascóir an tsoláthraí féin: sheiceáil Nessie go bhfoilsíonn an soláthraí é agus conas a shíníonn tú isteach, ach níor bhain sé triail as le fíorchuntas."
@@ -327,6 +327,52 @@
         "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
       ],
       "goodToKnow": "Sula bhfoilsíonn gníomhaire postáil, fiafraíonn sé díot sa chomhrá agus ní fhoilsítear aon rud go dtí go gceadaíonn tú é. Níl dréachtaí ag LinkedIn, mar sin bíonn postáil cheadaithe poiblí láithreach."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Ceangail do chuntas Slack féin ionas gur féidir leis na gníomhairí a labhraíonn tú leo cuardach a dhéanamh sna teachtaireachtaí Slack a iompórtálann Nessie duit agus snáitheanna iomlána a léamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Slack. Osclaíonn a Connect leathanach Slack, áit a sínítear isteach thú.",
+      "before": "Ceanglaíonn gach duine a chuntas Slack féin. B'fhéidir go gcaithfidh riarthóir an spáis oibre Slack cead a thabhairt ar dtús d'aip Slack Nessie.",
+      "steps": [
+        "Roghnaigh <strong>Connect Slack</strong>, sínigh isteach i Slack san fhuinneog a osclaíonn agus tabhair rochtain.",
+        "In <strong>Accounts</strong>, oscail an cuntas Slack agus cas air gach cainéal nó teachtaireacht dhíreach ar cheart do Nessie a iompórtáil. Bíonn cainéil ar siúl ar dtús agus teachtaireachtaí díreacha múchta."
+      ],
+      "goodToKnow": "Ní léann gníomhairí ach an méid a d'iompórtáil Nessie, agus é sin amháin nuair a iarrann tú nó de réir sceidil a shocraigh tú. Is féidir le do Chúntóir Pearsanta é a úsáid láithreach; ní mór uirlisí Slack a bheith casta air do ghníomhaire eile. Ní féidir le gníomhairí aon rud a phostáil, freagairt ná athrú in Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Ceangail do chuntas Twilio féin ionas gur féidir le gníomhaire a theachtaireachtaí, a ghlaonna agus a uimhreacha gutháin a léamh, SMS a sheoladh agus glao a dhéanamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Twilio. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "I Twilio Console, cóipeáil an Account SID agus an Auth Token ó dheais do chuntais. Tugann an comhartha rochtain ar do chuntas Twilio ar fad.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir isteach an Account SID, a thosaíonn le AC, in <strong>Twilio account ID</strong>. Greamaigh an Auth Token in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Twilio. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire SMS nó sula ndéanann sé glao, fiafraíonn sé díot sa chomhrá, agus ní théann aon rud amach go dtí go gceadaíonn tú é. Gearrann Twilio do chuntas as gach ceann. Leanann glao na treoracha TwiML ag an seoladh a thugann an gníomhaire. Ní úsáideann uimhreacha gutháin gníomhairí Nessie féin an cuntas seo. Is pearsanta an comhartha: ar cheangal tionscadail nó cainéil, cuireann gach duine a cheann féin leis."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Ceangail uimhir WhatsApp Business trí Cloud API Meta ionas gur féidir le gníomhaire sonraí na huimhreach agus do theimpléid teachtaireachtaí a léamh, agus teachtaireachtaí WhatsApp a sheoladh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh WhatsApp Business. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "In Meta Business Settings, cruthaigh úsáideoir córais do do chuntas WhatsApp Business agus gin a chomhartha leis na ceadanna whatsapp_business_messaging agus whatsapp_business_management. Cóipeáil ID na huimhreach gutháin agus ID an chuntais WhatsApp Business ó leathanach WhatsApp API Setup d'aipe.",
+      "steps": [
+        "Roghnaigh <strong>Add the key</strong>.",
+        "Cuir an dá ID isteach in <strong>WhatsApp Business phone number ID</strong> agus <strong>WhatsApp Business account ID</strong>. Greamaigh an comhartha in <strong>API key or token</strong>. Roghnaigh <strong>Save key</strong>.",
+        "Seiceálann Nessie an eochair le hiarratas amháin chuig Meta. Nuair a éiríonn leis an seiceáil, bíonn an nasc réidh don lucht féachana a roghnaigh tú."
+      ],
+      "goodToKnow": "Sula seolann gníomhaire teachtaireacht, fiafraíonn sé díot sa chomhrá, agus ní théann aon rud amach go dtí go gceadaíonn tú é. Is féidir teimpléad ceadaithe a sheoladh am ar bith; ní shroicheann téacs saor duine ach laistigh de 24 uair an chloig óna theachtaireacht dheireanach chugat. Gearrann Meta do chuntas as teachtaireachtaí. Ní chuireann sé seo WhatsApp le <strong>Clients</strong>, áit nach bhfuil sé ar fáil fós. Is pearsanta an comhartha: ar cheangal tionscadail nó cainéil, cuireann gach duine a cheann féin leis."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Ceangail Google Ads ionas gur féidir le gníomhaire liosta a dhéanamh de na cuntais fógraíochta a bhfuil rochtain agat orthu agus tuairisc a thabhairt ar fheachtais, eochairfhocail, buiséid agus a dtorthaí. Ní dhéanann an ceangal ach léamh.",
+      "where": "Oscail <strong>Apps</strong>, roghnaigh <strong>Public store</strong> agus cuardaigh Google Ads. Oscail é, ansin roghnaigh <strong>Connect for you</strong> nó <strong>Connect for a project or channel</strong>.",
+      "before": "Sínigh isteach leis an gcuntas Google a bhainistíonn d'fhógraí. Má shroicheann tú an cuntas trí chuntas bainisteora, cuir a ID 10 ndigit isteach in <strong>Google Ads manager account ID</strong> ar dtús. Ní fhreagraíonn Google do chuntais fógraíochta fíora ach amháin nuair atá rochtain Explorer nó níos airde ar Google Ads API ag an tionscadal Google taobh thiar de shíniú isteach Nessie.",
+      "steps": [
+        "Roghnaigh <strong>Connect Google Ads</strong>.",
+        "Sínigh isteach san fhuinneog a osclaíonn agus ceadaigh rochtain. Nuair a bheidh tú ar ais in Nessie, beidh an nasc réidh."
+      ],
+      "goodToKnow": "Ní féidir le gníomhairí feachtas, tairiscint ná buiséad a athrú, agus cuireann Google ceadanna an chuntais a shínigh isteach i bhfeidhm. Abair cé na dátaí agus na feachtais atá i gceist agat, mar shampla cliceanna agus costas in aghaidh an fheachtais le 30 lá anuas."
     }
   }
 }

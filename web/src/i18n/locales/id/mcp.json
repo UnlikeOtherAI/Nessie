@@ -136,7 +136,7 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, dan LinkedIn.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, dan Google Ads.",
     "supported": {
       "heading": "Setiap aplikasi yang didukung Nessie",
       "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan."
@@ -327,6 +327,52 @@
         "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
       ],
       "goodToKnow": "Sebelum menerbitkan postingan, agen bertanya kepada Anda di percakapan, dan tidak ada yang diposting sampai Anda menyetujuinya. LinkedIn tidak memiliki draf, jadi postingan yang disetujui langsung publik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Hubungkan akun Slack Anda sendiri agar agen yang Anda ajak bicara dapat mencari pesan Slack yang diimpor Nessie untuk Anda dan membaca seluruh utas.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Slack. Tombol Connect-nya membuka halaman Slack, tempat Anda masuk.",
+      "before": "Setiap orang menghubungkan akun Slack-nya sendiri. Admin workspace Slack mungkin harus mengizinkan aplikasi Slack Nessie terlebih dahulu.",
+      "steps": [
+        "Pilih <strong>Connect Slack</strong>, masuk ke Slack di jendela yang terbuka, lalu izinkan akses.",
+        "Di <strong>Accounts</strong>, buka akun Slack dan aktifkan setiap kanal atau pesan langsung yang harus diimpor Nessie. Kanal awalnya aktif, pesan langsung nonaktif."
+      ],
+      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Agen tidak dapat memposting, bereaksi, atau mengubah apa pun di Slack."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Hubungkan akun Twilio Anda sendiri agar agen dapat membaca pesan, panggilan, dan nomor teleponnya, mengirim SMS, dan melakukan panggilan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Twilio. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Twilio Console, salin Account SID dan Auth Token dari dasbor akun Anda. Token ini menjangkau seluruh akun Twilio Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan Account SID, yang diawali AC, ke <strong>Twilio account ID</strong>. Tempel Auth Token ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Twilio. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim SMS atau melakukan panggilan, agen bertanya kepada Anda di percakapan, dan tidak ada yang terkirim sampai Anda menyetujuinya. Twilio menagih akun Anda untuk masing-masing. Panggilan mengikuti instruksi TwiML di alamat yang diberikan agen. Nomor telepon agen milik Nessie sendiri tidak memakai akun ini. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Hubungkan nomor WhatsApp Business melalui Cloud API Meta agar agen dapat membaca detail nomor dan template pesan Anda, serta mengirim pesan WhatsApp.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WhatsApp Business. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Meta Business Settings, buat pengguna sistem untuk akun WhatsApp Business Anda dan buat tokennya dengan izin whatsapp_business_messaging dan whatsapp_business_management. Salin ID nomor telepon dan ID akun WhatsApp Business dari halaman WhatsApp API Setup aplikasi Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan kedua ID ke <strong>WhatsApp Business phone number ID</strong> dan <strong>WhatsApp Business account ID</strong>. Tempel token ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Meta. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim pesan, agen bertanya kepada Anda di percakapan, dan tidak ada yang terkirim sampai Anda menyetujuinya. Template yang disetujui bisa dikirim kapan saja; teks bebas hanya sampai ke seseorang dalam 24 jam setelah pesan terakhirnya kepada Anda. Meta menagih akun Anda untuk pesan. Ini tidak menambahkan WhatsApp ke <strong>Clients</strong>, tempat WhatsApp belum tersedia. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Hubungkan Google Ads agar agen dapat menampilkan akun iklan yang bisa Anda akses dan melaporkan kampanye, kata kunci, anggaran, serta hasilnya. Koneksi ini hanya membaca.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Google Ads. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun Google yang mengelola iklan Anda. Jika Anda mengakses akun melalui akun pengelola, masukkan dulu ID 10 digitnya ke <strong>Google Ads manager account ID</strong>. Google hanya menjawab untuk akun iklan sungguhan jika proyek Google di balik login Nessie memiliki akses Explorer atau lebih tinggi ke Google Ads API.",
+      "steps": [
+        "Pilih <strong>Connect Google Ads</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Agen tidak dapat mengubah kampanye, bid, atau anggaran, dan Google menerapkan izin akun yang masuk. Sebutkan tanggal dan kampanye yang Anda maksud, misalnya klik dan biaya per kampanye selama 30 hari terakhir."
     }
   }
 }

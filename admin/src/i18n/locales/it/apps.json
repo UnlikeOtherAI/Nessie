@@ -401,7 +401,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Messaggi e canali del tuo spazio di lavoro Slack."
+        "description": "Gli agenti cercano e leggono i tuoi messaggi Slack importati."
       },
       "jira": {
         "name": "Jira",
@@ -635,6 +635,21 @@
       "label": "Schema di {{app}}",
       "help": "Lo schema che contiene il server MCP, ad esempio {{example}}.",
       "invalid": "Inserisci solo il nome dello schema, ad esempio {{example}}, senza spazi o barre."
+    },
+    "account_id": {
+      "label": "ID account {{app}}",
+      "help": "L’ID che {{app}} mostra per il tuo account, ad esempio {{example}}.",
+      "invalid": "Inserisci solo l’ID account, ad esempio {{example}}."
+    },
+    "phone_number_id": {
+      "label": "ID del numero di telefono {{app}}",
+      "help": "L’ID che {{app}} mostra per il numero di telefono, non il numero stesso, ad esempio {{example}}.",
+      "invalid": "Inserisci solo l’ID del numero di telefono, ad esempio {{example}}."
+    },
+    "manager_account_id": {
+      "label": "ID dell’account amministratore {{app}}",
+      "help": "Solo se accedi all’account tramite un account amministratore: l’ID di quell’account, ad esempio {{example}}.",
+      "invalid": "Inserisci l’ID dell’account amministratore, ad esempio {{example}}."
     }
   }
 }
