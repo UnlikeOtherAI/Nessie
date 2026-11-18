@@ -93,29 +93,31 @@ export const TeamDiagram = ({
   )
   return (
     <div className="team-diagram" data-testid="team-diagram">
-      <div className="team-diagram-controls">
-        {proposed ? <strong className="text-xs text-[color:var(--tx2)]">{t('proposed')}</strong> : null}
-        {!compact ? fitControl : null}
-        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-          onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{t('expand')}</button>
+      <div className="team-diagram-card">
+        <div className="team-diagram-controls">
+          {proposed ? <strong className="text-xs text-[color:var(--tx2)]">{t('proposed')}</strong> : null}
+          {!compact ? fitControl : null}
+          <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+            onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{t('expand')}</button>
+        </div>
+        {!graph || failed ? (
+          <p className="team-diagram-status" role="status">
+            {pending ? t('pending') : t('invalid')}
+          </p>
+        ) : !visible ? <p role="status" className="team-diagram-status">{t('rendering')}</p> : null}
+        {compact ? (
+          // Keep the trigger mounted and focusable until Dialog captures focus;
+          // hiding or removing it first loses the framework's restore target.
+          <button className="team-diagram-thumbnail-button" type="button" aria-label={t('expand')}
+            onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{!expanded ? canvas : null}</button>
+        ) : !expanded ? canvas : null}
       </div>
-      {!graph || failed ? (
-        <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {pending ? t('pending') : t('invalid')}
-        </p>
-      ) : !visible ? <p role="status" className="text-sm text-[color:var(--tx2)]">{t('rendering')}</p> : null}
-      {compact ? (
-        // Keep the trigger mounted and focusable until Dialog captures focus;
-        // hiding or removing it first loses the framework's restore target.
-        <button className="team-diagram-thumbnail-button" type="button" aria-label={t('expand')}
-          onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{!expanded ? canvas : null}</button>
-      ) : !expanded ? canvas : null}
       <p className="team-diagram-legend">{legend}</p>
       {!expanded ? relationships : null}
       <Dialog open={expanded} onClose={() => setExpanded(false)} size="full" title={labels?.title ?? t('title')}
         headerActions={fitControl}>
         <div className="min-h-0 overflow-auto">
-          {canvas}
+          <div className="team-diagram-card">{canvas}</div>
           <p className="team-diagram-legend">{legend}</p>
           {relationships}
         </div>

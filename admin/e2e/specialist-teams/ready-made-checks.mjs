@@ -31,6 +31,10 @@ export const checkFirstTimeSubAgents = async (page, screenshots) => {
   await relationships.getByText(/Level: Low/).waitFor()
   await first.locator('.team-diagram-svg svg').waitFor()
   assert.equal(await first.locator('.node').count(), 2)
+  // Each box draws its name in one style and what it does in another.
+  assert.deepEqual(await first.locator('.node .team-diagram-name').allTextContents(), ['Marketing lead', 'Researcher'])
+  assert.deepEqual(await first.locator('.node .team-diagram-caption').allTextContents(),
+    ['plans campaigns', 'web research'])
   assert.equal(await first.getByTestId('ready-made-sub-agents').count(), 0,
     'the first-time offer gives way to the team once there is one')
   await first.screenshot({ path: resolve(screenshots, 'first-time-added.png') })

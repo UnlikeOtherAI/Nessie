@@ -1,4 +1,4 @@
-import { teamDiagramSource, type TeamDiagramGraph } from './team-diagram'
+import { teamDiagramNodeLines, teamDiagramNodeText, teamDiagramSource, type TeamDiagramGraph } from './team-diagram'
 
 let serial = 0
 let renderQueue: Promise<unknown> = Promise.resolve()
@@ -16,7 +16,10 @@ export const renderTeamDiagram = (graph: TeamDiagramGraph): Promise<string> => {
       suppressErrorRendering: true,
       theme: 'base',
       fontFamily: 'var(--font-family-body)',
-      flowchart: { nodeSpacing: 40, rankSpacing: 64, padding: 18, useMaxWidth: false },
+      // Boxes are measured at the size the labels are drawn in (styles.css).
+      themeVariables: { fontSize: '13px' },
+      // Our own lines are the only wrapping: each one is then a name or a caption line.
+      flowchart: { nodeSpacing: 45, rankSpacing: 60, padding: 16, useMaxWidth: false, wrappingWidth: 480 },
     })
     const { svg } = await mermaid.render(`team-diagram-${++serial}`, teamDiagramSource(graph))
     const document = new DOMParser().parseFromString(svg, 'image/svg+xml')
@@ -35,10 +38,16 @@ export const renderTeamDiagram = (graph: TeamDiagramGraph): Promise<string> => {
       if (!node) return
       element.setAttribute('data-team-node', node.id)
       if (node.temporary) element.classList.add('team-diagram-temporary')
+      // The name's lines and the caption's are drawn differently (styles.css).
+      const lines = [...(element.querySelector('text')?.children ?? [])].filter((line) => line.tagName === 'tspan')
+      const names = teamDiagramNodeLines(node).name.length
+      lines.forEach((line, position) =>
+        line.classList.add(position < names ? 'team-diagram-name' : 'team-diagram-caption'))
       if (node.href) {
         element.setAttribute('role', 'link')
         element.setAttribute('tabindex', '0')
-        element.setAttribute('aria-label', node.label)
+        const text = teamDiagramNodeText(node)
+        element.setAttribute('aria-label', text.caption ? `${text.name}: ${text.caption}` : text.name)
       }
     })
     return new XMLSerializer().serializeToString(document.documentElement)
