@@ -147,10 +147,11 @@ organisation API routes remain reachable for recovery and switching to another
 organisation; invitation and supplier boundaries retain their own payment
 checks. Read-only shell bootstrap routes (`GET /api/hosts/team`, `/api/hosts/address`,
 `/api/teams` and `/api/themes`) declare `billingRecovery: true` so a cold team
-address and appearance can resolve before the hold page mounts. This exempts
-only GET from the financial gate; live authentication and membership checks
-remain unchanged. A denied asynchronous pre-handler returns its reply, so no
-route handler can run after the refusal. Local installations without UOA retain
+address and appearance can resolve before the hold page mounts. The browser can
+also POST to `/api/auth/tenant-handoff` to carry its existing session from shared
+sign-in to the team's address. The handoff verifies the bearer, refresh cookie
+and live access to the target. A denied asynchronous pre-handler returns its
+reply, so no route handler can run after the refusal. Local installations without UOA retain
 their existing local authority.
 
 Invitation create and resend both translate UOA's `402 BILLING_SEAT_PAYMENT_REQUIRED`
