@@ -3,7 +3,7 @@ import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comm
 import { ExecutorSessionChangedSchema, ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { FolderSyncRealtimeUpdateSchema } from '@nessie/executor-protocol/executor-folder-sync-person'
 import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
-import { TableChangedPayloadSchema } from './team-data/api.js'
+import { TableChangedPayloadSchema } from './team-data/pointers.js'
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, TeamIdSchema,
   UserIdSchema } from '@nessie/executor-protocol/ids'
