@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import {
   GOOGLE_ANALYTICS_CATALOG_ID, ODOO_CATALOG_ID, ODOO_CONNECTION_FIELDS,
-  type AppConnectionSummaryRecord, type AppDetailRecord, type AppListResponse, type AppSetupCardPresenter,
+  type AppConnectionSummaryRecord, type AppDetailRecord, type AppSetupCardPresenter,
   type AppSummaryRecord, type ConnectionField,
 } from '@nessie/schemas'
 import { ApiClientError, ApiClientProvider } from '@nessie/client-core'
