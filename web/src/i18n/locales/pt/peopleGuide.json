@@ -96,7 +96,8 @@
       "after": [
         "Só lê. Não pode escrever nem responder a nada aí, e nunca aparece na conversa. <strong>O que os agentes recordaram</strong> mostra o que os agentes aprenderam nestas conversas.",
         "<strong>Não verificada</strong> numa conversa significa que o Nessie não conseguiu verificar as últimas respostas para ver se havia algo que devesse saber. Leia-a o próprio.",
-        "As mensagens mais recentes do membro aparecem quando o Nessie verificou a resposta do agente, ou ao fim de dois minutos se nenhum agente responder."
+        "As mensagens mais recentes do membro aparecem quando o Nessie verificou a resposta do agente, ou ao fim de dois minutos se nenhum agente responder.",
+        "Só pode ler o que foi dito depois de o membro passar a ser supervisionado nesta equipa, incluindo as conversas com o seu próprio assistente pessoal. Tudo o que foi dito antes continua privado."
       ]
     },
     "supervisedLimits": {

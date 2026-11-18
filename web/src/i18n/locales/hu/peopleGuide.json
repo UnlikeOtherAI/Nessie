@@ -96,7 +96,8 @@
       "after": [
         "Ön csak olvas. Ott semmit nem írhat és semmire nem válaszolhat, és sosem jelenik meg a beszélgetésben. A <strong>Mire emlékeztek az ügynökök</strong> megmutatja, mit tudtak meg az ügynökök ezekben a beszélgetésekben.",
         "A <strong>Nincs ellenőrizve</strong> jelzés egy beszélgetésen azt jelenti, hogy a Nessie nem tudta ellenőrizni a legutóbbi válaszokat, van-e bennük valami, amiről tudnia kellene. Olvassa el maga.",
-        "A tag legújabb üzenetei akkor jelennek meg, amikor a Nessie ellenőrizte az ügynök válaszát, vagy két perc után, ha egy ügynök sem válaszol."
+        "A tag legújabb üzenetei akkor jelennek meg, amikor a Nessie ellenőrizte az ügynök válaszát, vagy két perc után, ha egy ügynök sem válaszol.",
+        "Csak azt olvashatja, ami azután hangzott el, hogy a tagot ebben a csapatban felügyeltnek jelölték, a saját személyes asszisztensével folytatott beszélgetéseit is beleértve. Minden, ami előtte hangzott el, privát marad."
       ]
     },
     "supervisedLimits": {

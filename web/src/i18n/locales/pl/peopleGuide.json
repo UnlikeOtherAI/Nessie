@@ -96,7 +96,8 @@
       "after": [
         "Tylko czytasz. Nie możesz tam nic napisać ani na nic odpowiedzieć i nigdy nie pojawiasz się w rozmowie. <strong>Co zapamiętali agenci</strong> pokazuje, czego agenci dowiedzieli się w tych rozmowach.",
         "<strong>Niesprawdzone</strong> przy rozmowie oznacza, że Nessie nie mogła sprawdzić jej ostatnich odpowiedzi pod kątem czegoś, o czym warto byś wiedział. Przeczytaj ją sam.",
-        "Najnowsze wiadomości członka pojawiają się, gdy Nessie sprawdzi odpowiedź agenta, albo po dwóch minutach, jeśli żaden agent nie odpowie."
+        "Najnowsze wiadomości członka pojawiają się, gdy Nessie sprawdzi odpowiedź agenta, albo po dwóch minutach, jeśli żaden agent nie odpowie.",
+        "Możesz przeczytać tylko to, co padło po objęciu członka nadzorem w tym zespole, w tym jego rozmowy z własnym osobistym asystentem. Wszystko, co padło wcześniej, pozostaje prywatne."
       ]
     },
     "supervisedLimits": {

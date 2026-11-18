@@ -37,7 +37,9 @@ text in the digest form and in the local lane's continuation form.
   (`runWorksForSupervisedMember`, the run's effective person supervised in the
   run's team) and sets `RunContext.supervision`
   (`worker/src/run/execute/run-supervision.ts`). Without it the review is
-  exactly what it was.
+  exactly what it was. The member's own Personal Assistant is judged like any
+  other agent: its conversation is in the team it was held in
+  ([member supervision](member-supervision.md#the-members-own-assistant)).
 - **Never Jev.** A run whose review carries the question never takes Jev's
   "the answer is complete" shortcut: a skipped review would leave the question
   unanswered, and a confident classifier mistake here is a missed child, the

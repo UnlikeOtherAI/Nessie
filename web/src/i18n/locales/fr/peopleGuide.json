@@ -96,7 +96,8 @@
       "after": [
         "Vous ne faites que lire. Vous ne pouvez rien y écrire ni répondre, et vous n’apparaissez jamais dans la conversation. <strong>Ce que les agents ont retenu</strong> montre ce que les agents ont appris dans ces conversations.",
         "<strong>Non vérifié</strong> sur une conversation signifie que Nessie n’a pas pu vérifier ses dernières réponses pour voir s’il y avait quelque chose que vous devriez savoir. Lisez-la vous-même.",
-        "Les messages les plus récents du membre apparaissent dès que Nessie a vérifié la réponse de l’agent, ou après deux minutes si aucun agent ne répond."
+        "Les messages les plus récents du membre apparaissent dès que Nessie a vérifié la réponse de l’agent, ou après deux minutes si aucun agent ne répond.",
+        "Vous ne pouvez lire que ce qui a été dit après que le membre a été placé sous supervision dans cette équipe, y compris ses conversations avec son propre assistant personnel. Tout ce qui a été dit avant reste privé."
       ]
     },
     "supervisedLimits": {

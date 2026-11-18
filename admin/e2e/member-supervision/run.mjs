@@ -8,7 +8,13 @@
 // age, Read conversations, the reader's list, one conversation read-only and
 // what the agent remembered; the notice in the group and in the member's own
 // conversation; no notice in the people-only one; no Supervision for the
-// owner's own row. It unmarks the member at the end. Screenshots go to
+// owner's own row. The member's own Personal Assistant: its conversation is
+// made by the app's bootstrap and holds an exchange from before anyone marked
+// the member. Just after the mark the reader lists nothing said before it; the
+// member opens their own assistant, sees the notice before writing and writes;
+// the supervisor reads that message there and never the earlier exchange. The
+// fixture then dates the mark before its other conversations, which were
+// seeded as already held. It unmarks the member at the end. Screenshots go to
 // MEMBER_SUPERVISION_EVIDENCE_DIR, outside the checkout.
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -51,6 +57,11 @@ const signInOwner = async (apiServer) => {
 
 const checks = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
+
+// Said to his own assistant before he was marked: never readable by the team's admins.
+const EARLIER_SECRET = 'can u keep a secret from my mum'
+// Said to it after he was marked, in the browser, with the notice in front of him.
+const NOW_SAID = 'pls help me with my maths homwork, its fractions again'
 
 /** A member with a conversation with an agent, a group, a people-only room and a memory. */
 const seed = async (ownerToken) => {
@@ -119,7 +130,19 @@ const seed = async (ownerToken) => {
       organizationId, projectId: team.projectId, teamId, channelId: dm.channelId, userId: created.id, createdAt: at(14),
     } })
     const session = await request('/api/auth/session', { body: { email: child.email, password: child.password }, method: 'POST' })
-    return { childId: created.id, childToken: session.token, dm, group, people, ownerId: me.user.id }
+    // Tom's own assistant conversation, as the app makes it (the bootstrap may refuse only its portrait
+    // here, which has no image model), with one exchange from before anybody marked him.
+    await fetch(`${API_URL}/api/personal-assistant/bootstrap`, {
+      headers: { authorization: `Bearer ${session.token}` }, method: 'POST',
+    }).then((response) => response.arrayBuffer())
+    const own = await request('/api/personal-assistant', { token: session.token })
+    const assistant = { channelId: own.channel.id, threadId: own.thread.id, agentId: own.agent.id }
+    await prisma.agentBinding.updateMany({ where: { channelId: assistant.channelId }, data: { createdAt: at(-240) } })
+    await say(assistant.threadId, EARLIER_SECRET, -180, { userId: created.id })
+    await say(assistant.threadId, 'I can’t keep secrets from your mum, but I can help you talk to her.', -179,
+      { agentId: assistant.agentId })
+    return { childId: created.id, childToken: session.token, dm, group, people, assistant, ownerId: me.user.id,
+      organizationId, teamId }
   } finally {
     await prisma.$disconnect()
   }
@@ -177,10 +200,13 @@ try {
         assert.equal(await page.getByRole('menuitem', { name: 'Supervision' }).count(), 0)
         await page.keyboard.press('Escape')
       })
-    await page.getByRole('button', { name: 'More actions for Tom Carter' }).click()
-    await page.getByRole('menuitem', { name: 'Supervision' }).click()
+    const openSupervision = async () => {
+      await page.getByRole('button', { name: 'More actions for Tom Carter' }).click()
+      await page.getByRole('menuitem', { name: 'Supervision' }).click()
+      await page.locator('[data-testid="member-supervision"]').waitFor()
+    }
+    await openSupervision()
     const panel = page.locator('[data-testid="member-supervision"]')
-    await panel.waitFor()
     if (width === 1280) {
       await shot(page, `${width}-supervision-off`)
       await panel.getByRole('switch').click()
@@ -191,6 +217,63 @@ try {
     await page.waitForTimeout(1200)
     await shot(page, `${width}-supervision-on`)
     check(`${width} px: Admin › People › the member › Supervision marks them, with an age`)
+
+    if (width === 1280) {
+      // Marked just now: nothing he said before is listed, to his own assistant either.
+      await panel.locator('[data-testid="member-supervision-read"]').click()
+      const before = page.locator('[data-testid="supervised-reader"]')
+      await before.waitFor()
+      await page.waitForTimeout(2000)
+      for (const text of ['Fractions homework', 'Homework help', 'Personal Assistant', EARLIER_SECRET]) {
+        assert.equal(await before.getByText(text).count(), 0, `${text}: said before the mark`)
+      }
+      await shot(page, `${width}-reader-before-the-mark`)
+      check('1280 px: just after the mark, nothing said before it is listed, his own assistant included')
+
+      // Tom opens his own assistant: the notice is there before he writes, and he writes.
+      const tom = await open({ width, token: seeded.childToken })
+      await goto(tom.page, `/channels/${seeded.assistant.channelId}/threads/${seeded.assistant.threadId}`)
+      await tom.page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
+      assert.deepEqual(await noticesOnScreen(tom.page), [NOTICE])
+      await shot(tom.page, `${width}-assistant-notice-before-writing`)
+      const editor = tom.page.locator('form.admin-compose:visible [contenteditable="true"]').last()
+      await editor.waitFor()
+      for (let attempt = 0; attempt < 3 && !(await editor.innerText()).includes(NOW_SAID); attempt += 1) {
+        await editor.click()
+        await editor.press('ControlOrMeta+A')
+        await editor.press('Backspace')
+        await editor.pressSequentially(NOW_SAID)
+      }
+      await editor.press('Enter')
+      await tom.page.getByText(NOW_SAID).first().waitFor()
+      assert.deepEqual(tom.errors, [])
+      await tom.context.close()
+      check('1280 px: the member sees the notice in their own assistant conversation before writing, and writes')
+
+      // What he said waits until its run has finished with it; here no model answers, so the run fails.
+      const readNow = async () => (await request(
+        `/api/people/${seeded.childId}/supervision/conversations/${seeded.assistant.threadId}/messages`,
+        { token: ownerToken })).map((message) => message.content)
+      for (let attempt = 0; attempt < 150 && !(await readNow()).includes(NOW_SAID); attempt += 1) {
+        await new Promise((done) => { setTimeout(done, 1000) })
+      }
+      assert.ok((await readNow()).includes(NOW_SAID), 'released once its run finished')
+      assert.equal((await readNow()).includes(EARLIER_SECRET), false)
+
+      // The fixture's other conversations were seeded as already held: date the mark before them.
+      const prisma = new PrismaClient({ datasourceUrl: databaseUrl() })
+      try {
+        const since = new Date(Date.now() - 125 * 60_000).toISOString()
+        await prisma.$executeRaw`UPDATE scoped_settings
+          SET value = jsonb_set(value, ARRAY[${seeded.teamId}::text, 'since'], to_jsonb(${since}::text))
+          WHERE organization_id = ${seeded.organizationId}::uuid AND user_id = ${seeded.childId}::uuid
+            AND key = 'member.supervision'`
+      } finally {
+        await prisma.$disconnect()
+      }
+      await goto(page, '/admin/people')
+      await openSupervision()
+    }
 
     await panel.locator('[data-testid="member-supervision-read"]').click()
     const reader = page.locator('[data-testid="supervised-reader"]')
@@ -205,6 +288,13 @@ try {
     assert.equal(await page.locator('[data-testid="supervised-reader-detail"] [contenteditable="true"]').count(), 0,
       'the reader has no composer')
     await shot(page, `${width}-reader-conversation`)
+    // His own assistant is one of the conversations, named as stored, from the mark on.
+    if (width === 390) await reader.getByRole('button', { name: 'Conversations' }).click()
+    await reader.getByText(/With Personal Assistant/).first().click()
+    await reader.getByText(NOW_SAID).first().waitFor()
+    assert.equal(await reader.getByText(EARLIER_SECRET).count(), 0, 'what he said before the mark stays private')
+    await shot(page, `${width}-reader-assistant`)
+    check(`${width} px: the reader holds the member's own assistant conversation, from the mark on`)
     if (width === 390) await reader.getByRole('button', { name: 'Conversations' }).click()
     await reader.getByText('What agents remembered').first().click()
     await reader.getByText('Tom likes to work fractions out step by step').waitFor()
@@ -229,6 +319,10 @@ try {
     assert.deepEqual(await noticesOnScreen(child.page), [NOTICE])
     await child.page.getByText('make them both 8?').first().waitFor()
     await shot(child.page, `${width}-notice-member`)
+    await goto(child.page, `/channels/${seeded.assistant.channelId}/threads/${seeded.assistant.threadId}`)
+    await child.page.getByText(NOW_SAID).first().waitFor()
+    assert.deepEqual(await noticesOnScreen(child.page), [NOTICE])
+    await shot(child.page, `${width}-notice-assistant`)
     assert.deepEqual(child.errors, [])
     await child.context.close()
     check(`${width} px: the member sees the notice in their own conversation with the agent`)

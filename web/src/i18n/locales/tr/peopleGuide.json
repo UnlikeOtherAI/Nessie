@@ -96,7 +96,8 @@
       "after": [
         "Yalnızca okursunuz. Orada hiçbir şey yazamaz veya yanıtlayamazsınız ve konuşmada hiç görünmezsiniz. <strong>Ajanların hatırladıkları</strong>, ajanların bu konuşmalarda öğrendiklerini gösterir.",
         "Bir konuşmada <strong>Kontrol edilmedi</strong>, Nessie'nin son yanıtlarda bilmeniz gereken bir şey olup olmadığını kontrol edemediği anlamına gelir. Konuşmayı kendiniz okuyun.",
-        "Üyenin en yeni mesajları, Nessie ajanın yanıtını kontrol ettiğinde ya da hiçbir ajan yanıt vermezse iki dakika sonra görünür."
+        "Üyenin en yeni mesajları, Nessie ajanın yanıtını kontrol ettiğinde ya da hiçbir ajan yanıt vermezse iki dakika sonra görünür.",
+        "Yalnızca üye bu ekipte gözetim altına alındıktan sonra söylenenleri okuyabilirsiniz; buna kendi kişisel asistanıyla yaptığı konuşmalar da dahildir. Daha önce söylenen her şey gizli kalır."
       ]
     },
     "supervisedLimits": {

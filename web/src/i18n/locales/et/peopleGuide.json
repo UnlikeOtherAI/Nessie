@@ -96,7 +96,8 @@
       "after": [
         "Sa ainult loed. Sa ei saa seal midagi kirjutada ega vastata ja sind ei kuvata kunagi vestluses. <strong>Mida agendid meelde jätsid</strong> näitab, mida agendid nendest vestlustest teada said.",
         "<strong>Kontrollimata</strong> vestluse juures tähendab, et Nessie ei saanud viimaseid vastuseid kontrollida, kas seal on midagi, mida peaksid teadma. Loe see ise läbi.",
-        "Liikme uusimad sõnumid ilmuvad siis, kui Nessie on agendi vastuse kontrollinud, või kahe minuti pärast, kui ükski agent ei vasta."
+        "Liikme uusimad sõnumid ilmuvad siis, kui Nessie on agendi vastuse kontrollinud, või kahe minuti pärast, kui ükski agent ei vasta.",
+        "Lugeda saad ainult seda, mida öeldi pärast seda, kui liige selles tiimis järelevalve alla pandi, sealhulgas tema vestlusi oma isikliku assistendiga. Kõik varem öeldu jääb privaatseks."
       ]
     },
     "supervisedLimits": {

@@ -96,7 +96,8 @@
       "after": [
         "Doar citiți. Nu puteți scrie sau răspunde nimic acolo și nu apăreți niciodată în conversație. <strong>Ce au reținut agenții</strong> arată ce au aflat agenții în aceste conversații.",
         "<strong>Neverificat</strong> la o conversație înseamnă că Nessie nu a putut verifica ultimele răspunsuri pentru ceva ce ar trebui să știți. Citiți-o dvs.",
-        "Cele mai noi mesaje ale membrului apar după ce Nessie a verificat răspunsul agentului sau după două minute dacă niciun agent nu răspunde."
+        "Cele mai noi mesaje ale membrului apar după ce Nessie a verificat răspunsul agentului sau după două minute dacă niciun agent nu răspunde.",
+        "Puteți citi doar ce s-a spus după ce membrul a fost pus sub supraveghere în această echipă, inclusiv conversațiile lui cu propriul asistent personal. Tot ce s-a spus înainte rămâne privat."
       ]
     },
     "supervisedLimits": {

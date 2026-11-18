@@ -96,7 +96,8 @@
       "after": [
         "Solo lees. No puedes escribir ni responder nada ahí, y nunca apareces en la conversación. <strong>Lo que recordaron los agentes</strong> muestra lo que los agentes aprendieron en estas conversaciones.",
         "<strong>Sin revisar</strong> en una conversación significa que Nessie no pudo revisar sus últimas respuestas por si había algo que debas saber. Léela tú.",
-        "Los mensajes más recientes del miembro aparecen cuando Nessie ha revisado la respuesta del agente, o al cabo de dos minutos si ningún agente responde."
+        "Los mensajes más recientes del miembro aparecen cuando Nessie ha revisado la respuesta del agente, o al cabo de dos minutos si ningún agente responde.",
+        "Solo puedes leer lo que se dijo después de que el miembro pasara a estar supervisado en este equipo, incluidas sus conversaciones con su propio asistente personal. Todo lo anterior sigue siendo privado."
       ]
     },
     "supervisedLimits": {

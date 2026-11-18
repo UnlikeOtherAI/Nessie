@@ -96,7 +96,8 @@
       "after": [
         "Samo čitate. Tamo ne možete ništa napisati niti odgovoriti i nikada se ne pojavljujete u razgovoru. <strong>Šta su agenti zapamtili</strong> prikazuje šta su agenti saznali u tim razgovorima.",
         "<strong>Nije provjereno</strong> uz razgovor znači da Nessie nije mogla provjeriti posljednje odgovore ima li u njima nešto što biste trebali znati. Pročitajte ga sami.",
-        "Najnovije poruke člana pojavljuju se kada Nessie provjeri odgovor agenta, ili nakon dvije minute ako nijedan agent ne odgovori."
+        "Najnovije poruke člana pojavljuju se kada Nessie provjeri odgovor agenta, ili nakon dvije minute ako nijedan agent ne odgovori.",
+        "Možete čitati samo ono što je rečeno nakon što je član stavljen pod nadzor u ovom timu, uključujući njegove razgovore s vlastitim ličnim asistentom. Sve što je rečeno prije toga ostaje privatno."
       ]
     },
     "supervisedLimits": {

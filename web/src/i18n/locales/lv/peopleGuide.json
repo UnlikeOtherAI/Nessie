@@ -96,7 +96,8 @@
       "after": [
         "Jūs tikai lasāt. Tur nevar neko rakstīt vai atbildēt, un jūs sarunā nekad neparādāties. <strong>Ko aģenti atcerējās</strong> rāda, ko aģenti šajās sarunās uzzināja.",
         "<strong>Nav pārbaudīts</strong> pie sarunas nozīmē, ka Nessie nevarēja pārbaudīt pēdējās atbildes, vai tajās nav kaut kas, kas jums būtu jāzina. Izlasiet to paši.",
-        "Dalībnieka jaunākās ziņas parādās, kad Nessie ir pārbaudījusi aģenta atbildi, vai pēc divām minūtēm, ja neviens aģents neatbild."
+        "Dalībnieka jaunākās ziņas parādās, kad Nessie ir pārbaudījusi aģenta atbildi, vai pēc divām minūtēm, ja neviens aģents neatbild.",
+        "Lasīt varat tikai to, kas teikts pēc tam, kad dalībnieks šajā komandā atzīmēts kā uzraudzīts, arī viņa sarunas ar paša personīgo asistentu. Viss iepriekš teiktais paliek privāts."
       ]
     },
     "supervisedLimits": {

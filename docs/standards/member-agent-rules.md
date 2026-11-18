@@ -129,7 +129,8 @@ after its start runs past midnight and its early hours belong to the day it
 started on; equal times are refused (no hours is "always"). `agentHoursState`
 (`@nessie/schemas` `agent-hours.ts`) is the whole check, on the clock alone.
 
-At a run's first admission, outside the member's hours, the run is not started:
+At a run's first admission, outside the member's hours, the run is not started
+— their own Personal Assistant's included:
 `answerOutsideAgentHours` cancels it before funding admission, so nothing is
 reserved or charged. When the member themselves wrote the message that started
 it — their own message, or a mention in a group — the agent first posts one

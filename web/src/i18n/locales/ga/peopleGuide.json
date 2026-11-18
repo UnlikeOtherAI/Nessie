@@ -96,7 +96,8 @@
       "after": [
         "Ní dhéanann tú ach léamh. Ní féidir leat aon rud a scríobh ná a fhreagairt ansin, agus ní fheictear thú sa chomhrá riamh. Taispeánann <strong>Cad a chuimhnigh na gníomhairí</strong> cad a d’fhoghlaim na gníomhairí sna comhráite seo.",
         "Ciallaíonn <strong>Gan seiceáil</strong> ar chomhrá nach raibh Nessie in ann na freagraí is déanaí a sheiceáil le haghaidh aon rud ar cheart duit a bheith ar an eolas faoi. Léigh féin é.",
-        "Taispeántar teachtaireachtaí is déanaí an bhaill nuair a bheidh freagra an ghníomhaire seiceáilte ag Nessie, nó tar éis dhá nóiméad mura bhfreagraíonn aon ghníomhaire."
+        "Taispeántar teachtaireachtaí is déanaí an bhaill nuair a bheidh freagra an ghníomhaire seiceáilte ag Nessie, nó tar éis dhá nóiméad mura bhfreagraíonn aon ghníomhaire.",
+        "Ní féidir leat ach an méid a dúradh tar éis don bhall a bheith curtha faoi mhaoirseacht san fhoireann seo a léamh, a chomhráite lena chúntóir pearsanta féin san áireamh. Fanann gach rud a dúradh roimhe sin príobháideach."
       ]
     },
     "supervisedLimits": {

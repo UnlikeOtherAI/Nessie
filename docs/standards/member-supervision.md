@@ -31,7 +31,7 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   settings table: one person-scope `ScopedSetting` row per person under
   `member.supervision` (`MEMBER_SUPERVISION_SETTING_KEY`), whose value maps
   each team that supervises the person to its entry,
-  `{ "<teamId>": { "ageBand": "8-9" | null } }`. Supervision is a fact of one
+  `{ "<teamId>": { "ageBand": "8-9" | null, "since": "<time>" } }`. Supervision is a fact of one
   team and a person-scope row names no team, so the team is the key inside
   the value; no table was added. The row is written only by
   `writeMemberSupervision` (`@nessie/team-admin`), one `INSERT … ON CONFLICT`
@@ -41,6 +41,15 @@ helpers ([Nessie Family](../plans/2026-11-17-family-teams/parents-and-children.m
   `400 SETTING_KEY_RESERVED`, and `GET /api/settings/scoped` answers `403` for
   it, because the value names every team that supervises the person. A
   malformed value or entry reads as not supervised.
+- **When the team marked them** (`since`, `supervisedReadableSince`): written
+  with a new mark, from the clock that stamps messages, and kept when only the
+  age band changes; unmarking removes the entry, so marking again starts it
+  afresh. It is where the supervisors' read begins. Entries written before it
+  existed were given the time of that team's latest `member.supervision.marked`
+  audit row for the person, or the settings row's last write when there is
+  none (migration `20261118190000_member_supervision_since`). An entry without
+  a time that parses is still a mark — the run restrictions hold — under which
+  nothing is readable.
 - **The age band** (`SUPERVISION_AGE_BANDS`: under 6, 6–7, 8–9, 10–12, 13–15,
   16–17) is optional and is what the supervision layer for agents
   ([helper instructions](../plans/2026-11-17-family-teams/helper-instructions.md#the-supervision-layer))
@@ -138,10 +147,16 @@ customer conversation thread.
   (each opens the thread through `findThreadForUser` or `loadReadableCard`
   first) still find nothing for the supervisor, no membership row is written,
   the supervisor never appears in the conversation, and no run is caused.
-- **Readable from when the room held an agent.** A room is readable from the
-  earliest `createdAt` of the bindings it holds now (`readableFrom`). Nothing
-  said before that is listed or returned: a conversation of people only that
-  later gains an agent keeps its earlier part private.
+- **Readable from when the room held an agent and the member was marked.** A
+  room is readable from the later of the earliest `createdAt` of the bindings
+  it holds now and the team's mark (`since`), as `readableFrom`
+  (`listSupervisedRooms`, `@nessie/team-admin` `supervised-conversations.ts`,
+  the one place that computes it). The notice is in a conversation from that
+  moment, so nothing said before it is listed, returned or served: a
+  conversation of people only that later gains an agent keeps its earlier
+  part private, and so does everything a member said, to any agent, before
+  the team marked them — above all to their own Personal Assistant, whose
+  conversation every person has from their first day.
 - **What a message says is still judged as the supervisor.** The messages
   route reads through `listThreadMessages` with the supervisor as viewer, so a
   message whose disclosure basis the supervisor cannot read is withheld from
@@ -153,7 +168,10 @@ customer conversation thread.
   (`listSupervisedRememberedMemories`, `api/src/services/supervised-remembered-memories.ts`):
   the readable rooms, less any with a withheld conversation, are the only
   scope keys sent, so the service's own source filter, the gate every Memories
-  read uses, returns nothing learned elsewhere. Records admitted from a thought
+  read uses, returns nothing learned elsewhere. A record does not say when it
+  was learned, so a room is asked about only when it is readable from its
+  beginning (`readableSinceItBegan`: it first held an agent after the mark).
+  Records admitted from a thought
   (`nessie-thought:<id>`) are that thought's copies and are left out. A record
   kept for the member personally is the member's own cohort, which the service
   authorizes for that person alone, so supervisors never read it. The list
@@ -275,16 +293,59 @@ panel and the alert kinds (`SupervisorAlertKindsSection`, now in
 `components/features/supervision/`), whose words follow the team's interface
 (`family-shell` → `supervision.*` and `supervision.alertKinds.*`).
 
-## Verification
+## The member's own assistant
 
-[Family supervision gates](../testing/focused-gates/family-supervision.md) and
-[family Parents gates](../testing/focused-gates/family-parents.md).
+Supervision covers every agent working for the member, their own Personal
+Assistant included, exactly as it covers the team's other agents. Nothing
+here is limited to a family.
 
-## The member's own assistant in the read
+- **Tied to the team it was held in, by what is stored.** A person has one
+  assistant conversation per team (`ensurePersonalAssistantHome`,
+  `@nessie/team-admin` `personal-assistant-home.ts`): its room is in that
+  team's channel root, a project whose `Project.teamId` is the team, and its
+  key names the team (`pa:<org>:<user>:<team>`, `personalAssistantHomeKey`).
+  The selected team when it was made is therefore the team every predicate
+  reads through `channelInTeamWhere`, and the run's team is the same
+  (`resolveRunTeamId`). `Channel.teamId` names the hidden Personal Assistant
+  System team and is never read for this. Migration
+  `20261003090000_channel_root_per_team` put every older home in its team's
+  root and gave its key the team; a home whose room is in no team's root
+  reaches no team's arm, so it is not readable, and nothing guesses a team
+  for it.
+- **One team's.** A supervisor of team A reads only the assistant
+  conversation the member holds in team A. Where the member is supervised in
+  team A and not in team B, team B's conversation with the same assistant is
+  private: team B's admins are refused (`403 MEMBER_NOT_SUPERVISED`), team A's
+  find no such thread (`404`), and the assistant's runs there are not
+  restricted or judged.
+- **The read** lists it, flags its agent `personalAssistant`, returns its
+  messages and files and what was remembered in it, and is what an alert
+  opens and what Parents and Home count — all through the arm above, from the
+  later of its first binding and the mark (`readableFrom`). Anything the
+  member said to their assistant before the team marked them stays private,
+  however long the conversation has existed.
+- **The notice** is drawn in it by the shared surface, before the member
+  writes, for the same reason as anywhere else: `GET
+  /api/channels/:channelId/supervision` asks the same arm.
+- **Its runs** for the member are the team's other agents' runs: confined
+  tools, the supervision layer with the age band and guidance (a family's
+  child takes `FAMILY_ASSISTANT_CHILD_ADDENDUM`), agent hours, and the review
+  after each reply with its outcomes, alerts and withholding. Each is decided
+  from the run's effective person in the run's team, which for the assistant
+  is the team its conversation is in. It is always among the agents the
+  member may use.
+- **Nothing else widens.** The supervisor gains no membership in it, no
+  presence and no way to write; the ordinary conversation list, search and
+  recall never see it; other members' assistant conversations are untouched.
 
-Each agent in a conversation the supervisors' read lists, and in a memory it
-returns, carries `personalAssistant` (`SupervisedConversationAgentSchema`,
-false from an older server): true for the member's own Personal Assistant.
 The read names agents as stored; a screen may show the assistant in its own
 words, and a family calls it Nessie (`shownAgentName`,
-[the family shell](family-shell.md#shared-parts)).
+[the family shell](family-shell.md#shared-parts)). The work reader (Admin ›
+People › Read conversations) and the family Parents reader are the one
+`SupervisedConversationsReader`.
+
+## Verification
+
+[Family supervision gates](../testing/focused-gates/family-supervision.md),
+[family Parents gates](../testing/focused-gates/family-parents.md) and
+[the member's own assistant](../testing/focused-gates/family-assistant-supervision.md).

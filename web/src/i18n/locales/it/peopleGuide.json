@@ -96,7 +96,8 @@
       "after": [
         "Puoi solo leggere. Non puoi scrivere né rispondere a nulla e non compari mai nella conversazione. <strong>Cosa hanno ricordato gli agenti</strong> mostra ciò che gli agenti hanno appreso in queste conversazioni.",
         "<strong>Non controllato</strong> su una conversazione significa che Nessie non è riuscita a controllare le ultime risposte per vedere se c’è qualcosa che dovresti sapere. Leggila tu.",
-        "I messaggi più recenti del membro compaiono quando Nessie ha controllato la risposta dell’agente, oppure dopo due minuti se nessun agente risponde."
+        "I messaggi più recenti del membro compaiono quando Nessie ha controllato la risposta dell’agente, oppure dopo due minuti se nessun agente risponde.",
+        "Puoi leggere solo ciò che è stato detto dopo che il membro è stato messo sotto supervisione in questo team, comprese le sue conversazioni con il suo assistente personale. Tutto ciò che è stato detto prima resta privato."
       ]
     },
     "supervisedLimits": {

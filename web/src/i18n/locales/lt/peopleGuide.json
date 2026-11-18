@@ -96,7 +96,8 @@
       "after": [
         "Jūs tik skaitote. Ten negalite nieko rašyti ar atsakyti ir niekada nepasirodote pokalbyje. <strong>Ką agentai įsiminė</strong> rodo, ką agentai sužinojo šiuose pokalbiuose.",
         "<strong>Nepatikrinta</strong> prie pokalbio reiškia, kad Nessie negalėjo patikrinti paskutinių atsakymų, ar juose nėra ko nors, ką turėtumėte žinoti. Perskaitykite jį patys.",
-        "Naujausios nario žinutės pasirodo, kai Nessie patikrina agento atsakymą, arba po dviejų minučių, jei joks agentas neatsako."
+        "Naujausios nario žinutės pasirodo, kai Nessie patikrina agento atsakymą, arba po dviejų minučių, jei joks agentas neatsako.",
+        "Galite skaityti tik tai, kas pasakyta po to, kai narys šioje komandoje pažymėtas kaip prižiūrimas, įskaitant jo pokalbius su jo paties asmeniniu asistentu. Viskas, kas pasakyta anksčiau, lieka privatu."
       ]
     },
     "supervisedLimits": {

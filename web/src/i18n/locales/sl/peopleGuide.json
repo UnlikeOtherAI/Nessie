@@ -96,7 +96,8 @@
       "after": [
         "Samo berete. Tam ne morete ničesar napisati ali odgovoriti in se v pogovoru nikoli ne pojavite. <strong>Kaj so si agenti zapomnili</strong> prikazuje, kaj so agenti izvedeli v teh pogovorih.",
         "<strong>Ni preverjeno</strong> pri pogovoru pomeni, da Nessie zadnjih odgovorov ni mogla preveriti, ali je v njih kaj, kar bi morali vedeti. Preberite ga sami.",
-        "Najnovejša sporočila člana se prikažejo, ko Nessie preveri odgovor agenta, ali po dveh minutah, če noben agent ne odgovori."
+        "Najnovejša sporočila člana se prikažejo, ko Nessie preveri odgovor agenta, ali po dveh minutah, če noben agent ne odgovori.",
+        "Prebrati lahko le, kar je bilo rečeno, potem ko je bil član v tej ekipi postavljen pod nadzor, vključno z njegovimi pogovori z lastnim osebnim pomočnikom. Vse, kar je bilo rečeno prej, ostane zasebno."
       ]
     },
     "supervisedLimits": {

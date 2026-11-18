@@ -96,7 +96,8 @@
       "after": [
         "Þú lest aðeins. Þú getur ekki skrifað eða svarað neinu þar og birtist aldrei í samtalinu. <strong>Það sem umboðsmenn mundu</strong> sýnir hvað umboðsmenn lærðu í þessum samtölum.",
         "<strong>Ekki athugað</strong> við samtal þýðir að Nessie gat ekki athugað nýjustu svörin með tilliti til einhvers sem þú ættir að vita. Lestu það sjálf(ur).",
-        "Nýjustu skilaboð meðlimsins birtast þegar Nessie hefur athugað svar umboðsmannsins, eða eftir tvær mínútur ef enginn umboðsmaður svarar."
+        "Nýjustu skilaboð meðlimsins birtast þegar Nessie hefur athugað svar umboðsmannsins, eða eftir tvær mínútur ef enginn umboðsmaður svarar.",
+        "Þú getur aðeins lesið það sem sagt var eftir að meðlimurinn var settur undir eftirlit í þessu teymi, þar á meðal samtöl hans við eigin persónulegan aðstoðarmann. Allt sem sagt var áður helst einkamál."
       ]
     },
     "supervisedLimits": {

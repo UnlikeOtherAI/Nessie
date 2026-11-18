@@ -32,7 +32,9 @@ Each tranche keeps its own gates and its headless journey:
 - Me, a person's colour and form of address: [focused checks](family-me.md).
 - Supervised members: [focused checks](family-supervision.md); guidance, agent
   hours and allowed agents: [focused checks](family-rules.md); tell a
-  supervisor and the safeguarding review: [focused checks](family-outcomes.md).
+  supervisor and the safeguarding review: [focused checks](family-outcomes.md);
+  the member's own assistant under supervision, and the read starting at the
+  mark: [focused checks](family-assistant-supervision.md).
 - Parents (each child, people and invitations, the plan):
   [focused checks](family-parents.md).
 - Notes and the Safe: [focused checks](family-notes-safe.md); showing and

@@ -96,7 +96,8 @@
       "after": [
         "Du læser kun. Du kan ikke skrive eller svare på noget der, og du vises aldrig i samtalen. <strong>Hvad agenterne huskede</strong> viser, hvad agenter lærte i disse samtaler.",
         "<strong>Ikke tjekket</strong> ved en samtale betyder, at Nessie ikke kunne tjekke de seneste svar for noget, du bør vide. Læs den selv.",
-        "Medlemmets nyeste beskeder vises, når Nessie har tjekket agentens svar, eller efter to minutter, hvis ingen agent svarer."
+        "Medlemmets nyeste beskeder vises, når Nessie har tjekket agentens svar, eller efter to minutter, hvis ingen agent svarer.",
+        "Du kan kun læse det, der er sagt, efter at medlemmet blev sat under tilsyn i dette team, også samtalerne med deres egen personlige assistent. Alt, hvad der blev sagt før, forbliver privat."
       ]
     },
     "supervisedLimits": {

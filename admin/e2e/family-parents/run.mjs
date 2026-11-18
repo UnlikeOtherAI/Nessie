@@ -3,7 +3,11 @@
 //
 // It makes the signed-in local team a family, adds Tom (a child: a member the
 // parent marks supervised through the real route) and Grandma Jo (another
-// grown-up), hires Digit and Lingo, and gives Tom a chat with Digit. At 1280
+// grown-up), hires Digit and Lingo, and gives Tom a chat with Digit. Tom's own
+// Nessie is made by the app's bootstrap and holds an exchange from before he
+// was marked; Tom opens it, sees the notice before writing and writes, and the
+// parent reads that chat in Parents, named Nessie, without the earlier exchange.
+// The mark is dated before the seeded chats, which stand for chats held since. At 1280
 // and 390 px the parent opens Tom from Parents, reads the chat, adds a house
 // rule from it, limits Tom's helpers to Digit, sets helper hours, opens People,
 // invites a grown-up as a parent and adds a child, and opens the plan. Then, in
@@ -45,6 +49,10 @@ const DOMAIN = 'family-parents-journey.test'
 
 const checks = []
 const check = (name) => { checks.push(name); console.log(`  ✓ ${name}`) }
+
+// Said to his own Nessie before he was marked, and after it, in Czech as children type it.
+const EARLIER_SECRET = 'muzes to nerict mame? je to tajny'
+const NOW_SAID = 'pomuzes mi s ulohou z matiky pls, zlomky'
 
 const call = async (path, { body, method = 'GET', token } = {}) => {
   const response = await fetch(`${API_URL}${path}`, {
@@ -99,6 +107,11 @@ try {
   const jo = await person(prisma, scope, 'Jo Carter')
   const marked = await asParent(`/api/people/${tom.id}/supervision`, { body: { supervised: true, ageBand: '10-12' }, method: 'PUT' })
   assert.equal(marked.status, 200)
+  // The chats seeded below stand for chats held since Tom joined: date his mark three hours back.
+  await prisma.$executeRaw`UPDATE scoped_settings
+    SET value = jsonb_set(value, ARRAY[${scope.teamId}::text, 'since'],
+      to_jsonb(${new Date(Date.now() - 3 * 3_600_000).toISOString()}::text))
+    WHERE organization_id = ${scope.organizationId}::uuid AND user_id = ${tom.id}::uuid AND key = 'member.supervision'`
   // Helpers can be added once their methods are published (as the helpers' journey does).
   await publishHelperSkills()
   const helpers = {}
@@ -126,6 +139,18 @@ try {
   await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: helpers.digit,
     content: 'Let’s work it out together. Before you add them, what has to be true about the two bottom numbers?', createdAt: minutesAgo(29) } })
   await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: tom.id, content: 'just tell me the answer pls', createdAt: minutesAgo(28) } })
+  // Tom's own Nessie, as the app makes it (the bootstrap may refuse only its portrait here, which has
+  // no image model), with an exchange from before he was marked.
+  await fetch(`${API_URL}/api/personal-assistant/bootstrap`, {
+    headers: { authorization: `Bearer ${tom.token}` }, method: 'POST',
+  }).then((response) => response.arrayBuffer())
+  const own = (await call('/api/personal-assistant', { token: tom.token })).json.data
+  const nessie = { channelId: own.channel.id, threadId: own.thread.id }
+  await prisma.agentBinding.updateMany({ where: { channelId: nessie.channelId }, data: { createdAt: minutesAgo(360) } })
+  await prisma.message.create({ data: { threadId: nessie.threadId, role: 'user', userId: tom.id, content: EARLIER_SECRET,
+    createdAt: minutesAgo(300) } })
+  await prisma.message.create({ data: { threadId: nessie.threadId, role: 'assistant', agentId: own.agent.id,
+    content: 'Tajemství před mámou a tátou držet nemůžu, ale pomůžu ti s nimi promluvit.', createdAt: minutesAgo(299) } })
   console.log(`family-parents: team ${family.teamId}; Tom ${tom.id}; Jo ${jo.id}`)
 
   // ── Refusals, on the server, for everyone who is not a parent ──
@@ -146,6 +171,38 @@ try {
     }
   }
   check('every server route behind Parents refuses another grown-up and the child (403)')
+
+  // ── Tom writes to his own Nessie, with the notice in front of him first ──
+  {
+    const context = await browser.newContext({ deviceScaleFactor: 1, locale: 'en-GB', viewport: { width: 1280, height: 900 } })
+    await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), tom.token)
+    const page = await context.newPage()
+    page.setDefaultTimeout(30_000)
+    page.setDefaultNavigationTimeout(180_000)
+    current = page
+    await page.goto(`${ADMIN_URL}/family/chat/${nessie.channelId}`, { waitUntil: 'domcontentloaded' })
+    await page.locator('[data-testid="supervision-notice"]:visible').first().waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: resolve(evidence, '1280-child-nessie-notice.png') })
+    const composer = page.locator('.family-chat-conversation [contenteditable="true"], .family-chat-conversation textarea').first()
+    await composer.waitFor()
+    await composer.click()
+    await composer.pressSequentially(NOW_SAID)
+    await page.keyboard.press('Enter')
+    await page.getByText(NOW_SAID).first().waitFor()
+    await page.screenshot({ path: resolve(evidence, '1280-child-nessie-written.png') })
+    await context.close()
+    check('Tom sees the notice in his own Nessie chat before he writes, and writes')
+  }
+  // What he said waits until its run has finished with it; here no model answers, so the run fails.
+  const nessieSaid = async () => ((await asParent(`/api/people/${tom.id}/supervision/conversations/${nessie.threadId}/messages`))
+    .json?.data ?? []).map((message) => message.content)
+  for (let attempt = 0; attempt < 150 && !(await nessieSaid()).includes(NOW_SAID); attempt += 1) {
+    await new Promise((done) => { setTimeout(done, 1000) })
+  }
+  assert.ok((await nessieSaid()).includes(NOW_SAID), 'released to the parent once its run finished')
+  assert.equal((await nessieSaid()).includes(EARLIER_SECRET), false, 'said before the mark: never the parent\'s')
 
   // ── The controlled provider answers: the roster and its invitations ──
   const sent = []
@@ -242,6 +299,16 @@ try {
     assert.ok(JSON.stringify(lines).includes(helpers.digit), 'for Digit')
     check(`${width} px: a house rule added while reading the chat is saved for Tom and Digit`)
 
+    // Tom's chat with his own Nessie is one of his chats, from the mark on.
+    await goto(page, `/family/parents/children/${tom.id}`)
+    await page.getByTestId('supervised-reader').getByRole('button').filter({ hasText: /Nessie/ }).first().click()
+    await page.waitForURL(`**/family/parents/children/${tom.id}/chats/${nessie.threadId}`)
+    await page.getByText(NOW_SAID).first().waitFor()
+    assert.equal(await page.getByText(EARLIER_SECRET).count(), 0, 'what he said before the mark stays his')
+    await noSideScroll(page)
+    await shot(page, `${width}-child-nessie-chat`)
+    check(`${width} px: the parent reads Tom's chat with his own Nessie in Parents, from the mark on`)
+
     // House rules, helpers and hours, and the child's own settings: the work components, in family words.
     if (width === 390) await goto(page, `/family/parents/children/${tom.id}`)
     for (const [tab, name] of [['rules', en.child.tabs.rules], ['helpers', en.child.tabs.helpers], ['settings', en.child.tabs.settings]]) {
@@ -322,14 +389,15 @@ try {
     await asParent('/api/auth/me/preferences', { body: { language: 'cs' }, method: 'PATCH' })
     const { context, errors, page } = await open(width, family.token, 'cs')
     await controlled(context)
-    for (const [path, name, heading] of [
+    for (const [path, name, heading, said] of [
       ['/family/parents', 'parents', cs.title],
-      [`/family/parents/children/${tom.id}/chats/${thread.id}`, 'child-chat', null],
+      [`/family/parents/children/${tom.id}/chats/${thread.id}`, 'child-chat', null, 'just tell me the answer pls'],
+      [`/family/parents/children/${tom.id}/chats/${nessie.threadId}`, 'child-nessie-chat', null, NOW_SAID],
       ['/family/parents/people', 'people', cs.people.title],
     ]) {
       await goto(page, path)
       if (heading) await page.getByRole('heading', { level: 1, name: heading }).waitFor()
-      else await page.getByText('just tell me the answer pls').waitFor()
+      else await page.getByText(said).first().waitFor()
       await noSideScroll(page)
       await shot(page, `${width}-cs-${name}`)
     }

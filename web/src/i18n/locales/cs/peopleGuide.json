@@ -96,7 +96,8 @@
       "after": [
         "Jen čtete. Nemůžete tam nic napsat ani na nic odpovědět a v konverzaci se nikdy neobjevíte. <strong>Co si agenti zapamatovali</strong> ukazuje, co se agenti v těchto konverzacích dozvěděli.",
         "<strong>Nezkontrolováno</strong> u konverzace znamená, že Nessie nemohla v posledních odpovědích zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si ji sami.",
-        "Nejnovější zprávy člena se objeví, jakmile Nessie zkontroluje odpověď agenta, nebo po dvou minutách, pokud žádný agent neodpoví."
+        "Nejnovější zprávy člena se objeví, jakmile Nessie zkontroluje odpověď agenta, nebo po dvou minutách, pokud žádný agent neodpoví.",
+        "Číst můžete jen to, co zaznělo poté, co byl člen v tomto týmu dán pod dohled, včetně jeho konverzací s vlastním osobním asistentem. Vše, co zaznělo dřív, zůstává soukromé."
       ]
     },
     "supervisedLimits": {

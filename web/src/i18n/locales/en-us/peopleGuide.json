@@ -96,7 +96,8 @@
       "after": [
         "You only read. You cannot write or answer anything there, and you never appear in the conversation. <strong>What agents remembered</strong> lists what agents learned in these conversations.",
         "<strong>Not checked</strong> on a conversation means Nessie could not check its latest replies for anything you should know. Read it yourself.",
-        "The member’s newest messages appear once Nessie has checked the agent’s reply, or after two minutes when no agent answers."
+        "The member’s newest messages appear once Nessie has checked the agent’s reply, or after two minutes when no agent answers.",
+        "You can read only what was said after the member was marked supervised in this team, including their conversations with their own Personal Assistant. Everything said before stays private."
       ]
     },
     "supervisedLimits": {

@@ -917,8 +917,39 @@ agents. `useGuidanceForYouIn` (several rooms' `guidanceForYou`).
 (`PageEditorForm` `plainFormatting`), `useFamilyAssistantName` /
 `shownAgentName`. The gate's `landingFor` asks `familyAddressOf`.
 
-**Found, not changed.** A member's Personal Assistant home lives in the
-organisation's system team, so the supervisors' read (scoped to the selected
-team) never lists a child's chats with their own Nessie, and Children counts
-only their chats with hired helpers. Locally the assistant bootstrap answers
-503 for its portrait after making the assistant (no image model).
+**Found, not changed.** Locally the assistant bootstrap answers 503 for its
+portrait after making the assistant (no image model). The note that the
+supervisors' read missed a child's chats with their own Nessie read
+`Channel.teamId`; Wave 4 found the read already reached them.
+
+## Wave 4: the assistant under supervision
+
+Branch `family/w4-assistant-supervision`, on Maxis. Rule:
+[member supervision → the member's own assistant](../../standards/member-supervision.md#the-members-own-assistant);
+gates: [the member's own assistant](../../testing/focused-gates/family-assistant-supervision.md).
+
+**Found true before.** A person's assistant conversation is one per team, in
+that team's channel root (`Project.teamId`), its key naming the team. The
+team predicate reads the project, so the supervisors' read, the notice, the
+review after each reply and every run restriction (tools, the supervision
+layer, guidance, the child addendum, hours) already reached it, decided in the
+run's team (`resolveRunTeamId`). The Home note had read `Channel.teamId`, the
+hidden system team. Nothing of this was tested; the new gates prove each.
+
+**Changed.** Supervisors could read everything since a room first held an
+agent, so a mark opened what a member had said before any notice: months of
+assistant conversations in a work team. Each team's entry now records `since`
+(the mark's time, kept across age bands, restarted after unmarking), and
+`readableFrom` is the later of the first binding and `since`, in
+`listSupervisedRooms` / `findSupervisedConversation`. The memory service's
+records carry no time, so only rooms begun after the mark are asked about
+(`readableSinceItBegan`). Migration `20261118190000_member_supervision_since`
+dates existing entries from their latest `member.supervision.marked` audit
+row, else the row's last write; an entry without a time is a mark under which
+nothing is readable.
+
+**Docs.** People guide → Read their conversations says so in every language.
+
+**Bent.** The cut applies to every agent, not only the assistant: one rule,
+and the supervision API's fixtures now mark the member before their
+conversations (`markedAt`).

@@ -96,7 +96,8 @@
       "after": [
         "Anda hanya membaca. Anda tidak dapat menulis atau menjawab apa pun di sana, dan tidak pernah muncul dalam percakapan. <strong>Yang diingat agen</strong> menampilkan apa yang dipelajari agen dalam percakapan ini.",
         "<strong>Belum diperiksa</strong> pada percakapan berarti Nessie tidak dapat memeriksa balasan terbaru untuk hal yang perlu Anda ketahui. Bacalah sendiri.",
-        "Pesan terbaru anggota muncul setelah Nessie memeriksa balasan agen, atau setelah dua menit jika tidak ada agen yang menjawab."
+        "Pesan terbaru anggota muncul setelah Nessie memeriksa balasan agen, atau setelah dua menit jika tidak ada agen yang menjawab.",
+        "Anda hanya dapat membaca apa yang diucapkan setelah anggota itu dimasukkan dalam pengawasan di tim ini, termasuk percakapannya dengan asisten pribadinya sendiri. Semua yang diucapkan sebelumnya tetap pribadi."
       ]
     },
     "supervisedLimits": {

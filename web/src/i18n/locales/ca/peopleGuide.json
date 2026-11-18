@@ -96,7 +96,8 @@
       "after": [
         "Només llegeixes. No hi pots escriure ni respondre res, i mai no apareixes a la conversa. <strong>El que han recordat els agents</strong> mostra el que els agents han après en aquestes converses.",
         "<strong>Sense revisar</strong> en una conversa vol dir que Nessie no n’ha pogut revisar les últimes respostes per si hi havia res que hauries de saber. Llegeix-la tu.",
-        "Els missatges més recents del membre apareixen quan Nessie ha revisat la resposta de l’agent, o al cap de dos minuts si cap agent no respon."
+        "Els missatges més recents del membre apareixen quan Nessie ha revisat la resposta de l’agent, o al cap de dos minuts si cap agent no respon.",
+        "Només pots llegir el que s’ha dit després que el membre passés a estar supervisat en aquest equip, incloses les seves converses amb el seu assistent personal. Tot el que s’hagi dit abans continua sent privat."
       ]
     },
     "supervisedLimits": {

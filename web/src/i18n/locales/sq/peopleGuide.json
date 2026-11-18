@@ -96,7 +96,8 @@
       "after": [
         "Ju vetëm lexoni. Nuk mund të shkruani apo t’i përgjigjeni asgjëje atje dhe nuk shfaqeni kurrë në bisedë. <strong>Çfarë mbajtën mend agjentët</strong> tregon çfarë mësuan agjentët në këto biseda.",
         "<strong>E pakontrolluar</strong> te një bisedë do të thotë se Nessie nuk mundi t’i kontrollojë përgjigjet e fundit për diçka që duhet ta dini. Lexojeni vetë.",
-        "Mesazhet më të reja të anëtarit shfaqen kur Nessie të ketë kontrolluar përgjigjen e agjentit, ose pas dy minutash nëse asnjë agjent nuk përgjigjet."
+        "Mesazhet më të reja të anëtarit shfaqen kur Nessie të ketë kontrolluar përgjigjen e agjentit, ose pas dy minutash nëse asnjë agjent nuk përgjigjet.",
+        "Mund të lexoni vetëm atë që u tha pasi anëtari u vendos nën mbikëqyrje në këtë ekip, përfshirë bisedat e tij me asistentin e vet personal. Gjithçka e thënë më parë mbetet private."
       ]
     },
     "supervisedLimits": {

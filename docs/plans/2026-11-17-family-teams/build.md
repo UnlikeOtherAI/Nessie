@@ -224,11 +224,6 @@ up; an item is removed here when it is closed.
   server allows (`newChatChoices`, `childHelperDoors`); closing it means a
   universal rule that a member may open their own one-to-one chat with a team
   agent the team lets them use, which changes work teams too.
-- The supervisors' read never lists a child's chats with their own Nessie: a
-  Personal Assistant's home lives in the organisation's system team, outside
-  the selected-team predicate (`buildSupervisedConversationChannelWhere`), so
-  Parents and Home's Children show only chats with hired helpers. The child's
-  notice agrees (it is not shown there).
 - A push notification from a person's assistant carries its stored name
   ("Personal Assistant"); a family's screens say Nessie.
 

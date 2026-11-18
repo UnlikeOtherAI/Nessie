@@ -96,7 +96,8 @@
       "after": [
         "Je leest alleen. Je kunt daar niets schrijven of beantwoorden en je verschijnt nooit in het gesprek. <strong>Wat agents onthielden</strong> toont wat agents in deze gesprekken hebben geleerd.",
         "<strong>Niet gecontroleerd</strong> bij een gesprek betekent dat Nessie de laatste antwoorden niet kon controleren op iets wat je zou moeten weten. Lees het zelf.",
-        "De nieuwste berichten van het lid verschijnen zodra Nessie het antwoord van de agent heeft gecontroleerd, of na twee minuten als geen agent antwoordt."
+        "De nieuwste berichten van het lid verschijnen zodra Nessie het antwoord van de agent heeft gecontroleerd, of na twee minuten als geen agent antwoordt.",
+        "Je kunt alleen lezen wat er is gezegd nadat het lid in dit team onder toezicht is gezet, ook hun gesprekken met hun eigen persoonlijke assistent. Alles wat daarvoor is gezegd, blijft privé."
       ]
     },
     "supervisedLimits": {

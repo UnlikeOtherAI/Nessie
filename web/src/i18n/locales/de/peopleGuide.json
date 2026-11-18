@@ -96,7 +96,8 @@
       "after": [
         "Sie lesen nur. Sie können dort nichts schreiben oder beantworten und erscheinen nie in der Unterhaltung. <strong>Was sich Agenten gemerkt haben</strong> zeigt, was Agenten in diesen Unterhaltungen erfahren haben.",
         "<strong>Nicht geprüft</strong> an einer Unterhaltung heißt: Nessie konnte die letzten Antworten nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie sie selbst.",
-        "Die neuesten Nachrichten des Mitglieds erscheinen, sobald Nessie die Antwort des Agenten geprüft hat, oder nach zwei Minuten, wenn kein Agent antwortet."
+        "Die neuesten Nachrichten des Mitglieds erscheinen, sobald Nessie die Antwort des Agenten geprüft hat, oder nach zwei Minuten, wenn kein Agent antwortet.",
+        "Lesbar ist nur, was gesagt wurde, nachdem das Mitglied in diesem Team unter Aufsicht gestellt wurde, auch seine Unterhaltungen mit seinem eigenen persönlichen Assistenten. Alles davor bleibt privat."
       ]
     },
     "supervisedLimits": {

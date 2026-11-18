@@ -96,7 +96,8 @@
       "after": [
         "Du läser bara. Du kan inte skriva eller svara på något där, och du syns aldrig i samtalet. <strong>Vad agenterna kom ihåg</strong> visar vad agenter lärde sig i de här samtalen.",
         "<strong>Inte kontrollerat</strong> på ett samtal betyder att Nessie inte kunde kontrollera de senaste svaren efter något du borde veta. Läs det själv.",
-        "Medlemmens senaste meddelanden visas när Nessie har kontrollerat agentens svar, eller efter två minuter om ingen agent svarar."
+        "Medlemmens senaste meddelanden visas när Nessie har kontrollerat agentens svar, eller efter två minuter om ingen agent svarar.",
+        "Du kan bara läsa det som sades efter att medlemmen sattes under tillsyn i det här teamet, även samtalen med deras egen personliga assistent. Allt som sades innan förblir privat."
       ]
     },
     "supervisedLimits": {

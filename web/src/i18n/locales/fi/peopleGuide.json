@@ -96,7 +96,8 @@
       "after": [
         "Vain luet. Et voi kirjoittaa etkä vastata mihinkään, etkä koskaan näy keskustelussa. <strong>Mitä agentit muistivat</strong> näyttää, mitä agentit oppivat näissä keskusteluissa.",
         "<strong>Ei tarkistettu</strong> keskustelun kohdalla tarkoittaa, ettei Nessie voinut tarkistaa viimeisimpiä vastauksia sen varalta, että niissä on jotain, mitä sinun pitäisi tietää. Lue se itse.",
-        "Jäsenen uusimmat viestit näkyvät, kun Nessie on tarkistanut agentin vastauksen, tai kahden minuutin kuluttua, jos mikään agentti ei vastaa."
+        "Jäsenen uusimmat viestit näkyvät, kun Nessie on tarkistanut agentin vastauksen, tai kahden minuutin kuluttua, jos mikään agentti ei vastaa.",
+        "Voit lukea vain sen, mitä sanottiin sen jälkeen, kun jäsen merkittiin tässä tiimissä valvotuksi, myös hänen keskustelunsa oman henkilökohtaisen avustajansa kanssa. Kaikki sitä ennen sanottu pysyy yksityisenä."
       ]
     },
     "supervisedLimits": {
