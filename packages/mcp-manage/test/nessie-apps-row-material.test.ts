@@ -61,7 +61,8 @@ test('a connector row is the owned catalogue\'s own mapping of its remote, with 
     assert.deepEqual([listing.nessieAppKind, listing.appSource, listing.trustLevel, listing.moderationState],
       ['connector', 'nessie', 'verified', 'approved'])
     assert.equal(listing.primaryCategory, mapped.primaryCategory)
-    assert.notEqual(listing.primaryCategory, 'other', `${connector.slug} names an Apps category`)
+    // Every connector names its Apps category; none falls back to the mapping's default.
+    assert.equal(listing.primaryCategory, connector.metadata.categories[0], connector.slug)
   }
 })
 
@@ -96,7 +97,7 @@ test('an API app\'s row carries its definition, which the api provider reads bac
   assert.equal(rowOf('telegram').material?.authMethod, 'bearer')
   assert.deepEqual(rowOf('zendesk').material?.authConfig, {
     method: 'oauth2', authorizationUrl: 'https://{subdomain}.zendesk.com/oauth/authorizations/new',
-    tokenUrl: 'https://{subdomain}.zendesk.com/oauth/tokens', scopes: ['read', 'write'], resourceIndicator: false,
+    tokenUrl: 'https://{subdomain}.zendesk.com/oauth/tokens', scopes: ['read', 'tickets:write'], resourceIndicator: false,
     clientSource: 'operator_or_instance',
   })
 })
