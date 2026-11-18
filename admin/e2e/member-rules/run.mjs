@@ -155,6 +155,7 @@ try {
   for (const width of [1280, 390]) {
     const owner = await open({ width, token: ownerToken })
     const { page } = owner
+    try {
     await goto(page, '/admin/people')
     await page.locator('[data-testid="local-people"]').getByText('Tom Carter', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'More actions for Tom Carter' }).click()
@@ -176,8 +177,12 @@ try {
     const digitLine = list.locator('[data-testid="member-guidance-list-line"]').filter({ hasText: '(draft)' })
     await digitLine.getByText('For: Digit').waitFor()
     await digitLine.getByRole('button', { name: 'Edit' }).click()
-    await digitLine.getByRole('textbox').fill(FOR_DIGIT)
-    await digitLine.getByRole('button', { name: 'Save' }).click()
+    // While it is being changed, the line's text is in its box, not on the line.
+    const editing = list.locator('[data-testid="member-guidance-list-line"]')
+      .filter({ has: page.getByRole('button', { name: 'Save' }) })
+    await editing.getByRole('textbox').fill(FOR_DIGIT)
+    await shot(page, `${width}-guidance-editing`, width === 1280 ? editing : undefined)
+    await editing.getByRole('button', { name: 'Save' }).click()
     await list.getByText(FOR_DIGIT, { exact: true }).waitFor()
     await list.locator('[data-testid="member-guidance-list-draft"]').fill('Temporary line')
     await list.locator('[data-testid="member-guidance-list-add"]').click()
@@ -237,6 +242,12 @@ try {
     await page.waitForTimeout(1500)
     assert.equal((await request(`/api/people/${seeded.childId}/agent-hours`, { token: ownerToken })).hours, null)
     assert.deepEqual(owner.errors, [])
+    } catch (error) {
+      await page.screenshot({ path: resolve(evidence, `${width}-failure.png`), fullPage: true }).catch(() => {})
+      console.error('page errors:', owner.errors)
+      console.error('draft:', await page.locator('[data-testid="member-guidance-list-draft"]').inputValue().catch(() => '?'))
+      throw error
+    }
     await owner.context.close()
 
     // As the member: told guidance exists, never shown it.

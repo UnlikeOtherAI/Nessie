@@ -73,7 +73,10 @@ export const AgentHoursPanel = ({ member }: { member: RulesMember }) => {
   const setTime = (field: 'start' | 'end', value: string) => {
     if (!hours || !/^\d{2}:\d{2}$/u.test(value)) return
     const next = { ...hours, [field]: value }
-    if (next.start !== next.end) save(next)
+    // Equal times are no window at all: keep what was typed on screen, unsaved,
+    // until the other time is changed too.
+    if (next.start === next.end) setPressed({ hours: next })
+    else save(next)
   }
 
   return (
