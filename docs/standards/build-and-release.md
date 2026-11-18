@@ -118,6 +118,11 @@ the first render, so the entry carries only what every screen needs:
   lazy boundary as Finance. Its background notification listener loads without
   blocking the shell, then loads its task lookup when an event needs it. The
   composer loads the Computer run dialog only after its launcher is pressed.
+  The conversation feed loads the table card, and the Tables hooks behind it,
+  only for a message that carries one. Tables' wire schemas are marked free of
+  side effects in `admin/vite.config.ts`, so they ride with the chunks that
+  use them and the entry keeps only `team-data/pointers` (the realtime hint
+  and the card's pointer).
   Production-size checks must enable `VITE_SENTRY_DSN`
   and include Sentry debug metadata so the measured assets match the hosted image.
 - **Shared libraries are a stable `vendor` chunk.** `admin/vite.config.ts`

@@ -39,7 +39,7 @@ import { WorkflowPreviewCard } from './WorkflowPreviewCard'
 import { WorkflowRunCard } from './WorkflowRunCard'
 import { ResearchNoticeActions, ResearchRunCard } from '../deep-water/ResearchRunCard'
 import { OutboxRequestCard } from '../comms/outbox/OutboxRequestCard'
-import { TableCard, useCarriesTableCard } from '../tables/card/TableCard'
+import { useCarriesTableCard } from '../tables/card/carries-table-card'
 import { DashboardPresentation } from '../dashboards/DashboardPresentation'
 import { TaskPresentation } from './TaskPresentation'
 import { TaskListPresentation } from './TaskListPresentation'
@@ -51,6 +51,9 @@ import { getReplyBroadcastRootId, type ThreadParticipant } from './thread-panel/
 // Ordinary messages do not load app connection UI or start its setup hooks.
 const AppSetupCard = lazy(() => import('./AppSetupCard')
   .then(module => ({ default: module.AppSetupCard })))
+// Nor do they load the table card and the Tables hooks behind it.
+const TableCard = lazy(() => import('../tables/card/TableCard')
+  .then(module => ({ default: module.TableCard })))
 
 interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
@@ -272,7 +275,9 @@ export const ChannelMessageBody = ({
       {!isEditingMessage ? <ResearchRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <ResearchNoticeActions metadata={message.metadata} /> : null}
       {!isEditingMessage ? <OutboxRequestCard metadata={message.metadata} /> : null}
-      {!isEditingMessage ? <TableCard metadata={message.metadata} /> : null}
+      {!isEditingMessage && carriesTableCard ? (
+        <Suspense fallback={null}><TableCard metadata={message.metadata} /></Suspense>
+      ) : null}
       {!isEditingMessage ? <WorkflowRunCard metadata={message.metadata} /> : null}
       {!isEditingMessage ? <WorkflowPreviewCard metadata={message.metadata} /> : null}
       {(message.attachmentCount ?? 1) > 0 ? (

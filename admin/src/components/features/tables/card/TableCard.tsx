@@ -11,15 +11,12 @@ import { formatCount } from '../present'
 import { useTablesEnabled } from '../useTablesEnabled'
 import { tableCardForm } from './table-card'
 
-/** Whether a message carries a table card this viewer is shown; its text is then the card's plain-text twin. */
-export const useCarriesTableCard = (metadata: Record<string, unknown> | undefined): boolean =>
-  useTablesEnabled() && readTableCardRef(metadata) !== null
-
 /**
  * The card an agent's work posts when it makes a table, starts an import or
  * saves a view: `metadata.tableRef`, written by the server only, rendered
  * from the viewer's own read of the table right now. It navigates; nothing
- * on it is pressed. With Tables switched off there is no card.
+ * on it is pressed. With Tables switched off there is no card. The feed loads
+ * this file only for a message that carries one (`carries-table-card.ts`).
  * docs/plans/2026-11-17-team-databases/interface.md → "10. The table card in a conversation"
  */
 export const TableCard = ({ metadata }: { metadata: Record<string, unknown> | undefined }) => {
