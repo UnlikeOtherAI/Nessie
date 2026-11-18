@@ -672,7 +672,7 @@
         "sub_agent": "Der Leitagent ist der Agent, den eine Person als Unteragent hinzufügt. Alles darunter wird mit ihm hinzugefügt, oder es wird nichts hinzugefügt."
       },
       "openHint": "Öffnen Sie einen Agenten, um seinen Namen, seine Aufgabe, seine Anweisungen, seine Modellstufe oder seine Tools zu ändern.",
-      "toolsExact": "So, wie sie geschaltet waren",
+      "toolsExact": "Einzeln umgeschaltet",
       "comesWith": "Enthält",
       "documents": "{{count}} Dokumente",
       "documents_one": "{{count}} Dokument",
@@ -772,7 +772,7 @@
         "team": "Wer wem Arbeit übergibt",
         "thinking": "Nachdenken",
         "settings": "Einstellungen",
-        "tools": "Werkzeuge wie geschaltet",
+        "tools": "Werkzeuge ein- oder ausgeschaltet",
         "apps": "Verbundene Apps",
         "needs": "Braucht eine Freigabe",
         "skillPolicy": "Skills",
@@ -832,13 +832,13 @@
     "notes": {
       "description": "Was unmittelbar nach dem Hinzufügen durch ein Team geschieht. Beide Texte werden in die Dokumente des Leitagenten gelegt, und der Leitagent geht sie im ersten Gespräch mit der Person durch, die ihn hinzugefügt hat.",
       "install": "Was eine Person verbinden muss",
-      "installHelp": "INSTALL.md. Apps, Postfächer, Computer, Schlüssel und alles andere, was die Agenten brauchen, um wie zuvor zu arbeiten. Angeben, wo jedes davon verbunden ist. Einen Schlüssel oder ein Passwort niemals hier eintragen.",
+      "installHelp": "INSTALL.md. Apps, Postfächer, Computer und Schlüssel, die die Agenten brauchen, bevor sie arbeiten können. Nennen Sie jeweils, wo sie angeschlossen sind. Schlüssel oder Passwörter gehören hier nie hinein.",
       "afterImport": "Was der Leitagent zuerst tut",
       "afterImportHelp": "IMPORT.md. An den Leitagenten gerichtet: was er im ersten Gespräch sagen und fragen soll und welche Zeitpläne eingerichtet werden, sobald die Person zustimmt."
     },
     "extras": {
       "title": "Was sonst noch dabei ist",
-      "help": "Diese Einstellungen kamen mit dem Paket. Um sie zu ändern, den Agenten ändern, aus dem das Paket stammt, und es erneut herunterladen, oder die Dateien des Pakets bearbeiten und hochladen.",
+      "help": "Hier nur lesbar. Zum Ändern die Dateien des Pakets bearbeiten und es erneut hochladen, oder den Agenten ändern, von dem es heruntergeladen wurde, und diesen erneut herunterladen.",
       "ownPicture": "Eigenes Bild",
       "pictureOrigin": {
         "package": "Aus dem Paket",
@@ -854,7 +854,7 @@
         "runLimits": "Laufzeitgrenzen",
         "defaultRunCreditCap": "Credits, die ein Lauf ausgeben darf"
       },
-      "tools": "Werkzeuge, so wie sie geschaltet waren",
+      "tools": "Werkzeuge ein- oder ausgeschaltet",
       "toolsOn": "Eingeschaltet:",
       "toolsOff": "Ausgeschaltet:",
       "apps": "Verbundene Apps, die er nutzte:",
@@ -884,13 +884,11 @@
     },
     "imported": {
       "skill": {
-        "added": "Der Skill „{{name}}“ wurde der Skill-Bibliothek als Entwurf hinzugefügt. Prüfen und veröffentlichen Sie ihn dort, damit Agenten ihn nutzen können.",
-        "same": "Der Skill „{{name}}“ ist unverändert bereits in der Skill-Bibliothek.",
-        "kept": "Der Skill „{{name}}“ ist bereits in der Skill-Bibliothek mit anderem Inhalt. Die Fassung der Bibliothek wurde behalten."
+        "added": "Der Skill „{{name}}“ liegt als Entwurf in Skills. Agenten können ihn erst verwenden, wenn Sie ihn dort veröffentlichen.",
+        "same": "Der Skill „{{name}}“ ist bereits unverändert in Skills.",
+        "kept": "Der Skill „{{name}}“ ist bereits in Skills, mit anderem Inhalt. Die Kopie in Skills wurde beibehalten."
       },
-      "pictures": "Bilder wurden für {{count}} Agenten behalten.",
-      "pictures_one": "Ein Bild wurde für {{count}} Agenten behalten.",
-      "pictures_other": "Bilder wurden für {{count}} Agenten behalten."
+      "picturesFor": "Die Bilder des Pakets wurden für {{names}} beibehalten."
     }
   }
 }

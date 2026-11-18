@@ -86,7 +86,7 @@ A hire writes both notes into the lead's Documents. When a new store hire came
 with either, the hire answers `afterImport: true` and the shelf opens the
 person's direct conversation with the lead and sends the opening message as
 theirs, in their language, through the door every first message takes
-(`useFirstAgentConversation`). The agent reads the two documents and goes
+(`useFirstAgentConversation`); the hire notice says Nessie sent it for them. The agent reads the two documents and goes
 through them. A ready-made sub-agent gets its notes in its documents only.
 
 ### As files and as a ZIP

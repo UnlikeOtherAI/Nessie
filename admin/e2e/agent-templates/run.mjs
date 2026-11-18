@@ -109,7 +109,7 @@ try {
   // What the upload did besides replacing the working copy is said once, here.
   const report = page.getByTestId('template-import-report')
   await report.getByText('Proposal method', { exact: false }).waitFor()
-  await report.getByText('A picture was kept for 1 agent.').waitFor()
+  await report.getByText('The package\'s pictures were kept for Sales lead.').waitFor()
   await shot(page, 'uploaded-check-1280')
 
   // The two notes a hire starts from: what to connect, and what the lead goes through first.
@@ -141,7 +141,7 @@ try {
   await extras.getByTestId('template-agent-documents').getByText('Knowledge/Price list.md').waitFor()
   await extras.getByTestId('template-agent-checklists').getByText('Checklists (1)').click()
   await extras.getByTestId('template-agent-checklists').getByText('Price check').waitFor()
-  await extras.getByTestId('template-agent-exact-tools').getByText('Tools as they were switched').click()
+  await extras.getByTestId('template-agent-exact-tools').getByText('Tools switched on or off').click()
   await extras.getByText('web_search').waitFor()
   assert.equal(await page.getByTestId('template-agent-tools').count(), 0,
     'tools that came switched one by one are not replaced by categories')
@@ -225,8 +225,8 @@ try {
   await packageDialog.getByText('3 documents · 1 checklist · 2 schedules and triggers · picture').waitFor()
   await packageDialog.getByTestId('agent-package-skills').getByText('Skill files: Sales method').waitFor()
   const leftOut = packageDialog.getByTestId('agent-package-left-out')
-  await leftOut.getByText('“Customer list” stays behind', { exact: false }).waitFor()
-  await leftOut.getByText('A sub-agent you cannot change stays behind.').waitFor()
+  await leftOut.getByText('the document “Customer list” is not included', { exact: false }).waitFor()
+  await leftOut.getByText('A sub-agent you cannot open is not included.').waitFor()
   await shot(exporting, 'agent-package-dialog-1280')
   await packageDialog.getByTestId('agent-package-download').click()
   await packageDialog.waitFor({ state: 'detached' })

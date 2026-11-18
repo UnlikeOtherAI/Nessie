@@ -143,9 +143,11 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
       },
       onSuccess: (result) => {
         if (result.created) {
+          const hired = result.subAgentCount > 0
+            ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired')
           pushToast({
-            body: result.subAgentCount > 0
-              ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired'),
+            // The first message is sent in the person's name: say so, so it is no surprise.
+            body: result.afterImport && !forChannel ? `${hired} ${t('shelf.firstMessageSent')}` : hired,
             title: result.name,
           })
         }
