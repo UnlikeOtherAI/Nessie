@@ -95,6 +95,23 @@ const QUESTION: DecisionQuestion = {
   },
 }
 
+/**
+ * Whether the check can read this evidence whole: one request to the decision
+ * model holds all of it and the question. Evidence that does not fit is
+ * `oversized`, which is final, so a caller with more to check than one
+ * request holds splits it into subjects that each fit before asking.
+ */
+export const catalogContentFitsOneCheck = (snapshot: CatalogContentSnapshot): boolean => {
+  try {
+    serializeDecisionRequest(CATALOG_CONTENT_REVIEW_MODEL, { ...snapshot, evidenceKind: 'complete_bundle' },
+      { admission: QUESTION })
+    return true
+  } catch (error) {
+    if (error instanceof DecisionInputLimitError) return false
+    throw error
+  }
+}
+
 /** Classifications describe whole evidence units. They never invent a quoted offending span. */
 export const evaluateCatalogContent = async (
   snapshot: CatalogContentSnapshot, client: DecisionModelClient, usage: LedgerAttribution,
@@ -105,8 +122,7 @@ export const evaluateCatalogContent = async (
   if (structural.length) return { state: 'blocked', units: structural }
   const combined = { ...snapshot, evidenceKind: 'complete_bundle' }
   const questions = { admission: QUESTION }
-  try { serializeDecisionRequest(CATALOG_CONTENT_REVIEW_MODEL, combined, questions) } catch (error) {
-    if (!(error instanceof DecisionInputLimitError)) throw error
+  if (!catalogContentFitsOneCheck(snapshot)) {
     return { state: 'oversized', units: [{ path: 'bundle', state: 'oversized', criterion: 'integrity.complete_size' }] }
   }
   const units: ContentCheckUnit[] = []

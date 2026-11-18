@@ -79,7 +79,8 @@
       "Komandai ir viens Pārdošanas direktors. Kad tas pieņemts darbā, kartītē rakstīts <strong>Šajā komandā</strong>, un tā to atver. Ja citam komandas aģentam jau ir tāds nosaukums, pārdēvējiet to aģentu un pieņemiet darbā vēlreiz.",
       "Pieņemšana darbā nepiešķir neko vairāk par to, ko uzskaita kartīte. Izpēti, klientu ierakstus un pārējo sadaļā <strong>Darba sākšana</strong> piešķir cilvēki, kas tos piešķir vienmēr.",
       "Savu pārdošanas metodi tas lasa katra uzdevuma sākumā. Ja metode ir atsaukta, tas nevar sākt uzdevumu, kamēr tā netiek publicēta atkal.",
-      "Nessie nodrošinātajam aģentam var būt savi apakšaģenti. Viņa kartītē ir norādīts, cik to ir, un, pieņemot aģentu darbā, tiek izveidoti visi, jau savienoti ar viņu. Tos atradīsiet aģenta cilnē <strong>Apakšaģenti</strong>."
+      "Nessie nodrošinātajam aģentam var būt savi apakšaģenti. Viņa kartītē ir norādīts, cik to ir, un, pieņemot aģentu darbā, tiek izveidoti visi, jau savienoti ar viņu. Tos atradīsiet aģenta cilnē <strong>Apakšaģenti</strong>.",
+      "Aģentam var būt pirmie norādījumi. Ja ir, saruna ar to atveras, tiklīdz to pieņemat darbā, un tas tos kopā ar jums izskata: ko savienot un kādus grafikus iestatīt. Grafiku tas iestata tikai pēc jūsu piekrišanas. Abas piezīmes paliek tā dokumentos kā <strong>INSTALL.md</strong> un <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Ko pieprasa darbā pieņemts aģents",
@@ -302,7 +303,7 @@
       "<strong>Nodot komandai</strong> — ikviens, kas var sasniegt aģentu caur kanālu, tad var rediģēt tā norādījumus, modeli, rīkus un ierobežojumus. Tas tiek rādīts kā <strong>Komandas īpašumā</strong>.",
       "<strong>Pārņemt</strong> — padara komandas īpašumā esošu aģentu atkal jūsu: tikai jūs un organizācijas īpašnieki un administratori to varat rediģēt."
     ],
-    "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to instalē, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu.",
+    "store": "Lai dotu citām komandām kopiju, publicējiet to <strong>Aģentu veikalā</strong> (<strong>Admin</strong> → <strong>Aģentu veikals</strong>). Publicēšana izveido sagatavotu kopiju: ikviens, kas to instalē, saņem neatkarīgu savu aģentu, un jūsu aģents un tā piekļuve paliek jūsu. Lai glabātu aģentu kā failu, atveriet tā lapā <strong>Papildu</strong> un izvēlieties <strong>Lejupielādēt kā pakotni</strong>. Failā ir aģents un tā apakšaģenti ar norādījumiem, iestatījumiem, rīkiem, dokumentiem, kontrolsaraksti, prasmēm un attēliem, bet nav tā, ko aģents un tā apakšaģenti savāca, strādājot: nav sarunu, atmiņu, ierakstu, pieteikšanās datu vai atslēgu.",
     "figureAlt": "Aģenta piekļuve, atvērta no Papildu: kas drīkst lietot, kas drīkst mainīt un poga Nodot īpašumtiesības komandai",
     "figureCaption": "Piekļuve: kas drīkst lietot aģentu un kas drīkst to mainīt."
   },

@@ -79,7 +79,8 @@
       "Et team har én Salgsdirektør. Når den er ansat, står der <strong>I dette team</strong> på kortet, og kortet åbner den. Hvis en anden agent i teamet allerede har dens navn, så omdøb den agent og ansæt igen.",
       "At ansætte giver intet ud over det, kortet viser. Research, kundedata og resten af <strong>Kom i gang</strong> gives af de personer, der altid giver dem.",
       "Den læser sin salgsmetode i starten af hver opgave. Trækkes metoden tilbage, kan den ikke starte en opgave, før den er udgivet igen.",
-      "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>."
+      "En agent, som Nessie leverer, kan komme med egne underagenter. Dens kort viser, hvor mange der er, og når du ansætter den, oprettes de alle, allerede forbundet til den. Du finder dem under agentens fane <strong>Underagenter</strong>.",
+      "En agent kan følge med noter om, hvordan man kommer i gang. Når den gør det, åbnes din samtale med den, så snart du ansætter den, og den gennemgår dem sammen med dig: hvad der skal forbindes, og hvilke planer der skal oprettes. Den opretter kun en plan, når du har sagt ja. Begge noter bliver i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Hvad en ansat agent beder om",
@@ -302,7 +303,7 @@
       "<strong>Overdrag ejerskab til teamet</strong> — alle, der kan nå agenten gennem en kanal, kan så redigere dens instruktioner, model, værktøjer og grænser. Den vises som <strong>Teamejet</strong>.",
       "<strong>Tag ejerskab</strong> — gør en teamejet agent til din igen, så kun du og organisationsejere og administratorer kan redigere den."
     ],
-    "store": "For at give andre teams en kopi, udgiv den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Udgivelse laver en klargjort kopi: den, der installerer den, får en uafhængig agent af sin egen, og din agent og dens adgang forbliver dine.",
+    "store": "For at give andre teams en kopi, udgiv den i <strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). Udgivelse laver en klargjort kopi: den, der installerer den, får en uafhængig agent af sin egen, og din agent og dens adgang forbliver dine. For at gemme en agent som en fil åbner du <strong>Avanceret</strong> på dens side og vælger <strong>Download som pakke</strong>. Filen indeholder agenten og dens underagenter med deres instruktioner, indstillinger, værktøjer, dokumenter, tjeklister, færdigheder og billeder, men ikke det, som agenten og dens underagenter har indsamlet under arbejdet: ingen samtaler, erindringer, poster, logins eller nøgler.",
     "figureAlt": "En agents Adgang, åbnet fra Avanceret: hvem der må bruge den, hvem der må ændre den, og knappen Overdrag ejerskab til teamet",
     "figureCaption": "Adgang: hvem der må bruge agenten, og hvem der må ændre den."
   },

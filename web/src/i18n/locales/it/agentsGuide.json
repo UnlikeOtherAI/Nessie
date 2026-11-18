@@ -79,7 +79,8 @@
       "Un team ha un solo Direttore commerciale. Una volta assunto, la scheda dice <strong>In questo team</strong> e lo apre. Se un altro agente del team ha già il suo nome, rinomina quell’agente e assumi di nuovo.",
       "L’assunzione non concede nulla oltre ciò che indica la sua scheda. Ricerca, schede clienti e il resto di <strong>Per iniziare</strong> li concedono le persone che li concedono sempre.",
       "Legge il suo metodo di vendita all’inizio di ogni attività. Se il metodo viene ritirato, non può iniziare alcuna attività finché non viene pubblicato di nuovo.",
-      "Un agente fornito da Nessie può avere dei sottoagenti propri. La sua scheda dice quanti sono, e assumerlo li crea tutti, già collegati a lui. Li trovi nella scheda <strong>Sottoagenti</strong> dell’agente."
+      "Un agente fornito da Nessie può avere dei sottoagenti propri. La sua scheda dice quanti sono, e assumerlo li crea tutti, già collegati a lui. Li trovi nella scheda <strong>Sottoagenti</strong> dell’agente.",
+      "Un agente può arrivare con delle note per iniziare. In quel caso la tua conversazione con lui si apre appena lo assumi, e lui le esamina con te: cosa collegare e quali pianificazioni impostare. Imposta una pianificazione solo dopo il tuo consenso. Entrambe le note restano tra i suoi documenti come <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Cosa chiede un agente assunto",
@@ -302,7 +303,7 @@
       "<strong>Trasferisci la proprietà al team</strong> — chiunque possa raggiungere l’agente tramite un canale può quindi modificarne istruzioni, modello, strumenti e limiti. Compare come <strong>Di proprietà del team</strong>.",
       "<strong>Prendi la proprietà</strong> — riporta un agente di proprietà del team sotto il tuo controllo, così che lo possano modificare solo tu e i proprietari e gli amministratori dell’organizzazione."
     ],
-    "store": "Per dare a altri team una copia, pubblicala nell’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). La pubblicazione crea una copia pronta: chi la installa ottiene un agente indipendente tutto suo, mentre il tuo agente e il suo accesso restano tuoi.",
+    "store": "Per dare a altri team una copia, pubblicala nell’<strong>Agent Store</strong> (<strong>Admin</strong> → <strong>Agent Store</strong>). La pubblicazione crea una copia pronta: chi la installa ottiene un agente indipendente tutto suo, mentre il tuo agente e il suo accesso restano tuoi. Per conservare un agente come file, apri <strong>Avanzate</strong> nella sua pagina e scegli <strong>Scarica come pacchetto</strong>. Il file contiene l’agente e i suoi sottoagenti, con istruzioni, impostazioni, strumenti, documenti, liste di controllo, competenze e immagini, ma non ciò che l’agente e i suoi sottoagenti hanno raccolto lavorando: nessuna conversazione, memoria, registrazione, accesso o chiave.",
     "figureAlt": "La scheda Accesso di un agente, aperta da Avanzate: chi può usarlo, chi può modificarlo e il pulsante Trasferisci la proprietà al team",
     "figureCaption": "Accesso: chi può usare l’agente e chi può modificarlo."
   },

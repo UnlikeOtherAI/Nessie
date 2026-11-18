@@ -633,14 +633,27 @@
       "skillsMissing": "Une compétence est un guide publié sur lequel un agent s’appuie. Personne ne peut embaucher cet agent tant que toutes les compétences dont il a besoin ne sont pas publiées.",
       "skillNotPublished": "Non publiée",
       "openSkill": "Ouvrir les compétences",
-      "wholePackage": "Le package dans son ensemble"
+      "wholePackage": "Le package dans son ensemble",
+      "skillOptional": "n'est pas publiée. L'agent fonctionne sans elle.",
+      "parts": {
+        "instructions": "Instructions",
+        "personality": "Personnalité",
+        "install": "Ce qu'une personne doit connecter",
+        "afterImport": "Ce que l'agent principal fait en premier",
+        "document": "Document",
+        "checklist": "Liste de contrôle",
+        "team": "L'équipe",
+        "settings": "Réglages et outils",
+        "texts": "Ses textes ensemble"
+      }
     },
     "tabs": {
       "label": "Parties de ce modèle",
       "team": "Équipe",
       "listing": "Comment il est proposé",
       "check": "Contrôle de sécurité",
-      "changes": "Modifications"
+      "changes": "Modifications",
+      "after": "Après l'ajout"
     },
     "team": {
       "lead": "Agent principal",
@@ -658,7 +671,15 @@
         "store": "L’agent principal est celui qu’une équipe embauche. L’embaucher ajoute aussi tous les agents en dessous. Si l’un d’eux ne peut pas être ajouté, aucun ne l’est.",
         "sub_agent": "L’agent principal est celui qu’une personne ajoute comme sous-agent. Tout ce qui est en dessous est ajouté avec lui, ou rien n’est ajouté."
       },
-      "openHint": "Ouvrez un agent pour modifier son nom, son rôle, ses instructions, son niveau de modèle ou ses outils."
+      "openHint": "Ouvrez un agent pour modifier son nom, son rôle, ses instructions, son niveau de modèle ou ses outils.",
+      "toolsExact": "Modifiés un à un",
+      "comesWith": "Comprend",
+      "documents": "{{count}} documents",
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "checklists": "{{count}} listes de contrôle",
+      "checklists_one": "{{count}} liste de contrôle",
+      "checklists_other": "{{count}} listes de contrôle"
     },
     "listing": {
       "placement": "Où il est proposé",
@@ -748,7 +769,16 @@
         "toolCategories": "Outils",
         "skill": "Compétence",
         "pageSkills": "Compétences de pages",
-        "team": "Qui confie du travail à qui"
+        "team": "Qui confie du travail à qui",
+        "thinking": "Raisonnement",
+        "settings": "Réglages",
+        "tools": "Outils activés ou désactivés",
+        "apps": "Applications connectées",
+        "needs": "Nécessite une autorisation",
+        "skillPolicy": "Compétences",
+        "portraitBackground": "Fond de l'image",
+        "documents": "Documents",
+        "checklists": "Listes de contrôle"
       }
     },
     "confirm": {
@@ -798,6 +828,67 @@
     "placementShort": {
       "store": "Boutique d’agents",
       "sub_agent": "Sous-agents"
+    },
+    "notes": {
+      "description": "Ce qui se passe juste après qu'une équipe a ajouté cet agent. Les deux textes sont placés dans les documents de l'agent principal, qui les parcourt lors de sa première conversation avec la personne qui l'a ajouté.",
+      "install": "Ce qu'une personne doit connecter",
+      "installHelp": "INSTALL.md. Applications, boîtes mail, ordinateurs et clés dont les agents ont besoin avant de pouvoir travailler. Indiquez où chacun est connecté. N’écrivez jamais ici de clé ni de mot de passe.",
+      "afterImport": "Ce que l'agent principal fait en premier",
+      "afterImportHelp": "IMPORT.md. Destiné à l'agent principal : ce qu'il doit dire et demander lors de sa première conversation, et les planifications à mettre en place une fois la personne d'accord."
+    },
+    "extras": {
+      "title": "Ce qu'il comprend en plus",
+      "help": "Lecture seule ici. Pour les modifier, changez les fichiers du package et importez-le de nouveau, ou modifiez l’agent dont il a été téléchargé et téléchargez-le à nouveau.",
+      "ownPicture": "Sa propre image",
+      "pictureOrigin": {
+        "package": "Issue du paquet",
+        "drawn": "Dessinée par Nessie"
+      },
+      "settings": "Réglages",
+      "setting": {
+        "thinking": "Raisonnement",
+        "effort": "Effort de raisonnement",
+        "contextStrategy": "Contexte",
+        "todosEnabled": "Listes de contrôle activées",
+        "voiceName": "Voix",
+        "runLimits": "Limites d'exécution",
+        "defaultRunCreditCap": "Crédits qu'une exécution peut dépenser"
+      },
+      "tools": "Outils activés ou désactivés",
+      "toolsOn": "Activés :",
+      "toolsOff": "Désactivés :",
+      "apps": "Applications connectées utilisées :",
+      "needs": "Nécessite l'autorisation d'une personne :",
+      "need": {
+        "mailbox": "sa propre adresse e-mail",
+        "send_mail": "l'envoi d'e-mails",
+        "connected_mailbox": "une boîte mail connectée",
+        "calendar": "un agenda",
+        "cloud_browser": "le navigateur cloud",
+        "computer": "un ordinateur",
+        "deep_water": "la recherche approfondie",
+        "protected_tools": "d'autres outils autorisés"
+      },
+      "skills": "Compétences",
+      "skillMode": {
+        "all_published": "Il peut utiliser toutes les compétences publiées.",
+        "selected_only": "Il ne peut utiliser que les compétences listées ici."
+      },
+      "skillLoad": {
+        "always": "lue à chaque démarrage",
+        "available": "peut être utilisée",
+        "excluded": "jamais utilisée"
+      },
+      "documents": "Documents",
+      "checklists": "Listes de contrôle"
+    },
+    "imported": {
+      "skill": {
+        "added": "La compétence « {{name}} » est dans Compétences à l’état de brouillon. Les agents ne peuvent pas l’utiliser tant que vous ne la publiez pas là-bas.",
+        "same": "La compétence « {{name}} » est déjà dans Compétences, sans modification.",
+        "kept": "La compétence « {{name}} » est déjà dans Compétences avec un autre contenu. La version de Compétences a été conservée."
+      },
+      "picturesFor": "Les images du package ont été conservées pour {{names}}."
     }
   }
 }

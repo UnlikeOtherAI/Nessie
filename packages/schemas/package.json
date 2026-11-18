@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./dist/index.js"
     },
+    "./agent-packages": {
+      "types": "./src/agent-packages.ts",
+      "default": "./dist/agent-packages.js"
+    },
     "./custom-theme": {
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"

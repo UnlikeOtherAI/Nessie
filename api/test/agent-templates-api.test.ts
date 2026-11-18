@@ -2,10 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import AdmZip from 'adm-zip'
-import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 import { AgentPackageError, findBuiltInAgentPackage } from '@nessie/team-admin'
 
-import { withPublisher } from '../../packages/team-admin/test/agent-store-db-fixture.js'
+import { agentStoreTestDeps, withPublisher } from '../../packages/team-admin/test/agent-store-db-fixture.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import { exportAgentPackageZip, importAgentPackageZip } from '../src/services/agent-package-archive.js'
@@ -34,6 +34,8 @@ const desk = (key = 'help-desk'): AgentPackage => AgentPackageSchema.parse({
   team: [{ from: 'desk', purpose: 'Hand it a question. It returns an answer.', to: 'finder' }],
 })
 
+const archiveOf = (pkg: AgentPackage) => ({ package: pkg, portraits: [], skills: [] })
+
 const problemsOf = (bytes: Buffer): string => {
   try {
     importAgentPackageZip(bytes)
@@ -46,38 +48,78 @@ const problemsOf = (bytes: Buffer): string => {
 
 test('a package survives the ZIP and back, however a desktop zipped it', () => {
   const pkg = desk()
-  const bytes = exportAgentPackageZip(pkg)
+  const bytes = exportAgentPackageZip(archiveOf(pkg))
   const names = new AdmZip(bytes).getEntries().map((entry) => entry.entryName).sort()
   assert.deepEqual(names, ['README.md', 'agents/desk/AGENTS.md', 'agents/finder/AGENTS.md',
     'agents/finder/personality.md', 'package.json'])
-  assert.deepEqual(importAgentPackageZip(bytes), pkg)
+  assert.deepEqual(importAgentPackageZip(bytes), archiveOf(pkg))
 
   // Compressing the folder puts every file inside it; a Mac adds its own clutter beside them.
   const wrapped = new AdmZip()
   for (const entry of new AdmZip(bytes).getEntries()) wrapped.addFile(`help-desk/${entry.entryName}`, entry.getData())
   wrapped.addFile('__MACOSX/help-desk/._package.json', Buffer.from('resource fork'))
   wrapped.addFile('help-desk/.DS_Store', Buffer.from([0, 1, 2]))
-  assert.deepEqual(importAgentPackageZip(wrapped.toBuffer()), pkg)
+  assert.deepEqual(importAgentPackageZip(wrapped.toBuffer()), archiveOf(pkg))
 
   // What ships with Nessie downloads and uploads unchanged.
   const shipped = findBuiltInAgentPackage('sales-director')!
-  assert.deepEqual(importAgentPackageZip(exportAgentPackageZip(shipped)), shipped)
+  assert.deepEqual(importAgentPackageZip(exportAgentPackageZip(archiveOf(shipped))).package, shipped)
+})
+
+test('a full package carries its documents, checklists, notes, skill files and pictures through the ZIP', () => {
+  const pkg = AgentPackageSchema.parse({
+    ...desk(),
+    afterImport: 'Go through the schedules with the person.',
+    agents: desk().agents.map((agent, index) => (index === 0 ? {
+      ...agent,
+      checklists: [{ name: 'Morning check', steps: [{ instructions: 'Read what came in overnight.', title: 'Read' }] }],
+      documents: [{ body: '# Opening hours\n\nNine to five.', path: 'Knowledge/Opening hours.md', role: 'knowledge',
+        title: 'Opening hours' }],
+      settings: { effort: 'high' },
+      skillPolicy: { mode: 'all_published', selections: [{ loadMode: 'always', slug: 'desk-method' }] },
+      tools: { off: ['web_search'], on: [] },
+    } : agent)),
+    install: 'Connect the support mailbox.',
+  })
+  const archive = {
+    package: pkg,
+    portraits: [{ agentId: 'desk', bytes: Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]), mime: 'image/png', style: 'own' as const }],
+    skills: [{ category: 'Support', description: 'How the desk answers.',
+      documents: [{ body: '# Method', path: 'SKILL.md' }, { body: 'Tone.', path: 'pages/Tone.md' }],
+      name: 'Desk method', slug: 'desk-method' }],
+  }
+  const bytes = exportAgentPackageZip(archive)
+  const names = new AdmZip(bytes).getEntries().map((entry) => entry.entryName)
+  for (const name of ['INSTALL.md', 'IMPORT.md', 'agents/desk/documents/Knowledge/Opening hours.md',
+    'agents/desk/checklists/morning-check.md', 'agents/desk/portrait/own.png', 'skills/desk-method/skill.json',
+    'skills/desk-method/SKILL.md', 'skills/desk-method/pages/Tone.md']) {
+    assert.ok(names.includes(name), name)
+  }
+  assert.deepEqual(importAgentPackageZip(bytes), archive)
+
+  // A picture in a style nobody has, or a skill without its SKILL.md, is refused by name.
+  const strange = new AdmZip(bytes)
+  strange.addFile('agents/desk/portrait/neon.png', Buffer.from([1]))
+  assert.match(problemsOf(strange.toBuffer()), /is not a picture a package holds/u)
+  const headless = new AdmZip(bytes)
+  headless.deleteFile('skills/desk-method/SKILL.md')
+  assert.match(problemsOf(headless.toBuffer()), /SKILL\.md/u)
 })
 
 test('an archive is read as untrusted bytes, and every refusal says why', () => {
   assert.match(problemsOf(Buffer.from('not a zip at all')), /not a ZIP archive/u)
-  assert.match(problemsOf(Buffer.alloc(4 * 1024 * 1024 + 1)), /larger than 4 MiB/u)
+  assert.match(problemsOf(Buffer.alloc(64 * 1024 * 1024 + 1)), /larger than 64 MiB/u)
 
   const rebuilt = (change: (archive: AdmZip) => void): Buffer => {
-    const archive = new AdmZip(exportAgentPackageZip(desk()))
+    const archive = new AdmZip(exportAgentPackageZip(archiveOf(desk())))
     change(archive)
     return archive.toBuffer()
   }
   // A file the manifest does not account for is refused, never ignored.
   assert.match(problemsOf(rebuilt((archive) => archive.addFile('agents/desk/more.md', Buffer.from('Also this.')))),
-    /does not belong to any agent/u)
+    /does not belong to anything/u)
   assert.match(problemsOf(rebuilt((archive) => archive.addFile('run.sh', Buffer.from('rm -rf /')))),
-    /does not belong to any agent/u)
+    /does not belong to anything/u)
   assert.match(problemsOf(rebuilt((archive) => archive.deleteFile('agents/finder/AGENTS.md'))),
     /agents\/finder\/AGENTS\.md is missing/u)
   assert.match(problemsOf(rebuilt((archive) => archive.deleteFile('package.json'))), /has no package\.json/u)
@@ -88,15 +130,15 @@ test('an archive is read as untrusted bytes, and every refusal says why', () => 
   })), /not UTF-8 text/u)
   assert.match(problemsOf(rebuilt((archive) => {
     archive.deleteFile('agents/desk/AGENTS.md')
-    archive.addFile('agents/desk/AGENTS.md', Buffer.alloc(200_000, 'a'))
+    archive.addFile('agents/desk/AGENTS.md', Buffer.alloc(600_000, 'a'))
   })), /at most/u)
   // A path that would leave the package is not a path a package may hold.
-  const escaping = new AdmZip(exportAgentPackageZip(desk()))
+  const escaping = new AdmZip(exportAgentPackageZip(archiveOf(desk())))
   escaping.addFile('agents/desk/x.md', Buffer.from('x'))
   escaping.getEntries().find((entry) => entry.entryName === 'agents/desk/x.md')!.entryName = 'agents/../../x.md'
-  assert.match(problemsOf(escaping.toBuffer()), /not a path a package may hold|does not belong to any agent/u)
+  assert.match(problemsOf(escaping.toBuffer()), /not a path a package may hold|does not belong to anything/u)
   // A team that loops is refused with the sentence the editor shows.
-  const looped = JSON.parse(new AdmZip(exportAgentPackageZip(desk())).readAsText('package.json')) as {
+  const looped = JSON.parse(new AdmZip(exportAgentPackageZip(archiveOf(desk()))).readAsText('package.json')) as {
     team: Array<{ from: string; purpose: string; to: string }>
   }
   looped.team.push({ from: 'finder', purpose: 'Back.', to: 'desk' })
@@ -107,7 +149,7 @@ test('an archive is read as untrusted bytes, and every refusal says why', () => 
 })
 
 const TEMPLATE_TOOLS = ['nessie_agent_template_list', 'nessie_agent_template_get', 'nessie_agent_template_save',
-  'nessie_agent_template_check']
+  'nessie_agent_package_export', 'nessie_agent_template_check']
 
 test('template tools check their scope, and none of them publishes', async () => {
   const tools = nessieMcpTools()
@@ -122,7 +164,8 @@ test('template tools check their scope, and none of them publishes', async () =>
       .run({ scopes: ['agents_read'] } as never, { key: 'researcher', package: desk() }), McpScopeError)
   }
   // Publishing, withdrawing and discarding are a person's presses in the admin.
-  assert.deepEqual(tools.map((tool) => tool.name).filter((name) => name.startsWith('nessie_agent_template_')).sort(),
+  assert.deepEqual(tools.map((tool) => tool.name)
+    .filter((name) => /^nessie_agent_(template|package)_/u.test(name)).sort(),
     [...TEMPLATE_TOOLS].sort())
 })
 
@@ -130,8 +173,9 @@ dbTest('a program reads templates and saves a working copy as a platform superus
   await withPublisher('mcp-templates', async (prisma, seed) => {
     const key = `mcp-desk-${seed.organization.id.slice(0, 8)}`
     const tools = nessieMcpTools()
+    const store = agentStoreTestDeps(prisma)
     const call = async (name: string, args: Record<string, unknown>) => tools.find((tool) => tool.name === name)!.run({
-      actorContext: seed.actor(seed.owner.id, 'member', seed.teamA.id), prisma,
+      actorContext: seed.actor(seed.owner.id, 'member', seed.teamA.id), fileService: store.deps.files, prisma,
       scopes: ['agents_read', 'agents_write'],
     } as never, args) as Promise<Record<string, any>>
     try {
@@ -169,6 +213,7 @@ dbTest('a program reads templates and saves a working copy as a platform superus
       await prisma.catalogContentReview.deleteMany({ where: { subjectId: { in: ids } } })
       await prisma.catalogCurationAudit.deleteMany({ where: { subjectId: { in: ids } } })
       await prisma.agentTemplate.deleteMany({ where: { id: { in: ids } } })
+      await store.cleanup()
     }
   })
 })

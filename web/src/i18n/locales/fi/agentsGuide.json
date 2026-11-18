@@ -79,7 +79,8 @@
       "Tiimillä on yksi Myyntijohtaja. Kun se on palkattu, kortissa lukee <strong>Tässä tiimissä</strong> ja kortti avaa sen. Jos toisella tiimin agentilla on jo sen nimi, nimeä se agentti uudelleen ja palkkaa uudelleen.",
       "Palkkaaminen ei anna mitään muuta kuin sen, mitä kortti luettelee. Tutkimuksen, asiakastiedot ja muun kohdasta <strong>Aloittaminen</strong> antavat ne henkilöt, jotka ne aina antavat.",
       "Se lukee myyntimenetelmänsä jokaisen tehtävän alussa. Jos menetelmä peruutetaan, se ei voi aloittaa tehtävää, ennen kuin menetelmä on taas julkaistu.",
-      "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä."
+      "Nessien tarjoamalla agentilla voi olla omia aliagentteja. Sen kortti kertoo, kuinka monta niitä on, ja palkkaaminen luo ne kaikki valmiiksi agenttiin yhdistettyinä. Löydät ne agentin <strong>Aliagentit</strong>-välilehdeltä.",
+      "Agentti voi tulla mukana aloitusohjeilla. Kun niin on, keskustelusi agentin kanssa avautuu heti, kun palkkaat sen, ja agentti käy ohjeet läpi kanssasi: mitä yhdistetään ja mitkä aikataulut otetaan käyttöön. Se ottaa aikataulun käyttöön vasta, kun sovit siitä. Molemmat ohjeet pysyvät sen dokumenteissa nimillä <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Mitä palkattu agentti pyytää",
@@ -302,7 +303,7 @@
       "<strong>Siirrä omistajuus tiimille</strong> — kaikki, jotka voivat tavoittaa agentin kanavan kautta, voivat silloin muokata sen ohjeita, mallia, työkaluja ja rajoja. Se näkyy tilassa <strong>Tiimin omistama</strong>.",
       "<strong>Ota omistajuus</strong> — palauttaa tiimin omistaman agentin sinulle, jolloin vain sinä sekä organisaation omistajat ja ylläpitäjät voitte muokata sitä."
     ],
-    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun.",
+    "store": "Antaaksesi kopion muille tiimeille julkaise se <strong>Agent Storessa</strong> (<strong>Ylläpito</strong> → <strong>Agent Store</strong>). Julkaisu tekee valmistellun kopion: jokainen, joka asentaa sen, saa oman itsenäisen agenttinsa, ja sinun agenttisi ja sen käyttöoikeudet pysyvät sinun. Jos haluat säilyttää agentin tiedostona, avaa sen sivulla <strong>Tarkemmat</strong> ja valitse <strong>Lataa pakettina</strong>. Tiedosto sisältää agentin ja sen aliagentit ohjeineen, asetuksineen, työkaluineen, dokumentteineen, tarkistuslistoineen, taitoineen ja kuvineen, mutta ei sitä, minkä agentti ja sen aliagentit keräsivät työskennellessään: ei keskusteluja, muistoja, tietueita, kirjautumisia eikä avaimia.",
     "figureAlt": "Agentin Käyttöoikeudet, avattu Tarkemmat-välilehdeltä: kuka voi käyttää sitä, kuka voi muuttaa sitä ja painike Siirrä omistajuus tiimille",
     "figureCaption": "Käyttöoikeudet: kuka voi käyttää agenttia ja kuka voi muuttaa sitä."
   },
