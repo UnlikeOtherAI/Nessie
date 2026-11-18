@@ -12,8 +12,8 @@ import { UoaSessionIdentitySchema } from '@nessie/executor-protocol/access-conte
  * drawing and the person it is drawn for, with their session's UOA identity
  * when the session has one (a deployment without a sign-in provider has none).
  * It is the team itself for a team's redraw, the publishing team for a
- * listing's stock, and the platform operator's own team for the one-off redraw
- * of every agent.
+ * listing's stock, the platform operator's own team for the one-off redraw
+ * of every agent, and the publishing superuser's team for a template's stock.
  */
 export const AGENT_PORTRAIT_DRAW_TOPIC = 'agent_portraits.draw'
 
@@ -35,6 +35,13 @@ export const AgentPortraitDrawJobPayloadSchema = z.object({
     z.object({
       kind: z.literal('listing'),
       listingId: z.string().uuid(),
+      preset: AgentAvatarPresetSchema,
+    }).strict(),
+    z.object({
+      kind: z.literal('template'),
+      templateId: z.string().uuid(),
+      /** The agent's id inside the template's package. */
+      memberId: z.string().min(1).max(30),
       preset: AgentAvatarPresetSchema,
     }).strict(),
   ]),

@@ -79,7 +79,8 @@
       "Une équipe a un seul Directeur commercial. Une fois embauché, la fiche indique <strong>Dans cette équipe</strong> et l’ouvre. Si un autre agent de l’équipe porte déjà son nom, renommez cet agent et embauchez à nouveau.",
       "Le recrutement n’accorde rien au-delà de ce que sa carte indique. La recherche, les fiches clients et le reste de <strong>Pour commencer</strong> sont accordés par les personnes qui les accordent toujours.",
       "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau.",
-      "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent."
+      "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent.",
+      "Un agent peut arriver avec des notes de démarrage. Dans ce cas, votre conversation avec lui s’ouvre dès que vous l’embauchez, et il les parcourt avec vous : quoi connecter et quelles planifications mettre en place. Il ne configure une planification qu’après votre accord. Les deux notes restent dans ses documents sous les noms <strong>INSTALL.md</strong> et <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "Ce que demande un agent recruté",
@@ -302,7 +303,7 @@
       "<strong>Transférer la propriété à l’équipe</strong> — toute personne qui peut atteindre l’agent par un canal peut alors modifier ses instructions, son modèle, ses outils et ses limites. Il apparaît comme <strong>Propriété de l’équipe</strong>.",
       "<strong>Reprendre la propriété</strong> — redonne à un agent appartenant à l’équipe un propriétaire personnel, de sorte que vous seul et les propriétaires et administrateurs de l’organisation puissiez le modifier."
     ],
-    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’installe obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres.",
+    "store": "Pour donner une copie à d’autres équipes, publiez-la dans la <strong>Boutique d’agents</strong> (<strong>Admin</strong> → <strong>Boutique d’agents</strong>). La publication crée une copie préparée : quiconque l’installe obtient un agent indépendant qui lui appartient, tandis que votre agent et ses accès restent les vôtres. Pour conserver un agent sous forme de fichier, ouvrez <strong>Avancé</strong> sur sa page et choisissez <strong>Télécharger comme paquet</strong>. Le fichier contient l’agent et ses sous-agents, avec leurs instructions, paramètres, outils, documents, listes de contrôle, compétences et images, mais rien de ce que l’agent et ses sous-agents ont recueilli pendant leur travail : ni conversation, ni souvenir, ni fiche, ni identifiant de connexion, ni clé.",
     "figureAlt": "L’Accès d’un agent, ouvert depuis Avancé : qui peut l’utiliser, qui peut le modifier et le bouton Transférer la propriété à l’équipe",
     "figureCaption": "Accès : qui peut utiliser l’agent et qui peut le modifier."
   },

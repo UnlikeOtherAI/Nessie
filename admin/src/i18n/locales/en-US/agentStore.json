@@ -633,14 +633,27 @@
       "skillsMissing": "A skill is a published guide an agent works from. Nobody can hire this until every skill it needs is published.",
       "skillNotPublished": "Not published",
       "openSkill": "Open Skills",
-      "wholePackage": "The package as a whole"
+      "wholePackage": "The package as a whole",
+      "skillOptional": "is not published. The agent works without it.",
+      "parts": {
+        "instructions": "Instructions",
+        "personality": "Personality",
+        "install": "What a person has to connect",
+        "afterImport": "What the lead does first",
+        "document": "Document",
+        "checklist": "Checklist",
+        "team": "The team",
+        "settings": "Settings and tools",
+        "texts": "Its texts together"
+      }
     },
     "tabs": {
       "label": "Parts of this template",
       "team": "Team",
       "listing": "How it is offered",
       "check": "Safety check",
-      "changes": "Changes"
+      "changes": "Changes",
+      "after": "After it is added"
     },
     "team": {
       "lead": "Lead",
@@ -658,7 +671,15 @@
         "store": "The lead is the agent a team hires. Hiring it adds every agent below it too. If one cannot be added, none are.",
         "sub_agent": "The lead is the agent a person adds as a sub-agent. Everything below it is added with it, or nothing is."
       },
-      "openHint": "Open an agent to change its name, job, instructions, model level or tools."
+      "openHint": "Open an agent to change its name, job, instructions, model level or tools.",
+      "toolsExact": "Switched one by one",
+      "comesWith": "Comes with",
+      "documents": "{{count}} documents",
+      "documents_one": "{{count}} document",
+      "documents_other": "{{count}} documents",
+      "checklists": "{{count}} checklists",
+      "checklists_one": "{{count}} checklist",
+      "checklists_other": "{{count}} checklists"
     },
     "listing": {
       "placement": "Where it is offered",
@@ -748,7 +769,16 @@
         "toolCategories": "Tools",
         "skill": "Skill",
         "pageSkills": "Page skills",
-        "team": "Who hands work to whom"
+        "team": "Who hands work to whom",
+        "thinking": "Thinking",
+        "settings": "Settings",
+        "tools": "Tools switched on or off",
+        "apps": "Connected apps",
+        "needs": "Needs a grant",
+        "skillPolicy": "Skills",
+        "portraitBackground": "Picture background",
+        "documents": "Documents",
+        "checklists": "Checklists"
       }
     },
     "confirm": {
@@ -798,6 +828,67 @@
     "placementShort": {
       "store": "Agent Store",
       "sub_agent": "Sub-agents"
+    },
+    "notes": {
+      "description": "What happens right after a team adds this agent. Both texts are put in the lead's documents, and the lead goes through them in its first conversation with the person who added it.",
+      "install": "What a person has to connect",
+      "installHelp": "INSTALL.md. Apps, mailboxes, computers and keys the agents need before they can work. Say where each one is connected. Never write a key or password here.",
+      "afterImport": "What the lead does first",
+      "afterImportHelp": "IMPORT.md. Written to the lead: what to say and ask in its first conversation, and the schedules to set up once the person agrees."
+    },
+    "extras": {
+      "title": "What else it comes with",
+      "help": "Read-only here. To change them, edit the package's files and upload it again, or change the agent it was downloaded from and download that again.",
+      "ownPicture": "Its own picture",
+      "pictureOrigin": {
+        "package": "From the package",
+        "drawn": "Drawn by Nessie"
+      },
+      "settings": "Settings",
+      "setting": {
+        "thinking": "Thinking",
+        "effort": "Reasoning effort",
+        "contextStrategy": "Context",
+        "todosEnabled": "Checklists switched on",
+        "voiceName": "Voice",
+        "runLimits": "Run limits",
+        "defaultRunCreditCap": "Credits a run may spend"
+      },
+      "tools": "Tools switched on or off",
+      "toolsOn": "Switched on:",
+      "toolsOff": "Switched off:",
+      "apps": "Connected apps it used:",
+      "needs": "Needs a person's grant:",
+      "need": {
+        "mailbox": "an email address of its own",
+        "send_mail": "sending email",
+        "connected_mailbox": "a connected mailbox",
+        "calendar": "a calendar",
+        "cloud_browser": "the cloud browser",
+        "computer": "a computer",
+        "deep_water": "deep research",
+        "protected_tools": "other granted tools"
+      },
+      "skills": "Skills",
+      "skillMode": {
+        "all_published": "It may use every published skill.",
+        "selected_only": "It may use only the skills listed here."
+      },
+      "skillLoad": {
+        "always": "read at every start",
+        "available": "may be used",
+        "excluded": "never used"
+      },
+      "documents": "Documents",
+      "checklists": "Checklists"
+    },
+    "imported": {
+      "skill": {
+        "added": "The skill “{{name}}” is in Skills as a draft. Agents cannot use it until you publish it there.",
+        "same": "The skill “{{name}}” is already in Skills, unchanged.",
+        "kept": "The skill “{{name}}” is already in Skills with other content. The copy in Skills was kept."
+      },
+      "picturesFor": "The package's pictures were kept for {{names}}."
     }
   }
 }

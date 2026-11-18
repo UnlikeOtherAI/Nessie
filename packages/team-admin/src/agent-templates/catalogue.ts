@@ -1,10 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { type TeamInterface } from '@nessie/schemas'
 import {
   AgentPackageSchema,
   type AgentPackage,
   type AgentPackagePlacement,
-  type TeamInterface,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { builtInAgentPackages, findBuiltInAgentPackage } from './built-in.js'
 

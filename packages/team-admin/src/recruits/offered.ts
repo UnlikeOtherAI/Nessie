@@ -1,11 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  agentPackageLead,
-  type AgentPackage,
-  type AgentPackageAgent,
-  type NessieRecruitAccess,
-  type TeamInterface,
-} from '@nessie/schemas'
+import type { NessieRecruitAccess, TeamInterface } from '@nessie/schemas'
+import { agentPackageLead, type AgentPackage, type AgentPackageAgent } from '@nessie/schemas/agent-packages'
 
 import { findBuiltInAgentPackage } from '../agent-templates/built-in.js'
 import { listLiveAgentPackages, resolveLiveAgentPackage } from '../agent-templates/catalogue.js'

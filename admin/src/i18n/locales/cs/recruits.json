@@ -23,7 +23,9 @@
     "hiredWith_few": "Najat spolu s {{count}} podřízenými agenty.",
     "hiredWith_other": "Najat spolu s {{count}} podřízenými agenty.",
     "unavailable": "{{name}} zatím není k dispozici. Nessie musí nejdřív zveřejnit jeho postup.",
-    "beforeHireGeneric": "Po najmutí je to agent vašeho týmu. Vy určujete, kde pracuje a co smí používat."
+    "beforeHireGeneric": "Po najmutí je to agent vašeho týmu. Vy určujete, kde pracuje a co smí používat.",
+    "firstMessage": "Právě ses k nám připojil. Projdi se mnou ve svých dokumentech INSTALL.md a IMPORT.md: co potřebuji připojit a co máš udělat jako první.",
+    "firstMessageSent": "Nessie za vás poslal první zprávu a požádal ho, aby s vámi prošel své poznámky."
   },
   "recruit": {
     "salesDirector": {

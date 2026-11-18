@@ -21,7 +21,9 @@
     "hiredWith_one": "Assunto con {{count}} sottoagente.",
     "hiredWith_other": "Assunto con {{count}} sottoagenti.",
     "unavailable": "{{name}} non è ancora disponibile. Nessie deve prima pubblicare il suo metodo.",
-    "beforeHireGeneric": "Dopo l’assunzione, è l’agente del tuo team. Tu scegli dove lavora e cosa può usare."
+    "beforeHireGeneric": "Dopo l’assunzione, è l’agente del tuo team. Tu scegli dove lavora e cosa può usare.",
+    "firstMessage": "Ti sei appena unito a noi. Rivedi con me INSTALL.md e IMPORT.md nei tuoi documenti: cosa devo collegare e cosa devi fare per primo.",
+    "firstMessageSent": "Nessie ha inviato per te il suo primo messaggio, chiedendogli di rivedere con te le sue note."
   },
   "recruit": {
     "salesDirector": {

@@ -79,7 +79,8 @@
       "Uma equipa tem um só Diretor de Vendas. Depois de contratado, o cartão diz <strong>Nesta equipa</strong> e abre-o. Se outro agente da equipa já tiver o mesmo nome, mude o nome desse agente e contrate de novo.",
       "Contratar não concede nada além do que o cartão indica. A pesquisa, os registos de clientes e o resto de <strong>Primeiros passos</strong> são concedidos pelas pessoas que sempre os concedem.",
       "Lê o seu método de vendas no início de cada tarefa. Se o método for retirado, não pode iniciar nenhuma tarefa até voltar a ser publicado.",
-      "Um agente fornecido pelo Nessie pode vir com subagentes próprios. O cartão dele diz quantos são, e contratá-lo cria todos, já ligados a ele. Encontra-os no separador <strong>Subagentes</strong> do agente."
+      "Um agente fornecido pelo Nessie pode vir com subagentes próprios. O cartão dele diz quantos são, e contratá-lo cria todos, já ligados a ele. Encontra-os no separador <strong>Subagentes</strong> do agente.",
+      "Um agente pode vir com notas para começar. Quando isso acontece, a conversa com ele abre assim que o contrata, e ele percorre essas notas consigo: o que ligar e que agendamentos configurar. Só configura um agendamento depois de você concordar. As duas notas ficam nos documentos dele como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>."
     ],
     "access": {
       "title": "O que um agente contratado pede",
@@ -302,7 +303,7 @@
       "<strong>Transferir a propriedade para a equipa</strong> — todos os que chegam ao agente através de um canal podem então editar as suas instruções, modelo, ferramentas e limites. Aparece como <strong>Propriedade da equipa</strong>.",
       "<strong>Assumir a propriedade</strong> — torna de novo seu um agente da equipa, para que só você e os proprietários e administradores da organização o possam editar."
     ],
-    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o instalar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus.",
+    "store": "Para dar a outras equipas uma cópia, publique-o na <strong>Loja de Agentes</strong> (<strong>Admin</strong> → <strong>Loja de Agentes</strong>). A publicação cria uma cópia preparada: quem o instalar fica com um agente independente próprio, e o seu agente e o respetivo acesso continuam a ser seus. Para guardar um agente como ficheiro, abra <strong>Avançado</strong> na página dele e escolha <strong>Transferir como pacote</strong>. O ficheiro contém o agente e os seus subagentes, com as instruções, definições, ferramentas, documentos, listas de verificação, competências e imagens, mas não contém nada do que o agente e os seus subagentes recolheram durante o trabalho: nenhuma conversa, memória, registo, início de sessão ou chave.",
     "figureAlt": "Acesso de um agente, aberto a partir de Avançado: quem pode usar, quem o pode alterar e o botão Transferir propriedade para a equipa",
     "figureCaption": "Acesso: quem pode usar o agente e quem o pode alterar."
   },

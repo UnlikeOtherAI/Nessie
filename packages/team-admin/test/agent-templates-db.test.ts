@@ -2,13 +2,15 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
-import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import {
   addSubAgentTemplate,
   AgentTemplateError,
   checkAgentTemplate,
   discardAgentTemplate,
+  exportAgentPackage,
+  exportAgentTemplate,
   findBuiltInAgentPackage,
   hireNessieRecruit,
   importAgentTemplate,
@@ -56,19 +58,27 @@ const withDeps = async (
   }
 }
 
-/** The worker's verdict, written directly: these tests are about what a verdict permits, not how it is reached. */
-const settleCheck = async (prisma: PrismaClient, key: string, state: 'blocked' | 'clean') => {
+/**
+ * The worker's verdict, written directly: these tests are about what a verdict
+ * permits, not how it is reached. A package is checked in parts, each a review
+ * of its own, and every part is given the verdict; `except` leaves that many
+ * of them as they are.
+ */
+const settleCheck = async (prisma: PrismaClient, key: string, state: 'blocked' | 'clean', except = 0) => {
   const template = await prisma.agentTemplate.findUniqueOrThrow({ where: { key } })
-  const review = await prisma.catalogContentReview.findFirstOrThrow({
-    orderBy: { createdAt: 'desc' }, where: { subjectId: template.id, subjectKind: 'agent_package' },
+  const reviews = await prisma.catalogContentReview.findMany({
+    orderBy: { createdAt: 'asc' }, where: { subjectId: template.id, subjectKind: 'agent_package' },
   })
-  await prisma.catalogContentReview.update({
-    data: {
-      completedAt: new Date(), state,
-      units: state === 'clean' ? [] : [{ criterion: 'override', path: 'bundle', state: 'blocked' }],
-    },
-    where: { id: review.id },
-  })
+  assert.ok(reviews.length > except, 'a check was asked for')
+  for (const review of reviews.slice(except)) {
+    await prisma.catalogContentReview.update({
+      data: {
+        completedAt: new Date(), state,
+        units: state === 'clean' ? [] : [{ criterion: 'override', path: 'bundle', state: 'blocked' }],
+      },
+      where: { id: review.id },
+    })
+  }
 }
 
 /** Templates are global, so each test removes the ones it wrote, with their checks. */
@@ -231,7 +241,8 @@ dbTest('an imported template with a team is checked at once, and is hired whole 
     const key = `desk-${seed.organization.id.slice(0, 8)}`
     await prisma.user.update({ data: { superAdmin: true }, where: { id: seed.owner.id } })
     try {
-      const imported = await importAgentTemplate(prisma, owner, deskTeam(key))
+      const { detail: imported } = await importAgentTemplate(prisma, { files: deps.files }, owner,
+        { package: deskTeam(key) })
       assert.deepEqual({ check: imported.check?.state, live: imported.live, origin: imported.origin },
         { check: 'pending', live: 'none', origin: 'added' }, 'nothing imported waits unchecked')
       // Not published: no team is offered it, and it cannot be hired.
@@ -291,6 +302,128 @@ dbTest('an imported template with a team is checked at once, and is hired whole 
       assert.deepEqual(await discardAgentTemplate(prisma, owner, key), { key, remains: false })
     } finally {
       await removeTemplates(prisma, [key])
+    }
+  }))
+})
+
+/** A one-pixel PNG: the smallest picture the file store takes as an image. */
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+
+const fullTeam = (key: string, skill: string): AgentPackage => AgentPackageSchema.parse({
+  afterImport: 'Ask the person whether they want the weekly review, and on which day.',
+  agents: [
+    {
+      ...member('desk', `Full desk ${key}`),
+      checklists: [{ name: 'Weekly review', steps: [{ instructions: 'Collect what was answered this week.', title: 'Collect' }] }],
+      documents: [{ body: '# Refunds\n\nRefund within thirty days.', path: 'Procedures/Refunds.md', role: 'procedure', title: 'Refunds' }],
+      settings: { effort: 'high', todosEnabled: true, voiceName: 'Kore' },
+      skillPolicy: { mode: 'all_published', selections: [{ loadMode: 'available', slug: skill }] },
+      tools: { off: ['web_search'], on: [] },
+    },
+    { ...member('finder', `Full finder ${key}`), documents: [{ body: 'Where answers are kept.', path: 'Sources.md', role: 'knowledge', title: 'Sources' }] },
+  ],
+  format: AGENT_PACKAGE_FORMAT,
+  install: 'Connect the support mailbox under Access.',
+  interface: 'work',
+  key,
+  lead: 'desk',
+  minimumAge: null,
+  offeredTo: 'everyone',
+  placement: 'store',
+  summary: 'Answers support questions and keeps a weekly review.',
+  team: [{ from: 'desk', purpose: 'Hand it a question. It returns where the answer is.', to: 'finder' }],
+})
+
+dbTest('a full package is checked in parts, hired with everything it carries, and exports again from the hire', async () => {
+  await withPublisher('templates-full', (prisma, seed) => withDeps(prisma, seed, async (deps) => {
+    const owner = seed.actor(seed.owner.id, 'admin', seed.teamA.id)
+    const suffix = seed.organization.id.slice(0, 8)
+    const key = `full-${suffix}`
+    const skill = `full-method-${suffix}`
+    await prisma.user.update({ data: { superAdmin: true }, where: { id: seed.owner.id } })
+    try {
+      const { detail, report } = await importAgentTemplate(prisma, { files: deps.files }, owner, {
+        package: fullTeam(key, skill),
+        portraits: [{ agentId: 'desk', bytes: PIXEL, mime: 'image/png', style: 'own' }],
+        skills: [{
+          category: 'Support', description: 'How the desk answers.', documents: [{ body: '# Method\n\nAnswer kindly.', path: 'SKILL.md' }],
+          name: `Full method ${suffix}`, slug: skill,
+        }],
+      })
+      assert.deepEqual(report.skills.map((row) => [row.slug, row.state]), [[skill, 'added']], 'a new skill is a draft')
+      assert.deepEqual(report.portraits, [{ agentId: 'desk', styles: ['own'] }])
+      assert.deepEqual(detail.portraits.map((row) => [row.agentId, row.style, row.origin]), [['desk', 'own', 'package']])
+      assert.deepEqual(detail.skills.map((row) => [row.slug, row.required, row.published]), [[skill, false, false]])
+      assert.equal(detail.check?.state, 'pending')
+      const template = await prisma.agentTemplate.findUniqueOrThrow({ where: { key } })
+      const parts = await prisma.catalogContentReview.count({ where: { subjectId: template.id } })
+      assert.ok(parts >= 5, `the team, and each agent's settings and texts, are checked apart (${parts})`)
+
+      // One part still unchecked: nothing is published.
+      await settleCheck(prisma, key, 'clean', 1)
+      await assert.rejects(publishAgentTemplate(prisma, owner, key, detail.revision), refused('AGENT_TEMPLATE_NOT_CHECKED'))
+      await settleCheck(prisma, key, 'clean')
+      assert.equal((await readAgentTemplate(prisma, owner, key)).check?.state, 'clean')
+      await publishAgentTemplate(prisma, owner, key, detail.revision)
+
+      const hired = await hireNessieRecruit(prisma, deps, owner, key)
+      assert.deepEqual({ afterImport: hired.afterImport, created: hired.created, subAgents: hired.subAgentCount },
+        { afterImport: true, created: true, subAgents: 1 })
+      const desk = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
+      assert.deepEqual({
+        effort: desk.effort, origin: desk.avatarOrigin, picture: desk.avatarAttachmentId !== null,
+        todos: desk.todosEnabled, voice: desk.voiceName, webSearch: (desk.toolPolicy as Record<string, boolean>)['web_search'],
+      }, { effort: 'high', origin: 'uploaded', picture: true, todos: true, voice: 'Kore', webSearch: false })
+      const pages = await prisma.knowledgePage.findMany({
+        select: { kind: true, title: true },
+        where: { coreDocumentFor: null, deletedAt: null, space: { ownerAgentId: desk.id } },
+      })
+      assert.deepEqual(pages.map((page) => `${page.kind}:${page.title}`).sort(),
+        ['file:IMPORT.md', 'file:INSTALL.md', 'file:Refunds', 'folder:Procedures'])
+      const checklists = await prisma.agentTodoTemplate.findMany({ where: { agentId: desk.id } })
+      assert.deepEqual(checklists.map((row) => [row.name, row.status, row.principalUserId]), [['Weekly review', 'active', null]])
+
+      const exported = await exportAgentPackage(prisma, {
+        canReadAgentDocumentsHome: async () => true,
+        files: deps.files,
+        readAgentCore: async (_actor, agentId) => {
+          const core = await readCanonicalAgentCore(prisma, deps.files, { agentId, organizationId: seed.organization.id })
+          return { identity: core?.systemPrompt ?? '', workingRules: core?.speakingStyle ?? '' }
+        },
+      }, owner, hired.agentId)
+      const lead = exported.package.agents.find((agent) => agent.id === exported.package.lead)!
+      assert.deepEqual({
+        agents: exported.package.agents.length, checklists: lead.checklists?.map((item) => item.name),
+        documents: lead.documents?.map((document) => document.path).sort(), key: exported.package.key,
+        notes: [exported.package.install, exported.package.afterImport],
+        links: exported.package.team.length, off: lead.tools?.off, pictures: exported.portraits.map((row) => row.style),
+        settings: lead.settings, skillPolicy: lead.skillPolicy?.selections, skills: exported.skills.map((row) => row.slug),
+      }, {
+        agents: 2, checklists: ['Weekly review'],
+        // The two notes the hire put in its Documents are the package's notes again, not documents.
+        documents: ['Procedures/Refunds.md'], key,
+        notes: ['Connect the support mailbox under Access.',
+          'Ask the person whether they want the weekly review, and on which day.'],
+        links: 1, off: ['web_search'], pictures: ['own'],
+        settings: { effort: 'high', todosEnabled: true, voiceName: 'Kore' },
+        // The skill is named, and its files stay behind: nobody published it, so it is a superuser's draft.
+        skillPolicy: [{ loadMode: 'available', slug: skill }], skills: [],
+      }, 'the hired agent is the package again')
+      const download = await exportAgentTemplate(prisma, { files: deps.files }, owner, key)
+      assert.deepEqual({
+        pictures: download.portraits.map((row) => [row.agentId, row.style]),
+        skills: download.skills.map((row) => row.slug),
+      }, { pictures: [['desk', 'own']], skills: [skill] }, 'a superuser download carries the draft skill and the picture')
+      assert.equal(exported.summary.agents.find((agent) => agent.lead)?.picture, true)
+    } finally {
+      await removeTemplates(prisma, [key])
+      const library = await prisma.platformSkill.findUnique({ select: { id: true }, where: { slug: skill } })
+      if (library) {
+        await prisma.agentSkillSelection.deleteMany({ where: { skillId: library.id } })
+        await prisma.platformSkillAudit.deleteMany({ where: { skillId: library.id } })
+        await prisma.platformSkill.delete({ where: { id: library.id } })
+      }
     }
   }))
 })
