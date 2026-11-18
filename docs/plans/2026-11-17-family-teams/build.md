@@ -252,6 +252,9 @@ up; an item is removed here when it is closed.
   a helper the member may not use.
 - Says "Your parents have set some rules for helpers" once, from
   `guidanceForYou`.
+- The note editor's toolbar keeps bold, italic, headings, lists, quote and
+  link for a family, and drops code, code block and page links; the Safe's
+  "Who can open it" rows show each person's picture.
 - Lists draws people in the colour they chose (it still rotates colours), and
   the Calendar's "You" row shows the person's picture.
 
