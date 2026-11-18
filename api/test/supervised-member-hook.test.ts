@@ -38,7 +38,7 @@ test('every refused route is a route the API really registers', () => {
 
 test('the registry covers each capability the contract names', () => {
   assert.deepEqual(Object.keys(SUPERVISED_MEMBER_REFUSED_ROUTES).sort(),
-    ['accounts', 'agents', 'approvals', 'apps', 'people', 'supervision'])
+    ['accounts', 'agents', 'approvals', 'apps', 'people', 'secrets', 'supervision'])
 })
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip

@@ -4,8 +4,7 @@ import type { SecretRecord } from '@nessie/schemas'
 
 import { matchesNoteSearch, noteLine, shelfNotes, NOTE_LINE_LENGTH } from '../src/family/notes/note-model'
 import { familyNotesSurfaces } from '../src/family/notes/surfaces'
-import { loginDescription, loginHref, loginSecretName, parseLoginDescription } from '../src/family/safe/login-record'
-import { safeDocuments, safeLogins, safePeople } from '../src/family/safe/safe-model'
+import { loginHref, loginSecretName, safeDocuments, safeLogins, safePeople } from '../src/family/safe/safe-model'
 import { FAMILY_SECTIONS, familySectionVisible, familyViewer } from '../src/navigation/family-sections'
 import { matchSurface } from '../src/navigation/surfaces'
 
@@ -53,23 +52,13 @@ test('a note is its own screen on a phone and part of the shelves beside them', 
   assert.equal(familyNotesSurfaces.length, 2)
 })
 
-test('a login keeps its details in the description and reads them back', () => {
-  const details = { for: 'Broadband', note: 'Router in the hall.\nCall 0800 if down.', url: 'example.net', userName: 'carter.family' }
-  const description = loginDescription(details)
-  assert.equal(description, 'Broadband\nUser name: carter.family\nWeb address: example.net\nNote: Router in the hall.\nCall 0800 if down.')
-  assert.deepEqual(parseLoginDescription(description, 'X'), details)
-  assert.deepEqual(parseLoginDescription(loginDescription({ for: 'Council', note: '', url: '', userName: '' }), 'X'),
-    { for: 'Council', note: '', url: '', userName: '' })
-  // A key saved on Access keys reads as a login whose purpose is its description.
-  assert.deepEqual(parseLoginDescription('Shared printer key', 'PRINTER'), { for: 'Shared printer key', note: '', url: '', userName: '' })
-  assert.equal(parseLoginDescription(null, 'PRINTER').for, 'PRINTER')
-})
-
 test('a login links only to http and https addresses', () => {
-  assert.equal(loginHref('example.net'), 'https://example.net/')
+  // The server keeps only http(s) addresses; the card checks again before it links.
+  assert.equal(loginHref('https://example.net/'), 'https://example.net/')
   assert.equal(loginHref('http://router.local/admin'), 'http://router.local/admin')
   assert.equal(loginHref('javascript:alert(1)'), null)
   assert.equal(loginHref('data:text/html,hi'), null)
+  assert.equal(loginHref('example.net'), null, 'an address without a scheme was normalised before it was saved')
 })
 
 test('a login secret name is a valid key the family never sees', () => {
@@ -81,21 +70,28 @@ test('a login secret name is a valid key the family never sees', () => {
 
 const secret = (overrides: Partial<SecretRecord>): SecretRecord => ({
   createdAt: '2026-11-18T09:00:00.000Z', description: 'Broadband', expiresAt: null, locked: false, name: 'LOGIN_A',
-  provider: null, reference: 'ref-a', rotatedAt: null, scopeId: 'parents', scopeType: 'project', status: 'active',
-  updatedAt: '2026-11-18T09:00:00.000Z', ...overrides,
+  note: null, provider: null, reference: 'ref-a', rotatedAt: null, scopeId: 'parents', scopeType: 'project',
+  status: 'active', updatedAt: '2026-11-18T09:00:00.000Z', userName: null, viewerMayManage: true, webAddress: null,
+  ...overrides,
 } as SecretRecord)
 
 test('the Safe lists the live secrets of the parents\' project and carries no value', () => {
   const logins = safeLogins([
     secret({ reference: 'b', description: 'Council tax' }),
-    secret({ reference: 'a', description: 'Broadband\nUser name: carter' }),
+    secret({ reference: 'a', description: 'Broadband', note: 'Router in the hall', userName: 'carter',
+      webAddress: 'https://isp.example' }),
+    secret({ reference: 'key', description: null, name: 'PRINTER_KEY', viewerMayManage: false }),
     secret({ reference: 'revoked', status: 'revoked' }),
     secret({ reference: 'family', scopeId: 'family-project' }),
     secret({ reference: 'team', scopeType: 'team', scopeId: 'parents' }),
     secret({ reference: 'mine', scopeType: 'personal' }),
   ], 'parents')
-  assert.deepEqual(logins.map((login) => login.reference), ['a', 'b'])
-  assert.equal(logins[0]?.userName, 'carter')
+  assert.deepEqual(logins.map((login) => login.reference), ['a', 'b', 'key'])
+  // The details are the secret's own fields, read as they are, never parsed out of the description.
+  assert.deepEqual([logins[0]?.for, logins[0]?.userName, logins[0]?.webAddress, logins[0]?.note],
+    ['Broadband', 'carter', 'https://isp.example', 'Router in the hall'])
+  assert.equal(logins[2]?.for, 'PRINTER_KEY', 'a key saved on Access keys reads by its name')
+  assert.equal(logins[2]?.viewerMayManage, false, 'and offers Show only to who may manage it')
   for (const login of logins) assert.equal('value' in login, false)
 })
 

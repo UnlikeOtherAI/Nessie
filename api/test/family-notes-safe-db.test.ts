@@ -26,6 +26,7 @@ import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerProjectRoutes } from '../src/routes/projects.js'
 import { registerSecretRoutes } from '../src/routes/secrets.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { createLocalMemorySecretVault } from '../src/services/secret-vault.js'
 
 /**
  * Nessie Family's Notes and Safe against the real tables
@@ -236,7 +237,9 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
   }
   let current = family.parent
   const secrets: FastifyInstance = Fastify({ logger: false })
-  registerSecretRoutes(secrets, { prisma, requireActorContext: () => prepared.get(current) } as unknown as RouteDeps)
+  const vault = createLocalMemorySecretVault()
+  registerSecretRoutes(secrets, { prisma, requireActorContext: () => prepared.get(current),
+    secretVault: () => vault } as unknown as RouteDeps)
   const list = async (userId: string) => {
     current = userId
     const response = await secrets.inject({ method: 'GET', url: '/api/secrets' })
@@ -255,10 +258,16 @@ test('the Safe\'s logins list to its members as metadata only, never a value', {
   assert.equal((await list(family.grandma)).length, 0, 'nor does a grown-up who was not let in')
   await as(family.parent).inject({ method: 'POST', payload: { userId: family.grandma }, url: `/api/projects/${family.adminProjectId}/members` })
   assert.equal((await list(family.grandma)).length, 1, 'a grown-up let in lists it')
-  // Only a parent may write a project's secrets; a grown-up let in reads them.
+  // A project's members manage its secrets (docs/secret-management-spec.md → "Scope"),
+  // so a grown-up let in adds a login too — and a child never can.
   current = family.grandma
-  const refused = await secrets.inject({ method: 'POST', payload: {
+  const added = await secrets.inject({ method: 'POST', payload: {
     name: 'LOGIN_SCHOOL_TEST', scopeId: family.adminProjectId, scopeType: 'project', value,
+  }, url: '/api/secrets' })
+  assert.equal(added.statusCode, 201, added.body)
+  current = family.child
+  const refused = await secrets.inject({ method: 'POST', payload: {
+    name: 'LOGIN_GAME_TEST', scopeId: family.adminProjectId, scopeType: 'project', value,
   }, url: '/api/secrets' })
   assert.equal(refused.statusCode, 403, refused.body)
   await as(family.parent).inject({ method: 'DELETE', url: `/api/projects/${family.adminProjectId}/members/${family.grandma}` })
