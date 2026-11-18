@@ -177,7 +177,7 @@ try {
   await refusedDialog.getByRole('button', { name: 'Upload', exact: true }).click()
   const problems = refusedDialog.getByTestId('template-problems')
   await problems.getByText('agents/reviewer/AGENTS.md is missing.').waitFor()
-  await problems.getByText('notes.txt does not belong to any agent in package.json.').waitFor()
+  await problems.getByText('notes.txt does not belong to anything in package.json.').waitFor()
   await problems.getByText('This package cannot be used:').waitFor()
   assert.equal(await refusedDialog.getByRole('button', { name: 'Upload', exact: true }).isDisabled(), true,
     'a refused file is not sent again')

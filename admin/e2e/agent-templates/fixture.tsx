@@ -296,7 +296,7 @@ window.fetch = async (input, init) => {
       return Response.json({ error: {
         code: 'AGENT_PACKAGE_INVALID', details: { problems: [
           'agents/reviewer/AGENTS.md is missing.',
-          'notes.txt does not belong to any agent in package.json.',
+          'notes.txt does not belong to anything in package.json.',
         ] }, message: 'agents/reviewer/AGENTS.md is missing.',
       } }, { status: 400 })
     }
