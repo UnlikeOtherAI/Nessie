@@ -1,4 +1,6 @@
-import { INTERFACE_APP_BASE_PATH, type InterfaceApp, type TeamInterface } from '@nessie/schemas'
+import {
+  INTERFACE_APP_BASE_PATH, INTERFACE_NATIVE_APP_SCHEMES, nativeSignInCallbackUrl, type InterfaceApp, type TeamInterface,
+} from '@nessie/schemas'
 
 /**
  * `NESSIE_FAMILY_ORIGIN`: the one address every family uses, e.g.
@@ -57,6 +59,16 @@ export const interfaceAppUrl = (teamInterface: TeamInterface): string | null => 
 export const familySignInRedirectUrl = (): string | null => {
   const app = interfaceAppUrl('family')
   return app ? `${app}/login` : null
+}
+
+/**
+ * The Nessie Family app's sign-in return, `nessie-family://auth/callback`.
+ * Registered only where families have an address, as the family web sign-in
+ * is: the app loads that address and signs in from it.
+ */
+export const familyNativeSignInRedirectUrl = (): string | null => {
+  const scheme = INTERFACE_NATIVE_APP_SCHEMES.family
+  return scheme && interfaceAppUrl('family') ? nativeSignInCallbackUrl(scheme) : null
 }
 
 /**

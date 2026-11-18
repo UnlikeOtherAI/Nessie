@@ -1,4 +1,25 @@
+import { readNativeShellInfo } from './native-shell'
 import { currentAppFolder } from './team-path'
+
+/**
+ * Nessie's own native return: the desktop app's, and the mobile app's when an
+ * older installed shell names none.
+ */
+export const DESKTOP_REDIRECT_URI = 'nessie://auth/callback'
+
+const NATIVE_CALLBACK_URI = /^[a-z][a-z0-9+.-]*:\/\/auth\/callback$/
+
+/**
+ * The installed mobile app's own sign-in return, which its shell publishes as
+ * `authCallbackUrl`: `nessie://auth/callback` for Nessie and
+ * `nessie-family://auth/callback` for Nessie Family. Each app owns only its
+ * own scheme, so a return addressed to the other app's would open that app.
+ * The API refuses any value it has not registered.
+ */
+export const nativeAuthRedirectUri = (): string => {
+  const advertised = readNativeShellInfo()?.authCallbackUrl
+  return typeof advertised === 'string' && NATIVE_CALLBACK_URI.test(advertised) ? advertised : DESKTOP_REDIRECT_URI
+}
 
 export type ExternalAuthCallback =
   | { code: string; kind: 'code'; state: string | null }
@@ -65,7 +86,11 @@ const parseCallbackParams = (url: URL): ExternalAuthCallback | null => {
   return null
 }
 
-export const parseNativeAuthCallbackUrl = (value: string): ExternalAuthCallback | null => {
+/** A callback on the native return this app asked for, and on no other app's. */
+export const parseNativeAuthCallbackUrl = (
+  value: string,
+  redirectUri: string = DESKTOP_REDIRECT_URI,
+): ExternalAuthCallback | null => {
   let url: URL
   try {
     url = new URL(value)
@@ -73,7 +98,7 @@ export const parseNativeAuthCallbackUrl = (value: string): ExternalAuthCallback 
     return null
   }
   if (
-    url.protocol !== 'nessie:'
+    url.protocol !== new URL(redirectUri).protocol
     || url.hostname !== 'auth'
     || url.pathname !== '/callback'
     || url.username !== ''
@@ -224,9 +249,10 @@ export const createExternalAuthCallbackHub = (
     })
   }
   const handleNativeUrl = (url: string): Promise<void> => {
-    const callback = parseNativeAuthCallbackUrl(url)
+    const redirectUri = nativeAuthRedirectUri()
+    const callback = parseNativeAuthCallbackUrl(url, redirectUri)
     return callback
-      ? submit({ callback, redirectUri: 'nessie://auth/callback' })
+      ? submit({ callback, redirectUri })
       : onInvalidNativeCallback?.() ?? Promise.resolve()
   }
 

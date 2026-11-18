@@ -46,6 +46,21 @@ export const parseTeamInterface = (value: unknown): TeamInterface => {
 export const INTERFACE_APP_BASE_PATH = '/app'
 
 /**
+ * The native app each interface with an address of its own is installed as,
+ * named by the URL scheme that app owns. Its sign-in returns to
+ * `nativeSignInCallbackUrl(scheme)`, which the API registers beside the
+ * interface's web sign-in. The mobile variant (`mobile/variants/family.js`)
+ * registers the same scheme. The work interface's app is Nessie itself, whose
+ * `nessie://auth/callback` the API always registers.
+ */
+export const INTERFACE_NATIVE_APP_SCHEMES: Readonly<Partial<Record<TeamInterface, string>>> = {
+  family: 'nessie-family',
+}
+
+/** Where the system browser hands a native app's sign-in back: its own scheme. */
+export const nativeSignInCallbackUrl = (scheme: string): string => `${scheme}://auth/callback`
+
+/**
  * What `GET /api/hosts/resolve` adds for a host that is an interface's own
  * address: which interface lives there and the folder the app is served from.
  * Absent for every other host, so an older answer parses as "an ordinary host".
