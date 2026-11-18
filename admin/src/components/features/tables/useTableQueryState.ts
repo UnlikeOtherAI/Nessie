@@ -4,7 +4,8 @@ import type {
 } from '@nessie/schemas'
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import {
-  buildTableQuery, countConditions, hasRefinement, isNarrowed, partsFromQuery, partsFromView, sameTableQueryParts,
+  buildTableQuery, countConditions, hasRefinement, isNarrowed, offersSaveView, partsFromQuery, partsFromView,
+  sameTableQueryParts,
   type TableQueryParts, type TableSummaryParts,
 } from './query-state'
 
@@ -35,8 +36,10 @@ export type TableQueryState = {
   reset: () => void
   /** The Filter button's count. */
   conditionCount: number
-  /** Save as a view is offered. */
+  /** A filter, a sort or a summary is on: Export these rows is offered. */
   refined: boolean
+  /** What is showing differs from the selected tab: Save as a view is offered. */
+  savable: boolean
   /** Fewer rows than the table's are shown: the count reads "312 of 4,340 rows". */
   narrowed: boolean
   /** The bar differs from the open view: Update with what is showing has something to keep. */
@@ -88,6 +91,7 @@ export const useTableQueryState = (
     reset: () => setHeld({ key: viewKey, parts: partsFromView(view) }),
     conditionCount: countConditions(parts.where),
     refined: hasRefinement(parts),
+    savable: offersSaveView(parts, view),
     narrowed: isNarrowed(parts),
     changedFromView: !sameTableQueryParts(parts, partsFromView(view)),
     result,

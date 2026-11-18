@@ -37,7 +37,10 @@
     "csv": "CSV",
     "export": "Exportar",
     "preparing": "Preparando tu archivo…",
-    "theseRows": "Exportar estas filas"
+    "theseRows": "Exportar estas filas",
+    "wholeCount_one": "Toda la tabla ({{formatted}} fila)",
+    "wholeCount_many": "Toda la tabla ({{formatted}} filas)",
+    "wholeCount_other": "Toda la tabla ({{formatted}} filas)"
   },
   "history": {
     "title": "Historial",
@@ -107,7 +110,8 @@
       "uploading": "Subiendo…",
       "documents": "Elegir de Documentos",
       "document": "Hoja de cálculo, archivo CSV o Excel",
-      "reading": "Leyendo el archivo…"
+      "reading": "Leyendo el archivo…",
+      "space": "Espacio de Documentos"
     },
     "sheet": {
       "title": "¿Qué hoja?"
@@ -150,7 +154,13 @@
       "adding": "Añadiendo filas a <strong>{{name}}</strong>.",
       "target": "Dónde va {{heading}}",
       "skip": "No importar",
-      "new": "Columna nueva"
+      "new": "Columna nueva",
+      "captionFile": "En tu archivo",
+      "captionTarget": "Va a",
+      "captionSamples": "Primeros valores",
+      "unmatched_one": "<strong>{{formatted}} columna no coincide con ninguna de {{name}}.</strong> Elige una columna para cada una, o Columna nueva. Las columnas sin coincidencia se omiten.",
+      "unmatched_many": "<strong>{{formatted}} columnas no coinciden con ninguna de {{name}}.</strong> Elige una columna para cada una, o Columna nueva. Las columnas sin coincidencia se omiten.",
+      "unmatched_other": "<strong>{{formatted}} columnas no coinciden con ninguna de {{name}}.</strong> Elige una columna para cada una, o Columna nueva. Las columnas sin coincidencia se omiten."
     },
     "progress": {
       "title": "Importando…",
@@ -180,7 +190,19 @@
       "fileSuffix": "filas omitidas",
       "first_one": "Se muestra la primera ({{formatted}}).",
       "first_many": "Se muestran las primeras {{formatted}}.",
-      "first_other": "Se muestran las primeras {{formatted}}."
+      "first_other": "Se muestran las primeras {{formatted}}.",
+      "tooLong": "Es más largo de lo que permite {{column}}.",
+      "takes": {
+        "integer": "{{column}} admite números enteros.",
+        "decimal": "{{column}} admite números.",
+        "boolean": "{{column}} admite sí o no.",
+        "date": "{{column}} admite una fecha.",
+        "instant": "{{column}} admite una fecha y una hora.",
+        "enum": "{{column}} admite una de sus opciones.",
+        "email": "{{column}} admite una dirección de correo electrónico.",
+        "url": "{{column}} admite una dirección web.",
+        "phone": "{{column}} admite un número de teléfono."
+      }
     },
     "failure": {
       "unsupported": "Este archivo no es un archivo CSV ni Excel.",

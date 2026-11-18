@@ -62,7 +62,7 @@
     },
     "agents": {
       "title": "Working with an agent",
-      "body": "Ask it in any conversation: 'Go through the Venues table and find the ones with no email.' It needs Tables switched on in its tools (Agents › the agent › Advanced › Access). Rows, columns and tables an agent deletes are kept for 30 days."
+      "body": "Ask it in any conversation: 'Go through the Venues table and find the ones with no email.' It needs Tables switched on in its tools (Agents › the agent › Advanced › Access). Whatever an agent deletes is kept for 30 days and can be restored, as when a person deletes it."
     },
     "kept": {
       "title": "Where it is kept",
@@ -103,7 +103,13 @@
     "settings": "Table settings",
     "delete": "Delete table",
     "showAsTable": "Show as a table",
-    "rename": "Rename table"
+    "rename": "Rename table",
+    "openFailed": {
+      "title": "We couldn't open this table",
+      "body": "Tables can't be reached just now. Try again in a minute.",
+      "retry": "Try again",
+      "back": "Back to Tables"
+    }
   },
   "views": {
     "label": "Views",
@@ -238,6 +244,7 @@
     "limit_filter_rows": "That filter matches too many rows to change at once. Narrow it.",
     "unsupported_file": "This file isn't a CSV or Excel file.",
     "unreadable_file": "We couldn't read this file. Save it again as .xlsx or .csv and try once more.",
-    "import_too_many_rows": "This file has more rows than a table holds. Remove rows you don't need, or split the file and import each part into its own table."
+    "import_too_many_rows": "This file has more rows than a table holds. Remove rows you don't need, or split the file and import each part into its own table.",
+    "query_too_slow_unnarrowed": "That took too long. Try again in a minute."
   }
 }

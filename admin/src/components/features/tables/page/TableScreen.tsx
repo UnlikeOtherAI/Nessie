@@ -12,6 +12,7 @@ import { DeleteTableDialog } from '../dialogs/DeleteTableDialog'
 import { TableSettingsDialog } from '../dialogs/TableSettingsDialog'
 import { TableGridSlot } from '../grid/TableGridSlot'
 import { TablesMark } from '../list/TablesHome'
+import { isTableFull } from '../page-state'
 import { TABLES_PATH, tableImportIntoPath } from '../paths'
 import { TableOverlaysSlot } from '../query/TableOverlaysSlot'
 import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
@@ -58,6 +59,8 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     )
   }
 
+  // A full table takes no more rows: Add row and Import rows are off, and the line above the grid says why.
+  const full = isTableFull(detail)
   const openExport = (target: TableExportRowsTarget | null) => {
     setExportRows(target)
     setOverlay('export')
@@ -66,7 +69,8 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     void navigator.clipboard?.writeText(window.location.href).then(() => pushToast({ body: '', title: t('page.linkCopied') }))
   }
   const menu: PageHeaderMenuItem[] = [
-    { href: tableImportIntoPath(table.id), icon: 'upload', id: 'import-rows', label: t('page.importRows') },
+    { disabled: full, href: tableImportIntoPath(table.id), icon: 'upload', id: 'import-rows',
+      label: t('page.importRows') },
     { icon: 'download', id: 'export', label: t('page.export'), onSelect: () => openExport(null) },
     { icon: 'history', id: 'history', label: t('page.history'), onSelect: () => setOverlay('history') },
     { icon: 'link', id: 'copy-link', label: t('page.copyLink'), onSelect: copyLink },
@@ -81,8 +85,8 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     <div className="flex h-full min-h-0 flex-col" data-testid="table-screen">
       <ScreenHeader
         actions={[
-          { icon: 'plus', id: 'add-row', label: t('page.addRow'), onSelect: () => setAddRowRequest((count) => count + 1),
-            primary: true, priority: 100 },
+          { disabled: full, icon: 'plus', id: 'add-row', label: t('page.addRow'),
+            onSelect: () => setAddRowRequest((count) => count + 1), primary: true, priority: 100 },
           { icon: 'sparkles', id: 'ask', label: t('page.ask'), onSelect: () => setAsking((open) => !open),
             pressed: asking, priority: 80 },
           { icon: 'ellipsis', id: 'more', items: menu, kind: 'menu', label: t('page.more'), priority: 60 },

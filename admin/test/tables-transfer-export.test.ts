@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { TableQuery } from '@nessie/schemas'
-import { exportRequest, rowIdsWhere, targetCount } from '../src/components/features/tables/transfer/export-request'
+import {
+  exportChoices, exportRequest, rowIdsWhere, targetCount,
+} from '../src/components/features/tables/transfer/export-request'
 
 // What Export sends for the rows showing, the whole table, the ticked rows and a question's answer.
 
@@ -42,4 +44,11 @@ test('every row a filter matched, and the rows a counted answer counted, export 
     target: { kind: 'query', query: counted, count: 434 } })
   assert.deepEqual(answer.query, { version: '0', mode: 'records', from: 'venues', where, take: 200 })
   assert.equal(targetCount({ kind: 'query', query: counted, count: null }), null)
+})
+
+test('with nothing narrowed or named, Export offers only the whole table', () => {
+  assert.deepEqual(exportChoices({ target: false, narrowed: false }), ['whole'])
+  assert.deepEqual(exportChoices({ target: false, narrowed: true }), ['showing', 'whole'])
+  assert.deepEqual(exportChoices({ target: true, narrowed: false }), ['chosen', 'whole'])
+  assert.deepEqual(exportChoices({ target: true, narrowed: true }), ['chosen', 'showing', 'whole'])
 })

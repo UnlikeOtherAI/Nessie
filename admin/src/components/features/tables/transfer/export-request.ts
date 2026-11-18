@@ -60,3 +60,15 @@ export const exportRequest = (input: {
 /** How many rows a target names, when that is known. */
 export const targetCount = (target: TableExportRowsTarget): number | null =>
   target.kind === 'ids' ? target.ids.length : target.count
+
+/**
+ * What the dialog offers under What: the rows a selection or an answer named,
+ * the rows showing only while a filter, a search or a summary narrows them,
+ * and the whole table. With nothing narrowed and nothing named, the whole
+ * table is the only answer and the dialog asks only for the format.
+ */
+export const exportChoices = (input: { target: boolean; narrowed: boolean }): ExportWhat[] => [
+  ...(input.target ? ['chosen' as const] : []),
+  ...(input.narrowed ? ['showing' as const] : []),
+  'whole',
+]

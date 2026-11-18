@@ -75,6 +75,7 @@ export const ImportSourceStep = ({ error, maxRows, onDocument, onUpload }: Impor
         <div className="grid content-start gap-2">
           <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('import.source.documents')}</h3>
           <KnowledgeDocumentPicker disabled={uploading} label={t('import.source.document')} mode="file"
+            spaceLabel={t('import.source.space')}
             onSelect={({ page }) => {
               if (!page) return
               if (page.kind !== 'spreadsheet' && !isImportableName(page.title)) {

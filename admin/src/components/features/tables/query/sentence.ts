@@ -128,15 +128,16 @@ export const filterPhrase = (where: TablePredicate, context: SentenceContext): s
 const measurePhrase = (measure: Measure, context: SentenceContext): string =>
   t(`sentence.measure.${measure.op}`, { column: measure.field ? fieldName(measure.field, context) : '' })
 
-const leadOf = (query: TableQuery, context: SentenceContext): string => {
-  if (query.mode === 'records') return t('sentence.lead.rows')
+/** The lead: before Run what the query will do ("This will count the rows"), after it what the grid shows. */
+const leadOf = (query: TableQuery, context: SentenceContext, tense: 'lead' | 'shown' = 'lead'): string => {
+  if (query.mode === 'records') return t(`sentence.${tense}.rows`)
   const measures = query.metrics.map(measureOf)
-  if (measures.length === 1 && measures[0]?.op === 'count') return t('sentence.lead.count')
+  if (measures.length === 1 && measures[0]?.op === 'count') return t(`sentence.${tense}.count`)
   const named = query.metrics.map((metric, index) => {
     const measure = measures[index]
     return measure ? measurePhrase(measure, context) : metric.id
   })
-  return t('sentence.lead.measures', { measures: list(named, 'and', context.locale) })
+  return t(`sentence.${tense}.measures`, { measures: list(named, 'and', context.locale) })
 }
 
 const orderPhrase = (order: TableOrder, query: TableQuery, context: SentenceContext): string => {
@@ -184,9 +185,14 @@ const trailing = (query: TableQuery, context: SentenceContext): SentencePart[] =
   return sentences.map((text) => ({ text: ` ${text}` }))
 }
 
-/** "This will count the rows where …", and what else it does, sentence by sentence. */
-export const readBack = (query: TableQuery, context: SentenceContext): SentencePart[] => {
-  const lead = leadOf(query, context)
+/**
+ * "This will count the rows where …", and what else it does, sentence by
+ * sentence; after Run, what the grid now shows: "Showing the rows where …".
+ */
+export const readBack = (
+  query: TableQuery, context: SentenceContext, tense: 'lead' | 'shown' = 'lead',
+): SentencePart[] => {
+  const lead = leadOf(query, context, tense)
   const main = query.where
     ? withStrong('sentence.where', { conditions: filterPhrase(query.where, context) }, lead)
     : withStrong('sentence.all', {}, lead)

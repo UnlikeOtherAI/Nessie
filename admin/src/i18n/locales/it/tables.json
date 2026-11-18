@@ -63,7 +63,7 @@
     },
     "agents": {
       "title": "Lavorare con un agente",
-      "body": "Chiediglielo in qualsiasi conversazione: «Passa in rassegna la tabella Locali e trova quelli senza email.» Deve avere Tabelle attivato tra i suoi strumenti (Agenti › l’agente › Avanzate › Accesso). Righe, colonne e tabelle che un agente elimina vengono conservate per 30 giorni."
+      "body": "Chiediglielo in qualsiasi conversazione: «Passa in rassegna la tabella Locali e trova quelli senza email.» Deve avere Tabelle attivato tra i suoi strumenti (Agenti › l’agente › Avanzate › Accesso). Tutto ciò che un agente elimina viene conservato per 30 giorni e si può ripristinare, come quando lo elimina una persona."
     },
     "kept": {
       "title": "Dove è conservata",
@@ -104,7 +104,13 @@
     "settings": "Impostazioni della tabella",
     "delete": "Elimina tabella",
     "showAsTable": "Mostra come tabella",
-    "rename": "Rinomina tabella"
+    "rename": "Rinomina tabella",
+    "openFailed": {
+      "title": "Non siamo riusciti ad aprire questa tabella",
+      "body": "Le Tabelle non sono raggiungibili in questo momento. Riprova tra un minuto.",
+      "retry": "Riprova",
+      "back": "Torna a Tabelle"
+    }
   },
   "views": {
     "label": "Viste",
@@ -247,6 +253,7 @@
     "limit_filter_rows": "Questo filtro corrisponde a troppe righe per una sola modifica. Restringilo.",
     "unsupported_file": "Questo file non è un CSV né un file Excel.",
     "unreadable_file": "Non siamo riusciti a leggere questo file. Salvalo di nuovo come .xlsx o .csv e riprova.",
-    "import_too_many_rows": "Questo file ha più righe di quante una tabella ne possa contenere. Rimuovi le righe che non ti servono, oppure dividi il file e importa ogni parte in una tabella a sé."
+    "import_too_many_rows": "Questo file ha più righe di quante una tabella ne possa contenere. Rimuovi le righe che non ti servono, oppure dividi il file e importa ogni parte in una tabella a sé.",
+    "query_too_slow_unnarrowed": "Ci è voluto troppo tempo. Riprova tra un minuto."
   }
 }

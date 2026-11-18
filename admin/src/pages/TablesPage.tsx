@@ -6,7 +6,8 @@ import { TableImportSlot } from '../components/features/tables/import/TableImpor
 import { TablesBinScreen } from '../components/features/tables/list/TablesBinScreen'
 import { TablesHome, TablesMark } from '../components/features/tables/list/TablesHome'
 import { TableScreen } from '../components/features/tables/page/TableScreen'
-import { isTableNotAvailable, tableRefusalMessage, useTable } from '../components/features/tables/api'
+import { isTableNotAvailable, useTable } from '../components/features/tables/api'
+import { TableOpenFailed } from '../components/features/tables/page/TableOpenFailed'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useTablesEnabled } from '../components/features/tables/useTablesEnabled'
@@ -51,17 +52,17 @@ const TablesImport = () => {
 export const TablePage = whenTablesOn(() => <TableOne />)
 
 const TableOne = () => {
+  const { t } = useTranslation('tables')
   const { tableId = '' } = useParams<{ tableId: string }>()
   const table = useTable(tableId)
   if (table.data) return <TableScreen detail={table.data} key={table.data.table.id} />
   if (table.isError && isTableNotAvailable(table.error)) return <NotFoundPage />
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader leading={<TablesMark />} title="" />
+      <ScreenHeader leading={<TablesMark />} title={table.isError ? t('title') : ''} />
       <div className="px-[var(--page-gutter)] py-5">
-        {table.isError ? (
-          <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(table.error)}</p>
-        ) : <Skeleton variant="list" />}
+        {table.isError ? <TableOpenFailed onRetry={() => void table.refetch()} retrying={table.isFetching} />
+          : <Skeleton variant="list" />}
       </div>
     </div>
   )

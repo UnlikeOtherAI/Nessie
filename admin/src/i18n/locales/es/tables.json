@@ -63,7 +63,7 @@
     },
     "agents": {
       "title": "Trabajar con un agente",
-      "body": "Pídeselo en cualquier conversación: «Repasa la tabla Locales y encuentra los que no tienen correo.» Necesita tener Tablas activado en sus herramientas (Agentes › el agente › Avanzado › Acceso). Las filas, columnas y tablas que borra un agente se guardan 30 días."
+      "body": "Pídeselo en cualquier conversación: «Repasa la tabla Locales y encuentra los que no tienen correo.» Necesita tener Tablas activado en sus herramientas (Agentes › el agente › Avanzado › Acceso). Todo lo que borra un agente se guarda 30 días y se puede restaurar, igual que cuando lo borra una persona."
     },
     "kept": {
       "title": "Dónde se guarda",
@@ -104,7 +104,13 @@
     "settings": "Ajustes de la tabla",
     "delete": "Eliminar tabla",
     "showAsTable": "Mostrar como tabla",
-    "rename": "Cambiar el nombre de la tabla"
+    "rename": "Cambiar el nombre de la tabla",
+    "openFailed": {
+      "title": "No hemos podido abrir esta tabla",
+      "body": "Las Tablas no están disponibles ahora mismo. Vuelve a intentarlo dentro de un minuto.",
+      "retry": "Reintentar",
+      "back": "Volver a Tablas"
+    }
   },
   "views": {
     "label": "Vistas",
@@ -247,6 +253,7 @@
     "limit_filter_rows": "Ese filtro coincide con demasiadas filas para un solo cambio. Acótalo.",
     "unsupported_file": "Este archivo no es un CSV ni un archivo de Excel.",
     "unreadable_file": "No hemos podido leer este archivo. Guárdalo de nuevo como .xlsx o .csv y vuelve a intentarlo.",
-    "import_too_many_rows": "Este archivo tiene más filas de las que cabe en una tabla. Quita las filas que no necesites, o divide el archivo e importa cada parte en su propia tabla."
+    "import_too_many_rows": "Este archivo tiene más filas de las que cabe en una tabla. Quita las filas que no necesites, o divide el archivo e importa cada parte en su propia tabla.",
+    "query_too_slow_unnarrowed": "Ha tardado demasiado. Vuelve a intentarlo dentro de un minuto."
   }
 }

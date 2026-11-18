@@ -104,3 +104,15 @@ export const viewUpdateFromParts = (
 /** Whether two sets of parts show the same thing. */
 export const sameTableQueryParts = (a: TableQueryParts, b: TableQueryParts): boolean =>
   JSON.stringify({ ...a, search: a.search.trim() }) === JSON.stringify({ ...b, search: b.search.trim() })
+
+/**
+ * Save as a view appears only when what is showing differs from the selected
+ * tab: on All rows, while a filter, a sort or a summary is on; on a saved
+ * view, once its filter, sort, summary or columns were changed since it was
+ * opened. A search alone is a lookup, not something to keep.
+ */
+export const offersSaveView = (parts: TableQueryParts, view: TableView | null | undefined): boolean => {
+  if (!view) return hasRefinement(parts)
+  const opened = partsFromView(view)
+  return !sameTableQueryParts({ ...parts, search: '' }, { ...opened, search: '' })
+}

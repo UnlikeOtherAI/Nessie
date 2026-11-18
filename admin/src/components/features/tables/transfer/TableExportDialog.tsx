@@ -8,7 +8,7 @@ import { tableRefusalMessage, useExportTable } from '../api'
 import type { TableExportRowsTarget } from '../page/slot-props'
 import { formatCount } from '../present'
 import type { TableQueryState } from '../useTableQueryState'
-import { exportRequest, targetCount, type ExportFormat, type ExportWhat } from './export-request'
+import { exportChoices, exportRequest, targetCount, type ExportFormat, type ExportWhat } from './export-request'
 
 type TableExportDialogProps = {
   detail: TableDetailResponse
@@ -20,7 +20,8 @@ type TableExportDialogProps = {
 
 /**
  * Export: what (the rows showing with their count, the rows a selection or
- * an answer named, or the whole table) and as what (Excel or CSV). The
+ * an answer named, or the whole table; with nothing narrowed, just the whole
+ * table and its count) and as what (Excel or CSV). The
  * browser downloads the file; the button says "Preparing your file…" until
  * it is ready. docs/plans/2026-11-17-team-databases/interface.md → "7. Export"
  */
@@ -44,11 +45,11 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
     const key = target?.kind === 'query' ? 'export.these' : 'export.ticked'
     return chosen === null ? t(key) : t(`${key}Count`, { count: chosen, formatted: formatCount(chosen) })
   }
-  const options = [
-    ...(target ? [{ label: chosenLabel(), value: 'chosen' as const }] : []),
-    ...(narrowed || !target ? [{ label: showingLabel(), value: 'showing' as const }] : []),
-    { label: t('export.whole'), value: 'whole' as const },
-  ]
+  const labels: Record<ExportWhat, () => string> = { chosen: chosenLabel, showing: showingLabel,
+    whole: () => t('export.whole') }
+  const choices = exportChoices({ target: target !== null, narrowed })
+  const options = choices.map((value) => ({ label: labels[value](), value }))
+  const rows = detail.table.rowCount
   const submit = () => {
     run.mutate({ name: detail.table.name, request: exportRequest({ format, showing: state.query, target,
       tableKey: detail.table.key, what }) }, { onError: claimError, onSuccess: onClose })
@@ -57,7 +58,13 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   return (
     <Dialog dismissDisabled={run.isPending} onClose={onClose} open title={t('export.title')}>
       <div className="grid gap-4" data-testid="table-export">
-        <ChoiceGroup label={t('export.what')} onChange={setWhat} options={options} value={what} variant="card" />
+        {choices.length > 1 ? (
+          <ChoiceGroup label={t('export.what')} onChange={setWhat} options={options} value={what} variant="card" />
+        ) : (
+          <p className="text-sm text-[color:var(--tx)]" data-testid="export-whole">
+            {t('export.wholeCount', { count: rows, formatted: formatCount(rows) })}
+          </p>
+        )}
         <ChoiceGroup label={t('export.as')} onChange={setFormat} options={[
           { label: t('export.excel'), value: 'xlsx' as const }, { label: t('export.csv'), value: 'csv' as const },
         ]} value={format} />

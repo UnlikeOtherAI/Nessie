@@ -61,7 +61,11 @@ export const GridRow = memo(({
             className={`h-4 w-4 accent-[var(--accent)] ${checked ? '' : 'hidden group-hover/row:block focus:block'}`}
             onChange={() => events.check(row)} type="checkbox" />
         ) : null}
-        <span className={canEdit ? (checked ? 'hidden' : 'group-hover/row:hidden') : ''}>{formatCount(number)}</span>
+        {/* Its own layer, without a background, so the number is drawn with greyscale smoothing: on Windows,
+            ClearType's colour fringes made thin light digits read as two colours, 1 to 9 and 10 up. */}
+        <span className={`[will-change:transform] ${canEdit ? (checked ? 'hidden' : 'group-hover/row:hidden') : ''}`}>
+          {formatCount(number)}
+        </span>
       </div>
       {columns.map((column, col) => {
         const inSelection = selected !== null && col >= selected[0] && col <= selected[1]
