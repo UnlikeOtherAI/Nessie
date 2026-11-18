@@ -111,3 +111,23 @@ dbTest('a filter is validated first: unknown fields and unreadable tables are re
     expectedCount: 0 })
   assert.equal(allowed.accepted, 0, 'the project member may look into it; nothing matched')
 })
+
+dbTest('a write by filter carries the search: it acts on exactly the rows a query with both reads', async (t) => {
+  const f = await tablesFixture(t)
+  await seed(f)
+  const where: TablePredicate = { kind: 'predicate', field: 'stage', op: 'eq', value: 'new' }
+  // Any text column contains "example.com" whatever the capitals: a, b and c, not Dee with no email.
+  await assert.rejects(writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'deleteWhere', where,
+    search: 'EXAMPLE.com', expectedCount: 4 }),
+  (error: unknown) => isTeamDataRefusal(error, 'count_mismatch') && error.refusal.count === 3)
+  const updated = await writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'updateWhere', where,
+    search: 'bob', set: { stage: 'won' }, expectedCount: 1 })
+  assert.equal(updated.accepted, 1)
+  const removed = await writeRows(f.deps, f.viewer, { table: 'contacts', mode: 'deleteWhere', where,
+    search: 'EXAMPLE.com', expectedCount: 2 })
+  assert.equal(removed.accepted, 2)
+  assert.deepEqual((await liveIds(f)).sort(), ['b', 'd'])
+  const history = await readTableHistory(f.deps, f.viewer, 'contacts')
+  assert.equal(history.entries[0]!.detail.search, 'EXAMPLE.com')
+  assert.deepEqual(history.entries[0]!.detail.rowIds?.sort(), ['a', 'c'])
+})

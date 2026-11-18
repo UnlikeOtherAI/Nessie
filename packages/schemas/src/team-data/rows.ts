@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { TableColumnKeySchema, TableKeySchema } from './columns.js'
 import { TABLE_FIXED_LIMITS, TableCellValueSchema, TableRefusalSchema } from './limits.js'
-import { TablePredicateSchema } from './query.js'
+import { TABLE_QUERY_LIMITS, TablePredicateSchema } from './query.js'
 
 // Row writes: one function, `writeRows`, five modes by id and two by filter.
 // docs/plans/2026-11-17-team-databases/data-and-queries.md → "Row writes"
@@ -22,6 +22,8 @@ export type TableRowValues = z.infer<typeof TableRowValuesSchema>
 const IdempotencyKeySchema = z.string().min(1).max(200)
 const Rows = <T extends z.ZodTypeAny>(row: T) => z.array(row).min(1).max(TABLE_FIXED_LIMITS.maxRowsPerWrite)
 const ExpectedCountSchema = z.number().int().nonnegative().max(TABLE_FIXED_LIMITS.maxRowsPerFilterWrite)
+/** Rows where any live text column contains this, whatever the capitals; joined to `where` by `and`. */
+const FilterSearchSchema = z.string().min(1).max(TABLE_QUERY_LIMITS.maxSearchLength)
 
 export const TableInsertRowsSchema = z.object({
   table: TableKeySchema,
@@ -69,6 +71,7 @@ export const TableUpdateWhereSchema = z.object({
   table: TableKeySchema,
   mode: z.literal('updateWhere'),
   where: TablePredicateSchema,
+  search: FilterSearchSchema.optional(),
   set: TableRowValuesSchema,
   expectedCount: ExpectedCountSchema,
 }).strict()
@@ -77,6 +80,7 @@ export const TableDeleteWhereSchema = z.object({
   table: TableKeySchema,
   mode: z.literal('deleteWhere'),
   where: TablePredicateSchema,
+  search: FilterSearchSchema.optional(),
   expectedCount: ExpectedCountSchema,
 }).strict()
 
@@ -100,6 +104,15 @@ export const TableRowSchema = z.object({
 }).strict()
 export type TableRow = z.infer<typeof TableRowSchema>
 
+/** Who did something: `user:<id>`, `agent:<id>` or `system`, with the name resolved when read. */
+export const TableActorDisplaySchema = z.object({
+  actor: z.string().min(1).max(200),
+  kind: z.enum(['user', 'agent', 'system']),
+  id: z.string().min(1).max(200).nullable(),
+  name: z.string().max(200).nullable(),
+}).strict()
+export type TableActorDisplay = z.infer<typeof TableActorDisplaySchema>
+
 /**
  * One row's outcome. A refused row names the column and the rule in
  * `error`; a `version_conflict` also answers the row as it is now, so the
@@ -111,6 +124,8 @@ export const TableRowOutcomeSchema = z.object({
   version: z.number().int().positive().nullable(),
   error: TableRefusalSchema.nullable(),
   current: TableRowSchema.optional(),
+  /** Who last changed `current`, named for the caller when the answer is served. */
+  currentBy: TableActorDisplaySchema.optional(),
 }).strict()
 export type TableRowOutcome = z.infer<typeof TableRowOutcomeSchema>
 

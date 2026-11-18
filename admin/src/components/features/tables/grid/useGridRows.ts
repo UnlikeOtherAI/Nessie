@@ -57,9 +57,11 @@ export type GridRows = ReturnType<typeof useGridRows>
 /**
  * The title row's Add row arrives as a count that goes up with each press;
  * this calls `onRequest` once per press, never for the count the page opened with.
+ * `handled` is the last press already answered when that is not the count at
+ * mount: a press made while a summary showed is answered once the rows are back.
  */
-export const useAddRowRequest = (request: number, onRequest: () => void) => {
-  const seen = useRef(request)
+export const useAddRowRequest = (request: number, onRequest: () => void, handled = request) => {
+  const seen = useRef(handled)
   const latest = useRef(onRequest)
   latest.current = onRequest
   useEffect(() => {

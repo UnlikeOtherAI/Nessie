@@ -6,12 +6,14 @@ import { Disclosure } from '../../../shared/Disclosure'
 import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { SwitchRow } from '../../../shared/SwitchRow'
-import { tableRefusalMessage, useAddColumn, useReorderColumns, useUpdateColumn } from '../api'
+import {
+  tableRefusalMessage, useAddColumn, useColumnTypePreview, useReorderColumns, useUpdateColumn,
+} from '../api'
 import { formatCount } from '../present'
 import {
   definitionOf, draftOf, draftProblems, emptyDraft, updateOf, type ColumnDraft,
 } from './column-draft'
-import { liveColumns, type GridColumn } from './column-types'
+import { liveColumns, typeStorage, type GridColumn } from './column-types'
 import { ColumnChoicesEditor, ColumnNumberFields, ColumnTypeList } from './ColumnTypeFields'
 import { columnRefusal } from './value-refusals'
 
@@ -44,6 +46,7 @@ type Held =
  */
 export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialogProps) => {
   const { t } = useTranslation('tablesGrid')
+  const { t: tq } = useTranslation('tablesQuery')
   const { t: common } = useTranslation('common')
   const tableId = detail.table.id
   const editing = mode.kind === 'edit' ? mode.column : null
@@ -56,6 +59,16 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
   const reorder = useReorderColumns(tableId)
   const pending = add.isPending || update.isPending || reorder.isPending
   const problems = tried ? draftProblems(draft) : []
+  // A type change on a column with values: what it would empty, asked as soon as the type is picked.
+  const toKind = editing && typeStorage(draft.type).kind !== editing.kind ? typeStorage(draft.type).kind : null
+  const options = editing && toKind ? updateOf(editing, draft).options : undefined
+  const previewed = useColumnTypePreview(tableId, toKind && detail.table.rowCount > 0 ? editing?.id ?? null : null,
+    toKind ? { kind: toKind, ...(options ? { options } : {}) } : null)
+  const preview = toKind ? previewed.data ?? null : null
+  const converting: Extract<Held, { kind: 'convert' }> | null = held?.kind === 'convert' ? held
+    : preview && preview.unconvertible > 0
+      ? { kind: 'convert', count: preview.unconvertible, examples: preview.examples, rowIds: preview.rowIds }
+      : null
 
   const change = (next: Partial<ColumnDraft>) => {
     setDraft((current) => ({ ...current, ...next }))
@@ -93,7 +106,7 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
     setTried(true)
     if (draftProblems(draft).length > 0) return
     if (editing) {
-      const request = updateOf(editing, draft, held?.kind === 'convert')
+      const request = updateOf(editing, draft, converting !== null)
       if (Object.keys(request).length === 0) { onClose(); return }
       update.mutate({ columnId: editing.id, update: request }, { onSuccess: onClose, onError: refused })
       return
@@ -103,8 +116,8 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
   }
 
   const showRows = (rowIds: string[]) => { onShowRows(rowIds); onClose() }
-  const saveLabel = held?.kind === 'convert'
-    ? t('column.changeAndEmpty', { count: held.count, formatted: formatCount(held.count) })
+  const saveLabel = converting
+    ? t('column.changeAndEmpty', { count: converting.count, formatted: formatCount(converting.count) })
     : editing ? t('column.save') : t('column.add')
   const switchHeld = (which: 'required' | 'unique') => held?.kind === 'switch' && held.which === which ? held : null
 
@@ -140,7 +153,12 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
             </p>
           </Disclosure>
         ) : null}
-        {held?.kind === 'convert' ? <ConvertPreview held={held} onShowRows={showRows} type={draft.type} /> : null}
+        {converting ? <ConvertPreview held={converting} onShowRows={showRows} type={draft.type} /> : null}
+        {!converting && preview && preview.rowsChecked > 0 ? (
+          <p className="text-sm text-[color:var(--tx2)]" data-testid="column-converts" role="status">
+            {tq('typePreview.allConvert', { count: preview.rowsChecked, formatted: formatCount(preview.rowsChecked) })}
+          </p>
+        ) : null}
         {held?.kind === 'other' ? (
           <p className="text-xs text-[color:var(--danger-text)]" role="alert">{held.sentence}</p>
         ) : null}
@@ -148,7 +166,7 @@ export const ColumnDialog = ({ detail, mode, onClose, onShowRows }: ColumnDialog
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
             {common('cancel')}
           </button>
-          <button aria-busy={pending} className={`admin-button ${held?.kind === 'convert' ? 'admin-button-danger'
+          <button aria-busy={pending} className={`admin-button ${converting ? 'admin-button-danger'
             : 'admin-button-primary'}`} disabled={pending} type="submit">
             {saveLabel}
           </button>

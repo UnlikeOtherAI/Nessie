@@ -13,6 +13,7 @@
  * | `POST /api/tables/:tableId/restore` | `useRestoreTable` |
  * | `POST /api/tables/:tableId/columns` | `useAddColumn` |
  * | `PATCH /api/tables/:tableId/columns/:columnId` | `useUpdateColumn` |
+ * | `POST /api/tables/:tableId/columns/:columnId/type-preview` | `useColumnTypePreview` |
  * | `DELETE /api/tables/:tableId/columns/:columnId` | `useRemoveColumn` |
  * | `POST /api/tables/:tableId/columns/:columnId/restore` | `useRestoreColumn` |
  * | `POST /api/tables/:tableId/columns/order` | `useReorderColumns` |
@@ -33,7 +34,7 @@
  */
 export { tableKeys } from '../../../facades/tables/keys'
 export {
-  GETTING_READY_RETRY, tablePath, useAddColumn, useCreateTable, useDeleteTable, useEmptyTablesBin,
+  GETTING_READY_RETRY, tablePath, useAddColumn, useColumnTypePreview, useCreateTable, useDeleteTable, useEmptyTablesBin,
   useRemoveColumn, useReorderColumns, useRestoreColumn, useRestoreTable, useTable, useTablesBin, useTablesList,
   useUpdateColumn, useUpdateTable,
 } from './api-tables'

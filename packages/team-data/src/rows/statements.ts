@@ -94,16 +94,21 @@ export const inSavepoint = async <T>(
 }
 
 /** A row as read for a write: its version, whether it is deleted, and every live column's value. */
-export type StoredRow = { id: string; version: number; deleted: boolean; values: Record<string, TableCellValue> }
+export type StoredRow = {
+  id: string; version: number; deleted: boolean; values: Record<string, TableCellValue>
+  /** Who last changed the row: `user:<id>`, `agent:<id>` or `system`. */
+  updatedBy: string
+}
 
 const rowSelect = (catalog: TableCatalog): string =>
-  ['id', '_version', '_deleted_at', ...catalog.columns.map(selectCell)].join(', ')
+  ['id', '_version', '_deleted_at', '_updated_by', ...catalog.columns.map(selectCell)].join(', ')
 
 const storedRow = (catalog: TableCatalog, record: Record<string, unknown>): StoredRow => ({
   id: String(record.id),
   version: Number(record._version),
   deleted: record._deleted_at !== null,
   values: rowValues(catalog.columns, record),
+  updatedBy: String(record._updated_by),
 })
 
 /** Rows by id, locked for the rest of the transaction. Ids that are not there are absent from the map. */
@@ -128,7 +133,14 @@ export const readRowByUnique = async (
   return record ? storedRow(context.catalog, record) : null
 }
 
-export const servedRow = (row: StoredRow): TableRow => ({ id: row.id, version: row.version, values: row.values })
+/**
+ * A row as served, with who last changed it in `updated_by`, the reserved
+ * field a query reads the same way. A refused version answers this, so the
+ * caller can say who changed the row first.
+ */
+export const servedRow = (row: StoredRow): TableRow => ({
+  id: row.id, version: row.version, values: { ...row.values, updated_by: row.updatedBy },
+})
 
 const returning = (cells: readonly CheckedCell[]): string =>
   ['_version', ...cells.map((cell) => selectCell(cell.column))].join(', ')

@@ -11,7 +11,7 @@ import {
 import { loadTableQueryScope, queryTable, readTableHistory, writeRows } from '@nessie/team-data'
 
 import { createApiResponse } from '../../lib/api.js'
-import { presentHistory } from '../../services/tables/present.js'
+import { presentHistory, presentWriteResult } from '../../services/tables/present.js'
 import { draftTableQuery } from '../../services/tables/query-draft.js'
 import type { RouteDeps } from '../types.js'
 import { TABLES_TIME_ZONE, type TablesCalls } from './context.js'
@@ -67,7 +67,8 @@ export const registerTableRowRoutes = (app: FastifyInstance, deps: RouteDeps, ca
       const result = await writeRows(call.teamData, call.viewer, { ...body, table: tableId },
         { timeZone: TABLES_TIME_ZONE })
       await call.changed({ tableId, seq: result.seq })
-      return createApiResponse(TableWriteRowsResultSchema.parse(result))
+      const presented = await presentWriteResult(deps, call.actor, call.teamId, result)
+      return createApiResponse(TableWriteRowsResultSchema.parse(presented))
     } catch (error) { return failTable(reply, error) }
   })
 

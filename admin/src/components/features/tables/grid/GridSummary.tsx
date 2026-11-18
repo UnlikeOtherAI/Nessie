@@ -8,6 +8,8 @@ import { formatCell, formatDate, formatInstant, formatNumber } from './cell-form
 import { liveColumns, type GridColumn } from './column-types'
 import { GridLoadFailed, SummaryLine } from './GridStates'
 import { groupFilter } from './summary-filter'
+import { queryFields } from '../query/fields'
+import { outputName } from '../query/summary'
 
 type GridSummaryProps = {
   detail: TableDetailResponse
@@ -45,6 +47,10 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
     if (result) setResult({ mode: 'aggregate', total: result.total })
   }, [result, setResult])
   const dimensions = state.parts.summary?.dimensions ?? []
+  const fields = queryFields(detail.columns)
+  // A group and a measure are headed in the words Summarise used to pick them.
+  const heading = (output: TableResultColumn): string =>
+    (state.parts.summary ? outputName(output.key, state.parts.summary, fields) : null) ?? output.name
   const instantFields = new Set(columns.filter((column) => column.kind === 'instant').map((column) => column.key))
 
   const openGroup = (group: Record<string, TableCellValue>) => {
@@ -68,7 +74,7 @@ export const GridSummary = ({ detail, locale, state, yesNo }: GridSummaryProps) 
                 {(result?.columns ?? []).map((output) => (
                   <th className={`border-b border-[color:var(--sep)] px-3 py-2 font-medium text-[color:var(--tx)]
                     ${output.source === 'metric' ? 'text-right' : 'text-left'}`} key={output.key} scope="col">
-                    {output.name}
+                    {heading(output)}
                   </th>
                 ))}
               </tr>

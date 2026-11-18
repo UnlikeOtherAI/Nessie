@@ -6,16 +6,13 @@ import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { tableRefusalMessage, useWriteTableRows } from '../api'
 import type { TableExportRowsTarget } from '../page/slot-props'
 import { formatCount } from '../present'
-import type { GridColumn } from './column-types'
 import {
-  DELETE_ASKS_ABOVE, deleteRequests, matchingPredicate, restoreRequests, selectionCount, type RowSelection,
+  DELETE_ASKS_ABOVE, deleteRequests, filterTarget, restoreRequests, selectionCount, type RowSelection,
 } from './row-selection'
 
 type GridBulkBarProps = {
   detail: TableDetailResponse
   selection: RowSelection
-  /** Every live column, for saying the search as a condition. */
-  columns: readonly GridColumn[]
   where: TablePredicate | null
   search: string
   onClear: () => void
@@ -25,11 +22,13 @@ type GridBulkBarProps = {
 
 /**
  * The bar that rises when rows are picked: "3 rows selected" · Delete 3 rows
- * · Export selected · Clear. Deleting says how many went, with Undo; above
- * 50 rows it asks once first. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
+ * · Export selected · Clear. Deleting ticked rows says how many went, with
+ * Undo; deleting every row a filter and search match says where they went.
+ * Above 50 rows it asks once first. docs/plans/2026-11-17-team-databases/interface.md → "The grid"
  */
-export const GridBulkBar = ({ columns, detail, onClear, onExportRows, search, selection, where }: GridBulkBarProps) => {
+export const GridBulkBar = ({ detail, onClear, onExportRows, search, selection, where }: GridBulkBarProps) => {
   const { t } = useTranslation('tablesGrid')
+  const { t: tq } = useTranslation('tablesQuery')
   const { pushToast } = useToasts()
   const write = useWriteTableRows(detail.table.id)
   const [asking, setAsking] = useState(false)
@@ -47,7 +46,7 @@ export const GridBulkBar = ({ columns, detail, onClear, onExportRows, search, se
   }
 
   const run = async () => {
-    const requests = deleteRequests({ selection, tableKey, where, search, columns })
+    const requests = deleteRequests({ selection, tableKey, where, search })
     if (!requests) { pushToast({ title: t('bulk.cannotDeleteAll'), body: '' }); return }
     setPending(true)
     const deleted: string[] = []
@@ -69,16 +68,16 @@ export const GridBulkBar = ({ columns, detail, onClear, onExportRows, search, se
     }
     if (removed === 0) return
     onClear()
-    pushToast({
-      title: t('bulk.deleted', { count: removed, formatted: formatCount(removed) }), body: '',
-      ...(deleted.length > 0 ? { actionLabel: t('bulk.undo'), onOpen: () => void restore(deleted) } : {}),
-    })
+    const formattedRemoved = formatCount(removed)
+    pushToast(deleted.length > 0
+      ? { title: t('bulk.deleted', { count: removed, formatted: formattedRemoved }), body: '',
+        actionLabel: t('bulk.undo'), onOpen: () => void restore(deleted) }
+      : { title: tq('bulk.deletedByFilter', { count: removed, formatted: formattedRemoved }), body: '' })
   }
 
-  const exportTarget = (): TableExportRowsTarget | null => {
+  const exportTarget = (): TableExportRowsTarget => {
     if (selection.kind === 'ids') return { kind: 'ids', ids: [...selection.ids] }
-    const matching = matchingPredicate(where, search, columns)
-    return matching ? { kind: 'where', where: matching, count: selection.count } : null
+    return { kind: 'where', ...filterTarget(where, search), count: selection.count }
   }
 
   if (count === 0) return null
@@ -94,10 +93,8 @@ export const GridBulkBar = ({ columns, detail, onClear, onExportRows, search, se
         {t('bulk.delete', { count, formatted })}
       </button>
       {onExportRows ? (
-        <button className="admin-button admin-button-secondary" onClick={() => {
-          const target = exportTarget()
-          if (target) onExportRows(target)
-        }} type="button">
+        <button className="admin-button admin-button-secondary" onClick={() => onExportRows(exportTarget())}
+          type="button">
           {t('bulk.export')}
         </button>
       ) : null}

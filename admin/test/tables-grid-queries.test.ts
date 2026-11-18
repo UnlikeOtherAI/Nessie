@@ -7,7 +7,7 @@ import {
 import { buildFooterQuery, footerChoices, footerValue } from '../src/components/features/tables/grid/footer-query'
 import { blockToClipboard, parseClipboardBlock, planPaste } from '../src/components/features/tables/grid/paste'
 import {
-  deleteRequests, matchingPredicate, restoreRequests, rowIdsPredicate, toggleRow,
+  deleteRequests, filterTarget, restoreRequests, rowIdsPredicate, toggleRow,
 } from '../src/components/features/tables/grid/row-selection'
 import { groupFilter, nextBucketDay } from '../src/components/features/tables/grid/summary-filter'
 
@@ -102,8 +102,7 @@ test('one cell pasted over a selected block fills every cell of it', () => {
 
 test('ticked rows are deleted by id in calls of 500, and put back the same way', () => {
   const ids = new Set(Array.from({ length: 1_201 }, (_, index) => `r${index}`))
-  const requests = deleteRequests({ selection: { kind: 'ids', ids }, tableKey: 'venues', where: null, search: '',
-    columns })
+  const requests = deleteRequests({ selection: { kind: 'ids', ids }, tableKey: 'venues', where: null, search: '' })
   assert.deepEqual(requests?.map((request) => request.mode === 'delete' ? request.ids.length : -1), [500, 500, 201])
   for (const request of requests ?? []) assert.equal(TableWriteRowsRequestSchema.safeParse(request).success, true)
   assert.deepEqual(restoreRequests('venues', [...ids]).length, 3)
@@ -111,17 +110,14 @@ test('ticked rows are deleted by id in calls of 500, and put back the same way',
 
 test('every row a filter matches is one deleteWhere with the count the person saw, the search included', () => {
   const [request] = deleteRequests({ selection: { kind: 'all', count: 312 }, tableKey: 'venues', where: town,
-    search: ' quay ', columns }) ?? []
-  assert.deepEqual(request, { table: 'venues', mode: 'deleteWhere', expectedCount: 312, where: { kind: 'and', items: [
-    town,
-    { kind: 'or', items: [
-      { kind: 'predicate', field: 'name', op: 'contains', value: 'quay', caseInsensitive: true },
-      { kind: 'predicate', field: 'email', op: 'contains', value: 'quay', caseInsensitive: true },
-    ] },
-  ] } })
+    search: ' quay ' }) ?? []
+  assert.deepEqual(request, { table: 'venues', mode: 'deleteWhere', expectedCount: 312, where: town, search: 'quay' })
   assert.equal(TableWriteRowsRequestSchema.safeParse(request).success, true)
-  assert.deepEqual(matchingPredicate(null, '', columns), { kind: 'predicate', field: 'id', op: 'isNotNull' })
-  assert.equal(matchingPredicate(null, 'quay', [capacity]), null)
+  assert.deepEqual(filterTarget(null, ''), { where: { kind: 'predicate', field: 'id', op: 'isNotNull' } })
+  assert.deepEqual(filterTarget(null, 'quay'), { where: { kind: 'predicate', field: 'id', op: 'isNotNull' },
+    search: 'quay' }, 'a table with no text column still carries the search; the server matches nothing')
+  assert.equal(deleteRequests({ selection: { kind: 'all', count: 50_001 }, tableKey: 'venues', where: null,
+    search: '' }), null, 'past 50,000 rows a filter write is refused before it is sent')
 })
 
 test('unticking one row of "every row" keeps the others that are loaded ticked', () => {

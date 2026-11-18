@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import {
-  TableBinResponseSchema, TableDetailResponseSchema, TableListResponseSchema,
+  TableBinResponseSchema, TableDetailResponseSchema, TableListResponseSchema, TableTypeChangePreviewSchema,
   type TableColumnDefinition, type TableColumnOrder, type TableColumnUpdate, type TableCreateRequest,
-  type TableDetailResponse, type TableUpdateRequest,
+  type TableDetailResponse, type TableTypeChangePreviewRequest, type TableUpdateRequest,
 } from '@nessie/schemas'
 import { tableKeys } from '../../../facades/tables/keys'
 import { useApiClient } from '../../../providers/ApiClientProvider'
@@ -136,6 +136,24 @@ export const useUpdateColumn = (tableId: string) => {
     mutationFn: ({ columnId, update }: { columnId: string; update: TableColumnUpdate }) =>
       api.patch(columnPath(tableId, columnId), update, undefined, TableDetailResponseSchema),
     onSuccess: settle,
+  })
+}
+
+/**
+ * What changing a column to another type would empty, asked as soon as the
+ * person picks the type and before they save: "All 4,340 values convert." or
+ * the count and a few of the values. Nothing changes.
+ */
+export const useColumnTypePreview = (
+  tableId: string, columnId: string | null, to: TableTypeChangePreviewRequest | null,
+) => {
+  const api = useApiClient()
+  return useQuery({
+    enabled: Boolean(columnId && to),
+    queryKey: tableKeys.typePreview(tableId, columnId ?? '', to),
+    queryFn: () => api.post(`${columnPath(tableId, columnId ?? '')}/type-preview`, to, undefined,
+      TableTypeChangePreviewSchema),
+    retry: false,
   })
 }
 

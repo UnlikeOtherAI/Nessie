@@ -216,3 +216,19 @@ export const compilePredicate = (
   return { text, values: params.values }
 }
 
+/**
+ * A filter and a search as one expression, over `alias`: what a write by
+ * filter acts on is exactly what a query with the same `where` and `search`
+ * reads. The search is joined by `AND`, as in a query.
+ */
+export const compileFilter = (
+  filter: { where: TablePredicate; search?: string },
+  catalog: TableCatalog,
+  context: QueryCompileContext & { alias?: string; firstParameter?: number },
+): { text: string; values: unknown[] } => {
+  const params = new SqlParams(context.firstParameter ?? 1)
+  const compiler = { catalog, alias: context.alias ?? 'r', params, context }
+  const where = predicateSql(compiler, filter.where)
+  const text = filter.search ? `(${where} AND ${searchSql(compiler, filter.search)})` : where
+  return { text, values: params.values }
+}

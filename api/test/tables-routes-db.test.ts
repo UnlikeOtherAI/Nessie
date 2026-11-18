@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import {
-  TableBinResponseSchema, TableDetailResponseSchema, TableListResponseSchema, type TableDetailResponse,
+  TableBinResponseSchema, TableDetailResponseSchema, TableListResponseSchema, TableTypeChangePreviewSchema,
+  type TableDetailResponse,
 } from '@nessie/schemas'
 
 import { databaseTest, tablesWorld, type TablesWorld } from './tables-routes-fixture.js'
@@ -76,6 +77,30 @@ dbTest('rename, columns, reorder, remove and restore each answer the table', asy
   assert.equal(w.errorCode(badBody), 'invalid_document')
   const reserved = await w.send('POST', `${ROOT}/${id}/columns`, { name: 'Id', key: 'id', kind: 'text' })
   assert.equal(reserved.statusCode, 400)
+})
+
+dbTest('the type preview says what a change would empty, and changes nothing', async (t) => {
+  const w = await tablesWorld(t)
+  const table = await create(w, { name: 'Stock', columns: [{ name: 'Count', kind: 'text' }] })
+  const column = table.columns.find((candidate) => candidate.key === 'count')!
+  await w.send('POST', `${ROOT}/${table.table.id}/rows`, { table: 'stock', mode: 'insert', rows: [
+    { id: 'a', values: { count: '12' } }, { id: 'b', values: { count: 'a dozen' } },
+    { id: 'c', values: { count: '3' } }] })
+  const path = `${ROOT}/${table.table.id}/columns/${column.id}/type-preview`
+  const asked = await w.app.inject({ method: 'POST', url: path, payload: { kind: 'integer' } })
+  assert.equal(asked.statusCode, 200, asked.body)
+  const preview = TableTypeChangePreviewSchema.parse(w.data(asked))
+  assert.equal(preview.toKind, 'integer')
+  assert.equal(preview.unconvertible, 1)
+  assert.deepEqual(preview.examples, ['a dozen'])
+  assert.deepEqual(preview.rowIds, ['b'])
+  const after = detail(w, await w.get(`${ROOT}/${table.table.id}`))
+  assert.equal(after.columns.find((candidate) => candidate.id === column.id)?.kind, 'text', 'nothing changed')
+  const unknown = await w.app.inject({ method: 'POST', url: `${ROOT}/${table.table.id}/columns/${randomUUID()}`
+    + '/type-preview', payload: { kind: 'integer' } })
+  assert.equal(w.errorCode(unknown), 'not_available')
+  const wrong = await w.app.inject({ method: 'POST', url: path, payload: { kind: 'colour' } })
+  assert.equal(w.errorCode(wrong), 'invalid_document')
 })
 
 dbTest('a limit refusal is 422 and a missing table is not_available', async (t) => {
