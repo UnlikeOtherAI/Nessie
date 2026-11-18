@@ -83,8 +83,11 @@ const builtinRows = (): AppSummaryRecord[] => data.listings.map((listing) => ({
   tags: [...listing.tags], toolCount: null, trustLevel: 'nessie', vendor: listing.vendor,
 } as AppSummaryRecord))
 
-const answerApps = (): AppListResponse => {
-  const apps = builtinRows()
+/** The store's search, as its server answers it for these rows: a name, a vendor or an alias. */
+const answerApps = (query: string): AppListResponse => {
+  const needle = query.trim().toLowerCase()
+  const apps = builtinRows().filter((app) => !needle || [app.displayName, app.vendor, ...app.aliases]
+    .some((value) => value.toLowerCase().includes(needle)))
   const categories = [...new Set(apps.map((app) => app.primaryCategory))].map((category) => ({
     category, count: apps.filter((app) => app.primaryCategory === category).length,
     label: APP_CATEGORY_LABELS[category],
@@ -110,7 +113,7 @@ const client = {
     if (path.endsWith('/agents')) return path.startsWith('/api/accounts/')
       ? { agents: [], rule: 'requester', canManage: false, manageReason: 'Your agents use Microsoft 365 when you ask.' }
       : []
-    if (url.pathname === '/api/apps') return answerApps()
+    if (url.pathname === '/api/apps') return answerApps(url.searchParams.get('query') ?? '')
     if (path === '/api/gmail/send-grants') return { grants: [] }
     if (path === '/api/workflow-runs?status=failed') return []
     if (path === '/api/personal-assistant') return { agent: null }
