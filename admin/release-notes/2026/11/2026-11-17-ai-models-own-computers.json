@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Manage AI on people’s own computers",
+  "changes": [
+    "UnlikeOtherAI organisation owners and admins can read and save this setting for their organisation or selected team, even if an old Nessie membership is missing or lists them as a member.",
+    "If Nessie cannot read the setting, AI models explains why the switch is unavailable. You can retry a failed check in the same row."
+  ]
+}

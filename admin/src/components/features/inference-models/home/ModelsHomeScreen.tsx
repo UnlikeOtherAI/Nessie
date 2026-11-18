@@ -16,7 +16,7 @@ import {
   useSaveModelResidency,
   useSaveModelResidencyRequired,
 } from '../../../../facades/inference-models/tiers'
-import { useOrganizationAdministration } from '../../../../facades/organization/hooks'
+import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import { useSessionTeam } from '../../../../facades/projects/hooks'
 import {
   SETTING_KEYS,
@@ -30,7 +30,7 @@ import { Notice } from '../../../primitives/Notice'
 import { modelTierName, residencyName } from '../../model-tiers/tier-copy'
 import type { AccessChange } from './level-access-model'
 import { ModelsHome } from './ModelsHome'
-import { ownComputersOf } from './models-home-read'
+import { ownComputersOf, policyReadStatus } from './models-home-read'
 import { type LevelsPolicy, type ModelsHomeData, type ModelsLevel, type ResidencyPolicy } from './models-home-model'
 
 type Message = { text: string; tone: 'danger' | 'success' }
@@ -67,15 +67,21 @@ export const ModelsHomeScreen = () => {
   const saveRequired = useSaveModelResidencyRequired()
   const saveAccess = useSaveModelLevelAccess()
 
-  const status = useOrganizationAdministration()
+  const access = useCurrentOrganization()
+  const accessRead = policyReadStatus(access)
+  const status = accessRead === 'allowed' ? access.data?.administration.status ?? 'unavailable' : accessRead
   // The policy's read is refused without the standing, so it is not asked for.
   const policyKeys = canManage && status === 'allowed' ? POLICY_KEYS : []
   const organisationPolicy = useScopedSettings('organization', policyKeys)
   const teamPolicy = useScopedSettings('team', team ? policyKeys : [], team?.id ?? null)
   const writePolicy = useWriteScopedSetting()
   const policyKey = SETTING_KEYS.localInferenceEnabled
-  const organisationOwn = ownComputersOf(status, settingFor(organisationPolicy.data, policyKey))
-  const teamOwn = team ? ownComputersOf(status, settingFor(teamPolicy.data, policyKey)) : null
+  const policyOf = (read: typeof organisationPolicy) => ownComputersOf(
+    status === 'allowed' ? policyReadStatus(read) : status,
+    settingFor(read.data, policyKey),
+  )
+  const organisationOwn = policyOf(organisationPolicy)
+  const teamOwn = team ? policyOf(teamPolicy) : null
   const contacts = useAdministratorContacts(reader)
 
   const settings = residencyRead.data ?? null
@@ -133,7 +139,9 @@ export const ModelsHomeScreen = () => {
     })
   }
   const writeOwnComputers = (level: ModelsLevel, value: boolean, locked: boolean) => {
-    if (level === 'team' && !team) return
+    if (!canManage || organisationOwn.standing !== 'allowed') return
+    if (level === 'organisation' && !organisationOwn.canEdit) return
+    if (level === 'team' && (!team || organisationOwn.lockedForTeams || teamOwn?.standing !== 'allowed' || !teamOwn.canEdit)) return
     setMessage(null)
     writePolicy.mutate(
       level === 'team' && team
@@ -183,6 +191,10 @@ export const ModelsHomeScreen = () => {
         <Notice role={message.tone === 'danger' ? 'alert' : 'status'} size="sm" tone={message.tone}>{message.text}</Notice>
       ) : null}
       onAccessChange={writeAccess}
+      onRetryPolicy={(level) => {
+        if (status !== 'allowed') void access.refetch()
+        else void (level === 'team' ? teamPolicy : organisationPolicy).refetch()
+      }}
       onOwnComputersChange={(level, enabled) => writeOwnComputers(level, enabled, lockedForTeams)}
       onOwnComputersLockChange={(locked) => writeOwnComputers('organisation', organisationEnabled, locked)}
       onPlaceChange={writePlace}
