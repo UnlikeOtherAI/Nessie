@@ -29,6 +29,7 @@ export const referencedTableKeys = (call: TableToolCall): string[] => {
   switch (call.tool) {
     case 'table_query': queryLookups(call.input.query, keys); break
     case 'table_view_save': queryLookups(call.input.query, keys); break
+    case 'table_export': if (call.input.query) queryLookups(call.input.query, keys); break
     case 'table_rows_write':
       if (call.input.mode === 'updateWhere' || call.input.mode === 'deleteWhere') lookups(call.input.where, keys)
       break
