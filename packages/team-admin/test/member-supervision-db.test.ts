@@ -73,20 +73,20 @@ databaseTest('supervision is one team’s, read and written without touching ano
   // When the team marked them: kept when only the age band changes, started
   // afresh after the mark is removed, and never another team's.
   const sinceIn = async (teamId: string) => (await readMemberSupervision(prisma, target(teamId)))?.since
+  const mark = (teamId: string, supervised: boolean, extra: { ageBand?: '10-12'; now?: Date } = {}) =>
+    writeMemberSupervision(prisma, { ...target(teamId), supervised, ageBand: extra.ageBand ?? null,
+      updatedByUserId: admin!.id, ...(extra.now ? { now: extra.now } : {}) })
   const marked = new Date(Date.UTC(2026, 10, 1, 8))
-  await writeMemberSupervision(prisma, { ...target(team.id), supervised: false, ageBand: null, updatedByUserId: admin!.id })
-  await writeMemberSupervision(prisma, {
-    ...target(team.id), supervised: true, ageBand: null, updatedByUserId: admin!.id, now: marked })
+  await mark(team.id, false)
+  await mark(team.id, true, { now: marked })
   assert.equal(await sinceIn(team.id), marked.toISOString())
-  const rebanded = await writeMemberSupervision(prisma, {
-    ...target(team.id), supervised: true, ageBand: '10-12', updatedByUserId: admin!.id })
-  assert.deepEqual(rebanded, { ageBand: '10-12', since: marked.toISOString() })
+  assert.deepEqual(await mark(team.id, true, { ageBand: '10-12' }), { ageBand: '10-12', since: marked.toISOString() })
   assert.equal(await sinceIn(team.id), marked.toISOString())
-  await writeMemberSupervision(prisma, { ...target(otherTeam.id), supervised: true, ageBand: null, updatedByUserId: admin!.id })
+  await mark(otherTeam.id, true)
   assert.notEqual(await sinceIn(otherTeam.id), marked.toISOString())
   assert.equal(await sinceIn(team.id), marked.toISOString())
-  await writeMemberSupervision(prisma, { ...target(team.id), supervised: false, ageBand: null, updatedByUserId: admin!.id })
-  await writeMemberSupervision(prisma, { ...target(team.id), supervised: true, ageBand: null, updatedByUserId: admin!.id })
+  await mark(team.id, false)
+  await mark(team.id, true)
   assert.ok(new Date((await sinceIn(team.id))!).getTime() > marked.getTime(), 'marking again starts afresh')
   // A time that is not one leaves the mark standing, and reads as nothing readable.
   await prisma.$executeRaw`UPDATE scoped_settings SET value = jsonb_set(value, ARRAY[${team.id}::text, 'since'], '7'::jsonb)

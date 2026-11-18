@@ -156,7 +156,8 @@ export const findSupervisedConversation = async (
     select: { id: true, channelId: true, channel: { select: { agentBindings: { select: { createdAt: true } } } } },
   })
   const from = thread ? firstHeldAgent(thread.channel.agentBindings) : null
-  return thread && from ? { threadId: thread.id, channelId: thread.channelId, readableFrom: laterOf(from, since) } : null
+  return thread && from
+    ? { threadId: thread.id, channelId: thread.channelId, readableFrom: laterOf(from, since) } : null
 }
 
 /**

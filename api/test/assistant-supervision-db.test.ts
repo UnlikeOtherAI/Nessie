@@ -82,7 +82,8 @@ databaseTest('the member’s own assistant, under the team’s supervision', asy
   const asReviewer = { actor: { actorId: reviewer.id, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId: platform.id, teamId: platformTeam.id }, actionContext: { requestId: `r-${short}` },
   } as AuthorizedActionContext
-  const inTeamTwo = (actor: AuthorizedActionContext) => ({ ...actor, tenant: { ...actor.tenant, teamId: fixture.teamTwoId } })
+  const inTeamTwo = (actor: AuthorizedActionContext) => ({
+    ...actor, tenant: { ...actor.tenant, teamId: fixture.teamTwoId } })
   const base = (userId = users.child) => `/api/people/${userId}/supervision`
   const listOf = async (actor = actors.admin) => {
     const response = await call(prisma, actor, `${base()}/conversations`)
@@ -98,14 +99,16 @@ databaseTest('the member’s own assistant, under the team’s supervision', asy
     `${base()}/memories`)).body?.data).items.map((item) => item.id)
   const noticeFor = async (actor: AuthorizedActionContext, channelId: string) => {
     const response = await call(prisma, actor, `/api/channels/${channelId}/supervision`)
-    return response.status === 200 ? ChannelSupervisionSchema.parse(response.body?.data).readableBySupervisors : response.status
+    return response.status === 200
+      ? ChannelSupervisionSchema.parse(response.body?.data).readableBySupervisors : response.status
   }
 
   await t.test('team: an assistant conversation is stored in the team that was selected when it was made', async () => {
     // The stored facts every predicate reads: the home's room is in that team's
     // channel root, and its key names the team. The hidden system team in
     // `Channel.teamId` is not one of them.
-    for (const [home, teamId] of [[homes.child, fixture.teamOneId], [homes.childInTeamTwo, fixture.teamTwoId]] as const) {
+    const placed = [[homes.child, fixture.teamOneId], [homes.childInTeamTwo, fixture.teamTwoId]] as const
+    for (const [home, teamId] of placed) {
       assert.equal(await resolveChannelOwningTeamId(prisma, { channelId: home.channelId,
         organizationId: fixture.organizationId }), teamId)
       const channel = await prisma.channel.findUniqueOrThrow({ where: { id: home.channelId },

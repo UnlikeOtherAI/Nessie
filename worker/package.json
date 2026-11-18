@@ -191,6 +191,7 @@
     "test:member-supervision": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/supervised-run-confinement.test.ts",
     "test:supervisor-outcomes": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts",
     "test:family-rules": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/execute/supervised-run-confinement.test.ts test/db/member-rules-run.test.ts",
+    "test:family-assistant-supervision": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx test/db/assistant-supervision-run.test.ts",
     "test:family-parents": "node --test --test-concurrency=1 --test-timeout=300000 --import tsx src/run/supervision-judgement.test.ts test/db/supervision-run-outcomes.test.ts"
   },
   "dependencies": {
