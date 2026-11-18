@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Povežite načrt ChatGPT",
     "text": [
-      "Nessie Computer se lahko prijavi v račun ChatGPT, ki ga imate, in uporabi njegov načrt za vaše lastne agente. Prijava in zahteve do OpenAI ostanejo na vašem računalniku. Strežnik Nessie načrtuje delo in prejema odgovore prek povezave računalnika."
+      "Nessie Computer se lahko prijavi v račun ChatGPT, ki ga imate, in uporabi njegov načrt za vaše lastne agente. Prijava in zahteve do OpenAI ostanejo na vašem računalniku. Strežnik Nessie načrtuje delo in prejema odgovore prek povezave računalnika.",
+      "V sistemu Windows storitev Nessie Computer uporablja ločeno delovno mapo za prvi paket ChatGPT, ki ga dodate ekipi. Če Windows zahteva dovoljenje, da lahko vaš račun uporablja storitev, zahtevo odobrite. V aplikaciji Nessie v isti ekipi odprite <strong>Computers</strong> › <strong>Add a computer</strong> in vnesite kodo za seznanjanje."
     ],
     "steps": [
       "Odprite Nessie Computer, izberite ekipo in odprite <strong>UI</strong>.",
@@ -198,6 +199,7 @@
       "Poiščite svojo imenovano povezavo ChatGPT in izberite njen <strong>Model</strong>. Seznam prihaja iz računa, prijavljenega na vašem računalniku; Sol, Terra ali Luna se na primer prikažejo le, če jih ta račun ponuja."
     ],
     "after": [
+      "Če ste zaprli zahtevo sistema Windows, jo z izbiro <strong>Try again</strong> znova odprete. Če kodo že imate, se z izbiro <strong>Try again</strong> nadaljuje njeno preverjanje. Če v oknu piše le, da nimate dostopa do delovnega prostora, preverite, ali je na voljo posodobitev za Nessie Computer.",
       "Če se brskalnik ne odpre, preberite rdeče sporočilo v pogovornem oknu. <strong>Preveri znova</strong> ohrani ime, ki ste ga vpisali, in ponovi preverjanje. Posodobitev računalnika, povezava s strežnikom in težava z računom imajo različna sporočila.",
       "Povezava deluje tudi z gostovanim Nessiejem: gostovani Nessie se ne prijavlja v OpenAI in ne prejema vaših poverilnic ChatGPT. Vaš računalnik mora ostati vklopljen in povezan.",
       "Vsaka povezava ima svojo prijavo. Odjava odstrani poverilnice te povezave s tega računalnika. Delo v ozadju ostane izklopljeno, dokler ga izrecno ne dovolite.",

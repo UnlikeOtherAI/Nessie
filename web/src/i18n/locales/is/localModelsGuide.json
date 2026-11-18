@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Tengdu ChatGPT-áskrift",
     "text": [
-      "Nessie Computer getur skráð sig inn á ChatGPT-reikning sem þú átt og notað áskriftina fyrir þína eigin umboðsmenn. Innskráningin og beiðnir til OpenAI haldast á tölvunni þinni. Netþjónn Nessie raðar verkefnum og tekur við svörunum í gegnum tengingu tölvunnar."
+      "Nessie Computer getur skráð sig inn á ChatGPT-reikning sem þú átt og notað áskriftina fyrir þína eigin umboðsmenn. Innskráningin og beiðnir til OpenAI haldast á tölvunni þinni. Netþjónn Nessie raðar verkefnum og tekur við svörunum í gegnum tengingu tölvunnar.",
+      "Í Windows notar þjónusta Nessie Computer sérstaka vinnumöppu fyrir fyrstu ChatGPT-áskriftina sem þú bætir við teymi. Ef Windows biður um leyfi fyrir reikninginn þinn til að nota þjónustuna skaltu samþykkja beiðnina. Opnaðu <strong>Computers</strong> › <strong>Add a computer</strong> í sama teymi í Nessie og sláðu inn pörunarkóðann."
     ],
     "steps": [
       "Opnaðu Nessie Computer, veldu teymið og opnaðu flipann <strong>Gervigreind</strong>.",
@@ -198,6 +199,7 @@
       "Finndu nefndu ChatGPT-tenginguna þína og veldu <strong>Líkan</strong> hennar. Listinn kemur af reikningnum sem er skráður inn á tölvunni þinni; Sol, Terra eða Luna birtast til dæmis aðeins ef reikningurinn býður þau."
     ],
     "after": [
+      "Ef þú hefur lokað leyfisbeiðninni í Windows skaltu velja <strong>Try again</strong> til að opna hana aftur. Ef þú ert þegar með kóða heldur <strong>Try again</strong> áfram að athuga hann. Ef glugginn segir aðeins að þú hafir ekki fengið aðgang að vinnusvæðinu skaltu athuga hvort uppfærsla sé fáanleg fyrir Nessie Computer.",
       "Ef vafrinn opnast ekki, lestu rauðu skilaboðin í glugganum. <strong>Athuga aftur</strong> heldur nafninu sem þú slóst inn og reynir athugunina aftur. Uppfærsla tölvu, netþjónstenging og vandamál með reikning hafa hvert sín skilaboð.",
       "Tengingin virkar líka með hýstu Nessie: hýst Nessie skráir sig ekki inn hjá OpenAI og tekur ekki við ChatGPT-aðgangsupplýsingunum þínum. Tölvan þín þarf að vera kveikt og tengd.",
       "Hver tenging hefur sína eigin innskráningu. Ef þú skráir þig út eru aðgangsupplýsingar þeirrar tengingar fjarlægðar af þessari tölvu. Bakgrunnsvinna er áfram slökkt þar til þú leyfir hana sérstaklega.",

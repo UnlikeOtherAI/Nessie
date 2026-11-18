@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Conectați un plan ChatGPT",
     "text": [
-      "Nessie Computer se poate autentifica într-un cont ChatGPT care vă aparține și poate folosi planul acestuia pentru propriii agenți. Autentificarea și cererile către OpenAI rămân pe computerul dvs. Serverul Nessie programează lucrul și primește răspunsurile prin conexiunea computerului."
+      "Nessie Computer se poate autentifica într-un cont ChatGPT care vă aparține și poate folosi planul acestuia pentru propriii agenți. Autentificarea și cererile către OpenAI rămân pe computerul dvs. Serverul Nessie programează lucrul și primește răspunsurile prin conexiunea computerului.",
+      "În Windows, serviciul Nessie Computer folosește un folder de lucru separat pentru primul plan ChatGPT pe care îl adaugi unei echipe. Dacă Windows îți cere să permiți contului tău să folosească serviciul, aprobă solicitarea. În Nessie, deschide <strong>Computers</strong> › <strong>Add a computer</strong> în aceeași echipă și introdu codul de asociere."
     ],
     "steps": [
       "Deschideți Nessie Computer, alegeți echipa și deschideți fila <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Găsiți conexiunea ChatGPT cu numele dat și alegeți <strong>Model</strong>. Lista vine de la contul autentificat pe computerul dvs.; de exemplu, Sol, Terra sau Luna apar doar dacă acel cont le oferă."
     ],
     "after": [
+      "Dacă ai închis solicitarea din Windows, alege <strong>Try again</strong> pentru a o redeschide. Dacă ai deja un cod, <strong>Try again</strong> reia verificarea lui. Dacă fereastra indică doar că nu ai primit acces la spațiul de lucru, verifică dacă există o actualizare pentru Nessie Computer.",
       "Dacă browserul nu se deschide, citiți mesajul roșu din dialog. <strong>Verificați din nou</strong> păstrează numele pe care l-ați scris și reia verificarea. O actualizare a computerului, conexiunea la server și o problemă de cont au mesaje diferite.",
       "Conexiunea funcționează și cu Nessie găzduit: Nessie găzduit nu se autentifică la OpenAI și nu primește datele dvs. ChatGPT. Computerul dvs. trebuie să rămână pornit și conectat.",
       "Fiecare conexiune are propria autentificare. Deconectarea elimină datele de autentificare ale acelei conexiuni de pe acest computer. Lucrul în fundal rămâne oprit până îl permiteți explicit.",

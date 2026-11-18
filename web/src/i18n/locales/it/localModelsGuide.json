@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Collega un piano ChatGPT",
     "text": [
-      "Nessie Computer può accedere a un account ChatGPT di tua proprietà e usarne il piano per i tuoi agenti. Accesso e richieste a OpenAI restano sul tuo computer. Il server di Nessie pianifica il lavoro e riceve le risposte attraverso la connessione del computer."
+      "Nessie Computer può accedere a un account ChatGPT di tua proprietà e usarne il piano per i tuoi agenti. Accesso e richieste a OpenAI restano sul tuo computer. Il server di Nessie pianifica il lavoro e riceve le risposte attraverso la connessione del computer.",
+      "Su Windows il servizio Nessie Computer usa una cartella di lavoro separata per il primo piano ChatGPT che aggiungi a un team. Se Windows ti chiede di autorizzare il tuo account a usare il servizio, accetta. In Nessie apri <strong>Computer</strong> › <strong>Aggiungi un computer</strong> nello stesso team e inserisci il codice di abbinamento."
     ],
     "steps": [
       "Apri Nessie Computer, scegli il team e apri la scheda <strong>IA</strong>.",
@@ -198,6 +199,7 @@
       "Trova la tua connessione ChatGPT con il nome e scegli il suo <strong>Modello</strong>. L’elenco arriva dall’account con cui sei connesso sul computer; ad esempio, Sol, Terra o Luna compaiono solo se quell’account le offre."
     ],
     "after": [
+      "Se hai chiuso la richiesta di Windows, seleziona <strong>Riprova</strong> per riaprirla. Se hai già un codice, <strong>Riprova</strong> ne riprende la verifica. Se la finestra indica soltanto che non hai accesso all’area di lavoro, controlla se è disponibile un aggiornamento di Nessie Computer.",
       "Se il browser non si apre, leggi il messaggio rosso nella finestra. <strong>Verifica di nuovo</strong> mantiene il nome che hai digitato e ripete il controllo. Aggiornamento del computer, connessione al server e problema dell’account hanno messaggi diversi.",
       "La connessione funziona anche con Nessie ospitato: Nessie ospitato non accede a OpenAI e non riceve le tue credenziali ChatGPT. Il computer deve restare acceso e connesso.",
       "Ogni connessione ha il proprio accesso. Uscire rimuove le credenziali di quella connessione da questo computer. Il lavoro in background resta disattivato finché non lo consenti esplicitamente.",

@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Connect a ChatGPT plan",
     "text": [
-      "Nessie Computer can sign in to a ChatGPT account you own and use its plan for your own agents. The sign-in and OpenAI requests stay on your computer. Nessie’s server schedules the work and receives the replies through the computer’s connection."
+      "Nessie Computer can sign in to a ChatGPT account you own and use its plan for your own agents. The sign-in and OpenAI requests stay on your computer. Nessie’s server schedules the work and receives the replies through the computer’s connection.",
+      "On Windows, the first ChatGPT plan you add to a team uses a separate work folder managed by the Nessie Computer service. If Windows asks to let your account use the service, approve the prompt. Enter the pairing code in Nessie under <strong>Computers</strong> › <strong>Add a computer</strong> for the same team."
     ],
     "steps": [
       "Open Nessie Computer, choose your team, then open the <strong>AI</strong> tab.",
@@ -198,6 +199,7 @@
       "Find your named ChatGPT connection and choose its <strong>Model</strong>. The list comes from the account signed in on your computer; for example, Sol, Terra or Luna appear only if that account offers them."
     ],
     "after": [
+      "If you dismissed the Windows prompt, choose <strong>Try again</strong> to open it again. If you already have a code, <strong>Try again</strong> resumes checking it. If the dialog only says you were “not granted access to that workspace”, check for a Nessie Computer update.",
       "If the browser does not open, read the red message in the dialog. <strong>Check again</strong> keeps the name you typed and retries the check. A computer update, server connection and account problem have different messages.",
       "The connection works with hosted Nessie too: hosted Nessie does not sign in to OpenAI or receive your ChatGPT credentials. Your computer must remain on and connected.",
       "Each connection has its own sign-in. Signing out removes that connection’s credentials from this computer. Background work stays off until you allow it explicitly.",

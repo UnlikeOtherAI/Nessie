@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Pievienojiet ChatGPT plānu",
     "text": [
-      "Nessie Computer var pieteikties jums piederošā ChatGPT kontā un izmantot tā plānu jūsu pašu aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Nessie serveris plāno darbu un saņem atbildes caur datora savienojumu."
+      "Nessie Computer var pieteikties jums piederošā ChatGPT kontā un izmantot tā plānu jūsu pašu aģentiem. Pieteikšanās un OpenAI pieprasījumi paliek jūsu datorā. Nessie serveris plāno darbu un saņem atbildes caur datora savienojumu.",
+      "Sistēmā Windows pakalpojums Nessie Computer izmanto atsevišķu darba mapi pirmajam ChatGPT plānam, ko pievienojat komandai. Ja Windows prasa atļaut jūsu kontam izmantot pakalpojumu, apstipriniet pieprasījumu. Tajā pašā Nessie komandā atveriet <strong>Computers</strong> › <strong>Add a computer</strong> un ievadiet savienošanas kodu."
     ],
     "steps": [
       "Atveriet Nessie Computer, izvēlieties komandu un atveriet cilni <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Atrodiet savu nosaukto ChatGPT savienojumu un izvēlieties tā <strong>Modelis</strong>. Saraksts nāk no datorā pieteiktā konta; piemēram, Sol, Terra vai Luna parādās tikai tad, ja konts tos piedāvā."
     ],
     "after": [
+      "Ja aizvērāt Windows atļaujas pieprasījumu, izvēlieties <strong>Try again</strong>, lai to atvērtu vēlreiz. Ja jums jau ir kods, ar <strong>Try again</strong> varat turpināt tā pārbaudi. Ja logā tikai norādīts, ka jums nav piešķirta piekļuve darbvietai, pārbaudiet, vai ir pieejams Nessie Computer atjauninājums.",
       "Ja pārlūkprogramma neatveras, izlasiet dialoga sarkano ziņojumu. <strong>Pārbaudīt vēlreiz</strong> saglabā ievadīto nosaukumu un atkārto pārbaudi. Datora atjauninājumam, servera savienojumam un konta problēmai ir atšķirīgi ziņojumi.",
       "Savienojums darbojas arī ar mitināto Nessie: mitinātais Nessie nepieslēdzas OpenAI un nesaņem jūsu ChatGPT akreditācijas datus. Jūsu datoram jāpaliek ieslēgtam un savienotam.",
       "Katram savienojumam ir sava pieteikšanās. Izrakstīšanās noņem šā savienojuma akreditācijas datus no šā datora. Fona darbs paliek izslēgts, līdz to skaidri atļaujat.",

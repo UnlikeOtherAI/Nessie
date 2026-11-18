@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Povežite ChatGPT plan",
     "text": [
-      "Nessie Computer može se prijaviti na ChatGPT račun koji posjedujete i koristiti njegov plan za vaše vlastite agente. Prijava i zahtjevi prema OpenAI ostaju na vašem računalu. Nessieov poslužitelj planira posao i prima odgovore preko veze računala."
+      "Nessie Computer može se prijaviti na ChatGPT račun koji posjedujete i koristiti njegov plan za vaše vlastite agente. Prijava i zahtjevi prema OpenAI ostaju na vašem računalu. Nessieov poslužitelj planira posao i prima odgovore preko veze računala.",
+      "U sustavu Windows servis Nessie Computer koristi zasebnu radnu mapu za prvi ChatGPT plan koji dodate timu. Ako Windows zatraži dopuštenje da vaš račun koristi servis, odobrite zahtjev. U aplikaciji Nessie otvorite <strong>Computers</strong> › <strong>Add a computer</strong> u istom timu i unesite kôd za uparivanje."
     ],
     "steps": [
       "Otvorite Nessie Computer, odaberite tim i otvorite karticu <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Pronađite svoju imenovanu ChatGPT vezu i odaberite njen <strong>Model</strong>. Popis dolazi s računa prijavljenog na vašem računalu; primjerice, Sol, Terra ili Luna pojavljuju se samo ako ih taj račun nudi."
     ],
     "after": [
+      "Ako ste zatvorili zahtjev sustava Windows, odaberite <strong>Try again</strong> kako biste ga ponovno otvorili. Ako već imate kôd, <strong>Try again</strong> nastavlja njegovu provjeru. Ako u prozoru piše samo da vam nije odobren pristup radnom prostoru, provjerite postoji li ažuriranje za Nessie Computer.",
       "Ako se preglednik ne otvori, pročitajte crvenu poruku u dijaloškom okviru. <strong>Provjeri ponovno</strong> zadržava naziv koji ste upisali i ponavlja provjeru. Ažuriranje računala, veza s poslužiteljem i problem s računom imaju različite poruke.",
       "Veza radi i s hostiranim Nessiejem: hostirani Nessie ne prijavljuje se u OpenAI i ne prima vaše ChatGPT vjerodajnice. Vaše računalo mora ostati uključeno i povezano.",
       "Svaka veza ima vlastitu prijavu. Odjava uklanja vjerodajnice te veze s ovog računala. Pozadinski rad ostaje isključen dok ga izričito ne dopustite.",

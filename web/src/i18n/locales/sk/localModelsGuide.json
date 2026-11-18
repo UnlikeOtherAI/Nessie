@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Pripojte plán ChatGPT",
     "text": [
-      "Nessie Computer sa môže prihlásiť do účtu ChatGPT, ktorý vlastníte, a využiť jeho plán pre vašich vlastných agentov. Prihlásenie a žiadosti na OpenAI zostávajú na vašom počítači. Server Nessie plánuje prácu a prijíma odpovede cez pripojenie počítača."
+      "Nessie Computer sa môže prihlásiť do účtu ChatGPT, ktorý vlastníte, a využiť jeho plán pre vašich vlastných agentov. Prihlásenie a žiadosti na OpenAI zostávajú na vašom počítači. Server Nessie plánuje prácu a prijíma odpovede cez pripojenie počítača.",
+      "Keď vo Windowse pridáte do tímu prvý plán ChatGPT, služba Nessie Computer preň použije samostatný pracovný priečinok. Ak vás Windows požiada o povolenie prístupu k službe pre váš účet, žiadosť schváľte. V Nessie otvorte v tom istom tíme <strong>Computers</strong> › <strong>Add a computer</strong> a zadajte párovací kód."
     ],
     "steps": [
       "Otvorte Nessie Computer, vyberte tím a otvorte kartu <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Nájdite svoje pomenované pripojenie ChatGPT a vyberte jeho <strong>Model</strong>. Zoznam pochádza z účtu prihláseného na vašom počítači; napríklad Sol, Terra alebo Luna sa zobrazia, iba ak ich tento účet ponúka."
     ],
     "after": [
+      "Ak ste výzvu systému Windows zatvorili, tlačidlom <strong>Try again</strong> ju znovu otvoríte. Ak už máte kód, tlačidlom <strong>Try again</strong> obnovíte jeho kontrolu. Ak sa v okne píše len to, že vám nebol udelený prístup k pracovnému priestoru, skontrolujte, či je k dispozícii aktualizácia Nessie Computer.",
       "Ak sa prehliadač neotvorí, prečítajte si červenú správu v dialógu. <strong>Skontrolovať znova</strong> zachová názov, ktorý ste zadali, a zopakuje kontrolu. Aktualizácia počítača, serverové pripojenie a problém s účtom majú rôzne správy.",
       "Pripojenie funguje aj s hosťovaným Nessie: hosťovaný Nessie sa nehlási do OpenAI a neprijíma vaše prihlasovacie údaje k ChatGPT. Váš počítač musí zostať zapnutý a pripojený.",
       "Každé pripojenie má vlastné prihlásenie. Odhlásenie odstráni prihlasovacie údaje tohto pripojenia z tohto počítača. Práca na pozadí zostáva vypnutá, kým ju výslovne nepovolíte.",

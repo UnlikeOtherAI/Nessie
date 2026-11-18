@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Ligar um plano do ChatGPT",
     "text": [
-      "O Nessie Computer pode iniciar sessão numa conta do ChatGPT que seja sua e usar o respetivo plano para os seus próprios agentes. O início de sessão e os pedidos à OpenAI ficam no seu computador. O servidor do Nessie agenda o trabalho e recebe as respostas através da ligação do computador."
+      "O Nessie Computer pode iniciar sessão numa conta do ChatGPT que seja sua e usar o respetivo plano para os seus próprios agentes. O início de sessão e os pedidos à OpenAI ficam no seu computador. O servidor do Nessie agenda o trabalho e recebe as respostas através da ligação do computador.",
+      "No Windows, o serviço do Nessie Computer usa uma pasta de trabalho separada para o primeiro plano do ChatGPT que adicionar a uma equipa. Se o Windows pedir autorização para que a sua conta use o serviço, aceite o pedido. No Nessie, abra <strong>Computers</strong> › <strong>Add a computer</strong> na mesma equipa e introduza o código de emparelhamento."
     ],
     "steps": [
       "Abra o Nessie Computer, escolha a equipa e abra o separador <strong>IA</strong>.",
@@ -198,6 +199,7 @@
       "Encontre a sua ligação ao ChatGPT com o nome que lhe deu e escolha o <strong>Modelo</strong>. A lista vem da conta com sessão iniciada no seu computador; por exemplo, Sol, Terra ou Luna só aparecem se essa conta os oferecer."
     ],
     "after": [
+      "Se fechou o pedido de autorização do Windows, selecione <strong>Try again</strong> para o voltar a abrir. Se já tem um código, <strong>Try again</strong> retoma a verificação desse código. Se a janela indicar apenas que não lhe foi concedido acesso ao espaço de trabalho, procure uma atualização do Nessie Computer.",
       "Se o navegador não abrir, leia a mensagem a vermelho no diálogo. <strong>Verificar novamente</strong> mantém o nome que escreveu e repete a verificação. Uma atualização do computador, a ligação ao servidor e um problema na conta têm mensagens diferentes.",
       "A ligação funciona também com o Nessie alojado: o Nessie alojado não inicia sessão na OpenAI nem recebe as suas credenciais do ChatGPT. O seu computador tem de continuar ligado e disponível.",
       "Cada ligação tem o seu próprio início de sessão. Terminar a sessão remove as credenciais dessa ligação deste computador. O trabalho em segundo plano continua desligado até o permitir explicitamente.",

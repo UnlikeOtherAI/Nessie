@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "ChatGPT-csomag csatlakoztatása",
     "text": [
-      "A Nessie Computer be tud jelentkezni az Ön tulajdonában lévő ChatGPT-fiókba, és annak csomagját használhatja saját ügynökei számára. A bejelentkezés és az OpenAI-kérések az Ön számítógépén maradnak. A Nessie szervere ütemezi a munkát, és a válaszokat a számítógép kapcsolatán keresztül kapja meg."
+      "A Nessie Computer be tud jelentkezni az Ön tulajdonában lévő ChatGPT-fiókba, és annak csomagját használhatja saját ügynökei számára. A bejelentkezés és az OpenAI-kérések az Ön számítógépén maradnak. A Nessie szervere ütemezi a munkát, és a válaszokat a számítógép kapcsolatán keresztül kapja meg.",
+      "Windows alatt a Nessie Computer szolgáltatás külön munkamappát használ a csapathoz elsőként hozzáadott ChatGPT-előfizetéshez. Ha a Windows engedélyt kér arra, hogy a fiókja használhassa a szolgáltatást, hagyja jóvá a kérést. A Nessie-ben nyissa meg ugyanannál a csapatnál a <strong>Computers</strong> › <strong>Add a computer</strong> menüpontot, és írja be a párosítási kódot."
     ],
     "steps": [
       "Nyissa meg a Nessie Computert, válassza ki a csapatot, majd nyissa meg az <strong>MI</strong> lapot.",
@@ -198,6 +199,7 @@
       "Keresse meg a nevesített ChatGPT-kapcsolatát, és állítsa be a <strong>Modell</strong> mezőt. A lista az Ön számítógépén bejelentkezett fiókból származik; például a Sol, a Terra vagy a Luna csak akkor jelenik meg, ha az a fiók kínálja őket."
     ],
     "after": [
+      "Ha bezárta a Windows engedélykérő ablakát, a <strong>Try again</strong> gombbal újra megnyithatja. Ha már van kódja, a <strong>Try again</strong> folytatja annak ellenőrzését. Ha az ablak csak azt jelzi, hogy nem kapott hozzáférést a munkaterülethez, keressen frissítést a Nessie Computerhez.",
       "Ha a böngésző nem nyílik meg, olvassa el a párbeszédablakban a piros üzenetet. Az <strong>Újraellenőrzés</strong> megtartja az Ön által beírt nevet, és újra elvégzi az ellenőrzést. A számítógép-frissítés, a szerverkapcsolat és a fiókprobléma eltérő üzenetet ad.",
       "A kapcsolat a gazdaszolgáltatott Nessie-val is működik: a gazdaszolgáltatott Nessie nem jelentkezik be az OpenAI-ba, és nem kapja meg a ChatGPT-hitelesítő adatait. A számítógépnek bekapcsolva és kapcsolódva kell maradnia.",
       "Minden kapcsolatnak saját bejelentkezése van. A kijelentkezés eltávolítja az adott kapcsolat hitelesítő adatait erről a számítógépről. A háttérmunka kikapcsolva marad, amíg kifejezetten nem engedélyezi.",

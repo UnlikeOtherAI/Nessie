@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Ceangail plean ChatGPT",
     "text": [
-      "Is féidir le Nessie Computer síniú isteach i gcuntas ChatGPT atá leat agus a phlean a úsáid do do ghníomhairí féin. Fanann an síniú isteach agus iarratais OpenAI ar do ríomhaire. Déanann freastalaí Nessie an obair a sceidealú agus faigheann sé na freagraí tríd an nasc ón ríomhaire."
+      "Is féidir le Nessie Computer síniú isteach i gcuntas ChatGPT atá leat agus a phlean a úsáid do do ghníomhairí féin. Fanann an síniú isteach agus iarratais OpenAI ar do ríomhaire. Déanann freastalaí Nessie an obair a sceidealú agus faigheann sé na freagraí tríd an nasc ón ríomhaire.",
+      "Ar Windows, úsáideann seirbhís Nessie Computer fillteán oibre ar leith don chéad phlean ChatGPT a chuireann tú le foireann. Má iarrann Windows cead ar do chuntas an tseirbhís a úsáid, ceadaigh an t-iarratas. In Nessie, oscail <strong>Computers</strong> › <strong>Add a computer</strong> san fhoireann chéanna agus cuir isteach an cód péireála."
     ],
     "steps": [
       "Oscail Nessie Computer, roghnaigh do fhoireann, agus oscail an cluaisín <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Faigh do nasc ainmnithe ChatGPT agus roghnaigh a <strong>Samhail</strong>. Tagann an liosta ón gcuntas atá sínithe isteach ar do ríomhaire; mar shampla, nasctar Sol, Terra nó Luna ach amháin má thairgeann an cuntas sin iad."
     ],
     "after": [
+      "Má dhún tú an t-iarratas ar chead in Windows, roghnaigh <strong>Try again</strong> chun é a oscailt arís. Má tá cód agat cheana, leanfaidh <strong>Try again</strong> den chód sin a sheiceáil. Mura ndeir an dialóg ach nár tugadh rochtain duit ar an spás oibre, seiceáil an bhfuil nuashonrú ar fáil do Nessie Computer.",
       "Mura n-oscaíonn an brabhsálaí, léigh an teachtaireacht dearg sa dialóg. Coinníonn <strong>Seiceáil arís</strong> an t-ainm a chuir tú isteach agus déanann sé an seiceáil arís. Tá teachtaireachtaí difriúla ag nuashonrú ríomhaire, nasc freastalaí agus fadhb cuntais.",
       "Oibríonn an nasc le Nessie hostáilte freisin: ní shíníonn Nessie hostáilte isteach le OpenAI agus ní fhaigheann sé do dhintiúir ChatGPT. Ní mór do do ríomhaire fanacht ar siúl agus nasctha.",
       "Tá sínithe isteach ag gach nasc féin. Má scoireann tú amach, baintear dintiúir an nasc sin den ríomhaire seo. Fanann obair chúlra as feidhm go dtí go gceadaíonn tú go sainráite é.",

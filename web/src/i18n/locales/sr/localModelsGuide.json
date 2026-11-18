@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Povežite ChatGPT plan",
     "text": [
-      "Nessie Computer može da se prijavi na ChatGPT nalog koji posedujete i da koristi njegov plan za vaše sopstvene agente. Prijava i zahtevi ka OpenAI-ju ostaju na vašem računaru. Nessie-jev server zakazuje posao i prima odgovore preko veze računara."
+      "Nessie Computer može da se prijavi na ChatGPT nalog koji posedujete i da koristi njegov plan za vaše sopstvene agente. Prijava i zahtevi ka OpenAI-ju ostaju na vašem računaru. Nessie-jev server zakazuje posao i prima odgovore preko veze računara.",
+      "Na Windowsu servis Nessie Computer koristi zasebnu radnu fasciklu za prvi ChatGPT plan koji dodate timu. Ako Windows zatraži dozvolu da vaš nalog koristi servis, odobrite zahtev. U aplikaciji Nessie otvorite <strong>Computers</strong> › <strong>Add a computer</strong> u istom timu i unesite kôd za uparivanje."
     ],
     "steps": [
       "Otvorite Nessie Computer, izaberite tim, pa otvorite karticu <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Pronađite svoju imenovanu ChatGPT vezu i izaberite njen <strong>Model</strong>. Spisak dolazi od naloga prijavljenog na vašem računaru; na primer, Sol, Terra ili Luna se pojavljuju samo ako ih taj nalog nudi."
     ],
     "after": [
+      "Ako ste zatvorili zahtev za dozvolu u Windowsu, izaberite <strong>Try again</strong> da ga ponovo otvorite. Ako već imate kôd, <strong>Try again</strong> nastavlja njegovu proveru. Ako u prozoru piše samo da vam nije odobren pristup radnom prostoru, proverite da li postoji ažuriranje za Nessie Computer.",
       "Ako se pregledač ne otvori, pročitajte crvenu poruku u dijalogu. <strong>Proveri ponovo</strong> zadržava ime koje ste uneli i ponavlja proveru. Ažuriranje računara, veza sa serverom i problem sa nalogom imaju različite poruke.",
       "Veza radi i sa hostovanim Nessie-jem: hostovani Nessie se ne prijavljuje na OpenAI i ne prima vaše ChatGPT akreditive. Vaš računar mora ostati uključen i povezan.",
       "Svaka veza ima sopstvenu prijavu. Odjava uklanja akreditive te veze sa ovog računara. Pozadinski rad ostaje isključen dok ga izričito ne dozvolite.",

@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Povežite ChatGPT plan",
     "text": [
-      "Nessie Computer može se prijaviti na ChatGPT nalog koji posjedujete i koristiti njegov plan za vaše vlastite agente. Prijava i zahtjevi prema OpenAI ostaju na vašem računaru. Nessieov server planira posao i prima odgovore preko veze računara."
+      "Nessie Computer može se prijaviti na ChatGPT nalog koji posjedujete i koristiti njegov plan za vaše vlastite agente. Prijava i zahtjevi prema OpenAI ostaju na vašem računaru. Nessieov server planira posao i prima odgovore preko veze računara.",
+      "Na Windowsu servis Nessie Computer koristi zasebnu radnu mapu za prvi ChatGPT plan koji dodate timu. Ako Windows zatraži dozvolu da vaš račun koristi servis, odobrite zahtjev. U aplikaciji Nessie otvorite <strong>Computers</strong> › <strong>Add a computer</strong> u istom timu i unesite kôd za uparivanje."
     ],
     "steps": [
       "Otvorite Nessie Computer, izaberite tim i otvorite karticu <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Pronađite svoju imenovanu ChatGPT vezu i izaberite njen <strong>Model</strong>. Spisak dolazi od naloga prijavljenog na vašem računaru; na primjer, Sol, Terra ili Luna pojavljuju se samo ako ih taj nalog nudi."
     ],
     "after": [
+      "Ako ste zatvorili Windowsov zahtjev, odaberite <strong>Try again</strong> da ga ponovo otvorite. Ako već imate kôd, <strong>Try again</strong> nastavlja njegovu provjeru. Ako u prozoru piše samo da nemate pristup radnom prostoru, provjerite postoji li ažuriranje za Nessie Computer.",
       "Ako se pregledač ne otvori, pročitajte crvenu poruku u dijalogu. <strong>Provjeri ponovo</strong> zadržava naziv koji ste upisali i ponavlja provjeru. Ažuriranje računara, veza sa serverom i problem s nalogom imaju različite poruke.",
       "Veza radi i s hostovanim Nessiejem: hostovani Nessie se ne prijavljuje na OpenAI i ne prima vaše ChatGPT vjerodajnice. Vaš računar mora ostati uključen i povezan.",
       "Svaka veza ima vlastitu prijavu. Odjava uklanja vjerodajnice te veze s ovog računara. Pozadinski rad ostaje isključen dok ga izričito ne dozvolite.",

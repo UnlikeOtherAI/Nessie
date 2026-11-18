@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Een ChatGPT-abonnement koppelen",
     "text": [
-      "Nessie Computer kan aanmelden bij een ChatGPT-account dat van jou is en het abonnement daarvan gebruiken voor je eigen agents. Het aanmelden en de verzoeken aan OpenAI blijven op je computer. De server van Nessie plant het werk in en ontvangt de antwoorden via de verbinding van de computer."
+      "Nessie Computer kan aanmelden bij een ChatGPT-account dat van jou is en het abonnement daarvan gebruiken voor je eigen agents. Het aanmelden en de verzoeken aan OpenAI blijven op je computer. De server van Nessie plant het werk in en ontvangt de antwoorden via de verbinding van de computer.",
+      "In Windows gebruikt de service van Nessie Computer een aparte werkmap voor het eerste ChatGPT-abonnement dat je aan een team toevoegt. Vraagt Windows om toestemming om je account de service te laten gebruiken, geef die dan. Open in Nessie bij hetzelfde team <strong>Computers</strong> › <strong>Add a computer</strong> en voer de koppelcode in."
     ],
     "steps": [
       "Open Nessie Computer, kies je team en open daarna het tabblad <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Zoek je benoemde ChatGPT-verbinding en kies daarbij het <strong>Model</strong>. De lijst komt van het account dat op je computer is aangemeld. Sol, Terra of Luna verschijnen bijvoorbeeld alleen als dat account ze aanbiedt."
     ],
     "after": [
+      "Heb je het Windows-venster gesloten, kies dan <strong>Try again</strong> om het opnieuw te openen. Heb je al een code, dan hervat <strong>Try again</strong> de controle van die code. Meldt het venster alleen dat je geen toegang hebt gekregen tot de werkruimte, controleer dan of er een update voor Nessie Computer is.",
       "Als de browser niet opent, lees dan de rode melding in het dialoogvenster. Met <strong>Opnieuw controleren</strong> blijft de naam die je typte behouden en wordt de controle opnieuw uitgevoerd. Een computerupdate, een serververbinding en een accountprobleem hebben elk een andere melding.",
       "De verbinding werkt ook met gehoste Nessie: gehoste Nessie meldt zich niet aan bij OpenAI en ontvangt je ChatGPT-gegevens niet. Je computer moet aan blijven en verbonden zijn.",
       "Elke verbinding heeft haar eigen aanmelding. Afmelden verwijdert de gegevens van die verbinding van deze computer. Achtergrondwerk blijft uit totdat je dat uitdrukkelijk toestaat.",

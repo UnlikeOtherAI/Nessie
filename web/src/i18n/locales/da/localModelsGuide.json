@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Forbind en ChatGPT-plan",
     "text": [
-      "Nessie Computer kan logge ind på en ChatGPT-konto, du ejer, og bruge dens plan til dine egne agenter. Login og forespørgsler til OpenAI bliver på din computer. Nessies server planlægger arbejdet og modtager svarene gennem computerens forbindelse."
+      "Nessie Computer kan logge ind på en ChatGPT-konto, du ejer, og bruge dens plan til dine egne agenter. Login og forespørgsler til OpenAI bliver på din computer. Nessies server planlægger arbejdet og modtager svarene gennem computerens forbindelse.",
+      "I Windows bruger tjenesten Nessie Computer en separat arbejdsmappe til det første ChatGPT-abonnement, du føjer til et team. Hvis Windows beder om tilladelse til, at din konto må bruge tjenesten, skal du godkende anmodningen. Åbn <strong>Computers</strong> › <strong>Add a computer</strong> i det samme team i Nessie, og indtast parringskoden."
     ],
     "steps": [
       "Åbn Nessie Computer, vælg dit team, og åbn fanen <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Find din navngivne ChatGPT-forbindelse, og vælg dens <strong>Model</strong>. Listen kommer fra kontoen, der er logget ind på din computer; Sol, Terra eller Luna vises fx kun, hvis kontoen tilbyder dem."
     ],
     "after": [
+      "Hvis du har lukket anmodningen i Windows, kan du åbne den igen med <strong>Try again</strong>. Har du allerede en kode, fortsætter <strong>Try again</strong> med at kontrollere den. Hvis dialogboksen blot siger, at du ikke har fået adgang til arbejdsområdet, så se efter en opdatering til Nessie Computer.",
       "Hvis browseren ikke åbner, så læs den røde besked i dialogen. <strong>Tjek igen</strong> beholder det navn, du skrev, og prøver kontrollen igen. En computeropdatering, serverforbindelse og kontoproblem har hver sin besked.",
       "Forbindelsen virker også med hostet Nessie: hostet Nessie logger ikke ind hos OpenAI og modtager ikke dine ChatGPT-legitimationsoplysninger. Din computer skal blive tændt og forbundet.",
       "Hver forbindelse har sit eget login. Når du logger ud, fjernes den forbindelses legitimationsoplysninger fra denne computer. Baggrundsarbejde forbliver slået fra, indtil du udtrykkeligt tillader det.",

@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Yhdistä ChatGPT-tilaus",
     "text": [
-      "Nessie Computer voi kirjautua ChatGPT-tiliin, joka on sinun, ja käyttää sen tilausta omissa agenteissasi. Kirjautuminen ja OpenAI-pyynnöt pysyvät tietokoneellasi. Nessien palvelin ajoittaa työn ja vastaanottaa vastaukset tietokoneen yhteyden kautta."
+      "Nessie Computer voi kirjautua ChatGPT-tiliin, joka on sinun, ja käyttää sen tilausta omissa agenteissasi. Kirjautuminen ja OpenAI-pyynnöt pysyvät tietokoneellasi. Nessien palvelin ajoittaa työn ja vastaanottaa vastaukset tietokoneen yhteyden kautta.",
+      "Windowsissa Nessie Computer -palvelu käyttää erillistä työkansiota tiimin ensimmäistä ChatGPT-tilausta varten. Jos Windows pyytää lupaa antaa tilillesi pääsy palveluun, hyväksy pyyntö. Avaa Nessiessä saman tiimin kohdalla <strong>Computers</strong> › <strong>Add a computer</strong> ja syötä pariliitoskoodi."
     ],
     "steps": [
       "Avaa Nessie Computer, valitse tiimi ja avaa <strong>Tekoäly</strong>-välilehti.",
@@ -198,6 +199,7 @@
       "Etsi nimeämäsi ChatGPT-yhteys ja valitse sen <strong>Malli</strong>. Lista tulee tietokoneellesi kirjautuneelta tililtä; esimerkiksi Sol, Terra tai Luna näkyvät vain, jos tili tarjoaa ne."
     ],
     "after": [
+      "Jos suljit Windowsin lupapyynnön, avaa se uudelleen valitsemalla <strong>Try again</strong>. Jos sinulla on jo koodi, <strong>Try again</strong> jatkaa sen tarkistamista. Jos ikkunassa lukee vain, ettei sinulle ole myönnetty pääsyä työtilaan, tarkista, onko Nessie Computeriin saatavilla päivitys.",
       "Jos selain ei avaudu, lue valintaikkunan punainen viesti. <strong>Tarkista uudelleen</strong> säilyttää kirjoittamasi nimen ja yrittää tarkistusta uudelleen. Tietokoneen päivityksellä, palvelinyhteydellä ja tiliongelmalla on kullakin omat viestinsä.",
       "Yhteys toimii myös hostatun Nessien kanssa: hostattu Nessie ei kirjaudu OpenAI:hin eikä vastaanota ChatGPT-tunnuksiasi. Tietokoneesi on pysyttävä päällä ja yhdistettynä.",
       "Jokaisella yhteydellä on oma kirjautumisensa. Uloskirjautuminen poistaa kyseisen yhteyden tunnukset tältä tietokoneelta. Taustatyöt pysyvät pois päältä, kunnes sallit ne erikseen.",

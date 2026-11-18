@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "连接 ChatGPT 套餐",
     "text": [
-      "Nessie Computer 可以登录你拥有的 ChatGPT 账户，并将其套餐用于你自己的智能体。登录及发往 OpenAI 的请求都保留在你的电脑上。Nessie 的服务器负责安排工作，并通过电脑的连接接收回复。"
+      "Nessie Computer 可以登录你拥有的 ChatGPT 账户，并将其套餐用于你自己的智能体。登录及发往 OpenAI 的请求都保留在你的电脑上。Nessie 的服务器负责安排工作，并通过电脑的连接接收回复。",
+      "在 Windows 上向团队添加第一个 ChatGPT 套餐时，Nessie Computer 服务会使用单独的工作文件夹。如果 Windows 询问是否允许你的账户使用该服务，请批准请求。在 Nessie 中选择同一个团队，打开 <strong>Computers</strong> › <strong>Add a computer</strong>，然后输入配对码。"
     ],
     "steps": [
       "打开 Nessie Computer，选择团队，然后打开 <strong>AI</strong> 选项卡。",
@@ -198,6 +199,7 @@
       "找到你命名的 ChatGPT 连接，并选择其 <strong>模型</strong>。列表来自你电脑上已登录的账户；例如，只有该账户提供时，才会显示 Sol、Terra 或 Luna。"
     ],
     "after": [
+      "如果你关闭了 Windows 授权提示，请选择 <strong>Try again</strong> 重新打开。如果你已经有配对码，选择 <strong>Try again</strong> 即可继续检查该码。如果对话框只提示你未获准访问工作区，请检查 Nessie Computer 是否有可用更新。",
       "如果浏览器没有打开，请阅读对话框中的红色提示信息。<strong>重新检查</strong>会保留你输入的名称并再次检查。电脑更新、服务器连接和账户问题各有不同的提示信息。",
       "托管版 Nessie 同样可用：托管版 Nessie 不会登录 OpenAI，也不会接收你的 ChatGPT 凭据。你的电脑必须保持开机并保持连接。",
       "每个连接都有自己的登录。退出登录会从这台电脑上删除该连接的凭据。后台工作在你明确允许之前保持关闭。",

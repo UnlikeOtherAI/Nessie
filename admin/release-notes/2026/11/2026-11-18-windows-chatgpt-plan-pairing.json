@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Connect a personal ChatGPT plan on Windows",
+  "changes": [
+    "Nessie Computer now uses a separate work folder for a new ChatGPT plan connection. If Windows asks for approval, allow your account to use the service. Choose Try again to reopen the prompt or resume checking a pairing code you already have."
+  ]
+}

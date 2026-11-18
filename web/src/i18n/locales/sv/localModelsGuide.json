@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Anslut en ChatGPT-plan",
     "text": [
-      "Nessie Computer kan logga in på ett ChatGPT-konto som du äger och använda dess plan för dina egna agenter. Inloggningen och förfrågningarna till OpenAI stannar på din dator. Nessies server schemalägger arbetet och tar emot svaren via datorns anslutning."
+      "Nessie Computer kan logga in på ett ChatGPT-konto som du äger och använda dess plan för dina egna agenter. Inloggningen och förfrågningarna till OpenAI stannar på din dator. Nessies server schemalägger arbetet och tar emot svaren via datorns anslutning.",
+      "I Windows använder tjänsten Nessie Computer en separat arbetsmapp för det första ChatGPT-abonnemanget du lägger till i ett team. Om Windows ber om tillstånd att låta ditt konto använda tjänsten godkänner du begäran. Öppna <strong>Computers</strong> › <strong>Add a computer</strong> i samma team i Nessie och ange parkopplingskoden."
     ],
     "steps": [
       "Öppna Nessie Computer, välj ditt team och öppna fliken <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Hitta din namngivna ChatGPT-anslutning och välj dess <strong>Modell</strong>. Listan kommer från kontot som är inloggat på din dator; Sol, Terra eller Luna visas till exempel bara om kontot erbjuder dem."
     ],
     "after": [
+      "Om du har stängt Windows behörighetsförfrågan väljer du <strong>Try again</strong> för att öppna den igen. Har du redan en kod fortsätter <strong>Try again</strong> att kontrollera den. Om dialogrutan bara säger att du inte har fått åtkomst till arbetsytan, kontrollera om det finns en uppdatering för Nessie Computer.",
       "Om webbläsaren inte öppnas läser du det röda meddelandet i dialogrutan. <strong>Kontrollera igen</strong> behåller namnet du skrev och försöker kontrollen igen. En datoruppdatering, serveranslutning och kontoproblem har var sitt meddelande.",
       "Anslutningen fungerar även med hostad Nessie: hostad Nessie loggar inte in hos OpenAI och tar inte emot dina ChatGPT-uppgifter. Din dator måste vara påslagen och ansluten.",
       "Varje anslutning har sin egen inloggning. Om du loggar ut tas den anslutningens uppgifter bort från den här datorn. Bakgrundsarbete är avstängt tills du uttryckligen tillåter det.",

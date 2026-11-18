@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Hubungkan paket ChatGPT",
     "text": [
-      "Nessie Computer dapat masuk ke akun ChatGPT milik Anda dan menggunakan paketnya untuk agen Anda sendiri. Proses masuk dan permintaan ke OpenAI tetap berada di komputer Anda. Server Nessie menjadwalkan pekerjaan dan menerima balasan melalui koneksi komputer."
+      "Nessie Computer dapat masuk ke akun ChatGPT milik Anda dan menggunakan paketnya untuk agen Anda sendiri. Proses masuk dan permintaan ke OpenAI tetap berada di komputer Anda. Server Nessie menjadwalkan pekerjaan dan menerima balasan melalui koneksi komputer.",
+      "Di Windows, layanan Nessie Computer menggunakan folder kerja tersendiri untuk paket ChatGPT pertama yang Anda tambahkan ke tim. Jika Windows meminta izin agar akun Anda dapat menggunakan layanan tersebut, setujui permintaannya. Di Nessie, buka <strong>Computers</strong> › <strong>Add a computer</strong> pada tim yang sama dan masukkan kode pemasangan."
     ],
     "steps": [
       "Buka Nessie Computer, pilih tim, lalu buka tab <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Temukan koneksi ChatGPT yang sudah Anda beri nama dan pilih <strong>Model</strong>-nya. Daftar ini berasal dari akun yang masuk di komputer Anda; misalnya, Sol, Terra, atau Luna hanya muncul jika akun itu menawarkannya."
     ],
     "after": [
+      "Jika Anda menutup permintaan izin Windows, pilih <strong>Try again</strong> untuk membukanya kembali. Jika Anda sudah memiliki kode, <strong>Try again</strong> melanjutkan pemeriksaan kode tersebut. Jika kotak dialog hanya menyatakan bahwa Anda tidak diberi akses ke ruang kerja, periksa apakah ada pembaruan Nessie Computer.",
       "Jika peramban tidak terbuka, baca pesan merah di dialog. <strong>Periksa lagi</strong> menyimpan nama yang Anda ketik dan mengulang pemeriksaan. Pembaruan komputer, koneksi server, dan masalah akun memiliki pesan yang berbeda.",
       "Koneksi juga berfungsi dengan Nessie yang di-hosting: Nessie yang di-hosting tidak masuk ke OpenAI dan tidak menerima kredensial ChatGPT Anda. Komputer Anda harus tetap menyala dan terhubung.",
       "Setiap koneksi memiliki proses masuknya sendiri. Keluar akan menghapus kredensial koneksi itu dari komputer ini. Pekerjaan latar belakang tetap nonaktif sampai Anda mengizinkannya secara eksplisit.",

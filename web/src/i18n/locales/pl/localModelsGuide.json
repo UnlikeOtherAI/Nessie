@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Połącz plan ChatGPT",
     "text": [
-      "Nessie Computer może zalogować się na konto ChatGPT, które posiadasz, i użyć jego planu dla twoich własnych agentów. Logowanie i żądania do OpenAI pozostają na twoim komputerze. Serwer Nessie planuje pracę i odbiera odpowiedzi przez połączenie komputera."
+      "Nessie Computer może zalogować się na konto ChatGPT, które posiadasz, i użyć jego planu dla twoich własnych agentów. Logowanie i żądania do OpenAI pozostają na twoim komputerze. Serwer Nessie planuje pracę i odbiera odpowiedzi przez połączenie komputera.",
+      "W systemie Windows usługa Nessie Computer używa osobnego folderu roboczego dla pierwszego planu ChatGPT dodanego do zespołu. Jeśli system poprosi o zgodę na korzystanie z usługi przez Twoje konto, zatwierdź prośbę. W Nessie wybierz <strong>Computers</strong> › <strong>Add a computer</strong> w tym samym zespole i wpisz kod parowania."
     ],
     "steps": [
       "Otwórz Nessie Computer, wybierz zespół, a potem otwórz kartę <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Znajdź swoje nazwane połączenie ChatGPT i wybierz jego <strong>Model</strong>. Lista pochodzi z konta zalogowanego na twoim komputerze; na przykład Sol, Terra i Luna pojawiają się tylko wtedy, gdy to konto je oferuje."
     ],
     "after": [
+      "Jeśli okno z prośbą o zgodę zostało zamknięte, wybierz <strong>Try again</strong>, aby otworzyć je ponownie. Jeśli masz już kod, <strong>Try again</strong> wznowi jego sprawdzanie. Jeśli okno zawiera tylko komunikat o braku dostępu do obszaru roboczego, sprawdź, czy jest dostępna aktualizacja Nessie Computer.",
       "Jeśli przeglądarka się nie otworzy, przeczytaj czerwony komunikat w oknie. <strong>Sprawdź ponownie</strong> zachowuje nazwę, którą wpisałeś, i ponawia sprawdzenie. Aktualizacja komputera, problem z połączeniem z serwerem i problem z kontem mają różne komunikaty.",
       "Połączenie działa też z hostowanym Nessie: hostowane Nessie nie loguje się do OpenAI i nie otrzymuje twoich danych logowania do ChatGPT. Twój komputer musi pozostać włączony i połączony.",
       "Każde połączenie ma własne logowanie. Wylogowanie usuwa dane logowania tego połączenia z tego komputera. Praca w tle pozostaje wyłączona, dopóki jej wyraźnie nie zezwolisz.",

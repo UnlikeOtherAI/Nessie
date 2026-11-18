@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "ChatGPT planını bağlayın",
     "text": [
-      "Nessie Computer, size ait bir ChatGPT hesabında oturum açabilir ve planını kendi ajanlarınız için kullanabilir. Oturum açma ve OpenAI istekleri bilgisayarınızda kalır. Nessie’nin sunucusu işi zamanlar ve yanıtları bilgisayarın bağlantısı üzerinden alır."
+      "Nessie Computer, size ait bir ChatGPT hesabında oturum açabilir ve planını kendi ajanlarınız için kullanabilir. Oturum açma ve OpenAI istekleri bilgisayarınızda kalır. Nessie’nin sunucusu işi zamanlar ve yanıtları bilgisayarın bağlantısı üzerinden alır.",
+      "Windows’ta bir ekibe eklediğiniz ilk ChatGPT planı için Nessie Computer hizmeti ayrı bir çalışma klasörü kullanır. Windows, hesabınızın hizmeti kullanabilmesi için izin isterse isteği onaylayın. Nessie’de aynı ekipte <strong>Computers</strong> › <strong>Add a computer</strong> yolunu izleyin ve eşleştirme kodunu girin."
     ],
     "steps": [
       "Nessie Computer’ı açın, ekibinizi seçin ve <strong>Yapay zekâ</strong> sekmesini açın.",
@@ -198,6 +199,7 @@
       "Adını verdiğiniz ChatGPT bağlantısını bulun ve onun <strong>Model</strong> seçimini yapın. Liste, bilgisayarınızda oturum açılmış hesaptan gelir; örneğin Sol, Terra veya Luna yalnızca hesap bunları sunuyorsa görünür."
     ],
     "after": [
+      "Windows izin penceresini kapattıysanız yeniden açmak için <strong>Try again</strong> düğmesini seçin. Zaten bir kodunuz varsa <strong>Try again</strong> bu kodu denetlemeye devam eder. Pencerede yalnızca çalışma alanına erişim izni verilmediği yazıyorsa Nessie Computer için güncelleme olup olmadığını kontrol edin.",
       "Tarayıcı açılmazsa iletişim kutusundaki kırmızı mesajı okuyun. <strong>Yeniden denetle</strong> yazdığınız adı korur ve denetimi tekrarlar. Bilgisayar güncellemesi, sunucu bağlantısı ve hesap sorunu için farklı mesajlar gösterilir.",
       "Bağlantı, barındırılan Nessie ile de çalışır: barındırılan Nessie OpenAI’de oturum açmaz ve ChatGPT kimlik bilgilerinizi almaz. Bilgisayarınız açık ve bağlı kalmalıdır.",
       "Her bağlantının kendi oturum açması vardır. Oturumu kapatmak, o bağlantının kimlik bilgilerini bu bilgisayardan kaldırır. Arka plan işleri, siz açıkça izin verene kadar kapalı kalır.",

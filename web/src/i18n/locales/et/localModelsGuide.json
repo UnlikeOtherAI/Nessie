@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Ühenda ChatGPT pakett",
     "text": [
-      "Nessie Computer saab logida sisse sinule kuuluvale ChatGPT kontole ja kasutada selle paketti sinu enda agentide jaoks. Sisselogimine ja OpenAI päringud jäävad sinu arvutisse. Nessie server ajastab töö ja saab vastused arvuti ühenduse kaudu."
+      "Nessie Computer saab logida sisse sinule kuuluvale ChatGPT kontole ja kasutada selle paketti sinu enda agentide jaoks. Sisselogimine ja OpenAI päringud jäävad sinu arvutisse. Nessie server ajastab töö ja saab vastused arvuti ühenduse kaudu.",
+      "Windowsis kasutab Nessie Computeri teenus tiimi esimese ChatGPT paketi jaoks eraldi töökausta. Kui Windows küsib luba, et teie konto saaks teenust kasutada, andke luba. Avage Nessies sama tiimi vaates <strong>Computers</strong> › <strong>Add a computer</strong> ja sisestage sidumiskood."
     ],
     "steps": [
       "Ava Nessie Computer, vali meeskond ja ava vahekaart <strong>Tehisintellekt</strong>.",
@@ -198,6 +199,7 @@
       "Leia oma nimega ChatGPT ühendus ja vali selle <strong>Mudel</strong>. Loend tuleb arvutis sisse logitud kontolt; näiteks Sol, Terra või Luna ilmuvad ainult siis, kui konto neid pakub."
     ],
     "after": [
+      "Kui sulgesite Windowsi loaakna, avage see uuesti nupuga <strong>Try again</strong>. Kui teil on kood juba olemas, jätkab <strong>Try again</strong> selle kontrollimist. Kui aknas on kirjas ainult see, et teil puudub juurdepääs tööruumile, kontrollige, kas Nessie Computerile on saadaval värskendus.",
       "Kui brauser ei avane, loe dialoogi punast teadet. <strong>Kontrolli uuesti</strong> säilitab sinu sisestatud nime ja kordab kontrolli. Arvuti uuendus, serveriühendus ja konto probleem annavad erinevaid teateid.",
       "Ühendus töötab ka hostitud Nessiega: hostitud Nessie ei logi OpenAI-sse sisse ega saa sinu ChatGPT mandaate. Sinu arvuti peab jääma sisselülitatuks ja ühendatuks.",
       "Igal ühendusel on oma sisselogimine. Väljalogimine eemaldab selle ühenduse mandaadid sellest arvutist. Taustatöö jääb välja lülitatuks, kuni sa selle eraldi lubad.",

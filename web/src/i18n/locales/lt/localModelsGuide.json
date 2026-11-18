@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Prijunkite ChatGPT planą",
     "text": [
-      "Nessie Computer gali prisijungti prie jums priklausančios ChatGPT paskyros ir naudoti jos planą jūsų pačių agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Nessie serveris planuoja darbą ir gauna atsakymus per kompiuterio ryšį."
+      "Nessie Computer gali prisijungti prie jums priklausančios ChatGPT paskyros ir naudoti jos planą jūsų pačių agentams. Prisijungimas ir OpenAI užklausos lieka jūsų kompiuteryje. Nessie serveris planuoja darbą ir gauna atsakymus per kompiuterio ryšį.",
+      "„Windows“ sistemoje „Nessie Computer“ tarnyba pirmajam komandos „ChatGPT“ planui naudoja atskirą darbo aplanką. Jei „Windows“ paprašys leisti jūsų paskyrai naudotis tarnyba, patvirtinkite prašymą. Toje pačioje „Nessie“ komandoje atverkite <strong>Computers</strong> › <strong>Add a computer</strong> ir įveskite susiejimo kodą."
     ],
     "steps": [
       "Atidarykite Nessie Computer, pasirinkite komandą ir atidarykite skirtuką <strong>DI</strong>.",
@@ -198,6 +199,7 @@
       "Raskite savo pavadintą ChatGPT ryšį ir pasirinkite jo <strong>Modelis</strong>. Sąrašas gaunamas iš kompiuteryje prisijungtos paskyros; pavyzdžiui, Sol, Terra ar Luna pasirodo tik tuo atveju, jei paskyra juos siūlo."
     ],
     "after": [
+      "Jei uždarėte „Windows“ leidimo langą, pasirinkite <strong>Try again</strong>, kad jį vėl atvertumėte. Jei jau turite kodą, pasirinkus <strong>Try again</strong> tęsiama jo patikra. Jei lange tik pranešama, kad jums nesuteikta prieiga prie darbo srities, patikrinkite, ar yra „Nessie Computer“ naujinys.",
       "Jei naršyklė neatsidaro, perskaitykite raudoną pranešimą dialogo lange. <strong>Patikrinti dar kartą</strong> išsaugo jūsų įvestą pavadinimą ir pakartoja patikrinimą. Kompiuterio atnaujinimo, serverio ryšio ir paskyros problemos turi skirtingus pranešimus.",
       "Ryšys veikia ir su valdomu Nessie: valdomas Nessie neprisijungia prie OpenAI ir negauna jūsų ChatGPT prisijungimo duomenų. Jūsų kompiuteris turi likti įjungtas ir prijungtas.",
       "Kiekvienas ryšys turi savo prisijungimą. Atsijungimas pašalina to ryšio prisijungimo duomenis iš šio kompiuterio. Fono darbai lieka išjungti, kol jį aiškiai leisite.",

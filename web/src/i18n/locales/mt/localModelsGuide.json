@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Qabbad pjan ta’ ChatGPT",
     "text": [
-      "Nessie Computer jista’ jidħol f’kont ta’ ChatGPT li int tiegħu u juża l-pjan tiegħu għall-aġenti tiegħek stess. Id-dħul u t-talbiet lil OpenAI jibqgħu fuq il-kompjuter tiegħek. Is-server ta’ Nessie jiskedja x-xogħol u jirċievi t-tweġibiet permezz tal-konnessjoni tal-kompjuter."
+      "Nessie Computer jista’ jidħol f’kont ta’ ChatGPT li int tiegħu u juża l-pjan tiegħu għall-aġenti tiegħek stess. Id-dħul u t-talbiet lil OpenAI jibqgħu fuq il-kompjuter tiegħek. Is-server ta’ Nessie jiskedja x-xogħol u jirċievi t-tweġibiet permezz tal-konnessjoni tal-kompjuter.",
+      "Fuq Windows, is-servizz ta’ Nessie Computer juża folder tax-xogħol separat għall-ewwel pjan ta’ ChatGPT li żżid ma’ tim. Jekk Windows jitolbok tħalli l-kont tiegħek juża s-servizz, approva t-talba. F’Nessie, iftaħ <strong>Computers</strong> › <strong>Add a computer</strong> fl-istess tim u daħħal il-kodiċi tat-tqabbil."
     ],
     "steps": [
       "Iftaħ Nessie Computer, agħżel it-tim tiegħek, u iftaħ it-tab <strong>AI</strong>.",
@@ -198,6 +199,7 @@
       "Sib il-konnessjoni ChatGPT b’isimha u agħżel <strong>Mudell</strong> tagħha. Il-lista ġejja mill-kont imdaħħal fuq il-kompjuter tiegħek; pereżempju, Sol, Terra jew Luna jidhru biss jekk dak il-kont joffrihom."
     ],
     "after": [
+      "Jekk għalaqt it-talba ta’ Windows, agħżel <strong>Try again</strong> biex terġa’ tiftaħha. Jekk diġà għandek kodiċi, agħżel <strong>Try again</strong> biex tkompli l-verifika tiegħu. Jekk it-tieqa tgħid biss li ma ngħatajtx aċċess għall-ispazju tax-xogħol, ara jekk hemmx aġġornament għal Nessie Computer.",
       "Jekk il-browser ma jinfetaħx, aqra l-messaġġ aħmar fid-djalogu. <strong>Iċċekkja mill-ġdid</strong> iżomm l-isem li daħħalt u jerġa’ jwettaq il-kontroll. Aġġornament tal-kompjuter, konnessjoni tas-server u problema tal-kont għandhom messaġġi differenti.",
       "Il-konnessjoni taħdem ukoll ma’ Nessie ospitat: Nessie ospitat ma jidħolx f’OpenAI u ma jirċievi l-kredenzjali tiegħek ta’ ChatGPT. Il-kompjuter tiegħek irid jibqa’ mixgħul u konness.",
       "Kull konnessjoni għandha d-dħul tagħha stess. Meta toħroġ, il-kredenzjali ta’ dik il-konnessjoni jitneħħew minn dan il-kompjuter. Ix-xogħol fl-isfond jibqa’ mitfi sakemm tagħtih permess b’mod espliċitu.",

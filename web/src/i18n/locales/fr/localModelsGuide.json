@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Connecter une offre ChatGPT",
     "text": [
-      "Nessie Computer peut se connecter à un compte ChatGPT qui vous appartient et utiliser son offre pour vos propres agents. La connexion et les requêtes vers OpenAI restent sur votre ordinateur. Le serveur de Nessie planifie le travail et reçoit les réponses par la connexion de l’ordinateur."
+      "Nessie Computer peut se connecter à un compte ChatGPT qui vous appartient et utiliser son offre pour vos propres agents. La connexion et les requêtes vers OpenAI restent sur votre ordinateur. Le serveur de Nessie planifie le travail et reçoit les réponses par la connexion de l’ordinateur.",
+      "Sous Windows, le service Nessie Computer utilise un dossier de travail distinct pour le premier forfait ChatGPT que vous ajoutez à une équipe. Si Windows vous demande d’autoriser votre compte à utiliser le service, acceptez. Dans Nessie, ouvrez <strong>Ordinateurs</strong> › <strong>Ajouter un ordinateur</strong> dans la même équipe et saisissez le code d’appairage."
     ],
     "steps": [
       "Ouvrez Nessie Computer, choisissez votre équipe, puis ouvrez l’onglet <strong>IA</strong>.",
@@ -198,6 +199,7 @@
       "Trouvez votre connexion ChatGPT nommée et choisissez son <strong>Modèle</strong>. La liste vient du compte connecté sur votre ordinateur ; par exemple, Sol, Terra ou Luna n’apparaissent que si ce compte les propose."
     ],
     "after": [
+      "Si vous avez fermé la demande d’autorisation de Windows, cliquez sur <strong>Réessayer</strong> pour la rouvrir. Si vous avez déjà un code, <strong>Réessayer</strong> reprend sa vérification. Si la fenêtre indique seulement que l’accès à l’espace de travail vous a été refusé, vérifiez si une mise à jour de Nessie Computer est disponible.",
       "Si le navigateur ne s’ouvre pas, lisez le message rouge dans la boîte de dialogue. <strong>Vérifier à nouveau</strong> conserve le nom que vous avez saisi et relance la vérification. Une mise à jour de l’ordinateur, une connexion au serveur et un problème de compte ont des messages différents.",
       "La connexion fonctionne aussi avec Nessie hébergé : Nessie hébergé ne se connecte pas à OpenAI et ne reçoit pas vos identifiants ChatGPT. Votre ordinateur doit rester allumé et connecté.",
       "Chaque connexion a sa propre authentification. Se déconnecter supprime les identifiants de cette connexion de cet ordinateur. Le travail en arrière-plan reste désactivé tant que vous ne l’autorisez pas explicitement.",

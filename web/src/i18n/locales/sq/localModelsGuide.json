@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Lidhni një plan ChatGPT",
     "text": [
-      "Nessie Computer mund të hyjë në një llogari ChatGPT që ju e zotëroni dhe të përdorë planin e saj për agjentët tuaj. Hyrja dhe kërkesat te OpenAI qëndrojnë në kompjuterin tuaj. Serveri i Nessie planifikon punën dhe merr përgjigjet përmes lidhjes së kompjuterit."
+      "Nessie Computer mund të hyjë në një llogari ChatGPT që ju e zotëroni dhe të përdorë planin e saj për agjentët tuaj. Hyrja dhe kërkesat te OpenAI qëndrojnë në kompjuterin tuaj. Serveri i Nessie planifikon punën dhe merr përgjigjet përmes lidhjes së kompjuterit.",
+      "Në Windows, shërbimi Nessie Computer përdor një dosje pune të veçantë për planin e parë ChatGPT që i shtoni një ekipi. Nëse Windows kërkon leje që llogaria juaj të përdorë shërbimin, miratojeni kërkesën. Në Nessie, hapni <strong>Computers</strong> › <strong>Add a computer</strong> në të njëjtin ekip dhe vendosni kodin e çiftimit."
     ],
     "steps": [
       "Hapni Nessie Computer, zgjidhni ekipin tuaj, dhe hapni skedën <strong>IA</strong>.",
@@ -198,6 +199,7 @@
       "Gjeni lidhjen tuaj të emërtuar ChatGPT dhe zgjidhni <strong>Modelin</strong> e saj. Lista vjen nga llogaria e hyrë në kompjuterin tuaj; për shembull, Sol, Terra ose Luna shfaqen vetëm nëse ajo llogari i ofron ato."
     ],
     "after": [
+      "Nëse e keni mbyllur kërkesën e Windows, zgjidhni <strong>Try again</strong> për ta rihapur. Nëse tashmë keni një kod, <strong>Try again</strong> vazhdon verifikimin e tij. Nëse dritarja tregon vetëm se nuk ju është dhënë qasje në hapësirën e punës, kontrolloni nëse ka përditësim për Nessie Computer.",
       "Nëse shfletuesi nuk hapet, lexoni mesazhin e kuq në dialog. <strong>Kontrollo sërish</strong> e mban emrin që keni shkruar dhe e ribën kontrollin. Një përditësim i kompjuterit, një lidhje serveri dhe një problem llogarie kanë mesazhe të ndryshme.",
       "Lidhja funksionon edhe me Nessie të strehuar: Nessie i strehuar nuk hyn në OpenAI dhe nuk merr kredencialet tuaja të ChatGPT. Kompjuteri juaj duhet të mbetet i ndezur dhe i lidhur.",
       "Çdo lidhje ka hyrjen e vet. Daljen nga llogaria e heq kredencialet e asaj lidhjeje nga ky kompjuter. Puna në sfond mbetet e fikur derisa ta lejoni shprehimisht.",

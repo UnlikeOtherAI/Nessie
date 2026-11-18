@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Koble til en ChatGPT-plan",
     "text": [
-      "Nessie Computer kan logge inn på en ChatGPT-konto du eier, og bruke planen for dine egne agenter. Innlogging og forespørsler til OpenAI blir på maskinen din. Nessies server planlegger arbeidet og mottar svarene gjennom maskinens tilkobling."
+      "Nessie Computer kan logge inn på en ChatGPT-konto du eier, og bruke planen for dine egne agenter. Innlogging og forespørsler til OpenAI blir på maskinen din. Nessies server planlegger arbeidet og mottar svarene gjennom maskinens tilkobling.",
+      "I Windows bruker Nessie Computer-tjenesten en egen arbeidsmappe for det første ChatGPT-abonnementet du legger til i et team. Hvis Windows ber om tillatelse til at kontoen din kan bruke tjenesten, godkjenner du forespørselen. Åpne <strong>Computers</strong> › <strong>Add a computer</strong> i det samme teamet i Nessie og skriv inn paringskoden."
     ],
     "steps": [
       "Åpne Nessie Computer, velg teamet og åpne fanen <strong>KI</strong>.",
@@ -198,6 +199,7 @@
       "Finn den navngitte ChatGPT-tilkoblingen din og velg dens <strong>Modell</strong>. Listen kommer fra kontoen som er innlogget på maskinen din; Sol, Terra eller Luna vises for eksempel bare hvis kontoen tilbyr dem."
     ],
     "after": [
+      "Hvis du lukket forespørselen fra Windows, velger du <strong>Try again</strong> for å åpne den igjen. Hvis du allerede har en kode, fortsetter <strong>Try again</strong> å kontrollere den. Hvis dialogboksen bare sier at du ikke har fått tilgang til arbeidsområdet, kan du se etter en oppdatering til Nessie Computer.",
       "Hvis nettleseren ikke åpnes, les den røde meldingen i dialogen. <strong>Sjekk igjen</strong> beholder navnet du skrev og prøver kontrollen på nytt. En oppdatering av maskinen, serverforbindelse og kontoproblem har hver sin melding.",
       "Tilkoblingen fungerer også med hostet Nessie: hostet Nessie logger ikke inn hos OpenAI og mottar ikke ChatGPT-legitimasjonen din. Maskinen din må være på og tilkoblet.",
       "Hver tilkobling har sin egen innlogging. Å logge ut fjerner denne tilkoblingens legitimasjon fra denne maskinen. Bakgrunnsarbeid er av til du eksplisitt tillater det.",

@@ -187,7 +187,8 @@
   "chatgpt": {
     "title": "Connecta un pla de ChatGPT",
     "text": [
-      "Nessie Computer pot iniciar sessió en un compte de ChatGPT que sigui teu i fer servir el seu pla per als teus propis agents. L'inici de sessió i les peticions a OpenAI es queden al teu ordinador. El servidor de Nessie programa la feina i rep les respostes a través de la connexió de l'ordinador."
+      "Nessie Computer pot iniciar sessió en un compte de ChatGPT que sigui teu i fer servir el seu pla per als teus propis agents. L'inici de sessió i les peticions a OpenAI es queden al teu ordinador. El servidor de Nessie programa la feina i rep les respostes a través de la connexió de l'ordinador.",
+      "Al Windows, el servei de Nessie Computer utilitza una carpeta de treball independent per al primer pla de ChatGPT que afegeixis a un equip. Si el Windows et demana permís perquè el teu compte utilitzi el servei, accepta la sol·licitud. A Nessie, obre <strong>Computers</strong> › <strong>Add a computer</strong> dins del mateix equip i introdueix el codi de vinculació."
     ],
     "steps": [
       "Obre Nessie Computer, tria l'equip i obre la pestanya <strong>IA</strong>.",
@@ -198,6 +199,7 @@
       "Busca la teva connexió de ChatGPT amb el nom que li has posat i tria el <strong>Model</strong>. La llista ve del compte amb sessió iniciada a l'ordinador; per exemple, Sol, Terra o Luna només apareixen si aquest compte les ofereix."
     ],
     "after": [
+      "Si has tancat la sol·licitud del Windows, tria <strong>Try again</strong> per tornar-la a obrir. Si ja tens un codi, <strong>Try again</strong> en reprèn la comprovació. Si el quadre de diàleg només indica que no tens accés a l’espai de treball, comprova si hi ha cap actualització de Nessie Computer.",
       "Si el navegador no s'obre, llegeix el missatge vermell del diàleg. <strong>Torna a comprovar</strong> manté el nom que has escrit i repeteix la comprovació. Una actualització de l'ordinador, la connexió amb el servidor i un problema del compte tenen missatges diferents.",
       "La connexió també funciona amb el Nessie allotjat: el Nessie allotjat no inicia sessió a OpenAI ni rep les teves credencials de ChatGPT. L'ordinador ha de romandre encès i connectat.",
       "Cada connexió té el seu propi inici de sessió. Tancar la sessió elimina les credencials d'aquella connexió d'aquest ordinador. La feina en segon pla es manté desactivada fins que no la permetis explícitament.",
