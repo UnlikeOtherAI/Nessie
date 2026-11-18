@@ -1,10 +1,12 @@
 {
   "schema": 1,
-  "title": "Nessie Family: Parents, Lists, Notes, the Safe and first steps",
+  "title": "Nessie Family: Home, Parents, Lists, Notes, the Safe and first steps",
   "changes": [
+    "A family's Home shows the day at a glance: today's calendar, what helpers last said, the shopping list and to-dos to tick off, a field to ask Nessie anything, and for parents a card per child. A child's Home shows their helpers first.",
     "A family has a Parents section, for parents only: each child's chats with helpers, the house rules helpers follow for that child, which helpers the child may use and during which hours, everyone in the family with the invitations waiting, and the plan.",
     "Parents invite another parent or another grown-up by email and add a child by email with an age band. A child is a child from the moment they join. Before a third grown-up is invited the form says that it adds a paid seat.",
     "A new family is taken through first steps: connect email and calendar, choose helpers, add the family. Somebody who joins by invitation gets a shorter version, and Me offers to finish or repeat it.",
+    "A link, alert or search result that names a work address opens the family's own screen for it, and connecting Google or Microsoft from first steps comes back to that step.",
     "A family has Lists: Shopping, To do and any list they add. Items are ticked off, given to a person and a day, and a dated item shows on the family calendar. A photo of the fridge can be sent to the helper who keeps the list.",
     "A family has Notes, shared and each person's own, saved as they are typed, and a Safe for logins and documents that only parents open. A parent chooses which other grown-ups may open the Safe; children never can.",
     "A saved login in the Safe can be shown, copied and edited: its user name, web address, note and password. Showing a password asks you to sign in again first, and it hides itself after 30 seconds.",
