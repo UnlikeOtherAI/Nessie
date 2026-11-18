@@ -19,6 +19,7 @@ import {
   type UoaRosterTeam,
 } from '@nessie/team-admin'
 
+import { appsArePartitioned } from '../lib/app-interface.js'
 import { interfaceSignInRedirectUrl } from '../lib/family-origin.js'
 
 /**
@@ -88,8 +89,10 @@ export const sendTeamInvitation = async (
   actorContext: AuthorizedActionContext,
   deps: UoaRosterDeps,
 ): Promise<{ ok: true }> => {
-  // Accepted in the app the team lives in: its own sign-in, when it has one.
-  const returnUrl = interfaceSignInRedirectUrl(await readTeamInterface(prisma, team.teamId))
+  // Accepted in the app the team lives in: its own sign-in, when it has one
+  // (only where a deployment has a family address).
+  const returnUrl = appsArePartitioned()
+    ? interfaceSignInRedirectUrl(await readTeamInterface(prisma, team.teamId)) : null
   if (!body.supervision) {
     await createTeamInvitation(team, upstreamBody(body), deps, returnUrl)
     return { ok: true }

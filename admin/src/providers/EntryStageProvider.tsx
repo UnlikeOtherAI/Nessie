@@ -151,8 +151,14 @@ const leavesThisDocument = (href: string): boolean => {
  */
 export const useEntryDeparture = (): ((href: string, options?: { replace?: boolean }) => void) => {
   const owner = useContext(EntryStageContext)
-  const session = useOptionalAuthSession()
+  // Read when a departure happens, so the callback keeps its identity while
+  // the session changes: the external sign-in hub is built from it, and a hub
+  // rebuilt while a code is being exchanged would exchange the code again.
+  const current = useOptionalAuthSession()
+  const sessionRef = useRef(current)
+  sessionRef.current = current
   return useCallback((href, options = {}) => {
+    const session = sessionRef.current
     const store = owner?.readStore()
     const departure = createEntryDeparture(href, {
       readScope: () => session?.readCurrentSessionScope() ?? null,
@@ -172,5 +178,5 @@ export const useEntryDeparture = (): ((href: string, options?: { replace?: boole
     // A change of fragment alone loads nothing, so there is nothing to wait for.
     if (store && leavesThisDocument(href)) store.depart(departure.leave, departure.retry)
     else departure.leave()
-  }, [owner, session])
+  }, [owner])
 }

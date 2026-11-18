@@ -42,7 +42,8 @@ Nessie native and desktop apps. One library decides, `api/src/lib/app-interface.
   app (`request.sessionApp`), never the request's; a family's invitations
   return to the family sign-in. Push reaches only registrations of the
   team's app (`worker/src/control/push-app.ts`, [web push](../web-push.md)).
-- **No family address, no partition**: one app, every team, as before.
+- **No family address, no partition**: one app, every team, as before; none
+  of these facts is even read (`appsArePartitioned`).
 
 Checks: [family partition](../testing/focused-gates/family-partition.md).
 

@@ -31,6 +31,7 @@ const { registerTeamInvitationAcceptanceRoute } = await import('../src/routes/te
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
 const { hashRefreshToken, issueRefreshToken } = await import('../src/services/refresh-token.js')
 const { readSignedInAccounts } = await import('../src/services/signed-in-accounts.js')
+const { sendTeamInvitation } = await import('../src/services/supervised-team-invitation.js')
 
 const DATABASE = process.env.DATABASE_URL
 const dbTest = DATABASE ? test : test.skip
@@ -191,6 +192,22 @@ dbTest('an invitation to a team of the other app is not accepted from this sessi
         assert.equal(asked, 0, 'refused before the sign-in service is asked anything')
       }
     }
+  }
+})
+
+dbTest('a family’s invitation returns to the family sign-in, a work team’s to the work one', async () => {
+  const { organization, teams, user } = await world()
+  for (const app of ['work', 'family'] as const) {
+    const sent: Record<string, unknown>[] = []
+    const fetchImpl = async (_url: URL, init?: { method?: string; body?: unknown }) => {
+      sent.push(JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>)
+      return new Response(JSON.stringify({ ok: true }), { status: 201, headers: { 'content-type': 'application/json' } })
+    }
+    await sendTeamInvitation(prisma, { organizationId: organization.id, teamId: teams[app].id,
+      externalOrgId: 'uoa-org', externalTeamId: `uoa-${app}` }, { email: `invitee-${app}@example.test` } as never,
+    { actor: { actorType: 'user', actorId: user.id } } as never,
+    { fetchImpl: fetchImpl as never, resolveHost: (async () => ['93.184.216.34']) as never })
+    assert.equal(sent[0]?.redirectUrl, app === 'family' ? `${FAMILY}/app/login` : `${WORK}/login`, app)
   }
 })
 
