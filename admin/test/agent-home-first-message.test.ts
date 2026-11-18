@@ -39,7 +39,7 @@ test('the agent home has a message box in place of a New conversation button', (
   for (const tool of ['researchButton', 'onOpenExecutorRun', 'kelpieControl']) {
     assert.match(box, new RegExp(`${tool}=\\{conversationTools \\? `), `${tool} needs a conversation`)
   }
-  assert.match(box, /executorLeaseIndicator=\{home \? undefined : executorLauncher\.leaseIndicator\}/)
+  assert.match(box, /executorLeaseIndicator=\{home \|\| plain \? undefined : executorLauncher\.leaseIndicator\}/)
   // A touch screen is not focused: that would raise the keyboard over the page.
   assert.match(box, /if \(!homeChannelId \|\| coarsePointer\) return/)
 })
