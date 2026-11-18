@@ -78,7 +78,8 @@
       "Kuni Nessie pole müügimeetodit avaldanud, mille järgi Müügidirektor töötab, ütleb tema kaart <strong>Müügidirektor pole veel saadaval. Nessie peab oma müügimeetodi avaldama.</strong> Seni teda palgata ei saa.",
       "Meeskonnal on üks Müügidirektor. Pärast palkamist ütleb kaart <strong>Selles meeskonnas</strong> ja avab ta. Kui mõnel teisel meeskonna agendil on juba see nimi, nimeta too agent ümber ja palka uuesti.",
       "Palkamine ei lülita sisse ühtegi kaitstud tööriista. Uuringud, kliendikirjed, brauseri ja muu annavad need, kes seda alati annavad.",
-      "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud."
+      "Oma müügimeetodit loeb ta iga ülesande alguses. Kui meetod võetakse tagasi, ei saa ta ülesannet alustada, kuni see on uuesti avaldatud.",
+      "Nessie pakutav agent võib tulla oma alamagentidega. Tema kaart ütleb, mitu neid on, ja palkamisel luuakse nad kõik, juba temaga ühendatud. Leiad nad agendi vahekaardilt <strong>Alamagendid</strong>."
     ]
   },
   "page": {
