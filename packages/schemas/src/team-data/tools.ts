@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   TableColumnDefinitionSchema, TableColumnUpdateSchema, TableCreateRequestSchema, TableKeySchema,
 } from './columns.js'
+import { TableImportMappingEntrySchema, TableImportSourceRequestSchema } from './api.js'
 import { TableQuerySchema } from './query.js'
 import { TableWriteRowsRequestSchema } from './rows.js'
 
@@ -12,14 +13,23 @@ import { TableWriteRowsRequestSchema } from './rows.js'
 // docs/plans/2026-11-17-team-databases/access-and-agents.md → "Agent tools"
 
 export const TABLE_TOOL_IDS = [
-  'table_list', 'table_describe', 'table_query', 'table_create', 'table_alter', 'table_rows_write', 'table_view_save',
+  'table_list', 'table_describe', 'table_query', 'table_create', 'table_alter', 'table_rows_write', 'table_import',
+  'table_export', 'table_view_save',
 ] as const
 export type TableToolId = (typeof TABLE_TOOL_IDS)[number]
 
-/** The tools that change a table, its columns, rows or views: each publishes to the table's audience. */
+/**
+ * The tools that change a table, its columns, rows or views: each publishes to
+ * the table's audience. `table_import` is one only when it starts an import
+ * (`isTableWriteCall`); its preview and progress calls read.
+ */
 export const TABLE_WRITE_TOOL_IDS: readonly TableToolId[] = [
   'table_create', 'table_alter', 'table_rows_write', 'table_view_save',
 ]
+
+/** Whether this call changes a table: a write tool, or `table_import` with `start: true`. */
+export const isTableWriteCall = (tool: string, args: Record<string, unknown> = {}): boolean =>
+  (TABLE_WRITE_TOOL_IDS as readonly string[]).includes(tool) || (tool === 'table_import' && args.start === true)
 
 export const isTableToolId = (value: string): value is TableToolId =>
   (TABLE_TOOL_IDS as readonly string[]).includes(value)
@@ -64,6 +74,47 @@ export const TableViewSaveToolInputSchema = z.object({
   viewId: z.string().uuid().optional(),
 }).strict()
 
+/**
+ * An import in three calls: the source alone answers the proposal, `start`
+ * with the source starts it (with `columns` correcting the proposal), and the
+ * import's id alone reports progress and the skipped rows.
+ */
+export const TableImportToolInputSchema = z.object({
+  source: TableImportSourceRequestSchema.optional(),
+  importId: z.string().uuid().optional(),
+  start: z.boolean().optional(),
+  /** A new table's name, or `intoTable`, the table to add the rows to. */
+  name: z.string().trim().min(1).max(200).optional(),
+  intoTable: TableKeySchema.optional(),
+  /** The reviewed mapping; the proposal's own columns when absent. */
+  columns: z.array(TableImportMappingEntrySchema).min(1).max(1_000).optional(),
+}).strict()
+  .refine((input) => input.importId !== undefined || input.source !== undefined, {
+    message: 'Name the file to import as "source", or pass the "importId" of an import to report on.',
+  })
+  .refine((input) => !input.start || (input.source !== undefined && input.importId === undefined), {
+    message: 'Start an import with its "source", without an "importId".', path: ['start'],
+  })
+  .refine((input) => !input.start || (input.name === undefined) !== (input.intoTable === undefined), {
+    message: 'Name a new table, or the table to add the rows to, not both.', path: ['name'],
+  })
+export type TableImportToolInput = z.infer<typeof TableImportToolInputSchema>
+
+/** Where an export goes: a folder of Documents, by its space and, optionally, a parent page. */
+export const TableExportSaveToSchema = z.object({
+  spaceId: z.string().uuid(),
+  parentPageId: z.string().uuid().optional(),
+}).strict()
+
+/** A whole table, or every row a query matches, as a CSV or Excel file. */
+export const TableExportToolInputSchema = z.object({
+  table: TableKeySchema,
+  query: TableQuerySchema.optional(),
+  format: z.enum(['csv', 'xlsx']),
+  saveTo: TableExportSaveToSchema.optional(),
+}).strict()
+export type TableExportToolInput = z.infer<typeof TableExportToolInputSchema>
+
 export const TABLE_TOOL_INPUT_SCHEMAS = {
   table_list: TableListToolInputSchema,
   table_describe: TableDescribeToolInputSchema,
@@ -71,6 +122,8 @@ export const TABLE_TOOL_INPUT_SCHEMAS = {
   table_create: TableCreateToolInputSchema,
   table_alter: TableAlterToolInputSchema,
   table_rows_write: TableRowsWriteToolInputSchema,
+  table_import: TableImportToolInputSchema,
+  table_export: TableExportToolInputSchema,
   table_view_save: TableViewSaveToolInputSchema,
 } as const satisfies Record<TableToolId, z.ZodTypeAny>
 

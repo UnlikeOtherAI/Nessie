@@ -1,6 +1,6 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import {
-  columnDefinitionParameter, queryParameter, rowsParameters, tableParameter,
+  columnDefinitionParameter, importParameters, queryParameter, rowsParameters, tableParameter,
 } from './builtin-table-tool-parameters.js'
 
 /**
@@ -9,9 +9,6 @@ import {
  * word; the worker parses every call with the shared shapes in
  * `@nessie/schemas` and runs it through `@nessie/team-data/tools`, which the
  * `nessie_table_*` MCP mirrors run too.
- *
- * `table_import` and `table_export` join these when the import and export
- * functions behind them land.
  *
  * docs/plans/2026-11-17-team-databases/access-and-agents.md → "Agent tools"
  */
@@ -144,6 +141,50 @@ export const TABLE_ROWS_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
   safe: false,
 }
 
+export const TABLE_IMPORT_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'table_import',
+  category: 'tables',
+  summary: 'Make a table from a CSV or Excel file, or add its rows to a table.',
+  label: 'Table Import',
+  description:
+    'Import a file into a table: a file attached in this conversation, or a spreadsheet, CSV or Excel document '
+    + 'you can read. First call with only the source to get the proposed columns and types. Check them, then '
+    + 'call again with "start": true and any corrections. Large files import in the background; the answer '
+    + 'gives an import id, and calling again with that id reports progress and any skipped rows.',
+  parameters: { type: 'object', properties: importParameters },
+  safe: false,
+}
+
+export const TABLE_EXPORT_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: 'table_export',
+  category: 'tables',
+  summary: 'Export a table or a query\'s result as CSV or Excel.',
+  label: 'Table Export',
+  description:
+    'Write a whole table, or every row a query matches, to a CSV or Excel file and post it in this '
+    + 'conversation or save it to Documents. Use it when a person needs the rows themselves, or when you need '
+    + 'more than a few pages.',
+  parameters: {
+    type: 'object',
+    properties: {
+      table: tableParameter,
+      query: { ...queryParameter, description: 'Only the rows this query matches, without the page limit. '
+        + 'Omit it for the whole table.' },
+      format: { type: 'string', enum: ['csv', 'xlsx'] },
+      saveTo: {
+        type: 'object',
+        description: 'Save the file to Documents instead of posting it here: a space you may write, and '
+          + 'optionally the page to file it under.',
+        properties: { spaceId: { type: 'string' }, parentPageId: { type: 'string' } },
+        required: ['spaceId'],
+      },
+    },
+    required: ['table', 'format'],
+  },
+  // It reads the table and produces a file; posting or filing that file takes the run's own disclosure basis.
+  safe: true,
+}
+
 export const TABLE_VIEW_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'table_view_save',
   category: 'tables',
@@ -172,5 +213,7 @@ export const TABLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   TABLE_CREATE_TOOL_DEFINITION,
   TABLE_ALTER_TOOL_DEFINITION,
   TABLE_ROWS_WRITE_TOOL_DEFINITION,
+  TABLE_IMPORT_TOOL_DEFINITION,
+  TABLE_EXPORT_TOOL_DEFINITION,
   TABLE_VIEW_SAVE_TOOL_DEFINITION,
 ]

@@ -4,9 +4,11 @@ import { createTable, getTable, listTables } from '../catalog/tables.js'
 import { TableQueryRefusedError } from '../query/refusals.js'
 import { queryTable } from '../query/table-query.js'
 import { writeRows } from '../rows/write.js'
+import type { TableExportFile } from '../transfer/export.js'
 import type { TableViewer, TeamDataDeps } from '../types.js'
 import { createViewOfTable, getTableDetail, updateViewOfTable } from '../views/service.js'
 import { alterTable } from './alter.js'
+import { runExportTool, runImportTool, type TableToolTransfer } from './transfer.js'
 import { tableAudience, type TableAudience } from './plan.js'
 
 // The one implementation behind the `table_*` builtins and the
@@ -28,6 +30,8 @@ export type TableToolOptions = {
   answerLimit: TableQueryAnswerLimit
   /** An IANA zone: the team's when it has one, `UTC` otherwise. */
   timeZone: string
+  /** How the surface opens an import's file; required for `table_import`. */
+  transfer?: TableToolTransfer
 }
 
 export type TableToolOutcome = {
@@ -39,6 +43,8 @@ export type TableToolOutcome = {
   changed: { tableId: string; seq: number } | null
   /** A table or view a person should be pointed at in the conversation, with the names it is called by. */
   card: { ref: TableCardRef; table: string; view?: string } | null
+  /** `table_export`'s file, for the surface to deliver. */
+  file?: TableExportFile
 }
 
 const changedOf = (tableId: string, seq: number | null): TableToolOutcome['changed'] =>
@@ -139,6 +145,16 @@ export const runTableTool = async (
       // The table it was planned against, by id, so a rename in between cannot point the write elsewhere.
       const result = await writeRows(deps, viewer, { ...call.input, table: table.id }, { timeZone: options.timeZone })
       return { result, reads: audience(table), changed: changedOf(table.id, result.seq), card: null }
+    }
+    case 'table_import': {
+      if (!options.transfer) throw new Error('[team-data] an import needs the surface\'s file reader')
+      const imported = await runImportTool(deps, viewer, call.input, options.transfer)
+      return { ...imported, changed: null }
+    }
+    case 'table_export': {
+      const exported = await runExportTool(deps, viewer, call.input)
+      return { result: { table: exported.table, filename: exported.file.filename, rows: exported.file.rows },
+        reads: exported.reads, changed: null, card: null, file: exported.file }
     }
     case 'table_view_save': {
       const { table: key, name, query, viewId } = call.input

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   TEAM_DATA_IMPORT_TOPIC, type TableColumnDefinition, type TableImport, type TableImportMappingEntry,
+  type TeamDataImportJobActor,
 } from '@nessie/schemas'
 
 import { addColumn } from '../catalog/columns.js'
@@ -32,6 +33,22 @@ export type StartImportInput = {
   description?: string
   projectId?: string | null
   intoTable?: string
+  /**
+   * An agent's import: the project of the room its run works in, or null. The
+   * job reads and writes with an unattended run's reach, so it is the only
+   * project's table the job may reach.
+   */
+  roomProjectId?: string | null
+}
+
+/** Who the job runs as: the viewer's person, or its agent with the run and room it started from. */
+const jobActorOf = (viewer: TableViewer, input: StartImportInput): TeamDataImportJobActor => {
+  if (viewer.actor.kind === 'user') return { kind: 'user', userId: viewer.actor.userId }
+  if (viewer.actor.kind === 'agent') {
+    return { kind: 'agent', agentId: viewer.actor.agentId, runId: viewer.actor.runId,
+      roomProjectId: input.roomProjectId ?? null }
+  }
+  throw new Error('[team-data] an import is started by a person or an agent')
 }
 
 const assertHeadings = (scan: SourceScan, mapping: readonly TableImportMappingEntry[]): void => {
@@ -120,10 +137,7 @@ const intoExistingTable = async (
 export const startImport = async (
   deps: TeamDataDeps, viewer: TableViewer, input: StartImportInput,
 ): Promise<TableImport> => {
-  if (viewer.actor.kind !== 'user') {
-    throw new Error('[team-data] an import job runs as the person who started it; a run\'s import is not wired yet')
-  }
-  const { userId } = viewer.actor
+  const actor = jobActorOf(viewer, input)
   if ((input.name === undefined) === (input.intoTable === undefined)) {
     throw refuse('invalid_document', '', 'Name a new table, or the table to add the rows to, not both.')
   }
@@ -145,8 +159,7 @@ export const startImport = async (
   await enqueueQueueJob(deps.prisma, {
     topic: TEAM_DATA_IMPORT_TOPIC,
     idempotencyKey: `${TEAM_DATA_IMPORT_TOPIC}:${record.id}`,
-    payload: { organizationId: viewer.organizationId, teamId: viewer.teamId, importId: record.id,
-      userId },
+    payload: { organizationId: viewer.organizationId, teamId: viewer.teamId, importId: record.id, actor },
   })
   return importView({ ...record, updatedAt: at })
 }

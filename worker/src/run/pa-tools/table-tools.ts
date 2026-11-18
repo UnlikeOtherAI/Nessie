@@ -1,16 +1,19 @@
 import {
-  TABLE_CHANGED_EVENT, TABLE_FIXED_LIMITS, TableChangedPayloadSchema, type TableToolId,
+  TABLE_CHANGED_EVENT, TABLE_FIXED_LIMITS, TableChangedPayloadSchema, type TableToolCall, type TableToolId,
 } from '@nessie/schemas'
 import { teamScope } from '@nessie/team-admin'
 import type { TeamDataDeps } from '@nessie/team-data'
 import {
-  TABLE_TOOL_TIME_ZONE, parseTableToolCall, planTableTool, runTableTool, tableToolRefusals,
+  TABLE_TOOL_TIME_ZONE, parseTableToolCall, planTableTool, runTableTool, tableToolRefusals, type TableAudience,
 } from '@nessie/team-data/tools'
 
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { postTableCard } from './table-card.js'
-import { assertTableWriteShareable, stampTableReads } from './table-disclosure.js'
+import { assertTableWriteShareable, stampTableReads, type TableWriteAlsoRead } from './table-disclosure.js'
+import { deliverTableExport } from './table-export-delivery.js'
+import { resolveRunImportSource } from './table-import-source.js'
 import { tableViewerForRun } from './table-viewer.js'
 
 /*
@@ -35,26 +38,51 @@ const announceChange = async (
   }).catch((error: unknown) => console.warn('[tables] table.changed broadcast failed', error))
 }
 
+/**
+ * What a call reads itself before it writes: its filters' tables, and for an
+ * import its file, read into a sink of its own so the run's record is
+ * unchanged until the write is allowed (the exact-request permit is bound to
+ * that record).
+ */
+const callReads = async (
+  context: BuiltinToolRuntimeContext, call: TableToolCall, filterReads: readonly TableAudience[],
+): Promise<TableWriteAlsoRead> => {
+  if (call.tool !== 'table_import' || !call.input.source) return { scopes: filterReads }
+  const probe = createConsumedSourceSink()
+  await resolveRunImportSource({ ...context, consumedSources: probe }, call.input.source)
+  return { scopes: [...filterReads, ...probe.list()], privateSources: probe.privateConversationSources() }
+}
+
 const runCall = async (
   context: BuiltinToolRuntimeContext, deps: TeamDataDeps, toolId: TableToolId, args: Record<string, unknown>,
 ): Promise<{ outputPreview: string }> => {
   const call = parseTableToolCall(toolId, args)
   const viewer = await tableViewerForRun(context)
   const plan = await planTableTool(deps, viewer, call)
-  // Held to what the run has read before anything changes, the call's own filters included.
+  // Held to what the run has read before anything changes, what the call reads itself included.
   if (plan.publishesTo) {
-    await assertTableWriteShareable(context, { toolName: toolId, args }, plan.publishesTo, plan.reads)
+    await assertTableWriteShareable(context, { toolName: toolId, args }, plan.publishesTo,
+      await callReads(context, call, plan.reads))
   }
   stampTableReads(context, plan.reads)
-  const outcome = await runTableTool(deps, viewer, call,
-    { answerLimit: AGENT_ANSWER_LIMIT, timeZone: TABLE_TOOL_TIME_ZONE })
+  const outcome = await runTableTool(deps, viewer, call, {
+    answerLimit: AGENT_ANSWER_LIMIT, timeZone: TABLE_TOOL_TIME_ZONE,
+    transfer: { importSource: (request) => resolveRunImportSource(context, request),
+      roomProjectId: context.channel.projectId ?? null },
+  })
   stampTableReads(context, outcome.reads)
   if (outcome.changed) await announceChange(context, outcome.changed)
   const card = outcome.card
     ? await postTableCard(context, outcome.card.ref, { table: outcome.card.table, ...(outcome.card.view
       ? { view: outcome.card.view } : {}) })
     : null
-  return { outputPreview: JSON.stringify(card ? { ...outcome.result, cardPosted: true } : outcome.result) }
+  const delivered = outcome.file && call.tool === 'table_export'
+    ? await deliverTableExport(context, call.input, outcome.file, {
+      name: String((outcome.result.table as { name: string }).name),
+      projectId: (outcome.result.table as { projectId: string | null }).projectId })
+    : null
+  return { outputPreview: JSON.stringify({ ...outcome.result, ...(card ? { cardPosted: true } : {}),
+    ...(delivered ? { file: delivered } : {}) }) }
 }
 
 /** One `table_*` call. A refusal comes back as the tool's error, in the one refusal shape. */

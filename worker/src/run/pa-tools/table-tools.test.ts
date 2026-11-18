@@ -75,7 +75,7 @@ const TEAM_TABLE: TableAudience = { scopeType: 'team', scopeId: TEAM }
 const BIDS_TABLE: TableAudience = { scopeType: 'project', scopeId: BIDS }
 const ROW = { table: 'venues', mode: 'insert', rows: [{ values: { name: 'Hospoda U Kocoura' } }] }
 const write = (context: Context, audience = TEAM_TABLE) =>
-  assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience, [])
+  assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience)
 
 test('a run that read only the team’s or public material writes the team’s table', async () => {
   await write(runContext({ sources: (sink) => {
@@ -102,7 +102,7 @@ test('a protected project’s document refuses the team’s table and is allowed
 
 test('a call whose filter looks into a protected project’s table cannot write the team’s table', async () => {
   await assert.rejects(assertTableWriteShareable(runContext(), { toolName: 'table_rows_write', args: ROW },
-    TEAM_TABLE, [BIDS_TABLE]), /not open to the whole team/u)
+    TEAM_TABLE, { scopes: [BIDS_TABLE] }), /not open to the whole team/u)
 })
 
 const dictation = (authors: string[]) => {

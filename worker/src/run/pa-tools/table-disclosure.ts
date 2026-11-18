@@ -3,7 +3,7 @@ import type { TableAudience } from '@nessie/team-data/tools'
 import {
   consumeCrmWriteDisclosure, teamAudienceBeyondTeamReadable, teamAudienceRefusal,
 } from '../execute/crm-write-disclosure.js'
-import type { BasisScope } from '../execute/disclosure-basis.js'
+import type { BasisScope, PrivateConversationSource } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 
@@ -27,21 +27,29 @@ export const stampTableReads = (context: BuiltinToolRuntimeContext, audiences: r
   for (const audience of audiences) context.consumedSources?.add(audience)
 }
 
+/** What the call itself reads before it writes: its filters' tables, and an import's file. */
+export type TableWriteAlsoRead = {
+  scopes: readonly BasisScope[]
+  privateSources?: readonly PrivateConversationSource[]
+}
+
+const sourceKey = (source: PrivateConversationSource) => `${source.sourceAuthorUserId ?? ''}:${source.sourceChannelId}`
+
 /** The run's sources and what the call is about to read too, without recording either yet. */
 const withAlsoRead = (
-  sources: NonNullable<BuiltinToolRuntimeContext['consumedSources']>, alsoRead: readonly BasisScope[],
+  sources: NonNullable<BuiltinToolRuntimeContext['consumedSources']>, alsoRead: TableWriteAlsoRead,
 ) => ({
-  list: () => [...sources.list(), ...alsoRead],
-  privateConversationSources: () => sources.privateConversationSources(),
+  list: () => [...sources.list(), ...alsoRead.scopes],
+  privateConversationSources: () => [...sources.privateConversationSources(), ...alsoRead.privateSources ?? []],
 })
 
 /**
  * Refuse a write into `audience` unless everything the run read, and what
- * the call's own filters read (`alsoRead`), is that audience's to read.
+ * the call reads itself (`alsoRead`), is that audience's to read.
  */
 export const assertTableWriteShareable = async (
   context: BuiltinToolRuntimeContext, call: { toolName: string; args: Record<string, unknown> },
-  audience: TableAudience, alsoRead: readonly TableAudience[],
+  audience: TableAudience, alsoRead: TableWriteAlsoRead = { scopes: [] },
 ): Promise<void> => {
   const sources = context.consumedSources
   if (!sources) throw new Error('This run keeps no record of what it read, so nothing was written.')
@@ -54,6 +62,15 @@ export const assertTableWriteShareable = async (
   if (blocking.length > 0) {
     throw new Error(teamAudienceRefusal(blocking, 'this table', 'nothing was written', {
       ...readers, instead: 'A person who may read that source can add it to the table themselves.',
+    }))
+  }
+  // A file whose words come from a private conversation the run had not read: no request this run holds covers it.
+  const held = new Set(sources.privateConversationSources().map(sourceKey))
+  const unheld = (alsoRead.privateSources ?? []).filter((source) => !held.has(sourceKey(source)))
+  if (unheld.length > 0) {
+    const rooms = unheld.map((source) => ({ scopeType: 'channel', scopeId: source.sourceChannelId }))
+    throw new Error(teamAudienceRefusal(rooms, 'this table', 'nothing was written', {
+      ...readers, instead: 'A person in that conversation can add the rows themselves.',
     }))
   }
   if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
