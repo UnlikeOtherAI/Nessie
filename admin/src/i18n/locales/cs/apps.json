@@ -645,5 +645,16 @@
       "help": "Jen pokud k účtu přistupujete přes manažerský účet: ID manažerského účtu, například {{example}}.",
       "invalid": "Zadejte ID manažerského účtu, například {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Vytvořte webovou aplikaci ve vývojářském portálu služby {{app}} s adresou přesměrování níže a vložte sem její ID klienta a tajný klíč.",
+    "serviceAccountDetail": "Vytvořte ve službě {{app}} servisní účet pro Nessie a vložte sem jeho ID klienta a tajný klíč. Nessie se s ním přihlásí sama, žádné přihlašovací okno se neotevře.",
+    "redirectUri": "Adresa přesměrování (Redirect URI)",
+    "clientId": "ID klienta",
+    "clientSecret": "Tajný klíč klienta",
+    "secretNote": "Nessie tajný klíč uloží zašifrovaný a už ho nikdy nezobrazí.",
+    "secretNoteAgent": "{{name}} tajný klíč nikdy neuvidí a v tomto chatu se neuchovává.",
+    "save": "Uložit a připojit",
+    "saving": "Ukládá se…"
   }
 }

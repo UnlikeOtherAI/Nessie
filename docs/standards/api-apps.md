@@ -242,9 +242,11 @@ The operator client for a templated app is keyed by the token address's
 template origin, so one entry in `NESSIE_MCP_OAUTH_CLIENTS`, such as
 `{"issuer":"https://{subdomain}.zendesk.com",…}`, serves every account of a
 vendor that issues one global client. Without one, the chat card asks for the
-person's own OAuth client; that client is sealed with the fields of the
-account it was made in, and is used only for that account. The Apps connect
-dialog has no own-client form yet.
+person's own OAuth client, and so does the Apps connect dialog, with the same
+form (`AppOwnClientForm`) and the same writer (`storeOwnOAuthClient`,
+[MCP connectors](mcp-connectors.md) → "A person's own sign-in client"); that
+client is sealed with the fields of the account it was made in, and is used
+only for that account.
 
 ## Effects and approval
 
@@ -331,5 +333,5 @@ The project's OAuth consent screen must list the `adwords` scope.
 ## Not built yet
 
 Choosing a resource after sign-in for an API app (as Xero chooses an
-organisation), an own-client form in the Apps connect dialog, and the removal of the unfinished tool-bundle HTTP path
+organisation) and the removal of the unfinished tool-bundle HTTP path
 (`packages/connectors`, `worker/src/run/tool-http.ts`, `planToolDispatch`).

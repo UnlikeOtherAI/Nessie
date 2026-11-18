@@ -24,12 +24,9 @@ import { AppTrustBadge } from '../apps/AppTrustBadge'
 import { appTrustBadge } from '../apps/app-trust'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { AppSetupKeyForm, AppSetupSignInFields } from './AppSetupConnectionForms'
-import {
-  AppSetupFailureNote,
-  AppSetupOwnAppForm,
-  AppSetupRedirectUri,
-  AppSetupResources,
-} from './AppSetupOwnApp'
+import { AppSetupFailureNote, AppSetupResources } from './AppSetupOwnApp'
+import { AppOwnClientForm, AppRedirectUri } from '../apps/AppOwnClientForm'
+import { appText } from '../../../i18n/apps'
 
 const statusKey: Record<AppSetupCardPresenter['status'], string> = {
   awaiting_grant: 'needsPermission', awaiting_scope_upgrade: 'widerScope', cancelled: 'cancelled',
@@ -75,6 +72,7 @@ export const AppSetupCard = ({
   const [secretFailed, setSecretFailed] = useState(false)
   // Kept beyond the mutation's reset, so a refused address is named beside its field.
   const [secretRefusal, setSecretRefusal] = useState<unknown>(null)
+  const [clientRefusal, setClientRefusal] = useState<unknown>(null)
   const [blockedAuthorizationUrl, setBlockedAuthorizationUrl] = useState<string | null>(null)
   const launcher = useMemo(
     () => createAppConnectAuthorizationLauncher(window),
@@ -113,9 +111,10 @@ export const AppSetupCard = ({
         setBlockedAuthorizationUrl(null)
         // Saving the client starts the sign-in; the secret is dropped from
         // the mutation as soon as it settles.
+        setClientRefusal(null)
         submitClient.mutate({ ...client, requestId,
           ...(client.connectionFields ? { connectionFields: { ...client.connectionFields } } : {}) },
-        { onSettled: () => submitClient.reset(), onSuccess: openSignIn })
+        { onError: setClientRefusal, onSettled: () => submitClient.reset(), onSuccess: openSignIn })
       }}
       onResource={(resourceId) => requestId && chooseResource.mutate({ requestId, resourceId })}
       onResume={() => requestId && recoveryAction.mutate({ requestId, action: 'resume' })}
@@ -131,6 +130,7 @@ export const AppSetupCard = ({
       }}
       secretRefusal={secretRefusal}
       beginRefusal={begin.error}
+      clientRefusal={clientRefusal}
       requestId={requestId}
       unavailable={request.isError}
       blockedAuthorizationUrl={blockedAuthorizationUrl}
@@ -140,7 +140,7 @@ export const AppSetupCard = ({
 
 export const AppSetupCardView = ({
   card,
-  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal, beginRefusal,
+  actionPending, actionError, onClient, onResource, onResume, onSecret, secretRefusal, beginRefusal, clientRefusal,
   blockedAuthorizationUrl,
   connectingCatalogEntryId,
   onConnect,
@@ -159,6 +159,8 @@ export const AppSetupCardView = ({
   secretRefusal?: unknown
   /** The server's answer to the last Connect, when it refused the connection details. */
   beginRefusal?: unknown
+  /** The server's answer to the last own-client submission, when it refused the connection details. */
+  clientRefusal?: unknown
   blockedAuthorizationUrl?: string | null
   connectingCatalogEntryId?: string
   onConnect?: (catalogEntryId: string, connectionFields?: ConnectionFieldValues) => void
@@ -197,6 +199,8 @@ export const AppSetupCardView = ({
   const signInApp = card.candidates.find((candidate) => candidate.catalogEntryId === signInFieldsFor)
   const refusedFields = card.status === 'needs_secret'
     ? connectionFieldErrorsFrom(secretRefusal, selectedApp?.connectionFields ?? [], app) : null
+  const refusedClientFields = card.status === 'needs_client'
+    ? connectionFieldErrorsFrom(clientRefusal, selectedApp?.connectionFields ?? [], app) : null
   const refusedSignInFields = signInApp
     ? connectionFieldErrorsFrom(beginRefusal, signInApp.connectionFields ?? [], signInApp.displayName) : null
   const detail = card.detail || (card.status === 'offered'
@@ -206,7 +210,8 @@ export const AppSetupCardView = ({
       // Waiting for the person: say what the form below asks for, not that something is updating.
       : card.status === 'needs_secret' ? t(selectedApp?.connectionFields?.length
         ? 'child.appSetup.needsKeyAndAddressDetail' : 'child.appSetup.needsKeyDetail', { app })
-      : card.status === 'needs_client' ? t('child.appSetup.needsOwnAppDetail', { app })
+      : card.status === 'needs_client'
+        ? appText(card.serviceAccount ? 'ownClient.serviceAccountDetail' : 'ownClient.detail', { app })
         : card.status === 'failed' && failure === 'oauth_probe_failed' ? null
           : card.status === 'failed' && failure ? t('child.appSetup.failedFixableDetail')
             : card.status === 'failed' ? t('child.appSetup.failedDetail')
@@ -234,13 +239,13 @@ export const AppSetupCardView = ({
           })}
         </p>
       ) : null}
-      {actionError && !refusedFields && !refusedSignInFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
+      {actionError && !refusedFields && !refusedSignInFields && !refusedClientFields ? <p className="mt-2 text-sm text-[color:var(--danger)]" role="alert">
         {t(card.recovery ? 'child.appSetup.actionFailed' : 'child.appSetup.failedDetail')}
       </p> : null}
       {failure ? <AppSetupFailureNote app={app} code={failure} /> : null}
       {/* A mismatch is fixed before trying again, so its value sits above the app's Try again. */}
       {card.redirectUri && card.status !== 'needs_client' && failure === 'oauth_redirect_mismatch'
-        ? <AppSetupRedirectUri value={card.redirectUri} />
+        ? <AppRedirectUri value={card.redirectUri} />
         : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {shownApps.map((candidate) => (
@@ -340,11 +345,11 @@ export const AppSetupCardView = ({
         />
       ) : null}
       {/* What the app needs from the person comes after the app it is for. */}
-      {card.status === 'needs_client' && card.redirectUri ? <AppSetupRedirectUri value={card.redirectUri} /> : null}
+      {card.status === 'needs_client' && card.redirectUri ? <AppRedirectUri value={card.redirectUri} /> : null}
       {card.status === 'needs_client' && onClient ? (
-        <AppSetupOwnAppForm agentName={card.agent.name} appName={app}
+        <AppOwnClientForm agentName={card.agent.name} appName={app}
           connectionFields={selectedApp?.connectionFields ?? []} initialFieldValues={fieldValues}
-          onSubmit={onClient} pending={Boolean(actionPending)} />
+          onSubmit={onClient} pending={Boolean(actionPending)} refusedFields={refusedClientFields} />
       ) : null}
       {card.status === 'selecting_resources' && onResource && (card.resources?.length ?? 0) > 0 ? (
         <AppSetupResources

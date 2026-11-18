@@ -644,5 +644,16 @@
       "help": "Only if you reach the account through a manager account: the manager account’s ID, such as {{example}}.",
       "invalid": "Enter the manager account ID, such as {{example}}."
     }
+  },
+  "ownClient": {
+    "detail": "Create a web app in {{app}}’s developer portal with the redirect URI below, then paste its client ID and secret here.",
+    "serviceAccountDetail": "Create a service account in {{app}} for Nessie, then paste its client ID and secret here. Nessie signs in with it by itself; no sign-in window opens.",
+    "redirectUri": "Redirect URI",
+    "clientId": "Client ID",
+    "clientSecret": "Client secret",
+    "secretNote": "Nessie keeps the secret encrypted and never shows it again.",
+    "secretNoteAgent": "{{name}} never sees the secret and it is not kept in this chat.",
+    "save": "Save and connect",
+    "saving": "Saving…"
   }
 }

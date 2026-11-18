@@ -19,7 +19,8 @@ export type AppConnectOutcome =
   | { status: 'connected'; connectionId: string }
   | { status: 'authorize'; connectionId: string; authorizationUrl: string }
   | { status: 'needs_secret'; connectionId: string }
-  | { status: 'needs_client'; connectionId: string }
+  /** `serviceAccount`: the client is a service account's id and secret, with no browser sign-in. */
+  | { status: 'needs_client'; connectionId: string; serviceAccount?: true }
 
 /** Dependencies shared by connect, reconnect, and custom-server connection. */
 export type AppConnectContext = {

@@ -24,6 +24,26 @@ const usableRemote = (remote: OwnedCatalogRemote): boolean =>
   (remote.connectionFields !== undefined || !/[{}]/.test(remote.url))
   && (remote.auth.method !== 'api_key' || Boolean(remote.auth.headerName))
 
+/**
+ * An OAuth remote's sign-in. Named addresses make a static flow with the
+ * person's own client or the operator's; a service account signs in at the
+ * token address alone; scopes and the resource choice travel when the entry
+ * states them, and a remote stating nothing keeps exactly `{ method }`.
+ */
+const oauthConfig = (remote: OwnedCatalogRemote) => {
+  const { authorizationUrl, tokenUrl, grant, resourceIndicator, scopes } = remote.auth
+  const named = Boolean(tokenUrl && (authorizationUrl || grant === 'client_credentials'))
+  const statesScopes = scopes.length > 0 && (named || remote.connectionFields !== undefined)
+  return {
+    method: 'oauth2' as const,
+    ...(named ? { ...(authorizationUrl ? { authorizationUrl } : {}), tokenUrl,
+      clientSource: 'operator_or_instance' as const } : {}),
+    ...(grant === 'client_credentials' ? { grant } : {}),
+    ...(resourceIndicator === false ? { resourceIndicator } : {}),
+    ...(named || statesScopes ? { scopes } : {}),
+  }
+}
+
 export const mapOwnedCatalogFields = (entry: OwnedCatalogEntry, remote: OwnedCatalogRemote) => {
   const categories: McpAppCategory[] = entry.metadata.categories.flatMap((value) => {
     const category = AppCategorySchema.safeParse(value)
@@ -47,7 +67,7 @@ export const mapOwnedCatalogFields = (entry: OwnedCatalogEntry, remote: OwnedCat
     authMethod,
     authConfig: authMethod === 'api_key'
       ? { method: authMethod, headerName: remote.auth.headerName, valuePrefix: remote.auth.valuePrefix ?? '' }
-      : { method: authMethod },
+      : authMethod === 'oauth2' ? oauthConfig(remote) : { method: authMethod },
     // A template is kept with its fields and never as `url`, so nothing can dial it unfilled.
     defaultTransportConfig: remote.connectionFields === undefined
       ? { transport: remote.transport, url: remote.url }
