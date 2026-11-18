@@ -8,7 +8,8 @@ import { DocFigure } from './doc-media'
 // the Agent Designer or by hand, its page and tabs, instructions, access,
 // portrait styles, email, telephone voice, model (levels, Thinking, where models
 // run and who can choose a level), sharing and ownership, memories, specialists,
-// hiring an agent Nessie provides, skills and deleting it. Conversations,
+// hiring an agent Nessie provides and the access it asks for, skills and
+// deleting it. Conversations,
 // approvals and stopping a run are
 // /docs/agent-conversations; schedules and triggers /docs/agent-automations.
 // Labels in bold are the admin's own (admin/src/i18n/locales/en-GB).
@@ -62,6 +63,11 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.hire.rows} />
       <p><Rich text={copy.hire.rowsAfter} /></p>
       <RichItems items={copy.hire.notes} />
+
+      <h3 id="hire-access">{copy.hire.access.title}</h3>
+      <p><Rich text={copy.hire.access.intro} /></p>
+      <RichItems items={copy.hire.access.items} />
+      <p>{copy.hire.access.note}</p>
 
       <h2 id="agent-page">{copy.page.title}</h2>
       <p>{copy.page.intro}</p>

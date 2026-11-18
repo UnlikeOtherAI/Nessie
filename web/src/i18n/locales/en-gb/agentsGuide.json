@@ -77,10 +77,20 @@
     "notes": [
       "Until Nessie has published the sales method the Sales Director works from, its card says <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> It cannot be hired until then.",
       "A team has one Sales Director. Once it is hired the card says <strong>In this team</strong> and opens it. If another agent in the team already has its name, rename that agent and hire again.",
-      "Hiring switches on no protected tool. Research, client records, a browser and the rest are granted by the people who always grant them.",
+      "Hiring grants nothing beyond what its card lists. Research, client records and the rest of <strong>Getting started</strong> are granted by the people who always grant them.",
       "It reads its sales method at the start of every task. If the method is withdrawn, it cannot start a task until it is published again.",
       "An agent Nessie provides can come with sub-agents of its own. Its card says how many, and hiring it creates them all, already connected to it. You find them on its <strong>Sub-agents</strong> tab."
-    ]
+    ],
+    "access": {
+      "title": "What a hired agent asks for",
+      "intro": "Some agents Nessie provides need access beyond their own tools: to keep tickets on their project’s boards, read calendars as each person shares them, change calendar entries for the person who asks, use a browser, or read the email of the person who asks. Their card lists it under <strong>Hiring it also lets it:</strong> before you press <strong>Hire</strong>.",
+      "items": [
+        "<strong>Hire</strong> grants everything on the list that you may grant. Anyone who may change the agent may grant tickets on its project’s boards; the rest needs an organisation owner or admin.",
+        "What you may not grant is marked <strong>(a team owner or admin gives this)</strong>. The agent joins without it, and an owner or admin can switch it on later in <strong>Getting started</strong> on the agent’s <strong>About</strong> tab.",
+        "Each one has its own switch in <strong>Getting started</strong>, for whoever may grant it or take it away."
+      ],
+      "note": "The Sales Director asks for none of these."
+    }
   },
   "page": {
     "portrait": "Select the pencil on an agent’s portrait to upload a picture or draw a new one in your team’s portrait style, or in another style for that one portrait. Preview it before saving. A new drawing is charged to the team.",

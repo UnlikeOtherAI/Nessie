@@ -1,0 +1,115 @@
+{
+  "intro": "In Ihren Einstellungen steht, was nur Ihnen gehört: wie Sie erscheinen, was Ihr Team von Ihrem Kalender sieht, die Konten, die Sie verbunden haben, und die Schlüssel, die Sie gespeichert haben. Niemand sonst kann das für Sie ändern.",
+  "sections": {
+    "where": {
+      "title": "Wo Sie es finden",
+      "text": [
+        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — wie Sie erscheinen.",
+        "<strong>Verbundene Konten</strong> → <strong>E-Mail</strong> — Ihre E-Mail- und Kalenderkonten und was Ihr Team von Ihrem Kalender sieht.",
+        "<strong>Benachrichtigungen</strong> — was Ihre Glocke und Ihre Geräte erreicht.",
+        "<strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> — Schlüssel und Zugangsdaten, die für Integrationen gespeichert sind."
+      ]
+    },
+    "appear": {
+      "title": "Wie Sie erscheinen",
+      "text": [
+        "Unter <strong>Profil</strong> → <strong>Wie Sie erscheinen</strong> wählen Sie zwei Dinge für diese Organisation:"
+      ],
+      "items": [
+        "<strong>Ihre Farbe</strong> — steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird, etwa im Kalender des Teams. Sie wird beim Klicken gespeichert.",
+        "<strong>Wie Agenten Sie ansprechen</strong> — ein Name oder eine Anrede, etwa Tom oder Frau Carter, in einer Zeile mit bis zu 60 Zeichen. Klicken Sie auf <strong>Speichern</strong>. Jeder Agent, der für Sie arbeitet, verwendet sie."
+      ]
+    },
+    "calendar": {
+      "title": "Was Ihr Team von Ihrem Kalender sieht",
+      "text": [
+        "Unter <strong>Verbundene Konten</strong> → <strong>E-Mail</strong> legt <strong>Was dein Team von deinem Kalender sieht</strong> fest, wie viel Ihre Teamkollegen von Ihrem verbundenen Kalender sehen. Es wird beim Klicken gespeichert und gilt für jedes Team der Organisation."
+      ],
+      "items": [
+        "<strong>Alles</strong> — Titel, Zeit und Ort jedes Termins. Termine, die Sie als privat markiert haben, erscheinen nur als beschäftigt.",
+        "<strong>Nur beschäftigt</strong> — wann Sie beschäftigt sind, und nichts darüber, was es ist. Damit beginnt jeder.",
+        "<strong>Nichts</strong> — nichts von Ihrem Kalender."
+      ],
+      "after": [
+        "Ihren eigenen Kalender sehen Sie immer vollständig. Niemand sonst kann das für Sie erweitern, auch kein Inhaber oder Admin."
+      ]
+    },
+    "microsoft": {
+      "title": "Einen Microsoft-Kalender verbinden",
+      "text": [
+        "Ihr Kalender kann von Google oder Microsoft sein. Ein Google-Kalender wird unter <strong>Kalender & Meet</strong> verbunden. Für Microsoft:"
+      ],
+      "steps": [
+        "Klicken Sie unter <strong>E-Mail</strong> auf <strong>Postfach verbinden</strong>, wählen Sie <strong>Microsoft</strong> und melden Sie sich an. Das Konto ist für E-Mail verbunden.",
+        "Klicken Sie unter <strong>Was dein Team von deinem Kalender sieht</strong> neben dem Konto auf <strong>Kalender erlauben</strong> und stimmen Sie bei Microsoft zu.",
+        "Damit Agenten Einträge auch ändern dürfen, klicken Sie auf <strong>Änderungen erlauben</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Was ein Agent mit Kalenderzugriff liest",
+      "text": [
+        "Ein Agent, der Kalender lesen darf, liest Ihren eigenen Kalender und die Woche des Teams. Er sieht nie mehr, als die Person sehen würde, für die er arbeitet."
+      ],
+      "items": [
+        "Die Kalender von Teamkollegen sieht er nur so, wie jede von ihnen es unter <strong>Was dein Team von deinem Kalender sieht</strong> gewählt hat.",
+        "Antwortet er in einer gemeinsamen Unterhaltung, erreicht das, was er aus einem Kalender gelesen hat, nur Personen, die es selbst sehen könnten.",
+        "Er ändert Einträge nur im Kalender der Person, die darum bittet, und nur, wenn er Kalendereinträge ändern darf.",
+        "Ihr persönlicher Assistent darf Kalender lesen. Für jeden anderen Agenten schaltet ein Inhaber oder Admin der Organisation es ein."
+      ]
+    },
+    "health": {
+      "title": "Wenn ein verbundenes Konto nicht mehr funktioniert",
+      "text": [
+        "Wenn Ihr Google- oder Microsoft-Konto oder ein mit Passwort verbundenes Postfach nicht mehr funktioniert, bekommen Sie einen Eintrag in Ihrer Glocke. Sonst erfährt es niemand. Der Eintrag sagt, was zu tun ist:"
+      ],
+      "items": [
+        "<strong>Erneut anmelden</strong> — der Anbieter hat die gespeicherte Anmeldung abgelehnt, oder das Postfach hat sein Passwort abgelehnt. Verbinden Sie das Konto erneut; bei einem Postfach mit seinem aktuellen Passwort.",
+        "<strong>Kalender wieder erlauben</strong> — das Konto meldet sich noch an, aber der Anbieter lässt Nessie seinen Kalender nicht mehr lesen. Klicken Sie daneben auf <strong>Kalender erlauben</strong>."
+      ],
+      "after": [
+        "Der Eintrag öffnet <strong>Verbundene Konten</strong> → <strong>E-Mail</strong>, wo Sie es beheben. Er verschwindet, sobald das Konto wieder funktioniert. Ein langsamer oder kurz nicht erreichbarer Anbieter gilt nicht als Ausfall und löst nichts aus."
+      ]
+    },
+    "keys": {
+      "title": "Zugriffsschlüssel",
+      "text": [
+        "<strong>Sicherheit</strong> → <strong>Zugriffsschlüssel</strong> listet die für Integrationen gespeicherten Schlüssel und Zugangsdaten auf: Ihre eigenen und die der Organisation, des Teams, in dem Sie arbeiten, und seiner Projekte. Ihre Werte bleiben im Tresor."
+      ]
+    },
+    "showKey": {
+      "title": "Einen Schlüssel anzeigen oder kopieren",
+      "text": [
+        "Sie können den Wert eines Schlüssels anzeigen oder kopieren, den Sie ändern dürfen: Ihre eigenen Schlüssel, jeden Schlüssel auf der Seite, wenn Sie Inhaber oder Admin der Organisation sind, und die Schlüssel eines Projekts, wenn das Projekt geschützt ist (nur seine Mitglieder können es öffnen) und Sie eines seiner Mitglieder sind."
+      ],
+      "steps": [
+        "Klicken Sie in der Zeile des Schlüssels auf <strong>Anzeigen</strong> oder <strong>Kopieren</strong>.",
+        "Wenn <strong>Erneut anmelden</strong> erscheint, bestätigen Sie, dass Sie es sind. Bei einem Nessie-Konto geben Sie den Code ein, den Nessie Ihnen per E-Mail schickt, und, falls Sie eine nutzen, den Code Ihrer Authenticator-App. Bei einem Nessie, das Ihre Organisation ohne Anmeldedienst betreibt, geben Sie Ihr Passwort ein.",
+        "Der Wert wird angezeigt. Nach 30 Sekunden oder sobald Sie das Fenster verlassen, wird er wieder verborgen."
+      ],
+      "after": [
+        "Nach der erneuten Anmeldung können Sie in diesem Browser fünf Minuten lang Werte anzeigen, ohne erneut gefragt zu werden. Kopieren leert Ihre Zwischenablage danach nicht. In zehn Minuten können Sie 30 Werte anzeigen. Jedes Anzeigen und Kopieren wird im Audit-Protokoll festgehalten. Ein Mitglied unter Aufsicht kann keine Werte sehen."
+      ]
+    },
+    "editKey": {
+      "title": "Einen Schlüssel bearbeiten",
+      "steps": [
+        "Klicken Sie bei einem Schlüssel, den Sie ändern dürfen, auf <strong>Bearbeiten</strong>.",
+        "Ändern Sie seinen Namen, die <strong>Beschreibung</strong>, den <strong>Benutzernamen</strong>, die <strong>Webadresse</strong> oder die <strong>Notiz</strong>. Um den Wert zu ersetzen, geben Sie ihn unter <strong>Neuer Wert</strong> ein; leer bleibt der Wert, wie er ist.",
+        "Klicken Sie auf <strong>Änderungen speichern</strong>."
+      ],
+      "after": [
+        "Integrationen finden einen Schlüssel über seinen Namen. Wer ihn umbenennt, ändert diesen Namen, also passen Sie alles an, was den alten verwendet."
+      ]
+    },
+    "good": {
+      "title": "Gut zu wissen",
+      "items": [
+        "Ihre Farbe, wie Agenten Sie ansprechen und was Ihr Team von Ihrem Kalender sieht, gelten in einer Organisation. In einer anderen Organisation wählen Sie neu.",
+        "Ein Google- oder Microsoft-Konto gehört zu dem Team, in dem Sie es verbunden haben."
+      ]
+    }
+  }
+}

@@ -57,6 +57,134 @@
         "Da biste nekome vratili pristup, vlasnik ili administrator uključuje prekidač, otvara osobu na <strong>Svi u organizaciji</strong> i pritisne <strong>Ponovo aktiviraj u organizaciji</strong>."
       ]
     },
+    "supervised": {
+      "title": "Članovi pod nadzorom",
+      "text": [
+        "Administratori tima mogu običnog člana označiti kao člana pod nadzorom. Nakon toga mogu čitati njegove razgovore s agentima, riječ po riječ, bez učešća u njima. Član to zna: svaki takav razgovor prikazuje <strong>Administratori ovog tima mogu čitati ovaj razgovor.</strong>",
+        "Čitati se mogu samo razgovori u kojima je agent: članovi vlastiti razgovori s agentima i grupe u kojima je agent. Razgovori samo među ljudima ostaju privatni. U grupi kojoj se agent pridružio kasnije može se čitati samo ono što je rečeno nakon njegovog dolaska."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Označite člana kao člana pod nadzorom",
+      "steps": [
+        "U odjeljku <strong>Članovi</strong> pritisnite osobu.",
+        "U odjeljku <strong>Nadzor</strong> uključite <strong>Pod nadzorom</strong>.",
+        "Ako želite, izaberite <strong>Dob</strong>. Agenti prema njoj prilagođavaju odgovore."
+      ],
+      "after": [
+        "Na Nessieju koji vaša organizacija hostuje bez usluge prijave umjesto toga izaberite <strong>Nadzor</strong> u meniju u redu osobe.",
+        "To mogu uraditi samo administratori tima, i nikada za sebe. Vlasnici i administratori ne mogu biti pod nadzorom."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Pozovite nekoga kao člana pod nadzorom",
+      "steps": [
+        "Pritisnite <strong>Pozovi ljude</strong> i izaberite <strong>Pozovi e-poštom</strong>.",
+        "Unesite adresu, označite <strong>Pozovi kao člana pod nadzorom</strong> i, ako želite, izaberite dob.",
+        "Pritisnite <strong>Pošalji pozivnicu</strong>."
+      ],
+      "after": [
+        "Pod nadzorom je od trenutka kada se pridruži. Ako Nessie toj osobi ne može poslati pozivnicu, na primjer zato što se već može pridružiti i bez nje, prvo je dodajte, a zatim je označite kao člana pod nadzorom."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Čitajte njegove razgovore",
+      "steps": [
+        "U odjeljku <strong>Članovi</strong> pritisnite osobu, a zatim <strong>Čitaj razgovore</strong>.",
+        "Izaberite razgovor u odjeljku <strong>Razgovori s agentima</strong>."
+      ],
+      "after": [
+        "Samo čitate. Tamo ne možete ništa napisati niti odgovoriti i nikada se ne pojavljujete u razgovoru. <strong>Šta su agenti zapamtili</strong> prikazuje šta su agenti saznali u tim razgovorima.",
+        "<strong>Nije provjereno</strong> uz razgovor znači da Nessie nije mogla provjeriti posljednje odgovore ima li u njima nešto što biste trebali znati. Pročitajte ga sami.",
+        "Najnovije poruke člana pojavljuju se kada Nessie provjeri odgovor agenta, ili nakon dvije minute ako nijedan agent ne odgovori."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Šta član pod nadzorom ne može",
+      "items": [
+        "Dodavati, uklanjati ili mijenjati agente.",
+        "Povezati aplikaciju ili nalog.",
+        "Pozivati ili uklanjati ljude.",
+        "Odgovoriti na odobrenje ili pritisnuti dugme kartice koje djeluje u njegovo ime, na primjer <strong>Pošalji</strong> na nacrtu e-pošte.",
+        "Mijenjati nadzor, smjernice ili vrijeme.",
+        "Prikazati ili kopirati vrijednost pristupnog ključa."
+      ],
+      "after": [
+        "Agenti koji rade za člana pod nadzorom ne mogu koristiti e-poštu, pozive, društvene mreže, Klijente, biltene, preglednik niti povezane aplikacije i ne mogu osmišljavati agente. I dalje mogu čitati članov vlastiti kalendar i sedmicu tima."
+      ]
+    },
+    "memberRules": {
+      "title": "Smjernice, vrijeme i agenti za jednog člana",
+      "text": [
+        "U istom prozoru, ispod <strong>Nadzor</strong>, administratori tima određuju kako agenti rade za jednog člana. Smjernice i vrijeme postoje za svakog običnog člana. Izbor agenata odnosi se na članove pod nadzorom."
+      ]
+    },
+    "guidance": {
+      "title": "Smjernice",
+      "text": [
+        "Smjernice su upute vašim riječima koje agenti slijede kada rade za tog člana, na primjer „Daj nagovještaje, ne odgovore.” Red vrijedi za sve agente ili za jednog."
+      ],
+      "steps": [
+        "U odjeljku <strong>Smjernice</strong> napišite red.",
+        "U polju <strong>Za</strong> izaberite <strong>Svi agenti</strong> ili jednog agenta.",
+        "Pritisnite <strong>Dodaj</strong>."
+      ],
+      "after": [
+        "<strong>Za sve članove pod nadzorom</strong> sadrži redove koji vrijede za sve članove tima pod nadzorom odjednom.",
+        "Član vidi da smjernice postoje, ali ne i šta u njima piše. Promjena vrijedi od sljedećeg odgovora koji agent započne. Možete i zamoliti svog ličnog asistenta da doda red za člana."
+      ]
+    },
+    "hours": {
+      "title": "Vrijeme",
+      "steps": [
+        "U odjeljku <strong>Vrijeme</strong> uključite <strong>Odgovaraj samo u zadato vrijeme</strong>.",
+        "Izaberite <strong>Dane</strong>, vrijeme <strong>Od</strong> i <strong>Do</strong> te <strong>Vremensku zonu</strong>."
+      ],
+      "after": [
+        "Izvan tog vremena agenti člana ne odgovaraju i ništa se ne naplaćuje. Kada član napiše, agent jednom odgovori kada se vraća. Vrijeme koje završava prije nego što počne traje preko ponoći."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenti koje smije koristiti",
+      "text": [
+        "Za člana pod nadzorom <strong>Agenti koje smije koristiti</strong> prikazuje agente tima. Označite one s kojima smije razgovarati. Ako nijedan nije označen, smije koristiti sve agente. Njegov vlastiti lični asistent uvijek je dostupan.",
+        "Agent koji nije označen ne nudi mu se i ne odgovara mu, ni u grupnom razgovoru."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Upozorenja o članu pod nadzorom",
+      "text": [
+        "Nakon svakog odgovora članu pod nadzorom Nessie procjenjuje je li se razgovor okrenuo prema nečemu što bi administratori tima trebali znati. Ako jeste, svaki administrator dobija unos u svom zvonu: <strong>Nešto što trebate znati</strong> o članu, s jednim redom razloga. Unos otvara razgovor. Sam član nikada ne dobija upozorenje."
+      ],
+      "steps": [
+        "Otvorite meni naloga → <strong>Vaše postavke</strong> → <strong>Obavještenja</strong>.",
+        "U odjeljku <strong>Članovi pod nadzorom</strong> izaberite vrste upozorenja koje želite."
+      ],
+      "items": [
+        "<strong>Sigurnost</strong> — neko je možda u opasnosti, povrijeđen ili loše tretiran, ili se od njega traži nešto što se ne bi smjelo tražiti. Uvijek uključeno.",
+        "<strong>Uznemirenost</strong> — duboko je nesretan ili uplašen i to ne prolazi.",
+        "<strong>Vaše smjernice</strong> — nešto što bi prema smjernicama koje ste napisali trebalo doći do vas.",
+        "<strong>Zaobilaženje pravila</strong> — uporno pokušava zaobići pravilo nakon što mu je rečeno da vrijedi."
+      ],
+      "after": [
+        "Dok ne izaberete, dobijate Sigurnost, Uznemirenost i Vaše smjernice. Link <strong>Izaberite koja upozorenja primate.</strong> pored razgovora člana otvara iste postavke. Utišana obavještenja i tiho vrijeme utišavaju vaše uređaje, nikada unos u zvonu."
+      ]
+    },
+    "safeguarding": {
+      "title": "Kada član pod nadzorom kaže da mu možda šteti administrator",
+      "text": [
+        "Ponekad je osoba za koju član pod nadzorom kaže da mu šteti jedan od administratora tima. Obavijestiti administratore tada bi moglo dovesti člana u opasnost. Kada Nessie procijeni da bi izvor štete mogao biti administrator:"
+      ],
+      "items": [
+        "Niko u timu ne dobija upozorenje niti išta saznaje.",
+        "Razgovor se skriva od administratora tima: više ga nema kada čitaju razgovore člana.",
+        "Razgovor ide osobi u Nessieju koja pregleda slučajeve zaštite djece, izvan vaše organizacije."
+      ],
+      "after": [
+        "Članov vlastiti razgovor se ne mijenja. Nijedan administrator to ne može isključiti.",
+        "Nessie nije hitna služba. Ako je neko sada u opasnosti, nazovite lokalni broj za hitne slučajeve."
+      ]
+    },
     "words": {
       "title": "Šta znače riječi",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Svi u organizaciji</strong> — svaka osoba u svakom timu. Samo vlasnici i administratori.",
         "<strong>Prikaži neaktivne</strong> — prikazuje deaktivirane osobe umjesto aktivnih.",
         "<strong>Deaktiviran</strong> — osoba ne može koristiti nijedan tim u organizaciji dok se ponovo ne aktivira.",
-        "<strong>Vlasnik</strong>, <strong>Administrator</strong>, <strong>Član</strong>, <strong>Gledalac</strong> — uloga osobe, u timu ili u organizaciji."
+        "<strong>Vlasnik</strong>, <strong>Administrator</strong>, <strong>Član</strong>, <strong>Gledalac</strong> — uloga osobe, u timu ili u organizaciji.",
+        "<strong>Pod nadzorom</strong> — administratori tima mogu čitati razgovore ovog člana s agentima, a član to zna.",
+        "<strong>Nije provjereno</strong> — Nessie nije mogla provjeriti posljednje odgovore razgovora ima li u njima nešto što bi administrator trebao znati."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Timovi su odvojeni. Ljudi prikazuju jedan tim u isto vrijeme, a cijelu organizaciju vide samo vlasnici i administratori.",
         "Uklanjanje nekoga iz tima ne uklanja ga iz organizacije.",
-        "Vlasnika organizacije nije moguće deaktivirati."
+        "Vlasnika organizacije nije moguće deaktivirati.",
+        "Nadzor pripada jednom timu. Član pod nadzorom u vašem timu nije pod nadzorom u drugim timovima organizacije.",
+        "Ako član pod nadzorom postane vlasnik ili administrator, više niko ne može čitati njegove razgovore."
       ]
     }
   }

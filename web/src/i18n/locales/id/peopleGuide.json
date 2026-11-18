@@ -57,6 +57,134 @@
         "Untuk mengembalikan akses seseorang, pemilik atau admin menyalakan sakelar, membuka orang itu di <strong>Semua di organisasi</strong>, dan menekan <strong>Aktifkan lagi di organisasi</strong>."
       ]
     },
+    "supervised": {
+      "title": "Anggota dalam pengawasan",
+      "text": [
+        "Admin tim dapat menandai anggota biasa sebagai anggota dalam pengawasan. Setelah itu mereka dapat membaca percakapan anggota itu dengan agen, kata demi kata, tanpa ikut serta. Anggota tersebut tahu: setiap percakapan itu menampilkan <strong>Admin tim ini dapat membaca percakapan ini.</strong>",
+        "Hanya percakapan yang ada agennya yang dapat dibaca: percakapan anggota itu sendiri dengan agen, dan grup yang berisi agen. Percakapan antarmanusia saja tetap pribadi. Di grup yang baru kemudian dimasuki agen, hanya yang diucapkan setelah agen bergabung yang dapat dibaca."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Tandai anggota dalam pengawasan",
+      "steps": [
+        "Di <strong>Anggota</strong>, tekan orangnya.",
+        "Di bawah <strong>Pengawasan</strong>, aktifkan <strong>Dalam pengawasan</strong>.",
+        "Jika mau, pilih <strong>Usia</strong>. Agen menyesuaikan jawaban dengannya."
+      ],
+      "after": [
+        "Di Nessie yang dihosting organisasi Anda tanpa layanan masuk, pilih <strong>Pengawasan</strong> dari menu di baris orang tersebut.",
+        "Hanya admin tim yang dapat melakukannya, dan tidak pernah untuk diri sendiri. Pemilik dan admin tidak dapat diawasi."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Undang seseorang sebagai anggota dalam pengawasan",
+      "steps": [
+        "Tekan <strong>Undang orang</strong> lalu pilih <strong>Undang lewat email</strong>.",
+        "Masukkan alamatnya, centang <strong>Undang sebagai anggota dalam pengawasan</strong>, dan pilih usianya jika mau.",
+        "Tekan <strong>Kirim undangan</strong>."
+      ],
+      "after": [
+        "Orang itu dalam pengawasan sejak bergabung. Jika Nessie tidak dapat mengirim undangan kepadanya, misalnya karena ia sudah dapat bergabung tanpa undangan, tambahkan dulu lalu tandai dalam pengawasan."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Baca percakapannya",
+      "steps": [
+        "Di <strong>Anggota</strong>, tekan orangnya, lalu <strong>Baca percakapan</strong>.",
+        "Pilih percakapan di bawah <strong>Percakapan dengan agen</strong>."
+      ],
+      "after": [
+        "Anda hanya membaca. Anda tidak dapat menulis atau menjawab apa pun di sana, dan tidak pernah muncul dalam percakapan. <strong>Yang diingat agen</strong> menampilkan apa yang dipelajari agen dalam percakapan ini.",
+        "<strong>Belum diperiksa</strong> pada percakapan berarti Nessie tidak dapat memeriksa balasan terbaru untuk hal yang perlu Anda ketahui. Bacalah sendiri.",
+        "Pesan terbaru anggota muncul setelah Nessie memeriksa balasan agen, atau setelah dua menit jika tidak ada agen yang menjawab."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Yang tidak dapat dilakukan anggota dalam pengawasan",
+      "items": [
+        "Menambah, menghapus, atau mengubah agen.",
+        "Menghubungkan aplikasi atau akun.",
+        "Mengundang atau menghapus orang.",
+        "Menjawab persetujuan, atau menekan tombol kartu yang bertindak atas namanya, misalnya <strong>Kirim</strong> pada draf email.",
+        "Mengubah pengawasan, arahan, atau jam.",
+        "Menampilkan atau menyalin nilai kunci akses."
+      ],
+      "after": [
+        "Agen yang bekerja untuk anggota dalam pengawasan tidak dapat memakai email, panggilan, media sosial, Klien, buletin, browser, atau aplikasi terhubung, dan tidak dapat merancang agen. Mereka tetap dapat membaca kalender anggota itu sendiri dan minggu tim."
+      ]
+    },
+    "memberRules": {
+      "title": "Arahan, jam, dan agen untuk satu anggota",
+      "text": [
+        "Di jendela yang sama, di bawah <strong>Pengawasan</strong>, admin tim menentukan cara agen bekerja untuk satu anggota. Arahan dan jam tersedia untuk setiap anggota biasa. Memilih agen berlaku untuk anggota dalam pengawasan."
+      ]
+    },
+    "guidance": {
+      "title": "Arahan",
+      "text": [
+        "Arahan adalah instruksi dengan kata-kata Anda sendiri yang diikuti agen saat bekerja untuk anggota ini, misalnya “Beri petunjuk, bukan jawaban.” Satu baris berlaku untuk semua agen atau satu agen."
+      ],
+      "steps": [
+        "Di bawah <strong>Arahan</strong>, tulis barisnya.",
+        "Di bawah <strong>Untuk</strong>, pilih <strong>Semua agen</strong> atau satu agen.",
+        "Tekan <strong>Tambah</strong>."
+      ],
+      "after": [
+        "<strong>Untuk semua anggota dalam pengawasan</strong> berisi baris yang berlaku sekaligus untuk semua anggota tim dalam pengawasan.",
+        "Anggota melihat bahwa ada arahan, tetapi tidak melihat isinya. Perubahan berlaku sejak jawaban berikutnya yang dimulai agen. Anda juga dapat meminta asisten pribadi Anda menambahkan baris untuk seorang anggota."
+      ]
+    },
+    "hours": {
+      "title": "Jam",
+      "steps": [
+        "Di bawah <strong>Jam</strong>, aktifkan <strong>Hanya menjawab pada jam tertentu</strong>.",
+        "Pilih <strong>Hari</strong>, jam <strong>Dari</strong> dan <strong>Sampai</strong>, serta <strong>Zona waktu</strong>."
+      ],
+      "after": [
+        "Di luar jam itu, agen anggota tidak menjawab dan tidak ada yang ditagih. Saat anggota menulis, agen menjawab sekali untuk memberi tahu kapan ia kembali. Jam yang berakhir sebelum dimulai berlanjut melewati tengah malam."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agen yang boleh digunakan",
+      "text": [
+        "Untuk anggota dalam pengawasan, <strong>Agen yang boleh digunakan</strong> menampilkan agen tim. Centang agen yang boleh diajak bicara. Jika tidak ada yang dicentang, ia boleh memakai semua agen. Asisten pribadinya sendiri selalu tersedia.",
+        "Agen yang tidak dicentang tidak ditawarkan kepadanya dan tidak menjawabnya, termasuk dalam percakapan grup."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Peringatan tentang anggota dalam pengawasan",
+      "text": [
+        "Setelah setiap balasan kepada anggota dalam pengawasan, Nessie menilai apakah percakapan beralih ke sesuatu yang perlu diketahui admin tim. Jika ya, setiap admin mendapat entri di loncengnya: <strong>Sesuatu yang perlu diketahui</strong> tentang anggota itu, dengan satu baris alasan. Entri itu membuka percakapan. Anggota itu sendiri tidak pernah mendapat peringatan."
+      ],
+      "steps": [
+        "Buka menu akun → <strong>Pengaturan Anda</strong> → <strong>Notifikasi</strong>.",
+        "Di bawah <strong>Anggota dalam pengawasan</strong>, pilih jenis peringatan yang Anda inginkan."
+      ],
+      "items": [
+        "<strong>Keselamatan</strong> — seseorang mungkin dalam bahaya, disakiti atau diperlakukan buruk, atau diminta sesuatu yang tidak seharusnya diminta darinya. Selalu aktif.",
+        "<strong>Tertekan</strong> — ia sangat sedih atau ketakutan, dan tidak kunjung reda.",
+        "<strong>Arahan Anda</strong> — sesuatu yang menurut arahan yang Anda tulis harus sampai kepada Anda.",
+        "<strong>Mengakali aturan</strong> — ia terus mencoba mengakali aturan setelah diberi tahu bahwa aturan itu tetap berlaku."
+      ],
+      "after": [
+        "Sampai Anda memilih, Anda menerima Keselamatan, Tertekan, dan Arahan Anda. Tautan <strong>Pilih peringatan yang Anda terima.</strong> di samping percakapan anggota membuka pengaturan yang sama. Notifikasi yang dibisukan dan jam tenang membuat perangkat Anda diam, tetapi tidak pernah menghapus entri di lonceng."
+      ]
+    },
+    "safeguarding": {
+      "title": "Saat anggota dalam pengawasan mengatakan bahwa seorang admin mungkin menyakitinya",
+      "text": [
+        "Kadang, orang yang menurut anggota dalam pengawasan menyakitinya adalah salah satu admin tim. Memberi tahu para admin justru dapat membahayakan anggota itu. Saat Nessie menilai bahwa sumber bahaya mungkin seorang admin:"
+      ],
+      "items": [
+        "Tidak ada seorang pun di tim yang mendapat peringatan atau diberi tahu apa pun.",
+        "Percakapan disembunyikan dari admin tim: percakapan itu tidak ada lagi saat mereka membaca percakapan anggota.",
+        "Percakapan diteruskan ke petugas perlindungan anak di Nessie yang berasal dari luar organisasi Anda."
+      ],
+      "after": [
+        "Percakapan anggota itu sendiri tidak berubah. Tidak ada admin yang dapat mematikannya.",
+        "Nessie bukan layanan darurat. Jika seseorang dalam bahaya sekarang, hubungi nomor darurat setempat."
+      ]
+    },
     "words": {
       "title": "Arti kata-katanya",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Semua di organisasi</strong> — setiap orang di setiap tim. Hanya untuk pemilik dan admin.",
         "<strong>Tampilkan nonaktif</strong> — menampilkan orang yang dinonaktifkan sebagai pengganti yang aktif.",
         "<strong>Dinonaktifkan</strong> — orang tersebut tidak dapat menggunakan tim mana pun di organisasi sampai diaktifkan lagi.",
-        "<strong>Pemilik</strong>, <strong>Admin</strong>, <strong>Anggota</strong>, <strong>Pembaca</strong> — peran seseorang, di tim atau di organisasi."
+        "<strong>Pemilik</strong>, <strong>Admin</strong>, <strong>Anggota</strong>, <strong>Pembaca</strong> — peran seseorang, di tim atau di organisasi.",
+        "<strong>Dalam pengawasan</strong> — admin tim dapat membaca percakapan anggota ini dengan agen, dan anggota itu tahu.",
+        "<strong>Belum diperiksa</strong> — Nessie tidak dapat memeriksa balasan terbaru sebuah percakapan untuk hal yang perlu diketahui admin."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Tim terpisah satu sama lain. Orang menampilkan satu tim pada satu waktu, dan hanya pemilik dan admin yang melihat seluruh organisasi.",
         "Mengeluarkan seseorang dari tim tidak menghapusnya dari organisasi.",
-        "Pemilik organisasi tidak dapat dinonaktifkan."
+        "Pemilik organisasi tidak dapat dinonaktifkan.",
+        "Pengawasan milik satu tim. Anggota yang diawasi di tim Anda tidak diawasi di tim lain dalam organisasi.",
+        "Jika anggota dalam pengawasan menjadi pemilik atau admin, tidak ada lagi yang dapat membaca percakapannya."
       ]
     }
   }

@@ -57,6 +57,134 @@
         "Aby przywrócić komuś dostęp, właściciel lub administrator włącza przełącznik, otwiera osobę na <strong>Wszyscy w organizacji</strong> i naciska <strong>Reaktywuj w organizacji</strong>."
       ]
     },
+    "supervised": {
+      "title": "Członkowie pod nadzorem",
+      "text": [
+        "Administratorzy zespołu mogą oznaczyć zwykłego członka jako osobę pod nadzorem. Od tej chwili mogą czytać jego rozmowy z agentami, słowo w słowo, nie biorąc w nich udziału. Członek o tym wie: każda z tych rozmów pokazuje <strong>Administratorzy tego zespołu mogą czytać tę rozmowę.</strong>",
+        "Czytać można tylko rozmowy, w których jest agent: własne rozmowy członka z agentami oraz grupy, w których jest agent. Rozmowy wyłącznie między ludźmi pozostają prywatne. W grupie, do której agent dołączył później, można przeczytać tylko to, co padło po jego dołączeniu."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Oznacz członka jako osobę pod nadzorem",
+      "steps": [
+        "W sekcji <strong>Członkowie</strong> naciśnij daną osobę.",
+        "W sekcji <strong>Nadzór</strong> włącz <strong>Pod nadzorem</strong>.",
+        "Jeśli chcesz, wybierz <strong>Wiek</strong>. Agenci dopasowują do niego odpowiedzi."
+      ],
+      "after": [
+        "W Nessie, którą twoja organizacja hostuje bez usługi logowania, wybierz zamiast tego <strong>Nadzór</strong> z menu w wierszu danej osoby.",
+        "Mogą to zrobić tylko administratorzy zespołu i nigdy dla samych siebie. Właściciele i administratorzy nie mogą być pod nadzorem."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Zaproś kogoś jako osobę pod nadzorem",
+      "steps": [
+        "Naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś e-mailem</strong>.",
+        "Wpisz adres, zaznacz <strong>Zaproś jako członka pod nadzorem</strong> i, jeśli chcesz, wybierz wiek.",
+        "Naciśnij <strong>Wyślij zaproszenie</strong>."
+      ],
+      "after": [
+        "Osoba jest pod nadzorem od chwili dołączenia. Jeśli Nessie nie może wysłać jej zaproszenia, na przykład dlatego, że może dołączyć i bez niego, najpierw ją dodaj, a potem oznacz jako osobę pod nadzorem."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Czytaj jej rozmowy",
+      "steps": [
+        "W sekcji <strong>Członkowie</strong> naciśnij daną osobę, a potem <strong>Czytaj rozmowy</strong>.",
+        "Wybierz rozmowę w sekcji <strong>Rozmowy z agentami</strong>."
+      ],
+      "after": [
+        "Tylko czytasz. Nie możesz tam nic napisać ani na nic odpowiedzieć i nigdy nie pojawiasz się w rozmowie. <strong>Co zapamiętali agenci</strong> pokazuje, czego agenci dowiedzieli się w tych rozmowach.",
+        "<strong>Niesprawdzone</strong> przy rozmowie oznacza, że Nessie nie mogła sprawdzić jej ostatnich odpowiedzi pod kątem czegoś, o czym warto byś wiedział. Przeczytaj ją sam.",
+        "Najnowsze wiadomości członka pojawiają się, gdy Nessie sprawdzi odpowiedź agenta, albo po dwóch minutach, jeśli żaden agent nie odpowie."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Czego nie może osoba pod nadzorem",
+      "items": [
+        "Dodawać, usuwać ani zmieniać agentów.",
+        "Połączyć aplikacji ani konta.",
+        "Zapraszać ani usuwać osób.",
+        "Odpowiedzieć na prośbę o zatwierdzenie ani nacisnąć przycisku karty, który działa w jej imieniu, na przykład <strong>Wyślij</strong> przy wersji roboczej e-maila.",
+        "Zmieniać nadzoru, wytycznych ani godzin.",
+        "Pokazać ani skopiować wartości klucza dostępu."
+      ],
+      "after": [
+        "Agenci pracujący dla osoby pod nadzorem nie mogą korzystać z poczty, połączeń, mediów społecznościowych, Klientów, newsletterów, przeglądarki ani połączonych aplikacji i nie mogą projektować agentów. Nadal mogą czytać jej własny kalendarz i tydzień zespołu."
+      ]
+    },
+    "memberRules": {
+      "title": "Wytyczne, godziny i agenci dla jednego członka",
+      "text": [
+        "W tym samym oknie, pod sekcją <strong>Nadzór</strong>, administratorzy zespołu ustalają, jak agenci pracują dla jednego członka. Wytyczne i godziny są dla każdego zwykłego członka. Wybór agentów dotyczy osób pod nadzorem."
+      ]
+    },
+    "guidance": {
+      "title": "Wytyczne",
+      "text": [
+        "Wytyczne to instrukcje twoimi słowami, których agenci przestrzegają, gdy pracują dla tego członka, na przykład „Dawaj wskazówki, nie odpowiedzi.” Wiersz dotyczy wszystkich agentów albo jednego."
+      ],
+      "steps": [
+        "W sekcji <strong>Wytyczne</strong> napisz wiersz.",
+        "W polu <strong>Dla</strong> wybierz <strong>Wszyscy agenci</strong> albo jednego agenta.",
+        "Naciśnij <strong>Dodaj</strong>."
+      ],
+      "after": [
+        "<strong>Dla wszystkich członków pod nadzorem</strong> zawiera wiersze, które dotyczą naraz wszystkich osób pod nadzorem w zespole.",
+        "Członek widzi, że istnieją wytyczne, ale nie widzi ich treści. Zmiana obowiązuje od następnej odpowiedzi, którą zacznie agent. Możesz też poprosić swojego osobistego asystenta, by dodał wiersz dla członka."
+      ]
+    },
+    "hours": {
+      "title": "Godziny",
+      "steps": [
+        "W sekcji <strong>Godziny</strong> włącz <strong>Odpowiadaj tylko w ustalonych godzinach</strong>.",
+        "Wybierz <strong>Dni</strong>, godziny <strong>Od</strong> i <strong>Do</strong> oraz <strong>Strefę czasową</strong>."
+      ],
+      "after": [
+        "Poza tymi godzinami agenci członka nie odpowiadają i nic nie jest naliczane. Gdy członek napisze, agent odpowie raz, kiedy wróci. Godziny, które kończą się przed rozpoczęciem, trwają przez północ."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agenci, z których może korzystać",
+      "text": [
+        "Dla osoby pod nadzorem <strong>Agenci, z których może korzystać</strong> wyświetla agentów zespołu. Zaznacz tych, z którymi może rozmawiać. Gdy nie zaznaczysz żadnego, może korzystać ze wszystkich. Jej własny osobisty asystent jest zawsze dostępny.",
+        "Niezaznaczony agent nie jest jej proponowany i nie odpowiada jej, również w rozmowie grupowej."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerty o osobie pod nadzorem",
+      "text": [
+        "Po każdej odpowiedzi dla osoby pod nadzorem Nessie ocenia, czy rozmowa zeszła na coś, o czym administratorzy zespołu powinni wiedzieć. Jeśli tak, każdy administrator dostaje wpis w dzwonku: <strong>Coś, o czym warto wiedzieć</strong> o tym członku, z jednym wierszem wyjaśnienia. Wpis otwiera rozmowę. Sam członek nigdy nie dostaje alertu."
+      ],
+      "steps": [
+        "Otwórz menu konta → <strong>Twoje ustawienia</strong> → <strong>Powiadomienia</strong>.",
+        "W sekcji <strong>Członkowie pod nadzorem</strong> wybierz rodzaje alertów, które chcesz dostawać."
+      ],
+      "items": [
+        "<strong>Bezpieczeństwo</strong> — ktoś może być w niebezpieczeństwie, krzywdzony lub źle traktowany albo ktoś prosi go o coś, o co nie powinno się prosić. Zawsze włączone.",
+        "<strong>Przygnębienie</strong> — jest głęboko nieszczęśliwy lub przestraszony i to nie mija.",
+        "<strong>Twoje wytyczne</strong> — coś, co według napisanych przez ciebie wytycznych ma trafić do ciebie.",
+        "<strong>Obchodzenie zasady</strong> — wciąż próbuje obejść zasadę, choć usłyszał, że obowiązuje."
+      ],
+      "after": [
+        "Dopóki nie wybierzesz, dostajesz Bezpieczeństwo, Przygnębienie i Twoje wytyczne. Link <strong>Wybierz, jakie alerty dostajesz.</strong> obok rozmów członka otwiera te same ustawienia. Wyciszone powiadomienia i godziny ciszy wyciszają twoje urządzenia, nigdy wpis w dzwonku."
+      ]
+    },
+    "safeguarding": {
+      "title": "Gdy osoba pod nadzorem mówi, że może ją krzywdzić administrator",
+      "text": [
+        "Czasem osoba, o której członek pod nadzorem mówi, że go krzywdzi, jest jednym z administratorów zespołu. Powiadomienie administratorów mogłoby wtedy narazić członka. Gdy Nessie uzna, że źródłem krzywdy może być administrator:"
+      ],
+      "items": [
+        "Nikt w zespole nie dostaje alertu ani niczego się nie dowiaduje.",
+        "Rozmowa zostaje ukryta przed administratorami zespołu: nie ma jej już, gdy czytają rozmowy członka.",
+        "Rozmowa trafia do osoby w Nessie odpowiedzialnej za ochronę dzieci, spoza twojej organizacji."
+      ],
+      "after": [
+        "Własna rozmowa członka się nie zmienia. Żaden administrator nie może tego wyłączyć.",
+        "Nessie nie jest służbą ratunkową. Jeśli ktoś jest teraz w niebezpieczeństwie, zadzwoń na lokalny numer alarmowy."
+      ]
+    },
     "words": {
       "title": "Co oznaczają te słowa",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Wszyscy w organizacji</strong> — każda osoba w każdym zespole. Tylko właściciele i administratorzy.",
         "<strong>Pokaż nieaktywnych</strong> — zamiast aktywnych pokazuje dezaktywowane osoby.",
         "<strong>Dezaktywowany</strong> — ta osoba nie może korzystać z żadnego zespołu w organizacji, dopóki nie zostanie ponownie aktywowana.",
-        "<strong>Właściciel</strong>, <strong>Administrator</strong>, <strong>Członek</strong>, <strong>Czytelnik</strong> — rola osoby w zespole lub w organizacji."
+        "<strong>Właściciel</strong>, <strong>Administrator</strong>, <strong>Członek</strong>, <strong>Czytelnik</strong> — rola osoby w zespole lub w organizacji.",
+        "<strong>Pod nadzorem</strong> — administratorzy zespołu mogą czytać rozmowy tego członka z agentami, a członek o tym wie.",
+        "<strong>Niesprawdzone</strong> — Nessie nie mogła sprawdzić ostatnich odpowiedzi w rozmowie pod kątem czegoś, o czym administrator powinien wiedzieć."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Zespoły są oddzielone. Osoby pokazują jeden zespół naraz, a całą organizację widzą tylko właściciele i administratorzy.",
         "Usunięcie kogoś z zespołu nie usuwa go z organizacji.",
-        "Właściciela organizacji nie można dezaktywować."
+        "Właściciela organizacji nie można dezaktywować.",
+        "Nadzór należy do jednego zespołu. Członek pod nadzorem w twoim zespole nie jest pod nadzorem w pozostałych zespołach organizacji.",
+        "Jeśli osoba pod nadzorem zostanie właścicielem lub administratorem, nikt nie może już czytać jej rozmów."
       ]
     }
   }

@@ -236,6 +236,11 @@
       "navLabel": "Lidé",
       "title": "Lidé ve vašem týmu",
       "summary": "Zjistěte, kdo je ve vašem týmu, pozvěte nového člověka a spravujte všechny v organizaci."
+    },
+    "yourSettings": {
+      "navLabel": "Vaše nastavení",
+      "title": "Vaše nastavení",
+      "summary": "Vyberte, jak vás vidí ostatní a co z vašeho kalendáře vidí tým, a starejte se o připojené účty a přístupové klíče."
     }
   }
 }

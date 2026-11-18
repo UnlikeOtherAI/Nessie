@@ -57,6 +57,134 @@
         "Para devolver el acceso a alguien, un propietario o administrador activa el interruptor, abre la persona en <strong>Todos en la organización</strong> y pulsa <strong>Reactivar en la organización</strong>."
       ]
     },
+    "supervised": {
+      "title": "Miembros supervisados",
+      "text": [
+        "Los administradores de un equipo pueden marcar a un miembro normal como supervisado. A partir de ahí pueden leer sus conversaciones con agentes, palabra por palabra, sin participar. El miembro lo sabe: cada una de esas conversaciones muestra <strong>Los administradores de este equipo pueden leer esta conversación.</strong>",
+        "Solo se pueden leer las conversaciones en las que hay un agente: las conversaciones del propio miembro con agentes y los grupos en los que hay un agente. Las conversaciones solo entre personas siguen siendo privadas. En un grupo al que un agente se unió más tarde, solo se puede leer lo que se dijo después de que llegara."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marcar a un miembro como supervisado",
+      "steps": [
+        "En <strong>Miembros</strong>, pulsa sobre la persona.",
+        "En <strong>Supervisión</strong>, activa <strong>Supervisado</strong>.",
+        "Si quieres, elige su <strong>Edad</strong>. Los agentes la usan para ajustar sus respuestas."
+      ],
+      "after": [
+        "En un Nessie que tu organización aloja sin servicio de inicio de sesión, elige <strong>Supervisión</strong> en el menú de la fila de la persona.",
+        "Solo pueden hacerlo los administradores del equipo, y nunca para sí mismos. Los propietarios y administradores no pueden estar supervisados."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invitar a alguien como miembro supervisado",
+      "steps": [
+        "Pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar por correo</strong>.",
+        "Escribe la dirección, marca <strong>Invitar como miembro supervisado</strong> y, si quieres, elige su edad.",
+        "Pulsa <strong>Enviar invitación</strong>."
+      ],
+      "after": [
+        "Está supervisado desde el momento en que se une. Si Nessie no puede enviarle una invitación, por ejemplo porque ya puede unirse sin ella, añádelo primero y márcalo después como supervisado."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Leer sus conversaciones",
+      "steps": [
+        "En <strong>Miembros</strong>, pulsa sobre la persona y después en <strong>Leer conversaciones</strong>.",
+        "Elige una conversación en <strong>Conversaciones con agentes</strong>."
+      ],
+      "after": [
+        "Solo lees. No puedes escribir ni responder nada ahí, y nunca apareces en la conversación. <strong>Lo que recordaron los agentes</strong> muestra lo que los agentes aprendieron en estas conversaciones.",
+        "<strong>Sin revisar</strong> en una conversación significa que Nessie no pudo revisar sus últimas respuestas por si había algo que debas saber. Léela tú.",
+        "Los mensajes más recientes del miembro aparecen cuando Nessie ha revisado la respuesta del agente, o al cabo de dos minutos si ningún agente responde."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Lo que un miembro supervisado no puede hacer",
+      "items": [
+        "Añadir, quitar o cambiar agentes.",
+        "Conectar una aplicación o una cuenta.",
+        "Invitar o quitar a personas.",
+        "Responder a una aprobación o pulsar un botón de tarjeta que actúe en su nombre, como <strong>Enviar</strong> en un borrador de correo.",
+        "Cambiar la supervisión, las indicaciones o el horario.",
+        "Mostrar o copiar el valor de una clave de acceso."
+      ],
+      "after": [
+        "Los agentes que trabajan para un miembro supervisado no pueden usar el correo, las llamadas, las redes sociales, Clientes, los boletines, un navegador ni las aplicaciones conectadas, y no pueden diseñar agentes. Sí pueden leer el calendario del propio miembro y la semana del equipo."
+      ]
+    },
+    "memberRules": {
+      "title": "Indicaciones, horario y agentes para un miembro",
+      "text": [
+        "En la misma ventana, debajo de <strong>Supervisión</strong>, los administradores de un equipo deciden cómo trabajan los agentes para un miembro. Las indicaciones y el horario sirven para cualquier miembro normal. Elegir sus agentes es para miembros supervisados."
+      ]
+    },
+    "guidance": {
+      "title": "Indicaciones",
+      "text": [
+        "Las indicaciones son instrucciones con tus propias palabras que los agentes siguen cuando trabajan para este miembro, como «Da pistas, no respuestas». Cada línea es para todos los agentes o para uno."
+      ],
+      "steps": [
+        "En <strong>Indicaciones</strong>, escribe la línea.",
+        "En <strong>Para</strong>, elige <strong>Todos los agentes</strong> o un agente.",
+        "Pulsa <strong>Añadir</strong>."
+      ],
+      "after": [
+        "<strong>Para todos los miembros supervisados</strong> reúne líneas que se aplican a la vez a todos los miembros supervisados del equipo.",
+        "El miembro puede ver que hay indicaciones, pero no lo que dicen. Un cambio se aplica desde la siguiente respuesta que empiece un agente. También puedes pedir a tu asistente personal que añada una línea para un miembro."
+      ]
+    },
+    "hours": {
+      "title": "Horario",
+      "steps": [
+        "En <strong>Horario</strong>, activa <strong>Responder solo en horas fijas</strong>.",
+        "Elige los <strong>Días</strong>, las horas <strong>Desde</strong> y <strong>Hasta</strong>, y la <strong>Zona horaria</strong>."
+      ],
+      "after": [
+        "Fuera de ese horario los agentes del miembro no responden y no se cobra nada. Cuando el miembro escribe, el agente responde una vez para decir cuándo vuelve. Un horario que termina antes de empezar pasa de la medianoche."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agentes que puede usar",
+      "text": [
+        "Para un miembro supervisado, <strong>Agentes que puede usar</strong> muestra los agentes del equipo. Marca aquellos con los que puede hablar. Si no marcas ninguno, puede usar todos. Su propio asistente personal siempre está disponible.",
+        "Un agente sin marcar no se le ofrece ni le responde, tampoco en una conversación de grupo."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Avisos sobre un miembro supervisado",
+      "text": [
+        "Después de cada respuesta a un miembro supervisado, Nessie valora si la conversación ha derivado hacia algo que los administradores del equipo deberían saber. Si es así, cada administrador recibe una entrada en su campana: <strong>Algo que debes saber</strong> sobre el miembro, con una línea que explica por qué. La entrada abre la conversación. El miembro nunca recibe el aviso."
+      ],
+      "steps": [
+        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong> → <strong>Notificaciones</strong>.",
+        "En <strong>Miembros supervisados</strong>, elige qué tipos de aviso quieres."
+      ],
+      "items": [
+        "<strong>Seguridad</strong> — alguien puede estar en peligro, sufrir daño o malos tratos, o se le pide algo que no debería pedírsele. Siempre activado.",
+        "<strong>Angustia</strong> — está muy triste o asustado, y no se le pasa.",
+        "<strong>Tus indicaciones</strong> — algo que, según las indicaciones que escribiste, debe llegarte a ti.",
+        "<strong>Saltarse una norma</strong> — insiste en saltarse una norma después de que se le haya dicho que sigue en pie."
+      ],
+      "after": [
+        "Hasta que elijas, recibes Seguridad, Angustia y Tus indicaciones. El enlace <strong>Elige qué avisos recibes.</strong>, junto a las conversaciones de un miembro, abre los mismos ajustes. Las notificaciones silenciadas y las horas de descanso silencian tus dispositivos, nunca la entrada de tu campana."
+      ]
+    },
+    "safeguarding": {
+      "title": "Cuando un miembro supervisado dice que un administrador puede estar haciéndole daño",
+      "text": [
+        "A veces, la persona que según un miembro supervisado le está haciendo daño es uno de los administradores del equipo. Avisar a los administradores podría entonces poner al miembro en peligro. Cuando Nessie considera que un administrador puede ser el origen del daño:"
+      ],
+      "items": [
+        "Nadie del equipo recibe un aviso ni se entera de nada.",
+        "La conversación se oculta a los administradores del equipo: ya no aparece cuando leen las conversaciones del miembro.",
+        "La conversación pasa a una persona de Nessie encargada de la protección de menores, ajena a tu organización."
+      ],
+      "after": [
+        "La conversación del propio miembro no cambia. Ningún administrador puede desactivar esto.",
+        "Nessie no es un servicio de emergencias. Si alguien está en peligro ahora, llama al número de emergencias de tu zona."
+      ]
+    },
     "words": {
       "title": "Qué significan las palabras",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Todos en la organización</strong> — todas las personas de todos los equipos. Solo propietarios y administradores.",
         "<strong>Mostrar inactivos</strong> — muestra las personas desactivadas en lugar de las activas.",
         "<strong>Desactivado</strong> — la persona no puede usar ningún equipo de la organización hasta que se reactive.",
-        "<strong>Propietario</strong>, <strong>Administrador</strong>, <strong>Miembro</strong>, <strong>Lector</strong> — el rol de una persona, en el equipo o en la organización."
+        "<strong>Propietario</strong>, <strong>Administrador</strong>, <strong>Miembro</strong>, <strong>Lector</strong> — el rol de una persona, en el equipo o en la organización.",
+        "<strong>Supervisado</strong> — los administradores del equipo pueden leer las conversaciones de este miembro con agentes, y el miembro lo sabe.",
+        "<strong>Sin revisar</strong> — Nessie no pudo revisar las últimas respuestas de una conversación por si había algo que un administrador debiera saber."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Los equipos están separados. Personas muestra un equipo a la vez, y solo los propietarios y administradores ven toda la organización.",
         "Quitar a alguien de un equipo no lo quita de la organización.",
-        "El propietario de la organización no puede desactivarse."
+        "El propietario de la organización no puede desactivarse.",
+        "La supervisión pertenece a un equipo. Un miembro supervisado en tu equipo no está supervisado en los demás equipos de la organización.",
+        "Si un miembro supervisado pasa a ser propietario o administrador, nadie puede leer ya sus conversaciones."
       ]
     }
   }

@@ -77,10 +77,20 @@
     "notes": [
       "Nessie, Satış Direktörünün çalıştığı satış yöntemini yayımlayana kadar kartında <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> yazar. O zamana kadar işe alınamaz.",
       "Bir ekibin bir Satış Direktörü vardır. İşe alındıktan sonra kartta <strong>In this team</strong> yazar ve onu açar. Ekibinizdeki başka bir ajan zaten bu adı taşıyorsa o ajanı yeniden adlandırın ve yeniden işe alın.",
-      "İşe alma korunan hiçbir aracı açmaz. Araştırmayı, müşteri kayıtlarını, tarayıcıyı ve gerisini bunları her zaman verenler verir.",
+      "İşe almak, kartta listelenenin ötesinde hiçbir şey vermez. Araştırmayı, müşteri kayıtlarını ve <strong>Başlarken</strong> bölümünün geri kalanını her zaman bunları veren kişiler verir.",
       "Satış yöntemini her görevin başında okur. Yöntem geri çekilirse yeniden yayımlanana kadar görev başlatamaz.",
       "Nessie’nin sağladığı bir ajan kendi alt ajanlarıyla gelebilir. Kartı kaç tane olduğunu söyler ve ajanı işe almak hepsini oluşturur, üstelik ona önceden bağlı olarak. Onları ajanın <strong>Alt ajanlar</strong> sekmesinde bulursunuz."
-    ]
+    ],
+    "access": {
+      "title": "İşe alınan bir ajanın istedikleri",
+      "intro": "Nessie'nin sunduğu bazı ajanlar kendi araçlarının ötesinde erişime ihtiyaç duyar: projelerinin panolarında bilet tutmak, takvimleri herkesin paylaştığı kadarıyla okumak, isteyen kişi için takvim kayıtlarını değiştirmek, tarayıcı kullanmak ya da isteyen kişinin e-postasını okumak. Kartları bunları <strong>İşe alırsanız şunları da yapabilir:</strong> altında, siz <strong>İşe al</strong> seçeneğine dokunmadan önce listeler.",
+      "items": [
+        "<strong>İşe al</strong>, listede sizin verebileceğiniz her şeyi verir. Projenin panolarındaki biletleri ajanı değiştirebilen herkes verebilir; geri kalanı için bir kuruluş sahibi ya da yöneticisi gerekir.",
+        "Veremeyeceğiniz şeyler <strong>(bunu bir ekip sahibi ya da yöneticisi verir)</strong> ile işaretlidir. Ajan onlar olmadan katılır ve bir sahip ya da yönetici bunları daha sonra ajanın <strong>Hakkında</strong> sekmesindeki <strong>Başlarken</strong> bölümünde açabilir.",
+        "Her birinin, onu verebilen ya da geri alabilen kişi için <strong>Başlarken</strong> içinde kendi anahtarı vardır."
+      ],
+      "note": "Satış Direktörü bunların hiçbirini istemez."
+    }
   },
   "page": {
     "portrait": "Bir ajanın portresindeki kalem simgesini seçerek resim yükleyebilir ya da ekibinizin portre stilinde yeni bir çizim yapabilirsiniz; yalnızca o portre için başka bir stil de seçebilirsiniz. Kaydetmeden önce önizleyin. Yeni bir çizim ekibinize ücretlendirilir.",
