@@ -89,7 +89,7 @@ const SCREENS = [
   { name: 'query-sort', query: 'page=table&open=Sort', words: ['Not sorted', 'Add a sort'] },
   { name: 'query-columns', query: 'page=table&open=Columns', desktopOnly: true, words: ['Show all', 'Capacity'] },
   { name: 'query-summarise', query: 'page=table&open=Summarise', desktopOnly: true, words: ['Group rows by',
-    'Show for each group', 'Number of rows', 'Add a column to group by'] },
+    'Show for each group', 'Add a column to group by'], chosen: [['What to show', 'Number of rows']] },
   { name: 'query-ask', query: 'page=table&open=Ask a question', words: ['Ask in your own words', 'Build it by hand'],
     placeholder: 'How many food venues in York have an email?' },
   { name: 'query-live', query: 'page=table&live=agent', words: ['Scout is updating this table', 'See what changed'] },
@@ -293,45 +293,30 @@ const phoneJourneys = async (browser) => {
   await context.close()
 }
 
-const admin = await startAdmin({ reuseExisting: true })
-const browser = await launchBrowser()
-// Dialogs, sheets and toasts are drawn in a portal outside `main`, so the whole page is read.
-const see = (page, text) => page.locator('body').getByText(text, { exact: false }).locator('visible=true').first()
-  .waitFor({ timeout: 60_000 })
-try {
-  await mkdir(output, { recursive: true })
-  for (const width of [1280, 390]) {
-    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
-    const page = await context.newPage()
-    const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
-    for (const screen of SCREENS) {
-      if (screen.desktopOnly && width === 390) continue
-      await page.goto(`${FIXTURE}?${screen.query}`, { timeout: 90_000 })
-      if (screen.then) {
-        await page.getByRole('menuitem', { name: screen.then }).click({ timeout: 60_000 })
-      }
-      for (const words of [...screen.words, ...width === 1280 ? screen.wideWords ?? [] : []]) await see(page, words)
-      if (screen.placeholder) await page.locator(`main input[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
-      // A menu's choice is the option it shows, which is not text on the page.
-      for (const [label, option] of screen.chosen ?? []) {
-        const menu = page.getByLabel(label, { exact: true }).locator('visible=true').first()
-        assert.equal(await menu.evaluate((select) => select.selectedOptions[0]?.textContent), option,
-          `${screen.name}: ${label}`)
-      }
-      for (const words of screen.absent ?? []) {
-        assert.equal(await page.getByText(words, { exact: false }).count(), 0, `${screen.name}: ${words}`)
-      }
-      // The arrival motion holds the body back for a moment; wait it out before the picture.
-      await page.waitForTimeout(300)
-      await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
-    }
-    assert.deepEqual(errors, [], `page errors at ${width}px`)
-    await context.close()
+/** One screen in one state: its key words, its fields and choices, nothing it must not show, and its picture. */
+const checkScreen = async (page, screen, width) => {
+  await page.goto(`${FIXTURE}?${screen.query}`, { timeout: 90_000 })
+  if (screen.then) {
+    await page.getByRole('menuitem', { name: screen.then }).click({ timeout: 60_000 })
   }
+  for (const words of [...screen.words, ...width === 1280 ? screen.wideWords ?? [] : []]) await see(page, words)
+  if (screen.placeholder) await page.locator(`main input[placeholder="${screen.placeholder}"]:visible`).first().waitFor()
+  // A menu's choice is the option it shows, which is not text on the page.
+  for (const [label, option] of screen.chosen ?? []) {
+    const menu = page.getByLabel(label, { exact: true }).locator('visible=true').first()
+    assert.equal(await menu.evaluate((select) => select.selectedOptions[0]?.textContent), option,
+      `${screen.name}: ${label}`)
+  }
+  for (const words of screen.absent ?? []) {
+    assert.equal(await page.getByText(words, { exact: false }).count(), 0, `${screen.name}: ${words}`)
+  }
+  // The arrival motion holds the body back for a moment; wait it out before the picture.
+  await page.waitForTimeout(300)
+  await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
+}
 
-  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
-  const page = await context.newPage()
+/** New table, its refusals, Table settings, views in the address, emptying the bin and restoring a table. */
+const listJourneys = async (page) => {
   const create = async (query) => {
     await page.goto(`${FIXTURE}?${query}`)
     await page.getByRole('button', { name: 'Start an empty table' }).click()
@@ -383,13 +368,53 @@ try {
   await page.goto(`${FIXTURE}?page=table&table=deleted`)
   await page.getByRole('button', { name: 'Restore table' }).click()
   await page.getByTestId('table-screen').waitFor()
-  await gridJourneys(page)
-  await queryJourneys(page)
+}
+
+const admin = await startAdmin({ reuseExisting: true })
+const browser = await launchBrowser()
+// Dialogs, sheets and toasts are drawn in a portal outside `main`, so the whole page is read.
+const see = (page, text) => page.locator('body').getByText(text, { exact: false }).locator('visible=true').first()
+  .waitFor({ timeout: 60_000 })
+/** Every failure in one run: the screen or journey, its first line, and a picture of where it stood. */
+const failures = []
+const attempt = async (name, page, run) => {
+  try {
+    await run()
+  } catch (error) {
+    failures.push(`${name}: ${String(error?.message ?? error).split('\n')[0]}`)
+    await page?.screenshot({ fullPage: true, path: resolve(output, `${name}-failed.png`) }).catch(() => undefined)
+  }
+}
+
+try {
+  await mkdir(output, { recursive: true })
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    for (const screen of SCREENS) {
+      if (screen.desktopOnly && width === 390) continue
+      await attempt(`${screen.name}-${width}`, page, () => checkScreen(page, screen, width))
+    }
+    if (errors.length > 0) failures.push(`page errors at ${width}px: ${errors.join(' | ')}`)
+    await context.close()
+  }
+
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+  const page = await context.newPage()
+  await attempt('journey-list', page, () => listJourneys(page))
+  await attempt('journey-grid', page, () => gridJourneys(page))
+  await attempt('journey-query', page, () => queryJourneys(page))
   await context.close()
-  await phoneJourneys(browser)
-  await phoneQueryJourneys(browser)
-  await transferJourneys(browser, { fixturePage: FIXTURE, output })
+  await attempt('journey-phone', null, () => phoneJourneys(browser))
+  await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
+  await transferJourneys(browser, { attempt, fixturePage: FIXTURE, output })
   console.log(`Tables pictures taken: ${output}`)
+  if (failures.length > 0) {
+    console.error(`${failures.length} failed:\n${failures.join('\n')}`)
+    process.exitCode = 1
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)
