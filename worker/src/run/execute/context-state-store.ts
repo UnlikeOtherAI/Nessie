@@ -135,9 +135,12 @@ export const commitContextView = async (
 /** Whole original result/group commits before its working representation can be shortened. */
 export const retainContextEvidence = async (input: {
   prisma: PrismaClient; runId: string; payload: object; sourceReceipts: ContextSourceReceipt[]; contextKey?: string
+  /** Tests scale the allowance down (`ExecutionDependencies.contextEvidenceAllowanceBytes`); production omits it. */
+  allowanceBytes?: number | undefined
 }): Promise<string> => {
+  const allowance = input.allowanceBytes ?? MAX_RUN_EVIDENCE_BYTES
   const encoded = Buffer.from(JSON.stringify(input.payload), 'utf8')
-  if (encoded.byteLength > MAX_RUN_EVIDENCE_BYTES) {
+  if (encoded.byteLength > allowance) {
     throw new ContextEvidenceCapacityError('Evidence exceeds run byte allowance')
   }
   const contentHash = createHash('sha256').update(encoded).digest('hex')
@@ -160,7 +163,7 @@ export const retainContextEvidence = async (input: {
       _sum: { bytes: true, metadataBytes: true } })
     const additionalBytes = prior && !prior.retiredAt ? metadataBytes - prior.metadataBytes
       : encoded.byteLength + metadataBytes
-    const over = (used._sum.bytes ?? 0) + (used._sum.metadataBytes ?? 0) + additionalBytes - MAX_RUN_EVIDENCE_BYTES
+    const over = (used._sum.bytes ?? 0) + (used._sum.metadataBytes ?? 0) + additionalBytes - allowance
     // A long run keeps going: its oldest originals make room, and their
     // shortened spans already in the conversation say what remains.
     if (over > 0 && await retireOldestContextEvidence(tx, { runId: input.runId, needed: over,

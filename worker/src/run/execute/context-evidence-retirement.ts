@@ -18,17 +18,27 @@ export class ContextEvidenceRetiredError extends Error {
   }
 }
 
-type StoredView = { manifest?: { blocks?: Array<{ evidenceRef?: unknown }> };
-  spanSources?: Array<{ evidenceRef?: unknown }> }
+type ViewSpan = { source: { id: string }; format?: 'json'; evidenceRef?: unknown }
+type StoredView = { manifest?: { blocks?: Array<{ id: string; evidenceRef?: unknown }> }; spanSources?: ViewSpan[] }
+
+/**
+ * A span the next edit can still select: an evidence read the model asked for
+ * (`format: 'json'`), or the exact archive of a group still in the view. A
+ * `block:` span outlives its block when compaction or an edit evicts it; the
+ * edit validator rejects it from then on, so it protects nothing.
+ */
+export const isExpandableSpan = (blocks: ReadonlyArray<{ id: string }>, span: ViewSpan): boolean =>
+  span.format === 'json' || blocks.some(block => span.source.id === `block:${block.id}`)
 
 const referencedEvidence = (view: unknown, into: Set<string>): void => {
   if (!view || typeof view !== 'object') return
   const stored = view as StoredView
-  for (const block of stored.manifest?.blocks ?? []) {
+  const blocks = stored.manifest?.blocks ?? []
+  for (const block of blocks) {
     if (typeof block.evidenceRef === 'string') into.add(block.evidenceRef)
   }
   for (const span of stored.spanSources ?? []) {
-    if (typeof span.evidenceRef === 'string') into.add(span.evidenceRef)
+    if (typeof span.evidenceRef === 'string' && isExpandableSpan(blocks, span)) into.add(span.evidenceRef)
   }
 }
 
@@ -36,8 +46,8 @@ const referencedEvidence = (view: unknown, into: Set<string>): void => {
  * Retire the run's oldest retained originals until `needed` bytes fit. A
  * retired row keeps its id, content hash and source receipts — only the
  * payload goes — so the run's disclosure basis and every view's receipts are
- * exactly what they were. Originals any current working view of the run
- * references (its blocks' archives and admitted spans) are never retired.
+ * exactly what they were. Originals any current working view of the run can
+ * still expand (its live blocks' archives and its expandable spans) are never retired.
  * A retired row stops counting against the allowance (payload and receipt
  * bytes alike). Returns the bytes released; the caller decides whether that is enough.
  */
