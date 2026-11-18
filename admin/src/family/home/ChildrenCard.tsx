@@ -4,7 +4,7 @@ import { shownAgentName, useFamilyAssistantName } from '../../components/shared/
 import { useSupervisedConversations } from '../../facades/supervision/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { MemberPicture } from '../parents/MemberPicture'
-import { familyChildPath } from '../parents/paths'
+import { familyChildPath } from '../../navigation/family-paths'
 import { useFamilyMembers, type FamilyMember } from '../parents/useFamilyMembers'
 import { HomeCard } from './HomeCard'
 import { childChatLine } from './home-model'

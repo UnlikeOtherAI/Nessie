@@ -8,7 +8,7 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { usePhoneLayout } from '../../navigation/mobile-shell'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import { familyChatName, type FamilyChat } from './chat-list'
-import { FAMILY_CHAT_ROOT } from './paths'
+import { FAMILY_CHAT_ROOT } from '../../navigation/family-paths'
 import { FamilyChatManage, type ManageDialog } from './FamilyChatManage'
 import type { FamilyChats } from './useFamilyChats'
 import { useFamilyChatWords } from './useFamilyChatWords'

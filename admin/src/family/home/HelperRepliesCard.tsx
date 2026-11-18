@@ -7,7 +7,7 @@ import type { AgentRecord } from '../../lib/api-client'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import type { FamilyChat } from '../chat/chat-list'
-import { familyConversationPath } from '../chat/paths'
+import { familyConversationPath } from '../../navigation/family-paths'
 import { HomeCard } from './HomeCard'
 import { helperRepliesToShow, newestHelperReply, recentEnough, type HelperReply } from './home-model'
 

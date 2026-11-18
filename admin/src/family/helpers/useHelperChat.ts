@@ -1,5 +1,5 @@
 import { useAgentDmDoorway } from '../../providers/useDirectConversationNavigation'
-import { familyConversationPath } from '../chat/paths'
+import { familyConversationPath } from '../../navigation/family-paths'
 
 
 /**

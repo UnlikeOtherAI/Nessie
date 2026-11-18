@@ -6,15 +6,14 @@ import type { BoardTaskRecord, SupervisedConversation } from '@nessie/schemas'
 import { shownAgentName } from '../src/components/shared/assistant-name'
 import type { AgentRecord, ThreadMessageRecord } from '../src/lib/api-client'
 import type { FamilyChat } from '../src/family/chat/chat-list'
-import { familyConversationPath } from '../src/family/chat/paths'
 import {
   childChatLine, childHelperDoors, firstNameOf, helperRepliesToShow, homeLayout, itemsInPlace, newestHelperReply,
   partOfDay, toDoPicks, type HelperReply,
 } from '../src/family/home/home-model'
 import { familyHomeSurfaces } from '../src/family/home/surfaces'
 import type { ListItem } from '../src/family/lists/list-model'
-import { familyChildChatPath } from '../src/family/parents/paths'
 import { familyAddressOf } from '../src/navigation/family-addresses'
+import { familyChildChatPath, familyConversationPath } from '../src/navigation/family-paths'
 
 /**
  * Family Home, its pure parts: who sees which card, the helpers' replies, the

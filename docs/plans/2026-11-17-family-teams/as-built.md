@@ -401,9 +401,9 @@ its name. The child addendum waits for `familyViewer.supervised`.
 Add uses `useHireNessieRecruit`, Rename `useUpdateAgent`, Remove
 `useDeleteAgent` in a `ConfirmDialog`. Chat uses the work `useAgentDmDoorway`,
 whose destination is now an option; the family's address is
-`familyConversationPath` in `useHelperChat.ts`, `/family/chat?conversation=<channel id>`
-until the Chat tranche settles its own: change that one function then. Nessie
-opens the assistant's home channel, bootstrapping it when missing. The work
+`familyConversationPath` (`/family/chat/<channel id>`, now in
+`navigation/family-paths.ts`). Nessie opens the assistant's home channel,
+bootstrapping it when missing (now `useAssistantChat`, shared with Home). The work
 shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
 
 **Bent.** Add, Rename and Remove are parents-only in the family screen; the
@@ -770,8 +770,8 @@ gates in [family Parents](../../testing/focused-gates/family-parents.md).
 `/family/parents/children/:userId` (`?tab=chats|rules|helpers|settings`),
 `…/chats/:threadId` and `…/memories` (`splitInline`: beside the chats at 1280,
 pushed screens at 390), `/family/parents/people`, `/family/parents/plan`.
-Addresses: `paths.ts` (`familyChildPath`, `familyChildChatPath`, for Home's
-alert mapping). People are `useFamilyMembers` (`GET /api/people?team=` plus
+Addresses: `navigation/family-paths.ts` (`familyChildPath`,
+`familyChildChatPath`; moved there by Home for the gate's address mapping). People are `useFamilyMembers` (`GET /api/people?team=` plus
 each member's `GET …/supervision`; nothing stored).
 
 **For Setup.** `InviteGrownUpDialog` (`{ adults, open, onClose, onSent? }`,
@@ -861,7 +861,8 @@ replies or Children. Every card is a `HomeCard` that loads and fails alone.
 **Moved to be shared.** `useAssistantChat` (`family/chat`): the person's
 Nessie chat, bootstrapped when missing, optionally sending a message first;
 Home, Helpers' Nessie card and Lists' photo use it. `familyConversationPath`
-and `FAMILY_CHAT_ROOT` moved to `family/chat/paths.ts`. `entryPeopleOf`
+and `FAMILY_CHAT_ROOT`, and Parents' `familyChild*Path`, moved to
+`navigation/family-paths.ts` (the gate may not import a section). `entryPeopleOf`
 (`calendar/week.ts`). One person-colour rule in `family-shell.css`
 (`data-person-colour` → `--family-person`); `FamilyPicture` is exported.
 

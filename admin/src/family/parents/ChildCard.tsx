@@ -6,7 +6,7 @@ import { useSupervisedConversations } from '../../facades/supervision/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAgeBandLabel } from './age-band'
 import { MemberPicture } from './MemberPicture'
-import { familyChildPath } from './paths'
+import { familyChildPath } from '../../navigation/family-paths'
 import type { FamilyMember } from './useFamilyMembers'
 
 /**

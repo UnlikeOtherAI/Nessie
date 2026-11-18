@@ -4,7 +4,7 @@ import type { ChannelRecord } from '@nessie/schemas'
 import { useSendMessageToThread } from '../../facades/messages/hooks'
 import { usePersonalAssistant, usePersonalAssistantBootstrap } from '../../facades/personal-assistant/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { familyConversationPath } from './paths'
+import { familyConversationPath } from '../../navigation/family-paths'
 
 /**
  * The person's own conversation with Nessie (their Personal Assistant), for

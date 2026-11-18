@@ -1,5 +1,6 @@
-import { FAMILY_CHAT_ROOT, familyConversationPath } from '../family/chat/paths'
-import { FAMILY_PARENTS_PEOPLE, familyChildChatPath, familyChildPath } from '../family/parents/paths'
+import {
+  FAMILY_CHAT_ROOT, FAMILY_PARENTS_PEOPLE, familyChildChatPath, familyChildPath, familyConversationPath,
+} from './family-paths'
 
 /**
  * The family screen a work address opens (docs/navigation/overview.md →
