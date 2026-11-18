@@ -1,4 +1,6 @@
-import { attributionFromActorContext, type ModelClient, type ModelMessage } from '@nessie/runtime'
+import {
+  attributionFromActorContext, TABLE_QUERY_DOCUMENT_SCHEMA, type ModelClient, type ModelMessage,
+} from '@nessie/runtime'
 import {
   TableQueryDraftModelAnswerSchema,
   type AuthorizedActionContext,
@@ -122,6 +124,9 @@ export const draftTableQuery = async (input: {
     { role: 'user', content: JSON.stringify({
       table: describe(input.catalog),
       otherTables: input.otherTables.map(describe),
+      // The grammar the agents' table_query is given. The instructions name the rules, not the shapes, and a
+      // real model left to guess wrote {"column","equals"} for a condition twice and was refused both times.
+      queryDocument: TABLE_QUERY_DOCUMENT_SCHEMA,
       request: input.text,
     }) },
   ]

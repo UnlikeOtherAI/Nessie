@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import type { ModelMessage } from '@nessie/runtime'
+import { TABLE_QUERY_DOCUMENT_SCHEMA, type ModelMessage } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { TableCatalog } from '@nessie/team-data'
 
@@ -62,7 +62,9 @@ test('the instructions are the plan’s, tagged, and the model sees columns and 
   const [system, user] = model.calls[0]!
   assert.equal(system!.content, TABLES_QUERY_DRAFT_INSTRUCTIONS)
   const given = JSON.parse(user!.content) as { table: { key: string; columns: Array<Record<string, unknown>> };
-    otherTables: Array<{ key: string }>; request: string }
+    otherTables: Array<{ key: string }>; queryDocument: unknown; request: string }
+  assert.deepEqual(given.queryDocument, JSON.parse(JSON.stringify(TABLE_QUERY_DOCUMENT_SCHEMA)),
+    'the model is given the query document’s grammar, as table_query is')
   assert.equal(given.table.key, 'venues')
   assert.deepEqual(given.table.columns.map((entry) => entry.key), ['city', 'stage'])
   assert.deepEqual(given.table.columns[1]!.choices, [{ code: 'won', label: 'Won' }])

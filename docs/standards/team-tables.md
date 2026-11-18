@@ -282,7 +282,8 @@ is one closed document (`records` or `aggregate`), validated by
 - A cursor is a keyset position signed with the key ring (`query/cursor.ts`),
   valid only with the same query.
 - Plain-language questions (`api/src/services/tables/query-draft.ts`) give the
-  model the columns and the other readable tables, never rows, and return a
+  model the columns, the other readable tables and the query document's
+  grammar that `table_query` offers agents, never rows, and return a
   query document the person reads back and runs. No code inspects the
   person's words.
 
