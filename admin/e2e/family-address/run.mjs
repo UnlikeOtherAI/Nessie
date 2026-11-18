@@ -192,7 +192,7 @@ try {
         await dialog.getByRole('button', { name: 'Create family', exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/family/setup')
         assert.deepEqual(steps, [
-          'create {"name":"The Carters","interface":"family"}',
+          'create {"name":"The Carters","interface":"family","language":"en-GB"}',
           `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
           'region UK',
           'land',
@@ -301,7 +301,7 @@ try {
         await page.getByRole('heading', { name: 'Set up your family', exact: true }).waitFor({ timeout: 60_000 })
         assert.equal(redirectUri, `${FAMILY_ORIGIN}/app/login`, 'The code comes back to the family app')
         assert.deepEqual(steps, ['authorize', `exchange ${FAMILY_ORIGIN}/app/login`,
-          'create {"name":"The Carters","interface":"family"}', 'switch', 'land'])
+          'create {"name":"The Carters","interface":"family","language":"en-GB"}', 'switch', 'land'])
         const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('nessie.admin.family-sign-up')))
         assert.deepEqual(kept, { name: 'The Carters', adults: 2, children: 1, help: ['homework', 'shopping'],
           launched: true })
