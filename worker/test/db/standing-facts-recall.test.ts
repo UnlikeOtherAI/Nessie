@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
@@ -23,6 +23,13 @@ import { runDatabaseTest } from './support.js'
 
 /** Unrelated to every question: along a direction no question is embedded on. */
 const elsewhere = (): number[] => [0, 0, 1, ...Array<number>(EMBEDDING_DIMENSIONS - 3).fill(0)]
+
+/** A direction of the text's own, never the question's: what the consolidation job embeds its memories along. */
+const apart = (text: string): number[] => {
+  const vector = Array<number>(EMBEDDING_DIMENSIONS).fill(0)
+  vector[3 + (createHash('sha256').update(text).digest().readUInt32BE(0) % (EMBEDDING_DIMENSIONS - 3))] = 1
+  return vector
+}
 
 const fileFact = async (pool: Pool, s: Seed, input: {
   about: string
@@ -190,8 +197,9 @@ runDatabaseTest('said in passing, filed by the real consolidation job, and loade
       candidateExtractor: async () => ({ candidates: [{ about: 'availability', importance: 0.6, kind: 'knowledge',
         content: 'Is away from 15:00 to 17:00 every day to collect their children.', sourceMessageIds: [asked.id],
         subject: 'person' }] }),
-      captureConfig: { modelClient: { embed: async () => elsewhere(),
-        embedMany: async (texts: string[]) => texts.map(elsewhere), embeddingModel: 'test-embedding' } as never, pool },
+      // One direction per memory: the same vector for two would file the second as a repeat of the first.
+      captureConfig: { modelClient: { embed: async (text: string) => apart(text),
+        embedMany: async (texts: string[]) => texts.map(apart), embeddingModel: 'test-embedding' } as never, pool },
       learnedMemory: null,
       prisma,
     }, buildRunMemoryConsolidationJobPayload({
