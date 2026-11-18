@@ -88,5 +88,25 @@
       "job": "Paperwork",
       "about": "Keeps on top of school forms, renewals and bills, and chases them on time."
     }
+  },
+  "access": {
+    "title": "Add {{name}}?",
+    "willBeAble": "{{name}} will be able to:",
+    "parentLater": "A parent can allow this later.",
+    "offToStart": "Starts switched off. You can switch it on later, on the helper’s card.",
+    "addWithoutRest": "You can add {{name}} now. A parent can allow the rest on {{name}}’s card.",
+    "confirm": "Add {{name}}",
+    "cancel": "Not now",
+    "cardHeading": "What {{name}} may do",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "askParent": "Not allowed. A parent can allow this.",
+    "failed": "That could not be changed. Try again.",
+    "error": "What this helper may do could not be loaded.",
+    "lists": "Keep the family’s lists",
+    "calendarRead": "See the family’s week, as each person shares it",
+    "calendarWrite": "Change a calendar entry when its owner says so",
+    "browser": "Use websites for you in a browser",
+    "emailRead": "Read your email when you ask it to"
   }
 }

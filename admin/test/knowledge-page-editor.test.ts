@@ -11,7 +11,8 @@ const read = (relativePath: string): string =>
 
 const editor = read('PageEditor.tsx')
 const form = read('PageEditorForm.tsx')
-const autosaving = read('PageAutosaveEditor.tsx')
+// The editor and the saving half it shares with the family's note (`usePageAutosave`).
+const autosaving = read('PageAutosaveEditor.tsx') + read('usePageAutosave.ts')
 const preview = read('PagePreview.tsx')
 const styles = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8')
 const workspace = read('KnowledgeWorkspace.tsx')
@@ -112,7 +113,7 @@ test('an open Documents page autosaves and mints its version on Publish, Name th
   const pane = read('KnowledgeEditorPane.tsx')
   assert.match(pane, /<PageEditor\s+autosave/)
   assert.match(editor, /props\.autosave && mode === 'edit' && page && page\.kind !== 'spreadsheet'/)
-  assert.match(autosaving, /useAutosave<Patch>\(send/)
+  assert.match(autosaving, /useAutosave<PageAutosavePatch>\(send/)
   assert.match(autosaving, /revision: revision\.current/)
   assert.match(autosaving, /KNOWLEDGE_PAGE_REVISION_CONFLICT/)
   assert.match(autosaving, /common\('autosave\.conflict'\)/)

@@ -991,5 +991,8 @@ retrieval, native page locking and the focused source-provenance gate.
 
 The team's week (`GET /api/calendar/team-week`) is the one place a person's
 connected calendar reaches another person, by the owner's own choice
-(`calendar.teamVisibility`) and nothing else. It is not a run and feeds no
-`ConsumedSourceSink`. The rules are in [the team calendar](team-calendar.md).
+(`calendar.teamVisibility`) and nothing else. On the page it is not a run and
+feeds no `ConsumedSourceSink`; an agent reads it only as the person it works
+for (`calendar_events_list` with `scope: "team"`, the same function), and that
+read stamps its basis. The rules are in
+[the team calendar](team-calendar.md#an-agent-reading-the-week).

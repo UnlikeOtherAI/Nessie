@@ -107,6 +107,8 @@ const makeFakePrisma = (state: FakeState): PrismaClient =>
         return Promise.resolve(state.connection)
       },
     },
+    // The owner's health alert (recordCommsConnectionHealth): this fake claims no change.
+    $queryRaw: () => Promise.resolve([]),
     organization: { findUnique: () => Promise.resolve({ externalOrgId: null }) },
     user: { findUnique: () => Promise.resolve({ uoaSub: null }) },
     organizationMember: {

@@ -22,6 +22,17 @@ const describeAlert = (
   locale?: string,
 ): string => {
   const actor = alert.actorDisplayName ?? translate('alertRow.someone')
+  if (alert.kind === 'supervisor_concern') {
+    // The member's name and the judgement's own line, written for the supervisor.
+    const concern = alert.supervisorConcern
+    return concern
+      ? translate('alertRow.supervisorConcern', { name: actor, reason: concern.reason })
+      : translate('alertRow.supervisorConcernUnknown', { name: actor })
+  }
+  if (alert.kind === 'safeguarding_case') {
+    // Names nothing: the case page is where a reviewer reads it.
+    return translate('alertRow.safeguardingCase')
+  }
   if (alert.kind === 'sms_application_decision') {
     const decision = alert.smsApplicationDecision
     return decision
@@ -144,6 +155,18 @@ const describeAlert = (
     return summary?.type === 'health'
       ? translate(`alertRow.folderSyncHealth.${summary.reason}`)
       : translate('alertRow.folderSyncAttention')
+  }
+  if (alert.kind === 'connection_health') {
+    // The person's own account, so the bell names it and says the remedy:
+    // sign in again, or allow the calendar. It is never a teammate's row.
+    const health = alert.connectionHealth
+    if (!health) return translate('alertRow.connectionHealth.unknown')
+    if (health.provider === 'mailbox') return translate('alertRow.connectionHealth.mailbox', { account: health.account })
+    const provider = health.provider === 'google'
+      ? translate('alertRow.connectionHealth.provider.google') : translate('alertRow.connectionHealth.provider.microsoft')
+    return health.reason === 'calendar_not_allowed'
+      ? translate('alertRow.connectionHealth.calendar_not_allowed', { account: health.account, provider })
+      : translate('alertRow.connectionHealth.sign_in_again', { account: health.account, provider })
   }
   if (alert.kind === 'executor_session') {
     // The bell is the owner's alone, so it names the session and its

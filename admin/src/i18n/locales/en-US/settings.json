@@ -93,6 +93,28 @@
     "removeConfirmation": "This removes your {{title}}.",
     "removeConfirmationTitle": "Remove photo?"
   },
+  "personSettings": {
+    "title": "How you appear",
+    "description": "Your color and what agents call you, in this organization.",
+    "colour": "Your color",
+    "colourHint": "Stands for you wherever your team is shown side by side.",
+    "colourFailed": "Your color didn't save. Try again.",
+    "formOfAddress": "What agents call you",
+    "formOfAddressLabel": "Name or form of address",
+    "formOfAddressHint": "Every agent working for you uses it, for example Tom or Mrs. Carter.",
+    "formOfAddressPlaceholder": "e.g. Tom",
+    "save": "Save",
+    "saved": "Saved.",
+    "formOfAddressFailed": "That didn't save. Use one line of up to 60 characters.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Blue",
+      "green": "Green",
+      "violet": "Violet",
+      "pink": "Pink",
+      "sun": "Yellow"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "focusMode": "Focus mode",
@@ -161,7 +183,30 @@
     "budgetPushDescription": "A budget reaching its warning level, or stopping work, this period.",
     "mutedLoadFailed": "Muted conversations could not be loaded.",
     "mutedLoading": "Loading muted conversations…",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "supervision": {
+      "title": "Supervised members",
+      "description": "When a conversation of someone you supervise turns to something you should know, you get an alert. Choose which kinds. Safety alerts are always on.",
+      "saveFailed": "Couldn’t save which alerts you get. Try again.",
+      "kinds": {
+        "safety": {
+          "label": "Safety",
+          "description": "Someone may be in danger, hurt or treated badly, or is asked for what should not be asked of them. Always on."
+        },
+        "distress": {
+          "label": "Distress",
+          "description": "They are deeply unhappy or frightened, and it is not passing."
+        },
+        "guidance": {
+          "label": "Your guidance",
+          "description": "Something the guidance you wrote for agents says should come to you."
+        },
+        "rule_workaround": {
+          "label": "Getting round a rule",
+          "description": "They keep trying to get round a rule you set, after being told it stands."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Appearance",
@@ -649,7 +694,7 @@
   },
   "secrets": {
     "saveFailed": "Could not save this secret.",
-    "dialogDescription": "Store a value in the secret vault. The value is never shown again after saving.",
+    "dialogDescription": "Store a value in the secret vault. To see it again you will need to sign in again.",
     "newSecret": "New secret",
     "keyHelp": "Uppercase letters, numbers and underscores. Used by integrations to look up the value.",
     "keyPlaceholder": "API_KEY",
@@ -674,7 +719,7 @@
     "revokeFailed": "Could not revoke this secret.",
     "noSecrets": "No secrets",
     "pageRange": "{{start}}–{{end}} of {{count}}",
-    "metadataNotice": "Values are shown only once, when they are created. This table contains metadata only.",
+    "metadataNotice": "Values stay in the vault. Someone who may change a key can show or copy its value after signing in again.",
     "status": "Status",
     "saved": "Secret saved.",
     "saveSecurely": "Save secret",
@@ -716,7 +761,7 @@
     "copyLabel": "Copy {{label}}",
     "project": "Project",
     "revokeSecret": "Revoke secret",
-    "createDescription": "Create a secret for an integration. Its value is shown once and cannot be retrieved later.",
+    "createDescription": "Create a secret for an integration. Its value goes to the vault; you can show it later after signing in again.",
     "addKey": "Add a key",
     "whereFrom": "Where it comes from",
     "revokeKeyTitle": "Revoke this key?",
@@ -727,7 +772,51 @@
       "team": "This team",
       "organization": "The whole organization"
     },
-    "showRevoked": "Show revoked"
+    "showRevoked": "Show revoked",
+    "userName": "User name",
+    "webAddress": "Web address",
+    "note": "Note",
+    "description": "Description",
+    "webAddressInvalid": "Use a web address, such as example.com.",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "editDescription": "Change the name and details. Leave the new value empty to keep the current one.",
+    "newValue": "New value",
+    "newValueHelp": "Leave empty to keep the current value.",
+    "saveChanges": "Save changes",
+    "updated": "Key updated.",
+    "updateFailed": "Could not update this key.",
+    "nameTaken": "Another key here already has that name.",
+    "reveal": {
+      "show": "Show",
+      "hide": "Hide",
+      "copy": "Copy",
+      "copied": "Copied",
+      "showLabel": "Show the value of {{name}}",
+      "hideLabel": "Hide the value of {{name}}",
+      "copyLabel": "Copy the value of {{name}}",
+      "hiddenValue": "Value hidden",
+      "hidesItself": "Hides again in {{seconds}} seconds.",
+      "copyFailed": "Could not copy the value.",
+      "denied": "You cannot see this value.",
+      "rateLimited": "You have shown many values just now. Try again in a few minutes.",
+      "failed": "Could not show the value. Try again.",
+      "verify": {
+        "title": "Sign in again",
+        "intro": "To show this value, sign in again.",
+        "password": "Your password",
+        "confirm": "Continue",
+        "failed": "Could not check that. Try again.",
+        "unavailable": "This account cannot confirm it is you here, so values cannot be shown.",
+        "wrongCode": "That code did not work. Check it, or send a new one.",
+        "wrongPassword": "That password is not right.",
+        "authenticator": "Authenticator code",
+        "code": "Code from the email",
+        "codeDescribe": "Sending a code to your email…",
+        "codeSent": "Enter the code we sent to your email.",
+        "resend": "Send a new code"
+      }
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1008,7 +1097,9 @@
       "emailInvalid": "Enter a valid email address.",
       "nameOptional": "Name (optional)",
       "sending": "Sending…",
-      "send": "Send invitation"
+      "send": "Send invitation",
+      "supervised": "Invite as a supervised member",
+      "supervisedHint": "From the moment they join, this team’s admins can read their conversations with agents, and they see a notice saying so."
     },
     "invitationDetails": {
       "thisPerson": "this person",
@@ -1436,7 +1527,61 @@
       "memoriesHint": "From {{name}}’s conversations",
       "memoriesEmpty": "Agents haven’t remembered anything from {{name}}’s conversations yet.",
       "truncated": "Showing the 100 most recent conversations.",
-      "back": "Conversations"
+      "back": "Conversations",
+      "unchecked": "Not checked",
+      "uncheckedHint": "Nessie couldn’t check the latest replies here for anything you should know. Read this conversation yourself.",
+      "alertSettings": "Choose which alerts you get.",
+      "memoryServiceUnavailable": "The memory service didn’t answer, so only what Nessie keeps itself is shown."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Guidance",
+      "description": "Instructions every agent follows when it works for {{name}}. {{name}} can see that there is guidance, but not what it says.",
+      "supervisedTitle": "For every supervised member",
+      "supervisedDescription": "These apply to {{name}} and to every other supervised member of this team.",
+      "forLabel": "For",
+      "allAgents": "Every agent",
+      "forWhom": "For: {{agent}}",
+      "formerAgent": "An agent that no longer exists",
+      "empty": "No guidance yet.",
+      "placeholder": "For example: Give hints, not answers.",
+      "textLabel": "Guidance",
+      "add": "Add",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "loadFailed": "Couldn’t load guidance. Try again.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "hours": {
+      "title": "Hours",
+      "switch": "Only answer at set times",
+      "description": "Outside these times, {{name}}’s agents don’t answer. They reply once to say when they’re back, and nothing is charged.",
+      "days": "Days",
+      "from": "From",
+      "to": "Until",
+      "overnight": "Runs past midnight into the next day.",
+      "timeZone": "Time zone",
+      "loadFailed": "Couldn’t load hours. Try again.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "allowed": {
+      "title": "Agents they may use",
+      "description": "Tick the agents {{name}} may talk to. Their own Personal Assistant is always available.",
+      "empty": "This team has no agents to choose from yet.",
+      "all": "None ticked, so they can use every agent.",
+      "some_one": "They can use 1 agent and their Personal Assistant.",
+      "some_other": "They can use {{count}} agents and their Personal Assistant.",
+      "saveFailed": "Couldn’t save. Try again."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} can be given guidance and hours once they have signed in.",
+      "self": "Another of this team’s admins sets these for you.",
+      "administrator": "Owners and admins aren’t given guidance or hours.",
+      "not_in_team": "{{name}} isn’t in this team."
+    },
+    "notice": "This team’s admins wrote guidance that agents here follow when they work for you."
   }
 }

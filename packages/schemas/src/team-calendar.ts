@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { PersonColourSchema } from './person-settings.js'
+
 /**
  * What the people in a team see of a person's connected calendar there, and
  * the one read that shows it: the team's week.
@@ -88,6 +90,8 @@ export const TeamCalendarPersonSchema = z.object({
   displayName: z.string().nullable(),
   self: z.boolean(),
   sharing: CalendarVisibilitySchema,
+  /** The colour the person chose (`person.colour`); null when they chose none. */
+  colour: PersonColourSchema.nullable(),
   calendar: TeamCalendarStateSchema,
   events: z.array(TeamCalendarEventSchema),
   /** The reader's own accounts; absent on everybody else's row. */

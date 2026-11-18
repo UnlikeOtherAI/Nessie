@@ -1,0 +1,115 @@
+{
+  "intro": "Stillingarnar þínar geyma það sem er aðeins þitt: hvernig þú birtist, hvað teymið þitt sér af dagatalinu þínu, reikningana sem þú tengdir og lyklana sem þú vistaðir. Enginn annar getur breytt þeim fyrir þig.",
+  "sections": {
+    "where": {
+      "title": "Hvar þú finnur það",
+      "text": [
+        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong>."
+      ],
+      "items": [
+        "<strong>Prófíll</strong> — hvernig þú birtist.",
+        "<strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> — póst- og dagatalsreikningarnir þínir og það sem teymið þitt sér af dagatalinu þínu.",
+        "<strong>Tilkynningar</strong> — það sem berst í bjölluna og tækin þín.",
+        "<strong>Öryggi</strong> → <strong>Aðgangslyklar</strong> — lyklar og innskráningar vistaðar fyrir samþættingar."
+      ]
+    },
+    "appear": {
+      "title": "Hvernig þú birtist",
+      "text": [
+        "Undir <strong>Prófíll</strong> → <strong>Hvernig þú birtist</strong> velur þú tvennt fyrir þetta fyrirtæki:"
+      ],
+      "items": [
+        "<strong>Liturinn þinn</strong> — stendur fyrir þig alls staðar þar sem teymið þitt er sýnt hlið við hlið, til dæmis í dagatali teymisins. Vistast þegar þú ýtir.",
+        "<strong>Hvað umboðsmenn kalla þig</strong> — nafn eða ávarp, til dæmis Tom eða frú Carter, í einni línu með allt að 60 stöfum. Ýttu á <strong>Vista</strong>. Allir umboðsmenn sem vinna fyrir þig nota það."
+      ]
+    },
+    "calendar": {
+      "title": "Hvað teymið þitt sér af dagatalinu þínu",
+      "text": [
+        "Í <strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> ræður <strong>Hvað teymið þitt sér af dagatalinu þínu</strong> hversu mikið af tengda dagatalinu þínu samstarfsfólk sér. Það vistast þegar þú ýtir og gildir fyrir öll teymi fyrirtækisins."
+      ],
+      "items": [
+        "<strong>Allt</strong> — titill, tími og staður hvers viðburðar. Viðburðir sem þú merktir sem einkamál birtast aðeins sem upptekinn.",
+        "<strong>Aðeins upptekinn</strong> — hvenær þú ert upptekin(n) og ekkert um hvað það er. Allir byrja hér.",
+        "<strong>Ekkert</strong> — ekkert af dagatalinu þínu."
+      ],
+      "after": [
+        "Þú sérð alltaf eigið dagatal í heild. Enginn annar getur víkkað þetta fyrir þig, ekki heldur eigandi eða stjórnandi."
+      ]
+    },
+    "microsoft": {
+      "title": "Tengja Microsoft-dagatal",
+      "text": [
+        "Dagatalið þitt getur verið frá Google eða Microsoft. Google-dagatal er tengt í <strong>Dagatal og Meet</strong>. Fyrir Microsoft:"
+      ],
+      "steps": [
+        "Í <strong>Tölvupóstur</strong> skaltu ýta á <strong>Tengja pósthólf</strong>, velja <strong>Microsoft</strong> og skrá þig inn. Reikningurinn er tengdur fyrir tölvupóst.",
+        "Undir <strong>Hvað teymið þitt sér af dagatalinu þínu</strong> skaltu ýta á <strong>Leyfa dagatal</strong> við reikninginn og samþykkja hjá Microsoft.",
+        "Til að leyfa umboðsmönnum líka að breyta færslum skaltu ýta á <strong>Leyfa breytingar</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Hvað umboðsmaður með dagatalsaðgang les",
+      "text": [
+        "Umboðsmaður sem má lesa dagatöl les eigið dagatal þitt og viku teymisins. Hann sér aldrei meira en sá sem hann vinnur fyrir myndi sjá."
+      ],
+      "items": [
+        "Hann sér dagatöl samstarfsfólks aðeins eins og hvert og eitt valdi undir <strong>Hvað teymið þitt sér af dagatalinu þínu</strong>.",
+        "Þegar hann svarar í sameiginlegu samtali berst það sem hann las úr dagatali aðeins til þeirra sem gætu sjálfir séð það.",
+        "Hann breytir færslum aðeins í dagatali þess sem biður um það, og aðeins ef hann má breyta dagatalsfærslum.",
+        "Persónulegi aðstoðarmaðurinn þinn getur lesið dagatöl. Fyrir alla aðra umboðsmenn kveikir eigandi eða stjórnandi fyrirtækisins á því."
+      ]
+    },
+    "health": {
+      "title": "Þegar tengdur reikningur hættir að virka",
+      "text": [
+        "Þegar Google- eða Microsoft-reikningurinn þinn, eða pósthólf sem þú tengdir með lykilorði, hættir að virka færðu eina færslu í bjölluna. Enginn annar fréttir af því. Færslan segir hvað skal gera:"
+      ],
+      "items": [
+        "<strong>Skráðu þig inn aftur</strong> — þjónustuveitan hafnaði vistuðu innskráningunni eða pósthólfið hafnaði lykilorðinu. Tengdu reikninginn aftur; fyrir pósthólf með núverandi lykilorði þess.",
+        "<strong>Leyfðu dagatalið aftur</strong> — reikningurinn skráir sig enn inn, en þjónustuveitan leyfir Nessie ekki lengur að lesa dagatalið hans. Ýttu á <strong>Leyfa dagatal</strong> við hliðina."
+      ],
+      "after": [
+        "Færslan opnar <strong>Tengdir reikningar</strong> → <strong>Tölvupóstur</strong> þar sem þú lagar þetta. Hún hverfur þegar reikningurinn virkar aftur. Hæg eða tímabundið óaðgengileg þjónustuveita er ekki bilun og sendir ekkert."
+      ]
+    },
+    "keys": {
+      "title": "Aðgangslyklar",
+      "text": [
+        "<strong>Öryggi</strong> → <strong>Aðgangslyklar</strong> sýnir lykla og innskráningar sem vistaðar eru fyrir samþættingar: þína eigin og þá sem tilheyra fyrirtækinu, teyminu sem þú vinnur í og verkefnum þess. Gildin haldast í hvelfingunni."
+      ]
+    },
+    "showKey": {
+      "title": "Sýna eða afrita lykil",
+      "text": [
+        "Þú getur sýnt eða afritað gildi lykils sem þú mátt breyta: þína eigin lykla, alla lykla á síðunni ef þú ert eigandi eða stjórnandi fyrirtækisins, og lykla verkefnis ef verkefnið er varið (aðeins meðlimir þess geta opnað það) og þú ert einn af meðlimunum."
+      ],
+      "steps": [
+        "Ýttu á <strong>Sýna</strong> eða <strong>Afrita</strong> á línu lykilsins.",
+        "Þegar <strong>Skráðu þig inn aftur</strong> opnast skaltu sanna að þetta sért þú. Með Nessie-reikningi slærðu inn kóðann sem Nessie sendir þér í tölvupósti og, ef þú notar slíkt, kóðann úr auðkenningarforritinu. Í Nessie sem fyrirtækið þitt hýsir án innskráningarþjónustu slærðu inn lykilorðið þitt.",
+        "Gildið birtist. Það felst aftur eftir 30 sekúndur, eða um leið og þú ferð úr glugganum."
+      ],
+      "after": [
+        "Eftir að þú skráir þig inn aftur geturðu sýnt gildi í þeim vafra í fimm mínútur án þess að vera spurð(ur) aftur. Afrita hreinsar ekki klippiborðið á eftir. Þú getur sýnt 30 gildi á tíu mínútum. Hvert Sýna og Afrita er skráð í endurskoðunarskrána. Meðlimur undir eftirliti getur ekki séð gildi."
+      ]
+    },
+    "editKey": {
+      "title": "Breyta lykli",
+      "steps": [
+        "Ýttu á <strong>Breyta</strong> á lykli sem þú mátt breyta.",
+        "Breyttu nafni hans, <strong>Lýsingu</strong>, <strong>Notandanafni</strong>, <strong>Vefslóð</strong> eða <strong>Athugasemd</strong>. Til að skipta um gildi slærðu það inn í <strong>Nýtt gildi</strong>; ef reiturinn er auður helst gildið óbreytt.",
+        "Ýttu á <strong>Vista breytingar</strong>."
+      ],
+      "after": [
+        "Samþættingar finna lykil eftir nafni hans. Að endurnefna lykil breytir því nafni, svo uppfærðu allt sem notar það gamla."
+      ]
+    },
+    "good": {
+      "title": "Gott að vita",
+      "items": [
+        "Liturinn þinn, hvað umboðsmenn kalla þig og hvað teymið þitt sér af dagatalinu þínu gilda í einu fyrirtæki. Í öðru fyrirtæki velur þú aftur.",
+        "Google- eða Microsoft-reikningur tilheyrir teyminu þar sem þú tengdir hann."
+      ]
+    }
+  }
+}

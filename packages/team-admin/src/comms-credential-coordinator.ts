@@ -13,6 +13,8 @@ import {
   type CredentialBundle,
 } from '@nessie/comms-connect'
 
+import { recordCommsConnectionHealth } from './connection-health.js'
+
 type ConnectionWithCredential = Prisma.CommsConnectionGetPayload<{
   include: { credential: true }
 }>
@@ -319,7 +321,10 @@ export const loadSelectedCommsCredential = async (
   })
 }
 
-/** Atomically stop future use of a provider-rejected connection. */
+/**
+ * Atomically stop future use of a provider-rejected connection, and tell its
+ * owner once that it needs signing in again (`recordCommsConnectionHealth`).
+ */
 export const markCommsConnectionNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
@@ -328,4 +333,5 @@ export const markCommsConnectionNeedsReauthorization = async (
     where: { id: connectionId, status: { not: 'disconnected' } },
     data: { status: 'needs_reauthorization' },
   })
+  await recordCommsConnectionHealth(prisma, { connectionId, reason: 'sign_in_again' })
 }

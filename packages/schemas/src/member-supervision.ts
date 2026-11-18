@@ -94,6 +94,12 @@ export const SupervisedConversationSchema = z.object({
   agents: z.array(SupervisedConversationAgentSchema),
   readableFrom: TimestampSchema,
   lastMessageAt: TimestampSchema,
+  /**
+   * True when a reply in it could not be checked for something a supervisor
+   * should know, and no later check has caught up yet
+   * (docs/standards/safeguarding-review.md → "When the check fails").
+   */
+  unchecked: z.boolean().default(false),
 })
 export type SupervisedConversation = z.infer<typeof SupervisedConversationSchema>
 
@@ -104,24 +110,41 @@ export const SupervisedConversationListSchema = z.object({
 })
 export type SupervisedConversationList = z.infer<typeof SupervisedConversationListSchema>
 
-/** What an agent remembered about the member, from a conversation the supervisors' read reaches. */
+/**
+ * What an agent remembered about the member, from a conversation the
+ * supervisors' read reaches: Nessie's own memories (thoughts), or a
+ * team-shared record of the memory service learned only in those rooms.
+ * A memory-service record names no room or date.
+ */
 export const SupervisedMemorySchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().min(1),
   text: z.string(),
   agent: SupervisedConversationAgentSchema.nullable(),
-  channelId: z.string().uuid(),
-  createdAt: TimestampSchema,
+  channelId: z.string().uuid().nullable(),
+  createdAt: TimestampSchema.nullable(),
+  source: z.enum(['nessie', 'memory_service']).default('nessie'),
 })
 export type SupervisedMemory = z.infer<typeof SupervisedMemorySchema>
+
+/** Whether the memory service was read: not set up here, read, or not answering. */
+export const SupervisedMemoryServiceSchema = z.enum(['not_configured', 'read', 'unavailable'])
+export type SupervisedMemoryService = z.infer<typeof SupervisedMemoryServiceSchema>
 
 export const SupervisedMemoryListSchema = z.object({
   items: z.array(SupervisedMemorySchema),
   truncated: z.boolean(),
+  memoryService: SupervisedMemoryServiceSchema.default('not_configured'),
 })
 export type SupervisedMemoryList = z.infer<typeof SupervisedMemoryListSchema>
 
 /** `GET /api/channels/:channelId/supervision`: whether the supervisors' read reaches this room. */
 export const ChannelSupervisionSchema = z.object({
   readableBySupervisors: z.boolean(),
+  /**
+   * Whether the team's admins wrote guidance that an agent in this room
+   * follows when it works for the caller (docs/standards/member-agent-rules.md).
+   * Only that it exists: the caller never reads the text.
+   */
+  guidanceForYou: z.boolean().default(false),
 })
 export type ChannelSupervision = z.infer<typeof ChannelSupervisionSchema>

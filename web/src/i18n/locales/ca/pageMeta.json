@@ -236,6 +236,11 @@
       "navLabel": "Persones",
       "title": "Persones del teu equip",
       "summary": "Mira qui hi ha a l’equip, convida algú de nou i gestiona totes les persones de l’organització."
+    },
+    "yourSettings": {
+      "navLabel": "La teva configuració",
+      "title": "La teva configuració",
+      "summary": "Tria com apareixes i què veu el teu equip del teu calendari, i cuida els teus comptes connectats i les claus d’accés."
     }
   }
 }

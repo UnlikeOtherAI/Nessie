@@ -129,7 +129,9 @@ const folderAlreadyExists = async (
 /**
  * Narrow server-only Infisical boundary. Session reconciliation compares values
  * internally; authorized delivery returns only the existing purpose-bound seal.
- * Raw values never return to a route, model, or caller.
+ * One raw read leaves this class, `revealValue`, and only the person-only
+ * reveal route calls it (docs/secret-management-spec.md → "Showing a secret").
+ * A value never reaches a model, a tool or any other caller.
  */
 export class InfisicalVault {
   readonly #settings: InfisicalSettings
@@ -183,6 +185,22 @@ export class InfisicalVault {
       await reader.cancel().catch(() => undefined)
       for (const chunk of chunks) chunk.fill(0)
     }
+  }
+
+  /**
+   * The value at exactly the row's stored location, for a person's reveal.
+   * No legacy-folder fallback and no import: a row whose reference is not this
+   * vault's canonical location for its namespace is refused.
+   */
+  async revealValue(input: {
+    name: string; namespace: InfisicalSecretNamespace; vaultReference: string
+  }): Promise<string> {
+    if (input.vaultReference !== this.referenceFor(input)) {
+      throw new InfisicalVaultError('The vault location has changed.', 'UNAVAILABLE')
+    }
+    const value = await this.#readSessionValue(input)
+    if (value === null) throw new InfisicalVaultError('The saved secret is unavailable.', 'UNAVAILABLE')
+    return value
   }
 
   /** Retry a preclaimed create at the SAME name. Never replace or compensate an uncertain write. */

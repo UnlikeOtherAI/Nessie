@@ -67,6 +67,8 @@ export const completeRunExecution = async (
       taskId: context.task.id,
     },
     async (tx) => {
+      // A supervised member's run: its judgement is recorded with its answer.
+      if (context.supervision) await context.supervision.record(tx)
       if (input.mailOutcome) await tx.taskEvent.create({ data: {
         taskId: context.task.id, eventType: 'run.mail_outcome',
         payload: { outcome: input.mailOutcome, runId: context.run.id },

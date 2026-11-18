@@ -503,6 +503,27 @@ sign-in itself are the same as everywhere else. The tab's icons and the
 installed app's manifest are the family's too (`admin/src/lib/interface-app.ts`,
 `admin/public/family.webmanifest`).
 
+**The hosted sign-in page.** The page UOA shows after Get in wears the look
+the signed config describes (`ui_theme`), and a sign-in that finishes on the
+family address or in the Nessie Family app gets the family's: the family mark
+(`/brand/family/icon.png`, served by the API from
+`admin/public/family/logo/icon-512.png`, because UOA loads a logo only from the
+config's own domain), the name Nessie Family, the family's paper, card, ink and
+blue (`FAMILY_SIGN_IN_COLORS`, the `--family-*` tokens) and its round buttons.
+`signInInterfaceOf` (`api/src/services/uoa-sign-in-theme.ts`) decides it from
+the redirect alone: `<family origin>/app/login` or `nessie-family://auth/callback`,
+compared exactly, is the family's; every other address, the work address and
+each tenant address, is Nessie's and keeps the palette the person chose,
+exactly as before. Nothing a visitor types chooses it: the `theme` a sign-in
+sends is ignored for a family, and the redirect is a registered one. The
+authorize call and the code exchange derive the same config URL from the same
+redirect (`themedConfigUrl`, `?interface=family` instead of `?theme=`), the
+config route builds the family's `ui_theme` for it, and a stored family config
+renews (`ensureStoredConfigUrl` accepts `interface=family` and nothing else
+there). Only the look differs: the redirects, login flow and organisation
+features are the same config. Not seen: the real UOA page with this config;
+the tests prove the config each address asks for (`api/test/uoa-family-sign-in-theme.test.ts`).
+
 ## Existing edge compatibility
 
 The following edge rules still admit legacy two-label hostnames for installed

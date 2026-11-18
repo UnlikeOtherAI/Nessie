@@ -39,6 +39,7 @@
   },
   "scripts": {
     "test:family-calendar": "node --test --test-concurrency=1 --import tsx test/calendar-connections-db.test.ts",
+    "test:family-me": "node --test --test-concurrency=1 --import tsx test/person-settings-db.test.ts test/calendar-connections-db.test.ts",
     "test:agent-templates": "node --test --test-concurrency=1 --import tsx test/agent-templates.test.ts test/agent-templates-db.test.ts test/sub-agent-templates-db.test.ts test/nessie-recruits-hire-db.test.ts test/nessie-recruits-registry.test.ts test/family-helpers-db.test.ts",
     "test:sub-agent-templates": "node --test --test-concurrency=1 --import tsx test/sub-agent-templates.test.ts test/sub-agent-templates-db.test.ts test/agent-specialists-db.test.ts",
     "test:agent-portraits": "node --test --test-concurrency=1 --import tsx test/agent-avatar-seam.test.ts test/agent-avatar-style-db.test.ts test/agent-portrait-redraw-db.test.ts test/nessie-recruits-hire-db.test.ts",
@@ -68,6 +69,10 @@
     "test:family-helpers": "node --test --test-concurrency=1 --import tsx test/nessie-recruits-registry.test.ts test/agent-store-visibility.test.ts test/agent-store-visibility-db.test.ts test/family-helpers-db.test.ts test/nessie-recruits-hire-db.test.ts",
     "test:family-chat": "node --test --test-concurrency=1 --import tsx test/team-starting-set-db.test.ts",
     "test:member-supervision": "node --test --test-concurrency=1 --import tsx test/member-supervision-db.test.ts",
+    "test:supervisor-outcomes": "node --test --test-concurrency=1 --import tsx test/supervision-outcomes-db.test.ts",
+    "test:family-rules": "node --test --test-concurrency=1 --import tsx test/member-instructions.test.ts test/member-agent-rules-db.test.ts",
+    "test:family-helper-tools": "node --test --test-concurrency=1 --import tsx test/nessie-recruit-access.test.ts test/family-helpers-db.test.ts test/nessie-recruits-hire-db.test.ts",
+    "test:family-setup": "node --test --test-concurrency=1 --import tsx test/connection-health-db.test.ts test/calendar-connections-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
     "test:billing-mode": "node --test --test-concurrency=1 --import tsx test/uoa-billing-protocol-headers.test.ts",
     "test:sms-inbox": "node --test --test-concurrency=1 --import tsx test/sms-inbox-db.test.ts test/sms-personal-admission.test.ts test/sms-inbound-recovery-db.test.ts test/sms-allocation-db.test.ts test/sms-provider-region.test.ts test/sms-provider.test.ts test/sms-personal-dispatch-db.test.ts",

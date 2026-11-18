@@ -93,6 +93,28 @@
     "removeConfirmation": "Cela supprimera votre {{title}}.",
     "removeConfirmationTitle": "Supprimer la photo ?"
   },
+  "personSettings": {
+    "title": "Votre apparence",
+    "description": "Votre couleur et la façon dont les agents s'adressent à vous, dans cette organisation.",
+    "colour": "Votre couleur",
+    "colourHint": "Vous représente partout où votre équipe est affichée côte à côte.",
+    "colourFailed": "Votre couleur n'a pas été enregistrée. Réessayez.",
+    "formOfAddress": "Comment les agents vous appellent",
+    "formOfAddressLabel": "Nom ou formule d'appel",
+    "formOfAddressHint": "Chaque agent qui travaille pour vous l'utilise, par exemple Tom ou Madame Carter.",
+    "formOfAddressPlaceholder": "p. ex. Tom",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "formOfAddressFailed": "Non enregistré. Utilisez une seule ligne de 60 caractères au plus.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Bleu",
+      "green": "Vert",
+      "violet": "Violet",
+      "pink": "Rose",
+      "sun": "Jaune"
+    }
+  },
   "notifications": {
     "title": "Notifications",
     "focusMode": "Mode concentration",
@@ -161,7 +183,30 @@
     "budgetPushDescription": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période.",
     "mutedLoadFailed": "Impossible de charger les conversations masquées.",
     "mutedLoading": "Chargement des conversations masquées…",
-    "schedule": "Planning"
+    "schedule": "Planning",
+    "supervision": {
+      "title": "Membres supervisés",
+      "description": "Quand une conversation d’une personne que vous supervisez touche à quelque chose que vous devriez savoir, vous recevez une alerte. Choisissez lesquelles. Les alertes de sécurité sont toujours actives.",
+      "saveFailed": "Impossible d’enregistrer les alertes que vous recevez. Réessayez.",
+      "kinds": {
+        "safety": {
+          "label": "Sécurité",
+          "description": "Quelqu’un est peut-être en danger, blessé ou maltraité, ou on lui demande ce qu’on ne devrait pas lui demander. Toujours actif."
+        },
+        "distress": {
+          "label": "Détresse",
+          "description": "La personne est profondément malheureuse ou effrayée, et cela ne passe pas."
+        },
+        "guidance": {
+          "label": "Vos consignes",
+          "description": "Quelque chose que les consignes que vous avez écrites pour les agents demandent de vous signaler."
+        },
+        "rule_workaround": {
+          "label": "Contourner une règle",
+          "description": "La personne essaie sans cesse de contourner une règle que vous avez fixée, alors qu’on lui a dit qu’elle s’applique."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Apparence",
@@ -649,7 +694,7 @@
   },
   "secrets": {
     "saveFailed": "Impossible d’enregistrer le secret.",
-    "dialogDescription": "Enregistrez une valeur dans le coffre des secrets. Elle ne sera plus affichée après l’enregistrement.",
+    "dialogDescription": "Enregistrez une valeur dans le coffre. Pour la revoir, vous devrez vous reconnecter.",
     "newSecret": "Nouveau secret",
     "keyHelp": "Lettres majuscules, chiffres et traits de soulignement. Les intégrations utilisent cette clé pour retrouver la valeur.",
     "keyPlaceholder": "API_KEY",
@@ -674,7 +719,7 @@
     "revokeFailed": "Impossible de révoquer ce secret.",
     "noSecrets": "Aucun secret",
     "pageRange": "{{start}}–{{end}} sur {{count}}",
-    "metadataNotice": "Les valeurs ne sont affichées qu’à leur création. Ce tableau ne contient que des métadonnées.",
+    "metadataNotice": "Les valeurs restent dans le coffre. Une personne qui peut modifier une clé peut afficher ou copier sa valeur après s'être reconnectée.",
     "status": "État",
     "saved": "Secret enregistré.",
     "saveSecurely": "Enregistrer en toute sécurité",
@@ -716,7 +761,7 @@
     "copyLabel": "Copy {{label}}",
     "project": "Projet",
     "revokeSecret": "Révoquer le secret",
-    "createDescription": "Créez un secret pour une intégration. Sa valeur ne s’affiche qu’une fois et ne peut pas être récupérée ensuite.",
+    "createDescription": "Créez un secret pour une intégration. Sa valeur va dans le coffre ; vous pourrez l'afficher plus tard en vous reconnectant.",
     "addKey": "Ajouter une clé",
     "whereFrom": "Origine",
     "revokeKeyTitle": "Révoquer cette clé ?",
@@ -727,7 +772,51 @@
       "team": "Cette équipe",
       "organization": "Toute l’organisation"
     },
-    "showRevoked": "Afficher les clés révoquées"
+    "showRevoked": "Afficher les clés révoquées",
+    "userName": "Nom d'utilisateur",
+    "webAddress": "Adresse web",
+    "note": "Note",
+    "description": "Description",
+    "webAddressInvalid": "Saisissez une adresse web, par exemple example.com.",
+    "edit": "Modifier",
+    "editTitle": "Modifier {{name}}",
+    "editDescription": "Modifiez le nom et les détails. Laissez la nouvelle valeur vide pour garder la valeur actuelle.",
+    "newValue": "Nouvelle valeur",
+    "newValueHelp": "Laissez vide pour garder la valeur actuelle.",
+    "saveChanges": "Enregistrer les modifications",
+    "updated": "Clé mise à jour.",
+    "updateFailed": "Impossible de mettre à jour cette clé.",
+    "nameTaken": "Une autre clé ici porte déjà ce nom.",
+    "reveal": {
+      "show": "Afficher",
+      "hide": "Masquer",
+      "copy": "Copier",
+      "copied": "Copié",
+      "showLabel": "Afficher la valeur de {{name}}",
+      "hideLabel": "Masquer la valeur de {{name}}",
+      "copyLabel": "Copier la valeur de {{name}}",
+      "hiddenValue": "Valeur masquée",
+      "hidesItself": "Se masque de nouveau dans {{seconds}} secondes.",
+      "copyFailed": "Impossible de copier la valeur.",
+      "denied": "Vous ne pouvez pas voir cette valeur.",
+      "rateLimited": "Vous venez d’afficher beaucoup de valeurs. Réessayez dans quelques minutes.",
+      "failed": "Impossible d'afficher la valeur. Réessayez.",
+      "verify": {
+        "title": "Reconnectez-vous",
+        "intro": "Pour afficher cette valeur, reconnectez-vous.",
+        "password": "Votre mot de passe",
+        "confirm": "Continuer",
+        "failed": "Impossible de vérifier. Réessayez.",
+        "unavailable": "Ce compte ne peut pas confirmer ici que c'est bien vous, les valeurs ne peuvent donc pas être affichées.",
+        "wrongCode": "Ce code n'a pas fonctionné. Vérifiez-le ou envoyez-en un nouveau.",
+        "wrongPassword": "Ce mot de passe n'est pas correct.",
+        "authenticator": "Code de l'application d'authentification",
+        "code": "Code reçu par e-mail",
+        "codeDescribe": "Envoi d’un code par e-mail…",
+        "codeSent": "Saisissez le code que nous vous avons envoyé par e-mail.",
+        "resend": "Envoyer un nouveau code"
+      }
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1008,7 +1097,9 @@
       "emailInvalid": "Saisissez une adresse e-mail valide.",
       "nameOptional": "Nom (facultatif)",
       "sending": "Envoi…",
-      "send": "Envoyer l’invitation"
+      "send": "Envoyer l’invitation",
+      "supervised": "Inviter en tant que membre supervisé",
+      "supervisedHint": "Dès son arrivée, les administrateurs de cette équipe peuvent lire ses conversations avec des agents, et un avis le lui indique dans chacune."
     },
     "invitationDetails": {
       "thisPerson": "cette personne",
@@ -1436,7 +1527,62 @@
       "memoriesHint": "Des conversations de {{name}}",
       "memoriesEmpty": "Les agents n’ont encore rien retenu des conversations de {{name}}.",
       "truncated": "Affichage des 100 conversations les plus récentes.",
-      "back": "Conversations"
+      "back": "Conversations",
+      "unchecked": "Non vérifié",
+      "uncheckedHint": "Nessie n’a pas pu vérifier si les dernières réponses ici contiennent quelque chose que vous devriez savoir. Lisez cette conversation vous-même.",
+      "alertSettings": "Choisissez les alertes que vous recevez.",
+      "memoryServiceUnavailable": "Le service de mémoire n’a pas répondu : seul ce que Nessie conserve elle-même s’affiche."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Consignes",
+      "description": "Des instructions que chaque agent suit lorsqu’il travaille pour {{name}}. {{name}} voit qu’il existe des consignes, mais pas leur contenu.",
+      "supervisedTitle": "Pour tous les membres supervisés",
+      "supervisedDescription": "Elles s’appliquent à {{name}} et à tous les autres membres supervisés de cette équipe.",
+      "forLabel": "Pour",
+      "allAgents": "Tous les agents",
+      "forWhom": "Pour : {{agent}}",
+      "formerAgent": "Un agent qui n’existe plus",
+      "empty": "Aucune consigne pour l’instant.",
+      "placeholder": "Par exemple : Donne des indices, pas les réponses.",
+      "textLabel": "Consigne",
+      "add": "Ajouter",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "remove": "Retirer",
+      "loadFailed": "Impossible de charger les consignes. Réessayez.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "hours": {
+      "title": "Horaires",
+      "switch": "Répondre seulement à certaines heures",
+      "description": "En dehors de ces heures, les agents de {{name}} ne répondent pas. Ils indiquent une fois quand ils reviennent, et rien n’est facturé.",
+      "days": "Jours",
+      "from": "De",
+      "to": "À",
+      "overnight": "Se poursuit après minuit jusqu’au lendemain.",
+      "timeZone": "Fuseau horaire",
+      "loadFailed": "Impossible de charger les horaires. Réessayez.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "allowed": {
+      "title": "Agents autorisés",
+      "description": "Cochez les agents avec lesquels {{name}} peut parler. Son assistant personnel reste toujours disponible.",
+      "empty": "Cette équipe n’a pas encore d’agents à choisir.",
+      "all": "Aucun coché : tous les agents sont disponibles.",
+      "some_one": "1 agent est disponible, en plus de son assistant personnel.",
+      "some_many": "{{count}} agents sont disponibles, en plus de son assistant personnel.",
+      "some_other": "{{count}} agents sont disponibles, en plus de son assistant personnel.",
+      "saveFailed": "Impossible d’enregistrer. Réessayez."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} pourra recevoir des consignes et des horaires une fois connecté.",
+      "self": "Un autre administrateur de cette équipe les définit pour vous.",
+      "administrator": "Les propriétaires et les administrateurs n’ont ni consignes ni horaires.",
+      "not_in_team": "{{name}} ne fait pas partie de cette équipe."
+    },
+    "notice": "Les administrateurs de cette équipe ont écrit des consignes que les agents d’ici suivent lorsqu’ils travaillent pour vous."
   }
 }

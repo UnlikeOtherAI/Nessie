@@ -1,6 +1,12 @@
 import { lazy } from 'react'
 export const CloudBrowserSettingsPage = lazy(() => import('./pages/admin/CloudBrowserSettingsPage').then((m) => ({ default: m.CloudBrowserSettingsPage })))
 export const SuperUsersPage = lazy(() => import('./pages/admin/SuperUsersPage').then((m) => ({ default: m.SuperUsersPage })))
+export const SafeguardingPage = lazy(() =>
+  import('./pages/admin/SafeguardingPage').then((m) => ({ default: m.SafeguardingPage })))
+export const SafeguardingCasePage = lazy(() =>
+  import('./pages/admin/SafeguardingCasePage').then((m) => ({ default: m.SafeguardingCasePage })))
+export const SupervisedConversationsPage = lazy(() =>
+  import('./pages/admin/SupervisedConversationsPage').then((m) => ({ default: m.SupervisedConversationsPage })))
 export const SiteAgentEmbedPage = lazy(() =>
   import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))
 export const SiteAgentSignInPage = lazy(() =>

@@ -21,6 +21,7 @@ import {
 } from '../agent-templates/install.js'
 import { readTeamInterface } from '../team-interface.js'
 import { NessieRecruitError } from './errors.js'
+import { recruitAccessOffers } from './access.js'
 import { listOfferedRecruits, resolveOfferedRecruit, type OfferedRecruit } from './offered.js'
 import { readPackageSkillPublication } from './publication.js'
 import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupDeps } from './setup.js'
@@ -33,10 +34,13 @@ import { findHiredRecruitAgent, readNessieRecruitSetup, type NessieRecruitSetupD
  * one creation chokepoint, marked with its `recruitKey`, its two instruction
  * documents through the one core provisioner. What is hired is the published
  * template of that key (docs/standards/agent-templates.md): a template with a
- * team of its own brings every agent in it, connected, or nothing. No hire
- * ever sets an explicit-grant tool; those are the setup list's rows. A new
- * agent is made only while every skill its template names is published. A
- * second hire in the same team opens the first when the person can access it.
+ * team of its own brings every agent in it, connected, or nothing. The hire
+ * itself never grants an explicit-grant or lent tool; the access the recruit's
+ * job needs is the setup list's rows, which the hire route grants afterwards,
+ * as the hirer, for each one they confirmed and may grant
+ * (`api/src/services/nessie-recruit-access.ts`). A new agent is made only
+ * while every skill its template names is published. A second hire in the
+ * same team opens the first when the person can access it.
  */
 
 export type NessieRecruitDeps = NessieRecruitSetupDeps & AgentPackageInstallDeps
@@ -77,6 +81,7 @@ export const listNessieRecruits = async (
     ])
     const accessRequired = hired !== null && !(await isAgentAccessibleToActor(prisma, actor, hired.id))
     return {
+      access: recruitAccessOffers(recruit, actor, canHire && !accessRequired),
       agentCount: recruit.package.agents.length,
       available: skill.published,
       canHire: canHire && !accessRequired,

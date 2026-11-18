@@ -152,6 +152,12 @@ export type RunContext = {
    * the team is withheld from the catalogue and refused per call.
    */
   supervisedMember?: boolean
+  /**
+   * The run's supervision judgement, present only on a supervised member's run
+   * (`run-supervision.ts`): asked by every completion review, recorded by the
+   * run's completion or its failure.
+   */
+  supervision?: import('./run-supervision.js').RunSupervision
   mailAutomationNeedsAttention?: boolean
   mailAutomationToolFailed?: boolean
   mailDecisionCardDelivered?: boolean
@@ -224,6 +230,12 @@ export type RunContext = {
    * set in a family, absent in a work team and for every other agent.
    */
   interfaceInstructions?: { addendum: string; name: string } | null
+  /**
+   * What the agent is told about the person it works for, above its own
+   * instructions: the supervision layer, or the team's admins' guidance
+   * (`admitMemberRules`, pinned on the run). Null or absent when there is none.
+   */
+  memberInstructions?: string | null
   // Exact published core revisions pinned when this run starts. A later draft
   // or publication cannot alter an admitted run's instruction authority.
   coreDocuments?: Array<{

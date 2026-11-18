@@ -41,7 +41,7 @@ pnpm lint:translations
 
 The headless browser journey runs locally, never in CI, against a real local
 API and admin on this worktree's ports (recipe in
-[the build contract's As built](../../plans/2026-11-17-family-teams/build.md#wave-2-helpers)):
+[the build contract's As built](../../plans/2026-11-17-family-teams/as-built.md#wave-2-helpers)):
 
 ```sh
 export DATABASE_URL=postgresql://…   # a migrated local database
@@ -57,6 +57,6 @@ refuses any database not on `127.0.0.1` or `localhost`). At 1280 and 390 px a
 parent sees their own Nessie first, adds two helpers from Add a helper, renames
 one, removes the other after the question, opens the renamed one's chat
 (`POST /api/channels/conversations`, then Chat) and Nessie's; an ordinary
-member sees the helpers and Chat but no Add, Rename or Remove; a Czech reader
+member sees the helpers, Chat and Add but no Rename or Remove; a Czech reader
 gets the Czech page. Screenshots of each state go to
 `FAMILY_HELPERS_EVIDENCE_DIR`.

@@ -16,3 +16,13 @@ export const siteAgentRouteTemplate = (pathname: string): string | null => {
     (left.match(/:/g)?.length ?? 0) - (right.match(/:/g)?.length ?? 0))
   return templates.find((path) => matchPath({ path, end: true }, pathname)) ?? null
 }
+
+/**
+ * Whether the page assistant is offered on this page at all. A declared route
+ * outside `SITE_AGENT_ROUTE_TEMPLATES` is a deliberate exclusion: no doorway,
+ * no open rail and no page roots for the frame to read. The family frame has
+ * no rail; the supervision readers (a supervised member's conversations, the
+ * safeguarding cases) show a child's words, which no model may read through
+ * the page (admin/test/site-agent-pilot.test.ts holds the list and reasons).
+ */
+export const siteAgentOffersRoute = (pathname: string): boolean => siteAgentRouteTemplate(pathname) !== null

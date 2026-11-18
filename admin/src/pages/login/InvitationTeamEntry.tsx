@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { TeamEntryFailure } from '../../components/primitives/TeamEntryFailure'
 import { EntryHold } from '../../providers/EntryStageProvider'
 import { readTenantHandoffUrl } from '../../lib/browser-handoff'
+import { FAMILY_SETUP_PATH } from '../../lib/family-sign-up'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import type { InvitationTarget } from '../../lib/invitation-return'
 import { openingTeamIdentity } from '../../lib/opening-team'
@@ -31,6 +32,11 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
   const teamId = target?.teamId
   const userId = me?.user.id
   const providerId = me?.auth.providerId
+  // Somebody who has just joined a family starts at its setup: their own
+  // email and calendar, or only Welcome for a child. The team's interface is
+  // read from the person's own directory, never from the invitation link.
+  const landingPath = me?.uoaTeams?.some((team) => team.organizationId === organizationId
+    && team.teamId === teamId && team.interface === 'family') ? FAMILY_SETUP_PATH : undefined
 
   useEffect(() => {
     const leave = () => { invitationAttempt = null }
@@ -87,7 +93,7 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
           })
           return
         }
-        if (isCurrent()) await landInTeam(teamId, undefined, isCurrent, handoffUrl)
+        if (isCurrent()) await landInTeam(teamId, landingPath, isCurrent, handoffUrl)
       })()
     }
     const current = invitationAttempt
@@ -99,7 +105,7 @@ export const InvitationTeamEntry = ({ target }: { target: InvitationTarget | nul
       if (window.location.href !== href && invitationAttempt === current) invitationAttempt = null
     }
   }, [organizationId, teamId, userId, providerId, sessionState, startupSettled, retry, returnedFromHistory,
-    readCurrentAccountSlot, readCurrentUserId, switchUoaTeam, landInTeam, signInTheme])
+    readCurrentAccountSlot, readCurrentUserId, switchUoaTeam, landInTeam, signInTheme, landingPath])
 
   if (!target || failed) return <TeamEntryFailure onRetry={target ? () => {
     invitationAttempt = null

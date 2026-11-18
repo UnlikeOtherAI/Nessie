@@ -82,6 +82,11 @@ or displayed role names. The following boundaries apply equally to both roles:
   live UOA organisation owner/admin authority for archiving. Selected-team admins
   can see the tab, but UOA does not permit them to archive a team. A global
   super-user flag alone does not grant archive access.
+- Super users › Safeguarding needs a second platform flag,
+  `User.safeguardingReviewer`, beside `superAdmin`, checked by the server on
+  every route; a super user without it, an organisation owner and a team admin
+  are refused alike, and no reviewer opens a case of an organisation they
+  belong to ([safeguarding review](safeguarding-review.md#the-reviewers-page)).
 
 `isOwnerActor`/`isOwnerRole` describe actual owner identity for an external
 contract, continuity rule, or the ownership handover action. Every other Nessie

@@ -57,6 +57,134 @@
         "Ha vissza szeretné adni valakinek a hozzáférését, egy tulajdonos vagy adminisztrátor bekapcsolja a kapcsolót, megnyitja a személyt az <strong>A szervezet összes tagja</strong> fülön, és megnyomja a <strong>Újraaktiválás a szervezetben</strong> gombot."
       ]
     },
+    "supervised": {
+      "title": "Felügyelt tagok",
+      "text": [
+        "Egy csapat adminjai egy átlagos tagot felügyeltnek jelölhetnek. Ezután szóról szóra olvashatják a tag ügynökökkel folytatott beszélgetéseit, anélkül hogy részt vennének bennük. A tag tud róla: minden ilyen beszélgetésben ez látható: <strong>A csapat adminjai olvashatják ezt a beszélgetést.</strong>",
+        "Csak azok a beszélgetések olvashatók, amelyekben ügynök van: a tag saját beszélgetései ügynökökkel, és azok a csoportok, amelyekben ügynök van. A csak emberek közötti beszélgetések privátak maradnak. Egy olyan csoportban, amelyhez később csatlakozott ügynök, csak az olvasható, ami az ügynök érkezése után hangzott el."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Tag megjelölése felügyeltként",
+      "steps": [
+        "A <strong>Tagok</strong> között koppintson a személyre.",
+        "A <strong>Felügyelet</strong> alatt kapcsolja be a <strong>Felügyelt</strong> lehetőséget.",
+        "Ha szeretné, válassza ki az <strong>Életkor</strong> értékét. Az ügynökök ehhez igazítják a válaszaikat."
+      ],
+      "after": [
+        "Olyan Nessie-ben, amelyet a szervezete bejelentkezési szolgáltatás nélkül üzemeltet, válassza helyette a <strong>Felügyelet</strong> pontot a személy sorának menüjében.",
+        "Ezt csak a csapat adminjai tehetik meg, és sosem saját magukkal. Tulajdonosok és adminok nem lehetnek felügyeltek."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Valaki meghívása felügyelt tagként",
+      "steps": [
+        "Koppintson a <strong>Személyek meghívása</strong> gombra, és válassza a <strong>Meghívás e-mailben</strong> lehetőséget.",
+        "Adja meg a címet, jelölje be a <strong>Meghívás felügyelt tagként</strong> lehetőséget, és ha szeretné, válassza ki az életkort.",
+        "Koppintson a <strong>Meghívó küldése</strong> gombra."
+      ],
+      "after": [
+        "A személy a csatlakozása pillanatától felügyelt. Ha a Nessie nem tud neki meghívót küldeni, például mert meghívó nélkül is csatlakozhat, először vegye fel, majd jelölje felügyeltként."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Beszélgetéseinek olvasása",
+      "steps": [
+        "A <strong>Tagok</strong> között koppintson a személyre, majd a <strong>Beszélgetések olvasása</strong> gombra.",
+        "Válasszon beszélgetést a <strong>Beszélgetések ügynökökkel</strong> alatt."
+      ],
+      "after": [
+        "Ön csak olvas. Ott semmit nem írhat és semmire nem válaszolhat, és sosem jelenik meg a beszélgetésben. A <strong>Mire emlékeztek az ügynökök</strong> megmutatja, mit tudtak meg az ügynökök ezekben a beszélgetésekben.",
+        "A <strong>Nincs ellenőrizve</strong> jelzés egy beszélgetésen azt jelenti, hogy a Nessie nem tudta ellenőrizni a legutóbbi válaszokat, van-e bennük valami, amiről tudnia kellene. Olvassa el maga.",
+        "A tag legújabb üzenetei akkor jelennek meg, amikor a Nessie ellenőrizte az ügynök válaszát, vagy két perc után, ha egy ügynök sem válaszol."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Mit nem tehet egy felügyelt tag",
+      "items": [
+        "Ügynököt nem vehet fel, nem távolíthat el és nem módosíthat.",
+        "Nem csatlakoztathat alkalmazást vagy fiókot.",
+        "Nem hívhat meg és nem távolíthat el személyeket.",
+        "Nem válaszolhat jóváhagyási kérésre, és nem nyomhat meg olyan kártyagombot, amely a nevében cselekszik, például a <strong>Küldés</strong> gombot egy e-mail-piszkozaton.",
+        "Nem módosíthatja a felügyeletet, az útmutatást vagy az időket.",
+        "Nem jelenítheti meg és nem másolhatja egy hozzáférési kulcs értékét."
+      ],
+      "after": [
+        "A felügyelt tagnak dolgozó ügynökök nem használhatnak e-mailt, hívásokat, közösségi médiát, Ügyfeleket, hírleveleket, böngészőt vagy csatlakoztatott alkalmazásokat, és nem tervezhetnek ügynököt. A tag saját naptárát és a csapat hetét továbbra is olvashatják."
+      ]
+    },
+    "memberRules": {
+      "title": "Útmutatás, idők és ügynökök egy tagnak",
+      "text": [
+        "Ugyanabban az ablakban, a <strong>Felügyelet</strong> alatt a csapat adminjai beállítják, hogyan dolgozzanak az ügynökök egy tagnak. Útmutatás és idők bármely átlagos tagnak adhatók. Az ügynökök kiválasztása a felügyelt tagokra vonatkozik."
+      ]
+    },
+    "guidance": {
+      "title": "Útmutatás",
+      "text": [
+        "Az útmutatás az Ön saját szavaival írt utasítás, amelyet az ügynökök követnek, amikor ennek a tagnak dolgoznak, például „Adj tippeket, ne válaszokat.” Egy sor az összes ügynökre vagy egyre vonatkozik."
+      ],
+      "steps": [
+        "Az <strong>Útmutatás</strong> alatt írja be a sort.",
+        "A <strong>Kinek</strong> mezőben válassza a <strong>Minden ügynök</strong> lehetőséget vagy egy ügynököt.",
+        "Koppintson a <strong>Hozzáadás</strong> gombra."
+      ],
+      "after": [
+        "A <strong>Minden felügyelt tagnak</strong> olyan sorokat tartalmaz, amelyek egyszerre vonatkoznak a csapat összes felügyelt tagjára.",
+        "A tag látja, hogy van útmutatás, de azt nem, mit tartalmaz. A módosítás attól a választól érvényes, amelyet egy ügynök legközelebb elkezd. A személyes asszisztensét is megkérheti, hogy adjon hozzá egy sort egy tagnak."
+      ]
+    },
+    "hours": {
+      "title": "Idők",
+      "steps": [
+        "Az <strong>Idők</strong> alatt kapcsolja be a <strong>Csak megadott időben válaszol</strong> lehetőséget.",
+        "Válassza ki a <strong>Napokat</strong>, a <strong>Ettől</strong> és <strong>Eddig</strong> időpontokat, valamint az <strong>Időzónát</strong>."
+      ],
+      "after": [
+        "Ezeken az időkön kívül a tag ügynökei nem válaszolnak, és semmit nem számlázunk. Ha a tag ír, az ügynök egyszer válaszol, hogy mikor lesz újra elérhető. A kezdés előtt végződő idők átnyúlnak éjfélen."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Használható ügynökök",
+      "text": [
+        "Felügyelt tagnál a <strong>Használható ügynökök</strong> felsorolja a csapat ügynökeit. Jelölje be, kikkel beszélhet. Ha egyik sincs bejelölve, minden ügynököt használhat. A saját személyes asszisztense mindig elérhető.",
+        "A be nem jelölt ügynököt nem ajánljuk fel neki, és az nem válaszol neki, csoportos beszélgetésben sem."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Riasztások egy felügyelt tagról",
+      "text": [
+        "Minden felügyelt tagnak adott válasz után a Nessie felméri, hogy a beszélgetés nem fordult-e olyasmi felé, amiről a csapat adminjainak tudniuk kellene. Ha igen, minden admin kap egy bejegyzést a harangjában: <strong>Valami, amiről tudnia kell</strong> a tagról, egy sornyi indoklással. A bejegyzés megnyitja a beszélgetést. Maga a tag sosem kap riasztást."
+      ],
+      "steps": [
+        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong> → <strong>Értesítések</strong>.",
+        "A <strong>Felügyelt tagok</strong> alatt válassza ki, milyen riasztásokat kér."
+      ],
+      "items": [
+        "<strong>Biztonság</strong> — valaki veszélyben lehet, bántják vagy rosszul bánnak vele, vagy olyat kérnek tőle, amit nem kellene. Mindig be van kapcsolva.",
+        "<strong>Szorongás</strong> — mélyen boldogtalan vagy fél, és ez nem múlik el.",
+        "<strong>Az Ön útmutatása</strong> — valami, aminek az Ön által írt útmutatás szerint Önhöz kell kerülnie.",
+        "<strong>Szabály megkerülése</strong> — újra és újra megpróbál megkerülni egy szabályt, pedig megmondták neki, hogy az érvényes."
+      ],
+      "after": [
+        "Amíg nem választ, Biztonság, Szorongás és Az Ön útmutatása riasztásokat kap. A tag beszélgetései mellett lévő <strong>Válassza ki, milyen riasztásokat kap.</strong> hivatkozás ugyanezeket a beállításokat nyitja meg. A némított értesítések és a csendes órák elnémítják az eszközeit, de a harangban lévő bejegyzést soha."
+      ]
+    },
+    "safeguarding": {
+      "title": "Ha egy felügyelt tag azt mondja, hogy talán egy admin bántja",
+      "text": [
+        "Néha az, akiről egy felügyelt tag azt mondja, hogy bántja, a csapat egyik adminja. Az adminok értesítése ekkor veszélybe sodorhatná a tagot. Ha a Nessie úgy ítéli, hogy a bántás forrása egy admin lehet:"
+      ],
+      "items": [
+        "A csapatban senki nem kap riasztást, és senki nem tud meg semmit.",
+        "A beszélgetést elrejtjük a csapat adminjai elől: már nincs ott, amikor a tag beszélgetéseit olvassák.",
+        "A beszélgetés a Nessie egyik gyermekvédelmi ügyeket vizsgáló munkatársához kerül, aki nem tartozik az Ön szervezetéhez."
+      ],
+      "after": [
+        "A tag saját beszélgetése nem változik. Egy admin sem kapcsolhatja ezt ki.",
+        "A Nessie nem segélyhívó szolgálat. Ha valaki most veszélyben van, hívja a helyi segélyhívó számot."
+      ]
+    },
     "words": {
       "title": "A szavak jelentése",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>A szervezet összes tagja</strong> — minden személy minden csapatban. Csak tulajdonosok és adminisztrátorok.",
         "<strong>Inaktívak megjelenítése</strong> — a deaktivált személyeket mutatja az aktívak helyett.",
         "<strong>Deaktivált</strong> — a személy a szervezet egyik csapatát sem használhatja, amíg újra nem aktiválják.",
-        "<strong>Tulajdonos</strong>, <strong>Adminisztrátor</strong>, <strong>Tag</strong>, <strong>Megtekintő</strong> — a személy szerepe, a csapatban vagy a szervezetben."
+        "<strong>Tulajdonos</strong>, <strong>Adminisztrátor</strong>, <strong>Tag</strong>, <strong>Megtekintő</strong> — a személy szerepe, a csapatban vagy a szervezetben.",
+        "<strong>Felügyelt</strong> — a csapat adminjai olvashatják a tag ügynökökkel folytatott beszélgetéseit, és a tag tud róla.",
+        "<strong>Nincs ellenőrizve</strong> — a Nessie nem tudta ellenőrizni egy beszélgetés legutóbbi válaszait, van-e bennük valami, amiről egy adminnak tudnia kellene."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "A csapatok elkülönülnek. A Személyek oldalon egyszerre egy csapat látszik, a teljes szervezetet pedig csak a tulajdonosok és adminisztrátorok láthatják.",
         "Ha valakit eltávolít egy csapatból, az nem távolítja el a szervezetből is.",
-        "A szervezet tulajdonosa nem deaktiválható."
+        "A szervezet tulajdonosa nem deaktiválható.",
+        "A felügyelet egy csapathoz tartozik. Az Ön csapatában felügyelt tag a szervezet többi csapatában nem felügyelt.",
+        "Ha egy felügyelt tag tulajdonos vagy admin lesz, senki nem olvashatja tovább a beszélgetéseit."
       ]
     }
   }

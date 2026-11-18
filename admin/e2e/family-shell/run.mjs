@@ -66,6 +66,19 @@ try {
       }
       await route.fulfill({ json, response })
     })
+    // The signed-in account is the parent, who is in the parents' project; an
+    // ordinary member's project list never holds a protected project they are
+    // not in, which is what keeps the Safe off their rail.
+    if (as === 'member') {
+      await context.route((url) => url.pathname === '/api/projects', async (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        const response = await route.fetch()
+        const json = await response.json()
+        assert.ok(Array.isArray(json?.data), 'the project list is an array under data')
+        json.data = json.data.filter((project) => project.visibility !== 'protected')
+        await route.fulfill({ json, response })
+      })
+    }
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     page.setDefaultNavigationTimeout(180_000)

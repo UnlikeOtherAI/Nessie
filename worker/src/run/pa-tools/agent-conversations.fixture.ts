@@ -166,6 +166,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       // The requester's own room resolves their disclosure viewer inside the
       // transaction: the same active local membership as the outer client.
       organization: { findUnique: async () => ({ externalOrgId: null }) },
+      // Nobody here has agent rules (docs/standards/member-agent-rules.md).
+      scopedSetting: { findMany: async () => [], findFirst: async () => null },
       organizationMember: {
         findFirst: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
         findUnique: async () => ({ id: 'local-member', role: 'member', deactivatedAt: null }),
@@ -201,6 +203,8 @@ export const makeFixture = (options: FixtureOptions = {}) => {
 
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    // Nobody here has agent rules (docs/standards/member-agent-rules.md).
+    scopedSetting: { findMany: async () => [], findFirst: async () => null },
     user: { findUnique: async () => ({ uoaSub: null }) },
     message: { findUnique: async () => ({ metadata: null, role: 'user' }) },
     agent: {

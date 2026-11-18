@@ -392,9 +392,11 @@ reads say who made the change and how the call was authenticated.
 - `task.activity { taskId, projectId }` (`publishTaskActivity`) after every
   comment and attachment change — routes, MCP tools, worker builtins — and once
   per sync job that touched comments or files. `task.updated` from the task
-  routes. `board.updated { projectId }` (`publishProjectBoardUpdated`) when a
-  label or a ticket type is created, renamed, recoloured or deleted — and a
-  type re-marked or reordered — because cards repaint.
+  routes, a new ticket included. `board.updated { projectId }`
+  (`publishProjectBoardUpdated`) when a label or a ticket type is created,
+  renamed, recoloured or deleted — and a type re-marked or reordered — because
+  cards repaint; when a board is created, renamed or removed; and once when
+  Archive done takes any tickets off a board.
 - All three are ids only, on the ticket's team scope (`teamScope`: a
   connection holds only its own session's team, so another team's sockets
   never see them; worker and sync publishers name the project's own team and

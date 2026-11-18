@@ -84,7 +84,8 @@
       "backOutreach": "Zpět na Oslovení",
       "backOutbox": "Zpět na K odeslání",
       "backFinance": "Zpět do Financí",
-      "superUsers": "Superuživatelé"
+      "superUsers": "Superuživatelé",
+      "safeguarding": "Ochrana osob"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
@@ -242,7 +243,8 @@
         "superUsers": "Superuživatelé",
         "superModels": "Modely a úrovně",
         "modelProfiles": "Profily modelů",
-        "cloudBrowsers": "Cloudové prohlížeče"
+        "cloudBrowsers": "Cloudové prohlížeče",
+        "safeguarding": "Ochrana osob"
       },
       "moreInSection": "Další v této oblasti",
       "doorways": {
