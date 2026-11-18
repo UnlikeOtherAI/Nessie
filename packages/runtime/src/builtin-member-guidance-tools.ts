@@ -22,7 +22,7 @@ export const MEMBER_GUIDANCE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [{
   id: MEMBER_GUIDANCE_ADD_TOOL_ID,
   category: 'team',
   label: 'Add Guidance for a Member',
-  summary: 'Add a line of guidance every agent follows when it works for one member of the team.',
+  summary: 'Add guidance agents follow when they work for one member of the team.',
   description: 'For one of the team\'s admins, on their own live turn: add a line of guidance that agents follow '
     + 'when they work for one ordinary member of this team, for every agent or for one agent. Find the member\'s '
     + 'userId with people_search and an agent\'s id with agent_list. Write the text the person asked for, in their '
