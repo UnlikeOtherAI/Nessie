@@ -19,7 +19,7 @@
   },
   "scripts": {
     "test:executor-descriptors": "node --test --test-concurrency=1 --import tsx test/executor-mcp-descriptors.test.ts",
-    "test:sub-agent-templates": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/sub-agent-hire.test.ts test/db/specialist-designer.test.ts test/tool-policy.test.ts",
+    "test:sub-agent-templates": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/sub-agent-hire.test.ts test/db/sub-agent-hire-run.test.ts test/db/specialist-designer.test.ts test/tool-policy.test.ts",
     "test:organisation-model": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/organisation-model-run.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/db/sentry-webhook.test.ts test/db/trigger-webhook-dispatch.test.ts test/scheduled-pa-origin.test.ts test/db/sentry-triage-tools.test.ts src/run/execute/run-setup.test.ts",
     "test:executor-private-assignments": "node --test --test-timeout=120000 --test-concurrency=1 --import tsx test/db/executor-review-card.test.ts test/db/executor-original-custody.test.ts",

@@ -27,7 +27,7 @@ export const ReadyMadeSubAgents = ({ coordinatorAgentId, onAdded }: {
       <SectionLabel size="sm">{t('readyMade')}</SectionLabel>
       <QueryState query={templates} loadingLabel={t('loading')} errorLabel={t('templatesUnavailable')}>
         {() => (
-          <ul className="grid gap-3">
+          <ul className="grid max-w-2xl gap-3">
             {templates.data?.templates.map((template) => (
               <li className="flex flex-wrap items-start justify-between gap-3" key={template.key}>
                 <div className="grid min-w-0 flex-1 gap-1 text-sm">
@@ -40,7 +40,8 @@ export const ReadyMadeSubAgents = ({ coordinatorAgentId, onAdded }: {
                 ) : (
                   <button className="admin-button admin-button-primary admin-button-compact" type="button"
                     disabled={add.isPending} onClick={() => press(template.key)}>
-                    {adding === template.key ? t('adding') : t('addTemplate')}
+                    {adding === template.key
+                      ? t('adding') : t('addTemplate', { name: t(`templates.${template.key}.name`) })}
                   </button>
                 )}
               </li>

@@ -82,6 +82,9 @@ export const TeamDiagram = ({
   const list = visible?.graph ?? graph
   const relationships = list ? <TeamDiagramList graph={list} title={labels?.accessibleList}
     onNavigate={onNavigate ? (href) => { setExpanded(false); onNavigate(href) } : undefined} /> : null
+  // The dashed arrow is explained only where one is drawn.
+  const legend = labels?.legend
+    ?? (list?.edges.some((edge) => edge.temporary) ? `${t('legend')} ${t('legendTemporary')}` : t('legend'))
   const fitControl = (
     <button className="admin-button admin-button-secondary admin-button-compact" type="button"
       onClick={(event) => { event.stopPropagation(); setFit((value) => !value) }} aria-pressed={fit}>
@@ -107,13 +110,13 @@ export const TeamDiagram = ({
         <button className="team-diagram-thumbnail-button" type="button" aria-label={t('expand')}
           onClick={(event) => { event.stopPropagation(); setExpanded(true) }}>{!expanded ? canvas : null}</button>
       ) : !expanded ? canvas : null}
-      <p className="team-diagram-legend">{labels?.legend ?? t('legend')}</p>
+      <p className="team-diagram-legend">{legend}</p>
       {!expanded ? relationships : null}
       <Dialog open={expanded} onClose={() => setExpanded(false)} size="full" title={labels?.title ?? t('title')}
         headerActions={fitControl}>
         <div className="min-h-0 overflow-auto">
           {canvas}
-          <p className="team-diagram-legend">{labels?.legend ?? t('legend')}</p>
+          <p className="team-diagram-legend">{legend}</p>
           {relationships}
         </div>
       </Dialog>

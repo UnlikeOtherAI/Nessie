@@ -6,12 +6,12 @@
  */
 
 export const RESEARCHER_NAME = 'Researcher'
-export const RESEARCHER_ROLE = 'looks things up on the web and reports back'
+export const RESEARCHER_ROLE = 'web research'
 
 /** What its coordinator reads in its roster: when to hand it work and what comes back. */
-export const RESEARCHER_PURPOSE = 'Looks things up on the public web. Hand it one specific question, with what '
-  + 'you already know and what you need back. It returns a short answer, the facts with the pages they came '
-  + 'from, what it could not find, and whether looking further is worthwhile.'
+export const RESEARCHER_PURPOSE = 'Looks things up on the public web. It takes one specific question, with what is '
+  + 'already known, and returns a short answer, the facts with the pages they came from, what it could not '
+  + 'find, and whether looking further is worthwhile.'
 
 /** `AGENTS.md` of the sub-agent. */
 export const RESEARCHER_INSTRUCTIONS = `You are a researcher. Another agent hands you a question. You look it up on

@@ -63,7 +63,7 @@ try {
   await checkFirstTimeSubAgents(page, screenshots)
   await tab.getByRole('button', { name: 'Add sub-agent', exact: true }).click()
   const createRelationship = page.getByRole('dialog')
-  const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add sub-agent', exact: true })
+  const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add this agent', exact: true })
   if (!process.argv.includes('--before')) {
     await relationshipSubmit.click()
     const specialistField = createRelationship.getByRole('combobox')
@@ -84,10 +84,11 @@ try {
     'Accessibility specialist with an exceptionally long but readable name — planning-model' })
   await page.getByRole('dialog').getByRole('textbox').fill('Review keyboard and screen reader access.')
   // Adding makes the relationship, so it is the one button the new dialog keeps.
-  await page.getByRole('dialog').getByRole('button', { name: 'Add sub-agent', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Add this agent', exact: true }).click()
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor()
   assert.equal(await saved.locator('.node').count(), 4, 'saved chat remains its stated revision')
-  const relationship = tab.getByTestId('specialist-relationships').locator('li').last()
+  const relationship = tab.getByTestId('specialist-relationships').locator('li')
+    .filter({ hasText: 'Accessibility specialist' })
   await relationship.getByRole('button', { name: 'Edit', exact: true }).click()
   // An existing relationship saves as it changes: the switch is the save, and the dialog only closes.
   await page.getByRole('dialog').getByLabel('This agent may hand it work').uncheck()
@@ -151,7 +152,7 @@ try {
   await tab.getByRole('button', { name: 'Add sub-agent', exact: true }).click()
   const phoneRelationship = page.getByRole('dialog')
   if (!process.argv.includes('--before')) {
-    await phoneRelationship.getByRole('button', { name: 'Add sub-agent', exact: true }).click()
+    await phoneRelationship.getByRole('button', { name: 'Add this agent', exact: true }).click()
     assert.equal(await phoneRelationship.getByRole('combobox').getAttribute('aria-invalid'), 'true')
     assert.equal(await phoneRelationship.getByRole('textbox').getAttribute('aria-invalid'), 'true')
   }
@@ -171,7 +172,7 @@ try {
   await tab.getByText('Prepare an evidence brief', { exact: true }).waitFor()
   await tab.screenshot({ path: resolve(screenshots, 'outcome-job-team.png') })
   await page.setViewportSize({ width: 390, height: 844 })
-  await tab.getByRole('button', { name: 'Fit', exact: true }).click()
+  await tab.getByRole('button', { name: 'Fit to screen', exact: true }).click()
   await tab.screenshot({ path: resolve(screenshots, 'outcome-job-team-phone.png') })
   await page.getByRole('button', { name: 'Revoke researcher', exact: true }).click()
   await page.waitForFunction(() => !document.querySelector('[data-testid="saved-chat"]')?.innerHTML
