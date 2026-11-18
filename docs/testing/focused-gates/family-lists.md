@@ -17,7 +17,9 @@ pnpm lint:translations && pnpm lint:navigation-surfaces
   Done column each publish one `board.updated` (ids only); a new ticket
   publishes `task.updated`, as a move and an edit already did; clearing
   nothing and a refused write publish nothing; the boards read carries each
-  board's `createdAt`. The label routes' own publishes run beside them.
+  board's `createdAt`. The label routes' own publishes run beside them. The
+  assignee list (`task-assignee-colours-db.test.ts`) gives each person the
+  colour they chose in this organisation, null for none or a broken row.
 - `@nessie/admin` (unit, `test/family-lists.test.ts`): the order of lists
   (Shopping and To do first by `findTeamLists`, never by name; archived lists
   hidden; a board with no age is never Shopping); only a parent removes a
