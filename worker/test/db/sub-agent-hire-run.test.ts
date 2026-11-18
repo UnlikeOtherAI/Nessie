@@ -112,6 +112,72 @@ runDatabaseTest('an agent adds a ready-made researcher at a person\'s request an
     assert.notEqual(researcherRun.thread.channelId, scope.channelId)
     assert.equal(await prisma.message.count({ where: { agentId: researcher.id, threadId: question.threadId } }), 0)
     assert.notEqual((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).deliveredAt, null)
+
+    // A team is inherited. A manager takes the CTO on, and the CTO still runs
+    // its own researcher for the work handed down to it.
+    const manager = await prisma.agent.create({ data: {
+      name: 'Operations lead', organizationId: scope.organizationId, ownerUserId: scope.userId,
+      projectId: scope.projectId, role: 'runs operations', teamId: scope.teamId, visibility: 'private',
+    } })
+    const managerHome = await prisma.$transaction((tx) => ensurePrivateAgentHome(tx, {
+      agentId: manager.id, label: 'Operations lead', organizationId: scope.organizationId,
+      ownerUserId: scope.userId, teamId: scope.teamId,
+    }))
+    const management = { ...scope, agentId: manager.id, channelId: managerHome }
+    const joining = await seedRun(prisma, management, 'Take the CTO onto your team for engineering questions.')
+    await prisma.run.update({ where: { id: joining.runId }, data: { triggerMessageId: joining.messageId } })
+    await pipeline.enqueueRun(joining.payload)
+    await execute(joining.runId, [
+      load('agent_specialist_hire'),
+      call('agent_specialist_hire', { agentId: scope.agentId, purpose: 'Hand it engineering questions.' }),
+      ...answer('The CTO is on my team now.'),
+    ])
+    assert.equal(await prisma.agentSpecialist.count({
+      where: { coordinatorAgentId: manager.id, enabled: true, specialistAgentId: scope.agentId },
+    }), 1)
+    // Nothing below the CTO changed.
+    assert.equal(await prisma.agentSpecialist.count({
+      where: { coordinatorAgentId: scope.agentId, specialistAgentId: researcher.id },
+    }), 1)
+
+    const handedDown = await seedRun(prisma, management, 'How tall is the Eiffel Tower?')
+    await prisma.run.update({ where: { id: handedDown.runId }, data: { triggerMessageId: handedDown.messageId } })
+    await pipeline.enqueueRun(handedDown.payload)
+    await execute(handedDown.runId, [
+      load('agent_specialist_delegate'),
+      call('agent_specialist_delegate', { agentId: scope.agentId, brief: 'Find the height of the Eiffel Tower.' }),
+      { text: 'Waiting for engineering.', latencyMs: 0 },
+    ])
+    await sweepAgentDelegations(prisma)
+    const toCto = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: handedDown.runId } })
+    assert(toCto.targetRunId)
+    // Nobody is on this turn, and the CTO still hands the question to its own sub-agent.
+    await execute(toCto.targetRunId, [
+      load('agent_specialist_delegate'),
+      call('agent_specialist_delegate', { agentId: researcher.id, brief: 'Find the height of the Eiffel Tower.' }),
+      { text: 'Waiting for the researcher.', latencyMs: 0 },
+    ])
+    await sweepAgentDelegations(prisma)
+    const toResearcher = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: toCto.targetRunId } })
+    assert.deepEqual({ depth: toResearcher.depth, root: toResearcher.rootRunId, target: toResearcher.targetAgentId },
+      { depth: 2, root: handedDown.runId, target: researcher.id })
+    assert(toResearcher.targetRunId)
+    await execute(toResearcher.targetRunId, answer('330 metres to its tip (toureiffel.paris).'))
+    await sweepAgentDelegations(prisma)
+    const ctoBack = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: toCto.targetRunId } })
+    await execute(ctoBack.id, answer('The tower is 330 metres tall, per its operator.'))
+    await sweepAgentDelegations(prisma)
+    const managerBack = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: handedDown.runId } })
+    const managerAnswer = 'Engineering says the Eiffel Tower is 330 metres tall.'
+    await execute(managerBack.id, answer(managerAnswer))
+    await sweepAgentDelegations(prisma)
+    const managerReplies = await prisma.message.findMany({
+      where: { agentId: manager.id, role: 'assistant', threadId: handedDown.threadId },
+    })
+    assert.deepEqual(managerReplies.map((reply) => reply.content), [managerAnswer])
+    assert.equal(await prisma.agentDelegation.count({
+      where: { deliveredAt: { not: null }, rootRunId: handedDown.runId, status: 'completed' },
+    }), 2, 'both levels returned upward once')
   } finally {
     console.warn = warn
     const allRuns = await prisma.run.findMany({ where: { agent: { organizationId: scope.organizationId } } })

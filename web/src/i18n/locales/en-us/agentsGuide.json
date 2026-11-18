@@ -89,7 +89,7 @@
       "<strong>About</strong> — anything that needs attention, its name and short description, its instructions, its model, and where it works. An agent hired from <strong>Provided by Nessie</strong> also shows <strong>Getting started</strong> here.",
       "<strong>Skills</strong> — the skills that guide how it works.",
       "<strong>To-dos</strong> — reusable checklists it works through, when to-dos are on.",
-      "<strong>Sub-agents</strong> — the specialists it can hand work to.",
+      "<strong>Sub-agents</strong> — the agents it can hand work to.",
       "<strong>Triggers</strong> — everything that wakes it: schedules, events, webhooks and manual starts. See <automations>triggers and automations</automations>.",
       "<strong>Advanced</strong> — what you open rarely: its <strong>Documents</strong>, its <strong>Memories</strong>, its <strong>Access</strong> (what it may use and who may use it) and its <strong>Activity</strong> (conversations and runs that failed), then the to-dos switch and deleting it."
     ],
@@ -310,22 +310,25 @@
     "figureCaption": "Memories: read, correct or forget what the agent learned."
   },
   "specialists": {
-    "title": "Give it a team of specialists",
-    "intro": "An agent can hand parts of a job to other agents: a researcher, a reviewer, a writer. Each specialist is an ordinary agent with its own model, instructions and access.",
+    "title": "Give it sub-agents",
+    "intro": "An agent can hand parts of a job to other agents, called its sub-agents: a researcher, a reviewer, a writer. Each sub-agent is an ordinary agent with its own model level, instructions and access.",
     "steps": [
-      "Open the coordinating agent’s <strong>Sub-agents</strong> tab.",
-      "Press <strong>Add specialist</strong> and pick the agent under <strong>Choose an agent</strong>.",
-      "Under <strong>Responsibility</strong>, say when to ask this specialist, what it should return and how the coordinator checks it.",
-      "Press <strong>Add specialist</strong>. Later, switch off <strong>Available for delegation</strong> to stop handing it work, or <strong>Remove</strong> it from the team."
+      "Open the agent’s <strong>Sub-agents</strong> tab.",
+      "For a ready-made one, press <strong>Add Researcher</strong>. Nessie creates it and connects it. The Researcher looks things up on the web and reports back to the agent, on the cheapest level you may choose.",
+      "To use an agent you already have, press <strong>Add sub-agent</strong>, or <strong>Use an agent you already have</strong> the first time. Pick it under <strong>Agent</strong>, say under <strong>What it does for this agent</strong> when to hand it work and what it should send back, and press <strong>Add this agent</strong>.",
+      "Later, press <strong>Edit</strong> to change what a sub-agent does or to switch off <strong>This agent may hand it work</strong>, or <strong>Remove</strong> to stop handing it work. Removing keeps the agent itself."
     ],
     "notes": [
+      "You can also just ask. Tell an agent to use a sub-agent or a cheaper helper for a job, and it adds the Researcher to its own team, or makes a sub-agent for another job you describe. It does this only for somebody who may edit it.",
       "The Agent Designer can design the whole team with you in its conversation, and shows the diagram before saving it.",
-      "A coordinator never lends its own access. Each specialist works with its own setup and the access of the person who asked.",
+      "The Researcher starts with web search and page reading. To let it use a browser or deep research, grant them on its <strong>Advanced</strong> → <strong>Access</strong> page.",
+      "An agent never lends its own access. Each sub-agent works with its own setup and the access of the person who asked.",
+      "The chart shows who hands work to whom. Under it, the agent’s own sub-agents come first, each with what it does and its level.",
       "For a single job, an agent may also start a temporary helper. Helpers appear under <strong>Advanced</strong> → <strong>Activity</strong> → <strong>Helpers it started</strong> and are never saved to the team.",
-      "When a job is running, select it on the diagram to see its branches; <strong>Stop job</strong> stops it."
+      "When a job is running, choose it under <strong>Show</strong> to see its branches; <strong>Stop job</strong> stops it."
     ],
-    "figureAlt": "A specialist team drawn as a diagram: a coordinating agent with a project manager, a researcher and a reviewer",
-    "figureCaption": "A team is shown as a diagram before it is saved."
+    "figureAlt": "An agent’s Sub-agents tab: a chart with the agent at the top and the sub-agents it hands work to below it",
+    "figureCaption": "Sub-agents: the chart shows who hands work to whom."
   },
   "delete": {
     "title": "Delete an agent",

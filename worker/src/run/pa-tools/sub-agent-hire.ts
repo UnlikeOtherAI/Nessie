@@ -3,7 +3,8 @@ import {
   AddCustomSubAgentBodySchema, SubAgentTemplateKeySchema, type AuthorizedActionContext, type SubAgentTemplateAdded,
 } from '@nessie/schemas'
 import {
-  addCustomSubAgent, addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders, type SubAgentTemplateDeps,
+  addCustomSubAgent, addSubAgentTemplate, ledgerAgentModelCatalogRequestHeaders, upsertAgentSpecialist,
+  type SubAgentTemplateDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -19,8 +20,12 @@ const ReadyMade = z.object({
   purpose: z.string().trim().min(1).max(1000).optional(),
 }).strict()
 const DesignerHire = ReadyMade.extend({ coordinatorAgentId: z.string().uuid() })
-/** A ready-made one by its template, or one made for a job no template covers. */
-const OwnHire = z.union([ReadyMade, AddCustomSubAgentBodySchema])
+const Existing = z.object({
+  agentId: z.string().uuid(),
+  purpose: z.string().trim().min(1).max(1000),
+}).strict()
+/** A ready-made one by its template, an agent that already exists, or one made for a job no template covers. */
+const OwnHire = z.union([ReadyMade, Existing, AddCustomSubAgentBodySchema])
 
 /**
  * Both tools call the functions behind the Sub-agents tab, as the person the
@@ -86,16 +91,25 @@ export const runAgentSpecialistHireTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = OwnHire.parse(input)
-  const added = await hire(context, (deps, actor) => 'template' in args
-    ? addSubAgentTemplate(context.prisma, deps, actor, context.agentId, args.template,
-      args.purpose ? { purpose: args.purpose } : {})
-    : addCustomSubAgent(context.prisma, deps, actor, context.agentId, args))
+  const added = await hire(context, async (deps, actor) => {
+    if ('template' in args) {
+      return addSubAgentTemplate(context.prisma, deps, actor, context.agentId, args.template,
+        args.purpose ? { purpose: args.purpose } : {})
+    }
+    if (!('agentId' in args)) return addCustomSubAgent(context.prisma, deps, actor, context.agentId, args)
+    // An agent that already exists keeps its own team; the relationship writer checks both edits and cycles.
+    const graph = await upsertAgentSpecialist(context.prisma, actor, context.agentId, args.agentId,
+      { enabled: true, purpose: args.purpose })
+    const name = graph.nodes.find((node) => node.agentId === args.agentId)?.name ?? 'the agent'
+    return { agentId: args.agentId, created: false, graph, name }
+  })
+  const summary = 'template' in args ? `template=${args.template}`
+    : 'agentId' in args ? `agentId=${args.agentId}` : `name="${args.name}"`
+  const already = !added.created && !('agentId' in args)
   return {
-    inputSummary: 'template' in args ? `template=${args.template}` : `name="${args.name}"`,
+    inputSummary: summary,
     outputPreview: [
-      added.created
-        ? `Added ${added.described} to your roster.`
-        : `${added.described} is already on your roster.`,
+      already ? `${added.described} is already on your roster.` : `Added ${added.described} to your roster.`,
       `agentId=${added.agentId} for agent_specialist_delegate.`,
       `Your roster: [Sub-agents](/admin/agents/${context.agentId}?tab=sub-agents)`,
     ].join('\n'),
