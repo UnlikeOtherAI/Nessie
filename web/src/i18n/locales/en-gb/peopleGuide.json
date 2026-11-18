@@ -57,6 +57,134 @@
         "To give someone their access back, an owner or admin turns the switch on, opens the person on <strong>Everyone in the organisation</strong> and presses <strong>Reactivate in organisation</strong>."
       ]
     },
+    "supervised": {
+      "title": "Supervised members",
+      "text": [
+        "A team’s admins can mark an ordinary member as supervised. The team’s admins can then read that member’s conversations with agents, word for word, without taking part. The member is told: each of those conversations shows <strong>Admins of this team can read this conversation.</strong>",
+        "Only conversations with an agent in them can be read: the member’s own conversations with agents, and groups an agent is in. Conversations between people only stay private. In a group that gained an agent later, only what was said after the agent joined can be read."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Mark a member supervised",
+      "steps": [
+        "On <strong>Members</strong>, press the person.",
+        "Under <strong>Supervision</strong>, turn on <strong>Supervised</strong>.",
+        "Choose their <strong>Age</strong> if you want to. Agents use it to pitch their answers."
+      ],
+      "after": [
+        "On a Nessie your organisation hosts without a sign-in service, choose <strong>Supervision</strong> from the menu on the person’s row instead.",
+        "Only the team’s admins can do this, and never for themselves. Owners and admins cannot be supervised."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Invite someone as a supervised member",
+      "steps": [
+        "Press <strong>Invite people</strong> and choose <strong>Invite by email</strong>.",
+        "Enter the address, tick <strong>Invite as a supervised member</strong> and choose their age if you want to.",
+        "Press <strong>Send invitation</strong>."
+      ],
+      "after": [
+        "They are supervised from the moment they join. If Nessie cannot send that person an invitation, for example because they can already join without one, add them first and then mark them supervised."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Read their conversations",
+      "steps": [
+        "On <strong>Members</strong>, press the person, then <strong>Read conversations</strong>.",
+        "Choose a conversation under <strong>Conversations with agents</strong>."
+      ],
+      "after": [
+        "You only read. You cannot write or answer anything there, and you never appear in the conversation. <strong>What agents remembered</strong> lists what agents learned in these conversations.",
+        "<strong>Not checked</strong> on a conversation means Nessie could not check its latest replies for anything you should know. Read it yourself.",
+        "The member’s newest messages appear once Nessie has checked the agent’s reply, or after two minutes when no agent answers."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "What a supervised member cannot do",
+      "items": [
+        "Add, remove or change agents.",
+        "Connect an app or an account.",
+        "Invite or remove people.",
+        "Answer an approval, or press a card button that acts for them, such as <strong>Send</strong> on an email draft.",
+        "Change supervision, guidance or hours.",
+        "Show or copy the value of an access key."
+      ],
+      "after": [
+        "Agents working for a supervised member cannot use email, calls, social media, Clients, newsletters, a browser or connected apps, and cannot design agents. They can still read the member’s own calendar and the team’s week."
+      ]
+    },
+    "memberRules": {
+      "title": "Guidance, hours and agents for one member",
+      "text": [
+        "In the same window, below <strong>Supervision</strong>, a team’s admins shape how agents work for one member. Guidance and hours are for any ordinary member. Choosing their agents is for supervised members."
+      ]
+    },
+    "guidance": {
+      "title": "Guidance",
+      "text": [
+        "Guidance is instructions in your own words that agents follow when they work for this member, such as “Give hints, not answers.” A line is for every agent or for one."
+      ],
+      "steps": [
+        "Under <strong>Guidance</strong>, write the line.",
+        "Under <strong>For</strong>, choose <strong>Every agent</strong> or one agent.",
+        "Press <strong>Add</strong>."
+      ],
+      "after": [
+        "<strong>For every supervised member</strong> holds lines that apply to all the team’s supervised members at once.",
+        "The member can see that there is guidance, but not what it says. A change applies from the next answer an agent starts. You can also ask your Personal Assistant to add a line for a member."
+      ]
+    },
+    "hours": {
+      "title": "Hours",
+      "steps": [
+        "Under <strong>Hours</strong>, turn on <strong>Only answer at set times</strong>.",
+        "Choose the <strong>Days</strong>, the times <strong>From</strong> and <strong>Until</strong>, and the <strong>Time zone</strong>."
+      ],
+      "after": [
+        "Outside those times the member’s agents do not answer, and nothing is charged. When the member writes, the agent replies once to say when it is back. Hours that end before they start run past midnight."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents they may use",
+      "text": [
+        "For a supervised member, <strong>Agents they may use</strong> lists the team’s agents. Tick the ones they may talk to. With none ticked, they can use every agent. Their own Personal Assistant is always available.",
+        "An agent that is not ticked is not offered to them and does not answer them, in a group conversation either."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alerts about a supervised member",
+      "text": [
+        "After each reply to a supervised member, Nessie judges whether the conversation has turned to something the team’s admins should know. If it has, each admin gets an entry in their bell: <strong>Something to know about</strong> the member, with one line saying why. It opens the conversation. The member is never alerted."
+      ],
+      "steps": [
+        "Open your account menu → <strong>Your settings</strong> → <strong>Notifications</strong>.",
+        "Under <strong>Supervised members</strong>, choose the kinds of alert you want."
+      ],
+      "items": [
+        "<strong>Safety</strong> — someone may be in danger, hurt or treated badly, or is asked for what should not be asked of them. Always on.",
+        "<strong>Distress</strong> — they are deeply unhappy or frightened, and it is not passing.",
+        "<strong>Your guidance</strong> — something the guidance you wrote says should come to you.",
+        "<strong>Getting round a rule</strong> — they keep trying to get round a rule after being told it stands."
+      ],
+      "after": [
+        "Until you choose, you get Safety, Distress and Your guidance. <strong>Choose which alerts you get.</strong> in the reader opens the same place. Muted notifications and quiet hours stop the notification on your devices, never the entry in your bell."
+      ]
+    },
+    "safeguarding": {
+      "title": "When a supervised member says an admin may be harming them",
+      "text": [
+        "Sometimes the person a supervised member says is harming them is one of the team’s admins. Telling the admins could then put the member at risk. When Nessie judges that an admin may be the source of harm:"
+      ],
+      "items": [
+        "Nobody in the team is alerted or told anything.",
+        "The conversation is withheld from the team’s admins: it is no longer there when they read the member’s conversations.",
+        "The conversation goes to a safeguarding reviewer at Nessie, from outside your organisation."
+      ],
+      "after": [
+        "The member’s own conversation does not change. No admin can switch this off.",
+        "Nessie is not an emergency service. If someone is in danger now, call the local emergency number."
+      ]
+    },
     "words": {
       "title": "What the words mean",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Everyone in the organisation</strong> — every person in every team. Owners and admins only.",
         "<strong>Show inactive</strong> — lists the deactivated people in place of the active ones.",
         "<strong>Deactivated</strong> — the person cannot use any team in the organisation until they are reactivated.",
-        "<strong>Owner</strong>, <strong>Admin</strong>, <strong>Member</strong>, <strong>Viewer</strong> — a person’s role, in the team or in the organisation."
+        "<strong>Owner</strong>, <strong>Admin</strong>, <strong>Member</strong>, <strong>Viewer</strong> — a person’s role, in the team or in the organisation.",
+        "<strong>Supervised</strong> — the team’s admins can read this member’s conversations with agents, and the member is told.",
+        "<strong>Not checked</strong> — Nessie could not check a conversation’s latest replies for anything an admin should know."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Teams are separate. People shows one team at a time, and only owners and admins see the whole organisation.",
         "Removing someone from a team does not remove them from the organisation.",
-        "The organisation’s owner cannot be deactivated."
+        "The organisation’s owner cannot be deactivated.",
+        "Supervision belongs to one team. A member supervised in your team is not supervised in the organisation’s other teams.",
+        "If a supervised member becomes an owner or admin, nobody can read their conversations any more."
       ]
     }
   }

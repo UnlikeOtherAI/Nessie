@@ -1,7 +1,10 @@
 // /docs/people: who is in the team you are working in, inviting someone, and —
 // for the organisation's owners and admins — everyone in the organisation, on
-// Admin › People. Words in the `peopleGuide` catalog; order and ids here
-// (skills/product-docs/SKILL.md §3).
+// Admin › People; then supervised members, the guidance, hours and agents a
+// team's admins set for one member, their alerts and the safeguarding rule
+// (docs/standards/member-supervision.md, member-agent-rules.md,
+// safeguarding-review.md). Words in the `peopleGuide` catalog; order and ids
+// here (skills/product-docs/SKILL.md §3).
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
@@ -13,6 +16,27 @@ const sections: GuideSection[] = [
   { id: 'invite-someone', key: 'invite' },
   { id: 'everyone-in-the-organisation', key: 'organisation' },
   { id: 'show-inactive-people', key: 'inactive' },
+  {
+    id: 'supervised-members',
+    key: 'supervised',
+    subsections: [
+      { id: 'mark-a-member-supervised', key: 'supervisedMark' },
+      { id: 'invite-a-supervised-member', key: 'supervisedInvite' },
+      { id: 'read-their-conversations', key: 'supervisedRead' },
+      { id: 'what-a-supervised-member-cannot-do', key: 'supervisedLimits' },
+    ],
+  },
+  {
+    id: 'guidance-hours-and-agents',
+    key: 'memberRules',
+    subsections: [
+      { id: 'guidance', key: 'guidance' },
+      { id: 'hours', key: 'hours' },
+      { id: 'agents-they-may-use', key: 'allowedAgents' },
+    ],
+  },
+  { id: 'alerts-about-a-supervised-member', key: 'supervisionAlerts' },
+  { id: 'safeguarding', key: 'safeguarding' },
   { id: 'words', key: 'words' },
   { id: 'good-to-know', key: 'good' },
 ]

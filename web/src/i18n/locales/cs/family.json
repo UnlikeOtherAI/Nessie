@@ -11,6 +11,7 @@
     "parents": "Pro rodiče",
     "how": "Jak to funguje",
     "price": "Cena",
+    "help": "Nápověda",
     "signIn": "Přihlásit se",
     "cta": "Vytvořit rodinu",
     "menu": "Nabídka"
@@ -193,7 +194,7 @@
       },
       "invite": {
         "title": "Pozvěte všechny",
-        "text": "Přidejte partnera a děti a potom e-mailem pozvěte prarodiče, tety a strýce. Děti e-mailovou adresu nepotřebují."
+        "text": "Přidejte partnera a děti a potom pozvěte prarodiče, tety a strýce. Pozvánku dostane každý e-mailem."
       },
       "pick": {
         "title": "Vyberte pomocníky",
@@ -252,7 +253,7 @@
       },
       "email": {
         "q": "Potřebují děti e-mail nebo telefon?",
-        "a": "Ne. Přihlášení dítěti vytvoří rodič a jeho tablet, telefon nebo počítač připojí pomocí kódu."
+        "a": "Potřebují e-mailovou adresu, kterou se budou přihlašovat: rodič jim na ni pošle pozvánku. Telefon nepotřebují, stačí tablet nebo počítač."
       },
       "know": {
         "q": "Ví moje dítě, že si jeho chaty mohu přečíst?",
@@ -294,6 +295,7 @@
     "work": "Nessie pro práci",
     "privacy": "Soukromí",
     "terms": "Podmínky",
-    "cookies": "Nastavení cookies"
+    "cookies": "Nastavení cookies",
+    "help": "Nápověda"
   }
 }

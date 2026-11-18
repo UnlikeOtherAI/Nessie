@@ -42,6 +42,7 @@ import type download from './locales/en-gb/download.json'
 import type eu from './locales/en-gb/eu.json'
 import type executors from './locales/en-gb/executors.json'
 import type family from './locales/en-gb/family.json'
+import type familyHelp from './locales/en-gb/familyHelp.json'
 import type familyStart from './locales/en-gb/familyStart.json'
 import type executorSetup from './locales/en-gb/executorSetup.json'
 import type folderSync from './locales/en-gb/folderSync.json'
@@ -67,6 +68,7 @@ import type siteAgents from './locales/en-gb/siteAgents.json'
 import type spreadsheets from './locales/en-gb/spreadsheets.json'
 import type terms from './locales/en-gb/terms.json'
 import type pageMeta from './locales/en-gb/pageMeta.json'
+import type yourSettings from './locales/en-gb/yourSettings.json'
 import { useCopyLocale } from './locale-context'
 import type { LocaleCode } from './locales'
 
@@ -101,6 +103,7 @@ export type Catalogs = {
   executors: typeof executors
   executorSetup: typeof executorSetup
   family: typeof family
+  familyHelp: typeof familyHelp
   familyStart: typeof familyStart
   folderSync: typeof folderSync
   hero: typeof hero
@@ -125,6 +128,7 @@ export type Catalogs = {
   siteAgents: typeof siteAgents
   spreadsheets: typeof spreadsheets
   terms: typeof terms
+  yourSettings: typeof yourSettings
 }
 
 export type Namespace = keyof Catalogs
