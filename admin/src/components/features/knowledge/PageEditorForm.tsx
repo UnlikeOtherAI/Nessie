@@ -91,6 +91,7 @@ export const PageEditorForm = ({
   overlay,
   page,
   pages,
+  plainFormatting = false,
   showChangeComment,
   spaceName,
   titleError,
@@ -109,6 +110,8 @@ export const PageEditorForm = ({
   overlay?: ReactNode
   page?: KnowledgePageRecord | null
   pages: KnowledgePageRecord[]
+  /** The rich editor's plain formatting row (`RichTextEditor` → `plain`). */
+  plainFormatting?: boolean
   showChangeComment: boolean
   spaceName: string
   titleError?: string
@@ -216,6 +219,7 @@ export const PageEditorForm = ({
             onBlur={onCommit}
             onChange={(next) => onChange({ body: next })}
             placeholder={t('editorPlaceholder')}
+            plain={plainFormatting}
             value={body}
           />}
         </div> : null}
