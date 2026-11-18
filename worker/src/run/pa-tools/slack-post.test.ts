@@ -44,6 +44,8 @@ const setup = (connection: Partial<Connection> = {}) => {
     commsConnection: {
       updateMany: async ({ where }: { where: { id: string } }) => { marked.push(where.id); return { count: 1 } },
     },
+    // The owner's health alert (recordCommsConnectionHealth): this fake claims no change.
+    $queryRaw: async () => [],
   }
   const context = {
     actorContext: {
