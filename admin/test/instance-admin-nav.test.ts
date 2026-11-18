@@ -110,6 +110,7 @@ test('Super users owns platform controls separately from Advanced', () => {
       ['/admin/advanced/health', 'System health'],
       ['/admin/advanced/tool-feedback', 'System tool feedback'],
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
+      ['/admin/advanced/safeguarding', 'Safeguarding'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],
     ],
@@ -125,6 +126,11 @@ test('Super users owns platform controls separately from Advanced', () => {
   assert.equal(isAdminNavItemVisible(debug, viewer({ isOwner: true })), false)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isSuperAdmin: true })), true)
   assert.equal(isAdminNavItemVisible(debug, viewer({ isAdmin: true })), false)
+  // Safeguarding is for a super user who also holds the platform safeguarding flag.
+  const safeguarding = navItem('/admin/advanced/safeguarding')
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isOwner: true, isSafeguardingReviewer: true })), false)
+  assert.equal(isAdminNavItemVisible(safeguarding, viewer({ isSuperAdmin: true, isSafeguardingReviewer: true })), true)
 })
 
 test('team admins and platform operators can reach Advanced with its independently gated contents', () => {
