@@ -3,7 +3,7 @@ import { runWorkerReportTool } from '../generic-worker-result.js'
 import { z } from 'zod'
 import {
   assertAgentSpecialistInvocation, assertOutcomeJobSpecialistInvocation,
-  listAgentSpecialistCandidates, loadAgentSpecialistGraph,
+  listAgentSpecialistCandidates, listSubAgentTemplates, loadAgentSpecialistGraph,
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
@@ -123,6 +123,14 @@ export const runAgentSpecialistStatusTool = async (
       for (const agent of offered ?? []) {
         sink.add({ scopeType: 'agent', scopeId: agent.agentId })
         lines.push(`${agent.name} (${agent.agentId}): ${agent.role}`)
+      }
+      // The ready-made ones the person's Sub-agents tab offers and this agent does not have yet.
+      const readyMade = await listSubAgentTemplates(context.prisma, viewerActor, context.agentId)
+        .then((result) => (result.canAdd ? result.templates.filter((entry) => !entry.addedAgentId) : []), () => [])
+      if (readyMade.length > 0) lines.push('Ready-made specialists (agent_specialist_hire with template):')
+      for (const entry of readyMade) {
+        lines.push(`${entry.key}: ${entry.name}. ${entry.summary}`
+          + (entry.agentCount > 1 ? ` Comes with ${entry.agentCount - 1} of its own.` : ''))
       }
     }
     lines.push(run.outcomeJobId || run.delegationRootRunId

@@ -47,7 +47,10 @@ type Viewer = Awaited<ReturnType<typeof resolveSpecialistViewer>>
 const templateOf = async (prisma: PrismaClient, key: string): Promise<AgentPackage> => {
   const live = await resolveLiveAgentPackage(prisma, key)
   if (live?.package.placement !== 'sub_agent') {
-    throw new AgentSpecialistError('SUB_AGENT_TEMPLATE_NOT_FOUND', 'There is no such ready-made sub-agent.', 404)
+    // Named for a caller that guessed: an agent or a program reads this and tries a real one.
+    const keys = (await listLiveAgentPackages(prisma, { placement: 'sub_agent' })).map((entry) => entry.package.key)
+    throw new AgentSpecialistError('SUB_AGENT_TEMPLATE_NOT_FOUND',
+      `There is no such ready-made sub-agent. On offer: ${keys.join(', ') || 'none'}.`, 404)
   }
   return live.package
 }
