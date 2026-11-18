@@ -344,9 +344,24 @@ export const TableChangedPayloadSchema = z.object({
 }).strict()
 export type TableChangedPayload = z.infer<typeof TableChangedPayloadSchema>
 
-/** `metadata.tableRef` on a conversation message: a pointer the server writes, rendered for the viewer now. */
+/**
+ * `metadata.tableRef` on a conversation message: a pointer the server writes,
+ * rendered for the viewer now. `projectId` when the table is limited to a
+ * project, so a viewer who may not read it is told which project it is for.
+ */
 export const TableCardRefSchema = z.object({
   tableId: z.string().uuid(),
   viewId: z.string().uuid().optional(),
+  projectId: z.string().uuid().optional(),
 }).strict()
 export type TableCardRef = z.infer<typeof TableCardRefSchema>
+
+/** The table card: a message whose metadata is only the pointer. Written by the server, never by a model. */
+export const TableCardMessageMetadataSchema = z.object({ tableRef: TableCardRefSchema }).strict()
+export type TableCardMessageMetadata = z.infer<typeof TableCardMessageMetadataSchema>
+
+/** The pointer a message carries, or null when it carries none or a malformed one. */
+export const readTableCardRef = (metadata: unknown): TableCardRef | null => {
+  const parsed = TableCardRefSchema.safeParse((metadata as { tableRef?: unknown } | null | undefined)?.tableRef)
+  return parsed.success ? parsed.data : null
+}
