@@ -70,7 +70,7 @@ const readProposal = (switches: TransferFixtureSwitches, sheet: string | undefin
 const SKIPPED = [
   { column: 'capacity', value: 'about 40', reason: 'invalid_value' as const },
   { column: 'email', value: 'bookings at gull', reason: 'invalid_value' as const },
-  { column: 'name', value: 'The Copper Kettle '.repeat(30).trim(), reason: 'limit_cell_text' as const },
+  { column: 'name', value: 'The Copper Kettle '.repeat(20).trim(), reason: 'limit_cell_text' as const },
 ]
 const skippedRows = (count: number) => Array.from({ length: count }, (_, index) => ({
   row: 14 + index * 37, ...SKIPPED[index % SKIPPED.length]!,
