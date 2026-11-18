@@ -90,6 +90,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       return 'ok' in moved ? ok(moved.ok) : refuse(moved.refuse.status, moved.refuse.code, moved.refuse.details)
     }
     if (path === '/api/projects') return ok(PROJECTS)
+    // Choose from Documents on the import's first step: a team whose Documents hold no space yet.
+    if (path === '/api/knowledge-base/spaces' && method === 'GET') return ok([])
     if (path === '/api/teams') return ok([TEAM_RECORD])
     if (path === '/api/tables' && method === 'GET') return ok(listResponse())
     if (path === '/api/tables' && method === 'POST') {

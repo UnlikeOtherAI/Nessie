@@ -308,7 +308,7 @@ and no error repeats a value, because an admin address carries a password.
 
 | Setting | Default | Meaning |
 |---------|---------|---------|
-| `NESSIE_TEAM_DATA` | on | Exactly `on` or `off`. `off` hides the Tables section, answers `not_available` on every `/api/tables` route, makes every `table_*` and `nessie_table_*` call answer that Tables are not available, and stops the daily purge. Any other value stops startup |
+| `NESSIE_TEAM_DATA` | on | Exactly `on` or `off`. `off` hides the Tables section, answers `not_available` on every `/api/tables` route, withholds the `table_*` agent tools from every run and the `nessie_table_*` MCP tools from every listing (a call that reaches one anyway answers that Tables are not available), and stops the daily purge. Any other value stops startup |
 | `NESSIE_TEAM_DATA_SERVERS` | unset | Optional JSON array, `[{"key":"primary","adminUrl":"postgres://…/postgres"}]`, 1 to 64 servers with distinct keys (`[a-z][a-z0-9_-]{0,39}`). Each `adminUrl` is a `postgres://` or `postgresql://` address whose role may create roles and databases. Unset: one server, `primary`, at `DATABASE_URL` with the database name replaced by `postgres`. It carries passwords, so keep it with the other secrets in the host environment |
 | `NESSIE_TEAM_DATA_NEW_ON` | `primary` | The server key new team databases are created on. Must name a server in the list |
 | `NESSIE_TEAM_DATA_POOL_MAX` | `3` | Team connections one process may hold at once, across every team (1 to 64). Add it to the connection sum in [request timing](request-timing.md#connection-pool-size) |
