@@ -4,6 +4,8 @@
 
 .fhome { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
 .fhome-top { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
+/* Ask and the lines that come and go keep one reading width above the columns. */
+.fhome-top > * { width: 100%; max-width: 640px; }
 .fhome-top:empty { display: none; }
 
 /* A computer: the day and the helpers, then the lists and the children. */
@@ -75,7 +77,6 @@
 }
 
 /* ── Ask Nessie ── */
-.fhome-ask-slot { max-width: 640px; }
 
 .fhome-ask {
   display: flex;
@@ -107,7 +108,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 640px;
   padding: 6px 8px 6px 18px;
   border-radius: var(--family-radius-item);
   background: var(--family-loch);
