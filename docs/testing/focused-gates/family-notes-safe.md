@@ -32,8 +32,9 @@ pnpm lint:translations && pnpm lint:navigation-surfaces
   - A grown-up lists the parents' project, reads and writes its documents and
     lists its secrets only between being added and being taken off.
   - `GET /api/secrets` answers `no-store` and no list read contains a value or
-    a vault location; a grown-up let in writes a project secret (a project's
-    members manage its secrets) and a child is refused one.
+    a vault location; a grown-up let in writes a project secret (a protected
+    project's members manage its secrets) and a child is refused one; a
+    grown-up let in can let another grown-up in through the API.
 - `@nessie/admin` (unit, `test/family-notes-safe.test.ts`): a shelf lists live
   documents only, newest first; search needs every typed word in the title or
   the line, in any language; a note's line is the first text of its body

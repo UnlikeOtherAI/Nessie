@@ -20,8 +20,9 @@ import { createLocalMemorySecretVault, type SecretVault } from '../../src/servic
  * tests (docs/testing/focused-gates/family-safe-secrets.md). Team A has a
  * protected project (a family's parents' project, or any admin-only project)
  * with a grown-up let in; an ordinary member who is not; a supervised child;
- * and a member with no password. Team B is another team of the same
- * organisation. Everyone but `passwordless` signs in with a password.
+ * and a member with no password; and a public project (Holiday) that the
+ * grown-up, the member and the child belong to. Team B is another team of the
+ * same organisation. Everyone but `passwordless` signs in with a password.
  */
 export const PASSWORD = 'correct horse battery staple'
 
@@ -59,13 +60,20 @@ export const makeRevealWorld = async (prisma: PrismaClient) => {
     name: 'B project', organizationId: organization.id, teamId: teamB.teamId,
   } })
   await prisma.projectMember.create({ data: { projectId: parents.id, role: 'member', userId: grownUp } })
+  // An ordinary (public) project the grown-up, the member and the child all belong to.
+  const holiday = await prisma.project.create({ data: {
+    name: 'Holiday', organizationId: organization.id, teamId: teamA.teamId, visibility: 'public',
+  } })
+  for (const userId of [grownUp, member, child]) {
+    await prisma.projectMember.create({ data: { projectId: holiday.id, role: 'member', userId } })
+  }
   await writeMemberSupervision(prisma, {
     ageBand: '8-9', organizationId: organization.id, supervised: true, teamId: teamA.teamId,
     updatedByUserId: owner, userId: child,
   })
   return {
     child, grownUp, member, organizationId: organization.id, otherTeamProjectId: otherTeamProject.id, owner,
-    parentsProjectId: parents.id, passwordless, teamA: teamA.teamId, teamB: teamB.teamId,
+    parentsProjectId: parents.id, passwordless, publicProjectId: holiday.id, teamA: teamA.teamId, teamB: teamB.teamId,
     homeProjectA: teamA.projectId,
   }
 }

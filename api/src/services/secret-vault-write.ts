@@ -2,7 +2,6 @@
 import crypto from 'node:crypto'
 import { projectInTeamWhere } from '@nessie/db'
 import { findSecretLockAbove } from '@nessie/schemas'
-import { canModifyProject } from '@nessie/team-admin'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import type { InfisicalSecretNamespace } from './infisical-vault.js'
@@ -23,18 +22,33 @@ export class SecretVaultAdmissionError extends Error {
 
 type ScopedInput = { authority: SecretVaultAuthority; prisma: VaultAuthorityDb }
 
+type Standing = Awaited<ReturnType<typeof readSecretVaultAuthority>>
+
 /**
- * Who may manage a project's secrets: whoever may change the project —
- * its members and the organisation's owners and admins, inside the admitted
- * team (`canModifyProject`, docs/standards/team-model.md). Archived projects
- * keep their secrets manageable, as before.
+ * The projects whose secrets this person manages, as one predicate that the
+ * single check and the list's `viewerMayManage` both read
+ * (docs/secret-management-spec.md → "Scope"). Inside the admitted team, a
+ * live (not deleted) project, archived or not:
+ *
+ * - every project, for the organisation's owners and admins;
+ * - a **protected** project (read in full only by its members), for its
+ *   members — the parents' project behind a family's Safe is one.
+ *
+ * A member of a public project gets no standing from membership; an explicit
+ * `manage` grant still works. Visibility is read at the time of the request,
+ * so a project made public takes its members' standing with it at once.
  */
-const managesProjectSecrets = async (
-  input: ScopedInput, standing: Awaited<ReturnType<typeof readSecretVaultAuthority>>, projectId: string,
-): Promise<boolean> => canModifyProject(input.prisma as Parameters<typeof canModifyProject>[0], {
-  isOrganizationAdmin: standing.isOrganizationAdmin, organizationId: standing.organizationId,
-  teamId: standing.teamId, userId: standing.actorId,
-}, projectId, { includeArchived: true })
+const projectSecretManagerWhere = (standing: Standing): Prisma.ProjectWhereInput => ({
+  organizationId: standing.organizationId, deletedAt: null, AND: [projectInTeamWhere(standing.teamId)],
+  ...(standing.isOrganizationAdmin ? {} : {
+    visibility: 'protected', members: { some: { userId: standing.actorId } },
+  }),
+})
+
+const managesProjectSecrets = async (input: ScopedInput, standing: Standing, projectId: string): Promise<boolean> =>
+  Boolean(await input.prisma.project.findFirst({
+    where: { id: projectId, ...projectSecretManagerWhere(standing) }, select: { id: true },
+  }))
 
 /** Personal UUIDs remain vault locations; stable subjects establish ownership on bound installs. */
 export const canManageSecretScope = async (input: ScopedInput & {
@@ -113,7 +127,7 @@ export const canManageSecret = async (input: ScopedInput & {
     return owns || hasSecretPermission({ ...input, secretId: secret.id })
   }
   if (standing.isOrganizationAdmin) return true
-  // A project's members manage its secrets; issuing grants stays the admins' and explicit delegates'.
+  // A protected project's members manage its secrets; issuing grants stays the admins' and explicit delegates'.
   if (secret.scopeType === 'project' && input.permission === 'manage'
     && await managesProjectSecrets(input, standing, secret.scopeId)) return true
   return hasSecretPermission({ ...input, secretId: secret.id })
@@ -141,10 +155,11 @@ export const secretsVisibleToActor = async (input: ScopedInput) => {
 
 /**
  * `canManageSecret` for a whole list at once, for the `viewerMayManage` flag
- * the list carries: the same three standings (owner or `manage` grant for a
- * personal secret; an organisation owner or admin; a member of a project for
- * its secrets; otherwise a `manage` grant), read in two queries instead of
- * several per row. `secret-vault-authority-routes` holds the two equal.
+ * the list carries: the same standings (owner or `manage` grant for a personal
+ * secret; an organisation owner or admin; a member of a protected project for
+ * its secrets, through the same `projectSecretManagerWhere`; otherwise a
+ * `manage` grant), read in two queries instead of several per row.
+ * `secret-login-fields-db.test.ts` holds the two equal.
  */
 export const secretIdsManagedByActor = async (
   input: ScopedInput, secrets: ReadonlyArray<{ id: string; scopeType: SecretScope; scopeId: string;
@@ -152,12 +167,14 @@ export const secretIdsManagedByActor = async (
 ): Promise<Set<string>> => {
   if (secrets.length === 0) return new Set()
   const standing = await readSecretVaultAuthority(input.prisma, input.authority)
-  const [memberProjects, grants] = await Promise.all([
-    standing.isOrganizationAdmin ? [] : projectScopesForActor(input),
+  const [managedProjects, grants] = await Promise.all([
+    standing.isOrganizationAdmin ? [] : input.prisma.project.findMany({
+      where: projectSecretManagerWhere(standing), select: { id: true },
+    }),
     input.prisma.secretGrant.findMany({ where: { ...userGrantWhere(standing), permissions: { has: 'manage' },
       secretId: { in: secrets.map((secret) => secret.id) } }, select: { secretId: true } }),
   ])
-  const projects = new Set(memberProjects)
+  const projects = new Set(managedProjects.map((project) => project.id))
   const granted = new Set(grants.map((grant) => grant.secretId))
   return new Set(secrets.filter((secret) => {
     if (secret.scopeType === 'personal') {

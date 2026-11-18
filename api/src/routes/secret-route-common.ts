@@ -29,15 +29,19 @@ export const publicSecret = (secret: Pick<Secret, 'reference' | 'name' | 'descri
   viewerMayManage,
 })
 
-/** A vault failure, said without the vault's own words. */
+/**
+ * A vault failure, said in a fixed sentence chosen by its code — never the
+ * error's own message. Every message the vault adapters build today is a
+ * literal, but the response must not depend on that: a later message built
+ * from a path, a token or a value read back would otherwise reach the person.
+ */
 export const sendVaultError = (reply: Parameters<typeof sendApiError>[0], error: unknown): boolean => {
   if (!(error instanceof InfisicalVaultError)) return false
-  sendApiError(
-    reply,
-    error.code === 'NOT_CONFIGURED' ? 503 : 502,
-    error.code === 'NOT_CONFIGURED' ? 'SECRETS_NOT_CONFIGURED' : 'VAULT_UNAVAILABLE',
-    error.message,
-  )
+  if (error.code === 'NOT_CONFIGURED') {
+    sendApiError(reply, 503, 'SECRETS_NOT_CONFIGURED', 'Secrets are not configured for this deployment.')
+  } else {
+    sendApiError(reply, 502, 'VAULT_UNAVAILABLE', 'The vault could not complete this operation.')
+  }
   return true
 }
 

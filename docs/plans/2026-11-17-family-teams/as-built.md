@@ -786,11 +786,11 @@ edits name, description and details, audited `secret.updated`. Migration
 lines; `login-record.ts` is gone (`loginSecretName`, `loginHref` are in
 `safe-model.ts`).
 
-**Project members manage a project's secrets** (`canModifyProject`): a grown-up
-let in keeps the Safe's logins. **Supervision**: the mark removes the member from
-the team's protected projects (`removeFromProtectedProjectsInTransaction`).
-
-**Admin**: one control, `SecretValueReveal` + `SecretRevealVerificationDialog`
+**A protected project's members manage its secrets** (`projectSecretManagerWhere`,
+visibility read at each request; a public project's members do not), so a grown-up
+let in keeps the Safe's logins and can let others in (`POST …/members`, equal
+rights). **Supervision**: the mark removes the member from the team's protected
+projects (`removeFromProtectedProjectsInTransaction`). **Admin**: one control, `SecretValueReveal` + `SecretRevealVerificationDialog`
 (`components/features/secrets/`), facade `facades/secrets/reveal.ts`,
 `useUpdateSecret`; `SignInCodeFields` (shared, the executor's fields wrap it).
 Work: Access keys (`EditSecretDialog`, details and fields in the create form).
