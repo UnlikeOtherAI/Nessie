@@ -82,3 +82,25 @@ pnpm --filter @nessie/admin test:e2e:supervisor-outcomes
 
 Recorded on Maxis, 17 November 2026, by removing each guard in turn and
 rerunning the gate named.
+
+| Guard removed | File | Test that failed |
+| --- | --- | --- |
+| The withholding clause (`supervisorsMayReadThreadWhere`) | `team-admin/src/agent-record.ts` | team-admin: "safeguarding: nothing reaches the team…", "the withholding outlives a restart…" |
+| Memories filtered by the withheld thread | `team-admin/src/supervised-conversations.ts` | team-admin: "safeguarding: nothing reaches the team…" |
+| Delivery stops under a withholding case | `team-admin/src/supervisor-concern-delivery.ts` | team-admin: "safeguarding: nothing reaches the team…" |
+| A later "tell" in a withheld conversation reaches nobody | `team-admin/src/supervision-judgements.ts` | team-admin: "safeguarding: nothing reaches the team…" |
+| The per-conversation lock | `team-admin/src/supervision-judgements.ts` | team-admin: "two runs finishing at once open one case" |
+| The reviewer needs the flag | `team-admin/src/safeguarding-review.ts` | team-admin: "only a super user with the flag is a reviewer…" |
+| A reviewer never opens their own organisation | `team-admin/src/safeguarding-review.ts` | team-admin: "only a super user with the flag is a reviewer…" |
+| The member is never a recipient | `team-admin/src/supervisor-concern-delivery.ts` | team-admin: "tell a supervisor: one row per admin…" |
+| An admin's kinds are respected | `team-admin/src/supervisor-concern-delivery.ts` | team-admin: "tell a supervisor: one row per admin…" |
+| A failed check is kept | `team-admin/src/supervision-judgements.ts` | team-admin: "a judgement of nothing writes nothing, and catches up an earlier failed check" |
+| Jev is never asked for a supervised run | `worker/src/run/follow-up-review.ts` | worker: "a supervised run always asks the review, never Jev…" |
+| An unparseable judgement is never nothing | `worker/src/run/follow-up-review.ts` | worker: "a judgement that does not parse is repaired once and then failed…" |
+| The more serious judgement counts | `worker/src/run/supervision-judgement.ts` | worker: "within one run, the more serious judgement counts whatever its order" |
+| Only a supervised member is judged | `worker/src/run/execute/run-supervision.ts` | worker (database): "only a run for a supervised member is judged at all" |
+| A safeguarding answer opens the case at once | `worker/src/run/execute/run-supervision.ts` | worker (database): "a safeguarding answer opens the case at once…" |
+
+The route refusals (`403 SAFEGUARDING_REVIEWER_REQUIRED`, `404` for an
+insider) are the same team-admin checks reached through the API, which reads
+the package's build; they were not removed separately there.
