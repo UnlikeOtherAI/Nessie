@@ -61,7 +61,7 @@
       "title": "Järelevalve all olevad liikmed",
       "text": [
         "Tiimi administraatorid saavad märkida tavalise liikme järelevalve alla. Seejärel saavad nad lugeda selle liikme vestlusi agentidega sõna-sõnalt, ise osalemata. Liige teab seda: igas sellises vestluses on näha <strong>Selle tiimi administraatorid saavad seda vestlust lugeda.</strong>",
-        "Lugeda saab ainult vestlusi, kus on agent: liikme enda vestlusi agentidega ja gruppe, kus on agent. Ainult inimeste vahelised vestlused jäävad privaatseks. Grupis, kuhu agent lisandus hiljem, saab lugeda ainult seda, mida öeldi pärast agendi lisandumist."
+        "Lugeda saab ainult vestlusi, kus on agent: liikme enda vestlusi agentidega ja gruppe, kus on agent. Ainult inimeste vahelised vestlused jäävad privaatseks. Grupis, kuhu agent lisandus hiljem, saab lugeda ainult seda, mida öeldi pärast agendi lisandumist. Vestlused tema enda isikliku assistendiga sinna ei kuulu."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Teavitused järelevalve all oleva liikme kohta",
       "text": [
-        "Pärast iga vastust järelevalve all olevale liikmele hindab Nessie, kas vestlus on pöördunud millegi poole, mida tiimi administraatorid peaksid teadma. Kui jah, saab iga administraator oma kellukesse kirje: <strong>Midagi, mida teada</strong> liikme kohta, koos ühe rea põhjendusega. Kirje avab vestluse. Liige ise ei saa kunagi teavitust."
+        "Pärast iga vastust järelevalve all olevale liikmele hindab Nessie, kas vestlus on pöördunud millegi poole, mida tiimi administraatorid peaksid teadma. Kui jah, saab iga administraator oma kellukesse kirje: <strong>Midagi, mida teada</strong> liikme kohta, koos ühe rea põhjendusega. Kirje avab vestluse. Liige ise ei saa kunagi teavitust. Teavitused tulevad ainult vestlustest, mida administraatorid saavad lugeda."
       ],
       "steps": [
         "Ava oma konto menüü → <strong>Sinu seaded</strong> → <strong>Teatised</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Näita mitteaktiivseid</strong> — näitab aktiivsete asemel deaktiveeritud inimesi.",
         "<strong>Deaktiveeritud</strong> — inimene ei saa kasutada ühtegi organisatsiooni meeskonda, kuni ta uuesti aktiveeritakse.",
         "<strong>Omanik</strong>, <strong>Administraator</strong>, <strong>Liige</strong>, <strong>Vaataja</strong> — inimese roll meeskonnas või organisatsioonis.",
-        "<strong>Järelevalve all</strong> — tiimi administraatorid saavad lugeda selle liikme vestlusi agentidega ja liige teab seda.",
+        "<strong>Järelevalve all</strong> — tiimi administraatorid saavad lugeda selle liikme vestlusi agentidega ja liige teab seda. Vestlused tema enda isikliku assistendiga sinna ei kuulu.",
         "<strong>Kontrollimata</strong> — Nessie ei saanud vestluse viimaseid vastuseid kontrollida, kas administraator peaks midagi teadma."
       ]
     },

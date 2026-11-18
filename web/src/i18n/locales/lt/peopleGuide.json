@@ -61,7 +61,7 @@
       "title": "Prižiūrimi nariai",
       "text": [
         "Komandos administratoriai gali pažymėti įprastą narį kaip prižiūrimą. Tada jie gali skaityti šio nario pokalbius su agentais žodis žodin, patys juose nedalyvaudami. Narys apie tai žino: kiekviename tokiame pokalbyje rodoma <strong>Šios komandos administratoriai gali skaityti šį pokalbį.</strong>",
-        "Skaityti galima tik pokalbius, kuriuose yra agentas: paties nario pokalbius su agentais ir grupes, kuriose yra agentas. Pokalbiai tik tarp žmonių lieka privatūs. Grupėje, į kurią agentas prisijungė vėliau, galima skaityti tik tai, kas pasakyta po jo prisijungimo."
+        "Skaityti galima tik pokalbius, kuriuose yra agentas: paties nario pokalbius su agentais ir grupes, kuriose yra agentas. Pokalbiai tik tarp žmonių lieka privatūs. Grupėje, į kurią agentas prisijungė vėliau, galima skaityti tik tai, kas pasakyta po jo prisijungimo. Pokalbiai su jo paties asmeniniu asistentu neįtraukiami."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Įspėjimai apie prižiūrimą narį",
       "text": [
-        "Po kiekvieno atsakymo prižiūrimam nariui Nessie įvertina, ar pokalbis nepasisuko į tai, ką komandos administratoriai turėtų žinoti. Jei taip, kiekvienas administratorius gauna įrašą savo varpelyje: <strong>Ką verta žinoti</strong> apie narį, su viena eilute, kodėl. Įrašas atidaro pokalbį. Pats narys įspėjimo niekada negauna."
+        "Po kiekvieno atsakymo prižiūrimam nariui Nessie įvertina, ar pokalbis nepasisuko į tai, ką komandos administratoriai turėtų žinoti. Jei taip, kiekvienas administratorius gauna įrašą savo varpelyje: <strong>Ką verta žinoti</strong> apie narį, su viena eilute, kodėl. Įrašas atidaro pokalbį. Pats narys įspėjimo niekada negauna. Įspėjimai ateina tik iš pokalbių, kuriuos gali skaityti administratoriai."
       ],
       "steps": [
         "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Rodyti neaktyvius</strong> — vietoj aktyvių rodo deaktyvuotus žmones.",
         "<strong>Deaktyvuotas</strong> — žmogus negali naudotis jokia organizacijos komanda, kol jis vėl nebus aktyvuotas.",
         "<strong>Savininkas</strong>, <strong>Administratorius</strong>, <strong>Narys</strong>, <strong>Stebėtojas</strong> — žmogaus vaidmuo komandoje arba organizacijoje.",
-        "<strong>Prižiūrimas</strong> — komandos administratoriai gali skaityti šio nario pokalbius su agentais, ir narys tai žino.",
+        "<strong>Prižiūrimas</strong> — komandos administratoriai gali skaityti šio nario pokalbius su agentais, ir narys tai žino. Pokalbiai su jo paties asmeniniu asistentu neįtraukiami.",
         "<strong>Nepatikrinta</strong> — Nessie negalėjo patikrinti paskutinių pokalbio atsakymų, ar juose nėra ko nors, ką administratorius turėtų žinoti."
       ]
     },

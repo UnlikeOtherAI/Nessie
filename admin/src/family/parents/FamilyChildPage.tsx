@@ -22,7 +22,7 @@ import { FamilyButton, FamilyCard, FamilyEmptyState, FamilyPage } from '../shell
 import { useAgeBandLabel } from './age-band'
 import { ChatHouseRule } from './ChatHouseRule'
 import { MemberPicture } from './MemberPicture'
-import { FAMILY_PARENTS_ROOT, familyChildChatPath, familyChildMemoriesPath, familyChildPath } from './paths'
+import { FAMILY_PARENTS_ROOT, familyChildChatPath, familyChildMemoriesPath, familyChildPath } from '../../navigation/family-paths'
 import { useFamilyMembers } from './useFamilyMembers'
 import './family-parents.css'
 

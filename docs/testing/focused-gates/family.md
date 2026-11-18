@@ -39,6 +39,8 @@ Each tranche keeps its own gates and its headless journey:
   editing a saved login or key: [focused checks](family-safe-secrets.md).
 - Setup, the hosted sign-in page and connection alerts:
   [focused checks](family-setup.md).
+- Home, the family's own addresses for work links, and the consent return
+  path: [focused checks](family-home.md).
 
 The journeys share one local team. Run the calendar, supervision and outcomes
 journeys each on a freshly migrated database: they count the team's people or

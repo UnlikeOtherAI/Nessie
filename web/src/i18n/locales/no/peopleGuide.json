@@ -61,7 +61,7 @@
       "title": "Medlemmer under tilsyn",
       "text": [
         "Administratorene i et team kan markere et vanlig medlem som under tilsyn. Da kan de lese medlemmets samtaler med agenter, ord for ord, uten å delta. Medlemmet får vite det: hver av disse samtalene viser <strong>Administratorer i dette teamet kan lese denne samtalen.</strong>",
-        "Bare samtaler med en agent i kan leses: medlemmets egne samtaler med agenter, og grupper en agent er med i. Samtaler bare mellom mennesker forblir private. I en gruppe der en agent kom til senere, kan bare det som ble sagt etter at agenten kom, leses."
+        "Bare samtaler med en agent i kan leses: medlemmets egne samtaler med agenter, og grupper en agent er med i. Samtaler bare mellom mennesker forblir private. I en gruppe der en agent kom til senere, kan bare det som ble sagt etter at agenten kom, leses. Samtaler med deres egen personlige assistent er ikke med."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Varsler om et medlem under tilsyn",
       "text": [
-        "Etter hvert svar til et medlem under tilsyn vurderer Nessie om samtalen har dreid over på noe teamets administratorer bør vite. Hvis den har det, får hver administrator en oppføring i varselklokken: <strong>Noe å vite</strong> om medlemmet, med én linje om hvorfor. Oppføringen åpner samtalen. Medlemmet får aldri noe varsel."
+        "Etter hvert svar til et medlem under tilsyn vurderer Nessie om samtalen har dreid over på noe teamets administratorer bør vite. Hvis den har det, får hver administrator en oppføring i varselklokken: <strong>Noe å vite</strong> om medlemmet, med én linje om hvorfor. Oppføringen åpner samtalen. Medlemmet får aldri noe varsel. Varsler kommer bare fra samtaler som administratorene kan lese."
       ],
       "steps": [
         "Åpne kontomenyen → <strong>Dine innstillinger</strong> → <strong>Varsler</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Vis inaktive</strong> — viser de deaktiverte personene i stedet for de aktive.",
         "<strong>Deaktivert</strong> — personen kan ikke bruke noe team i organisasjonen før vedkommende reaktiveres.",
         "<strong>Eier</strong>, <strong>Admin</strong>, <strong>Medlem</strong>, <strong>Leser</strong> — en persons rolle, i teamet eller i organisasjonen.",
-        "<strong>Under tilsyn</strong> — teamets administratorer kan lese dette medlemmets samtaler med agenter, og medlemmet vet det.",
+        "<strong>Under tilsyn</strong> — teamets administratorer kan lese dette medlemmets samtaler med agenter, og medlemmet vet det. Samtaler med deres egen personlige assistent er ikke med.",
         "<strong>Ikke sjekket</strong> — Nessie kunne ikke sjekke en samtales siste svar for noe en administrator bør vite."
       ]
     },

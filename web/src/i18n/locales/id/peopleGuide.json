@@ -61,7 +61,7 @@
       "title": "Anggota dalam pengawasan",
       "text": [
         "Admin tim dapat menandai anggota biasa sebagai anggota dalam pengawasan. Setelah itu mereka dapat membaca percakapan anggota itu dengan agen, kata demi kata, tanpa ikut serta. Anggota tersebut tahu: setiap percakapan itu menampilkan <strong>Admin tim ini dapat membaca percakapan ini.</strong>",
-        "Hanya percakapan yang ada agennya yang dapat dibaca: percakapan anggota itu sendiri dengan agen, dan grup yang berisi agen. Percakapan antarmanusia saja tetap pribadi. Di grup yang baru kemudian dimasuki agen, hanya yang diucapkan setelah agen bergabung yang dapat dibaca."
+        "Hanya percakapan yang ada agennya yang dapat dibaca: percakapan anggota itu sendiri dengan agen, dan grup yang berisi agen. Percakapan antarmanusia saja tetap pribadi. Di grup yang baru kemudian dimasuki agen, hanya yang diucapkan setelah agen bergabung yang dapat dibaca. Percakapan dengan asisten pribadinya sendiri tidak termasuk."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Peringatan tentang anggota dalam pengawasan",
       "text": [
-        "Setelah setiap balasan kepada anggota dalam pengawasan, Nessie menilai apakah percakapan beralih ke sesuatu yang perlu diketahui admin tim. Jika ya, setiap admin mendapat entri di loncengnya: <strong>Sesuatu yang perlu diketahui</strong> tentang anggota itu, dengan satu baris alasan. Entri itu membuka percakapan. Anggota itu sendiri tidak pernah mendapat peringatan."
+        "Setelah setiap balasan kepada anggota dalam pengawasan, Nessie menilai apakah percakapan beralih ke sesuatu yang perlu diketahui admin tim. Jika ya, setiap admin mendapat entri di loncengnya: <strong>Sesuatu yang perlu diketahui</strong> tentang anggota itu, dengan satu baris alasan. Entri itu membuka percakapan. Anggota itu sendiri tidak pernah mendapat peringatan. Peringatan hanya datang dari percakapan yang dapat dibaca admin."
       ],
       "steps": [
         "Buka menu akun → <strong>Pengaturan Anda</strong> → <strong>Notifikasi</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Tampilkan nonaktif</strong> — menampilkan orang yang dinonaktifkan sebagai pengganti yang aktif.",
         "<strong>Dinonaktifkan</strong> — orang tersebut tidak dapat menggunakan tim mana pun di organisasi sampai diaktifkan lagi.",
         "<strong>Pemilik</strong>, <strong>Admin</strong>, <strong>Anggota</strong>, <strong>Pembaca</strong> — peran seseorang, di tim atau di organisasi.",
-        "<strong>Dalam pengawasan</strong> — admin tim dapat membaca percakapan anggota ini dengan agen, dan anggota itu tahu.",
+        "<strong>Dalam pengawasan</strong> — admin tim dapat membaca percakapan anggota ini dengan agen, dan anggota itu tahu. Percakapan dengan asisten pribadinya sendiri tidak termasuk.",
         "<strong>Belum diperiksa</strong> — Nessie tidak dapat memeriksa balasan terbaru sebuah percakapan untuk hal yang perlu diketahui admin."
       ]
     },

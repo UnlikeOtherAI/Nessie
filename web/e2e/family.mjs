@@ -139,7 +139,7 @@ try {
   }
   // Help, in both languages, on a computer and a phone: reached from the header
   // menu, linked from the footer, every section at its stable English id.
-  const helpSections = ['starting', 'who-is-in-a-family', 'what-parents-can-see', 'about-helpers', 'chat', 'lists',
+  const helpSections = ['starting', 'who-is-in-a-family', 'what-parents-can-see', 'about-helpers', 'home', 'chat', 'lists',
     'calendar', 'notes', 'the-safe', 'keeping-children-safe', 'me', 'plans']
   for (const help of [
     { home: '/', path: '/help', label: 'Help', nav: 'Main', menu: 'Menu', name: 'en' },

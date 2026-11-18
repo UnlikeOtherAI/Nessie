@@ -61,7 +61,7 @@
       "title": "Anëtarët nën mbikëqyrje",
       "text": [
         "Administratorët e një ekipi mund ta shënojnë një anëtar të zakonshëm si të mbikëqyrur. Pas kësaj mund t’i lexojnë bisedat e tij me agjentët, fjalë për fjalë, pa marrë pjesë. Anëtari e di këtë: çdo bisedë e tillë tregon <strong>Administratorët e këtij ekipi mund ta lexojnë këtë bisedë.</strong>",
-        "Lexohen vetëm bisedat ku ka një agjent: bisedat e vetë anëtarit me agjentët dhe grupet ku ndodhet një agjent. Bisedat vetëm mes njerëzve mbeten private. Në një grup ku një agjent hyri më vonë, lexohet vetëm ajo që u tha pasi ai erdhi."
+        "Lexohen vetëm bisedat ku ka një agjent: bisedat e vetë anëtarit me agjentët dhe grupet ku ndodhet një agjent. Bisedat vetëm mes njerëzve mbeten private. Në një grup ku një agjent hyri më vonë, lexohet vetëm ajo që u tha pasi ai erdhi. Bisedat me asistentin e tij personal nuk përfshihen."
       ]
     },
     "supervisedMark": {
@@ -154,7 +154,7 @@
     "supervisionAlerts": {
       "title": "Sinjalizime për një anëtar nën mbikëqyrje",
       "text": [
-        "Pas çdo përgjigjeje për një anëtar nën mbikëqyrje, Nessie vlerëson nëse biseda u kthye drejt diçkaje që administratorët e ekipit duhet ta dinë. Nëse po, çdo administrator merr një hyrje në zilen e vet: <strong>Diçka që duhet ta dini</strong> për anëtarin, me një rresht arsyeje. Hyrja hap bisedën. Vetë anëtari nuk merr kurrë sinjalizim."
+        "Pas çdo përgjigjeje për një anëtar nën mbikëqyrje, Nessie vlerëson nëse biseda u kthye drejt diçkaje që administratorët e ekipit duhet ta dinë. Nëse po, çdo administrator merr një hyrje në zilen e vet: <strong>Diçka që duhet ta dini</strong> për anëtarin, me një rresht arsyeje. Hyrja hap bisedën. Vetë anëtari nuk merr kurrë sinjalizim. Sinjalizimet vijnë vetëm nga bisedat që administratorët mund t’i lexojnë."
       ],
       "steps": [
         "Hapni menynë e llogarisë → <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>.",
@@ -194,7 +194,7 @@
         "<strong>Shfaq joaktivët</strong> — tregon personat e çaktivizuar në vend të atyre aktivë.",
         "<strong>I çaktivizuar</strong> — personi nuk mund të përdorë asnjë ekipë në organizatë deri sa të riaktivizohet.",
         "<strong>Pronar</strong>, <strong>Administrator</strong>, <strong>Anëtar</strong>, <strong>Shikues</strong> — roli i personit, në ekipë ose në organizatë.",
-        "<strong>I mbikëqyrur</strong> — administratorët e ekipit mund të lexojnë bisedat e këtij anëtari me agjentët, dhe anëtari e di.",
+        "<strong>I mbikëqyrur</strong> — administratorët e ekipit mund të lexojnë bisedat e këtij anëtari me agjentët, dhe anëtari e di. Bisedat me asistentin e tij personal nuk përfshihen.",
         "<strong>E pakontrolluar</strong> — Nessie nuk mundi të kontrollojë përgjigjet e fundit të një bisede për diçka që duhet ta dijë një administrator."
       ]
     },
