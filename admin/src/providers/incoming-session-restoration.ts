@@ -5,6 +5,7 @@ import type { QueryClient } from '@tanstack/react-query'
 
 import { tenantHostKeys } from '../facades/team/keys'
 import { readRedeemedTenantTeam } from '../lib/browser-handoff'
+import { clearPendingExternalAuthMatching } from '../lib/pkce'
 import { clearPortableSignIn } from '../lib/portable-sign-in'
 import {
   redeemLandingEntry, redeemTenantHandoff, renewTenantHandoff, type IncomingTenantSession,
@@ -20,8 +21,6 @@ export type RestoreHost = {
   sessionMutations: SessionMutationCoordinator
   /** Exchanges a sign-in code that arrived on this address for a session of its own. */
   signIn: (input: ExternalLoginInput) => Promise<SessionPayload>
-  /** Runs once that session has applied. */
-  afterSignIn?: (payload: SessionPayload) => void
 }
 
 /** What a code that arrived on a team's address is exchanged with: its own address and its pending record. */
@@ -84,9 +83,13 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           return
         }
         await host.onConsumed(incoming.cleanPath)
-        // This address is where the code arrived; no other will finish it.
-        if (incoming.kind === 'sign-in') clearPortableSignIn(incoming.signIn)
-        const applied = await applyExplicitSignIn(host, async () => {
+        // This address is where the code arrived; no other will finish it. A
+        // sign-in that also began here left its own pending record, spent with the copy.
+        if (incoming.kind === 'sign-in') {
+          clearPortableSignIn(incoming.signIn)
+          clearPendingExternalAuthMatching(incoming.signIn.state)
+        }
+        await applyExplicitSignIn(host, async () => {
           attempt.signal.throwIfAborted()
           const payload = incoming.kind === 'handoff'
             ? await redeemTenantHandoff(incoming.proof, attempt.signal)
@@ -97,7 +100,6 @@ export const createIncomingSessionRestoration = (incoming: IncomingTenantSession
           return seedRedeemedTeam(host, payload, incoming.cleanPath)
         })
         pending = false
-        if (incoming.kind === 'sign-in') host.afterSignIn?.(applied)
       } catch (error) {
         if (error instanceof AuthSessionApiError && error.status === 429) {
           throttled = true

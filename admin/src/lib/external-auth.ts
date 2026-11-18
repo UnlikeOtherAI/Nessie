@@ -17,6 +17,7 @@ import {
   type PortableSignInRequest,
 } from './pkce'
 import { browserHandoffTarget } from './browser-handoff'
+import { fitsPortableSignIn } from './portable-sign-in'
 import { readPendingLanguage } from '../i18n/locale-cookie'
 
 // Embedded webviews (Tauri desktop + React Native mobile) cannot run Google
@@ -64,28 +65,44 @@ export type ExternalSignInOptions = {
    * sign-in; see `teamArrivalOf`.
    */
   teamSignIn?: { redirectUri: string; cookieDomain: string }
+  /**
+   * A signed-out person pressing Sign in on an organisation's or a team's own
+   * address: the organisation that address belongs to, and the team its path
+   * names when it names one. With the provider's `teamSignIn` offer the
+   * sign-in leaves for the provider from that address and comes back to it,
+   * with no stop on the shared entry in between. `chooseAccount` asks the
+   * provider for its account chooser: the browser already holds an account,
+   * and this press is for another.
+   */
+  tenantEntry?: { organizationId: string; teamHint?: string; chooseAccount?: boolean }
 }
 
 /**
  * Whether this sign-in may finish on the team's own address
  * (docs/standards/team-hosts.md, "Sign-in finishes on the team's address").
- * Only an ordinary browser sign-in on the shared entry: one that adds no
- * account, reauthorizes no team, carries no invitation or organisation link
- * and names no screen of this origin to come back to. Each of those completes
- * on the address that began it, as before.
+ * Only an ordinary browser sign-in: one that adds no account, reauthorizes no
+ * team, carries no invitation or organisation link and names no screen of
+ * this origin to come back to. Each of those completes on the address that
+ * began it, as before. It begins on the shared entry, or on a tenant's own
+ * address (`tenantEntry`) whose shared entry is the one the offer registered.
  */
 const teamArrivalOf = (options: ExternalSignInOptions): ExternalSignInOptions['teamSignIn'] | null => {
   const offer = options.teamSignIn
   if (!offer || isDesktopApp() || isReactNativeWebView() || options.addAccount || options.targetTeam
     || options.ssoIntent || options.returnPath || options.teamHint || options.organizationId) return null
-  return URL.canParse(offer.redirectUri) && new URL(offer.redirectUri).origin === window.location.origin
-    ? offer : null
+  if (!URL.canParse(offer.redirectUri)) return null
+  const entry = new URL(offer.redirectUri).origin
+  return entry === window.location.origin || (options.tenantEntry && entry === sharedBrowserOrigin()) ? offer : null
 }
 
-/** What the address a code arrives on needs, beside the pending record itself. */
-const portableSignInOf = (cookieDomain: string): PortableSignInRequest => {
+/**
+ * What the address a code arrives on needs, beside the pending record itself.
+ * `asked` is the address a tenant's own Sign in was pressed on; it is carried
+ * only when the copy can hold it, and the team's landing opens otherwise.
+ */
+const portableSignInOf = (cookieDomain: string, asked?: string): PortableSignInRequest => {
   const locale = readPendingLanguage()
-  const returnUrl = browserHandoffTarget()
+  const returnUrl = asked === undefined ? browserHandoffTarget() : fitsPortableSignIn(asked) ? asked : null
   return { cookieDomain, ...(locale ? { locale } : {}), ...(returnUrl ? { returnUrl } : {}) }
 }
 
@@ -137,7 +154,10 @@ export const startExternalSignIn = async (
     const isCurrent = options.isCurrent ?? (() => true)
     if (!isCurrent()) return
     const shared = sharedBrowserOrigin()
-    if (!isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
+    const teamArrival = teamArrivalOf(options)
+    // A tenant's own Sign in with the provider's offer leaves from here.
+    const tenantEntry = teamArrival ? options.tenantEntry : undefined
+    if (!tenantEntry && !isDesktopApp() && !isReactNativeWebView() && shared && shared !== window.location.origin) {
       const route = options.returnPath ?? appRoutePath(`${window.location.pathname}${window.location.search}`)
       let returnUrl = new URL(appDocumentPath(route.startsWith('/login') ? '/channels' : route), window.location.origin)
       if (options.targetTeam) {
@@ -173,13 +193,14 @@ export const startExternalSignIn = async (
       throw new Error('Organisation sign-in links currently require a web browser.')
     }
     attempt.stage('provider-launch')
-    const teamArrival = teamArrivalOf(options)
     const redirectUri = teamArrival?.redirectUri ?? externalAuthRedirectUri()
     const organizationId = providerId === 'uoa' && !options.ssoIntent
       ? options.targetTeam?.organizationId
         ?? options.organizationId
+        ?? tenantEntry?.organizationId
         ?? (!isDesktopApp() && !isReactNativeWebView() ? await resolveTenantSignInOrganization() : undefined)
       : undefined
+    const teamHint = options.teamHint ?? tenantEntry?.teamHint
     // A fresh press is an explicit request to restart. Retire only the state we
     // just observed, so an unrelated concurrent launcher cannot be erased. This
     // makes a browser or desktop app that lost its callback recoverable without
@@ -192,12 +213,14 @@ export const startExternalSignIn = async (
       ...(organizationId ? { organizationId } : {}),
       ...(replacePendingState ? { replacePendingState } : {}),
       redirectUri,
-      ...(teamArrival ? { portable: portableSignInOf(teamArrival.cookieDomain) } : {}),
+      ...(tenantEntry?.chooseAccount ? { selectAccount: true } : {}),
+      ...(teamArrival ? { portable: portableSignInOf(teamArrival.cookieDomain,
+        tenantEntry ? window.location.href : undefined) } : {}),
       ...(options.returnPath ? { returnPath: options.returnPath } : {}),
       ...(options.successPath ? { successPath: options.successPath } : {}),
       ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
       ...(options.sourceUserId ? { sourceUserId: options.sourceUserId } : {}),
-      ...(options.teamHint ? { teamHint: options.teamHint } : {}),
+      ...(teamHint ? { teamHint } : {}),
       ...(options.ssoIntent ? { ssoIntent: options.ssoIntent } : {}),
       theme,
     })
