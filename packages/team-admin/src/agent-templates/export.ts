@@ -38,9 +38,20 @@ import { loadSourceChecklists, loadSourceDocuments } from '../agent-store/publis
 import { isOrganisationModelLane } from '../model-lanes.js'
 import { readTeamInterface } from '../team-interface.js'
 import { resolveLiveAgentPackage } from './catalogue.js'
-import { afterImportNote, installNote, type ExportedAgentFacts, type ExportedTrigger } from './export-notes.js'
+import {
+  afterImportNote,
+  installNote,
+  withTriggerSections,
+  type ExportedAgentFacts,
+  type ExportedTrigger,
+} from './export-notes.js'
 import type { AgentPackageArchive } from './manage.js'
-import { AGENT_PACKAGE_EXTENSION, AgentPackageError } from './package-files.js'
+import {
+  AGENT_PACKAGE_AFTER_IMPORT,
+  AGENT_PACKAGE_EXTENSION,
+  AGENT_PACKAGE_INSTALL,
+  AgentPackageError,
+} from './package-files.js'
 import type { PackagePortrait } from './portraits.js'
 import { readPackageSkills } from './skills.js'
 
@@ -69,6 +80,28 @@ type AgentRow = Prisma.AgentGetPayload<{ select: typeof AGENT_SELECT }>
 
 type Place = { organizationId: string; teamId: string }
 type Collected = { facts: ExportedAgentFacts; member: AgentPackageAgent; portrait: PackagePortrait | null }
+
+/**
+ * The lead's own notes: a document called `INSTALL.md` or `IMPORT.md` at the
+ * top of its Documents is the package's note, not one of its documents. A
+ * hire puts both there, so an agent hired from a package goes back into one
+ * with the notes it has now, as somebody may have rewritten them.
+ */
+const takeLeadNotes = (member: AgentPackageAgent): { afterImport?: string; install?: string } => {
+  const noteOf = (path: string): string | undefined => {
+    const body = member.documents?.find((document) => document.path === path)?.body.trim()
+    return body || undefined
+  }
+  const notes = { afterImport: noteOf(AGENT_PACKAGE_AFTER_IMPORT), install: noteOf(AGENT_PACKAGE_INSTALL) }
+  const kept = member.documents?.filter((document) =>
+    document.path !== AGENT_PACKAGE_INSTALL && document.path !== AGENT_PACKAGE_AFTER_IMPORT)
+  if (kept && kept.length > 0) member.documents = kept
+  else delete member.documents
+  return {
+    ...(notes.afterImport ? { afterImport: notes.afterImport } : {}),
+    ...(notes.install ? { install: notes.install } : {}),
+  }
+}
 
 const ORDINARY_BUILTINS = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/iu
@@ -356,8 +389,11 @@ export const exportAgentPackage = async (
   const cameFrom = leadRow.recruitKey ?? (leadRow.subAgentTemplate?.includes('/') ? null : leadRow.subAgentTemplate)
   const base = cameFrom ? (await resolveLiveAgentPackage(prisma, cameFrom))?.package ?? null : null
   const facts = collected.map((item) => item.facts)
-  const install = installNote(leadName, facts)
-  const afterImport = afterImportNote(leadName, facts, install !== null)
+  const own = takeLeadNotes(collected[0]!.member)
+  const install = own.install ?? installNote(leadName, facts)
+  const afterImport = own.afterImport
+    ? withTriggerSections(own.afterImport, facts)
+    : afterImportNote(leadName, facts, install !== null)
   const parsed = AgentPackageSchema.safeParse({
     format: AGENT_PACKAGE_FORMAT,
     key: base?.key ?? slugOf(leadName, 40, 'agent'),
