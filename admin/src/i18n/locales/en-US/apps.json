@@ -193,6 +193,7 @@
     "keyNeeded": "API key required",
     "checked": "Checked before connecting",
     "providerPublished": "Published by {{vendor}}",
+    "providerReviewed": "Published by {{vendor}} · reviewed by Nessie",
     "providerCommunity": "Published by {{vendor}} · community-listed, not verified by Nessie",
     "askSignIn": "Nessie will ask {{publisher}} what sign-in it needs.",
     "oauthSignIn": "Connecting opens a {{name}} sign-in window.",
@@ -262,6 +263,7 @@
     "blockedHelp": "Turned off for this organization.",
     "reviewed": "Reviewed by Nessie",
     "reviewedHelp": "Nessie checked this version of the app.",
+    "reviewedListingHelp": "Nessie checked that the vendor publishes this connector and how you sign in. Nessie hasn’t tried it with a real account.",
     "made": "Made by Nessie",
     "madeHelp": "Nessie made this app.",
     "builtIn": "Built into Nessie",
@@ -373,8 +375,13 @@
   },
   "integrations": {
     "verified": "Verified by Nessie",
-    "verifiedLead": "Built and maintained by Nessie. Everything else people have published is in the Public store.",
-    "moreApps": "More apps Nessie made or reviewed",
+    "verifiedLead": "Apps Nessie built, and vendors’ own connectors Nessie reviewed. Everything else people have published is in the Public store.",
+    "moreApps": "Every app Nessie supports",
+    "moreAppsCount_one": "{{count}} app",
+    "moreAppsCount_other": "{{count}} apps",
+    "moreAppsSearch": "Search the apps Nessie supports",
+    "moreAppsSearchPlaceholder": "Search these apps…",
+    "moreAppsEmpty": "No app Nessie supports matches “{{query}}”.",
     "moreAppsError": "These apps couldn’t be loaded. Try again in a moment.",
     "groups": {
       "mail": "Mail and calendar",
@@ -396,7 +403,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Agents search and read your imported Slack messages."
+        "description": "Agents search and read your imported Slack messages, and post as you once you approve."
       },
       "jira": {
         "name": "Jira",

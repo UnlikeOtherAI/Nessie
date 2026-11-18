@@ -193,6 +193,7 @@
     "keyNeeded": "Clé API requise",
     "checked": "Vérifié avant la connexion",
     "providerPublished": "Publié par {{vendor}}",
+    "providerReviewed": "Publié par {{vendor}} · vérifié par Nessie",
     "providerCommunity": "Publié par {{vendor}} · référencé par la communauté, non vérifié par Nessie",
     "askSignIn": "Nessie demandera à {{publisher}} le mode de connexion requis.",
     "oauthSignIn": "La connexion ouvrira une fenêtre de connexion {{name}}.",
@@ -262,6 +263,7 @@
     "blockedHelp": "Désactivé pour cette organisation.",
     "reviewed": "Vérifiée par Nessie",
     "reviewedHelp": "Nessie a vérifié cette version de l’application.",
+    "reviewedListingHelp": "Nessie a vérifié que l’éditeur publie lui-même ce connecteur et comment vous vous connectez. Nessie ne l’a pas essayé avec un vrai compte.",
     "made": "Créée par Nessie",
     "madeHelp": "Nessie a créé cette application.",
     "builtIn": "Intégrée à Nessie",
@@ -373,8 +375,13 @@
   },
   "integrations": {
     "verified": "Vérifiée par Nessie",
-    "verifiedLead": "Conçues et maintenues par Nessie. Tout le reste de ce qui a été publié se trouve dans le Store public.",
-    "moreApps": "Autres applications créées ou vérifiées par Nessie",
+    "verifiedLead": "Les applications conçues par Nessie, et les connecteurs propres aux éditeurs que Nessie a vérifiés. Tout le reste de ce qui a été publié se trouve dans le Store public.",
+    "moreApps": "Toutes les applications prises en charge par Nessie",
+    "moreAppsCount_one": "{{count}} application",
+    "moreAppsCount_other": "{{count}} applications",
+    "moreAppsSearch": "Rechercher parmi les applications prises en charge par Nessie",
+    "moreAppsSearchPlaceholder": "Rechercher dans ces applications…",
+    "moreAppsEmpty": "Aucune application prise en charge par Nessie ne correspond à « {{query}} ».",
     "moreAppsError": "Impossible de charger ces applications. Réessayez dans un instant.",
     "groups": {
       "mail": "E-mail et calendrier",
@@ -396,7 +403,7 @@
       },
       "slack": {
         "name": "Slack",
-        "description": "Les agents recherchent et lisent vos messages Slack importés."
+        "description": "Les agents recherchent et lisent vos messages Slack importés, et publient en votre nom une fois que vous approuvez."
       },
       "jira": {
         "name": "Jira",

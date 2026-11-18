@@ -1,0 +1,42 @@
+{
+  "catalogId": "cfb58539-79d2-4562-92d5-8f92e3ceec5f",
+  "slug": "miro",
+  "kind": "connector",
+  "name": "nessie-miro",
+  "metadata": {
+    "name": "miro",
+    "displayName": "Miro",
+    "description": "Read and summarise Miro boards and create frames, notes, shapes, docs, tables and diagrams on them.",
+    "vendor": "Miro",
+    "websiteUrl": "https://miro.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.miro.com/docs/miro-mcp-server-frequently-asked-questions",
+    "categories": [
+      "productivity"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.miro.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Miro account and pick the team that holds your boards.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Miro account and pick the team that holds your boards.",
+    "aliases": [
+      "miro",
+      "whiteboard",
+      "boards"
+    ]
+  }
+}

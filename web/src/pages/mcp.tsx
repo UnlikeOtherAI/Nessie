@@ -108,6 +108,9 @@ export const McpPage = () => {
       <h2 id="official-connectors">{copy.officialConnectors.heading}</h2>
       <p><Rich text={copy.officialConnectors.intro} /></p>
 
+      <h3 id="every-app">{copy.officialConnectors.supported.heading}</h3>
+      <p><Rich text={copy.officialConnectors.supported.body} /></p>
+
       <h3 id="odoo">{copy.officialConnectors.odoo.heading}</h3>
       <p><Rich text={copy.officialConnectors.odoo.purpose} /></p>
       <p><Rich text={copy.officialConnectors.odoo.where} /></p>

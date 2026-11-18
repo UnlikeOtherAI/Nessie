@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Oficiālie savienotāji",
     "intro": "Nessie piedāvā oficiālus savienotājus dažiem pakalpojumiem. Tos var atrast un pārvaldīt sadaļā <strong>Apps</strong>; šie soļi aptver Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business un Google Ads.",
+    "supported": {
+      "heading": "Visas lietotnes, ko atbalsta Nessie",
+      "body": "Atveriet <strong>Apps</strong> un izvēlieties <strong>Verified by Nessie</strong>. Sadaļā <strong>Every app Nessie supports</strong> varat meklēt katru pakalpojumu, ko Nessie savieno; <strong>Load more</strong> parāda pārējo sarakstu. <strong>Made by Nessie</strong> apzīmē lietotni, ko Nessie darbina pati, <strong>Built into Nessie</strong> — vienu no Nessie savienotājiem, bet <strong>Reviewed by Nessie</strong> — paša piegādātāja savienotāju: Nessie pārbaudīja, ka piegādātājs to publicē un kā pieteikties, taču nav to izmēģinājusi ar īstu kontu."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Savienojiet Odoo kontu, lai aģents varētu lasīt ierakstus, piemēram, kontaktpersonas, produktus un pārdošanas pasūtījumus. Savienojums ir tikai lasāms, un piekļuvi nosaka Odoo konta atļaujas.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, un lasīt veselus pavedienus.",
+      "purpose": "Pievienojiet savu Slack kontu, lai aģenti, ar kuriem runājat, varētu meklēt Slack ziņās, ko Nessie jums importē, lasīt veselus pavedienus un pēc jūsu apstiprinājuma publicēt jūsu vārdā.",
       "where": "Atveriet <strong>Apps</strong>, izvēlieties <strong>Public store</strong> un meklējiet Slack. Tā poga Connect atver Slack lapu, kurā pierakstāties.",
       "before": "Katrs pievieno savu Slack kontu. Iespējams, Slack darbvietas administratoram vispirms būs jāatļauj Nessie Slack lietotne.",
       "steps": [
         "Izvēlieties <strong>Connect Slack</strong>, atvērtajā logā pierakstieties Slack un atļaujiet piekļuvi.",
         "Sadaļā <strong>Accounts</strong> atveriet Slack kontu un ieslēdziet katru kanālu vai tiešo ziņu, ko Nessie jāimportē. Sākumā kanāli ir ieslēgti, tiešās ziņas izslēgtas."
       ],
-      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Aģenti Slack neko nevar publicēt, uz neko reaģēt vai mainīt."
+      "goodToKnow": "Aģenti lasa tikai to, ko Nessie importēja, un tikai tad, kad jautājat, vai pēc jūsu iestatīta grafika. Jūsu personīgais asistents to var izmantot uzreiz; citam aģentam jābūt ieslēgtiem Slack rīkiem. Pirms publicēšanas jūsu vārdā aģents parāda precīzu tekstu, un nekas netiek publicēts, līdz apstiprināt. Kontu, kas pievienots pirms publicēšanas ieviešanas, vispirms jāpievieno vēlreiz. Aģenti Slack nevar uz neko reaģēt, neko rediģēt vai dzēst."
     },
     "twilio": {
       "heading": "Twilio",

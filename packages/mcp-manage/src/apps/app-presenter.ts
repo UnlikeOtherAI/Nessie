@@ -17,6 +17,7 @@ import type {
   LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
+  NessieAppKind,
 } from '@nessie/schemas'
 
 import { connectionFieldSetOfTransport } from '../connection-fields.js'
@@ -91,6 +92,8 @@ export const STORE_CATALOG_SELECT = {
   // (`connectionFieldSetOfTransport`); the transport itself is never emitted.
   defaultTransportConfig: true,
   appSource: true,
+  // Which kind of Nessie app the row is, from the manifest sync; the trust state reads it.
+  nessieAppKind: true,
   featured: true,
   featuredOrder: true,
   toolCount: true,
@@ -142,6 +145,7 @@ export type StoreCatalogRow = {
   distribution: AppDistribution
   authMethod: AppAuthMethod
   appSource: AppSource
+  nessieAppKind?: NessieAppKind | null
   featured: boolean
   featuredOrder: number | null
   toolCount: number | null
@@ -217,6 +221,7 @@ export const presentAppSummary = (
     // What a person enters besides the credential, declared by reviewed code; absent means none.
     ...connectionFieldsOf(row.defaultTransportConfig),
     appSource: row.appSource,
+    nessieApp: row.nessieAppKind ?? null,
     featured: row.featured,
     featuredOrder: row.featuredOrder,
     toolCount: row.toolCount,

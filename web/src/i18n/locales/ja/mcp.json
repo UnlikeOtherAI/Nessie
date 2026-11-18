@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "公式コネクタ",
     "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business、Google Ads の手順を説明します。",
+    "supported": {
+      "heading": "Nessie が対応しているすべてのアプリ",
+      "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。"
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "自分の Slack アカウントを接続すると、あなたが話しているエージェントが、Nessie があなたのために取り込んだ Slack メッセージを検索し、スレッド全体を読めます。",
+      "purpose": "自分の Slack アカウントを接続すると、あなたが話しているエージェントが、Nessie があなたのために取り込んだ Slack メッセージを検索し、スレッド全体を読み、あなたが承認するとあなたとして投稿できます。",
       "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Slack を検索します。その Connect から Slack のページが開き、そこでサインインします。",
       "before": "各自が自分の Slack アカウントを接続します。先に Slack ワークスペースの管理者が Nessie の Slack アプリを許可する必要がある場合があります。",
       "steps": [
         "<strong>Connect Slack</strong> を選び、開いたウィンドウで Slack にサインインしてアクセスを許可します。",
         "<strong>Accounts</strong> で Slack アカウントを開き、Nessie に取り込ませるチャンネルや DM をそれぞれオンにします。最初はチャンネルがオン、DM がオフです。"
       ],
-      "goodToKnow": "エージェントが読むのは Nessie が取り込んだものだけで、あなたが頼んだときか、自分で設定したスケジュールのときだけです。パーソナルアシスタントはすぐに使えます。ほかのエージェントでは Slack ツールをオンにする必要があります。エージェントは Slack で投稿、リアクション、変更を一切できません。"
+      "goodToKnow": "エージェントが読むのは Nessie が取り込んだものだけで、あなたが頼んだときか、自分で設定したスケジュールのときだけです。パーソナルアシスタントはすぐに使えます。ほかのエージェントでは Slack ツールをオンにする必要があります。エージェントはあなたとして投稿する前に正確なテキストを見せ、あなたが承認するまで何も投稿されません。投稿機能が加わる前に接続したアカウントは、先に接続し直す必要があります。エージェントは Slack でリアクション、編集、削除を一切できません。"
     },
     "twilio": {
       "heading": "Twilio",

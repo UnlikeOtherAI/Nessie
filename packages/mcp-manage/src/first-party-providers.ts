@@ -1,5 +1,5 @@
 import { McpAuthError, type McpToolDescriptor } from '@nessie/mcp-client'
-import { findApiAppDefinition, type ApiAppDefinition } from '@nessie/api-apps'
+import { ApiAppDefinitionSchema, type ApiAppDefinition } from '@nessie/api-apps'
 import {
   FIRST_PARTY_TOOL_EFFECT_META_KEY,
   FirstPartyToolEffectSchema,
@@ -39,8 +39,11 @@ import { readFirstPartyTenant, type FirstPartyTenant } from './first-party-tenan
  * `assertUserAuthoredMcpTransportSafe` refuses it from everyone else.
  *
  * The `api` provider serves any reviewed API app definition
- * (`@nessie/api-apps`, docs/standards/api-apps.md); its transport names the
- * definition, so a source is the provider plus, for `api`, that slug.
+ * (docs/standards/api-apps.md). The definition itself travels on the
+ * catalogue row's transport (`app`), written only by the deploy-time manifest
+ * sync from the reviewed files in `@nessie/nessie-apps`, so a request reads it
+ * from the row it already loaded and never from those files. A source is the
+ * provider plus, for `api`, the definition's slug and the definition.
  */
 
 /** Where a first-party tool's class is kept on its `ToolRegistryEntry.metadata`. */
@@ -48,30 +51,41 @@ export const FIRST_PARTY_TOOL_METADATA_KEY = 'firstParty'
 
 /** Which first-party code serves a catalogue entry. */
 export type FirstPartySource =
-  | { provider: Exclude<McpFirstPartyProvider, 'api'>; definition?: never }
-  | { provider: 'api'; definition: string }
-export type FirstPartyToolClass = FirstPartySource & { effect: FirstPartyToolEffect }
+  | { provider: Exclude<McpFirstPartyProvider, 'api'>; definition?: never; app?: never }
+  | { provider: 'api'; definition: string; app: ApiAppDefinition }
+/** A tool's class as a registry row stores it: the provider, an API app's slug and the effect, never the definition. */
+export type FirstPartyToolClass =
+  | { provider: Exclude<McpFirstPartyProvider, 'api'>; definition?: never; effect: FirstPartyToolEffect }
+  | { provider: 'api'; definition: string; effect: FirstPartyToolEffect }
 export type FirstPartyAttachmentLoader = XeroAttachmentLoader
 export type FirstPartyHttpOptions = XeroHttpOptions
 
-/** A provider and definition pair as a source: `api` names a shipped definition, no other provider names one. */
-const toSource = (provider: McpFirstPartyProvider, definition: unknown): FirstPartySource | null => {
-  if (provider !== 'api') return definition === undefined ? { provider } : null
-  return typeof definition === 'string' && findApiAppDefinition(definition) ? { provider, definition } : null
-}
+const DEFINITION_SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/
 
-/** The source of a catalogue entry whose default transport is first-party, or null. */
+/**
+ * The source of a catalogue entry whose default transport is first-party, or
+ * null. An `api` transport must carry its slug and a definition of that slug
+ * that parses; no other provider carries either.
+ */
 export const firstPartySourceOf = (defaultTransportConfig: unknown): FirstPartySource | null => {
   const parsed = McpFirstPartyTransportConfigSchema.safeParse(defaultTransportConfig)
-  return parsed.success ? toSource(parsed.data.provider, parsed.data.definition) : null
+  if (!parsed.success) return null
+  const { provider, definition, app } = parsed.data
+  if (provider !== 'api') return definition === undefined && app === undefined ? { provider } : null
+  if (definition === undefined) return null
+  const reviewed = ApiAppDefinitionSchema.safeParse(app)
+  return reviewed.success && reviewed.data.slug === definition ? { provider, definition, app: reviewed.data } : null
 }
 
 /** The provider of a catalogue entry whose default transport is first-party, or null. */
 export const firstPartyProviderOf = (defaultTransportConfig: unknown): McpFirstPartyProvider | null =>
   firstPartySourceOf(defaultTransportConfig)?.provider ?? null
 
-export const sameFirstPartySource = (left: FirstPartySource, right: FirstPartySource): boolean =>
-  left.provider === right.provider && left.definition === right.definition
+/** Whether a stored class or source names the same first-party code: the provider and, for `api`, the slug. */
+export const sameFirstPartySource = (
+  left: Pick<FirstPartyToolClass, 'provider' | 'definition'>,
+  right: Pick<FirstPartySource, 'provider' | 'definition'>,
+): boolean => left.provider === right.provider && left.definition === right.definition
 
 type ProviderTools = {
   descriptors: () => McpToolDescriptor[]
@@ -113,12 +127,6 @@ const PROVIDERS: Readonly<Record<Exclude<McpFirstPartyProvider, 'api'>, Provider
   },
 }
 
-const apiAppDefinitionOf = (slug: string): ApiAppDefinition => {
-  const definition = findApiAppDefinition(slug)
-  if (!definition) throw new Error(`FIRST_PARTY_API_APP_UNKNOWN: ${slug}`)
-  return definition
-}
-
 /** One API app definition, served as a provider. */
 const apiAppProvider = (definition: ApiAppDefinition): ProviderTools => ({
   descriptors: () => apiAppToolDescriptors(definition),
@@ -127,7 +135,7 @@ const apiAppProvider = (definition: ApiAppDefinition): ProviderTools => ({
 })
 
 const providerFor = (source: FirstPartySource): ProviderTools =>
-  source.provider === 'api' ? apiAppProvider(apiAppDefinitionOf(source.definition)) : PROVIDERS[source.provider]
+  source.provider === 'api' ? apiAppProvider(source.app) : PROVIDERS[source.provider]
 
 const sourceLabel = (source: FirstPartySource): string =>
   source.provider === 'api' ? `api:${source.definition}` : source.provider
@@ -149,7 +157,9 @@ export const firstPartyToolClass = (
   if (!effect.success || (effect.data === 'write' && source.provider !== 'api')) {
     throw new Error(`FIRST_PARTY_TOOL_UNCLASSIFIED: ${sourceLabel(source)}/${descriptor.name}`)
   }
-  return { ...source, effect: effect.data }
+  return source.provider === 'api'
+    ? { provider: 'api', definition: source.definition, effect: effect.data }
+    : { provider: source.provider, effect: effect.data }
 }
 
 /** The class a projection stored on a registry row, or null for any other row (or a refused class). */
@@ -161,9 +171,11 @@ export const firstPartyToolClassFromMetadata = (metadata: unknown): FirstPartyTo
   const provider = McpFirstPartyProviderSchema.safeParse(fields.provider)
   const effect = FirstPartyToolEffectSchema.safeParse(fields.effect)
   if (!provider.success || !effect.success) return null
-  const source = toSource(provider.data, fields.definition)
-  if (!source || (effect.data === 'write' && source.provider !== 'api')) return null
-  return { ...source, effect: effect.data }
+  if (provider.data !== 'api') {
+    return fields.definition === undefined && effect.data !== 'write' ? { provider: provider.data, effect: effect.data } : null
+  }
+  return typeof fields.definition === 'string' && DEFINITION_SLUG.test(fields.definition)
+    ? { provider: 'api', definition: fields.definition, effect: effect.data } : null
 }
 
 /**

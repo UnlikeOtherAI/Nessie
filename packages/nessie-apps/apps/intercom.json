@@ -1,0 +1,43 @@
+{
+  "catalogId": "cc169cf8-23cb-42f8-aef2-8d945822ff89",
+  "slug": "intercom",
+  "kind": "connector",
+  "name": "nessie-intercom",
+  "metadata": {
+    "name": "intercom",
+    "displayName": "Intercom",
+    "description": "Search Intercom conversations, contacts and companies, manage Help Center articles and add internal notes.",
+    "vendor": "Intercom",
+    "websiteUrl": "https://www.intercom.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.intercom.com/docs/guides/mcp",
+    "categories": [
+      "customer_support"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.intercom.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Intercom account. This address is for US-hosted workspaces; EU workspaces use mcp.eu.intercom.com.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Intercom account. This address is for US-hosted workspaces; EU workspaces use mcp.eu.intercom.com.",
+    "aliases": [
+      "intercom",
+      "support",
+      "conversations",
+      "help center"
+    ]
+  }
+}

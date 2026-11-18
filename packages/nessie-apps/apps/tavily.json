@@ -1,0 +1,42 @@
+{
+  "catalogId": "ca45c30d-e40d-4120-a35a-90a4356dfebd",
+  "slug": "tavily",
+  "kind": "connector",
+  "name": "nessie-tavily",
+  "metadata": {
+    "name": "tavily",
+    "displayName": "Tavily",
+    "description": "Search the web, extract and crawl pages, and run multi-source research with Tavily.",
+    "vendor": "Tavily",
+    "websiteUrl": "https://www.tavily.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.tavily.com/documentation/mcp",
+    "categories": [
+      "ai_search"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.tavily.com/mcp/",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Tavily account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Tavily account when prompted.",
+    "aliases": [
+      "tavily",
+      "web search",
+      "research"
+    ]
+  }
+}

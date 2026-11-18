@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Viralliset yhdistimet",
     "intro": "Nessie tarjoaa virallisia yhdistimiä joihinkin palveluihin. Löydät ja hallitset niitä kohdassa <strong>Apps</strong>; nämä ohjeet kattavat Googlen, Odoon, Google Analyticsin, Brave Searchin, Discordin, Freshdeskin, Zendeskin, Telegramin, WordPress.comin, WooCommercein, Shopifyin, Squarein, QuickBooks Onlinein, Mailchimpin, Vercelin, BambooHRin, LinkedInin, Slackin, Twilioin, WhatsApp Businessin ja Google Adsin.",
+    "supported": {
+      "heading": "Kaikki sovellukset, joita Nessie tukee",
+      "body": "Avaa <strong>Apps</strong> ja valitse <strong>Verified by Nessie</strong>. Kohdassa <strong>Every app Nessie supports</strong> voit hakea jokaista palvelua, johon Nessie yhdistää; <strong>Load more</strong> näyttää loput luettelosta. <strong>Made by Nessie</strong> tarkoittaa sovellusta, jota Nessie ajaa itse, <strong>Built into Nessie</strong> yhtä Nessien omista liittimistä ja <strong>Reviewed by Nessie</strong> palveluntarjoajan omaa liitintä: Nessie tarkisti, että palveluntarjoaja julkaisee sen ja miten kirjaudut sisään, mutta ei ole kokeillut sitä oikealla tilillä."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Yhdistä Odoo-tili, jotta agentti voi lukea tietueita, kuten yhteystietoja, tuotteita ja myyntitilauksia. Yhteys on vain luku -tilassa, ja käyttöoikeudet määräytyvät Odoo-tilin mukaan.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Yhdistä oma Slack-tilisi, jotta agentit, joiden kanssa puhut, voivat hakea Slack-viesteistä, jotka Nessie tuo puolestasi, ja lukea kokonaisia ketjuja.",
+      "purpose": "Yhdistä oma Slack-tilisi, jotta agentit, joiden kanssa puhut, voivat hakea Slack-viesteistä, jotka Nessie tuo puolestasi, lukea kokonaisia ketjuja ja julkaista puolestasi, kun olet hyväksynyt sen.",
       "where": "Avaa <strong>Apps</strong>, valitse <strong>Public store</strong> ja hae Slackia. Sen Connect avaa Slack-sivun, jolla kirjaudut sisään.",
       "before": "Jokainen yhdistää oman Slack-tilinsä. Slack-työtilan ylläpitäjän voi ensin olla sallittava Nessien Slack-sovellus.",
       "steps": [
         "Valitse <strong>Connect Slack</strong>, kirjaudu Slackiin avautuvassa ikkunassa ja salli pääsy.",
         "Avaa kohdassa <strong>Accounts</strong> Slack-tili ja kytke päälle jokainen kanava tai yksityisviesti, jonka Nessien pitää tuoda. Kanavat ovat aluksi päällä, yksityisviestit pois."
       ],
-      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Agentit eivät voi julkaista, reagoida tai muuttaa mitään Slackissa."
+      "goodToKnow": "Agentit lukevat vain sen, mitä Nessie on tuonut, ja vain kun kysyt tai asettamasi aikataulun mukaan. Henkilökohtainen avustajasi voi käyttää sitä heti; toisella agentilla Slack-työkalujen on oltava päällä. Ennen kuin agentti julkaisee puolestasi, se näyttää sinulle tarkan tekstin, eikä mitään julkaista ennen hyväksyntääsi. Tili, joka yhdistettiin ennen julkaisemisen lisäämistä, on ensin yhdistettävä uudelleen. Agentit eivät voi reagoida mihinkään, muokata tai poistaa mitään Slackissa."
     },
     "twilio": {
       "heading": "Twilio",

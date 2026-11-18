@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "Lidhës zyrtarë",
     "intro": "Nessie ofron lidhës zyrtarë për disa shërbime. Mund t’i gjeni dhe t’i menaxhoni te <strong>Apps</strong>; këta hapa mbulojnë Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business dhe Google Ads.",
+    "supported": {
+      "heading": "Çdo aplikacion që mbështet Nessie",
+      "body": "Hapni <strong>Apps</strong> dhe zgjidhni <strong>Verified by Nessie</strong>. Te <strong>Every app Nessie supports</strong> mund të kërkoni çdo shërbim që lidh Nessie; <strong>Load more</strong> shfaq pjesën tjetër të listës. <strong>Made by Nessie</strong> shënon një aplikacion që Nessie e ekzekuton vetë, <strong>Built into Nessie</strong> një nga lidhësit e vetë Nessie dhe <strong>Reviewed by Nessie</strong> lidhësin e vetë shitësit: Nessie kontrolloi që shitësi e publikon dhe si identifikoheni, por nuk e ka provuar me një llogari të vërtetë."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Lidhni një llogari Odoo që agjenti të mund të lexojë regjistrime si kontaktet, produktet dhe porositë e shitjes. Lidhja është vetëm për lexim dhe qasja ndjek lejet e llogarisë Odoo.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju dhe të lexojnë fije të plota.",
+      "purpose": "Lidhni llogarinë tuaj të Slack që agjentët me të cilët flisni të kërkojnë në mesazhet e Slack që Nessie i importon për ju, të lexojnë fije të plota dhe të postojnë në emrin tuaj pasi ta miratoni.",
       "where": "Hapni <strong>Apps</strong>, zgjidhni <strong>Public store</strong> dhe kërkoni Slack. Butoni i tij Connect hap faqen e Slack, ku identifikoheni.",
       "before": "Çdo person lidh llogarinë e vet të Slack. Mund të duhet që një administrator i hapësirës së punës në Slack të lejojë fillimisht aplikacionin e Slack të Nessie.",
       "steps": [
         "Zgjidhni <strong>Connect Slack</strong>, identifikohuni në Slack në dritaren që hapet dhe lejoni qasjen.",
         "Te <strong>Accounts</strong>, hapni llogarinë e Slack dhe aktivizoni çdo kanal ose mesazh të drejtpërdrejtë që Nessie duhet të importojë. Kanalet nisin të aktivizuara, mesazhet e drejtpërdrejta të çaktivizuara."
       ],
-      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Agjentët nuk mund të postojnë, të reagojnë apo të ndryshojnë asgjë në Slack."
+      "goodToKnow": "Agjentët lexojnë vetëm atë që ka importuar Nessie, dhe vetëm kur pyesni ose sipas një orari që keni vendosur. Asistenti juaj personal mund ta përdorë menjëherë; një agjent tjetër duhet t'i ketë të aktivizuara mjetet e Slack. Para se të postojë në emrin tuaj, agjenti ju tregon tekstin e saktë dhe asgjë nuk postohet derisa ta miratoni. Një llogari e lidhur para se të shtohej postimi duhet fillimisht të lidhet përsëri. Agjentët nuk mund të reagojnë, të redaktojnë apo të fshijnë asgjë në Slack."
     },
     "twilio": {
       "heading": "Twilio",

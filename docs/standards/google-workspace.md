@@ -154,7 +154,7 @@ the run's sink before Google is asked anything. They are withheld from ticket
 work, like Gmail. Every write declares `requiresApproval`: the approval binds
 the frozen arguments, which hold the exact title, text or cells, and the card
 shows them open. That card is one table for every write to a person's own
-provider account, Google's and Microsoft 365's alike
+provider account, Google's, Microsoft 365's and Slack's alike
 (`describeProviderWrite`, `worker/src/run/execute/provider-write-approval.ts`,
 with `contentPreview` drawn open by `ApprovalGate`). One Google write is bounded
 to what one card shows in full (20,000 characters; for Sheets also 500 rows
@@ -211,9 +211,13 @@ installation offers only the capabilities its operator has approved:
   unapproved capability reads **Not available yet** with one sentence that the
   operator has to enable it, cannot be switched on, and is never part of
   **Grant all permissions** or **Grant selected permissions**. A built-in Google
-  row on Apps whose capabilities are all unapproved (`googleCapabilities` on
-  its listing, written onto its `builtin` transport) says **Not available yet**
-  instead of offering Connect (`operatorNotEnabled`).
+  row on Apps whose capabilities are all unapproved says **Not available yet**
+  instead of offering Connect (`operatorNotEnabled`). The row's copy is static,
+  so this is decided per request: each Google product's manifest file
+  (`packages/nessie-apps/apps/google-*.json`, plus Gmail, Calendar and Meet)
+  names its capabilities in `listing.googleCapabilities`, the sync writes them
+  onto its `builtin` transport, and the Apps list and detail compare them with
+  the setting on every read.
 
 **Before turning them on**, the UnlikeOtherAI Google Cloud project must enable
 the Google Drive, Docs, Sheets and Slides APIs, and its OAuth consent screen
@@ -235,6 +239,9 @@ file tool while the operator has not approved it),
 `worker/src/run/execute/provider-write-approval.test.ts`,
 `api/test/comms-google-approved-capabilities.test.ts`,
 `packages/mcp-manage/test/builtin-apps-not-enabled.test.ts`,
+`packages/mcp-manage/test/nessie-apps-row-material.test.ts` and
+`packages/nessie-apps/test/manifest.test.ts` (a Google Workspace built-in
+names its capabilities, and only it does),
 `admin/test/apps-card-presentation.test.ts`, the Drive save case in
 `worker/test/db/attachment-evidence.test.ts`, and the supplemental discovery
 case (`worker/test/google-drive-discovery.test.ts`).

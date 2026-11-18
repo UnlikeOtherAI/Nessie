@@ -54,7 +54,7 @@ const COMMS_CONNECTION_STATUS: Record<string, AppConnectionStatus | null> = {
 export type BuiltinApp = {
   id: string
   integration: IntegrationSlug
-  /** A Google product's capabilities, from its seeded transport; absent or empty for any other app. */
+  /** A Google product's capabilities, from its manifest file via its transport; absent or empty for any other app. */
   googleCapabilities?: readonly GoogleCapabilityId[]
 }
 

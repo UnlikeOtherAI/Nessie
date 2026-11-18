@@ -137,6 +137,10 @@
   "officialConnectors": {
     "heading": "공식 커넥터",
     "intro": "Nessie는 일부 서비스에 공식 커넥터를 제공합니다. <strong>Apps</strong>에서 찾고 관리할 수 있으며, 이 단계에서는 Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, Google Ads을 다룹니다.",
+    "supported": {
+      "heading": "Nessie가 지원하는 모든 앱",
+      "body": "<strong>Apps</strong>을 열고 <strong>Verified by Nessie</strong>를 선택하세요. <strong>Every app Nessie supports</strong>에서 Nessie가 연결하는 모든 서비스를 검색할 수 있으며, <strong>Load more</strong>를 누르면 나머지 목록이 표시됩니다. <strong>Made by Nessie</strong>는 Nessie가 직접 실행하는 앱, <strong>Built into Nessie</strong>는 Nessie 자체 커넥터, <strong>Reviewed by Nessie</strong>는 공급업체의 자체 커넥터를 뜻합니다. Nessie는 공급업체가 이를 공개하는지와 로그인 방법을 확인했지만 실제 계정으로 사용해 보지는 않았습니다."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo 계정을 연결하면 에이전트가 연락처, 제품, 판매 주문과 같은 레코드를 읽을 수 있습니다. 연결은 읽기 전용이며 접근 권한은 Odoo 계정의 권한을 따릅니다.",
@@ -339,14 +343,14 @@
     },
     "slack": {
       "heading": "Slack",
-      "purpose": "자신의 Slack 계정을 연결하면 대화하는 에이전트가 Nessie가 대신 가져온 Slack 메시지를 검색하고 스레드 전체를 읽을 수 있습니다.",
+      "purpose": "자신의 Slack 계정을 연결하면 대화하는 에이전트가 Nessie가 대신 가져온 Slack 메시지를 검색하고, 스레드 전체를 읽고, 승인하면 본인으로서 게시할 수 있습니다.",
       "where": "<strong>Apps</strong>을 열고 <strong>Public store</strong>를 선택한 뒤 Slack을 검색합니다. Connect를 누르면 Slack 페이지가 열리고 거기서 로그인합니다.",
       "before": "각자 자신의 Slack 계정을 연결합니다. Slack 워크스페이스 관리자가 먼저 Nessie의 Slack 앱을 허용해야 할 수도 있습니다.",
       "steps": [
         "<strong>Connect Slack</strong>를 선택하고, 열리는 창에서 Slack에 로그인한 뒤 접근을 허용합니다.",
         "<strong>Accounts</strong>에서 Slack 계정을 열고 Nessie가 가져올 채널이나 DM을 각각 켭니다. 처음에는 채널이 켜져 있고 DM은 꺼져 있습니다."
       ],
-      "goodToKnow": "에이전트는 Nessie가 가져온 것만 읽으며, 요청하거나 직접 설정한 일정에 따를 때만 읽습니다. 개인 비서는 바로 사용할 수 있고, 다른 에이전트는 Slack 도구를 켜야 합니다. 에이전트는 Slack에서 게시, 반응, 변경을 할 수 없습니다."
+      "goodToKnow": "에이전트는 Nessie가 가져온 것만 읽으며, 요청하거나 직접 설정한 일정에 따를 때만 읽습니다. 개인 비서는 바로 사용할 수 있고, 다른 에이전트는 Slack 도구를 켜야 합니다. 에이전트는 본인으로서 게시하기 전에 정확한 텍스트를 보여 주며, 승인하기 전에는 아무것도 게시되지 않습니다. 게시 기능이 추가되기 전에 연결한 계정은 먼저 다시 연결해야 합니다. 에이전트는 Slack에서 반응, 수정, 삭제를 할 수 없습니다."
     },
     "twilio": {
       "heading": "Twilio",

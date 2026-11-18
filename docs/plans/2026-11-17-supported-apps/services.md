@@ -144,8 +144,8 @@ have ([approved capabilities](../../standards/google-workspace.md#approved-capab
 
 ## API apps as built
 
-All seventeen API apps ship; their definitions are in
-`packages/api-apps/src/definitions/`. None was called with a real account.
+All seventeen API apps ship; their definitions are files in Nessie's app
+manifest, `packages/nessie-apps/apps/`. None was called with a real account.
 Every write asks the person each time; a draft creates something the
 customer does not see until a person acts in the vendor's own app.
 
@@ -193,4 +193,6 @@ Notes from the vendors' documentation, read on 2026-11-17:
   opened; templates work at any time. The Clients WhatsApp channel is separate
   and still not available.
 - Slack stays a built-in: the agents read what a person's own Slack account
-  imported, and post nothing, because the user token has no `chat:write`.
+  imported, and post or reply in a thread as the person after they approve the
+  exact text (user scope `chat:write`, which the Slack app registration must
+  list).

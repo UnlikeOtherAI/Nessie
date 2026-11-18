@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
   SLACK_CONVERSATIONS_LIST_TOOL_ID,
+  SLACK_MESSAGE_POST_TOOL_ID,
   SLACK_MESSAGES_SEARCH_TOOL_ID,
   SLACK_THREAD_READ_TOOL_ID,
 } from '@nessie/runtime'
@@ -8,6 +9,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { runSlackMessagePostTool } from './slack-post.js'
 
 /**
  * The Slack tools: reads of the messages Nessie imported from the requesting
@@ -212,4 +214,5 @@ export const SLACK_TOOL_RUNNERS: Readonly<Record<
   [SLACK_CONVERSATIONS_LIST_TOOL_ID]: runSlackConversationsListTool,
   [SLACK_MESSAGES_SEARCH_TOOL_ID]: runSlackMessagesSearchTool,
   [SLACK_THREAD_READ_TOOL_ID]: runSlackThreadReadTool,
+  [SLACK_MESSAGE_POST_TOOL_ID]: (context, input) => runSlackMessagePostTool(context, input),
 }
