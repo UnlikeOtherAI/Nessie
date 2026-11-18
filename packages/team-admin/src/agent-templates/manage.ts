@@ -1,15 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  catalogContentDigest,
-  CatalogContentReviewError,
-  presentCatalogContentReview,
-  requestCatalogContentReview,
-  requireCleanCatalogContentReview,
-} from '@nessie/runtime'
+import { CatalogContentReviewError, type FileService } from '@nessie/runtime'
 import {
   AgentPackageSchema,
   agentPackageLead,
   type AgentPackage,
+  type AgentPackageImportReport,
+  type AgentPackageSkill,
   type AgentTemplateDetail,
   type AgentTemplateSummary,
   type AgentTemplatesResponse,
@@ -17,11 +13,23 @@ import {
   type SaveAgentTemplateBody,
 } from '@nessie/schemas'
 
+import { enqueuePortraitDraws, portraitBillingOf } from '../agent-portrait-redraw.js'
 import { isAgentStoreReviewer } from '../agent-store/authority.js'
 import { builtInAgentPackages, findBuiltInAgentPackage } from './built-in.js'
 import { readStoredAgentPackage } from './catalogue.js'
+import { readPackageCheck, requestPackageCheck, requireCleanPackageCheck } from './check.js'
 import { AgentTemplateError } from './errors.js'
-import { agentPackageDigest, agentPackageSnapshot } from './review.js'
+import { AgentPackageError } from './package-files.js'
+import {
+  listTemplatePortraits,
+  missingTemplatePortraitTargets,
+  packagePortraitProblems,
+  readTemplatePortraits,
+  storeTemplatePortraits,
+  type PackagePortrait,
+} from './portraits.js'
+import { agentPackageDigest } from './review.js'
+import { importPackageSkills, packageCarriedSkillSlugs, packageSkillSlugs, readPackageSkills } from './skills.js'
 
 /*
  * A platform superuser's work on the templates Nessie offers
@@ -30,6 +38,15 @@ import { agentPackageDigest, agentPackageSnapshot } from './review.js'
  * publishes only the exact content a clean safety check was made of. What a
  * team is offered is `catalogue.ts`'s; nothing here is read by a hire.
  */
+
+/** A package as its ZIP carries it: the package, and the skill files and pictures beside it. */
+export type AgentPackageArchive = {
+  package: AgentPackage
+  portraits: PackagePortrait[]
+  skills: AgentPackageSkill[]
+}
+
+export type AgentTemplateArchiveDeps = { files: FileService }
 
 type Db = PrismaClient | Prisma.TransactionClient
 type Row = Prisma.AgentTemplateGetPayload<{ include: { publishedRelease: true } }>
@@ -108,9 +125,8 @@ export const listAgentTemplates = async (
 
 /** Each skill the working copy names, and whether a hire could read it today. */
 const skillsOf = async (db: Db, draft: AgentPackage): Promise<AgentTemplateDetail['skills']> => {
-  const slugs = [...new Set(draft.agents.flatMap((agent) => [
-    ...(agent.skill ? [agent.skill] : []), ...(agent.pageSkills ?? []),
-  ]))]
+  const slugs = packageCarriedSkillSlugs(draft)
+  const required = new Set(packageSkillSlugs(draft))
   if (slugs.length === 0) return []
   const skills = await db.platformSkill.findMany({
     select: { id: true, publishedReleaseId: true, slug: true }, where: { slug: { in: slugs } },
@@ -123,6 +139,7 @@ const skillsOf = async (db: Db, draft: AgentPackage): Promise<AgentTemplateDetai
     const skill = skills.find((row) => row.slug === slug)
     return {
       published: Boolean(skill?.publishedReleaseId && live.has(skill.publishedReleaseId)),
+      required: required.has(slug),
       skillId: skill?.id ?? null,
       slug,
     }
@@ -135,12 +152,8 @@ const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
   if (!row && !builtIn) throw notFound()
   const summary = summaryOf(row, builtIn)
   const draft = row ? draftOf(row) : builtIn as AgentPackage
-  const review = row ? await db.catalogContentReview.findFirst({
-    orderBy: { createdAt: 'desc' },
-    where: { digest: agentPackageDigest(draft), subjectId: row.id, subjectKind: 'agent_package' },
-  }) : null
   return {
-    check: review ? presentCatalogContentReview(review) : null,
+    check: row ? await readPackageCheck(db, row.id, draft) : null,
     draft,
     hasBuiltIn: builtIn !== null,
     hasUnpublishedChanges: summary.hasUnpublishedChanges,
@@ -148,6 +161,7 @@ const detailOf = async (db: Db, key: string): Promise<AgentTemplateDetail> => {
     live: summary.live,
     livePackage: liveOf(row, builtIn),
     origin: summary.origin,
+    portraits: row ? await listTemplatePortraits(db, key, row.id) : [],
     publishedAt: row?.publishedRelease?.publishedAt.toISOString() ?? null,
     publishedNumber: row?.publishedRelease?.number ?? null,
     revision: row?.revision ?? 0,
@@ -236,25 +250,40 @@ const asTemplateError = (error: unknown): unknown => error instanceof CatalogCon
 /**
  * An uploaded or sent package becomes its key's working copy, and its safety
  * check starts in the same transaction: nothing imported waits unchecked. It
- * replaces the working copy, never what teams are offered.
+ * replaces the working copy, never what teams are offered. The skills it
+ * brings go into the skill library first, as drafts where they are new, and
+ * its pictures are kept for the template afterwards: neither is part of the
+ * working copy, and a refused package leaves neither behind half-read.
  */
 export const importAgentTemplate = async (
   prisma: PrismaClient,
+  deps: AgentTemplateArchiveDeps,
   actor: AuthorizedActionContext,
-  input: AgentPackage,
-): Promise<AgentTemplateDetail> => {
+  input: { package: AgentPackage; portraits?: readonly PackagePortrait[]; skills?: readonly AgentPackageSkill[] },
+): Promise<{ detail: AgentTemplateDetail; report: AgentPackageImportReport }> => {
   await requireSuperuser(prisma, actor)
-  const pkg = AgentPackageSchema.parse(input)
+  const pkg = AgentPackageSchema.parse(input.package)
+  assertWritable(pkg.key, pkg)
+  const portraits = input.portraits ?? []
+  const pictureProblems = packagePortraitProblems(pkg, portraits)
+  if (pictureProblems.length > 0) throw new AgentPackageError(pictureProblems)
+  const skills = await importPackageSkills(prisma, actor.actor.actorId, input.skills ?? [])
+  let templateId = ''
   try {
     await prisma.$transaction(async (tx) => {
       const row = await writeDraft(tx, actor, pkg.key, pkg, null)
-      await audit(tx, actor, row.id, 'agent_template.imported', { revision: row.revision })
-      await requestCatalogContentReview(tx, actor, { snapshot: agentPackageSnapshot(pkg), subjectId: row.id })
+      templateId = row.id
+      await audit(tx, actor, row.id, 'agent_template.imported', {
+        portraits: portraits.length, revision: row.revision,
+        skills: skills.filter((skill) => skill.state === 'added').map((skill) => skill.slug),
+      })
+      await requestPackageCheck(tx, actor, row.id, pkg)
     })
   } catch (error) {
     throw asTemplateError(error)
   }
-  return detailOf(prisma, pkg.key)
+  const stored = await storeTemplatePortraits(prisma, deps.files, actor, templateId, pkg, portraits)
+  return { detail: await detailOf(prisma, pkg.key), report: { portraits: stored, skills } }
 }
 
 /** `POST /api/agent-templates/:key/check`: asks for the safety check of the working copy as it stands. */
@@ -270,7 +299,7 @@ export const checkAgentTemplate = async (
       const row = await lockTemplate(tx, key)
       if (!row) throw notFound()
       if (row.revision !== revision) throw changed()
-      await requestCatalogContentReview(tx, actor, { snapshot: agentPackageSnapshot(draftOf(row)), subjectId: row.id })
+      await requestPackageCheck(tx, actor, row.id, draftOf(row))
     })
   } catch (error) {
     throw asTemplateError(error)
@@ -297,20 +326,28 @@ export const publishAgentTemplate = async (
       if (!row) throw notFound()
       if (row.revision !== revision) throw changed()
       const draft = draftOf(row)
-      const snapshot = agentPackageSnapshot(draft)
-      const review = await requireCleanCatalogContentReview(tx, { snapshot, subjectId: row.id })
+      const review = await requireCleanPackageCheck(tx, row.id, draft)
       const last = await tx.agentTemplateRelease.findFirst({
         orderBy: { number: 'desc' }, select: { number: true }, where: { templateId: row.id },
       })
       const release = await tx.agentTemplateRelease.create({
         data: {
-          digest: catalogContentDigest(snapshot), number: (last?.number ?? 0) + 1,
-          package: draft as Prisma.InputJsonValue, publishedBy: actor.actor.actorId, reviewId: review.id,
+          digest: agentPackageDigest(draft), number: (last?.number ?? 0) + 1,
+          package: draft as Prisma.InputJsonValue, publishedBy: actor.actor.actorId, reviewId: review.reviewId,
           templateId: row.id,
         },
       })
       await tx.agentTemplate.update({ data: { publishedReleaseId: release.id }, where: { id: row.id } })
-      await audit(tx, actor, row.id, 'agent_template.published', { digest: release.digest, number: release.number })
+      // A shop agent has a picture in every house style: the missing ones are drawn now, once, and paid by
+      // the publishing superuser's team. Without a selected team there is nobody to bill, so none is drawn.
+      const billing = portraitBillingOf(actor)
+      const drawings = billing ? await missingTemplatePortraitTargets(tx, row.id, draft) : []
+      if (billing && drawings.length > 0) {
+        await enqueuePortraitDraws(tx, { billing, requestId: actor.actionContext.requestId, targets: drawings })
+      }
+      await audit(tx, actor, row.id, 'agent_template.published', {
+        digest: release.digest, number: release.number, portraitsToDraw: drawings.length,
+      })
     })
   } catch (error) {
     throw asTemplateError(error)
@@ -365,9 +402,22 @@ export const discardAgentTemplate = async (
   return { key, remains: findBuiltInAgentPackage(key) !== null }
 }
 
-/** The package to download: the working copy, or the definition that ships when nothing is stored here. */
+/**
+ * The package to download: the working copy, or the definition that ships
+ * when nothing is stored here, with the files of the skills its agents use
+ * and the pictures that came with it.
+ */
 export const exportAgentTemplate = async (
   prisma: PrismaClient,
+  deps: AgentTemplateArchiveDeps,
   actor: AuthorizedActionContext,
   key: string,
-): Promise<AgentPackage> => (await readAgentTemplate(prisma, actor, key)).draft
+): Promise<AgentPackageArchive> => {
+  const pkg = (await readAgentTemplate(prisma, actor, key)).draft
+  const row = await prisma.agentTemplate.findUnique({ select: { id: true }, where: { key } })
+  return {
+    package: pkg,
+    portraits: row ? await readTemplatePortraits(prisma, deps.files, row.id, pkg) : [],
+    skills: await readPackageSkills(prisma, pkg),
+  }
+}

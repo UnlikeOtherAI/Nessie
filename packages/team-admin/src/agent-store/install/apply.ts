@@ -1,12 +1,10 @@
 import { auditAgentStoreMutation } from '../audit.js'
-import { Readable } from 'node:stream'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { ensureAgentDocsSpace, ensureCanonicalAgentCore, resolveAgentDocumentProjectId } from '@nessie/knowledge'
+import { ensureCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext, type LedgerAttribution } from '@nessie/runtime'
 import {
   AgentAvatarBackgroundColorSchema,
-  AgentStoreDocumentRoleSchema,
   isAdminActor,
   type AgentInstallBody,
   type AgentInstallResult,
@@ -20,7 +18,6 @@ import { resolveAgentAvatarStyleSafely } from '../../agent-avatar-style.js'
 import { copyStockPortrait, listingStockPortrait } from '../../agent-portrait-stock.js'
 import { assertAgentModelSelection } from '../../agent-model-selection.js'
 import { assertExactlyOneModelChoice } from '../../agent-model-write.js'
-import { createAgentTodoTemplate } from '../../agent-todo-templates.js'
 import { normalizeNextRunAt } from '../../trigger-core.js'
 import { createAgentTrigger } from '../../trigger-create.js'
 import { captureScheduledLaunchOrigin } from '../../trigger-launch-origin.js'
@@ -28,6 +25,7 @@ import { mayCreateAgentsInSelectedTeam, type AgentStoreDeps } from '../authority
 import { parseChecklistItemText, parseScheduleItemText } from '../checks/item-text.js'
 import { AgentStoreError } from '../errors.js'
 import { agentStoreViewerOf } from '../visibility.js'
+import { writeInstalledChecklists, writeInstalledDocuments, type InstallContext } from './content.js'
 import { loadListedVersion } from './plan.js'
 import { buildInstalledToolPolicy } from './tool-policy.js'
 import { removeUnfinishedAgentInstall } from './cleanup.js'
@@ -66,104 +64,6 @@ const ScheduleStructureSchema = z.discriminatedUnion('type', [
   z.object({ cron: z.string().min(1), timezone: z.string().nullable(), type: z.literal('scheduled') }),
   z.object({ intervalMinutes: z.number().int().positive(), type: z.literal('interval') }),
 ])
-
-type InstallContext = {
-  actor: AuthorizedActionContext
-  agent: { homeChannelId: string | null; id: string; name: string }
-  attribution: LedgerAttribution
-  deps: AgentStoreDeps
-  place: { organizationId: string; teamId: string }
-  prisma: PrismaClient
-}
-
-const markdownBody = (text: string): Readable =>
-  Object.assign(Readable.from([Buffer.from(text, 'utf8')]), { truncated: false })
-
-const fileNameOf = (title: string): string =>
-  `${title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 120) || 'Document'}.md`
-
-/** Each document as a Markdown page of its own, in its folder, origin `import`, an empty basis, published. */
-const writeDocuments = async (context: InstallContext, documents: readonly InstallItem[]): Promise<void> => {
-  if (documents.length === 0) return
-  const { actor, agent, deps, place, prisma } = context
-  const userId = actor.actor.actorId
-  const projectId = await resolveAgentDocumentProjectId(prisma, {
-    agentId: agent.id, organizationId: place.organizationId, preferredProjectId: actor.tenant.projectId ?? null,
-  })
-  const home = await ensureAgentDocsSpace(prisma, {
-    agentId: agent.id, agentName: agent.name, organizationId: place.organizationId, projectId,
-  })
-  const scope = { organizationId: place.organizationId, projectId, spaceId: home.spaceId }
-  const author = { authorId: userId, authorType: 'user' as const, createdBy: userId }
-  const folders = new Map<string, string>()
-  const folderFor = async (path: string | null): Promise<string | null> => {
-    let parent: string | null = null
-    let at = ''
-    for (const name of path?.split('/').filter((part) => part.trim() !== '') ?? []) {
-      at = at === '' ? name : `${at}/${name}`
-      const known = folders.get(at)
-      parent = known ?? (await deps.knowledge.createPage({
-        ...scope, ...author, kind: 'folder', parentPageId: parent, title: name,
-      })).id
-      folders.set(at, parent)
-    }
-    return parent
-  }
-  for (const item of documents) {
-    const parentPageId = await folderFor(item.folder)
-    const stored = await deps.files.store({
-      attribution: context.attribution,
-      body: markdownBody(item.preparedText),
-      filename: fileNameOf(item.title),
-      mime: 'text/markdown; charset=utf-8',
-      organizationId: place.organizationId,
-      scope: { projectId, spaceId: home.spaceId, teamId: place.teamId },
-      uploaderId: userId,
-    })
-    const page = await deps.knowledge.createPage({
-      ...scope,
-      ...author,
-      attachmentId: stored.attachment.id,
-      documentRole: AgentStoreDocumentRoleSchema.parse(item.documentRole),
-      kind: 'file',
-      origin: 'import',
-      parentPageId,
-      title: item.title,
-      trust: 'unverified_import',
-    }).catch(async (error: unknown) => {
-      await deps.files.delete(stored.attachment.id, place.organizationId, context.attribution).catch(() => false)
-      throw error
-    })
-    const bound = await prisma.attachment.updateMany({
-      data: { knowledgePageId: page.id },
-      where: { id: stored.attachment.id, organizationId: place.organizationId,
-        OR: [{ knowledgePageId: null }, { knowledgePageId: page.id }] },
-    })
-    if (bound.count !== 1) throw new Error('Imported attachment belongs to another document')
-    await deps.knowledge.publishPage({ actorUserId: userId, organizationId: place.organizationId, pageId: page.id })
-  }
-}
-
-/** Each checklist as the team's active template, step keys assigned by the template writer. */
-const writeChecklists = async (context: InstallContext, checklists: readonly InstallItem[]): Promise<void> => {
-  for (const item of checklists) {
-    const checklist = parseChecklistItemText(item.preparedText)
-    if (!checklist) throw new Error('A published checklist no longer has its shape')
-    await createAgentTodoTemplate(context.prisma, {
-      agentId: context.agent.id,
-      authorType: 'user',
-      createdByUserId: context.actor.actor.actorId,
-      description: checklist.description,
-      name: checklist.name,
-      organizationId: context.place.organizationId,
-      principalUserId: null,
-      proposedByRunId: null,
-      status: 'active',
-      steps: checklist.steps,
-      teamId: context.place.teamId,
-    })
-  }
-}
 
 /**
  * Each schedule as a paused definition, run as the installer once somebody
@@ -346,8 +246,14 @@ export const installAgentListing = async (
       trust: 'unverified_import',
       uploaderId: actor.actor.actorId,
     })
-    await writeDocuments(context, documents)
-    await writeChecklists(context, checklists)
+    await writeInstalledDocuments(context, documents.map((item) => ({
+      documentRole: item.documentRole, folder: item.folder, text: item.preparedText, title: item.title,
+    })))
+    await writeInstalledChecklists(context, checklists.map((item) => {
+      const checklist = parseChecklistItemText(item.preparedText)
+      if (!checklist) throw new Error('A published checklist no longer has its shape')
+      return checklist
+    }))
     if (capture.kind === 'captured') await writeSchedules(context, schedules, capture.launchOrigin)
     await prisma.$transaction(async (tx) => {
       await tx.agentListingInstall.create({

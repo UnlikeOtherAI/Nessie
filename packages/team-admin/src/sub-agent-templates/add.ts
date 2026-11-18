@@ -161,7 +161,10 @@ const makeAndConnect = async (
     throw error instanceof AgentPackageNameTakenError ? nameTaken(error.agentName) : error
   })
   if (!installed || !connected.graph) throw nameTaken(input.names[0] ?? agentPackageLead(input.pkg).name)
-  await drawPackagePortraits(prisma, deps, actor, [installed.lead, ...installed.members], coordinator.teamId)
+  await givePackagePortraits(prisma, deps, actor, {
+    agents: [installed.lead, ...installed.members], key: input.pkg.key, leadId: installed.lead.id,
+    teamId: coordinator.teamId,
+  })
   return { agentId: installed.lead.id, created: true, graph: connected.graph, name: installed.lead.name }
 }
 

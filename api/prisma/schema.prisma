@@ -208,7 +208,29 @@ model AgentTemplate {
   updatedAt          DateTime @updatedAt @map("updated_at")
   publishedRelease   AgentTemplateRelease?  @relation("AgentTemplatePublished", fields: [publishedReleaseId], references: [id], onDelete: Restrict)
   releases           AgentTemplateRelease[] @relation("AgentTemplateReleases")
+  portraits          AgentTemplatePortrait[]
   @@map("agent_templates")
+}
+
+/// A picture of one agent of a template: in a house style (`AgentAvatarPreset`),
+/// or `own` for the picture it came with in no house style. `origin` says
+/// whether it came in a package or Nessie drew it. A hire copies the picture
+/// in its team's style (docs/standards/agent-templates.md → "Pictures").
+model AgentTemplatePortrait {
+  id              String   @id @default(uuid()) @db.Uuid
+  templateId      String   @map("template_id") @db.Uuid
+  /// The agent's id inside its package.
+  memberId        String   @map("member_id")
+  style           String
+  attachmentId    String   @map("attachment_id") @db.Uuid
+  backgroundColor String?  @map("background_color")
+  origin          String
+  createdAt       DateTime @default(now()) @map("created_at")
+  template        AgentTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  attachment      Attachment    @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  @@unique([templateId, memberId, style])
+  @@index([attachmentId])
+  @@map("agent_template_portraits")
 }
 
 /// One published version of a template: never changed, and bound to the clean
@@ -10851,6 +10873,7 @@ model Attachment {
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
   agentListingPortraits         AgentListingPortrait[]
+  agentTemplatePortraits        AgentTemplatePortrait[]
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
   kelpieJobImage                 KelpieJobImage?
   toolImageAttachment            ToolImageAttachment?

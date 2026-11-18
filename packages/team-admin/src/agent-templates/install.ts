@@ -11,15 +11,19 @@ import {
   type ModelLevelAccess,
 } from '@nessie/schemas'
 
-import { generateAvatarForNewAgent, generatedAvatarFields } from '../agent-avatar-generation.js'
-import { resolveAgentAvatarStyleSafely } from '../agent-avatar-style.js'
+import type { generateAvatarForNewAgent } from '../agent-avatar-generation.js'
 import { AGENT_MANAGEMENT_ERROR_CODES, AgentManagementError, createAgentRecord } from '../agent-create.js'
 import { listAdmittedModelTiers, type AgentModelTierSources } from '../agent-model-tier-admission.js'
 import { upsertAgentSpecialist } from '../agent-specialists.js'
 import { auditAgentStoreMutation } from '../agent-store/audit.js'
 import { removeUnfinishedAgentInstall } from '../agent-store/install/cleanup.js'
-import { toolPolicyKeepingCategories } from '../category-tool-policy.js'
 import { isModelLevelAdmin } from '../model-level-access.js'
+import {
+  packageAgentSettings,
+  packageAgentThinking,
+  packageToolPolicy,
+  writePackageContent,
+} from './install-content.js'
 
 /*
  * Making the agents of a package (docs/standards/agent-templates.md →
@@ -29,6 +33,7 @@ import { isModelLevelAdmin } from '../model-level-access.js'
  * ordinary agent through `createAgentRecord` and each link an ordinary
  * relationship through `upsertAgentSpecialist`, so nothing a package makes is
  * a new kind of thing, and no package ever grants an explicit-grant tool.
+ * What each agent is given beyond its row is `install-content.ts`'s.
  */
 
 export type AgentPackageInstallDeps = {
@@ -101,9 +106,13 @@ export const packageAgentTier = async (
   return offer?.access === 'admins' && await isAdmin() ? level : undefined
 }
 
-/** Every published skill as usual, and the agent's own read at the start of every task. */
+/**
+ * Its skills exactly as the package chose them; else every published skill as
+ * usual, and the agent's own read at the start of every task.
+ */
 export const packageSkillPolicy = (member: AgentPackageAgent): PortableAgentSkillPolicy | undefined =>
-  member.skill ? { mode: 'all_published', selections: [{ loadMode: 'always', slug: member.skill }] } : undefined
+  member.skillPolicy
+    ?? (member.skill ? { mode: 'all_published', selections: [{ loadMode: 'always', slug: member.skill }] } : undefined)
 
 /** The plain name, then the lead's beside it: a team's agent names are unique. */
 export const packageNameCandidates = (name: string, beside: string): string[] => {
@@ -133,14 +142,19 @@ const createPackageAgent = async (
 ): Promise<PackageAgent | null> => {
   const { member } = spec
   const modelTier = await packageAgentTier(prisma, deps.models, actor, spec.teamId, member.level)
-  const toolPolicy = member.toolCategories ? toolPolicyKeepingCategories(member.toolCategories) : undefined
+  const thinking = await packageAgentThinking(prisma, deps, actor, spec.teamId, member, modelTier)
+  const toolPolicy = await packageToolPolicy(prisma,
+    { organizationId: actor.tenant.organizationId, teamId: spec.teamId }, member)
   const skillPolicy = packageSkillPolicy(member)
+  const settings = packageAgentSettings(actor, member)
   for (const name of spec.names) {
     try {
       const agent = await createAgentRecord(prisma, {
         sourceActor: actor,
+        ...settings,
         agentKind: 'shared',
         ...(modelTier ? { modelTier } : {}),
+        ...(thinking ? { thinking } : {}),
         name,
         organizationId: actor.tenant.organizationId,
         ownerUserId: actor.actor.actorId,
@@ -247,6 +261,9 @@ export const installAgentPackage = async (
         provisionOnly: true,
         uploaderId: actor.actor.actorId,
       })
+      await writePackageContent(prisma, deps, files, actor, {
+        agent, notes: agent.id === lead.id ? pkg : null, teamId: input.lead.teamId,
+      })
     }
     await input.afterTeam?.(lead)
     await prisma.$transaction(async (tx) => {
@@ -277,39 +294,4 @@ export const installAgentPackage = async (
     }
     throw error
   }
-}
-
-/**
- * A drawn portrait for each agent that has none. A picture is never worth
- * failing for, so every failure is reported and swallowed, and a picture
- * somebody set meanwhile wins over this automatic one.
- */
-export const drawPackagePortraits = async (
-  prisma: PrismaClient,
-  deps: AgentPackageInstallDeps,
-  actor: AuthorizedActionContext,
-  agents: readonly PackageAgent[],
-  teamId: string | null,
-): Promise<void> => {
-  const generation = deps.avatarGeneration
-  if (!generation || agents.length === 0) return
-  const place = { organizationId: actor.tenant.organizationId, teamId }
-  await Promise.all(agents.map(async (agent) => {
-    try {
-      const generated = await generateAvatarForNewAgent({
-        ...generation,
-        actorContext: actor,
-        agent: { name: agent.name, role: agent.member.role, systemPrompt: agent.member.instructions },
-        fileService: deps.files,
-        style: await resolveAgentAvatarStyleSafely(prisma, place),
-      })
-      if (!generated) return
-      await prisma.agent.updateMany({
-        data: generatedAvatarFields(generated),
-        where: { avatarAttachmentId: null, deletedAt: null, id: agent.id, organizationId: place.organizationId },
-      })
-    } catch (error) {
-      generation.onFailure?.(error)
-    }
-  }))
 }
