@@ -165,7 +165,10 @@ research*. It keeps this filter for you and your team."
 
 **The grid.** A new component, `TableGrid`, built on
 `@tanstack/react-virtual`. It is not the spreadsheet widget: that loads a
-whole workbook into the browser, and a table is paged from the server.
+whole workbook into the browser, and a table is paged from the server. It
+looks like one, though: a white sheet with thin grey gridlines and a light grey
+header row and row-number column, white in every theme, dark ones included
+([the sheet](../../standards/team-tables.md#the-sheet)).
 
 - Header cell: the type's small icon, the column's name, and a caret. Click
   the name to rename in place. The caret opens the column menu: Sort A to Z ·

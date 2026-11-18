@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "Tables: keep your team's lists in a database of its own",
   "changes": [
-    "A new Tables section holds lists with a typed column for each fact: text, numbers, yes/no, dates, choices, emails and links. You edit a table like a spreadsheet, and it stays quick at hundreds of thousands of rows.",
+    "A new Tables section holds lists with a typed column for each fact: text, numbers, yes/no, dates, choices, emails and links. You edit a table like a spreadsheet, on a white sheet with grey gridlines in every theme, dark ones included, and it stays quick at hundreds of thousands of rows.",
     "Filter, sort, hide columns, search, and summarise a table by group with counts, totals and averages. Save what you set up as a view for the whole team.",
     "Ask a question about a table in your own words. Nessie reads back what it will count or show before it runs, and you can change it by clicking.",
     "Import a CSV or Excel file, or a spreadsheet from Documents, and check each column's name and type before the rows arrive. Export a table or any filtered result to Excel or CSV.",

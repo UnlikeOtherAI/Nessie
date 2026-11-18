@@ -23,9 +23,9 @@ A family team's `data-shell='family'` tokens and shared parts follow [the family
   each `[data-theme="<id>"]` block re-declares the same tokens. Components carry
   **no** raw hex or Tailwind named-color utilities; they reference tokens via
   `var(--x)` / `bg-[var(--x)]`.
-- Spreadsheet workbooks use the existing Daylight palette in a local theme
-  scope, keeping their canvas and controls classic white across app themes.
-  The surrounding page retains the selected theme; see [spreadsheets](spreadsheets.md).
+- Spreadsheet workbooks and Tables grids use the Daylight palette in a local theme
+  scope, staying classic white across app themes while the page keeps the selected
+  theme; see [spreadsheets](spreadsheets.md) and [the sheet](team-tables.md#the-sheet).
 - Switcher: `ThemeProvider` (`admin/src/providers/`) + Appearance page
   (`/settings/appearance`); the choice persists on `User.preferences.theme` for
   signed-in users, so web, desktop, and mobile use the same account theme, and
