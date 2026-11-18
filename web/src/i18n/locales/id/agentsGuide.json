@@ -78,7 +78,8 @@
       "Sampai Nessie menerbitkan metode penjualan yang dipakai Direktur Penjualan, kartunya menyebut <strong>Direktur Penjualan belum tersedia. Nessie perlu menerbitkan metode penjualannya.</strong> Ia belum dapat dipekerjakan sampai saat itu.",
       "Satu tim memiliki satu Direktur Penjualan. Setelah dipekerjakan, kartunya menyebut <strong>Di tim ini</strong> dan membukanya. Jika agen lain di tim sudah memakai namanya, ganti nama agen itu lalu pekerjakan lagi.",
       "Mempekerjakan tidak mengaktifkan alat terlindungi apa pun. Riset, catatan klien, peramban, dan lainnya diberikan oleh orang yang selalu memberikannya.",
-      "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi."
+      "Ia membaca metode penjualannya di awal setiap tugas. Jika metode itu ditarik, ia tidak dapat memulai tugas sampai diterbitkan lagi.",
+      "Agen yang disediakan Nessie bisa dilengkapi sub-agennya sendiri. Kartunya menyebut jumlahnya, dan saat agen itu dipekerjakan, semuanya dibuat dan sudah terhubung dengannya. Anda bisa menemukannya di tab <strong>Sub-agen</strong> milik agen."
     ]
   },
   "page": {
