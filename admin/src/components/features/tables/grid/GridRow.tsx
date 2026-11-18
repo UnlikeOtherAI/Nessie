@@ -52,9 +52,11 @@ export const GridRow = memo(({
     <div aria-rowindex={number + 1} aria-selected={checked || undefined}
       className="group/row absolute left-0 flex w-max min-w-full" data-row-id={row.id} role="row"
       style={{ top, height }}>
-      <div className={`flex shrink-0 items-center justify-center border-b border-r border-[color:var(--sep)]
-        text-xs tabular-nums text-[color:var(--tx3)]
-        ${checked ? 'bg-[color:var(--accent-soft)]' : 'bg-[color:var(--panel)]'}`}
+      <div className={`flex shrink-0 items-center justify-center border-b border-r
+        border-b-[color:var(--sheet-gridline)] border-r-[color:var(--sheet-header-edge)] text-xs tabular-nums
+        ${cursor !== null || checked
+          ? 'bg-[color:var(--sheet-header-active)] font-semibold text-[color:var(--sheet-header-active-ink)]'
+          : 'bg-[color:var(--sheet-header-bg)] text-[color:var(--sheet-ink-muted)]'}`}
         role="rowheader" style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}>
         {canEdit ? (
           <input aria-label={t('selection.row', { number: formatCount(number) })} checked={checked}
@@ -75,13 +77,14 @@ export const GridRow = memo(({
         const lit = flashing.has(cellKey(row.id, column.key))
         return (
           <div aria-selected={inSelection || undefined}
-            className={`relative flex shrink-0 items-center overflow-visible border-b border-r border-[color:var(--sep)]
-              px-2 text-sm text-[color:var(--tx)]
+            className={`relative flex shrink-0 items-center overflow-visible border-b border-r px-2.5 text-[13px]
+              text-[color:var(--sheet-ink)] border-b-[color:var(--sheet-gridline)]
+              ${col === 0 ? 'border-r-[color:var(--sheet-header-edge)]' : 'border-r-[color:var(--sheet-gridline)]'}
               ${isNumericType(type) ? 'justify-end' : type === 'boolean' ? 'justify-center' : ''}
               transition-colors duration-700
-              ${lit || (inSelection && !isCursor) ? 'bg-[color:var(--accent-soft)]'
-                : checked ? 'bg-[color:var(--panel-soft)]' : 'bg-[color:var(--panel)]'}
-              ${isCursor ? 'shadow-[inset_0_0_0_2px_var(--accent)]' : ''}`}
+              ${lit ? 'bg-[color:var(--sheet-flash)]' : inSelection && !isCursor ? 'bg-[color:var(--sheet-range)]'
+                : checked ? 'bg-[color:var(--sheet-checked)]' : 'bg-[color:var(--sheet-bg)]'}
+              ${isCursor ? 'shadow-[inset_0_0_0_2px_var(--sheet-cursor)]' : ''}`}
             data-col={col} data-row={index} key={column.id}
             onDoubleClick={() => events.doubleClick({ row: index, col })}
             onPointerDown={(event) => {
@@ -109,11 +112,12 @@ type SkeletonRowProps = { height: number; top: number; widths: readonly number[]
 
 export const GridSkeletonRow = ({ height, top, widths }: SkeletonRowProps) => (
   <div aria-hidden className="absolute left-0 flex w-max min-w-full" style={{ top, height }}>
-    <div className="shrink-0 border-b border-r border-[color:var(--sep)] bg-[color:var(--panel)]"
+    <div className="shrink-0 border-b border-r border-b-[color:var(--sheet-gridline)]
+      border-r-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-header-bg)]"
       style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }} />
     {widths.map((width, col) => (
-      <div className="flex shrink-0 items-center border-b border-r border-[color:var(--sep)] bg-[color:var(--panel)]
-        px-2"
+      <div className="flex shrink-0 items-center border-b border-r border-[color:var(--sheet-gridline)]
+        bg-[color:var(--sheet-bg)] px-2.5"
         key={col} style={{ width, ...(col === 0 ? stickyStyle(GUTTER_WIDTH, 'body') : {}) }}>
         <SkeletonBlock as="span" className="h-3 w-3/5" />
       </div>

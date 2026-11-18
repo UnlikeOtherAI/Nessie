@@ -70,8 +70,8 @@ export const GridFooter = (props: GridFooterProps) => {
     const text = summary === 'none' ? '' : footerText(column, summary, value, locale, yesNo)
     return (
       <button aria-label={t('footer.menu', { name: column.name })}
-        className="flex h-full min-w-0 flex-1 items-center justify-end gap-1.5 truncate px-2 text-xs
-          text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]"
+        className="flex h-full min-w-0 flex-1 items-center justify-end gap-1.5 truncate px-2.5 text-xs
+          text-[color:var(--sheet-header-ink)] hover:bg-[color:var(--sheet-header-hover)]"
         data-testid={`footer-${column.key}`}
         onClick={(event) => {
           returnRef.current = event.currentTarget
@@ -80,32 +80,40 @@ export const GridFooter = (props: GridFooterProps) => {
         type="button">
         {summary !== 'none' ? (
           <>
-            <span className="text-[color:var(--tx3)]">{t(`footer.choices.${choiceKey(column, summary)}`)}</span>
-            <span className="truncate font-medium tabular-nums text-[color:var(--tx)]">
+            <span className="text-[color:var(--sheet-ink-muted)]">
+              {t(`footer.choices.${choiceKey(column, summary)}`)}
+            </span>
+            <span className="truncate font-semibold tabular-nums text-[color:var(--sheet-ink)]">
               {totals.isError ? '–' : text}
             </span>
           </>
-        ) : index === 0 ? null : <span className="opacity-0 group-hover/footer:opacity-100">+</span>}
+        ) : index === 0 ? null : (
+          <span className="text-[color:var(--sheet-ink-muted)] opacity-0 group-hover/footer:opacity-100">+</span>
+        )}
       </button>
     )
   }
 
   const first = columns[0]
   return (
-    <div className="group/footer sticky bottom-0 flex w-max min-w-full border-t border-[color:var(--sep)]"
+    <div className="group/footer sticky bottom-0 flex w-max min-w-full border-t
+      border-[color:var(--sheet-header-edge)]"
       data-testid="grid-footer" role="row" style={{ height: FOOTER_HEIGHT, zIndex: GRID_LAYERS.header }}>
-      <div className="flex shrink-0 items-center bg-[color:var(--panel)]"
+      <div className="flex shrink-0 items-center border-r border-[color:var(--sheet-header-edge)]
+        bg-[color:var(--sheet-header-bg)]"
         style={{ width: GUTTER_WIDTH + (widths[0] ?? 0), ...stickyStyle(0, 'header') }}>
-        <span className="min-w-0 shrink truncate px-3 text-xs text-[color:var(--tx3)]" title={label}>{label}</span>
+        <span className="min-w-0 shrink truncate px-3 text-xs font-medium text-[color:var(--sheet-ink-muted)]"
+          title={label}>{label}</span>
         {first ? cell(first, 0) : null}
       </div>
       {columns.slice(1).map((column, offset) => (
-        <div className="flex shrink-0 items-center border-r border-[color:var(--sep)] bg-[color:var(--panel)]"
+        <div className="flex shrink-0 items-center border-r border-[color:var(--sheet-gridline)]
+          bg-[color:var(--sheet-header-bg)]"
           key={column.id} style={{ width: widths[offset + 1] }}>
           {cell(column, offset + 1)}
         </div>
       ))}
-      <div className="flex-1 bg-[color:var(--panel)]" />
+      <div className="flex-1 bg-[color:var(--sheet-header-bg)]" />
       <ContextMenu
         anchor={menu?.anchor ?? null}
         items={menu ? footerChoices(menu.column).map((summary) => ({
