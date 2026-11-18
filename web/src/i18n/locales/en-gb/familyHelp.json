@@ -67,6 +67,14 @@
         "Only parents rename or remove a helper. Children cannot add helpers."
       ]
     },
+    "home": {
+      "title": "Home",
+      "text": [
+        "<strong>Home</strong> is the day at a glance. <strong>Today</strong> shows what is on, from the calendars the family shares and from list items with a date. <strong>From your helpers</strong> shows the last thing each helper said this week; press one to open that chat.",
+        "The <strong>Shopping list</strong> and <strong>To do</strong> are there to tick off, and you can add to the shopping list without leaving Home. To ask for anything, type in <strong>Ask Nessie anything…</strong> and press <strong>Ask</strong>: your chat with Nessie opens with your question in it.",
+        "Parents also see <strong>Children</strong>, a card for each child with their latest chat with a helper. A child sees their own helpers first."
+      ]
+    },
     "chat": {
       "title": "Chat",
       "text": [

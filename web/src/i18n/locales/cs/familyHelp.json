@@ -67,6 +67,14 @@
         "Přejmenovat nebo odebrat pomocníka mohou jen rodiče. Děti pomocníky přidávat nemohou."
       ]
     },
+    "home": {
+      "title": "Domů",
+      "text": [
+        "<strong>Domů</strong> je přehled dne. <strong>Dnes</strong> ukazuje, co je v plánu: z kalendářů, které rodina sdílí, a z položek seznamů, které mají datum. <strong>Od pomocníků</strong> ukazuje, co každý pomocník tento týden řekl naposledy; kliknutím otevřete ten chat.",
+        "<strong>Nákupní seznam</strong> a <strong>Úkoly</strong> si odškrtáváte přímo tady a do nákupního seznamu můžete přidávat, aniž byste z přehledu odešli. Když něco potřebujete, napište to do pole <strong>Zeptejte se Nessie na cokoli…</strong> a klikněte na <strong>Zeptat se</strong>: otevře se váš chat s Nessie i s vaší otázkou.",
+        "Rodiče tu navíc vidí <strong>Děti</strong>, kartu pro každé dítě s jeho posledním chatem s pomocníkem. Dítě vidí nejdřív své pomocníky."
+      ]
+    },
     "chat": {
       "title": "Chat",
       "text": [

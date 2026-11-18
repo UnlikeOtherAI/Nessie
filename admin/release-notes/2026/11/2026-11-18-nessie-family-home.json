@@ -6,7 +6,8 @@
     "A link, alert or search result that names a work address opens the family's own screen for it: a chat opens Chat, a connection alert opens Me, and an alert about a child opens that child's chat in Parents.",
     "Connecting Google or Microsoft from first steps comes back to that step, and says when the calendar was refused. Me offers Allow calendar on an account whose calendar was refused.",
     "In a family the assistant is called Nessie everywhere it is named, the chat box offers only family helpers when you type @, and a note's toolbar drops code and page links.",
-    "People are drawn in the colour they chose in Lists and Parents, the Calendar shows your own picture on your row, and the Safe shows pictures beside who can open it."
+    "People are drawn in the colour they chose in Lists and Parents, the Calendar shows your own picture on your row, and the Safe shows pictures beside who can open it.",
+    "The family Help page describes Home."
   ],
   "pullRequest": 1812
 }
