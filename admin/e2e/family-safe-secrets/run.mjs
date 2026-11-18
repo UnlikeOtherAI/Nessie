@@ -108,10 +108,17 @@ try {
     })
     await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
     await context.route('**/api/auth/me', async (route) => {
-      const response = await route.fetch()
-      const json = await response.json()
-      if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
-      await route.fulfill({ json, response })
+      // The page polls /me in the background; a poll still in flight when the
+      // context closes must not fail the journey.
+      try {
+        const response = await route.fetch()
+        const json = await response.json()
+        if (json?.data?.user) json.data.user.preferences = { ...json.data.user.preferences, language }
+        await route.fulfill({ json, response })
+      } catch (error) {
+        if (!context.pages().length || /disposed|closed/i.test(String(error))) return
+        throw error
+      }
     })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
