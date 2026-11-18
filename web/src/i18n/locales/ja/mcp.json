@@ -106,7 +106,9 @@
         "clientsRead": "顧客の受信箱、連絡先、コンタクトリスト、ニュースレター、お問い合わせフォーム。",
         "clientsWrite": "メモ、会話の担当、割り当て、クローズ、コンタクトリスト、ニュースレターの準備。",
         "clientsSend": "顧客が受け取るすべてのもの：返信、最初のメール、テキストメッセージ。本人がチェックしない限り、決してチェックされません。",
-        "websiteTools": "チームの登録済みWebサイトのページツール。ご自身が操作できるホステッドブラウザで動作します。本人がチェックしない限り、決してチェックされません。"
+        "websiteTools": "チームの登録済みWebサイトのページツール。ご自身が操作できるホステッドブラウザで動作します。本人がチェックしない限り、決してチェックされません。",
+        "agentsRead": "あなたが見られるエージェント、それぞれの設定、作業を任せているサブエージェント",
+        "agentsWrite": "エージェントの作成、指示とモデルレベルの変更、サブエージェントの設定。本人がチェックしない限り、決してチェックされません。"
       },
       "missingScope": "必要なスコープのない呼び出しは、トランスポートのエラーではなく、求めるべきスコープを示すツールの結果として返されます。そのため、モデルは壁に当たって再試行するのではなく、有用な報告をすることができます。",
       "trackers": "外部のトラッカー用の、独立したツールのファミリーはありません。タスクがNessie由来か、Linear、Jira、GitHub、Trelloからミラーされたものかにかかわらず、ボードはボードです。そのため、1つのツールセットで両方を扱え、各タスクがどちらに属するかを示します。異なるのは書き込みです。読み取り専用のソースからミラーされたボードは、書き込みを言葉で拒否します。チケットは別のシステムが所有していること、再試行しても無駄であることをエージェントに伝えます。"
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "公式コネクタ",
-    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Odoo と Google Analytics の手順を説明します。",
+    "intro": "Nessie は一部のサービス向けに公式コネクタを提供しています。<strong>Apps</strong> で確認、管理できます。ここでは Google、Odoo、Google Analytics、Brave Search、Discord、Freshdesk、Zendesk、Telegram、WordPress.com、WooCommerce、Shopify、Square、QuickBooks Online、Mailchimp、Vercel、BambooHR、LinkedIn、Slack、Twilio、WhatsApp Business、Google Ads の手順を説明します。",
+    "supported": {
+      "heading": "Nessie が対応しているすべてのアプリ",
+      "body": "<strong>Apps</strong> を開き、<strong>Verified by Nessie</strong> を選びます。<strong>Every app Nessie supports</strong> では Nessie が接続するすべてのサービスを検索でき、<strong>Load more</strong> で残りの一覧を表示します。<strong>Made by Nessie</strong> は Nessie 自身が動かすアプリ、<strong>Built into Nessie</strong> は Nessie 独自のコネクタ、<strong>Reviewed by Nessie</strong> はベンダー自身のコネクタを示します。Nessie はベンダーが公開していることとサインイン方法を確認しましたが、実際のアカウントでは試していません。"
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo アカウントを接続すると、エージェントは連絡先、商品、販売注文などのレコードを読み取れます。接続は読み取り専用で、アクセス範囲は Odoo アカウントの権限に従います。",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "API キーはマスクされた入力欄にだけ入力し、会話には絶対に送らないでください。エージェントは Odoo アカウントの権限に従って連絡先、商品、販売注文などを読み取れますが、レコードを変更できません。<strong>Accounts</strong> で再接続、更新、切断できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。"
     },
+    "google": {
+      "heading": "Google: Gmail、Calendar、Drive、Docs、Sheets、Slides",
+      "purpose": "Google アカウントを接続すると、あなたが話しかけるエージェントが Gmail、Google Calendar、Meet、連絡先、Drive、Docs、Sheets、Slides を使って作業できます。権限はひとつずつあなたが選び、エージェントがあなたのアカウントを使うのはあなた自身の会話の中だけです。",
+      "where": "設定で <strong>Google</strong> を選びます。<strong>Apps</strong> の Gmail、Google Drive、Google Docs、Google Sheets、Google Slides からも同じ場所に進めます。<strong>Connect</strong> を選び、続けて <strong>Manage Google services</strong> を選びます。",
+      "before": "ご自身の Google アカウントを使ってください。Google Workspace の組織では、付与できる権限を管理者が決めます。",
+      "steps": [
+        "<strong>Permissions</strong> で、エージェントに許可する操作をオンにします。たとえば <strong>Find and read your Google Drive files</strong>、<strong>Create and add to your Google Docs</strong>、<strong>Add and change rows in your Google Sheets</strong> です。",
+        "<strong>Grant selected permissions</strong> を選びます。一覧のすべてなら <strong>Grant all permissions</strong> を選びます。",
+        "Google の同意画面で権限を承認します。Nessie に戻ると、アカウントが一覧に表示されます。",
+        "あとから権限を追加するには、アカウントを開いて横の <strong>Grant</strong> を選びます。接続を解除せずに一部を止めるには <strong>Block</strong> を選びます。"
+      ],
+      "goodToKnow": "エージェントはあなたとして作業し、あなたの Google アカウントで開けるものだけを見ます。エージェントが Google ドキュメントを作成する、文章を追加する、Google スプレッドシートを変更する前に、Nessie は正確な文章またはすべてのセルを表示し、あなたの承認を待ちます。エージェントが Drive のファイルを変更、移動、共有、削除することはありません。あなたが許可していない権限が必要なときは、パーソナルアシスタントとの会話に Google 設定へのボタンを置きます。 <strong>Not available yet</strong> と表示された権限は、お使いの Nessie ではまだ有効になっていません。運用している人が有効にできます。"
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Google Analytics 4 を接続すると、エージェントはプロパティの詳細、レポート、リアルタイムのアクティビティを読み取れます。Nessie が要求するのは読み取り専用アクセスです。",
@@ -159,6 +178,216 @@
         "Nessie による接続確認後、選択した対象向けに使用できるようになります。"
       ],
       "goodToKnow": "接続から Analytics の設定やデータを変更することはできません。<strong>Accounts</strong> でアクセスを更新するか、接続を解除できます。個人用の接続は、アクセスを拒否しない限り、自分の実行内のエージェントが利用できます。プロジェクトまたはチャンネルの接続では、<strong>Agents with access</strong> で各エージェントにアクセスを許可してください。プロジェクトまたはチャンネル接続で Google のサインイン情報が共有されることはありません。接続を実行で使う各ユーザーが、自分の Google アカウントを接続する必要があります。"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API キーを接続すると、エージェントがウェブ、ニュース、画像を検索できます。この接続は検索結果を読み取るだけです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Brave Search を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Brave Search API のダッシュボードで API キーを作成します。接続の確認を含め、すべての検索が Brave のプランに計上されます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Brave Search へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord ボットを接続すると、エージェントがボットから見えるサーバーとチャンネルの一覧を表示し、最近のメッセージを読み、ボットとしてメッセージを投稿できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Discord を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Discord Developer Portal でボット付きのアプリケーションを作成し、ボットトークンをコピーします。チャンネルの表示、メッセージ履歴の閲覧、メッセージ送信の権限を付けて、ボットをサーバーに招待します。メッセージの本文を読むには、ボットの Message Content intent をオンにします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。プロジェクトまたはチャンネル接続では、アクセスを許可されたエージェントが使えるよう <strong>Shared key</strong> を選びます。<strong>Personal key</strong> は自分に代わって実行される場合にのみ使えます。<strong>Save key</strong> を選びます。",
+        "Nessie は Discord へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを投稿する前に会話であなたに確認し、承認された後にのみ投稿します。これはエージェント自身の承認設定に関係なく適用されます。 キーはマスクされたフォームにだけ入力し、会話には絶対に入力しないでください。個人接続は、アクセスが拒否されていない限り、あなたが話すエージェントがあなたの会話で使えます。プロジェクトまたはチャンネル接続は、<strong>Agents with access</strong> でアクセスを許可された後、そこで作業するエージェントだけが使えます。<strong>Accounts</strong> で、アカウントの再接続、更新、切断ができます。"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk アカウントを接続すると、エージェントがチケット、その会話、連絡先を読み、顧客に返信し、非公開メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Freshdesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Freshdesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.freshdesk.com の yourcompany です。API キーは Freshdesk のプロフィール設定からコピーします。エージェントは、使うキーの持ち主である Freshdesk ユーザーの権限で動きます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Freshdesk subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Freshdesk へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは顧客への返信やメモの追加の前に会話であなたに確認し、承認するまで何も送信されません。Freshdesk のキーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。キーはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk アカウントを接続すると、エージェントがチケット、そのコメント、ユーザーを読んで検索し、チケットに公開返信または社内メモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Zendesk を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Zendesk のサブドメインを用意します。アドレスの最初の部分で、たとえば yourcompany.zendesk.com の yourcompany です。Zendesk には OAuth でサインインします。Nessie が自分の OAuth クライアントを求めたら、Zendesk の管理者が Admin Center の Apps and integrations → APIs → OAuth clients で、Nessie が表示するリダイレクトアドレスを指定して作成します。",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> を入力し、<strong>Connect Zendesk</strong> を選びます。",
+        "開いたウィンドウで Zendesk にサインインし、アクセスを許可します。Zendesk から戻ると接続は完了です。",
+        "Nessie が自分の OAuth クライアントを必要とする場合は、会話から接続します。エージェントが Zendesk を提案したら <strong>Connect Zendesk</strong> を選び、サブドメインを入力し、<strong>Continue to Zendesk sign-in</strong> を選んでから、クライアントの識別子とシークレットを入力します。"
+      ],
+      "goodToKnow": "エージェントはコメントを追加する前に会話であなたに確認し、承認するまで何も送信されません。エージェントはサインインした Zendesk ユーザーの権限で動きます。<strong>Accounts</strong> で、アカウントの再接続や切断ができます。"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram ボットを接続すると、エージェントがボットに送られたメッセージを読み、チャットを調べ、ボットとしてメッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Telegram を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Telegram で @BotFather を開き、/newbot でボットを作成して、受け取ったトークンをコピーします。ボットが動くグループやチャンネルにボットを追加します。Nessie はボット宛ての未処理の更新を読むため、ボットに webhook を設定しないでください。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Telegram へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送信されません。Telegram はボットの更新を 24 時間保持し、読んでも処理済みにはなりません。ボットのトークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。トークンはマスクされたフォームにだけ入力し、会話には決して入力しないでください。"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com を接続すると、エージェントがサイトの投稿と固定ページを読み、新しい下書きを書き、下書きを公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WordPress.com を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "サイトを管理している WordPress.com アカウントでサインインします。Jetpack で WordPress.com に接続したサイトも使えます。Jetpack のないセルフホストのサイトは使えません。",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "下書きは公開されるまで誰にも見えないため、エージェントは確認なしで下書きを保存できます。公開する前には会話であなたに確認し、承認するまで何も公開されません。"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce ストアを接続すると、エージェントが注文とそのメモ、商品、顧客を読み、注文にメモを追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WooCommerce を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "WordPress で自分のユーザープロフィールを開き、アプリケーションパスワードを作成します。shop.example.com のようなストアのドメインと、WordPress のユーザー名を用意します。エージェントはそのユーザーの権限で動作します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>Store domain</strong> と <strong>WooCommerce user name</strong> を入力します。アプリケーションパスワードを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選択します。",
+        "Nessie は WooCommerce へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメモを追加する前に会話であなたに確認し、承認するまで何も追加されません。顧客向けのメモは WooCommerce が顧客にメールで送ります。パスワードは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のパスワードを追加します。"
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify ストアを接続すると、エージェントが注文、商品、顧客を読み、注文のメモを置き換えられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Shopify を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ストアのサブドメイン（.myshopify.com の前の部分）を用意します。Nessie 独自の Shopify アプリができるまでは、ストアのオーナーが Nessie の表示するリダイレクトアドレスで Shopify Dev Dashboard にアプリを作成し、エージェントが会話で Shopify を提案したときにそのクライアント ID とシークレットを入力します。",
+      "steps": [
+        "<strong>Shopify subdomain</strong> を入力し、<strong>Connect Shopify</strong> を選びます。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは注文のメモを変更する前に会話であなたに確認し、承認するまで何も変わりません。新しいメモは古いメモを置き換えます。"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square を接続すると、エージェントが拠点、支払い、注文、顧客、請求書を読み、注文を作成してその請求書の下書きを作れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Square を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Square Developer Console でアプリケーションを開き、Production を選び、アクセストークンをコピーします。このトークンは Square アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Square へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは注文を作成する前に会話であなたに確認します。請求書の下書きは確認なしで作れます。Square で請求書を公開するまで、Square は顧客に何も送らないためです。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online を接続すると、エージェントが顧客、請求書、仕入請求書などの記録を調べ、損益計算書、貸借対照表、キャッシュフロー計算書を実行し、請求書を作成できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで QuickBooks Online を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "QuickBooks の会社 ID を用意します。QuickBooks では会社のアカウント設定に表示されます。Nessie 独自の Intuit アプリができるまでは、Nessie の表示するリダイレクトアドレスで Intuit Developer ポータルのアプリを使います。",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> を入力し、<strong>Connect QuickBooks Online</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "QuickBooks には請求書の下書きがないため、承認した請求書はすぐに帳簿に入ります。エージェントは作成前に会話であなたに確認し、Nessie が請求書をメールで送ることはありません。"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp を接続すると、エージェントがオーディエンス、連絡先、キャンペーンの結果を読み、オーディエンスに連絡先を追加できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Mailchimp を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Mailchimp アカウントの API Keys セクションで API キーを作成します。このキーは Mailchimp アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Mailchimp へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは連絡先を追加する前に会話であなたに確認し、承認するまで何も追加されません。pending として追加された連絡先には、確認のため Mailchimp からメールが届きます。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel を接続すると、エージェントがチーム、プロジェクト、デプロイ、ビルドログを読み、既存のデプロイを再デプロイできます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Vercel を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Vercel のアカウント設定で、エージェントに見せるチームにアクセスできるアクセストークンを作成します。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Vercel へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは再デプロイの前に会話であなたに確認し、承認するまで何もビルドされません。本番への再デプロイは訪問者が見る内容を変えます。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR を接続すると、エージェントが社員名簿、社員の情報、休暇申請、不在者を読めます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで BambooHR を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "会社のドメイン（BambooHR のアドレスで .bamboohr.com の前の部分）を用意します。API キーを作成するには、BambooHR で自分の名前を選び、API Keys を選択します。エージェントには、そのユーザーが見られるものだけが見えます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "<strong>BambooHR subdomain</strong> を入力します。キーを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は BambooHR へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "この接続は読み取り専用です。エージェントは BambooHR で何も変更できません。キーは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のキーを追加します。"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn を接続すると、エージェントがあなたの管理する会社ページとその投稿を読み、投稿を公開できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで LinkedIn を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "ページを管理している LinkedIn アカウントでサインインします。LinkedIn がページへのアクセスを許可するには、Nessie がサインインに使うアプリを LinkedIn が承認している必要があります。それまでは LinkedIn がサインインを拒否します。",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントは投稿を公開する前に会話であなたに確認し、承認するまで何も投稿されません。LinkedIn には下書きがないため、承認した投稿はすぐに公開されます。"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "自分の Slack アカウントを接続すると、あなたが話しているエージェントが、Nessie があなたのために取り込んだ Slack メッセージを検索し、スレッド全体を読み、あなたが承認するとあなたとして投稿できます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Slack を検索します。その Connect から Slack のページが開き、そこでサインインします。",
+      "before": "各自が自分の Slack アカウントを接続します。先に Slack ワークスペースの管理者が Nessie の Slack アプリを許可する必要がある場合があります。",
+      "steps": [
+        "<strong>Connect Slack</strong> を選び、開いたウィンドウで Slack にサインインしてアクセスを許可します。",
+        "<strong>Accounts</strong> で Slack アカウントを開き、Nessie に取り込ませるチャンネルや DM をそれぞれオンにします。最初はチャンネルがオン、DM がオフです。"
+      ],
+      "goodToKnow": "エージェントが読むのは Nessie が取り込んだものだけで、あなたが頼んだときか、自分で設定したスケジュールのときだけです。パーソナルアシスタントはすぐに使えます。ほかのエージェントでは Slack ツールをオンにする必要があります。エージェントはあなたとして投稿する前に正確なテキストを見せ、あなたが承認するまで何も投稿されません。投稿機能が加わる前に接続したアカウントは、先に接続し直す必要があります。エージェントは Slack でリアクション、編集、削除を一切できません。投稿機能は、先に Nessie の運営者が有効にする必要があります。それまでは、Slack のページに「まだ利用できません」と表示されます。"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "自分の Twilio アカウントを接続すると、エージェントがそのメッセージ、通話、電話番号を読み、SMS を送り、電話をかけられます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Twilio を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Twilio Console のアカウントのダッシュボードから Account SID と Auth Token をコピーします。このトークンは Twilio アカウント全体にアクセスできます。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "AC で始まる Account SID を <strong>Twilio account ID</strong> に入力します。Auth Token を <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Twilio へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントは SMS を送る前や電話をかける前に会話であなたに確認し、承認するまで何も送られません。Twilio はそれぞれの料金をあなたのアカウントに請求します。通話はエージェントが指定したアドレスの TwiML 指示に従います。Nessie 自身のエージェント用電話番号はこのアカウントを使いません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta の Cloud API 経由で WhatsApp Business の番号を接続すると、エージェントが番号の詳細とメッセージテンプレートを読み、WhatsApp メッセージを送れます。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで WhatsApp Business を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "Meta Business Settings で WhatsApp Business アカウント用のシステムユーザーを作成し、whatsapp_business_messaging と whatsapp_business_management の権限付きでトークンを生成します。アプリの WhatsApp API Setup ページから電話番号 ID と WhatsApp Business アカウント ID をコピーします。",
+      "steps": [
+        "<strong>Add the key</strong> を選びます。",
+        "2 つの ID を <strong>WhatsApp Business phone number ID</strong> と <strong>WhatsApp Business account ID</strong> に入力します。トークンを <strong>API key or token</strong> に貼り付けます。<strong>Save key</strong> を選びます。",
+        "Nessie は Meta へのリクエストを 1 回送ってキーを確認します。確認に成功すると、選んだ対象者向けに接続が使えるようになります。"
+      ],
+      "goodToKnow": "エージェントはメッセージを送る前に会話であなたに確認し、承認するまで何も送られません。承認済みのテンプレートはいつでも送れます。自由形式のテキストは、相手からあなたへの最後のメッセージから 24 時間以内にしか届きません。Meta はメッセージ料金をあなたのアカウントに請求します。これで <strong>Clients</strong> に WhatsApp が加わるわけではなく、そこではまだ利用できません。トークンは個人用です。プロジェクトまたはチャンネル接続では、各自が自分のトークンを追加します。"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads を接続すると、エージェントがアクセスできる広告アカウントを一覧にし、キャンペーン、キーワード、予算とその成果を報告できます。この接続は読み取りのみです。",
+      "where": "<strong>Apps</strong> を開き、<strong>Public store</strong> を選んで Google Ads を検索します。アプリを開き、<strong>Connect for you</strong> または <strong>Connect for a project or channel</strong> を選びます。",
+      "before": "広告を管理している Google アカウントでサインインします。マネージャーアカウント経由でアクセスしている場合は、先にその 10 桁の ID を <strong>Google Ads manager account ID</strong> に入力します。Nessie のサインインの背後にある Google プロジェクトに Google Ads API の Explorer 以上のアクセス権がある場合にのみ、Google は実際の広告アカウントについて応答します。",
+      "steps": [
+        "<strong>Connect Google Ads</strong> を選択します。",
+        "開いたウィンドウでサインインし、アクセスを許可します。Nessie に戻ると接続の準備ができています。"
+      ],
+      "goodToKnow": "エージェントはキャンペーン、入札、予算を変更できず、Google はサインインしたアカウントの権限を適用します。対象の期間とキャンペーンを伝えてください。例: 過去 30 日間のキャンペーン別のクリック数と費用。"
     }
   }
 }

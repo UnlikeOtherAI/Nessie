@@ -106,7 +106,9 @@
         "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
         "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",
         "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või tekstisõnum. Ei ole kunagi märgitud, kui inimene seda ei märgi",
-        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi"
+        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
+        "agentsWrite": "Agentide loomine, nende juhiste ja mudelitaseme muutmine ning alamagentide andmine. Ei ole kunagi märgitud, kui inimene seda ei märgi"
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Ametlikud ühendused",
-    "intro": "Nessie pakub ametlikke ühendusi mõne teenusega. Leia ja halda neid jaotises <strong>Apps</strong>; siin on juhised Odoo ja Google Analyticsi jaoks.",
+    "intro": "Nessie pakub mõne teenuse jaoks ametlikke ühendusi. Leiad ja haldad neid jaotises <strong>Apps</strong>; need sammud käsitlevad Google’it, Odood, Google Analyticsit, Brave Searchi, Discordi, Freshdeski, Zendeski, Telegrami, WordPress.comi, WooCommercei, Shopifyi, Squarei, QuickBooks Onlinei, Mailchimpi, Verceli, BambooHRi, LinkedIni, Slacki, Twilioi, WhatsApp Businessi ja Google Adsi.",
+    "supported": {
+      "heading": "Kõik rakendused, mida Nessie toetab",
+      "body": "Avage <strong>Apps</strong> ja valige <strong>Verified by Nessie</strong>. Jaotises <strong>Every app Nessie supports</strong> saate otsida iga teenust, mille Nessie ühendab; <strong>Load more</strong> näitab ülejäänud loendit. <strong>Made by Nessie</strong> tähistab rakendust, mida Nessie ise käitab, <strong>Built into Nessie</strong> üht Nessie enda konnektorit ja <strong>Reviewed by Nessie</strong> teenusepakkuja enda konnektorit: Nessie kontrollis, et pakkuja selle avaldab ja kuidas sisse logida, kuid pole seda päris kontoga proovinud."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Ühenda Odoo konto, et agent saaks lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi. Ühendus on kirjutuskaitstud ning juurdepääs järgib Odoo konto õigusi.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Sisesta API-võti ainult maskitud väljale, mitte kunagi vestlusse. Agendid saavad lugeda kirjeid, näiteks kontakte, tooteid ja müügitellimusi vastavalt Odoo konto õigustele, kuid ei saa kirjeid muuta. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets ja Slides",
+      "purpose": "Ühendage oma Google’i konto, et agendid, kellega räägite, saaksid töötada teie Gmaili, Google Calendari, Meeti, kontaktide, Drive’i, Docsi, Sheetsi ja Slidesiga. Iga loa valite ise ning agendid kasutavad teie kontot ainult teie enda vestlustes.",
+      "where": "Valige seadetes <strong>Google</strong>. Ka jaotises <strong>Apps</strong> viivad sinna Gmail, Google Drive, Google Docs, Google Sheets ja Google Slides: valige <strong>Connect</strong> ja seejärel <strong>Manage Google services</strong>.",
+      "before": "Kasutage oma Google’i kontot. Google Workspace’i organisatsioonis otsustab administraator, milliseid lube võib anda.",
+      "steps": [
+        "Lülitage jaotises <strong>Permissions</strong> sisse, mida agendid tohivad teha, näiteks <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> või <strong>Add and change rows in your Google Sheets</strong>.",
+        "Valige <strong>Grant selected permissions</strong> või kogu loendi jaoks <strong>Grant all permissions</strong>.",
+        "Kinnitage load Google’i nõusolekukuval. Naasete Nessiesse, kus teie konto on loendis.",
+        "Hiljem loa lisamiseks avage konto ja valige selle kõrval <strong>Grant</strong>. Loa peatamiseks ühendust katkestamata valige <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agendid tegutsevad teie nimel ja näevad ainult seda, mida teie Google’i konto avada saab. Enne kui agent loob Google’i dokumendi, lisab sellele teksti või muudab Google’i tabelit, näitab Nessie teile täpset teksti või iga lahtrit ja ootab teie heakskiitu. Agendid ei muuda, teisalda, jaga ega kustuta Drive’is faile. Kui agent vajab luba, mida te pole andnud, paneb ta teie vestlusse isikliku assistendiga nupu teie Google’i seadetesse. Luba märkega <strong>Not available yet</strong> pole teie Nessie paigalduses veel sisse lülitatud; selle haldaja saab selle lubada."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Ühenda Google Analytics 4, et agent saaks lugeda atribuutide üksikasju, aruandeid ja reaalajas tegevust. Nessie küsib ainult lugemisõigust.",
@@ -159,6 +178,216 @@
         "Kui Nessie on ühenduse kontrollinud, on see valitud sihtrühma jaoks valmis."
       ],
       "goodToKnow": "Ühendus ei saa Analyticsi seadeid ega andmeid muuta. Jaotises <strong>Accounts</strong> saad juurdepääsu värskendada või ühenduse katkestada. Isiklik ühendus on sinu käivitatud agentidele saadaval, kui neile pole juurdepääsu keelatud. Projekti- või kanaliühenduse korral anna igale agendile juurdepääs jaotises <strong>Agents with access</strong>. Projekti- või kanaliühendus ei jaga sinu Google'i sisselogimist; iga inimene, kelle käivitused seda kasutavad, peab ühendama oma Google'i konto."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Ühenda Brave Search API võti, et agent saaks otsida veebist, uudistest ja piltidest. Ühendus loeb ainult otsingutulemusi.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Brave Search. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo API-võti Brave Search API töölaual. Iga otsing, ka ühenduse kontroll, arvestatakse sinu Brave’i paketi hulka.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Projekti või kanali ühenduse jaoks vali <strong>Shared key</strong>, et juurdepääsuga agendid saaksid seda kasutada. <strong>Personal key</strong> töötab ainult sinu nimel tehtavates käitustes. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Brave Search. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Sisesta võti ainult maskitud vormi, mitte kunagi vestlusesse. Isiklikku ühendust saavad sinu vestlustes kasutada agendid, kellega räägid, kui neil pole juurdepääsu keelatud. Projekti või kanali ühendust saavad kasutada ainult seal töötavad agendid pärast seda, kui neile on antud juurdepääs jaotises <strong>Agents with access</strong>. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või lahti ühendada."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Ühenda Discordi bot, et agent saaks näha serverite ja kanalite loendit, mida bot näeb, lugeda hiljutisi sõnumeid ja postitada sõnumeid boti nimel.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Discord. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo Discord Developer Portalis rakendus koos botiga ja kopeeri boti token. Kutsu bot oma serverisse õigustega näha kanaleid, lugeda sõnumite ajalugu ja saata sõnumeid. Sõnumite teksti lugemiseks lülita sisse boti Message Content intent.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Projekti või kanali ühenduse jaoks vali <strong>Shared key</strong>, et juurdepääsuga agendid saaksid seda kasutada. <strong>Personal key</strong> töötab ainult sinu nimel tehtavates käitustes. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Discord. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne sõnumi postitamist küsib agent sinult vestluses ja sõnum postitatakse alles pärast sinu kinnitust. See kehtib olenemata agendi enda kinnitusseadetest. Sisesta võti ainult maskitud vormi, mitte kunagi vestlusesse. Isiklikku ühendust saavad sinu vestlustes kasutada agendid, kellega räägid, kui neil pole juurdepääsu keelatud. Projekti või kanali ühendust saavad kasutada ainult seal töötavad agendid pärast seda, kui neile on antud juurdepääs jaotises <strong>Agents with access</strong>. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada, värskendada või lahti ühendada."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Ühenda Freshdeski konto, et agent saaks lugeda pileteid, nende vestlusi ja kontakte, vastata klientidele ja lisada privaatseid märkmeid.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Freshdesk. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia Freshdeski alamdomeen valmis: aadressi esimene osa, näiteks yourcompany aadressis yourcompany.freshdesk.com. Kopeeri API-võti Freshdeski profiili seadetest. Agent töötab selle Freshdeski kasutaja õigustega, kelle võtit kasutad.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta <strong>Freshdesk subdomain</strong>. Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Freshdesk. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne kui agent kliendile vastab või märkme lisab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Freshdeski võti on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma võtme. Sisesta võti ainult maskeeritud vormi, mitte kunagi vestlusesse."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Ühenda Zendeski konto, et agent saaks lugeda ja otsida pileteid, nende kommentaare ja kasutajaid ning lisada piletile avaliku vastuse või sisemise märkme.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Zendesk. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia Zendeski alamdomeen valmis: aadressi esimene osa, näiteks yourcompany aadressis yourcompany.zendesk.com. Zendesk logib sind sisse OAuthiga. Kui Nessie küsib sinu enda OAuth-klienti, loob Zendeski administraator selle Admin Centeris jaotises Apps and integrations → APIs → OAuth clients Nessie näidatud ümbersuunamisaadressiga.",
+      "steps": [
+        "Sisesta <strong>Zendesk subdomain</strong> ja vali <strong>Connect Zendesk</strong>.",
+        "Logi avanevas aknas Zendeski sisse ja luba juurdepääs. Kui Zendesk sind tagasi saadab, on ühendus valmis.",
+        "Kui Nessie vajab sinu enda OAuth-klienti, ühenda hoopis vestlusest: kui agent pakub Zendeski, vali <strong>Connect Zendesk</strong>, sisesta alamdomeen, vali <strong>Continue to Zendesk sign-in</strong> ja sisesta seejärel kliendi identifikaator ja saladus."
+      ],
+      "goodToKnow": "Enne kui agent kommentaari lisab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Agent töötab sisse loginud Zendeski kasutaja õigustega. Jaotises <strong>Accounts</strong> saad konto uuesti ühendada või lahti ühendada."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Ühenda Telegrami bot, et agent saaks lugeda sõnumeid, mida inimesed botile saadavad, vaadata vestluse andmeid ja saata sõnumeid boti nimel.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Telegram. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Ava Telegramis @BotFather, loo bot käsuga /newbot ja kopeeri saadud tunnus. Lisa bot gruppidesse või kanalitesse, kus ta peab töötama. Nessie loeb botile ootavaid uuendusi, seega ei tohi botil olla veebikonksu.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Telegram. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne kui agent sõnumi saadab, küsib ta sinult vestluses ja midagi ei saadeta enne, kui oled selle heaks kiitnud. Telegram hoiab boti uuendusi 24 tundi ja nende lugemine ei märgi neid käsitletuks. Boti tunnus on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma tunnuse. Sisesta tunnus ainult maskeeritud vormi, mitte kunagi vestlusesse."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Ühenda WordPress.com, et agent saaks lugeda sinu saitide postitusi ja lehti, kirjutada uusi mustandeid ja avaldada mustandi.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi WordPress.com. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Logi sisse WordPress.com-i kontoga, mis saiti haldab. Jetpacki kaudu WordPress.com-iga ühendatud saidid töötavad samuti; ilma Jetpackita isehostitud sait mitte.",
+      "steps": [
+        "Vali <strong>Connect WordPress.com</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "Agent võib mustandi küsimata salvestada, sest mustandit ei näe keegi enne avaldamist. Enne avaldamist küsib ta sinult vestluses ja midagi ei avaldata enne, kui oled selle heaks kiitnud."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Ühenda WooCommerce’i pood, et agent saaks lugeda tellimusi, nende märkmeid, tooteid ja kliente ning lisada tellimusele märkme.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi WooCommerce. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Ava WordPressis oma kasutajaprofiil ja loo rakenduse parool. Hoia käepärast poe domeen, näiteks shop.example.com, ja oma WordPressi kasutajanimi. Agent töötab selle kasutaja õigustega.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta <strong>Store domain</strong> ja <strong>WooCommerce user name</strong>. Kleebi rakenduse parool välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele WooCommerce. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne märkme lisamist küsib agent sinult vestluses ja midagi ei lisata enne, kui oled selle heaks kiitnud. Kliendile mõeldud märkme saadab WooCommerce talle e-postiga. Parool on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma parooli."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Ühenda Shopify pood, et agent saaks lugeda tellimusi, tooteid ja kliente ning asendada tellimuse märkme.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Shopify. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia käepärast poe alamdomeen: osa enne .myshopify.com. Kuni Nessie’l pole oma Shopify rakendust, loob poe omanik Shopify Dev Dashboardis rakenduse Nessie näidatud ümbersuunamisaadressiga ja sisestab selle kliendi ID ja saladuse, kui agent pakub Shopifyt vestluses.",
+      "steps": [
+        "Sisesta <strong>Shopify subdomain</strong> ja vali <strong>Connect Shopify</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "Enne tellimuse märkme muutmist küsib agent sinult vestluses ja midagi ei muutu enne, kui oled selle heaks kiitnud. Uus märge asendab vana."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Ühenda Square, et agent saaks lugeda sinu asukohti, makseid, tellimusi, kliente ja arveid, luua tellimuse ja koostada selle jaoks arve mustandi.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Square. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Ava Square Developer Console’is oma rakendus, vali Production ja kopeeri selle juurdepääsuluba. Luba annab juurdepääsu kogu sinu Square’i kontole.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Square. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne tellimuse loomist küsib agent sinult vestluses. Arve mustandi võib ta koostada küsimata, sest Square ei saada kliendile midagi enne, kui avaldad arve Square’is. Luba on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma loa."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Ühenda QuickBooks Online, et agent saaks otsida kliente, arveid, ostuarveid ja muid kirjeid, koostada kasumiaruande, bilansi ja rahavoogude aruande ning luua arve.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi QuickBooks Online. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia käepärast QuickBooksi ettevõtte ID; QuickBooks näitab seda ettevõtte konto seadetes. Kuni Nessie’l pole oma Intuiti rakendust, kasuta Intuit Developeri portaali rakendust Nessie näidatud ümbersuunamisaadressiga.",
+      "steps": [
+        "Sisesta <strong>QuickBooks Online company ID</strong> ja vali <strong>Connect QuickBooks Online</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "QuickBooksis pole arvete mustandeid, nii et heaks kiidetud arve läheb kohe raamatupidamisse. Enne arve loomist küsib agent sinult vestluses ja Nessie ei saada seda kunagi e-postiga."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Ühenda Mailchimp, et agent saaks lugeda sinu sihtrühmi, kontakte ja kampaaniate tulemusi ning lisada sihtrühma kontakti.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Mailchimp. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo API-võti oma Mailchimpi konto jaotises API Keys. Võti annab juurdepääsu kogu sinu Mailchimpi kontole.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Mailchimp. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne kontakti lisamist küsib agent sinult vestluses ja midagi ei lisata enne, kui oled selle heaks kiitnud. Olekuga pending lisatud kontakt saab Mailchimpilt kinnitusmeili. Võti on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma võtme."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Ühenda Vercel, et agent saaks lugeda sinu meeskondi, projekte, juurutusi ja ehituslogisid ning olemasoleva juurutuse uuesti juurutada.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Vercel. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo oma Verceli konto seadetes juurdepääsuluba, millel on juurdepääs meeskondadele, mida agent peab nägema.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Vercel. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne uuesti juurutamist küsib agent sinult vestluses ja midagi ei ehitata enne, kui oled selle heaks kiitnud. Uus juurutus tootmisse muudab seda, mida külastajad näevad. Luba on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma loa."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Ühenda BambooHR, et agent saaks lugeda ettevõtte töötajate kataloogi, töötaja andmeid, puhkusetaotlusi ja seda, kes on eemal.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi BambooHR. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Hoia käepärast ettevõtte domeen: osa enne .bamboohr.com sinu BambooHR-i aadressis. API-võtme loomiseks vali BambooHR-is oma nimi ja seejärel API Keys. Agent näeb ainult seda, mida see kasutaja tohib näha.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta <strong>BambooHR subdomain</strong>. Kleebi võti välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele BambooHR. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Ühendus ainult loeb: agendid ei saa BambooHR-is midagi muuta. Võti on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma võtme."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Ühenda LinkedIn, et agent saaks lugeda sinu hallatavaid ettevõtte lehti ja nende postitusi ning avaldada postituse.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi LinkedIn. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Logi sisse LinkedIni kontoga, mis lehti haldab. LinkedIn peab rakenduse, millega Nessie sisse logib, lehtede juurdepääsuks heaks kiitma; seni keeldub LinkedIn sisselogimisest.",
+      "steps": [
+        "Vali <strong>Connect LinkedIn</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "Enne postituse avaldamist küsib agent sinult vestluses ja midagi ei postitata enne, kui oled selle heaks kiitnud. LinkedInis pole mustandeid, nii et heaks kiidetud postitus on kohe avalik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Ühenda oma Slacki konto, et agendid, kellega räägid, saaksid otsida Slacki sõnumeid, mida Nessie sinu jaoks impordib, lugeda terveid lõimi ja postitada sinu nimel, kui oled selle kinnitanud.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Slacki. Selle Connect avab Slacki lehe, kus logid sisse.",
+      "before": "Iga inimene ühendab oma Slacki konto. Slacki tööruumi administraator peab võib-olla kõigepealt Nessie Slacki rakenduse lubama.",
+      "steps": [
+        "Vali <strong>Connect Slack</strong>, logi avanevas aknas Slacki sisse ja luba juurdepääs.",
+        "Ava jaotises <strong>Accounts</strong> Slacki konto ja lülita sisse iga kanal või otsesõnum, mida Nessie peab importima. Kanalid on alguses sees, otsesõnumid väljas."
+      ],
+      "goodToKnow": "Agendid loevad ainult seda, mida Nessie importis, ja ainult siis, kui küsid, või sinu seatud ajakava järgi. Sinu isiklik assistent saab seda kohe kasutada; teisel agendil peavad Slacki tööriistad olema sisse lülitatud. Enne kui agent sinu nimel postitab, näitab ta sulle täpset teksti ja midagi ei postitata enne, kui kinnitad. Konto, mis ühendati enne postitamise lisandumist, tuleb esmalt uuesti ühendada. Agendid ei saa Slackis millelegi reageerida ega midagi muuta või kustutada. Postitamise peab kõigepealt sisse lülitama Nessie haldaja; seni on Slacki lehel kirjas, et see pole veel saadaval."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Ühenda oma Twilio konto, et agent saaks lugeda selle sõnumeid, kõnesid ja telefoninumbreid, saata SMS-i ja teha kõne.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Twilio. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Kopeeri Twilio Console'is konto ülevaatest Account SID ja Auth Token. Token annab juurdepääsu kogu sinu Twilio kontole.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta Account SID, mis algab tähtedega AC, välja <strong>Twilio account ID</strong>. Kleebi Auth Token välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Twilio. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne SMS-i saatmist või kõne tegemist küsib agent sinult vestluses ja midagi ei lähe teele enne, kui kinnitad. Twilio võtab igaühe eest tasu sinu kontolt. Kõne järgib TwiML-juhiseid aadressil, mille agent annab. Nessie enda agentide telefoninumbrid seda kontot ei kasuta. Token on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Ühenda WhatsApp Businessi number Meta Cloud API kaudu, et agent saaks lugeda numbri andmeid ja sinu sõnumimalle ning saata WhatsAppi sõnumeid.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi WhatsApp Business. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Loo Meta Business Settingsis oma WhatsApp Businessi kontole süsteemikasutaja ja genereeri talle token õigustega whatsapp_business_messaging ja whatsapp_business_management. Kopeeri rakenduse lehelt WhatsApp API Setup telefoninumbri ID ja WhatsApp Businessi konto ID.",
+      "steps": [
+        "Vali <strong>Add the key</strong>.",
+        "Sisesta mõlemad ID-d väljadele <strong>WhatsApp Business phone number ID</strong> ja <strong>WhatsApp Business account ID</strong>. Kleebi token välja <strong>API key or token</strong>. Vali <strong>Save key</strong>.",
+        "Nessie kontrollib võtit ühe päringuga teenusele Meta. Kui kontroll õnnestub, on ühendus valitud sihtrühmale valmis."
+      ],
+      "goodToKnow": "Enne sõnumi saatmist küsib agent sinult vestluses ja midagi ei lähe teele enne, kui kinnitad. Kinnitatud malli saab saata igal ajal; vaba tekst jõuab inimeseni ainult 24 tunni jooksul pärast tema viimast sõnumit sulle. Meta võtab sõnumite eest tasu sinu kontolt. See ei lisa WhatsAppi jaotisse <strong>Clients</strong>, kus see pole veel saadaval. Token on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Ühenda Google Ads, et agent saaks loetleda reklaamikontod, millele sul on juurdepääs, ja anda aru kampaaniatest, märksõnadest, eelarvetest ja nende tulemustest. Ühendus ainult loeb.",
+      "where": "Ava <strong>Apps</strong>, vali <strong>Public store</strong> ja otsi Google Ads. Ava rakendus ning vali <strong>Connect for you</strong> või <strong>Connect for a project or channel</strong>.",
+      "before": "Logi sisse Google'i kontoga, mis haldab sinu reklaame. Kui jõuad kontole halduskonto kaudu, sisesta kõigepealt selle 10-kohaline ID välja <strong>Google Ads manager account ID</strong>. Google vastab päris reklaamikontode kohta ainult siis, kui Nessie sisselogimise taga oleval Google'i projektil on Google Ads API-le Explorer-taseme või kõrgem juurdepääs.",
+      "steps": [
+        "Vali <strong>Connect Google Ads</strong>.",
+        "Logi avanevas aknas sisse ja anna juurdepääs. Kui oled tagasi Nessie’s, on ühendus valmis."
+      ],
+      "goodToKnow": "Agendid ei saa muuta kampaaniat, pakkumist ega eelarvet ning Google rakendab sisse loginud konto õigusi. Ütle, milliseid kuupäevi ja kampaaniaid mõtled, näiteks klikid ja kulu kampaania kaupa viimase 30 päeva jooksul."
     }
   }
 }

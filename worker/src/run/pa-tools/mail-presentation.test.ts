@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { getGoogleCapability, MailComposeCardRecordSchema } from '@nessie/schemas'
+import { MailComposeCardRecordSchema } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { postGmailDraftDoorway } from './gmail-tools.js'

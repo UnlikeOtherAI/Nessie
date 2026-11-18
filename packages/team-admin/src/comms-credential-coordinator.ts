@@ -1,10 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  capabilityIsGranted,
-  GoogleCapabilityIdSchema,
-  microsoftCapabilityIsGranted,
-  type GoogleCapabilityId,
-} from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
   AT_REST_SECRET_PURPOSE,
   computeScopeHash,
@@ -16,6 +12,8 @@ import {
   type ConnectorConnectionContext,
   type CredentialBundle,
 } from '@nessie/comms-connect'
+
+import { recordCommsConnectionHealth } from './connection-health.js'
 
 type ConnectionWithCredential = Prisma.CommsConnectionGetPayload<{
   include: { credential: true }
@@ -30,6 +28,8 @@ export type CommsCredentialCoordinatorErrorCode =
   | 'CAPABILITY_BLOCKED'
   /** Two of the caller's accounts qualify; the caller must name one. */
   | 'AMBIGUOUS_ACCOUNT'
+  /** The installation's Google sign-in is not approved for this capability yet; nobody can grant it. */
+  | 'CAPABILITY_NOT_APPROVED'
 
 export class CommsCredentialCoordinatorError extends Error {
   readonly code: CommsCredentialCoordinatorErrorCode
@@ -262,7 +262,12 @@ export const commsMailSyncEnabled = (connection: {
     if (connection.disabledCapabilities && toStringArray(connection.disabledCapabilities).includes('gmail.read')) return false
     return capabilityIsGranted('gmail.read', scopes) || capabilityIsGranted('gmail.modify', scopes)
   }
-  if (connection.provider === 'microsoft') return microsoftCapabilityIsGranted('mail.read', scopes)
+  if (connection.provider === 'microsoft') {
+    if (connection.disabledCapabilities
+      && toStringArray(connection.disabledCapabilities).includes('mail.read')) return false
+    // The catalog reads Mail.ReadWrite, the broader grant, as mail.read too.
+    return microsoftCapabilityIsGranted('mail.read', scopes)
+  }
   return true
 }
 
@@ -280,174 +285,22 @@ export const loadCommsSyncCredential = async (
   })
 }
 
-export type LoadUserGoogleCredentialInput = {
-  organizationId: string
-  /** The team the call is made in: only an account connected in it is used. */
-  teamId: string
-  userId: string
-  /**
-   * Every scope the call needs. ALL of them must be granted — `contacts.read`
-   * needs two, and a person can grant one and decline the other on Google's
-   * consent screen.
-   */
-  requiredScopes: readonly string[]
-  /**
-   * The capability being exercised, when the caller has one. Checked against
-   * the connection's local blocks: Google cannot partially revoke a grant, so
-   * a blocked capability's scope is still live at Google and only this check
-   * stops it being used.
-   */
-  capabilityId?: GoogleCapabilityId
-  /**
-   * Pin to one account. Without it a user holding two Google accounts that
-   * both satisfy the scopes is AMBIGUOUS_ACCOUNT rather than silently the most
-   * recently updated one — sending mail from the wrong mailbox is not a
-   * recoverable mistake.
-   */
-  connectionId?: string
-  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
-  connector?: CommunicationsConnector
-  now?: Date
-}
-
-/** One of the caller's Google accounts, for disambiguation and settings. */
-export type UserGoogleConnectionSummary = {
-  id: string
-  externalUserId: string
-  status: string
-  grantedScopes: string[]
-  disabledCapabilities: GoogleCapabilityId[]
-}
-
-const toCapabilityIds = (value: Prisma.JsonValue): GoogleCapabilityId[] =>
-  toStringArray(value).filter(
-    (entry): entry is GoogleCapabilityId =>
-      GoogleCapabilityIdSchema.safeParse(entry).success,
-  )
-
 /**
- * The caller's own Google accounts, scoped to their organization AND user id —
- * the same pair every credential read uses, so a listing can never widen past
- * what loading one would allow.
+ * Decrypt the one selected connection and rotate an expired access token
+ * through the shared compare-and-swap. The selection is the caller's.
  */
-export const listUserGoogleConnections = async (
+export const loadSelectedCommsCredential = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string },
-): Promise<UserGoogleConnectionSummary[]> => {
-  const rows = await prisma.commsConnection.findMany({
-    where: {
-      organizationId: input.organizationId,
-      ownerUserId: input.userId,
-      teamId: input.teamId,
-      provider: 'google',
-      status: { not: 'disconnected' },
-    },
-    orderBy: { updatedAt: 'desc' },
-    select: {
-      id: true,
-      externalUserId: true,
-      status: true,
-      grantedScopes: true,
-      disabledCapabilities: true,
-    },
-  })
-  return rows.map((row) => ({
-    id: row.id,
-    externalUserId: row.externalUserId,
-    status: row.status,
-    grantedScopes: toStringArray(row.grantedScopes),
-    disabledCapabilities: toCapabilityIds(row.disabledCapabilities),
-  }))
-}
-
-export type SelectUserGoogleConnectionInput = Pick<
-  LoadUserGoogleCredentialInput,
-  'capabilityId' | 'connectionId' | 'organizationId' | 'requiredScopes' | 'teamId' | 'userId'
->
-
-/**
- * Which one of the caller's Google accounts a call would use — the selection
- * `loadUserGoogleCommsCredential` makes before it opens anything, and the
- * only place that decides it. Reads, never decrypts, refreshes or marks, so
- * Check access (`/api/accounts/:id/access-check`) asks exactly the question a
- * tool call asks without touching the credential.
- *
- * Fails closed at each step: no connection, a scope the grant does not carry, a
- * locally blocked capability, or two equally-valid accounts are all typed
- * refusals, never a best guess.
- */
-export const selectUserGoogleConnection = async (
-  prisma: PrismaClient,
-  input: SelectUserGoogleConnectionInput,
-): Promise<{ id: string }> => {
-  const connections = await prisma.commsConnection.findMany({
-    where: {
-      organizationId: input.organizationId,
-      ownerUserId: input.userId,
-      teamId: input.teamId,
-      provider: 'google',
-      status: { not: 'disconnected' },
-      ...(input.connectionId ? { id: input.connectionId } : {}),
-    },
-    orderBy: { updatedAt: 'desc' },
-    select: {
-      id: true,
-      status: true,
-      grantedScopes: true,
-      disabledCapabilities: true,
-    },
-  })
-  if (connections.length === 0) {
-    throw new CommsCredentialCoordinatorError('CONNECTION_NOT_FOUND')
-  }
-
-  const scoped = connections.filter((connection) => {
-    const granted = new Set(toStringArray(connection.grantedScopes))
-    return input.requiredScopes.every((scope) => granted.has(scope))
-  })
-
-  // A blocked capability is reported distinctly from a missing scope: the
-  // remedy is different (unblock here vs. grant at Google), and telling someone
-  // to re-consent for a scope they already granted is a dead end.
-  const blocked = input.capabilityId
-  const allowed = blocked
-    ? scoped.filter(
-        (connection) =>
-          !toCapabilityIds(connection.disabledCapabilities).includes(blocked),
-      )
-    : scoped
-  if (blocked && scoped.length > 0 && allowed.length === 0) {
-    throw new CommsCredentialCoordinatorError('CAPABILITY_BLOCKED')
-  }
-
-  const active = allowed.filter((connection) => connection.status === 'active')
-  if (active.length > 1) {
-    throw new CommsCredentialCoordinatorError('AMBIGUOUS_ACCOUNT')
-  }
-  const selected = active[0]
-  if (!selected) {
-    if (allowed.some((connection) =>
-      connection.status === 'needs_reauthorization')) {
-      throw new CommsCredentialCoordinatorError('NEEDS_REAUTHORIZATION')
-    }
-    throw new CommsCredentialCoordinatorError('SCOPE_MISSING')
-  }
-  return { id: selected.id }
-}
-
-/**
- * Load the one active Google account satisfying every required scope, decrypt
- * only that selected row, and serialize an expired-token refresh through a
- * database row lock so API and worker processes cannot rotate it concurrently.
- * The selection is `selectUserGoogleConnection`'s.
- */
-export const loadUserGoogleCommsCredential = async (
-  prisma: PrismaClient,
-  input: LoadUserGoogleCredentialInput,
+  input: {
+    connectionId: string
+    provider: 'google' | 'microsoft'
+    encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
+    connector?: CommunicationsConnector
+    now?: Date
+  },
 ): Promise<ConnectorConnectionContext> => {
-  const selected = await selectUserGoogleConnection(prisma, input)
   const loaded = await prisma.commsConnection.findUnique({
-    where: { id: selected.id },
+    where: { id: input.connectionId },
     include: { credential: true },
   })
   if (!loaded) {
@@ -462,13 +315,16 @@ export const loadUserGoogleCommsCredential = async (
   }
   return refreshSelectedConnection(prisma, {
     connectionId: loaded.id,
-    connector: input.connector ?? resolveConnector('google'),
+    connector: input.connector ?? resolveConnector(input.provider),
     encryptionSecret: input.encryptionSecret,
     now,
   })
 }
 
-/** Atomically stop future use of a provider-rejected connection. */
+/**
+ * Atomically stop future use of a provider-rejected connection, and tell its
+ * owner once that it needs signing in again (`recordCommsConnectionHealth`).
+ */
 export const markCommsConnectionNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
@@ -477,4 +333,5 @@ export const markCommsConnectionNeedsReauthorization = async (
     where: { id: connectionId, status: { not: 'disconnected' } },
     data: { status: 'needs_reauthorization' },
   })
+  await recordCommsConnectionHealth(prisma, { connectionId, reason: 'sign_in_again' })
 }

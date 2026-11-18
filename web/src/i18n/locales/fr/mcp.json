@@ -106,7 +106,9 @@
         "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
         "clientsWrite": "Notes, prise en charge, attribution et clôture des conversations, listes de contacts et préparation des newsletters",
         "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sauf si la personne le coche",
-        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche"
+        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche",
+        "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
+        "agentsWrite": "Créer des agents, modifier leurs instructions et leur niveau de modèle, et leur donner des sous-agents. Jamais coché, sauf si la personne le coche"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Connecteurs officiels",
-    "intro": "Nessie propose des connecteurs officiels pour certains services. Retrouvez-les et gérez-les dans <strong>Apps</strong> ; ces étapes concernent Odoo et Google Analytics.",
+    "intro": "Nessie propose des connecteurs officiels pour certains services. Vous pouvez les trouver et les gérer dans <strong>Apps</strong> ; ces étapes concernent Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business et Google Ads.",
+    "supported": {
+      "heading": "Toutes les applications prises en charge par Nessie",
+      "body": "Ouvrez <strong>Apps</strong> et choisissez <strong>Vérifiée par Nessie</strong>. Sous <strong>Toutes les applications prises en charge par Nessie</strong>, vous pouvez rechercher chaque service que Nessie connecte ; <strong>Charger la suite</strong> affiche le reste de la liste. <strong>Créée par Nessie</strong> désigne une application que Nessie exécute lui-même, <strong>Intégrée à Nessie</strong> l’un des connecteurs propres à Nessie et <strong>Vérifiée par Nessie</strong> le connecteur propre d’un éditeur : Nessie a vérifié que l’éditeur le publie et comment vous vous connectez, mais ne l’a pas essayé avec un vrai compte."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connectez un compte Odoo pour qu’un agent puisse lire des enregistrements tels que les contacts, les produits et les commandes de vente. La connexion est en lecture seule et l’accès suit les autorisations du compte Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Saisissez la clé API uniquement dans le champ masqué, jamais dans une conversation. Les agents peuvent lire des enregistrements tels que les contacts, les produits et les commandes de vente selon les autorisations du compte Odoo ; ils ne peuvent pas modifier les enregistrements Odoo. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>."
     },
+    "google": {
+      "heading": "Google : Gmail, Agenda, Drive, Docs, Sheets et Slides",
+      "purpose": "Connectez votre compte Google pour que les agents avec qui vous échangez puissent travailler avec votre Gmail, Google Agenda, Meet, vos contacts, Drive, Docs, Sheets et Slides. Vous choisissez chaque autorisation, et les agents n’utilisent votre compte que dans vos propres conversations.",
+      "where": "Dans vos paramètres, sélectionnez <strong>Google</strong>. Dans <strong>Applications</strong>, Gmail, Google Drive, Google Docs, Google Sheets et Google Slides y mènent aussi : sélectionnez <strong>Connecter</strong>, puis <strong>Gérer les services Google</strong>.",
+      "before": "Utilisez votre propre compte Google. Dans une organisation Google Workspace, votre administrateur décide des autorisations que chacun peut accorder.",
+      "steps": [
+        "Sous <strong>Autorisations</strong>, activez ce que les agents peuvent faire, par exemple <strong>Trouver et lire vos fichiers Google Drive</strong>, <strong>Créer des Google Docs et y ajouter du texte</strong> ou <strong>Ajouter et modifier des lignes dans vos Google Sheets</strong>.",
+        "Sélectionnez <strong>Accorder les autorisations sélectionnées</strong>, ou <strong>Accorder toutes les autorisations</strong> pour toute la liste.",
+        "Approuvez les autorisations sur l’écran de consentement de Google. Vous revenez dans Nessie, où votre compte apparaît.",
+        "Pour ajouter une autorisation plus tard, ouvrez le compte et sélectionnez <strong>Autoriser</strong> à côté. Pour en arrêter une sans déconnecter le compte, sélectionnez <strong>Bloquer</strong>."
+      ],
+      "goodToKnow": "Les agents agissent en votre nom et ne voient que ce que votre compte Google peut ouvrir. Avant qu’un agent crée un document Google, y ajoute du texte ou modifie une feuille Google, Nessie vous montre le texte exact ou chaque cellule et attend votre accord. Les agents ne modifient, ne déplacent, ne partagent et ne suppriment aucun fichier dans Drive. Si un agent a besoin d’une autorisation que vous n’avez pas accordée, il place un bouton vers vos paramètres Google dans votre conversation avec votre Assistant personnel. Une autorisation marquée <strong>Pas encore disponible</strong> n’est pas encore activée sur votre installation Nessie ; la personne qui la gère peut l’activer."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Connectez Google Analytics 4 pour qu’un agent puisse lire les détails des propriétés, les rapports et l’activité en temps réel. Nessie demande un accès en lecture seule.",
@@ -159,6 +178,216 @@
         "Une fois la connexion vérifiée par Nessie, elle est prête pour le public choisi."
       ],
       "goodToKnow": "La connexion ne peut pas modifier les paramètres ni les données Analytics. Dans <strong>Comptes</strong>, vous pouvez actualiser l’accès ou la déconnecter. Une connexion personnelle est accessible aux agents de vos exécutions, sauf si l’accès leur est refusé. Pour une connexion de projet ou de canal, accordez l’accès à chaque agent dans <strong>Agents autorisés</strong>. Une connexion de projet ou de canal ne partage pas votre compte Google connecté ; chaque personne dont les exécutions l’utilisent doit connecter son propre compte Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connectez une clé API Brave Search pour qu’un agent puisse chercher sur le web, dans l’actualité et dans les images. La connexion lit uniquement des résultats de recherche.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Brave Search. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé API dans le tableau de bord Brave Search API. Chaque recherche, y compris la vérification de la connexion, est décomptée de votre forfait Brave.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Brave Search. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connectez un bot Discord pour qu’un agent puisse lister les serveurs et les canaux que le bot voit, lire les messages récents et publier des messages en tant que bot.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Discord. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans le Discord Developer Portal, créez une application avec un bot et copiez le jeton du bot. Invitez le bot sur votre serveur avec l’autorisation de voir les canaux, de lire l’historique des messages et d’envoyer des messages. Pour lire le texte des messages, activez le Message Content intent du bot.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Pour une connexion de projet ou de canal, choisissez <strong>Clé partagée</strong> afin que les agents autorisés puissent l’utiliser. Une <strong>Clé personnelle</strong> ne fonctionne que dans les exécutions faites en votre nom. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Discord. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Avant de publier un message, l’agent vous le demande dans la conversation, et le message n’est publié qu’après votre approbation. Cela s’applique quels que soient les réglages d’approbation de l’agent. Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation. Les agents avec qui vous parlez peuvent utiliser une connexion personnelle dans vos conversations, sauf si l’accès leur est refusé. Une connexion de projet ou de canal n’est utilisable que par les agents qui y travaillent, après autorisation dans <strong>Agents autorisés</strong>. Dans <strong>Comptes</strong>, vous pouvez reconnecter, actualiser ou déconnecter le compte."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Connectez un compte Freshdesk pour qu’un agent puisse lire les tickets, leurs conversations et les contacts, répondre aux clients et ajouter des notes privées.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Freshdesk. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre sous-domaine Freshdesk : la première partie de votre adresse, par exemple yourcompany dans yourcompany.freshdesk.com. Copiez votre clé API depuis les paramètres de votre profil Freshdesk. L’agent travaille avec les autorisations de l’utilisateur Freshdesk dont vous utilisez la clé.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez votre <strong>Sous-domaine Freshdesk</strong>. Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Freshdesk. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de répondre à un client ou d’ajouter une note, et rien n’est envoyé tant que vous n’avez pas approuvé. Une clé Freshdesk est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne. Saisissez la clé uniquement dans le formulaire masqué, jamais dans une conversation."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Connectez un compte Zendesk pour qu’un agent puisse lire et rechercher les tickets, leurs commentaires et les utilisateurs, et ajouter à un ticket une réponse publique ou une note interne.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Zendesk. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre sous-domaine Zendesk : la première partie de votre adresse, par exemple yourcompany dans yourcompany.zendesk.com. Zendesk vous connecte avec OAuth. Si Nessie demande votre propre client OAuth, un administrateur Zendesk le crée dans Admin Center, sous Apps and integrations → APIs → OAuth clients, avec l’adresse de redirection affichée par Nessie.",
+      "steps": [
+        "Saisissez votre <strong>Sous-domaine Zendesk</strong> et choisissez <strong>Connecter Zendesk</strong>.",
+        "Connectez-vous à Zendesk dans la fenêtre qui s’ouvre et autorisez l’accès. Quand Zendesk vous renvoie, la connexion est prête.",
+        "Si Nessie a besoin de votre propre client OAuth, connectez-vous plutôt depuis une conversation : quand un agent propose Zendesk, choisissez <strong>Connecter Zendesk</strong>, saisissez le sous-domaine, choisissez <strong>Continuer vers la connexion à Zendesk</strong>, puis saisissez l’identifiant et le secret de votre client."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter un commentaire, et rien n’est envoyé tant que vous n’avez pas approuvé. L’agent travaille avec les autorisations de l’utilisateur Zendesk connecté. Dans <strong>Comptes</strong>, vous pouvez reconnecter ou déconnecter le compte."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Connectez un bot Telegram pour qu’un agent puisse lire les messages que les gens envoient au bot, consulter une discussion et envoyer des messages en tant que bot.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Telegram. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans Telegram, ouvrez @BotFather, créez un bot avec /newbot et copiez le jeton fourni. Ajoutez le bot aux groupes ou canaux où il doit travailler. Nessie lit les mises à jour en attente du bot : le bot ne doit donc pas avoir de webhook.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Telegram. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien n’est envoyé tant que vous n’avez pas approuvé. Telegram conserve les mises à jour d’un bot pendant 24 heures, et les lire ne les marque pas comme traitées. Un jeton de bot est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien. Saisissez le jeton uniquement dans le formulaire masqué, jamais dans une conversation."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connectez WordPress.com pour qu’un agent puisse lire les articles et les pages de vos sites, rédiger de nouveaux brouillons et publier un brouillon.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WordPress.com. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte WordPress.com qui gère le site. Les sites reliés à WordPress.com par Jetpack fonctionnent aussi ; un site auto-hébergé sans Jetpack, non.",
+      "steps": [
+        "Choisissez <strong>Connecter WordPress.com</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent peut enregistrer un brouillon sans demander, car personne ne le voit avant sa publication. Avant de publier, il vous demande dans la conversation, et rien n’est publié tant que vous n’avez pas approuvé."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connectez une boutique WooCommerce pour qu’un agent puisse lire les commandes, leurs notes, les produits et les clients, et ajouter une note à une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WooCommerce. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans WordPress, ouvrez votre profil utilisateur et créez un mot de passe d’application. Préparez le domaine de votre boutique, par exemple shop.example.com, et votre nom d’utilisateur WordPress. L’agent travaille avec les droits de cet utilisateur.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez <strong>Domaine de la boutique</strong> et <strong>Nom d’utilisateur WooCommerce</strong>. Collez le mot de passe d’application dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à WooCommerce. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter une note, et rien n’est ajouté tant que vous n’avez pas approuvé. WooCommerce envoie au client, par e-mail, une note qui lui est destinée. Le mot de passe est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connectez une boutique Shopify pour qu’un agent puisse lire les commandes, les produits et les clients, et remplacer la note d’une commande.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Shopify. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le sous-domaine de votre boutique : la partie avant .myshopify.com. Tant que Nessie n’a pas sa propre app Shopify, le propriétaire de la boutique crée une app dans le Shopify Dev Dashboard avec l’adresse de redirection affichée par Nessie, puis saisit son ID client et son secret quand un agent propose Shopify dans une conversation.",
+      "steps": [
+        "Saisissez votre <strong>Sous-domaine Shopify</strong> et choisissez <strong>Connecter Shopify</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de modifier la note d’une commande, et rien ne change tant que vous n’avez pas approuvé. La nouvelle note remplace l’ancienne."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connectez Square pour qu’un agent puisse lire vos points de vente, paiements, commandes, clients et factures, créer une commande et préparer un brouillon de facture pour celle-ci.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Square. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Square Developer Console, ouvrez votre application, choisissez Production et copiez son jeton d’accès. Le jeton donne accès à tout votre compte Square.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Square. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de créer une commande. Il peut préparer un brouillon de facture sans demander, car Square n’envoie rien au client tant que vous n’avez pas publié la facture dans Square. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connectez QuickBooks Online pour qu’un agent puisse rechercher des clients, des factures, des factures fournisseurs et d’autres enregistrements, produire le compte de résultat, le bilan et le tableau des flux de trésorerie, et créer une facture.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez QuickBooks Online. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez votre ID d’entreprise QuickBooks ; QuickBooks l’affiche dans les paramètres du compte de votre entreprise. Tant que Nessie n’a pas sa propre app Intuit, utilisez une app du portail Intuit Developer avec l’adresse de redirection affichée par Nessie.",
+      "steps": [
+        "Saisissez votre <strong>ID d’entreprise QuickBooks Online</strong> et choisissez <strong>Connecter QuickBooks Online</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "QuickBooks n’a pas de brouillons de facture : une facture approuvée entre directement dans votre comptabilité. Un agent vous demande dans la conversation avant d’en créer une, et Nessie ne l’envoie jamais par e-mail."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connectez Mailchimp pour qu’un agent puisse lire vos audiences, vos contacts et les résultats de vos campagnes, et ajouter un contact à une audience.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Mailchimp. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez une clé d’API dans la section API Keys de votre compte Mailchimp. La clé donne accès à tout votre compte Mailchimp.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Mailchimp. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’ajouter un contact, et rien n’est ajouté tant que vous n’avez pas approuvé. Un contact ajouté comme pending reçoit un e-mail de Mailchimp pour confirmer. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connectez Vercel pour qu’un agent puisse lire vos équipes, projets, déploiements et journaux de build, et redéployer un déploiement existant.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Vercel. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Créez un jeton d’accès dans les paramètres de votre compte Vercel, avec accès aux équipes que l’agent doit voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Vercel. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de redéployer, et rien n’est construit tant que vous n’avez pas approuvé. Un redéploiement en production change ce que voient vos visiteurs. Le jeton est personnel : sur une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connectez BambooHR pour qu’un agent puisse lire l’annuaire de votre entreprise, les informations d’un employé, les demandes d’absence et les personnes absentes.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez BambooHR. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Préparez le domaine de votre entreprise : la partie avant .bamboohr.com dans votre adresse BambooHR. Pour créer une clé d’API, sélectionnez votre nom dans BambooHR et choisissez API Keys. L’agent ne voit que ce que cet utilisateur peut voir.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez votre <strong>Sous-domaine BambooHR</strong>. Collez la clé dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à BambooHR. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "La connexion ne fait que lire : les agents ne peuvent rien modifier dans BambooHR. La clé est personnelle : sur une connexion de projet ou de canal, chaque personne ajoute la sienne."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connectez LinkedIn pour qu’un agent puisse lire les pages d’entreprise que vous gérez et leurs publications, et publier un post.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez LinkedIn. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte LinkedIn qui gère les pages. LinkedIn doit approuver l’app avec laquelle Nessie se connecte avant d’autoriser l’accès aux pages ; d’ici là, LinkedIn refuse la connexion.",
+      "steps": [
+        "Choisissez <strong>Connecter LinkedIn</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant de publier un post, et rien n’est publié tant que vous n’avez pas approuvé. LinkedIn n’a pas de brouillons : un post approuvé est public immédiatement."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connectez votre propre compte Slack pour que les agents avec qui vous parlez puissent rechercher les messages Slack que Nessie importe pour vous, lire des fils entiers et publier en votre nom une fois que vous approuvez.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Slack. Son bouton Connecter ouvre la page Slack, où vous vous connectez.",
+      "before": "Chaque personne connecte son propre compte Slack. Un administrateur de l’espace de travail Slack devra peut-être d’abord autoriser l’app Slack de Nessie.",
+      "steps": [
+        "Choisissez <strong>Connecter Slack</strong>, connectez-vous à Slack dans la fenêtre qui s’ouvre et autorisez l’accès.",
+        "Dans <strong>Comptes</strong>, ouvrez le compte Slack et activez chaque canal ou message direct que Nessie doit importer. Les canaux sont activés au départ, les messages directs désactivés."
+      ],
+      "goodToKnow": "Les agents ne lisent que ce que Nessie a importé, et seulement quand vous le demandez ou selon une planification que vous avez créée. Votre assistant personnel peut s’en servir tout de suite ; un autre agent doit avoir ses outils Slack activés. Avant de publier en votre nom, un agent vous montre le texte exact, et rien n’est publié tant que vous n’avez pas approuvé. Un compte connecté avant l’arrivée de la publication doit d’abord être reconnecté. Les agents ne peuvent ni réagir, ni modifier, ni supprimer quoi que ce soit dans Slack. La publication doit d’abord être activée par l’opérateur de Nessie ; d’ici là, la page Slack indique qu’elle n’est pas encore disponible."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connectez votre propre compte Twilio pour qu’un agent puisse lire ses messages, appels et numéros de téléphone, envoyer un SMS et passer un appel.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Twilio. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans la Twilio Console, copiez l’Account SID et l’Auth Token depuis le tableau de bord de votre compte. Le jeton donne accès à tout votre compte Twilio.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez l’Account SID, qui commence par AC, dans <strong>ID de compte Twilio</strong>. Collez l’Auth Token dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Twilio. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un SMS ou de passer un appel, et rien ne part tant que vous n’avez pas approuvé. Twilio facture chacun à votre compte. Un appel suit les instructions TwiML à l’adresse que l’agent indique. Les numéros de téléphone des agents de Nessie n’utilisent pas ce compte. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connectez un numéro WhatsApp Business via la Cloud API de Meta pour qu’un agent puisse lire les informations du numéro et vos modèles de messages, et envoyer des messages WhatsApp.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez WhatsApp Business. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Dans Meta Business Settings, créez un utilisateur système pour votre compte WhatsApp Business et générez son jeton avec les autorisations whatsapp_business_messaging et whatsapp_business_management. Copiez l’ID du numéro de téléphone et l’ID du compte WhatsApp Business depuis la page WhatsApp API Setup de votre app.",
+      "steps": [
+        "Choisissez <strong>Ajouter la clé</strong>.",
+        "Saisissez les deux ID dans <strong>ID du numéro de téléphone WhatsApp Business</strong> et <strong>ID de compte WhatsApp Business</strong>. Collez le jeton dans <strong>Clé API ou jeton</strong>. Sélectionnez <strong>Enregistrer la clé</strong>.",
+        "Nessie vérifie la clé avec une requête à Meta. Si la vérification réussit, la connexion est prête pour le public choisi."
+      ],
+      "goodToKnow": "Un agent vous demande dans la conversation avant d’envoyer un message, et rien ne part tant que vous n’avez pas approuvé. Un modèle approuvé peut être envoyé à tout moment ; un texte libre n’arrive à quelqu’un que dans les 24 heures qui suivent son dernier message. Meta facture les messages à votre compte. Cela n’ajoute pas WhatsApp à <strong>Clients</strong>, où il n’est pas encore disponible. Le jeton est personnel : pour une connexion de projet ou de canal, chaque personne ajoute le sien."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connectez Google Ads pour qu’un agent puisse lister les comptes publicitaires auxquels vous avez accès et rendre compte des campagnes, mots clés, budgets et de leurs résultats. La connexion ne fait que lire.",
+      "where": "Ouvrez <strong>Apps</strong>, choisissez <strong>Store public</strong> et recherchez Google Ads. Ouvrez l’application, puis choisissez <strong>Connecter pour vous</strong> ou <strong>Connecter pour un projet ou un canal</strong>.",
+      "before": "Connectez-vous avec le compte Google qui gère vos annonces. Si vous accédez au compte via un compte administrateur, saisissez d’abord son ID à 10 chiffres dans <strong>ID du compte administrateur Google Ads</strong>. Google ne répond pour de vrais comptes publicitaires que si le projet Google derrière la connexion de Nessie a un accès Explorer ou supérieur à la Google Ads API.",
+      "steps": [
+        "Choisissez <strong>Connecter Google Ads</strong>.",
+        "Connectez-vous dans la fenêtre qui s’ouvre et autorisez l’accès. Une fois de retour dans Nessie, la connexion est prête."
+      ],
+      "goodToKnow": "Les agents ne peuvent modifier ni une campagne, ni une enchère, ni un budget, et Google applique les autorisations du compte connecté. Précisez les dates et les campagnes voulues, par exemple les clics et le coût par campagne sur les 30 derniers jours."
     }
   }
 }

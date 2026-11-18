@@ -106,7 +106,9 @@
         "clientsRead": "ग्राहक इनबॉक्स, संपर्क, संपर्क सूचियाँ, न्यूज़लेटर और संपर्क फ़ॉर्म",
         "clientsWrite": "नोट्स, बातचीतें लेना, सौंपना और बंद करना, संपर्क सूचियाँ, और न्यूज़लेटर तैयार करना",
         "clientsSend": "जो भी कोई ग्राहक पाता है: एक जवाब, पहला ईमेल या टेक्स्ट। तब तक कभी चिह्नित नहीं जब तक व्यक्ति उसे चिह्नित न करे",
-        "websiteTools": "आपकी टीम की पंजीकृत वेबसाइट के पेज टूल, जो एक होस्टेड ब्राउज़र में चलते हैं जिसे आप नियंत्रित कर सकते हैं। तब तक कभी चिह्नित नहीं जब तक व्यक्ति उसे चिह्नित न करे"
+        "websiteTools": "आपकी टीम की पंजीकृत वेबसाइट के पेज टूल, जो एक होस्टेड ब्राउज़र में चलते हैं जिसे आप नियंत्रित कर सकते हैं। तब तक कभी चिह्नित नहीं जब तक व्यक्ति उसे चिह्नित न करे",
+        "agentsRead": "आप जो एजेंट देख सकते हैं, हर एक कैसे सेट है, और कौन से सब-एजेंट उसे काम सौंपते हैं",
+        "agentsWrite": "एजेंट बनाना, उनके निर्देश और मॉडल स्तर बदलना, और उन्हें सब-एजेंट देना। तब तक कभी चिह्नित नहीं जब तक व्यक्ति उसे चिह्नित न करे"
       },
       "missingScope": "जो कॉल अपने ज़रूरी scope के बिना आती है, वह transport त्रुटि के रूप में नहीं, बल्कि एक टूल परिणाम के रूप में लौटती है जो बताता है कि किस scope के लिए पूछना है, ताकि मॉडल उपयोगी बात बता सके बजाय दीवार से टकराकर दोबारा कोशिश करने के।",
       "trackers": "बाहरी ट्रैकरों के लिए टूलों का कोई अलग परिवार नहीं है। बोर्ड एक बोर्ड है, चाहे उसके कार्य Nessie में शुरू हुए हों या Linear, Jira, GitHub या Trello से प्रतिबिंबित हुए हों, इसलिए एक ही टूल सेट दोनों को कवर करता है, और हर कार्य बताता है कि वह किसका है। फ़र्क लिखने में है: केवल-पढ़ने वाले स्रोत से प्रतिबिंबित बोर्ड शब्दों में लिखने से मना करता है, एजेंट को बताते हुए कि टिकट का मालिक दूसरा सिस्टम है और दोबारा कोशिश से कुछ नहीं होगा।"
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "आधिकारिक कनेक्टर",
-    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर उपलब्ध कराता है। उन्हें <strong>Apps</strong> में खोजें और प्रबंधित करें; ये चरण Odoo और Google Analytics के लिए हैं।",
+    "intro": "Nessie कुछ सेवाओं के लिए आधिकारिक कनेक्टर देता है। आप इन्हें <strong>Apps</strong> में ढूँढ़ और प्रबंधित कर सकते हैं; ये चरण Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business और Google Ads के लिए हैं।",
+    "supported": {
+      "heading": "Nessie द्वारा समर्थित हर ऐप",
+      "body": "<strong>Apps</strong> खोलें और <strong>Verified by Nessie</strong> चुनें। <strong>Every app Nessie supports</strong> में आप हर वह सेवा खोज सकते हैं जिससे Nessie जुड़ता है; <strong>Load more</strong> बाकी सूची दिखाता है। <strong>Made by Nessie</strong> उस ऐप को दर्शाता है जिसे Nessie खुद चलाता है, <strong>Built into Nessie</strong> Nessie के अपने कनेक्टरों में से एक को, और <strong>Reviewed by Nessie</strong> किसी विक्रेता के अपने कनेक्टर को: Nessie ने जाँचा है कि विक्रेता उसे प्रकाशित करता है और आप कैसे साइन इन करते हैं, लेकिन उसे किसी असली खाते से नहीं आज़माया है।"
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Odoo खाते को जोड़ें ताकि एजेंट संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सके। कनेक्शन केवल-पठन है और पहुँच Odoo खाते की अनुमतियों के अनुसार मिलती है।",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "API key केवल मास्क किए गए फ़ील्ड में दर्ज करें, बातचीत में कभी नहीं। एजेंट Odoo खाते की अनुमतियों के अनुसार संपर्क, उत्पाद और बिक्री ऑर्डर जैसे रिकॉर्ड पढ़ सकते हैं; वे Odoo रिकॉर्ड बदल नहीं सकते। <strong>Accounts</strong> में खाते को फिर जोड़ें, रीफ़्रेश करें या डिस्कनेक्ट करें। व्यक्तिगत कनेक्शन आपके रन में एजेंटों के लिए उपलब्ध होता है, जब तक पहुँच अस्वीकार न की गई हो। प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Agents with access</strong> में हर एजेंट को पहुँच दें।"
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets और Slides",
+      "purpose": "अपना Google खाता कनेक्ट करें ताकि जिन एजेंटों से आप बात करते हैं, वे आपके Gmail, Google Calendar, Meet, संपर्कों, Drive, Docs, Sheets और Slides के साथ काम कर सकें। हर अनुमति आप खुद चुनते हैं, और एजेंट आपका खाता केवल आपकी अपनी बातचीत में इस्तेमाल करते हैं।",
+      "where": "अपनी सेटिंग में <strong>Google</strong> चुनें। <strong>Apps</strong> में Gmail, Google Drive, Google Docs, Google Sheets और Google Slides भी वहीं ले जाते हैं: <strong>Connect</strong> चुनें, फिर <strong>Manage Google services</strong>।",
+      "before": "अपना ही Google खाता इस्तेमाल करें। Google Workspace संगठन में आपका एडमिनिस्ट्रेटर तय करता है कि लोग कौन-सी अनुमतियाँ दे सकते हैं।",
+      "steps": [
+        "<strong>Permissions</strong> में चालू करें कि एजेंट क्या कर सकते हैं, जैसे <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> या <strong>Add and change rows in your Google Sheets</strong>।",
+        "<strong>Grant selected permissions</strong> चुनें, या पूरी सूची के लिए <strong>Grant all permissions</strong>।",
+        "Google की सहमति स्क्रीन पर अनुमतियाँ स्वीकार करें। आप Nessie पर लौटते हैं, जहाँ आपका खाता सूची में दिखता है।",
+        "बाद में कोई अनुमति जोड़ने के लिए खाता खोलें और उसके पास <strong>Grant</strong> चुनें। कनेक्शन तोड़े बिना किसी अनुमति को रोकने के लिए <strong>Block</strong> चुनें।"
+      ],
+      "goodToKnow": "एजेंट आपकी ओर से काम करते हैं और केवल वही देखते हैं जो आपका Google खाता खोल सकता है। कोई एजेंट Google Doc बनाए, उसमें टेक्स्ट जोड़े या Google Sheet बदले, उससे पहले Nessie आपको सटीक टेक्स्ट या हर सेल दिखाता है और आपकी मंज़ूरी का इंतज़ार करता है। एजेंट Drive में फ़ाइलें बदलते, स्थानांतरित करते, साझा करते या मिटाते नहीं हैं। अगर किसी एजेंट को ऐसी अनुमति चाहिए जो आपने नहीं दी है, तो वह आपके Personal Assistant वाली बातचीत में आपकी Google सेटिंग का एक बटन रख देता है। <strong>Not available yet</strong> चिह्नित अनुमति आपके Nessie इंस्टॉलेशन में अभी चालू नहीं है; इसे चलाने वाला व्यक्ति इसे चालू कर सकता है।"
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Google Analytics 4 जोड़ें ताकि एजेंट प्रॉपर्टी विवरण, रिपोर्ट और रीयल-टाइम गतिविधि पढ़ सके। Nessie केवल-पठन पहुँच माँगता है।",
@@ -159,6 +178,216 @@
         "Nessie द्वारा कनेक्शन जाँचने के बाद, यह आपके चुने हुए दर्शकों के लिए तैयार है।"
       ],
       "goodToKnow": "कनेक्शन Analytics सेटिंग या डेटा नहीं बदल सकता। <strong>Accounts</strong> में पहुँच रीफ़्रेश करें या डिस्कनेक्ट करें। व्यक्तिगत कनेक्शन आपके रन में एजेंटों के लिए उपलब्ध होता है, जब तक पहुँच अस्वीकार न की गई हो। प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Agents with access</strong> में हर एजेंट को पहुँच दें। प्रोजेक्ट या चैनल कनेक्शन आपका Google साइन-इन साझा नहीं करता; जिन लोगों के रन इसका उपयोग करते हैं, उनमें से हर व्यक्ति को अपना Google खाता जोड़ना होगा।"
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Brave Search API कुंजी जोड़ें ताकि एजेंट वेब, समाचार और चित्रों में खोज सके। यह कनेक्शन केवल खोज परिणाम पढ़ता है।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Brave Search खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Brave Search API डैशबोर्ड में एक API कुंजी बनाएँ। कनेक्शन की जाँच सहित हर खोज आपके Brave प्लान में गिनी जाती है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। किसी प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Shared key</strong> चुनें, ताकि जिन एजेंटों को पहुँच दी गई है वे इसका उपयोग कर सकें। <strong>Personal key</strong> केवल उन रन में काम करती है जो आपकी ओर से चलते हैं। <strong>Save key</strong> चुनें।",
+        "Nessie Brave Search को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "कुंजी केवल छिपे हुए फ़ॉर्म में दर्ज करें, कभी बातचीत में नहीं। निजी कनेक्शन का उपयोग वे एजेंट आपकी बातचीत में कर सकते हैं जिनसे आप बात करते हैं, जब तक उन्हें पहुँच से मना न किया गया हो। प्रोजेक्ट या चैनल कनेक्शन का उपयोग केवल वहाँ काम करने वाले एजेंट कर सकते हैं, और वह भी <strong>Agents with access</strong> में पहुँच मिलने के बाद। <strong>Accounts</strong> में आप खाते को फिर से जोड़, रीफ़्रेश या डिस्कनेक्ट कर सकते हैं।"
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Discord बॉट जोड़ें ताकि एजेंट वे सर्वर और चैनल देख सके जो बॉट को दिखते हैं, हाल के संदेश पढ़ सके और बॉट के रूप में संदेश पोस्ट कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Discord खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Discord Developer Portal में बॉट वाला एक ऐप्लिकेशन बनाएँ और बॉट टोकन कॉपी करें। बॉट को अपने सर्वर पर चैनल देखने, संदेश इतिहास पढ़ने और संदेश भेजने की अनुमति के साथ आमंत्रित करें। संदेशों का टेक्स्ट पढ़ने के लिए बॉट का Message Content intent चालू करें।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। किसी प्रोजेक्ट या चैनल कनेक्शन के लिए <strong>Shared key</strong> चुनें, ताकि जिन एजेंटों को पहुँच दी गई है वे इसका उपयोग कर सकें। <strong>Personal key</strong> केवल उन रन में काम करती है जो आपकी ओर से चलते हैं। <strong>Save key</strong> चुनें।",
+        "Nessie Discord को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संदेश पोस्ट करने से पहले एजेंट बातचीत में आपसे पूछता है, और संदेश आपकी स्वीकृति के बाद ही पोस्ट होता है। यह एजेंट की अपनी स्वीकृति सेटिंग्स चाहे जो हों, लागू होता है। कुंजी केवल छिपे हुए फ़ॉर्म में दर्ज करें, कभी बातचीत में नहीं। निजी कनेक्शन का उपयोग वे एजेंट आपकी बातचीत में कर सकते हैं जिनसे आप बात करते हैं, जब तक उन्हें पहुँच से मना न किया गया हो। प्रोजेक्ट या चैनल कनेक्शन का उपयोग केवल वहाँ काम करने वाले एजेंट कर सकते हैं, और वह भी <strong>Agents with access</strong> में पहुँच मिलने के बाद। <strong>Accounts</strong> में आप खाते को फिर से जोड़, रीफ़्रेश या डिस्कनेक्ट कर सकते हैं।"
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Freshdesk खाता कनेक्ट करें, ताकि एजेंट टिकट, उनकी बातचीत और संपर्क पढ़ सके, ग्राहकों को जवाब दे सके और निजी नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Freshdesk खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपना Freshdesk सबडोमेन तैयार रखें: आपके पते का पहला हिस्सा, जैसे yourcompany.freshdesk.com में yourcompany। अपनी API कुंजी Freshdesk प्रोफ़ाइल सेटिंग से कॉपी करें। एजेंट उस Freshdesk उपयोगकर्ता की अनुमतियों से काम करता है जिसकी कुंजी आप इस्तेमाल करते हैं।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>Freshdesk subdomain</strong> दर्ज करें। कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Freshdesk को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "ग्राहक को जवाब देने या नोट जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। Freshdesk कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है। कुंजी सिर्फ़ छिपे हुए फ़ॉर्म में डालें, कभी बातचीत में नहीं।"
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Zendesk खाता कनेक्ट करें, ताकि एजेंट टिकट, उनकी टिप्पणियाँ और उपयोगकर्ता पढ़ और खोज सके, और किसी टिकट में सार्वजनिक जवाब या आंतरिक नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Zendesk खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपना Zendesk सबडोमेन तैयार रखें: आपके पते का पहला हिस्सा, जैसे yourcompany.zendesk.com में yourcompany। Zendesk आपको OAuth से साइन इन कराता है। अगर Nessie आपका अपना OAuth क्लाइंट माँगे, तो Zendesk व्यवस्थापक उसे Admin Center में Apps and integrations → APIs → OAuth clients के तहत Nessie का दिखाया रीडायरेक्ट पता देकर बनाता है।",
+      "steps": [
+        "<strong>Zendesk subdomain</strong> दर्ज करें और <strong>Connect Zendesk</strong> चुनें।",
+        "खुलने वाली विंडो में Zendesk में साइन इन करें और पहुँच की अनुमति दें। Zendesk के वापस भेजते ही कनेक्शन तैयार हो जाता है।",
+        "अगर Nessie को आपका अपना OAuth क्लाइंट चाहिए, तो बातचीत से कनेक्ट करें: जब एजेंट Zendesk पेश करे, <strong>Connect Zendesk</strong> चुनें, सबडोमेन दर्ज करें, <strong>Continue to Zendesk sign-in</strong> चुनें, फिर क्लाइंट की पहचान और सीक्रेट दर्ज करें।"
+      ],
+      "goodToKnow": "टिप्पणी जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। एजेंट साइन इन करने वाले Zendesk उपयोगकर्ता की अनुमतियों से काम करता है। <strong>Accounts</strong> में आप खाते को फिर से कनेक्ट या डिस्कनेक्ट कर सकते हैं।"
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Telegram बॉट कनेक्ट करें, ताकि एजेंट लोगों के बॉट को भेजे संदेश पढ़ सके, कोई चैट देख सके और बॉट के रूप में संदेश भेज सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Telegram खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Telegram में @BotFather खोलें, /newbot से बॉट बनाएँ और मिला टोकन कॉपी करें। बॉट को उन समूहों या चैनलों में जोड़ें जहाँ उसे काम करना है। Nessie बॉट के लिए प्रतीक्षारत अपडेट पढ़ता है, इसलिए बॉट पर webhook सेट नहीं होना चाहिए।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Telegram को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संदेश भेजने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं भेजा जाता। Telegram बॉट के अपडेट 24 घंटे रखता है, और उन्हें पढ़ने से वे निपटाए गए के रूप में चिह्नित नहीं होते। बॉट टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है। टोकन सिर्फ़ छिपे हुए फ़ॉर्म में डालें, कभी बातचीत में नहीं।"
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "WordPress.com कनेक्ट करें, ताकि एजेंट आपकी साइटों की पोस्ट और पेज पढ़ सके, नए ड्राफ़्ट लिख सके और कोई ड्राफ़्ट प्रकाशित कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WordPress.com खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस WordPress.com खाते से साइन इन करें जो साइट संभालता है। Jetpack से WordPress.com से जुड़ी साइटें भी काम करती हैं; Jetpack के बिना खुद होस्ट की गई साइट नहीं।",
+      "steps": [
+        "<strong>Connect WordPress.com</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "एजेंट बिना पूछे ड्राफ़्ट सहेज सकता है, क्योंकि प्रकाशित होने तक ड्राफ़्ट कोई नहीं देखता। प्रकाशित करने से पहले वह बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ प्रकाशित नहीं होता।"
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "WooCommerce स्टोर कनेक्ट करें, ताकि एजेंट ऑर्डर, उनके नोट, उत्पाद और ग्राहक पढ़ सके और किसी ऑर्डर में नोट जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WooCommerce खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "WordPress में अपनी उपयोगकर्ता प्रोफ़ाइल खोलें और एक ऐप्लिकेशन पासवर्ड बनाएँ। स्टोर का डोमेन, जैसे shop.example.com, और अपना WordPress उपयोगकर्ता नाम तैयार रखें। एजेंट उसी उपयोगकर्ता की अनुमतियों से काम करता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>Store domain</strong> और <strong>WooCommerce user name</strong> डालें। ऐप्लिकेशन पासवर्ड को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie WooCommerce को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "नोट जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जुड़ता। ग्राहक के लिए नोट WooCommerce ग्राहक को ईमेल से भेजता है। पासवर्ड निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना पासवर्ड जोड़ता है।"
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Shopify स्टोर कनेक्ट करें, ताकि एजेंट ऑर्डर, उत्पाद और ग्राहक पढ़ सके और किसी ऑर्डर का नोट बदल सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Shopify खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "स्टोर का सबडोमेन तैयार रखें: .myshopify.com से पहले का हिस्सा। जब तक Nessie का अपना Shopify ऐप नहीं है, स्टोर का मालिक Nessie द्वारा दिखाए गए रीडायरेक्ट पते के साथ Shopify Dev Dashboard में एक ऐप बनाता है और जब कोई एजेंट बातचीत में Shopify पेश करता है, तब उसकी क्लाइंट ID और सीक्रेट डालता है।",
+      "steps": [
+        "<strong>Shopify subdomain</strong> दर्ज करें और <strong>Connect Shopify</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "ऑर्डर का नोट बदलने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं बदलता। नया नोट पुराने की जगह लेता है।"
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Square कनेक्ट करें, ताकि एजेंट आपकी लोकेशन, भुगतान, ऑर्डर, ग्राहक और इनवॉइस पढ़ सके, एक ऑर्डर बना सके और उसके लिए इनवॉइस का ड्राफ़्ट तैयार कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Square खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Square Developer Console में अपना ऐप्लिकेशन खोलें, Production चुनें और उसका एक्सेस टोकन कॉपी करें। यह टोकन आपके पूरे Square खाते तक पहुँचता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Square को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "ऑर्डर बनाने से पहले एजेंट बातचीत में आपसे पूछता है। वह बिना पूछे इनवॉइस का ड्राफ़्ट तैयार कर सकता है, क्योंकि जब तक आप Square में इनवॉइस प्रकाशित नहीं करते, Square ग्राहक को कुछ नहीं भेजता। टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है।"
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "QuickBooks Online कनेक्ट करें, ताकि एजेंट ग्राहक, इनवॉइस, बिल और दूसरे रिकॉर्ड खोज सके, लाभ-हानि, बैलेंस शीट और नकदी प्रवाह रिपोर्ट चला सके और इनवॉइस बना सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और QuickBooks Online खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी QuickBooks कंपनी ID तैयार रखें; QuickBooks इसे आपकी कंपनी की खाता सेटिंग में दिखाता है। जब तक Nessie का अपना Intuit ऐप नहीं है, Nessie द्वारा दिखाए गए रीडायरेक्ट पते के साथ Intuit Developer पोर्टल का कोई ऐप इस्तेमाल करें।",
+      "steps": [
+        "<strong>QuickBooks Online company ID</strong> डालें और <strong>Connect QuickBooks Online</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "QuickBooks में इनवॉइस के ड्राफ़्ट नहीं होते, इसलिए मंज़ूर इनवॉइस सीधे आपके खातों में जाता है। इनवॉइस बनाने से पहले एजेंट बातचीत में आपसे पूछता है, और Nessie उसे कभी ईमेल नहीं करता।"
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Mailchimp कनेक्ट करें, ताकि एजेंट आपकी ऑडियंस, संपर्क और कैंपेन के नतीजे पढ़ सके और किसी ऑडियंस में संपर्क जोड़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Mailchimp खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपने Mailchimp खाते के API Keys सेक्शन में एक API कुंजी बनाएँ। यह कुंजी आपके पूरे Mailchimp खाते तक पहुँचती है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Mailchimp को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संपर्क जोड़ने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जुड़ता। pending के रूप में जोड़े गए संपर्क को Mailchimp पुष्टि के लिए ईमेल भेजता है। कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है।"
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Vercel कनेक्ट करें, ताकि एजेंट आपकी टीमें, प्रोजेक्ट, डिप्लॉयमेंट और बिल्ड लॉग पढ़ सके और किसी मौजूदा डिप्लॉयमेंट को फिर से डिप्लॉय कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Vercel खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी Vercel खाता सेटिंग में एक एक्सेस टोकन बनाएँ, उन टीमों तक पहुँच के साथ जिन्हें एजेंट को देखना है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Vercel को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "फिर से डिप्लॉय करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं बनता। प्रोडक्शन में फिर से डिप्लॉय करने से आपके विज़िटर जो देखते हैं, वह बदल जाता है। टोकन निजी होता है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपना टोकन जोड़ता है।"
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "BambooHR कनेक्ट करें, ताकि एजेंट कंपनी की डायरेक्टरी, किसी कर्मचारी का विवरण, छुट्टी के अनुरोध और कौन छुट्टी पर है, यह पढ़ सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और BambooHR खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "अपनी कंपनी का डोमेन तैयार रखें: आपके BambooHR पते में .bamboohr.com से पहले का हिस्सा। API कुंजी बनाने के लिए BambooHR में अपना नाम चुनें और फिर API Keys। एजेंट सिर्फ़ वही देखता है जो उस उपयोगकर्ता को देखने की अनुमति है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "<strong>BambooHR subdomain</strong> दर्ज करें। कुंजी को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie BambooHR को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "कनेक्शन सिर्फ़ पढ़ता है: एजेंट BambooHR में कुछ नहीं बदल सकते। कुंजी निजी होती है: प्रोजेक्ट या चैनल कनेक्शन पर हर व्यक्ति अपनी कुंजी जोड़ता है।"
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "LinkedIn कनेक्ट करें, ताकि एजेंट आपके संभाले गए कंपनी पेज और उनकी पोस्ट पढ़ सके और एक पोस्ट प्रकाशित कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और LinkedIn खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस LinkedIn खाते से साइन इन करें जो पेज संभालता है। पेज तक पहुँच देने से पहले LinkedIn को उस ऐप को मंज़ूरी देनी होती है जिससे Nessie साइन इन करता है; तब तक LinkedIn साइन-इन को मना कर देता है।",
+      "steps": [
+        "<strong>Connect LinkedIn</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "पोस्ट प्रकाशित करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ पोस्ट नहीं होता। LinkedIn में ड्राफ़्ट नहीं होते, इसलिए मंज़ूर पोस्ट तुरंत सार्वजनिक हो जाती है।"
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "अपना Slack खाता जोड़ें, ताकि जिन एजेंटों से आप बात करते हैं वे Nessie द्वारा आयात किए गए Slack संदेश खोज सकें, पूरे थ्रेड पढ़ सकें और आपकी मंज़ूरी के बाद आपकी ओर से पोस्ट कर सकें।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Slack खोजें। उसका Connect Slack पेज खोलता है, जहाँ आप साइन इन करते हैं।",
+      "before": "हर व्यक्ति अपना Slack खाता खुद जोड़ता है। हो सकता है कि Slack वर्कस्पेस के एडमिन को पहले Nessie के Slack ऐप की अनुमति देनी पड़े।",
+      "steps": [
+        "<strong>Connect Slack</strong> चुनें, खुलने वाली विंडो में Slack में साइन इन करें और पहुँच की अनुमति दें।",
+        "<strong>Accounts</strong> में Slack खाता खोलें और हर वह चैनल या सीधा संदेश चालू करें जिसे Nessie को आयात करना है। शुरुआत में चैनल चालू और सीधे संदेश बंद रहते हैं।"
+      ],
+      "goodToKnow": "एजेंट सिर्फ़ वही पढ़ते हैं जो Nessie ने आयात किया है, और सिर्फ़ तब जब आप पूछें या आपके बनाए शेड्यूल पर। आपका पर्सनल असिस्टेंट इसे तुरंत इस्तेमाल कर सकता है; किसी दूसरे एजेंट के Slack टूल चालू होने चाहिए। आपकी ओर से पोस्ट करने से पहले एजेंट आपको सटीक टेक्स्ट दिखाता है, और आपकी मंज़ूरी तक कुछ पोस्ट नहीं होता। पोस्ट करने की सुविधा आने से पहले जोड़े गए खाते को पहले दोबारा जोड़ना होगा। एजेंट Slack में किसी चीज़ पर प्रतिक्रिया नहीं दे सकते, न कुछ बदल या मिटा सकते हैं। पोस्ट करने की सुविधा पहले आपके Nessie ऑपरेटर को चालू करनी होगी; तब तक Slack पेज पर लिखा रहता है कि यह अभी उपलब्ध नहीं है।"
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "अपना Twilio खाता जोड़ें, ताकि एजेंट उसके संदेश, कॉल और फ़ोन नंबर पढ़ सके, SMS भेज सके और कॉल कर सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Twilio खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Twilio Console में अपने खाते के डैशबोर्ड से Account SID और Auth Token कॉपी करें। यह टोकन आपके पूरे Twilio खाते तक पहुँचता है।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "AC से शुरू होने वाला Account SID <strong>Twilio account ID</strong> में डालें। Auth Token को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Twilio को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "SMS भेजने या कॉल करने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जाता। Twilio हर एक का शुल्क आपके खाते से लेता है। कॉल उस पते पर दिए TwiML निर्देशों का पालन करती है जो एजेंट देता है। Nessie के अपने एजेंट फ़ोन नंबर इस खाते का इस्तेमाल नहीं करते। टोकन निजी है: प्रोजेक्ट या चैनल कनेक्शन में हर व्यक्ति अपना जोड़ता है।"
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Meta के Cloud API से WhatsApp Business नंबर जोड़ें, ताकि एजेंट नंबर का विवरण और आपके संदेश टेम्पलेट पढ़ सके और WhatsApp संदेश भेज सके।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और WhatsApp Business खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "Meta Business Settings में अपने WhatsApp Business खाते के लिए एक सिस्टम उपयोगकर्ता बनाएँ और whatsapp_business_messaging तथा whatsapp_business_management अनुमतियों के साथ उसका टोकन बनाएँ। अपने ऐप के WhatsApp API Setup पेज से फ़ोन नंबर ID और WhatsApp Business खाता ID कॉपी करें।",
+      "steps": [
+        "<strong>Add the key</strong> चुनें।",
+        "दोनों ID <strong>WhatsApp Business phone number ID</strong> और <strong>WhatsApp Business account ID</strong> में डालें। टोकन को <strong>API key or token</strong> में चिपकाएँ। <strong>Save key</strong> चुनें।",
+        "Nessie Meta को एक अनुरोध भेजकर कुंजी की जाँच करता है। जाँच सफल होने पर कनेक्शन आपके चुने हुए दर्शकों के लिए तैयार हो जाता है।"
+      ],
+      "goodToKnow": "संदेश भेजने से पहले एजेंट बातचीत में आपसे पूछता है, और आपकी मंज़ूरी तक कुछ नहीं जाता। मंज़ूर टेम्पलेट कभी भी भेजा जा सकता है; खुला टेक्स्ट किसी तक सिर्फ़ उसके आपको भेजे आख़िरी संदेश के 24 घंटे के भीतर पहुँचता है। Meta संदेशों का शुल्क आपके खाते से लेता है। इससे WhatsApp <strong>Clients</strong> में नहीं जुड़ता, जहाँ यह अभी उपलब्ध नहीं है। टोकन निजी है: प्रोजेक्ट या चैनल कनेक्शन में हर व्यक्ति अपना जोड़ता है।"
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Google Ads जोड़ें, ताकि एजेंट उन विज्ञापन खातों की सूची दिखा सके जिन तक आपकी पहुँच है और अभियानों, कीवर्ड, बजट और उनके नतीजों पर रिपोर्ट दे सके। यह कनेक्शन सिर्फ़ पढ़ता है।",
+      "where": "<strong>Apps</strong> खोलें, <strong>Public store</strong> चुनें और Google Ads खोजें। उसे खोलें, फिर <strong>Connect for you</strong> या <strong>Connect for a project or channel</strong> चुनें।",
+      "before": "उस Google खाते से साइन इन करें जो आपके विज्ञापन संभालता है। अगर आप खाते तक किसी मैनेजर खाते से पहुँचते हैं, तो पहले उसका 10 अंकों का ID <strong>Google Ads manager account ID</strong> में डालें। Google असली विज्ञापन खातों के लिए तभी जवाब देता है जब Nessie के साइन-इन के पीछे वाले Google प्रोजेक्ट को Google Ads API पर Explorer या उससे ऊँची पहुँच मिली हो।",
+      "steps": [
+        "<strong>Connect Google Ads</strong> चुनें।",
+        "खुलने वाली विंडो में साइन इन करें और पहुँच की अनुमति दें। Nessie में लौटते ही कनेक्शन तैयार है।"
+      ],
+      "goodToKnow": "एजेंट कोई अभियान, बोली या बजट नहीं बदल सकते, और Google साइन इन करने वाले खाते की अनुमतियाँ लागू करता है। बताएँ कि आप कौन-सी तारीख़ें और अभियान चाहते हैं, जैसे पिछले 30 दिनों में हर अभियान के क्लिक और लागत।"
     }
   }
 }

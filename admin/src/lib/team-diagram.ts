@@ -1,5 +1,12 @@
 /** A presentation graph, never a second store of agent configuration. */
-export type TeamDiagramNode = { id: string; label: string; href?: string; temporary?: boolean; detail?: string }
+export type TeamDiagramNode = {
+  id: string
+  /** The node's name, or an authored "Name: what it does" label. */
+  label: string
+  /** What it does, drawn smaller under the name. */
+  caption?: string
+  href?: string; temporary?: boolean; detail?: string
+}
 export type TeamDiagramEdge = {
   from: string; to: string; label?: string; temporary?: boolean; disabled?: boolean
   /** A projection can name a data flow instead of the default assignment relationship. */
@@ -16,22 +23,49 @@ const escapeLabel = (value: string): string => value
   .replace(/[&<>"`#\\\[\]{}|]/gu, (character) => `#${character.codePointAt(0)};`)
   .replace(/[\r\n]+/gu, ' ')
 
-const wrapLabel = (value: string): string => {
+const wrapLines = (value: string): string[] => {
   const lines: string[] = []
   let line = ''
   for (const word of value.split(/\s+/u)) {
-    if (line.length + word.length > 34 && line) { lines.push(line); line = '' }
+    if (line.length + word.length > 28 && line) { lines.push(line); line = '' }
     line += `${line ? ' ' : ''}${word}`
   }
   if (line) lines.push(line)
-  return lines.map(escapeLabel).join('\n')
+  return lines
+}
+
+/**
+ * A node's two lines of meaning: its name and what it does. A projection says
+ * both; an authored "Name: what it does" label is read at its first colon.
+ */
+export const teamDiagramNodeText = (
+  node: Pick<TeamDiagramNode, 'caption' | 'label'>,
+): { caption: string | null; name: string } => {
+  if (node.caption !== undefined) return { caption: node.caption.trim() || null, name: node.label }
+  const at = node.label.indexOf(': ')
+  return at > 0
+    ? { caption: node.label.slice(at + 2).trim() || null, name: node.label.slice(0, at) }
+    : { caption: null, name: node.label }
+}
+
+/** The lines a node is drawn in: the name's first, then the caption's. */
+export const teamDiagramNodeLines = (
+  node: Pick<TeamDiagramNode, 'caption' | 'label'>,
+): { caption: string[]; name: string[] } => {
+  const text = teamDiagramNodeText(node)
+  return { caption: text.caption ? wrapLines(text.caption) : [], name: wrapLines(text.name) }
+}
+
+const nodeLabel = (node: TeamDiagramNode): string => {
+  const lines = teamDiagramNodeLines(node)
+  return [...lines.name, ...lines.caption].map(escapeLabel).join('\n')
 }
 
 /** Only our generated ids and syntax reach Mermaid, even for authored drafts. */
 export const teamDiagramSource = (graph: TeamDiagramGraph): string => {
   if (graph.nodes.length > MAX_NODES || graph.edges.length > MAX_EDGES) throw new Error('Diagram too large')
   const ids = new Map(graph.nodes.map((node, index) => [node.id, `n${index}`]))
-  const nodes = graph.nodes.map((node) => `  ${ids.get(node.id)}["${wrapLabel(node.label)}"]`)
+  const nodes = graph.nodes.map((node) => `  ${ids.get(node.id)}["${nodeLabel(node)}"]`)
   const edges = graph.edges.flatMap((edge) => {
     const from = ids.get(edge.from)
     const to = ids.get(edge.to)

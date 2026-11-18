@@ -78,7 +78,8 @@
       "Zolang Nessie de verkoopmethode waarmee de Verkoopdirecteur werkt niet heeft gepubliceerd, staat op zijn kaart <strong>De Verkoopdirecteur is nog niet beschikbaar. Nessie moet eerst zijn verkoopmethode publiceren.</strong> Tot dan kun je hem niet inhuren.",
       "Een team heeft één Verkoopdirecteur. Zodra hij is ingehuurd, staat op de kaart <strong>In dit team</strong> en opent de kaart hem. Heeft een andere agent in het team al zijn naam, geef die agent dan een andere naam en huur opnieuw in.",
       "Inhuren zet geen beschermde tool aan. Onderzoek, klantrecords, een browser en de rest worden toegekend door de mensen die dat altijd doen.",
-      "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd."
+      "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
+      "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>Info</strong> — wat aandacht nodig heeft, zijn naam en korte beschrijving, zijn instructies, zijn model en waar hij werkt. Een agent die is ingehuurd uit <strong>Aangeboden door Nessie</strong> toont hier ook <strong>Aan de slag</strong>.",
       "<strong>Vaardigheden</strong> — de vaardigheden die bepalen hoe hij werkt.",
       "<strong>To-do’s</strong> — herbruikbare checklists die hij afwerkt, wanneer to-do’s aanstaan.",
-      "<strong>Subagents</strong> — de specialisten aan wie hij werk kan doorgeven.",
+      "<strong>Subagents</strong> — de agents aan wie hij werk kan doorgeven.",
       "<strong>Triggers</strong> — alles wat hem wekt: planningen, gebeurtenissen, webhooks en handmatige starts. Zie <automations>triggers en automatiseringen</automations>.",
       "<strong>Geavanceerd</strong> — wat je zelden opent: zijn <strong>Documenten</strong>, zijn <strong>Herinneringen</strong>, zijn <strong>Toegang</strong> (wat hij mag gebruiken en wie hem mag gebruiken) en zijn <strong>Activiteit</strong> (gesprekken en mislukte uitvoeringen), daarna de to-do-schakelaar en het verwijderen van hem."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Herinneringen: lees, corrigeer of vergeet wat de agent heeft geleerd."
   },
   "specialists": {
-    "title": "Geef hem een team van specialisten",
-    "intro": "Een agent kan delen van een klus doorgeven aan andere agents: een onderzoeker, een reviewer, een schrijver. Elke specialist is een gewone agent met eigen model, instructies en toegang.",
+    "title": "Geef hem subagents",
+    "intro": "Een agent kan delen van een klus doorgeven aan andere agents, subagents genoemd: een onderzoeker, een reviewer, een schrijver. Elke subagent is een gewone agent met een eigen modelniveau, eigen instructies en eigen toegang.",
     "steps": [
-      "Open het tabblad <strong>Subagents</strong> van de coördinerende agent.",
-      "Druk op <strong>Specialist toevoegen</strong> en kies de agent onder <strong>Kies een agent</strong>.",
-      "Zeg onder <strong>Verantwoordelijkheid</strong> wanneer je deze specialist moet vragen, wat hij moet teruggeven en hoe de coördinator het controleert.",
-      "Druk op <strong>Specialist toevoegen</strong>. Later zet je <strong>Beschikbaar voor delegatie</strong> uit om hem geen werk meer te geven, of verwijder je hem via <strong>Verwijderen</strong> uit het team."
+      "Open het tabblad <strong>Subagents</strong> van de agent.",
+      "Voor een kant-en-klare, druk op <strong>Researcher toevoegen</strong>. Nessie maakt hem aan en koppelt hem eraan. De Researcher zoekt dingen op het web op en meldt zich terug bij de agent, op het goedkoopste niveau dat je mag kiezen.",
+      "Om een agent te gebruiken die je al hebt, druk je op <strong>Subagent toevoegen</strong>, of de eerste keer op <strong>Een bestaande agent gebruiken</strong>. Kies hem onder <strong>Agent</strong>, zeg onder <strong>Wat hij voor deze agent doet</strong> wanneer hij werk moet krijgen en wat hij terug moet sturen, en druk op <strong>Deze agent toevoegen</strong>.",
+      "Later druk je op <strong>Bewerken</strong> om te wijzigen wat een subagent doet of om <strong>Deze agent mag hem werk geven</strong> uit te zetten, of op <strong>Verwijderen</strong> om te stoppen met werk doorgeven. Bij verwijderen blijft de agent zelf bestaan."
     ],
     "notes": [
-      "De Agent Designer kan met jou in zijn gesprek het hele team ontwerpen, en toont het diagram voordat het wordt opgeslagen.",
-      "Een coördinator geeft nooit zijn eigen toegang door. Elke specialist werkt met zijn eigen instelling en de toegang van de persoon die het vroeg.",
+      "Je kunt ook gewoon vragen. Zeg tegen een agent dat hij voor een klus een subagent of een goedkopere helper moet gebruiken, en hij voegt de Researcher toe aan zijn eigen team, of maakt een subagent voor een andere klus die je beschrijft. Dat doet hij alleen voor iemand die hem mag bewerken.",
+      "De Agent Designer kan met jou in zijn gesprek het hele team ontwerpen en toont het diagram voordat het wordt opgeslagen.",
+      "De Researcher begint met webzoeken en pagina’s lezen. Om hem een browser of diepgaand onderzoek te laten gebruiken, geef je ze op zijn pagina onder <strong>Geavanceerd</strong> → <strong>Toegang</strong>.",
+      "Een agent geeft nooit zijn eigen toegang door. Elke subagent werkt met zijn eigen instelling en met de toegang van de persoon die erom vroeg.",
+      "Het diagram laat zien wie werk aan wie doorgeeft. Eronder staan de eigen subagents van de agent eerst, elk met wat hij doet en zijn niveau.",
       "Voor één klus kan een agent ook een tijdelijke helper starten. Helpers verschijnen onder <strong>Geavanceerd</strong> → <strong>Activiteit</strong> → <strong>Helpers die hij startte</strong> en worden nooit in het team opgeslagen.",
-      "Wanneer een klus loopt, selecteer je hem op het diagram om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem."
+      "Wanneer een klus loopt, kies hem onder <strong>Tonen</strong> om zijn vertakkingen te zien; <strong>Klus stoppen</strong> stopt hem."
     ],
-    "figureAlt": "Een specialistenteam als diagram: een coördinerende agent met een projectmanager, een onderzoeker en een reviewer",
-    "figureCaption": "Een team wordt als diagram getoond voordat het wordt opgeslagen."
+    "figureAlt": "Het tabblad Subagents van een agent: een diagram met de agent bovenaan en de subagents waaraan hij werk doorgeeft eronder",
+    "figureCaption": "Subagents: het diagram laat zien wie werk aan wie doorgeeft."
   },
   "delete": {
     "title": "Een agent verwijderen",

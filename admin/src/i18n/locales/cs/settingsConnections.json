@@ -157,7 +157,9 @@
     "grant": "Udělit",
     "requestError": "Žádost o povolení nelze spustit. Zkuste to prosím znovu.",
     "blockedDescription": "V Nessie zablokováno. Google neumí odebrat jednotlivá oprávnění. Chcete-li oprávnění odebrat také u Googlu, odpojte tento účet.",
-    "rowLabel": "Oprávnění"
+    "rowLabel": "Oprávnění",
+    "notAvailable": "Zatím není k dispozici",
+    "notEnabled": "Provozovatel této instalace Nessie musí toto oprávnění nejdřív povolit, než ho půjde udělit."
   },
   "google": {
     "dialogDescription": "Vyberte pouze to, co chcete, aby vaši agenti používali. To neuděluje přístup ke službě Gmail.",
@@ -336,6 +338,80 @@
     "contacts.read": {
       "label": "Vyhledat kontakty",
       "description": "Převést zmíněné jméno na e-mailovou adresu pomocí vašich kontaktů a firemního adresáře."
+    },
+    "drive.read": {
+      "label": "Vyhledávat a číst soubory na Disku Google",
+      "description": "Prohledávat váš Disk, zobrazit podrobnosti souborů a číst jejich text. Na Disku se nic nemění."
+    },
+    "docs.read": {
+      "label": "Číst vaše Dokumenty Google",
+      "description": "Číst text dokumentu, který uvedete nebo na který pošlete odkaz."
+    },
+    "docs.write": {
+      "label": "Vytvářet Dokumenty Google a přidávat do nich",
+      "description": "Vytvářet dokumenty a přidávat do nich text. Toto oprávnění zahrnuje také čtení vašich dokumentů; Nessie se vás před každou změnou zeptá."
+    },
+    "sheets.read": {
+      "label": "Číst vaše Tabulky Google",
+      "description": "Číst buňky a listy tabulky, kterou uvedete nebo na kterou pošlete odkaz."
+    },
+    "sheets.write": {
+      "label": "Přidávat a měnit řádky ve vašich Tabulkách Google",
+      "description": "Přidávat řádky do tabulky a nahrazovat hodnoty v rozsahu. Toto oprávnění zahrnuje také čtení vašich tabulek; Nessie se vás před každou změnou zeptá."
+    },
+    "slides.read": {
+      "label": "Číst vaše Prezentace Google",
+      "description": "Číst text a poznámky řečníka prezentace, kterou uvedete nebo na kterou pošlete odkaz."
+    }
+  },
+  "microsoftCapability": {
+    "mail.read": {
+      "label": "Číst poštu v Outlooku",
+      "description": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
+    },
+    "calendar.read": {
+      "label": "Číst kalendář Outlooku",
+      "description": "Zobrazit kalendáře a podrobnosti událostí."
+    },
+    "calendar.write": {
+      "label": "Spravovat události kalendáře",
+      "description": "Vytvářet, upravovat a rušit události a zvát hosty. Toto oprávnění zahrnuje také čtení podrobností událostí."
+    },
+    "teams.teams.read": {
+      "label": "Vidět vaše týmy a kanály",
+      "description": "Vypsat týmy v Teams, do kterých patříte, a jejich kanály. Ne jejich zprávy."
+    },
+    "teams.channels.read": {
+      "label": "Číst zprávy v kanálech",
+      "description": "Číst nedávné zprávy v kanálech Teams, do kterých patříte."
+    },
+    "teams.channels.send": {
+      "label": "Psát do kanálů",
+      "description": "Napsat vaším jménem zprávu do kanálu Teams. Nessie se vás před každou zeptá."
+    },
+    "teams.chats.read": {
+      "label": "Číst vaše chaty",
+      "description": "Vypsat vaše chaty v Teams a číst jejich nedávné zprávy."
+    },
+    "teams.chats.send": {
+      "label": "Posílat zprávy do chatu",
+      "description": "Poslat vaším jménem zprávu do chatu v Teams. Nessie se vás před každou zeptá."
+    },
+    "teams.meetings.create": {
+      "label": "Vytvářet odkazy na schůzky Teams",
+      "description": "Vytvořit schůzku Teams, aby šlo za vás zahájit hovor."
+    },
+    "onedrive.read": {
+      "label": "Číst soubory na OneDrivu",
+      "description": "Hledat, vypisovat a číst soubory na vašem OneDrivu včetně sešitů Excelu."
+    },
+    "sharepoint.read": {
+      "label": "Číst weby SharePointu",
+      "description": "Najít weby SharePointu, které můžete otevřít, vypsat jejich knihovny dokumentů a číst jejich soubory."
+    },
+    "excel.write": {
+      "label": "Měnit vaše sešity Excelu",
+      "description": "Přidávat řádky a měnit buňky v sešitech na vašem OneDrivu. Microsoft tím dovolí měnit jakýkoli váš soubor na OneDrivu; Nessie zapisuje jen do buněk a před každou změnou se vás zeptá."
     }
   },
   "userTabs": {
@@ -747,7 +823,7 @@
       },
       "google-workspace": {
         "name": "Google Workspace",
-        "about": "Vaše pošta Google, kalendář a Meet pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
+        "about": "Vaše pošta Google, kalendář, Meet, Disk, Dokumenty, Tabulky a Prezentace pro agenty, se kterými mluvíte; každé oprávnění se uděluje zvlášť.",
         "community": "Komunitní aplikace Gmail je také v nabídce Aplikace. Pro účet Google připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Google patří jedné osobě a používá se jen na její žádost.",
@@ -762,7 +838,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Pošta Microsoft se importuje, aby s ní mohly pracovat automatizace a váš Chief of Staff.",
+        "about": "Váš účet Microsoft 365 pro vaše agenty: pošta a kalendář Outlooku, Teams, OneDrive, SharePoint a Excel.",
         "community": "Komunitní aplikace Outlook může být také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Sdílená schránka se připojuje jako firemní poštovní schránka v části Firemní připojení.",
         "project": "Není k dispozici: účet Microsoft patří jedné osobě.",
@@ -770,7 +846,8 @@
       },
       "slack": {
         "name": "Slack",
-        "about": "Zprávy ze Slacku se importují, aby s nimi mohly pracovat automatizace a váš Chief of Staff.",
+        "about": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Napsat za vás mohou jen zprávu, kterou předem schválíte.",
+        "aboutPostingOff": "Nessie importuje vaše zprávy ze Slacku, aby je agenti, se kterými mluvíte, mohli prohledávat a číst. Psaní zpráv za vás zatím není k dispozici: musí ho nejdřív zapnout provozovatel Nessie.",
         "community": "Komunitní aplikace Slack je také v nabídce Aplikace. Pro účet připojený zde ji nepotřebujete.",
         "company": "Zatím není k dispozici: každý si připojuje vlastní účet Slack.",
         "project": "Není k dispozici: účet Slack patří jedné osobě.",
@@ -813,9 +890,22 @@
     "back": "Zpět na Google",
     "grantAll": "Udělit všechna oprávnění",
     "grantSelected": "Udělit vybraná oprávnění",
-    "description": "Připojte Gmail, Kalendář, Meet a Kontakty a vyberte, k čemu má Nessie přístup.",
+    "description": "Připojte Gmail, Kalendář, Meet, Kontakty, Disk, Dokumenty, Tabulky a Prezentace a vyberte, k čemu má Nessie přístup.",
     "localBlocks": "Oprávnění zablokovaná v Nessie zůstávají zablokovaná i po souhlasu v Googlu. Níže je můžete jednotlivě odblokovat.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Připojit Microsoft",
+    "manage": "Spravovat Microsoft 365",
+    "grantAll": "Udělit vše, co můžete udělit sami",
+    "adminApproval": "Vyžaduje schválení správcem",
+    "adminApprovalNote": "Oprávnění označené Vyžaduje schválení správcem funguje, až když správce Microsoftu 365 schválí Nessie pro vaši organizaci; do té doby Microsoft přihlášení, které o něj žádá, zastaví. Vaše organizace může vyžadovat schválení i u dalších.",
+    "description": "Vyberte, co mohou vaši agenti používat v Outlooku, Teams, na OneDrivu, v SharePointu a Excelu. Později to můžete změnit na stránce účtu.",
+    "manageBelow": "Každé oprávnění udělíte nebo zablokujete na stránce svého účtu níže.",
+    "connectAnother": "Přihlásit se dalším účtem Microsoft",
+    "declined": "Microsoft neudělil",
+    "blockedDescription": "V Nessie zablokováno. Microsoft neumí odebrat jednotlivá oprávnění. Chcete-li ho odebrat i u Microsoftu, odpojte tento účet a odeberte Nessie ze svého účtu Microsoft.",
+    "localBlocks": "Oprávnění zablokovaná v Nessie zůstanou zablokovaná i po novém přihlášení k Microsoftu. Odblokujte je jednotlivě níže."
   },
   "funding": {
     "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
@@ -896,6 +986,7 @@
     "microsoftNeedsCalendar": "Účet {{account}} je připojený jen pro e-mail.",
     "allowCalendar": "Povolit kalendář",
     "microsoftReadOnly": "Účet {{account}} dovoluje agentům kalendář číst, ale ne měnit.",
-    "allowChanges": "Povolit změny"
+    "allowChanges": "Povolit změny",
+    "calendarRefused": "Účet {{account}} už Nessie nedovoluje číst svůj kalendář."
   }
 }

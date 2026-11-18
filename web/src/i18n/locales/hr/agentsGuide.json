@@ -78,7 +78,8 @@
       "Dok Nessie ne objavi prodajnu metodu po kojoj Direktor prodaje radi, njegova kartica kaže <strong>Direktor prodaje još nije dostupan. Nessie mora prvo objaviti njegovu prodajnu metodu.</strong> Do tada ga nije moguće unajmiti.",
       "Tim ima jednog Direktora prodaje. Kad je unajmljen, kartica kaže <strong>U ovom timu</strong> i otvara ga. Ako drugi agent u timu već ima njegovo ime, preimenujte ga i unajmite ponovno.",
       "Unajmljivanje ne uključuje nijedan zaštićeni alat. Istraživanja, zapise klijenata, preglednik i ostalo dodjeljuju oni koji ih uvijek dodjeljuju.",
-      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi."
+      "Prodajnu metodu čita na početku svakog zadatka. Ako je metoda povučena, ne može započeti nijedan zadatak dok se ponovno ne objavi.",
+      "Agent kojeg pruža Nessie može doći s vlastitim podagentima. Njegova kartica kaže koliko ih je, a unajmljivanjem se svi stvaraju, već povezani s njim. Pronaći ćete ih na njegovoj kartici <strong>Podagenti</strong>."
     ]
   },
   "page": {
@@ -89,7 +90,7 @@
       "<strong>O agentu</strong> — ono što treba pozornost, njegov naziv i kratki opis, upute, model i mjesto na kojem radi. Agent unajmljen s police <strong>Pruža Nessie</strong> ovdje prikazuje i <strong>Prvi koraci</strong>.",
       "<strong>Vještine</strong> — vještine koje usmjeravaju kako radi.",
       "<strong>Popisi obaveza</strong> — popisi za višekratnu uporabu koje obrađuje, kad su popisi obaveza uključeni.",
-      "<strong>Podagenti</strong> — specijalisti kojima može predati posao.",
+      "<strong>Podagenti</strong> — agenti kojima može predati posao.",
       "<strong>Okidači</strong> — sve što ga budi: rasporedi, događaji, webhookovi i ručna pokretanja. Pogledajte <automations>okidače i automatizacije</automations>.",
       "<strong>Napredno</strong> — ono što rijetko otvarate: njegovi <strong>Dokumenti</strong>, <strong>Sjećanja</strong>, <strong>Pristup</strong> (što smije koristiti i tko ga smije koristiti) i <strong>Aktivnost</strong> (razgovori i neuspjela pokretanja), zatim prekidač za popise obaveza i brisanje."
     ],
@@ -310,22 +311,25 @@
     "figureCaption": "Sjećanja: pročitajte, ispravite ili zaboravite što je agent naučio."
   },
   "specialists": {
-    "title": "Dajte mu tim specijalista",
-    "intro": "Agent može dijelove posla predati drugim agentima: istraživaču, recenzentu, piscu. Svaki specijalist je običan agent s vlastitim modelom, uputama i pristupom.",
+    "title": "Dodajte mu podagente",
+    "intro": "Agent može dijelove posla predati drugim agentima, koji se zovu njegovi podagenti: istraživaču, recenzentu, piscu. Svaki podagent je običan agent sa svojom razinom modela, uputama i pristupom.",
     "steps": [
-      "Otvorite karticu <strong>Podagenti</strong> koordinirajućeg agenta.",
-      "Pritisnite <strong>Dodaj specijalista</strong> i odaberite agenta pod <strong>Odaberi agenta</strong>.",
-      "Pod <strong>Odgovornost</strong> recite kada treba pitati ovog specijalistu, što treba vratiti i kako koordinator to provjerava.",
-      "Pritisnite <strong>Dodaj specijalista</strong>. Kasnije isključite <strong>Dostupan za delegiranje</strong> da mu prestanete predavati posao ili ga <strong>Ukloni</strong> iz tima."
+      "Otvorite karticu <strong>Podagenti</strong> agenta.",
+      "Za gotovog podagenta pritisnite <strong>Dodaj Researcher</strong>. Nessie ga stvara i povezuje. Researcher traži informacije na webu i javlja se agentu, na najjeftinijoj razini koju smijete odabrati.",
+      "Za agenta koji već imate pritisnite <strong>Dodaj podagenta</strong>, ili <strong>Koristi agenta koji već imate</strong> prvi put. Odaberite ga pod <strong>Agent</strong>, u polje <strong>Što radi za ovog agenta</strong> upišite kada mu treba predati posao i što treba poslati natrag, pa pritisnite <strong>Dodaj ovog agenta</strong>.",
+      "Kasnije pritisnite <strong>Uredi</strong> da promijenite što podagent radi ili da isključite <strong>Smije mu predavati posao</strong>, ili <strong>Ukloni</strong> da mu prestanete predavati posao. Uklanjanjem ostaje sam agent."
     ],
     "notes": [
+      "Možete i jednostavno zatražiti. Recite agentu da za neki posao koristi podagenta ili jeftinijeg pomoćnika, pa on dodaje Researcher u vlastiti tim ili napravi podagenta za drugi posao koji opišete. To čini samo za osobu koja ga smije uređivati.",
       "Agent Designer može s vama osmisliti cijeli tim u svom razgovoru i prikazati dijagram prije spremanja.",
-      "Koordinator nikad ne posuđuje vlastiti pristup. Svaki specijalist radi sa svojim postavkama i s pristupom osobe koja je pitala.",
+      "Researcher počinje s pretraživanjem weba i čitanjem stranica. Da bi mogao koristiti preglednik ili duboko istraživanje, dodijelite ih na njegovoj stranici <strong>Napredno</strong> → <strong>Pristup</strong>.",
+      "Agent nikad ne posuđuje vlastiti pristup. Svaki podagent radi sa svojim postavkama i pristupom osobe koja je pitala.",
+      "Dijagram prikazuje tko kome predaje posao. Ispod njega prvi su podagenti tog agenta, svaki s opisom što radi i svojom razinom.",
       "Za jedan posao agent može pokrenuti i privremenog pomoćnika. Pomoćnici se pojavljuju pod <strong>Napredno</strong> → <strong>Aktivnost</strong> → <strong>Pomoćnici koje je pokrenuo</strong> i nikad se ne spremaju u tim.",
-      "Dok posao traje, odaberite ga na dijagramu da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."
+      "Dok posao traje, odaberite ga pod <strong>Prikaži</strong> da vidite njegove grane; <strong>Zaustavi posao</strong> ga zaustavlja."
     ],
-    "figureAlt": "Tim specijalista nacrtan kao dijagram: koordinirajući agent s voditeljem projekta, istraživačem i recenzentom",
-    "figureCaption": "Tim se prikazuje kao dijagram prije spremanja."
+    "figureAlt": "Kartica Podagenti agenta: dijagram s agentom na vrhu i podagentima kojima predaje posao ispod",
+    "figureCaption": "Podagenti: dijagram pokazuje tko kome predaje posao."
   },
   "delete": {
     "title": "Obrišite agenta",

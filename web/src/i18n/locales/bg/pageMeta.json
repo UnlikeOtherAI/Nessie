@@ -82,6 +82,11 @@
       "title": "MCP и свързани инструменти",
       "summary": "Свържете Nessie към MCP сървъри и сдвоете външен агент, за да работи в Nessie от ваше име."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Свързване на Microsoft 365",
+      "summary": "Позволете на агентите си да работят от ваше име с Outlook, Teams, OneDrive, SharePoint и Excel и изберете какво могат да правят."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

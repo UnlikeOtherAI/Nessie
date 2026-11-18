@@ -589,5 +589,247 @@
     "AGENT_STORE_INSTALL_REFUSED": "Tohoto agenta sem nemůžete přidat.",
     "AGENT_STORE_INSTALL_CHOICE_INVALID": "Jedna z vašich voleb už není k dispozici. Zavřete okno a zkuste to znovu.",
     "AGENT_STORE_REVIEWER_REQUIRED": "Tuto akci mohou provést jen pracovníci Nessie."
+  },
+  "templates": {
+    "title": "Šablony agentů",
+    "description": "Agenti, které Nessie nabízí každému týmu. Změňte tu jednoho a týmy ho dostanou po publikování, bez nového vydání.",
+    "upload": "Nahrát balíček",
+    "new": "Nová šablona",
+    "notSuperUser": "Se šablonami agentů může pracovat jen superuživatel platformy.",
+    "loadError": "Šablony agentů se nepodařilo načíst. Zkuste to znovu.",
+    "notFound": "Taková šablona neexistuje.",
+    "empty": "Žádné šablony.",
+    "open": "Otevřít",
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "saving": "Ukládání…",
+    "saved": "Uloženo. Týmy to dostanou po publikování.",
+    "saveFailed": "Uložení se nepodařilo. Zkuste to znovu.",
+    "actionFailed": "To se nepodařilo. Zkuste to znovu.",
+    "required": "Vyplňte toto pole.",
+    "more": "Více",
+    "download": "Stáhnout balíček",
+    "uploadVersion": "Nahrát novou verzi",
+    "stopOffering": "Přestat nabízet",
+    "backToShipped": "Vrátit se k vestavěné verzi",
+    "discard": "Zahodit tuto pracovní verzi",
+    "publish": "Publikovat",
+    "publishing": "Publikování…",
+    "published": "Týmy teď dostávají tuto verzi šablony {{name}}.",
+    "familyTeams": "Rodinné týmy",
+    "columns": {
+      "agent": "Agent",
+      "offered": "Nabízeno",
+      "teamsGet": "Týmy dostanou"
+    },
+    "placement": {
+      "store": "V obchodě s agenty",
+      "sub_agent": "Na kartě Podřízení agenti každého agenta"
+    },
+    "state": {
+      "shipped": "Vestavěná verze, která je součástí Nessie",
+      "published": "Verze publikovaná zde",
+      "changes": "Nepublikované změny",
+      "not_offered": "Zatím nenabízeno"
+    },
+    "teamsGet": {
+      "shipped": "Týmy dostávají vestavěnou verzi, která je součástí Nessie.",
+      "published": "Týmy dostávají verzi {{number}}, publikovanou {{date}}.",
+      "noneStoreWork": "Po publikování bude v obchodě s agenty pro pracovní týmy.",
+      "noneStoreFamily": "Po publikování bude v obchodě s agenty pro rodinné týmy.",
+      "noneSubAgent": "Po publikování bude na kartě Podřízení agenti každého agenta."
+    },
+    "block": {
+      "not_checked": "Tyto změny ještě neprošly bezpečnostní kontrolou.",
+      "checking": "Bezpečnostní kontrola běží. Trvá to několik sekund.",
+      "ready": "Bezpečnostní kontrola proběhla v pořádku. Publikujte, až budete chtít.",
+      "check_found_problem": "Bezpečnostní kontrola našla problém. Upravte text, který uvádí, a spusťte kontrolu znovu.",
+      "check_unsure": "Bezpečnostní kontrola nedokázala určit, zda je to bezpečné. Upravte text, který uvádí, a spusťte kontrolu znovu.",
+      "check_could_not_finish": "Bezpečnostní kontrolu se nepodařilo dokončit.",
+      "check_too_large": "Tento balíček je příliš velký, než aby šel zkontrolovat najednou. Zkraťte jeho texty a spusťte kontrolu znovu."
+    },
+    "check": {
+      "run": "Spustit bezpečnostní kontrolu",
+      "again": "Zkontrolovat znovu",
+      "see": "Zobrazit nálezy",
+      "description": "Jev, AI kontrolor Nessie, přečte každý text v balíčku a hledá cokoli, co agentovi říká, aby ignoroval svá pravidla, posílal data pryč, žádal hesla, skrýval, co dělá, nebo stahoval pokyny odjinud. Publikovat lze jen obsah, který kontrolou projde.",
+      "state": {
+        "shipped": "Toto je vestavěná verze, která je součástí Nessie. Po úpravě se zkontroluje znovu.",
+        "none": "Tato pracovní verze zatím nebyla zkontrolována.",
+        "running": "Bezpečnostní kontrola běží. Trvá to několik sekund.",
+        "clean": "Bezpečnostní kontrola proběhla v pořádku.",
+        "found": "Bezpečnostní kontrola našla problém."
+      },
+      "skillsTitle": "Dovednosti, které potřebuje",
+      "skillsMissing": "Dovednost je publikovaný návod, podle kterého agent pracuje. Nikdo tohoto agenta nemůže najmout, dokud není publikována každá dovednost, kterou potřebuje.",
+      "skillNotPublished": "Nepublikováno",
+      "openSkill": "Otevřít Dovednosti",
+      "wholePackage": "Balíček jako celek"
+    },
+    "tabs": {
+      "label": "Části této šablony",
+      "team": "Tým",
+      "listing": "Jak se nabízí",
+      "check": "Bezpečnostní kontrola",
+      "changes": "Změny"
+    },
+    "team": {
+      "lead": "Hlavní agent",
+      "handedWorkBy": "Práci mu zadává",
+      "leadFrom": {
+        "store": "Tým, který ho najme",
+        "sub_agent": "Agent, ke kterému se přidává"
+      },
+      "toolsOnly": "{{count}} druhů nástrojů",
+      "toolsOnly_one": "{{count}} druh nástrojů",
+      "toolsOnly_few": "{{count}} druhy nástrojů",
+      "toolsOnly_other": "{{count}} druhů nástrojů",
+      "toolsOrdinary": "Běžné nástroje",
+      "addAgent": "Přidat agenta",
+      "description": {
+        "store": "Hlavní agent je ten, kterého tým najímá. Najmutím se přidají i všichni agenti pod ním. Pokud nejde přidat některý z nich, nepřidá se nikdo.",
+        "sub_agent": "Hlavní agent je ten, kterého si člověk přidá jako podřízeného agenta. Všichni pod ním se přidají spolu s ním, nebo se nepřidá nic."
+      },
+      "openHint": "Otevřete agenta a změňte jeho název, roli, pokyny, úroveň modelu nebo nástroje."
+    },
+    "listing": {
+      "placement": "Kde se nabízí",
+      "summary": "Co dělá, v jedné nebo dvou větách",
+      "summaryHelp": "Zobrazuje se tam, kde se člověk rozhoduje, zda ho chce.",
+      "purpose": "Kdy mu předat práci",
+      "purposeHelp": "Co si agent, ke kterému se přidává, přečte ve svém seznamu podřízených agentů: kdy mu předat práci a co dostane zpět.",
+      "interface": "Nabízeno pro",
+      "interfaceWork": "Pracovní týmy",
+      "interfaceFamily": "Rodinné týmy",
+      "offeredTo": "Pro koho je",
+      "offeredToHelp": "Zobrazuje se u něj. Nikomu v používání nebrání.",
+      "offered": {
+        "everyone": "Pro všechny",
+        "adults": "Dospělí",
+        "supervised": "Členové pod dohledem"
+      },
+      "minimumAge": "Nejnižší věk, pro který je určen",
+      "minimumAgeHelp": "Nechte prázdné, pokud není určena pro děti od určitého věku.",
+      "ageInvalid": "Zadejte celé číslo od 1 do 120.",
+      "setup": "Kroky pro začátek",
+      "setupHelp": "Kroky uvedené na stránce O agentovi u najatého agenta, dokud nejsou hotové.",
+      "steps": {
+        "project_channel": "Přidat ho do konverzace projektu",
+        "clients_role": "Dát mu roli v kanálu Klientů",
+        "research": "Povolit průzkum",
+        "client_records_connected": "Připojit záznamy klientů týmu",
+        "client_records": "Nechat ho číst záznamy klientů"
+      },
+      "description": {
+        "store": "Co tým čte na polici v obchodě s agenty a komu se nabízí.",
+        "sub_agent": "Co člověk čte na kartě Podřízení agenti u agenta, než ho přidá."
+      }
+    },
+    "agent": {
+      "name": "Název",
+      "role": "Role",
+      "roleHelp": "Pár slov zobrazených pod jeho názvem. Agent se řídí svými pokyny, ne tímto textem.",
+      "instructions": "Pokyny",
+      "instructionsHelp": "K čemu agent slouží a jak pracuje, napsané tak, jako byste zaváděli kolegu. V balíčku se uloží jako AGENTS.md.",
+      "personality": "Osobnost",
+      "personalityHelp": "Jak mluví s lidmi. Nepovinné. V balíčku se uloží jako personality.md.",
+      "level": "Úroveň modelu",
+      "levelHelp": "Pojmenovaná úroveň se použije jen tehdy, když ji smí zvolit člověk, který agenta přidává. Jinak dostane výchozí.",
+      "levelDefault": "Výchozí úroveň",
+      "levelLowest": "Nejlevnější úroveň, kterou smí zvolit člověk, který agenta přidává",
+      "tools": "Nástroje",
+      "toolsHelp": "Žádná šablona nemůže zapnout nástroj, který vyžaduje oprávnění od člověka, například prohlížeč nebo průzkum.",
+      "toolsLimit": "Jen tyto druhy nástrojů",
+      "skill": "Dovednost, kterou čte na začátku každého úkolu",
+      "skillHelp": "Slug dovednosti z Dovedností, například sales-director. Nepovinné.",
+      "pageSkills": "Dovednosti, které obsahují jeho stránky",
+      "pageSkillsHelp": "Slugy oddělené čárkami, pro dovednost, která je rejstříkem jiných dovedností.",
+      "handedBy": "Kdo mu zadává práci",
+      "handedByHelp": "Agent, kterého vyberete, to čte, aby poznal, kdy mu má předat práci.",
+      "handedByAgent": "Agent",
+      "chooseAgent": "Vyberte agenta",
+      "purpose": "Kdy mu předat práci a co dostane zpět",
+      "purposeHelp": "Například: Předejte mu jednu fakturu. Vrátí, zda souhlasí součty.",
+      "removeLink": "Odebrat tohoto",
+      "addLink": "Přidat dalšího agenta, který mu zadává práci",
+      "add": "Přidat tohoto agenta",
+      "remove": "Odebrat tohoto agenta",
+      "addTitle": "Přidat agenta",
+      "notFound": "Tato šablona takového agenta nemá.",
+      "editIntro": "Změňte na tomto agentovi cokoli. Týmy změnu dostanou po publikování šablony.",
+      "addIntro": "Nový agent v této šabloně. Vznikne spolu s hlavním agentem při každém najmutí nebo přidání šablony."
+    },
+    "changes": {
+      "description": "Co by se publikováním změnilo pro týmy oproti tomu, co mají nabízeno teď.",
+      "descriptionNew": "Týmům se to zatím nenabízí, takže vše tady je pro ně nové.",
+      "none": "Pro týmy by se nic nezměnilo.",
+      "agentAdded": "Nový agent: {{name}}",
+      "agentRemoved": "Odebraný agent: {{name}}",
+      "empty": "Nic",
+      "fields": {
+        "summary": "Co dělá",
+        "purpose": "Kdy mu předat práci",
+        "interface": "Nabízeno pro",
+        "offeredTo": "Pro koho je",
+        "minimumAge": "Nejnižší věk",
+        "setupSteps": "Kroky pro začátek",
+        "lead": "Hlavní agent",
+        "name": "Název",
+        "role": "Role",
+        "level": "Úroveň modelu",
+        "toolCategories": "Nástroje",
+        "skill": "Dovednost",
+        "pageSkills": "Stránkové dovednosti",
+        "team": "Kdo komu zadává práci"
+      }
+    },
+    "confirm": {
+      "publishTitle": "Publikovat tuto šablonu?",
+      "publish": "Každému týmu se od teď nabízí tato verze šablony {{name}}. Už najatí agenti zůstanou, jací jsou.",
+      "backToShipped": "Týmům se znovu nabízí {{name}} ve verzi, která je součástí Nessie. Vaše pracovní verze zde zůstane.",
+      "stopOffering": "Šablona {{name}} se už žádnému týmu nenabízí. Už najatí agenti zůstanou, jací jsou, a vaše pracovní verze zde zůstane.",
+      "discardBuiltIn": "Vaše změny šablony {{name}} a jejich historie se smažou. Vestavěná verze, která je součástí Nessie, zůstane.",
+      "discard": "Šablona {{name}} a její historie se smažou. Nelze to vrátit zpět.",
+      "removeAgent": "Agent {{name}} se z této šablony odebere, spolu s každým agentem, kterému práci zadává jen on."
+    },
+    "uploadDialog": {
+      "title": "Nahrát balíček",
+      "intro": "Pokud je balíček určen pro šablonu, která tu už existuje, nahradí její nepublikované změny. Jinak z něj vznikne nová šablona. V obou případech se spustí její bezpečnostní kontrola a týmy nedostanou nic, dokud nepublikujete.",
+      "replaces": "Tím se nahradí pracovní verze šablony {{name}} a spustí se její bezpečnostní kontrola. Týmy nedostanou nic nového, dokud nepublikujete.",
+      "file": "Balíček",
+      "fileHelp": "Soubor .zip stažený odtud, nebo jiný se stejnými soubory.",
+      "fileRequired": "Vyberte soubor balíčku.",
+      "failed": "Balíček se nepodařilo nahrát. Zkuste to znovu.",
+      "uploading": "Nahrávání…",
+      "upload": "Nahrát",
+      "refusedTitle": "Tento balíček nelze použít:"
+    },
+    "newDialog": {
+      "title": "Nová šablona",
+      "intro": "Začněte hlavním agentem. Podřízené agenty a vše ostatní přidáte na další stránce.",
+      "create": "Vytvořit šablonu"
+    },
+    "help": {
+      "whatTitle": "Co je šablona",
+      "what": "Šablona je jeden hlavní agent a podřízení agenti, se kterými pracuje. Šablony nabízené v obchodě s agenty najímá tým; připravené podřízené agenty si člověk přidá k jednomu agentovi. V obou případech vznikne celý tým najednou, nebo vůbec.",
+      "changeTitle": "Jak se změna dostane k týmům",
+      "change": "Upravujete pracovní verzi. Týmy dál dostávají poslední publikovanou verzi, dokud nepublikujete. Už najatí agenti se nikdy nemění: agent týmu je jeho vlastní.",
+      "checkTitle": "Bezpečnostní kontrola",
+      "check": "Než lze cokoli publikovat, Jev, AI kontrolor Nessie, přečte každý text a hledá pokyny, kvůli kterým by byl agent nebezpečný. Nahraný balíček se zkontroluje hned po příchodu.",
+      "packageTitle": "Balíčky",
+      "package": "Stáhnout balíček vám dá soubor .zip s package.json a pokyny každého agenta jako Markdown. Upravte ho kdekoli a nahrajte zpět. Připojený program, například Claude nebo Codex, umí stejný balíček přečíst i uložit.",
+      "wordsTitle": "Co která slova znamenají",
+      "words": {
+        "shipped": "definice, která přišla s touto verzí Nessie.",
+        "publishedTerm": "Verze publikovaná zde",
+        "published": "pracovní verze, kterou někdo publikoval v této instalaci.",
+        "changes": "pracovní verze se liší od toho, co týmy dostávají.",
+        "notOffered": "existuje jen tady a nikdy nebyla publikována."
+      }
+    },
+    "placementShort": {
+      "store": "Obchod s agenty",
+      "sub_agent": "Podřízení agenti"
+    }
   }
 }

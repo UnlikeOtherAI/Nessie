@@ -41,3 +41,33 @@ test('the exact verified owner proof permits the frozen scheduling call without 
   })
   assert.equal(result.policyDecision.allowed, true)
 })
+
+// The approval guard for writes to a person's Google Docs and Sheets: the
+// definitions declare it, so a policy that allows the call still waits for the
+// person, and no standing send grant reaches them (those are Calendar's).
+// The reads never wait.
+for (const toolName of ['google_docs_create', 'google_docs_append', 'google_sheets_append', 'google_sheets_update']) {
+  test(`${toolName} waits for the person even when policy allows it`, async () => {
+    const result = await applyToolStandingConsent({
+      prisma: {} as never, context: { agent: { id: 'agent' }, channel: { organizationId: 'org' } } as never,
+      toolActorContext: { actionContext: { purpose: 'chat', effectiveUserId: 'owner' } } as never,
+      auth: {} as never, toolName, args: { text: 'Next steps' }, verifiedApprovalId: undefined,
+      rawPolicyDecision: { allowed: true, policySource: 'default' },
+    })
+    assert.equal(result.policyDecision.allowed, false)
+    if (!result.policyDecision.allowed) assert.equal(result.policyDecision.reason, 'approval_required')
+  })
+}
+
+for (const toolName of ['google_drive_search', 'google_drive_file_read', 'google_docs_read', 'google_sheets_read',
+  'google_slides_read', 'google_drive_file_save']) {
+  test(`${toolName} reads and runs without an approval`, async () => {
+    const result = await applyToolStandingConsent({
+      prisma: {} as never, context: {} as never,
+      toolActorContext: { actionContext: { purpose: 'chat', effectiveUserId: 'owner' } } as never,
+      auth: {} as never, toolName, args: {}, verifiedApprovalId: undefined,
+      rawPolicyDecision: { allowed: true, policySource: 'default' },
+    })
+    assert.equal(result.policyDecision.allowed, true)
+  })
+}

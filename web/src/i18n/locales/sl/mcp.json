@@ -106,7 +106,9 @@
         "clientsRead": "Nabiralnik strank, stike, sezname stikov, e-novice in stične obrazce",
         "clientsWrite": "Opombe, prevzemanje, dodeljevanje in zapiranje pogovorov, sezname stikov in pripravo e-novic",
         "clientsSend": "Vse, kar stranka prejme: odgovor, prvo e-pošto ali SMS. Nikoli ni označeno, dokler ga oseba ne označi",
-        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi"
+        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
+        "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
+        "agentsWrite": "Ustvarjanje agentov, spreminjanje njihovih navodil in ravni modela ter dodeljevanje podagentov. Nikoli ni označeno, dokler oseba ne označi"
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
       "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Uradni povezovalniki",
-    "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete in upravljate jih v razdelku <strong>Apps</strong>; ti koraki opisujejo Odoo in Google Analytics.",
+    "intro": "Nessie ponuja uradne povezovalnike za nekatere storitve. Najdete jih in upravljate v <strong>Apps</strong>; ti koraki zajemajo Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business in Google Ads.",
+    "supported": {
+      "heading": "Vse aplikacije, ki jih Nessie podpira",
+      "body": "Odprite <strong>Apps</strong> in izberite <strong>Verified by Nessie</strong>. V razdelku <strong>Every app Nessie supports</strong> lahko poiščete vsako storitev, ki jo Nessie poveže; <strong>Load more</strong> prikaže preostanek seznama. <strong>Made by Nessie</strong> označuje aplikacijo, ki jo Nessie izvaja sam, <strong>Built into Nessie</strong> enega od Nessiejevih lastnih priključkov, <strong>Reviewed by Nessie</strong> pa ponudnikov lastni priključek: Nessie je preveril, da ga ponudnik objavlja in kako se prijavite, vendar ga ni preizkusil s pravim računom."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Povežite račun Odoo, da lahko agent bere zapise, kot so stiki, izdelki in prodajna naročila. Povezava omogoča samo branje, dostop pa sledi dovoljenjem računa Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Ključ API vnesite samo v maskirano polje, nikoli v pogovor. Agenti lahko berejo zapise, kot so stiki, izdelki in prodajna naročila, glede na dovoljenja računa Odoo, ne morejo pa jih spreminjati. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets in Slides",
+      "purpose": "Povežite svoj račun Google, da bodo agenti, s katerimi se pogovarjate, lahko delali z vašim Gmailom, Google Calendarjem, Meetom, stiki, Drivom, Docsi, Sheetsi in Slidesi. Vsako dovoljenje izberete sami, agenti pa vaš račun uporabljajo samo v vaših lastnih pogovorih.",
+      "where": "V nastavitvah izberite <strong>Google</strong>. V razdelku <strong>Apps</strong> tja vodijo tudi Gmail, Google Drive, Google Docs, Google Sheets in Google Slides: izberite <strong>Connect</strong>, nato <strong>Manage Google services</strong>.",
+      "before": "Uporabite svoj račun Google. V organizaciji Google Workspace skrbnik odloča, katera dovoljenja lahko ljudje podelijo.",
+      "steps": [
+        "V razdelku <strong>Permissions</strong> vklopite, kaj smejo agenti početi, na primer <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> ali <strong>Add and change rows in your Google Sheets</strong>.",
+        "Izberite <strong>Grant selected permissions</strong> ali <strong>Grant all permissions</strong> za celoten seznam.",
+        "Odobrite dovoljenja na Googlovem zaslonu za soglasje. Vrnete se v Nessie, kjer je vaš račun na seznamu.",
+        "Če želite pozneje dodati dovoljenje, odprite račun in poleg njega izberite <strong>Grant</strong>. Če želite eno ustaviti brez prekinitve povezave, izberite <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agenti delajo v vašem imenu in vidijo samo to, kar lahko odpre vaš račun Google. Preden agent ustvari Googlov dokument, vanj doda besedilo ali spremeni Googlovo preglednico, vam Nessie pokaže natančno besedilo ali vsako celico in počaka na vašo odobritev. Agenti ne spreminjajo, ne premikajo, ne delijo in ne brišejo datotek v Drivu. Če agent potrebuje dovoljenje, ki ga niste podelili, v vaš pogovor z osebnim asistentom postavi gumb do vaših nastavitev Google. Dovoljenje z oznako <strong>Not available yet</strong> v vaši namestitvi Nessie še ni vklopljeno; omogoči ga lahko tisti, ki jo upravlja."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Povežite Google Analytics 4, da lahko agent bere podrobnosti lastnosti, poročila in dejavnost v realnem času. Nessie zahteva samo dostop za branje.",
@@ -159,6 +178,216 @@
         "Ko Nessie preveri povezavo, bo pripravljena za izbrano občinstvo."
       ],
       "goodToKnow": "Povezava ne more spreminjati nastavitev ali podatkov Analytics. V <strong>Accounts</strong> lahko osvežite dostop ali jo odklopite. Osebna povezava je na voljo agentom v vaših izvajanjih, razen če jim dostop zavrnete. Pri povezavi projekta ali kanala omogočite dostop posameznim agentom v razdelku <strong>Agents with access</strong>. Povezava projekta ali kanala ne deli vaše prijave v Google; vsak, čigar izvajanja jo uporabljajo, mora povezati svoj Google Račun."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Povežite ključ API za Brave Search, da lahko agent išče po spletu, novicah in slikah. Povezava samo bere rezultate iskanja.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Brave Search. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Ustvarite ključ API na nadzorni plošči Brave Search API. Vsako iskanje, tudi preverjanje povezave, se šteje v vaš paket Brave.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Za povezavo projekta ali kanala izberite <strong>Shared key</strong>, da ga lahko uporabljajo agenti z dostopom. <strong>Personal key</strong> deluje le pri izvajanjih v vašem imenu. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Brave Search. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Ključ vnesite samo v zakrit obrazec, nikoli v pogovor. Osebno povezavo lahko v vaših pogovorih uporabljajo agenti, s katerimi govorite, razen če jim je dostop zavrnjen. Povezavo projekta ali kanala lahko uporabljajo samo agenti, ki tam delajo, potem ko jim je dostop odobren v <strong>Agents with access</strong>. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Povežite bota Discord, da lahko agent prikaže strežnike in kanale, ki jih bot vidi, bere nedavna sporočila in objavlja sporočila kot bot.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Discord. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Discord Developer Portal ustvarite aplikacijo z botom in kopirajte žeton bota. Povabite bota na svoj strežnik z dovoljenjem za ogled kanalov, branje zgodovine sporočil in pošiljanje sporočil. Da lahko bot bere besedilo sporočil, mu vklopite Message Content intent.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Za povezavo projekta ali kanala izberite <strong>Shared key</strong>, da ga lahko uporabljajo agenti z dostopom. <strong>Personal key</strong> deluje le pri izvajanjih v vašem imenu. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Discord. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent objavi sporočilo, vas vpraša v pogovoru, sporočilo pa je objavljeno šele po vaši odobritvi. To velja ne glede na agentove lastne nastavitve odobritev. Ključ vnesite samo v zakrit obrazec, nikoli v pogovor. Osebno povezavo lahko v vaših pogovorih uporabljajo agenti, s katerimi govorite, razen če jim je dostop zavrnjen. Povezavo projekta ali kanala lahko uporabljajo samo agenti, ki tam delajo, potem ko jim je dostop odobren v <strong>Agents with access</strong>. V <strong>Accounts</strong> lahko račun znova povežete, osvežite ali odklopite."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Povežite račun Freshdesk, da lahko agent bere zahtevke, njihove pogovore in stike, odgovarja strankam in dodaja zasebne opombe.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Freshdesk. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravite svojo poddomeno Freshdesk: prvi del svojega naslova, na primer yourcompany v yourcompany.freshdesk.com. Ključ API kopirajte iz nastavitev profila v Freshdesku. Agent dela s pravicami uporabnika Freshdeska, katerega ključ uporabite.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Vnesite <strong>Freshdesk subdomain</strong>. Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Freshdesk. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent odgovori stranki ali doda opombo, vas vpraša v pogovoru in nič ni poslano, dokler tega ne odobrite. Ključ Freshdesk je oseben: pri povezavi projekta ali kanala vsak doda svojega. Ključ vnašajte samo v zakrit obrazec, nikoli v pogovor."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Povežite račun Zendesk, da lahko agent bere in išče zahtevke, njihove komentarje in uporabnike ter zahtevku doda javni odgovor ali interno opombo.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Zendesk. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravite svojo poddomeno Zendesk: prvi del svojega naslova, na primer yourcompany v yourcompany.zendesk.com. Zendesk vas prijavi prek OAuth. Če Nessie zahteva vaš lastni odjemalec OAuth, ga skrbnik Zendeska ustvari v Admin Center pod Apps and integrations → APIs → OAuth clients z naslovom preusmeritve, ki ga prikaže Nessie.",
+      "steps": [
+        "Vnesite <strong>Zendesk subdomain</strong> in izberite <strong>Connect Zendesk</strong>.",
+        "V oknu, ki se odpre, se prijavite v Zendesk in dovolite dostop. Ko vas Zendesk vrne nazaj, je povezava pripravljena.",
+        "Če Nessie potrebuje vaš lastni odjemalec OAuth, se raje povežite iz pogovora: ko agent ponudi Zendesk, izberite <strong>Connect Zendesk</strong>, vnesite poddomeno, izberite <strong>Continue to Zendesk sign-in</strong> in nato vnesite identifikator in skrivnost odjemalca."
+      ],
+      "goodToKnow": "Preden agent doda komentar, vas vpraša v pogovoru in nič ni poslano, dokler tega ne odobrite. Agent dela s pravicami uporabnika Zendeska, ki se je prijavil. V <strong>Accounts</strong> lahko račun znova povežete ali prekinete povezavo."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Povežite bota Telegram, da lahko agent bere sporočila, ki jih ljudje pošiljajo botu, pogleda klepet in pošilja sporočila kot bot.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Telegram. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Telegramu odprite @BotFather, ustvarite bota z ukazom /newbot in kopirajte žeton, ki ga dobite. Dodajte bota v skupine ali kanale, v katerih naj dela. Nessie bere posodobitve, ki čakajo na bota, zato bot ne sme imeti nastavljenega webhooka.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Telegram. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent pošlje sporočilo, vas vpraša v pogovoru in nič ni poslano, dokler tega ne odobrite. Telegram hrani posodobitve bota 24 ur, branje pa jih ne označi kot obdelane. Žeton bota je oseben: pri povezavi projekta ali kanala vsak doda svojega. Žeton vnašajte samo v zakrit obrazec, nikoli v pogovor."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Povežite WordPress.com, da lahko agent bere objave in strani vaših spletnih mest, piše nove osnutke in objavi osnutek.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite WordPress.com. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se z računom WordPress.com, ki upravlja spletno mesto. Delujejo tudi spletna mesta, povezana z WordPress.com prek Jetpacka; spletno mesto na lastnem gostovanju brez Jetpacka ne.",
+      "steps": [
+        "Izberite <strong>Connect WordPress.com</strong>.",
+        "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
+      ],
+      "goodToKnow": "Agent lahko shrani osnutek brez vprašanja, ker osnutka nihče ne vidi, dokler ni objavljen. Pred objavo vas vpraša v pogovoru in nič ni objavljeno, dokler tega ne odobrite."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Povežite trgovino WooCommerce, da lahko agent bere naročila, njihove opombe, izdelke in stranke ter doda opombo naročilu.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite WooCommerce. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V WordPressu odprite svoj uporabniški profil in ustvarite geslo aplikacije. Pripravite domeno trgovine, na primer shop.example.com, in svoje uporabniško ime v WordPressu. Agent dela s pravicami tega uporabnika.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Vnesite <strong>Store domain</strong> in <strong>WooCommerce user name</strong>. Prilepite geslo aplikacije v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za WooCommerce. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent doda opombo, vas vpraša v pogovoru in nič ni dodano, dokler tega ne odobrite. Opombo za stranko ji WooCommerce pošlje po e-pošti. Geslo je osebno: pri povezavi projekta ali kanala vsak doda svojega."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Povežite trgovino Shopify, da lahko agent bere naročila, izdelke in stranke ter zamenja opombo naročila.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Shopify. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravite poddomeno trgovine: del pred .myshopify.com. Dokler Nessie nima lastne aplikacije Shopify, lastnik trgovine ustvari aplikacijo v Shopify Dev Dashboard z naslovom preusmeritve, ki ga prikaže Nessie, in vnese njen ID odjemalca in skrivnost, ko agent ponudi Shopify v pogovoru.",
+      "steps": [
+        "Vnesite <strong>Shopify subdomain</strong> in izberite <strong>Connect Shopify</strong>.",
+        "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
+      ],
+      "goodToKnow": "Preden agent spremeni opombo naročila, vas vpraša v pogovoru in nič se ne spremeni, dokler tega ne odobrite. Nova opomba zamenja staro."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Povežite Square, da lahko agent bere vaše lokacije, plačila, naročila, stranke in račune, ustvari naročilo in zanj pripravi osnutek računa.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Square. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Square Developer Console odprite svojo aplikacijo, izberite Production in kopirajte njen žeton za dostop. Žeton omogoča dostop do celotnega računa Square.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Square. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent ustvari naročilo, vas vpraša v pogovoru. Osnutek računa lahko pripravi brez vprašanja, ker Square stranki ne pošlje ničesar, dokler računa ne objavite v Square. Žeton je oseben: pri povezavi projekta ali kanala vsak doda svojega."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Povežite QuickBooks Online, da lahko agent išče stranke, račune, prejete račune in druge zapise, pripravi izkaz poslovnega izida, bilanco stanja in denarni tok ter ustvari račun.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite QuickBooks Online. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravite ID podjetja v QuickBooks; QuickBooks ga prikaže v nastavitvah računa vašega podjetja. Dokler Nessie nima lastne aplikacije Intuit, uporabite aplikacijo s portala Intuit Developer z naslovom preusmeritve, ki ga prikaže Nessie.",
+      "steps": [
+        "Vnesite <strong>QuickBooks Online company ID</strong> in izberite <strong>Connect QuickBooks Online</strong>.",
+        "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
+      ],
+      "goodToKnow": "QuickBooks nima osnutkov računov, zato odobreni račun takoj vstopi v knjigovodstvo. Preden ga agent ustvari, vas vpraša v pogovoru, Nessie pa ga nikoli ne pošlje po e-pošti."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Povežite Mailchimp, da lahko agent bere vaša občinstva, stike in rezultate kampanj ter doda stik v občinstvo.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Mailchimp. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Ustvarite ključ API v razdelku API Keys svojega računa Mailchimp. Ključ omogoča dostop do celotnega računa Mailchimp.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Mailchimp. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent doda stik, vas vpraša v pogovoru in nič ni dodano, dokler tega ne odobrite. Stik, dodan kot pending, dobi od Mailchimpa e-pošto za potrditev. Ključ je oseben: pri povezavi projekta ali kanala vsak doda svojega."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Povežite Vercel, da lahko agent bere vaše ekipe, projekte, uvedbe in dnevnike gradnje ter znova uvede obstoječo uvedbo.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Vercel. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Ustvarite žeton za dostop v nastavitvah svojega računa Vercel, z dostopom do ekip, ki jih mora agent videti.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Vercel. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent znova uvede, vas vpraša v pogovoru in nič se ne gradi, dokler tega ne odobrite. Ponovna uvedba v produkcijo spremeni, kar vidijo vaši obiskovalci. Žeton je oseben: pri povezavi projekta ali kanala vsak doda svojega."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Povežite BambooHR, da lahko agent bere imenik podjetja, podatke zaposlenega, zahtevke za odsotnost in kdo je odsoten.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite BambooHR. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Pripravite domeno podjetja: del pred .bamboohr.com v naslovu BambooHR. Ključ API ustvarite tako, da v BambooHR izberete svoje ime in nato API Keys. Agent vidi samo to, kar sme videti ta uporabnik.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Vnesite <strong>BambooHR subdomain</strong>. Prilepite ključ v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za BambooHR. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Povezava samo bere: agenti v BambooHR ne morejo ničesar spremeniti. Ključ je oseben: pri povezavi projekta ali kanala vsak doda svojega."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Povežite LinkedIn, da lahko agent bere strani podjetij, ki jih upravljate, in njihove objave ter objavi objavo.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite LinkedIn. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se z računom LinkedIn, ki upravlja strani. LinkedIn mora odobriti aplikacijo, s katero se prijavi Nessie, preden dovoli dostop do strani; do takrat LinkedIn zavrne prijavo.",
+      "steps": [
+        "Izberite <strong>Connect LinkedIn</strong>.",
+        "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
+      ],
+      "goodToKnow": "Preden agent objavi objavo, vas vpraša v pogovoru in nič ni objavljeno, dokler tega ne odobrite. LinkedIn nima osnutkov, zato je odobrena objava takoj javna."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Povežite svoj račun Slack, da bodo agenti, s katerimi se pogovarjate, lahko iskali po sporočilih Slack, ki jih Nessie uvozi za vas, brali cele niti in objavljali v vašem imenu, ko odobrite.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Slack. Njegov gumb Connect odpre stran Slacka, kjer se prijavite.",
+      "before": "Vsak poveže svoj račun Slack. Morda bo moral skrbnik delovnega prostora Slack najprej dovoliti aplikacijo Slack podjetja Nessie.",
+      "steps": [
+        "Izberite <strong>Connect Slack</strong>, se v oknu, ki se odpre, prijavite v Slack in dovolite dostop.",
+        "V <strong>Accounts</strong> odprite račun Slack in vklopite vsak kanal ali neposredno sporočilo, ki naj ga Nessie uvozi. Kanali so na začetku vklopljeni, neposredna sporočila izklopljena."
+      ],
+      "goodToKnow": "Agenti berejo samo to, kar je Nessie uvozil, in samo, ko vprašate ali po urniku, ki ste ga nastavili. Vaš osebni asistent ga lahko uporablja takoj; drug agent mora imeti vklopljena orodja za Slack. Preden agent objavi v vašem imenu, vam pokaže natančno besedilo, in nič se ne objavi, dokler ne odobrite. Račun, povezan pred uvedbo objavljanja, je treba najprej znova povezati. Agenti v Slacku ne morejo reagirati, urejati ali brisati ničesar. Objavljanje mora najprej vklopiti operater Nessie; do takrat stran Slack navaja, da še ni na voljo."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Povežite svoj račun Twilio, da bo agent lahko bral njegova sporočila, klice in telefonske številke, poslal SMS in opravil klic.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Twilio. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Twilio Console kopirajte Account SID in Auth Token z nadzorne plošče računa. Žeton ima dostop do celotnega računa Twilio.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Vnesite Account SID, ki se začne z AC, v <strong>Twilio account ID</strong>. Prilepite Auth Token v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Twilio. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent pošlje SMS ali opravi klic, vas vpraša v pogovoru, in nič ne odide, dokler ne odobrite. Twilio vsakega zaračuna vašemu računu. Klic sledi navodilom TwiML na naslovu, ki ga navede agent. Lastne telefonske številke agentov v Nessie tega računa ne uporabljajo. Žeton je oseben: pri povezavi za projekt ali kanal vsak doda svojega."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Povežite številko WhatsApp Business prek Metinega Cloud API, da bo agent lahko bral podatke o številki in vaše predloge sporočil ter pošiljal sporočila WhatsApp.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite WhatsApp Business. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "V Meta Business Settings ustvarite sistemskega uporabnika za svoj račun WhatsApp Business in mu ustvarite žeton z dovoljenji whatsapp_business_messaging in whatsapp_business_management. Kopirajte ID telefonske številke in ID računa WhatsApp Business s strani WhatsApp API Setup vaše aplikacije.",
+      "steps": [
+        "Izberite <strong>Add the key</strong>.",
+        "Vnesite oba ID-ja v <strong>WhatsApp Business phone number ID</strong> in <strong>WhatsApp Business account ID</strong>. Prilepite žeton v <strong>API key or token</strong>. Izberite <strong>Save key</strong>.",
+        "Nessie preveri ključ z eno zahtevo za Meta. Ko preverjanje uspe, je povezava pripravljena za izbrano občinstvo."
+      ],
+      "goodToKnow": "Preden agent pošlje sporočilo, vas vpraša v pogovoru, in nič ne odide, dokler ne odobrite. Odobreno predlogo je mogoče poslati kadar koli; prosto besedilo pride do osebe samo v 24 urah po njenem zadnjem sporočilu vam. Meta sporočila zaračuna vašemu računu. To ne doda WhatsAppa v <strong>Clients</strong>, kjer še ni na voljo. Žeton je oseben: pri povezavi za projekt ali kanal vsak doda svojega."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Povežite Google Ads, da bo agent lahko navedel oglasne račune, do katerih imate dostop, in poročal o kampanjah, ključnih besedah, proračunih in njihovih rezultatih. Povezava samo bere.",
+      "where": "Odprite <strong>Apps</strong>, izberite <strong>Public store</strong> in poiščite Google Ads. Odprite aplikacijo, nato izberite <strong>Connect for you</strong> ali <strong>Connect for a project or channel</strong>.",
+      "before": "Prijavite se z Googlovim računom, ki upravlja vaše oglase. Če do računa dostopate prek upraviteljskega računa, najprej vnesite njegov 10-mestni ID v <strong>Google Ads manager account ID</strong>. Google odgovarja za prave oglasne račune samo, ko ima Googlov projekt za prijavo v Nessie dostop Explorer ali višji do Google Ads API.",
+      "steps": [
+        "Izberite <strong>Connect Google Ads</strong>.",
+        "Prijavite se v oknu, ki se odpre, in dovolite dostop. Ko se vrnete v Nessie, je povezava pripravljena."
+      ],
+      "goodToKnow": "Agenti ne morejo spremeniti kampanje, ponudbe ali proračuna, Google pa uporabi dovoljenja prijavljenega računa. Povejte, katere datume in kampanje mislite, na primer klike in strošek po kampanjah v zadnjih 30 dneh."
     }
   }
 }

@@ -106,6 +106,13 @@ export type TeamInvitationRecord = {
   lastSentAt?: string
   expiresAt?: string
   team?: MemberInvitationTarget
+  /**
+   * Nessie's own: present, for the team's admins, when accepting it makes a
+   * supervised member (docs/standards/member-supervision.md).
+   */
+  supervision?: { ageBand: string | null }
+  /** UOA's: the subject who accepted it, on a read by id. */
+  acceptedUoaSub?: string
 }
 
 /** Per-email outcome of a bulk invite: invited | resent_existing | already_member | … */

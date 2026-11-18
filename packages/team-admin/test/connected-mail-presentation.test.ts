@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { getGoogleCapability } from '@nessie/schemas'
+import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import {
   ConnectedMailPresentationError,

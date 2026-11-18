@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Na čo to slúži",
+    "text": [
+      "Pripojte svoj účet Microsoft 365 a agenti, s ktorými hovoríte, môžu vo vašom mene pracovať s Outlookom, Teams, OneDrivom, SharePointom a Excelom: čítať váš kalendár a hľadať voľný čas, čítať vaše chaty a kanály, hľadať a čítať súbory a čítať zošity. Keď chce agent vytvoriť udalosť, poslať správu alebo zmeniť zošit, Nessie sa vás najprv opýta."
+    ]
+  },
+  "where": {
+    "title": "Kde to nájdete",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: prihláste sa a vyberte, čo agenti smú. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint a Microsoft Excel v <strong>Apps</strong> otvárajú tú istú stránku.",
+      "Stránka vášho účtu, zo zoznamu na tej stránke alebo z <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong>: jej <strong>Povolenia</strong>.",
+      "V konverzácii: keď agent potrebuje povolenie, ktoré ste neudelili, pošle kartu s tlačidlom na stránku Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Skôr než začnete",
+    "items": [
+      "Vo vašom Nessie musí byť nastavené prihlásenie cez Microsoft. Ak stránka uvádza, že Microsoft nie je nastavený, obráťte sa na správcu.",
+      "Teams, SharePoint a Excel vyžadujú pracovný alebo školský účet. Osobný účet Microsoft môže používať Outlook a OneDrive.",
+      "Čítanie správ v kanáloch Teams vyžaduje, aby správca Microsoftu 365 schválil Nessie pre vašu organizáciu. Niektoré organizácie vyžadujú toto schválenie pri každom povolení."
+    ]
+  },
+  "connect": {
+    "title": "Pripojenie účtu",
+    "steps": [
+      "Otvorte <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Zapnite povolenia, ktoré chcete. Tie označené <strong>Vyžaduje schválenie správcom</strong> sú na začiatku vypnuté.",
+      "Zvoľte <strong>Udeliť vybrané povolenia</strong> alebo <strong>Udeliť všetko, čo môžete udeliť sami</strong>.",
+      "Prihláste sa v Microsofte a potvrďte súhlas. Vrátite sa do Nessie a váš účet sa zobrazí v časti <strong>Účty</strong>."
+    ],
+    "after": [
+      "Ak chcete povolenie pridať neskôr, otvorte účet a vedľa neho zvoľte <strong>Udeliť</strong>. <strong>Zablokovať</strong> ho v Nessie vypne."
+    ]
+  },
+  "products": {
+    "title": "Čo agenti zvládnu v jednotlivých aplikáciách",
+    "items": [
+      "<strong>Outlook Calendar</strong>: vypísať a čítať vaše udalosti, zistiť, kedy ste zaneprázdnení, vytvárať, meniť a rušiť udalosti a odpovedať na pozvánky.",
+      "<strong>Microsoft Teams</strong>: vypísať vaše chaty, tímy a kanály, čítať ich nedávne správy a poslať správu do chatu alebo kanála. Váš osobný asistent tiež vie vytvoriť odkaz na schôdzu Teams alebo s ním začať hovor.",
+      "<strong>OneDrive</strong>: hľadať vo vašom OneDrive, vypísať jeho priečinky a čítať dokument, PDF, tabuľku alebo textový súbor.",
+      "<strong>SharePoint</strong>: nájsť lokality, ktoré môžete otvoriť, vypísať ich knižnice dokumentov a čítať ich súbory.",
+      "<strong>Microsoft Excel</strong>: čítať bunky v zošite, pridávať riadky a meniť bunky."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie sa opýta, kým sa čokoľvek zmení",
+    "text": [
+      "Vytvorenie udalosti v Outlooku, odoslanie správy v Teams, príspevok v kanáli, pridanie riadkov aj zmena buniek čakajú na vaše schválenie. Karta ukazuje, čo sa odošle alebo zapíše, a schválenie vykoná presne to. Ak žiadosť odmietnete alebo vyprší, nič sa neodošle ani nezmení."
+    ]
+  },
+  "words": {
+    "title": "Čo znamenajú pojmy",
+    "terms": [
+      {
+        "term": "Udelené",
+        "meaning": "Microsoft to povoľuje a agenti to môžu používať."
+      },
+      {
+        "term": "Zablokované tu",
+        "meaning": "Microsoft to povoľuje, ale v Nessie ste to vypli. Ak to chcete odobrať aj v Microsofte, odpojte účet a odstráňte Nessie zo svojho účtu Microsoft."
+      },
+      {
+        "term": "Vyžaduje schválenie správcom",
+        "meaning": "Správca Microsoftu 365 musí Nessie schváliť, kým to budete môcť udeliť."
+      },
+      {
+        "term": "Microsoft neudelil",
+        "meaning": "Nessie o to požiadala a Microsoft to neudelil. Zvoľte Požiadať znova alebo sa obráťte na správcu."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Váš účet sa používa len vo vašich vlastných konverzáciách, keď o to požiadate, alebo podľa plánu, ktorý si sami nastavíte. Čo z neho agent prečíta, vidíte len vy.",
+      "Súbory sa čítajú, nekopírujú sa do Nessie, a súbor väčší ako 20 MB sa nečíta.",
+      "Agenti menia len zošity vo vašom OneDrive. Zošity v SharePointe môžu čítať, ale nie meniť.",
+      "Nessie číta vašu poštu v Outlooku, ale nikdy ju neodosiela, nepresúva ani nemaže."
+    ]
+  }
+}

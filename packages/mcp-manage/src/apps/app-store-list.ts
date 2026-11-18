@@ -5,6 +5,7 @@ import {
   APP_CATEGORY_ORDER,
   type AppCategory,
   type AppCategoryCountRecord,
+  type AppConnectionStatus,
   type AppListResponse,
   type AppSummaryRecord,
   type AuthorizedActionContext,
@@ -14,6 +15,9 @@ import {
 import { loadCatalogLocks, type CatalogLock } from '../mcp-catalog-effective-lock.js'
 import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { deriveConnectionStatus, groupConnectionsByApp } from './app-connections.js'
+import {
+  builtinAppsNotEnabled, builtinIntegrationPaths, loadBuiltinApps, loadBuiltinConnectionStatuses,
+} from './app-builtin-integration.js'
 import { loadUnreachableAppIds } from './app-health.js'
 import {
   presentAppSummary,
@@ -27,6 +31,7 @@ import {
   prioritizeHomeShelf,
 } from './app-home-suggestions.js'
 import { storeCatalogWhere } from './app-store-visibility.js'
+import { loadNessieDuplicateFilter, nessieAppWhere } from '../nessie-apps/listing.js'
 
 /**
  * The App Store catalogue read.
@@ -57,9 +62,11 @@ export type StoreAppFilters = {
   category?: AppCategory
   installed?: boolean
   query?: string
-  /** Flat-list paging (a category page, or Installed). Shelf and search have fixed sizes. */
+  /** Flat-list paging (a category page, Installed, or Nessie's apps with or without a search). */
   limit?: number
   offset?: number
+  /** Only Nessie's own apps (`nessie-apps/listing.ts`): Apps › Verified by Nessie's searchable, paged group. */
+  vouched?: boolean
 }
 
 /** Two rows on the widest grid: enough of a shelf to judge it, never a wall. */
@@ -157,6 +164,7 @@ export const listStoreAppCategories = async (
   countCategories(prisma, storeCatalogWhere(actorContext))
 
 type ConnectionsByApp = Map<string, Array<{ lifecycleState: McpServerLifecycleState }>>
+type StatusesByApp = ReadonlyMap<string, readonly AppConnectionStatus[]>
 
 /**
  * Rows → wire records. Health and locks are asked about the rendered slice
@@ -165,21 +173,39 @@ type ConnectionsByApp = Map<string, Array<{ lifecycleState: McpServerLifecycleSt
  */
 const presentRows = (
   rows: readonly StoreCatalogRow[],
-  connections: ConnectionsByApp,
+  statuses: StatusesByApp,
   unreachable: ReadonlySet<string>,
   locks: ReadonlyMap<string, CatalogLock[]>,
   classifications: ReadonlyMap<string, AppSummaryRecord['classification']>,
+  builtin: { integrationPaths: ReadonlyMap<string, string>; notEnabled: ReadonlySet<string> },
 ): AppSummaryRecord[] =>
   rows.map((row) =>
     presentAppSummary(row, {
       classification: classifications.get(row.id),
-      connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
-        deriveConnectionStatus(instance.lifecycleState),
-      ),
+      connectionStatuses: statuses.get(row.id) ?? [],
       locks: locks.get(row.id) ?? [],
       serverUnreachable: unreachable.has(row.id),
+      integrationPath: builtin.integrationPaths.get(row.id) ?? null,
+      operatorNotEnabled: builtin.notEnabled.has(row.id),
     }),
   )
+
+/**
+ * Connection statuses per app: the caller's visible instances, and for a
+ * built-in app the caller's own account on its connector, which is the only
+ * connection a built-in has.
+ */
+const mergeStatuses = (
+  connections: ConnectionsByApp,
+  builtin: ReadonlyMap<string, AppConnectionStatus[]>,
+): Map<string, AppConnectionStatus[]> => {
+  const merged = new Map<string, AppConnectionStatus[]>()
+  for (const [id, instances] of connections) {
+    merged.set(id, instances.map((instance) => deriveConnectionStatus(instance.lifecycleState)))
+  }
+  for (const [id, statuses] of builtin) merged.set(id, [...(merged.get(id) ?? []), ...statuses])
+  return merged
+}
 
 type FeaturedRows = {
   /** True once a human has curated the strip, so no reordering is wanted. */
@@ -275,7 +301,8 @@ const loadShelfPage = async (
 }
 
 /**
- * Everything this caller has connected, as one flat page.
+ * One flat alphabetical page across every category: everything this caller
+ * has connected, or Nessie's own apps.
  *
  * Installed is a list of things a person already owns, not a store to browse:
  * three apps split under three headings is three headings and no shelf. So the
@@ -288,7 +315,7 @@ const loadShelfPage = async (
  * The per-category counts still travel, so the dropdown can still narrow the
  * installed set to one category; picking one takes the category page below.
  */
-const loadInstalledPage = async (
+const loadFlatPage = async (
   prisma: PrismaClient,
   where: Prisma.McpCatalogEntryWhereInput,
   filters: StoreAppFilters,
@@ -358,7 +385,10 @@ const loadSearchPage = async (
     // describe what switching to another category would show.
     category: filters.category,
     connectedIds,
-    limit: SEARCH_RESULT_LIMIT,
+    // Nessie's apps page through their matches; the store's own search is one ranked slice.
+    ...(filters.vouched === true
+      ? { limit: clampPageLimit(filters.limit), offset: clampOffset(filters.offset) }
+      : { limit: SEARCH_RESULT_LIMIT }),
   })
   const categories = toCountRecords(found.countsByCategory)
   if (found.ids.length === 0) return { categories, rows: [] }
@@ -387,7 +417,8 @@ const loadPage = (
 ): Promise<PageResult> => {
   if (query.length > 0) return loadSearchPage(prisma, where, query, filters, connectedIds)
   if (filters.category) return loadCategoryPage(prisma, where, filters.category, filters)
-  if (filters.installed === true) return loadInstalledPage(prisma, where, filters)
+  // Nessie's apps and Installed are each one alphabetical list across every category.
+  if (filters.installed === true || filters.vouched === true) return loadFlatPage(prisma, where, filters)
   return loadShelfPage(prisma, where)
 }
 
@@ -404,22 +435,32 @@ export const listStoreApps = async (
       actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant),
       mcpRoleFromRoles(actorContext.actor.roles), actorContext),
   )
-  const connections: ConnectionsByApp = groupConnectionsByApp(instances)
-  const connectedIds = [...connections.keys()]
-
   const storeWhere = storeCatalogWhere(actorContext)
+  // Browsing and search leave out public duplicates of Nessie's connectors; a direct read never does.
+  const duplicates = await loadNessieDuplicateFilter(prisma)
+  const listedWhere = duplicates ? and(storeWhere, duplicates) : storeWhere
+  const builtinApps = await loadBuiltinApps(prisma, storeWhere)
+  const statuses = mergeStatuses(groupConnectionsByApp(instances),
+    await loadBuiltinConnectionStatuses(prisma, actorContext, builtinApps))
+  const builtin = {
+    integrationPaths: builtinIntegrationPaths(builtinApps), notEnabled: builtinAppsNotEnabled(builtinApps),
+  }
+  const connectedIds = [...statuses.keys()]
+
+  // Installed lists what the caller connected, a hidden duplicate included: it is theirs.
   const connectedWhere = and(storeWhere, { id: { in: connectedIds } })
   // The narrowing the caller asked for. The category filter is deliberately not
   // folded in here: it decides the slice, never the counts beside it.
-  const narrowed = filters.installed === true ? connectedWhere : storeWhere
+  const narrowed = filters.installed === true ? connectedWhere
+    : filters.vouched === true ? and(listedWhere, nessieAppWhere()) : listedWhere
 
   const query = filters.query?.trim() ?? ''
   const [totalCount, installedCount, featured, page] = await Promise.all([
-    prisma.mcpCatalogEntry.count({ where: storeWhere }),
+    prisma.mcpCatalogEntry.count({ where: listedWhere }),
     connectedIds.length === 0
       ? Promise.resolve(0)
       : prisma.mcpCatalogEntry.count({ where: connectedWhere }),
-    loadFeaturedRows(prisma, storeWhere, connectedIds),
+    loadFeaturedRows(prisma, listedWhere, connectedIds),
     loadPage(prisma, narrowed, query, filters, connectedIds),
   ])
 
@@ -433,11 +474,11 @@ export const listStoreApps = async (
   ])
 
   return {
-    apps: presentRows(page.rows, connections, unreachable, locks, classifications),
+    apps: presentRows(page.rows, statuses, unreachable, locks, classifications, builtin),
     // Drawn from everything visible, so the strip survives a search or a
     // category filter narrowing the grid to nothing.
     featured: orderFeatured(
-      presentRows(featured.rows, connections, unreachable, locks, classifications),
+      presentRows(featured.rows, statuses, unreachable, locks, classifications, builtin),
       featured.curated,
     ),
     categories: page.categories,

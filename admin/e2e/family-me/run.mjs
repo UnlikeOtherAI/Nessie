@@ -158,7 +158,8 @@ try {
     // The colour, as round swatches, saved when pressed.
     await page.locator('.fme-colour').getByRole('radio', { name: choice.name, exact: true }).click()
     await until(() => stored(COLOUR), choice.colour)
-    assert.equal(await page.locator('.fme-identity-picture').getAttribute('data-person-colour'), choice.colour)
+    // The ring follows the saved setting once its read refreshes.
+    await until(() => page.locator('.fme-identity-picture').getAttribute('data-person-colour'), choice.colour)
     check(`${width} px: ${choice.name} is saved as the person's colour and rings their picture`)
 
     // What helpers call you.

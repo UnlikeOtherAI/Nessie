@@ -12,6 +12,22 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./google-capabilities": {
+      "types": "./src/google-capabilities.ts",
+      "default": "./dist/google-capabilities.js"
+    },
+    "./microsoft-capabilities": {
+      "types": "./src/microsoft-capabilities.ts",
+      "default": "./dist/microsoft-capabilities.js"
+    },
+    "./owned-catalog-wire": {
+      "types": "./src/owned-catalog-wire.ts",
+      "default": "./dist/owned-catalog-wire.js"
+    },
+    "./remote-address": {
+      "types": "./src/remote-address.ts",
+      "default": "./dist/remote-address.js"
+    },
     "./team-interface": {
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"
@@ -49,6 +65,7 @@
     "test:family-calendar": "node --test --import tsx src/__tests__/microsoft-capabilities.test.ts src/__tests__/team-calendar.test.ts src/__tests__/google-capabilities.test.ts",
     "test:family-rules": "node --test --import tsx src/__tests__/agent-hours.test.ts",
     "test:family-me": "node --test --import tsx src/__tests__/person-settings.test.ts src/__tests__/team-calendar.test.ts",
+    "test:family-setup": "node --test --import tsx src/__tests__/person-first-run.test.ts src/__tests__/person-settings.test.ts",
     "test:issue-triage": "node --test --import tsx src/__tests__/internal-events.test.ts src/__tests__/trigger-configs.test.ts",
     "test:crm-recovery": "node --test --test-concurrency=1 --import tsx src/__tests__/comms-crm-lifecycle.test.ts",
     "test:coding-session-mcp": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx src/__tests__/t3-catalog-tools.test.ts",

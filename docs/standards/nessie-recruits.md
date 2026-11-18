@@ -1,8 +1,9 @@
 # Nessie recruits — agents Nessie provides for a team to hire
 
-A recruit is an agent definition that ships in code. A person presses **Hire**
-and it becomes an ordinary shared agent of their selected team, which the team
-then owns and edits like any agent it made itself. The first recruit is the
+A recruit is an agent definition that ships in code and that a platform
+superuser can change without a release ([agent templates](agent-templates.md)).
+A person presses **Hire** and it becomes an ordinary shared agent of their
+selected team, which the team then owns and edits like any agent it made itself. The first recruit is the
 Sales Director. The plan is
 [the sales agent in the app](../plans/2026-11-16-sales-agent-in-app.md), part 6.
 A family's helpers (Digit, Lingo, Atom, Sage, Coach, Basil, Tick and Clip) are
@@ -37,6 +38,15 @@ the index names: a skill has to
 [fit one content check](platform-skills.md#a-skill-fits-one-content-check).
 The instructions only say who the agent is, where the method is, and what to
 do when the skill cannot be read. Do not restate the skill there.
+
+**What a team is offered is the template of that key.** Every read of a
+recruit, from the shelf to a hired agent's setup list, goes through
+`resolveOfferedRecruit` and `listOfferedRecruits` (`recruits/offered.ts`):
+the version a platform superuser published, else the definition above
+([agent templates](agent-templates.md#what-a-team-is-offered)). A superuser
+can also publish a recruit that exists in no code at all. The shelf shows the
+app's own translated words while they still describe the recruit, and the
+template's own name and summary otherwise (`listing`).
 
 ## Audience
 
@@ -83,10 +93,18 @@ any agent is renamed; the key still identifies it.
   them into the agent's canonical `AGENTS.md` and `personality.md`, exactly as
   for an agent made from the form ([agent documents](agent-documents.md)).
   The audit entry is `agent.created` with `recruitKey`.
-- **Documents on every hire.** The core provisioning runs for a new agent and
-  for the team's existing one alike, before the hire answers. It is
-  idempotent: a complete core is left alone, so a hire that failed after the
-  agent committed finishes its documents on the next press.
+- **A recruit with a team is hired whole.** A template may give the recruit
+  sub-agents of its own. The hire makes the recruit, every agent below it and
+  every link between them, or nothing: if any part fails, what this hire made
+  is removed (`installAgentPackage`,
+  [agent templates](agent-templates.md#installing-a-package)). The sub-agents
+  are shared and team-visible like the recruit, owned by the hirer, each on
+  the level and tools its template names. The shelf says how many come with
+  it, and the answer carries `subAgentCount`.
+- **Documents on every hire.** A new hire's instruction documents are written
+  as part of the hire. For the team's existing recruit the core provisioning
+  still runs, and is idempotent: a complete core is left alone, so an agent
+  whose documents were never written gets them on the next press.
 - **Skills**: `mode: all_published`, plus the recruit's skill with load mode
   `always` ("Read it at the start of every task")
   ([platform skills](platform-skills.md)). The page skills are not selected:
@@ -261,10 +279,15 @@ viewer (remembered in that browser only).
 
 ## No MCP tool
 
-Hiring is done by a person in the admin, as a deliberate decision. No
-paired-agent scope reaches agents in general ([paired agents](paired-agents.md)):
-`clients_write` is for the team's Clients data, and lending it must not let a
-program add agents to the team. There is no `nessie_recruit_hire` tool.
+Hiring is done by a person in the admin, as a deliberate decision. A program
+may be lent `agents_write` to create agents and give them sub-agents
+([paired agents](paired-agents.md#agents)), and that scope hires no recruit:
+a recruit takes its place on a Clients channel and in the team's records, which
+is the team's to decide. `clients_write` is for the team's Clients data and
+adds no agent. There is no `nessie_recruit_hire` tool. A platform superuser's
+connection can read and save the templates recruits are offered from
+([agent templates](agent-templates.md#from-a-connected-program)); that changes
+what is offered, and still hires nothing.
 
 ## Verification
 

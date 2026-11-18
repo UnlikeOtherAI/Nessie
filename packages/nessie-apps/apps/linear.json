@@ -1,0 +1,42 @@
+{
+  "catalogId": "33bdbfdb-4d93-40a3-aa20-561efb7b62ab",
+  "slug": "linear",
+  "kind": "connector",
+  "name": "nessie-linear",
+  "metadata": {
+    "name": "linear",
+    "displayName": "Linear",
+    "description": "Create and update issues, projects and comments in Linear.",
+    "vendor": "Linear",
+    "websiteUrl": null,
+    "repositoryUrl": null,
+    "documentationUrl": "https://linear.app/docs/mcp",
+    "categories": [
+      "project_management"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.linear.app/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Linear account when prompted.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Linear account when prompted.",
+    "aliases": [
+      "linear",
+      "issues",
+      "tickets"
+    ]
+  }
+}

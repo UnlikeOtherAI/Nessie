@@ -12,6 +12,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 test('reconnect preserves a stored refresh token when Google omits one', async () => {
   let credentialUpdate: Record<string, unknown> | undefined
+  const healthWrites: unknown[][] = []
   const transaction = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     commsConnection: {
@@ -26,6 +27,8 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
       findFirst: async () => ({ id: 'existing-job' }),
       create: async () => undefined,
     },
+    // Connecting again clears the account's health (recordCommsConnectionHealth).
+    $queryRaw: async (query: { values?: unknown[] }) => { healthWrites.push(query.values ?? []); return [] },
   }
   const prisma = {
     $transaction: async (
@@ -52,6 +55,8 @@ test('reconnect preserves a stored refresh token when Google omits one', async (
 
   assert.ok(credentialUpdate)
   assert.equal('refreshTokenCiphertext' in credentialUpdate, false)
+  assert.equal(healthWrites.length, 1)
+  assert.deepEqual(healthWrites[0]?.slice(0, 2), [null, 'connection-1'])
 })
 
 /**

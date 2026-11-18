@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "Connect with your own sign-in app from Apps, and sign in to ServiceNow on your instance",
+  "changes": [
+    "When an app's vendor will not let Nessie sign in by itself, Apps now asks for the app you registered there, the same way the card in a conversation already did: the redirect URI to register, the app's address details already filled in, then its client ID and secret.",
+    "An app whose MCP server registers no sign-in clients now asks for yours instead of failing to connect.",
+    "ServiceNow signs in on your own instance, at its /oauth_auth.do and /oauth_token.do, once Nessie's catalogue lists it.",
+    "Apps that sign in with a service account, such as MongoDB Atlas's MCP configurations, ask for its client ID and secret; Nessie gets and renews the token itself, with no sign-in window.",
+    "Microsoft Dataverse signs in with Entra for your own environment, once Nessie's catalogue lists it.",
+    "Your sign-in app is kept with the address you typed and used only there, and only on a connection that is yours alone. The secret is encrypted and never shown again."
+  ]
+}

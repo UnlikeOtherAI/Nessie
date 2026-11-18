@@ -106,7 +106,9 @@
         "clientsRead": "Zákaznická schránka, kontakty, seznamy kontaktů, newslettery a kontaktní formuláře",
         "clientsWrite": "Poznámky, převzetí, přiřazování a uzavírání konverzací, seznamy kontaktů a příprava newsletterů",
         "clientsSend": "Cokoli, co dostane zákazník: odpověď, první e-mail nebo SMS. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne",
-        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, provozované v hostovaném prohlížeči, který můžete ovládat. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne"
+        "websiteTools": "Nástroje stránek registrovaného webu vašeho týmu, provozované v hostovaném prohlížeči, který můžete ovládat. Nikdy se nezaškrtne, pokud to osoba sama nezaškrtne",
+        "agentsRead": "Agenti, které vidíte, jak je každý nastaven a kterým podřízeným agentům předává práci",
+        "agentsWrite": "Vytváření agentů, změna jejich pokynů a úrovně modelu a přidělování podřízených agentů. Nikdy není zaškrtnuto, dokud to osoba sama nezaškrtne"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Oficiální konektory",
-    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Odoo a Google Analytics.",
+    "intro": "Nessie nabízí oficiální konektory pro některé služby. Najdete je a můžete je spravovat v <strong>Apps</strong>; tento návod popisuje Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business a Google Ads.",
+    "supported": {
+      "heading": "Všechny aplikace, které Nessie podporuje",
+      "body": "Otevřete <strong>Apps</strong> a zvolte <strong>Ověřeno týmem Nessie</strong>. V části <strong>Všechny aplikace, které Nessie podporuje</strong> vyhledáte každou službu, kterou Nessie připojuje; <strong>Načíst další</strong> zobrazí zbytek seznamu. <strong>Vytvořila Nessie</strong> označuje aplikaci, kterou Nessie provozuje sama, <strong>Součást Nessie</strong> jeden z vlastních konektorů Nessie a <strong>Zkontrolováno Nessie</strong> vlastní konektor dodavatele: Nessie ověřila, že ho dodavatel zveřejňuje a jak se přihlásíte, ale se skutečným účtem ho nevyzkoušela."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Připojte účet Odoo, aby agent mohl číst záznamy, například kontakty, produkty a prodejní objednávky. Připojení je pouze pro čtení a přístup se řídí oprávněními účtu Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Klíč API zadávejte pouze do maskovaného pole, nikdy do konverzace. Agenti mohou číst záznamy, například kontakty, produkty a prodejní objednávky, podle oprávnění účtu Odoo; záznamy měnit nemohou. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Kalendář, Disk, Dokumenty, Tabulky a Prezentace",
+      "purpose": "Připojte svůj účet Google, aby agenti, se kterými mluvíte, mohli pracovat s vaším Gmailem, Kalendářem Google, Meetem, Kontakty, Diskem, Dokumenty, Tabulkami a Prezentacemi. Každé oprávnění vybíráte sami a agenti váš účet používají jen ve vašich vlastních konverzacích.",
+      "where": "V nastavení vyberte <strong>Google</strong>. Vedou tam i Gmail, Disk Google, Dokumenty Google, Tabulky Google a Prezentace Google v sekci <strong>Aplikace</strong>: vyberte <strong>Připojit</strong> a potom <strong>Spravovat služby Google</strong>.",
+      "before": "Použijte svůj vlastní účet Google. V organizaci Google Workspace rozhoduje správce, která oprávnění smějí lidé udělit.",
+      "steps": [
+        "V části <strong>Oprávnění</strong> zapněte, co smějí agenti dělat, například <strong>Vyhledávat a číst soubory na Disku Google</strong>, <strong>Vytvářet Dokumenty Google a přidávat do nich</strong> nebo <strong>Přidávat a měnit řádky ve vašich Tabulkách Google</strong>.",
+        "Vyberte <strong>Udělit vybraná oprávnění</strong>, nebo <strong>Udělit všechna oprávnění</strong> pro celý seznam.",
+        "Na obrazovce souhlasu Google oprávnění schvalte. Vrátíte se do Nessie, kde je váš účet uvedený.",
+        "Další oprávnění později přidáte tak, že otevřete účet a vedle oprávnění vyberete <strong>Udělit</strong>. Chcete-li některé vypnout bez odpojení účtu, vyberte <strong>Zablokovat</strong>."
+      ],
+      "goodToKnow": "Agenti pracují vaším jménem a vidí jen to, co může otevřít váš účet Google. Než agent vytvoří dokument Google, přidá do něj text nebo změní tabulku Google, Nessie vám ukáže přesný text nebo každou buňku a počká na vaše schválení. Agenti soubory na Disku nemění, nepřesouvají, nesdílejí ani nemažou. Pokud agent potřebuje oprávnění, které jste neudělili, vloží tlačítko do nastavení Google do vaší konverzace s Osobním asistentem. Oprávnění označené <strong>Zatím není k dispozici</strong> ve vaší instalaci Nessie ještě není zapnuté; může ho povolit ten, kdo ji provozuje."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Připojte Google Analytics 4, aby agent mohl číst podrobnosti o službě, přehledy a aktivitu v reálném čase. Nessie žádá pouze o přístup pro čtení.",
@@ -159,6 +178,216 @@
         "Až Nessie připojení ověří, bude připravené pro zvolené publikum."
       ],
       "goodToKnow": "Připojení nemůže měnit nastavení ani data Analytics. V <strong>Účty</strong> můžete obnovit přístup nebo ho odpojit. Osobní připojení je dostupné agentům ve vašich bězích, pokud jim přístup neodepřete. U připojení projektu nebo kanálu udělte přístup jednotlivým agentům v části <strong>Agenti s přístupem</strong>. Připojení projektu nebo kanálu nesdílí vaše přihlášení ke Googlu; každý, jehož běhy ho používají, musí připojit vlastní účet Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Připojte klíč API Brave Search, aby agent mohl vyhledávat na webu, ve zprávách a v obrázcích. Připojení výsledky vyhledávání jen čte.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Brave Search. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Vytvořte klíč API v nástěnce Brave Search API. Každé vyhledávání, včetně ověření připojení, se započítává do vašeho tarifu Brave.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Brave Search. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Klíč zadávejte jen do maskovaného formuláře, nikdy do konverzace. Osobní připojení mohou ve vašich konverzacích používat agenti, se kterými mluvíte, pokud jim přístup není odepřen. Připojení projektu nebo kanálu mohou používat jen agenti, kteří tam pracují, a to až po udělení přístupu v <strong>Agenti s přístupem</strong>. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Připojte bota Discord, aby agent mohl vypsat servery a kanály, které bot vidí, číst nedávné zprávy a posílat zprávy jako bot.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Discord. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Discord Developer Portal vytvořte aplikaci s botem a zkopírujte token bota. Pozvěte bota na svůj server s oprávněním zobrazovat kanály, číst historii zpráv a posílat zprávy. Aby bot mohl číst text zpráv, zapněte mu Message Content intent.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. U připojení projektu nebo kanálu vyberte <strong>Sdílený klíč</strong>, aby ho mohli používat agenti s uděleným přístupem. <strong>Osobní klíč</strong> funguje pouze v bězích vaším jménem. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Discord. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle zprávu, zeptá se vás v konverzaci a zpráva odejde až po vašem schválení. Platí to bez ohledu na vlastní nastavení schvalování agenta. Klíč zadávejte jen do maskovaného formuláře, nikdy do konverzace. Osobní připojení mohou ve vašich konverzacích používat agenti, se kterými mluvíte, pokud jim přístup není odepřen. Připojení projektu nebo kanálu mohou používat jen agenti, kteří tam pracují, a to až po udělení přístupu v <strong>Agenti s přístupem</strong>. V <strong>Účty</strong> můžete účet znovu připojit, obnovit nebo odpojit."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Připojte účet Freshdesk, aby agent mohl číst tikety, jejich konverzace a kontakty, odpovídat zákazníkům a přidávat soukromé poznámky.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Freshdesk. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Připravte si subdoménu Freshdesk: první část vaší adresy, například yourcompany v yourcompany.freshdesk.com. Klíč API zkopírujte z nastavení svého profilu ve Freshdesku. Agent pracuje s oprávněními uživatele Freshdesku, jehož klíč použijete.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte <strong>Subdoména služby Freshdesk</strong>. Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Freshdesk. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent odpoví zákazníkovi nebo přidá poznámku, zeptá se vás v konverzaci a nic se neodešle, dokud to neschválíte. Klíč Freshdesk je osobní: u připojení projektu nebo kanálu si každý přidá vlastní. Klíč zadávejte jen do maskovaného formuláře, nikdy do konverzace."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Připojte účet Zendesk, aby agent mohl číst a vyhledávat tikety, jejich komentáře a uživatele a přidat k tiketu veřejnou odpověď nebo interní poznámku.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Zendesk. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Připravte si subdoménu Zendesk: první část vaší adresy, například yourcompany v yourcompany.zendesk.com. Zendesk vás přihlásí přes OAuth. Pokud Nessie požádá o váš vlastní klient OAuth, správce Zendesku ho vytvoří v Admin Center v části Apps and integrations → APIs → OAuth clients s adresou přesměrování, kterou Nessie zobrazí.",
+      "steps": [
+        "Zadejte <strong>Subdoména služby Zendesk</strong> a zvolte <strong>Připojit Zendesk</strong>.",
+        "V okně, které se otevře, se přihlaste do Zendesku a povolte přístup. Jakmile vás Zendesk vrátí zpět, je připojení připravené.",
+        "Pokud Nessie potřebuje váš vlastní klient OAuth, připojte se raději z konverzace: když agent nabídne Zendesk, zvolte <strong>Připojit Zendesk</strong>, zadejte subdoménu, zvolte <strong>Pokračovat k přihlášení do služby Zendesk</strong> a pak zadejte identifikátor a tajný klíč klienta."
+      ],
+      "goodToKnow": "Než agent přidá komentář, zeptá se vás v konverzaci a nic se neodešle, dokud to neschválíte. Agent pracuje s oprávněními uživatele Zendesku, který se přihlásil. V části <strong>Účty</strong> můžete účet znovu připojit nebo odpojit."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Připojte bota Telegramu, aby agent mohl číst zprávy, které lidé botovi posílají, zjistit údaje o chatu a posílat zprávy jako bot.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Telegram. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Telegramu otevřete @BotFather, vytvořte bota příkazem /newbot a zkopírujte token, který dostanete. Přidejte bota do skupin nebo kanálů, ve kterých má pracovat. Nessie čte aktualizace čekající na bota, takže bot nesmí mít nastavený webhook.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Telegram. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle zprávu, zeptá se vás v konverzaci a nic se neodešle, dokud to neschválíte. Telegram uchovává aktualizace bota 24 hodin a jejich přečtení je neoznačí jako vyřízené. Token bota je osobní: u připojení projektu nebo kanálu si každý přidá vlastní. Token zadávejte jen do maskovaného formuláře, nikdy do konverzace."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Připojte WordPress.com, aby agent mohl číst příspěvky a stránky vašich webů, psát nové koncepty a koncept zveřejnit.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte WordPress.com. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Přihlaste se účtem WordPress.com, který web spravuje. Fungují i weby připojené k WordPress.com přes Jetpack; web na vlastním hostingu bez Jetpacku ne.",
+      "steps": [
+        "Zvolte <strong>Připojit WordPress.com</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "Koncept může agent uložit bez ptaní, protože ho nikdo nevidí, dokud není zveřejněný. Před zveřejněním se vás zeptá v konverzaci a nic se nezveřejní, dokud to neschválíte."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Připojte obchod WooCommerce, aby agent mohl číst objednávky, jejich poznámky, produkty a zákazníky a přidat k objednávce poznámku.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte WooCommerce. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Ve WordPressu otevřete svůj uživatelský profil a vytvořte heslo aplikace. Připravte si doménu obchodu, například shop.example.com, a své uživatelské jméno ve WordPressu. Agent pracuje s oprávněními tohoto uživatele.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte <strong>Doména obchodu</strong> a <strong>Uživatelské jméno pro WooCommerce</strong>. Vložte heslo aplikace do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na WooCommerce. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent přidá poznámku, zeptá se vás v konverzaci a nic se nepřidá, dokud to neschválíte. Poznámku pro zákazníka mu WooCommerce pošle e-mailem. Heslo je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Připojte obchod Shopify, aby agent mohl číst objednávky, produkty a zákazníky a nahradit poznámku u objednávky.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Shopify. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Připravte si subdoménu obchodu: část před .myshopify.com. Dokud Nessie nemá vlastní aplikaci Shopify, vytvoří vlastník obchodu aplikaci v Shopify Dev Dashboard s adresou přesměrování, kterou Nessie zobrazí, a její ID klienta a tajný klíč zadá, když agent nabídne Shopify v konverzaci.",
+      "steps": [
+        "Zadejte <strong>Subdoména služby Shopify</strong> a zvolte <strong>Připojit Shopify</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "Než agent změní poznámku u objednávky, zeptá se vás v konverzaci a nic se nezmění, dokud to neschválíte. Nová poznámka nahradí tu původní."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Připojte Square, aby agent mohl číst vaše pobočky, platby, objednávky, zákazníky a faktury, vytvořit objednávku a připravit k ní koncept faktury.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Square. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Square Developer Console otevřete svou aplikaci, zvolte Production a zkopírujte její přístupový token. Token má přístup k celému vašemu účtu Square.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Square. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent vytvoří objednávku, zeptá se vás v konverzaci. Koncept faktury může připravit bez ptaní, protože Square zákazníkovi nic nepošle, dokud fakturu ve Square nezveřejníte. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Připojte QuickBooks Online, aby agent mohl vyhledat zákazníky, faktury, přijaté faktury a další záznamy, spustit výkaz zisku a ztráty, rozvahu a přehled peněžních toků a vytvořit fakturu.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte QuickBooks Online. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Připravte si ID firmy v QuickBooks; QuickBooks ho ukazuje v nastavení účtu vaší firmy. Dokud Nessie nemá vlastní aplikaci Intuit, použijte aplikaci z portálu Intuit Developer s adresou přesměrování, kterou Nessie zobrazí.",
+      "steps": [
+        "Zadejte <strong>ID firmy v QuickBooks Online</strong> a zvolte <strong>Připojit QuickBooks Online</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "QuickBooks nemá koncepty faktur, takže schválená faktura jde rovnou do účetnictví. Než ji agent vytvoří, zeptá se vás v konverzaci, a Nessie ji nikdy neposílá e-mailem."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Připojte Mailchimp, aby agent mohl číst vaše publika, kontakty a výsledky kampaní a přidat kontakt do publika.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Mailchimp. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Vytvořte klíč API v sekci API Keys svého účtu Mailchimp. Klíč má přístup k celému vašemu účtu Mailchimp.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Mailchimp. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent přidá kontakt, zeptá se vás v konverzaci a nic se nepřidá, dokud to neschválíte. Kontaktu přidanému jako pending pošle Mailchimp e-mail k potvrzení. Klíč je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Připojte Vercel, aby agent mohl číst vaše týmy, projekty, nasazení a protokoly sestavení a znovu nasadit existující nasazení.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Vercel. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Vytvořte přístupový token v nastavení svého účtu Vercel, s přístupem k týmům, které má agent vidět.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Vercel. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent znovu nasadí, zeptá se vás v konverzaci a nic se nesestaví, dokud to neschválíte. Opětovné nasazení do produkce změní to, co vidí vaši návštěvníci. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Připojte BambooHR, aby agent mohl číst firemní adresář, údaje zaměstnance, žádosti o volno a kdo je mimo.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte BambooHR. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Připravte si doménu firmy: část před .bamboohr.com v adrese BambooHR. Klíč API vytvoříte tak, že v BambooHR vyberete své jméno a zvolíte API Keys. Agent uvidí jen to, co smí vidět tento uživatel.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte <strong>Subdoména služby BambooHR</strong>. Vložte klíč do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na BambooHR. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Připojení jen čte: agenti v BambooHR nemohou nic změnit. Klíč je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Připojte LinkedIn, aby agent mohl číst firemní stránky, které spravujete, a jejich příspěvky a zveřejnit příspěvek.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte LinkedIn. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Přihlaste se účtem LinkedIn, který stránky spravuje. LinkedIn musí aplikaci, přes kterou se Nessie přihlašuje, schválit přístup ke stránkám; do té doby přihlášení odmítne.",
+      "steps": [
+        "Zvolte <strong>Připojit LinkedIn</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "Než agent zveřejní příspěvek, zeptá se vás v konverzaci a nic se nezveřejní, dokud to neschválíte. LinkedIn nemá koncepty, takže schválený příspěvek je hned veřejný."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Připojte svůj vlastní účet Slack, aby agenti, se kterými mluvíte, mohli prohledávat zprávy ze Slacku, které pro vás Nessie importuje, číst celá vlákna a po vašem schválení psát za vás.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Slack. Jeho tlačítko Připojit otevře stránku Slacku, kde se přihlásíte.",
+      "before": "Každý připojuje svůj vlastní účet Slack. Správce pracovního prostoru Slack možná musí aplikaci Slack od Nessie nejdřív povolit.",
+      "steps": [
+        "Zvolte <strong>Připojit Slack</strong>, v okně, které se otevře, se přihlaste do Slacku a povolte přístup.",
+        "V <strong>Účty</strong> otevřete účet Slack a zapněte každý kanál nebo přímou zprávu, které má Nessie importovat. Kanály jsou na začátku zapnuté, přímé zprávy vypnuté."
+      ],
+      "goodToKnow": "Agenti čtou jen to, co Nessie naimportovala, a jen když se zeptáte nebo podle plánu, který si nastavíte. Váš osobní asistent to může používat hned; jiný agent musí mít zapnuté nástroje pro Slack. Než agent napíše za vás, ukáže vám přesný text a nic se neodešle, dokud to neschválíte. Účet připojený předtím, než přibylo psaní, je nejdřív potřeba připojit znovu. Agenti ve Slacku nemohou na nic reagovat ani nic upravit či smazat. Psaní zpráv musí nejdřív zapnout provozovatel Nessie; do té doby stránka Slack uvádí, že zatím není k dispozici."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Připojte svůj vlastní účet Twilio, aby agent mohl číst jeho zprávy, hovory a telefonní čísla, poslat SMS a zahájit hovor.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Twilio. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Twilio Console zkopírujte z přehledu účtu Account SID a Auth Token. Token má přístup k celému vašemu účtu Twilio.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte Account SID, který začíná na AC, do pole <strong>ID účtu v Twilio</strong>. Vložte Auth Token do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Twilio. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle SMS nebo zahájí hovor, zeptá se vás v konverzaci, a nic neodejde, dokud to neschválíte. Twilio každou z nich účtuje vašemu účtu. Hovor se řídí pokyny TwiML na adrese, kterou agent zadá. Vlastní telefonní čísla agentů v Nessie tento účet nepoužívají. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Připojte číslo WhatsApp Business přes Cloud API od Meta, aby agent mohl číst údaje o čísle a vaše šablony zpráv a posílat zprávy WhatsApp.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte WhatsApp Business. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "V Meta Business Settings vytvořte pro svůj účet WhatsApp Business systémového uživatele a vygenerujte mu token s oprávněními whatsapp_business_messaging a whatsapp_business_management. Na stránce WhatsApp API Setup vaší aplikace zkopírujte ID telefonního čísla a ID účtu WhatsApp Business.",
+      "steps": [
+        "Zvolte <strong>Přidat klíč</strong>.",
+        "Zadejte obě ID do polí <strong>ID telefonního čísla v WhatsApp Business</strong> a <strong>ID účtu v WhatsApp Business</strong>. Vložte token do pole <strong>Klíč API nebo token</strong>. Zvolte <strong>Uložit klíč</strong>.",
+        "Nessie klíč ověří jedním požadavkem na Meta. Po úspěšném ověření je připojení připravené pro zvolené publikum."
+      ],
+      "goodToKnow": "Než agent pošle zprávu, zeptá se vás v konverzaci, a nic neodejde, dokud to neschválíte. Schválenou šablonu lze poslat kdykoli; volný text dorazí jen do 24 hodin od poslední zprávy, kterou vám daný člověk poslal. Meta zprávy účtuje vašemu účtu. WhatsApp se tím nepřidá do sekce <strong>Klienti</strong>, kde zatím dostupný není. Token je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Připojte Google Ads, aby agent mohl vypsat reklamní účty, ke kterým máte přístup, a vytvářet přehledy kampaní, klíčových slov, rozpočtů a jejich výsledků. Připojení jen čte.",
+      "where": "Otevřete <strong>Apps</strong>, zvolte <strong>Veřejný store</strong> a vyhledejte Google Ads. Otevřete aplikaci a zvolte <strong>Připojit pro vás</strong> nebo <strong>Připojit pro projekt nebo kanál</strong>.",
+      "before": "Přihlaste se účtem Google, který spravuje vaše reklamy. Pokud k účtu přistupujete přes manažerský účet, zadejte nejdřív jeho desetimístné ID do pole <strong>ID manažerského účtu v Google Ads</strong>. Google odpovídá za skutečné reklamní účty jen tehdy, když má projekt Google za přihlášením do Nessie k Google Ads API přístup Explorer nebo vyšší.",
+      "steps": [
+        "Zvolte <strong>Připojit Google Ads</strong>.",
+        "V okně, které se otevře, se přihlaste a povolte přístup. Jakmile se vrátíte do Nessie, je připojení připravené."
+      ],
+      "goodToKnow": "Agenti nemohou změnit kampaň, nabídku ani rozpočet a Google uplatní oprávnění účtu, který se přihlásil. Řekněte, jaká data a kampaně myslíte, například kliknutí a náklady po kampaních za posledních 30 dní."
     }
   }
 }

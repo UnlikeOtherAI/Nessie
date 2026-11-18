@@ -28,6 +28,13 @@ test('a connection is a calendar only by the provider\'s own catalog, all of it,
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'] }, 'calendar.freebusy'), true)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'] }, 'calendar.write'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'] }, 'calendar.write'), true)
+  // A Microsoft block is the account page's own switch, enforced here because Microsoft cannot revoke one permission.
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'],
+    disabledCapabilities: ['calendar.write'] }, 'calendar.write'), false)
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.ReadWrite'],
+    disabledCapabilities: ['calendar.write'] }, 'calendar.read'), true)
+  assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: ['Calendars.Read'],
+    disabledCapabilities: ['calendar.read'] }, 'calendar.freebusy'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'slack', grantedScopes: [GOOGLE_READ] }, 'calendar.read'), false)
   assert.equal(calendarCapabilityUsable({ provider: 'microsoft', grantedScopes: 'Calendars.Read' }, 'calendar.read'), false)
 })
@@ -37,7 +44,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('one calendar per person, across Google and Microsoft, and never another team\'s', async () => {
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `calendar-connections-${randomUUID()}` } })
-  const people = await Promise.all(['a', 'b', 'c', 'd', 'e', 'f'].map((name) =>
+  const people = await Promise.all(['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((name) =>
     prisma.user.create({ data: { displayName: name, email: `${name}-${randomUUID()}@test.local` } })))
   try {
     const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
@@ -56,7 +63,8 @@ dbTest('one calendar per person, across Google and Microsoft, and never another 
         expiresAt: new Date(Date.now() + 3_600_000), scopeHash: computeScopeHash(scopes) } })
       return row
     }
-    const [a, b, c, d, e, f] = people.map((person) => person.id) as [string, string, string, string, string, string]
+    const [a, b, c, d, e, f, g] = people.map((person) => person.id) as
+      [string, string, string, string, string, string, string]
     const googleA = await connect(a, 'google', [GOOGLE_READ])
     const microsoftB = await connect(b, 'microsoft', ['User.Read', 'Calendars.Read'])
     await connect(b, 'google', [GOOGLE_READ], { teamId: other.id })
@@ -65,6 +73,7 @@ dbTest('one calendar per person, across Google and Microsoft, and never another 
     const mailOnly = await connect(d, 'microsoft', ['User.Read', 'Mail.Read'])
     const expired = await connect(e, 'microsoft', ['Calendars.Read'], { status: 'needs_reauthorization' })
     await connect(f, 'google', [GOOGLE_READ], { disabled: ['calendar.read'] })
+    const blockedMicrosoft = await connect(g, 'microsoft', ['Calendars.Read'], { disabled: ['calendar.read'] })
 
     const select = (userId: string) => selectUserCalendarConnection(prisma, {
       organizationId: org.id, teamId: team.id, userId, capabilityId: 'calendar.read' })
@@ -78,12 +87,34 @@ dbTest('one calendar per person, across Google and Microsoft, and never another 
       && error.code === 'NEEDS_REAUTHORIZATION' && error.connectionId === expired.id)
     await assert.rejects(select(f), (error: unknown) =>
       error instanceof CommsCredentialCoordinatorError && error.code === 'CAPABILITY_BLOCKED')
+    // A Microsoft calendar switched off on its account page names that switch, not a new consent.
+    await assert.rejects(select(g), (error: unknown) => error instanceof MicrosoftCalendarConnectionError
+      && error.code === 'CAPABILITY_BLOCKED' && error.connectionId === blockedMicrosoft.id)
     const nobody = await prisma.user.create({ data: { displayName: 'z', email: `z-${randomUUID()}@test.local` } })
     people.push(nobody)
     await assert.rejects(select(nobody.id), (error: unknown) =>
       error instanceof CommsCredentialCoordinatorError && error.code === 'CONNECTION_NOT_FOUND')
     await assert.rejects(selectUserCalendarConnection(prisma, { organizationId: org.id, teamId: team.id, userId: b,
       capabilityId: 'calendar.write' }), CommsCredentialCoordinatorError, 'read permission is not write permission')
+
+    // Google calendar not approved for this installation's Google sign-in: a
+    // Microsoft calendar still serves, and a Microsoft person hears Microsoft's
+    // remedy, never the Google operator's. Google's refusal stands only when no
+    // Microsoft account could have been the calendar.
+    const configured = process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+    process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = 'gmail.read'
+    try {
+      assert.deepEqual(await select(b), { id: microsoftB.id, provider: 'microsoft' })
+      await assert.rejects(select(d), (error: unknown) => error instanceof MicrosoftCalendarConnectionError
+        && error.code === 'SCOPE_MISSING' && error.connectionId === mailOnly.id)
+      await assert.rejects(select(g), (error: unknown) => error instanceof MicrosoftCalendarConnectionError
+        && error.code === 'CAPABILITY_BLOCKED' && error.connectionId === blockedMicrosoft.id)
+      await assert.rejects(select(a), (error: unknown) =>
+        error instanceof CommsCredentialCoordinatorError && error.code === 'CAPABILITY_NOT_APPROVED')
+    } finally {
+      if (configured === undefined) delete process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES
+      else process.env.NESSIE_GOOGLE_APPROVED_CAPABILITIES = configured
+    }
 
     const credential = await loadUserCalendarCredential(prisma, { organizationId: org.id, teamId: team.id, userId: b,
       capabilityId: 'calendar.read', encryptionSecret: KEY_RING })

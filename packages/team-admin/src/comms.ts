@@ -1,6 +1,10 @@
 /** Public Clients integration, source authority and delivery contracts. */
 export * from './comms-connection-management.js'
 export * from './comms-credential-coordinator.js'
+export * from './connection-health.js'
+export * from './comms-account-selection.js'
+export * from './google-registration.js'
+export * from './microsoft-graph-transport.js'
 export * from './comms-email-coverage.js'
 export * from './comms-reply-settlement.js'
 export * from './comms-reply-recovery.js'

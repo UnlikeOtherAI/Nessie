@@ -130,13 +130,13 @@ Group B starts when the group A tranche it names has been integrated.
 | A | Native tabs | `family/w2-native-tabs` | The mobile app accepts and draws the family tab list. | Wave 1 |
 | B | Member rules | `family/w2-rules` | Member guidance, agent hours, agents a member may use, applied when a run is admitted; the Personal Assistant tool a supervisor uses to add a rule; the work doorway. | Supervision |
 | B | Supervisor outcomes | `family/w2-outcomes` | Tell a supervisor, safeguarding review and its Super users page. | Supervision |
-| B | Parents | `family/w2-parents` | `admin/src/family/parents`: each child's chats, house rules, helpers and hours, people and invitations with the seat notice, the plan. | Supervision, Member rules |
+| B | Parents | `family/w3-parents` | `admin/src/family/parents`: each child's chats, house rules, helpers and hours, people and invitations with the seat notice, the plan. | Supervision, Member rules |
 | B | Lists | `family/w2-lists` | `admin/src/family/lists`: boards drawn as lists, photo to list, order approval by a parent. | Starting set |
 | B | Notes and Safe | `family/w2-notes-safe` | `admin/src/family/notes` and `admin/src/family/safe`. | Starting set |
 | A | Me | `family/w2-me` | `admin/src/family/me`: picture, colour, form of address, language; a person's colour and form of address as settings of any team. | Wave 1 |
 | B | Helper tools | `family/w2-helper-tools` | What each helper needs to do its job, granted by the parent who adds it; list tools for an agent that is not a Personal Assistant; reading the team's week. | Helpers, Calendar |
-| B | Setup | `family/w2-setup` | `admin/src/family/setup`: the first-run steps (people, email and calendar, helpers). | Helpers, Supervision |
-| B | Home | `family/w2-home` | `admin/src/family/home`. | Every section |
+| B | Setup | `family/w3-setup` | `admin/src/family/setup`: the first-run steps (people, email and calendar, helpers). | Helpers, Supervision |
+| B | Home | `family/w3-home` | `admin/src/family/home`. | Every section |
 
 Rules added for wave 2:
 
@@ -195,7 +195,7 @@ before the final pull request.
 - Test files directly in `mobile/src/` never run (the package's test glob
   reaches only subfolders). Not caused by this work; needs its own fix.
 
-## Open items from wave 2
+## Open items
 
 Things a finished tranche left for a later one. The tranche named picks it
 up; an item is removed here when it is closed.
@@ -209,40 +209,40 @@ up; an item is removed here when it is closed.
 - Outcomes: how long a safeguarding case is kept, and whether deleting the
   conversation may delete it (Ondrej, with legal advice).
 
-**Parents**
+**Home** (`family/w3-home`, the last tranche)
 
-- Places `SupervisedConversationsReader` as a screen of its own, and
-  `MemberAgentRulesPanels` on each child's page (words from `family-shell` →
-  `memberRules.*`).
-- Narrows the Calendar's "For" to children.
-- Passes the member's guidance into the judgement, so the "guidance" kind can
-  be raised.
-- Holds a supervised member's newest messages out of the reader until the
-  judgement has run, and drops the memories taken from them when a case opens.
-- Excludes from a family's cases a reviewer who belongs to that family only
-  in the sign-in service.
-- Serves files attached in a readable conversation to supervisors, and shows
-  what agents remembered from the memory service, not only Nessie's own store.
-- New chat's `newChatChoices` (`new-chat.ts`) lists only `GET /api/agents`,
-  which is already narrowed to the agents a child may use.
-
-**Setup**
-
-- The hosted sign-in page that follows Get in still shows the work mark.
-- A calendar connection that stops working raises no alert to its owner.
-
-**Home**
-
+- The Home page itself (`mockups/a-home.html`), with the Setup doorway from
+  `useSetupProgress` (`admin/src/family/setup/doorway.ts`) while a step waits.
 - Maps each work address a family can meet (alerts, push, search: for example
-  `/channels/…`) to its family screen, in the navigation gate.
+  `/channels/…`) to its family screen, in the navigation gate. Two are known:
+  an alert's `supervisedConversationPath` opens `familyChildChatPath`
+  (`admin/src/family/parents/paths.ts`), and a connection alert's
+  `/settings/accounts?tab=mail` opens `/family/me`.
+- Me shows "Allow calendar" on a connected account whose `healthReason` is
+  `calendar_not_allowed`, as Settings › Accounts does.
+- After Google or Microsoft consent on the web a person lands on Home, not on
+  Setup's email step: the consent callback always returns to
+  `/settings/accounts`. The start route takes an optional return path inside
+  the team's own app address.
+- New chat (Chat): a child is offered only the helpers `GET /api/agents` gives
+  them, so never one a parent did not allow, but `newChatChoices` keeps for a
+  non-admin only `dmAddressable` agents, so a hired helper a parent did allow
+  (Digit) is not offered either; only their own Nessie is. The server allows
+  the conversation (`refuseAgentsNotAllowedForMember` passes it).
 - Shows the assistant as Nessie wherever a family sees its stored name.
 - Keeps mention, emoji, attach and voice in the family composer; drops the
   channel mention, search and translate controls, and offers no @mention of
   a helper the member may not use.
 - Says "Your parents have set some rules for helpers" once, from
   `guidanceForYou`.
-- Lists draws people in the colour they chose (it still rotates colours), and
-  the Calendar's "You" row shows the person's picture.
+- The note editor's toolbar keeps bold, italic, headings, lists, quote and
+  link for a family, and drops code, code block and page links; the Safe's
+  "Who can open it" rows show each person's picture.
+- Lists draws people in the colour they chose, and the Calendar's "You" row
+  shows the person's picture.
+- On a phone a screen title longer than the screen widens the page instead of
+  being cut short, so the page is clipped on the right; People's title is cut
+  to "Peo…" beside its two actions at 390 px.
 
 **Smaller faults found on the way**
 
@@ -251,6 +251,11 @@ up; an item is removed here when it is closed.
   390 px; a person's name is read-only on Me because no route writes it.
 - Agent hours carry their own time zone (a team has none), and the away line
   is posted only when the member wrote the message.
+- A reviewer who is in a family only in the sign-in service may still get a
+  case's bell row (it is written in a transaction that cannot ask the service);
+  the case itself is not found to them.
+- A connection alert is a bell row with no push, and a connection that fails
+  for one reason and then another shows both rows while it is failing.
 
 **The orchestrator's final journey**
 
@@ -260,6 +265,10 @@ up; an item is removed here when it is closed.
   device.
 - The supervision role check and the reviewers' exclusion for a team bound to
   the sign-in service.
+- The sign-in service's hosted page with the family look (its language stays
+  English until the service is known to take Czech), a real Google and
+  Microsoft consent with a provider's refusal, and a real invitation landing
+  on Setup.
 
 ## As built
 

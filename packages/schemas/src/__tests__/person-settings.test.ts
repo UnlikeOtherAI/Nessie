@@ -12,6 +12,7 @@ import {
 } from '../person-settings.js'
 import { isPersonalOnlySettingKey, personalOnlySettingRefusal } from '../personal-only-settings.js'
 import { CALENDAR_VISIBILITY_SETTING_KEY } from '../team-calendar.js'
+import { FIRST_RUN_SETTING_KEY } from '../person-first-run.js'
 
 describe('a person\'s colour', () => {
   it('is one of a closed palette of six', () => {
@@ -43,12 +44,14 @@ describe('what agents call a person', () => {
 })
 
 describe('personal-only settings', () => {
-  const keys = [CALENDAR_VISIBILITY_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, FORM_OF_ADDRESS_SETTING_KEY]
-  const valid: Record<string, string> = {
+  const keys = [CALENDAR_VISIBILITY_SETTING_KEY, PERSON_COLOUR_SETTING_KEY, FORM_OF_ADDRESS_SETTING_KEY,
+    FIRST_RUN_SETTING_KEY]
+  const valid: Record<string, unknown> = {
     [CALENDAR_VISIBILITY_SETTING_KEY]: 'busy', [PERSON_COLOUR_SETTING_KEY]: 'violet', [FORM_OF_ADDRESS_SETTING_KEY]: 'Tom',
+    [FIRST_RUN_SETTING_KEY]: { steps: { welcome: 'done', email: 'later' } },
   }
 
-  it('are exactly the calendar choice, the colour and the form of address', () => {
+  it('are exactly the calendar choice, the colour, the form of address and the first run', () => {
     for (const key of keys) assert.equal(isPersonalOnlySettingKey(key), true)
     for (const key of ['team.interface', 'browser.homepage', 'agentAvatar.style', 'toString', '__proto__']) {
       assert.equal(isPersonalOnlySettingKey(key), false, key)

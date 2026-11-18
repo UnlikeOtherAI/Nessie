@@ -169,6 +169,11 @@ export type CreateAgentRecordInput = AgentOwnerSource & {
    * (docs/standards/nessie-recruits.md).
    */
   recruitKey?: string
+  /**
+   * The ready-made sub-agent this agent is made from; only
+   * `addSubAgentTemplate` sets it (docs/standards/specialist-teams.md).
+   */
+  subAgentTemplate?: string
   role: string
   runLimits?: AgentRunLimits | null
   todosEnabled?: boolean
@@ -319,6 +324,7 @@ export const createAgentRecord = async (
     provider: input.provider,
     routingProfileId: input.routingProfileId,
     ...(input.recruitKey ? { recruitKey: input.recruitKey } : {}),
+    ...(input.subAgentTemplate ? { subAgentTemplate: input.subAgentTemplate } : {}),
     role: input.role,
     runLimits: runLimitsWriteValue(input.runLimits),
     surfacePolicy: 'shared',

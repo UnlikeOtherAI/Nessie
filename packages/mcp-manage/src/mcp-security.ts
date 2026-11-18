@@ -18,6 +18,10 @@ export const MCP_SECURITY_ERROR_CODES = {
   FIRST_PARTY_NOT_DIALLED: 'MCP_FIRST_PARTY_NOT_DIALLED',
   /** The first-party transport is Nessie's to write, on its own catalogue entries only. */
   FIRST_PARTY_RESERVED: 'MCP_FIRST_PARTY_RESERVED',
+  /** A built-in app lists a Nessie connector; there is nothing to dial. */
+  BUILTIN_NOT_DIALLED: 'MCP_BUILTIN_NOT_DIALLED',
+  /** The built-in transport is Nessie's to write, on its own catalogue entries only. */
+  BUILTIN_RESERVED: 'MCP_BUILTIN_RESERVED',
 } as const
 
 export class McpSecurityError extends Error {
@@ -131,6 +135,11 @@ export const assertMcpTransportSafe = async (
         MCP_SECURITY_ERROR_CODES.FIRST_PARTY_NOT_DIALLED,
         'A first-party connector is never dialled over MCP; its tools run inside Nessie',
       )
+    case 'builtin':
+      throw new McpSecurityError(
+        MCP_SECURITY_ERROR_CODES.BUILTIN_NOT_DIALLED,
+        'A built-in app is never dialled over MCP; it connects on its Integrations page',
+      )
     default: {
       const _never: never = config
       void _never
@@ -140,7 +149,7 @@ export const assertMcpTransportSafe = async (
 
 /**
  * May a person author this transport, on a catalogue entry or an instance?
- * The first-party arm is refused outright: only Nessie's own seed writes it,
+ * The first-party and built-in arms are refused outright: only Nessie's own seed writes it,
  * which is what makes "this connector is first-party" a fact about Nessie's
  * code rather than a claim a connector can make.
  */
@@ -154,6 +163,12 @@ export const assertUserAuthoredMcpTransportSafe = async (
     throw new McpSecurityError(
       MCP_SECURITY_ERROR_CODES.FIRST_PARTY_RESERVED,
       'The first-party transport is reserved for connectors Nessie ships',
+    )
+  }
+  if (config.transport === 'builtin') {
+    throw new McpSecurityError(
+      MCP_SECURITY_ERROR_CODES.BUILTIN_RESERVED,
+      'The built-in transport is reserved for apps Nessie ships',
     )
   }
   await assertMcpTransportSafe(config, options)

@@ -187,6 +187,7 @@
     "supervision": {
       "title": "Supervised members",
       "description": "When a conversation of someone you supervise turns to something you should know, you get an alert. Choose which kinds. Safety alerts are always on.",
+      "saveFailed": "Couldn’t save which alerts you get. Try again.",
       "kinds": {
         "safety": {
           "label": "Safety",
@@ -839,7 +840,9 @@
       "separator": ", ",
       "websiteTools": "website tools",
       "codingSessionsRead": "Read coding conversations",
-      "codingSessionsExecute": "Control coding work"
+      "codingSessionsExecute": "Control coding work",
+      "agentsRead": "Read agents",
+      "agentsWrite": "Create and change agents"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -930,6 +933,14 @@
       "coding_sessions_execute": {
         "label": "Control coding work",
         "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+      },
+      "agents_read": {
+        "label": "Read agents",
+        "detail": "See the agents you can see, how each is set up, and which sub-agents it hands work to."
+      },
+      "agents_write": {
+        "label": "Create and change agents",
+        "detail": "Create agents that you own, change the instructions and model level of agents you can edit, and give them sub-agents. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -951,7 +962,8 @@
     "openingTeam": "Opening {{team}}…",
     "teamBlocked": "{{team}} could not be opened without signing in to it again.",
     "continueWithout": "Continue without {{team}}",
-    "cancelConnecting": "Cancel"
+    "cancelConnecting": "Cancel",
+    "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin."
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",
@@ -1083,7 +1095,9 @@
       "emailInvalid": "Enter a valid email address.",
       "nameOptional": "Name (optional)",
       "sending": "Sending…",
-      "send": "Send invitation"
+      "send": "Send invitation",
+      "supervised": "Invite as a supervised member",
+      "supervisedHint": "From the moment they join, this team’s admins can read their conversations with agents, and they see a notice saying so."
     },
     "invitationDetails": {
       "thisPerson": "this person",
@@ -1514,7 +1528,8 @@
       "back": "Conversations",
       "unchecked": "Not checked",
       "uncheckedHint": "Nessie couldn’t check the latest replies here for anything you should know. Read this conversation yourself.",
-      "alertSettings": "Choose which alerts you get."
+      "alertSettings": "Choose which alerts you get.",
+      "memoryServiceUnavailable": "The memory service didn’t answer, so only what Nessie keeps itself is shown."
     }
   },
   "memberRules": {

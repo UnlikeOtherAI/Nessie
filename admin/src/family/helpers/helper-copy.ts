@@ -1,4 +1,4 @@
-import type { NessieRecruitKey, NessieRecruitSummary } from '@nessie/schemas'
+import { NESSIE_RECRUIT_KEYS, type NessieRecruitKey, type NessieRecruitSummary } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import type { FamilyHelperName } from '../shell'
@@ -6,7 +6,14 @@ import type { FamilyHelperName } from '../shell'
 /** The recruits a family is offered: every key but the work recruit's. */
 export type FamilyRecruitKey = Exclude<NessieRecruitKey, 'sales-director'>
 
-export const isFamilyRecruitKey = (key: NessieRecruitKey): key is FamilyRecruitKey => key !== 'sales-director'
+const FAMILY_RECRUIT_KEYS: readonly string[] = NESSIE_RECRUIT_KEYS.filter((key) => key !== 'sales-director')
+
+/**
+ * Whether a key is one of the helpers this interface has words and a portrait
+ * for. A template a platform superuser added for families under a new key has
+ * neither here yet, so it is not listed.
+ */
+export const isFamilyRecruitKey = (key: string): key is FamilyRecruitKey => FAMILY_RECRUIT_KEYS.includes(key)
 
 /** A helper's portrait in `public/family/helpers/`: every family recruit has one. */
 export const helperPortraitOf = (key: FamilyRecruitKey): FamilyHelperName => key

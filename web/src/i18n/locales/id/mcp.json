@@ -106,7 +106,9 @@
         "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, buletin, dan formulir kontak",
         "clientsWrite": "Catatan, mengambil, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan buletin",
         "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu mencentangnya",
-        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya"
+        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
+        "agentsWrite": "Membuat agen, mengubah instruksi dan tingkat modelnya, serta memberinya sub-agen. Tidak pernah dicentang kecuali orang itu mencentangnya"
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."
@@ -136,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Konektor resmi",
-    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Temukan dan kelola konektor tersebut di <strong>Apps</strong>; langkah ini membahas Odoo dan Google Analytics.",
+    "intro": "Nessie menyediakan konektor resmi untuk beberapa layanan. Anda dapat menemukan dan mengelolanya di <strong>Apps</strong>; langkah-langkah ini mencakup Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business, dan Google Ads.",
+    "supported": {
+      "heading": "Setiap aplikasi yang didukung Nessie",
+      "body": "Buka <strong>Apps</strong> dan pilih <strong>Verified by Nessie</strong>. Di <strong>Every app Nessie supports</strong> Anda dapat mencari setiap layanan yang dihubungkan Nessie; <strong>Load more</strong> menampilkan sisa daftar. <strong>Made by Nessie</strong> menandai aplikasi yang dijalankan Nessie sendiri, <strong>Built into Nessie</strong> salah satu konektor milik Nessie, dan <strong>Reviewed by Nessie</strong> konektor milik vendor: Nessie memeriksa bahwa vendor menerbitkannya dan cara Anda masuk, tetapi belum mencobanya dengan akun sungguhan."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Hubungkan akun Odoo agar agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan. Koneksi ini hanya dapat membaca, dan akses mengikuti izin akun Odoo.",
@@ -149,6 +155,19 @@
       ],
       "goodToKnow": "Masukkan kunci API hanya ke kolom bermasker, jangan pernah dalam percakapan. Agen dapat membaca catatan seperti kontak, produk, dan pesanan penjualan sesuai izin akun Odoo, tetapi tidak dapat mengubah catatan Odoo. Di <strong>Accounts</strong>, Anda dapat menyambungkan ulang, menyegarkan, atau memutus akun. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets, dan Slides",
+      "purpose": "Hubungkan akun Google Anda agar agen yang Anda ajak bicara dapat bekerja dengan Gmail, Google Calendar, Meet, kontak, Drive, Docs, Sheets, dan Slides Anda. Anda memilih setiap izin, dan agen hanya memakai akun Anda dalam percakapan Anda sendiri.",
+      "where": "Di pengaturan, pilih <strong>Google</strong>. Di <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets, dan Google Slides juga mengarah ke sana: pilih <strong>Connect</strong>, lalu <strong>Manage Google services</strong>.",
+      "before": "Gunakan akun Google Anda sendiri. Di organisasi Google Workspace, administrator menentukan izin yang boleh diberikan.",
+      "steps": [
+        "Di bagian <strong>Permissions</strong>, aktifkan apa yang boleh dilakukan agen, misalnya <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong>, atau <strong>Add and change rows in your Google Sheets</strong>.",
+        "Pilih <strong>Grant selected permissions</strong>, atau <strong>Grant all permissions</strong> untuk seluruh daftar.",
+        "Setujui izin di layar persetujuan Google. Anda kembali ke Nessie, tempat akun Anda tercantum.",
+        "Untuk menambahkan izin nanti, buka akun dan pilih <strong>Grant</strong> di sebelahnya. Untuk menghentikan satu izin tanpa memutus koneksi, pilih <strong>Block</strong>."
+      ],
+      "goodToKnow": "Agen bekerja atas nama Anda dan hanya melihat apa yang bisa dibuka akun Google Anda. Sebelum agen membuat Google Doc, menambahkan teks ke dalamnya, atau mengubah Google Sheet, Nessie menampilkan teks persisnya atau setiap sel dan menunggu persetujuan Anda. Agen tidak mengubah, memindahkan, membagikan, atau menghapus file di Drive. Jika agen memerlukan izin yang belum Anda berikan, agen menaruh tombol ke pengaturan Google Anda di percakapan Anda dengan Asisten Pribadi. Izin bertanda <strong>Not available yet</strong> belum diaktifkan di instalasi Nessie Anda; pengelolanya dapat mengaktifkannya."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Hubungkan Google Analytics 4 agar agen dapat membaca detail properti, laporan, dan aktivitas waktu nyata. Nessie meminta akses hanya-baca.",
@@ -159,6 +178,216 @@
         "Setelah Nessie memeriksa koneksi, koneksi siap untuk audiens yang Anda pilih."
       ],
       "goodToKnow": "Koneksi tidak dapat mengubah setelan atau data Analytics. Di <strong>Accounts</strong>, Anda dapat menyegarkan akses atau memutus koneksi. Koneksi pribadi tersedia bagi agen dalam proses Anda kecuali aksesnya ditolak. Untuk koneksi proyek atau kanal, berikan akses kepada setiap agen di <strong>Agents with access</strong>. Koneksi proyek atau kanal tidak membagikan login Google Anda; setiap orang yang prosesnya menggunakan koneksi ini harus menghubungkan akun Google mereka sendiri."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Hubungkan kunci API Brave Search agar agen dapat mencari di web, berita, dan gambar. Koneksi ini hanya membaca hasil pencarian.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Brave Search. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat kunci API di dasbor Brave Search API. Setiap pencarian, termasuk pemeriksaan koneksi, dihitung dalam paket Brave Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Untuk koneksi proyek atau kanal, pilih <strong>Shared key</strong> agar agen yang diberi akses dapat menggunakannya. <strong>Personal key</strong> hanya berfungsi dalam proses yang bertindak atas nama Anda. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Brave Search. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan. Koneksi pribadi dapat digunakan dalam percakapan Anda oleh agen yang Anda ajak bicara, kecuali aksesnya ditolak. Koneksi proyek atau kanal hanya dapat digunakan oleh agen yang bekerja di sana setelah diberi akses di <strong>Agents with access</strong>. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang, memperbarui, atau memutuskan akun."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Hubungkan bot Discord agar agen dapat menampilkan server dan kanal yang dapat dilihat bot, membaca pesan terbaru, dan memposting pesan sebagai bot.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Discord. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Discord Developer Portal, buat aplikasi dengan bot dan salin token bot. Undang bot ke server Anda dengan izin untuk melihat kanal, membaca riwayat pesan, dan mengirim pesan. Untuk membaca teks pesan, aktifkan Message Content intent pada bot.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Untuk koneksi proyek atau kanal, pilih <strong>Shared key</strong> agar agen yang diberi akses dapat menggunakannya. <strong>Personal key</strong> hanya berfungsi dalam proses yang bertindak atas nama Anda. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Discord. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum memposting pesan, agen bertanya kepada Anda di percakapan, dan pesan baru diposting setelah Anda menyetujuinya. Ini berlaku apa pun pengaturan persetujuan agen itu sendiri. Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan. Koneksi pribadi dapat digunakan dalam percakapan Anda oleh agen yang Anda ajak bicara, kecuali aksesnya ditolak. Koneksi proyek atau kanal hanya dapat digunakan oleh agen yang bekerja di sana setelah diberi akses di <strong>Agents with access</strong>. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang, memperbarui, atau memutuskan akun."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Hubungkan akun Freshdesk agar agen dapat membaca tiket, percakapannya, dan kontak, membalas pelanggan, serta menambahkan catatan pribadi.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Freshdesk. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain Freshdesk Anda: bagian pertama alamat Anda, misalnya yourcompany di yourcompany.freshdesk.com. Salin kunci API dari pengaturan profil Freshdesk Anda. Agen bekerja dengan izin pengguna Freshdesk yang kuncinya Anda gunakan.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>Freshdesk subdomain</strong>. Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Freshdesk. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum membalas pelanggan atau menambahkan catatan, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Kunci Freshdesk bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan kuncinya sendiri. Masukkan kunci hanya di formulir tersamar, jangan pernah di percakapan."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Hubungkan akun Zendesk agar agen dapat membaca dan mencari tiket, komentarnya, dan pengguna, serta menambahkan balasan publik atau catatan internal ke tiket.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Zendesk. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain Zendesk Anda: bagian pertama alamat Anda, misalnya yourcompany di yourcompany.zendesk.com. Zendesk memasukkan Anda dengan OAuth. Jika Nessie meminta klien OAuth milik Anda, administrator Zendesk membuatnya di Admin Center pada Apps and integrations → APIs → OAuth clients dengan alamat pengalihan yang ditampilkan Nessie.",
+      "steps": [
+        "Masukkan <strong>Zendesk subdomain</strong> lalu pilih <strong>Connect Zendesk</strong>.",
+        "Masuk ke Zendesk di jendela yang terbuka dan izinkan akses. Saat Zendesk mengembalikan Anda, koneksi siap.",
+        "Jika Nessie memerlukan klien OAuth milik Anda, hubungkan dari percakapan: saat agen menawarkan Zendesk, pilih <strong>Connect Zendesk</strong>, masukkan subdomain, pilih <strong>Continue to Zendesk sign-in</strong>, lalu masukkan pengenal dan rahasia klien Anda."
+      ],
+      "goodToKnow": "Sebelum menambahkan komentar, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Agen bekerja dengan izin pengguna Zendesk yang masuk. Di <strong>Accounts</strong>, Anda dapat menghubungkan ulang atau memutuskan akun."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Hubungkan bot Telegram agar agen dapat membaca pesan yang dikirim orang ke bot, melihat obrolan, dan mengirim pesan sebagai bot.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Telegram. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Telegram, buka @BotFather, buat bot dengan /newbot, lalu salin token yang Anda terima. Tambahkan bot ke grup atau kanal tempat bot bekerja. Nessie membaca pembaruan yang menunggu bot, jadi bot tidak boleh memiliki webhook.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Telegram. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim pesan, agen bertanya kepada Anda di percakapan, dan tidak ada yang dikirim sampai Anda menyetujuinya. Telegram menyimpan pembaruan bot selama 24 jam, dan membacanya tidak menandainya sebagai selesai. Token bot bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan tokennya sendiri. Masukkan token hanya di formulir tersamar, jangan pernah di percakapan."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Hubungkan WordPress.com agar agen dapat membaca pos dan halaman situs Anda, menulis draf baru, dan menerbitkan draf.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WordPress.com. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun WordPress.com yang mengelola situs. Situs yang terhubung ke WordPress.com melalui Jetpack juga bisa; situs yang dihosting sendiri tanpa Jetpack tidak bisa.",
+      "steps": [
+        "Pilih <strong>Connect WordPress.com</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Agen boleh menyimpan draf tanpa bertanya, karena draf tidak terlihat oleh siapa pun sampai diterbitkan. Sebelum menerbitkan, agen bertanya kepada Anda di percakapan, dan tidak ada yang diterbitkan sampai Anda menyetujuinya."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Hubungkan toko WooCommerce agar agen dapat membaca pesanan, catatannya, produk, dan pelanggan, serta menambahkan catatan ke pesanan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WooCommerce. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di WordPress, buka profil pengguna Anda dan buat kata sandi aplikasi. Siapkan domain toko, misalnya shop.example.com, dan nama pengguna WordPress Anda. Agen bekerja dengan izin pengguna tersebut.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>Store domain</strong> dan <strong>WooCommerce user name</strong>. Tempelkan kata sandi aplikasi ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke WooCommerce. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum menambahkan catatan, agen bertanya kepada Anda di percakapan, dan tidak ada yang ditambahkan sampai Anda menyetujuinya. Catatan untuk pelanggan dikirim WooCommerce kepada pelanggan lewat email. Kata sandi bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Hubungkan toko Shopify agar agen dapat membaca pesanan, produk, dan pelanggan, serta mengganti catatan pesanan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Shopify. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan subdomain toko: bagian sebelum .myshopify.com. Sampai Nessie memiliki aplikasi Shopify sendiri, pemilik toko membuat aplikasi di Shopify Dev Dashboard dengan alamat pengalihan yang ditampilkan Nessie, lalu memasukkan ID klien dan rahasianya saat agen menawarkan Shopify di percakapan.",
+      "steps": [
+        "Masukkan <strong>Shopify subdomain</strong> lalu pilih <strong>Connect Shopify</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Sebelum mengubah catatan pesanan, agen bertanya kepada Anda di percakapan, dan tidak ada yang berubah sampai Anda menyetujuinya. Catatan baru menggantikan catatan lama."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Hubungkan Square agar agen dapat membaca lokasi, pembayaran, pesanan, pelanggan, dan faktur Anda, membuat pesanan, dan menyiapkan draf faktur untuknya.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Square. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Square Developer Console, buka aplikasi Anda, pilih Production, lalu salin token aksesnya. Token memberi akses ke seluruh akun Square Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Square. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum membuat pesanan, agen bertanya kepada Anda di percakapan. Agen boleh menyiapkan draf faktur tanpa bertanya, karena Square tidak mengirim apa pun ke pelanggan sampai Anda menerbitkan faktur di Square. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Hubungkan QuickBooks Online agar agen dapat mencari pelanggan, faktur, tagihan, dan catatan lain, menjalankan laporan laba rugi, neraca, dan arus kas, serta membuat faktur.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari QuickBooks Online. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan ID perusahaan QuickBooks Anda; QuickBooks menampilkannya di pengaturan akun perusahaan Anda. Sampai Nessie memiliki aplikasi Intuit sendiri, gunakan aplikasi dari portal Intuit Developer dengan alamat pengalihan yang ditampilkan Nessie.",
+      "steps": [
+        "Masukkan <strong>QuickBooks Online company ID</strong> lalu pilih <strong>Connect QuickBooks Online</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "QuickBooks tidak memiliki draf faktur, jadi faktur yang disetujui langsung masuk ke pembukuan Anda. Sebelum membuatnya, agen bertanya kepada Anda di percakapan, dan Nessie tidak pernah mengirimkannya lewat email."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Hubungkan Mailchimp agar agen dapat membaca audiens, kontak, dan hasil kampanye Anda, serta menambahkan kontak ke audiens.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Mailchimp. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat kunci API di bagian API Keys pada akun Mailchimp Anda. Kunci memberi akses ke seluruh akun Mailchimp Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Mailchimp. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum menambahkan kontak, agen bertanya kepada Anda di percakapan, dan tidak ada yang ditambahkan sampai Anda menyetujuinya. Kontak yang ditambahkan sebagai pending menerima email dari Mailchimp untuk konfirmasi. Kunci bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Hubungkan Vercel agar agen dapat membaca tim, proyek, deployment, dan log build Anda, serta men-deploy ulang deployment yang ada.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Vercel. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Buat token akses di pengaturan akun Vercel Anda, dengan akses ke tim yang perlu dilihat agen.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Vercel. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum men-deploy ulang, agen bertanya kepada Anda di percakapan, dan tidak ada yang dibangun sampai Anda menyetujuinya. Deploy ulang ke produksi mengubah apa yang dilihat pengunjung Anda. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Hubungkan BambooHR agar agen dapat membaca direktori perusahaan, data karyawan, permintaan cuti, dan siapa yang sedang tidak masuk.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari BambooHR. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Siapkan domain perusahaan: bagian sebelum .bamboohr.com di alamat BambooHR Anda. Untuk membuat kunci API, pilih nama Anda di BambooHR lalu API Keys. Agen hanya melihat apa yang boleh dilihat pengguna tersebut.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan <strong>BambooHR subdomain</strong>. Tempelkan kunci ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke BambooHR. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Koneksi hanya membaca: agen tidak dapat mengubah apa pun di BambooHR. Kunci bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Hubungkan LinkedIn agar agen dapat membaca halaman perusahaan yang Anda kelola dan postingannya, serta menerbitkan postingan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari LinkedIn. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun LinkedIn yang mengelola halaman. LinkedIn harus menyetujui aplikasi yang digunakan Nessie untuk masuk sebelum mengizinkan akses ke halaman; sampai saat itu, LinkedIn menolak proses masuk.",
+      "steps": [
+        "Pilih <strong>Connect LinkedIn</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Sebelum menerbitkan postingan, agen bertanya kepada Anda di percakapan, dan tidak ada yang diposting sampai Anda menyetujuinya. LinkedIn tidak memiliki draf, jadi postingan yang disetujui langsung publik."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Hubungkan akun Slack Anda sendiri agar agen yang Anda ajak bicara dapat mencari pesan Slack yang diimpor Nessie untuk Anda, membaca seluruh utas, dan memposting atas nama Anda setelah Anda menyetujuinya.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Slack. Tombol Connect-nya membuka halaman Slack, tempat Anda masuk.",
+      "before": "Setiap orang menghubungkan akun Slack-nya sendiri. Admin workspace Slack mungkin harus mengizinkan aplikasi Slack Nessie terlebih dahulu.",
+      "steps": [
+        "Pilih <strong>Connect Slack</strong>, masuk ke Slack di jendela yang terbuka, lalu izinkan akses.",
+        "Di <strong>Accounts</strong>, buka akun Slack dan aktifkan setiap kanal atau pesan langsung yang harus diimpor Nessie. Kanal awalnya aktif, pesan langsung nonaktif."
+      ],
+      "goodToKnow": "Agen hanya membaca apa yang sudah diimpor Nessie, dan hanya saat Anda bertanya atau sesuai jadwal yang Anda atur. Asisten Pribadi Anda bisa langsung memakainya; agen lain perlu alat Slack-nya diaktifkan. Sebelum memposting atas nama Anda, agen menunjukkan teks persisnya, dan tidak ada yang diposting sampai Anda menyetujuinya. Akun yang dihubungkan sebelum fitur posting ada harus dihubungkan ulang terlebih dahulu. Agen tidak dapat bereaksi, mengedit, atau menghapus apa pun di Slack. Pengiriman pesan harus diaktifkan dulu oleh operator Nessie; sampai saat itu, halaman Slack menyatakan fitur ini belum tersedia."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Hubungkan akun Twilio Anda sendiri agar agen dapat membaca pesan, panggilan, dan nomor teleponnya, mengirim SMS, dan melakukan panggilan.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Twilio. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Twilio Console, salin Account SID dan Auth Token dari dasbor akun Anda. Token ini menjangkau seluruh akun Twilio Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan Account SID, yang diawali AC, ke <strong>Twilio account ID</strong>. Tempel Auth Token ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Twilio. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim SMS atau melakukan panggilan, agen bertanya kepada Anda di percakapan, dan tidak ada yang terkirim sampai Anda menyetujuinya. Twilio menagih akun Anda untuk masing-masing. Panggilan mengikuti instruksi TwiML di alamat yang diberikan agen. Nomor telepon agen milik Nessie sendiri tidak memakai akun ini. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Hubungkan nomor WhatsApp Business melalui Cloud API Meta agar agen dapat membaca detail nomor dan template pesan Anda, serta mengirim pesan WhatsApp.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari WhatsApp Business. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Di Meta Business Settings, buat pengguna sistem untuk akun WhatsApp Business Anda dan buat tokennya dengan izin whatsapp_business_messaging dan whatsapp_business_management. Salin ID nomor telepon dan ID akun WhatsApp Business dari halaman WhatsApp API Setup aplikasi Anda.",
+      "steps": [
+        "Pilih <strong>Add the key</strong>.",
+        "Masukkan kedua ID ke <strong>WhatsApp Business phone number ID</strong> dan <strong>WhatsApp Business account ID</strong>. Tempel token ke <strong>API key or token</strong>. Pilih <strong>Save key</strong>.",
+        "Nessie memeriksa kunci dengan satu permintaan ke Meta. Jika pemeriksaan berhasil, koneksi siap untuk audiens yang Anda pilih."
+      ],
+      "goodToKnow": "Sebelum mengirim pesan, agen bertanya kepada Anda di percakapan, dan tidak ada yang terkirim sampai Anda menyetujuinya. Template yang disetujui bisa dikirim kapan saja; teks bebas hanya sampai ke seseorang dalam 24 jam setelah pesan terakhirnya kepada Anda. Meta menagih akun Anda untuk pesan. Ini tidak menambahkan WhatsApp ke <strong>Clients</strong>, tempat WhatsApp belum tersedia. Token bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Hubungkan Google Ads agar agen dapat menampilkan akun iklan yang bisa Anda akses dan melaporkan kampanye, kata kunci, anggaran, serta hasilnya. Koneksi ini hanya membaca.",
+      "where": "Buka <strong>Apps</strong>, pilih <strong>Public store</strong>, lalu cari Google Ads. Buka aplikasinya, lalu pilih <strong>Connect for you</strong> atau <strong>Connect for a project or channel</strong>.",
+      "before": "Masuk dengan akun Google yang mengelola iklan Anda. Jika Anda mengakses akun melalui akun pengelola, masukkan dulu ID 10 digitnya ke <strong>Google Ads manager account ID</strong>. Google hanya menjawab untuk akun iklan sungguhan jika proyek Google di balik login Nessie memiliki akses Explorer atau lebih tinggi ke Google Ads API.",
+      "steps": [
+        "Pilih <strong>Connect Google Ads</strong>.",
+        "Masuk di jendela yang terbuka dan izinkan akses. Setelah Anda kembali ke Nessie, koneksi siap."
+      ],
+      "goodToKnow": "Agen tidak dapat mengubah kampanye, bid, atau anggaran, dan Google menerapkan izin akun yang masuk. Sebutkan tanggal dan kampanye yang Anda maksud, misalnya klik dan biaya per kampanye selama 30 hari terakhir."
     }
   }
 }
