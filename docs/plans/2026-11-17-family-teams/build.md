@@ -204,8 +204,9 @@ up; an item is removed here when it is closed.
 
 - Helper tools: with the browser granted, nothing in the platform stops a
   helper pressing a shop's own order button; only its instructions and its
-  approval card do. Until Ondrej decides whether that is enough, Setup offers
-  a helper's browser access switched off when the helper is added.
+  approval card do. Until Ondrej decides whether that is enough, a helper's
+  browser access starts switched off wherever it is added, in Setup and on the
+  Helpers shelf (`accessStartsAllowed`), and a parent allows it on its card.
 - Outcomes: how long a safeguarding case is kept, and whether deleting the
   conversation may delete it (Ondrej, with legal advice).
 

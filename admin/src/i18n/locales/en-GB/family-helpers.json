@@ -93,6 +93,7 @@
     "title": "Add {{name}}?",
     "willBeAble": "{{name}} will be able to:",
     "parentLater": "A parent can allow this later.",
+    "offToStart": "Starts switched off. You can switch it on later, on the helper’s card.",
     "addWithoutRest": "You can add {{name}} now. A parent can allow the rest on {{name}}’s card.",
     "confirm": "Add {{name}}",
     "cancel": "Not now",

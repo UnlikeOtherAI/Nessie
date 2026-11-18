@@ -8,6 +8,7 @@ import {
   accessToGrant, familySetupStepPath, familySetupViewer, initialAccessChoice, nextSetupStep, setupFinished,
   setupStepsFor, stepAfter, stepBefore, stepCount, suggestedHelpers, withStep, SETUP_STEPS_THAT_CAN_WAIT,
 } from '../src/family/setup/steps'
+import { accessStartsAllowed } from '../src/family/helpers/helper-access'
 import { familySetupSurfaces } from '../src/family/setup/surfaces'
 
 /**
@@ -90,6 +91,8 @@ test('using the web is offered switched off, and Add grants only what is switche
   const basil = [
     { access: 'lists', canGrant: true }, { access: 'calendar_read', canGrant: true }, { access: 'browser', canGrant: true },
   ] as const
+  // The shelf's Add grants by the same rule, so a helper starts the same wherever it is added.
+  assert.deepEqual(basil.filter(accessStartsAllowed).map((offer) => offer.access), ['lists', 'calendar_read'])
   const initial = initialAccessChoice(basil)
   assert.deepEqual(initial, { lists: true, calendar_read: true, browser: false })
   assert.deepEqual(accessToGrant(basil, initial), ['lists', 'calendar_read'])
