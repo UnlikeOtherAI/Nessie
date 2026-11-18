@@ -107,7 +107,9 @@ databaseTest('two syncs at once write the new row once, and neither fails', asyn
     const added = fixtureConnector('concurrent')
     cleanup.push(added.catalogId)
     const manifest = manifestWith(added)
-    const results = await Promise.all([syncNessieApps(prisma, manifest, CONTEXT), syncNessieApps(prisma, manifest, CONTEXT)])
+    const results = await Promise.all([
+      syncNessieApps(prisma, manifest, CONTEXT), syncNessieApps(prisma, manifest, CONTEXT),
+    ])
     assert.deepEqual(results.flatMap((result) => result.created.filter((slug) => slug === added.slug)), [added.slug])
     // Whichever ran second found the row the first wrote and left it alone.
     assert.ok(results.some((result) => result.created.length === 0 && result.updated.length === 0))

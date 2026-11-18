@@ -86,7 +86,7 @@ const BuiltinEntrySchema = z.object({
   listing: NessieBuiltinListingSchema,
 }).strict()
 
-/** A static OAuth client's endpoints and scopes, never the client itself: that comes from the operator or the connection. */
+/** A static OAuth client's endpoints and scopes, never the client: that comes from the operator or the connection. */
 const StaticOAuthSchema = z.object({
   method: z.literal('oauth2'),
   authorizationUrl: httpsUrl,
@@ -106,7 +106,9 @@ const FirstPartyEntrySchema = z.object({
   sourceUrl: httpsUrl,
   auth: z.discriminatedUnion('method', [
     z.object({
-      method: z.literal('api_key'), headerName: z.string().regex(/^[A-Za-z0-9-]{1,64}$/), valuePrefix: z.string().max(20),
+      method: z.literal('api_key'),
+      headerName: z.string().regex(/^[A-Za-z0-9-]{1,64}$/),
+      valuePrefix: z.string().max(20),
     }).strict(),
     StaticOAuthSchema,
   ]),
@@ -168,7 +170,8 @@ const categoriesOf = (entry: z.infer<typeof EntryUnionSchema>): readonly string[
 }
 
 export const NessieAppEntrySchema = EntryUnionSchema.superRefine((entry, ctx) => {
-  if (entry.kind === 'api' && (entry.definition.slug !== entry.slug || entry.definition.catalogId !== entry.catalogId)) {
+  if (entry.kind === 'api'
+    && (entry.definition.slug !== entry.slug || entry.definition.catalogId !== entry.catalogId)) {
     ctx.addIssue({ code: 'custom', path: ['definition'], message: 'The definition names a different slug or catalogue id' })
   }
   if (entry.kind === 'product' && (entry.product === 'deep-crm') !== (entry.remote !== undefined)) {
