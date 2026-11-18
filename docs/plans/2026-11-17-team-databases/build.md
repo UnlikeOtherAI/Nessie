@@ -107,6 +107,40 @@ afterwards and belong to the tranche named, which adds them to
 modes (E2); row ids in the type-change preview and in the `required` and
 `unique` refusals (E1); `projectId` on the table card's pointer (TOOLS).
 
+### What the API tranche handed on
+
+Merged. For the tranches that follow:
+
+- Whether Tables are on is `features.tables` in `GET /api/auth/me`. The
+  interface hides the section, its doorways and its routes when it is false.
+- A served view carries `dropped`: the parts of it that named a column since
+  removed.
+- Every table and column change answers the table's detail.
+- A team has no time zone, so relative dates are read in UTC.
+- Statuses the plan had left open: `database_moving` and `busy` are 503,
+  `query_too_slow` is 422.
+- Tools and routes both publish `table.changed` after a write.
+
+### What the grid left for the last interface tranche
+
+UI2 is merged. These are gaps against [the interface](interface.md), and
+UI3 closes them:
+
+- **Type change before saving.** The dialog must say "All N values convert."
+  or name the values that would be emptied before the person saves, not
+  after a refused save. `previewColumnTypeChange` exists in the package; it
+  needs a route and a hook.
+- **Who changed the row.** The conflict toast says "Someone"; it must name
+  the person or agent, from the row's own `updated_by`.
+- **Deleting every row a filter matches** has no Undo and cannot carry the
+  search. Its toast says where the rows went ("kept for 30 days in
+  History"), and `deleteWhere` and `updateWhere` take `search` as a query
+  does.
+- **A failed request shows two toasts.** One sentence, the table's own.
+- **Add row while a summary shows** goes back to the rows first.
+- **Live changes**: refresh on `table.changed`, flash the changed cells, and
+  the line "Scout is updating this table · See what changed".
+
 ### What E1 handed on
 
 Merged, with `tableAccess` and the person's viewer. For the API tranche:
