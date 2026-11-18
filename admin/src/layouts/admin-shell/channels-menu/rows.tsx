@@ -18,6 +18,7 @@ import {
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
 import { UserAvatar } from '../../../components/shared/UserAvatar'
+import { countUnreadChannelMessages as unreadIn } from '../../../facades/channels/unread-count'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
 import type {
@@ -193,9 +194,6 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       token={token}
     />
   )
-
-  const unreadIn = (channels: readonly ChannelRecord[]): number =>
-    channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
 
   const projectUnread = (project: SidebarProject): number =>
     unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)

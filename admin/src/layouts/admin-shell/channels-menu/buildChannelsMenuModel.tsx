@@ -118,7 +118,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             label: t.shell('sidebar.unreadMessages'),
             onSelect: () => input.onNavigateUnreadMessages(),
             selection: input.pathname === '/unread-messages' ? 'current' : undefined,
-            unread: input.unreadDirectMessageCount,
+            unread: input.unreadMessageCount,
           },
         ],
         status: 'ready',
