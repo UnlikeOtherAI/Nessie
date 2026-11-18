@@ -1,13 +1,11 @@
+import { AGENT_MODEL_TIERS, TOOL_CATEGORIES, type ToolCategoryId } from '@nessie/schemas'
 import {
-  AGENT_MODEL_TIERS,
   AgentPackageSchema,
-  TOOL_CATEGORIES,
   type AgentPackage,
   type AgentPackageAgent,
   type AgentPackageLevel,
   type AgentTemplateDetail,
-  type ToolCategoryId,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 

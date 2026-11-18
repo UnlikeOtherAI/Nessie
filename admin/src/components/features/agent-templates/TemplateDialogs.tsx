@@ -3,7 +3,7 @@ import {
   AgentPackageSchema,
   type AgentPackage,
   type AgentPackagePlacement,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 

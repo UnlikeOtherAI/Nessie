@@ -7,7 +7,7 @@ import {
   AgentTemplateRevisionBodySchema,
   AgentTemplatesResponseSchema,
   SaveAgentTemplateBodySchema,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 import {
   AGENT_PACKAGE_EXTENSION,
   AgentPackageError,

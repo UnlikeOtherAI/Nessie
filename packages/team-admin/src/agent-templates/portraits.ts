@@ -9,20 +9,22 @@ import {
   type LedgerIdentityService,
 } from '@nessie/runtime'
 import {
-  AGENT_PACKAGE_PORTRAIT_MAX_BYTES,
   AgentAvatarBackgroundColorSchema,
   AgentAvatarPresetSchema,
-  AgentPackagePortraitStyleSchema,
   AGENT_AVATAR_BACKGROUND_COLORS,
   type AgentAvatarPreset,
   type AgentAvatarStyle,
+  type AgentPortraitDrawJobPayload,
+  type AuthorizedActionContext,
+} from '@nessie/schemas'
+import {
+  AGENT_PACKAGE_PORTRAIT_MAX_BYTES,
+  AgentPackagePortraitStyleSchema,
   type AgentPackage,
   type AgentPackageImportReport,
   type AgentPackagePortraitStyle,
-  type AgentPortraitDrawJobPayload,
   type AgentTemplatePortrait,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { generateAgentAvatar, type AvatarPromptWriter } from '../agent-avatar-generation.js'
 import { builtInStockPortrait, type StockPortrait } from '../agent-portrait-stock.js'

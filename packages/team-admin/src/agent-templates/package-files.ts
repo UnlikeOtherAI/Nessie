@@ -9,7 +9,7 @@ import {
   type AgentPackagePortraitExtension,
   type AgentPackagePortraitStyle,
   type AgentPackageSkill,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { formatChecklistItemText, parseChecklistItemText } from '../agent-store/checks/item-text.js'
 

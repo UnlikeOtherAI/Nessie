@@ -6,7 +6,7 @@ import {
   type AgentPackageLink,
   type AgentTemplateDetail,
   type AgentTemplateSummary,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import type { TeamDiagramGraph } from '../../../lib/team-diagram'
 

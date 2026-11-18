@@ -1,4 +1,4 @@
-import type { AgentTemplateSummary } from '@nessie/schemas'
+import type { AgentTemplateSummary } from '@nessie/schemas/agent-packages'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 

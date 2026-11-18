@@ -21,6 +21,9 @@ published template.
 ## The package
 
 `AgentPackageSchema` (`packages/schemas/src/agent-package.ts`) is the one shape.
+It is imported from `@nessie/schemas/agent-packages`, a subpath outside the
+index the admin reads at startup, so only the screens that use it download it
+([the bundle budget](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)).
 It is strict. It carries what an agent **is** and how it is set up, and has
 nowhere to put a person, a team, a credential, a grant, a conversation or
 anything an agent gathered while working (a memory, a record, a table row).

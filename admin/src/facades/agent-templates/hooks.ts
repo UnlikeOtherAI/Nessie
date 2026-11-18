@@ -1,15 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
+import { ApiErrorSchema, createApiResponseSchema } from '@nessie/schemas'
 import {
-  ApiErrorSchema,
   AgentTemplateImportResponseSchema,
-  createApiResponseSchema,
   type AgentPackage,
   type AgentPackageExportSummary,
   type AgentTemplateDetail,
   type AgentTemplateImportResponse,
   type AgentTemplatesResponse,
-} from '@nessie/schemas'
+} from '@nessie/schemas/agent-packages'
 
 import { getBaseUrl } from '../../lib/api-client'
 import { useApiClient } from '../../providers/ApiClientProvider'

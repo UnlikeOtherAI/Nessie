@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
-import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas'
+import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import {
   addSubAgentTemplate,

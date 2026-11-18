@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import { AgentPackageImportReportSchema, agentPackageLead } from '@nessie/schemas'
+import { AgentPackageImportReportSchema, agentPackageLead } from '@nessie/schemas/agent-packages'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useParams } from 'react-router-dom'

@@ -1,4 +1,4 @@
-import type { AgentPackageAgent, AgentTemplatePortrait } from '@nessie/schemas'
+import type { AgentPackageAgent, AgentTemplatePortrait } from '@nessie/schemas/agent-packages'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 

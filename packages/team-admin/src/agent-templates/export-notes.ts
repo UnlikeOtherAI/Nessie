@@ -1,4 +1,5 @@
-import type { AgentPackageApp, AgentStoreGrantNeed } from '@nessie/schemas'
+import type { AgentStoreGrantNeed } from '@nessie/schemas'
+import type { AgentPackageApp } from '@nessie/schemas/agent-packages'
 
 /*
  * The two notes an exported package starts with (docs/standards/agent-
