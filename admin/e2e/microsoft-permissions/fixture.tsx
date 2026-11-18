@@ -138,8 +138,9 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 
 const Fixture = () => {
   useTrackLocationKey()
-  return <div className="flex h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
-    <main className="min-w-0 flex-1 overflow-auto"><Routes>
+  // The document grows with the page, so a full-page picture shows all of it.
+  return <div className="min-h-screen bg-[color:var(--bg)] text-[color:var(--tx)]">
+    <main className="min-w-0"><Routes>
       <Route path="/admin/apps" element={<AppsPage />} />
       <Route path="/admin/apps/integrations/:slug" element={<IntegrationPage />} />
       <Route path="/settings/accounts/:accountId" element={<PersonalAccountPage />} />
