@@ -6,6 +6,6 @@ export { parseTableToolCall, tableToolRefusals } from './parse.js'
 export { planTableTool, tableAudience, type TableAudience, type TableToolPlan } from './plan.js'
 export { referencedTableKeys } from './references.js'
 export {
-  runTableTool, type TableQueryAnswerLimit, type TableToolOptions, type TableToolOutcome,
+  runTableTool, TABLE_TOOL_TIME_ZONE, type TableQueryAnswerLimit, type TableToolOptions, type TableToolOutcome,
 } from './run.js'
 export { alterTable, type TableAlterOutcome } from './alter.js'

@@ -13,7 +13,7 @@ import {
   NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
-import { CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID } from '@nessie/schemas'
+import { CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, TABLE_WRITE_TOOL_IDS } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
 import { blocksPrivateMcpDestination, privateSourcesAuthoredBy } from '../mcp-private-destination.js'
@@ -53,6 +53,8 @@ const OWN_WORDS_EXPORT_TOOLS: ReadonlySet<string> = new Set([
   'kb_comment_add', 'kb_comment_reply', 'kb_note_add', 'ticket_create', 'ticket_update',
   // An Outbox item is read by every grantee of its channel and, once sent, by a customer.
   CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
+  // A table is read by the whole team, or by everyone who reads its project.
+  ...TABLE_WRITE_TOOL_IDS,
 ])
 const CLIENT_TASK_WRITES = ['create', 'reschedule', 'complete', 'cancel']
 

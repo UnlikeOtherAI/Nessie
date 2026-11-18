@@ -15,6 +15,12 @@ import { tableAudience, type TableAudience } from './plan.js'
 // surfaces is passed in: how many rows a call may answer, and the zone
 // relative time reads in. docs/plans/2026-11-17-team-databases/access-and-agents.md → "Agent tools"
 
+/**
+ * The zone relative time reads in. Neither a team nor an organisation has a
+ * time zone in the product today, so every tool reads UTC, as the routes do.
+ */
+export const TABLE_TOOL_TIME_ZONE = 'UTC'
+
 /** At most this many rows, and rows times columns, a query answers; null for no limit beyond the query's own. */
 export type TableQueryAnswerLimit = { maxRows: number; maxCells: number } | null
 
@@ -31,17 +37,23 @@ export type TableToolOutcome = {
   reads: TableAudience[]
   /** The table a write changed and its history entry, for `table.changed`; null when nothing was recorded. */
   changed: { tableId: string; seq: number } | null
-  /** A table or view a person should be pointed at in the conversation. */
-  card: TableCardRef | null
+  /** A table or view a person should be pointed at in the conversation, with the names it is called by. */
+  card: { ref: TableCardRef; table: string; view?: string } | null
 }
 
 const changedOf = (tableId: string, seq: number | null): TableToolOutcome['changed'] =>
   seq === null ? null : { tableId, seq }
 
-const cardOf = (table: { id: string; projectId: string | null }, viewId?: string): TableCardRef => ({
-  tableId: table.id,
-  ...(viewId ? { viewId } : {}),
-  ...(table.projectId ? { projectId: table.projectId } : {}),
+const cardOf = (
+  table: { id: string; name: string; projectId: string | null }, view?: { id: string; name: string },
+): TableToolOutcome['card'] => ({
+  ref: {
+    tableId: table.id,
+    ...(view ? { viewId: view.id } : {}),
+    ...(table.projectId ? { projectId: table.projectId } : {}),
+  },
+  table: table.name,
+  ...(view ? { view: view.name } : {}),
 })
 
 const widthOf = (query: TableQuery, liveColumns: number): number => query.mode === 'records'
@@ -135,7 +147,8 @@ export const runTableTool = async (
         ? await updateViewOfTable(deps, viewer, table.id, viewId, { name, query })
         : await createViewOfTable(deps, viewer, table.id, { name, query })
       // A view is a way of looking, not data: saving one writes no history, so it announces nothing.
-      return { result: { view }, reads: audience(table), changed: null, card: cardOf(table, view.id) }
+      return { result: { view, table: { id: table.id, key: table.key, name: table.name } }, reads: audience(table),
+        changed: null, card: cardOf(table, view) }
     }
   }
 }
