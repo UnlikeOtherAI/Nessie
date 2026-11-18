@@ -10,7 +10,7 @@ const viewer: AdminNavViewer = { isOwner: false, isAdmin: false, isSuperAdmin: f
 test('Super users owns the protected destinations and organisation roles cannot reveal them', () => {
   const group = ADMIN_NAV.find(item => item.id === 'superUsers')!
   const children = group.items.filter(item => item.parentPath === SUPER_USERS_PATH)
-  assert.equal(children.length, 13)
+  assert.equal(children.length, 14)
   for (const roles of [{}, { isOwner: true }, { isAdmin: true }, { canManageOrganization: true }]) {
     const person = { ...viewer, ...roles }
     for (const item of children) assert.equal(isAdminNavItemVisible(item, person), false, item.path)

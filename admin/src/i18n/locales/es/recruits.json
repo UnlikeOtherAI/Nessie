@@ -13,7 +13,15 @@
     "accessRequired": "Pide acceso a la persona propietaria de este agente.",
     "openSkill": "Abrir la habilidad",
     "loading": "Cargando los agentes que ofrece Nessie…",
-    "error": "No se pudieron cargar los agentes que ofrece Nessie."
+    "error": "No se pudieron cargar los agentes que ofrece Nessie.",
+    "comesWith": "Incluye {{count}} subagentes.",
+    "comesWith_one": "Incluye {{count}} subagente.",
+    "comesWith_other": "Incluye {{count}} subagentes.",
+    "hiredWith": "Contratado con {{count}} subagentes.",
+    "hiredWith_one": "Contratado con {{count}} subagente.",
+    "hiredWith_other": "Contratado con {{count}} subagentes.",
+    "unavailable": "{{name}} aún no está disponible. Nessie tiene que publicar su método.",
+    "beforeHireGeneric": "Tras contratarlo, es el agente de tu equipo. Tú eliges dónde trabaja y qué puede usar."
   },
   "recruit": {
     "salesDirector": {

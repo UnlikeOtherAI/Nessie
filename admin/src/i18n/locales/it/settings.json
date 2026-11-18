@@ -873,7 +873,8 @@
     "openingTeam": "Apertura di {{team}}…",
     "teamBlocked": "Non è stato possibile aprire {{team}} senza accedervi di nuovo.",
     "continueWithout": "Continua senza {{team}}",
-    "cancelConnecting": "Annulla"
+    "cancelConnecting": "Annulla",
+    "superUserTemplates": "Come superutente della piattaforma, gli permetti anche di salvare le copie di lavoro dei modelli di agente di Nessie. La pubblicazione resta a te, nell’admin."
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",

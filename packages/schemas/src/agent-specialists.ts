@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { AgentPackageKeySchema } from './agent-package-key.js'
 import { GenericWorkerResultSchema } from './generic-workers.js'
 import { AgentModelTierSchema } from './model-tier-plan.js'
 
@@ -68,11 +69,14 @@ export type UpsertAgentSpecialistBody = z.infer<typeof UpsertAgentSpecialistBody
 
 /**
  * The ready-made sub-agents an agent can be given
- * (docs/standards/specialist-teams.md → "Ready-made sub-agents"). The
- * definitions are in `@nessie/team-admin`; a test holds the two lists equal.
+ * (docs/standards/specialist-teams.md → "Ready-made sub-agents"). These are
+ * the ones that ship with Nessie, whose definitions are in
+ * `@nessie/team-admin`; a test holds the two lists equal. A platform superuser
+ * can publish more (docs/standards/agent-templates.md), so a key on the wire
+ * is any package key.
  */
 export const SUB_AGENT_TEMPLATE_KEYS = ['researcher'] as const
-export const SubAgentTemplateKeySchema = z.enum(SUB_AGENT_TEMPLATE_KEYS)
+export const SubAgentTemplateKeySchema = AgentPackageKeySchema
 export type SubAgentTemplateKey = z.infer<typeof SubAgentTemplateKeySchema>
 
 /** One ready-made sub-agent as this reader may add it to this agent. */
@@ -80,6 +84,12 @@ export const SubAgentTemplateSummarySchema = z.object({
   key: SubAgentTemplateKeySchema,
   /** The sub-agent this agent already has from the template, when the reader can open it. */
   addedAgentId: z.string().uuid().nullable(),
+  /** Its lead and every agent that comes with it. */
+  agentCount: z.number().int().positive(),
+  /** The app's own translated name and description still describe it. */
+  appCopy: z.boolean(),
+  name: z.string(),
+  summary: z.string(),
 }).strict()
 export type SubAgentTemplateSummary = z.infer<typeof SubAgentTemplateSummarySchema>
 

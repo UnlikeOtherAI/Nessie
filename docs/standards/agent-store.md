@@ -4,7 +4,9 @@ The store publishes a prepared copy of an agent. It never shares the source
 agent or lends its authority. The owning surface is **Admin → Agent Store**;
 the agent's About page opens its publication or starts **Publish**. Installed
 agents show their publication origin there, including incomplete memory loading.
-Public submissions are managed in **Admin → Agent Store review**.
+Public submissions are managed in **Admin → Agent Store review**. The agents
+Nessie itself offers on the store's shelf are [agent templates](agent-templates.md),
+which a platform superuser edits and publishes on their own page.
 
 The agent detail publication read and the publishable-agent picker prepare the
 original actor's agent entitlement scope before applying the shared visibility

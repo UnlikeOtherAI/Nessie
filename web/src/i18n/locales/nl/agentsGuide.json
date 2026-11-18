@@ -78,7 +78,8 @@
       "Zolang Nessie de verkoopmethode waarmee de Verkoopdirecteur werkt niet heeft gepubliceerd, staat op zijn kaart <strong>De Verkoopdirecteur is nog niet beschikbaar. Nessie moet eerst zijn verkoopmethode publiceren.</strong> Tot dan kun je hem niet inhuren.",
       "Een team heeft één Verkoopdirecteur. Zodra hij is ingehuurd, staat op de kaart <strong>In dit team</strong> en opent de kaart hem. Heeft een andere agent in het team al zijn naam, geef die agent dan een andere naam en huur opnieuw in.",
       "Inhuren zet geen beschermde tool aan. Onderzoek, klantrecords, een browser en de rest worden toegekend door de mensen die dat altijd doen.",
-      "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd."
+      "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
+      "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent."
     ]
   },
   "page": {

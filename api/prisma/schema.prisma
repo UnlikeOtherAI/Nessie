@@ -190,6 +190,44 @@ model CatalogCurationAudit {
   @@map("catalog_curation_audit")
 }
 
+/// A team of agents Nessie offers, as a platform superuser edits it
+/// (docs/standards/agent-templates.md). Global content with no tenant, like a
+/// platform skill. `draft` is the working `AgentPackage`; teams are offered
+/// `publishedRelease`, or the definition in code when a built-in key has none.
+model AgentTemplate {
+  id                 String   @id @default(uuid()) @db.Uuid
+  /// The package key: what a hire's `recruitKey` or `subAgentTemplate` is marked with.
+  key                String   @unique
+  draft              Json
+  /// Bumped by every write of `draft`; a write names the revision it read.
+  revision           Int      @default(1)
+  publishedReleaseId String?  @unique @map("published_release_id") @db.Uuid
+  createdBy          String   @map("created_by")
+  updatedBy          String   @map("updated_by")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  publishedRelease   AgentTemplateRelease?  @relation("AgentTemplatePublished", fields: [publishedReleaseId], references: [id], onDelete: Restrict)
+  releases           AgentTemplateRelease[] @relation("AgentTemplateReleases")
+  @@map("agent_templates")
+}
+
+/// One published version of a template: never changed, and bound to the clean
+/// content check it was published on.
+model AgentTemplateRelease {
+  id           String   @id @default(uuid()) @db.Uuid
+  templateId   String   @map("template_id") @db.Uuid
+  number       Int
+  package      Json
+  digest       String
+  reviewId     String   @map("review_id") @db.Uuid
+  publishedBy  String   @map("published_by")
+  publishedAt  DateTime @default(now()) @map("published_at")
+  template     AgentTemplate  @relation("AgentTemplateReleases", fields: [templateId], references: [id], onDelete: Cascade)
+  publishedFor AgentTemplate? @relation("AgentTemplatePublished")
+  @@unique([templateId, number])
+  @@map("agent_template_releases")
+}
+
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
 // (prismaSchemaFolder) is DEFERRED: it is still a Prisma preview feature and
 // enabling it now would destabilize migrations. Revisit once it is GA.

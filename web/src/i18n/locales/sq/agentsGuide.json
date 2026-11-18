@@ -78,7 +78,8 @@
       "Deri sa Nessie të publikojë metodën e shitjeve me të cilën punon Drejtori i shitjeve, karta e tij thotë <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Deri atëherë nuk mund të punësohet.",
       "Një ekip ka një Drejtor shitjesh. Kur të punësohet, karta thotë <strong>In this team</strong> dhe e hap. Nëse një agjent tjetër i ekipit e ka tashmë emrin e tij, riemërtoni atë agjent dhe punësoni përsëri.",
       "Punësimi nuk ndez asnjë mjet të mbrojtur. Kërkimin, regjistrimet e klientëve, një shfletues dhe pjesën tjetër i japin ata që i japin gjithmonë.",
-      "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri."
+      "E lexon metodën e shitjeve në fillim të çdo detyre. Nëse metoda tërhiqet, nuk mund të nisë detyrë derisa të publikohet përsëri.",
+      "Një agjent që ofron Nessie mund të vijë me nën-agjentë të vetët. Karta e tij tregon sa janë, dhe punësimi i tij i krijon të gjithë, të lidhur tashmë me të. I gjeni te skeda <strong>Nën-agjentët</strong> e agjentit."
     ]
   },
   "page": {

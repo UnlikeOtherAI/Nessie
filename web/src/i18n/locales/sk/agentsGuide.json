@@ -78,7 +78,8 @@
       "Kým Nessie nezverejní obchodnú metódu, podľa ktorej Obchodný riaditeľ pracuje, jeho karta hovorí <strong>Obchodný riaditeľ zatiaľ nie je k dispozícii. Nessie musí najprv zverejniť jeho obchodnú metódu.</strong> Dovtedy ho nemožno najať.",
       "Tím má jedného obchodného riaditeľa. Po najatí karta hovorí <strong>V tomto tíme</strong> a otvorí ho. Ak už iný agent v tíme nesie jeho meno, premenujte ho a najmite znova.",
       "Najatie nezapne žiadny chránený nástroj. Výskum, záznamy klientov, prehliadač a ďalšie udeľujú tí, ktorí ich udeľujú vždy.",
-      "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní."
+      "Obchodnú metódu číta na začiatku každej úlohy. Ak je metóda stiahnutá, nemôže začať žiadnu úlohu, kým sa znova nezverejní.",
+      "Agent od Nessie môže prísť s vlastnými podagentmi. Jeho karta hovorí, koľko ich je, a jeho najatím sa vytvoria všetci, hneď s ním prepojení. Nájdete ich na karte <strong>Podagenti</strong> agenta."
     ]
   },
   "page": {
