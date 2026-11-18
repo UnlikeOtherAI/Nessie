@@ -10,6 +10,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
+import { MICROSOFT_365_PAGE } from './microsoft-access.js'
 
 const MeetingLinkCreateInputSchema = z.object({
   teamId: z.string().uuid(),
@@ -45,13 +46,24 @@ const rethrowCallLinkError = (error: CallLinkError): never => {
       'Your Google connection needs reauthorizing. Open /settings/google and reconnect, then ask me again.',
     )
   }
-  // Microsoft Teams is not connected yet in this deployment. Keep this typed
-  // refusal ready for the provider adapter, rather than making intent depend
-  // on a provider-name heuristic in the agent layer.
-  if (code === 'MICROSOFT_NOT_CONNECTED') {
-    throw new Error(
-      'Connect Microsoft at /settings/accounts, then ask me to create the Teams link again.',
-    )
+  if (error.code === 'MICROSOFT_NOT_CONNECTED') {
+    throw new Error(`Connect Microsoft at ${MICROSOFT_365_PAGE}, then ask me to create the Teams link again.`)
+  }
+  if (error.code === 'TEAMS_SCOPE_MISSING') {
+    throw new Error(`I need permission to create Teams meeting links. Grant it at ${MICROSOFT_365_PAGE}, `
+      + 'then ask me again.')
+  }
+  if (error.code === 'MICROSOFT_REAUTH_REQUIRED') {
+    throw new Error(`Your Microsoft connection needs signing in again. Open ${MICROSOFT_365_PAGE}, `
+      + 'then ask me again.')
+  }
+  if (error.code === 'MICROSOFT_ACCOUNT_AMBIGUOUS') {
+    throw new Error('You have more than one Microsoft account connected. Tell me which address to use, '
+      + `or disconnect the one you do not want at ${MICROSOFT_365_PAGE}.`)
+  }
+  if (error.code === 'TEAMS_LINK_FAILED') {
+    throw new Error('Microsoft Teams could not create a link. Teams meetings need a work or school account; '
+      + 'try again shortly if yours is one.')
   }
   if (error.code === 'TEAM_NOT_FOUND') throw new Error('Team not found')
   if (error.code === 'MEET_LINK_FAILED') {

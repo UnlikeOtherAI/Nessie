@@ -1674,6 +1674,9 @@ importers:
       '@nessie/comms-meta':
         specifier: workspace:*
         version: link:../comms-meta
+      '@nessie/comms-microsoft':
+        specifier: workspace:*
+        version: link:../comms-microsoft
       '@nessie/config':
         specifier: workspace:*
         version: link:../config
@@ -1874,6 +1877,9 @@ importers:
       '@nessie/comms-meta':
         specifier: workspace:*
         version: link:../packages/comms-meta
+      '@nessie/comms-microsoft':
+        specifier: workspace:*
+        version: link:../packages/comms-microsoft
       '@nessie/comms-providers':
         specifier: workspace:*
         version: link:../packages/comms-providers

@@ -82,6 +82,11 @@
       "title": "MCP i povezani alati",
       "summary": "Povežite Nessie sa MCP serverima i uparite spoljnog agenta kako bi mogao da radi u Nessieju u vaše ime."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Povezivanje Microsofta 365",
+      "summary": "Neka vaši agenti u vaše ime rade sa Outlookom, Teamsom, OneDriveom, SharePointom i Excelom, a vi izaberite šta smeju."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

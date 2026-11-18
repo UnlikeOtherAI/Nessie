@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import type { Prisma } from '@prisma/client'
+import { MICROSOFT_CAPABILITIES } from '@nessie/schemas'
+
+import { BUILTIN_APP_LISTINGS } from '../src/db/builtin-apps.js'
+import { buildAuthorizeUrl, capabilitiesFor, getCommsOAuthConfig } from '../src/routes/comms/oauth-config.js'
+import { isProviderCapability, serializeCapabilities } from '../src/routes/comms/serialize.js'
+
+/**
+ * Microsoft 365's start, its Permissions rows and its Apps listings: the
+ * catalog decides what is asked for, a list is wholly the provider's own, and
+ * each of the five products is a built-in row opening the Microsoft 365 page.
+ */
+
+test('an empty Microsoft start keeps the mail-only grant', () => {
+  assert.deepEqual(capabilitiesFor('microsoft', undefined), { provider: 'microsoft', ids: ['outlook.mail.read'] })
+  const config = getCommsOAuthConfig('microsoft')
+  assert.ok(config)
+  assert.deepEqual([...config.scopes].sort(), ['Mail.Read', 'User.Read', 'email', 'offline_access', 'openid', 'profile'])
+})
+
+test('a capability list must be wholly the provider’s own', () => {
+  assert.deepEqual(capabilitiesFor('microsoft', ['teams.chats.read', 'onedrive.read']),
+    { provider: 'microsoft', ids: ['teams.chats.read', 'onedrive.read'] })
+  assert.equal(capabilitiesFor('microsoft', ['gmail.read']), 'invalid')
+  assert.equal(capabilitiesFor('google', ['teams.chats.read']), 'invalid')
+  assert.equal(capabilitiesFor('slack', ['teams.chats.read']), 'invalid')
+  assert.equal(capabilitiesFor('slack', undefined), undefined)
+})
+
+test('the authorize address asks Microsoft for exactly the catalog’s scopes', () => {
+  const config = getCommsOAuthConfig('microsoft')
+  assert.ok(config)
+  const url = new URL(buildAuthorizeUrl({
+    config, clientId: 'client', redirectUri: 'https://api.example/cb', state: 'state', codeChallenge: 'challenge',
+    nonce: 'nonce', scopes: ['User.Read', 'openid', 'Chat.Read'],
+  }))
+  assert.equal(url.origin + url.pathname, 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize')
+  assert.equal(url.searchParams.get('scope'), 'User.Read openid Chat.Read')
+  assert.equal(url.searchParams.get('nonce'), 'nonce')
+  assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+})
+
+const row = (provider: string, grantedScopes: string[], disabledCapabilities: string[] = []) => ({
+  provider, grantedScopes, disabledCapabilities, requestedCapabilities: ['teams.chats.read', 'sharepoint.read'],
+}) as unknown as Prisma.CommsConnectionGetPayload<object>
+
+test('a Microsoft account’s Permissions come from the Microsoft catalog', () => {
+  const states = serializeCapabilities(row('microsoft', ['Mail.Read', 'Chat.Read'], ['teams.chats.read']))
+  assert.deepEqual(states.map(({ id }) => id), MICROSOFT_CAPABILITIES.map(({ id }) => id))
+  const chats = states.find(({ id }) => id === 'teams.chats.read')
+  assert.deepEqual([chats?.granted, chats?.blocked, chats?.declined], [true, true, false])
+  const sites = states.find(({ id }) => id === 'sharepoint.read')
+  assert.deepEqual([sites?.granted, sites?.declined, sites?.adminConsent], [false, true, false])
+  assert.equal(states.find(({ id }) => id === 'teams.channels.read')?.adminConsent, true)
+  assert.deepEqual(serializeCapabilities(row('slack', ['channels:read'])), [])
+})
+
+test('a local block names a capability of the connection’s own provider', () => {
+  assert.equal(isProviderCapability('microsoft', 'excel.write'), true)
+  assert.equal(isProviderCapability('microsoft', 'gmail.read'), false)
+  assert.equal(isProviderCapability('google', 'excel.write'), false)
+  assert.equal(isProviderCapability('slack', 'gmail.read'), false)
+})
+
+test('each Microsoft 365 product is one built-in row on the Microsoft 365 page', () => {
+  const microsoft = BUILTIN_APP_LISTINGS.filter((app) => app.integration === 'microsoft-365')
+  assert.deepEqual(microsoft.map((app) => app.slug).sort(),
+    ['microsoft-excel', 'microsoft-teams', 'onedrive', 'outlook-calendar', 'outlook-mail', 'sharepoint'])
+  assert.equal(new Set(BUILTIN_APP_LISTINGS.map((app) => app.id)).size, BUILTIN_APP_LISTINGS.length)
+  for (const app of microsoft) {
+    assert.equal(app.vendor, 'Microsoft')
+    assert.ok(app.shortDescription.length <= 120, `${app.slug} short description is too long`)
+  }
+})

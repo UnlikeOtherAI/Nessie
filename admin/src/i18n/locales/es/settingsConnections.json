@@ -338,6 +338,56 @@
       "description": "Relacionar un nombre que menciones con una dirección de correo usando tus contactos y el directorio de tu organización."
     }
   },
+  "microsoftCapability": {
+    "outlook.mail.read": {
+      "label": "Leer tu correo de Outlook",
+      "description": "Importar el correo nuevo para que tu asistente lo revise al llegar. No se envía, mueve ni elimina nada."
+    },
+    "outlook.calendar.read": {
+      "label": "Leer tu calendario de Outlook",
+      "description": "Listar y leer tus eventos y ver cuándo estáis libres tú y las personas que nombres."
+    },
+    "outlook.calendar.write": {
+      "label": "Crear eventos de Outlook",
+      "description": "Crear eventos en tu calendario e invitar a otras personas. Nessie te pregunta antes de cada uno."
+    },
+    "teams.teams.read": {
+      "label": "Ver tus equipos y canales",
+      "description": "Listar los equipos de Teams a los que perteneces y sus canales. No sus mensajes."
+    },
+    "teams.channels.read": {
+      "label": "Leer mensajes de canales",
+      "description": "Leer los mensajes recientes de los canales de Teams a los que perteneces."
+    },
+    "teams.channels.send": {
+      "label": "Publicar en canales",
+      "description": "Publicar un mensaje en tu nombre en un canal de Teams. Nessie te pregunta antes de cada uno."
+    },
+    "teams.chats.read": {
+      "label": "Leer tus chats",
+      "description": "Listar tus chats de Teams y leer sus mensajes recientes."
+    },
+    "teams.chats.send": {
+      "label": "Enviar mensajes de chat",
+      "description": "Enviar un mensaje en tu nombre en un chat de Teams. Nessie te pregunta antes de cada uno."
+    },
+    "teams.meetings.create": {
+      "label": "Crear enlaces de reunión de Teams",
+      "description": "Crear una reunión de Teams para que se pueda iniciar una llamada por ti."
+    },
+    "onedrive.read": {
+      "label": "Leer tus archivos de OneDrive",
+      "description": "Buscar, listar y leer los archivos de tu OneDrive, incluidos los libros de Excel."
+    },
+    "sharepoint.read": {
+      "label": "Leer sitios de SharePoint",
+      "description": "Encontrar los sitios de SharePoint que puedes abrir, listar sus bibliotecas de documentos y leer sus archivos."
+    },
+    "excel.write": {
+      "label": "Cambiar tus libros de Excel",
+      "description": "Añadir filas y cambiar celdas en libros de tu OneDrive. Con esto Microsoft permite cambiar cualquier archivo de tu OneDrive; Nessie solo escribe celdas y te pregunta antes de cada cambio."
+    }
+  },
   "userTabs": {
     "sectionsLabel": "Secciones de configuración de la cuenta",
     "profile": "Perfil",
@@ -762,7 +812,7 @@
       },
       "microsoft-365": {
         "name": "Microsoft 365",
-        "about": "Tu correo de Microsoft se importa para que las automatizaciones y tu Chief of Staff puedan usarlo.",
+        "about": "Tu cuenta de Microsoft 365 para tus agentes: correo y calendario de Outlook, Teams, OneDrive, SharePoint y Excel.",
         "community": "La aplicación comunitaria de Outlook también puede estar en Todas las aplicaciones. No la necesitas para una cuenta conectada aquí.",
         "company": "Un buzón compartido se conecta como tal en Conexiones de empresa.",
         "project": "No disponible: una cuenta de Microsoft pertenece a una persona.",
@@ -816,6 +866,19 @@
     "description": "Conecta Gmail, Calendar, Meet y Contactos y elige a qué puede acceder Nessie.",
     "localBlocks": "Los permisos bloqueados en Nessie siguen bloqueados tras el consentimiento de Google. Desbloquéalos individualmente a continuación.",
     "title": "Google"
+  },
+  "microsoftPage": {
+    "connect": "Conectar Microsoft",
+    "manage": "Gestionar Microsoft 365",
+    "grantAll": "Conceder todo lo que puedes conceder tú",
+    "adminApproval": "Requiere aprobación del administrador",
+    "adminApprovalNote": "Un permiso marcado con Requiere aprobación del administrador solo funciona cuando el administrador de Microsoft 365 aprueba Nessie para tu organización; hasta entonces Microsoft detiene el inicio de sesión que lo pida. Tu organización puede exigir aprobación también para otros.",
+    "description": "Elige qué pueden usar tus agentes en Outlook, Teams, OneDrive, SharePoint y Excel. Puedes cambiarlo después en la página de la cuenta.",
+    "manageBelow": "Abre tu cuenta abajo para conceder o bloquear cada permiso.",
+    "connectAnother": "Iniciar sesión con otra cuenta de Microsoft",
+    "declined": "Microsoft no lo concedió",
+    "blockedDescription": "Bloqueado en Nessie. Microsoft no puede retirar un solo permiso: desconecta esta cuenta y quita Nessie de tu cuenta de Microsoft para revocarlo allí.",
+    "localBlocks": "Los permisos bloqueados en Nessie siguen bloqueados aunque vuelvas a iniciar sesión con Microsoft. Desbloquéalos uno a uno abajo."
   },
   "funding": {
     "failed": "No se pudo cargar o guardar la asignación del modelo."

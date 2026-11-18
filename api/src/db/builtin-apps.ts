@@ -10,7 +10,8 @@ import type { IntegrationSlug } from '@nessie/schemas'
  * with the `builtin` transport naming its Integrations page, and
  * `seed-apps.ts` gives it its listing. A product is here only when its
  * connector does something for that product now; the services that are not
- * are recorded with their reasons in docs/standards/app-store.md.
+ * (Google Drive, Docs, Sheets and Slides) are recorded with their reasons in
+ * docs/standards/app-store.md.
  *
  * Copy follows the store's rule: what a person's agents can do, in plain
  * words, and nothing the connector does not do.
@@ -133,5 +134,103 @@ export const BUILTIN_APP_LISTINGS: readonly BuiltinAppListing[] = [
     secondaryCategories: ['productivity'],
     tags: ['chat', 'messages', 'channels', 'threads', 'direct messages'],
     aliases: ['slack', 'slack messages', 'slack channels', 'slack search', 'chat'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000105',
+    name: 'nessie-builtin-outlook-calendar',
+    slug: 'outlook-calendar',
+    displayName: 'Outlook Calendar',
+    vendor: 'Microsoft',
+    integration: 'microsoft-365',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read your Outlook calendar, find free time and create events when you approve.',
+    longDescription: 'Sign in with Microsoft on the Microsoft 365 page and choose what agents may do. With reading on, '
+      + 'the agents you talk to can list and read your events and see when you and your colleagues are free. '
+      + 'With event creation on, they create events and invite guests, and Nessie asks you before each one.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://outlook.office.com/calendar',
+    primaryCategory: 'productivity',
+    secondaryCategories: ['communication'],
+    tags: ['calendar', 'events', 'meetings', 'availability', 'microsoft 365'],
+    aliases: ['outlook calendar', 'outlook', 'calendar', 'schedule', 'availability', 'office 365', 'microsoft 365'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000106',
+    name: 'nessie-builtin-microsoft-teams',
+    slug: 'microsoft-teams',
+    displayName: 'Microsoft Teams',
+    vendor: 'Microsoft',
+    integration: 'microsoft-365',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read your Teams chats and channels, post when you approve, and make Teams call links.',
+    longDescription: 'Sign in with a Microsoft work or school account on the Microsoft 365 page and choose what '
+      + 'agents may do. The agents you talk to can list your chats, teams and channels and read their recent '
+      + 'messages, and post a message in a chat or a channel after you approve it. Your Personal Assistant can '
+      + 'create a Teams meeting link, or start a call with one.\n\n'
+      + 'Reading channel messages needs your Microsoft 365 administrator to approve Nessie first. Your account '
+      + 'is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://teams.microsoft.com',
+    primaryCategory: 'communication',
+    secondaryCategories: ['productivity'],
+    tags: ['chat', 'channels', 'messages', 'video calls', 'meeting links', 'microsoft 365'],
+    aliases: ['microsoft teams', 'teams', 'ms teams', 'teams chat', 'teams meeting', 'office 365', 'microsoft 365'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000107',
+    name: 'nessie-builtin-onedrive',
+    slug: 'onedrive',
+    displayName: 'OneDrive',
+    vendor: 'Microsoft',
+    integration: 'microsoft-365',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents search your OneDrive and read its documents, PDFs and spreadsheets.',
+    longDescription: 'Sign in with Microsoft on the Microsoft 365 page and allow reading your OneDrive files. The '
+      + 'agents you talk to can search your OneDrive, list its folders and read a file as text. Nothing is copied '
+      + 'into Nessie, and nothing in your OneDrive is changed.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://onedrive.live.com',
+    primaryCategory: 'productivity',
+    secondaryCategories: [],
+    tags: ['files', 'documents', 'cloud storage', 'microsoft 365'],
+    aliases: ['onedrive', 'one drive', 'microsoft files', 'office 365', 'microsoft 365'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000108',
+    name: 'nessie-builtin-sharepoint',
+    slug: 'sharepoint',
+    displayName: 'SharePoint',
+    vendor: 'Microsoft',
+    integration: 'microsoft-365',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents find your SharePoint sites and read the files in their document libraries.',
+    longDescription: 'Sign in with a Microsoft work or school account on the Microsoft 365 page and allow reading '
+      + 'SharePoint sites. The agents you talk to can find the sites you can open, list their document libraries '
+      + 'and read a file as text. Nothing is copied into Nessie, and nothing in SharePoint is changed.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://www.microsoft.com/microsoft-365/sharepoint',
+    primaryCategory: 'productivity',
+    secondaryCategories: [],
+    tags: ['files', 'documents', 'intranet', 'document libraries', 'microsoft 365'],
+    aliases: ['sharepoint', 'share point', 'intranet', 'document library', 'office 365', 'microsoft 365'],
+  },
+  {
+    id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000109',
+    name: 'nessie-builtin-microsoft-excel',
+    slug: 'microsoft-excel',
+    displayName: 'Microsoft Excel',
+    vendor: 'Microsoft',
+    integration: 'microsoft-365',
+    authMethod: 'oauth2',
+    shortDescription: 'Your agents read Excel workbooks, and add rows or update cells when you approve.',
+    longDescription: 'Sign in with a Microsoft work or school account on the Microsoft 365 page and choose what '
+      + 'agents may do. With OneDrive reading on, the agents you talk to can read ranges in your workbooks, and in '
+      + 'SharePoint workbooks when SharePoint reading is on too. With workbook changes on, they add rows and '
+      + 'update cells in your OneDrive workbooks, and Nessie asks you before each change.\n\n'
+      + 'Your account is used only in your own conversations, when you ask.',
+    websiteUrl: 'https://www.microsoft.com/microsoft-365/excel',
+    primaryCategory: 'productivity',
+    secondaryCategories: [],
+    tags: ['spreadsheets', 'workbooks', 'tables', 'microsoft 365'],
+    aliases: ['excel', 'microsoft excel', 'spreadsheet', 'workbook', 'office 365', 'microsoft 365'],
   },
 ]
