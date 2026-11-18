@@ -126,5 +126,8 @@ export const registerSupervisedMemberHook = (app: FastifyInstance, prisma: Prism
     if (!listed && !await pressesAnAction(prisma, request)) return
     sendApiError(reply, 403, 'SUPERVISED_MEMBER',
       "This is for the team's admins. Ask one of them to do it.")
+    // An async hook halts the route only by returning the reply it sent:
+    // without it the handler ran too and answered a second time.
+    return reply
   })
 }
