@@ -14,6 +14,8 @@ const listWhere = async (includeUnbound: boolean, includeSystemManaged: boolean)
   const calls: Array<{ where: unknown }> = []
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    // Nobody here has agent rules (docs/standards/member-agent-rules.md).
+    scopedSetting: { findMany: async () => [], findFirst: async () => null },
     agent: {
       findMany: async (input: { where: unknown }) => {
         calls.push(input)
