@@ -120,6 +120,7 @@ export * from './private-conversation-lineage.js'
 export * from './opaque-cursor.js'
 
 export * from './builtin-google-tools.js'
+export * from './builtin-microsoft-tools.js'
 export * from './builtin-mailbox-tools.js'
 export * from './builtin-clients-tools.js'
 export * from './builtin-clients-read-tools.js'

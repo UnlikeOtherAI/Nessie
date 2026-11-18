@@ -9,6 +9,13 @@ Generated from [services.json](services.json), the list as supplied on 2026-11-1
 
 Counts: 67 connectors, 17 API apps, 16 built-ins.
 
+Built-in status, 2026-11-17: Outlook Mail, Outlook Calendar, Microsoft Teams,
+OneDrive, SharePoint and Microsoft Excel are listed and working on the
+Microsoft 365 connection ([Microsoft 365](../../standards/microsoft-365.md)).
+They need the delegated Graph permissions listed there added to the
+UnlikeOtherAI Entra app registration; reading Teams channel messages also
+needs each organisation's administrator consent.
+
 | # | Service | Slug | Priority | Kind | Where | How a person signs in | Catalogue today |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Slack | `slack` | P0 | Built-in | Slack | Registered Slack app; confidential OAuth; admin policies apply. MCP is restricted to Marketplace-published or internal Slack apps; unlisted apps are prohibited. | absent |

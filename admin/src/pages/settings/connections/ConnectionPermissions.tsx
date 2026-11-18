@@ -1,20 +1,42 @@
-import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
+import {
+  GOOGLE_CAPABILITIES,
+  GoogleCapabilityIdSchema,
+  MicrosoftCapabilityIdSchema,
+  SELF_GRANTABLE_MICROSOFT_CAPABILITIES,
+  type CommsCapabilityId,
+} from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   CommsCapabilityState,
   CommsConnectionSummary,
-  GoogleCapabilityId,
 } from '../../../lib/api-client'
 import { GoogleCapabilityIcon } from '../../../components/features/google/GoogleProductIcon'
+import { MicrosoftCapabilityIcon } from '../../../components/features/microsoft/MicrosoftCapabilityIcon'
 import { Pill, type PillTone } from '../../../components/primitives/Pill'
 import { FormError } from '../../../components/shared/FormActions'
 import { Row, RowList } from '../../../components/shared/RowList'
 import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
 import { useUpdateCommsCapabilities } from '../../../facades/connections/hooks'
 
+/** A capability's mark: Google's product marks, or a Microsoft 365 product glyph. */
+const CapabilityIcon = ({ id }: { id: CommsCapabilityId }) => {
+  const google = GoogleCapabilityIdSchema.safeParse(id)
+  if (google.success) return <GoogleCapabilityIcon capabilityId={google.data} />
+  const microsoft = MicrosoftCapabilityIdSchema.safeParse(id)
+  return microsoft.success ? <MicrosoftCapabilityIcon capabilityId={microsoft.data} /> : null
+}
+
 /**
- * The rows of a Google account's Permissions section, whose heading the account
+ * What grant-all asks for: every Google capability, or every Microsoft one a
+ * person can grant without an administrator — asking for an
+ * administrator-only permission would stop the whole sign-in.
+ */
+const grantAllIds = (provider: CommsConnectionSummary['provider']): CommsCapabilityId[] =>
+  provider === 'microsoft' ? [...SELF_GRANTABLE_MICROSOFT_CAPABILITIES] : GOOGLE_CAPABILITIES.map(({ id }) => id)
+
+/**
+ * The rows of a Google or Microsoft account's Permissions section, whose heading the account
  * page gives: one row per capability, with what it lets an agent do in plain
  * words, whether the provider granted it, and the controls to grant or block it.
  *
@@ -49,9 +71,9 @@ const CapabilityRow = ({
 }: {
   capability: CommsCapabilityState
   connection: CommsConnectionSummary
-  disabledCapabilities: GoogleCapabilityId[]
+  disabledCapabilities: CommsCapabilityId[]
   busy: boolean
-  onBlockChange: (next: GoogleCapabilityId[]) => void
+  onBlockChange: (next: CommsCapabilityId[]) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
   const start = useAuthorizeCommsConnection()
@@ -61,7 +83,7 @@ const CapabilityRow = ({
     setError(null)
     try {
       await start.authorize({
-        provider: 'google',
+        provider: connection.provider,
         capabilities: [capability.id],
         connectionId: connection.id,
       })
@@ -77,13 +99,14 @@ const CapabilityRow = ({
     onBlockChange(next)
   }
 
+  const copy = `${connection.provider}Capability.${capability.id}`
   return (
     <Row
-      leading={<GoogleCapabilityIcon capabilityId={capability.id} />}
+      leading={<CapabilityIcon id={capability.id} />}
       title={
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-[color:var(--tx)]">
-            {t(`googleCapability.${capability.id}.label`)}
+            {t(`${copy}.label`)}
           </span>
           <Pill radius="chip" size="sm" tone={RISK_TONE[capability.risk]} uppercase={false}>
             {t(RISK_LABEL_KEY[capability.risk])}
@@ -100,7 +123,12 @@ const CapabilityRow = ({
           ) : null}
           {capability.declined ? (
             <Pill radius="chip" size="sm" tone="danger" uppercase={false}>
-              {t('permissions.declined')}
+              {t(connection.provider === 'microsoft' ? 'microsoftPage.declined' : 'permissions.declined')}
+            </Pill>
+          ) : null}
+          {capability.adminConsent && !capability.granted ? (
+            <Pill radius="chip" size="sm" tone="warning" uppercase={false}>
+              {t('microsoftPage.adminApproval')}
             </Pill>
           ) : null}
         </span>
@@ -132,11 +160,11 @@ const CapabilityRow = ({
       }
     >
       <p className="mt-1 text-xs leading-5 text-[color:var(--tx2)]">
-        {t(`googleCapability.${capability.id}.description`)}
+        {t(`${copy}.description`)}
       </p>
       {capability.blocked ? (
         <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx3)]">
-          {t('permissions.blockedDescription')}
+          {t(connection.provider === 'microsoft' ? 'microsoftPage.blockedDescription' : 'permissions.blockedDescription')}
         </p>
       ) : null}
       <FormError className="mt-1">{error}</FormError>
@@ -160,8 +188,8 @@ export const ConnectionPermissions = ({
     setError(null)
     try {
       await start.authorize({
-        provider: 'google', connectionId: connection.id,
-        capabilities: GOOGLE_CAPABILITIES.map(({ id }) => id),
+        provider: connection.provider, connectionId: connection.id,
+        capabilities: grantAllIds(connection.provider),
       })
     } catch {
       setError(t('permissions.requestError'))
@@ -184,8 +212,9 @@ export const ConnectionPermissions = ({
           disabled={start.isPending}
           onClick={() => void grantAll()}
           type="button"
-        >{start.isPending ? t('google.opening') : t('googlePage.grantAll')}</button></div>
-        {disabledCapabilities.length > 0 ? <p className="text-sm text-[color:var(--tx2)]">{t('googlePage.localBlocks')}</p> : null}
+        >{start.isPending ? t('google.opening')
+          : t(connection.provider === 'microsoft' ? 'microsoftPage.grantAll' : 'googlePage.grantAll')}</button></div>
+        {disabledCapabilities.length > 0 ? <p className="text-sm text-[color:var(--tx2)]">{t(connection.provider === 'microsoft' ? 'microsoftPage.localBlocks' : 'googlePage.localBlocks')}</p> : null}
         <FormError>{error ?? (update.isError ? t('permissions.requestError') : null)}</FormError>
       </div>
       <RowList label={t('permissions.rowLabel')}>

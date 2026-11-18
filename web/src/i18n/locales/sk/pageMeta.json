@@ -26,6 +26,7 @@
     "api": { "navLabel": "API", "title": "API", "summary": "HTTP API, ktoré využívajú všetci klienti Nessie, a návod na overenie." },
     "connect": { "navLabel": "Pripojenie ChatGPT a Claude", "title": "Pripojte ChatGPT, Claude a ďalšie aplikácie s AI", "summary": "Pridajte Nessie do ChatGPT, Claude, Claude Code alebo ľubovoľného klienta MCP a určte, čo smie robiť vo vašom mene." },
     "mcp": { "navLabel": "MCP", "title": "MCP a pripojené nástroje", "summary": "Prepojte Nessie so servermi MCP a spárujte externého agenta, aby mohol pracovať v Nessie vo vašom mene." },
+    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Pripojenie Microsoftu 365","summary":"Nechajte svojich agentov pracovať vo vašom mene s Outlookom, Teams, OneDrivom, SharePointom a Excelom a vyberte, čo smú robiť."},
     "executors": { "navLabel": "Nessie Computer", "title": "Nessie Computer", "summary": "Dajte agentovi skutočný počítač, na ktorom môže pracovať — s Linuxom, macOS alebo Windows." },
     "executorSetup": { "navLabel": "Inštalácia Nessie Computer", "title": "Nastavenie Nessie Computer", "summary": "Nainštalujte a spárujte počítač, na ktorom môžu pracovať agenti Nessie, a spravujte ho." },
     "browsersGuide": { "navLabel": "Prehliadače", "title": "Práca popri prehliadači agenta", "summary": "Sledujte prehliadač agenta v konverzácii, nechajte ho vo vlastnom okne a kedykoľvek prevezmite ovládanie." },

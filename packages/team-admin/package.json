@@ -123,6 +123,7 @@
     "@nessie/comms-connect": "workspace:*",
     "@nessie/comms-google": "workspace:*",
     "@nessie/comms-meta": "workspace:*",
+    "@nessie/comms-microsoft": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/db": "workspace:*",
     "@nessie/executor-manage": "workspace:*",

@@ -9,8 +9,13 @@ Status: plan, 2026-11-17. Built so far:
   WhatsApp Business are API apps on the person's own account rather than
   built-ins ([API apps](../../standards/api-apps.md)).
 - Step 3 for the products the connectors already cover: Gmail, Google
-  Calendar, Google Meet, Outlook Mail and Slack are built-in rows beside Xero
-  and Google Analytics; agents read a person's imported Slack messages.
+  Calendar, Google Meet, Outlook Mail, Outlook Calendar, Microsoft Teams,
+  OneDrive, SharePoint, Microsoft Excel and Slack are built-in rows beside Xero
+  and Google Analytics. Agents read a person's imported Slack messages, and
+  the five Microsoft 365 products got their agent tools, permission picker and
+  Teams call links in the same change
+  ([Microsoft 365](../../standards/microsoft-365.md)). Google Drive, Docs,
+  Sheets and Slides are not listed yet.
 - Step 4 for the fixed-address connectors: 61 curated in the catalogue
   repository, none approved. For the six with a customer's own address, Nessie
   accepts a remote whose address is a template filled from connection fields

@@ -7,11 +7,10 @@ import {
   CommsConnectionStartRequestSchema,
   CommsProviderSchema,
   CommsProvidersResponseSchema,
-  DEFAULT_GOOGLE_CAPABILITIES,
+  microsoftScopesForCapabilities,
   scopesForCapabilities, captureActorAuthorityReference,
   type AuthorizedActionContext,
   type CommsProvider,
-  type GoogleCapabilityId,
 } from '@nessie/schemas'
 import {
   ConnectorNotRegisteredError,
@@ -25,6 +24,7 @@ import type { RouteDeps } from '../types.js'
 import {
   buildAuthorizeUrl,
   buildCommsCallbackUrl,
+  capabilitiesFor,
   commsAdminBaseUrl,
   generateOAuthNonce,
   generateOAuthStateToken,
@@ -177,14 +177,16 @@ export const registerCommsOAuthRoutes = (
     )
     if (!body) return reply
 
-    // Only Google has a capability catalog today; another provider naming
-    // capabilities is a caller error rather than a silently ignored field.
-    if (provider !== 'google' && body.capabilities) {
+    // Google and Microsoft each have a capability catalog; a list must be
+    // wholly the provider's own, and Slack naming capabilities is a caller
+    // error rather than a silently ignored field.
+    const requestedCapabilities = capabilitiesFor(provider, body.capabilities)
+    if (requestedCapabilities === 'invalid') {
       sendApiError(
         reply,
         400,
         'VALIDATION_ERROR',
-        `${provider} does not support capability selection`,
+        `${provider} does not support those capabilities`,
       )
       return reply
     }
@@ -236,19 +238,19 @@ export const registerCommsOAuthRoutes = (
       }
     }
 
-    const capabilities: GoogleCapabilityId[] | undefined =
-      provider === 'google'
-        ? (body.capabilities ?? [...DEFAULT_GOOGLE_CAPABILITIES])
-        : undefined
+    const capabilities = requestedCapabilities
 
     // Incremental authorization: ask for the union so a grant never narrows
     // what the connection already holds. `include_granted_scopes` makes Google
-    // return the union regardless, and asking for it explicitly keeps the
-    // consent screen honest about what the connection will end up with.
+    // return the union regardless; Microsoft's token carries every permission
+    // consented for Graph, and asking for the union keeps both consent screens
+    // honest about what the connection will end up with.
     const scopes = capabilities
       ? [...new Set([
           ...(target?.grantedScopes ?? []),
-          ...scopesForCapabilities(capabilities),
+          ...(capabilities.provider === 'google'
+            ? scopesForCapabilities(capabilities.ids)
+            : microsoftScopesForCapabilities(capabilities.ids)),
         ])]
       : undefined
 
@@ -290,7 +292,7 @@ export const registerCommsOAuthRoutes = (
       nonce: nonce ?? null,
       targetConnectionId: target?.id ?? null,
       expectedAccountId: target?.providerAccountId ?? null,
-      ...(capabilities ? { capabilities } : {}),
+      ...(capabilities ? { capabilities: [...capabilities.ids] } : {}),
     }
     await prisma.commsOAuthState.create({
       data: {

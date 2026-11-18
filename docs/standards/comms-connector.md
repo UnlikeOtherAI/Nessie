@@ -6,7 +6,7 @@ session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
 - The Individual Communications Connector wires per-user OAuth connections
-  (Slack, Gmail, and Microsoft Outlook mail live; Microsoft Teams planned) into
+  (Slack, Gmail, and Microsoft Outlook mail live) into
   a normalized `CommsEvent` store
   through the provider-agnostic `@nessie/comms-connect` core and one adapter
   package per provider. Adapters register into the shared registry only via
@@ -36,8 +36,8 @@ reasoning logic in the connector layer): stated above.
 Additional facts:
 
 - Adapter packages: `@nessie/comms-slack`, `@nessie/comms-google`, and
-  `@nessie/comms-microsoft` (Slack, Gmail, and Outlook mail live; Teams
-  planned), normalizing into the `CommsEvent`
+  `@nessie/comms-microsoft` (Slack, Gmail, and Outlook mail imported),
+  normalizing into the `CommsEvent`
   store via the provider-agnostic `@nessie/comms-connect` core. Env names
   match the API OAuth-start source of truth
   (`api/src/routes/comms/oauth-config.ts`).
@@ -52,12 +52,16 @@ Additional facts:
   history re-sync; a rejected credential (`needsReauthorization`) fails the
   job without retry. The owner-active gate lives in
   `worker/src/control/comms-sync.ts` (`isConnectionOwnerActive`).
-- Microsoft is delegated `Mail.Read` + `User.Read` only: it proves the mailbox
-  through Graph `/me`, imports selected mail folders with folder-scoped delta
-  cursors, asks Graph for text bodies, and reconciles every five minutes. It
-  does not request send/write permissions, create Graph subscriptions, or
-  claim Teams support. Gmail uses the same adapter-declared polling path only
-  when no Pub/Sub topic is configured.
+- Microsoft mail import is delegated `Mail.Read` + `User.Read`: it proves the
+  mailbox through Graph `/me`, imports selected mail folders with
+  folder-scoped delta cursors, asks Graph for text bodies, and reconciles every
+  five minutes. It never sends, moves or deletes mail and creates no Graph
+  subscriptions. The same connection carries the person's other Microsoft 365
+  capabilities — Outlook Calendar, Teams, OneDrive, SharePoint and Excel —
+  each granted from the Microsoft catalog and used only by agent tools, never
+  by the import; see [Microsoft 365](microsoft-365.md). A connection without
+  `Mail.Read`, or with it blocked, imports nothing. Gmail uses the same
+  adapter-declared polling path only when no Pub/Sub topic is configured.
 - Arrival notifications consume newly inserted incremental `message.created`
   events from Google or Microsoft only. History, replayed versions, deletions,
   edits and structurally identified own sends do not announce new mail. Every
@@ -91,7 +95,11 @@ Additional facts:
   [Google Workspace](google-workspace.md). Authoritative spec:
   [docs/plans/2026-07-21-individual-communications-connector.md](../plans/2026-07-21-individual-communications-connector.md).
 
-### Google scopes are a capability catalog, and the checks fail closed
+### Google and Microsoft scopes are capability catalogs, and the checks fail closed
+
+Microsoft's catalog (`packages/schemas/src/microsoft-capabilities.ts`) and its
+chokepoint (`selectUserMicrosoftConnection`) follow the same rules; they are
+stated in [Microsoft 365](microsoft-365.md). The Google rules follow.
 
 Gmail, Calendar, Meet and contacts reach chat through one capability
 catalog (`packages/schemas/src/google-capabilities.ts`) whose checks fail
