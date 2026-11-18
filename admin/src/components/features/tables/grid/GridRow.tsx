@@ -50,7 +50,8 @@ export const GridRow = memo(({
   const number = index + 1
   return (
     <div aria-rowindex={number + 1} aria-selected={checked || undefined}
-      className="group/row absolute left-0 flex w-max min-w-full" data-row-id={row.id} role="row"
+      className="group/row absolute left-0 flex w-max min-w-full shadow-[inset_0_-1px_0_var(--sheet-gridline)]"
+      data-row-id={row.id} role="row"
       style={{ top, height }}>
       <div className={`flex shrink-0 items-center justify-center border-b border-r
         border-b-[color:var(--sheet-gridline)] border-r-[color:var(--sheet-header-edge)] text-xs tabular-nums
