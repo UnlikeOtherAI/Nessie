@@ -140,9 +140,11 @@ databaseTest('safeguarding review: withheld at once, nothing for the team, only 
   await t.test('nothing new reaches anyone in the team: no row, no count change, no audit entry', async () => {
     assert.deepEqual(await bell(), bellBefore)
     assert.deepEqual(await everythingInOrg(), orgBefore)
-    // The member's own room still says it can be read; nothing changed for them.
+    // The member's own room still says it can be read; nothing changed for them, and the
+    // notice carries no field about the case. `guidanceForYou` is the member rules' own
+    // (docs/standards/member-agent-rules.md): this member has no guidance.
     const notice = await call(prisma, actors.child, 'GET', `/api/channels/${rooms.childWithAgent.channelId}/supervision`)
-    assert.deepEqual(notice.body.data, { readableBySupervisors: true })
+    assert.deepEqual(notice.body.data, { readableBySupervisors: true, guidanceForYou: false })
   })
 
   await t.test('a team admin, an organisation owner and a super user without the flag are refused', async () => {
