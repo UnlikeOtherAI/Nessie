@@ -30,8 +30,9 @@ const setup = (connection: Partial<Connection> = {}) => {
     commsResource: {
       findFirst: async ({ where }: { where: { externalId: string; connection: Record<string, unknown> } }) => {
         const { connection: wanted } = where
-        const owned = fixture.connection.ownerUserId === wanted.ownerUserId && fixture.connection.teamId === wanted.teamId
-          && wanted.organizationId === ORG && wanted.provider === 'slack' && fixture.connection.status !== 'disconnected'
+        const { connection } = fixture
+        const owned = connection.ownerUserId === wanted.ownerUserId && connection.teamId === wanted.teamId
+          && wanted.organizationId === ORG && wanted.provider === 'slack' && connection.status !== 'disconnected'
         return owned && fixture.resourceIds.includes(where.externalId)
           ? { connection: { id: fixture.connection.id, status: fixture.connection.status,
             grantedScopes: fixture.connection.grantedScopes } }
@@ -89,15 +90,15 @@ test('a post goes to chat.postMessage as the person, in the thread when one is n
 
 test('a connection granted without chat:write is refused before Slack is called or the token opened', async () => {
   const harness = setup({ grantedScopes: READ_SCOPES })
-  await assert.rejects(runSlackMessagePostTool(harness.context, { conversationId: 'C0LAUNCH', text: 'Ahoj' }, harness.deps),
-    /does not allow posting yet\. Reconnect Slack/)
+  await assert.rejects(runSlackMessagePostTool(harness.context, { conversationId: 'C0LAUNCH', text: 'Ahoj' },
+    harness.deps), /does not allow posting yet\. Reconnect Slack/)
   assert.deepEqual([harness.sent.length, harness.loaded.length], [0, 0])
 })
 
-test('a conversation outside the person\'s own connection, or a connection to sign in again, posts nothing', async () => {
+test('a conversation outside the person\'s own connection, or one to sign in again, posts nothing', async () => {
   const other = setup()
-  await assert.rejects(runSlackMessagePostTool(other.context, { conversationId: 'C0ELSEWHERE', text: 'Ahoj' }, other.deps),
-    /not one of your connected Slack conversations/)
+  await assert.rejects(runSlackMessagePostTool(other.context, { conversationId: 'C0ELSEWHERE', text: 'Ahoj' },
+    other.deps), /not one of your connected Slack conversations/)
   const expired = setup({ status: 'needs_reauthorization' })
   await assert.rejects(runSlackMessagePostTool(expired.context, { conversationId: 'C0LAUNCH', text: 'Ahoj' },
     expired.deps), /sign in again\. Reconnect Slack/)
