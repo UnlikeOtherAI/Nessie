@@ -53,7 +53,12 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
   loginRef.current = login
   const recoveryRef = useRef(recoveryExchange)
   recoveryRef.current = recoveryExchange
+  // Read through a ref, like the exchanges above: the hub below lives as long
+  // as this provider. Rebuilt while a code was being exchanged, it took the
+  // callback still in the address as new and exchanged the code again.
   const depart = useEntryDeparture()
+  const departRef = useRef(depart)
+  departRef.current = depart
   // The shared browser entry: the product's own origin on a deployment whose
   // teams live at their own addresses (layouts/tenant/HostedBrowserEntry.tsx).
   const { data: host } = useTenantHost()
@@ -116,7 +121,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
         // Back cannot land on it; the waiting card stays up until the
         // document leaves.
         forgetTenantReturn()
-        depart(result.tenantHandoffUrl, { replace: true })
+        departRef.current(result.tenantHandoffUrl, { replace: true })
       } else if (result.outcome === 'completed') {
         navigateWhenReady(result.returnPath)
       } else {
@@ -131,7 +136,7 @@ export const ExternalAuthProvider = ({ children }: PropsWithChildren) => {
       if (readPendingExternalAuth() || readTenantReturn()) return
       publishTerminalResult('expired', '/login')
     })
-  }, [depart, navigateWhenReady])
+  }, [navigateWhenReady])
 
   const registerNavigate = useCallback((navigate: (path: string) => void): (() => void) => {
     navigateRef.current = navigate
