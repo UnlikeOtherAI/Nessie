@@ -151,6 +151,19 @@
 .family-more-row[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
 .family-more-row[aria-current='page'] svg { color: var(--family-blue); }
 
+/* ── A person's colour ──
+   One rule for every section: an element names the person's colour with
+   `data-person-colour` and draws with `--family-person`. The colours are the
+   person palette (`--person-<name>`, docs/standards/person-settings.md);
+   `family` is an entry for the whole family. */
+[data-person-colour='orange'] { --family-person: var(--person-orange); }
+[data-person-colour='blue'] { --family-person: var(--person-blue); }
+[data-person-colour='green'] { --family-person: var(--person-green); }
+[data-person-colour='violet'] { --family-person: var(--person-violet); }
+[data-person-colour='pink'] { --family-person: var(--person-pink); }
+[data-person-colour='sun'] { --family-person: var(--person-sun); }
+[data-person-colour='family'] { --family-person: var(--family-muted); }
+
 /* ── Shared parts: page frame, card, buttons, empty state, portrait ── */
 .family-page {
   display: flex;

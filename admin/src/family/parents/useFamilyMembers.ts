@@ -9,6 +9,7 @@ import {
 } from '@nessie/schemas'
 
 import { supervisionKeys } from '../../facades/supervision/keys'
+import { useTaskAssignees } from '../../facades/tasks/hooks'
 import { peopleKeys } from '../../facades/users/keys'
 import { useMemberInvitations } from '../../facades/users/member-roster'
 import { userDisplayLabel } from '../../lib/user-display-label'
@@ -43,8 +44,9 @@ const rosterKey = (teamId: string) => [...peopleKeys.all, 'family-parents', team
  * child (docs/plans/2026-11-17-family-teams/parents-and-children.md#roles):
  * the team's roster as UOA (or, unbound, the install) answers it through
  * `GET /api/people`, the role from the roster, and supervision from
- * `GET /api/people/:userId/supervision`. Nothing of it is stored: every read
- * is the work People page's own.
+ * `GET /api/people/:userId/supervision`, and each person's chosen colour from
+ * `GET /api/tasks/assignees` (as Lists reads it). Nothing of it is stored:
+ * every read is one the work interface already makes.
  */
 export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
   const api = useApiClient()
@@ -65,6 +67,8 @@ export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
     })),
   })
   const supervisionById = new Map(supervision.flatMap((query) => (query.data ? [[query.data.userId, query.data]] : [])))
+  const assignees = useTaskAssignees()
+  const chosenColours = new Map((assignees.data ?? []).map((user) => [user.id, user.colour ?? null]))
   const invitations = useMemberInvitations('team', options.invitations === true && roster.data?.source === 'provider',
     teamId || undefined)
 
@@ -85,7 +89,10 @@ export const useFamilyMembers = (options: { invitations?: boolean } = {}) => {
         self: row.userId === me?.user.id,
       }
   })
-  const colours = personColours(people.map((person) => ({ userId: person.key, colour: null })))
+  // Each person in the colour they chose, as Calendar and Lists draw them, else the family's turn.
+  const colours = personColours(people.map((person) => ({
+    userId: person.key, colour: person.userId ? chosenColours.get(person.userId) ?? null : null,
+  })))
   const members: FamilyMember[] = people.map((person) => ({ ...person, colour: colours.get(person.key)! }))
 
   return {

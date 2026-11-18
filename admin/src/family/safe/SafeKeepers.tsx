@@ -2,13 +2,21 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Switch } from '../../components/primitives/Switch'
+import { UserAvatar } from '../../components/shared/UserAvatar'
 import { useAddProjectMember, useProjectMembers, useRemoveProjectMember } from '../../facades/projects/hooks'
 import { useMemberSupervision } from '../../facades/supervision/hooks'
 import { useLocalRoster } from '../../facades/users/member-roster'
 import { claimError } from '../../lib/claimed-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { FamilyButton } from '../shell'
+import { FamilyButton, FamilyPicture } from '../shell'
 import { safePeople, type RosterPerson, type SafePerson } from './safe-model'
+
+/** A person's picture on their row: the reader's own as they set it, anyone else's through the shared avatar. */
+const KeeperPicture = ({ person }: { person: SafePerson }) => {
+  const { me, token } = useAuthSession()
+  return person.userId === me?.user.id ? <FamilyPicture size={36} />
+    : <UserAvatar displayName={person.name} size={36} token={token} userId={person.userId} />
+}
 
 /**
  * One grown-up and their switch. A supervised member is never listed: their
@@ -27,6 +35,7 @@ const GrownUpRow = ({ inSafe, onToggle, pending, person }: {
   if (supervision.isPending || supervision.data?.supervised !== false) return null
   return (
     <li className="fsafe-keeper">
+      <KeeperPicture person={person} />
       <span className="fsafe-keeper-name">{person.name}</span>
       <span className="fsafe-keeper-state" id={`fsafe-keeper-${person.userId}`}>
         {inSafe ? t('keepers.in') : t('keepers.out')}
@@ -91,6 +100,7 @@ export const SafeKeepers = ({ projectId }: { projectId: string }) => {
       <ul className="fsafe-keepers">
         {parents.map((person) => (
           <li className="fsafe-keeper" key={person.userId}>
+            <KeeperPicture person={person} />
             <span className="fsafe-keeper-name">{person.name}</span>
             <span className="fsafe-keeper-state">{t('keepers.always')}</span>
           </li>
