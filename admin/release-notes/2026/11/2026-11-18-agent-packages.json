@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "An agent downloads as a package with everything that sets it up",
+  "changes": [
+    "An agent's page has a new action under Advanced: Download as a package. The file holds the agent and every sub-agent it hands work to, with their instructions, settings, tools, documents, checklists, skills and pictures.",
+    "A package holds nothing an agent gathered while working: no conversation, memory, record, login or key. The dialog lists what stays behind before you download.",
+    "Every package has two notes. INSTALL.md says what a person has to connect before the agents work as they did. IMPORT.md says what the lead goes through with whoever adds it, including the schedules to set up.",
+    "Platform super users can upload such a package under Agent templates. The page shows each agent's settings, documents, checklists and pictures, and has a new tab for the two notes.",
+    "An agent hired from the Agent Store now arrives with its documents, checklists, settings and picture. When it comes with notes, its first conversation opens and it goes through them with you.",
+    "A skill that comes in a package and is new here is added to the skill library as a draft to check and publish. A skill already here is never changed.",
+    "Publishing a template draws each agent's picture in every portrait style it lacks, so a hire in any style gets one at no charge.",
+    "The safety check now reads a large package in parts, so a team with long instructions and many documents can be checked and published."
+  ]
+}
