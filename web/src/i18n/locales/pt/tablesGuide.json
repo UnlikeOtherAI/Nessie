@@ -1,0 +1,154 @@
+{
+  "intro": "Uma tabela é uma lista com uma coluna para cada facto: clientes, locais, stock, candidatos. Você e os seus agentes podem filtrá-la, contá-la e mantê-la atualizada, por maior que fique. As tabelas de cada equipa são guardadas na base de dados dessa equipa, separadas das de todas as outras equipas.",
+  "sections": {
+    "find": {
+      "title": "Onde a encontrar",
+      "items": [
+        "Abra as <strong>Tabelas</strong> na barra da esquerda, entre Docs e Admin. No telemóvel, está em <strong>Mais</strong>.",
+        "Nos Docs, uma folha de cálculo, um ficheiro CSV ou Excel aberto tem <strong>Criar tabela a partir disto</strong> nas suas ações. Abre a importação com esse ficheiro já escolhido.",
+        "Quando um agente cria ou altera uma tabela numa conversa, publica um cartão com <strong>Abrir tabela</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Uma tabela ou uma folha de cálculo",
+      "text": [
+        "Use uma tabela para uma lista que filtra, conta ou atualiza linha a linha, e para tudo o que um agente mantém atualizado entre execuções. Use uma <spreadsheets>folha de cálculo</spreadsheets> para fórmulas, formatação e layout livre. Uma folha de cálculo pode ser transformada em tabela, e uma tabela pode ser exportada para o Excel."
+      ]
+    },
+    "create": {
+      "title": "Criar uma tabela",
+      "steps": [
+        "Abra as <strong>Tabelas</strong> e carregue em <strong>Nova tabela</strong>. Da primeira vez, carregue em <strong>Começar uma tabela vazia</strong>.",
+        "Escreva um <strong>Nome</strong> e, em <strong>O que é uma linha?</strong>, diga o que é cada linha, por exemplo «Um local a que podemos vender». Os agentes leem isto primeiro.",
+        "Em <strong>Quem pode ver e alterar</strong>, mantenha <strong>Equipa inteira</strong> ou escolha <strong>Apenas um projeto</strong>.",
+        "Carregue em <strong>Criar tabela</strong>. A tabela abre com três colunas que pode mudar de nome ou remover: Nome, Notas e Feito."
+      ],
+      "after": [
+        "A primeira tabela que a sua equipa cria demora alguns segundos a mais, enquanto o Nessie mostra <strong>A preparar as Tabelas para a sua equipa…</strong>. Ninguém tem de carregar em nada."
+      ]
+    },
+    "import": {
+      "title": "Importar uma folha de cálculo ou CSV",
+      "steps": [
+        "Abra as <strong>Tabelas</strong> e carregue em <strong>Importar</strong>, ou use <strong>Criar tabela a partir disto</strong> num ficheiro dos Docs.",
+        "Em <strong>Onde está a lista?</strong>, escolha <strong>Carregar ficheiro</strong> para um ficheiro CSV ou Excel, ou <strong>Escolher dos Documentos</strong>. Para um ficheiro Excel com várias folhas, escolha uma em <strong>Qual folha?</strong>.",
+        "Em <strong>Verificar as colunas</strong>, analise cada coluna: se deve ser incluída, o seu nome e tipo, com três valores de exemplo. O Nessie sugere um tipo a partir dos valores e explica porquê, por exemplo, «Todos os valores são datas, por isso pode ser ordenado por data». Altere o que estiver errado. <strong>Incluir todas</strong>, <strong>Não incluir nenhuma</strong> e <strong>Encontrar uma coluna</strong> ajudam com ficheiros grandes. Se o ficheiro não tiver uma linha de cabeçalhos, desative <strong>A primeira linha contém os cabeçalhos</strong>. A primeira linha é então importada como uma linha, e as colunas chamam-se Coluna 1, Coluna 2 e assim por diante até lhes mudar o nome.",
+        "Indique o <strong>Nome da tabela</strong>, escolha quem a pode ver e alterar, e carregue em <strong>Importar</strong>.",
+        "A importação decorre em segundo plano. Pode sair da página; continua."
+      ],
+      "after": [
+        "Quando terminar, o Nessie diz quantas linhas foram importadas. As linhas com um valor que não cabe na sua coluna são ignoradas: <strong>Ver porquê</strong> lista cada uma com o motivo, e <strong>Transferir as linhas ignoradas</strong> dá-as num ficheiro para corrigir.",
+        "Para acrescentar linhas a uma tabela que já tem, abra-a e escolha <strong>Importar linhas</strong> no menu <strong>Mais</strong>. Cada coluna do ficheiro é associada a uma coluna da tabela, ou definida como <strong>Não importar</strong> ou <strong>Nova coluna</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Editar linhas e colunas",
+      "items": [
+        "<strong>Células.</strong> Clique numa célula para a selecionar. Escreva, carregue em Enter ou faça duplo clique para editar. Enter guarda e desce, Tab guarda e avança para a direita, Escape deixa-a como estava. Copiar e colar funcionam para uma célula e para um bloco de células.",
+        "<strong>Linhas.</strong> <strong>Adicionar linha</strong> acrescenta uma linha e coloca o cursor na primeira célula. Marque linhas na margem esquerda para as eliminar ou exportar em conjunto.",
+        "<strong>Colunas.</strong> O <strong>+</strong> no fim do cabeçalho acrescenta uma coluna. O menu de cada coluna ordena, filtra, oculta, insere uma coluna ao lado, edita ou remove. Arraste um cabeçalho para mover uma coluna, ou a sua margem para a alargar.",
+        "<strong>Tipos.</strong> Uma coluna pode ser Texto, Texto longo, Número, Número inteiro, Sim/Não, Data, Data e hora, Escolha, E-mail, Ligação ou Telefone. <strong>Não pode estar vazia</strong> e <strong>Sem duplicados</strong> são dois interruptores nas definições da coluna.",
+        "<strong>Um valor que não cabe</strong> mantém a célula aberta, com o motivo por baixo, por exemplo, «Isso não é um número».",
+        "<strong>Alterar o tipo de uma coluna</strong> diz-lhe primeiro se todos os valores se convertem, ou quantos ficariam vazios, com <strong>Mostrar estas linhas</strong> para os ver.",
+        "<strong>Outra pessoa alterou a linha primeiro.</strong> A célula mostra o valor mais recente e uma mensagem indica quem o alterou. <strong>Usar o meu</strong> repõe o seu valor."
+      ]
+    },
+    "filter": {
+      "title": "Filtrar, ordenar e resumir",
+      "text": [
+        "A barra acima da grelha tem quatro botões. O que definem é o que a grelha mostra, e o que uma vista guardada mantém."
+      ],
+      "items": [
+        "<strong>Filtrar</strong> mantém as linhas que cumprem todas ou algumas das condições, como «Localidade é York» ou «E-mail está preenchido». Uma condição também pode verificar outra tabela: <strong>está numa coluna de outra tabela</strong> ou <strong>não está numa coluna de outra tabela</strong>, por exemplo para excluir contas listadas noutro lado. As condições de texto ignoram maiúsculas, a menos que assinale <strong>Respeitar maiúsculas</strong>.",
+        "<strong>Ordenar</strong> ordena as linhas por até três colunas.",
+        "<strong>Colunas</strong> mostra e oculta colunas.",
+        "<strong>Resumir</strong> agrupa as linhas por uma a três colunas e mostra, para cada grupo, o <strong>Número de linhas</strong> e, se quiser, totais, médias, o valor mais baixo ou mais alto, ou quantos valores diferentes tem uma coluna. Clique num grupo para ver as suas linhas.",
+        "<strong>Pesquisar esta tabela</strong> encontra linhas em que alguma coluna de texto contém o que escreve.",
+        "A linha abaixo da grelha pode mostrar um total por coluna: <strong>Adicionar um total</strong>, e depois escolha Preenchido, Vazio, Valores diferentes, Total, Média, Mais baixo ou Mais alto. Conta as linhas que o filtro e a pesquisa mostram."
+      ]
+    },
+    "ask": {
+      "title": "Faça uma pergunta com as suas palavras",
+      "steps": [
+        "Abra uma tabela e carregue em <strong>Fazer uma pergunta</strong>.",
+        "Escreva o que quer saber, em qualquer idioma, por exemplo, «Quantos locais de comida em York têm e-mail?», e carregue em <strong>Perguntar</strong>.",
+        "Leia a frase que volta, como «Isto vai contar as linhas em que Categoria é Comida, Localidade é York e E-mail está preenchido». Ainda não foi executado nada.",
+        "Carregue em <strong>Executar</strong>. Uma contagem ou um total é respondido no painel; tudo o resto aparece na grelha."
+      ],
+      "after": [
+        "Se a frase não for o que queria, carregue em <strong>Alterar</strong> e ajuste as condições clicando. <strong>Criar manualmente</strong> abre o mesmo construtor sem perguntar nada. Uma pergunta apenas lê a tabela, por isso nunca altera uma linha.",
+        "O Nessie usa o modelo de IA da sua equipa para transformar a pergunta numa consulta. Envia ao modelo as colunas desta tabela e das suas outras tabelas, nunca as linhas."
+      ]
+    },
+    "views": {
+      "title": "Guardar uma vista",
+      "text": [
+        "Quando um filtro, uma ordenação ou um resumo está ativo, aparece <strong>Guardar como vista</strong> na barra. Dê um nome à vista, por exemplo «Para pesquisar». Aparece como um separador acima da grelha, ao lado de <strong>Todas as linhas</strong>, para todos os que podem ver a tabela. O menu de uma vista permite mudar-lhe o nome, atualizá-la com o que está a ser mostrado ou eliminá-la. Eliminar uma vista nunca elimina linhas."
+      ]
+    },
+    "export": {
+      "title": "Exportar",
+      "steps": [
+        "Abra o menu <strong>Mais</strong> da tabela e escolha <strong>Exportar</strong>, ou carregue em <strong>Exportar estas linhas</strong> depois de uma pergunta.",
+        "Escolha as linhas que estão a ser mostradas ou a tabela inteira, e Excel ou CSV.",
+        "Carregue em <strong>Exportar</strong>. O ficheiro é transferido; um ficheiro grande mostra primeiro <strong>A preparar o seu ficheiro…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Quem pode ver uma tabela",
+      "items": [
+        "Uma tabela pertence a toda a equipa, a menos que a limite a um projeto. Nesse caso, pode vê-la quem puder ver o projeto: todos na equipa, num projeto público, e os membros do projeto e os proprietários e administradores da organização, num projeto protegido.",
+        "Quem pode ver uma tabela pode alterar as suas linhas e colunas. O histórico e o desfazer são a rede de segurança.",
+        "Para alterar quem pode ver uma tabela, abra o menu <strong>Mais</strong>, escolha <strong>Definições da tabela</strong> e altere <strong>Quem pode ver e alterar</strong>. Abrir uma tabela de projeto a toda a equipa só é oferecido a quem pode alterar esse projeto, e só a uma pessoa, nunca a um agente.",
+        "Uma tabela que alguém não pode ver não aparece na lista dessa pessoa. As equipas nunca veem as tabelas de outras equipas."
+      ]
+    },
+    "agents": {
+      "title": "Tabelas e agentes",
+      "text": [
+        "Peça a um agente em qualquer conversa, por exemplo, «Analise a tabela Locais e encontre os que não têm e-mail.» Um agente pode listar e descrever tabelas, filtrá-las, contá-las e resumi-las, criar tabelas, acrescentar e alterar colunas, e acrescentar, alterar e eliminar linhas. Pode guardar notas de trabalho na tabela, como o que verificou e quando, para que a execução seguinte retome onde esta ficou.",
+        "Um agente precisa de ter <strong>Tabelas</strong> ativadas nas suas ferramentas: <strong>Agentes</strong> → o agente → <strong>Avançado</strong> → <strong>Acesso</strong>. Veja <agents>agentes</agents>. Quando um agente trabalha numa tabela que tem aberta, uma linha acima da grelha indica-o, com <strong>Ver o que mudou</strong>.",
+        "Um agente não pode copiar para uma tabela algo que nem todos os que podem ver a tabela podem ler. Por exemplo, não pode pôr linhas de um documento de um projeto protegido numa tabela que toda a equipa pode ver. Uma pessoa que possa ler a fonte pode acrescentar as linhas ela própria.",
+        "Um agente que trabalha numa conversa pública de um projeto pode escrever nas tabelas desse projeto. Numa conversa privada não pode, porque nem todos os que veem a tabela podem ler essa conversa.",
+        "Os programas de IA ligados ao Nessie, como o ChatGPT ou o Claude, recebem as mesmas ferramentas de tabelas através do <mcp>servidor MCP do Nessie</mcp>, com o seu acesso."
+      ]
+    },
+    "undo": {
+      "title": "Desfazer e histórico",
+      "items": [
+        "As linhas eliminadas, as colunas removidas e as tabelas eliminadas são guardadas durante 30 dias e podem ser restauradas, quer as tenha eliminado uma pessoa quer um agente.",
+        "<strong>Histórico</strong>, no menu <strong>Mais</strong> da tabela, lista cada alteração, da mais recente para a mais antiga: quem alterou o quê e quando. Uma entrada de linhas eliminadas ou de uma coluna removida tem <strong>Restaurar</strong>.",
+        "<strong>Eliminadas recentemente</strong>, abaixo da lista de Tabelas quando tem algo, lista as tabelas eliminadas com <strong>Restaurar</strong>. Os proprietários e administradores da organização podem também <strong>Eliminar tudo para sempre</strong>, o que não pode ser anulado."
+      ]
+    },
+    "good": {
+      "title": "Bom saber",
+      "items": [
+        "Uma tabela pode ter até 250 000 linhas e 300 colunas, e uma equipa até 200 tabelas. A pessoa que gere o seu Nessie pode alterar estes limites.",
+        "Não há fórmulas nem ligações entre linhas de tabelas diferentes. A única pesquisa entre tabelas é o filtro <strong>está numa coluna de outra tabela</strong>.",
+        "«Esta semana», «o mês passado» e «nos últimos 30 dias» são calculados em UTC.",
+        "Uma folha de cálculo importada dos Docs é lida na última versão guardada.",
+        "Uma tabela funciona nos telemóveis como uma lista: pesquise, abra uma linha para editar os seus campos, ou escolha <strong>Mostrar como tabela</strong> para a grelha completa.",
+        "Se quem gere o seu Nessie desativar as Tabelas, a secção Tabelas desaparece, tal como as ferramentas de tabelas dos agentes e dos programas de IA ligados."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "A janela Nova tabela: um nome, o que é uma linha e quem pode ver e alterar a tabela.",
+      "caption": "Nova tabela: um nome, o que é uma linha e quem a pode usar."
+    },
+    "import": {
+      "alt": "Verificar as colunas: cada coluna do ficheiro com o seu interruptor, nome, tipo sugerido e três dos seus valores.",
+      "caption": "Verifique as colunas antes de importar."
+    },
+    "filter": {
+      "alt": "A janela Filtrar sobre uma tabela de locais, que mantém os que ainda não foram investigados.",
+      "caption": "Um filtro reduz as linhas à medida que o constrói."
+    },
+    "history": {
+      "alt": "O Histórico ao lado de uma tabela: quem alterou o quê e quando, com Restaurar e Mostrar estas linhas.",
+      "caption": "Histórico: cada alteração, a mais recente primeiro."
+    }
+  }
+}

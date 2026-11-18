@@ -1,0 +1,154 @@
+{
+  "intro": "Tablica je popis sa stupcem za svaku činjenicu: kupci, prostori, zalihe, kandidati. Vi i vaši agenti možete je filtrirati, prebrojati i držati ažurnom, koliko god ona narasla. Tablice svakog tima čuvaju se u bazi podataka tog tima, odvojeno od baza svih ostalih timova.",
+  "sections": {
+    "find": {
+      "title": "Gdje je pronaći",
+      "items": [
+        "Otvorite <strong>Tablice podataka</strong> u lijevoj traci, između Dokumenata i Admina. Na telefonu je pod <strong>Više</strong>.",
+        "U Dokumentima otvorena tablica, CSV ili Excel datoteka ima <strong>Napravi tablicu od ovoga</strong> među svojim radnjama. Otvara uvoz s tom datotekom već odabranom.",
+        "Kada agent u razgovoru napravi ili promijeni tablicu, objavljuje karticu s <strong>Otvori tablicu</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tablica ili tablični kalkulator",
+      "text": [
+        "Koristite tablicu za popis koji filtrirate, brojite ili ažurirate red po red, i za sve što agent drži ažurnim između pokretanja. Koristite <spreadsheets>tablični kalkulator</spreadsheets> za formule, oblikovanje i slobodan raspored. Tablični kalkulator može se pretvoriti u tablicu, a tablica izvesti u Excel."
+      ]
+    },
+    "create": {
+      "title": "Napravite tablicu",
+      "steps": [
+        "Otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Nova tablica</strong>. Prvi put pritisnite <strong>Započni praznu tablicu</strong>.",
+        "Upišite <strong>Naziv</strong> i pod <strong>Što je jedan redak?</strong> navedite što je svaki redak, na primjer „Jedan prostor kojem bismo mogli prodati”. Agenti to prvo čitaju.",
+        "Pod <strong>Tko je može vidjeti i mijenjati</strong> ostavite <strong>Cijeli tim</strong> ili odaberite <strong>Samo jedan projekt</strong>.",
+        "Pritisnite <strong>Stvori tablicu</strong>. Tablica se otvara s tri stupca koje možete preimenovati ili ukloniti: Naziv, Bilješke i Gotovo."
+      ],
+      "after": [
+        "Prva tablica koju napravi vaš tim traje nekoliko sekundi dulje, dok Nessie prikazuje <strong>Pripremamo tablice podataka za vaš tim…</strong>. Nitko ništa ne mora pritisnuti."
+      ]
+    },
+    "import": {
+      "title": "Uvezite tablični kalkulator ili CSV",
+      "steps": [
+        "Otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tablicu od ovoga</strong> na datoteci u Dokumentima.",
+        "Pod <strong>Gdje je popis?</strong> odaberite <strong>Učitaj datoteku</strong> za CSV ili Excel datoteku, ili <strong>Odaberi iz Dokumenata</strong>. Za Excel datoteku s više listova odaberite jedan pod <strong>Koji list?</strong>.",
+        "Pod <strong>Provjerite stupce</strong> pregledajte svaki stupac: hoće li se uključiti, njegov naziv i vrsta, s tri primjerne vrijednosti. Nessie predlaže vrstu iz vrijednosti i kaže zašto, na primjer „Svaka vrijednost je datum, pa se može sortirati po datumu.” Promijenite sve što nije ispravno. <strong>Uključi sve</strong>, <strong>Ne uključuj ništa</strong> i <strong>Pronađi stupac</strong> pomažu kod širokih datoteka. Ako datoteka nema redak sa zaglavljima, isključite <strong>Prvi redak sadrži zaglavlja</strong>. Prvi redak tada se uvozi kao redak, a stupci se zovu Stupac 1, Stupac 2 i tako dalje dok ih ne preimenujete.",
+        "Upišite <strong>Naziv tablice</strong>, odaberite tko je može vidjeti i mijenjati, i pritisnite <strong>Uvezi</strong>.",
+        "Uvoz se izvodi u pozadini. Možete napustiti stranicu; on nastavlja raditi."
+      ],
+      "after": [
+        "Kada završi, Nessie kaže koliko je redaka uvezeno. Redci s vrijednošću koja ne odgovara njihovom stupcu preskaču se: <strong>Pogledaj zašto</strong> navodi svaki s razlogom, a <strong>Preuzmi preskočene retke</strong> daje ih kao datoteku za ispravak.",
+        "Za dodavanje redaka u postojeću tablicu otvorite je i odaberite <strong>Uvezi retke</strong> iz njezina izbornika <strong>Više</strong>. Svaki stupac datoteke povezuje se sa stupcem tablice, ili se postavlja na <strong>Ne uvozi</strong> ili <strong>Novi stupac</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Uređivanje redaka i stupaca",
+      "items": [
+        "<strong>Ćelije.</strong> Kliknite ćeliju da je odaberete. Upišite, pritisnite Enter ili dvaput kliknite da je uredite. Enter sprema i ide dolje, Tab sprema i ide desno, Escape ostavlja kako je bila. Kopiranje i lijepljenje rade za jednu ćeliju i za blok ćelija.",
+        "<strong>Redci.</strong> <strong>Dodaj redak</strong> dodaje redak i stavlja kursor u njegovu prvu ćeliju. Označite redke u lijevoj traci da biste ih zajedno obrisali ili izvezli.",
+        "<strong>Stupci.</strong> <strong>+</strong> na kraju zaglavlja dodaje stupac. Izbornik svakog stupca sortira, filtrira, skriva, umeće stupac pored njega, uređuje ga ili uklanja. Povucite zaglavlje da premjestite stupac, ili njegov rub da ga proširite.",
+        "<strong>Vrste.</strong> Stupac je Tekst, Dugi tekst, Broj, Cijeli broj, Da/Ne, Datum, Datum i vrijeme, Izbor, E-pošta, Poveznica ili Telefon. <strong>Ne može biti prazno</strong> i <strong>Bez duplikata</strong> dvije su sklopke u postavkama stupca.",
+        "<strong>Vrijednost koja ne odgovara</strong> ostavlja ćeliju otvorenom s razlogom ispod, na primjer „To nije broj.”",
+        "<strong>Promjena vrste stupca</strong> prvo kaže bi li se svaka vrijednost pretvorila, ili koliko bi ih ostalo prazno, uz <strong>Prikaži te retke</strong> za pregled.",
+        "<strong>Netko je prije promijenio redak.</strong> Ćelija prikazuje najnoviju vrijednost, a poruka kaže tko ju je promijenio. <strong>Koristi moju</strong> vraća vašu vrijednost."
+      ]
+    },
+    "filter": {
+      "title": "Filtriranje, sortiranje i sažimanje",
+      "text": [
+        "Traka iznad tablice ima četiri gumba. Ono što postave prikazuje mreža, a ono što spremi prikaz zadržava."
+      ],
+      "items": [
+        "<strong>Filtar</strong> zadržava redke koji odgovaraju svim ili bilo kojem od vaših uvjeta, na primjer „Grad je York” ili „E-pošta je ispunjena”. Uvjet može provjeriti i drugu tablicu: <strong>nalazi se u stupcu druge tablice</strong> ili <strong>ne nalazi se u stupcu druge tablice</strong>, na primjer da isključite račune navedene drugdje. Tekstualni uvjeti zanemaruju velika i mala slova, osim ako označite <strong>Razlikuj velika i mala slova</strong>.",
+        "<strong>Sortiraj</strong> poredaje redke po najviše tri stupca.",
+        "<strong>Stupci</strong> prikazuje i skriva stupce.",
+        "<strong>Sažmi</strong> grupira redke po jednom do tri stupca i prikazuje, za svaku grupu, <strong>Broj redaka</strong> i, ako želite, zbrojeve, prosjeke, najmanju ili najveću vrijednost, ili koliko različitih vrijednosti ima stupac. Kliknite grupu da vidite njezine redke.",
+        "<strong>Pretraži ovu tablicu</strong> pronalazi redke u kojima neki tekstualni stupac sadrži ono što upišete.",
+        "Red ispod mreže može prikazati zbroj za svaki stupac: <strong>Dodaj ukupno</strong>, zatim odaberite Ispunjeno, Prazno, Različite vrijednosti, Ukupno, Prosjek, Najniža ili Najviša. Broji retke koje prikazuju filtar i pretraga."
+      ]
+    },
+    "ask": {
+      "title": "Postavite pitanje svojim riječima",
+      "steps": [
+        "Otvorite tablicu i pritisnite <strong>Postavi pitanje</strong>.",
+        "Upišite što želite znati, na bilo kojem jeziku, na primjer „Koliko ima ugostiteljskih objekata u Yorku koji imaju e-poštu?”, i pritisnite <strong>Pitaj</strong>.",
+        "Pročitajte rečenicu koja se vraća, na primjer „Ovo će prebrojati retke gdje je Kategorija Hrana, Grad je York i E-pošta je ispunjena.” Još ništa nije pokrenuto.",
+        "Pritisnite <strong>Pokreni</strong>. Broj ili zbroj odgovara se u panelu; sve ostalo prikazuje se u mreži."
+      ],
+      "after": [
+        "Ako rečenica nije ono što ste mislili, pritisnite <strong>Promijeni</strong> i prilagodite uvjete klikom. <strong>Napravi ručno</strong> otvara isti graditelj bez ikakvih pitanja. Pitanje samo čita tablicu, pa nikada ne mijenja redak.",
+        "Nessie koristi AI model vašeg tima da pitanje pretvori u upit. Modelu šalje stupce ove tablice i vaših drugih tablica, nikada retke."
+      ]
+    },
+    "views": {
+      "title": "Spremanje prikaza",
+      "text": [
+        "Kada je uključen filtar, sortiranje ili sažetak, u traci se pojavljuje <strong>Spremi kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje”. Pojavljuje se kao kartica iznad mreže, uz <strong>Svi redci</strong>, za sve koji mogu vidjeti tablicu. Izbornik prikaza preimenuje ga, ažurira s onim što je prikazano, ili ga briše. Brisanje prikaza nikada ne briše retke."
+      ]
+    },
+    "export": {
+      "title": "Izvoz",
+      "steps": [
+        "Otvorite izbornik <strong>Više</strong> tablice i odaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove retke</strong> nakon pitanja.",
+        "Odaberite prikazane retke ili cijelu tablicu, te Excel ili CSV.",
+        "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika datoteka prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Tko može vidjeti tablicu",
+      "items": [
+        "Tablica pripada cijelom timu, osim ako je ograničena na projekt. Tada je može vidjeti tko god može vidjeti taj projekt: svi u timu za javni projekt, članovi projekta te vlasnici i administratori organizacije za zaštićeni projekt.",
+        "Tko god može vidjeti tablicu, može mijenjati i njezine retke i stupce. Povijest i poništavanje su sigurnosna mreža.",
+        "Da biste promijenili tko može vidjeti tablicu, otvorite njezin izbornik <strong>Više</strong>, odaberite <strong>Postavke tablice</strong> i promijenite <strong>Tko je može vidjeti i mijenjati</strong>. Otvaranje tablice projekta cijelom timu nudi se samo osobi koja može mijenjati taj projekt, i to samo osoba, nikada agent.",
+        "Tablica koju netko ne može vidjeti ne pojavljuje se na njegovu popisu. Timovi nikada ne vide tablice drugih timova."
+      ]
+    },
+    "agents": {
+      "title": "Tablice i agenti",
+      "text": [
+        "Zamolite agenta u bilo kojem razgovoru, na primjer „Prođi kroz tablicu Prostori i pronađi one bez e-pošte.” Agent može navesti i opisati tablice, filtrirati, brojiti i sažimati ih, napraviti tablice, dodavati i mijenjati stupce te dodavati, mijenjati i brisati retke. Može čuvati svoje radne bilješke u tablici, na primjer što je provjerio i kada, tako da sljedeće pokretanje nastavi tamo gdje je ovo stalo.",
+        "Agent treba imati uključene <strong>Tablice</strong> u svojim alatima: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Pristup</strong>. Pogledajte <agents>agente</agents>. Kada agent radi na tablici koju imate otvorenu, iznad mreže pojavljuje se redak koji to kaže, uz <strong>Pogledaj što je promijenjeno</strong>.",
+        "Agent ne može kopirati u tablicu nešto što nisu smjele pročitati sve osobe koje mogu vidjeti tablicu. Na primjer, ne može staviti retke iz dokumenta zaštićenog projekta u tablicu koju vidi cijeli tim. Osoba koja može pročitati taj izvor može sama dodati retke.",
+        "Agent koji radi u javnom razgovoru projekta može pisati u tablice tog projekta. U privatnom razgovoru ne može, jer ne smiju svi koji vide tablicu čitati taj razgovor.",
+        "AI programi koje povezujete s Nessiejem, poput ChatGPT-ja ili Claudea, dobivaju iste alate za tablice putem <mcp>Nessiejevog MCP poslužitelja</mcp>, uz vaš pristup."
+      ]
+    },
+    "undo": {
+      "title": "Poništavanje i povijest",
+      "items": [
+        "Obrisani redci, uklonjeni stupci i obrisane tablice čuvaju se 30 dana i mogu se vratiti, bez obzira na to je li ih obrisala osoba ili agent.",
+        "<strong>Povijest</strong>, u izborniku <strong>Više</strong> tablice, navodi svaku promjenu, najnovije prvo: tko je što promijenio i kada. Zapis za obrisane retke ili uklonjeni stupac ima <strong>Vrati</strong>.",
+        "<strong>Nedavno obrisano</strong>, ispod popisa tablica kada sadrži nešto, navodi obrisane tablice uz <strong>Vrati</strong>. Vlasnici i administratori organizacije mogu i <strong>Trajno obriši sve</strong>, što se ne može poništiti."
+      ]
+    },
+    "good": {
+      "title": "Dobro je znati",
+      "items": [
+        "Tablica može imati do 250.000 redaka i 300 stupaca, a tim do 200 tablica. Osoba koja vodi vaš Nessie može promijeniti ta ograničenja.",
+        "Nema formula ni veza među retcima različitih tablica. Jedino pretraživanje među tablicama je filtar <strong>nalazi se u stupcu druge tablice</strong>.",
+        "„Ovaj tjedan”, „prošli mjesec” i „u posljednjih 30 dana” izračunavaju se u UTC-u.",
+        "Tablični kalkulator uvezen iz Dokumenata čita se u posljednjoj spremljenoj verziji.",
+        "Tablica na telefonima radi kao popis: pretražite je, otvorite redak da uredite njegova polja, ili odaberite <strong>Prikaži kao tablicu</strong> za punu mrežu.",
+        "Ako osoba koja vodi vaš Nessie isključi Tablice podataka, nestaje odjeljak Tablice podataka, a s njim i alati za tablice za agente i povezane AI programe."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Prozor Nova tablica: naziv, što je jedan redak i tko može vidjeti i mijenjati tablicu.",
+      "caption": "Nova tablica: naziv, što je jedan redak i tko je može koristiti."
+    },
+    "import": {
+      "alt": "Provjerite stupce: svaki stupac datoteke sa sklopkom, nazivom, predloženom vrstom i tri vrijednosti.",
+      "caption": "Provjerite stupce prije uvoza."
+    },
+    "filter": {
+      "alt": "Prozor Filtar iznad tablice lokala, koji zadržava one koji još nisu istraženi.",
+      "caption": "Filtar sužava retke dok ga slažete."
+    },
+    "history": {
+      "alt": "Povijest uz tablicu: tko je što i kada promijenio, uz Vrati i Prikaži ove retke.",
+      "caption": "Povijest: svaka promjena, najnovija na vrhu."
+    }
+  }
+}

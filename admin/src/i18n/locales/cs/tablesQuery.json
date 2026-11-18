@@ -1,0 +1,288 @@
+{
+  "fields": {
+    "id": "Řádek",
+    "created_at": "Přidáno",
+    "updated_at": "Naposledy změněno",
+    "created_by": "Přidal",
+    "updated_by": "Změnil"
+  },
+  "filter": {
+    "all": "všem",
+    "any": "kterékoli",
+    "match": "Zobrazit řádky, které odpovídají <choice/> z těchto podmínek",
+    "matchLabel": "Zobrazit řádky, které odpovídají všem nebo kterékoli z těchto podmínek",
+    "groupMatch": "Řádky, které odpovídají <choice/> z těchto podmínek",
+    "groupMatchLabel": "Tato skupina odpovídá všem nebo kterékoli ze svých podmínek",
+    "none": "Zatím žádné podmínky: zobrazují se všechny řádky.",
+    "undrawable": "Tento filtr je podrobnější, než se tu dá zobrazit. Změňte ho v Položit otázku › Upravit jako kód (pokročilé), nebo ho zrušte.",
+    "clear": "Zrušit filtr",
+    "removeGroup": "Odebrat tuto skupinu",
+    "addCondition": "Přidat podmínku",
+    "addGroup": "Přidat skupinu",
+    "column": "Sloupec",
+    "operator": "Jak se porovnává",
+    "remove": "Odebrat tuto podmínku",
+    "matchCapitals": "Rozlišovat velká písmena",
+    "op": {
+      "is": "je",
+      "isNot": "není",
+      "contains": "obsahuje",
+      "startsWith": "začíná na",
+      "moreThan": "více než",
+      "atLeast": "alespoň",
+      "lessThan": "méně než",
+      "atMost": "nejvýše",
+      "between": "mezi",
+      "inLast": "za posledních… dní",
+      "thisWeek": "tento týden",
+      "thisMonth": "tento měsíc",
+      "lastMonth": "minulý měsíc",
+      "isYes": "je ano",
+      "isNo": "je ne",
+      "isAnyOf": "je kterékoli z",
+      "isBlank": "je prázdné",
+      "isFilledIn": "je vyplněné",
+      "inTable": "je ve sloupci jiné tabulky",
+      "notInTable": "není ve sloupci jiné tabulky"
+    },
+    "value": "Hodnota",
+    "from": "Od",
+    "to": "Do",
+    "and": "a",
+    "choose": "Vyberte…",
+    "amount": "Počet dní",
+    "days_one": "den",
+    "days_few": "dny",
+    "days_many": "dne",
+    "days_other": "dní",
+    "noOtherTables": "Není tu žádná jiná tabulka, ve které hledat.",
+    "otherTable": "Tabulka",
+    "chooseTable": "Vyberte tabulku…",
+    "otherColumn": "Její sloupec",
+    "chooseColumn": "Vyberte sloupec…",
+    "lookupReads": "{{column}} v tabulce <strong>{{table}}</strong>"
+  },
+  "sort": {
+    "none": "Neřazeno: řádky jsou v pořadí, v jakém byly přidány.",
+    "column": "Řadit podle",
+    "direction": "Pořadí",
+    "remove": "Odebrat toto řazení",
+    "add": "Přidat řazení",
+    "dir": {
+      "text_asc": "A až Z",
+      "text_desc": "Z až A",
+      "number_asc": "Od nejmenšího",
+      "number_desc": "Od největšího",
+      "date_asc": "Od nejstaršího",
+      "date_desc": "Od nejnovějšího"
+    }
+  },
+  "columns": {
+    "showAll": "Zobrazit vše",
+    "label": "Sloupce k zobrazení"
+  },
+  "summarise": {
+    "undrawable": "Toto shrnutí je podrobnější, než se tu dá zobrazit. Změňte ho v Položit otázku › Upravit jako kód (pokročilé), nebo zobrazte řádky.",
+    "showRows": "Zobrazit řádky",
+    "groupBy": "Seskupit řádky podle",
+    "noGroups": "Vyberte sloupec, podle kterého řádky seskupit.",
+    "groupColumn": "Seskupit podle",
+    "grainLabel": "Jak seskupit data",
+    "grain": {
+      "day": "po dnech",
+      "week": "po týdnech",
+      "month": "po měsících",
+      "year": "po letech"
+    },
+    "grainName": {
+      "day": "{{column}}, po dnech",
+      "week": "{{column}}, po týdnech",
+      "month": "{{column}}, po měsících",
+      "year": "{{column}}, po letech"
+    },
+    "removeGroup": "Přestat seskupovat podle tohoto",
+    "addGroup": "Přidat sloupec pro seskupení",
+    "showFor": "Pro každou skupinu zobrazit",
+    "measureLabel": "Co zobrazit",
+    "measureColumn": "Ze sloupce",
+    "removeMeasure": "Odebrat",
+    "addMeasure": "Přidat, co zobrazit",
+    "option": {
+      "count": "Počet řádků",
+      "filled": "Řádky s hodnotou ve sloupci",
+      "sum": "Součet",
+      "avg": "Průměr",
+      "min": "Nejnižší",
+      "max": "Nejvyšší",
+      "countDistinct": "Různé hodnoty"
+    },
+    "measure": {
+      "count": "Počet řádků",
+      "filled": "Řádky s hodnotou ve sloupci {{column}}",
+      "sum": "Součet: {{column}}",
+      "avg": "Průměr: {{column}}",
+      "min": "Nejnižší: {{column}}",
+      "max": "Nejvyšší: {{column}}",
+      "countDistinct": "Různé hodnoty: {{column}}"
+    }
+  },
+  "saveView": {
+    "body": "Pojmenujte tento pohled, například <em>K prověření</em>. Uchová tento filtr pro vás i váš tým.",
+    "name": "Název",
+    "needsName": "Pojmenujte pohled.",
+    "cancel": "Zrušit",
+    "save": "Uložit jako pohled"
+  },
+  "ask": {
+    "title": "Zeptejte se vlastními slovy",
+    "question": "Vaše otázka",
+    "placeholder": "Kolik restaurací v Brně má e-mail?",
+    "working": "Zjišťuji…",
+    "ask": "Zeptat se",
+    "buildByHand": "Sestavit ručně",
+    "unavailable": "Teď se to nepodařilo zjistit. Sestavte to raději ručně.",
+    "run": "Spustit",
+    "changeIt": "Změnit",
+    "editCode": "Upravit jako kód (pokročilé)",
+    "more": "Další možnosti otázky",
+    "close": "Zavřít otázku",
+    "showRows": "Zobrazit tyto řádky"
+  },
+  "builder": {
+    "rowsWhere": "Řádky, kde",
+    "summariseBy": "Shrnout podle",
+    "sort": "Řazení",
+    "showColumns": "Zobrazit sloupce",
+    "undrawable": "Tento filtr je podrobnější, než dokáže sestavovač zobrazit. Zůstane jako kód a Spustit ho použije tak, jak je napsaný."
+  },
+  "code": {
+    "label": "Jako kód",
+    "apply": "Použít",
+    "close": "Zavřít kód",
+    "kept": "Sestavovač tohle zobrazit nedokáže, takže to tu zůstane jako kód. Spustit to použije tak, jak je to napsané.",
+    "problems": {
+      "json": "Tohle není platný JSON. Zkontrolujte závorky, čárky a uvozovky.",
+      "oneOf": "Na místě {{at}} použijte jedno z: {{allowed}}.",
+      "exactly": "Na místě {{at}} použijte {{allowed}}.",
+      "unknownKeys": "Na místě {{at}} nejsou rozpoznány: {{keys}}.",
+      "missing": "Na místě {{at}} něco chybí.",
+      "wrongType": "Na místě {{at}} je hodnota špatného druhu. Zkontrolujte, zda má být text v uvozovkách, číslo, seznam nebo true/false.",
+      "tooSmall": "Na místě {{at}} je hodnota prázdná nebo příliš malá.",
+      "tooBig": "Na místě {{at}} je hodnota příliš dlouhá nebo příliš velká.",
+      "notAKey": "Na místě {{at}} použijte název, kterým ho označují agenti: malá písmena, číslice a _.",
+      "notRight": "Něco na místě {{at}} není v pořádku.",
+      "otherTable": "Tohle je napsané pro jinou tabulku. Za \"from\" použijte „{{key}}“.",
+      "unknownColumn": "Žádný sloupec „{{key}}“ neexistuje (na místě {{at}}). Tato tabulka má: {{columns}}.",
+      "needs_text": "Na místě {{at}}: sloupec {{column}} nemá text, takže nemůže obsahovat slova ani jimi začínat.",
+      "needs_number": "Na místě {{at}}: sloupec {{column}} nemá čísla, takže ho nejde sečíst ani zprůměrovat.",
+      "needs_time": "Na místě {{at}}: sloupec {{column}} nemá data, takže ho nejde číst po dnech, týdnech ani měsících.",
+      "unknownTable": "Žádná tabulka „{{key}}“, ve které můžete hledat, neexistuje (na místě {{at}}). Vaše další tabulky: {{tables}}.",
+      "noTables": "žádné"
+    }
+  },
+  "sentence": {
+    "lead": {
+      "rows": "Zobrazí se řádky",
+      "count": "Spočítají se řádky",
+      "measures": "Zjistí se {{measures}}"
+    },
+    "where": "{{lead}}, kde {{conditions}}.",
+    "all": "{{lead}}.",
+    "search": "Jen řádky, které mají „{{text}}“ v textovém sloupci.",
+    "groups": "Jeden řádek pro každou hodnotu: {{groups}}.",
+    "sort": "Seřazeno: {{orders}}.",
+    "measure": {
+      "count": "počet řádků",
+      "filled": "počet řádků s hodnotou ve sloupci {{column}}",
+      "sum": "součet sloupce {{column}}",
+      "avg": "průměr sloupce {{column}}",
+      "min": "nejnižší hodnota sloupce {{column}}",
+      "max": "nejvyšší hodnota sloupce {{column}}",
+      "countDistinct": "počet různých hodnot sloupce {{column}}"
+    },
+    "condition": {
+      "is": "{{column}} je {{value}}",
+      "isNot": "{{column}} není {{value}}",
+      "moreThan": "{{column}} je více než {{value}}",
+      "atLeast": "{{column}} je alespoň {{value}}",
+      "lessThan": "{{column}} je méně než {{value}}",
+      "atMost": "{{column}} je nejvýše {{value}}",
+      "between": "{{column}} je mezi {{from}} a {{to}}",
+      "contains": "{{column}} obsahuje „{{value}}“",
+      "startsWith": "{{column}} začíná na „{{value}}“",
+      "isBlank": "{{column}} je prázdné",
+      "isFilledIn": "{{column}} je vyplněné",
+      "isYes": "{{column}} je ano",
+      "isNo": "{{column}} je ne",
+      "isAnyOf": "{{column}} je {{values}}",
+      "isNoneOf": "{{column}} není {{values}}",
+      "inLast_day_one": "{{column}} je za poslední den",
+      "inLast_day_few": "{{column}} je za poslední {{count}} dny",
+      "inLast_day_many": "{{column}} je za posledních {{count}} dne",
+      "inLast_day_other": "{{column}} je za posledních {{count}} dní",
+      "inLast_week_one": "{{column}} je za poslední týden",
+      "inLast_week_few": "{{column}} je za poslední {{count}} týdny",
+      "inLast_week_many": "{{column}} je za posledních {{count}} týdne",
+      "inLast_week_other": "{{column}} je za posledních {{count}} týdnů",
+      "inLast_month_one": "{{column}} je za poslední měsíc",
+      "inLast_month_few": "{{column}} je za poslední {{count}} měsíce",
+      "inLast_month_many": "{{column}} je za posledních {{count}} měsíce",
+      "inLast_month_other": "{{column}} je za posledních {{count}} měsíců",
+      "inCurrent_day": "{{column}} je dnes",
+      "inCurrent_week": "{{column}} je tento týden",
+      "inCurrent_month": "{{column}} je tento měsíc",
+      "inPrevious_day": "{{column}} je včera",
+      "inPrevious_week": "{{column}} je minulý týden",
+      "inPrevious_month": "{{column}} je minulý měsíc",
+      "inTable": "{{column}} je v tabulce {{table}}",
+      "notInTable": "{{column}} není v tabulce {{table}}",
+      "matchCapitals": "{{condition}} (včetně velkých písmen)",
+      "not": "ne ({{condition}})",
+      "group": "({{conditions}})"
+    },
+    "order": {
+      "text_asc": "{{column}} A až Z",
+      "text_desc": "{{column}} Z až A",
+      "number_asc": "{{column}}, od nejmenšího",
+      "number_desc": "{{column}}, od největšího",
+      "date_asc": "{{column}}, od nejstaršího",
+      "date_desc": "{{column}}, od nejnovějšího"
+    },
+    "shown": {
+      "rows": "Zobrazují se řádky",
+      "count": "Zobrazuje se počet řádků",
+      "measures": "Zobrazuje se {{measures}}"
+    }
+  },
+  "answer": {
+    "where": "{{lead}}, kde {{conditions}}.",
+    "all": "{{lead}}.",
+    "count_one": "{{formatted}} řádek",
+    "count_few": "{{formatted}} řádky",
+    "count_many": "{{formatted}} řádku",
+    "count_other": "{{formatted}} řádků",
+    "filled_one": "{{formatted}} řádek s hodnotou ve sloupci {{column}}",
+    "filled_few": "{{formatted}} řádky s hodnotou ve sloupci {{column}}",
+    "filled_many": "{{formatted}} řádku s hodnotou ve sloupci {{column}}",
+    "filled_other": "{{formatted}} řádků s hodnotou ve sloupci {{column}}",
+    "sum": "Celkem {{column}}: {{value}}"
+  },
+  "live": {
+    "agentLine": "{{name}} upravuje tuto tabulku · <button>Co se změnilo</button>"
+  },
+  "bulk": {
+    "deletedByFilter_one": "{{formatted}} řádek smazán. Uchová se 30 dní v Historii.",
+    "deletedByFilter_few": "{{formatted}} řádky smazány. Uchovají se 30 dní v Historii.",
+    "deletedByFilter_many": "{{formatted}} řádku smazáno. Uchová se 30 dní v Historii.",
+    "deletedByFilter_other": "{{formatted}} řádků smazáno. Uchovají se 30 dní v Historii."
+  },
+  "conflict": {
+    "named": "{{name}} tento řádek před chvílí změnil(a). Teď ukazuje nejnovější stav."
+  },
+  "typePreview": {
+    "allConvert_one": "{{formatted}} hodnota se převede.",
+    "allConvert_few": "Všechny {{formatted}} hodnoty se převedou.",
+    "allConvert_many": "Všech {{formatted}} hodnoty se převede.",
+    "allConvert_other": "Všech {{formatted}} hodnot se převede."
+  }
+}

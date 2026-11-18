@@ -137,6 +137,16 @@ Infisical's own pool when the `secrets` profile runs, and your `psql`
 sessions. The `pgvector/pgvector:pg17` image keeps Postgres's default
 `max_connections = 100`, so the margin is about 20.
 
+Team databases add a third term. Each process opens at most
+`NESSIE_TEAM_DATA_POOL_MAX` (default `3`) connections to team databases,
+across every team, because a connection belongs to one database and teams
+cannot share a pool ([team tables](../standards/team-tables.md)). In local
+mode the API runs the worker embedded and each builds its own, so 6. At the
+deploy peak that is 2 API replicas + 1 worker = 3 × 3 = **9** more, **74** in
+all, which leaves a margin of about 11. Each team role also carries
+`CONNECTION LIMIT 8`. Raise `max_connections` to 200 before heavy use of
+Tables, in the manual window described below, then redo this sum.
+
 That is why the setting stays at 10. At 12 the swap alone needs
 `2 × 26 + 25 = 77` and the margin all but disappears. If `Server-Timing`
 shows pool waits (high `db`, fast statements), raise `max_connections` on the

@@ -1,0 +1,202 @@
+{
+  "grid": {
+    "label": "Rows of {{name}}",
+    "addRow": "Add row",
+    "loadingMore": "Loading more rows…",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "selection": {
+    "all": "Select every row showing",
+    "row": "Select row {{number}}"
+  },
+  "header": {
+    "rename": "Rename the column {{name}}",
+    "menu": "Options for the column {{name}}",
+    "resize": "Resize the column {{name}}",
+    "addColumn": "Add a column",
+    "sortAsc": "Sort A to Z",
+    "sortDesc": "Sort Z to A",
+    "filter": "Filter by this column",
+    "edit": "Edit column",
+    "hide": "Hide",
+    "insertLeft": "Insert a column left",
+    "insertRight": "Insert a column right",
+    "remove": "Remove column"
+  },
+  "types": {
+    "text": {
+      "label": "Text",
+      "gloss": "A name, a word or a short line."
+    },
+    "multiline": {
+      "label": "Long text",
+      "gloss": "Notes that run to several lines."
+    },
+    "decimal": {
+      "label": "Number",
+      "gloss": "A figure that can have decimals, such as a price."
+    },
+    "integer": {
+      "label": "Whole number",
+      "gloss": "A count, with no decimals."
+    },
+    "boolean": {
+      "label": "Yes/No",
+      "gloss": "Ticked or not."
+    },
+    "date": {
+      "label": "Date",
+      "gloss": "A day, which sorts as a date."
+    },
+    "instant": {
+      "label": "Date and time",
+      "gloss": "A day and a time of day."
+    },
+    "enum": {
+      "label": "Choice",
+      "gloss": "One of a list of choices you set."
+    },
+    "email": {
+      "label": "Email",
+      "gloss": "An email address."
+    },
+    "url": {
+      "label": "Link",
+      "gloss": "A web address that opens."
+    },
+    "phone": {
+      "label": "Phone",
+      "gloss": "A phone number."
+    }
+  },
+  "column": {
+    "addTitle": "Add a column",
+    "editTitle": "Edit column",
+    "name": "Name",
+    "type": "Type",
+    "unit": "Unit",
+    "unitPlaceholder": "£, kg, %",
+    "scale": "Decimal places",
+    "choices": "Choices",
+    "addChoice": "Add a choice",
+    "choiceNumber": "Choice {{number}}",
+    "moveUp": "Move {{label}} up",
+    "moveDown": "Move {{label}} down",
+    "removeChoice": "Remove {{label}}",
+    "description": "What it holds",
+    "required": "Can't be empty",
+    "unique": "No duplicates",
+    "forAgents": "For agents",
+    "agentsCall": "Agents call this column <code>{{key}}</code>.",
+    "add": "Add column",
+    "save": "Save",
+    "changeAndEmpty_one": "Change and empty {{formatted}} value",
+    "changeAndEmpty_other": "Change and empty {{formatted}} values",
+    "showRows": "Show these rows",
+    "problems": {
+      "choices": "Add at least one choice.",
+      "scale": "Use between 0 and 10 decimal places."
+    },
+    "unconvertible": {
+      "text_one": "<strong>{{formatted}} value won't convert and will be emptied.</strong>",
+      "text_other": "<strong>{{formatted}} values won't convert and will be emptied.</strong>",
+      "multiline_one": "<strong>{{formatted}} value won't convert and will be emptied.</strong>",
+      "multiline_other": "<strong>{{formatted}} values won't convert and will be emptied.</strong>",
+      "decimal_one": "<strong>{{formatted}} value isn't a number and will be emptied.</strong>",
+      "decimal_other": "<strong>{{formatted}} values aren't numbers and will be emptied.</strong>",
+      "integer_one": "<strong>{{formatted}} value isn't a whole number and will be emptied.</strong>",
+      "integer_other": "<strong>{{formatted}} values aren't whole numbers and will be emptied.</strong>",
+      "boolean_one": "<strong>{{formatted}} value isn't yes or no and will be emptied.</strong>",
+      "boolean_other": "<strong>{{formatted}} values aren't yes or no and will be emptied.</strong>",
+      "date_one": "<strong>{{formatted}} value isn't a date and will be emptied.</strong>",
+      "date_other": "<strong>{{formatted}} values aren't dates and will be emptied.</strong>",
+      "instant_one": "<strong>{{formatted}} value isn't a date and time and will be emptied.</strong>",
+      "instant_other": "<strong>{{formatted}} values aren't dates and times and will be emptied.</strong>",
+      "enum_one": "<strong>{{formatted}} value isn't one of the choices and will be emptied.</strong>",
+      "enum_other": "<strong>{{formatted}} values aren't among the choices and will be emptied.</strong>",
+      "email_one": "<strong>{{formatted}} value isn't an email address and will be emptied.</strong>",
+      "email_other": "<strong>{{formatted}} values aren't email addresses and will be emptied.</strong>",
+      "url_one": "<strong>{{formatted}} value isn't a link and will be emptied.</strong>",
+      "url_other": "<strong>{{formatted}} values aren't links and will be emptied.</strong>",
+      "phone_one": "<strong>{{formatted}} value isn't a phone number and will be emptied.</strong>",
+      "phone_other": "<strong>{{formatted}} values aren't phone numbers and will be emptied.</strong>"
+    }
+  },
+  "remove": {
+    "title": "Remove column",
+    "body": "Remove <strong>{{name}}</strong>? Its values are kept for 30 days and can be restored from History.",
+    "confirm": "Remove column",
+    "keep": "Keep"
+  },
+  "bulk": {
+    "selected_one": "{{formatted}} row selected",
+    "selected_other": "{{formatted}} rows selected",
+    "delete_one": "Delete {{formatted}} row",
+    "delete_other": "Delete {{formatted}} rows",
+    "export": "Export selected",
+    "clear": "Clear",
+    "deleted_one": "{{formatted}} row deleted.",
+    "deleted_other": "{{formatted}} rows deleted.",
+    "undo": "Undo",
+    "askTitle_one": "Delete {{formatted}} row?",
+    "askTitle_other": "Delete {{formatted}} rows?",
+    "askBody": "They are kept for 30 days and can be restored from History.",
+    "keep": "Keep",
+    "cannotDeleteAll": "These rows can't be deleted in one go. Narrow the filter and try again."
+  },
+  "conflict": {
+    "title": "Someone changed this row a moment ago. It now shows the latest.",
+    "useMine": "Use mine"
+  },
+  "save": {
+    "noAnswer": "That didn't save. Try again in a moment."
+  },
+  "paste": {
+    "skipped_one": "{{formatted}} value didn't fit and wasn't changed.",
+    "skipped_other": "{{formatted}} values didn't fit and weren't changed."
+  },
+  "editor": {
+    "blank": "Blank"
+  },
+  "footer": {
+    "addTotal": "Add a total",
+    "of_one": "Of the {{formatted}} row showing:",
+    "of_other": "Of the {{formatted}} rows showing:",
+    "menu": "Total for {{name}}",
+    "choices": {
+      "none": "None",
+      "filled": "Filled in",
+      "empty": "Blank",
+      "unique": "Different values",
+      "sum": "Total",
+      "avg": "Average",
+      "min": "Lowest",
+      "max": "Highest",
+      "earliest": "Earliest",
+      "latest": "Latest"
+    }
+  },
+  "summary": {
+    "line": "Showing a summary. <button>Show the rows</button>",
+    "truncated": "Showing the first {{formatted}} groups.",
+    "openGroup": "Show the rows of this group"
+  },
+  "states": {
+    "noRows": "<strong>No rows yet.</strong> Add the first one, or import a spreadsheet.",
+    "addRow": "Add row",
+    "importRows": "Import rows",
+    "noMatch": "<strong>No rows match this filter.</strong>",
+    "clearFilter": "Clear the filter",
+    "couldNotLoad": "<strong>We couldn't load these rows.</strong>",
+    "tryAgain": "Try again",
+    "full": "This table has reached {{formatted}} rows. Delete rows, or start another table, to add more."
+  },
+  "phone": {
+    "untitled": "Untitled row",
+    "saved": "Saved",
+    "deleteRow": "Delete row",
+    "more": "More",
+    "rowGone": "This row isn't there any more."
+  }
+}

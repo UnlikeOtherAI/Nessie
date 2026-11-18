@@ -182,6 +182,11 @@
       "title": "Skaičiuoklės",
       "summary": "Kurkite, importuokite, redaguokite ir eksportuokite skaičiuokles, kuriose žmonės ir agentai gali dirbti vienu metu."
     },
+    "tablesGuide": {
+      "navLabel": "Lentelės",
+      "title": "Lentelės",
+      "summary": "Laikykite savo komandos sąrašus lentelėse: importuokite juos, filtruokite ir skaičiuokite, klauskite savo žodžiais, o agentai tegul juos nuolat atnaujina."
+    },
     "folderSync": {
       "navLabel": "Sinchronizuoti dokumentus su kompiuteriu",
       "title": "Sinchronizuoti dokumentus su kompiuteriu",

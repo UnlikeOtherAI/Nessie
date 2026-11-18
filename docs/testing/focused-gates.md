@@ -23,7 +23,7 @@ standard hosted encryption fixture inputs. Registration does not claim it passed
 Public executor extraction: [source pins, portable builds and consumer checks](executor-public-source.md).
 Microsoft 365 capabilities, tools, Teams call links and the local headless `test:e2e:microsoft-permissions` journey: [Microsoft 365](../standards/microsoft-365.md#verification); the Microsoft calendar: [family calendar](focused-gates/family-calendar.md).
 
-T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md).
+T3 sessions: [contracts, source preparation, request privacy and PostgreSQL mapping](focused-gates/t3-sessions.md). Tables and team databases: [database, API, tool, admin and local browser gates](focused-gates/tables.md).
 T13 answer and canonical-vault source: [scoped qualification and current blockers](secret-session-answers.md).
 Agent pairing: local headless `pnpm --filter @nessie/admin test:e2e:agent-pairing`
 exercises the Security doorway, code entry/correction and decision recovery at

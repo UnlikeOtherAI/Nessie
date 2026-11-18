@@ -33,6 +33,7 @@ import { documentPackageTools } from './tools/document-packages.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
+import { tableTools } from './tools/tables.js'
 import { sitePageTools } from './tools/site-pages.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
 import { retainedImportTools } from './tools/retained-import.js'
@@ -53,8 +54,13 @@ import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
  * run behind more than one replica without pinning a session to one of them.
  */
 
+/**
+ * Every tool this server can list. `tables: false` leaves out the
+ * `nessie_table_*` tools, which a deployment with Tables off does not have;
+ * the default lists them, which is what a test of the whole catalogue wants.
+ */
 export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
-  catalogServices?: T3CatalogToolServices): McpToolDefinition[] => [
+  catalogServices?: T3CatalogToolServices, features: { tables: boolean } = { tables: true }): McpToolDefinition[] => [
   ...codingSessionTools(codingSessions),
   ...t3CatalogTools(catalogServices),
   ...retainedImportTools(),
@@ -70,6 +76,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...documentPackageTools(),
   ...documentPublishTools(),
   ...spreadsheetTools(),
+  ...(features.tables ? tableTools() : []),
   ...clientsConversationTools(),
   ...clientsSendTools(),
   ...clientsChannelAgentTools(),
@@ -179,7 +186,8 @@ export const buildNessieMcpServer = (
     async () => toolResult(teamList.run()),
   )
 
-  for (const tool of nessieMcpTools(codingSessions, catalogServices)) {
+  const tables = connection.tablesEnabled === true
+  for (const tool of nessieMcpTools(codingSessions, catalogServices, { tables })) {
     server.registerTool(
       tool.name,
       {

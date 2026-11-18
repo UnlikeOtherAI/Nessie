@@ -60,6 +60,7 @@ import { registerInferenceModelCatalogRoutes } from './routes/inference-model-ca
 import { registerMcpRoutes } from './routes/mcp.js'
 import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
+import { createTeamDataConnections } from '@nessie/team-data'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
@@ -197,6 +198,8 @@ export const buildApp = async (
   //     against Postgres `max_connections` (production's arithmetic is in
   //     docs/deployment/request-timing.md), and size with NESSIE_DB_POOL_MAX.
   const memoryPool = realtimeHub.pool
+  // Team databases: at most NESSIE_TEAM_DATA_POOL_MAX (default 3) more connections per replica.
+  const teamData = createTeamDataConnections({ config, prisma, encryptionKeyRing })
   // This replica's local-inference transport: host sockets, worker channels and their wake-ups.
   // One LISTEN client for both: the local-inference relay owns and closes it, so
   // the doorbell hub below is closed first.
@@ -274,6 +277,7 @@ export const buildApp = async (
     executorDaemonWake.close()
     await localInferenceRelay.close()
     await realtimeHub.close()
+    await teamData.close()
     await disconnectPrismaClient()
   })
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
@@ -341,6 +345,7 @@ export const buildApp = async (
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
     localInferenceRelay,
     executorDaemonWake,
+    teamData,
   }
 
   registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime })

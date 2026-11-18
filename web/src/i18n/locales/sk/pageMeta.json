@@ -58,6 +58,11 @@
       "title": "Stiahnuť Nessie",
       "summary": "Aplikácia Nessie pre Mac a Windows a Nessie Computer, ktorý vašim agentom umožní pracovať na počítači podľa vášho výberu."
     },
+    "tablesGuide": {
+      "navLabel": "Tabuľky",
+      "title": "Tabuľky",
+      "summary": "Držte zoznamy svojho tímu v tabuľkách: importujte ich, filtrujte a počítajte, pýtajte sa vlastnými slovami a nechajte agentov, aby ich udržiavali aktuálne."
+    },
     "dictation": {
       "title": "Bezplatné diktovanie v angličtine",
       "summary": "Nadiktujte návrh, skontrolujte text a odošlite ho, keď budete pripravení. Bez poplatkov za minútu.",

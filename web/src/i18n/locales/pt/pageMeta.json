@@ -182,6 +182,11 @@
       "title": "Folhas de cálculo",
       "summary": "Crie, importe, edite e exporte folhas de cálculo em que pessoas e agentes trabalham ao mesmo tempo."
     },
+    "tablesGuide": {
+      "navLabel": "Tabelas",
+      "title": "Tabelas",
+      "summary": "Mantenha as listas da sua equipa em tabelas: importe-as, filtre-as e conte-as, faça perguntas com as suas palavras e deixe os agentes mantê-las atualizadas."
+    },
     "folderSync": {
       "navLabel": "Sincronizar documentos com o computador",
       "title": "Sincronizar documentos com o computador",

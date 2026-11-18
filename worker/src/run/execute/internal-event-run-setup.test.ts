@@ -122,6 +122,7 @@ const assemble = async (purpose: string | undefined) => {
   const withheld = resolveWithheldRunToolIds({
     clientsChannels: true,
     isHandoffTurn: false, todosEnabled: true, internalEvent: internalEventRunOf(actorContext)?.entry ?? null,
+    tablesEnabled: true,
   })
   const { allowedIds } = resolveAgentTools(new Set(BUILTIN_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, allowEverything,
     null, 'shared', { withheldToolIds: withheld })
@@ -163,7 +164,8 @@ test('a trusted event\'s wake holds its policy\'s tools and the result tool; any
   assert.ok(chat.names.includes('web_search'))
   assert.deepEqual([...withheldForInternalEvent(null)], [EVENT_RESULT_SUBMIT_TOOL_ID])
   assert.deepEqual(
-    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true })],
+    [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
+      tablesEnabled: true })],
     [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
 })

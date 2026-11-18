@@ -21,8 +21,9 @@ export const ProductUsageProvider = ({ children }: { children: ReactNode }) => {
   const organizationId = me?.context.organizationId
   const teamId = me?.context.teamId
   const section = matchSurface(pathname)?.surface.section ?? null
+  // Finance and Tables are not product-usage areas: the collector's schema names a fixed set.
   // Family sections are not usage areas yet; adding one changes the usage contract.
-  const area = section === 'finance' || isFamilySurfaceSection(section) ? null : section
+  const area = section === 'finance' || section === 'tables' || isFamilySurfaceSection(section) ? null : section
 
   useEffect(() => {
     const readPlatform = () => setPlatform(readUsagePlatform())

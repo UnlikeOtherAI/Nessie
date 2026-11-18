@@ -1,0 +1,154 @@
+{
+  "intro": "Tablo, her bilgi için bir sütunu olan bir listedir: müşteriler, mekânlar, stok, başvuru sahipleri. Siz ve ajanlarınız onu filtreleyebilir, sayabilir ve güncel tutabilirsiniz; ne kadar büyürse büyüsün. Her ekibin tabloları, diğer tüm ekiplerden ayrı, o ekibin kendi veritabanında tutulur.",
+  "sections": {
+    "find": {
+      "title": "Nerede bulunur",
+      "items": [
+        "Sol kenar çubuğunda, Belgeler ile Yönetim arasındaki <strong>Tablolar</strong>’ı açın. Telefonda <strong>Daha fazla</strong>’nın altındadır.",
+        "Belgeler’de açık bir elektronik tablo, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
+        "Bir ajan bir konuşmada tablo oluşturur ya da değiştirirse <strong>Tabloyu aç</strong> düğmeli bir kart paylaşır."
+      ]
+    },
+    "choose": {
+      "title": "Tablo mu, elektronik tablo mu",
+      "text": [
+        "Satır satır filtrelediğiniz, saydığınız ya da güncellediğiniz bir liste için ve bir ajanın çalıştırmalar arasında güncel tuttuğu her şey için tablo kullanın. Formüller, biçimlendirme ve serbest düzen için bir <spreadsheets>elektronik tablo</spreadsheets> kullanın. Bir elektronik tablo tabloya dönüştürülebilir, bir tablo da Excel’e aktarılabilir."
+      ]
+    },
+    "create": {
+      "title": "Tablo oluşturun",
+      "steps": [
+        "<strong>Tablolar</strong>’ı açın ve <strong>Yeni tablo</strong>’ya basın. İlk kez <strong>Boş bir tablo başlat</strong>’a basın.",
+        "Bir <strong>Ad</strong> yazın ve <strong>Bir satır nedir?</strong> alanına her satırın ne olduğunu yazın, örneğin “Satış yapabileceğimiz bir mekân”. Ajanlar bunu ilk olarak okur.",
+        "<strong>Kimler görebilir ve değiştirebilir</strong> altında <strong>Tüm ekip</strong>’i bırakın ya da <strong>Yalnızca bir proje</strong>’yi seçin.",
+        "<strong>Tablo oluştur</strong>’a basın. Tablo, adlarını değiştirebileceğiniz ya da kaldırabileceğiniz üç sütunla açılır: Ad, Notlar ve Bitti."
+      ],
+      "after": [
+        "Ekibinizin oluşturduğu ilk tablo, Nessie <strong>Tablolar ekibiniz için hazırlanıyor…</strong> derken birkaç saniye daha uzun sürer. Kimsenin bir şeye basması gerekmez."
+      ]
+    },
+    "import": {
+      "title": "Elektronik tablo ya da CSV içe aktarın",
+      "steps": [
+        "<strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
+        "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
+        "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
+        "<strong>Tablo adı</strong>nı yazın, kimlerin görebileceğini ve değiştirebileceğini seçin ve <strong>İçe aktar</strong>’a basın.",
+        "İçe aktarma arka planda çalışır. Sayfadan ayrılabilirsiniz; devam eder."
+      ],
+      "after": [
+        "Bitince Nessie kaç satırın içe aktarıldığını söyler. Değeri sütununa sığmayan satırlar atlanır: <strong>Nedenini gör</strong> her birini nedeniyle listeler, <strong>Atlanan satırları indir</strong> ise düzeltmeniz için bunları bir dosya olarak verir.",
+        "Zaten var olan bir tabloya satır eklemek için tabloyu açın ve <strong>Daha fazla</strong> menüsünden <strong>Satırları içe aktar</strong>’ı seçin. Dosyanın her sütunu tablonun bir sütunuyla eşleştirilir ya da <strong>İçe aktarma</strong> veya <strong>Yeni sütun</strong> olarak ayarlanır."
+      ]
+    },
+    "edit": {
+      "title": "Satır ve sütunları düzenleyin",
+      "items": [
+        "<strong>Hücreler.</strong> Seçmek için bir hücreye tıklayın. Düzenlemek için yazın, Enter’a basın ya da çift tıklayın. Enter kaydeder ve aşağı iner, Tab kaydeder ve sağa geçer, Escape önceki haline bırakır. Kopyalama ve yapıştırma tek bir hücre ve hücre blokları için çalışır.",
+        "<strong>Satırlar.</strong> <strong>Satır ekle</strong>, bir satır ekler ve imleci ilk hücresine koyar. Birlikte silmek ya da dışa aktarmak için sol kenardaki satırları işaretleyin.",
+        "<strong>Sütunlar.</strong> Başlığın sonundaki <strong>+</strong>, bir sütun ekler. Her sütunun menüsü sıralar, filtreler, gizler, yanına bir sütun ekler, düzenler ya da kaldırır. Sütunu taşımak için bir başlığı, genişletmek için kenarını sürükleyin.",
+        "<strong>Türler.</strong> Bir sütun Metin, Uzun metin, Sayı, Tam sayı, Evet/Hayır, Tarih, Tarih ve saat, Seçim, E-posta, Bağlantı ya da Telefon olabilir. <strong>Boş olamaz</strong> ve <strong>Yinelenen olamaz</strong>, sütun ayarlarındaki iki anahtardır.",
+        "<strong>Uymayan bir değer</strong>, hücreyi açık tutar ve altında nedenini gösterir, örneğin “Bu bir sayı değil.”",
+        "<strong>Bir sütunun türünü değiştirmek</strong>, önce her değerin dönüşüp dönüşmediğini ya da kaç değerin boşalacağını gösterir; <strong>Bu satırları göster</strong> ile bunlara bakabilirsiniz.",
+        "<strong>Satırı önce başka biri değiştirdi.</strong> Hücre en son değeri gösterir ve bir mesaj kimin değiştirdiğini söyler. <strong>Benimkini kullan</strong>, sizin değerinizi geri koyar."
+      ]
+    },
+    "filter": {
+      "title": "Filtreleyin, sıralayın ve özetleyin",
+      "text": [
+        "Tablonun üstündeki çubukta dört düğme vardır. Bunların ayarladığı, tablonun gösterdiği ve kayıtlı bir görünümün tuttuğu şeydir."
+      ],
+      "items": [
+        "<strong>Filtre</strong>, tüm koşullarınızla ya da bunlardan herhangi biriyle eşleşen satırları tutar; örneğin “Şehir York” ya da “E-posta dolu”. Bir koşul başka bir tabloyu da kontrol edebilir: <strong>başka bir tablonun sütununda var</strong> ya da <strong>başka bir tablonun sütununda yok</strong>; örneğin başka yerde listelenen hesapları dışarıda bırakmak için. Metin koşulları, <strong>Büyük/küçük harf eşleşsin</strong> işaretlemediğiniz sürece büyük küçük harf ayrımı yapmaz.",
+        "<strong>Sırala</strong>, satırları en fazla üç sütuna göre düzenler.",
+        "<strong>Sütunlar</strong>, sütunları gösterir ve gizler.",
+        "<strong>Özetle</strong>, satırları bir ila üç sütuna göre gruplar ve her grup için <strong>Satır sayısı</strong>nı, isterseniz toplamları, ortalamaları, en düşük ya da en yüksek değeri veya bir sütunda kaç farklı değer olduğunu gösterir. Satırlarını görmek için bir gruba tıklayın.",
+        "<strong>Bu tabloda ara</strong>, herhangi bir metin sütununda yazdığınız şeyi içeren satırları bulur.",
+        "Tablonun altındaki satır her sütun için bir toplam gösterebilir: <strong>Toplam ekle</strong>’ye basın, sonra Dolu, Boş, Farklı değerler, Toplam, Ortalama, En düşük ya da En yüksek seçin. Filtrenin ve aramanın gösterdiği satırları sayar."
+      ]
+    },
+    "ask": {
+      "title": "Kendi kelimelerinizle soru sorun",
+      "steps": [
+        "Bir tablo açın ve <strong>Soru sor</strong>’a basın.",
+        "Hangi dilde olursa olsun öğrenmek istediğinizi yazın, örneğin “York’taki kaç yemek mekânının e-postası var?”, ve <strong>Sor</strong>’a basın.",
+        "Geri gelen cümleyi okuyun, örneğin “Bu, Kategori Yemek, Şehir York ve E-posta dolu olan satırları sayacak.” Henüz hiçbir şey çalıştırılmadı.",
+        "<strong>Çalıştır</strong>’a basın. Bir sayı ya da toplam panelde yanıtlanır; diğer her şey tabloda gösterilir."
+      ],
+      "after": [
+        "Cümle istediğiniz şey değilse <strong>Değiştir</strong>’e basın ve koşulları tıklayarak ayarlayın. <strong>Elle oluştur</strong>, hiçbir şey sormadan aynı oluşturucuyu açar. Bir soru yalnızca tabloyu okur, bu yüzden bir satırı asla değiştirmez.",
+        "Nessie, soruyu bir sorguya çevirmek için ekibinizin yapay zekâ modelini kullanır. Modele bu tablonun ve diğer tablolarınızın sütunlarını gönderir, satırları asla göndermez."
+      ]
+    },
+    "views": {
+      "title": "Bir görünüm kaydedin",
+      "text": [
+        "Bir filtre, sıralama ya da özet açıkken çubukta <strong>Görünüm olarak kaydet</strong> belirir. Görünüme örneğin “Araştırılacaklar” gibi bir ad verin. Tabloyu görebilen herkes için, <strong>Tüm satırlar</strong>’ın yanında, tablonun üstünde bir sekme olarak görünür. Görünümün menüsü onu yeniden adlandırır, gösterilenle günceller ya da siler. Bir görünümü silmek hiçbir zaman satır silmez."
+      ]
+    },
+    "export": {
+      "title": "Dışa aktarın",
+      "steps": [
+        "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın.",
+        "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin.",
+        "<strong>Dışa aktar</strong>’a basın. Dosya indirilir; büyük bir dosya önce <strong>Dosyanız hazırlanıyor…</strong> gösterir."
+      ]
+    },
+    "who": {
+      "title": "Bir tabloyu kimler görebilir",
+      "items": [
+        "Bir tablo, onu bir projeyle sınırlamadığınız sürece tüm ekibe aittir. O zaman o projeyi görebilen kişi onu görür: herkese açık bir proje için ekibin herkesi, korumalı bir proje için ise projenin üyeleri ve kuruluşun sahipleri ile yöneticileri.",
+        "Bir tabloyu görebilen herkes satırlarını ve sütunlarını değiştirebilir. Geçmiş ve geri alma emniyet ağıdır.",
+        "Bir tablonun kimler tarafından görülebileceğini değiştirmek için <strong>Daha fazla</strong> menüsünü açın, <strong>Tablo ayarları</strong>’nı seçin ve <strong>Kimler görebilir ve değiştirebilir</strong>’i değiştirin. Bir projenin tablosunu tüm ekibe açmak yalnızca o projeyi değiştirebilen kişiye önerilir ve yalnızca bir kişi yapabilir, asla bir ajan değil.",
+        "Birinin göremediği bir tablo onun listesinde görünmez. Ekipler birbirlerinin tablolarını asla görmez."
+      ]
+    },
+    "agents": {
+      "title": "Tablolar ve ajanlar",
+      "text": [
+        "Herhangi bir konuşmada bir ajana sorun, örneğin “Mekânlar tablosuna bakın ve e-postası olmayanları bulun.” Bir ajan tabloları listeleyebilir ve açıklayabilir, filtreleyebilir, sayabilir ve özetleyebilir, tablo oluşturabilir, sütun ekleyip değiştirebilir, satır ekleyip değiştirebilir ve silebilir. Çalışma notlarını tabloda tutabilir, örneğin neyi ne zaman kontrol ettiğini; böylece bir sonraki çalıştırma bu çalıştırmanın durduğu yerden devam eder.",
+        "Bir ajanın araçlarında <strong>Tablolar</strong>’ın açık olması gerekir: <strong>Ajanlar</strong> → ajan → <strong>Gelişmiş</strong> → <strong>Erişim</strong>. Bkz. <agents>ajanlar</agents>. Bir ajan açık olan bir tablo üzerinde çalışırken, ızgaranın üstünde bunu söyleyen bir satır belirir ve <strong>Neyin değiştiğini gör</strong> bağlantısı yer alır.",
+        "Bir ajan, tabloyu görebilen herkesin okuyamayacağı bir şeyi bir tabloya kopyalayamaz. Örneğin korumalı bir projenin belgesindeki satırları tüm ekibin görebildiği bir tabloya koyamaz. Kaynağı okuyabilen bir kişi satırları kendisi ekleyebilir.",
+        "Bir projenin herkese açık görüşmesinde çalışan bir ajan, o projenin tablolarına yazabilir. Özel bir görüşmede yazamaz, çünkü tabloyu gören herkes o görüşmeyi okuyamaz.",
+        "ChatGPT ya da Claude gibi Nessie’ye bağladığınız yapay zekâ programları, aynı tablo araçlarını <mcp>Nessie’nin MCP sunucusu</mcp> üzerinden, sizin erişiminizle alır."
+      ]
+    },
+    "undo": {
+      "title": "Geri alma ve geçmiş",
+      "items": [
+        "Silinen satırlar, kaldırılan sütunlar ve silinen tablolar 30 gün saklanır ve geri yüklenebilir; bunları bir kişi ya da bir ajan silmiş olsun.",
+        "Tablonun <strong>Daha fazla</strong> menüsündeki <strong>Geçmiş</strong>, her değişikliği en yenisi üstte olacak şekilde listeler: kimin neyi ne zaman değiştirdiği. Silinen satırlar ya da kaldırılan bir sütun için olan girişte <strong>Geri yükle</strong> bulunur.",
+        "Bir şey olduğunda Tablolar listesinin altındaki <strong>Yakında silinenler</strong>, <strong>Geri yükle</strong> ile silinen tabloları listeler. Kuruluşun sahipleri ve yöneticileri ayrıca geri alınamayan <strong>Hepsini kalıcı olarak sil</strong>’i kullanabilir."
+      ]
+    },
+    "good": {
+      "title": "Bilmekte fayda var",
+      "items": [
+        "Bir tablo en fazla 250.000 satır ve 300 sütun, bir ekip de en fazla 200 tablo tutabilir. Nessie’nizi çalıştıran kişi bu sınırları değiştirebilir.",
+        "Formül yoktur ve farklı tabloların satırları arasında bağlantı yoktur. Tablolar arasındaki tek arama, <strong>başka bir tablonun sütununda var</strong> filtresidir.",
+        "“Bu hafta”, “geçen ay” ve “son 30 günde” UTC’ye göre hesaplanır.",
+        "Belgeler’den içe aktarılan bir elektronik tablo, en son kaydedilmiş sürümüne göre okunur.",
+        "Bir tablo telefonlarda liste olarak çalışır: arama yapın, alanlarını düzenlemek için bir satır açın ya da tam ızgara için <strong>Tablo olarak göster</strong>’i seçin.",
+        "Nessie'nizi yöneten kişi Tabloları kapatırsa Tablolar bölümü kaybolur, ajanların ve bağlı yapay zekâ programlarının tablo araçları da kaybolur."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Yeni tablo penceresi: bir ad, bir satırın ne olduğu ve tabloyu kimlerin görüp değiştirebileceği.",
+      "caption": "Yeni tablo: bir ad, bir satırın ne olduğu ve kimlerin kullanabileceği."
+    },
+    "import": {
+      "alt": "Sütunları kontrol edin: dosyanın her sütunu, anahtarı, adı, önerilen türü ve üç değeriyle.",
+      "caption": "İçe aktarmadan önce sütunları kontrol edin."
+    },
+    "filter": {
+      "alt": "Mekânlar tablosunun üzerindeki Filtre penceresi; henüz araştırılmamış olanları tutar.",
+      "caption": "Filtre, siz kurarken satırları daraltır."
+    },
+    "history": {
+      "alt": "Tablonun yanındaki Geçmiş: kimin neyi ne zaman değiştirdiği, Geri yükle ve Bu satırları göster ile.",
+      "caption": "Geçmiş: her değişiklik, en yenisi önce."
+    }
+  }
+}

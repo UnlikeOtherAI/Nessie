@@ -1,0 +1,115 @@
+# Tables
+
+The focused checks for Tables and team databases
+([the standard](../../standards/team-tables.md)). Run each package's tests
+through Turbo, never `tsx --test` alone, so the package's own test glob and
+build order apply.
+
+## Database-backed suites
+
+Export `DATABASE_URL` for every run below. Unset, each Postgres-backed test
+skips and the run is green with no database coverage. These tests create real
+team databases, so the role in `DATABASE_URL` must be allowed to create roles
+and databases (`CREATEROLE` and `CREATEDB`, or a superuser such as the local
+compose `nessie` role). Each test makes its own team ids and drops the
+databases and roles it created. Use a throwaway or isolated migrated database,
+not one another worktree is using.
+
+```sh
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/team-data --concurrency=1
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/api --concurrency=1
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test --filter=@nessie/runtime --filter=@nessie/schemas --filter=@nessie/config
+```
+
+What each covers:
+
+| Package | Files | Covers |
+| --- | --- | --- |
+| `@nessie/team-data` | `packages/team-data/test/*.test.ts` | Names and settings; creation once under ten concurrent calls, retry, adoption, drop; a team database closed to every other login; the main database untouched (`main-database-access-db.test.ts`); read-only queries; the connection cap; tables, columns, type changes, quotas; every row write mode, `ifVersion`, `expectedCount`, idempotency; the validator, the compiler and its hostile-string cases, queries against a real database; views; history, the bin and the purge; import preview, start, resume and skipped rows; export round trips; each tool against a real database |
+| `@nessie/api` | `api/test/tables-*.test.ts`, `api/test/mcp-table-tools.test.ts`, `api/test/team-database-secret-rotation.test.ts` | Every route's answers and refusal statuses; another team's table not found; project access; the bin; the off switch; `table.changed`; the plain-language draft with a fake model; import and export routes; the MCP mirrors' titles, effects and scopes; key rotation of team database passwords |
+| `@nessie/worker` | `worker/src/run/pa-tools/table-tools.test.ts` (unit), `worker/test/db/table-tools.test.ts` (database) | The disclosure checks on reads and writes, the run's viewer, the wakes that hold no table tools, the tools against a real team database |
+| `@nessie/runtime` | `packages/runtime/test/builtin-table-tools.test.ts` | The builtin definitions: category, which tools are safe, summaries and parameters |
+| `@nessie/schemas` | `packages/schemas/src/__tests__/team-data*.test.ts` | The wire shapes, row ids in refusals, tool arguments, import and export shapes |
+| `@nessie/config` | `packages/config/test/team-data-config.test.ts` | The settings parser and its refusals |
+
+## Admin unit tests
+
+The admin's ordinary `test` command is unit-only and runs the Tables files
+under `admin/test/tables-*.test.ts` (cards, grid cells, columns and keys,
+queries, history, navigation, the query builder, sentence and code editor,
+live changes, refusals, import and export):
+
+```sh
+pnpm exec turbo run test --filter=@nessie/admin
+```
+
+## Browser journey (local only)
+
+`pnpm --filter @nessie/admin test:e2e:tables` runs `admin/e2e/tables/run.mjs`
+headless over mock data (`admin/e2e/tables/fixture.tsx` and its `mock-*.ts`
+files). It draws every state of every Tables screen at 1280 and 390 px and
+fails when a screen's key words are missing or the page logs an error: the
+list's four states and its help rail, New table, Table settings, Recently
+deleted, the table page, the grid, the Filter, Sort, Columns and Summarise
+popovers, Ask a question and live changes. It then clicks through the
+journeys a person makes: the bar, Save as a view, a full table and Ask a
+question (`admin/e2e/tables/run-query.mjs`), and import, export, history and
+the conversation card (`admin/e2e/tables/run-transfer.mjs`).
+
+- It starts the admin's Vite dev server, or reuses one already on the admin
+  port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
+- A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs
+  `NESSIE_TABLES_E2E_FIXTURE=1` at build time; ordinary bundles leave the
+  fixture out.
+- Pictures go to `TABLES_SHOTS_DIR`, by default `~/.nessie/testing/tables`,
+  outside the checkout. `TABLES_THEME=midnight` takes every picture in that
+  theme (the dark one a dark system setting picks), to check the sheet stays
+  white while the page, menus and dialogs go dark.
+- Every screen and journey runs even when an earlier one fails; the run
+  ends with the list of failures, and each failure leaves
+  `<name>-failed.png` beside the pictures.
+- It uses no API and no model. It does not prove a real database, a real
+  import or a real model draft: the real journey below does.
+
+## Real journey (local only)
+
+`pnpm --filter @nessie/admin test:e2e:tables:real` runs
+`admin/e2e/tables/run-real.mjs` against this checkout's own API (with its
+embedded worker, so build the worker first: the import job runs there), the
+admin and `@nessie/mock-llm`, which drafts the "Ask a question" query. One
+person signs in on a fresh database and makes the team's first table, which
+creates the team database; imports a 300-row CSV and a 40-row CSV with no
+heading row (its first row must be in the table); filters; summarises; asks
+a question and runs the draft; edits a cell; deletes a row and restores it
+from History; exports the table as CSV (301 lines); and reads the history.
+
+- `DATABASE_URL` names a fresh migrated database the run may own (`prisma
+  migrate deploy` makes it). Its role must create databases and roles,
+  because team databases are made on the same server. The run refuses a
+  database that already has a person.
+- Set free `NAV_E2E_API_PORT`, `NAV_E2E_ADMIN_PORT` and
+  `TABLES_REAL_MOCK_PORT`; the run never adopts a server it did not start,
+  and it stops what it started.
+- It writes `real-created.json` beside its pictures: the main database and
+  each team database and role it made. Drop exactly those, by name, when it
+  is done; never by pattern.
+
+It does not run in CI.
+
+## Real model (local only)
+
+`admin/e2e/tables/run-agent-real.mjs` runs the Personal Assistant with the
+table tools against a real OpenAI-compatible model (`TABLES_MODEL_BASE_URL`,
+`TABLES_MODEL`), through this checkout's API and embedded worker, on a fresh
+migrated `DATABASE_URL` as above. In one conversation the assistant makes a
+table of five stalls and counts the paid ones with `table_query`; the person
+then asks the table "Which stalls have not paid yet?" and runs the model's
+draft; then the assistant exports the table and deletes it. It checks what the
+tools did (the tool calls, the rows, Recently deleted), never the reply's
+words, and writes the tool calls and the databases it made to
+`agent-real.json`. Drop those databases by name afterwards.
+
+This journey does not run in CI, like every browser suite
+([testing standard](../../standards/testing.md)). Run it locally when the
+Tables interface changes.

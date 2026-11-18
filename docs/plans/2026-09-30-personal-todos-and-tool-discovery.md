@@ -134,7 +134,7 @@ or authority container. Keep specialist-only and resource-level authorization;
 
 Private checklist names, instructions and receipts are private reads, including
 structural prompt facts. Stamp the principal's user scope whenever those facts
-or tool results enter a run, so later project/document/mail writes retain their
+(an inventory with at least one item) or tool results enter a run, so later project/document/mail writes retain their
 existing disclosure checks. Saving a private template may accept only intrinsic
 owner material: user scopes equal to its principal, channel scopes equal to
 its exact current private home, and the audience of its exact agent or

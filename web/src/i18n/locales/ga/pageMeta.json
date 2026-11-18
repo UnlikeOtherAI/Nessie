@@ -182,6 +182,11 @@
       "title": "Scarbhileoga",
       "summary": "Cruthaigh, iompórtáil, cuir in eagar agus easpórtáil scarbhileoga ar féidir le daoine agus gníomhairí oibriú iontu san am céanna."
     },
+    "tablesGuide": {
+      "navLabel": "Tablaí",
+      "title": "Tablaí",
+      "summary": "Coinnigh liostaí d'fhoirne i dtáblaí: iompórtáil iad, scag agus comhair iad, cuir ceisteanna i do chuid focal féin, agus lig do ghníomhairí iad a choinneáil cothrom le dáta."
+    },
     "folderSync": {
       "navLabel": "Sioncronaigh doiciméid le do ríomhaire",
       "title": "Sioncronaigh doiciméid le do ríomhaire",

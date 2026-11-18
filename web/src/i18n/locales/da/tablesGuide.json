@@ -1,0 +1,154 @@
+{
+  "intro": "En tabel er en liste med en kolonne for hvert forhold: kunder, steder, lager, ansøgere. Du og dine agenter kan filtrere den, tælle i den og holde den opdateret, uanset hvor stor den bliver. Hvert teams tabeller ligger i teamets egen database, adskilt fra alle andre teams.",
+  "sections": {
+    "find": {
+      "title": "Sådan finder du den",
+      "items": [
+        "Åbn <strong>Tabeller</strong> i venstre side, mellem Docs og Admin. På en telefon ligger den under <strong>Mere</strong>.",
+        "I Docs har et åbent regneark, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
+        "Når en agent laver eller ændrer en tabel i en samtale, poster den et kort med <strong>Åbn tabel</strong>."
+      ]
+    },
+    "choose": {
+      "title": "En tabel eller et regneark",
+      "text": [
+        "Brug en tabel til en liste, du filtrerer, tæller eller opdaterer række for række, og til alt det, en agent holder opdateret mellem kørsler. Brug et <spreadsheets>regneark</spreadsheets> til formler, formatering og fri layout. Et regneark kan omdannes til en tabel, og en tabel kan eksporteres til Excel."
+      ]
+    },
+    "create": {
+      "title": "Lav en tabel",
+      "steps": [
+        "Åbn <strong>Tabeller</strong> og tryk på <strong>Ny tabel</strong>. Første gang trykker du på <strong>Start med en tom tabel</strong>.",
+        "Skriv et <strong>Navn</strong>, og skriv under <strong>Hvad er én række?</strong> hvad hver række er, for eksempel «Ét sted, vi måske sælger til». Agenter læser dette først.",
+        "Under <strong>Hvem kan se og ændre den?</strong> beholder du <strong>Hele teamet</strong> eller vælger <strong>Kun ét projekt</strong>.",
+        "Tryk på <strong>Opret tabel</strong>. Tabellen åbner med tre kolonner, du kan omdøbe eller fjerne: Navn, Noter og Færdig."
+      ],
+      "after": [
+        "Den første tabel dit team laver, tager et par sekunder længere, mens Nessie viser <strong>Klargør tabeller til dit team…</strong>. Ingen skal trykke på noget."
+      ]
+    },
+    "import": {
+      "title": "Importér et regneark eller en CSV-fil",
+      "steps": [
+        "Åbn <strong>Tabeller</strong> og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
+        "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
+        "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
+        "Skriv et <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på <strong>Importér</strong>.",
+        "Importen kører i baggrunden. Du kan forlade siden; den fortsætter."
+      ],
+      "after": [
+        "Når den er færdig, siger Nessie hvor mange rækker der blev importeret. Rækker med en værdi, der ikke passer til sin kolonne, springes over: <strong>Se hvorfor</strong> lister hver enkelt med årsagen, og <strong>Download de sprungne rækker</strong> giver dem som en fil, du kan rette.",
+        "For at tilføje rækker til en tabel, du allerede har, åbner du den og vælger <strong>Importér rækker</strong> fra menuen <strong>Mere</strong>. Hver kolonne i filen matches til en kolonne i tabellen, eller sættes til <strong>Importér ikke</strong> eller <strong>Ny kolonne</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Redigér rækker og kolonner",
+      "items": [
+        "<strong>Celler.</strong> Klik på en celle for at vælge den. Skriv, tryk Enter eller dobbeltklik for at redigere. Enter gemmer og går ned, Tab gemmer og går til højre, Escape lader værdien være, som den var. Kopiér og indsæt virker for én celle og for et område af celler.",
+        "<strong>Rækker.</strong> <strong>Tilføj række</strong> tilføjer en række og sætter markøren i dens første celle. Markér rækker i venstre margen for at slette eller eksportere dem samlet.",
+        "<strong>Kolonner.</strong> <strong>+</strong> i slutningen af overskriften tilføjer en kolonne. Hver kolonnes menu sorterer, filtrerer, skjuler, indsætter en kolonne ved siden af, redigerer den eller fjerner den. Træk i en overskrift for at flytte en kolonne, eller i dens kant for at gøre den bredere.",
+        "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tal, Heltal, Ja/Nej, Dato, Dato og tid, Valg, E-mail, Link eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen dubletter</strong> er to kontakter i kolonnens indstillinger.",
+        "<strong>En værdi, der ikke passer</strong>, holder cellen åben med årsagen under sig, for eksempel «Det er ikke et tal».",
+        "<strong>Ændring af en kolonnes type</strong> fortæller dig først, om alle værdier kan konverteres, eller hvor mange der ville blive tømt, med <strong>Vis disse rækker</strong> for at se dem.",
+        "<strong>En anden ændrede rækken først.</strong> Cellen viser den seneste værdi, og en besked siger, hvem der ændrede den. <strong>Brug min</strong> sætter din værdi tilbage."
+      ]
+    },
+    "filter": {
+      "title": "Filtrér, sortér og opsummér",
+      "text": [
+        "Linjen over gitteret har fire knapper. Det, de sætter, er det gitteret viser, og det en gemt visning beholder."
+      ],
+      "items": [
+        "<strong>Filter</strong> beholder de rækker, der matcher alle eller nogle af dine betingelser, for eksempel «By er York» eller «E-mail er udfyldt». En betingelse kan også tjekke en anden tabel: <strong>er i en anden tabels kolonne</strong> eller <strong>er ikke i en anden tabels kolonne</strong>, for eksempel for at udelade konti, der står et andet sted. Tekstbetingelser ignorerer store og små bogstaver, medmindre du markerer <strong>Skelne store og små bogstaver</strong>.",
+        "<strong>Sortér</strong> ordner rækkerne efter op til tre kolonner.",
+        "<strong>Kolonner</strong> viser og skjuler kolonner.",
+        "<strong>Opsummér</strong> grupperer rækkerne efter en til tre kolonner og viser for hver gruppe <strong>Antal rækker</strong> og, hvis du vil, summer, gennemsnit, laveste eller højeste værdi, eller hvor mange forskellige værdier en kolonne har. Klik på en gruppe for at se dens rækker.",
+        "<strong>Søg i denne tabel</strong> finder rækker, hvor en tekstkolonne indeholder det, du skriver.",
+        "Linjen under gitteret kan vise en total for hver kolonne: <strong>Tilføj en total</strong>, og vælg Udfyldt, Tom, Forskellige værdier, Total, Gennemsnit, Laveste eller Højeste. Den tæller de rækker, filteret og søgningen viser."
+      ]
+    },
+    "ask": {
+      "title": "Stil et spørgsmål med dine egne ord",
+      "steps": [
+        "Åbn en tabel og tryk på <strong>Stil et spørgsmål</strong>.",
+        "Skriv, hvad du vil vide, på hvilket som helst sprog, for eksempel «Hvor mange madsteder i York har en e-mail?», og tryk på <strong>Spørg</strong>.",
+        "Læs den sætning, der kommer tilbage, for eksempel «Dette tæller de rækker, hvor Kategori er Mad, By er York, og E-mail er udfyldt.» Intet er kørt endnu.",
+        "Tryk på <strong>Kør</strong>. En optælling eller total besvares i panelet; alt andet vises i gitteret."
+      ],
+      "after": [
+        "Hvis sætningen ikke er det, du mente, trykker du på <strong>Ændr den</strong> og justerer betingelserne ved at klikke. <strong>Byg den selv</strong> åbner den samme bygger uden at spørge om noget. Et spørgsmål læser kun tabellen, så det ændrer aldrig en række.",
+        "Nessie bruger dit teams AI-model til at omdanne spørgsmålet til en forespørgsel. Den sender modellen kolonnerne i denne tabel og i dine andre tabeller, aldrig rækkerne."
+      ]
+    },
+    "views": {
+      "title": "Gem en visning",
+      "text": [
+        "Når et filter, en sortering eller et sammendrag er slået til, vises <strong>Gem som visning</strong> i linjen. Giv visningen et navn, for eksempel «Til research». Den vises som en fane over gitteret, ved siden af <strong>Alle rækker</strong>, for alle, der kan se tabellen. En visnings menu omdøber den, opdaterer den med det, der vises, eller sletter den. Sletning af en visning sletter aldrig rækker."
+      ]
+    },
+    "export": {
+      "title": "Eksport",
+      "steps": [
+        "Åbn tabellens menu <strong>Mere</strong> og vælg <strong>Eksportér</strong>, eller tryk på <strong>Eksportér disse rækker</strong> efter et spørgsmål.",
+        "Vælg de viste rækker eller hele tabellen, og Excel eller CSV.",
+        "Tryk på <strong>Eksportér</strong>. Filen downloades; en stor fil viser først <strong>Klargør din fil…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Hvem kan se en tabel",
+      "items": [
+        "En tabel tilhører hele teamet, medmindre du begrænser den til et projekt. Så kan den ses af dem, der kan se det projekt: alle i teamet for et offentligt projekt, projektets medlemmer og organisationens ejere og administratorer for et beskyttet.",
+        "Alle, der kan se en tabel, kan ændre dens rækker og kolonner. Historik og fortryd er sikkerhedsnettet.",
+        "For at ændre, hvem der kan se en tabel, åbner du dens menu <strong>Mere</strong>, vælger <strong>Tabelindstillinger</strong> og ændrer <strong>Hvem kan se og ændre den</strong>. At åbne et projekts tabel for hele teamet tilbydes kun en, der kan ændre det projekt, og det er kun en person, der kan gøre det, aldrig en agent.",
+        "En tabel, som en person ikke kan se, vises ikke på hendes eller hans liste. Teams ser aldrig hinandens tabeller."
+      ]
+    },
+    "agents": {
+      "title": "Tabeller og agenter",
+      "text": [
+        "Bed en agent i en vilkårlig samtale, for eksempel «Gennemgå tabellen Steder og find dem uden e-mail». En agent kan liste og beskrive tabeller, filtrere, tælle og opsummere dem, lave tabeller, tilføje og ændre kolonner og tilføje, ændre og slette rækker. Den kan gemme sine arbejdsnoter i tabellen, for eksempel hvad den har tjekket og hvornår, så den næste kørsel fortsætter, hvor denne slap.",
+        "En agent skal have <strong>Tabeller</strong> slået til i sine værktøjer: <strong>Agenter</strong> → agenten → <strong>Avanceret</strong> → <strong>Adgang</strong>. Se <agents>agenter</agents>. Når en agent arbejder på en tabel, du har åben, siger en linje over gitteret det, med <strong>Se hvad der ændrede sig</strong>.",
+        "En agent kan ikke kopiere noget ind i en tabel, som ikke alle, der kan se tabellen, må læse. For eksempel kan den ikke lægge rækker fra et dokument i et beskyttet projekt over i en tabel, hele teamet kan se. En person, der kan læse kilden, kan selv tilføje rækkerne.",
+        "En agent, der arbejder i en offentlig samtale i et projekt, kan skrive i projektets tabeller. I en privat samtale kan den ikke, fordi ikke alle, der kan se tabellen, må læse samtalen.",
+        "AI-programmer, du forbinder til Nessie, som ChatGPT eller Claude, får de samme tabelværktøjer gennem <mcp>Nessies MCP-server</mcp>, med din adgang."
+      ]
+    },
+    "undo": {
+      "title": "Fortryd og historik",
+      "items": [
+        "Slettede rækker, fjernede kolonner og slettede tabeller gemmes i 30 dage og kan gendannes, uanset om en person eller en agent slettede dem.",
+        "<strong>Historik</strong>, i tabellens menu <strong>Mere</strong>, viser hver ændring, nyeste først: hvem der ændrede hvad, og hvornår. En post for slettede rækker eller en fjernet kolonne har <strong>Gendan</strong>.",
+        "<strong>For nylig slettet</strong>, under listen over tabeller når den indeholder noget, viser slettede tabeller med <strong>Gendan</strong>. Organisationens ejere og administratorer kan også <strong>Slet alt for altid</strong>, hvilket ikke kan fortrydes."
+      ]
+    },
+    "good": {
+      "title": "Godt at vide",
+      "items": [
+        "En tabel kan rumme op til 250.000 rækker og 300 kolonner, og et team op til 200 tabeller. Den person, der driver din Nessie, kan ændre disse grænser.",
+        "Der er ingen formler og ingen forbindelser mellem rækker i forskellige tabeller. Det eneste opslag på tværs af tabeller er filteret <strong>er i en anden tabels kolonne</strong>.",
+        "«Denne uge», «sidste måned» og «de seneste 30 dage» beregnes i UTC.",
+        "Et regneark importeret fra Docs læses i sin sidst gemte version.",
+        "En tabel fungerer på telefoner som en liste: søg, åbn en række for at redigere dens felter, eller vælg <strong>Vis som tabel</strong> for det fulde gitter.",
+        "Hvis den, der driver jeres Nessie, slår Tabeller fra, forsvinder afsnittet Tabeller, og det samme gør tabelværktøjerne for agenter og tilsluttede AI-programmer."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabel: et navn, hvad én række er, og hvem der kan se og ændre tabellen.",
+      "caption": "Ny tabel: et navn, hvad én række er, og hvem der kan bruge den."
+    },
+    "import": {
+      "alt": "Tjek kolonnerne: hver kolonne i filen med sin kontakt, sit navn, den foreslåede type og tre af dens værdier.",
+      "caption": "Tjek kolonnerne, før du importerer."
+    },
+    "filter": {
+      "alt": "Filter-vinduet over en tabel med steder, der beholder dem, der endnu ikke er undersøgt.",
+      "caption": "Et filter indsnævrer rækkerne, mens du bygger det."
+    },
+    "history": {
+      "alt": "Historikken ved siden af en tabel: hvem der ændrede hvad og hvornår, med Gendan og Vis disse rækker.",
+      "caption": "Historik: hver ændring, den nyeste først."
+    }
+  }
+}

@@ -118,3 +118,12 @@ test('a native tab press follows the ordered destination and preserves project i
   assert.ok(scripts[1].includes('/family/chat'))
   assert.deepEqual(selections, [0, 1])
 })
+
+test('native navigation accepts the Tables section with its own fixed icon', () => {
+  const tabs = parseNavigationTabs([...entries, { id: 'tables', path: '/tables', title: 'Tabulky' }])!
+  const tables = tabs.find(tab => tab.key === 'tables')!
+  assert.equal(tables.title, 'Tabulky')
+  assert.equal(tables.sfSymbol, 'tablecells')
+  assert.equal(navigationTabIndex(tabs, 'tables', '/tables/abc'), tabs.indexOf(tables))
+  assert.equal(parseNavigationTabs([...entries, { id: 'tables', path: '/elsewhere', title: 'Tabulky' }]), null)
+})

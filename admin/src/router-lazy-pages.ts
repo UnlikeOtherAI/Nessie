@@ -176,6 +176,15 @@ export const DevDashboardPage = lazy(() =>
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
 )
+export const TablesPage = lazy(() => import('./pages/TablesPage').then((m) => ({ default: m.TablesPage })))
+export const TablesDeletedPage = lazy(() =>
+  import('./pages/TablesPage').then((m) => ({ default: m.TablesDeletedPage })),
+)
+export const TablesImportPage = lazy(() =>
+  import('./pages/TablesPage').then((m) => ({ default: m.TablesImportPage })),
+)
+export const TablePage = lazy(() => import('./pages/TablesPage').then((m) => ({ default: m.TablePage })))
+export const TableRowPage = lazy(() => import('./pages/TablesPage').then((m) => ({ default: m.TableRowPage })))
 export const ExecutorSessionPage = lazy(() =>
   import('./pages/ExecutorSessionPage').then((m) => ({ default: m.ExecutorSessionPage })),
 )

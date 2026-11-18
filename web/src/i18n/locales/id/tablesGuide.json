@@ -1,0 +1,154 @@
+{
+  "intro": "Tabel adalah daftar dengan kolom untuk setiap fakta: pelanggan, lokasi, stok, pelamar. Anda dan agen Anda dapat memfilter, menghitung, dan memperbaruinya, sepanjang apa pun ukurannya. Tabel setiap tim disimpan di basis data tim itu sendiri, terpisah dari basis data tim lain.",
+  "sections": {
+    "find": {
+      "title": "Di mana menemukannya",
+      "items": [
+        "Buka <strong>Tabel</strong> di bilah kiri, di antara Dokumen dan Admin. Di ponsel, menu ini ada di bawah <strong>Lainnya</strong>.",
+        "Di Dokumen, berkas lembar kerja, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
+        "Saat agen membuat atau mengubah tabel dalam percakapan, agen memposting kartu dengan <strong>Buka tabel</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Tabel atau lembar kerja",
+      "text": [
+        "Gunakan tabel untuk daftar yang Anda filter, hitung, atau perbarui baris demi baris, dan untuk apa pun yang diperbarui agen di antara setiap eksekusi. Gunakan <spreadsheets>lembar kerja</spreadsheets> untuk rumus, pemformatan, dan tata letak bebas. Lembar kerja dapat diubah menjadi tabel, dan tabel dapat diekspor ke Excel."
+      ]
+    },
+    "create": {
+      "title": "Buat tabel",
+      "steps": [
+        "Buka <strong>Tabel</strong> lalu tekan <strong>Tabel baru</strong>. Pertama kali, tekan <strong>Mulai tabel kosong</strong>.",
+        "Ketik <strong>Nama</strong>, lalu di bawah <strong>Apa satu baris itu?</strong> jelaskan isi setiap baris, misalnya “Satu outlet yang mungkin kami jual”. Agen membaca ini terlebih dahulu.",
+        "Di bawah <strong>Siapa yang dapat melihat dan mengubahnya</strong>, biarkan <strong>Seluruh tim</strong> atau pilih <strong>Hanya satu proyek</strong>.",
+        "Tekan <strong>Buat tabel</strong>. Tabel terbuka dengan tiga kolom yang dapat Anda ganti namanya atau hapus: Nama, Catatan, dan Selesai."
+      ],
+      "after": [
+        "Tabel pertama yang dibuat tim Anda membutuhkan beberapa detik lebih lama selagi Nessie menampilkan <strong>Menyiapkan Tabel untuk tim Anda…</strong>. Tidak ada yang perlu menekan apa pun."
+      ]
+    },
+    "import": {
+      "title": "Impor lembar kerja atau CSV",
+      "steps": [
+        "Buka <strong>Tabel</strong> dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
+        "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
+        "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
+        "Isi <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan <strong>Impor</strong>.",
+        "Impor berjalan di latar belakang. Anda dapat meninggalkan halaman; proses tetap berjalan."
+      ],
+      "after": [
+        "Setelah selesai, Nessie memberi tahu berapa banyak baris yang diimpor. Baris dengan nilai yang tidak sesuai dengan kolomnya dilewati: <strong>Lihat alasannya</strong> mencantumkan setiap baris beserta alasannya, dan <strong>Unduh baris yang dilewati</strong> memberikannya sebagai berkas untuk Anda perbaiki.",
+        "Untuk menambahkan baris ke tabel yang sudah ada, buka tabel itu lalu pilih <strong>Impor baris</strong> dari menu <strong>Lainnya</strong>. Setiap kolom berkas dicocokkan dengan kolom tabel, atau diatur ke <strong>Jangan impor</strong> atau <strong>Kolom baru</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Ubah baris dan kolom",
+      "items": [
+        "<strong>Sel.</strong> Klik sel untuk memilihnya. Ketik, tekan Enter, atau klik dua kali untuk mengedit. Enter menyimpan dan pindah ke bawah, Tab menyimpan dan pindah ke kanan, Escape membiarkannya seperti semula. Salin dan tempel berfungsi untuk satu sel maupun blok sel.",
+        "<strong>Baris.</strong> <strong>Tambah baris</strong> menambahkan baris dan menempatkan kursor di sel pertamanya. Centang baris di gutter kiri untuk menghapus atau mengekspornya bersama-sama.",
+        "<strong>Kolom.</strong> <strong>+</strong> di ujung header menambahkan kolom. Menu setiap kolom dapat mengurutkan, memfilter, menyembunyikan, menyisipkan kolom di sebelahnya, mengedit, atau menghapusnya. Seret header untuk memindahkan kolom, atau tepinya untuk memperlebarnya.",
+        "<strong>Jenis.</strong> Kolom berupa Teks, Teks panjang, Angka, Bilangan bulat, Ya/Tidak, Tanggal, Tanggal dan waktu, Pilihan, Email, Tautan, atau Telepon. <strong>Tidak boleh kosong</strong> dan <strong>Tidak boleh duplikat</strong> adalah dua sakelar di pengaturan kolom.",
+        "<strong>Nilai yang tidak sesuai</strong> membuat sel tetap terbuka dengan alasannya di bawahnya, misalnya “Itu bukan angka.”",
+        "<strong>Mengubah jenis kolom</strong> memberi tahu terlebih dahulu apakah setiap nilai dapat dikonversi, atau berapa banyak yang akan kosong, dengan <strong>Tampilkan baris ini</strong> untuk memeriksanya.",
+        "<strong>Orang lain mengubah baris lebih dulu.</strong> Sel menampilkan nilai terbaru dan pesan menyebutkan siapa yang mengubahnya. <strong>Pakai milik saya</strong> mengembalikan nilai Anda."
+      ]
+    },
+    "filter": {
+      "title": "Filter, urutkan, dan ringkas",
+      "text": [
+        "Bilah di atas kisi memiliki empat tombol. Apa yang mereka atur adalah yang ditampilkan kisi, dan yang disimpan tampilan tersimpan."
+      ],
+      "items": [
+        "<strong>Filter</strong> mempertahankan baris yang cocok dengan semua atau salah satu kondisi Anda, seperti “Kota adalah York” atau “Email terisi”. Kondisi juga dapat memeriksa tabel lain: <strong>ada di kolom tabel lain</strong> atau <strong>tidak ada di kolom tabel lain</strong>, misalnya untuk mengecualikan akun yang tercantum di tempat lain. Kondisi teks mengabaikan huruf besar-kecil kecuali Anda mencentang <strong>Cocokkan huruf besar-kecil</strong>.",
+        "<strong>Urutkan</strong> mengurutkan baris menurut hingga tiga kolom.",
+        "<strong>Kolom</strong> menampilkan dan menyembunyikan kolom.",
+        "<strong>Ringkas</strong> mengelompokkan baris menurut satu hingga tiga kolom dan menampilkan, untuk setiap grup, <strong>Jumlah baris</strong> serta, jika diinginkan, total, rata-rata, nilai terendah atau tertinggi, atau berapa banyak nilai berbeda dalam sebuah kolom. Klik grup untuk melihat barisnya.",
+        "<strong>Cari di tabel ini</strong> menemukan baris yang kolom teksnya berisi apa yang Anda ketik.",
+        "Baris di bawah kisi dapat menampilkan total untuk setiap kolom: <strong>Tambah total</strong>, lalu pilih Terisi, Kosong, Nilai berbeda, Total, Rata-rata, Terendah, atau Tertinggi. Ini menghitung baris yang ditampilkan filter dan pencarian."
+      ]
+    },
+    "ask": {
+      "title": "Ajukan pertanyaan dengan kata-kata Anda",
+      "steps": [
+        "Buka tabel dan tekan <strong>Ajukan pertanyaan</strong>.",
+        "Ketik apa yang ingin Anda ketahui, dalam bahasa apa pun, misalnya “Berapa banyak tempat makan di York yang punya email?”, lalu tekan <strong>Tanya</strong>.",
+        "Baca kalimat yang muncul, misalnya “Ini akan menghitung baris tempat Kategori adalah Makanan, Kota adalah York, dan Email terisi.” Belum ada yang dijalankan.",
+        "Tekan <strong>Jalankan</strong>. Jumlah atau total dijawab di panel; sisanya ditampilkan di kisi."
+      ],
+      "after": [
+        "Jika kalimatnya bukan yang Anda maksud, tekan <strong>Ubah</strong> dan sesuaikan kondisinya dengan mengklik. <strong>Buat secara manual</strong> membuka penyusun yang sama tanpa menanyakan apa pun. Pertanyaan hanya membaca tabel, jadi tidak pernah mengubah baris.",
+        "Nessie menggunakan model AI tim Anda untuk mengubah pertanyaan menjadi kueri. Model hanya menerima kolom dari tabel ini dan tabel Anda yang lain, tidak pernah baris."
+      ]
+    },
+    "views": {
+      "title": "Simpan tampilan",
+      "text": [
+        "Saat filter, urutan, atau ringkasan aktif, <strong>Simpan sebagai tampilan</strong> muncul di bilah. Beri tampilan nama, misalnya “Untuk diteliti”. Tampilan itu muncul sebagai tab di atas kisi, di sebelah <strong>Semua baris</strong>, untuk semua orang yang dapat melihat tabel. Menu tampilan dapat mengganti namanya, memperbaruinya dengan apa yang sedang ditampilkan, atau menghapusnya. Menghapus tampilan tidak pernah menghapus baris."
+      ]
+    },
+    "export": {
+      "title": "Ekspor",
+      "steps": [
+        "Buka menu <strong>Lainnya</strong> tabel dan pilih <strong>Ekspor</strong>, atau tekan <strong>Ekspor baris ini</strong> setelah sebuah pertanyaan.",
+        "Pilih baris yang ditampilkan atau seluruh tabel, lalu Excel atau CSV.",
+        "Tekan <strong>Ekspor</strong>. Berkas diunduh; berkas besar menampilkan <strong>Menyiapkan berkas Anda…</strong> terlebih dahulu."
+      ]
+    },
+    "who": {
+      "title": "Siapa yang dapat melihat tabel",
+      "items": [
+        "Tabel dimiliki seluruh tim kecuali Anda membatasinya ke sebuah proyek. Dalam hal itu, siapa pun yang dapat melihat proyek tersebut dapat melihatnya: semua anggota tim untuk proyek publik, anggota proyek beserta pemilik dan admin organisasi untuk proyek yang dilindungi.",
+        "Siapa pun yang dapat melihat tabel dapat mengubah barisnya dan kolomnya. Riwayat dan urungkan adalah jaring pengamannya.",
+        "Untuk mengubah siapa yang dapat melihat tabel, buka menu <strong>Lainnya</strong> tabel, pilih <strong>Pengaturan tabel</strong>, lalu ubah <strong>Siapa yang dapat melihat dan mengubahnya</strong>. Membuka tabel proyek untuk seluruh tim hanya ditawarkan kepada orang yang dapat mengubah proyek tersebut, dan hanya orang yang dapat melakukannya, bukan agen.",
+        "Tabel yang tidak dapat dilihat seseorang tidak muncul di daftarnya. Tim tidak pernah melihat tabel tim lain."
+      ]
+    },
+    "agents": {
+      "title": "Tabel dan agen",
+      "text": [
+        "Minta agen dalam percakapan mana pun, misalnya “Periksa tabel Lokasi dan temukan yang tidak punya email.” Agen dapat mendaftar dan mendeskripsikan tabel, memfilter, menghitung, dan meringkasnya, membuat tabel, menambah dan mengubah kolom, serta menambah, mengubah, dan menghapus baris. Agen dapat menyimpan catatan kerjanya di tabel, seperti apa yang diperiksa dan kapan, sehingga eksekusi berikutnya melanjutkan dari tempat eksekusi ini berhenti.",
+        "Agen memerlukan <strong>Tabel</strong> yang diaktifkan di alatnya: <strong>Agen</strong> → agen → <strong>Lanjutan</strong> → <strong>Akses</strong>. Lihat <agents>agen</agents>. Saat agen bekerja pada tabel yang sedang Anda buka, sebuah baris di atas kisi menyebutkannya, dengan <strong>Lihat apa yang berubah</strong>.",
+        "Agen tidak dapat menyalin sesuatu ke dalam tabel yang tidak boleh dibaca semua orang yang dapat melihat tabel tersebut. Misalnya, agen tidak dapat memasukkan baris dari dokumen proyek yang dilindungi ke dalam tabel yang dapat dilihat seluruh tim. Orang yang dapat membaca sumber itu dapat menambahkan barisnya sendiri.",
+        "Agen yang bekerja di percakapan publik sebuah proyek dapat menulis ke tabel proyek itu. Di percakapan pribadi tidak bisa, karena tidak semua orang yang melihat tabel boleh membaca percakapan itu.",
+        "Program AI yang Anda hubungkan ke Nessie, seperti ChatGPT atau Claude, mendapatkan alat tabel yang sama melalui <mcp>server MCP Nessie</mcp>, dengan akses Anda."
+      ]
+    },
+    "undo": {
+      "title": "Urungkan dan riwayat",
+      "items": [
+        "Baris yang dihapus, kolom yang dihapus, dan tabel yang dihapus disimpan selama 30 hari dan dapat dipulihkan, baik yang menghapusnya orang maupun agen.",
+        "<strong>Riwayat</strong>, di menu <strong>Lainnya</strong> tabel, mencantumkan setiap perubahan, yang terbaru di atas: siapa mengubah apa dan kapan. Entri untuk baris yang dihapus atau kolom yang dihapus memiliki <strong>Pulihkan</strong>.",
+        "<strong>Baru dihapus</strong>, di bawah daftar Tabel saat ada isinya, mencantumkan tabel yang dihapus dengan <strong>Pulihkan</strong>. Pemilik dan admin organisasi juga dapat <strong>Hapus semua secara permanen</strong>, yang tidak dapat dibatalkan."
+      ]
+    },
+    "good": {
+      "title": "Hal yang perlu diketahui",
+      "items": [
+        "Sebuah tabel dapat memuat hingga 250.000 baris dan 300 kolom, dan sebuah tim hingga 200 tabel. Orang yang menjalankan Nessie Anda dapat mengubah batas-batas ini.",
+        "Tidak ada rumus dan tidak ada tautan antarbaris dari tabel yang berbeda. Satu-satunya pencarian lintas tabel adalah filter <strong>ada di kolom tabel lain</strong>.",
+        "“Minggu ini”, “bulan lalu”, dan “dalam 30 hari terakhir” dihitung dalam UTC.",
+        "Lembar kerja yang diimpor dari Dokumen dibaca pada versi tersimpan terakhirnya.",
+        "Tabel berfungsi di ponsel sebagai daftar: cari, buka baris untuk mengedit kolomnya, atau pilih <strong>Tampilkan sebagai tabel</strong> untuk kisi lengkap.",
+        "Jika orang yang mengelola Nessie Anda mematikan Tabel, bagian Tabel menghilang, begitu juga alat tabel untuk agen dan program AI yang terhubung."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Jendela Tabel baru: nama, apa itu satu baris, dan siapa yang dapat melihat dan mengubah tabel.",
+      "caption": "Tabel baru: nama, apa itu satu baris, dan siapa yang dapat memakainya."
+    },
+    "import": {
+      "alt": "Periksa kolom: setiap kolom file dengan sakelar, nama, jenis yang disarankan, dan tiga nilainya.",
+      "caption": "Periksa kolom sebelum mengimpor."
+    },
+    "filter": {
+      "alt": "Jendela Filter di atas tabel tempat, yang menyisakan yang belum diteliti.",
+      "caption": "Filter mempersempit baris saat Anda menyusunnya."
+    },
+    "history": {
+      "alt": "Riwayat di samping tabel: siapa mengubah apa dan kapan, dengan Pulihkan dan Tampilkan baris ini.",
+      "caption": "Riwayat: setiap perubahan, yang terbaru di atas."
+    }
+  }
+}

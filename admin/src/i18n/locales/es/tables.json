@@ -1,0 +1,259 @@
+{
+  "title": "Tablas",
+  "actions": {
+    "import": "Importar",
+    "newTable": "Nueva tabla"
+  },
+  "actors": {
+    "someone": "Alguien",
+    "system": "Nessie"
+  },
+  "firstTime": {
+    "title": "Guarda las listas de tu equipo en tablas",
+    "body": "Una tabla es una lista con una columna para cada dato: clientes, locales, existencias, candidatos. Tú y tus agentes podéis filtrarla, contarla y mantenerla al día, por larga que sea.",
+    "import": "Importar una hoja de cálculo o un CSV",
+    "empty": "Empezar una tabla vacía",
+    "canDoTitle": "Qué puedes hacer con una",
+    "canDo": {
+      "filter": "Filtrar y contar con un clic, o preguntar con tus propias palabras.",
+      "agents": "Los agentes añaden lo que encuentran y marcan lo que han hecho.",
+      "export": "Exportarla a Excel siempre que la necesites."
+    }
+  },
+  "preparing": {
+    "title": "Preparando las Tablas para tu equipo…",
+    "body": "Tarda unos segundos, solo la primera vez."
+  },
+  "failed": {
+    "title": "No hemos podido crear tu tabla",
+    "body": "No se ha perdido nada. El problema es nuestro. Vuelve a intentarlo dentro de un minuto.",
+    "retry": "Volver a intentarlo",
+    "operator": "Díselo a quien gestiona este Nessie: el servidor de bases de datos se negó a crear una base de datos (<code>{{code}}</code>)"
+  },
+  "list": {
+    "label": "Tablas",
+    "name": "Nombre",
+    "rows": "Filas",
+    "audience": "Quién puede usarla",
+    "lastChanged": "Último cambio",
+    "wholeTeam": "Todo el equipo",
+    "aProject": "Un proyecto",
+    "changedBy": "{{name}} · {{when}}",
+    "rowCount_one": "{{formatted}} fila",
+    "rowCount_many": "{{formatted}} filas",
+    "rowCount_other": "{{formatted}} filas",
+    "open": "Abrir {{name}}",
+    "search": "Buscar una tabla por su nombre",
+    "noMatch": "Ninguna tabla tiene eso en su nombre.",
+    "recentlyDeleted": "Eliminadas recientemente",
+    "range": "{{start}}–{{end}} de {{total}}"
+  },
+  "help": {
+    "whatIs": {
+      "title": "Qué es una tabla",
+      "body": "Una lista con una columna para cada dato, que tú y tus agentes filtráis, contáis y mantenéis al día."
+    },
+    "spreadsheets": {
+      "title": "Tablas y hojas de cálculo",
+      "body": "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila. Usa una hoja de cálculo para fórmulas y diseño. Una hoja de cálculo se puede convertir en tabla, y una tabla se puede exportar a Excel."
+    },
+    "who": {
+      "title": "Quién puede usar una tabla",
+      "body": "Todo tu equipo, salvo que esté limitada a un proyecto. En ese caso, quien pueda ver ese proyecto. Quien puede ver una tabla puede cambiarla."
+    },
+    "agents": {
+      "title": "Trabajar con un agente",
+      "body": "Pídeselo en cualquier conversación: «Repasa la tabla Locales y encuentra los que no tienen correo.» Necesita tener Tablas activado en sus herramientas (Agentes › el agente › Avanzado › Acceso). Todo lo que borra un agente se guarda 30 días y se puede restaurar, igual que cuando lo borra una persona."
+    },
+    "kept": {
+      "title": "Dónde se guarda",
+      "body": "En la base de datos propia de tu equipo, separada de la de cualquier otro equipo."
+    }
+  },
+  "newTable": {
+    "title": "Nueva tabla",
+    "name": "Nombre",
+    "namePlaceholder": "Locales",
+    "description": "¿Qué es una fila?",
+    "descriptionPlaceholder": "Un local al que podríamos vender",
+    "create": "Crear tabla"
+  },
+  "audience": {
+    "label": "Quién puede verla y cambiarla",
+    "team": "Todo el equipo",
+    "teamHelp": "Todo tu equipo, y sus agentes, pueden verla y cambiarla.",
+    "project": "Solo un proyecto",
+    "projectHelp": "Solo las personas de ese proyecto y sus agentes.",
+    "projectPicker": "Proyecto",
+    "chooseProject": "Elige un proyecto"
+  },
+  "starter": {
+    "name": "Nombre",
+    "notes": "Notas",
+    "done": "Hecho"
+  },
+  "page": {
+    "addRow": "Añadir fila",
+    "ask": "Hacer una pregunta",
+    "more": "Más",
+    "importRows": "Importar filas",
+    "export": "Exportar",
+    "history": "Historial",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace copiado",
+    "settings": "Ajustes de la tabla",
+    "delete": "Eliminar tabla",
+    "showAsTable": "Mostrar como tabla",
+    "rename": "Cambiar el nombre de la tabla",
+    "openFailed": {
+      "title": "No hemos podido abrir esta tabla",
+      "body": "Las Tablas no están disponibles ahora mismo. Vuelve a intentarlo dentro de un minuto.",
+      "retry": "Reintentar",
+      "back": "Volver a Tablas"
+    }
+  },
+  "views": {
+    "label": "Vistas",
+    "all": "Todas las filas",
+    "menu": "Opciones de la vista {{name}}",
+    "rename": "Cambiar nombre",
+    "update": "Actualizar con lo que se muestra",
+    "delete": "Eliminar",
+    "renameTitle": "Cambiar el nombre de esta vista",
+    "name": "Nombre",
+    "renameConfirm": "Cambiar nombre",
+    "deleteTitle": "¿Eliminar la vista {{name}}?",
+    "deleteBody": "Las filas se quedan en la tabla; solo desaparece esta forma de mostrarlas.",
+    "deleteConfirm": "Eliminar vista"
+  },
+  "bar": {
+    "filter": "Filtrar",
+    "filterCount": "Filtrar · {{count}}",
+    "sort": "Ordenar",
+    "columns": "Columnas",
+    "summarise": "Resumir",
+    "more": "Columnas y Resumir",
+    "saveView": "Guardar como vista",
+    "search": "Buscar en esta tabla",
+    "clearSearch": "Borrar búsqueda",
+    "rows_one": "{{formatted}} fila",
+    "rows_many": "{{formatted}} filas",
+    "rows_other": "{{formatted}} filas",
+    "rowsOf_one": "{{shown}} de {{formatted}} fila",
+    "rowsOf_many": "{{shown}} de {{formatted}} filas",
+    "rowsOf_other": "{{shown}} de {{formatted}} filas",
+    "groups_one": "{{formatted}} grupo",
+    "groups_many": "{{formatted}} grupos",
+    "groups_other": "{{formatted}} grupos",
+    "popover": {
+      "filter": "Filtrar",
+      "sort": "Ordenar",
+      "columns": "Columnas",
+      "summarise": "Resumir",
+      "saveView": "Guardar como vista"
+    }
+  },
+  "deleted": {
+    "body": "<strong>Esta tabla se eliminó</strong>: lo hizo {{name}} el {{date}}. Se puede restaurar hasta el {{until}}; después se eliminará definitivamente.",
+    "restore": "Restaurar tabla"
+  },
+  "delete": {
+    "question_one": "¿Eliminar <strong>{{name}}</strong> y su {{formatted}} fila?",
+    "question_many": "¿Eliminar <strong>{{name}}</strong> y sus {{formatted}} filas?",
+    "question_other": "¿Eliminar <strong>{{name}}</strong> y sus {{formatted}} filas?",
+    "questionEmpty": "¿Eliminar <strong>{{name}}</strong>?",
+    "restorable": "Se puede restaurar durante 30 días desde Eliminadas recientemente."
+  },
+  "settings": {
+    "title": "Ajustes de la tabla",
+    "forAgents": "Para los agentes",
+    "agentsCall": "Los agentes llaman a esta tabla <code>{{key}}</code>.",
+    "widenTitle": "Todo el mundo en {{team}} podrá ver y cambiar esta tabla.",
+    "widenConfirm": "Todo el equipo",
+    "widenNotAllowed": "Solo quien puede cambiar {{project}} puede abrir esta tabla a todo el equipo.",
+    "yourTeam": "tu equipo"
+  },
+  "bin": {
+    "title": "Eliminadas recientemente",
+    "name": "Nombre",
+    "deletedBy": "Eliminada por",
+    "deletedAt": "Eliminada el",
+    "until": "Se puede restaurar hasta",
+    "deletedLine": "{{name}} · {{date}} · se puede restaurar hasta el {{until}}",
+    "restore": "Restaurar",
+    "nothing": "No se ha eliminado ninguna tabla en los últimos 30 días.",
+    "emptyAll": "Eliminar todo definitivamente",
+    "emptyFirst_one": "¿Eliminar definitivamente {{count}} tabla?",
+    "emptyFirst_many": "¿Eliminar definitivamente {{count}} tablas?",
+    "emptyFirst_other": "¿Eliminar definitivamente {{count}} tablas?",
+    "emptyContinue": "Continuar",
+    "emptySecond": "Esto no se puede deshacer.",
+    "emptyConfirm": "Eliminar definitivamente"
+  },
+  "import": {
+    "title": "Importar"
+  },
+  "refusals": {
+    "generic": "No ha funcionado. Vuelve a intentarlo en un momento.",
+    "database_being_created": "Preparando las Tablas para tu equipo…",
+    "database_unavailable": "Las Tablas no están disponibles ahora mismo. Vuelve a intentarlo dentro de un minuto.",
+    "database_moving": "Las tablas de tu equipo se están trasladando. Vuelve a intentarlo dentro de unos minutos.",
+    "busy": "Las Tablas están ocupadas ahora mismo. Vuelve a intentarlo en un momento.",
+    "not_available": "Esta tabla no existe o no puedes abrirla.",
+    "invalid_document": "Esta pregunta no se puede ejecutar tal como está.",
+    "unknown_field": "No hay ninguna columna con ese nombre. Esta tabla tiene: {{alternatives}}.",
+    "unknown_table": "No hay ninguna tabla con ese nombre.",
+    "operator_not_allowed": "Esa comparación no funciona con esta columna.",
+    "kind_mismatch": "Ese valor no encaja con el tipo de esta columna.",
+    "too_many_nodes": "Son demasiadas condiciones a la vez. Quita algunas y vuelve a intentarlo.",
+    "too_deep": "Las condiciones solo se pueden agrupar en un nivel.",
+    "too_many_items": "Un grupo tiene como máximo 16 condiciones.",
+    "too_many_values": "Son demasiados valores a la vez.",
+    "document_too_large": "Esta pregunta es demasiado larga para ejecutarla.",
+    "invalid_cursor": "Las filas cambiaron mientras te desplazabas. Empieza de nuevo desde arriba.",
+    "query_too_slow": "Ha tardado demasiado. Acota el filtro.",
+    "key_taken": "Otra tabla o columna ya tiene ese nombre.",
+    "reserved_key": "Ese nombre está reservado para algo que tiene cada fila. Elige otro.",
+    "invalid_options": "Esos ajustes no funcionan con esta columna.",
+    "choice_in_use": "Algunas filas todavía usan esta opción. Cámbialas primero.",
+    "unconvertible_values_one": "{{count}} valor no se puede convertir y se vaciaría.",
+    "unconvertible_values_many": "{{count}} valores no se pueden convertir y se vaciarían.",
+    "unconvertible_values_other": "{{count}} valores no se pueden convertir y se vaciarían.",
+    "empty_required_cells_one": "{{count}} fila tiene esta columna en blanco.",
+    "empty_required_cells_many": "{{count}} filas tienen esta columna en blanco.",
+    "empty_required_cells_other": "{{count}} filas tienen esta columna en blanco.",
+    "repeated_values_one": "{{count}} valor aparece más de una vez.",
+    "repeated_values_many": "{{count}} valores aparecen más de una vez.",
+    "repeated_values_other": "{{count}} valores aparecen más de una vez.",
+    "required_needs_default": "Indica un valor para las filas que ya existen.",
+    "widen_needs_person": "Solo quien puede cambiar el proyecto puede abrir esta tabla a todo el equipo.",
+    "unknown_column": "Esta tabla ya no tiene esa columna.",
+    "invalid_value": "Ese valor no encaja en esta columna.",
+    "invalid_value_integer": "Eso no es un número entero.",
+    "invalid_value_decimal": "Eso no es un número.",
+    "invalid_value_boolean": "Elige sí o no.",
+    "invalid_value_date": "Eso no es una fecha.",
+    "invalid_value_instant": "Eso no es una fecha con hora.",
+    "invalid_value_email": "Eso no es una dirección de correo.",
+    "invalid_value_url": "Eso no es un enlace.",
+    "invalid_value_phone": "Eso no es un número de teléfono.",
+    "unknown_choice": "Elige una de las opciones.",
+    "required_value": "Esta columna no puede quedar vacía.",
+    "duplicate_value": "Otra fila ya tiene este valor.",
+    "unknown_row": "Esta fila ya no existe.",
+    "version_conflict": "Alguien acaba de cambiar esta fila. Ahora muestra la versión más reciente.",
+    "count_mismatch": "Las filas han cambiado desde que se contaron. Vuelve a contarlas.",
+    "upsert_needs_unique": "Para emparejar filas hace falta una columna sin duplicados.",
+    "limit_tables": "Tu equipo tiene todas las tablas que puede tener. Elimina una para crear otra.",
+    "limit_columns": "Esta tabla tiene todas las columnas que puede tener.",
+    "limit_rows": "Esta tabla ha llegado a su límite de filas. Elimina filas, o empieza otra tabla, para añadir más.",
+    "limit_bytes": "Las tablas de tu equipo están llenas. Elimina filas o tablas para hacer sitio.",
+    "limit_cell_text": "Es demasiado texto para una sola celda.",
+    "limit_rows_per_write": "Son demasiadas filas a la vez. Cambia como máximo 500 de una vez.",
+    "limit_filter_rows": "Ese filtro coincide con demasiadas filas para un solo cambio. Acótalo.",
+    "unsupported_file": "Este archivo no es un CSV ni un archivo de Excel.",
+    "unreadable_file": "No hemos podido leer este archivo. Guárdalo de nuevo como .xlsx o .csv y vuelve a intentarlo.",
+    "import_too_many_rows": "Este archivo tiene más filas de las que cabe en una tabla. Quita las filas que no necesites, o divide el archivo e importa cada parte en su propia tabla.",
+    "query_too_slow_unnarrowed": "Ha tardado demasiado. Vuelve a intentarlo dentro de un minuto."
+  }
+}

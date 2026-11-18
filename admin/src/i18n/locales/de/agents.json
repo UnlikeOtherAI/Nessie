@@ -784,6 +784,10 @@
         "label": "Tabellen",
         "description": "Zellen, Formeln, Tabellenblätter, Sortierungen und Filter bearbeiten."
       },
+      "tables": {
+        "label": "Datentabellen",
+        "description": "Listen des Teams in Tabellen mit typisierten Spalten: filtern, zählen, Zeilen hinzufügen und ändern."
+      },
       "web": {
         "label": "Web und Recherche",
         "description": "Im öffentlichen Web suchen und recherchieren."

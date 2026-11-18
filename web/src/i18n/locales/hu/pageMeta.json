@@ -182,6 +182,11 @@
       "title": "Táblázatok",
       "summary": "Hozzon létre, importáljon, szerkesszen és exportáljon táblázatokat, amelyeken emberek és ügynökök egyszerre dolgoznak."
     },
+    "tablesGuide": {
+      "navLabel": "Adattáblák",
+      "title": "Adattáblák",
+      "summary": "Tartsa csapata listáit adattáblákban: importálja őket, szűrje és számolja meg, tegyen fel kérdéseket saját szavaival, és hagyja, hogy az ügynökök naprakészen tartsák őket."
+    },
     "folderSync": {
       "navLabel": "Dokumentumok szinkronizálása a számítógépre",
       "title": "Dokumentumok szinkronizálása a számítógépre",

@@ -1,0 +1,154 @@
+{
+  "intro": "En tabell er en liste med en kolonne for hvert faktum: kunder, lokasjoner, lager, søkere. Du og agentene dine kan filtrere den, telle den og holde den oppdatert, uansett hvor stor den blir. Hvert teams tabeller lagres i teamets egen database, adskilt fra alle andre teams.",
+  "sections": {
+    "find": {
+      "title": "Slik finner du det",
+      "items": [
+        "Åpne <strong>Tabeller</strong> i den venstre menyen, mellom Dokumenter og Admin. På telefon ligger den under <strong>Mer</strong>.",
+        "I Dokumenter har et åpnet regneark, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
+        "Når en agent lager eller endrer en tabell i en samtale, legger den inn et kort med <strong>Åpne tabell</strong>."
+      ]
+    },
+    "choose": {
+      "title": "En tabell eller et regneark",
+      "text": [
+        "Bruk en tabell for en liste du filtrerer, teller eller oppdaterer rad for rad, og for alt en agent holder oppdatert mellom kjøringene. Bruk et <spreadsheets>regneark</spreadsheets> for formler, formatering og fri layout. Et regneark kan gjøres om til en tabell, og en tabell kan eksporteres til Excel."
+      ]
+    },
+    "create": {
+      "title": "Lag en tabell",
+      "steps": [
+        "Åpne <strong>Tabeller</strong> og trykk på <strong>Ny tabell</strong>. Første gang trykker du på <strong>Start en tom tabell</strong>.",
+        "Skriv et <strong>Navn</strong>, og under <strong>Hva er én rad?</strong> skriver du hva hver rad er, for eksempel «Ett sted vi kan selge til». Agenter leser dette først.",
+        "Under <strong>Hvem kan se og endre den</strong> beholder du <strong>Hele teamet</strong> eller velger <strong>Bare ett prosjekt</strong>.",
+        "Trykk på <strong>Opprett tabell</strong>. Tabellen åpnes med tre kolonner du kan gi nytt navn eller fjerne: Navn, Notater og Ferdig."
+      ],
+      "after": [
+        "Den første tabellen teamet ditt lager tar noen sekunder lenger mens Nessie viser <strong>Tabeller gjøres klare for teamet ditt…</strong>. Ingen må trykke på noe."
+      ]
+    },
+    "import": {
+      "title": "Importer et regneark eller en CSV-fil",
+      "steps": [
+        "Åpne <strong>Tabeller</strong> og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
+        "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
+        "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn.",
+        "Oppgi <strong>Tabellnavnet</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>.",
+        "Importen kjører i bakgrunnen. Du kan forlate siden; den fortsetter."
+      ],
+      "after": [
+        "Når den er ferdig, sier Nessie hvor mange rader som ble importert. Rader med en verdi som ikke passer i kolonnen, hoppes over: <strong>Se hvorfor</strong> lister hver enkelt med grunnen, og <strong>Last ned de hoppede radene</strong> gir dem som fil du kan rette.",
+        "For å legge rader til en tabell du allerede har, åpner du den og velger <strong>Importer rader</strong> i menyen <strong>Mer</strong>. Hver kolonne i filen kobles til en kolonne i tabellen, eller settes til <strong>Ikke importer</strong> eller <strong>Ny kolonne</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Rediger rader og kolonner",
+      "items": [
+        "<strong>Celler.</strong> Klikk på en celle for å velge den. Skriv, trykk Enter eller dobbeltklikk for å redigere. Enter lagrer og går ned, Tab lagrer og går til høyre, Escape lar den være som den var. Kopiering og liming fungerer for én celle og for et blokk av celler.",
+        "<strong>Rader.</strong> <strong>Legg til rad</strong> legger til en rad og plasserer markøren i første celle. Kryss av rader i venstre kant for å slette eller eksportere dem sammen.",
+        "<strong>Kolonner.</strong> <strong>+</strong> på slutten av overskriften legger til en kolonne. Hver kolonnes meny sorterer, filtrerer, skjuler, setter inn en kolonne ved siden av, redigerer eller fjerner den. Dra en overskrift for å flytte en kolonne, eller kanten for å gjøre den bredere.",
+        "<strong>Typer.</strong> En kolonne er Tekst, Lang tekst, Tall, Heltall, Ja/Nei, Dato, Dato og tid, Valg, E-post, Lenke eller Telefon. <strong>Kan ikke være tom</strong> og <strong>Ingen duplikater</strong> er to brytere i kolonnens innstillinger.",
+        "<strong>En verdi som ikke passer</strong> holder cellen åpen med grunnen under, for eksempel «Det er ikke et tall».",
+        "<strong>Endring av en kolonnes type</strong> forteller deg først om hver verdi kan konverteres, eller hvor mange som blir tomme, med <strong>Vis disse radene</strong> for å se på dem.",
+        "<strong>Noen andre endret raden først.</strong> Cellen viser den siste verdien, og en melding sier hvem som endret den. <strong>Bruk min</strong> setter verdien din tilbake."
+      ]
+    },
+    "filter": {
+      "title": "Filtrer, sorter og oppsummer",
+      "text": [
+        "Linjen over rutenettet har fire knapper. Det de setter, er det rutenettet viser, og det en lagret visning beholder."
+      ],
+      "items": [
+        "<strong>Filter</strong> beholder radene som samsvarer med alle eller noen av betingelsene dine, for eksempel «Sted er York» eller «E-post er utfylt». En betingelse kan også sjekke en annen tabell: <strong>finnes i en kolonne i en annen tabell</strong> eller <strong>finnes ikke i en kolonne i en annen tabell</strong>, for eksempel for å utelate kontoer som står oppført andre steder. Tekstbetingelser ignorerer store bokstaver med mindre du krysser av for <strong>Samsvar med store bokstaver</strong>.",
+        "<strong>Sorter</strong> sorterer radene på opptil tre kolonner.",
+        "<strong>Kolonner</strong> viser og skjuler kolonner.",
+        "<strong>Oppsummer</strong> grupperer radene på én til tre kolonner og viser for hver gruppe <strong>Antall rader</strong> og, hvis du vil, summer, gjennomsnitt, laveste eller høyeste verdi, eller hvor mange ulike verdier en kolonne har. Klikk på en gruppe for å se radene.",
+        "<strong>Søk i denne tabellen</strong> finner rader der en tekstkolonne inneholder det du skriver.",
+        "Linjen under rutenettet kan vise en sum for hver kolonne: <strong>Legg til en sum</strong>, og velg deretter Utfylt, Tom, Ulike verdier, Sum, Gjennomsnitt, Laveste eller Høyeste. Den teller radene filteret og søket viser."
+      ]
+    },
+    "ask": {
+      "title": "Still et spørsmål med egne ord",
+      "steps": [
+        "Åpne en tabell og trykk på <strong>Still et spørsmål</strong>.",
+        "Skriv det du vil vite, på hvilket som helst språk, for eksempel «Hvor mange spisesteder i York har e-post?», og trykk på <strong>Spør</strong>.",
+        "Les setningen som kommer tilbake, for eksempel «Dette teller radene der Kategori er Mat, Sted er York og E-post er utfylt.» Ingenting er kjørt ennå.",
+        "Trykk på <strong>Kjør</strong>. En telling eller sum besvares i panelet; alt annet vises i rutenettet."
+      ],
+      "after": [
+        "Hvis setningen ikke er det du mente, trykker du på <strong>Endre det</strong> og justerer betingelsene ved å klikke. <strong>Bygg selv</strong> åpner den samme byggeren uten å spørre om noe. Et spørsmål leser bare tabellen, så det endrer aldri en rad.",
+        "Nessie bruker teamets KI-modell til å gjøre spørsmålet om til et søk. Modellen får kolonnene i denne tabellen og i dine andre tabeller, aldri radene."
+      ]
+    },
+    "views": {
+      "title": "Lagre en visning",
+      "text": [
+        "Når et filter, en sortering eller en oppsummering er aktiv, vises <strong>Lagre som visning</strong> i linjen. Gi visningen et navn, for eksempel «Å undersøke». Den vises som en fane over rutenettet ved siden av <strong>Alle rader</strong>, for alle som kan se tabellen. Menyen til en visning gir den nytt navn, oppdaterer den med det som vises, eller sletter den. Å slette en visning sletter aldri rader."
+      ]
+    },
+    "export": {
+      "title": "Eksporter",
+      "steps": [
+        "Åpne tabellens meny <strong>Mer</strong> og velg <strong>Eksporter</strong>, eller trykk på <strong>Eksporter disse radene</strong> etter et spørsmål.",
+        "Velg radene som vises eller hele tabellen, og Excel eller CSV.",
+        "Trykk på <strong>Last ned</strong>. Filen lastes ned; en stor fil viser først <strong>Klargjør filen din…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Hvem som kan se en tabell",
+      "items": [
+        "En tabell hører til hele teamet med mindre du begrenser den til et prosjekt. Da ser den alle som kan se prosjektet: alle i teamet for et offentlig prosjekt, og prosjektets medlemmer og organisasjonens eiere og administratorer for et beskyttet.",
+        "Alle som kan se en tabell, kan endre radene og kolonnene. Historikk og angre er sikkerhetsnettet.",
+        "For å endre hvem som kan se en tabell, åpner du menyen <strong>Mer</strong>, velger <strong>Tabellinnstillinger</strong> og endrer <strong>Hvem kan se og endre den</strong>. Å åpne en prosjekttabell for hele teamet tilbys bare den som kan endre prosjektet, og bare en person, aldri en agent.",
+        "En tabell noen ikke kan se, vises ikke i listen deres. Team ser aldri andre teams' tabeller."
+      ]
+    },
+    "agents": {
+      "title": "Tabeller og agenter",
+      "text": [
+        "Be en agent i en hvilken som helst samtale, for eksempel «Gå gjennom tabellen Lokasjoner og finn dem uten e-post.» En agent kan liste og beskrive tabeller, filtrere, telle og oppsummere dem, lage tabeller, legge til og endre kolonner, og legge til, endre og slette rader. Den kan beholde arbeidsnotater i tabellen, for eksempel hva den sjekket og når, slik at neste kjøring fortsetter der denne slapp.",
+        "En agent må ha <strong>Tabeller</strong> slått på i verktøyene sine: <strong>Agenter</strong> → agenten → <strong>Avansert</strong> → <strong>Tilgang</strong>. Se <agents>agenter</agents>. Når en agent jobber med en tabell du har åpen, sier en linje over rutenettet det, med <strong>Se hva som endret seg</strong>.",
+        "En agent kan ikke kopiere noe inn i en tabell som ikke alle som kan se tabellen har lov til å lese. Den kan for eksempel ikke legge rader fra et dokument i et beskyttet prosjekt inn i en tabell hele teamet kan se. En person som kan lese kilden, kan legge til radene selv.",
+        "En agent som jobber i en offentlig samtale i et prosjekt, kan skrive i prosjektets tabeller. I en privat samtale kan den ikke det, fordi ikke alle som ser tabellen, kan lese samtalen.",
+        "KI-programmer du kobler til Nessie, som ChatGPT eller Claude, får de samme tabellverktøyene gjennom <mcp>Nessies MCP-server</mcp>, med din tilgang."
+      ]
+    },
+    "undo": {
+      "title": "Angre og historikk",
+      "items": [
+        "Slettede rader, fjernede kolonner og slettede tabeller beholdes i 30 dager og kan gjenopprettes, enten en person eller en agent slettet dem.",
+        "<strong>Historikk</strong>, i tabellens meny <strong>Mer</strong>, lister hver endring, nyeste først: hvem som endret hva og når. En oppføring for slettede rader eller en fjernet kolonne har <strong>Gjenopprett</strong>.",
+        "<strong>Nylig slettet</strong>, under listen Tabeller når den har noe, lister slettede tabeller med <strong>Gjenopprett</strong>. Eiere og administratorer i organisasjonen kan også <strong>Slett alt for godt</strong>, og det kan ikke angres."
+      ]
+    },
+    "good": {
+      "title": "Greit å vite",
+      "items": [
+        "En tabell kan ha opptil 250 000 rader og 300 kolonner, og et team opptil 200 tabeller. Personen som driver din Nessie, kan endre disse grensene.",
+        "Det finnes ingen formler og ingen lenker mellom rader i ulike tabeller. Det eneste oppslaget på tvers av tabeller er filteret <strong>finnes i en kolonne i en annen tabell</strong>.",
+        "«Denne uken», «forrige måned» og «de siste 30 dagene» beregnes i UTC.",
+        "Et regneark importert fra Dokumenter leses ut fra sist lagrede versjon.",
+        "En tabell fungerer på telefoner som en liste: søk, åpne en rad for å redigere feltene, eller velg <strong>Vis som tabell</strong> for hele rutenettet.",
+        "Hvis den som driver Nessie hos dere slår av Tabeller, forsvinner Tabeller-delen, og det gjør også tabellverktøyene for agenter og tilkoblede KI-programmer."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "Dialogen Ny tabell: et navn, hva én rad er, og hvem som kan se og endre tabellen.",
+      "caption": "Ny tabell: et navn, hva én rad er, og hvem som kan bruke den."
+    },
+    "import": {
+      "alt": "Sjekk kolonnene: hver kolonne i filen med bryter, navn, foreslått type og tre av verdiene.",
+      "caption": "Sjekk kolonnene før du importerer."
+    },
+    "filter": {
+      "alt": "Filter-vinduet over en tabell med steder, som beholder dem som ikke er undersøkt ennå.",
+      "caption": "Et filter snevrer inn radene mens du bygger det."
+    },
+    "history": {
+      "alt": "Historikken ved siden av en tabell: hvem som endret hva og når, med Gjenopprett og Vis disse radene.",
+      "caption": "Historikk: hver endring, den nyeste først."
+    }
+  }
+}

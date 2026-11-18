@@ -182,6 +182,7 @@ export const registerMcpEndpointRoutes = (
         realtime: deps.realtimeHub,
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,
+        teamData: deps.teamData,
         taskEventOrigin: taskEventOriginFor(request),
       })
       const server = buildNessieMcpServer({
@@ -194,6 +195,8 @@ export const registerMcpEndpointRoutes = (
             : { code: admitted.code, error: admitted.message }
         },
         teams: await agentConnectionTeams(prisma, credential),
+        // A context built without the team databases (a partial test of other tools) has no Tables.
+        tablesEnabled: deps.teamData?.settings.enabled === true,
       }, codingSessions, codingSessionServices)
 
       const transport = new StreamableHTTPServerTransport({

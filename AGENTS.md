@@ -620,7 +620,7 @@ when one changes, the same turn updates it, not this section.
 - **Spreadsheets.** Per-page locking, canonical identity, engine migrations,
   worker import/export, agent resize/format/export, live publication and the
   `test:spreadsheet-publication` gate follow [the spreadsheet standard](docs/standards/spreadsheets.md).
-  Read it before writing code here.
+  Read it before writing code here; read [team tables](docs/standards/team-tables.md) before changing Tables, team databases or the `table_*` tools.
 - Who is in a document or spreadsheet — people and agents, the `collab.*` lane events, `kb_page_presence` — is one stateless layer; read [collaboration presence](docs/standards/collaboration-presence.md) before changing it.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
   transport onto servers the reviewed policy names (by default every installed

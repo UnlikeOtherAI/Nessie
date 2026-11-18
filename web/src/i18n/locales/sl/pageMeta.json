@@ -182,6 +182,11 @@
       "title": "Preglednice",
       "summary": "Ustvarjajte, uvažajte, urejajte in izvažajte preglednice, v katerih ljudje in agenti delajo hkrati."
     },
+    "tablesGuide": {
+      "navLabel": "Tabele",
+      "title": "Tabele",
+      "summary": "Sezname ekipe hranite v tabelah: uvozite jih, filtrirajte in štejte, zastavljajte vprašanja z lastnimi besedami in naj agenti poskrbijo, da bodo ažurne."
+    },
     "folderSync": {
       "navLabel": "Sinhronizirajte dokumente z računalnikom",
       "title": "Sinhronizirajte dokumente z računalnikom",

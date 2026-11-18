@@ -1,0 +1,154 @@
+{
+  "intro": "Una tabla es una lista con una columna para cada dato: clientes, locales, existencias, candidatos. Tú y tus agentes pueden filtrarla, contarla y mantenerla al día, por larga que sea. Las tablas de cada equipo se guardan en la base de datos propia de ese equipo, separada de la de todos los demás.",
+  "sections": {
+    "find": {
+      "title": "Dónde encontrarla",
+      "items": [
+        "Abre <strong>Tablas</strong> en la barra de la izquierda, entre Docs y Admin. En el teléfono está en <strong>Más</strong>.",
+        "En Docs, una hoja de cálculo, un archivo CSV o uno de Excel abierto tiene <strong>Convertir en una tabla</strong> entre sus acciones. Abre la importación con ese archivo elegido.",
+        "Cuando un agente crea o cambia una tabla en una conversación, publica una tarjeta con <strong>Abrir la tabla</strong>."
+      ]
+    },
+    "choose": {
+      "title": "Una tabla o una hoja de cálculo",
+      "text": [
+        "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila, y para cualquier cosa que un agente mantenga al día entre ejecuciones. Usa una <spreadsheets>hoja de cálculo</spreadsheets> para fórmulas, formato y maquetación libre. Una hoja de cálculo se puede convertir en tabla, y una tabla se puede exportar a Excel."
+      ]
+    },
+    "create": {
+      "title": "Crea una tabla",
+      "steps": [
+        "Abre <strong>Tablas</strong> y pulsa <strong>Nueva tabla</strong>. La primera vez, pulsa <strong>Empezar una tabla vacía</strong>.",
+        "Escribe un <strong>Nombre</strong> y, en <strong>¿Qué es una fila?</strong>, di qué es cada fila, por ejemplo «Un local al que podríamos vender». Los agentes lo leen primero.",
+        "En <strong>Quién puede verla y cambiarla</strong>, deja <strong>Todo el equipo</strong> o elige <strong>Solo un proyecto</strong>.",
+        "Pulsa <strong>Crear tabla</strong>. La tabla se abre con tres columnas que puedes renombrar o quitar: Nombre, Notas y Hecho."
+      ],
+      "after": [
+        "La primera tabla de tu equipo tarda unos segundos más mientras Nessie muestra <strong>Preparando las Tablas para tu equipo…</strong>. No tienes que pulsar nada."
+      ]
+    },
+    "import": {
+      "title": "Importa una hoja de cálculo o un CSV",
+      "steps": [
+        "Abre <strong>Tablas</strong> y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Docs.",
+        "En <strong>¿Dónde está la lista?</strong>, elige <strong>Subir un archivo</strong> para un CSV o Excel, o <strong>Elegir de Documentos</strong>. Si es un Excel con varias hojas, elige una en <strong>¿Qué hoja?</strong>.",
+        "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre.",
+        "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla, y pulsa <strong>Importar</strong>.",
+        "La importación se ejecuta en segundo plano. Puedes salir de la página; seguirá."
+      ],
+      "after": [
+        "Cuando termina, Nessie dice cuántas filas se han importado. Las filas con un valor que no cabía en su columna se omiten: <strong>Ver por qué</strong> enumera cada una con el motivo, y <strong>Descargar las filas omitidas</strong> te las entrega en un archivo para corregirlas.",
+        "Para añadir filas a una tabla que ya tienes, ábrela y elige <strong>Importar filas</strong> en su menú <strong>Más</strong>. Cada columna del archivo se asigna a una columna de la tabla, o se deja en <strong>No importar</strong> o en <strong>Columna nueva</strong>."
+      ]
+    },
+    "edit": {
+      "title": "Editar filas y columnas",
+      "items": [
+        "<strong>Celdas.</strong> Haz clic en una celda para seleccionarla. Escribe, pulsa Intro o haz doble clic para editarla. Intro guarda y baja, Tab guarda y pasa a la derecha, Escape la deja como estaba. Copiar y pegar funciona con una celda y con un bloque de celdas.",
+        "<strong>Filas.</strong> <strong>Añadir fila</strong> añade una fila y pone el cursor en su primera celda. Marca filas en el margen izquierdo para borrarlas o exportarlas juntas.",
+        "<strong>Columnas.</strong> El <strong>+</strong> al final del encabezado añade una columna. El menú de cada columna ordena, filtra, oculta, inserta una columna junto a ella, la edita o la quita. Arrastra un encabezado para mover una columna, o su borde para ensancharla.",
+        "<strong>Tipos.</strong> Una columna es Texto, Texto largo, Número, Número entero, Sí/No, Fecha, Fecha y hora, Opción, Correo, Enlace o Teléfono. <strong>No puede estar vacía</strong> y <strong>Sin duplicados</strong> son dos interruptores en los ajustes de la columna.",
+        "<strong>Un valor que no cabe</strong> deja la celda abierta con el motivo debajo, por ejemplo «Eso no es un número».",
+        "<strong>Cambiar el tipo de una columna</strong> te dice antes si cada valor se convierte o cuántos se vaciarían, con <strong>Mostrar estas filas</strong> para verlos.",
+        "<strong>Otra persona cambió la fila antes.</strong> La celda muestra el valor más reciente y un mensaje indica quién lo cambió. <strong>Usar la mía</strong> vuelve a poner tu valor."
+      ]
+    },
+    "filter": {
+      "title": "Filtrar, ordenar y resumir",
+      "text": [
+        "La barra sobre la cuadrícula tiene cuatro botones. Lo que configures es lo que muestra la cuadrícula, y lo que guarda una vista guardada."
+      ],
+      "items": [
+        "<strong>Filtrar</strong> deja las filas que cumplen todas o alguna de tus condiciones, como «Localidad es York» o «Correo rellenado». Una condición también puede comprobar otra tabla: <strong>está en una columna de otra tabla</strong> o <strong>no está en una columna de otra tabla</strong>, por ejemplo para dejar fuera cuentas que figuran en otro sitio. Las condiciones de texto no distinguen mayúsculas a menos que marques <strong>Distinguir mayúsculas</strong>.",
+        "<strong>Ordenar</strong> ordena las filas por hasta tres columnas.",
+        "<strong>Columnas</strong> muestra y oculta columnas.",
+        "<strong>Resumir</strong> agrupa las filas por una a tres columnas y muestra, para cada grupo, el <strong>Número de filas</strong> y, si lo quieres, totales, medias, el valor más bajo o más alto, o cuántos valores distintos tiene una columna. Haz clic en un grupo para ver sus filas.",
+        "<strong>Buscar en esta tabla</strong> encuentra las filas en las que alguna columna de texto contiene lo que escribes.",
+        "La línea bajo la cuadrícula puede mostrar un total por columna: <strong>Añadir un total</strong>, y luego elige Rellenas, Vacío, Valores distintos, Total, Media, Mínimo o Máximo. Cuenta las filas que muestran el filtro y la búsqueda."
+      ]
+    },
+    "ask": {
+      "title": "Haz una pregunta con tus propias palabras",
+      "steps": [
+        "Abre una tabla y pulsa <strong>Hacer una pregunta</strong>.",
+        "Escribe lo que quieres saber, en cualquier idioma, por ejemplo «¿Cuántos restaurantes de York tienen correo?», y pulsa <strong>Preguntar</strong>.",
+        "Lee la frase que vuelve, como «Esto contará las filas en las que Categoría es Comida, Localidad es York y Correo está rellenado». Todavía no se ha ejecutado nada.",
+        "Pulsa <strong>Ejecutar</strong>. Un recuento o un total se responde en el panel; cualquier otra cosa aparece en la cuadrícula."
+      ],
+      "after": [
+        "Si la frase no es lo que querías, pulsa <strong>Cambiarlo</strong> y ajusta las condiciones haciendo clic. <strong>Montarlo a mano</strong> abre el mismo constructor sin preguntar nada. Una pregunta solo lee la tabla, así que nunca cambia una fila.",
+        "Nessie usa el modelo de IA de tu equipo para convertir la pregunta en una consulta. Envía al modelo las columnas de esta tabla y de tus otras tablas, nunca las filas."
+      ]
+    },
+    "views": {
+      "title": "Guardar una vista",
+      "text": [
+        "Cuando hay un filtro, un orden o un resumen activo, en la barra aparece <strong>Guardar como vista</strong>. Ponle un nombre, por ejemplo «Por investigar». Aparece como pestaña sobre la cuadrícula, junto a <strong>Todas las filas</strong>, para todos los que pueden ver la tabla. El menú de una vista la renombra, la actualiza con lo que se muestra o la elimina. Eliminar una vista nunca elimina filas."
+      ]
+    },
+    "export": {
+      "title": "Exportar",
+      "steps": [
+        "Abre el menú <strong>Más</strong> de la tabla y elige <strong>Exportar</strong>, o pulsa <strong>Exportar estas filas</strong> después de una pregunta.",
+        "Elige las filas que se muestran o la tabla entera, y Excel o CSV.",
+        "Pulsa <strong>Exportar</strong>. El archivo se descarga; si es grande, primero aparece <strong>Preparando tu archivo…</strong>."
+      ]
+    },
+    "who": {
+      "title": "Quién puede ver una tabla",
+      "items": [
+        "Una tabla pertenece a todo el equipo a menos que la limites a un proyecto. Entonces la ve quien pueda ver ese proyecto: todo el equipo en un proyecto público, los miembros del proyecto y los propietarios y administradores de la organización en uno protegido.",
+        "Quien pueda ver una tabla puede cambiar también sus filas y sus columnas. El historial y deshacer son la red de seguridad.",
+        "Para cambiar quién puede ver una tabla, abre su menú <strong>Más</strong>, elige <strong>Ajustes de la tabla</strong> y cambia <strong>Quién puede verla y cambiarla</strong>. Abrir a todo el equipo la tabla de un proyecto solo se ofrece a quien puede cambiar ese proyecto, y solo lo puede hacer una persona, nunca un agente.",
+        "Una tabla que alguien no puede ver no aparece en su lista. Los equipos nunca ven las tablas de otros equipos."
+      ]
+    },
+    "agents": {
+      "title": "Tablas y agentes",
+      "text": [
+        "Pide a un agente en cualquier conversación, por ejemplo «Revisa la tabla Locales y busca los que no tengan correo». Un agente puede listar y describir tablas, filtrarlas, contarlas y resumirlas, crear tablas, añadir y cambiar columnas, y añadir, cambiar y eliminar filas. Puede guardar sus notas de trabajo en la tabla, como lo que revisó y cuándo, para que la siguiente ejecución retome donde terminó esta.",
+        "Un agente necesita <strong>Tablas</strong> activado en sus herramientas: <strong>Agentes</strong> → el agente → <strong>Avanzado</strong> → <strong>Acceso</strong>. Consulta <agents>agentes</agents>. Cuando un agente trabaja en una tabla que tienes abierta, una línea sobre la cuadrícula lo indica, con <strong>Ver qué ha cambiado</strong>.",
+        "Un agente no puede copiar nada a una tabla que no todos los que pueden verla tienen permiso de leer. Por ejemplo, no puede poner filas de un documento de un proyecto protegido en una tabla que ve todo el equipo. Una persona que pueda leer esa fuente puede añadir las filas por sí misma.",
+        "Un agente que trabaja en una conversación pública de un proyecto puede escribir en las tablas de ese proyecto. En una conversación privada no puede, porque no todos los que ven la tabla pueden leer esa conversación.",
+        "Los programas de IA que conectas a Nessie, como ChatGPT o Claude, reciben las mismas herramientas de tablas a través de <mcp>el servidor MCP de Nessie</mcp>, con tu acceso."
+      ]
+    },
+    "undo": {
+      "title": "Deshacer e historial",
+      "items": [
+        "Las filas eliminadas, las columnas quitadas y las tablas borradas se guardan 30 días y se pueden restaurar, lo haya eliminado una persona o un agente.",
+        "<strong>Historial</strong>, en el menú <strong>Más</strong> de la tabla, lista cada cambio, del más reciente al más antiguo: quién cambió qué y cuándo. Una entrada de filas eliminadas o de una columna quitada tiene <strong>Restaurar</strong>.",
+        "<strong>Eliminadas recientemente</strong>, bajo la lista de Tablas cuando tiene algo, muestra las tablas eliminadas con <strong>Restaurar</strong>. Los propietarios y administradores de la organización también pueden <strong>Eliminar todo definitivamente</strong>, lo que no se puede deshacer."
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "Una tabla admite hasta 250.000 filas y 300 columnas, y un equipo hasta 200 tablas. La persona que gestiona tu Nessie puede cambiar estos límites.",
+        "No hay fórmulas ni vínculos entre filas de tablas distintas. La única búsqueda entre tablas es el filtro <strong>está en una columna de otra tabla</strong>.",
+        "«Esta semana», «el mes pasado» y «en los últimos 30 días» se calculan en UTC.",
+        "Una hoja de cálculo importada desde Docs se lee en su última versión guardada.",
+        "En los teléfonos, una tabla funciona como lista: busca, abre una fila para editar sus campos, o elige <strong>Mostrar como tabla</strong> para ver la cuadrícula completa.",
+        "Si quien administra tu Nessie desactiva Tablas, desaparece la sección Tablas y también las herramientas de tablas de los agentes y de los programas de IA conectados."
+      ]
+    }
+  },
+  "figures": {
+    "create": {
+      "alt": "El diálogo Nueva tabla: un nombre, qué es una fila y quién puede ver y cambiar la tabla.",
+      "caption": "Nueva tabla: un nombre, qué es una fila y quién puede usarla."
+    },
+    "import": {
+      "alt": "Revisa las columnas: cada columna del archivo con su interruptor, su nombre, el tipo sugerido y tres de sus valores.",
+      "caption": "Revisa las columnas antes de importar."
+    },
+    "filter": {
+      "alt": "La ventana Filtrar sobre una tabla de locales, que deja los que aún no se han investigado.",
+      "caption": "Un filtro reduce las filas mientras lo construyes."
+    },
+    "history": {
+      "alt": "El Historial junto a una tabla: quién cambió qué y cuándo, con Restaurar y Mostrar estas filas.",
+      "caption": "Historial: cada cambio, el más reciente primero."
+    }
+  }
+}

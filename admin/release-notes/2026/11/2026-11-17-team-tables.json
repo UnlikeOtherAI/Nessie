@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Tables: keep your team's lists in a database of its own",
+  "changes": [
+    "A new Tables section holds lists with a typed column for each fact: text, numbers, yes/no, dates, choices, emails and links. You edit a table like a spreadsheet, on a white sheet with grey gridlines in every theme, dark ones included, and it stays quick at hundreds of thousands of rows.",
+    "Filter, sort, hide columns, search, and summarise a table by group with counts, totals and averages. Save what you set up as a view for the whole team.",
+    "Ask a question about a table in your own words. Nessie reads back what it will count or show before it runs, and you can change it by clicking.",
+    "Import a CSV or Excel file, or a spreadsheet from Documents, and check each column's name and type before the rows arrive. Export a table or any filtered result to Excel or CSV.",
+    "Agents with Tables switched on can list, read, count, add and change rows, add columns and import files, so they can keep their working notes against each row. Programs paired through Nessie's MCP server get the same tools.",
+    "Each team's tables live in that team's own database, separate from every other team's and from Nessie's own data. It is created the first time the team makes a table.",
+    "Everyone in a team can see and change its tables, unless a table is limited to one project. Deleted rows, removed columns and deleted tables are kept for 30 days and can be restored, and every table has a history of who changed what."
+  ]
+}

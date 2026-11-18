@@ -57,3 +57,28 @@ docker compose -f infrastructure/compose/docker-compose.prod.yml \
 Self-hosted instances should point at `https://push.unlikeotherai.com` once
 their worker/API relay client wiring is enabled. This step only hosts the relay;
 it does not make the Nessie API or worker call it yet.
+
+## Team databases
+
+Each team that has made a table has a Postgres database of its own, on the
+same server and the same volume (`compose_nessie_pgdata`) as the main
+database ([team tables](../standards/team-tables.md)). Its name, its server
+and its login role are in the main database's `team_databases` table.
+
+- **What a backup covers.** A volume snapshot or a physical base backup of
+  the cluster includes every team database with no change. A logical dump of
+  the main database alone does not include them. The repository documents no
+  logical backup today. One that is added must dump every `database_name` in
+  `team_databases` for that server as well as the main database, and the
+  roles with `pg_dumpall --roles-only`.
+- **Restoring one team.** Restore that team's dump with `pg_restore` into its
+  own database (`ntd_` and the team id's 32 hex digits). The bookkeeping lives
+  inside the team database, so the restored database is consistent by itself
+  and no other team is touched.
+- **Restoring the main database to an earlier time.** If the main database
+  goes back to before a team's database was created, the team's placement row
+  is gone but its database is still on the server. The team's next table
+  creation finds the role and the database by name, adopts them and resets
+  the password. Nothing is lost.
+- **Do not drop a team database by hand.** Teams are archived, not deleted;
+  an archived team's database is kept with the rest of its data.

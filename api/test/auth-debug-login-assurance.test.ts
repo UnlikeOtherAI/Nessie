@@ -45,6 +45,7 @@ test('debug redemption carries its original proof through team admission and can
   let cookies = 0
   const deps = { prisma, uoaAssuranceResolver: original.resolver,
     config: { mode: 'local', auth: { autoRedirectToSso: false }, automaticMembership: { enabled: false },
+      teamData: { enabled: false },
       api: { rateLimit: { loginIp: { max: 100, windowMs: 60_000 } } } },
     rateLimiter: { guard: async () => ({ allowed: true }) }, allowedCorsOrigins: new Set(),
     buildSessionForUser: async () => ({ token: 'recipient-access', sessionId: claims.sid, claims }),

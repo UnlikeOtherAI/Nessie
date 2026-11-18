@@ -14,6 +14,7 @@ import {
 import { assertLocalOnlyCapability, FILESYSTEM_STORAGE } from './local-only.js'
 import { parseEncryptionKeyRingEnv } from './encryption-key-ring.js'
 import { parseOriginAllowlist } from './origin-allowlist.js'
+import { applyTeamDataEnv, DEFAULT_TEAM_DATA_CONFIG, TEAM_DATA_ENV_MAP } from './team-data-config.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
@@ -188,6 +189,7 @@ export const ConfigEnvMap = {
   NESSIE_AGENT_MAIL_MAX_SENDS_PER_HOUR: 'email.maxSendsPerHour',
   NESSIE_AUTOMATIC_MEMBERSHIP_ENABLED: 'automaticMembership.enabled',
   NESSIE_AGENT_MAIL_MAX_INBOUND_BYTES: 'email.maxInboundBytes',
+  ...TEAM_DATA_ENV_MAP,
 } as const
 
 export type LoadConfigOptions = {
@@ -342,6 +344,7 @@ const DEFAULT_CONFIG: NessieConfig = {
   automaticMembership: {
     enabled: false,
   },
+  teamData: DEFAULT_TEAM_DATA_CONFIG,
 }
 
 const isJsonObject = (value: unknown): value is JsonObject =>
@@ -434,6 +437,7 @@ const loadEnvOverrides = (env: NodeJS.ProcessEnv): JsonObject => {
   // root lengths. The value is never logged or reflected in diagnostics.
   const keyRing = parseEncryptionKeyRingEnv(env.NESSIE_ENCRYPTION_KEY_RING)
   if (keyRing) setByPath(overrides, 'encryption.keys', keyRing)
+  applyTeamDataEnv(env, (path, value) => setByPath(overrides, path, value))
 
   if (
     (env.NESSIE_DB_URL === undefined || env.NESSIE_DB_URL === '') &&

@@ -1,0 +1,238 @@
+{
+  "grid": {
+    "label": "Řádky tabulky {{name}}",
+    "addRow": "Přidat řádek",
+    "loadingMore": "Načítání dalších řádků…",
+    "yes": "Ano",
+    "no": "Ne"
+  },
+  "selection": {
+    "all": "Vybrat všechny zobrazené řádky",
+    "row": "Vybrat řádek {{number}}"
+  },
+  "header": {
+    "rename": "Přejmenovat sloupec {{name}}",
+    "menu": "Možnosti sloupce {{name}}",
+    "resize": "Změnit šířku sloupce {{name}}",
+    "addColumn": "Přidat sloupec",
+    "sortAsc": "Seřadit od A do Z",
+    "sortDesc": "Seřadit od Z do A",
+    "filter": "Filtrovat podle tohoto sloupce",
+    "edit": "Upravit sloupec",
+    "hide": "Skrýt",
+    "insertLeft": "Vložit sloupec vlevo",
+    "insertRight": "Vložit sloupec vpravo",
+    "remove": "Odebrat sloupec"
+  },
+  "types": {
+    "text": {
+      "label": "Text",
+      "gloss": "Jméno, slovo nebo krátký řádek."
+    },
+    "multiline": {
+      "label": "Dlouhý text",
+      "gloss": "Poznámky na více řádků."
+    },
+    "decimal": {
+      "label": "Číslo",
+      "gloss": "Hodnota, která může mít desetinná místa, třeba cena."
+    },
+    "integer": {
+      "label": "Celé číslo",
+      "gloss": "Počet, bez desetinných míst."
+    },
+    "boolean": {
+      "label": "Ano/Ne",
+      "gloss": "Zaškrtnuto, nebo ne."
+    },
+    "date": {
+      "label": "Datum",
+      "gloss": "Den, který se řadí jako datum."
+    },
+    "instant": {
+      "label": "Datum a čas",
+      "gloss": "Den a denní doba."
+    },
+    "enum": {
+      "label": "Volba",
+      "gloss": "Jedna z voleb, které si určíte."
+    },
+    "email": {
+      "label": "E-mail",
+      "gloss": "E-mailová adresa."
+    },
+    "url": {
+      "label": "Odkaz",
+      "gloss": "Webová adresa, která se otevře."
+    },
+    "phone": {
+      "label": "Telefon",
+      "gloss": "Telefonní číslo."
+    }
+  },
+  "column": {
+    "addTitle": "Přidat sloupec",
+    "editTitle": "Upravit sloupec",
+    "name": "Název",
+    "type": "Typ",
+    "unit": "Jednotka",
+    "unitPlaceholder": "Kč, kg, %",
+    "scale": "Desetinná místa",
+    "choices": "Volby",
+    "addChoice": "Přidat volbu",
+    "choiceNumber": "Volba {{number}}",
+    "moveUp": "Posunout {{label}} nahoru",
+    "moveDown": "Posunout {{label}} dolů",
+    "removeChoice": "Odebrat {{label}}",
+    "description": "Co obsahuje",
+    "required": "Nesmí být prázdné",
+    "unique": "Bez duplicit",
+    "forAgents": "Pro agenty",
+    "agentsCall": "Agenti tomuto sloupci říkají <code>{{key}}</code>.",
+    "add": "Přidat sloupec",
+    "save": "Uložit",
+    "changeAndEmpty_one": "Změnit a vyprázdnit {{formatted}} hodnotu",
+    "changeAndEmpty_few": "Změnit a vyprázdnit {{formatted}} hodnoty",
+    "changeAndEmpty_many": "Změnit a vyprázdnit {{formatted}} hodnoty",
+    "changeAndEmpty_other": "Změnit a vyprázdnit {{formatted}} hodnot",
+    "showRows": "Zobrazit tyto řádky",
+    "problems": {
+      "choices": "Přidejte alespoň jednu volbu.",
+      "scale": "Použijte 0 až 10 desetinných míst."
+    },
+    "unconvertible": {
+      "text_one": "<strong>{{formatted}} hodnota se nepřevede a bude vyprázdněna.</strong>",
+      "text_few": "<strong>{{formatted}} hodnoty se nepřevedou a budou vyprázdněny.</strong>",
+      "text_many": "<strong>{{formatted}} hodnoty se nepřevede a bude vyprázdněno.</strong>",
+      "text_other": "<strong>{{formatted}} hodnot se nepřevede a bude vyprázdněno.</strong>",
+      "multiline_one": "<strong>{{formatted}} hodnota se nepřevede a bude vyprázdněna.</strong>",
+      "multiline_few": "<strong>{{formatted}} hodnoty se nepřevedou a budou vyprázdněny.</strong>",
+      "multiline_many": "<strong>{{formatted}} hodnoty se nepřevede a bude vyprázdněno.</strong>",
+      "multiline_other": "<strong>{{formatted}} hodnot se nepřevede a bude vyprázdněno.</strong>",
+      "decimal_one": "<strong>{{formatted}} hodnota není číslo a bude vyprázdněna.</strong>",
+      "decimal_few": "<strong>{{formatted}} hodnoty nejsou čísla a budou vyprázdněny.</strong>",
+      "decimal_many": "<strong>{{formatted}} hodnoty není číslo a bude vyprázdněno.</strong>",
+      "decimal_other": "<strong>{{formatted}} hodnot není číslo a bude vyprázdněno.</strong>",
+      "integer_one": "<strong>{{formatted}} hodnota není celé číslo a bude vyprázdněna.</strong>",
+      "integer_few": "<strong>{{formatted}} hodnoty nejsou celá čísla a budou vyprázdněny.</strong>",
+      "integer_many": "<strong>{{formatted}} hodnoty není celé číslo a bude vyprázdněno.</strong>",
+      "integer_other": "<strong>{{formatted}} hodnot není celé číslo a bude vyprázdněno.</strong>",
+      "boolean_one": "<strong>{{formatted}} hodnota není ano ani ne a bude vyprázdněna.</strong>",
+      "boolean_few": "<strong>{{formatted}} hodnoty nejsou ano ani ne a budou vyprázdněny.</strong>",
+      "boolean_many": "<strong>{{formatted}} hodnoty není ano ani ne a bude vyprázdněno.</strong>",
+      "boolean_other": "<strong>{{formatted}} hodnot není ano ani ne a bude vyprázdněno.</strong>",
+      "date_one": "<strong>{{formatted}} hodnota není datum a bude vyprázdněna.</strong>",
+      "date_few": "<strong>{{formatted}} hodnoty nejsou data a budou vyprázdněny.</strong>",
+      "date_many": "<strong>{{formatted}} hodnoty není datum a bude vyprázdněno.</strong>",
+      "date_other": "<strong>{{formatted}} hodnot není datum a bude vyprázdněno.</strong>",
+      "instant_one": "<strong>{{formatted}} hodnota není datum a čas a bude vyprázdněna.</strong>",
+      "instant_few": "<strong>{{formatted}} hodnoty nejsou datum a čas a budou vyprázdněny.</strong>",
+      "instant_many": "<strong>{{formatted}} hodnoty není datum a čas a bude vyprázdněno.</strong>",
+      "instant_other": "<strong>{{formatted}} hodnot není datum a čas a bude vyprázdněno.</strong>",
+      "enum_one": "<strong>{{formatted}} hodnota není žádná z voleb a bude vyprázdněna.</strong>",
+      "enum_few": "<strong>{{formatted}} hodnoty nejsou mezi volbami a budou vyprázdněny.</strong>",
+      "enum_many": "<strong>{{formatted}} hodnoty není mezi volbami a bude vyprázdněno.</strong>",
+      "enum_other": "<strong>{{formatted}} hodnot není mezi volbami a bude vyprázdněno.</strong>",
+      "email_one": "<strong>{{formatted}} hodnota není e-mailová adresa a bude vyprázdněna.</strong>",
+      "email_few": "<strong>{{formatted}} hodnoty nejsou e-mailové adresy a budou vyprázdněny.</strong>",
+      "email_many": "<strong>{{formatted}} hodnoty není e-mailová adresa a bude vyprázdněno.</strong>",
+      "email_other": "<strong>{{formatted}} hodnot není e-mailová adresa a bude vyprázdněno.</strong>",
+      "url_one": "<strong>{{formatted}} hodnota není odkaz a bude vyprázdněna.</strong>",
+      "url_few": "<strong>{{formatted}} hodnoty nejsou odkazy a budou vyprázdněny.</strong>",
+      "url_many": "<strong>{{formatted}} hodnoty není odkaz a bude vyprázdněno.</strong>",
+      "url_other": "<strong>{{formatted}} hodnot není odkaz a bude vyprázdněno.</strong>",
+      "phone_one": "<strong>{{formatted}} hodnota není telefonní číslo a bude vyprázdněna.</strong>",
+      "phone_few": "<strong>{{formatted}} hodnoty nejsou telefonní čísla a budou vyprázdněny.</strong>",
+      "phone_many": "<strong>{{formatted}} hodnoty není telefonní číslo a bude vyprázdněno.</strong>",
+      "phone_other": "<strong>{{formatted}} hodnot není telefonní číslo a bude vyprázdněno.</strong>"
+    }
+  },
+  "remove": {
+    "title": "Odebrat sloupec",
+    "body": "Odebrat <strong>{{name}}</strong>? Jeho hodnoty se uchovají 30 dní a lze je obnovit z Historie.",
+    "confirm": "Odebrat sloupec",
+    "keep": "Ponechat"
+  },
+  "bulk": {
+    "selected_one": "Vybrán {{formatted}} řádek",
+    "selected_few": "Vybrány {{formatted}} řádky",
+    "selected_many": "Vybráno {{formatted}} řádku",
+    "selected_other": "Vybráno {{formatted}} řádků",
+    "delete_one": "Smazat {{formatted}} řádek",
+    "delete_few": "Smazat {{formatted}} řádky",
+    "delete_many": "Smazat {{formatted}} řádku",
+    "delete_other": "Smazat {{formatted}} řádků",
+    "export": "Exportovat vybrané",
+    "clear": "Zrušit výběr",
+    "deleted_one": "{{formatted}} řádek smazán.",
+    "deleted_few": "{{formatted}} řádky smazány.",
+    "deleted_many": "{{formatted}} řádku smazáno.",
+    "deleted_other": "{{formatted}} řádků smazáno.",
+    "undo": "Vrátit zpět",
+    "askTitle_one": "Smazat {{formatted}} řádek?",
+    "askTitle_few": "Smazat {{formatted}} řádky?",
+    "askTitle_many": "Smazat {{formatted}} řádku?",
+    "askTitle_other": "Smazat {{formatted}} řádků?",
+    "askBody": "Uchovají se 30 dní a lze je obnovit z Historie.",
+    "keep": "Ponechat",
+    "cannotDeleteAll": "Tyto řádky nejde smazat najednou. Zužte filtr a zkuste to znovu."
+  },
+  "conflict": {
+    "title": "Někdo tento řádek před chvílí změnil. Teď ukazuje nejnovější stav.",
+    "useMine": "Použít moje"
+  },
+  "save": {
+    "noAnswer": "Neuložilo se to. Zkuste to za chvíli znovu."
+  },
+  "paste": {
+    "skipped_one": "{{formatted}} hodnota se nevešla a nezměnila se.",
+    "skipped_few": "{{formatted}} hodnoty se nevešly a nezměnily se.",
+    "skipped_many": "{{formatted}} hodnoty se nevešlo a nezměnilo se.",
+    "skipped_other": "{{formatted}} hodnot se nevešlo a nezměnilo se."
+  },
+  "editor": {
+    "blank": "Prázdné"
+  },
+  "footer": {
+    "addTotal": "Přidat součet",
+    "of_one": "Z {{formatted}} zobrazeného řádku:",
+    "of_few": "Ze {{formatted}} zobrazených řádků:",
+    "of_many": "Z {{formatted}} zobrazeného řádku:",
+    "of_other": "Z {{formatted}} zobrazených řádků:",
+    "menu": "Součet pro {{name}}",
+    "choices": {
+      "none": "Žádný",
+      "filled": "Vyplněno",
+      "empty": "Prázdné",
+      "unique": "Různé hodnoty",
+      "sum": "Součet",
+      "avg": "Průměr",
+      "min": "Nejnižší",
+      "max": "Nejvyšší",
+      "earliest": "Nejdřívější",
+      "latest": "Nejpozdější"
+    }
+  },
+  "summary": {
+    "line": "Zobrazuje se souhrn. <button>Zobrazit řádky</button>",
+    "truncated": "Zobrazuje se prvních {{formatted}} skupin.",
+    "openGroup": "Zobrazit řádky této skupiny"
+  },
+  "states": {
+    "noRows": "<strong>Zatím žádné řádky.</strong> Přidejte první, nebo importujte tabulku.",
+    "addRow": "Přidat řádek",
+    "importRows": "Importovat řádky",
+    "noMatch": "<strong>Tomuto filtru neodpovídá žádný řádek.</strong>",
+    "clearFilter": "Zrušit filtr",
+    "couldNotLoad": "<strong>Tyto řádky se nám nepodařilo načíst.</strong>",
+    "tryAgain": "Zkusit znovu",
+    "full": "Tato tabulka dosáhla {{formatted}} řádků. Smažte řádky, nebo založte další tabulku, abyste mohli přidávat."
+  },
+  "phone": {
+    "untitled": "Řádek bez názvu",
+    "saved": "Uloženo",
+    "deleteRow": "Smazat řádek",
+    "more": "Více",
+    "rowGone": "Tento řádek už tu není."
+  }
+}

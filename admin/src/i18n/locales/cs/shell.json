@@ -84,11 +84,14 @@
       "backOutreach": "Zpět na Oslovení",
       "backOutbox": "Zpět na K odeslání",
       "backFinance": "Zpět do Financí",
-      "superUsers": "Superuživatelé"
+      "superUsers": "Superuživatelé",
+      "backTables": "Zpět na Tabulky",
+      "backTable": "Zpět na tabulku"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
-    "finance": "Finance"
+    "finance": "Finance",
+    "tables": "Tabulky"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",

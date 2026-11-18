@@ -375,7 +375,7 @@ export const buildMeResponse = async (
       ...(claims.providerType === 'uoa' && claims.uoaIdentity
         ? { uoaSubject: claims.uoaIdentity.subject } : {}),
     },
-    features: { automaticMembership: config.automaticMembership.enabled },
+    features: { automaticMembership: config.automaticMembership.enabled, tables: config.teamData.enabled },
     memberships,
     ...(uoaTeams
       ? { uoaTeams }
