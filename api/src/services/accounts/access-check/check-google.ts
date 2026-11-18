@@ -1,15 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { GMAIL_SEARCH_TOOL_ID } from '@nessie/runtime'
 import {
-  GOOGLE_CAPABILITIES,
   GoogleCapabilityIdSchema,
-  getGoogleCapability,
-  usableCapabilities,
   type AccessCheckStep,
   type AccountRecord,
   type AuthorizedActionContext,
   type GoogleCapabilityId,
 } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES, getGoogleCapability, usableCapabilities } from '@nessie/schemas/google-capabilities'
 import {
   CommsCredentialCoordinatorError,
   hasStandingSendAuthorization,

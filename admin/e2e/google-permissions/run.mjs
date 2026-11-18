@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { GOOGLE_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES } from '@nessie/schemas'
+import { GOOGLE_CAPABILITIES } from '@nessie/schemas/google-capabilities'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -43,9 +44,26 @@ try {
   await page.getByRole('link', { name: 'Connect Google' }).click()
   await page.waitForURL('**/settings/google')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  // Until the operator approves them, Drive, Docs, Sheets and Slides read
+  // "Not available yet", cannot be switched on, and Grant all never asks
+  // Google for them (it would show everyone the unverified-app warning).
+  // Checked before the admin journeys so it never depends on their navigation.
+  await page.evaluate(() => sessionStorage.setItem('google-fixture-operator-default', '1'))
+  await open()
+  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  assert.equal(await page.getByTestId(/^capability-not-enabled-/).count(),
+    GOOGLE_CAPABILITIES.length - GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES.length)
+  assert.equal(await page.getByRole('switch', { name: 'Find and read your Google Drive files' }).isDisabled(), true)
+  await page.screenshot({ path: resolve(screenshots, 'google-operator-default.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Grant all permissions' }).click()
+  await page.waitForURL('**/google-consent-fixture')
+  assert.deepEqual((await request()).capabilities, [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES])
+  await page.evaluate(() => sessionStorage.removeItem('google-fixture-operator-default'))
   await page.goto(`${ADMIN_URL}/admin/agents`)
-  const headings = await page.locator('nav .sidebar-menu-header-label').allTextContents()
-  assert.deepEqual(headings.slice(0, 3), ['Agents', 'Computers', 'Billing'])
+  // The admin menu's sections, in their current order; `allTextContents` reads at once, so wait for the first.
+  const sections = page.locator('nav .sidebar-menu-label').filter({ visible: true })
+  await sections.first().waitFor()
+  assert.deepEqual((await sections.allTextContents()).slice(0, 3), ['Agents', 'Workflows', 'Computers'])
   await page.getByRole('button', { name: 'Apps and connections', exact: true }).click()
   await page.getByRole('link', { name: 'Google Personal', exact: true }).click()
   await page.waitForURL('**/admin/personal/google')

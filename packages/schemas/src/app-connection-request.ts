@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import { AppAuthMethodSchema, AppTrustLevelSchema } from './apps.js'
 import { AppTrustStateSchema } from './app-trust.js'
+import { IntegrationPathSchema } from './integration-pages.js'
+import { ConnectionFieldInputSchema, ConnectionFieldsSchema } from './connection-fields.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
 /** Content-free socket invalidation; the presenter supplies all viewer-scoped state. */
@@ -94,6 +96,16 @@ export type AppStoreSafePresentation = z.infer<typeof AppStoreSafePresentationSc
  */
 export const AppSetupCardCandidateSchema = AppStoreSafePresentationSchema.extend({
   trust: AppTrustStateSchema,
+  /**
+   * A built-in app connects on its Integrations page rather than through a
+   * sign-in this card starts; this is that page, Nessie-relative. Absent for
+   * every other app, and ignored by a bundle older than the field.
+   */
+  integrationPath: IntegrationPathSchema.optional(),
+  /** The app's declared connection fields, which the card asks for beside its credential. Absent means none. */
+  connectionFields: ConnectionFieldsSchema.optional(),
+  /** The fields build the address the connection is created with, so the card asks them before connecting. */
+  fieldsBeforeConnect: z.literal(true).optional(),
 }).strict()
 export type AppSetupCardCandidate = z.infer<typeof AppSetupCardCandidateSchema>
 
@@ -108,13 +120,15 @@ export type AppSearchToolInput = z.infer<typeof AppSearchToolInputSchema>
 
 /**
  * Why `app_search` may offer an app, first match wins: the person already has
- * it connected, Nessie made or reviewed it, it is the organisation's own, or
- * none of those and a helper confirmed its maker publishes it.
+ * it connected, Nessie made or reviewed it, Nessie curated the service's own
+ * app into its catalogue, it is the organisation's own, or none of those and a
+ * helper confirmed its maker publishes it.
  */
 export const AppSearchSupportSchema = z.enum([
   'connected',
   'nessie_made',
   'nessie_reviewed',
+  'nessie_curated',
   'organisation',
   'not_reviewed',
 ])
@@ -136,12 +150,16 @@ export type AppSearchToolOutput = z.infer<typeof AppSearchToolOutputSchema>
 /** The model needs only confirmation that its request card was offered. */
 export const AppConnectRequestToolOutputSchema = z.object({
   status: z.literal('offered'),
+  /** Server-written guidance, when the offer did not do what the agent asked (a built-in never waits). */
+  note: z.string().optional(),
 }).strict()
 export type AppConnectRequestToolOutput = z.infer<typeof AppConnectRequestToolOutputSchema>
 
 /** One authenticated click selects a server-recorded candidate to connect. */
 export const BeginAppConnectionRequestSchema = z.object({
   catalogEntryId: z.string().uuid(),
+  /** Values for an OAuth app's declared connection fields: where its sign-in happens. */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 export type BeginAppConnectionRequest = z.infer<typeof BeginAppConnectionRequestSchema>
 
@@ -206,6 +224,11 @@ export const AppSetupCardPresenterSchema = z.object({
    */
   redirectUri: z.string().url().nullable().optional(),
   /**
+   * The app signs in with a service account (the client-credentials grant):
+   * the client the person enters is its id and secret, with no redirect URI.
+   */
+  serviceAccount: z.literal(true).optional(),
+  /**
    * What the person chooses between while the request is
    * `selecting_resources` — a Xero connection that authorised several
    * organisations. Labels only; an id is opaque.
@@ -229,6 +252,8 @@ export type AppSetupCardPresenter = z.infer<typeof AppSetupCardPresenterSchema>
 /** Plaintext goes only from the masked browser form to the encrypted secret store. */
 export const AppConnectionRequestSecretSchema = z.object({
   secret: z.string().trim().min(1).max(8192),
+  /** Values for the app's declared connection fields, sealed with the secret. */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 
 /**
@@ -240,6 +265,12 @@ export const AppConnectionRequestSecretSchema = z.object({
 export const AppConnectionRequestClientSchema = z.object({
   clientId: z.string().trim().min(1).max(200),
   clientSecret: z.string().trim().min(1).max(8192),
+  /**
+   * Where the client was made, for an app at the customer's own address: a
+   * client registered in one Zendesk account signs in only there, so it is
+   * sealed with that account's connection fields.
+   */
+  connectionFields: ConnectionFieldInputSchema.optional(),
 }).strict()
 export type AppConnectionRequestClient = z.infer<typeof AppConnectionRequestClientSchema>
 

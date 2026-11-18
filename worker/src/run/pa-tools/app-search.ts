@@ -40,16 +40,36 @@ export type AppListingFacts = {
   websiteUrl: string | null
   repositoryUrl: string | null
   defaultTransportConfig: unknown
+  ownedCatalogLifecycle: string | null
+  ownedCatalogEvidence: unknown
+}
+
+/** The reference the owned catalogue stores for an entry Nessie curated itself (`owned-catalog/projection.ts`). */
+const NESSIE_CURATION_SOURCE_ID = 'nessie-curation'
+
+const record = (value: unknown): Record<string, unknown> | null =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+
+/**
+ * An instance-wide row whose active owned-catalogue entry Nessie curated: the
+ * service's own app, listed by Nessie and not yet tested by it. A structural
+ * read of the stored evidence, never of the listing's words.
+ */
+const isNessieCurated = (facts: AppListingFacts): boolean => {
+  if (facts.organizationId !== null || facts.ownedCatalogLifecycle !== 'active') return false
+  const refs = record(facts.ownedCatalogEvidence)?.sourceRefs
+  return Array.isArray(refs) && refs.some((ref) => record(ref)?.sourceId === NESSIE_CURATION_SOURCE_ID)
 }
 
 type Ranked = { app: AppSummaryRecord; facts: AppListingFacts; support: AppSearchSupport }
 
-/** First match wins; every input is structural (counts, trust state, ownership), never the words. */
+/** First match wins; every input is structural (counts, trust state, stored evidence, ownership), never the words. */
 const supportOf = (app: AppSummaryRecord, facts: AppListingFacts, organizationId: string): AppSearchSupport => {
   if (app.connectionCount > 0) return 'connected'
   const trust = appTrustState(app)
   if (trust === 'made') return 'nessie_made'
   if (trust === 'reviewed') return 'nessie_reviewed'
+  if (isNessieCurated(facts)) return 'nessie_curated'
   if (facts.organizationId === organizationId) return 'organisation'
   return 'not_reviewed'
 }
@@ -195,7 +215,7 @@ export const runAppSearchTool = async (
   const facts: AppListingFacts[] = apps.length === 0 ? [] : await context.prisma.mcpCatalogEntry.findMany({
     where: offerableCatalogWhere(member, apps.map((app) => app.id)),
     select: { id: true, organizationId: true, registryName: true, websiteUrl: true, repositoryUrl: true,
-      defaultTransportConfig: true },
+      defaultTransportConfig: true, ownedCatalogLifecycle: true, ownedCatalogEvidence: true },
   })
   const output = await tierAppSearch({
     apps, facts, organizationId: member.actorContext.tenant.organizationId, args, context,

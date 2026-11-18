@@ -73,6 +73,12 @@ const enumBinding = (column: string, type: string): ColumnBinding => ({
   nullable: false,
 })
 
+const textBinding = (column: string): ColumnBinding => ({
+  column: Prisma.raw(`"${ENTRY}"."${column}"`),
+  bind: (value) => Prisma.sql`${value}`,
+  nullable: true,
+})
+
 /**
  * The columns `storeCatalogWhere` is allowed to mention. A field missing here
  * throws, so a future term added to the Prisma clause fails loudly in the
@@ -86,6 +92,9 @@ const STORE_COLUMNS: Readonly<Record<string, ColumnBinding>> = {
   trustLevel: enumBinding('trust_level', 'McpAppTrustLevel'),
   status: enumBinding('status', 'McpCatalogStatus'),
   visibility: enumBinding('visibility', 'McpCatalogVisibility'),
+  // Nessie's own apps and the duplicates of its connectors (`nessie-apps/listing.ts`).
+  nessieAppKind: { ...enumBinding('nessie_app_kind', 'NessieAppKind'), nullable: true },
+  endpointKey: textBinding('endpoint_key'),
 }
 
 const ALWAYS = Prisma.sql`TRUE`
@@ -105,7 +114,11 @@ const compileTerm = (field: string, value: unknown): Prisma.Sql => {
   if (value === null) return Prisma.sql`${binding.column} IS NULL`
   if (typeof value === 'string') return Prisma.sql`${binding.column} = ${binding.bind(value)}`
   if (typeof value === 'object') {
-    const operator = value as { not?: unknown; in?: unknown }
+    const operator = value as { not?: unknown; in?: unknown; notIn?: unknown }
+    // `not: null` is IS NOT NULL in both Prisma and SQL; there is no NULL row to disagree about.
+    if (operator.not === null && Object.keys(operator).length === 1) {
+      return Prisma.sql`${binding.column} IS NOT NULL`
+    }
     if (typeof operator.not === 'string') {
       if (binding.nullable) {
         throw new Error(`app search: "not" on nullable field "${field}" would change NULL handling`)
@@ -119,6 +132,15 @@ const compileTerm = (field: string, value: unknown): Prisma.Sql => {
       }
       if (members.length === 0) return NEVER
       return Prisma.sql`${binding.column} IN (${Prisma.join(members.map(binding.bind))})`
+    }
+    if (Array.isArray(operator.notIn)) {
+      // A NULL row is left to the caller's own `null` arm (`loadNessieDuplicateFilter` has one), and an
+      // empty list is refused, so neither case depends on how Prisma and SQL would each read it.
+      const members = operator.notIn.filter((entry): entry is string => typeof entry === 'string')
+      if (members.length === 0 || members.length !== operator.notIn.length) {
+        throw new Error(`app search: "notIn" on field "${field}" needs one or more string members`)
+      }
+      return Prisma.sql`${binding.column} NOT IN (${Prisma.join(members.map(binding.bind))})`
     }
   }
   throw new Error(`app search: unsupported operator on catalogue field "${field}"`)
@@ -243,6 +265,8 @@ export type StoreSearchOptions = {
   category?: AppCategory
   connectedIds: readonly string[]
   limit: number
+  /** Ranked rows to skip, for a paged search (Verified by Nessie). Zero by default. */
+  offset?: number
 }
 
 export type StoreSearchResult = {
@@ -272,7 +296,7 @@ const runLane = async (
       FROM matched m
       WHERE ${categoryFilter(options.category)}
       ORDER BY m."rank" DESC, ${connectedFirst(options.connectedIds)} m."sort_name" ASC, m."id" ASC
-      LIMIT ${options.limit}
+      LIMIT ${options.limit} OFFSET ${options.offset ?? 0}
     `),
     prisma.$queryRaw<CategoryCountRow[]>(Prisma.sql`
       WITH matched AS (${matches})

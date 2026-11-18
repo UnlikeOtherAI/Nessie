@@ -1,0 +1,42 @@
+{
+  "catalogId": "21d7c1da-e44c-493e-bfc3-14a28a2603a1",
+  "slug": "supabase",
+  "kind": "connector",
+  "name": "nessie-supabase",
+  "metadata": {
+    "name": "supabase",
+    "displayName": "Supabase",
+    "description": "Manage Supabase projects, run SQL, apply migrations, read logs and deploy Edge Functions.",
+    "vendor": "Supabase",
+    "websiteUrl": "https://supabase.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://supabase.com/docs/guides/ai-tools/mcp",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.supabase.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Supabase account and choose the organization.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Supabase account and choose the organization.",
+    "aliases": [
+      "supabase",
+      "postgres",
+      "database"
+    ]
+  }
+}

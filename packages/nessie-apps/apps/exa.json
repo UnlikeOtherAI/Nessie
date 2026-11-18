@@ -1,0 +1,42 @@
+{
+  "catalogId": "50dd16f2-edd9-422b-899a-c4f2d051744c",
+  "slug": "exa",
+  "kind": "connector",
+  "name": "nessie-exa",
+  "metadata": {
+    "name": "exa",
+    "displayName": "Exa",
+    "description": "Search the web, code, news, companies and papers, and read pages as clean text with Exa.",
+    "vendor": "Exa",
+    "websiteUrl": "https://exa.ai",
+    "repositoryUrl": null,
+    "documentationUrl": "https://exa.ai/mcp",
+    "categories": [
+      "ai_search"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.exa.ai/mcp",
+      "auth": {
+        "method": "none",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Works without a key.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Works without a key.",
+    "aliases": [
+      "exa",
+      "web search",
+      "research"
+    ]
+  }
+}

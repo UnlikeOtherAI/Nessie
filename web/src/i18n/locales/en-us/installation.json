@@ -121,7 +121,7 @@
   },
   "upgrading": {
     "heading": "Upgrading",
-    "steps": "An upgrade is <code>prisma migrate deploy</code> against the existing database, then the seeds, then <code>reconcile</code>. The same four commands as the first deploy.",
+    "steps": "An upgrade is <code>prisma migrate deploy</code> against the existing database, then the seeds, then <code>reconcile</code>. The same three commands as the first deploy.",
     "appUpdate": "In the Nessie app, open your avatar menu → Update Nessie to reopen an available update, even after choosing Not now.",
     "tested": "The path is tested for the route an existing deployment actually takes rather than against a fresh database: CI restores a snapshot taken twenty migrations behind, migrates it to the current head, validates the schema and runs a smoke check over the core tables. Any release inside that trailing window is a proven upgrade source. Migration folders are immutable once committed, and a lint step fails the build if one is renamed, renumbered, deleted or modified, because all four break <code>migrate deploy</code> for a database that already recorded the old row.",
     "parked": "<strong>One failed migration parks every deploy after it.</strong> <code>migrate deploy</code> stops at the first failure and refuses every later migration with <code>P3009</code>, so the installation stays on the old release until somebody clears it by hand. The project’s own production spent a day rejecting every deploy this way. Clearing one means confirming the failed migration really did roll back — none of the objects it creates should exist, anything it alters should still be in its original shape — and only then resolving it as rolled back. A migration that half-applied is not a candidate.",

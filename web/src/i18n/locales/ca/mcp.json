@@ -138,7 +138,11 @@
   },
   "officialConnectors": {
     "heading": "Connectors oficials",
-    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els trobaràs i podràs gestionar-los a <strong>Apps</strong>; aquests passos expliquen Odoo i Google Analytics.",
+    "intro": "Nessie ofereix connectors oficials per a alguns serveis. Els pots trobar i gestionar a <strong>Apps</strong>; aquests passos cobreixen Google, Odoo, Google Analytics, Brave Search, Discord, Freshdesk, Zendesk, Telegram, WordPress.com, WooCommerce, Shopify, Square, QuickBooks Online, Mailchimp, Vercel, BambooHR, LinkedIn, Slack, Twilio, WhatsApp Business i Google Ads.",
+    "supported": {
+      "heading": "Totes les aplicacions que Nessie admet",
+      "body": "Obriu <strong>Apps</strong> i trieu <strong>Verified by Nessie</strong>. A <strong>Every app Nessie supports</strong> podeu cercar qualsevol servei que Nessie connecta; <strong>Load more</strong> mostra la resta de la llista. <strong>Made by Nessie</strong> indica una aplicació que Nessie executa ell mateix, <strong>Built into Nessie</strong> un dels connectors propis de Nessie i <strong>Reviewed by Nessie</strong> el connector propi d’un proveïdor: Nessie ha comprovat que el proveïdor el publica i com s’inicia la sessió, però no l’ha provat amb un compte real."
+    },
     "odoo": {
       "heading": "Odoo",
       "purpose": "Connecta un compte d'Odoo perquè un agent pugui llegir registres com ara contactes, productes i comandes de venda. La connexió és només de lectura i l'accés segueix els permisos del compte d'Odoo.",
@@ -151,6 +155,19 @@
       ],
       "goodToKnow": "Introdueix la clau d'API només al camp emmascarat, mai en una conversa. Els agents poden llegir registres com ara contactes, productes i comandes de venda, segons els permisos del compte d'Odoo; no poden modificar registres d'Odoo. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>."
     },
+    "google": {
+      "heading": "Google: Gmail, Calendar, Drive, Docs, Sheets i Slides",
+      "purpose": "Connecta el teu compte de Google perquè els agents amb qui parles puguin treballar amb el teu Gmail, Google Calendar, Meet, contactes, Drive, Docs, Sheets i Slides. Tu tries cada permís, i els agents fan servir el teu compte només a les teves converses.",
+      "where": "A la configuració, selecciona <strong>Google</strong>. A <strong>Apps</strong>, Gmail, Google Drive, Google Docs, Google Sheets i Google Slides també hi porten: selecciona <strong>Connect</strong> i després <strong>Manage Google services</strong>.",
+      "before": "Fes servir el teu propi compte de Google. En una organització de Google Workspace, l’administrador decideix quins permisos es poden concedir.",
+      "steps": [
+        "A <strong>Permissions</strong>, activa què poden fer els agents, per exemple <strong>Find and read your Google Drive files</strong>, <strong>Create and add to your Google Docs</strong> o <strong>Add and change rows in your Google Sheets</strong>.",
+        "Selecciona <strong>Grant selected permissions</strong>, o <strong>Grant all permissions</strong> per a tota la llista.",
+        "Aprova els permisos a la pantalla de consentiment de Google. Tornes a Nessie, on apareix el teu compte.",
+        "Per afegir un permís més endavant, obre el compte i selecciona <strong>Grant</strong> al costat. Per aturar-ne un sense desconnectar, selecciona <strong>Block</strong>."
+      ],
+      "goodToKnow": "Els agents actuen en nom teu i només veuen el que pot obrir el teu compte de Google. Abans que un agent creï un document de Google, hi afegeixi text o canviï un full de càlcul de Google, Nessie et mostra el text exacte o cada cel·la i espera la teva aprovació. Els agents no canvien, mouen, comparteixen ni eliminen fitxers a Drive. Si un agent necessita un permís que no has concedit, posa un botó a la teva configuració de Google a la conversa amb el teu Assistent personal. Un permís marcat com a <strong>Not available yet</strong> encara no està activat a la teva instal·lació de Nessie; qui la gestiona el pot habilitar."
+    },
     "googleAnalytics": {
       "heading": "Google Analytics",
       "purpose": "Connecta Google Analytics 4 perquè un agent pugui llegir detalls de propietats, informes i activitat en temps real. Nessie demana accés només de lectura.",
@@ -161,6 +178,216 @@
         "Quan Nessie comprovi la connexió, estarà a punt per al públic que hagis triat."
       ],
       "goodToKnow": "La connexió no pot canviar la configuració ni les dades d'Analytics. A <strong>Accounts</strong> pots actualitzar l'accés o desconnectar-la. Una connexió personal està disponible per als agents de les teves execucions, tret que se'ls denegui l'accés. Per a una connexió de projecte o canal, concedeix accés a cada agent a <strong>Agents with access</strong>. Una connexió de projecte o canal no comparteix el teu inici de sessió de Google; cada persona que la faci servir en les seves execucions ha de connectar el seu propi compte de Google."
+    },
+    "braveSearch": {
+      "heading": "Brave Search",
+      "purpose": "Connecta una clau de l’API de Brave Search perquè un agent pugui cercar al web, a les notícies i a les imatges. La connexió només llegeix resultats de cerca.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Brave Search. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea una clau d’API al tauler de Brave Search API. Cada cerca, inclosa la comprovació de la connexió, compta per al teu pla de Brave.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Per a una connexió de projecte o canal, tria <strong>Shared key</strong> perquè la puguin fer servir els agents amb accés. Una <strong>Personal key</strong> només funciona en execucions que actuen en nom teu. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Brave Search. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Introdueix la clau només al formulari emmascarat, mai en una conversa. Els agents amb qui parles poden fer servir una connexió personal a les teves converses, tret que se’ls denegui l’accés. Una connexió de projecte o canal només la poden fer servir els agents que hi treballen, després de rebre accés a <strong>Agents with access</strong>. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte."
+    },
+    "discord": {
+      "heading": "Discord",
+      "purpose": "Connecta un bot de Discord perquè un agent pugui llistar els servidors i canals que veu el bot, llegir missatges recents i publicar missatges com a bot.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Discord. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Al Discord Developer Portal, crea una aplicació amb un bot i copia el token del bot. Convida el bot al teu servidor amb permís per veure canals, llegir l’historial de missatges i enviar missatges. Per llegir el text dels missatges, activa el Message Content intent del bot.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Per a una connexió de projecte o canal, tria <strong>Shared key</strong> perquè la puguin fer servir els agents amb accés. Una <strong>Personal key</strong> només funciona en execucions que actuen en nom teu. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Discord. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de publicar un missatge, l’agent t’ho pregunta a la conversa, i el missatge només es publica quan l’aproves. Això s’aplica siguin quins siguin els paràmetres d’aprovació de l’agent. Introdueix la clau només al formulari emmascarat, mai en una conversa. Els agents amb qui parles poden fer servir una connexió personal a les teves converses, tret que se’ls denegui l’accés. Una connexió de projecte o canal només la poden fer servir els agents que hi treballen, després de rebre accés a <strong>Agents with access</strong>. A <strong>Accounts</strong> pots tornar a connectar, actualitzar o desconnectar el compte."
+    },
+    "freshdesk": {
+      "heading": "Freshdesk",
+      "purpose": "Connecta un compte de Freshdesk perquè un agent pugui llegir tiquets, les seves converses i contactes, respondre clients i afegir notes privades.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Freshdesk. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el teu subdomini de Freshdesk: la primera part de la teva adreça, com yourcompany a yourcompany.freshdesk.com. Copia la clau d’API des de la configuració del teu perfil de Freshdesk. L’agent treballa amb els permisos de l’usuari de Freshdesk la clau del qual fas servir.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu el teu <strong>Freshdesk subdomain</strong>. Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Freshdesk. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de respondre un client o afegir una nota, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. Una clau de Freshdesk és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva. Escriu la clau només al formulari ocult, mai en una conversa."
+    },
+    "zendesk": {
+      "heading": "Zendesk",
+      "purpose": "Connecta un compte de Zendesk perquè un agent pugui llegir i cercar tiquets, els seus comentaris i usuaris, i afegir a un tiquet una resposta pública o una nota interna.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Zendesk. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el teu subdomini de Zendesk: la primera part de la teva adreça, com yourcompany a yourcompany.zendesk.com. Zendesk t’inicia la sessió amb OAuth. Si Nessie demana el teu propi client OAuth, un administrador de Zendesk el crea a Admin Center, a Apps and integrations → APIs → OAuth clients, amb l’adreça de redirecció que mostra Nessie.",
+      "steps": [
+        "Escriu el teu <strong>Zendesk subdomain</strong> i tria <strong>Connect Zendesk</strong>.",
+        "Inicia la sessió a Zendesk a la finestra que s’obre i permet l’accés. Quan Zendesk et torni, la connexió és a punt.",
+        "Si Nessie necessita el teu propi client OAuth, connecta’t des d’una conversa: quan un agent ofereixi Zendesk, tria <strong>Connect Zendesk</strong>, escriu el subdomini, tria <strong>Continue to Zendesk sign-in</strong> i després escriu l’identificador i el secret del client."
+      ],
+      "goodToKnow": "Abans d’afegir un comentari, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. L’agent treballa amb els permisos de l’usuari de Zendesk que ha iniciat la sessió. A <strong>Accounts</strong> pots tornar a connectar o desconnectar el compte."
+    },
+    "telegram": {
+      "heading": "Telegram",
+      "purpose": "Connecta un bot de Telegram perquè un agent pugui llegir els missatges que la gent envia al bot, consultar un xat i enviar missatges com el bot.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Telegram. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A Telegram, obre @BotFather, crea un bot amb /newbot i copia el testimoni que et dona. Afegeix el bot als grups o canals on ha de treballar. Nessie llegeix les actualitzacions pendents del bot, així que el bot no pot tenir cap webhook configurat.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Telegram. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un missatge, l’agent t’ho pregunta a la conversa i no s’envia res fins que ho aprovis. Telegram guarda les actualitzacions d’un bot durant 24 hores, i llegir-les no les marca com a ateses. Un testimoni de bot és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu. Escriu el testimoni només al formulari ocult, mai en una conversa."
+    },
+    "wordpress": {
+      "heading": "WordPress.com",
+      "purpose": "Connecta WordPress.com perquè un agent pugui llegir les entrades i pàgines dels teus llocs, escriure esborranys nous i publicar un esborrany.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WordPress.com. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de WordPress.com que gestiona el lloc. Els llocs connectats a WordPress.com amb Jetpack també funcionen; un lloc allotjat pel teu compte sense Jetpack, no.",
+      "steps": [
+        "Tria <strong>Connect WordPress.com</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Un agent pot desar un esborrany sense preguntar, perquè ningú no el veu fins que es publica. Abans de publicar t’ho pregunta a la conversa, i no es publica res fins que ho aprovis."
+    },
+    "woocommerce": {
+      "heading": "WooCommerce",
+      "purpose": "Connecta una botiga WooCommerce perquè un agent pugui llegir comandes, les seves notes, productes i clients, i afegir una nota a una comanda.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WooCommerce. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A WordPress, obre el teu perfil d’usuari i crea una contrasenya d’aplicació. Tingues a mà el domini de la botiga, per exemple shop.example.com, i el teu nom d’usuari de WordPress. L’agent treballa amb els permisos d’aquest usuari.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu <strong>Store domain</strong> i <strong>WooCommerce user name</strong>. Enganxa la contrasenya d’aplicació a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a WooCommerce. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’afegir una nota, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. WooCommerce envia per correu al client la nota adreçada a ell. La contrasenya és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "shopify": {
+      "heading": "Shopify",
+      "purpose": "Connecta una botiga Shopify perquè un agent pugui llegir comandes, productes i clients, i substituir la nota d’una comanda.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Shopify. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el subdomini de la botiga: la part abans de .myshopify.com. Mentre Nessie no tingui una app de Shopify pròpia, el propietari de la botiga crea una app al Shopify Dev Dashboard amb l’adreça de redirecció que mostra Nessie, i n’escriu l’ID de client i el secret quan un agent ofereix Shopify en una conversa.",
+      "steps": [
+        "Escriu el teu <strong>Shopify subdomain</strong> i tria <strong>Connect Shopify</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Abans de canviar la nota d’una comanda, l’agent t’ho pregunta a la conversa, i no canvia res fins que ho aprovis. La nota nova substitueix l’anterior."
+    },
+    "square": {
+      "heading": "Square",
+      "purpose": "Connecta Square perquè un agent pugui llegir les teves ubicacions, pagaments, comandes, clients i factures, crear una comanda i preparar-ne un esborrany de factura.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Square. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A la Square Developer Console, obre la teva aplicació, tria Production i copia’n el testimoni d’accés. El testimoni dona accés a tot el teu compte de Square.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Square. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de crear una comanda, l’agent t’ho pregunta a la conversa. Pot preparar un esborrany de factura sense preguntar, perquè Square no envia res al client fins que publiquis la factura a Square. El testimoni és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu."
+    },
+    "quickbooksOnline": {
+      "heading": "QuickBooks Online",
+      "purpose": "Connecta QuickBooks Online perquè un agent pugui cercar clients, factures, factures de proveïdors i altres registres, generar el compte de pèrdues i guanys, el balanç i el flux de caixa, i crear una factura.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca QuickBooks Online. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà l’ID d’empresa de QuickBooks; QuickBooks el mostra a la configuració del compte de la teva empresa. Mentre Nessie no tingui una app d’Intuit pròpia, fes servir una app del portal Intuit Developer amb l’adreça de redirecció que mostra Nessie.",
+      "steps": [
+        "Escriu <strong>QuickBooks Online company ID</strong> i tria <strong>Connect QuickBooks Online</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "QuickBooks no té esborranys de factura, així que una factura aprovada entra directament a la comptabilitat. Abans de crear-ne una, l’agent t’ho pregunta a la conversa, i Nessie no l’envia mai per correu."
+    },
+    "mailchimp": {
+      "heading": "Mailchimp",
+      "purpose": "Connecta Mailchimp perquè un agent pugui llegir les teves audiències, contactes i resultats de campanyes, i afegir un contacte a una audiència.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Mailchimp. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea una clau d’API a la secció API Keys del teu compte de Mailchimp. La clau dona accés a tot el teu compte de Mailchimp.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Mailchimp. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’afegir un contacte, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. Un contacte afegit com a pending rep un correu de Mailchimp per confirmar. La clau és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "vercel": {
+      "heading": "Vercel",
+      "purpose": "Connecta Vercel perquè un agent pugui llegir els teus equips, projectes, desplegaments i registres de compilació, i tornar a desplegar un desplegament existent.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Vercel. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Crea un testimoni d’accés a la configuració del teu compte de Vercel, amb accés als equips que ha de veure l’agent.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Vercel. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans de tornar a desplegar, l’agent t’ho pregunta a la conversa, i no es compila res fins que ho aprovis. Un nou desplegament a producció canvia el que veuen els visitants. El testimoni és personal: en una connexió de projecte o canal, cada persona hi afegeix el seu."
+    },
+    "bamboohr": {
+      "heading": "BambooHR",
+      "purpose": "Connecta BambooHR perquè un agent pugui llegir el directori de l’empresa, les dades d’un empleat, les sol·licituds d’absència i qui és fora.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca BambooHR. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Tingues a mà el domini de l’empresa: la part abans de .bamboohr.com a la teva adreça de BambooHR. Per crear una clau d’API, selecciona el teu nom a BambooHR i tria API Keys. L’agent només veu el que pot veure aquest usuari.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu el teu <strong>BambooHR subdomain</strong>. Enganxa la clau a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a BambooHR. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "La connexió només llegeix: els agents no poden canviar res a BambooHR. La clau és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
+    },
+    "linkedin": {
+      "heading": "LinkedIn",
+      "purpose": "Connecta LinkedIn perquè un agent pugui llegir les pàgines d’empresa que gestiones i les seves publicacions, i publicar-ne una.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca LinkedIn. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de LinkedIn que gestiona les pàgines. LinkedIn ha d’aprovar l’app amb què Nessie inicia la sessió abans de permetre l’accés a les pàgines; fins aleshores, LinkedIn rebutja l’inici de sessió.",
+      "steps": [
+        "Tria <strong>Connect LinkedIn</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Abans de publicar, l’agent t’ho pregunta a la conversa, i no es publica res fins que ho aprovis. LinkedIn no té esborranys, així que una publicació aprovada és pública a l’instant."
+    },
+    "slack": {
+      "heading": "Slack",
+      "purpose": "Connecta el teu compte de Slack perquè els agents amb qui parles puguin cercar els missatges de Slack que Nessie importa per a tu, llegir fils sencers i publicar en nom teu quan ho aprovis.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Slack. El seu botó Connect obre la pàgina de Slack, on inicies la sessió.",
+      "before": "Cada persona connecta el seu propi compte de Slack. Potser cal que un administrador de l’espai de treball de Slack permeti primer l’app de Slack de Nessie.",
+      "steps": [
+        "Tria <strong>Connect Slack</strong>, inicia la sessió a Slack a la finestra que s’obre i permet l’accés.",
+        "A <strong>Accounts</strong>, obre el compte de Slack i activa cada canal o missatge directe que Nessie hagi d’importar. Els canals comencen activats i els missatges directes, desactivats."
+      ],
+      "goodToKnow": "Els agents només llegeixen el que Nessie ha importat, i només quan ho demanes o segons una programació que hagis configurat. El teu assistent personal ho pot fer servir de seguida; un altre agent necessita tenir activades les eines de Slack. Abans de publicar en nom teu, l’agent et mostra el text exacte, i no es publica res fins que ho aproves. Un compte connectat abans que hi hagués la publicació s’ha de tornar a connectar primer. Els agents no poden reaccionar, editar ni esborrar res a Slack. Primer l'operador de Nessie ha d'activar la publicació; fins aleshores, la pàgina de Slack indica que encara no està disponible."
+    },
+    "twilio": {
+      "heading": "Twilio",
+      "purpose": "Connecta el teu compte de Twilio perquè un agent pugui llegir-ne els missatges, les trucades i els números de telèfon, enviar un SMS i fer una trucada.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Twilio. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A la Twilio Console, copia l’Account SID i l’Auth Token del tauler del teu compte. El testimoni dona accés a tot el teu compte de Twilio.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu l’Account SID, que comença per AC, a <strong>Twilio account ID</strong>. Enganxa l’Auth Token a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Twilio. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un SMS o fer una trucada, l’agent t’ho pregunta a la conversa, i no surt res fins que ho aproves. Twilio cobra cada un al teu compte. Una trucada segueix les instruccions TwiML de l’adreça que indica l’agent. Els números de telèfon propis dels agents de Nessie no fan servir aquest compte. El testimoni és personal: en una connexió de projecte o canal, cada persona afegeix el seu."
+    },
+    "whatsappBusiness": {
+      "heading": "WhatsApp Business",
+      "purpose": "Connecta un número de WhatsApp Business mitjançant la Cloud API de Meta perquè un agent pugui llegir les dades del número i les teves plantilles de missatges, i enviar missatges de WhatsApp.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca WhatsApp Business. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "A Meta Business Settings, crea un usuari del sistema per al teu compte de WhatsApp Business i genera’n el testimoni amb els permisos whatsapp_business_messaging i whatsapp_business_management. Copia l’ID del número de telèfon i l’ID del compte de WhatsApp Business de la pàgina WhatsApp API Setup de la teva app.",
+      "steps": [
+        "Tria <strong>Add the key</strong>.",
+        "Escriu els dos ID a <strong>WhatsApp Business phone number ID</strong> i <strong>WhatsApp Business account ID</strong>. Enganxa el testimoni a <strong>API key or token</strong>. Selecciona <strong>Save key</strong>.",
+        "Nessie comprova la clau amb una sol·licitud a Meta. Quan la comprovació és correcta, la connexió queda a punt per al públic que has triat."
+      ],
+      "goodToKnow": "Abans d’enviar un missatge, l’agent t’ho pregunta a la conversa, i no surt res fins que ho aproves. Una plantilla aprovada es pot enviar en qualsevol moment; un text lliure només arriba a algú dins de les 24 hores següents al seu darrer missatge. Meta cobra els missatges al teu compte. Això no afegeix WhatsApp a <strong>Clients</strong>, on encara no està disponible. El testimoni és personal: en una connexió de projecte o canal, cada persona afegeix el seu."
+    },
+    "googleAds": {
+      "heading": "Google Ads",
+      "purpose": "Connecta Google Ads perquè un agent pugui llistar els comptes publicitaris als quals tens accés i informar sobre campanyes, paraules clau, pressupostos i els seus resultats. La connexió només llegeix.",
+      "where": "Obre <strong>Apps</strong>, tria <strong>Public store</strong> i cerca Google Ads. Obre-la i tria <strong>Connect for you</strong> o <strong>Connect for a project or channel</strong>.",
+      "before": "Inicia la sessió amb el compte de Google que gestiona els teus anuncis. Si accedeixes al compte a través d’un compte d’administrador, escriu primer el seu ID de 10 xifres a <strong>Google Ads manager account ID</strong>. Google respon per a comptes publicitaris reals només si el projecte de Google darrere l’inici de sessió de Nessie té accés Explorer o superior a la Google Ads API.",
+      "steps": [
+        "Tria <strong>Connect Google Ads</strong>.",
+        "Inicia la sessió a la finestra que s’obre i permet l’accés. Quan tornis a Nessie, la connexió estarà a punt."
+      ],
+      "goodToKnow": "Els agents no poden canviar una campanya, una licitació ni un pressupost, i Google aplica els permisos del compte que ha iniciat la sessió. Indica les dates i campanyes que vols, per exemple clics i cost per campanya dels darrers 30 dies."
     }
   }
 }

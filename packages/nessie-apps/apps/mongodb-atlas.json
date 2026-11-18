@@ -1,0 +1,44 @@
+{
+  "catalogId": "7ed7fc7e-c954-4852-b6c8-054527599e9f",
+  "slug": "mongodb-atlas",
+  "kind": "connector",
+  "name": "nessie-mongodb-atlas",
+  "metadata": {
+    "name": "mongodb-atlas",
+    "displayName": "MongoDB Atlas",
+    "description": "Query and manage data in MongoDB Atlas deployments with the roles an administrator grants.",
+    "vendor": "MongoDB",
+    "websiteUrl": "https://www.mongodb.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.mongodb.com/docs/mcp-server/overview/",
+    "categories": [
+      "data_databases"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.mongodb.com",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Create an MCP configuration in Atlas and a secret for its service account, then enter the client ID and secret.",
+        "scopes": [],
+        "grant": "client_credentials",
+        "tokenUrl": "https://cloud.mongodb.com/api/oauth/token"
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Create an MCP configuration in Atlas and a secret for its service account, then enter the client ID and secret.",
+    "aliases": [
+      "mongodb",
+      "atlas",
+      "database"
+    ]
+  }
+}

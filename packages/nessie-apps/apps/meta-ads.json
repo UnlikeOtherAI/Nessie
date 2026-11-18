@@ -1,0 +1,46 @@
+{
+  "catalogId": "2b990026-26f3-4a88-abdb-de0786658b0a",
+  "slug": "meta-ads",
+  "kind": "connector",
+  "name": "nessie-meta-ads",
+  "metadata": {
+    "name": "meta-ads",
+    "displayName": "Meta Ads",
+    "description": "List ad accounts, create and edit campaigns and ad sets, and report on ad performance in Meta Ads.",
+    "vendor": "Meta",
+    "websiteUrl": "https://www.facebook.com/business/ads",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.facebook.com/documentation/ads-commerce/ads-ai-connectors/ads-mcp-server/ads-mcp-server-get-started",
+    "categories": [
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.facebook.com/ads",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with Facebook Login for Business and approve the ads permissions.",
+        "scopes": [
+          "ads_mcp_management",
+          "ads_read"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with Facebook Login for Business and approve the ads permissions.",
+    "aliases": [
+      "meta ads",
+      "facebook ads",
+      "instagram ads",
+      "ads manager"
+    ]
+  }
+}

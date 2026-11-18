@@ -82,6 +82,11 @@
       "title": "MCP 和已连接的工具",
       "summary": "将 Nessie 连接到 MCP 服务器，并配对外部智能体，让它以您的身份在 Nessie 中工作。"
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "连接 Microsoft 365",
+      "summary": "让你的代理以你的身份使用 Outlook、Teams、OneDrive、SharePoint 和 Excel,并选择它们可以做什么。"
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

@@ -1,5 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { OdooConnectionConfigSchema } from '@nessie/schemas'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { ConnectionField } from '@nessie/schemas'
 
 import { useSetAppConnectionSecret } from '../../../facades/apps/connect-hooks'
 import { toFormErrors, type FormErrors } from '../../../facades/forms/form-errors'
@@ -9,24 +9,36 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { AppConnectionGuide } from './AppConnectionGuide'
+import { ConnectionFieldInputs } from './ConnectionFieldInputs'
+import { checkConnectionFields, connectionFieldErrorsFrom } from './connection-field-copy'
 import { appText } from '../../../i18n/apps'
 
 type AppSecretDialogProps = {
-  appSlug?: string | null
+  /** The app being connected: its name for the field words, and the fields it declares. */
+  app: { slug?: string | null; displayName: string; connectionFields?: readonly ConnectionField[] }
   canShare: boolean
   connectionId: string | null
+  /** Values the person already typed for these fields, shown filled when the dialog opens. */
+  initialFieldValues?: Readonly<Record<string, string>>
   onClose: () => void
   onSaved: () => void
 }
 
 const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
 
-/** Collects a pending app connection's key without exposing it after submit. */
-export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSaved }: AppSecretDialogProps) => {
+/**
+ * Collects a pending app connection's key without exposing it after submit,
+ * with the app's connection fields above it when it declares any.
+ */
+export const AppSecretDialog = ({
+  app, canShare, connectionId, initialFieldValues, onClose, onSaved,
+}: AppSecretDialogProps) => {
   const setSecret = useSetAppConnectionSecret()
-  const odoo = appSlug === 'odoo'
-  const [baseUrl, setBaseUrl] = useState('')
-  const [database, setDatabase] = useState('')
+  const fields = app.connectionFields ?? []
+  const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (connectionId && initialFieldValues) setFieldValues({ ...initialFieldValues })
+  }, [connectionId, initialFieldValues])
   const [secret, setSecretValue] = useState('')
   // Deliberately NOT a `useTabParam` host (docs/navigation/overview.md §1, "Tab
   // hosts"): this strip is a field of a form inside a modal, not a section of
@@ -45,8 +57,7 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
     if (setSecret.isPending) return
     setErrors(EMPTY_ERRORS)
     setSecretValue('')
-    setBaseUrl('')
-    setDatabase('')
+    setFieldValues({})
     setCredentialScope('personal')
     onClose()
   }
@@ -54,19 +65,11 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const value = secret.trim()
-    if (!connectionId || !value) {
-      setErrors({ fieldErrors: { secret: appText('secret.enterKey') }, formError: undefined })
-      return
-    }
-
-    const configuration = odoo ? OdooConnectionConfigSchema.safeParse({
-      baseUrl: baseUrl.trim(), ...(database.trim() ? { database: database.trim() } : {}),
-    }) : null
-    if (configuration && !configuration.success) {
-      const databaseError = configuration.error.issues.some((issue) => issue.path[0] === 'database')
-      setErrors({ fieldErrors: databaseError
-        ? { database: appText('odoo.invalidDatabase') }
-        : { baseUrl: appText('odoo.invalidUrl') }, formError: undefined })
+    const checked = checkConnectionFields(fields, fieldValues, app.displayName)
+    if (!connectionId || !value || Object.keys(checked.errors).length) {
+      setErrors({ fieldErrors: {
+        ...checked.errors, ...(!value ? { secret: appText('secret.enterKey') } : {}),
+      }, formError: undefined })
       return
     }
 
@@ -78,16 +81,16 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
         connectionId,
         secret: value,
         shared: credentialScope === 'shared',
-        ...(configuration?.success ? { odoo: configuration.data } : {}),
+        ...(fields.length ? { connectionFields: { ...checked.values } } : {}),
       })
       onSaved()
       close()
     } catch (caught) {
+      const fieldErrors = connectionFieldErrorsFrom(caught, fields, app.displayName)
       const mapped = toFormErrors(caught)
-      setErrors({
-        fieldErrors: mapped.fieldErrors,
-        formError: mapped.formError ?? appText('secret.saveError'),
-      })
+      setErrors(fieldErrors
+        ? { fieldErrors, formError: undefined }
+        : { fieldErrors: mapped.fieldErrors, formError: mapped.formError ?? appText('secret.saveError') })
     }
   }
 
@@ -110,21 +113,18 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
       title={appText('secret.title')}
     >
       <form className="grid gap-4" onSubmit={submit}>
-        {odoo ? (
-          <>
-            <AppConnectionGuide appSlug={appSlug} />
-            <FormField error={errors.fieldErrors.baseUrl} label={appText('odoo.urlLabel')}>
-              <Input autoComplete="url"
-                onChange={(event) => { setBaseUrl(event.target.value); clearFieldError('baseUrl') }}
-                placeholder="https://example.odoo.com" required type="url" value={baseUrl} ref={initialFieldRef} />
-            </FormField>
-            <FormField error={errors.fieldErrors.database} label={appText('odoo.databaseLabel')}>
-              <Input autoComplete="off" maxLength={200}
-                onChange={(event) => { setDatabase(event.target.value); clearFieldError('database') }}
-                value={database} />
-            </FormField>
-          </>
-        ) : null}
+        <AppConnectionGuide appSlug={app.slug} />
+        <ConnectionFieldInputs
+          appName={app.displayName}
+          errors={errors.fieldErrors}
+          fields={fields}
+          firstFieldRef={initialFieldRef}
+          onChange={(key, value) => {
+            setFieldValues((current) => ({ ...current, [key]: value }))
+            clearFieldError(key)
+          }}
+          values={fieldValues}
+        />
         {canShare ? (
           <fieldset className="grid gap-1.5">
             <legend className="text-sm font-medium text-[color:var(--tx)]">{appText('secret.audience')}</legend>
@@ -156,7 +156,7 @@ export const AppSecretDialog = ({ appSlug, canShare, connectionId, onClose, onSa
             onChange={(event) => setSecretValue(event.target.value)}
             type="password"
             value={secret}
-            ref={odoo ? undefined : initialFieldRef}
+            ref={fields.length ? undefined : initialFieldRef}
           />
         </FormField>
         <FormError>{errors.formError}</FormError>

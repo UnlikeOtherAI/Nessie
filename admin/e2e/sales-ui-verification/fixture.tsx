@@ -8,7 +8,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AgentCreationModeTabs, type CreationMode } from '../../src/components/features/agents/designer/AgentCreationModeTabs'
 import { AgentInstructionsField, AgentNameRoleFields } from '../../src/components/features/agents/page/AgentConfigFields'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
-import { GoogleScopeRequestCard } from '../../src/components/features/channels/GoogleScopeRequestCard'
+import { ScopeRequestCard } from '../../src/components/features/channels/ScopeRequestCard'
 import { TodoItemEditor } from '../../src/components/features/agents/todos/TodoItemEditor'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
 import { TaskChecklistTab } from '../../src/components/features/projects/kanban/TaskChecklistTab'
@@ -99,7 +99,7 @@ const Fixture = () => <QueryClientProvider client={queryClient}>
         templateMode
       />
         <section aria-label="Checklist verification"><h2>Checklist</h2><TaskChecklistTab taskId="task-sales" /></section></>}
-      <GoogleScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />
+      <ScopeRequestCard metadata={{ card: { capabilityId: 'meet.create', kind: 'google_scope_request' } }} />
       <output data-testid="connection-request">{JSON.stringify(lastConnectionRequest)}</output></div>
   </main></BrowserRouter></ApiClientProvider></AuthSessionProvider>
 </QueryClientProvider>

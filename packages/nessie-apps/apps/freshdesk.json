@@ -1,0 +1,361 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000009",
+  "slug": "freshdesk",
+  "kind": "api",
+  "definition": {
+    "slug": "freshdesk",
+    "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000009",
+    "name": "Freshdesk",
+    "vendor": "Freshworks",
+    "website": "https://www.freshworks.com/freshdesk/",
+    "documentation": "https://developers.freshdesk.com/api/",
+    "categories": [
+      "customer_support"
+    ],
+    "listing": {
+      "shortDescription": "Let your agents read Freshdesk tickets and contacts, reply and add private notes.",
+      "longDescription": "Connect your Freshdesk account with its address and an API key. Your agents can list and read tickets with their conversations, and look up contacts. They can reply to a ticket or add a private note, and each reply or note is sent only after you approve it. Freshdesk applies the permissions of the agent whose key you use.",
+      "tags": [
+        "help desk",
+        "tickets",
+        "support",
+        "customer service"
+      ],
+      "aliases": [
+        "freshdesk",
+        "freshworks",
+        "freshdesk tickets"
+      ]
+    },
+    "auth": {
+      "method": "basic",
+      "username": {
+        "from": "credential"
+      },
+      "password": {
+        "from": "fixed",
+        "value": "X"
+      }
+    },
+    "connectionFields": [
+      {
+        "key": "subdomain",
+        "kind": "subdomain",
+        "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+        "example": "yourcompany",
+        "required": true
+      }
+    ],
+    "baseUrl": "https://{subdomain}.freshdesk.com/api/v2",
+    "operations": [
+      {
+        "name": "agent_me",
+        "title": "Read the connected agent",
+        "effect": "read",
+        "method": "GET",
+        "path": "/agents/me",
+        "description": "Read the Freshdesk agent whose API key this connection uses.",
+        "input": {}
+      },
+      {
+        "name": "tickets_list",
+        "title": "List tickets",
+        "effect": "read",
+        "method": "GET",
+        "path": "/tickets",
+        "description": "List Freshdesk tickets, newest first unless ordered otherwise. Without filter or updated_since, only tickets created in the last 30 days are returned. Deleted and spam tickets appear only with that filter.",
+        "input": {
+          "filter": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 20,
+            "enum": [
+              "new_and_my_open",
+              "watching",
+              "spam",
+              "deleted"
+            ],
+            "description": "A predefined view: new_and_my_open, watching, spam or deleted."
+          },
+          "requester_id": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Only tickets raised by this contact id."
+          },
+          "email": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 254,
+            "pattern": "^[^\\s@]+@[^\\s@]+$",
+            "description": "Only tickets raised by the contact with this email address."
+          },
+          "company_id": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Only tickets from this company id."
+          },
+          "updated_since": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 30,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$",
+            "description": "Only tickets updated at or after this time, written like 2026-01-19T02:00:00Z."
+          },
+          "order_by": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 20,
+            "enum": [
+              "created_at",
+              "due_by",
+              "updated_at",
+              "status"
+            ],
+            "description": "Field to order by: created_at (the default), due_by, updated_at or status."
+          },
+          "order_type": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 4,
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "description": "Order direction: desc (the default) or asc."
+          },
+          "include": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 100,
+            "pattern": "^(stats|requester|description)(,(stats|requester|description))*$",
+            "description": "Extra details, comma-separated: stats (closed, resolved and first response times), requester (name, email, phone) and description (the ticket text)."
+          },
+          "page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 300,
+            "description": "Page of results to return, counted from 1."
+          },
+          "per_page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many results each page holds, 1 to 100. Defaults to 30."
+          }
+        }
+      },
+      {
+        "name": "ticket_get",
+        "title": "Read a ticket",
+        "effect": "read",
+        "method": "GET",
+        "path": "/tickets/{ticket_id}",
+        "description": "Read one Freshdesk ticket with its subject, description, status, priority and requester.",
+        "input": {
+          "ticket_id": {
+            "type": "integer",
+            "in": "path",
+            "required": true,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Id of the ticket."
+          },
+          "include": {
+            "type": "string",
+            "in": "query",
+            "required": false,
+            "maxLength": 100,
+            "pattern": "^(conversations|requester|company|stats)(,(conversations|requester|company|stats))*$",
+            "description": "Extra details, comma-separated: conversations (the first ten replies and notes), requester, company and stats."
+          }
+        }
+      },
+      {
+        "name": "ticket_conversations_list",
+        "title": "Read a ticket's conversation",
+        "effect": "read",
+        "method": "GET",
+        "path": "/tickets/{ticket_id}/conversations",
+        "description": "List the replies and notes on a Freshdesk ticket, oldest first, with each one's text, author, whether it is private and whether it came from the customer.",
+        "input": {
+          "ticket_id": {
+            "type": "integer",
+            "in": "path",
+            "required": true,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Id of the ticket."
+          },
+          "page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 300,
+            "description": "Page of results to return, counted from 1."
+          },
+          "per_page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many results each page holds, 1 to 100. Defaults to 30."
+          }
+        }
+      },
+      {
+        "name": "contacts_list",
+        "title": "List contacts",
+        "effect": "read",
+        "method": "GET",
+        "path": "/contacts",
+        "description": "List Freshdesk contacts, with each contact's id, name, email, phone and company.",
+        "input": {
+          "page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 300,
+            "description": "Page of results to return, counted from 1."
+          },
+          "per_page": {
+            "type": "integer",
+            "in": "query",
+            "required": false,
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many results each page holds, 1 to 100. Defaults to 30."
+          }
+        }
+      },
+      {
+        "name": "contact_get",
+        "title": "Read a contact",
+        "effect": "read",
+        "method": "GET",
+        "path": "/contacts/{contact_id}",
+        "description": "Read one Freshdesk contact.",
+        "input": {
+          "contact_id": {
+            "type": "integer",
+            "in": "path",
+            "required": true,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Id of the contact."
+          }
+        }
+      },
+      {
+        "name": "ticket_reply",
+        "title": "Reply to a ticket",
+        "effect": "write",
+        "method": "POST",
+        "path": "/tickets/{ticket_id}/reply",
+        "description": "Send a reply to the customer on a Freshdesk ticket, from the help desk's support address. The person is asked to approve each reply first.",
+        "input": {
+          "ticket_id": {
+            "type": "integer",
+            "in": "path",
+            "required": true,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Id of the ticket to reply to."
+          },
+          "body": {
+            "type": "string",
+            "in": "body",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 60000,
+            "description": "The text, as HTML. Plain text with <br> line breaks is fine."
+          },
+          "cc_emails": {
+            "type": "array",
+            "in": "body",
+            "required": false,
+            "maxItems": 50,
+            "description": "Email addresses to copy on the reply.",
+            "items": {
+              "type": "string",
+              "maxLength": 254,
+              "pattern": "^[^\\s@]+@[^\\s@]+$"
+            }
+          },
+          "bcc_emails": {
+            "type": "array",
+            "in": "body",
+            "required": false,
+            "maxItems": 50,
+            "description": "Email addresses to blind-copy on the reply.",
+            "items": {
+              "type": "string",
+              "maxLength": 254,
+              "pattern": "^[^\\s@]+@[^\\s@]+$"
+            }
+          }
+        }
+      },
+      {
+        "name": "ticket_note_add",
+        "title": "Add a private note to a ticket",
+        "effect": "write",
+        "method": "POST",
+        "path": "/tickets/{ticket_id}/notes",
+        "description": "Add a private note to a Freshdesk ticket. Only help desk agents see it; the customer does not. The person is asked to approve each note first.",
+        "input": {
+          "ticket_id": {
+            "type": "integer",
+            "in": "path",
+            "required": true,
+            "minimum": 1,
+            "maximum": 999999999999,
+            "description": "Id of the ticket."
+          },
+          "body": {
+            "type": "string",
+            "in": "body",
+            "required": true,
+            "minLength": 1,
+            "maxLength": 60000,
+            "description": "The text, as HTML. Plain text with <br> line breaks is fine."
+          },
+          "notify_emails": {
+            "type": "array",
+            "in": "body",
+            "required": false,
+            "maxItems": 50,
+            "description": "Email addresses of agents to tell about the note.",
+            "items": {
+              "type": "string",
+              "maxLength": 254,
+              "pattern": "^[^\\s@]+@[^\\s@]+$"
+            }
+          }
+        }
+      }
+    ],
+    "check": {
+      "operation": "agent_me",
+      "arguments": {}
+    }
+  }
+}

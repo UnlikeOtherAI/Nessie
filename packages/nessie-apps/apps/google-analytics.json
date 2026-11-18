@@ -1,0 +1,40 @@
+{
+  "catalogId": "b0c7e6d2-7e2a-4f1a-9c3e-000000000006",
+  "slug": "google-analytics",
+  "kind": "first_party",
+  "provider": "google-analytics",
+  "sourceUrl": "https://developers.google.com/analytics/devguides/reporting/data/v1",
+  "auth": {
+    "method": "oauth2",
+    "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent",
+    "tokenUrl": "https://oauth2.googleapis.com/token",
+    "scopes": [
+      "https://www.googleapis.com/auth/analytics.readonly"
+    ],
+    "resourceIndicator": false,
+    "clientSource": "operator_or_instance"
+  },
+  "listing": {
+    "name": "google-analytics",
+    "displayName": "Google Analytics",
+    "vendor": "Google",
+    "shortDescription": "Let your agents report on GA4 traffic, events and realtime activity.",
+    "longDescription": "Connect your Google account to list accessible Analytics accounts and properties, inspect available dimensions and metrics, and run historical or realtime GA4 reports. Your agents can compare traffic and events without changing property configuration.",
+    "websiteUrl": "https://analytics.google.com",
+    "primaryCategory": "analytics",
+    "secondaryCategories": [
+      "marketing"
+    ],
+    "tags": [
+      "analytics",
+      "ga4",
+      "traffic",
+      "reports",
+      "events"
+    ],
+    "aliases": [
+      "google analytics",
+      "ga4"
+    ]
+  }
+}

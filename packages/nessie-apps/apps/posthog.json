@@ -1,0 +1,42 @@
+{
+  "catalogId": "d9794f19-dab3-44ce-97e4-1a37d551bf20",
+  "slug": "posthog",
+  "kind": "connector",
+  "name": "nessie-posthog",
+  "metadata": {
+    "name": "posthog",
+    "displayName": "PostHog",
+    "description": "Query PostHog analytics, triage errors, and manage feature flags and experiments.",
+    "vendor": "PostHog",
+    "websiteUrl": "https://posthog.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://posthog.com/docs/model-context-protocol",
+    "categories": [
+      "analytics"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.posthog.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your PostHog account; it routes you to your US or EU region.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your PostHog account; it routes you to your US or EU region.",
+    "aliases": [
+      "posthog",
+      "product analytics",
+      "feature flags"
+    ]
+  }
+}

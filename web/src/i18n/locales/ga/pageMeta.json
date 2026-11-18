@@ -82,6 +82,11 @@
       "title": "MCP agus uirlisí nasctha",
       "summary": "Ceangail Nessie le freastalaithe MCP agus péireáil gníomhaire seachtrach ionas gur féidir leis oibriú in Nessie thar do cheann."
     },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Ceangail Microsoft 365",
+      "summary": "Lig do do ghníomhairí oibriú thar do cheann le Outlook, Teams, OneDrive, SharePoint agus Excel, agus roghnaigh cad is féidir leo a dhéanamh."
+    },
     "executors": {
       "navLabel": "Nessie Computer",
       "title": "Nessie Computer",

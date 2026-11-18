@@ -7,6 +7,7 @@ import {
 import { applyAuthSecretToTransport } from './auth-apply.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { assertMcpTransportSafe } from './mcp-security.js'
+import { credentialForRemoteAddress } from './remote-address.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 
@@ -67,6 +68,12 @@ export const transportToConnectionSpec = (
         MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
         'A first-party connector has no MCP connection; its tools run inside Nessie',
       )
+    case 'builtin':
+      // Nothing to open: a built-in app connects on its Integrations page.
+      throw new McpInstanceError(
+        MCP_INSTANCE_ERROR_CODES.TRANSPORT_CONFIG_INVALID,
+        'A built-in app has no MCP connection; it connects on its Integrations page',
+      )
     default: {
       const _never: never = config
       void _never
@@ -102,7 +109,8 @@ export const resolveProbeTransport = async (
     return transport
   }
   const secret = await secretResolver.resolve(instance.credentialRef)
-  return applyAuthSecretToTransport(transport, catalogEntry.authConfig, secret)
+  return applyAuthSecretToTransport(transport, catalogEntry.authConfig,
+    credentialForRemoteAddress(catalogEntry.defaultTransportConfig, transport, secret))
 }
 
 /**

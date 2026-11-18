@@ -4,9 +4,15 @@ import { isSelectedTeam, projectInTeamWhere } from '@nessie/db'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
   prepareUoaEntitlementRead, PreparedUoaReadExpired, soleReaderOfChannel,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import { EmailTriggerReplyScopeSchema, isAdminRole, capabilityIsGranted, resolveMailAutomationAction,
+import {
+  EmailTriggerReplyScopeSchema,
+  isAdminRole,
+  resolveMailAutomationAction,
   type AuthorizedActionContext,
-  type EmailTriggerAccountReference, type EmailTriggerReplyScope } from '@nessie/schemas'
+  type EmailTriggerAccountReference,
+  type EmailTriggerReplyScope,
+} from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { isOwnPersonalAssistantChannel } from './personal-assistant-triggers.js'
 import { canModifyProject } from './resource-authority.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'

@@ -1,0 +1,43 @@
+{
+  "catalogId": "54ec27a5-66a8-4f1f-ae8e-9a4193b91c72",
+  "slug": "apollo-io",
+  "kind": "connector",
+  "name": "nessie-apollo-io",
+  "metadata": {
+    "name": "apollo-io",
+    "displayName": "Apollo.io",
+    "description": "Search and enrich people and companies, manage contacts and lists, and run sequences in Apollo.io.",
+    "vendor": "Apollo.io",
+    "websiteUrl": "https://www.apollo.io",
+    "repositoryUrl": null,
+    "documentationUrl": "https://docs.apollo.io/docs/apollo-mcp",
+    "categories": [
+      "crm_sales"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.apollo.io/mcp",
+      "auth": {
+        "method": "api_key",
+        "headerName": "X-Api-Key",
+        "valuePrefix": null,
+        "hint": "Create a master API key in Apollo and enter it as the key. Requests act as the workspace's longest-standing admin.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Create a master API key in Apollo and enter it as the key. Requests act as the workspace's longest-standing admin.",
+    "aliases": [
+      "apollo",
+      "apollo.io",
+      "prospecting",
+      "enrichment"
+    ]
+  }
+}
