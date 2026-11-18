@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { NessieRecruitKey, NessieRecruitSummary } from '@nessie/schemas'
+import type { NessieRecruitSummary } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,12 +23,21 @@ import {
 type RecruitCopy = { name: string; summary: string; unavailable: string }
 
 /**
- * The recruit's words; one case per key, so every key is a literal the
- * translation lint checks. Null for a recruit offered in another interface:
- * the server never lists one here, and this shelf has no words for it.
+ * The recruit's words. A template whose store text was written by a platform
+ * superuser is shown as written (`listing`); a recruit that ships with
+ * Nessie has the app's own translated words, one case per key so every key is
+ * a literal the translation lint checks. Null for a recruit this shelf has no
+ * words for: one that ships for another interface.
  */
-const recruitCopy = (key: NessieRecruitKey, t: TFunction<'recruits'>): RecruitCopy | null => {
-  switch (key) {
+const recruitCopy = (recruit: NessieRecruitSummary, t: TFunction<'recruits'>): RecruitCopy | null => {
+  if (recruit.listing) {
+    return {
+      name: recruit.listing.name,
+      summary: recruit.listing.summary,
+      unavailable: t('shelf.unavailable', { name: recruit.listing.name }),
+    }
+  }
+  switch (recruit.key) {
     case 'sales-director':
       return {
         name: t('recruit.salesDirector.name'),
@@ -47,11 +56,11 @@ const matchesQuery = (copy: { name: string; summary: string }, query: string): b
 }
 
 /** The recruits a store search shows, so the catalogue can tell "no results" from "results only here". */
-export const useProvidedRecruitMatches = (query: string): NessieRecruitKey[] => {
+export const useProvidedRecruitMatches = (query: string): string[] => {
   const { t } = useTranslation('recruits')
   const recruits = useNessieRecruits()
   return (recruits.data?.recruits ?? []).flatMap((recruit) => {
-    const copy = recruitCopy(recruit.key, t)
+    const copy = recruitCopy(recruit, t)
     return copy && matchesQuery(copy, query) ? [recruit.key] : []
   })
 }
@@ -108,7 +117,7 @@ const RecruitUnavailable = ({ recruit, sentence }: { recruit: NessieRecruitSumma
  * Once the team has one, the row opens it. A store search narrows the shelf
  * to the recruits whose words match (`keys`).
  */
-export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[] }) => {
+export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
   const { t } = useTranslation('recruits')
   const recruits = useNessieRecruits()
   const hire = useHireNessieRecruit()
@@ -117,7 +126,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
   const { pushToast } = useToasts()
   const [error, setError] = useState<string | null>(null)
   const rows = (recruits.data?.recruits ?? []).flatMap((recruit) => {
-    const copy = recruitCopy(recruit.key, t)
+    const copy = recruitCopy(recruit, t)
     return copy && (!keys || keys.includes(recruit.key)) ? [{ copy, recruit }] : []
   })
   if (recruits.isSuccess && rows.length === 0) return null
@@ -131,7 +140,13 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
           : code === 'RECRUIT_UNAVAILABLE' ? copy.unavailable : t('shelf.hireError'))
       },
       onSuccess: (result) => {
-        if (result.created) pushToast({ body: t('shelf.hired'), title: result.name })
+        if (result.created) {
+          pushToast({
+            body: result.subAgentCount > 0
+              ? t('shelf.hiredWith', { count: result.subAgentCount }) : t('shelf.hired'),
+            title: result.name,
+          })
+        }
         void navigate(forChannel
           ? recruitHiredChannelPath(forChannel, result.agentId)
           : `/admin/agents/${encodeURIComponent(result.agentId)}`)
@@ -182,6 +197,12 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly NessieRecruitKey[
                   >
                     <RecruitWords>
                       <span>{copy.summary}</span>
+                      {/* A recruit with a team of its own: the hire makes them all, or nothing. */}
+                      {recruit.agentCount > 1 ? (
+                        <span data-testid={`recruit-team-${recruit.key}`}>
+                          {t('shelf.comesWith', { count: recruit.agentCount - 1 })}
+                        </span>
+                      ) : null}
                       {/* A reader who may not hire is told why there is no button. */}
                       {recruit.hireAccessRequired ? <span>{t('shelf.accessRequired')}</span> : recruit.available
                         ? <span>{recruit.canHire ? t('shelf.beforeHire') : t('shelf.cannotHire')}</span>

@@ -177,5 +177,8 @@
   "openAdded": "Ouvrir",
   "templateAddFailed": "Impossible d’ajouter le sous-agent. Réessayez.",
   "templatesUnavailable": "Impossible de charger les sous-agents prêts à l’emploi.",
-  "level": "Niveau : {{level}}"
+  "level": "Niveau : {{level}}",
+  "readyMadeComesWith": "Arrive avec {{count}} sous-agents bien à lui.",
+  "readyMadeComesWith_one": "Arrive avec {{count}} sous-agent bien à lui.",
+  "readyMadeComesWith_other": "Arrive avec {{count}} sous-agents bien à lui."
 }

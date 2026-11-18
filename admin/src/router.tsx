@@ -26,6 +26,9 @@ import {
   AgentPublishPage,
   AgentStorePage,
   AgentStoreReviewPage,
+  AgentTemplateAgentPage,
+  AgentTemplatePage,
+  AgentTemplatesPage,
   PlatformSkillsPage,
   ToolFeedbackPage,
   AgentStoreSubmissionPage,
@@ -428,6 +431,16 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       {
         path: '/admin/advanced/agent-store-review/:versionId',
         element: lazyElement(AgentStoreSubmissionPage, 'detail', true),
+      },
+      { path: '/admin/advanced/agent-templates', element: lazyElement(AgentTemplatesPage, 'list', true) },
+      { path: '/admin/advanced/agent-templates/:key', element: lazyElement(AgentTemplatePage, 'detail', true) },
+      {
+        path: '/admin/advanced/agent-templates/:key/add-agent',
+        element: lazyElement(AgentTemplateAgentPage, 'detail', true),
+      },
+      {
+        path: '/admin/advanced/agent-templates/:key/agents/:memberId',
+        element: lazyElement(AgentTemplateAgentPage, 'detail', true),
       },
       { path: '/admin/advanced/push', element: lazyElement(PushCredentialsPage, 'list', true) },
       { path: '/admin/advanced/debug', element: lazyElement(SessionDebugPage, 'detail', true) },

@@ -92,7 +92,9 @@ export const agentTemplateTools = (): McpToolDefinition[] => [
       + 'template again to see its result. Teams are offered nothing new until a person opens the template in '
       + 'the admin and presses Publish. No package can grant a tool that needs a person\'s grant, name a person '
       + 'or a team, or carry a credential.',
-    inputSchema: { package: AgentPackageSchema.describe('The whole package, as nessie_agent_template_get returns it.') },
+    inputSchema: {
+      package: AgentPackageSchema.describe('The whole package, as nessie_agent_template_get returns it.'),
+    },
     run: (context, input) => templatesCall(context, 'agents_write', async () =>
       present(await importAgentTemplate(context.prisma, context.actorContext,
         AgentPackageSchema.parse(input.package)))),
@@ -106,7 +108,10 @@ export const agentTemplateTools = (): McpToolDefinition[] => [
       const templateKey = key.parse(input.key)
       const detail = await readAgentTemplate(context.prisma, context.actorContext, templateKey)
       if (detail.revision === 0) {
-        return { code: 'AGENT_TEMPLATE_NOT_CHANGED', error: 'This template ships with Nessie and has no working copy to check.' }
+        return {
+          code: 'AGENT_TEMPLATE_NOT_CHANGED',
+          error: 'This template ships with Nessie and has no working copy to check.',
+        }
       }
       return present(await checkAgentTemplate(context.prisma, context.actorContext, templateKey, detail.revision))
     }),

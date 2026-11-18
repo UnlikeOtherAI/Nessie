@@ -558,5 +558,240 @@
     "AGENT_STORE_INSTALL_REFUSED": "You cannot add this agent here.",
     "AGENT_STORE_INSTALL_CHOICE_INVALID": "One of your choices is no longer available. Close and try again.",
     "AGENT_STORE_REVIEWER_REQUIRED": "Only Nessie staff can do this."
+  },
+  "templates": {
+    "title": "Agent templates",
+    "description": "The agents Nessie offers every team. Change one here and teams get it when you publish, with no release.",
+    "upload": "Upload package",
+    "new": "New template",
+    "notSuperUser": "Only a platform super user can work on agent templates.",
+    "loadError": "Agent templates could not be loaded. Try again.",
+    "notFound": "There is no such template.",
+    "empty": "No templates.",
+    "open": "Open",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. Teams get it when you publish.",
+    "saveFailed": "This could not be saved. Try again.",
+    "actionFailed": "That did not work. Try again.",
+    "required": "Fill this in.",
+    "more": "More",
+    "download": "Download package",
+    "uploadVersion": "Upload a new version",
+    "stopOffering": "Stop offering it",
+    "backToShipped": "Go back to the version that ships",
+    "discard": "Discard this working copy",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "published": "Teams now get this version of {{name}}.",
+    "familyTeams": "Family teams",
+    "columns": {
+      "agent": "Agent",
+      "offered": "Offered",
+      "agents": "Agents",
+      "teamsGet": "Teams get"
+    },
+    "placement": {
+      "store": "In the Agent Store",
+      "sub_agent": "On every agent's Sub-agents tab"
+    },
+    "state": {
+      "shipped": "The version that ships with Nessie",
+      "published": "A version published here",
+      "changes": "Changes not published",
+      "not_offered": "Not offered yet"
+    },
+    "teamsGet": {
+      "shipped": "Teams get the version that ships with Nessie.",
+      "published": "Teams get version {{number}}, published on {{date}}.",
+      "none": "Teams are not offered this yet."
+    },
+    "block": {
+      "not_checked": "These changes have not had their safety check.",
+      "checking": "The safety check is running. This takes a few seconds.",
+      "ready": "The safety check passed. Publish when you are ready.",
+      "check_found_problem": "The safety check found a problem. Change the text it names, then check again.",
+      "check_unsure": "The safety check could not tell whether this is safe. Change the text it names, then check again.",
+      "check_could_not_finish": "The safety check could not finish.",
+      "check_too_large": "This package is too large to check as one piece. Shorten its texts, then check again."
+    },
+    "check": {
+      "run": "Run the safety check",
+      "again": "Check again",
+      "see": "See what it found",
+      "description": "Jev reads every text in the package and looks for anything that tells an agent to ignore its rules, send data away, ask for passwords, hide what it does or fetch instructions from elsewhere. Only content that passes can be published.",
+      "state": {
+        "shipped": "This is the version that ships with Nessie. It is checked again when you change it.",
+        "none": "This working copy has not been checked.",
+        "running": "The safety check is running. This takes a few seconds.",
+        "clean": "The safety check passed.",
+        "found": "The safety check found a problem."
+      },
+      "skillsTitle": "Skills this template names",
+      "skillsMissing": "An agent cannot be hired until every skill it names is published.",
+      "skillsReady": "Every skill it names is published.",
+      "skillPublished": "Published",
+      "skillNotPublished": "Not published",
+      "openSkill": "Open Skills"
+    },
+    "tabs": {
+      "label": "Parts of this template",
+      "team": "Team",
+      "listing": "Store text",
+      "check": "Safety check",
+      "changes": "Changes"
+    },
+    "team": {
+      "lead": "Lead",
+      "handedWorkBy": "Handed work by",
+      "leadFrom": {
+        "store": "The team that hires it",
+        "sub_agent": "The agent it is added to"
+      },
+      "toolsOnly": "{{count}} kinds of tools",
+      "toolsOnly_one": "{{count}} kind of tools",
+      "toolsOnly_other": "{{count}} kinds of tools",
+      "toolsOrdinary": "The ordinary tools",
+      "addAgent": "Add an agent",
+      "description": {
+        "store": "The lead is the agent a team hires. Every agent below it is made with it and connected, or the hire makes nothing.",
+        "sub_agent": "The lead is the sub-agent a person adds to one of their agents. Every agent below it is made with it and connected, or nothing is added."
+      }
+    },
+    "listing": {
+      "placement": "Where it is offered",
+      "summary": "What it does, in a sentence or two",
+      "summaryHelp": "Shown where a person decides whether to take it.",
+      "purpose": "When to hand it work",
+      "purposeHelp": "What the agent it is added to reads in its list of sub-agents: when to hand it work and what comes back.",
+      "interface": "Offered to",
+      "interfaceWork": "Work teams",
+      "interfaceFamily": "Family teams",
+      "offeredTo": "Who it is for",
+      "offeredToHelp": "Shown beside it. It does not stop anybody using it.",
+      "offered": {
+        "everyone": "Everyone",
+        "adults": "Adults",
+        "supervised": "Supervised members"
+      },
+      "minimumAge": "Youngest age it is meant for",
+      "minimumAgeHelp": "Leave empty when it names none.",
+      "ageInvalid": "Use a whole number between 1 and 120.",
+      "setup": "Getting started steps",
+      "setupHelp": "The steps listed on the hired agent's About page until each is done.",
+      "steps": {
+        "project_channel": "Put it in a project's conversation",
+        "clients_role": "Give it a role on a Clients channel",
+        "research": "Allow research",
+        "client_records_connected": "Connect the team's client records",
+        "client_records": "Let it read client records"
+      },
+      "description": {
+        "store": "What a team reads on the Agent Store shelf, and who it is offered to.",
+        "sub_agent": "What a person reads on an agent's Sub-agents tab before adding it."
+      }
+    },
+    "agent": {
+      "name": "Name",
+      "role": "Job",
+      "roleHelp": "A few words shown under its name.",
+      "instructions": "Instructions",
+      "instructionsHelp": "What the agent is for and how it does it, written as you would brief a colleague. This becomes its AGENTS.md.",
+      "personality": "Personality",
+      "personalityHelp": "How it talks to people. Optional. This becomes its personality.md.",
+      "level": "Model level",
+      "levelHelp": "A named level is used only when the person adding it may choose that level. Otherwise it gets the default.",
+      "levelDefault": "The default level",
+      "levelLowest": "The cheapest level the person adding it may choose",
+      "tools": "Tools",
+      "toolsHelp": "No template can switch on a tool that needs a person's grant, such as the browser or research.",
+      "toolsLimit": "Only these kinds of tools",
+      "skill": "Skill it reads at the start of every task",
+      "skillHelp": "The slug of a skill from Skills, for example sales-director. Optional.",
+      "pageSkills": "Skills that hold its pages",
+      "pageSkillsHelp": "Slugs separated by commas, for a skill that is an index of other skills.",
+      "handedBy": "Who hands it work",
+      "handedByHelp": "Each agent that may hand it work reads the purpose in its own list of sub-agents.",
+      "handedByAgent": "Agent",
+      "chooseAgent": "Choose an agent",
+      "purpose": "When to hand it work, and what comes back",
+      "purposeHelp": "For example: Hand it one invoice. It returns whether the totals add up.",
+      "removeLink": "Remove this one",
+      "addLink": "Add another agent that hands it work",
+      "add": "Add this agent",
+      "remove": "Remove this agent",
+      "addTitle": "Add an agent",
+      "notFound": "This template has no such agent.",
+      "editIntro": "Change anything about this agent. Teams get the change when you publish the template.",
+      "addIntro": "A new agent in this template. It is made with the lead whenever the template is hired or added."
+    },
+    "changes": {
+      "description": "What publishing would change for teams, against what they are offered now.",
+      "descriptionNew": "Teams are not offered this yet, so everything here is new to them.",
+      "none": "Nothing would change for teams.",
+      "agentAdded": "New agent: {{name}}",
+      "agentRemoved": "Removed agent: {{name}}",
+      "empty": "Nothing",
+      "fields": {
+        "summary": "What it does",
+        "purpose": "When to hand it work",
+        "interface": "Offered to",
+        "offeredTo": "Who it is for",
+        "minimumAge": "Youngest age",
+        "setupSteps": "Getting started steps",
+        "lead": "Lead",
+        "name": "Name",
+        "role": "Job",
+        "level": "Model level",
+        "toolCategories": "Tools",
+        "skill": "Skill",
+        "pageSkills": "Page skills",
+        "team": "Who hands work to whom"
+      }
+    },
+    "confirm": {
+      "publishTitle": "Publish this template?",
+      "publish": "Every team is offered this version of {{name}} from now on. Agents already hired stay as they are.",
+      "backToShipped": "Teams are offered {{name}} as it ships with Nessie again. Your working copy stays here.",
+      "stopOffering": "No team is offered {{name}} any more. Agents already hired stay as they are, and your working copy stays here.",
+      "discardBuiltIn": "Your changes to {{name}} and their history are deleted. The version that ships with Nessie stays.",
+      "discard": "{{name}} and its history are deleted. This cannot be undone.",
+      "removeAgent": "{{name}} is removed from this template, with any agent only it hands work to."
+    },
+    "uploadDialog": {
+      "title": "Upload a package",
+      "intro": "Choose an agent package. It opens as that template's working copy and its safety check starts. Teams get nothing new until you publish.",
+      "replaces": "This replaces the working copy of {{name}} and starts its safety check. Teams get nothing new until you publish.",
+      "file": "Package",
+      "fileHelp": "A .zip downloaded from here, or one with the same files.",
+      "fileRequired": "Choose a package file.",
+      "failed": "The package could not be uploaded. Try again.",
+      "uploading": "Uploading…",
+      "upload": "Upload"
+    },
+    "newDialog": {
+      "title": "New template",
+      "intro": "Start with the lead agent. You add its sub-agents and everything else on the next page.",
+      "create": "Create template"
+    },
+    "help": {
+      "whatTitle": "What a template is",
+      "what": "A template is one lead agent and the sub-agents it works with. Templates offered in the Agent Store are hired by a team; ready-made sub-agents are added to one agent. Either way the whole team is made together or not at all.",
+      "changeTitle": "How a change reaches teams",
+      "change": "You edit a working copy. Teams keep getting the last version until you publish. Agents already hired never change: a team's agent is its own.",
+      "checkTitle": "The safety check",
+      "check": "Before anything can be published, Jev reads every text in it and looks for instructions that would make an agent unsafe. An uploaded package is checked as soon as it arrives.",
+      "packageTitle": "Packages",
+      "package": "Download package gives you a .zip with package.json and each agent's instructions as Markdown. Edit it anywhere, then upload it back. A connected program such as Claude or Codex can read and save the same package.",
+      "wordsTitle": "What the words mean",
+      "words": {
+        "shipped": "the definition that came with this version of Nessie.",
+        "publishedTerm": "A version published here",
+        "published": "a working copy somebody published on this installation.",
+        "changes": "the working copy differs from what teams get.",
+        "notOffered": "it exists only here and has never been published."
+      }
+    }
   }
 }
