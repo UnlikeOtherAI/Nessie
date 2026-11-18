@@ -884,7 +884,7 @@
     },
     "imported": {
       "skill": {
-        "added": "Der Skill „{{name}}“ wurde als Entwurf in die Skill-Bibliothek aufgenommen. Vor dem Einstellen der Vorlage prüfen und veröffentlichen.",
+        "added": "Der Skill „{{name}}“ wurde der Skill-Bibliothek als Entwurf hinzugefügt. Prüfen und veröffentlichen Sie ihn dort, damit Agenten ihn nutzen können.",
         "same": "Der Skill „{{name}}“ ist unverändert bereits in der Skill-Bibliothek.",
         "kept": "Der Skill „{{name}}“ ist bereits in der Skill-Bibliothek mit anderem Inhalt. Die Fassung der Bibliothek wurde behalten."
       },

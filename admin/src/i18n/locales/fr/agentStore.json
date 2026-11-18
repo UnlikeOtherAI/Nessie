@@ -884,7 +884,7 @@
     },
     "imported": {
       "skill": {
-        "added": "La compétence « {{name}} » a été ajoutée à la bibliothèque de compétences en brouillon. Vérifiez-la et publiez-la avant que le modèle puisse être recruté.",
+        "added": "La compétence « {{name}} » a été ajoutée à la bibliothèque de compétences en brouillon. Vérifiez-la et publiez-la là pour que les agents puissent l’utiliser.",
         "same": "La compétence « {{name}} » est déjà dans la bibliothèque de compétences, sans modification.",
         "kept": "La compétence « {{name}} » est déjà dans la bibliothèque de compétences avec un autre contenu. La version de la bibliothèque a été conservée."
       },

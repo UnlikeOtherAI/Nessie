@@ -916,7 +916,7 @@
     },
     "imported": {
       "skill": {
-        "added": "Dovednost „{{name}}“ byla přidána do knihovny dovedností jako koncept. Před nájmem šablony ji zkontrolujte a zveřejněte.",
+        "added": "Dovednost „{{name}}“ byla přidána do knihovny dovedností jako koncept. Zkontrolujte ji a publikujte tam, aby ji agenti mohli používat.",
         "same": "Dovednost „{{name}}“ už je v knihovně dovedností beze změny.",
         "kept": "Dovednost „{{name}}“ už je v knihovně dovedností s jiným obsahem. Ponechána byla verze z knihovny."
       },

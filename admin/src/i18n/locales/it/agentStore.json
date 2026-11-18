@@ -884,7 +884,7 @@
     },
     "imported": {
       "skill": {
-        "added": "La competenza «{{name}}» è stata aggiunta alla libreria delle competenze come bozza. Controllala e pubblicala prima che il modello possa essere assunto.",
+        "added": "La competenza «{{name}}» è stata aggiunta alla libreria delle competenze come bozza. Controllala e pubblicala lì perché gli agenti possano usarla.",
         "same": "La competenza «{{name}}» è già nella libreria delle competenze, invariata.",
         "kept": "La competenza «{{name}}» è già nella libreria delle competenze con un altro contenuto. È stata mantenuta la versione della libreria."
       },
