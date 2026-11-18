@@ -33,7 +33,7 @@ export const ChildCard = ({ child }: { child: FamilyMember }) => {
     .format(new Date(newest.lastMessageAt)) : ''
 
   return (
-    <button className="fpar-child" data-colour={child.colour} data-testid="fpar-child-card"
+    <button className="fpar-child" data-person-colour={child.colour} data-testid="fpar-child-card"
       disabled={!child.userId} onClick={() => child.userId && void openRoute(familyChildPath(child.userId))} type="button">
       <MemberPicture member={child} size={56} />
       <span className="fpar-child-text">
