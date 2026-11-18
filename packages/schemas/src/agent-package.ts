@@ -118,11 +118,16 @@ export const AgentPackageChecklistSchema = z.object({
 }).strict()
 export type AgentPackageChecklist = z.infer<typeof AgentPackageChecklistSchema>
 
-/** The rows of a hired lead's setup list besides the skill's own. */
+/**
+ * The rows of a hired lead's setup list besides the skill's own and the one
+ * per access its job needs, which is the definition's, never a package's
+ * (docs/standards/nessie-recruits.md → "Access").
+ */
 export const AGENT_PACKAGE_SETUP_STEPS = [
   'project_channel', 'clients_role', 'research', 'client_records_connected', 'client_records',
-] as const satisfies readonly Exclude<NessieRecruitSetupKind, 'skill_published'>[]
+] as const satisfies readonly Exclude<NessieRecruitSetupKind, 'skill_published' | 'access'>[]
 export const AgentPackageSetupStepSchema = z.enum(AGENT_PACKAGE_SETUP_STEPS)
+export type AgentPackageSetupStep = z.infer<typeof AgentPackageSetupStepSchema>
 
 export const AgentPackageAgentSchema = z.object({
   id: AgentPackageMemberIdSchema,

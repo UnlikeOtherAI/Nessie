@@ -1,5 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { captureCommsSourceAuthority } from '@nessie/team-admin'
+import { captureCommsSourceAuthority, recordCommsConnectionHealth } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   computeScopeHash,
@@ -151,6 +151,8 @@ export const persistConnectedAccount = async (
       })
     }
 
+    // Connecting again is the explicit recovery: the account works again.
+    await recordCommsConnectionHealth(tx, { connectionId: connection.id, reason: null })
     return connection.id
   })
 }

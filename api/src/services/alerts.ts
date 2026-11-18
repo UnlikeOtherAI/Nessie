@@ -9,6 +9,7 @@ import {
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  ConnectionHealthAlertMetadataSchema,
   ExecutorFolderSyncAlertSummarySchema,
   ExecutorSessionAlertMetadataSchema,
   SmsApplicationDecisionSummarySchema,
@@ -54,6 +55,8 @@ const alertInclude = {
   productTeamEnablement: { select: { team: { select: { name: true } } } },
   agentListingVersion: { select: { id: true, number: true, listing: { select: { name: true, slug: true } } } },
   executorHostSession: { select: { title: true, executor: { select: { label: true } } } },
+  supervisorConcern: { select: { id: true, memberUserId: true, threadId: true, kind: true, reason: true } },
+  safeguardingCase: { select: { id: true } },
 } satisfies Prisma.UserAlertInclude
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
@@ -225,6 +228,24 @@ const mapAlertRecord = (
   // Which session on which computer, by the names they have now, and why.
   ...(alert.kind === 'executor_session'
     ? { executorId: alert.executorId ?? null, executorSession: executorSessionSummary(alert) }
+    : {}),
+  // Whose conversation, which one, what kind and why, as the judgement wrote it.
+  ...(alert.kind === 'supervisor_concern'
+    ? { supervisorConcern: alert.supervisorConcern ? {
+        concernId: alert.supervisorConcern.id,
+        memberUserId: alert.supervisorConcern.memberUserId,
+        threadId: alert.supervisorConcern.threadId,
+        kind: alert.supervisorConcern.kind,
+        reason: alert.supervisorConcern.reason,
+      } : null }
+    : {}),
+  // Only which case: no team, member or reason reaches the bell.
+  ...(alert.kind === 'safeguarding_case'
+    ? { safeguardingCase: alert.safeguardingCase ? { caseId: alert.safeguardingCase.id } : null }
+    : {}),
+  // Which of the person's own accounts stopped working and why, for its owner alone.
+  ...(alert.kind === 'connection_health'
+    ? { connectionHealth: ConnectionHealthAlertMetadataSchema.safeParse(alert.metadata).data ?? null }
     : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,

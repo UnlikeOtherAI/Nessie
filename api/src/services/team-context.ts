@@ -1,6 +1,10 @@
 import { requireUoaRoleClaims } from './uoa-roles.js'
 import type { MemberRole, Prisma, PrismaClient } from '@prisma/client'
-import { ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
+import {
+  applySupervisedInvitationsOnEntry,
+  ensureSharedChannelRootInTransaction,
+  type UoaRosterDeps,
+} from '@nessie/team-admin'
 
 import {
   lockExternalOrganization,
@@ -96,6 +100,8 @@ export type TeamIdentityInput = {
   // principal resolution then keys on it (team-principal.ts); generic
   // OIDC providers omit it and keep email keying unchanged.
   uoaSub?: string
+  /** The egress seam for the supervised-invitation check; production passes nothing. */
+  supervisedInvitationDeps?: UoaRosterDeps
 }
 
 // The single account-bound recovery transaction. Stable lock order:
@@ -237,6 +243,27 @@ const initializeSharedOrganization = async (
  * logins use only the unbound local organization. UOA roles are never projected.
  */
 export const resolveUoaTeamContext = async (
+  prisma: PrismaClient,
+  input: TeamIdentityInput,
+): Promise<TeamContext | null> => {
+  const context = await resolveTeamContextForIdentity(prisma, input)
+  const selection = resolveExternalTeamSelection(input.team)
+  // Before a session is issued in a UOA team: a person who accepted one of
+  // its supervised invitations is marked now, so they never hold a session
+  // there as an ordinary member (docs/standards/member-supervision.md).
+  if (context && input.uoaSub && selection.teamId && selection.organizationId) {
+    await applySupervisedInvitationsOnEntry(prisma, {
+      organizationId: context.organizationId,
+      teamId: context.teamId,
+      userId: context.userId,
+      uoaSub: input.uoaSub,
+      uoaTeam: { externalOrgId: selection.organizationId, externalTeamId: selection.teamId },
+    }, input.supervisedInvitationDeps)
+  }
+  return context
+}
+
+const resolveTeamContextForIdentity = async (
   prisma: PrismaClient,
   input: TeamIdentityInput,
 ): Promise<TeamContext | null> => {

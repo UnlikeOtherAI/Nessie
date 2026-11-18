@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Erste Schritte",
-    "description": "Was dieser Agent noch für seine Arbeit braucht. Jeder Schritt öffnet die Stelle, an der er eingestellt wird.",
+    "description": "Was dieser Agent noch für seine Arbeit braucht. Ein Schritt mit Schalter wird hier eingestellt; jeder andere öffnet die Stelle, an der er eingestellt wird.",
     "projectChannel": {
       "todo": "Fügen Sie ihn einer Projektunterhaltung hinzu, damit das Team ihm Arbeit geben kann",
       "done": "Arbeitet in einer Projektunterhaltung",
@@ -74,5 +74,41 @@
   "doorway": {
     "hireSalesDirector": "Oder stellen Sie den Vertriebsleiter von Nessie ein",
     "hiredOnChannel": "Der Vertriebsleiter ist eingestellt. Geben Sie ihm eine Rolle in diesem Kanal."
+  },
+  "access": {
+    "heading": "Wenn Sie ihn einstellen, darf er auch:",
+    "adminLater": "(vergibt ein Teaminhaber oder Admin)",
+    "whoCanGive": "Er kommt ohne das, was Sie nicht vergeben können. Ein Teaminhaber oder Admin kann es später auf seiner Seite vergeben.",
+    "failed": "Das konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "lists": {
+      "offer": "Tickets auf den Boards des Projekts lesen und ändern, in dem er arbeitet",
+      "todo": "Ihm erlauben, Tickets auf den Boards seines Projekts zu lesen und zu ändern",
+      "done": "Liest und ändert Tickets auf den Boards seines Projekts",
+      "ask": "Bitten Sie seinen Inhaber oder einen Teaminhaber oder Admin, ihm das Lesen und Ändern von Tickets auf den Boards seines Projekts zu erlauben"
+    },
+    "calendarRead": {
+      "offer": "Kalender lesen, so weit jede Person ihren mit dem Team teilt",
+      "todo": "Ihm erlauben, Kalender so zu lesen, wie jede Person sie teilt",
+      "done": "Liest Kalender so, wie jede Person sie teilt",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Lesen von Kalendern zu erlauben"
+    },
+    "calendarWrite": {
+      "offer": "Kalendereinträge für die Person ändern, die darum bittet",
+      "todo": "Ihm erlauben, Kalendereinträge für die Person zu ändern, die darum bittet",
+      "done": "Ändert Kalendereinträge für die Person, die darum bittet",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Ändern von Kalendereinträgen zu erlauben"
+    },
+    "browser": {
+      "offer": "Einen Browser verwenden",
+      "todo": "Ihm erlauben, einen Browser zu verwenden",
+      "done": "Verwendet einen Browser",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm die Verwendung eines Browsers zu erlauben"
+    },
+    "emailRead": {
+      "offer": "Die E-Mails der Person lesen, die darum bittet",
+      "todo": "Ihm erlauben, die E-Mails der Person zu lesen, die darum bittet",
+      "done": "Liest die E-Mails der Person, die darum bittet",
+      "ask": "Bitten Sie einen Teaminhaber oder Admin, ihm das Lesen von E-Mails zu erlauben"
+    }
   }
 }

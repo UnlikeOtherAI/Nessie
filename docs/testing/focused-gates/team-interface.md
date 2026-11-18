@@ -1,7 +1,7 @@
 # A team's interface
 
 A team's interface is `work` or `family`
-([the family build contract](../../plans/2026-11-17-family-teams/build.md#as-built)).
+([the family build contract](../../plans/2026-11-17-family-teams/as-built.md)).
 Run with `DATABASE_URL` and `TZ=UTC` exported:
 
 ```sh

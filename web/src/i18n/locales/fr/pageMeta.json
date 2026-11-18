@@ -236,6 +236,11 @@
       "navLabel": "Personnes",
       "title": "Personnes de votre équipe",
       "summary": "Voyez qui fait partie de votre équipe, invitez une nouvelle personne et gérez toutes les personnes de l’organisation."
+    },
+    "yourSettings": {
+      "navLabel": "Vos paramètres",
+      "title": "Vos paramètres",
+      "summary": "Choisissez votre apparence et ce que votre équipe voit de votre agenda, et gérez vos comptes connectés et vos clés d’accès."
     }
   }
 }

@@ -1,8 +1,10 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
+import { attributionFromActorContext } from '@nessie/runtime'
 import {
   ChannelSupervisionSchema,
   MemberSupervisionSchema,
+  applicableGuidance,
   SupervisedConversationListSchema,
   SupervisedMemoryListSchema,
   UpdateMemberSupervisionBodySchema,
@@ -13,20 +15,26 @@ import {
 import {
   buildAccessibleChannelWhere,
   buildSupervisedConversationChannelWhere,
+  changeMemberSupervisionInTransaction,
   findSupervisedConversation,
   listSupervisedConversations,
   listSupervisedMemories,
+  readMemberRunRules,
   readMemberSupervision,
   readSupervisedMemberIds,
-  writeMemberSupervision,
+  supervisorHeldFrom,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import { ListThreadMessagesQuerySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
+import { ListThreadMessagesQuerySchema, ThreadMessageRecordSchema, toAttachmentRecord } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import type { AgentMemoriesDeps } from '../services/agent-memories.js'
 import { listThreadMessages } from '../services/message-read-model.js'
-import { resolveSupervisionStanding, type SupervisionStandingDeps } from '../services/member-supervision.js'
+import { listSupervisedRememberedMemories } from '../services/supervised-remembered-memories.js'
+import { sendAttachmentDownload } from './uploads.js'
+import type { SupervisionStandingDeps } from '../services/member-supervision.js'
 import { sendMemberManagementError } from './member-management-errors.js'
+import { createMemberStanding, MEMBER_CHANGE_REFUSALS } from './member-standing.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -48,20 +56,17 @@ import type { RouteDeps } from './types.js'
  */
 
 type MemberSupervisionRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>
-  & Partial<Pick<RouteDeps, 'personDisplays'>>
+  & Partial<Pick<RouteDeps, 'personDisplays' | 'fileService'>>
+  & { memories?: Pick<AgentMemoriesDeps, 'client' | 'connection'> }
 
 const UserParamsSchema = z.object({ userId: z.string().uuid() })
 const ThreadParamsSchema = UserParamsSchema.extend({ threadId: z.string().uuid() })
+const AttachmentParamsSchema = ThreadParamsSchema.extend({ attachmentId: z.string().uuid() })
+const MessageParamsSchema = ThreadParamsSchema.extend({ messageId: z.string().uuid() })
 const ChannelParamsSchema = z.object({ channelId: z.string().uuid() })
 const SupervisedMessagesQuerySchema = ListThreadMessagesQuerySchema.pick({
   before: true, limit: true, rootMessageId: true,
 })
-
-const REFUSAL_MESSAGES = {
-  administrator: 'Owners and admins are never supervised.',
-  not_signed_in: 'They can be supervised once they have signed in.',
-  self: 'You cannot supervise yourself.',
-} as const
 
 export const registerMemberSupervisionRoutes = (
   app: FastifyInstance,
@@ -75,19 +80,7 @@ export const registerMemberSupervisionRoutes = (
   }
 
   /** The member's standing, or a refusal already sent. */
-  const standingOf = async (
-    request: Parameters<typeof sendMemberManagementError>[0],
-    reply: FastifyReply,
-    actorContext: AuthorizedActionContext,
-    userId: string,
-  ) => {
-    try {
-      return await resolveSupervisionStanding(prisma, actorContext, userId, standingOptions)
-    } catch (error) {
-      if (sendMemberManagementError(request, reply, error, 'team')) return null
-      throw error
-    }
-  }
+  const standingOf = createMemberStanding(prisma, standingOptions)
 
   const userParams = (params: unknown, reply: FastifyReply) => parseInput(UserParamsSchema, params, reply)
 
@@ -135,37 +128,24 @@ export const registerMemberSupervisionRoutes = (
     }
     if (standing.kind === 'refused') {
       if (standing.refusal === 'not_in_team') sendApiError(reply, 404, 'MEMBER_NOT_FOUND', 'Member not found')
-      else sendApiError(reply, 403, 'SUPERVISION_REFUSED', REFUSAL_MESSAGES[standing.refusal])
+      else sendApiError(reply, 403, 'SUPERVISION_REFUSED', MEMBER_CHANGE_REFUSALS[standing.refusal])
       return reply
     }
     const target = { organizationId: standing.organizationId, teamId: standing.teamId, userId: standing.userId }
-    const ageBand = body.supervised ? body.ageBand ?? null : null
-    const entry = await prisma.$transaction(async (tx) => {
-      const previous = await readMemberSupervision(tx, target)
-      const written = await writeMemberSupervision(tx, {
-        ...target, supervised: body.supervised, ageBand, updatedByUserId: actorContext.actor.actorId,
-      })
-      // Who and when: the audit row is part of the change, so a failed audit
-      // rolls the change back rather than leaving an unrecorded mark.
-      await writeAuditEntryInTransaction(tx, {
-        organizationId: target.organizationId,
-        teamId: target.teamId,
-        actorType: 'user',
-        actorId: actorContext.actor.actorId,
-        action: body.supervised ? 'member.supervision.marked' : 'member.supervision.unmarked',
-        resourceType: 'member_supervision',
-        resourceId: target.userId,
-        outcome: 'success',
-        metadata: {
-          ageBand,
-          previous: { supervised: previous !== null, ageBand: previous?.ageBand ?? null },
-        },
+    // Who and when: the audit row is part of the change, so a failed audit
+    // rolls the change back rather than leaving an unrecorded mark. The same
+    // change a supervised invitation makes when its person joins.
+    const entry = await prisma.$transaction((tx) => changeMemberSupervisionInTransaction(tx, {
+      target,
+      supervised: body.supervised,
+      ageBand: body.ageBand ?? null,
+      author: {
+        userId: actorContext.actor.actorId,
         requestId: actorContext.actionContext.requestId,
         ipAddress: request.ip ?? null,
         userAgent: request.headers['user-agent'] ?? null,
-      })
-      return written
-    })
+      },
+    }))
     return createApiResponse(MemberSupervisionSchema.parse({
       userId: target.userId, supervised: entry !== null, ageBand: entry?.ageBand ?? null,
     }))
@@ -222,6 +202,8 @@ export const registerMemberSupervisionRoutes = (
     }
     const page = await listThreadMessages(prisma, conversation.threadId, {
       sourceActor: actorContext,
+      // What the member just said waits until its judgement has run.
+      heldFrom: await supervisorHeldFrom(prisma, { threadId: conversation.threadId, memberUserId: scope.memberUserId }),
       before: query.before,
       // Nothing said before the room held an agent is readable.
       after: new Date(conversation.readableFrom.getTime() - 1).toISOString(),
@@ -238,6 +220,114 @@ export const registerMemberSupervisionRoutes = (
     return createApiResponse(ThreadMessageRecordSchema.array().parse(page.data), page.meta)
   })
 
+  /**
+   * Files of a message the supervisors' read returns: the same arm and the
+   * same window (from when the room held an agent, up to what still waits for
+   * its judgement), never a file of another conversation or one removed. The
+   * generic attachment checks (`canAccessAttachment`, `canAccessMessageAttachment`)
+   * are not widened: the arm stays out of every ordinary predicate.
+   */
+  const readableMessageOf = async (
+    request: Parameters<typeof sendMemberManagementError>[0],
+    reply: FastifyReply,
+    params: { userId: string; threadId: string },
+    messageId: string | null,
+  ) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return null
+    const scope = await supervisedScope(request, reply, actorContext, params.userId)
+    if (!scope) return null
+    const conversation = await findSupervisedConversation(prisma, scope, params.threadId)
+    const heldFrom = conversation
+      ? await supervisorHeldFrom(prisma, { threadId: conversation.threadId, memberUserId: scope.memberUserId })
+      : null
+    const message = conversation && messageId ? await prisma.message.findFirst({
+      where: {
+        id: messageId,
+        threadId: conversation.threadId,
+        deletedAt: null,
+        createdAt: { gte: conversation.readableFrom, ...(heldFrom ? { lt: heldFrom } : {}) },
+      },
+      select: { id: true },
+    }) : null
+    return { actorContext, scope, messageId: message?.id ?? null }
+  }
+
+  app.get('/api/people/:userId/supervision/conversations/:threadId/messages/:messageId/attachments',
+    async (request, reply) => {
+      const params = parseInput(MessageParamsSchema, request.params, reply)
+      if (!params) return reply
+      const found = await readableMessageOf(request, reply, params, params.messageId)
+      if (!found) return reply
+      if (!found.messageId) {
+        sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
+        return reply
+      }
+      const attachments = await prisma.attachment.findMany({
+        where: { messageId: found.messageId, organizationId: found.scope.organizationId, removedAt: null },
+        orderBy: { createdAt: 'asc' },
+      })
+      return createApiResponse(attachments.map(toAttachmentRecord))
+    })
+
+  const supervisedAttachment = async (
+    request: Parameters<typeof sendMemberManagementError>[0],
+    reply: FastifyReply,
+  ) => {
+    const params = parseInput(AttachmentParamsSchema, request.params, reply)
+    if (!params) return null
+    const attachment = await prisma.attachment.findFirst({
+      where: { id: params.attachmentId, removedAt: null },
+      select: { id: true, messageId: true, organizationId: true },
+    })
+    const found = await readableMessageOf(request, reply, params, attachment?.messageId ?? null)
+    if (!found) return null
+    if (!attachment || !found.messageId || attachment.organizationId !== found.scope.organizationId
+      || !deps.fileService) {
+      sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
+      return null
+    }
+    return { actorContext: found.actorContext, attachmentId: attachment.id, fileService: deps.fileService }
+  }
+
+  app.get('/api/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId',
+    async (request, reply) => {
+      const startedAt = Date.now()
+      const found = await supervisedAttachment(request, reply)
+      if (!found) return reply
+      const download = await found.fileService.openDownload(
+        found.attachmentId, found.actorContext.tenant.organizationId)
+      if (!download) {
+        sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'Attachment bytes not found')
+        return reply
+      }
+      return sendAttachmentDownload(request, reply, download, {
+        attribution: attributionFromActorContext(found.actorContext),
+        prisma,
+        source: 'api.supervision.attachments',
+        startedAt,
+      })
+    })
+
+  app.get('/api/people/:userId/supervision/conversations/:threadId/attachments/:attachmentId/thumbnail',
+    async (request, reply) => {
+      const startedAt = Date.now()
+      const found = await supervisedAttachment(request, reply)
+      if (!found) return reply
+      const opened = await found.fileService.openThumbnailStream(
+        found.attachmentId, found.actorContext.tenant.organizationId)
+      if (!opened) {
+        sendApiError(reply, 404, 'THUMBNAIL_NOT_FOUND', 'Attachment has no thumbnail')
+        return reply
+      }
+      return sendAttachmentDownload(request, reply, { kind: 'stream', ...opened }, {
+        attribution: attributionFromActorContext(found.actorContext),
+        prisma,
+        source: 'api.supervision.attachments.thumbnail',
+        startedAt,
+      })
+    })
+
   app.get('/api/people/:userId/supervision/memories', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -245,7 +335,17 @@ export const registerMemberSupervisionRoutes = (
     if (!params) return reply
     const scope = await supervisedScope(request, reply, actorContext, params.userId)
     if (!scope) return reply
-    return createApiResponse(SupervisedMemoryListSchema.parse(await listSupervisedMemories(prisma, scope)))
+    const [own, remembered] = await Promise.all([
+      listSupervisedMemories(prisma, scope),
+      deps.memories
+        ? listSupervisedRememberedMemories({ ...deps.memories, prisma }, actorContext, scope)
+        : Promise.resolve({ items: [], memoryService: 'not_configured' as const }),
+    ])
+    return createApiResponse(SupervisedMemoryListSchema.parse({
+      items: [...own.items, ...remembered.items],
+      truncated: own.truncated,
+      memoryService: remembered.memoryService,
+    }))
   })
 
   app.get('/api/channels/:channelId/supervision', async (request, reply) => {
@@ -260,7 +360,7 @@ export const registerMemberSupervisionRoutes = (
         organizationId, teamId, userId: actorContext.actor.actorId,
         includeAllOrgChannels: false, isOrganizationAdmin: isAdminActor(actorContext),
       }) },
-      select: { id: true, members: { select: { userId: true } } },
+      select: { id: true, members: { select: { userId: true } }, agentBindings: { select: { agentId: true } } },
     })
     if (!channel) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
@@ -274,6 +374,13 @@ export const registerMemberSupervisionRoutes = (
       OR: supervised.map((memberUserId) =>
         buildSupervisedConversationChannelWhere({ organizationId, teamId, memberUserId })),
     } }) > 0
-    return createApiResponse(ChannelSupervisionSchema.parse({ readableBySupervisors }))
+    // Whether an agent here follows guidance the team's admins wrote for the
+    // caller: that it exists, never what it says.
+    const own = await readMemberRunRules(prisma, { organizationId, teamId, userId: actorContext.actor.actorId })
+    const guidanceForYou = channel.agentBindings.some((binding) => applicableGuidance({
+      agentId: binding.agentId, memberLines: own.rules.guidance,
+      supervisedLines: own.supervisedLines, supervised: own.supervision !== null,
+    }).length > 0)
+    return createApiResponse(ChannelSupervisionSchema.parse({ readableBySupervisors, guidanceForYou }))
   })
 }

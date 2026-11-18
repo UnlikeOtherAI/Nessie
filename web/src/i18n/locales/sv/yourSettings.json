@@ -1,0 +1,115 @@
+{
+  "intro": "Dina inställningar rymmer det som bara är ditt: hur du visas, vad ditt team ser av din kalender, kontona du anslutit och nycklarna du sparat. Ingen annan kan ändra dem åt dig.",
+  "sections": {
+    "where": {
+      "title": "Var du hittar det",
+      "text": [
+        "Öppna kontomenyn → <strong>Dina inställningar</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — hur du visas.",
+        "<strong>Anslutna konton</strong> → <strong>E-post</strong> — dina e-post- och kalenderkonton, och vad ditt team ser av din kalender.",
+        "<strong>Aviseringar</strong> — vad som når din klocka och dina enheter.",
+        "<strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> — nycklar och inloggningar som sparats för integrationer."
+      ]
+    },
+    "appear": {
+      "title": "Hur du visas",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hur du visas</strong> väljer du två saker för den här organisationen:"
+      ],
+      "items": [
+        "<strong>Din färg</strong> — står för dig överallt där ditt team visas sida vid sida, till exempel i teamets kalender. Sparas när du trycker.",
+        "<strong>Vad agenter kallar dig</strong> — ett namn eller tilltal, till exempel Tom eller fru Carter, på en rad med högst 60 tecken. Tryck på <strong>Spara</strong>. Alla agenter som arbetar åt dig använder det."
+      ]
+    },
+    "calendar": {
+      "title": "Vad ditt team ser av din kalender",
+      "text": [
+        "Under <strong>Anslutna konton</strong> → <strong>E-post</strong> bestämmer <strong>Vad ditt team ser av din kalender</strong> hur mycket av din anslutna kalender dina kolleger kan se. Valet sparas när du trycker och gäller varje team i organisationen."
+      ],
+      "items": [
+        "<strong>Allt</strong> — varje händelses titel, tid och plats. Händelser du markerat som privata visas bara som upptagen.",
+        "<strong>Bara upptagen</strong> — när du är upptagen, och inget om vad det är. Här börjar alla.",
+        "<strong>Inget</strong> — inget av din kalender."
+      ],
+      "after": [
+        "Du ser alltid din egen kalender i sin helhet. Ingen annan kan vidga detta åt dig, inte heller en ägare eller administratör."
+      ]
+    },
+    "microsoft": {
+      "title": "Anslut en Microsoft-kalender",
+      "text": [
+        "Din kalender kan vara Google eller Microsoft. En Google-kalender ansluts under <strong>Kalender och Meet</strong>. För Microsoft:"
+      ],
+      "steps": [
+        "Tryck på <strong>Anslut brevlåda</strong> under <strong>E-post</strong>, välj <strong>Microsoft</strong> och logga in. Kontot ansluts för e-post.",
+        "Tryck på <strong>Tillåt kalender</strong> bredvid kontot under <strong>Vad ditt team ser av din kalender</strong> och godkänn hos Microsoft.",
+        "Om agenter också ska kunna ändra poster, tryck på <strong>Tillåt ändringar</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Vad en agent med kalenderåtkomst läser",
+      "text": [
+        "En agent som får läsa kalendrar läser din egen kalender och teamets vecka. Den ser aldrig mer än personen den arbetar för skulle se."
+      ],
+      "items": [
+        "Den ser kollegers kalendrar bara så som var och en valt under <strong>Vad ditt team ser av din kalender</strong>.",
+        "När den svarar i ett delat samtal når det den läst i en kalender bara de personer som själva skulle kunna se det.",
+        "Den ändrar poster bara i kalendern för den som ber om det, och bara om den får ändra kalenderposter.",
+        "Din personliga assistent kan läsa kalendrar. För alla andra agenter slår en ägare eller administratör i organisationen på det."
+      ]
+    },
+    "health": {
+      "title": "När ett anslutet konto slutar fungera",
+      "text": [
+        "När ditt Google- eller Microsoft-konto, eller en brevlåda du anslutit med lösenord, slutar fungera får du en post i din klocka. Ingen annan får veta det. Posten säger vad du ska göra:"
+      ],
+      "items": [
+        "<strong>Logga in igen</strong> — leverantören nekade den sparade inloggningen, eller brevlådan nekade lösenordet. Anslut kontot igen; för en brevlåda med dess nuvarande lösenord.",
+        "<strong>Tillåt kalendern igen</strong> — kontot loggar fortfarande in, men leverantören låter inte längre Nessie läsa dess kalender. Tryck på <strong>Tillåt kalender</strong> bredvid det."
+      ],
+      "after": [
+        "Posten öppnar <strong>Anslutna konton</strong> → <strong>E-post</strong>, där du åtgärdar det. Den försvinner när kontot fungerar igen. En långsam eller tillfälligt otillgänglig leverantör räknas inte som ett fel och skickar inget."
+      ]
+    },
+    "keys": {
+      "title": "Åtkomstnycklar",
+      "text": [
+        "<strong>Säkerhet</strong> → <strong>Åtkomstnycklar</strong> listar nycklar och inloggningar som sparats för integrationer: dina egna, och organisationens, teamets du arbetar i och dess projekts. Värdena stannar i valvet."
+      ]
+    },
+    "showKey": {
+      "title": "Visa eller kopiera en nyckel",
+      "text": [
+        "Du kan visa eller kopiera värdet på en nyckel som du får ändra: dina egna nycklar, alla nycklar på sidan om du är ägare eller administratör i organisationen, och ett projekts nycklar om projektet är skyddat (bara dess medlemmar kan öppna det) och du är en av medlemmarna."
+      ],
+      "steps": [
+        "Tryck på <strong>Visa</strong> eller <strong>Kopiera</strong> på nyckelns rad.",
+        "När <strong>Logga in igen</strong> öppnas visar du att det är du. Med ett Nessie-konto anger du koden som Nessie mejlar dig och, om du använder en, koden från din autentiseringsapp. I en Nessie som din organisation driver utan inloggningstjänst anger du ditt lösenord.",
+        "Värdet visas. Det döljs igen efter 30 sekunder, eller så fort du lämnar fönstret."
+      ],
+      "after": [
+        "Efter att du loggat in igen kan du visa värden i den webbläsaren i fem minuter utan att bli tillfrågad. Kopiera tömmer inte urklippet efteråt. Du kan visa 30 värden på tio minuter. Varje Visa och Kopiera registreras i granskningsloggen. En medlem under tillsyn kan inte se värden."
+      ]
+    },
+    "editKey": {
+      "title": "Redigera en nyckel",
+      "steps": [
+        "Tryck på <strong>Redigera</strong> på en nyckel du får ändra.",
+        "Ändra dess namn, <strong>Beskrivning</strong>, <strong>Användarnamn</strong>, <strong>Webbadress</strong> eller <strong>Anteckning</strong>. För att byta värdet skriver du det i <strong>Nytt värde</strong>; lämnat tomt förblir värdet som det är.",
+        "Tryck på <strong>Spara ändringar</strong>."
+      ],
+      "after": [
+        "Integrationer slår upp en nyckel på dess namn. Att byta namn på en nyckel ändrar det namnet, så uppdatera allt som använder det gamla."
+      ]
+    },
+    "good": {
+      "title": "Bra att veta",
+      "items": [
+        "Din färg, vad agenter kallar dig och vad ditt team ser av din kalender gäller i en organisation. I en annan organisation väljer du på nytt.",
+        "Ett Google- eller Microsoft-konto hör till teamet där du anslöt det."
+      ]
+    }
+  }
+}

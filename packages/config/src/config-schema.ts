@@ -321,6 +321,9 @@ export const NessieConfigSchema = z.object({
       localInferenceChallengeIp: RateLimitRuleSchema.default({ max: 600, windowMs: 10 * 60_000 }),
       stepUpIp: RateLimitRuleSchema.default({ max: 10, windowMs: 10 * 60_000 }),
       stepUpAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 10 * 60_000 }),
+      // Showing a secret's value to a person: per person, not per address, and
+      // apart from the step-up that admits it (docs/secret-management-spec.md).
+      secretRevealAccount: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
       // Polling is legitimately repetitive — a person may sit on the code
       // screen for a minute or two — so the account allowance is generous
       // while still bounding what one member can aim at the provider.

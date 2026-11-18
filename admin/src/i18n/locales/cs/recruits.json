@@ -36,7 +36,7 @@
   },
   "setup": {
     "title": "Začínáme",
-    "description": "Co tento agent ještě potřebuje ke své práci. Každý krok otevře místo, kde se nastavuje.",
+    "description": "Co tento agent ještě potřebuje ke své práci. Krok s přepínačem nastavíte přímo tady, každý jiný otevře místo, kde se nastavuje.",
     "projectChannel": {
       "todo": "Přidejte ho do konverzace projektu, aby mu tým mohl zadávat práci",
       "done": "Pracuje v konverzaci projektu",
@@ -76,5 +76,41 @@
   "doorway": {
     "hireSalesDirector": "Nebo najměte obchodního ředitele od Nessie",
     "hiredOnChannel": "Obchodní ředitel je najatý. Dejte mu roli v tomto kanálu."
+  },
+  "access": {
+    "heading": "Najmutím mu také dovolíte:",
+    "adminLater": "(dává vlastník nebo správce týmu)",
+    "whoCanGive": "Připojí se bez toho, co dát nemůžete. Vlastník nebo správce týmu mu to může dát později na jeho stránce.",
+    "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "lists": {
+      "offer": "Číst a měnit tikety na nástěnkách projektu, ve kterém pracuje",
+      "todo": "Dovolit mu číst a měnit tikety na nástěnkách jeho projektu",
+      "done": "Čte a mění tikety na nástěnkách svého projektu",
+      "ask": "Požádejte jeho vlastníka nebo vlastníka či správce týmu, aby mu dovolil číst a měnit tikety na nástěnkách jeho projektu"
+    },
+    "calendarRead": {
+      "offer": "Číst kalendáře, nakolik je každý sdílí s týmem",
+      "todo": "Dovolit mu číst kalendáře tak, jak je kdo sdílí",
+      "done": "Čte kalendáře tak, jak je kdo sdílí",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil číst kalendáře"
+    },
+    "calendarWrite": {
+      "offer": "Měnit události v kalendáři tomu, kdo o to požádá",
+      "todo": "Dovolit mu měnit události v kalendáři tomu, kdo o to požádá",
+      "done": "Mění události v kalendáři tomu, kdo o to požádá",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil měnit události v kalendáři"
+    },
+    "browser": {
+      "offer": "Používat prohlížeč",
+      "todo": "Dovolit mu používat prohlížeč",
+      "done": "Používá prohlížeč",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil používat prohlížeč"
+    },
+    "emailRead": {
+      "offer": "Číst e-maily toho, kdo o to požádá",
+      "todo": "Dovolit mu číst e-maily toho, kdo o to požádá",
+      "done": "Čte e-maily toho, kdo o to požádá",
+      "ask": "Požádejte vlastníka nebo správce týmu, aby mu dovolil číst e-maily"
+    }
   }
 }

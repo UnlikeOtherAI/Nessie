@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Getting started",
-    "description": "What this agent still needs to do its job. Each step opens the place where it is set.",
+    "description": "What this agent still needs to do its job. A step with a switch is set here; any other opens the place where it is set.",
     "projectChannel": {
       "todo": "Add it to a project's conversation, so the team can give it work",
       "done": "Works in a project's conversation",
@@ -74,5 +74,41 @@
   "doorway": {
     "hireSalesDirector": "Or hire the Sales Director Nessie provides",
     "hiredOnChannel": "The Sales Director is hired. Give it a role on this channel."
+  },
+  "access": {
+    "heading": "Hiring it also lets it:",
+    "adminLater": "(a team owner or admin gives this)",
+    "whoCanGive": "It joins without what you cannot give. A team owner or admin can give that later on its page.",
+    "failed": "That could not be changed. Try again.",
+    "lists": {
+      "offer": "Read and change tickets on the boards of the project it works in",
+      "todo": "Let it read and change tickets on its project’s boards",
+      "done": "Reads and changes tickets on its project’s boards",
+      "ask": "Ask its owner or a team owner or admin to let it read and change tickets on its project’s boards"
+    },
+    "calendarRead": {
+      "offer": "Read calendars, as far as each person shares theirs with the team",
+      "todo": "Let it read calendars as each person shares them",
+      "done": "Reads calendars as each person shares them",
+      "ask": "Ask a team owner or admin to let it read calendars"
+    },
+    "calendarWrite": {
+      "offer": "Change calendar entries for the person who asks",
+      "todo": "Let it change calendar entries for the person who asks",
+      "done": "Changes calendar entries for the person who asks",
+      "ask": "Ask a team owner or admin to let it change calendar entries"
+    },
+    "browser": {
+      "offer": "Use a browser",
+      "todo": "Let it use a browser",
+      "done": "Uses a browser",
+      "ask": "Ask a team owner or admin to let it use a browser"
+    },
+    "emailRead": {
+      "offer": "Read the email of the person who asks",
+      "todo": "Let it read the email of the person who asks",
+      "done": "Reads the email of the person who asks",
+      "ask": "Ask a team owner or admin to let it read email"
+    }
   }
 }

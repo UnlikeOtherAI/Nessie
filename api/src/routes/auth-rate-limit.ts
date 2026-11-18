@@ -35,6 +35,8 @@ export const RATE_LIMIT_BUCKETS = {
   localInferenceChallengeIp: 'local_inference.challenge.ip',
   stepUpIp: 'auth.step_up.ip',
   stepUpAccount: 'auth.step_up.account',
+  // Showing a secret's value, per person (docs/secret-management-spec.md).
+  secretRevealAccount: 'secret.reveal.account',
   // Personal model subscriptions. `start` mints a device code at a shared
   // public client, and `poll` reaches the provider on Nessie's server IP —
   // unbounded, one member could get that client throttled for everyone.

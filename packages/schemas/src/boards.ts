@@ -100,6 +100,13 @@ export const BoardRecordSchema = z.object({
   position: z.number().int(),
   filter: BoardFilterSchema,
   columns: BoardColumnRecordSchema.array(),
+  /**
+   * When the board was made. A team's starting set tells its boards apart by
+   * age (`findTeamLists`), so a screen needs it from the same read. Optional so
+   * a reply from an older replica, or a board snapshot cached by the previous
+   * build, still parses.
+   */
+  createdAt: TimestampSchema.optional(),
 })
 export type BoardRecord = z.infer<typeof BoardRecordSchema>
 

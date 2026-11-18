@@ -1,0 +1,134 @@
+/* Family Me's layout. Colours come only from the `--family-*` tokens and the
+   person palette (`--person-<name>`); the shared colour and form-of-address
+   controls take the family's scale here. */
+
+.fme-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .fme-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); max-width: 1100px; }
+}
+
+.fme-column { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
+
+.fme-note { margin: 0; color: var(--family-muted); font-size: 14px; line-height: 1.45; }
+.fme-error { margin: 8px 0 0; color: var(--danger-text); font-size: 14px; font-weight: 700; }
+.fme-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--family-blue);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fme-subtitle { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+.fme-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+/* The picture as the family sees it. */
+.fme-identity { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 20px; text-align: center; }
+.fme-identity-picture {
+  display: inline-flex;
+  margin: 8px 0 6px;
+  box-shadow: 0 0 0 4px var(--family-card), 0 0 0 8px var(--fme-person, var(--family-line));
+}
+.fme-identity-picture[data-person-colour='orange'] { --fme-person: var(--person-orange); }
+.fme-identity-picture[data-person-colour='blue'] { --fme-person: var(--person-blue); }
+.fme-identity-picture[data-person-colour='green'] { --fme-person: var(--person-green); }
+.fme-identity-picture[data-person-colour='violet'] { --fme-person: var(--person-violet); }
+.fme-identity-picture[data-person-colour='pink'] { --fme-person: var(--person-pink); }
+.fme-identity-picture[data-person-colour='sun'] { --fme-person: var(--person-sun); }
+.fme-identity-name { margin: 6px 0 0; font-size: 22px; font-weight: 800; }
+.fme-identity-note { margin: 0; color: var(--family-muted); font-size: 14px; }
+
+/* Pick a picture. */
+.fme-picture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+}
+.family-frame[data-navigation='single'] .fme-picture-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fme-picture-tile {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 6px;
+  border: 2px solid var(--family-line);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+  color: var(--family-blue);
+  cursor: pointer;
+  font: inherit;
+}
+.fme-picture-tile img { width: 100%; max-width: 64px; height: auto; border-radius: var(--family-radius-pill); }
+.fme-picture-tile:hover { background: var(--family-soft); }
+.fme-picture-tile[aria-pressed='true'] { border: 3px solid var(--family-blue); background: var(--family-loch); }
+.fme-picture-tile:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
+.fme-picture-tile:disabled { cursor: default; opacity: 0.6; }
+.fme-picture-photo { gap: 2px; align-content: center; font-size: 13px; font-weight: 800; }
+.fme-picture-photo-icon { width: 24px; height: 24px; }
+
+/* Your colour, and what helpers call you: the shared controls at family scale. */
+.fme-colour .person-colour-choice { margin-top: 12px; }
+.fme-colour .person-colour-swatches { gap: 14px; }
+.fme-colour .person-colour-swatch { box-shadow: inset 0 0 0 1px var(--family-line); cursor: pointer; }
+/* Six in one row on a phone: 6 × 42 px and five 10 px gaps fit the card. */
+.family-frame[data-navigation='single'] .fme-colour .person-colour-swatches { gap: 10px; }
+.family-frame[data-navigation='single'] .fme-colour .person-colour-swatch { --swatch-size: 42px; }
+.fme-colour .person-colour-swatch:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 6px; }
+
+.fme-address .form-of-address-label { color: var(--family-ink); font-size: 14px; font-weight: 700; }
+.fme-address .form-of-address-input {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 2px solid var(--family-rule);
+  border-radius: 14px;
+  background: var(--family-card);
+  color: var(--family-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.fme-address .form-of-address-input:focus { border-color: var(--family-blue); outline: none; }
+.fme-address .form-of-address-save {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--family-radius-pill);
+  background: var(--family-blue);
+  box-shadow: 0 4px 0 var(--family-blue-deep);
+  color: var(--family-on-colour);
+  font: inherit;
+  font-weight: 700;
+}
+.fme-address .form-of-address-save:disabled { opacity: 0.45; box-shadow: none; }
+.fme-address .form-of-address-hint,
+.fme-address .form-of-address-status { color: var(--family-muted); font-size: 14px; }
+
+/* Your email and calendar. */
+.fme-accounts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fme-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--family-soft);
+}
+.fme-account:last-child { border-bottom: 0; }
+.fme-account-text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.fme-account-name { overflow: hidden; font-size: 15.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.fme-sharing { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--family-soft); }
+
+/* Leaving. */
+.fme-switch { display: flex; flex-direction: column; gap: 8px; }
+.fme-switch .mobile-web-home-team {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+  border: 2px solid var(--family-rule);
+  border-radius: var(--family-radius-item);
+  background: var(--family-card);
+}

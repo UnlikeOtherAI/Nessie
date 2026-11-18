@@ -7,6 +7,7 @@ import {
   mapProjectRecord,
   projectCountsInclude,
   ProjectValidationError,
+  readSupervisedMemberIds,
 } from '@nessie/team-admin'
 
 import {
@@ -324,7 +325,7 @@ export const registerProjectRoutes = (
         id: projectId,
         organizationId: actorContext.tenant.organizationId,
       },
-      select: projectMembershipSelect,
+      select: { ...projectMembershipSelect, teamId: true, visibility: true },
     })
     if (!project) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Project not found')
@@ -347,6 +348,20 @@ export const registerProjectRoutes = (
     })
     if (targetIsOrgMember === 0) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
+      return reply
+    }
+
+    // A protected project is read in full only by its members and the
+    // organisation's owners and admins (the admin-only project behind a
+    // family's Safe is one). A supervised member is never made one of its
+    // members (docs/standards/member-supervision.md): a structural fact of
+    // the project's team, whoever asks.
+    const supervisionTeamId = project.teamId ?? selectedTeamIdOf(actorContext.tenant)
+    if (project.visibility === 'protected' && supervisionTeamId && (await readSupervisedMemberIds(prisma, {
+      organizationId: actorContext.tenant.organizationId, teamId: supervisionTeamId, userIds: [body.userId],
+    })).has(body.userId)) {
+      sendApiError(reply, 403, 'SUPERVISED_MEMBER_PROTECTED_PROJECT',
+        'A supervised member cannot be added to a protected project.')
       return reply
     }
 

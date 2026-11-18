@@ -1,9 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { type TeamInterface } from '@nessie/schemas'
+import type { NessieRecruitAccess, TeamInterface } from '@nessie/schemas'
 import { agentPackageLead, type AgentPackage, type AgentPackageAgent } from '@nessie/schemas/agent-packages'
 
 import { findBuiltInAgentPackage } from '../agent-templates/built-in.js'
 import { listLiveAgentPackages, resolveLiveAgentPackage } from '../agent-templates/catalogue.js'
+import { findNessieRecruit } from './registry.js'
 
 /*
  * The agents a team can hire from the store, as they are offered now
@@ -14,6 +15,13 @@ import { listLiveAgentPackages, resolveLiveAgentPackage } from '../agent-templat
  */
 
 export type OfferedRecruit = {
+  /**
+   * The access its job needs beyond the tools a hire keeps
+   * (docs/standards/nessie-recruits.md → "Access"). It is the definition's
+   * that ships with Nessie, read by key: a published version changes what an
+   * agent says and brings, never what a hire is offered to grant.
+   */
+  access: readonly NessieRecruitAccess[]
   key: string
   lead: AgentPackageAgent
   /**
@@ -31,7 +39,7 @@ const offered = (pkg: AgentPackage): OfferedRecruit => {
   const describedByApp = builtIn !== null && builtIn.summary === pkg.summary
     && agentPackageLead(builtIn).name === lead.name
   const listing = describedByApp ? null : { name: lead.name, summary: pkg.summary }
-  return { key: pkg.key, lead, listing, package: pkg }
+  return { access: findNessieRecruit(pkg.key)?.access ?? [], key: pkg.key, lead, listing, package: pkg }
 }
 
 type Db = PrismaClient | Prisma.TransactionClient

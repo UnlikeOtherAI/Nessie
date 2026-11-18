@@ -14,6 +14,7 @@ import { Notice } from '../../primitives/Notice'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
+import { recruitAccessWords } from '../recruits/recruit-access-words'
 import {
   RECRUIT_FOR_CHANNEL_PARAM,
   recruitHiredChannelPath,
@@ -91,6 +92,31 @@ const RecruitWords = ({ children }: { children: ReactNode }) => (
   <span className="mt-0.5 grid gap-1 text-xs text-[color:var(--tx3)]">{children}</span>
 )
 
+/**
+ * What the recruit's job needs beyond the defaults, listed before Hire: the
+ * press grants each one this reader may grant; the others are named with who
+ * can give them, and wait on the agent's setup list.
+ */
+const RecruitAccessList = ({ recruit }: { recruit: NessieRecruitSummary }) => {
+  const { t } = useTranslation('recruits')
+  if (recruit.access.length === 0) return null
+  const later = recruit.access.some((offer) => !offer.canGrant)
+  return (
+    <span className="grid gap-0.5" data-testid={`recruit-access-${recruit.key}`}>
+      <span>{t('access.heading')}</span>
+      <ul className="m-0 list-disc pl-4">
+        {recruit.access.map((offer) => (
+          <li data-access={offer.access} data-can-grant={String(offer.canGrant)} key={offer.access}>
+            {recruitAccessWords(offer.access, t).offer}
+            {offer.canGrant ? null : <> {t('access.adminLater')}</>}
+          </li>
+        ))}
+      </ul>
+      {later ? <span>{t('access.whoCanGive')}</span> : null}
+    </span>
+  )
+}
+
 const RecruitUnavailable = ({ recruit, sentence }: { recruit: NessieRecruitSummary; sentence: string }) => {
   const { t } = useTranslation('recruits')
   const review = recruit.skillReview
@@ -135,7 +161,9 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
 
   const hireRecruit = (recruit: NessieRecruitSummary, copy: RecruitCopy) => {
     setError(null)
-    hire.mutate(recruit.key, {
+    // The press grants what the list above showed this reader may grant.
+    const access = recruit.access.flatMap((offer) => (offer.canGrant ? [offer.access] : []))
+    hire.mutate({ access, key: recruit.key }, {
       onError: (cause) => {
         const code = cause instanceof ApiClientError ? cause.code : undefined
         setError(code === 'RECRUIT_NAME_TAKEN' ? t('shelf.nameTaken', { name: copy.name })
@@ -219,6 +247,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
                           </span>
                         )
                         : <RecruitUnavailable recruit={recruit} sentence={copy.unavailable} />}
+                      {recruit.canHire && recruit.available ? <RecruitAccessList recruit={recruit} /> : null}
                     </RecruitWords>
                   </Row>
                 )

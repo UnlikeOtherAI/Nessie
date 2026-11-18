@@ -1,10 +1,13 @@
-/* Family Calendar's layout. Colours come only from the `--family-*` tokens;
-   each person's colour is one of them, chosen by `data-person-colour`. */
+/* Family Calendar's layout. Colours come only from the `--family-*` tokens and
+   the person palette: each person's colour, chosen by `data-person-colour`, is
+   their own `--person-<name>` (docs/standards/person-settings.md). */
 
-[data-person-colour='blue'] { --fcal-person: var(--family-blue); }
-[data-person-colour='pink'] { --fcal-person: var(--family-pink); }
-[data-person-colour='green'] { --fcal-person: var(--family-green); }
-[data-person-colour='sun'] { --fcal-person: var(--family-sun); }
+[data-person-colour='orange'] { --fcal-person: var(--person-orange); }
+[data-person-colour='blue'] { --fcal-person: var(--person-blue); }
+[data-person-colour='green'] { --fcal-person: var(--person-green); }
+[data-person-colour='violet'] { --fcal-person: var(--person-violet); }
+[data-person-colour='pink'] { --fcal-person: var(--person-pink); }
+[data-person-colour='sun'] { --fcal-person: var(--person-sun); }
 [data-person-colour='family'] { --fcal-person: var(--family-muted); }
 
 .fcal-toolbar {

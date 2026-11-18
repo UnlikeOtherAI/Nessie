@@ -34,7 +34,7 @@ The local headless `pnpm --filter @nessie/admin test:e2e:super-users` journey
 uses the same evidence directory and phase variables for Advanced and Super users
 at 1280 and 390 px. It enters from the Admin menu, opens Super users as a
 separate item, reloads it, and opens Access rules before returning with browser
-Back. It directly opens all sixteen protected list, detail and nested URLs as
+Back. It directly opens all eighteen protected list, detail and nested URLs (Safeguarding's two among them) as
 an organisation owner, organisation admin and member. Every refused address must
 show the shared super-user refusal and make no protected data read. The platform
 flag, not an organisation role, owns this boundary. Controlled HTTP supplies

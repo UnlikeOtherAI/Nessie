@@ -77,11 +77,21 @@
     "notes": [
       "Tant que Nessie n’a pas publié la méthode de vente dont le Directeur commercial s’inspire, sa fiche indique <strong>Le Directeur commercial n’est pas encore disponible. Nessie doit d’abord publier sa méthode de vente.</strong> Il ne peut pas être embauché d’ici là.",
       "Une équipe a un seul Directeur commercial. Une fois embauché, la fiche indique <strong>Dans cette équipe</strong> et l’ouvre. Si un autre agent de l’équipe porte déjà son nom, renommez cet agent et embauchez à nouveau.",
-      "Embaucher n’active aucun outil protégé. La recherche, les fiches clients, un navigateur et le reste sont accordés par les personnes qui les accordent d’habitude.",
+      "Le recrutement n’accorde rien au-delà de ce que sa carte indique. La recherche, les fiches clients et le reste de <strong>Pour commencer</strong> sont accordés par les personnes qui les accordent toujours.",
       "Il lit sa méthode de vente au début de chaque tâche. Si la méthode est retirée, il ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau.",
       "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent.",
       "Un agent peut arriver avec des notes de démarrage. Dans ce cas, votre conversation avec lui s’ouvre dès que vous l’embauchez, et il les parcourt avec vous : quoi connecter et quelles planifications mettre en place. Il ne configure une planification qu’après votre accord. Les deux notes restent dans ses documents sous les noms <strong>INSTALL.md</strong> et <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Ce que demande un agent recruté",
+      "intro": "Certains agents fournis par Nessie ont besoin d’accès au-delà de leurs propres outils : tenir des tickets sur les tableaux de leur projet, lire les agendas comme chacun les partage, modifier des entrées d’agenda pour la personne qui le demande, utiliser un navigateur ou lire les e-mails de la personne qui le demande. Leur carte l’indique sous <strong>En le recrutant, vous lui permettez aussi de :</strong> avant que vous cliquiez sur <strong>Embaucher</strong>.",
+      "items": [
+        "<strong>Embaucher</strong> accorde tout ce que vous pouvez accorder dans la liste. Toute personne qui peut modifier l’agent peut accorder les tickets sur les tableaux de son projet ; le reste demande un propriétaire ou un administrateur de l’organisation.",
+        "Ce que vous ne pouvez pas accorder est marqué <strong>(accordé par un propriétaire ou un administrateur de l’équipe)</strong>. L’agent arrive sans, et un propriétaire ou un administrateur peut l’activer plus tard dans <strong>Pour commencer</strong>, sur l’onglet <strong>À propos</strong> de l’agent.",
+        "Chacun a son propre interrupteur dans <strong>Pour commencer</strong>, pour toute personne autorisée à l’accorder ou à le retirer."
+      ],
+      "note": "Le Directeur commercial ne demande rien de tout cela."
+    }
   },
   "page": {
     "portrait": "Sélectionnez le crayon sur le portrait d’un agent pour importer une image ou dessiner un nouveau portrait dans le style de portrait de votre équipe, ou dans un autre style pour ce seul portrait. Prévisualisez-le avant de l’enregistrer. Un nouveau dessin est facturé à l’équipe.",

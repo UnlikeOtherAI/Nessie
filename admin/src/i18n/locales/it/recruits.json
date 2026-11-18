@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Per iniziare",
-    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Ogni passaggio apre il punto in cui si imposta.",
+    "description": "Cosa serve ancora a questo agente per fare il suo lavoro. Un passaggio con un interruttore si imposta qui; ogni altro apre il punto in cui si imposta.",
     "projectChannel": {
       "todo": "Aggiungilo alla conversazione di un progetto, così il team può affidargli lavoro",
       "done": "Lavora nella conversazione di un progetto",
@@ -74,5 +74,41 @@
   "doorway": {
     "hireSalesDirector": "Oppure assumi il direttore commerciale fornito da Nessie",
     "hiredOnChannel": "Il Direttore commerciale è assunto. Dagli un ruolo su questo canale."
+  },
+  "access": {
+    "heading": "Assumendolo, gli permetti anche di:",
+    "adminLater": "(lo concede un proprietario o un amministratore del team)",
+    "whoCanGive": "Entra senza ciò che non puoi concedere. Un proprietario o un amministratore del team può concederlo più tardi nella sua pagina.",
+    "failed": "Non è stato possibile modificarlo. Riprova.",
+    "lists": {
+      "offer": "Leggere e modificare i ticket sulle bacheche del progetto in cui lavora",
+      "todo": "Permettergli di leggere e modificare i ticket sulle bacheche del suo progetto",
+      "done": "Legge e modifica i ticket sulle bacheche del suo progetto",
+      "ask": "Chiedi al suo proprietario o a un proprietario o amministratore del team di permettergli di leggere e modificare i ticket sulle bacheche del suo progetto"
+    },
+    "calendarRead": {
+      "offer": "Leggere i calendari, per quanto ciascuno condivide il proprio con il team",
+      "todo": "Permettergli di leggere i calendari come ciascuno li condivide",
+      "done": "Legge i calendari come ciascuno li condivide",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di leggere i calendari"
+    },
+    "calendarWrite": {
+      "offer": "Modificare gli eventi del calendario per chi lo chiede",
+      "todo": "Permettergli di modificare gli eventi del calendario per chi lo chiede",
+      "done": "Modifica gli eventi del calendario per chi lo chiede",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di modificare gli eventi del calendario"
+    },
+    "browser": {
+      "offer": "Usare un browser",
+      "todo": "Permettergli di usare un browser",
+      "done": "Usa un browser",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di usare un browser"
+    },
+    "emailRead": {
+      "offer": "Leggere le email di chi lo chiede",
+      "todo": "Permettergli di leggere le email di chi lo chiede",
+      "done": "Legge le email di chi lo chiede",
+      "ask": "Chiedi a un proprietario o amministratore del team di permettergli di leggere le email"
+    }
   }
 }

@@ -1,6 +1,9 @@
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
-import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID } from '@nessie/runtime'
+import {
+  MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+} from '@nessie/runtime'
+import { runMemberGuidanceAddTool } from './pa-tools/member-guidance.js'
 import { runNessieLink } from './nessie-link.js'
 import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
@@ -230,6 +233,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runPeopleSearchTool(context, String(args.query ?? ''), args.limit),
       )
+    case MEMBER_GUIDANCE_ADD_TOOL_ID:
+      return wrapTool(inputSummary, () => runMemberGuidanceAddTool(context, args))
     case 'send_message':
       return wrapTool(inputSummary, () =>
         runSendMessageTool(context, {

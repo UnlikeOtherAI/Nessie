@@ -93,6 +93,28 @@
     "removeConfirmation": "Esto quitará {{title}}.",
     "removeConfirmationTitle": "¿Quitar foto?"
   },
+  "personSettings": {
+    "title": "Cómo apareces",
+    "description": "Tu color y cómo te llaman los agentes, en esta organización.",
+    "colour": "Tu color",
+    "colourHint": "Te representa allí donde tu equipo aparece en conjunto.",
+    "colourFailed": "No se guardó tu color. Inténtalo de nuevo.",
+    "formOfAddress": "Cómo te llaman los agentes",
+    "formOfAddressLabel": "Nombre o tratamiento",
+    "formOfAddressHint": "Lo usa cada agente que trabaja para ti, por ejemplo Tom o señora Carter.",
+    "formOfAddressPlaceholder": "p. ej. Tom",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "formOfAddressFailed": "No se guardó. Usa una sola línea de 60 caracteres como máximo.",
+    "colours": {
+      "orange": "Naranja",
+      "blue": "Azul",
+      "green": "Verde",
+      "violet": "Violeta",
+      "pink": "Rosa",
+      "sun": "Amarillo"
+    }
+  },
   "notifications": {
     "title": "Notificaciones",
     "focusMode": "Modo de concentración",
@@ -161,7 +183,30 @@
     "budgetPushDescription": "Un presupuesto alcanza el nivel de aviso o detiene el trabajo durante este período.",
     "mutedLoadFailed": "No se pudieron cargar las conversaciones silenciadas.",
     "mutedLoading": "Cargando conversaciones silenciadas…",
-    "schedule": "Horario"
+    "schedule": "Horario",
+    "supervision": {
+      "title": "Miembros supervisados",
+      "description": "Cuando una conversación de alguien a quien supervisas trata algo que deberías saber, recibes un aviso. Elige de qué tipo. Los avisos de seguridad están siempre activados.",
+      "saveFailed": "No se pudo guardar qué avisos recibes. Inténtalo de nuevo.",
+      "kinds": {
+        "safety": {
+          "label": "Seguridad",
+          "description": "Alguien puede estar en peligro, herido o recibiendo malos tratos, o le piden lo que no se le debería pedir. Siempre activado."
+        },
+        "distress": {
+          "label": "Angustia",
+          "description": "Está muy triste o asustada, y no se le pasa."
+        },
+        "guidance": {
+          "label": "Tus indicaciones",
+          "description": "Algo que las indicaciones que escribiste para los agentes dicen que te llegue."
+        },
+        "rule_workaround": {
+          "label": "Saltarse una norma",
+          "description": "Sigue intentando saltarse una norma que pusiste, aunque se le ha dicho que sigue en pie."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Apariencia",
@@ -649,7 +694,7 @@
   },
   "secrets": {
     "saveFailed": "No se pudo guardar el secreto.",
-    "dialogDescription": "Guarda un valor en la bóveda de secretos. No volverá a mostrarse después de guardarlo.",
+    "dialogDescription": "Guarda un valor en el almacén de secretos. Para volver a verlo tendrás que iniciar sesión de nuevo.",
     "newSecret": "Nuevo secreto",
     "keyHelp": "Mayúsculas, números y guiones bajos. Las integraciones usan esta clave para buscar el valor.",
     "keyPlaceholder": "API_KEY",
@@ -674,7 +719,7 @@
     "revokeFailed": "No se pudo revocar este secreto.",
     "noSecrets": "Sin secretos",
     "pageRange": "{{start}}–{{end}} de {{count}}",
-    "metadataNotice": "Los valores solo se muestran al crearlos. Esta tabla contiene únicamente metadatos.",
+    "metadataNotice": "Los valores se quedan en el almacén. Quien puede cambiar una clave puede mostrar o copiar su valor después de volver a iniciar sesión.",
     "status": "Estado",
     "saved": "Secreto guardado.",
     "saveSecurely": "Guardar de forma segura",
@@ -716,7 +761,7 @@
     "copyLabel": "Copy {{label}}",
     "project": "Proyecto",
     "revokeSecret": "Revocar secreto",
-    "createDescription": "Crea un secreto para una integración. El valor se muestra una sola vez y no se puede recuperar después.",
+    "createDescription": "Crea un secreto para una integración. Su valor se guarda en el almacén; podrás mostrarlo más tarde volviendo a iniciar sesión.",
     "addKey": "Añadir clave",
     "whereFrom": "Origen",
     "revokeKeyTitle": "¿Revocar esta clave?",
@@ -727,7 +772,51 @@
       "team": "Este equipo",
       "organization": "Toda la organización"
     },
-    "showRevoked": "Mostrar revocadas"
+    "showRevoked": "Mostrar revocadas",
+    "userName": "Nombre de usuario",
+    "webAddress": "Dirección web",
+    "note": "Nota",
+    "description": "Descripción",
+    "webAddressInvalid": "Escribe una dirección web, como example.com.",
+    "edit": "Editar",
+    "editTitle": "Editar {{name}}",
+    "editDescription": "Cambia el nombre y los datos. Si dejas vacío el nuevo valor, se mantiene el actual.",
+    "newValue": "Nuevo valor",
+    "newValueHelp": "Déjalo vacío para mantener el valor actual.",
+    "saveChanges": "Guardar cambios",
+    "updated": "Clave actualizada.",
+    "updateFailed": "No se pudo actualizar esta clave.",
+    "nameTaken": "Otra clave de aquí ya tiene ese nombre.",
+    "reveal": {
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "showLabel": "Mostrar el valor de {{name}}",
+      "hideLabel": "Ocultar el valor de {{name}}",
+      "copyLabel": "Copiar el valor de {{name}}",
+      "hiddenValue": "Valor oculto",
+      "hidesItself": "Se vuelve a ocultar en {{seconds}} segundos.",
+      "copyFailed": "No se pudo copiar el valor.",
+      "denied": "No puedes ver este valor.",
+      "rateLimited": "Acabas de mostrar muchos valores. Vuelve a intentarlo en unos minutos.",
+      "failed": "No se pudo mostrar el valor. Inténtalo de nuevo.",
+      "verify": {
+        "title": "Vuelve a iniciar sesión",
+        "intro": "Para mostrar este valor, vuelve a iniciar sesión.",
+        "password": "Tu contraseña",
+        "confirm": "Continuar",
+        "failed": "No se pudo comprobar. Inténtalo de nuevo.",
+        "unavailable": "Esta cuenta no puede confirmar aquí que eres tú, así que no se pueden mostrar valores.",
+        "wrongCode": "Ese código no ha funcionado. Revísalo o envía uno nuevo.",
+        "wrongPassword": "Esa contraseña no es correcta.",
+        "authenticator": "Código de la app de autenticación",
+        "code": "Código del correo",
+        "codeDescribe": "Te estamos enviando un código por correo…",
+        "codeSent": "Escribe el código que te hemos enviado por correo.",
+        "resend": "Enviar un código nuevo"
+      }
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1008,7 +1097,9 @@
       "emailInvalid": "Introduce una dirección de correo electrónico válida.",
       "nameOptional": "Nombre (opcional)",
       "sending": "Enviando…",
-      "send": "Enviar invitación"
+      "send": "Enviar invitación",
+      "supervised": "Invitar como miembro supervisado",
+      "supervisedHint": "Desde que se una, los administradores de este equipo pueden leer sus conversaciones con agentes, y verá un aviso que lo indica."
     },
     "invitationDetails": {
       "thisPerson": "esta persona",
@@ -1436,7 +1527,62 @@
       "memoriesHint": "De las conversaciones de {{name}}",
       "memoriesEmpty": "Los agentes aún no han recordado nada de las conversaciones de {{name}}.",
       "truncated": "Se muestran las 100 conversaciones más recientes.",
-      "back": "Conversaciones"
+      "back": "Conversaciones",
+      "unchecked": "Sin revisar",
+      "uncheckedHint": "Nessie no pudo comprobar si las últimas respuestas aquí tienen algo que debas saber. Lee tú esta conversación.",
+      "alertSettings": "Elige qué avisos recibes.",
+      "memoryServiceUnavailable": "El servicio de memoria no respondió, así que solo se muestra lo que Nessie guarda por su cuenta."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Indicaciones",
+      "description": "Instrucciones que cada agente sigue cuando trabaja para {{name}}. {{name}} ve que hay indicaciones, pero no lo que dicen.",
+      "supervisedTitle": "Para todos los miembros supervisados",
+      "supervisedDescription": "Se aplican a {{name}} y a todos los demás miembros supervisados de este equipo.",
+      "forLabel": "Para",
+      "allAgents": "Todos los agentes",
+      "forWhom": "Para: {{agent}}",
+      "formerAgent": "Un agente que ya no existe",
+      "empty": "Aún no hay indicaciones.",
+      "placeholder": "Por ejemplo: Da pistas, no respuestas.",
+      "textLabel": "Indicación",
+      "add": "Añadir",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "remove": "Quitar",
+      "loadFailed": "No se pudieron cargar las indicaciones. Inténtalo de nuevo.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "hours": {
+      "title": "Horario",
+      "switch": "Responder solo en horas fijas",
+      "description": "Fuera de este horario, los agentes de {{name}} no responden. Avisan una vez de cuándo vuelven y no se cobra nada.",
+      "days": "Días",
+      "from": "Desde",
+      "to": "Hasta",
+      "overnight": "Sigue pasada la medianoche hasta el día siguiente.",
+      "timeZone": "Zona horaria",
+      "loadFailed": "No se pudo cargar el horario. Inténtalo de nuevo.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "allowed": {
+      "title": "Agentes que puede usar",
+      "description": "Marca los agentes con los que {{name}} puede hablar. Su asistente personal siempre está disponible.",
+      "empty": "Este equipo aún no tiene agentes para elegir.",
+      "all": "Ninguno marcado: puede usar todos los agentes.",
+      "some_one": "Puede usar 1 agente y su asistente personal.",
+      "some_many": "Puede usar {{count}} agentes y su asistente personal.",
+      "some_other": "Puede usar {{count}} agentes y su asistente personal.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} podrá recibir indicaciones y horario cuando haya iniciado sesión.",
+      "self": "Te los configura otro administrador de este equipo.",
+      "administrator": "Los propietarios y administradores no reciben indicaciones ni horario.",
+      "not_in_team": "{{name}} no está en este equipo."
+    },
+    "notice": "Los administradores de este equipo escribieron indicaciones que los agentes de aquí siguen cuando trabajan para ti."
   }
 }

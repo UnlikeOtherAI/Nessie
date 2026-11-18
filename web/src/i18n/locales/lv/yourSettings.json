@@ -1,0 +1,115 @@
+{
+  "intro": "Jūsu iestatījumos ir tas, kas pieder tikai jums: kā jūs izskatāties, ko jūsu komanda redz no jūsu kalendāra, jūsu savienotie konti un saglabātās atslēgas. Neviens cits tos jūsu vietā mainīt nevar.",
+  "sections": {
+    "where": {
+      "title": "Kur to atrast",
+      "text": [
+        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong>."
+      ],
+      "items": [
+        "<strong>Profils</strong> — kā jūs izskatāties.",
+        "<strong>Savienotie konti</strong> → <strong>E-pasts</strong> — jūsu pasta un kalendāra konti un tas, ko jūsu komanda redz no jūsu kalendāra.",
+        "<strong>Paziņojumi</strong> — kas nonāk jūsu zvaniņā un ierīcēs.",
+        "<strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> — integrācijām saglabātās atslēgas un pieteikšanās dati."
+      ]
+    },
+    "appear": {
+      "title": "Kā jūs izskatāties",
+      "text": [
+        "Sadaļā <strong>Profils</strong> → <strong>Kā jūs izskatāties</strong> izvēlieties divas lietas šai organizācijai:"
+      ],
+      "items": [
+        "<strong>Jūsu krāsa</strong> — apzīmē jūs visur, kur jūsu komanda redzama blakus, piemēram, komandas kalendārā. Saglabājas, kad nospiežat.",
+        "<strong>Kā jūs uzrunā aģenti</strong> — vārds vai uzrunas forma, piemēram, Toms vai Kārtera kundze, vienā rindā līdz 60 rakstzīmēm. Nospiediet <strong>Saglabāt</strong>. To izmanto katrs aģents, kas jums strādā."
+      ]
+    },
+    "calendar": {
+      "title": "Ko jūsu komanda redz no jūsu kalendāra",
+      "text": [
+        "Sadaļā <strong>Savienotie konti</strong> → <strong>E-pasts</strong> iestatījums <strong>Ko jūsu komanda redz no jūsu kalendāra</strong> nosaka, cik daudz no jūsu savienotā kalendāra redz kolēģi. Tas saglabājas, kad nospiežat, un attiecas uz visām organizācijas komandām."
+      ],
+      "items": [
+        "<strong>Visu</strong> — katra notikuma nosaukums, laiks un vieta. Notikumi, ko atzīmējāt kā privātus, redzami tikai kā aizņemts laiks.",
+        "<strong>Tikai aizņemts</strong> — kad esat aizņemts, un nekas par to, kas tas ir. No šejienes sāk visi.",
+        "<strong>Neko</strong> — neko no jūsu kalendāra."
+      ],
+      "after": [
+        "Savu kalendāru jūs vienmēr redzat pilnībā. Neviens cits to jūsu vietā nevar paplašināt, arī īpašnieks vai administrators ne."
+      ]
+    },
+    "microsoft": {
+      "title": "Savienot Microsoft kalendāru",
+      "text": [
+        "Jūsu kalendārs var būt no Google vai Microsoft. Google kalendāru savieno sadaļā <strong>Kalendārs un Meet</strong>. Microsoft gadījumā:"
+      ],
+      "steps": [
+        "Sadaļā <strong>E-pasts</strong> nospiediet <strong>Savienot pastkasti</strong>, izvēlieties <strong>Microsoft</strong> un piesakieties. Konts tiek savienots e-pastam.",
+        "Sadaļā <strong>Ko jūsu komanda redz no jūsu kalendāra</strong> pie konta nospiediet <strong>Atļaut kalendāru</strong> un piekrītiet Microsoft vietnē.",
+        "Lai aģenti varētu arī mainīt ierakstus, nospiediet <strong>Atļaut izmaiņas</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Ko lasa aģents ar piekļuvi kalendāram",
+      "text": [
+        "Aģents, kas drīkst lasīt kalendārus, lasa jūsu pašu kalendāru un komandas nedēļu. Tas nekad neredz vairāk, nekā redzētu cilvēks, kuram tas strādā."
+      ],
+      "items": [
+        "Kolēģu kalendārus tas redz tikai tā, kā katrs no viņiem izvēlējās sadaļā <strong>Ko jūsu komanda redz no jūsu kalendāra</strong>.",
+        "Kad tas atbild kopīgā sarunā, kalendārā izlasītais sasniedz tikai tos, kas paši to varētu redzēt.",
+        "Tas maina ierakstus tikai tā kalendārā, kurš lūdz, un tikai tad, ja tas drīkst mainīt kalendāra ierakstus.",
+        "Jūsu personīgais asistents var lasīt kalendārus. Jebkuram citam aģentam to ieslēdz organizācijas īpašnieks vai administrators."
+      ]
+    },
+    "health": {
+      "title": "Kad savienotais konts pārstāj darboties",
+      "text": [
+        "Kad jūsu Google vai Microsoft konts vai ar paroli savienota pastkaste pārstāj darboties, jūs saņemat vienu ierakstu zvaniņā. Neviens cits to neuzzina. Ieraksts pasaka, ko darīt:"
+      ],
+      "items": [
+        "<strong>Pieteikties vēlreiz</strong> — pakalpojuma sniedzējs noraidīja saglabāto pieteikšanos vai pastkaste noraidīja paroli. Savienojiet kontu vēlreiz; pastkastei ar tās pašreizējo paroli.",
+        "<strong>Atkal atļaut kalendāru</strong> — konts joprojām piesakās, bet pakalpojuma sniedzējs vairs neļauj Nessie lasīt tā kalendāru. Nospiediet blakus <strong>Atļaut kalendāru</strong>."
+      ],
+      "after": [
+        "Ieraksts atver <strong>Savienotie konti</strong> → <strong>E-pasts</strong>, kur to novēršat. Tas pazūd, kad konts atkal darbojas. Lēns vai īslaicīgi nepieejams pakalpojuma sniedzējs nav kļūme un neko nesūta."
+      ]
+    },
+    "keys": {
+      "title": "Piekļuves atslēgas",
+      "text": [
+        "<strong>Drošība</strong> → <strong>Piekļuves atslēgas</strong> uzskaita integrācijām saglabātās atslēgas un pieteikšanās datus: jūsu pašu un organizācijas, komandas, kurā strādājat, un tās projektu. To vērtības paliek seifā."
+      ]
+    },
+    "showKey": {
+      "title": "Parādīt vai kopēt atslēgu",
+      "text": [
+        "Varat parādīt vai kopēt tādas atslēgas vērtību, kuru drīkstat mainīt: savas atslēgas, visas lapas atslēgas, ja esat organizācijas īpašnieks vai administrators, un projekta atslēgas, ja projekts ir aizsargāts (to var atvērt tikai tā dalībnieki) un jūs esat viens no tiem."
+      ],
+      "steps": [
+        "Atslēgas rindā nospiediet <strong>Parādīt</strong> vai <strong>Kopēt</strong>.",
+        "Kad atveras <strong>Pieteikties vēlreiz</strong>, pierādiet, ka tas esat jūs. Ar Nessie kontu ievadiet kodu, ko Nessie jums nosūta pa e-pastu, un, ja to izmantojat, autentifikācijas lietotnes kodu. Nessie, ko jūsu organizācija mitina bez pierakstīšanās pakalpojuma, ievadiet savu paroli.",
+        "Vērtība parādās. Pēc 30 sekundēm vai tiklīdz atstājat logu, tā atkal paslēpjas."
+      ],
+      "after": [
+        "Pēc atkārtotas pieteikšanās šajā pārlūkā piecas minūtes varat rādīt vērtības bez atkārtota jautājuma. Kopēt pēc tam neiztīra starpliktuvi. Desmit minūtēs varat parādīt 30 vērtības. Katra Parādīt un Kopēt darbība tiek ierakstīta audita žurnālā. Uzraudzīts dalībnieks vērtības redzēt nevar."
+      ]
+    },
+    "editKey": {
+      "title": "Rediģēt atslēgu",
+      "steps": [
+        "Nospiediet <strong>Rediģēt</strong> pie atslēgas, kuru drīkstat mainīt.",
+        "Mainiet tās nosaukumu, <strong>Aprakstu</strong>, <strong>Lietotājvārdu</strong>, <strong>Tīmekļa adresi</strong> vai <strong>Piezīmi</strong>. Lai aizstātu vērtību, ierakstiet to laukā <strong>Jauna vērtība</strong>; ja atstājat tukšu, vērtība paliek nemainīga.",
+        "Nospiediet <strong>Saglabāt izmaiņas</strong>."
+      ],
+      "after": [
+        "Integrācijas atrod atslēgu pēc tās nosaukuma. Pārdēvējot atslēgu, šis nosaukums mainās, tāpēc atjauniniet visu, kas izmanto veco."
+      ]
+    },
+    "good": {
+      "title": "Der zināt",
+      "items": [
+        "Jūsu krāsa, tas, kā jūs uzrunā aģenti, un tas, ko jūsu komanda redz no jūsu kalendāra, ir spēkā vienā organizācijā. Citā organizācijā izvēlaties no jauna.",
+        "Google vai Microsoft konts pieder komandai, kurā to savienojāt."
+      ]
+    }
+  }
+}

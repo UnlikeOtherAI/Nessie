@@ -77,11 +77,21 @@
     "notes": [
       "Zolang Nessie de verkoopmethode waarmee de Verkoopdirecteur werkt niet heeft gepubliceerd, staat op zijn kaart <strong>De Verkoopdirecteur is nog niet beschikbaar. Nessie moet eerst zijn verkoopmethode publiceren.</strong> Tot dan kun je hem niet inhuren.",
       "Een team heeft één Verkoopdirecteur. Zodra hij is ingehuurd, staat op de kaart <strong>In dit team</strong> en opent de kaart hem. Heeft een andere agent in het team al zijn naam, geef die agent dan een andere naam en huur opnieuw in.",
-      "Inhuren zet geen beschermde tool aan. Onderzoek, klantrecords, een browser en de rest worden toegekend door de mensen die dat altijd doen.",
+      "Inhuren geeft niets meer dan wat de kaart vermeldt. Onderzoek, klantgegevens en de rest van <strong>Aan de slag</strong> worden gegeven door de mensen die ze altijd geven.",
       "Hij leest zijn verkoopmethode aan het begin van elke taak. Wordt de methode ingetrokken, dan kan hij geen taak starten tot ze weer is gepubliceerd.",
       "Een agent die Nessie aanbiedt, kan met eigen subagents komen. Op zijn kaart staat hoeveel het er zijn, en bij het inhuren worden ze allemaal aangemaakt, al met hem verbonden. Je vindt ze op het tabblad <strong>Subagents</strong> van de agent.",
       "Een agent kan met startnotities komen. Dan opent je gesprek met hem zodra je hem inhuurt, en loopt hij ze met je door: wat je moet koppelen en welke planningen je moet instellen. Hij zet pas een planning op als je hebt ingestemd. Beide notities blijven in zijn documenten als <strong>INSTALL.md</strong> en <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Waar een ingehuurde agent om vraagt",
+      "intro": "Sommige agents die Nessie levert, hebben meer nodig dan hun eigen tools: tickets bijhouden op de borden van hun project, agenda's lezen zoals ieder die deelt, agenda-items wijzigen voor wie erom vraagt, een browser gebruiken of de e-mail lezen van wie erom vraagt. Hun kaart vermeldt dat onder <strong>Wie hem inhuurt, laat hem ook:</strong> voordat je op <strong>Inhuren</strong> klikt.",
+      "items": [
+        "<strong>Inhuren</strong> geeft alles op de lijst wat jij mag geven. Tickets op de borden van het project mag iedereen geven die de agent mag wijzigen; de rest vraagt een eigenaar of beheerder van de organisatie.",
+        "Wat je niet mag geven, is gemarkeerd met <strong>(dit geeft een teameigenaar of beheerder)</strong>. De agent komt erbij zonder, en een eigenaar of beheerder kan het later aanzetten in <strong>Aan de slag</strong> op het tabblad <strong>Info</strong> van de agent.",
+        "Elk ervan heeft een eigen schakelaar in <strong>Aan de slag</strong>, voor wie het mag geven of intrekken."
+      ],
+      "note": "De Verkoopdirecteur vraagt hier niets van."
+    }
   },
   "page": {
     "portrait": "Selecteer het potlood op het portret van een agent om een afbeelding te uploaden of een nieuwe te tekenen in de portretstijl van je team, of in een andere stijl voor dat ene portret. Bekijk het voorbeeld voordat je opslaat. Een nieuwe tekening wordt aan het team in rekening gebracht.",

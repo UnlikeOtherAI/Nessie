@@ -12,15 +12,18 @@ import { dueInstant } from './week'
 
 /**
  * Add to the family calendar: a dated item for the whole family or for one
- * person, kept as a dated ticket through the one task writer
+ * person, kept on the family's To do list (`toDo`, found by the Lists
+ * section's `useFamilyLists`) through the one task writer
  * (`POST /api/tasks`). With no time it is a day's item.
  */
-export const AddToCalendarDialog = ({ open, onClose, onAdded, defaultDay, people }: {
+export const AddToCalendarDialog = ({ open, onClose, onAdded, defaultDay, people, toDo }: {
   open: boolean
   onClose: () => void
   onAdded: () => void
   defaultDay: string
   people: TeamCalendarPerson[]
+  /** Where the item goes; null while the family's lists are still being read. */
+  toDo: { projectId: string; boardId: string } | null
 }) => {
   const { t } = useTranslation('family-calendar')
   const create = useCreateTask()
@@ -41,11 +44,14 @@ export const AddToCalendarDialog = ({ open, onClose, onAdded, defaultDay, people
       setError(t('add.dayRequired'))
       return
     }
+    if (!toDo) return
     setError(null)
     try {
       await create.mutateAsync({
         title: title.trim(),
         dueDate: due.toISOString(),
+        projectId: toDo.projectId,
+        boardId: toDo.boardId,
         ...(who ? { assigneeUserId: who } : {}),
       })
       setTitle('')
@@ -63,7 +69,7 @@ export const AddToCalendarDialog = ({ open, onClose, onAdded, defaultDay, people
       footer={(
         <div className="fcal-dialog-actions">
           <FamilyButton disabled={create.isPending} onClick={onClose} tone="quiet">{t('add.cancel')}</FamilyButton>
-          <FamilyButton disabled={create.isPending} form="fcal-add-form" type="submit">{t('add.save')}</FamilyButton>
+          <FamilyButton disabled={create.isPending || !toDo} form="fcal-add-form" type="submit">{t('add.save')}</FamilyButton>
         </div>
       )}
       onClose={onClose}

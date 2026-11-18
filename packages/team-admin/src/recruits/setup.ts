@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { isAgentStoreReviewer } from '../agent-store/authority.js'
+import { mayGrantRecruitAccess, recruitAccessHeld } from './access.js'
 import { isCommsAgentRoleAuthorized } from '../comms-endpoint-agents.js'
 import type { CommsSourceAuthorityDeps } from '../comms-source-authority.js'
 import { NessieRecruitError } from './errors.js'
@@ -20,8 +21,9 @@ import { readPackageSkillPublication } from './publication.js'
  * A hired recruit's setup list (docs/standards/nessie-recruits.md → "Setup").
  * Every row is read from the store that already decides it — a channel
  * binding, a Clients channel's agent rows and their authority, the team's
- * client records, the agent's research and record grants, the skill's
- * publication — together with whether this reader may do the step. Nothing
+ * client records, the agent's research and record grants, the access its job
+ * needs in the agent's tool policy, the skill's publication — together with
+ * whether this reader may do the step. Nothing
  * about the list is stored. The agent is recognised by its `recruitKey`.
  */
 
@@ -159,7 +161,7 @@ export const readNessieRecruitSetup = async (
   if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) throw AGENT_NOT_FOUND()
   const organizationId = actor.tenant.organizationId
   const agent = await prisma.agent.findFirst({
-    select: { agentKind: true, id: true, recruitKey: true, toolPolicy: true },
+    select: { agentKind: true, id: true, ownerUserId: true, recruitKey: true, toolPolicy: true },
     where: {
       AND: [agentInTeamWhere(teamId), { deletedAt: null, id: agentId, organizationId, systemManaged: false }],
     },
@@ -168,11 +170,16 @@ export const readNessieRecruitSetup = async (
   // The template as it is offered now: a hired agent's list follows what a superuser publishes.
   const recruit = agent.recruitKey ? await resolveOfferedRecruit(prisma, agent.recruitKey) : null
   if (!recruit) return { items: [], recruitKey: null }
+  // One row per access the job needs, read from the agent's own policy.
+  const accessRows: NessieRecruitSetupItem[] = recruit.access.map((access) => ({
+    access, canAct: mayGrantRecruitAccess(actor, agent, access), done: recruitAccessHeld(agent.toolPolicy, access),
+    kind: 'access',
+  }))
   const setupSteps: readonly string[] = recruit.package.setupSteps ?? []
   if (setupSteps.length === 0) {
-    // A recruit whose job needs no setup reads none of the stores the steps read.
+    // A recruit whose job needs no other setup reads none of the stores the steps read.
     const skillRow = await skillRowFor(prisma, actor, recruit)
-    return { items: skillRow ? [skillRow] : [], recruitKey: recruit.key }
+    return { items: [...accessRows, ...(skillRow ? [skillRow] : [])], recruitKey: recruit.key }
   }
 
   const [channelId, clientsRole, research, records, skillRow] = await Promise.all([
@@ -199,6 +206,7 @@ export const readNessieRecruitSetup = async (
   // Each recruit lists only the steps its job has; the skill's row is everyone's.
   const items = [
     ...steps.filter((item) => setupSteps.includes(item.kind)),
+    ...accessRows,
     ...(skillRow ? [skillRow] : []),
   ]
   return { items, recruitKey: recruit.key }

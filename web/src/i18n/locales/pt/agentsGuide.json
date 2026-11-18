@@ -77,11 +77,21 @@
     "notes": [
       "Enquanto o Nessie não tiver publicado o método de vendas com que o Diretor de Vendas trabalha, o cartão dele diz <strong>O Diretor de Vendas ainda não está disponível. O Nessie tem de publicar o seu método de vendas.</strong> Até lá não pode ser contratado.",
       "Uma equipa tem um só Diretor de Vendas. Depois de contratado, o cartão diz <strong>Nesta equipa</strong> e abre-o. Se outro agente da equipa já tiver o mesmo nome, mude o nome desse agente e contrate de novo.",
-      "Contratar não ativa nenhuma ferramenta protegida. A pesquisa, os registos de clientes, um navegador e o resto são concedidos pelas pessoas que sempre os concedem.",
+      "Contratar não concede nada além do que o cartão indica. A pesquisa, os registos de clientes e o resto de <strong>Primeiros passos</strong> são concedidos pelas pessoas que sempre os concedem.",
       "Lê o seu método de vendas no início de cada tarefa. Se o método for retirado, não pode iniciar nenhuma tarefa até voltar a ser publicado.",
       "Um agente fornecido pelo Nessie pode vir com subagentes próprios. O cartão dele diz quantos são, e contratá-lo cria todos, já ligados a ele. Encontra-os no separador <strong>Subagentes</strong> do agente.",
       "Um agente pode vir com notas para começar. Quando isso acontece, a conversa com ele abre assim que o contrata, e ele percorre essas notas consigo: o que ligar e que agendamentos configurar. Só configura um agendamento depois de você concordar. As duas notas ficam nos documentos dele como <strong>INSTALL.md</strong> e <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "O que um agente contratado pede",
+      "intro": "Alguns agentes que o Nessie fornece precisam de acesso além das suas próprias ferramentas: manter tickets nos quadros do seu projeto, ler calendários tal como cada pessoa os partilha, alterar entradas de calendário de quem pede, usar um navegador ou ler o email de quem pede. O cartão indica isso em <strong>Ao contratá-lo, também lhe permite:</strong> antes de premir <strong>Contratar</strong>.",
+      "items": [
+        "<strong>Contratar</strong> concede tudo o que, na lista, pode conceder. Os tickets nos quadros do projeto podem ser concedidos por quem puder alterar o agente; o resto exige um proprietário ou administrador da organização.",
+        "O que não pode conceder está marcado <strong>(concedido por um proprietário ou administrador da equipa)</strong>. O agente entra sem isso, e um proprietário ou administrador pode ativá-lo mais tarde em <strong>Primeiros passos</strong>, no separador <strong>Sobre</strong> do agente.",
+        "Cada um tem o seu próprio interruptor em <strong>Primeiros passos</strong>, para quem o puder conceder ou retirar."
+      ],
+      "note": "O Diretor de Vendas não pede nada disto."
+    }
   },
   "page": {
     "portrait": "Selecione o lápis no retrato de um agente para carregar uma imagem ou desenhar uma nova no estilo de retrato da sua equipa, ou noutro estilo apenas para esse retrato. Veja a pré-visualização antes de guardar. Um novo desenho é cobrado à equipa.",

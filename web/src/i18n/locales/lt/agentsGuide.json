@@ -77,11 +77,21 @@
     "notes": [
       "Kol Nessie nepaskelbs pardavimų metodo, pagal kurį dirba Pardavimų direktorius, jo kortelėje parašyta <strong>Pardavimų direktorius dar nepasiekiamas. Nessie turi paskelbti savo pardavimų metodą.</strong> Iki tol jo pasamdyti negalima.",
       "Komanda turi vieną Pardavimų direktorių. Kai jis pasamdytas, kortelėje parašyta <strong>Šioje komandoje</strong> ir ji jį atidaro. Jei kitas komandos agentas jau turi tokį pavadinimą, pervadinkite tą agentą ir samdykite dar kartą.",
-      "Samdymas neįjungia jokio saugomo įrankio. Tyrimus, klientų įrašus, naršyklę ir kita suteikia tie, kas tai suteikia visada.",
+      "Pasamdymas nesuteikia nieko daugiau, nei nurodyta kortelėje. Tyrimus, klientų įrašus ir kitką iš <strong>Darbo pradžia</strong> suteikia žmonės, kurie juos visada suteikia.",
       "Savo pardavimų metodą jis skaito kiekvienos užduoties pradžioje. Jei metodas atšauktas, jis negali pradėti užduoties, kol metodas vėl nepaskelbtas.",
       "Nessie teikiamas agentas gali turėti savo pagalbininkų. Jo kortelėje parašyta, kiek jų yra, o pasamdžius sukuriami visi, jau prijungti prie jo. Rasite juos agento skirtuke <strong>Pagalbininkai</strong>.",
       "Agentas gali turėti pradžios pastabų. Kai taip yra, pokalbis su juo atsidaro vos jį pasamdę, ir jis su jumis jas peržiūri: ką prijungti ir kokius tvarkaraščius nustatyti. Tvarkaraštį jis nustato tik gavęs jūsų sutikimą. Abi pastabos lieka jo dokumentuose kaip <strong>INSTALL.md</strong> ir <strong>IMPORT.md</strong>."
-    ]
+    ],
+    "access": {
+      "title": "Ko prašo pasamdytas agentas",
+      "intro": "Kai kuriems Nessie teikiamiems agentams reikia daugiau nei jų pačių įrankių: tvarkyti užduotis savo projekto lentose, skaityti kalendorius taip, kaip kiekvienas juos bendrina, keisti prašančiojo kalendoriaus įrašus, naudoti naršyklę ar skaityti prašančiojo el. paštą. Jų kortelė tai nurodo skiltyje <strong>Pasamdžius jam taip pat leidžiama:</strong> prieš jums spustelint <strong>Pasamdyti</strong>.",
+      "items": [
+        "<strong>Pasamdyti</strong> suteikia viską iš sąrašo, ką galite suteikti jūs. Užduotis projekto lentose gali suteikti kiekvienas, kas gali keisti agentą; kitam reikia organizacijos savininko ar administratoriaus.",
+        "Tai, ko negalite suteikti, pažymėta <strong>(tai suteikia komandos savininkas arba administratorius)</strong>. Agentas prisijungia be to, o savininkas ar administratorius vėliau gali tai įjungti skiltyje <strong>Darbo pradžia</strong> agento skirtuke <strong>Apie</strong>.",
+        "Kiekvienas iš jų turi savo jungiklį skiltyje <strong>Darbo pradžia</strong> tam, kas gali jį suteikti ar atimti."
+      ],
+      "note": "Pardavimų direktorius nieko iš to neprašo."
+    }
   },
   "page": {
     "portrait": "Spustelėkite pieštuką ant agento portreto, kad įkeltumėte nuotrauką arba nupieštumėte naują pagal komandos portretų stilių ar kitą stilių tik tam portretui. Prieš išsaugodami peržiūrėkite. Naujas piešinys apmokestinamas komandai.",

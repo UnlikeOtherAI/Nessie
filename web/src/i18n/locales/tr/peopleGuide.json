@@ -57,6 +57,134 @@
         "Bir kişiye erişimini geri vermek için sahip ya da yönetici anahtarı açar, kişiyi <strong>Kuruluştaki herkes</strong> sekmesinde açar ve <strong>Kuruluşta yeniden etkinleştir</strong> düğmesine basar."
       ]
     },
+    "supervised": {
+      "title": "Gözetim altındaki üyeler",
+      "text": [
+        "Bir ekibin yöneticileri sıradan bir üyeyi gözetim altında olarak işaretleyebilir. Ardından o üyenin ajanlarla yaptığı konuşmaları, katılmadan, kelimesi kelimesine okuyabilirler. Üye bunu bilir: bu konuşmaların her birinde <strong>Bu ekibin yöneticileri bu konuşmayı okuyabilir.</strong> yazar.",
+        "Yalnızca içinde ajan olan konuşmalar okunabilir: üyenin ajanlarla kendi konuşmaları ve içinde ajan bulunan gruplar. Yalnızca insanlar arasındaki konuşmalar gizli kalır. Bir ajanın sonradan katıldığı grupta yalnızca ajan katıldıktan sonra söylenenler okunabilir."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Bir üyeyi gözetim altına alın",
+      "steps": [
+        "<strong>Üyeler</strong> bölümünde kişiye dokunun.",
+        "<strong>Gözetim</strong> altında <strong>Gözetim altında</strong> seçeneğini açın.",
+        "İsterseniz <strong>Yaş</strong> seçin. Ajanlar yanıtlarını buna göre ayarlar."
+      ],
+      "after": [
+        "Kuruluşunuzun oturum açma hizmeti olmadan barındırdığı bir Nessie'de bunun yerine kişinin satırındaki menüden <strong>Gözetim</strong> seçeneğini seçin.",
+        "Bunu yalnızca ekibin yöneticileri yapabilir, hiçbir zaman kendileri için değil. Sahipler ve yöneticiler gözetim altında olamaz."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Birini gözetim altındaki üye olarak davet edin",
+      "steps": [
+        "<strong>Kişi davet et</strong> seçeneğine dokunun ve <strong>E-postayla davet et</strong> seçin.",
+        "Adresi girin, <strong>Gözetim altındaki üye olarak davet et</strong> seçeneğini işaretleyin ve isterseniz yaşı seçin.",
+        "<strong>Daveti gönder</strong> seçeneğine dokunun."
+      ],
+      "after": [
+        "Kişi katıldığı andan itibaren gözetim altındadır. Nessie o kişiye davet gönderemezse, örneğin kişi zaten davetsiz katılabildiği için, önce kişiyi ekleyin, ardından gözetim altına alın."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Konuşmalarını okuyun",
+      "steps": [
+        "<strong>Üyeler</strong> bölümünde kişiye, ardından <strong>Konuşmaları oku</strong> seçeneğine dokunun.",
+        "<strong>Ajanlarla konuşmalar</strong> altında bir konuşma seçin."
+      ],
+      "after": [
+        "Yalnızca okursunuz. Orada hiçbir şey yazamaz veya yanıtlayamazsınız ve konuşmada hiç görünmezsiniz. <strong>Ajanların hatırladıkları</strong>, ajanların bu konuşmalarda öğrendiklerini gösterir.",
+        "Bir konuşmada <strong>Kontrol edilmedi</strong>, Nessie'nin son yanıtlarda bilmeniz gereken bir şey olup olmadığını kontrol edemediği anlamına gelir. Konuşmayı kendiniz okuyun.",
+        "Üyenin en yeni mesajları, Nessie ajanın yanıtını kontrol ettiğinde ya da hiçbir ajan yanıt vermezse iki dakika sonra görünür."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Gözetim altındaki bir üyenin yapamadıkları",
+      "items": [
+        "Ajan eklemek, kaldırmak veya değiştirmek.",
+        "Bir uygulama ya da hesap bağlamak.",
+        "Kişi davet etmek veya kaldırmak.",
+        "Bir onayı yanıtlamak ya da onun adına işlem yapan bir kart düğmesine basmak; örneğin bir e-posta taslağındaki <strong>Gönder</strong>.",
+        "Gözetimi, yönergeleri veya saatleri değiştirmek.",
+        "Bir erişim anahtarının değerini göstermek veya kopyalamak."
+      ],
+      "after": [
+        "Gözetim altındaki bir üye için çalışan ajanlar e-posta, aramalar, sosyal medya, Müşteriler, bültenler, tarayıcı veya bağlı uygulamalar kullanamaz ve ajan tasarlayamaz. Üyenin kendi takvimini ve ekibin haftasını okumaya devam edebilirler."
+      ]
+    },
+    "memberRules": {
+      "title": "Bir üye için yönergeler, saatler ve ajanlar",
+      "text": [
+        "Aynı pencerede, <strong>Gözetim</strong> altında, bir ekibin yöneticileri ajanların bir üye için nasıl çalışacağını belirler. Yönergeler ve saatler her sıradan üye içindir. Ajanlarını seçmek gözetim altındaki üyeler içindir."
+      ]
+    },
+    "guidance": {
+      "title": "Yönergeler",
+      "text": [
+        "Yönergeler, ajanların bu üye için çalışırken uyduğu, sizin kendi sözlerinizle yazılmış talimatlardır; örneğin \"İpucu ver, cevap verme.\" Bir satır tüm ajanlar ya da bir ajan için geçerlidir."
+      ],
+      "steps": [
+        "<strong>Yönergeler</strong> altında satırı yazın.",
+        "<strong>Kimin için</strong> altında <strong>Tüm ajanlar</strong> ya da bir ajan seçin.",
+        "<strong>Ekle</strong> seçeneğine dokunun."
+      ],
+      "after": [
+        "<strong>Gözetim altındaki tüm üyeler için</strong>, ekibin gözetim altındaki tüm üyeleri için aynı anda geçerli satırları içerir.",
+        "Üye yönergeler olduğunu görür ama ne dediklerini görmez. Bir değişiklik, bir ajanın başlattığı bir sonraki yanıttan itibaren geçerlidir. Kişisel asistanınızdan bir üye için satır eklemesini de isteyebilirsiniz."
+      ]
+    },
+    "hours": {
+      "title": "Saatler",
+      "steps": [
+        "<strong>Saatler</strong> altında <strong>Yalnızca belirlenen saatlerde yanıtla</strong> seçeneğini açın.",
+        "<strong>Günler</strong>, <strong>Başlangıç</strong> ve <strong>Bitiş</strong> saatleri ile <strong>Saat dilimi</strong> seçin."
+      ],
+      "after": [
+        "Bu saatlerin dışında üyenin ajanları yanıt vermez ve hiçbir ücret alınmaz. Üye yazdığında ajan bir kez yanıt verip ne zaman döneceğini söyler. Başlamadan önce biten saatler gece yarısını aşar."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Kullanabileceği ajanlar",
+      "text": [
+        "Gözetim altındaki bir üye için <strong>Kullanabileceği ajanlar</strong> ekibin ajanlarını listeler. Konuşabileceği ajanları işaretleyin. Hiçbiri işaretli değilse tüm ajanları kullanabilir. Kendi kişisel asistanı her zaman kullanılabilir.",
+        "İşaretlenmemiş bir ajan ona sunulmaz ve ona yanıt vermez; grup konuşmasında da."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Gözetim altındaki bir üye hakkında uyarılar",
+      "text": [
+        "Gözetim altındaki bir üyeye verilen her yanıttan sonra Nessie, konuşmanın ekibin yöneticilerinin bilmesi gereken bir konuya dönüp dönmediğini değerlendirir. Döndüyse her yönetici zil simgesinde bir kayıt alır: üye hakkında <strong>Bilmeniz gereken bir şey</strong>, nedenini söyleyen tek bir satırla. Kayıt konuşmayı açar. Üye hiçbir zaman uyarı almaz."
+      ],
+      "steps": [
+        "Hesap menünüzü açın → <strong>Ayarlarınız</strong> → <strong>Bildirimler</strong>.",
+        "<strong>Gözetim altındaki üyeler</strong> altında istediğiniz uyarı türlerini seçin."
+      ],
+      "items": [
+        "<strong>Güvenlik</strong> — biri tehlikede olabilir, zarar görüyor ya da kötü davranılıyor olabilir veya ondan istenmemesi gereken bir şey isteniyor olabilir. Her zaman açık.",
+        "<strong>Sıkıntı</strong> — derinden mutsuz ya da korkmuş ve bu geçmiyor.",
+        "<strong>Yönergeleriniz</strong> — yazdığınız yönergelere göre size ulaşması gereken bir şey.",
+        "<strong>Bir kuralı aşmak</strong> — kuralın geçerli olduğu söylendikten sonra da onu aşmaya çalışmayı sürdürüyor."
+      ],
+      "after": [
+        "Siz seçene kadar Güvenlik, Sıkıntı ve Yönergeleriniz uyarılarını alırsınız. Bir üyenin konuşmalarının yanındaki <strong>Hangi uyarıları alacağınızı seçin.</strong> bağlantısı aynı ayarları açar. Sessize alınmış bildirimler ve sessiz saatler cihazlarınızı susturur, zildeki kaydı asla."
+      ]
+    },
+    "safeguarding": {
+      "title": "Gözetim altındaki bir üye bir yöneticinin ona zarar veriyor olabileceğini söylediğinde",
+      "text": [
+        "Bazen gözetim altındaki bir üyenin kendisine zarar verdiğini söylediği kişi ekibin yöneticilerinden biridir. Yöneticilere haber vermek o zaman üyeyi tehlikeye atabilir. Nessie zararın kaynağının bir yönetici olabileceğine karar verdiğinde:"
+      ],
+      "items": [
+        "Ekipteki hiç kimse uyarı almaz ya da bir şey öğrenmez.",
+        "Konuşma ekibin yöneticilerinden saklanır: üyenin konuşmalarını okuduklarında artık orada değildir.",
+        "Konuşma, Nessie'de çocuk koruma vakalarını inceleyen ve kuruluşunuzun dışından olan bir kişiye gider."
+      ],
+      "after": [
+        "Üyenin kendi konuşması değişmez. Hiçbir yönetici bunu kapatamaz.",
+        "Nessie bir acil durum hizmeti değildir. Biri şu anda tehlikedeyse yerel acil durum numarasını arayın."
+      ]
+    },
     "words": {
       "title": "Sözcüklerin anlamı",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Kuruluştaki herkes</strong> — her ekipteki her kişi. Yalnızca sahipler ve yöneticiler.",
         "<strong>Etkin olmayanları göster</strong> — etkin kişiler yerine devre dışı bırakılmış kişileri listeler.",
         "<strong>Devre dışı</strong> — yeniden etkinleştirilene kadar kişi kuruluştaki hiçbir ekibi kullanamaz.",
-        "<strong>Sahip</strong>, <strong>Yönetici</strong>, <strong>Üye</strong>, <strong>Görüntüleyici</strong> — bir kişinin ekipteki ya da kuruluştaki rolü."
+        "<strong>Sahip</strong>, <strong>Yönetici</strong>, <strong>Üye</strong>, <strong>Görüntüleyici</strong> — bir kişinin ekipteki ya da kuruluştaki rolü.",
+        "<strong>Gözetim altında</strong> — ekibin yöneticileri bu üyenin ajanlarla konuşmalarını okuyabilir ve üye bunu bilir.",
+        "<strong>Kontrol edilmedi</strong> — Nessie bir konuşmanın son yanıtlarında bir yöneticinin bilmesi gereken bir şey olup olmadığını kontrol edemedi."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Ekipler birbirinden ayrıdır. Kişiler sayfasında bir seferde bir ekip gösterilir; kuruluşun tamamını yalnızca sahipler ve yöneticiler görür.",
         "Bir kişiyi ekipten çıkarmak onu kuruluştan çıkarmaz.",
-        "Kuruluşun sahibi devre dışı bırakılamaz."
+        "Kuruluşun sahibi devre dışı bırakılamaz.",
+        "Gözetim tek bir ekibe aittir. Ekibinizde gözetim altında olan bir üye, kuruluşun diğer ekiplerinde gözetim altında değildir.",
+        "Gözetim altındaki bir üye sahip ya da yönetici olursa artık kimse konuşmalarını okuyamaz."
       ]
     }
   }

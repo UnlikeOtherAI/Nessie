@@ -236,6 +236,11 @@
       "navLabel": "Osoby",
       "title": "Osoby w twoim zespole",
       "summary": "Zobacz, kto jest w twoim zespole, zaproś nową osobę i zarządzaj wszystkimi w organizacji."
+    },
+    "yourSettings": {
+      "navLabel": "Twoje ustawienia",
+      "title": "Twoje ustawienia",
+      "summary": "Wybierz, jak wyglądasz i co zespół widzi z twojego kalendarza, oraz dbaj o połączone konta i klucze dostępu."
     }
   }
 }
