@@ -9,6 +9,7 @@ import {
 } from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
 import { NESSIE_MCP_SERVER } from './server-identity.js'
+import { agentTemplateTools } from './tools/agent-templates.js'
 import { agentTools } from './tools/agents.js'
 import { taskAssignmentTools } from './tools/task-assignment.js'
 import { boardTools } from './tools/boards.js'
@@ -84,6 +85,7 @@ export const nessieMcpTools = (codingSessions?: CodingSessionToolGateway,
   ...clientsServiceTools(),
   ...sitePageTools(),
   ...agentTools(),
+  ...agentTemplateTools(),
 ]
 
 /**
