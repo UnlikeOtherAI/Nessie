@@ -401,9 +401,9 @@ its name. The child addendum waits for `familyViewer.supervised`.
 Add uses `useHireNessieRecruit`, Rename `useUpdateAgent`, Remove
 `useDeleteAgent` in a `ConfirmDialog`. Chat uses the work `useAgentDmDoorway`,
 whose destination is now an option; the family's address is
-`familyConversationPath` in `useHelperChat.ts`, `/family/chat?conversation=<channel id>`
-until the Chat tranche settles its own: change that one function then. Nessie
-opens the assistant's home channel, bootstrapping it when missing. The work
+`familyConversationPath` (`/family/chat/<channel id>`, now in
+`navigation/family-paths.ts`). Nessie opens the assistant's home channel,
+bootstrapping it when missing (now `useAssistantChat`, shared with Home). The work
 shelf (`AgentStoreProvided.tsx`) skips keys it has no words for.
 
 **Bent.** Add, Rename and Remove are parents-only in the family screen; the
@@ -771,8 +771,8 @@ gates in [family Parents](../../testing/focused-gates/family-parents.md).
 `/family/parents/children/:userId` (`?tab=chats|rules|helpers|settings`),
 `…/chats/:threadId` and `…/memories` (`splitInline`: beside the chats at 1280,
 pushed screens at 390), `/family/parents/people`, `/family/parents/plan`.
-Addresses: `paths.ts` (`familyChildPath`, `familyChildChatPath`, for Home's
-alert mapping). People are `useFamilyMembers` (`GET /api/people?team=` plus
+Addresses: `navigation/family-paths.ts` (`familyChildPath`,
+`familyChildChatPath`; moved there by Home for the gate's address mapping). People are `useFamilyMembers` (`GET /api/people?team=` plus
 each member's `GET …/supervision`; nothing stored).
 
 **For Setup.** `InviteGrownUpDialog` (`{ adults, open, onClose, onSent? }`,
@@ -881,3 +881,44 @@ Family: Logins' Show, Copy and Edit, `LoginDialog` for every field.
 **Local vault**: `NESSIE_MODE=local` + `NESSIE_LOCAL_SECRETS_MEMORY=1` keeps
 values in the API's memory (`selectSecretVault`); the journey switches it on.
 Error reports no longer attach request bodies (`api/src/lib/sentry-options.ts`).
+
+## Wave 3: Home
+
+Branch `family/w3-home`, built on Maxis. Rules in [the family shell](../../standards/family-shell.md#shared-parts),
+[navigation → Family shell](../../navigation/overview.md#family-shell),
+[setup flows → consent](../../standards/setup-flows.md#coming-back-from-a-consent-screen) and
+[person settings](../../standards/person-settings.md#notices-a-person-dismissed); gates in
+[family Home](../../testing/focused-gates/family-home.md).
+
+**The page** (`admin/src/family/home`, namespace `family-home`). `home-model.ts`
+(pure) decides the cards per person (`homeLayout`): above the columns Ask
+(`AskNessie`), Setup's `SetupDoorwayCard` while a step waits and `RulesNotice`;
+then Today (`useTeamCalendarWeek` and `CalendarEntry`, the Calendar's week),
+From your helpers (`HelperRepliesCard`, each chat's newest page through
+`useThreadMessages`), Shopping and To do (`ListCards`: `useListItems`,
+`ItemRow`, `AddItemField`), Children (`useFamilyMembers`,
+`useSupervisedConversations`). A child gets `ChildHelpersCard` first and no
+replies or Children. Every card is a `HomeCard` that loads and fails alone.
+
+**Moved to be shared.** `useAssistantChat` (`family/chat`): the person's
+Nessie chat, bootstrapped when missing, optionally sending a message first;
+Home, Helpers' Nessie card and Lists' photo use it. `familyConversationPath`
+and `FAMILY_CHAT_ROOT`, and Parents' `familyChild*Path`, moved to
+`navigation/family-paths.ts` (the gate may not import a section). `entryPeopleOf`
+(`calendar/week.ts`). One person-colour rule in `family-shell.css`
+(`data-person-colour` → `--family-person`); `FamilyPicture` is exported.
+
+**Universal.** Setting `person.dismissedNotices` (`person-notices.ts`,
+personal-only; first name `member-guidance`). `returnTo` on
+`POST /api/comms/connections/:provider/start` (`return-address.ts`,
+`400 RETURN_ADDRESS_REFUSED`). `personalAssistant` on the supervised read's
+agents. `useGuidanceForYouIn` (several rooms' `guidanceForYou`).
+`ComposerPolicyContext` (a plain message box), `RichTextEditor` `plain`
+(`PageEditorForm` `plainFormatting`), `useFamilyAssistantName` /
+`shownAgentName`. The gate's `landingFor` asks `familyAddressOf`.
+
+**Found, not changed.** A member's Personal Assistant home lives in the
+organisation's system team, so the supervisors' read (scoped to the selected
+team) never lists a child's chats with their own Nessie, and Children counts
+only their chats with hired helpers. Locally the assistant bootstrap answers
+503 for its portrait after making the assistant (no image model).

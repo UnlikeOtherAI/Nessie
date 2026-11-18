@@ -54,8 +54,34 @@ wraps a shared primitive rather than forking it:
 - `familyAsset(path)`: an address under `admin/public/family/` that follows the
   admin's base path, so it also works under `/app` on the family host.
 
-The person's own picture is `UserAvatar`, and the More sheet is the shared
+The person's own picture is `UserAvatar` (`FamilyPicture` for the signed-in
+person, also where a list shows "You"), and the More sheet is the shared
 `Sheet`.
+
+- **A person's colour** is one rule in `family-shell.css`: an element names it
+  with `data-person-colour` (`orange`, `blue`, `green`, `violet`, `pink`,
+  `sun`, or `family` for an entry of the whole family) and draws with
+  `--family-person`. Lists, Calendar, Me, Parents and Home use it; a section
+  never maps the palette itself. Every section takes the colour a person chose
+  (`person.colour`) and gives the family's turn only to people who chose none.
+- **A page is never wider than its frame.** `.family-page` takes the frame's
+  width and no more, so a title too long for a phone is cut short with an
+  ellipsis by the shared header. A header whose actions would leave the title
+  no room gives the phone a shorter label (People's "Invite").
+- **A family's chat box and note toolbar are the shared ones, narrowed.**
+  `FamilyConversation` provides `ComposerPolicyContext`
+  (`components/features/channels/composer-policy.ts`): mention, emoji, files
+  and voice, no `#` room mention, research brief, goal, computer run or
+  browser, and `@` offers the family's helpers and the person's own Nessie,
+  never the app's work agents. A note's editor is `RichTextEditor` with
+  `plain` (through `PageEditorForm`'s `plainFormatting`): bold, italic,
+  headings, lists, quote and link, without code, code blocks or `[[` page
+  links.
+- **The assistant is Nessie.** Wherever a family sees a Personal Assistant's
+  stored name, `useFamilyAssistantName` and `shownAgentName`
+  (`components/shared/assistant-name.ts`) show Nessie instead: the chat feed,
+  the `@` list, the parents' reader and the child cards. A work team keeps the
+  stored name.
 
 ## Words
 

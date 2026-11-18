@@ -1,12 +1,8 @@
 /* Family Lists's layout. Every colour, radius and the font come from the
    `:root[data-shell='family']` tokens in admin/src/styles.css; a person's
-   colour is one of them, chosen by `data-person-colour`. Class names start
-   with `flist-`. */
+   colour is the shell's `--family-person`, chosen by `data-person-colour`.
+   Class names start with `flist-`. */
 
-.flist-item-person[data-person-colour='blue'] { --flist-person: var(--family-blue); }
-.flist-item-person[data-person-colour='pink'] { --flist-person: var(--family-pink); }
-.flist-item-person[data-person-colour='green'] { --flist-person: var(--family-green); }
-.flist-item-person[data-person-colour='sun'] { --flist-person: var(--family-sun); }
 
 .flist-page {
   display: flex;
@@ -260,7 +256,7 @@
   margin-right: 4px;
   border-radius: 10px;
   /* The person's colour as a ring around their picture, a white gap between. */
-  outline: 3px solid var(--flist-person, var(--family-muted));
+  outline: 3px solid var(--family-person, var(--family-muted));
   outline-offset: 2px;
 }
 

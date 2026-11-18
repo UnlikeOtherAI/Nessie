@@ -277,7 +277,16 @@ given a different section list and frame:
   as `home`; in a work team every work section and no family one, with
   `/channels` as `home`. A route outside the list is replaced by `home` before
   any of its pages mounts, so a work address in a family lands on family Home
-  and a family address in a work team on the work home. A supervised member
+  and a family address in a work team on the work home. Before Home, the gate
+  asks `familyAddressOf` (`navigation/family-addresses.ts`) for the family
+  screen a work address names, through `useSectionFeatures().landingFor`:
+  alerts, push, links in messages and the consent return are written for every
+  team, so a conversation (`/channels/…`, its reply threads, `?messageId=`
+  kept) opens in Chat, a supervisor alert (`/admin/people/:id/conversations`)
+  opens the child's chat in Parents, Settings › Accounts or Profile opens Me,
+  a board or a project's document opens Lists or Notes, and an agent opens
+  Helpers. A mapped screen the person may not open is caught by the same gate
+  and lands on Home. A supervised member
   will be hidden from a section by setting `supervised` in `familyViewer`; each
   section already declares whether a supervised member sees it.
 - **Native tabs.** `NativeNavigationTabsBridge` publishes the same items, so a

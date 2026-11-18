@@ -1,4 +1,69 @@
 {
   "title": "Home",
-  "placeholder": "Today's plans, the shopping list, your to-dos and what your helpers have done will be here."
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "greetingAlone": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "subtitle": "{{date}} · {{family}}",
+  "card": {
+    "loading": "Getting this ready…",
+    "failed": "This didn't load.",
+    "retry": "Try again"
+  },
+  "ask": {
+    "label": "Ask Nessie",
+    "placeholder": "Ask Nessie anything…",
+    "button": "Ask",
+    "failed": "Nessie didn't get that. Try again."
+  },
+  "rules": {
+    "line": "Your parents have set some rules for helpers.",
+    "dismiss": "Got it"
+  },
+  "today": {
+    "title": "Today",
+    "week": "Whole week",
+    "empty": "Nothing on today.",
+    "connect": "Connect your calendar so your plans show here."
+  },
+  "helpers": {
+    "title": "From your helpers",
+    "none": "Add a helper to cook, plan or help with homework."
+  },
+  "childHelpers": {
+    "title": "Your helpers",
+    "nessie": "Anything else",
+    "failed": "{{name}} didn't open. Try again."
+  },
+  "lists": {
+    "shopping": "Shopping list",
+    "toDo": "To do",
+    "open": "Open",
+    "all": "All lists",
+    "add": "Add something…",
+    "shoppingEmpty": "Nothing to get.",
+    "toDoEmpty": "Nothing to do.",
+    "refused": {
+      "tick": "“{{title}}” couldn't be ticked off. Try again.",
+      "untick": "“{{title}}” couldn't go back on the list. Try again.",
+      "add": "“{{title}}” wasn't added. Try again."
+    }
+  },
+  "children": {
+    "title": "Children",
+    "onlyParents": "Only parents see this",
+    "today_one": "{{count}} chat today · last with {{helpers}}",
+    "today_other": "{{count}} chats today · last with {{helpers}}",
+    "lastWith": "Last chat with {{helpers}}",
+    "none": "No chats with helpers yet",
+    "failed": "Their chats didn't load.",
+    "read": "Read",
+    "readNamed": "Read {{name}}'s chats"
+  }
 }

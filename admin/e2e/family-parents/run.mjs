@@ -270,7 +270,8 @@ try {
     await page.getByRole('heading', { level: 1, name: en.people.title }).waitFor()
     await page.getByTestId('fpar-member-child').filter({ hasText: 'Tom Carter' }).waitFor()
     await shot(page, `${width}-people`)
-    await page.getByRole('button', { name: en.people.inviteGrownUp }).click()
+    // On a phone the invite reads "Invite", so People's title keeps its room beside it.
+    await page.getByRole('button', { name: width === 390 ? en.people.inviteShort : en.people.inviteGrownUp, exact: true }).click()
     const invite = page.getByRole('dialog', { name: en.invite.title })
     await invite.waitFor()
     await invite.getByLabel(new RegExp(en.invite.roles.parent.label)).check()
@@ -283,12 +284,13 @@ try {
     assert.deepEqual(sent.at(-1), { email: `dan-${width}@${DOMAIN}`, name: 'Dan', teamRole: 'admin' })
     check(`${width} px: a grown-up is invited as a parent through the team's invitation, with the seat notice first`)
 
-    // On a phone the second header action folds into the header's menu.
-    if (width === 390) {
+    // Beside the short "Invite" a phone has room for Add a child too; were it folded, it is in the header's menu.
+    const addChild = page.getByRole('button', { name: en.people.addChild })
+    if (await addChild.count() > 0) {
+      await addChild.first().click()
+    } else {
       await page.getByRole('button', { name: 'More page actions' }).click()
       await page.getByRole('menuitem', { name: en.people.addChild }).click()
-    } else {
-      await page.getByRole('button', { name: en.people.addChild }).first().click()
     }
     const child = page.getByRole('dialog', { name: en.child.title })
     await child.waitFor()
@@ -331,7 +333,7 @@ try {
       await noSideScroll(page)
       await shot(page, `${width}-cs-${name}`)
     }
-    await page.getByRole('button', { name: cs.people.inviteGrownUp }).click()
+    await page.getByRole('button', { name: width === 390 ? cs.people.inviteShort : cs.people.inviteGrownUp, exact: true }).click()
     await page.getByRole('dialog', { name: cs.invite.title }).waitFor()
     await shot(page, `${width}-cs-invite-grown-up`)
     assert.deepEqual(errors, [])
