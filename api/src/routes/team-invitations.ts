@@ -11,6 +11,7 @@ import {
   UoaRosterUnavailableError,
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
+import { applyAcceptedSupervisedInvitation } from '../services/supervised-team-invitation.js'
 import type { RouteDeps } from './types.js'
 
 const AcceptTeamInvitationBodySchema = z.object({
@@ -106,6 +107,21 @@ export const registerTeamInvitationAcceptanceRoute = (
           return reply
         }
         throw error
+      }
+
+      // An invitation sent as supervised makes them supervised now, before
+      // their first session in the team (docs/standards/member-supervision.md).
+      try {
+        await applyAcceptedSupervisedInvitation(deps.prisma, {
+          externalOrgId: body.organizationId,
+          externalTeamId: body.teamId,
+          inviteId,
+          userId: actorContext.actor.actorId,
+          requestId: actorContext.actionContext.requestId,
+        })
+      } catch (error) {
+        // The sign-in and team switch into that team apply it before a session is issued.
+        request.log.warn({ err: error }, 'supervised invitation mark at acceptance failed')
       }
 
       try {

@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
+import { isAdminRole } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from './auth-session-context'
 import { NAV_ITEMS, type NavigationItem } from '../navigation/nav-items'
 import { sectionAnswer, sectionFeatureEnabled, type SectionAnswer } from '../navigation/section-feature-flags'
 import { useProjectShortcuts } from '../facades/projects/shortcuts'
+import { useSafeKeeper } from '../facades/projects/safe-keeper'
 import { useTeamInterface } from '../facades/team/interface'
 import { orderedNavigation } from '../navigation/section-order'
 import { familyNavItems } from '../navigation/family-nav-items'
@@ -24,17 +26,22 @@ export const useSectionFeatures = () => {
   const { t } = useTranslation(family ? 'family-shell' : 'shell', { useSuspense: false })
   const isSuperAdmin = me?.user.superAdmin === true
   const tables = me?.features?.tables === true
-  const viewer = familyViewer(me)
-  const { parent, supervised } = viewer
+  const keepsSafe = useSafeKeeper(family && me?.context.supervised !== true
+    && !(me?.user.roleIds.some(isAdminRole) ?? false))
+  const { parent, supervised } = familyViewer(me)
   const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
   const { projects } = useProjectShortcuts()
   return useMemo(() => {
-    const current = { parent, supervised }
+    // The menu shows the Safe once membership of the parents' project is known;
+    // its address is let through while that read is on its way, and the page
+    // waits on the same read (`useSafeProject`) before drawing anything.
+    const current = { keepsSafe: keepsSafe === true, parent, supervised }
+    const reaching = { keepsSafe: keepsSafe !== false, parent, supervised }
     if (family) {
       // A family opens its own sections, each to the people it is for.
       const enabled = (section: string | null | undefined) => {
         const entry = familySectionOf(section)
-        return entry !== null && familySectionVisible(entry, current)
+        return entry !== null && familySectionVisible(entry, reaching)
       }
       return {
         enabled,
@@ -63,5 +70,5 @@ export const useSectionFeatures = () => {
         isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
       } : item),
     }
-  }, [family, isSuperAdmin, order, parent, projects, supervised, t, tables])
+  }, [family, isSuperAdmin, keepsSafe, order, parent, projects, supervised, t, tables])
 }

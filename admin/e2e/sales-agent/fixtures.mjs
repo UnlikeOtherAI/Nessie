@@ -93,6 +93,7 @@ export const ALERTS = [
 ]
 
 export const recruits = (mood = 'hire') => ({ recruits: [{
+  access: [], minimumAge: null, offeredTo: 'adults',
   agentCount: 1, available: true, canHire: true, hiredAgentId: mood === 'hired' ? salesIds.salesDirector : null,
   key: 'sales-director', listing: null, skillReview: null,
 }] })

@@ -3,24 +3,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { AvatarUploadPanel } from '../../shared/AvatarUploadPanel'
-import {
-  useMyAvatarRevision,
-  useRemoveMyUoaAvatar,
-  useUpdateMyAvatar,
-  useUploadMyUoaAvatar,
-} from '../../../facades/auth/hooks'
-import { uploadAttachment } from '../../../lib/uploads'
+import { useMyAvatar } from '../../../facades/auth/avatar'
+import { useMyAvatarRevision } from '../../../facades/auth/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /**
- * The signed-in person's profile photo.
- *
- * Where it is stored depends on who owns the profile. A UOA session's photo
- * belongs to UnlikeOtherAI: the crop is relayed straight to
- * `PUT /api/auth/me/avatar/uoa` and appears everywhere UOA is used, and the
- * local-attachment route refuses those sessions outright. Deployments with no
- * UOA keep the local upload unchanged.
+ * The signed-in person's profile photo, saved through `useMyAvatar`: to
+ * UnlikeOtherAI for a UOA session, which owns it, and as a local upload on a
+ * deployment with no UOA.
  */
 
 // Describe which image the person currently sees, so the resolution order the
@@ -29,51 +20,29 @@ export const AvatarPanel = () => {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const revision = useMyAvatarRevision()
-  const updateAvatar = useUpdateMyAvatar()
-  const uploadUoaAvatar = useUploadMyUoaAvatar()
-  const removeUoaAvatar = useRemoveMyUoaAvatar()
-  const [uploading, setUploading] = useState(false)
+  const avatar = useMyAvatar()
   const [error, setError] = useState<string | null>(null)
 
   if (!me) return null
 
-  const managedByUoa = me.auth.providerType === 'uoa'
+  const { busy, managedByUoa } = avatar
   const hasCustom = Boolean(me.user.avatarAttachmentId)
   const hasProvider = Boolean(me.user.avatarUrl)
-  const busy =
-    uploading
-    || updateAvatar.isPending
-    || uploadUoaAvatar.isPending
-    || removeUoaAvatar.isPending
 
   const handleSave = async (blob: Blob) => {
-    setUploading(true)
     setError(null)
     try {
-      const file = new File([blob], 'avatar.png', { type: 'image/png' })
-      if (managedByUoa) {
-        await uploadUoaAvatar.mutateAsync(file)
-      } else {
-        const attachment = await uploadAttachment(file, token)
-        await updateAvatar.mutateAsync(attachment.id)
-      }
+      await avatar.save(blob)
     } catch (saveError) {
       setError(formErrorMessage(saveError, t('avatar.saveFailed')))
       throw saveError
-    } finally {
-      setUploading(false)
     }
   }
 
   const handleRemove = () => {
     setError(null)
-    const onError = (removeError: unknown) =>
-      setError(formErrorMessage(removeError, t('avatar.removeFailed')))
-    if (managedByUoa) {
-      removeUoaAvatar.mutate(undefined, { onError })
-      return
-    }
-    updateAvatar.mutate(null, { onError })
+    avatar.remove((removeError: unknown) =>
+      setError(formErrorMessage(removeError, t('avatar.removeFailed'))))
   }
 
   return (

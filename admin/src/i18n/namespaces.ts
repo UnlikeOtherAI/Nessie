@@ -11,6 +11,7 @@ export const translationNamespaces = [
   'emailTriggerReplies',
   'agentStore',
   'recruits',
+  'safeguarding',
   'computersHome',
   'computerPage',
   'aiModels',

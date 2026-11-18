@@ -37,42 +37,186 @@
     }
   },
   "pages": {
-    "sales": { "navLabel": "Söludeild", "title": "Söludeildin þín, með umboðsmenn sem sjá um undirbúninginn", "summary": "Umboðsmenn útbúa leiðendalista, hafa fyrst samband og fylgja hverju máli eftir. Sölufólkið þitt talar við þá sem hafa sýnt áhuga." },
-    "crm": { "navLabel": "CRM og samskiptaleiðir við viðskiptavini", "title": "CRM-kerfi og allar samskiptaleiðir við viðskiptavini, sameiginleg með umboðsmönnunum þínum", "summary": "Eitt CRM-kerfi fyrir fólk og umboðsmenn, með vefspjalli, textaskilaboðum, Facebook, Instagram, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum." },
-    "employees": { "navLabel": "Stafrænir starfsmenn", "title": "Stafrænir starfsmenn, inni í þínum eigin hugbúnaði", "summary": "Einn kóðabútur setur Nessie-umboðsmann inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar." },
-    "browsers": { "navLabel": "Umboðsmenn með vafra", "title": "Umboðsmenn sem nota vafra eins og hver annar", "summary": "Skráðu þig einu sinni inn á reikning og umboðsmenn geta unnið á hvaða vefsvæði sem fyrirtækið þitt notar, hvort sem þar er tenging eða ekki." },
-    "docs": { "navLabel": "Yfirlit", "title": "Nessie-leiðbeiningar", "summary": "Hvernig á að vinna með Nessie og umboðsmönnum þess, setja það upp og tengja við verkfærin sem þú notar nú þegar." },
-    "installation": { "navLabel": "Hýsing fyrir fyrirtæki", "title": "Hýsing Nessie fyrir fyrirtæki", "summary": "Settu Nessie-vettvanginn upp á innviðum fyrirtækisins fyrir notkun í fyrirtækjarekstri. Til að tengja einkatölvu eða tölvu teymisins skaltu setja upp Nessie Computer í staðinn." },
-    "api": { "navLabel": "API", "title": "API", "summary": "HTTP-API-viðmótið á bak við alla Nessie-biðlara og hvernig á að auðkenna sig gagnvart því." },
-    "connect": { "navLabel": "Tengja ChatGPT og Claude", "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit", "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-biðlara sem er og veldu hvað hann má gera í þínu nafni." },
-    "mcp": { "navLabel": "MCP", "title": "MCP og tengd verkfæri", "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi umboðsmann svo hann geti unnið í Nessie í þínu nafni." },
-    "microsoft365Guide": {"navLabel":"Microsoft 365","title":"Tengja Microsoft 365","summary":"Leyfðu umboðsmönnunum þínum að vinna með Outlook, Teams, OneDrive, SharePoint og Excel fyrir þína hönd og veldu hvað þeir mega gera."},
-    "executors": { "navLabel": "Nessie Computer", "title": "Nessie Computer", "summary": "Gefðu umboðsmanni raunverulega tölvu til að vinna á — með Linux, macOS eða Windows." },
-    "executorSetup": { "navLabel": "Setja upp Nessie Computer", "title": "Settu upp Nessie Computer", "summary": "Settu upp, paraðu og stjórnaðu tölvu sem vinnur með Nessie-umboðsmönnum." },
-    "browsersGuide": { "navLabel": "Vafrar", "title": "Vinna með vafra umboðsmanns", "summary": "Fylgstu með vafra umboðsmanns í samtalinu, hafðu hann í sérglugga og taktu við stjórninni hvenær sem þú þarft." },
-    "docsClients": { "navLabel": "Viðskiptavina-innhólf", "title": "Svaraðu viðskiptavinum í Clients-innhólfinu", "summary": "Svaraðu samtölum við viðskiptavini, úthlutaðu þeim og leystu úr þeim á öllum rásum, með umboðsmennina þér við hlið." },
-    "docsCrm": { "navLabel": "Tengiliðir og CRM", "title": "Tengiliðir og CRM", "summary": "Bættu við og flyttu inn tengiliði, haltu utan um lista og vinndu með færslur fólksins og fyrirtækjanna sem þú þjónustar." },
-    "docsChannels": { "navLabel": "Samskiptaleiðir við viðskiptavini", "title": "Tengdu samskiptaleiðir við viðskiptavini", "summary": "Taktu vefspjall, Facebook, Instagram, sameiginleg tölvupósthólf og textaskilaboð inn í Clients og veldu hver svarar." },
-    "docsNewsletters": { "navLabel": "Fréttabréf og eyðublöð", "title": "Fréttabréf, skráningar- og tengiliðaeyðublöð", "summary": "Búðu til og sendu fréttabréf á tengiliðalista, skoðaðu árangurinn og safnaðu skráningum og skilaboðum á vefsvæðinu þínu." },
-    "docsOutreach": { "navLabel": "Útsendingar og úthólfið", "title": "Útsendingar og úthólfið", "summary": "Sendu ein skilaboð á heilan lista með textaskilaboðum eða tölvupósti og yfirfarðu skilaboðin sem umboðsmenn undirbjuggu áður en þau fara út." },
-    "projectManagement": { "navLabel": "Verkefnastjórnun", "title": "Verkefnastjórnun með umboðsmenn í verkefnaspjaldinu", "summary": "Spjöld og verkbeiðnir þar sem fólk og umboðsmenn vinna saman, öll verkefni eru sýnileg og reglur orðaðar skýrt." },
-    "projectsGuide": { "navLabel": "Verkefni", "title": "Verkefni", "summary": "Búðu til verkefni, veldu hverjir sjá það og hafðu vinnu þess, skjöl og samtöl á einum stað." },
-    "boardsGuide": { "navLabel": "Spjöld og verkbeiðnir", "title": "Spjöld og verkbeiðnir", "summary": "Skipuleggðu verkefni í spjöld, dálka og verkbeiðnir og úthlutaðu þeim til fólks eða umboðsmanna." },
-    "boardSourcesGuide": { "navLabel": "Tengdar heimildir", "title": "Tengdu GitHub, Jira, Linear eða Trello", "summary": "Taktu vinnu frá GitHub, Jira, Linear eða Trello inn á verkefnaspjald og veldu hvort Nessie megi breyta henni." },
-    "dashboardsGuide": { "navLabel": "Mælaborð", "title": "Mælaborð", "summary": "Sýndu rauntölur úr tengdum þjónustum verkefnis og verkbeiðnum með því að lýsa því sem þú vilt sjá." },
-    "agents": { "navLabel": "Gervigreindarumboðsmenn", "title": "Umboðsmenn sem vinna eins og samstarfsfólk og svara þér", "summary": "Lýstu umboðsmanni í samtali, gefðu honum aðeins þann aðgang sem hann þarf og haltu stjórninni á meðan hann vinnur." },
-    "agentsGuide": { "navLabel": "Umboðsmenn", "title": "Umboðsmenn", "summary": "Búðu til umboðsmann, segðu honum hvað hann á að gera og veldu hvað hann má nota og hverjir mega vinna með honum." },
-    "agentConversations": { "navLabel": "Vinna með umboðsmanni", "title": "Vinna með umboðsmanni", "summary": "Talaðu við umboðsmenn í samtölum og rásum, stýrðu vinnu þeirra eða stöðvaðu hana og svaraðu spurningum þeirra." },
-    "agentAutomations": { "navLabel": "Kveikjur og sjálfvirkni", "title": "Kveikjur og sjálfvirkni", "summary": "Settu umboðsmann á tímaáætlun eða ræstu hann þegar tölvupóstur berst, verkbeiðni færist eða skjal er vistað." },
-    "documents": { "navLabel": "Skjöl", "title": "Skjöl", "summary": "Skipuleggðu, skrifaðu, deildu og yfirfarðu skjöl og skrár þar sem fólk og umboðsmenn vinna saman." },
-    "spreadsheets": { "navLabel": "Töflureiknar", "title": "Töflureiknar", "summary": "Búðu til, flyttu inn, breyttu og fluttu út töflureikna sem fólk og umboðsmenn vinna í samtímis." },
-    "folderSync": { "navLabel": "Samstilltu skjöl við tölvuna þína", "title": "Samstilltu skjöl við tölvuna þína", "summary": "Haltu afriti af skjölum teymisins í möppu á tölvunni þinni og samstilltu breytingar í báðar áttir." },
-    "sharedDocuments": { "navLabel": "Sameiginleg skjöl", "title": "Sameiginleg skjöl sem umboðsmenn þínir geta unnið með", "summary": "Einn staður fyrir skjöl, töflureikna og skrár teymisins þar sem umboðsmenn lesa og skrifa með þér samkvæmt sömu aðgangsreglum." },
-    "development": { "navLabel": "Hugbúnaðarþróun", "title": "Hugbúnaðarþróun með tæknistjóra-umboðsmanni og eigin tölvum", "summary": "Umboðsmaður skrifar verkbeiðnir og útfærir þær á tölvunum þínum með Claude Code eða Codex; þú svarar hverri kóðunarlotu í Dev." },
-    "developmentGuide": { "navLabel": "Þróun", "title": "Þróun", "summary": "Settu upp tæknistjóra-umboðsmanninn, sendu verkbeiðnir í tölvurnar þínar og fylgstu með kóðunarlotum og svaraðu þeim í Dev." },
-    "localAi": { "navLabel": "Þín eigin gervigreindarlíkön", "title": "Keyrðu umboðsmenn á gervigreind sem þú hefur nú þegar", "summary": "Notaðu þína eigin Codex- eða Claude Code-áskrift eða líkan sem keyrir á þínum vélbúnaði fyrir hvaða umboðsmann sem þú átt." },
-    "salesAgentGuide": { "navLabel": "Sölurannsóknar-umboðsmaður", "title": "Settu upp sölurannsóknar-umboðsmann", "summary": "Gefðu umboðsmanni fyrirtækjalistann þinn, láttu hann rannsaka hvert fyrirtæki og vista niðurstöðurnar í CRM-kerfinu og yfirfarðu öll skilaboð sem hann undirbýr." },
-    "localModelsGuide": { "navLabel": "Gervigreindarlíkön í tölvunum þínum", "title": "Gervigreindarlíkön í þínum eigin tölvum", "summary": "Keyrðu umboðsmann á Codex eða Claude Code með þinni eigin áskrift eða á líkani sem þú hýsir með Ollama eða öðrum OpenAI-samhæfðum þjóni." },
+    "sales": {
+      "navLabel": "Söludeild",
+      "title": "Söludeildin þín, með umboðsmenn sem sjá um undirbúninginn",
+      "summary": "Umboðsmenn útbúa leiðendalista, hafa fyrst samband og fylgja hverju máli eftir. Sölufólkið þitt talar við þá sem hafa sýnt áhuga."
+    },
+    "crm": {
+      "navLabel": "CRM og samskiptaleiðir við viðskiptavini",
+      "title": "CRM-kerfi og allar samskiptaleiðir við viðskiptavini, sameiginleg með umboðsmönnunum þínum",
+      "summary": "Eitt CRM-kerfi fyrir fólk og umboðsmenn, með vefspjalli, textaskilaboðum, Facebook, Instagram, sameiginlegum pósthólfum, fréttabréfum og samfélagsmiðlum."
+    },
+    "employees": {
+      "navLabel": "Stafrænir starfsmenn",
+      "title": "Stafrænir starfsmenn, inni í þínum eigin hugbúnaði",
+      "summary": "Einn kóðabútur setur Nessie-umboðsmann inn í vefforritið eða stjórnborðið sem teymið þitt notar nú þegar."
+    },
+    "browsers": {
+      "navLabel": "Umboðsmenn með vafra",
+      "title": "Umboðsmenn sem nota vafra eins og hver annar",
+      "summary": "Skráðu þig einu sinni inn á reikning og umboðsmenn geta unnið á hvaða vefsvæði sem fyrirtækið þitt notar, hvort sem þar er tenging eða ekki."
+    },
+    "docs": {
+      "navLabel": "Yfirlit",
+      "title": "Nessie-leiðbeiningar",
+      "summary": "Hvernig á að vinna með Nessie og umboðsmönnum þess, setja það upp og tengja við verkfærin sem þú notar nú þegar."
+    },
+    "installation": {
+      "navLabel": "Hýsing fyrir fyrirtæki",
+      "title": "Hýsing Nessie fyrir fyrirtæki",
+      "summary": "Settu Nessie-vettvanginn upp á innviðum fyrirtækisins fyrir notkun í fyrirtækjarekstri. Til að tengja einkatölvu eða tölvu teymisins skaltu setja upp Nessie Computer í staðinn."
+    },
+    "api": {
+      "navLabel": "API",
+      "title": "API",
+      "summary": "HTTP-API-viðmótið á bak við alla Nessie-biðlara og hvernig á að auðkenna sig gagnvart því."
+    },
+    "connect": {
+      "navLabel": "Tengja ChatGPT og Claude",
+      "title": "Tengdu ChatGPT, Claude og önnur gervigreindarforrit",
+      "summary": "Bættu Nessie við ChatGPT, Claude, Claude Code eða hvaða MCP-biðlara sem er og veldu hvað hann má gera í þínu nafni."
+    },
+    "mcp": {
+      "navLabel": "MCP",
+      "title": "MCP og tengd verkfæri",
+      "summary": "Tengdu Nessie við MCP-þjóna og paraðu utanaðkomandi umboðsmann svo hann geti unnið í Nessie í þínu nafni."
+    },
+    "microsoft365Guide": {
+      "navLabel": "Microsoft 365",
+      "title": "Tengja Microsoft 365",
+      "summary": "Leyfðu umboðsmönnunum þínum að vinna með Outlook, Teams, OneDrive, SharePoint og Excel fyrir þína hönd og veldu hvað þeir mega gera."
+    },
+    "executors": {
+      "navLabel": "Nessie Computer",
+      "title": "Nessie Computer",
+      "summary": "Gefðu umboðsmanni raunverulega tölvu til að vinna á — með Linux, macOS eða Windows."
+    },
+    "executorSetup": {
+      "navLabel": "Setja upp Nessie Computer",
+      "title": "Settu upp Nessie Computer",
+      "summary": "Settu upp, paraðu og stjórnaðu tölvu sem vinnur með Nessie-umboðsmönnum."
+    },
+    "browsersGuide": {
+      "navLabel": "Vafrar",
+      "title": "Vinna með vafra umboðsmanns",
+      "summary": "Fylgstu með vafra umboðsmanns í samtalinu, hafðu hann í sérglugga og taktu við stjórninni hvenær sem þú þarft."
+    },
+    "docsClients": {
+      "navLabel": "Viðskiptavina-innhólf",
+      "title": "Svaraðu viðskiptavinum í Clients-innhólfinu",
+      "summary": "Svaraðu samtölum við viðskiptavini, úthlutaðu þeim og leystu úr þeim á öllum rásum, með umboðsmennina þér við hlið."
+    },
+    "docsCrm": {
+      "navLabel": "Tengiliðir og CRM",
+      "title": "Tengiliðir og CRM",
+      "summary": "Bættu við og flyttu inn tengiliði, haltu utan um lista og vinndu með færslur fólksins og fyrirtækjanna sem þú þjónustar."
+    },
+    "docsChannels": {
+      "navLabel": "Samskiptaleiðir við viðskiptavini",
+      "title": "Tengdu samskiptaleiðir við viðskiptavini",
+      "summary": "Taktu vefspjall, Facebook, Instagram, sameiginleg tölvupósthólf og textaskilaboð inn í Clients og veldu hver svarar."
+    },
+    "docsNewsletters": {
+      "navLabel": "Fréttabréf og eyðublöð",
+      "title": "Fréttabréf, skráningar- og tengiliðaeyðublöð",
+      "summary": "Búðu til og sendu fréttabréf á tengiliðalista, skoðaðu árangurinn og safnaðu skráningum og skilaboðum á vefsvæðinu þínu."
+    },
+    "docsOutreach": {
+      "navLabel": "Útsendingar og úthólfið",
+      "title": "Útsendingar og úthólfið",
+      "summary": "Sendu ein skilaboð á heilan lista með textaskilaboðum eða tölvupósti og yfirfarðu skilaboðin sem umboðsmenn undirbjuggu áður en þau fara út."
+    },
+    "projectManagement": {
+      "navLabel": "Verkefnastjórnun",
+      "title": "Verkefnastjórnun með umboðsmenn í verkefnaspjaldinu",
+      "summary": "Spjöld og verkbeiðnir þar sem fólk og umboðsmenn vinna saman, öll verkefni eru sýnileg og reglur orðaðar skýrt."
+    },
+    "projectsGuide": {
+      "navLabel": "Verkefni",
+      "title": "Verkefni",
+      "summary": "Búðu til verkefni, veldu hverjir sjá það og hafðu vinnu þess, skjöl og samtöl á einum stað."
+    },
+    "boardsGuide": {
+      "navLabel": "Spjöld og verkbeiðnir",
+      "title": "Spjöld og verkbeiðnir",
+      "summary": "Skipuleggðu verkefni í spjöld, dálka og verkbeiðnir og úthlutaðu þeim til fólks eða umboðsmanna."
+    },
+    "boardSourcesGuide": {
+      "navLabel": "Tengdar heimildir",
+      "title": "Tengdu GitHub, Jira, Linear eða Trello",
+      "summary": "Taktu vinnu frá GitHub, Jira, Linear eða Trello inn á verkefnaspjald og veldu hvort Nessie megi breyta henni."
+    },
+    "dashboardsGuide": {
+      "navLabel": "Mælaborð",
+      "title": "Mælaborð",
+      "summary": "Sýndu rauntölur úr tengdum þjónustum verkefnis og verkbeiðnum með því að lýsa því sem þú vilt sjá."
+    },
+    "agents": {
+      "navLabel": "Gervigreindarumboðsmenn",
+      "title": "Umboðsmenn sem vinna eins og samstarfsfólk og svara þér",
+      "summary": "Lýstu umboðsmanni í samtali, gefðu honum aðeins þann aðgang sem hann þarf og haltu stjórninni á meðan hann vinnur."
+    },
+    "agentsGuide": {
+      "navLabel": "Umboðsmenn",
+      "title": "Umboðsmenn",
+      "summary": "Búðu til umboðsmann, segðu honum hvað hann á að gera og veldu hvað hann má nota og hverjir mega vinna með honum."
+    },
+    "agentConversations": {
+      "navLabel": "Vinna með umboðsmanni",
+      "title": "Vinna með umboðsmanni",
+      "summary": "Talaðu við umboðsmenn í samtölum og rásum, stýrðu vinnu þeirra eða stöðvaðu hana og svaraðu spurningum þeirra."
+    },
+    "agentAutomations": {
+      "navLabel": "Kveikjur og sjálfvirkni",
+      "title": "Kveikjur og sjálfvirkni",
+      "summary": "Settu umboðsmann á tímaáætlun eða ræstu hann þegar tölvupóstur berst, verkbeiðni færist eða skjal er vistað."
+    },
+    "documents": {
+      "navLabel": "Skjöl",
+      "title": "Skjöl",
+      "summary": "Skipuleggðu, skrifaðu, deildu og yfirfarðu skjöl og skrár þar sem fólk og umboðsmenn vinna saman."
+    },
+    "spreadsheets": {
+      "navLabel": "Töflureiknar",
+      "title": "Töflureiknar",
+      "summary": "Búðu til, flyttu inn, breyttu og fluttu út töflureikna sem fólk og umboðsmenn vinna í samtímis."
+    },
+    "folderSync": {
+      "navLabel": "Samstilltu skjöl við tölvuna þína",
+      "title": "Samstilltu skjöl við tölvuna þína",
+      "summary": "Haltu afriti af skjölum teymisins í möppu á tölvunni þinni og samstilltu breytingar í báðar áttir."
+    },
+    "sharedDocuments": {
+      "navLabel": "Sameiginleg skjöl",
+      "title": "Sameiginleg skjöl sem umboðsmenn þínir geta unnið með",
+      "summary": "Einn staður fyrir skjöl, töflureikna og skrár teymisins þar sem umboðsmenn lesa og skrifa með þér samkvæmt sömu aðgangsreglum."
+    },
+    "development": {
+      "navLabel": "Hugbúnaðarþróun",
+      "title": "Hugbúnaðarþróun með tæknistjóra-umboðsmanni og eigin tölvum",
+      "summary": "Umboðsmaður skrifar verkbeiðnir og útfærir þær á tölvunum þínum með Claude Code eða Codex; þú svarar hverri kóðunarlotu í Dev."
+    },
+    "developmentGuide": {
+      "navLabel": "Þróun",
+      "title": "Þróun",
+      "summary": "Settu upp tæknistjóra-umboðsmanninn, sendu verkbeiðnir í tölvurnar þínar og fylgstu með kóðunarlotum og svaraðu þeim í Dev."
+    },
+    "localAi": {
+      "navLabel": "Þín eigin gervigreindarlíkön",
+      "title": "Keyrðu umboðsmenn á gervigreind sem þú hefur nú þegar",
+      "summary": "Notaðu þína eigin Codex- eða Claude Code-áskrift eða líkan sem keyrir á þínum vélbúnaði fyrir hvaða umboðsmann sem þú átt."
+    },
+    "salesAgentGuide": {
+      "navLabel": "Sölurannsóknar-umboðsmaður",
+      "title": "Settu upp sölurannsóknar-umboðsmann",
+      "summary": "Gefðu umboðsmanni fyrirtækjalistann þinn, láttu hann rannsaka hvert fyrirtæki og vista niðurstöðurnar í CRM-kerfinu og yfirfarðu öll skilaboð sem hann undirbýr."
+    },
+    "localModelsGuide": {
+      "navLabel": "Gervigreindarlíkön í tölvunum þínum",
+      "title": "Gervigreindarlíkön í þínum eigin tölvum",
+      "summary": "Keyrðu umboðsmann á Codex eða Claude Code með þinni eigin áskrift eða á líkani sem þú hýsir með Ollama eða öðrum OpenAI-samhæfðum þjóni."
+    },
     "download": {
       "navLabel": "Sækja",
       "title": "Sæktu Nessie",
@@ -97,6 +241,11 @@
       "navLabel": "Fólk",
       "title": "Fólk í teyminu þínu",
       "summary": "Sjáðu hver er í teyminu þínu, bjóddu einhverjum nýjum og stjórnaðu öllum í stofnuninni."
+    },
+    "yourSettings": {
+      "navLabel": "Stillingarnar þínar",
+      "title": "Stillingarnar þínar",
+      "summary": "Veldu hvernig þú birtist og hvað teymið þitt sér af dagatalinu þínu, og hugsaðu um tengda reikninga og aðgangslykla."
     }
   }
 }

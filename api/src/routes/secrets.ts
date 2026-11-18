@@ -1,22 +1,19 @@
 import type { FastifyInstance } from 'fastify'
+import { SecretLoginFieldsInputSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { SecretRecordSchema } from '../contracts/secrets.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import {
-  InfisicalVault,
-  InfisicalVaultError,
-  type InfisicalSecretNamespace,
-} from '../services/infisical-vault.js'
+import type { InfisicalSecretNamespace } from '../services/infisical-vault.js'
 import {
   canManageSecret,
   admitSecretCreation,
   assertSameSecretCreationScope,
   lockSecretCreation,
-  secretInTeamWhere,
+  SECRET_NAME_PATTERN,
   SecretVaultAdmissionError,
   putSecretInVault,
+  secretIdsManagedByActor,
   secretsVisibleToActor,
   SecretScopeSchema,
   vaultSecretName,
@@ -26,9 +23,13 @@ import type { UoaRosterDeps } from '@nessie/team-admin'
 import { prepareSecretVaultAuthority, SecretVaultAuthorityError,
   readSecretVaultAuthority } from '../services/secret-vault-authority/context.js'
 import { prepareSecretGrantTarget, consumeSecretGrantTarget } from '../services/secret-vault-authority/grant-target.js'
+import { SecretRevealError } from '../services/secret-reveal-verification.js'
+import { findSecretInTeam, publicSecret, secretVaultOf, sendVaultError } from './secret-route-common.js'
+import { registerSecretRevealRoutes } from './secret-reveal.js'
+import { registerSecretUpdateRoute } from './secret-update.js'
 
 const CreateSecretBodySchema = z.object({
-  name: z.string().trim().min(1).max(120).regex(/^[A-Z][A-Z0-9_]*$/, 'Use an environment-variable-style name.'),
+  name: z.string().trim().min(1).max(120).regex(SECRET_NAME_PATTERN, 'Use an environment-variable-style name.'),
   value: z.string().min(1).max(65_536),
   description: z.string().trim().max(1_000).optional(),
   provider: z.string().trim().max(120).optional(),
@@ -42,7 +43,7 @@ const CreateSecretBodySchema = z.object({
    */
   locked: z.boolean().optional(),
   expiresAt: z.string().datetime().optional(),
-}).strict()
+}).merge(SecretLoginFieldsInputSchema).strict()
 
 const RotateSecretBodySchema = z.object({ value: z.string().min(1).max(65_536) }).strict()
 
@@ -56,46 +57,10 @@ const GrantSecretBodySchema = z.object({
   ? Boolean(body.principalId || body.principalUoaSubject)
   : Boolean(body.principalId) && body.principalUoaSubject === undefined)
 
-const publicSecret = (secret: {
-  reference: string
-  name: string
-  description: string | null
-  provider: string | null
-  scopeType: string
-  scopeId: string
-  locked: boolean
-  rotatedAt: Date | null
-  expiresAt: Date | null
-  status: string
-  createdAt: Date
-  updatedAt: Date
-}) => SecretRecordSchema.parse({
-  reference: secret.reference,
-  name: secret.name,
-  description: secret.description,
-  provider: secret.provider,
-  scopeType: secret.scopeType,
-  scopeId: secret.scopeId,
-  locked: secret.locked,
-  rotatedAt: secret.rotatedAt?.toISOString() ?? null,
-  expiresAt: secret.expiresAt?.toISOString() ?? null,
-  status: secret.status,
-  createdAt: secret.createdAt.toISOString(),
-  updatedAt: secret.updatedAt.toISOString(),
-})
-
-const sendVaultError = (reply: Parameters<typeof sendApiError>[0], error: unknown): boolean => {
-  if (!(error instanceof InfisicalVaultError)) return false
-  sendApiError(
-    reply,
-    error.code === 'NOT_CONFIGURED' ? 503 : 502,
-    error.code === 'NOT_CONFIGURED' ? 'SECRETS_NOT_CONFIGURED' : 'VAULT_UNAVAILABLE',
-    error.message,
-  )
-  return true
-}
-
-/** Metadata-only human control plane. Agents have no reveal endpoint. */
+/**
+ * The human control plane for secrets: metadata, writes, and the one
+ * person-only reveal (`secret-reveal.ts`). Agents have no reveal endpoint.
+ */
 export const registerSecretRoutes = (
   parent: FastifyInstance, deps: RouteDeps, rosterDeps: UoaRosterDeps = {},
 ): void => {
@@ -106,18 +71,25 @@ export const registerSecretRoutes = (
       if (error instanceof SecretVaultAdmissionError) {
         return sendApiError(reply, error.status, error.code, error.message)
       }
+      if (error instanceof SecretRevealError) {
+        return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
+      }
       throw error
     })
     const { prisma, requireActorContext } = deps
+    const vault = secretVaultOf(deps)
+    registerSecretRevealRoutes(app, deps, rosterDeps)
+    registerSecretUpdateRoute(app, deps, rosterDeps)
 
     app.get('/api/secrets', async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { rosterDeps })
       const secrets = await secretsVisibleToActor({ authority, prisma })
+      const manageable = await secretIdsManagedByActor({ authority, prisma }, secrets)
       await readSecretVaultAuthority(prisma, authority)
       reply.header('cache-control', 'no-store')
-      return createApiResponse(secrets.map(publicSecret))
+      return createApiResponse(secrets.map((secret) => publicSecret(secret, manageable.has(secret.id))))
     })
 
     app.post('/api/secrets', async (request, reply) => {
@@ -156,6 +128,7 @@ export const registerSecretRoutes = (
           ...(body.description === undefined ? {} : { description: body.description }),
           namespace,
           value: body.value,
+          vault: vault(),
         })
       } catch (error) {
         if (sendVaultError(reply, error)) return reply
@@ -179,6 +152,9 @@ export const registerSecretRoutes = (
               name: body.name,
               organizationId: actorContext.tenant.organizationId,
               provider: body.provider,
+              userName: body.userName ?? null,
+              webAddress: body.webAddress ?? null,
+              note: body.note ?? null,
               reference,
               scopeId: scope.scopeId,
               scopeType: body.scopeType,
@@ -200,7 +176,7 @@ export const registerSecretRoutes = (
         outcome: 'success',
         metadata: { locked: secret.locked, reference: secret.reference, scopeType: secret.scopeType },
       })
-      return reply.code(201).send(createApiResponse(publicSecret(secret)))
+      return reply.code(201).send(createApiResponse(publicSecret(secret, true)))
     })
 
     app.post('/api/secrets/:reference/rotate', async (request, reply) => {
@@ -213,15 +189,8 @@ export const registerSecretRoutes = (
       const body = parseInput(RotateSecretBodySchema, request.body, reply)
       if (!body) return reply
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
-      const secret = await prisma.secret.findFirst({
-        where: {
-          organizationId: actorContext.tenant.organizationId,
-          reference: (request.params as { reference: string }).reference,
-          AND: [await secretInTeamWhere({
-            authority, prisma,
-          })],
-        },
-      })
+      const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
+        (request.params as { reference: string }).reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply
@@ -237,7 +206,7 @@ export const registerSecretRoutes = (
         scopeType: secret.scopeType,
       }
       try {
-        await new InfisicalVault().replace({
+        await vault().replace({
           name: vaultSecretName(secret.reference),
           namespace,
           value: body.value,
@@ -262,7 +231,7 @@ export const registerSecretRoutes = (
         outcome: 'success',
         metadata: { reference: secret.reference },
       })
-      return createApiResponse(publicSecret(rotated))
+      return createApiResponse(publicSecret(rotated, true))
     })
 
     app.post('/api/secrets/:reference/revoke', async (request, reply) => {
@@ -273,15 +242,8 @@ export const registerSecretRoutes = (
         return reply
       }
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
-      const secret = await prisma.secret.findFirst({
-        where: {
-          organizationId: actorContext.tenant.organizationId,
-          reference: (request.params as { reference: string }).reference,
-          AND: [await secretInTeamWhere({
-            authority, prisma,
-          })],
-        },
-      })
+      const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
+        (request.params as { reference: string }).reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply
@@ -297,7 +259,7 @@ export const registerSecretRoutes = (
         scopeType: secret.scopeType,
       }
       try {
-        await new InfisicalVault().remove({ name: vaultSecretName(secret.reference), namespace })
+        await vault().remove({ name: vaultSecretName(secret.reference), namespace })
       } catch (error) {
         if (sendVaultError(reply, error)) return reply
         throw error
@@ -316,7 +278,7 @@ export const registerSecretRoutes = (
         outcome: 'success',
         metadata: { reference: secret.reference },
       })
-      return createApiResponse(publicSecret(revoked))
+      return createApiResponse(publicSecret(revoked, true))
     })
 
     app.post('/api/secrets/:reference/grants', async (request, reply) => {
@@ -338,15 +300,8 @@ export const registerSecretRoutes = (
         return reply
       }
       const authority = await prepareSecretVaultAuthority(prisma, actorContext, { fresh: true, rosterDeps })
-      const secret = await prisma.secret.findFirst({
-        where: {
-          organizationId: actorContext.tenant.organizationId,
-          reference: (request.params as { reference: string }).reference,
-          AND: [await secretInTeamWhere({
-            authority, prisma,
-          })],
-        },
-      })
+      const secret = await findSecretInTeam(prisma, authority, actorContext.tenant.organizationId,
+        (request.params as { reference: string }).reference)
       if (!secret) {
         sendApiError(reply, 404, 'SECRET_NOT_FOUND', 'Secret not found.')
         return reply

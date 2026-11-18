@@ -241,6 +241,11 @@
       "navLabel": "Njerëzit",
       "title": "Njerëzit në ekipën tuaj",
       "summary": "Shikoni kush është në ekipën tuaj, ftoni një person të ri dhe menaxhoni të gjithë në organizatë."
+    },
+    "yourSettings": {
+      "navLabel": "Cilësimet tuaja",
+      "title": "Cilësimet tuaja",
+      "summary": "Zgjidhni si dukeni dhe çfarë sheh ekipi juaj nga kalendari juaj, dhe kujdesuni për llogaritë e lidhura dhe çelësat e aksesit."
     }
   }
 }

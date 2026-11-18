@@ -32,7 +32,7 @@
   },
   "setup": {
     "title": "Primeros pasos",
-    "description": "Lo que este agente aún necesita para hacer su trabajo. Cada paso abre el lugar donde se configura.",
+    "description": "Lo que este agente aún necesita para hacer su trabajo. Un paso con interruptor se configura aquí; cualquier otro abre el lugar donde se configura.",
     "projectChannel": {
       "todo": "Añádelo a la conversación de un proyecto para que el equipo pueda darle trabajo",
       "done": "Trabaja en la conversación de un proyecto",
@@ -72,5 +72,41 @@
   "doorway": {
     "hireSalesDirector": "O contrata al director de ventas de Nessie",
     "hiredOnChannel": "El Director de ventas está contratado. Dale un rol en este canal."
+  },
+  "access": {
+    "heading": "Al contratarlo, también podrá:",
+    "adminLater": "(lo concede un propietario o administrador del equipo)",
+    "whoCanGive": "Se une sin lo que tú no puedes conceder. Un propietario o administrador del equipo puede concedérselo más tarde en su página.",
+    "failed": "No se pudo cambiar. Inténtalo de nuevo.",
+    "lists": {
+      "offer": "Leer y cambiar tickets en los tableros del proyecto en el que trabaja",
+      "todo": "Permitirle leer y cambiar tickets en los tableros de su proyecto",
+      "done": "Lee y cambia tickets en los tableros de su proyecto",
+      "ask": "Pide a su propietario o a un propietario o administrador del equipo que le permita leer y cambiar tickets en los tableros de su proyecto"
+    },
+    "calendarRead": {
+      "offer": "Leer calendarios, en la medida en que cada persona comparte el suyo con el equipo",
+      "todo": "Permitirle leer calendarios tal como cada persona los comparte",
+      "done": "Lee calendarios tal como cada persona los comparte",
+      "ask": "Pide a un propietario o administrador del equipo que le permita leer calendarios"
+    },
+    "calendarWrite": {
+      "offer": "Cambiar eventos del calendario para la persona que lo pide",
+      "todo": "Permitirle cambiar eventos del calendario para la persona que lo pide",
+      "done": "Cambia eventos del calendario para la persona que lo pide",
+      "ask": "Pide a un propietario o administrador del equipo que le permita cambiar eventos del calendario"
+    },
+    "browser": {
+      "offer": "Usar un navegador",
+      "todo": "Permitirle usar un navegador",
+      "done": "Usa un navegador",
+      "ask": "Pide a un propietario o administrador del equipo que le permita usar un navegador"
+    },
+    "emailRead": {
+      "offer": "Leer el correo de la persona que lo pide",
+      "todo": "Permitirle leer el correo de la persona que lo pide",
+      "done": "Lee el correo de la persona que lo pide",
+      "ask": "Pide a un propietario o administrador del equipo que le permita leer el correo"
+    }
   }
 }

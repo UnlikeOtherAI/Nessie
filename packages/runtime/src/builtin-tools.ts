@@ -40,6 +40,7 @@ import { NEWSLETTER_TOOL_DEFINITIONS } from './builtin-newsletter-tools.js'
 import { CLIENTS_SERVICE_TOOL_DEFINITIONS, EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
 import { EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS } from './builtin-email-trigger-tools.js'
 import { EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS } from './builtin-email-trigger-setup-tools.js'
+import { MEMBER_GUIDANCE_TOOL_DEFINITIONS } from './builtin-member-guidance-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
 import { GOOGLE_FILE_TOOL_DEFINITIONS } from './builtin-google-file-tools.js'
@@ -453,6 +454,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...CLIENTS_SERVICE_TOOL_DEFINITIONS,
   ...EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS,
   ...EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS,
+  ...MEMBER_GUIDANCE_TOOL_DEFINITIONS,
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
   ...GOOGLE_FILE_TOOL_DEFINITIONS,

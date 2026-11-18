@@ -65,3 +65,7 @@ export const toStatus = (): SurfaceParent => ({
 export const toSuperUsers = (): SurfaceParent => ({
   label: 'Super users', pathname: '/admin/advanced/super-users',
 })
+export const toSafeguarding = (): SurfaceParent => ({
+  label: 'Safeguarding', pathname: '/admin/advanced/safeguarding',
+})
+export const toPeople = (): SurfaceParent => ({ label: 'Back to People', pathname: '/admin/people' })

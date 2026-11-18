@@ -1,0 +1,133 @@
+/* The family site's Help page: a contents list beside the text on a computer,
+   above it on a phone. Colours are the family site's own tokens (family.css). */
+
+.f-help {
+  padding: 64px 0 96px;
+}
+
+.f-help-grid {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "contents body";
+  gap: 32px 56px;
+}
+
+.f-help-head {
+  grid-area: head;
+}
+
+.f-help-contents {
+  grid-area: contents;
+  align-self: start;
+  position: sticky;
+  top: 24px;
+  padding: 20px;
+  border: 1px solid var(--f-line);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.f-help-contents p {
+  margin-bottom: 10px;
+  color: var(--f-muted);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.f-help-contents ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.f-help-contents a {
+  color: var(--f-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.f-help-contents a:hover {
+  color: var(--f-blue);
+}
+
+.f-help-body {
+  grid-area: body;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.f-help-section {
+  scroll-margin-top: 24px;
+  padding-bottom: 36px;
+}
+
+.f-help-section + .f-help-section {
+  padding-top: 36px;
+  border-top: 1px solid var(--f-line);
+}
+
+.f-help-section h2 {
+  margin-bottom: 14px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.f-help-section p,
+.f-help-section li {
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.f-help-section p + p,
+.f-help-section ol + p,
+.f-help-section ul + p {
+  margin-top: 14px;
+}
+
+.f-help-section ol,
+.f-help-section ul {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding-left: 24px;
+}
+
+.f-help-section ol {
+  list-style: decimal;
+}
+
+.f-help-section ul {
+  list-style: disc;
+}
+
+.f-help-section a {
+  color: var(--f-blue);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .f-help {
+    padding: 40px 0 72px;
+  }
+
+  .f-help-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "contents"
+      "body";
+    gap: 24px;
+  }
+
+  .f-help-contents {
+    position: static;
+  }
+}

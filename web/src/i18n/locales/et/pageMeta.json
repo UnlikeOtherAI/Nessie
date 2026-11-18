@@ -241,6 +241,11 @@
       "navLabel": "Inimesed",
       "title": "Inimesed sinu meeskonnas",
       "summary": "Vaata, kes on sinu meeskonnas, kutsu uus inimene ja halda kõiki organisatsioonis."
+    },
+    "yourSettings": {
+      "navLabel": "Sinu seaded",
+      "title": "Sinu seaded",
+      "summary": "Vali, kuidas sa välja paistad ja mida su tiim su kalendrist näeb, ning hoolitse ühendatud kontode ja juurdepääsuvõtmete eest."
     }
   }
 }

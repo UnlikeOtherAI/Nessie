@@ -1,4 +1,131 @@
 {
   "title": "Parents",
-  "placeholder": "Each child's chats with helpers, the house rules and helper hours will be here."
+  "subtitle": "Your children’s chats with helpers, the house rules, and who’s in the family.",
+  "error": "That didn’t load. Try again.",
+  "loading": "Loading…",
+  "backToParents": "Back to Parents",
+  "children": {
+    "title": "Children",
+    "empty": "No children in the family yet. Add one and their chats with helpers will show here.",
+    "told": "Children can see that parents read their chats with helpers.",
+    "newest": "Last chat with {{helpers}} · {{when}}",
+    "noChats": "No chats with helpers yet",
+    "alert": "Alert",
+    "unchecked": "Not checked"
+  },
+  "links": {
+    "people": "People and invitations",
+    "peopleHint": "{{adults}} · {{children}}",
+    "adults_one": "{{count}} grown-up",
+    "adults_other": "{{count}} grown-ups",
+    "children_one": "{{count}} child",
+    "children_other": "{{count}} children",
+    "plan": "Plan and payment",
+    "planHint": "Your plan, what helpers have used and top-ups"
+  },
+  "people": {
+    "title": "People",
+    "subtitle": "Everyone in the family, and the invitations waiting.",
+    "inviteGrownUp": "Invite a grown-up",
+    "addChild": "Add a child",
+    "groups": {
+      "parent": "Parents",
+      "grown-up": "Other grown-ups",
+      "child": "Children"
+    },
+    "none": {
+      "parent": "No parents.",
+      "grown-up": "No other grown-ups yet.",
+      "child": "No children yet."
+    },
+    "you": "{{name}} (you)",
+    "age": "Age {{band}}",
+    "ageUnknown": "Age not set",
+    "paidSeat": "Paid seat",
+    "remove": "Remove",
+    "waiting": "Waiting to join",
+    "noneWaiting": "No invitations waiting.",
+    "someone": "Someone",
+    "invitedAs": {
+      "parent": "Invited as a parent",
+      "grown-up": "Invited as a grown-up",
+      "child": "Invited as a child"
+    },
+    "sent": "sent {{date}}",
+    "resend": "Send again",
+    "revoke": "Withdraw",
+    "plan": "Your plan includes two grown-ups and all your children.",
+    "extra_one": "You have {{count}} extra grown-up.",
+    "extra_other": "You have {{count}} extra grown-ups.",
+    "extraLater_one": "{{count}} more will be extra when they join.",
+    "extraLater_other": "{{count}} more will be extra when they join.",
+    "removeTitle": "Remove {{name}} from the family?",
+    "removeBody": "{{name}} won’t see the family’s chats, lists, calendar or notes any more. You can invite them again later.",
+    "removeConfirm": "Remove",
+    "removeFailed": "{{name}} wasn’t removed. Try again.",
+    "resendFailed": "The invitation wasn’t sent again. Try again.",
+    "revokeFailed": "The invitation wasn’t withdrawn. Try again."
+  },
+  "invite": {
+    "title": "Invite a grown-up",
+    "who": "Who are they?",
+    "roles": {
+      "parent": {
+        "label": "A parent",
+        "hint": "Manages the family and can read children’s chats with helpers."
+      },
+      "grown-up": {
+        "label": "Another grown-up",
+        "hint": "A grandparent, aunt or uncle. Chats, lists and the calendar. Reads nothing of a child’s."
+      }
+    },
+    "email": "Their email",
+    "nameOptional": "Their name (optional)",
+    "emailRequired": "Enter their email.",
+    "emailInvalid": "Enter a whole email address, like jo@example.com.",
+    "cancel": "Cancel",
+    "send": "Send invitation",
+    "sending": "Sending…"
+  },
+  "seat": {
+    "included": "Your plan includes two grown-ups, so this invitation costs nothing extra.",
+    "paid": "Your plan includes two grown-ups. This one is extra, which adds a paid seat from when they join.",
+    "paidWithPrice": "Your plan includes two grown-ups. This one is extra, which adds {{price}} a month from when they join."
+  },
+  "child": {
+    "title": "Add a child",
+    "name": "Their name",
+    "nameRequired": "Enter their name.",
+    "emailHint": "They sign in with it. The invitation goes to this address.",
+    "notice": "Children are free. From the moment {{name}} joins, parents can read their chats with helpers, and they see a note saying so.",
+    "them": "they",
+    "send": "Send invitation",
+    "missingTitle": "Child not found",
+    "missing": "This person isn’t a child in the family.",
+    "memoriesTitle": "What helpers remembered about {{name}}",
+    "chatTitle": "Chat",
+    "tabsLabel": "{{name}}",
+    "tabs": {
+      "chats": "Chats",
+      "rules": "House rules",
+      "helpers": "Helpers and hours",
+      "settings": "Child and alerts"
+    }
+  },
+  "rule": {
+    "label": "Tell {{helper}} how to help {{name}}",
+    "helpers": "helpers",
+    "forHelper": "Which helper",
+    "placeholder": "For example: show a worked example after two tries",
+    "add": "Add house rule",
+    "added": "Added to the house rules.",
+    "failed": "That didn’t save. Try again."
+  },
+  "plan": {
+    "title": "Plan and payment",
+    "subtitle": "Your family’s plan, what helpers have used, and top-ups.",
+    "unavailable": "Your plan can’t be shown right now. Try again shortly.",
+    "parentsOnly": "Only parents can change the plan or top up.",
+    "managerOnly": "Only the parent who looks after payments can see the plan here."
+  }
 }

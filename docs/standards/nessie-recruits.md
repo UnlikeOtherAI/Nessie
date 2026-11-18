@@ -28,8 +28,9 @@ display name, its role, its two instruction texts, the platform skill it works
 from (`skillSlug`), the skills that hold that skill's pages (`pageSkillSlugs`),
 the interface it is offered in (`interface`), who it is for (`offeredTo`:
 `everyone`, `adults` or `supervised`) and from what age (`minimumAge`), the
-rows of its setup list (`setupSteps`) and, optionally, the tool categories it
-keeps (`toolCategories`). The Sales Director's
+rows of its setup list (`setupSteps`), the access its job needs (`access`,
+[below](#access)) and, optionally, the tool categories it keeps
+(`toolCategories`). The Sales Director's
 texts are the exported strings of `recruits/sales-director-instructions.ts`,
 used as written. Its method lives in the `sales-director` platform skill,
 which is an index, and in ten `sales-director-…` skills that hold the pages
@@ -64,7 +65,7 @@ The eight family helpers are defined by their files in
 `recruits/family/<name>-instructions.ts`, used as written: their `_FOR`
 values `children` and `grownUps` are `supervised` and `adults` here. Each
 reads one always-read skill with no page skills, has no setup rows besides the
-skill's, and keeps the tools of its job (below). A family renames a helper as
+skill's and its access rows, and keeps the tools of its job (below). A family renames a helper as
 any agent is renamed; the key still identifies it.
 
 ## Hiring
@@ -117,14 +118,13 @@ any agent is renamed; the key still identifies it.
   tool policy and starts on the ordinary defaults. One with categories gets a
   policy that switches off every ordinary builtin outside them, keeping the
   skill readers (`recruitToolPolicy`, `recruits/tool-policy.ts`). Neither ever
-  sets an explicit-grant tool: research, client records, calendars, the
-  browser and the rest are granted by a person, where they always are. The
-  tutors keep `conversation` and `files` (reading a photo of homework); Basil
-  adds `projects`, `web` and `browser`; Tick `email-calendar`, `scheduling`
-  and `team`; Clip `knowledge`, `browser` and `scheduling`. Every board tool is
-  Personal-Assistant-only today, so Basil cannot write to a list until a
-  shared agent may hold them, and Tick's calendar and Basil's and Clip's
-  browser tools wait for a parent's explicit grant.
+  sets an explicit-grant tool or a lent board tool, on or off: those are the
+  recruit's [access](#access), granted by a person. The tutors keep
+  `conversation` and `files` (reading a photo of homework); Basil adds
+  `knowledge`, `projects`, `web` and `browser`; Tick `knowledge`,
+  `email-calendar`, `scheduling` and `team`; Clip `knowledge`, `browser` and
+  `scheduling`. `knowledge` is the note each keeps (Meals, Family week,
+  Paperwork).
 - **Once per team, by its key.** `Agent.recruitKey` is the stored marker; the
   partial unique index `agents_team_recruit_key_live` holds one live agent per
   team and key. The team's hired recruit is the live agent with that key
@@ -141,6 +141,70 @@ any agent is renamed; the key still identifies it.
   sets `deletedAt` and renames the retained row; the row keeps its
   `recruitKey` for history, but the live index and every read ignore a deleted
   agent, so the next hire makes a new Sales Director.
+
+## Access
+
+What a recruit's job needs beyond the tools it keeps, declared on the recruit
+(`access`) from one universal catalogue, `NESSIE_RECRUIT_ACCESS` in
+`@nessie/schemas`. Each access is a fixed set of builtins
+(`NESSIE_RECRUIT_ACCESS_TOOLS`); no tool is in two, so taking one away never
+takes part of another.
+
+| Access | Tools | Who may grant it | Family words |
+| --- | --- | --- | --- |
+| `lists` | `ticket_board_read`, `ticket_list`, `ticket_read`, `ticket_create`, `ticket_update`, `ticket_transition` (lent board tools; the Checklist follows them) | anyone who may edit the agent: its owner, an organisation owner or admin | Keep the family's lists |
+| `calendar_read` | `calendar_list`, `calendar_events_list` (with `scope: "team"`, the team's week), `calendar_freebusy` | an organisation owner or admin | See the family's week, as each person shares it |
+| `calendar_write` | `calendar_event_create`, `calendar_event_update`, `calendar_event_cancel` | an organisation owner or admin | Change a calendar entry when its owner says so |
+| `browser` | `browser_open`, which every browser verb follows | an organisation owner or admin | Use websites for you in a browser |
+| `email_read` | `gmail_search`, `gmail_thread_read`, `gmail_message_read`, `gmail_attachment_read` | an organisation owner or admin | Read your email when you ask it to |
+
+Basil declares `lists`, `calendar_read` and `browser`; Tick `calendar_read`,
+`calendar_write` and `lists`; Clip `browser` and `email_read`. The tutors and
+the Sales Director declare none: the Sales Director keeps its own rows,
+unchanged.
+
+- **"Who may grant" is the hand path's rule** (`NESSIE_RECRUIT_ACCESS_GRANTER`).
+  An explicit-grant tool is an organisation owner's or admin's, as the
+  protected switch's route (`PATCH /api/mcp/tools/…/policy-targets/…`)
+  requires; a lent board tool is anyone's whom `assertAgentEditAuthority` lets
+  edit the agent, as the Access tab's switch requires.
+- **Shown before the hire.** `GET /api/recruits` gives each recruit its
+  `access`, with `canGrant`: whether this reader's hire would grant it (the
+  hirer owns the new agent, so whoever may hire may grant `lists`).
+- **Granted with the press, as the person.** `POST /api/recruits/:key/hire`
+  takes `{ access: [...] }`, what the person saw and confirmed. After the
+  hire the route calls `grantConfirmedRecruitAccess`
+  (`api/src/services/nessie-recruit-access.ts`) for each one: the recruit
+  must declare it and the person must be allowed it, or it is left for its
+  setup row; a refusal never undoes the hire. The hire itself
+  (`hireNessieRecruit`) still grants nothing.
+- **Given later or taken away** with `PUT /api/recruits/agents/:agentId/access/:access`
+  `{ enabled }`, which answers the new setup list. `setNessieRecruitAccess`
+  checks the same rule and writes through the writer the hand path uses:
+  `setAgentExplicitToolAccessEntries` for an explicit grant (registering the
+  builtins' registry rows first), `setAgentToolPolicyKeys` for `lists`. An
+  access the recruit does not declare is `404 RECRUIT_ACCESS_NOT_DECLARED`; a
+  person who may not grant it is `403 RECRUIT_ACCESS_REFUSED`; an agent of
+  another team or one they cannot reach is `404 AGENT_NOT_FOUND`.
+- **Audited** like the batch grant: one `agent.tool_policy.batch_set` entry
+  per change, naming the person, with `recruitAccess`, `recruitKey`,
+  `enabled` and the tool ids; `agent.updated` is published to the agent's
+  scopes.
+- **What `lists` reaches.** The lent board tools work on a person's turn in a
+  conversation of the project the agent is in, as that person
+  ([global agents](global-agents.md#bounded-ordinary-agent-project-collaboration)): a project
+  channel it is bound to, or a person's own chat with it, which lives in the
+  team's own project (a family's lists are there). Another project, another
+  team and a project the person cannot open are refused; board
+  administration stays where it was.
+- **Purchases stay with a person, by the helper's rule, not by the
+  platform.** With `browser` granted, a write on a site the browser is not
+  signed in to asks a person (the cross-origin gate), but a click on the
+  signed-in shop's own order button is not gated
+  ([cloud browsers §7.1](../plans/2026-09-02-browserbase-cloud-browsers.md),
+  [financial guidance](financial-guidance.md)). Basil's instructions and its
+  skill require a parent's yes on that exact basket, total and delivery time,
+  asked on a card. `worker/test/helper-purchase-gate.test.ts` pins all three.
 
 ## Where a person meets it
 
@@ -171,13 +235,24 @@ any agent is renamed; the key still identifies it.
   this channel."
 - **Setup**: the hired agent's About page shows **Getting started**
   (`RecruitSetupList`), read from `GET /api/recruits/agents/:agentId/setup`.
+  An access row has a switch for a reader who may give or take it, saved on
+  press.
+- **Access before the hire**: the shelf lists a recruit's access under its
+  summary ("Hiring it also lets it:"), each one this reader cannot give marked
+  for a team owner or admin; Hire grants the rest.
+- **In a family**: Helpers › Add a helper lists the access in family words in
+  a question before the helper is added ("Basil will be able to:"); each
+  helper's card shows "What Basil may do", with a switch for a parent
+  (`admin/src/family/helpers`, `HelperAccess.tsx`). A grown-up who is not a
+  parent adds the helper without what only a parent may allow, and is told so.
 
 ## Setup
 
 `readNessieRecruitSetup` (`recruits/setup.ts`) reads every row from the
 store that decides it and stores nothing. A recruit lists only the rows in its
-`setupSteps`, plus the superuser's skill row; a recruit with none (a family
-helper) reads none of the stores below. The agent must be in the selected
+`setupSteps`, then one `access` row per access it declares, then the
+superuser's skill row; a recruit with no steps (a family helper) reads none of
+the stores below, only the agent's own tool policy. The agent must be in the selected
 team and reachable through `isAgentAccessibleToActor`; otherwise the answer is
 `404 AGENT_NOT_FOUND`. An agent without a known `recruitKey` answers
 `recruitKey: null` and no rows.
@@ -194,6 +269,7 @@ and no link.
 | `research` | the research service's own access read says the agent holds the team's bundle; `available` is false while the team has no research service | an organisation owner or admin | the research service's Agents tab, or its Connect tab while research is off for the team |
 | `client_records_connected` | the team has a CRM choice (`CommsCrmAuthority`) | `canConfigureTeamCrm` | Clients › CRM settings |
 | `client_records` | the agent holds `clients_crm_read` and the team's records are connected | an organisation owner or admin | the agent's Access tab at `#agent-tool-clients_crm_read`, which opens the tool's group and scrolls to it |
+| `access` | the agent holds every tool of that access, read as the worker reads it (`recruitAccessHeld`) | `NESSIE_RECRUIT_ACCESS_GRANTER` ([Access](#access)) | nothing: the row's own switch gives or takes it |
 | `skill_published` | shown only to a platform superuser, and only while the recruit's skill or one of its page skills is not published | the superuser | the first of those skills that is not published, in Admin → Skills |
 
 While the list loads or fails it keeps its section, with a skeleton or an
@@ -230,6 +306,9 @@ what is offered, and still hires nothing.
   helper's texts, undrawn portrait and tool policy, and the Sales Director
   unchanged. The family gates are listed in
   [family helpers](../testing/focused-gates/family-helpers.md).
+- Access: `packages/team-admin/test/nessie-recruit-access.test.ts`,
+  `api/test/nessie-recruit-access-db.test.ts` and the worker suites in
+  [family helper tools](../testing/focused-gates/family-helper-tools.md).
 
 Run them through Turbo: `pnpm exec turbo run test --filter=@nessie/team-admin`
 and `--filter=@nessie/admin`.

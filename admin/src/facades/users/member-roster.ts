@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useMutation } from '../../providers/useContentMutation'
 import type {
   CreateMemberInvitationRequest,
+  CreateTeamInvitationBody,
   LocalPerson,
   LocalRosterPermissions,
   MemberTeamAccessResponse,
@@ -174,8 +175,13 @@ const useRosterMutation = <TInput, TResult = unknown>(
   })
 }
 
+/**
+ * A team invitation may say the person joins supervised, with an optional age
+ * band (docs/standards/member-supervision.md → "Inviting a supervised member").
+ */
 export const useInviteMember = (scope: MemberRosterScope, teamId?: string) =>
-  useRosterMutation<CreateMemberInvitationRequest & { teamIds?: string[] }, MemberInvitationResult>((api, input) =>
+  useRosterMutation<CreateMemberInvitationRequest & { teamIds?: string[] } & Pick<CreateTeamInvitationBody, 'supervision'>,
+    MemberInvitationResult>((api, input) =>
     api.post<MemberInvitationResult>(
       scope === 'organization'
         ? '/api/organization/member-invitations'

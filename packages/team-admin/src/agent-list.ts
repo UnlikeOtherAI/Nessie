@@ -5,6 +5,7 @@ import { AgentAccessUnavailableError, consumeActorHumanAuthority, prepareDerived
 
 import { agentActivityChannelWhere, mapEntitledAgentRecords } from './agent-activity.js'
 import { agentOwnerPrincipalSelect } from './agent-record.js'
+import { readMemberAllowedAgentIds } from './member-agent-rules.js'
 
 /**
  * The agents a person is entitled to see, as `GET /api/agents` answers it and
@@ -40,6 +41,13 @@ export type AgentEntitlementScope = {
   teamId: string
   userId: string
   sourceActor?: AuthorizedActionContext
+  /**
+   * Set by `prepareAgentEntitlementScope` when the person is supervised in the
+   * team with a list of agents they may use (docs/standards/member-agent-rules.md):
+   * only those, and the Personal Assistant (which works for whoever talks to
+   * it), are entitled.
+   */
+  allowedAgentIds?: readonly string[] | null
 }
 
 const canonicalScopes = new WeakSet<AgentEntitlementScope>()
@@ -50,7 +58,10 @@ export const prepareAgentEntitlementScope = async (
 ): Promise<AgentEntitlementScope | null> => {
   const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
     select: { externalOrgId: true } })
-  if (!organization?.externalOrgId) return scope
+  // A supervised member sees only the agents they may use, so a picker never
+  // offers one the server would refuse.
+  const allowedAgentIds = await readMemberAllowedAgentIds(prisma, scope)
+  if (!organization?.externalOrgId) return allowedAgentIds ? { ...scope, allowedAgentIds } : scope
   const actor = scope.sourceActor
   const human = actor?.actionContext.effectiveUserId
     ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : undefined)
@@ -68,7 +79,8 @@ export const prepareAgentEntitlementScope = async (
   if (current.status === 'unavailable' || current.status === 'expired') throw new AgentAccessUnavailableError()
   if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
     || current.entitlements.userId !== scope.userId || !current.entitlements.teamIds.includes(scope.teamId)) return null
-  const prepared = { ...scope, includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }
+  const prepared = { ...scope, allowedAgentIds,
+    includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }
   canonicalScopes.add(prepared)
   return prepared
 }
@@ -114,7 +126,13 @@ export const buildAgentEntitlementWhere = (
   // deleted agents back. A spawned helper stays reachable here on purpose — its
   // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
-    AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
+    AND: [
+      buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
+      ...(scope.allowedAgentIds ? [{ OR: [
+        { id: { in: [...scope.allowedAgentIds] } },
+        { agentKind: 'personal_assistant' as const },
+      ] }] : []),
+    ],
     deletedAt: null,
     organizationId,
     siteAgentInstallation: conversableSiteAgentFilter(),

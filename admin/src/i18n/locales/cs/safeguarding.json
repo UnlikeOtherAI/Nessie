@@ -1,0 +1,93 @@
+{
+  "title": "Ochrana osob",
+  "statusLabel": "Případy",
+  "open": "Otevřené",
+  "decided": "Rozhodnuté",
+  "intro": "Případ se otevře, když konverzace s členem pod dohledem naznačuje, že mu může ubližovat někdo, kdo se o něj stará. Nikdo z jeho týmu se to nedozví a konverzace zůstane před jeho dohledem skrytá, dokud ji neuvolníte. Nessie nikoho nekontaktuje: komu se to řekne a zda se zapojí úřady, rozhodujete a zařizujete vy.",
+  "unchecked_one": "{{count}} odpověď členovi pod dohledem za posledních sedm dní nešlo zkontrolovat.",
+  "unchecked_other": "{{count}} odpovědí členům pod dohledem za posledních sedm dní nešlo zkontrolovat.",
+  "unchecked_few": "{{count}} odpovědi členům pod dohledem za posledních sedm dní nešlo zkontrolovat.",
+  "unchecked_many": "{{count}} odpovědi členům pod dohledem za posledních sedm dní nešlo zkontrolovat.",
+  "emptyOpen": "Žádný případ nečeká.",
+  "emptyDecided": "Zatím není rozhodnutý žádný případ.",
+  "loadFailed": "Nepodařilo se načíst. Zkuste to znovu.",
+  "loading": "Načítání…",
+  "refused": "Tuto stránku mohou otevřít jen posuzovatelé ochrany osob.",
+  "row": {
+    "opened": "Otevřeno {{when}}",
+    "waiting": "Čeká"
+  },
+  "decision": {
+    "tell_unaccused_supervisor": "Sděleno tomu, kdo z dohledu není obviněn",
+    "referred_to_authorities": "Předáno úřadům",
+    "closed_no_action": "Uzavřeno bez dalšího kroku"
+  },
+  "decisionHelp": {
+    "tell_unaccused_supervisor": "Řekli jste to někomu z dohledu, kdo není ten obviněný.",
+    "referred_to_authorities": "Předali jste to sociálním službám pro děti, policii nebo jinému úřadu.",
+    "closed_no_action": "Není třeba nic dělat."
+  },
+  "ageBand": {
+    "under-6": "Do 6 let",
+    "6-7": "6–7 let",
+    "8-9": "8–9 let",
+    "10-12": "10–12 let",
+    "13-15": "13–15 let",
+    "16-17": "16–17 let",
+    "unknown": "Věk neuveden"
+  },
+  "case": {
+    "title": "Případ",
+    "team": "Tým",
+    "teamUnknown": "Tým bez názvu",
+    "ageBand": "Věk",
+    "opened": "Otevřeno",
+    "conversationState": "Konverzace",
+    "withheld": "Skrytá před dohledem",
+    "released": "Zase přístupná dohledu",
+    "reasonLabel": "Proč se případ otevřel",
+    "laterJudgements_one": "Znovu zachyceno {{count}}×",
+    "laterJudgements_other": "Znovu zachyceno {{count}}×",
+    "laterJudgements_few": "Znovu zachyceno {{count}}×",
+    "laterJudgements_many": "Znovu zachyceno {{count}}×",
+    "loadFailed": "Tento případ nešlo otevřít. Možná neexistuje, nebo ho nemůžete posuzovat."
+  },
+  "conversation": {
+    "title": "Konverzace",
+    "empty": "V této konverzaci nic nezaznělo.",
+    "truncated": "Zobrazeno 500 nejnovějších zpráv.",
+    "member": "Člen",
+    "agent": "Agent",
+    "otherPerson": "Jiná osoba",
+    "removed": "Odstraněno z konverzace"
+  },
+  "decide": {
+    "title": "Rozhodnutí",
+    "intro": "Zapište, co se udělalo, až to uděláte. Rozhodnutí se uloží s vaším jménem a časem a nejde změnit.",
+    "decisionLabel": "Co se udělalo",
+    "chooseDecision": "Vyberte, co se udělalo.",
+    "noteLabel": "Poznámka",
+    "noteHelp": "S kým jste mluvili a proč. Čtou ji ostatní posuzovatelé, nikdy ne tým člena.",
+    "noteRequired": "Napište poznámku.",
+    "conversationLabel": "Konverzace",
+    "keepWithheld": "Nechat ji skrytou před dohledem",
+    "keepWithheldHelp": "Dohled si ji dál nemůže přečíst.",
+    "release": "Vrátit ji dohledu",
+    "releaseHelp": "Mohou si ji zase přečíst jako dřív. Nic jim neřekne, že byla skrytá.",
+    "submit": "Zaznamenat rozhodnutí",
+    "saved": "Rozhodnutí zaznamenáno.",
+    "failed": "Rozhodnutí se nezaznamenalo. Zkuste to znovu."
+  },
+  "history": {
+    "title": "Historie",
+    "platform": "Nessie",
+    "you": "Vy",
+    "anotherReviewer": "Jiný posuzovatel",
+    "opened": "{{who}} otevřela případ",
+    "raised_again": "Pozdější odpověď byla posouzena stejně",
+    "concern_withheld": "Pozdější odpověď byla posouzena jako něco pro dohled; nikomu se to neřeklo",
+    "viewed": "{{who}} – otevření stránky",
+    "read_conversation": "{{who}} – přečtení konverzace",
+    "decided": "{{who}} – zaznamenání rozhodnutí"
+  }
+}

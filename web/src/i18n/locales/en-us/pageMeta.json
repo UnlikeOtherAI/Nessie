@@ -241,6 +241,11 @@
       "navLabel": "People",
       "title": "People in your team",
       "summary": "See who is in your team, invite someone new and manage everyone in the organization."
+    },
+    "yourSettings": {
+      "navLabel": "Your settings",
+      "title": "Your settings",
+      "summary": "Choose how you appear and what your team sees of your calendar, and look after your connected accounts and access keys."
     }
   }
 }

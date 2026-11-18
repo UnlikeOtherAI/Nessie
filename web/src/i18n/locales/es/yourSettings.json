@@ -1,0 +1,115 @@
+{
+  "intro": "Tus ajustes guardan lo que es solo tuyo: cómo apareces, qué ve tu equipo de tu calendario, las cuentas que conectaste y las claves que guardaste. Nadie más puede cambiarlo por ti.",
+  "sections": {
+    "where": {
+      "title": "Dónde encontrarlo",
+      "text": [
+        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong>."
+      ],
+      "items": [
+        "<strong>Perfil</strong> — cómo apareces.",
+        "<strong>Cuentas conectadas</strong> → <strong>Correo electrónico</strong> — tus cuentas de correo y calendario, y lo que tu equipo ve de tu calendario.",
+        "<strong>Notificaciones</strong> — lo que llega a tu campana y a tus dispositivos.",
+        "<strong>Seguridad</strong> → <strong>Claves de acceso</strong> — claves e inicios de sesión guardados para integraciones."
+      ]
+    },
+    "appear": {
+      "title": "Cómo apareces",
+      "text": [
+        "En <strong>Perfil</strong> → <strong>Cómo apareces</strong>, elige dos cosas para esta organización:"
+      ],
+      "items": [
+        "<strong>Tu color</strong> — te representa allí donde tu equipo aparece en paralelo, como en el calendario del equipo. Se guarda al pulsarlo.",
+        "<strong>Cómo te llaman los agentes</strong> — un nombre o una forma de tratamiento, como Tom o la señora Carter, en una línea de hasta 60 caracteres. Pulsa <strong>Guardar</strong>. Todos los agentes que trabajan para ti lo usan."
+      ]
+    },
+    "calendar": {
+      "title": "Qué ve tu equipo de tu calendario",
+      "text": [
+        "En <strong>Cuentas conectadas</strong> → <strong>Correo electrónico</strong>, <strong>Qué ve tu equipo de tu calendario</strong> define cuánto de tu calendario conectado pueden ver tus compañeros. Se guarda al pulsarlo y se aplica a todos los equipos de la organización."
+      ],
+      "items": [
+        "<strong>Todo</strong> — el título, la hora y el lugar de cada evento. Los eventos que marcaste como privados solo aparecen como ocupado.",
+        "<strong>Solo ocupado</strong> — cuándo estás ocupado, y nada sobre qué es. Así empieza todo el mundo.",
+        "<strong>Nada</strong> — nada de tu calendario."
+      ],
+      "after": [
+        "Tú siempre ves tu propio calendario completo. Nadie más puede ampliar esto por ti, tampoco un propietario o administrador."
+      ]
+    },
+    "microsoft": {
+      "title": "Conectar un calendario de Microsoft",
+      "text": [
+        "Tu calendario puede ser de Google o de Microsoft. Un calendario de Google se conecta en <strong>Calendar y Meet</strong>. Para Microsoft:"
+      ],
+      "steps": [
+        "En <strong>Correo electrónico</strong>, pulsa <strong>Conectar buzón</strong>, elige <strong>Microsoft</strong> e inicia sesión. La cuenta queda conectada para el correo.",
+        "En <strong>Qué ve tu equipo de tu calendario</strong>, pulsa <strong>Permitir calendario</strong> junto a la cuenta y acepta en Microsoft.",
+        "Para que los agentes también puedan cambiar entradas, pulsa <strong>Permitir cambios</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Qué lee un agente con acceso al calendario",
+      "text": [
+        "Un agente que puede leer calendarios lee tu propio calendario y la semana del equipo. Nunca ve más de lo que vería la persona para la que trabaja."
+      ],
+      "items": [
+        "Ve los calendarios de tus compañeros solo como cada uno eligió en <strong>Qué ve tu equipo de tu calendario</strong>.",
+        "Cuando responde en una conversación compartida, lo que leyó de un calendario solo llega a las personas que podrían verlo por sí mismas.",
+        "Solo cambia entradas en el calendario de la persona que lo pide, y solo si puede cambiar entradas del calendario.",
+        "Tu asistente personal puede leer calendarios. Para cualquier otro agente, lo activa un propietario o administrador de la organización."
+      ]
+    },
+    "health": {
+      "title": "Cuando una cuenta conectada deja de funcionar",
+      "text": [
+        "Cuando tu cuenta de Google o de Microsoft, o un buzón que conectaste con su contraseña, deja de funcionar, recibes una entrada en tu campana. Nadie más se entera. La entrada dice qué hacer:"
+      ],
+      "items": [
+        "<strong>Volver a iniciar sesión</strong> — el proveedor rechazó el inicio de sesión guardado, o el buzón rechazó su contraseña. Conecta la cuenta de nuevo; en un buzón, con su contraseña actual.",
+        "<strong>Volver a permitir el calendario</strong> — la cuenta sigue iniciando sesión, pero el proveedor ya no deja que Nessie lea su calendario. Pulsa <strong>Permitir calendario</strong> a su lado."
+      ],
+      "after": [
+        "La entrada abre <strong>Cuentas conectadas</strong> → <strong>Correo electrónico</strong>, donde lo arreglas. Desaparece cuando la cuenta vuelve a funcionar. Un proveedor lento o caído un momento no cuenta como fallo y no envía nada."
+      ]
+    },
+    "keys": {
+      "title": "Claves de acceso",
+      "text": [
+        "<strong>Seguridad</strong> → <strong>Claves de acceso</strong> muestra las claves e inicios de sesión guardados para integraciones: los tuyos y los de la organización, del equipo en el que trabajas y de sus proyectos. Sus valores se quedan en la caja fuerte."
+      ]
+    },
+    "showKey": {
+      "title": "Mostrar o copiar una clave",
+      "text": [
+        "Puedes mostrar o copiar el valor de una clave que puedas cambiar: tus propias claves, todas las claves de la página si eres propietario o administrador de la organización, y las claves de un proyecto si el proyecto está protegido (solo sus miembros pueden abrirlo) y tú eres uno de sus miembros."
+      ],
+      "steps": [
+        "Pulsa <strong>Mostrar</strong> o <strong>Copiar</strong> en la fila de la clave.",
+        "Cuando se abra <strong>Vuelve a iniciar sesión</strong>, demuestra que eres tú. Con una cuenta de Nessie, escribe el código que Nessie te envía por correo y, si usas una, el código de tu aplicación de autenticación. En un Nessie que tu organización aloja sin servicio de inicio de sesión, escribe tu contraseña.",
+        "El valor se muestra. Se vuelve a ocultar a los 30 segundos o en cuanto sales de la ventana."
+      ],
+      "after": [
+        "Después de volver a iniciar sesión, puedes mostrar valores en ese navegador durante cinco minutos sin que se te pregunte. Copiar no vacía tu portapapeles después. Puedes mostrar 30 valores en diez minutos. Cada Mostrar y Copiar queda registrado en el registro de auditoría. Un miembro supervisado no puede ver valores."
+      ]
+    },
+    "editKey": {
+      "title": "Editar una clave",
+      "steps": [
+        "Pulsa <strong>Editar</strong> en una clave que puedas cambiar.",
+        "Cambia su nombre, la <strong>Descripción</strong>, el <strong>Nombre de usuario</strong>, la <strong>Dirección web</strong> o la <strong>Nota</strong>. Para sustituir el valor, escríbelo en <strong>Nuevo valor</strong>; si lo dejas vacío, el valor se queda como está.",
+        "Pulsa <strong>Guardar cambios</strong>."
+      ],
+      "after": [
+        "Las integraciones buscan una clave por su nombre. Al renombrarla cambia ese nombre, así que actualiza todo lo que use el anterior."
+      ]
+    },
+    "good": {
+      "title": "Conviene saber",
+      "items": [
+        "Tu color, cómo te llaman los agentes y lo que tu equipo ve de tu calendario se aplican en una organización. En otra organización vuelves a elegir.",
+        "Una cuenta de Google o de Microsoft pertenece al equipo en el que la conectaste."
+      ]
+    }
+  }
+}

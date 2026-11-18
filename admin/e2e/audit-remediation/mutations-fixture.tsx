@@ -36,7 +36,7 @@ const queries = new QueryClient({ defaultOptions: {
 const plain = (text: string) => text
 const me: MeResponse = {
   user: { id: parseUserId(ID), email: 'reader@example.test', displayName: 'Fixture reader',
-    roleIds: ['owner'], superAdmin: false, preferences: {} },
+    roleIds: ['owner'], superAdmin: false, safeguardingReviewer: false, preferences: {} },
   context: { organizationId: parseOrganizationId(ID), projectId: parseProjectId(ID),
     teamId: parseTeamId(ID), teamInterface: 'work', supervised: false, bootstrapMode: false },
   session: { sessionId: ID, issuedAt: '2026-10-15T12:00:00.000Z', expiresAt: '2050-01-01T00:00:00.000Z' },

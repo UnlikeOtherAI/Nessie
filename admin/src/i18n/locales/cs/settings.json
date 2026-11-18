@@ -93,6 +93,28 @@
     "removeConfirmation": "Tím odeberete: {{title}}.",
     "removeConfirmationTitle": "Odebrat fotku?"
   },
+  "personSettings": {
+    "title": "Jak vás vidí ostatní",
+    "description": "Vaše barva a oslovení, které používají agenti, v této organizaci.",
+    "colour": "Vaše barva",
+    "colourHint": "Zastupuje vás všude, kde je tým zobrazený vedle sebe.",
+    "colourFailed": "Barvu se nepodařilo uložit. Zkuste to znovu.",
+    "formOfAddress": "Jak vás oslovují agenti",
+    "formOfAddressLabel": "Jméno nebo oslovení",
+    "formOfAddressHint": "Používá ho každý agent, který pro vás pracuje, například Tome nebo paní Nováková.",
+    "formOfAddressPlaceholder": "např. Tome",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "formOfAddressFailed": "Nepodařilo se uložit. Napište jeden řádek, nejvýš 60 znaků.",
+    "colours": {
+      "orange": "Oranžová",
+      "blue": "Modrá",
+      "green": "Zelená",
+      "violet": "Fialová",
+      "pink": "Růžová",
+      "sun": "Žlutá"
+    }
+  },
   "notifications": {
     "title": "Oznámení",
     "focusMode": "Režim soustředění",
@@ -161,7 +183,30 @@
     "budgetPushDescription": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci.",
     "mutedLoadFailed": "Ztlumené konverzace se nepodařilo načíst.",
     "mutedLoading": "Načítání ztlumených konverzací…",
-    "schedule": "Rozvrh"
+    "schedule": "Rozvrh",
+    "supervision": {
+      "title": "Členové pod dohledem",
+      "description": "Když se konverzace někoho, na koho dohlížíte, stočí k něčemu, o čem byste měli vědět, dostanete upozornění. Vyberte, o čem chcete vědět. Upozornění na bezpečnost jsou vždy zapnutá.",
+      "saveFailed": "Nepodařilo se uložit, která upozornění dostáváte. Zkuste to znovu.",
+      "kinds": {
+        "safety": {
+          "label": "Bezpečnost",
+          "description": "Někdo může být v nebezpečí, zraněný nebo s ním někdo špatně zachází, nebo po něm někdo chce, co se chtít nemá. Vždy zapnuto."
+        },
+        "distress": {
+          "label": "Trápení",
+          "description": "Je hluboce nešťastný nebo vyděšený a nepřechází to."
+        },
+        "guidance": {
+          "label": "Vaše pokyny",
+          "description": "Něco, o čem pokyny, které jste agentům napsali, říkají, že se to má dostat k vám."
+        },
+        "rule_workaround": {
+          "label": "Obcházení pravidla",
+          "description": "Opakovaně se snaží obejít pravidlo, které jste nastavili, i když ví, že platí."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Vzhled",
@@ -649,7 +694,7 @@
   },
   "secrets": {
     "saveFailed": "Tajemství se nepodařilo uložit.",
-    "dialogDescription": "Uložte hodnotu do trezoru tajemství. Po uložení se už znovu nezobrazí.",
+    "dialogDescription": "Uložte hodnotu do trezoru. Abyste ji znovu viděli, budete se muset znovu přihlásit.",
     "newSecret": "Nové tajemství",
     "keyHelp": "Velká písmena, číslice a podtržítka. Integrace podle něj vyhledají hodnotu.",
     "keyPlaceholder": "API_KEY",
@@ -674,7 +719,7 @@
     "revokeFailed": "Tajemství se nepodařilo odebrat.",
     "noSecrets": "Žádná tajemství",
     "pageRange": "{{start}}–{{end}} z {{count}}",
-    "metadataNotice": "Hodnoty se zobrazí pouze při vytvoření. Tato tabulka obsahuje jen metadata.",
+    "metadataNotice": "Hodnoty zůstávají v trezoru. Kdo smí klíč měnit, může jeho hodnotu po opětovném přihlášení ukázat nebo zkopírovat.",
     "status": "Stav",
     "saved": "Tajemství uloženo.",
     "saveSecurely": "Bezpečně uložit",
@@ -716,7 +761,7 @@
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
     "revokeSecret": "Zneplatnit tajný údaj",
-    "createDescription": "Vytvořte tajný klíč pro integraci. Jeho hodnota se zobrazí pouze jednou a později ji nelze získat.",
+    "createDescription": "Vytvořte tajný klíč pro integraci. Jeho hodnota se uloží do trezoru; později ji ukážete po opětovném přihlášení.",
     "addKey": "Přidat klíč",
     "whereFrom": "Původ",
     "revokeKeyTitle": "Odvolat tento klíč?",
@@ -727,7 +772,51 @@
       "team": "Tento tým",
       "organization": "Celá organizace"
     },
-    "showRevoked": "Zobrazit odebrané"
+    "showRevoked": "Zobrazit odebrané",
+    "userName": "Uživatelské jméno",
+    "webAddress": "Webová adresa",
+    "note": "Poznámka",
+    "description": "Popis",
+    "webAddressInvalid": "Zadejte webovou adresu, třeba example.com.",
+    "edit": "Upravit",
+    "editTitle": "Upravit {{name}}",
+    "editDescription": "Změňte název a podrobnosti. Když novou hodnotu necháte prázdnou, zůstane současná.",
+    "newValue": "Nová hodnota",
+    "newValueHelp": "Když necháte prázdné, zůstane současná hodnota.",
+    "saveChanges": "Uložit změny",
+    "updated": "Klíč je upravený.",
+    "updateFailed": "Klíč se nepodařilo upravit.",
+    "nameTaken": "Jiný klíč tady už tento název má.",
+    "reveal": {
+      "show": "Ukázat",
+      "hide": "Skrýt",
+      "copy": "Kopírovat",
+      "copied": "Zkopírováno",
+      "showLabel": "Ukázat hodnotu {{name}}",
+      "hideLabel": "Skrýt hodnotu {{name}}",
+      "copyLabel": "Zkopírovat hodnotu {{name}}",
+      "hiddenValue": "Hodnota je skrytá",
+      "hidesItself": "Za {{seconds}} sekund se zase skryje.",
+      "copyFailed": "Hodnotu se nepodařilo zkopírovat.",
+      "denied": "Tuto hodnotu vidět nemůžete.",
+      "rateLimited": "Právě jste si ukázali hodně hodnot. Zkuste to znovu za pár minut.",
+      "failed": "Hodnotu se nepodařilo ukázat. Zkuste to znovu.",
+      "verify": {
+        "title": "Přihlaste se znovu",
+        "intro": "Abyste tuto hodnotu viděli, přihlaste se znovu.",
+        "password": "Vaše heslo",
+        "confirm": "Pokračovat",
+        "failed": "Nepodařilo se to ověřit. Zkuste to znovu.",
+        "unavailable": "Tento účet tady nemůže potvrdit, že jste to vy, takže hodnoty ukázat nejde.",
+        "wrongCode": "Kód nefungoval. Zkontrolujte ho, nebo si pošlete nový.",
+        "wrongPassword": "Toto heslo není správné.",
+        "authenticator": "Kód z ověřovací aplikace",
+        "code": "Kód z e-mailu",
+        "codeDescribe": "Posíláme vám kód e-mailem…",
+        "codeSent": "Zadejte kód, který jsme vám poslali e-mailem.",
+        "resend": "Poslat nový kód"
+      }
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -1010,7 +1099,9 @@
       "emailInvalid": "Zadejte platnou e-mailovou adresu.",
       "nameOptional": "Jméno (nepovinné)",
       "sending": "Odesílání…",
-      "send": "Odeslat pozvání"
+      "send": "Odeslat pozvání",
+      "supervised": "Pozvat jako člena pod dohledem",
+      "supervisedHint": "Od chvíle, kdy se připojí, mohou správci tohoto týmu číst jeho konverzace s agenty a on o tom v každé z nich uvidí upozornění."
     },
     "invitationDetails": {
       "thisPerson": "tuto osobu",
@@ -1438,7 +1529,63 @@
       "memoriesHint": "Z konverzací s agenty",
       "memoriesEmpty": "Agenti si z těchto konverzací zatím nic nezapamatovali.",
       "truncated": "Zobrazuje se 100 nejnovějších konverzací.",
-      "back": "Konverzace"
+      "back": "Konverzace",
+      "unchecked": "Nezkontrolováno",
+      "uncheckedHint": "Nessie nemohla u posledních odpovědí zkontrolovat, jestli v nich není něco, o čem byste měli vědět. Přečtěte si tuto konverzaci sami.",
+      "alertSettings": "Vyberte, která upozornění chcete dostávat.",
+      "memoryServiceUnavailable": "Služba paměti neodpověděla, proto se zobrazuje jen to, co si Nessie uchovává sama."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Pokyny",
+      "description": "Pokyny, kterými se řídí každý agent, když pracuje pro osobu {{name}}. {{name}} vidí, že pokyny existují, ale ne, co v nich stojí.",
+      "supervisedTitle": "Pro všechny členy pod dohledem",
+      "supervisedDescription": "Platí pro osobu {{name}} i pro všechny ostatní členy tohoto týmu pod dohledem.",
+      "forLabel": "Pro",
+      "allAgents": "Všechny agenty",
+      "forWhom": "Pro: {{agent}}",
+      "formerAgent": "Agent, který už neexistuje",
+      "empty": "Zatím žádné pokyny.",
+      "placeholder": "Například: Dávej nápovědy, ne odpovědi.",
+      "textLabel": "Pokyn",
+      "add": "Přidat",
+      "edit": "Upravit",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "remove": "Odebrat",
+      "loadFailed": "Pokyny se nepodařilo načíst. Zkuste to znovu.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "hours": {
+      "title": "Hodiny",
+      "switch": "Odpovídat jen v nastavený čas",
+      "description": "Mimo tento čas agenti osoby {{name}} neodpovídají. Jednou napíší, kdy budou zpět, a nic se neúčtuje.",
+      "days": "Dny",
+      "from": "Od",
+      "to": "Do",
+      "overnight": "Pokračuje přes půlnoc do dalšího dne.",
+      "timeZone": "Časové pásmo",
+      "loadFailed": "Hodiny se nepodařilo načíst. Zkuste to znovu.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "allowed": {
+      "title": "Agenti, které smí používat",
+      "description": "Zaškrtněte agenty, se kterými smí {{name}} mluvit. Vlastní osobní asistent je k dispozici vždy.",
+      "empty": "Tento tým zatím nemá žádné agenty na výběr.",
+      "all": "Nic není zaškrtnuto, smí tedy používat všechny agenty.",
+      "some_one": "Smí používat 1 agenta a svého osobního asistenta.",
+      "some_few": "Smí používat {{count}} agenty a svého osobního asistenta.",
+      "some_many": "Smí používat {{count}} agenta a svého osobního asistenta.",
+      "some_other": "Smí používat {{count}} agentů a svého osobního asistenta.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "refusal": {
+      "not_signed_in": "Pokyny a hodiny může {{name}} dostat, až se přihlásí.",
+      "self": "Ty vám nastavuje jiný správce tohoto týmu.",
+      "administrator": "Vlastníci a správci pokyny ani hodiny nedostávají.",
+      "not_in_team": "{{name}} není v tomto týmu."
+    },
+    "notice": "Správci tohoto týmu napsali pokyny, kterými se tu agenti řídí, když pracují pro vás."
   }
 }

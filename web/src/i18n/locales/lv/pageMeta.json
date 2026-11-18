@@ -241,6 +241,11 @@
       "navLabel": "Cilvēki",
       "title": "Cilvēki jūsu komandā",
       "summary": "Skatiet, kas ir jūsu komandā, uzaiciniet jaunu cilvēku un pārvaldiet visus organizācijā."
+    },
+    "yourSettings": {
+      "navLabel": "Jūsu iestatījumi",
+      "title": "Jūsu iestatījumi",
+      "summary": "Izvēlieties, kā izskatāties un ko jūsu komanda redz no jūsu kalendāra, un rūpējieties par savienotajiem kontiem un piekļuves atslēgām."
     }
   }
 }

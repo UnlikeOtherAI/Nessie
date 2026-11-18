@@ -77,10 +77,20 @@
     "notes": [
       "Go dtí go bhfoilseoidh Nessie an modh díolacháin a n-oibríonn an Stiúrthóir Díolacháin uaidh, deir a chárta <strong>The Sales Director is not available yet. Nessie needs to publish its sales method.</strong> Ní féidir é a fhostú go dtí sin.",
       "Tá Stiúrthóir Díolacháin amháin ag foireann. Nuair a fhostaítear é, deir an cárta <strong>In this team</strong> agus osclaíonn sé é. Má tá a ainm ar ghníomhaire eile san fhoireann cheana, athainmnigh an gníomhaire sin agus fostaigh arís.",
-      "Ní chuireann fostú aon uirlis chosanta air. Tugann na daoine a thugann i gcónaí iad taighde, taifid chliant, brabhsálaí agus an chuid eile.",
+      "Ní thugann fostú aon rud thar an méid a liostaíonn a chárta. Is iad na daoine a thugann i gcónaí iad a thugann taighde, taifid chliant agus an chuid eile de <strong>Ag tosú</strong>.",
       "Léann sé a mhodh díolacháin ag tús gach tasc. Má tharraingítear an modh siar, ní féidir leis tasc a thosú go dtí go bhfoilsítear arís é.",
       "Is féidir le gníomhaire a chuireann Nessie ar fáil teacht lena fho-ghníomhairí féin. Insíonn a chárta cé mhéad atá ann, agus cruthaíonn a fhostú iad uile, ceangailte leis cheana. Gheobhaidh tú iad ar chluaisín <strong>Fo-ghníomhairí</strong> an ghníomhaire."
-    ]
+    ],
+    "access": {
+      "title": "Cad a iarrann gníomhaire fostaithe",
+      "intro": "Teastaíonn rochtain ó roinnt gníomhairí a sholáthraíonn Nessie thar a n-uirlisí féin: ticéid a choinneáil ar chláir a dtionscadail, féilirí a léamh mar a roinneann gach duine iad, iontrálacha féilire a athrú don duine a iarrann, brabhsálaí a úsáid, nó ríomhphost an duine a iarrann a léamh. Liostaíonn a gcárta é seo faoi <strong>Má fhostaíonn tú é, ligeann tú dó freisin:</strong> sula mbrúnn tú <strong>Fostaigh</strong>.",
+      "items": [
+        "Tugann <strong>Fostaigh</strong> gach rud ar an liosta ar féidir leatsa a thabhairt. Is féidir le duine ar bith ar féidir leis an gníomhaire a athrú ticéid ar chláir an tionscadail a thabhairt; teastaíonn úinéir nó riarthóir na heagraíochta don chuid eile.",
+        "Marcáiltear an méid nach féidir leat a thabhairt le <strong>(tugann úinéir nó riarthóir foirne é seo)</strong>. Tagann an gníomhaire isteach gan é, agus is féidir le húinéir nó riarthóir é a chasadh air níos déanaí in <strong>Ag tosú</strong> ar chluaisín <strong>Faoi</strong> an ghníomhaire.",
+        "Tá a lasc féin ag gach ceann díobh in <strong>Ag tosú</strong> don té ar féidir leis é a thabhairt nó a bhaint."
+      ],
+      "note": "Ní iarrann an Stiúrthóir Díolacháin aon cheann díobh seo."
+    }
   },
   "page": {
     "portrait": "Roghnaigh an peann luaidhe ar phortráid gníomhaire chun pictiúr a uaslódáil nó portráid nua a tharraingt i stíl phortráidí d’fhoirne, nó i stíl eile don phortráid aonair sin. Féach ar an réamhamharc sula sábhálann tú í. Gearrtar tarraingt nua ar d’fhoireann.",

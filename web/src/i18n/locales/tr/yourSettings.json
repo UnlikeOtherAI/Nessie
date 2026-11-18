@@ -1,0 +1,115 @@
+{
+  "intro": "Ayarlarınız yalnızca size ait olanları tutar: nasıl göründüğünüz, ekibinizin takviminizden ne gördüğü, bağladığınız hesaplar ve kaydettiğiniz anahtarlar. Bunları sizin yerinize başka kimse değiştiremez.",
+  "sections": {
+    "where": {
+      "title": "Nerede bulunur",
+      "text": [
+        "Hesap menünüzü açın → <strong>Ayarlarınız</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — nasıl göründüğünüz.",
+        "<strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> — e-posta ve takvim hesaplarınız ve ekibinizin takviminizden ne gördüğü.",
+        "<strong>Bildirimler</strong> — zilinize ve cihazlarınıza ne ulaştığı.",
+        "<strong>Güvenlik</strong> → <strong>Erişim anahtarları</strong> — entegrasyonlar için kaydedilmiş anahtarlar ve oturum açma bilgileri."
+      ]
+    },
+    "appear": {
+      "title": "Nasıl göründüğünüz",
+      "text": [
+        "<strong>Profil</strong> → <strong>Nasıl göründüğünüz</strong> altında bu kuruluş için iki şey seçin:"
+      ],
+      "items": [
+        "<strong>Renginiz</strong> — ekibinizin yan yana gösterildiği her yerde, örneğin ekibin takviminde, sizi temsil eder. Dokunduğunuzda kaydedilir.",
+        "<strong>Ajanların size nasıl hitap ettiği</strong> — bir ad ya da hitap şekli, örneğin Tom ya da Bayan Carter, en fazla 60 karakterlik tek bir satırda. <strong>Kaydet</strong> seçeneğine dokunun. Sizin için çalışan her ajan bunu kullanır."
+      ]
+    },
+    "calendar": {
+      "title": "Ekibinizin takviminizden gördükleri",
+      "text": [
+        "<strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> bölümünde <strong>Ekibinizin takviminizden gördükleri</strong>, ekip arkadaşlarınızın bağlı takviminizden ne kadarını görebileceğini belirler. Dokunduğunuzda kaydedilir ve kuruluştaki tüm ekiplere uygulanır."
+      ],
+      "items": [
+        "<strong>Her şey</strong> — her etkinliğin başlığı, saati ve yeri. Özel olarak işaretlediğiniz etkinlikler yalnızca meşgul olarak görünür.",
+        "<strong>Yalnızca meşgul</strong> — ne zaman meşgul olduğunuz, ne olduğuna dair hiçbir şey olmadan. Herkes buradan başlar.",
+        "<strong>Hiçbir şey</strong> — takviminizden hiçbir şey."
+      ],
+      "after": [
+        "Kendi takviminizi her zaman eksiksiz görürsünüz. Bunu sizin yerinize başka kimse genişletemez; bir sahip ya da yönetici de."
+      ]
+    },
+    "microsoft": {
+      "title": "Bir Microsoft takvimi bağlayın",
+      "text": [
+        "Takviminiz Google ya da Microsoft olabilir. Google takvimi <strong>Takvim ve Meet</strong> bölümünde bağlanır. Microsoft için:"
+      ],
+      "steps": [
+        "<strong>E-posta</strong> bölümünde <strong>Posta kutusu bağla</strong> seçeneğine dokunun, <strong>Microsoft</strong> seçin ve oturum açın. Hesap e-posta için bağlanır.",
+        "<strong>Ekibinizin takviminizden gördükleri</strong> altında hesabın yanındaki <strong>Takvime izin ver</strong> seçeneğine dokunun ve Microsoft'ta onaylayın.",
+        "Ajanların kayıtları değiştirebilmesi için <strong>Değişikliklere izin ver</strong> seçeneğine dokunun."
+      ]
+    },
+    "agents": {
+      "title": "Takvim erişimi olan bir ajanın okudukları",
+      "text": [
+        "Takvim okuyabilen bir ajan kendi takviminizi ve ekibin haftasını okur. Hiçbir zaman, çalıştığı kişinin göreceğinden fazlasını görmez."
+      ],
+      "items": [
+        "Ekip arkadaşlarının takvimlerini yalnızca her birinin <strong>Ekibinizin takviminizden gördükleri</strong> altında seçtiği kadarıyla görür.",
+        "Paylaşılan bir konuşmada yanıt verdiğinde, bir takvimden okuduğu şey yalnızca onu kendisi görebilecek kişilere ulaşır.",
+        "Kayıtları yalnızca isteyen kişinin takviminde ve yalnızca takvim kayıtlarını değiştirebiliyorsa değiştirir.",
+        "Kişisel asistanınız takvim okuyabilir. Diğer ajanlar için bunu bir kuruluş sahibi ya da yöneticisi açar."
+      ]
+    },
+    "health": {
+      "title": "Bağlı bir hesap çalışmayı bıraktığında",
+      "text": [
+        "Google ya da Microsoft hesabınız veya parolasıyla bağladığınız bir posta kutusu çalışmayı bıraktığında zilinizde tek bir kayıt alırsınız. Başka kimse haberdar olmaz. Kayıt ne yapmanız gerektiğini söyler:"
+      ],
+      "items": [
+        "<strong>Tekrar oturum aç</strong> — sağlayıcı kayıtlı oturumu reddetti ya da posta kutusu parolasını reddetti. Hesabı yeniden bağlayın; posta kutusu için güncel parolasıyla.",
+        "<strong>Takvime yeniden izin ver</strong> — hesap hâlâ oturum açıyor, ancak sağlayıcı artık Nessie'nin takvimini okumasına izin vermiyor. Yanındaki <strong>Takvime izin ver</strong> seçeneğine dokunun."
+      ],
+      "after": [
+        "Kayıt <strong>Bağlı hesaplar</strong> → <strong>E-posta</strong> bölümünü açar; sorunu orada düzeltirsiniz. Hesap yeniden çalıştığında kaybolur. Yavaş ya da kısa süreliğine erişilemeyen bir sağlayıcı arıza sayılmaz ve hiçbir şey göndermez."
+      ]
+    },
+    "keys": {
+      "title": "Erişim anahtarları",
+      "text": [
+        "<strong>Güvenlik</strong> → <strong>Erişim anahtarları</strong>, entegrasyonlar için kaydedilmiş anahtarları ve oturum açma bilgilerini listeler: sizinkiler ve kuruluşun, çalıştığınız ekibin ve projelerinin anahtarları. Değerleri kasada kalır."
+      ]
+    },
+    "showKey": {
+      "title": "Bir anahtarı gösterin veya kopyalayın",
+      "text": [
+        "Değiştirebileceğiniz bir anahtarın değerini gösterebilir ya da kopyalayabilirsiniz: kendi anahtarlarınız, kuruluş sahibi ya da yöneticisiyseniz sayfadaki tüm anahtarlar ve proje korumalıysa (yalnızca üyeleri açabilir) ve siz üyelerinden biriyseniz o projenin anahtarları."
+      ],
+      "steps": [
+        "Anahtarın satırında <strong>Göster</strong> ya da <strong>Kopyala</strong> seçeneğine dokunun.",
+        "<strong>Tekrar oturum açın</strong> açıldığında kendiniz olduğunuzu kanıtlayın. Bir Nessie hesabında, Nessie'nin size e-postayla gönderdiği kodu ve kullanıyorsanız kimlik doğrulama uygulamanızdaki kodu girin. Kuruluşunuzun oturum açma hizmeti olmadan barındırdığı bir Nessie'de parolanızı girin.",
+        "Değer görünür. 30 saniye sonra ya da pencereden ayrıldığınız anda yeniden gizlenir."
+      ],
+      "after": [
+        "Yeniden oturum açtıktan sonra o tarayıcıda beş dakika boyunca tekrar sorulmadan değerleri gösterebilirsiniz. Kopyala sonrasında panonuzu temizlemez. On dakikada 30 değer gösterebilirsiniz. Her Göster ve Kopyala denetim günlüğüne kaydedilir. Gözetim altındaki bir üye değerleri göremez."
+      ]
+    },
+    "editKey": {
+      "title": "Bir anahtarı düzenleyin",
+      "steps": [
+        "Değiştirebileceğiniz bir anahtarda <strong>Düzenle</strong> seçeneğine dokunun.",
+        "Adını, <strong>Açıklama</strong>, <strong>Kullanıcı adı</strong>, <strong>Web adresi</strong> ya da <strong>Not</strong> alanını değiştirin. Değeri değiştirmek için <strong>Yeni değer</strong> alanına yazın; boş bırakılırsa değer olduğu gibi kalır.",
+        "<strong>Değişiklikleri kaydet</strong> seçeneğine dokunun."
+      ],
+      "after": [
+        "Entegrasyonlar bir anahtarı adıyla bulur. Bir anahtarı yeniden adlandırmak bu adı değiştirir; bu yüzden eski adı kullanan her şeyi güncelleyin."
+      ]
+    },
+    "good": {
+      "title": "Bilmenizde fayda var",
+      "items": [
+        "Renginiz, ajanların size nasıl hitap ettiği ve ekibinizin takviminizden gördükleri tek bir kuruluşta geçerlidir. Başka bir kuruluşta yeniden seçersiniz.",
+        "Bir Google ya da Microsoft hesabı, onu bağladığınız ekibe aittir."
+      ]
+    }
+  }
+}

@@ -68,6 +68,8 @@ export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boo
   const systemManagedTeamIds = new Set<string>()
 
   const client = {
+    // Nobody here was invited as a supervised member, so entering a team marks nobody.
+    scopedSetting: { findFirst: async () => null },
     organization: {
       findFirst: async () => byCreatedAsc(orgs)[0] ?? null,
       findUnique: async ({ where }: { where: { id?: string; externalOrgId?: string } }) =>

@@ -1,0 +1,115 @@
+{
+  "intro": "Jouw instellingen bevatten wat alleen van jou is: hoe je eruitziet, wat je team van je agenda ziet, de accounts die je hebt gekoppeld en de sleutels die je hebt opgeslagen. Niemand anders kan ze voor je wijzigen.",
+  "sections": {
+    "where": {
+      "title": "Waar je het vindt",
+      "text": [
+        "Open je accountmenu → <strong>Jouw instellingen</strong>."
+      ],
+      "items": [
+        "<strong>Profiel</strong> — hoe je eruitziet.",
+        "<strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> — je mail- en agenda-accounts, en wat je team van je agenda ziet.",
+        "<strong>Meldingen</strong> — wat je bel en je apparaten bereikt.",
+        "<strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> — sleutels en inloggegevens die voor integraties zijn opgeslagen."
+      ]
+    },
+    "appear": {
+      "title": "Hoe je eruitziet",
+      "text": [
+        "Kies onder <strong>Profiel</strong> → <strong>Hoe je eruitziet</strong> twee dingen voor deze organisatie:"
+      ],
+      "items": [
+        "<strong>Jouw kleur</strong> — staat voor jou overal waar je team naast elkaar wordt getoond, zoals in de agenda van het team. Wordt opgeslagen zodra je klikt.",
+        "<strong>Hoe agents je noemen</strong> — een naam of aanspreekvorm, zoals Tom of mevrouw Carter, op één regel van maximaal 60 tekens. Klik op <strong>Opslaan</strong>. Elke agent die voor je werkt, gebruikt die."
+      ]
+    },
+    "calendar": {
+      "title": "Wat je team van je agenda ziet",
+      "text": [
+        "Onder <strong>Gekoppelde accounts</strong> → <strong>E-mail</strong> bepaalt <strong>Wat je team van je agenda ziet</strong> hoeveel je teamgenoten van je gekoppelde agenda zien. Het wordt opgeslagen zodra je klikt en geldt voor elk team in de organisatie."
+      ],
+      "items": [
+        "<strong>Alles</strong> — de titel, tijd en plaats van elke afspraak. Afspraken die je als privé hebt gemarkeerd, verschijnen alleen als bezet.",
+        "<strong>Alleen bezet</strong> — wanneer je bezet bent, en niets over wat het is. Hier begint iedereen.",
+        "<strong>Niets</strong> — niets van je agenda."
+      ],
+      "after": [
+        "Je eigen agenda zie je altijd volledig. Niemand anders kan dit voor je verruimen, ook geen eigenaar of beheerder."
+      ]
+    },
+    "microsoft": {
+      "title": "Een Microsoft-agenda koppelen",
+      "text": [
+        "Je agenda kan van Google of Microsoft zijn. Een Google-agenda koppel je onder <strong>Agenda & Meet</strong>. Voor Microsoft:"
+      ],
+      "steps": [
+        "Klik onder <strong>E-mail</strong> op <strong>Mailbox koppelen</strong>, kies <strong>Microsoft</strong> en meld je aan. Het account is gekoppeld voor e-mail.",
+        "Klik onder <strong>Wat je team van je agenda ziet</strong> naast het account op <strong>Agenda toestaan</strong> en geef toestemming bij Microsoft.",
+        "Wil je dat agents ook items wijzigen, klik dan op <strong>Wijzigingen toestaan</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Wat een agent met agendatoegang leest",
+      "text": [
+        "Een agent die agenda's mag lezen, leest je eigen agenda en de week van het team. Hij ziet nooit meer dan de persoon voor wie hij werkt zou zien."
+      ],
+      "items": [
+        "Hij ziet de agenda's van teamgenoten alleen zoals ieder van hen koos onder <strong>Wat je team van je agenda ziet</strong>.",
+        "Als hij antwoordt in een gedeeld gesprek, bereikt wat hij uit een agenda las alleen de mensen die het zelf zouden kunnen zien.",
+        "Hij wijzigt items alleen in de agenda van degene die erom vraagt, en alleen als hij agenda-items mag wijzigen.",
+        "Je persoonlijke assistent kan agenda's lezen. Voor elke andere agent zet een eigenaar of beheerder van de organisatie het aan."
+      ]
+    },
+    "health": {
+      "title": "Als een gekoppeld account niet meer werkt",
+      "text": [
+        "Als je Google- of Microsoft-account, of een mailbox die je met het wachtwoord hebt gekoppeld, niet meer werkt, krijg je één item in je bel. Verder hoort niemand het. Het item zegt wat je moet doen:"
+      ],
+      "items": [
+        "<strong>Opnieuw aanmelden</strong> — de provider weigerde de opgeslagen aanmelding, of de mailbox weigerde het wachtwoord. Koppel het account opnieuw; bij een mailbox met het huidige wachtwoord.",
+        "<strong>De agenda opnieuw toestaan</strong> — het account meldt zich nog aan, maar de provider laat Nessie de agenda niet meer lezen. Klik ernaast op <strong>Agenda toestaan</strong>."
+      ],
+      "after": [
+        "Het item opent <strong>Gekoppelde accounts</strong> → <strong>E-mail</strong>, waar je het oplost. Het verdwijnt zodra het account weer werkt. Een trage of even onbereikbare provider is geen storing en stuurt niets."
+      ]
+    },
+    "keys": {
+      "title": "Toegangssleutels",
+      "text": [
+        "<strong>Beveiliging</strong> → <strong>Toegangssleutels</strong> toont de sleutels en inloggegevens die voor integraties zijn opgeslagen: die van jou en die van de organisatie, het team waarin je werkt en zijn projecten. Hun waarden blijven in de kluis."
+      ]
+    },
+    "showKey": {
+      "title": "Een sleutel tonen of kopiëren",
+      "text": [
+        "Je kunt de waarde tonen of kopiëren van een sleutel die je mag wijzigen: je eigen sleutels, elke sleutel op de pagina als je eigenaar of beheerder van de organisatie bent, en de sleutels van een project als het project beschermd is (alleen de leden kunnen het openen) en jij een van de leden bent."
+      ],
+      "steps": [
+        "Klik op <strong>Tonen</strong> of <strong>Kopiëren</strong> op de rij van de sleutel.",
+        "Als <strong>Opnieuw aanmelden</strong> opengaat, bewijs je dat jij het bent. Met een Nessie-account vul je de code in die Nessie je mailt en, als je die gebruikt, de code van je authenticator-app. Op een Nessie die je organisatie zonder aanmeldservice host, vul je je wachtwoord in.",
+        "De waarde verschijnt. Na 30 seconden, of zodra je het venster verlaat, wordt ze weer verborgen."
+      ],
+      "after": [
+        "Na opnieuw aanmelden kun je in die browser vijf minuten lang waarden tonen zonder dat het opnieuw wordt gevraagd. Kopiëren maakt je klembord daarna niet leeg. Je kunt 30 waarden in tien minuten tonen. Elke Tonen en Kopiëren wordt vastgelegd in het auditlogboek. Een lid onder toezicht kan geen waarden zien."
+      ]
+    },
+    "editKey": {
+      "title": "Een sleutel bewerken",
+      "steps": [
+        "Klik op <strong>Bewerken</strong> bij een sleutel die je mag wijzigen.",
+        "Wijzig de naam, de <strong>Beschrijving</strong>, de <strong>Gebruikersnaam</strong>, het <strong>Webadres</strong> of de <strong>Notitie</strong>. Om de waarde te vervangen, typ je die in <strong>Nieuwe waarde</strong>; laat je het leeg, dan blijft de waarde zoals ze is.",
+        "Klik op <strong>Wijzigingen opslaan</strong>."
+      ],
+      "after": [
+        "Integraties zoeken een sleutel op aan de hand van zijn naam. Een sleutel hernoemen verandert die naam, dus werk alles bij wat de oude gebruikt."
+      ]
+    },
+    "good": {
+      "title": "Goed om te weten",
+      "items": [
+        "Je kleur, hoe agents je noemen en wat je team van je agenda ziet, gelden in één organisatie. In een andere organisatie kies je opnieuw.",
+        "Een Google- of Microsoft-account hoort bij het team waarin je het hebt gekoppeld."
+      ]
+    }
+  }
+}
