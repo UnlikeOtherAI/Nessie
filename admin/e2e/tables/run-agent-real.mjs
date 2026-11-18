@@ -91,6 +91,9 @@ const main = async () => {
     })
     const assistant = await call('/api/personal-assistant', { token })
     const session = { agentId: assistant.agent.id, threadId: assistant.thread.id, token }
+    // Local mode's team id is fixed, so an earlier run's team database would be adopted with its tables.
+    assert.equal((await call('/api/tables', { token })).database, 'none',
+      'no team database yet: drop the one an earlier run left (agent-real.json names it)')
 
     const first = await turn(prisma, session, FIRST)
     evidence.turns.push(first)
@@ -115,7 +118,8 @@ const main = async () => {
     const second = await turn(prisma, session, SECOND)
     evidence.turns.push(second)
     assert.ok(second.tools.some((tool) => tool.toolName === 'table_export' && tool.success), 'it exported the table')
-    assert.ok(second.tools.some((tool) => tool.toolName === 'table_delete' && tool.success), 'it deleted the table')
+    assert.ok(second.tools.some((tool) => tool.toolName === 'table_alter' && tool.success
+      && tool.inputSummary.includes('delete_table')), 'it deleted the table')
     const after = await call('/api/tables', { token })
     assert.equal(after.tables.some((entry) => entry.id === table.id), false, 'the table is no longer listed')
     const bin = await call('/api/tables/bin', { token })
