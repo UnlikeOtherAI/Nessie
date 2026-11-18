@@ -981,6 +981,8 @@
       "accessProblem": "Esta invitación no se ha enviado",
       "contactAdministrator": "Pide ayuda al administrador de tu organización y vuelve a intentarlo.",
       "paymentRequired": "Completa el pago de las plazas",
+      "setupRequired": "Se necesita un método de pago",
+      "setupRecovery": "Añade o actualiza un método de pago en facturación. Después, vuelve a esta invitación e inténtalo de nuevo.",
       "paymentRecovery": "Completa el pago de las plazas en Créditos y facturación y vuelve a enviar la invitación. Durante la prueba gratuita, el pago cubre todas las plazas actuales y la nueva.",
       "seatsFull": "Todas las plazas están ocupadas",
       "seatRecovery": "Cancela una invitación sin usar para liberar una plaza o contacta con soporte para añadir plazas.",

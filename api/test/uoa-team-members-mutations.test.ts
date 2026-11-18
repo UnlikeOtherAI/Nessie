@@ -317,6 +317,7 @@ for (const [code, status, expectedCode] of [
   ['SEAT_CAPACITY_EXCEEDED', 409, 'SEAT_CAPACITY_EXCEEDED'],
   ['SEAT_PAYMENT_REQUIRED', 409, 'SEAT_PAYMENT_REQUIRED'],
   ['BILLING_SEAT_PAYMENT_REQUIRED', 402, 'SEAT_PAYMENT_REQUIRED'],
+  ['NESSIE_BILLING_SETUP_REQUIRED', 402, 'BILLING_SETUP_REQUIRED'],
 ] as const) {
   test(`UOA ${code} reaches invite and member forms without exposing provider details`, async () => {
     await withUoaEnv(async () => {
