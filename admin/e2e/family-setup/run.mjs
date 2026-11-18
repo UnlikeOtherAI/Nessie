@@ -81,7 +81,8 @@ const cleanup = async (organizationId) => {
   if (organizationId) await clearSetup(organizationId)
   const prisma = localPrisma()
   try {
-    const users = await prisma.user.findMany({ select: { id: true }, where: { email: { endsWith: MEMBER_EMAIL_DOMAIN } } })
+    const users = await prisma.user.findMany({
+      select: { id: true }, where: { email: { endsWith: MEMBER_EMAIL_DOMAIN } } })
     const ids = users.map((user) => user.id)
     if (ids.length === 0) return
     await prisma.scopedSetting.deleteMany({ where: { userId: { in: ids } } })
