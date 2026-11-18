@@ -124,6 +124,23 @@
       "<strong>Taken</strong> toont de acties die je team een klant heeft beloofd: vrijdag terugbellen, de offerte sturen. Voeg er een toe vanuit het record van een persoon of bedrijf met <strong>Vervolgstappen</strong> of <strong>Vervolgactie toevoegen</strong>. Filter op <strong>Toegewezen aan</strong> en <strong>Tonen</strong> — <strong>Open</strong>, <strong>Verlopen</strong> of <strong>Geschiedenis</strong> — en open een taak om die als <strong>Gereed markeren</strong>, een nieuwe datum te kiezen of een herinnering in te stellen."
     ]
   },
+  "tickets": {
+    "title": "Een gesprek omzetten in een ticket",
+    "text": [
+      "Wanneer een klant een bug meldt of iets vraagt wat je ontwikkelaars moeten bouwen, maak dan rechtstreeks vanuit het gesprek een ticket aan. Nessie maakt er een concept van op basis van wat de klant schreef, in de stijl en taal van de recente tickets van het board, en jij bekijkt het voordat er iets wordt aangemaakt."
+    ],
+    "steps": [
+      "Druk in het gesprek op <strong>Meer</strong> en kies <strong>Ticket maken</strong>. Om vanuit één bericht te beginnen, open je het menu van dat bericht en kies je <strong>Ticket maken van dit bericht</strong>.",
+      "Het ticket opent op het project en board die je als laatste gebruikte, met titel, samenvatting, beschrijving, type en prioriteit ingevuld. Hoort het bij een ander board, kies dan dat board en druk op <strong>Opnieuw concipiëren</strong>.",
+      "Vink de bestanden uit het gesprek aan die bij het ticket horen, zoals screenshots. De regel eronder geeft aan wie het ticket kan lezen.",
+      "Pas aan wat je wilt en druk op <strong>Taak maken</strong>."
+    ],
+    "after": [
+      "Het ticket toont <strong>Gemaakt vanuit een Clients-gesprek</strong>, met <strong>Gesprek openen</strong> voor mensen die het kunnen lezen. Het gesprek toont zijn tickets onder de kop.",
+      "Aangevinkte bestanden worden naar het ticket gekopieerd. Iedereen die het project kan openen, kan het ticket en die bestanden lezen, ook zonder toegang tot het gesprek.",
+      "Als het AI-concept niet beschikbaar is of je team geen tegoed meer heeft, schrijf het ticket dan zelf in dezelfde dialoog. Aanmaken kost niets."
+    ]
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "terms": [

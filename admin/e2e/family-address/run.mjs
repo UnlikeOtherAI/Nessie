@@ -75,6 +75,64 @@ let browser
 try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
+  // An installed shell can know only its pinned origin. Launch and relaunch
+  // at the same URL the Family binary opens, without a team session.
+  {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-GB' })
+    try {
+      await context.addInitScript(() => {
+        window.ReactNativeWebView = { postMessage() {} }
+        window.__nessieNativeAdminOrigin = location.origin
+        window.__nessieNativeShell = { platform: 'ios', formFactor: 'phone' }
+      })
+      const shell = createSidebarMenuFixtures()
+      let signedIn = false
+      await context.route('**/api/**', route => {
+        const path = new URL(route.request().url()).pathname
+        if (path === '/api/hosts/resolve') return route.fulfill({ json: { data: { kind: null,
+          signInOrigin: FAMILY_ORIGIN, interfaceApp: { interface: 'family', basePath: '/app' } } } })
+        if (!signedIn && (path === '/api/auth/refresh' || path === '/api/auth/me')) {
+          return route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: 'Sign in' } } })
+        }
+        if (path === '/api/auth/providers') return route.fulfill({ json: { data: [
+          { providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI', enabled: true, autoRedirect: false },
+        ] } })
+        return shell.respond(route)
+      })
+      const page = await context.newPage()
+      const checkSignIn = async () => {
+        await page.getByRole('img', { name: 'Nessie Family', exact: true }).waitFor()
+        await page.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+        await page.locator('.entry-stage').waitFor({ state: 'hidden' })
+        assert.equal(new URL(page.url()).pathname, '/app/login')
+      }
+      await page.goto(FAMILY_ORIGIN + '/app')
+      await checkSignIn()
+      await page.screenshot({ path: resolve(proofDir, 'installed-family-login.png') })
+      await page.reload()
+      await checkSignIn()
+      console.log('PASS installed Family opens sign-in from its entry address and after a reload')
+
+      // Regular Nessie starts at the origin root. A pending notification can
+      // select an outdated route before that root chooses its normal landing.
+      const work = await context.newPage()
+      await work.addInitScript(() => { window.__nessiePendingPushPath = '/retired-notification-destination' })
+      await work.goto(ADMIN_URL)
+      await work.getByRole('button', { name: /Get in|UnlikeOtherAI/ }).click({ trial: true })
+      await work.locator('.entry-stage').waitFor({ state: 'hidden' })
+      assert.equal(new URL(work.url()).pathname, '/login')
+      await work.screenshot({ path: resolve(proofDir, 'installed-work-login.png') })
+      console.log('PASS regular Nessie opens sign-in after a cold start with an outdated route')
+
+      signedIn = true
+      await work.evaluate(() => localStorage.setItem('nessie.admin.token', 'team-fixture'))
+      await work.goto(ADMIN_URL)
+      await work.getByRole('heading', { name: 'Page not found' }).waitFor()
+      await work.getByRole('link', { name: 'Back to channels' }).click()
+      await work.waitForURL(url => url.pathname.startsWith('/channels'))
+      console.log('PASS a signed-in person can return to Channels from a broken link')
+    } finally { await context.close() }
+  }
   for (const viewport of viewports) {
     // 1. The dialog on the work app.
     {

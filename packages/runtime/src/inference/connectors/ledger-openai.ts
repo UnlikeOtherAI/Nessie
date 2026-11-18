@@ -5,15 +5,31 @@ import { DEFAULT_OPENAI_MODEL } from './openai-chat-protocol.js'
 import { createResponsesConnector } from './responses-connector.js'
 
 /**
+ * Ledger's services that speak a vendor's own protocol, by vendor. The
+ * region-locked services (`openai-us`, `openai-eu`; `anthropic-us`, Claude on
+ * Amazon Bedrock's EU inference profiles as `bedrock-eu`) speak their base
+ * vendor's protocol. Explicit and exact, never guessed from an id's prefix:
+ * a service not listed here speaks chat.
+ */
+const LEDGER_SERVICE_PROTOCOL: Readonly<Record<string, 'responses' | 'messages'>> = {
+  anthropic: 'messages',
+  'anthropic-us': 'messages',
+  'bedrock-eu': 'messages',
+  openai: 'responses',
+  'openai-eu': 'responses',
+  'openai-us': 'responses',
+}
+
+/**
  * The Ledger endpoint a service's agent turns are sent to. OpenAI's current
  * models refuse function tools on chat/completions ("use /v1/responses"), so
- * Ledger's `openai` service speaks Responses; Ledger's `anthropic` service
- * offers only Anthropic's Messages API (`ledger-claude.ts`); every other
- * service speaks chat. The agent model picker lists a model only when Ledger
- * grants this endpoint.
+ * Ledger's OpenAI services speak Responses; its Anthropic services offer only
+ * Anthropic's Messages API (`ledger-claude.ts`); every other service speaks
+ * chat. The agent model picker lists a model only when Ledger grants this
+ * endpoint.
  */
 export const ledgerAgentEndpoint = (serviceId: string): 'chat/completions' | 'responses' | 'messages' =>
-  serviceId === 'openai' ? 'responses' : serviceId === 'anthropic' ? 'messages' : 'chat/completions'
+  LEDGER_SERVICE_PROTOCOL[serviceId] ?? 'chat/completions'
 
 export const usesLedgerResponses = (config: ModelProviderConfig): boolean =>
   isLedgerEndpoint(config.baseUrl)
