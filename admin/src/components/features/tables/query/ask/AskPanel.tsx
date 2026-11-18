@@ -1,11 +1,12 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TableDetailResponse } from '@nessie/schemas'
+import type { TableDetailResponse, TableQuery, TableQueryResult } from '@nessie/schemas'
 import { ContextMenu } from '../../../../overlays/ContextMenu'
 import type { ContextMenuAnchor } from '../../../../overlays/useContextMenu'
 import { Icon } from '../../../../primitives/icons'
 import { Input } from '../../../../shared/FormControls'
 import { tableRefusalMessage } from '../../api'
+import type { TableExportRowsTarget } from '../../page/slot-props'
 import type { TableQueryState } from '../../useTableQueryState'
 import { queryText } from '../code-problems'
 import { queryFields, readerLocale } from '../fields'
@@ -16,10 +17,20 @@ import { QueryBuilder } from './QueryBuilder'
 import { ReadBack } from './ReadBack'
 import { useAskPanel } from './useAskPanel'
 
+/** A count's answer is the number of rows it counted; any other answer leaves the count unsaid. */
+const answeredCount = (ran: TableQuery, data: TableQueryResult | undefined): number | null => {
+  if (ran.mode !== 'aggregate' || data?.mode !== 'aggregate') return null
+  const metric = ran.metrics[0]
+  const value = metric?.op === 'count' ? data.groups[0]?.[metric.id] : null
+  return typeof value === 'number' ? value : null
+}
+
 type AskPanelProps = {
   detail: TableDetailResponse
   state: TableQueryState
   onClose: () => void
+  /** Export these rows, beside an answer given here. */
+  onExportRows?: (target: TableExportRowsTarget) => void
 }
 
 /**
@@ -29,8 +40,9 @@ type AskPanelProps = {
  * and the row count stay as they are until Run.
  * docs/plans/2026-11-17-team-databases/interface.md → "4. Ask a question"
  */
-export const AskPanel = ({ detail, onClose, state }: AskPanelProps) => {
+export const AskPanel = ({ detail, onClose, onExportRows, state }: AskPanelProps) => {
   const { t } = useTranslation('tablesQuery')
+  const { t: transfer } = useTranslation('tablesTransfer')
   const ask = useAskPanel(detail, state)
   const fields = useMemo(() => queryFields(detail.columns), [detail.columns])
   const otherTables = useOtherTables(detail.table.id)
@@ -109,7 +121,18 @@ export const AskPanel = ({ detail, onClose, state }: AskPanelProps) => {
           )}
         </div>
       ) : null}
-      {answered ? <ReadBack parts={answered} testId="ask-answer" /> : null}
+      {answered && ask.ran ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <ReadBack parts={answered} testId="ask-answer" />
+          {onExportRows ? (
+            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => ask.ran
+              && onExportRows({ kind: 'query', query: ask.ran, count: answeredCount(ask.ran, ask.answer.data) })}
+            type="button">
+              {transfer('export.theseRows')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {ask.ran && ask.answer.isError ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{tableRefusalMessage(ask.answer.error)}</p>
       ) : null}

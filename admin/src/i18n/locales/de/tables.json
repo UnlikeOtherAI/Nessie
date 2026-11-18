@@ -180,12 +180,6 @@
   "import": {
     "title": "Import"
   },
-  "slots": {
-    "grid": "Hier erscheinen die Zeilen der Tabelle.",
-    "query": "Hier erscheint das Stellen von Fragen.",
-    "import": "Hier erscheint der Import einer Datei.",
-    "row": "Hier erscheint die Seite dieser Zeile."
-  },
   "refusals": {
     "generic": "Das hat nicht geklappt. Versuchen Sie es gleich noch einmal.",
     "database_being_created": "Tabellen werden für Ihr Team vorbereitet…",

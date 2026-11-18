@@ -180,12 +180,6 @@
   "import": {
     "title": "Import"
   },
-  "slots": {
-    "grid": "The table's rows will appear here.",
-    "query": "Asking a question will appear here.",
-    "import": "Importing a file will appear here.",
-    "row": "This row's page will appear here."
-  },
   "refusals": {
     "generic": "That didn't work. Try again in a moment.",
     "database_being_created": "Getting Tables ready for your team…",
