@@ -150,8 +150,8 @@ export const agentTools = (): McpToolDefinition[] => [
       personality: personality.optional(),
       level: level.optional(),
       thinking: thinking.optional(),
-      visibility: AgentVisibilitySchema.describe('private: this person's alone, for good. team: the team's, '
-        + 'and can be added to channels.'),
+      visibility: AgentVisibilitySchema.describe('private: only this person can use it, for good. '
+        + 'team: the whole team can, and it can be added to channels.'),
     },
     run: (context, input) => withAgents(context, 'agents_write', async (runtime) => {
       const agent = await runtime.create(context.actorContext, {
