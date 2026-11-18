@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
+import { isAdminRole } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from './auth-session-context'
 import { NAV_ITEMS, type NavigationItem } from '../navigation/nav-items'
 import { sectionFeatureEnabled } from '../navigation/section-feature-flags'
 import { useProjectShortcuts } from '../facades/projects/shortcuts'
+import { useSafeKeeper } from '../facades/projects/safe-keeper'
 import { useTeamInterface } from '../facades/team/interface'
 import { orderedNavigation } from '../navigation/section-order'
 import { familyNavItems } from '../navigation/family-nav-items'
@@ -23,12 +25,14 @@ export const useSectionFeatures = () => {
   // Only a family reads the family words, so a work session never loads them.
   const { t } = useTranslation(family ? 'family-shell' : 'shell', { useSuspense: false })
   const isSuperAdmin = me?.user.superAdmin === true
-  const viewer = familyViewer(me)
+  const keepsSafe = useSafeKeeper(family && me?.context.supervised !== true
+    && !(me?.user.roleIds.some(isAdminRole) ?? false))
+  const viewer = familyViewer(me, { keepsSafe })
   const { parent, supervised } = viewer
   const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
   const { projects } = useProjectShortcuts()
   return useMemo(() => {
-    const current = { parent, supervised }
+    const current = { keepsSafe, parent, supervised }
     if (family) {
       return {
         // A family opens its own sections, each to the people it is for.
@@ -56,5 +60,5 @@ export const useSectionFeatures = () => {
         isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
       } : item),
     }
-  }, [family, isSuperAdmin, order, parent, projects, supervised, t])
+  }, [family, isSuperAdmin, keepsSafe, order, parent, projects, supervised, t])
 }

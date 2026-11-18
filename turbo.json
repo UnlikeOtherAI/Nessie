@@ -399,6 +399,8 @@
     "test:ui:family-me": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:e2e:family-lists": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_LISTS_EVIDENCE_DIR"] },
+    "test:family-notes-safe": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:e2e:family-notes-safe": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "FAMILY_NOTES_SAFE_EVIDENCE_DIR"] },
     "test:family-helper-tools": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:entry-stage": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
