@@ -300,6 +300,7 @@
     "intro": "Aģenti mācās, strādājot: kā jūs vēlaties, lai jūs uzrunā, veiksmīgi paveikto darba soļus, faktus par jūsu darbu. <strong>Papildu</strong> → <strong>Atmiņas</strong> rāda, ko aģents ir iemācījies.",
     "items": [
       "<strong>Jūsu</strong> satur to, kā vēlaties, lai ar jums apietas, un to, ko aģents iemācījās ar jums. <strong>Koplietots ar komandu</strong> satur to, ko tas glabā visiem.",
+      "Tas, ko garāmejot pieminat par sevi, piemēram, uzturs, stundas, kad neesat pieejams, vai tēriņu limits, tiek iegaumēts atsevišķi no uzdevuma, par kuru jautājāt. Pēc tam aģents to ņem vērā, kad jautājat par kaut ko citu, un tikai tad, kad jautājat jūs.",
       "Izvēlieties atmiņu, lai redzētu, kur tā iemācīta. <strong>Labot</strong> saglabā jūsu labojumu kā melnrakstu, un līdz tam lietotā versija paliek lietošanā. <strong>Aizmirst</strong> noņem to visiem, kuriem tā tika glabāta.",
       "Slēdzis <strong>Glabāt atmiņas šim aģentam</strong> aptur mācīšanos. Esošās atmiņas paliek lasāmas, tāpēc jūs joprojām varat tās aizmirst.",
       "Kad pastāstāt aģentam, ka kaut kas, ko tas iemācījies, ir mainījies, piemēram, jauns process vai jauna vērtība, tas paturēs jauno versiju un pārtrauks izmantot veco. Lai redzētu, kā kaut kas bija agrāk, jautājiet aģentam; tas var uzskaitīt iepriekšējās versijas ar datumiem, kad tās mainījās."

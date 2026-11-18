@@ -40,7 +40,8 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
 import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
-import { isSavedProcedure, memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { isSavedProcedure, memoryIndexEntry, memoryIndexParts, type RecalledThought } from './memory-index.js'
+import { recallStandingFacts, type StandingFacts } from './standing-fact-recall.js'
 
 const MAX_MEMORY_RESULTS = 5
 
@@ -162,6 +163,13 @@ export type RecalledMemories = {
   memories: SearchResult[]
   /** What the memory service added: null when it is not set up, off for the agent, or there is no person. */
   learned: LearnedRecall | null
+  /**
+   * The asking person's standing facts, read by key in automatic recall and
+   * not yet in the run: the caller admits the lineage of the ones its memory
+   * block keeps (`retrieveRunRecall`). Empty unless `standingFacts` asked, and
+   * for a search a person asked for.
+   */
+  standing: StandingFacts
 }
 
 export type RecallMemoriesOptions = {
@@ -174,6 +182,11 @@ export type RecallMemoriesOptions = {
   privateTodoScope?: PrivateTodoRecallScope
   /** How many memories to take; the normal count when absent. */
   limit?: number
+  /**
+   * Also read the asking person's standing facts by key (`recallStandingFacts`):
+   * run setup asks, since only its memory block has a place for them.
+   */
+  standingFacts?: boolean
   /**
    * The live person asking, when this recall is one they asked for
    * (`memory_search` in their own turn; `ConsumedSourceSink.requester`). It
@@ -199,7 +212,8 @@ export const recallMemories = async (
   liveEntitlements?: LiveEntitlements,
   options: RecallMemoriesOptions = {},
 ): Promise<RecalledMemories> => {
-  const nothing: RecalledMemories = { learned: null, lineages: [], memories: [] }
+  const nothing: RecalledMemories = { learned: null, lineages: [], memories: [],
+    standing: { facts: [], lineages: [] } }
   if (context.run.personalInferenceSnapshot != null) {
     if (options.requestedBy) throw new Error(
       'Requested memory search requires source-aware inference that this ChatGPT route does not support.')
@@ -404,6 +418,29 @@ export const recallMemories = async (
     take,
   )
 
+  // No question ranks what a person said about themselves in passing, so
+  // automatic recall also reads those facts by key, in the audiences it
+  // searched and through the same lineage gate.
+  const standing: StandingFacts = !options.standingFacts || requestedBy || options.exactMemoryId
+    || options.privateTodoScope || !effectiveUserId
+    ? nothing.standing
+    : await recallStandingFacts(deps.searchConfig.pool, {
+      admit: (lineage) => thoughtWithinReach(lineage, reachableScopes) && (!lineageGate
+        || lineageGate(thoughtLineageScopes(lineage), thoughtLineagePrivateSources(lineage, options.privateTodoScope))),
+      agentId: context.agent.id,
+      channelId: context.channel.id,
+      organizationId: context.channel.organizationId,
+      scopes,
+      shown: new Set([...personal.memories, ...results].map((memory) => memory.id)),
+      teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+      userId: effectiveUserId,
+    }).catch((error: unknown) => {
+      // The facts are a supplement: a failed read costs them, never what the search found.
+      console.warn('[worker] Standing facts could not be read:', { runId: context.run.id,
+        error: error instanceof Error ? error.message : error })
+      return nothing.standing
+    })
+
   if (personal.memories.length) {
     const receipts = await logRecalls(personal.memories.map((memory, index) => ({
       thoughtId: memory.id, requesterUserId: effectiveUserId ?? null,
@@ -437,7 +474,8 @@ export const recallMemories = async (
     kind: 'thought', id: memory.id, version: options.replacedVersion ? REPLACED_THOUGHT_VERSION : '1',
     hash: hashJsonValue(memory.content),
   })
-  return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results] }
+  return { learned: learned?.learned ?? null, lineages: takenLineages, memories: [...personal.memories, ...results],
+    standing }
 }
 
 /**
@@ -459,15 +497,21 @@ export const retrieveRunRecall = async (
     toolNames?: ReadonlySet<string> } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[] }> => {
   try {
-    const { learned, memories } = await recallMemories(deps, context, payload, prompt, liveEntitlements, options)
+    const { learned, memories, standing } = await recallMemories(deps, context, payload, prompt, liveEntitlements,
+      { ...options, standingFacts: true })
     const candidates = learned
       ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
       : null
+    // A fact the memory service already offers as a learned entry is left to it: loaded once.
+    const offered = new Set((candidates?.learned ?? []).map((entry) => entry.id))
+    const facts = standing.facts.filter((fact) => !learned
+      || ![...learnedShownByThoughts([fact], learned)].some((revisionId) => offered.has(revisionId)))
     const packed = packMemorySection({
       budgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
       cards: candidates?.cards ?? [],
       learned: candidates?.learned ?? [],
       ...memoryIndexParts(memories, options.toolNames),
+      standing: facts.map(memoryIndexEntry),
       // The question and every recalled thought share this model, so their cosine is on its scale.
       thoughtFloor: thoughtFloorFor(deps.searchConfig.modelClient.embeddingModel),
     })
@@ -476,11 +520,20 @@ export const retrieveRunRecall = async (
     }
     const keptThoughts = new Set([...packed.selected.thoughts, ...packed.selected.procedures].map((entry) => entry.id))
     const { cards, learned: keptLearned } = packed.selected
+    // A standing fact enters the run only when the block holds it: its lineage
+    // and its version join the run's sources then, as a ranked thought's did
+    // when recall took it.
+    const keptFacts = facts.filter((fact) => keptThoughts.has(fact.id))
+    const keptFactIds = new Set(keptFacts.map((fact) => fact.id))
+    await admitRememberedThoughtLineage(deps.prisma, context.consumedSources,
+      standing.lineages.filter((lineage) => keptFactIds.has(lineage.thoughtId)))
+    for (const fact of keptFacts) context.consumedSources.recordAdmittedVersion?.({
+      kind: 'thought', id: fact.id, version: '1', hash: hashJsonValue(fact.content) })
     return {
       learnedContext: cards.length > 0 || keptLearned.length > 0
         ? { cards: [...cards], learned: [...keptLearned] }
         : null,
-      memories: memories.filter((memory) => keptThoughts.has(memory.id)),
+      memories: [...memories.filter((memory) => keptThoughts.has(memory.id)), ...keptFacts],
     }
   } catch (error) {
     console.warn(
