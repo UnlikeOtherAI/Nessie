@@ -43,6 +43,21 @@ try {
   await page.getByRole('link', { name: 'Connect Google' }).click()
   await page.waitForURL('**/settings/google')
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  // Until the operator approves them, Drive, Docs, Sheets and Slides read
+  // "Not available yet", cannot be switched on, and Grant all never asks
+  // Google for them (it would show everyone the unverified-app warning).
+  // Checked before the admin journeys so it never depends on their navigation.
+  await page.evaluate(() => sessionStorage.setItem('google-fixture-operator-default', '1'))
+  await open()
+  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
+  assert.equal(await page.getByTestId(/^capability-not-enabled-/).count(),
+    GOOGLE_CAPABILITIES.length - GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES.length)
+  assert.equal(await page.getByRole('switch', { name: 'Find and read your Google Drive files' }).isDisabled(), true)
+  await page.screenshot({ path: resolve(screenshots, 'google-operator-default.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Grant all permissions' }).click()
+  await page.waitForURL('**/google-consent-fixture')
+  assert.deepEqual((await request()).capabilities, [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES])
+  await page.evaluate(() => sessionStorage.removeItem('google-fixture-operator-default'))
   await page.goto(`${ADMIN_URL}/admin/agents`)
   // The admin menu's sections, in their current order; `allTextContents` reads at once, so wait for the first.
   const sections = page.locator('nav .sidebar-menu-label').filter({ visible: true })
@@ -103,24 +118,8 @@ try {
   await page.goto(`${ADMIN_URL}/settings/accounts?connected=google`)
   await page.waitForURL('**/settings/google')
   await page.getByText('Google connected.', { exact: false }).waitFor()
-  // Until the operator approves them, Drive, Docs, Sheets and Slides read
-  // "Not available yet", cannot be switched on, and Grant all never asks
-  // Google for them (it would show everyone the unverified-app warning).
   await page.evaluate(() => {
     sessionStorage.removeItem('google-fixture-connected')
-    sessionStorage.setItem('google-fixture-operator-default', '1')
-  })
-  await open()
-  await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  assert.equal(await page.getByTestId(/^capability-not-enabled-/).count(),
-    GOOGLE_CAPABILITIES.length - GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES.length)
-  assert.equal(await page.getByRole('switch', { name: 'Find and read your Google Drive files' }).isDisabled(), true)
-  await page.screenshot({ path: resolve(screenshots, 'google-operator-default.png'), fullPage: true })
-  await page.getByRole('button', { name: 'Grant all permissions' }).click()
-  await page.waitForURL('**/google-consent-fixture')
-  assert.deepEqual((await request()).capabilities, [...GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES])
-  await page.evaluate(() => {
-    sessionStorage.removeItem('google-fixture-operator-default')
     sessionStorage.setItem('google-fixture-unavailable', '1')
   })
   await open()
