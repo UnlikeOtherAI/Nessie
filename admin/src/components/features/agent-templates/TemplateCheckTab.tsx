@@ -14,7 +14,7 @@ import {
   type AgentTemplateChange,
 } from './agent-template-view'
 
-/** `agents/<id>/AGENTS.md` and `agents/<id>/personality.md`: the agent a checked file belongs to, and which text. */
+/** The agent a checked file belongs to, and which of its two texts: `agents/<id>/AGENTS.md` or `personality.md`. */
 const partOfPath = (path: string): { agent: string; which: 'instructions' | 'personality' } | null => {
   const match = /^agents\/([^/]+)\/(AGENTS|personality)\.md$/u.exec(path)
   return match ? { agent: match[1]!, which: match[2] === 'AGENTS' ? 'instructions' : 'personality' } : null

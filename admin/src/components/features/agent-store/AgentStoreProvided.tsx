@@ -207,7 +207,7 @@ export const AgentStoreProvided = ({ keys }: { keys?: readonly string[] }) => {
                       {recruit.hireAccessRequired ? <span>{t('shelf.accessRequired')}</span> : recruit.available
                         ? (
                           <span>
-                            {/* The app's sentence is the Sales Director's; a template written here gets the plain one. */}
+                            {/* The app's own sentence is about the Sales Director; a template gets a plain one. */}
                             {!recruit.canHire ? t('shelf.cannotHire')
                               : recruit.listing ? t('shelf.beforeHireGeneric') : t('shelf.beforeHire')}
                           </span>
