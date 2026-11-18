@@ -148,7 +148,7 @@ export const AgentTemplatePage = () => {
         <Notice data-testid="template-next-step" tone="info">
           <span className="flex flex-wrap items-center justify-between gap-3">
             <span>{t(`templates.block.${block}`)}</span>
-            <button className="admin-button admin-button-primary admin-button-compact" data-testid="template-check"
+            <button className="admin-button admin-button-primary admin-button-compact" data-testid="template-run-check"
               disabled={check.isPending} onClick={() => check.mutate(detail.revision)} type="button">
               {t(block === 'not_checked' ? 'templates.check.run' : 'templates.check.again')}
             </button>
