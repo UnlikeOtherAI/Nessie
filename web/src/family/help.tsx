@@ -14,7 +14,7 @@ const sections: Section[] = [
   { id: 'starting', key: 'starting' },
   { id: 'who-is-in-a-family', key: 'who' },
   { id: 'what-parents-can-see', key: 'parents' },
-  { id: 'helpers', key: 'helpers' },
+  { id: 'about-helpers', key: 'helpers' },
   { id: 'chat', key: 'chat' },
   { id: 'lists', key: 'lists' },
   { id: 'calendar', key: 'calendar' },
