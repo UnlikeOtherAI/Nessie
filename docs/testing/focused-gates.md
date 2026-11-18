@@ -241,8 +241,8 @@ Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
 invitation dialog. It checks the organisation form has no team picker or paging,
 the request names the current team even when UOA's active team ID differs from
 the local session context, and a roster for another team still sends to that
-named team at desktop and phone widths. See
-[member management](member-management-e2e.md).
+named team at desktop and phone widths, plus billing recovery and non-manager privacy.
+The API `test:billing-admission` gate (Turbo, exported `DATABASE_URL`) covers team and organisation invite/resend error mapping; see [member management](member-management-e2e.md).
 
 ## Admin release versions and native updates
 

@@ -1187,6 +1187,17 @@ body.overlays-focus-mode > .admin-overlay-root [class~='text-[color:var(--accent
   }
 }
 
+/* ── A person's colour ─────────────────────────────────────────────────────
+   The closed palette a person chooses from (`person.colour`, `PERSON_COLOURS`
+   in @nessie/schemas): the same hue in every theme and both shells, because it
+   stands for one person wherever several appear side by side. Four are the
+   family logo's colours. Identity only, never a status
+   (docs/standards/person-settings.md). */
+:root {
+  --person-orange: #ff8a3d; --person-blue: #0266fa; --person-green: #06bc90;
+  --person-violet: #7c5cff; --person-pink: #ff2e8b; --person-sun: #fcc503;
+}
+
 /* The card is a size container: the grid decides its box, and the card decides
    what that box has room for. The number and the plot always win; captions,
    the freshness wording and the sparkline give way first. A container query

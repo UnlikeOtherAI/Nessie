@@ -57,6 +57,134 @@
         "Om iemands toegang terug te geven, zet een eigenaar of beheerder de schakelaar aan, opent de persoon bij <strong>Iedereen in de organisatie</strong> en drukt op <strong>Opnieuw activeren in organisatie</strong>."
       ]
     },
+    "supervised": {
+      "title": "Leden onder toezicht",
+      "text": [
+        "De beheerders van een team kunnen een gewoon lid onder toezicht plaatsen. Daarna kunnen ze de gesprekken van dat lid met agents woord voor woord lezen, zonder mee te doen. Het lid weet het: elk van die gesprekken toont <strong>Beheerders van dit team kunnen dit gesprek lezen.</strong>",
+        "Alleen gesprekken waarin een agent zit, zijn te lezen: de eigen gesprekken van het lid met agents en groepen waarin een agent zit. Gesprekken tussen alleen mensen blijven privé. In een groep waar later een agent bij kwam, is alleen te lezen wat er na de komst van de agent is gezegd."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Een lid onder toezicht plaatsen",
+      "steps": [
+        "Klik onder <strong>Leden</strong> op de persoon.",
+        "Zet onder <strong>Toezicht</strong> <strong>Onder toezicht</strong> aan.",
+        "Kies als je wilt hun <strong>Leeftijd</strong>. Agents stemmen hun antwoorden daarop af."
+      ],
+      "after": [
+        "Op een Nessie die je organisatie zonder aanmeldservice host, kies je in plaats daarvan <strong>Toezicht</strong> in het menu op de rij van de persoon.",
+        "Alleen de beheerders van het team kunnen dit, en nooit voor zichzelf. Eigenaren en beheerders kunnen niet onder toezicht staan."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Iemand uitnodigen als lid onder toezicht",
+      "steps": [
+        "Klik op <strong>Mensen uitnodigen</strong> en kies <strong>Uitnodigen per e-mail</strong>.",
+        "Vul het adres in, vink <strong>Uitnodigen als lid onder toezicht</strong> aan en kies als je wilt hun leeftijd.",
+        "Klik op <strong>Uitnodiging versturen</strong>."
+      ],
+      "after": [
+        "Ze staan onder toezicht vanaf het moment dat ze erbij komen. Kan Nessie die persoon geen uitnodiging sturen, bijvoorbeeld omdat ze al zonder uitnodiging kunnen deelnemen, voeg ze dan eerst toe en plaats ze daarna onder toezicht."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Hun gesprekken lezen",
+      "steps": [
+        "Klik onder <strong>Leden</strong> op de persoon en daarna op <strong>Gesprekken lezen</strong>.",
+        "Kies een gesprek onder <strong>Gesprekken met agents</strong>."
+      ],
+      "after": [
+        "Je leest alleen. Je kunt daar niets schrijven of beantwoorden en je verschijnt nooit in het gesprek. <strong>Wat agents onthielden</strong> toont wat agents in deze gesprekken hebben geleerd.",
+        "<strong>Niet gecontroleerd</strong> bij een gesprek betekent dat Nessie de laatste antwoorden niet kon controleren op iets wat je zou moeten weten. Lees het zelf.",
+        "De nieuwste berichten van het lid verschijnen zodra Nessie het antwoord van de agent heeft gecontroleerd, of na twee minuten als geen agent antwoordt."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Wat een lid onder toezicht niet kan",
+      "items": [
+        "Agents toevoegen, verwijderen of wijzigen.",
+        "Een app of account koppelen.",
+        "Mensen uitnodigen of verwijderen.",
+        "Een goedkeuring beantwoorden, of op een kaartknop drukken die namens hen handelt, zoals <strong>Versturen</strong> bij een conceptmail.",
+        "Toezicht, richtlijnen of tijden wijzigen.",
+        "De waarde van een toegangssleutel tonen of kopiëren."
+      ],
+      "after": [
+        "Agents die voor een lid onder toezicht werken, kunnen geen e-mail, gesprekken, sociale media, Klanten, nieuwsbrieven, browser of gekoppelde apps gebruiken en geen agents ontwerpen. Ze kunnen wel de eigen agenda van het lid en de week van het team lezen."
+      ]
+    },
+    "memberRules": {
+      "title": "Richtlijnen, tijden en agents voor één lid",
+      "text": [
+        "In hetzelfde venster, onder <strong>Toezicht</strong>, bepalen de beheerders van een team hoe agents voor één lid werken. Richtlijnen en tijden zijn er voor elk gewoon lid. Hun agents kiezen kan alleen voor leden onder toezicht."
+      ]
+    },
+    "guidance": {
+      "title": "Richtlijnen",
+      "text": [
+        "Richtlijnen zijn instructies in je eigen woorden die agents volgen als ze voor dit lid werken, zoals ‘Geef hints, geen antwoorden.’ Een regel geldt voor alle agents of voor één."
+      ],
+      "steps": [
+        "Schrijf de regel onder <strong>Richtlijnen</strong>.",
+        "Kies onder <strong>Voor</strong> <strong>Alle agents</strong> of één agent.",
+        "Klik op <strong>Toevoegen</strong>."
+      ],
+      "after": [
+        "<strong>Voor alle leden onder toezicht</strong> bevat regels die tegelijk gelden voor alle leden van het team onder toezicht.",
+        "Het lid ziet dat er richtlijnen zijn, maar niet wat erin staat. Een wijziging geldt vanaf het volgende antwoord dat een agent begint. Je kunt ook je persoonlijke assistent vragen een regel voor een lid toe te voegen."
+      ]
+    },
+    "hours": {
+      "title": "Tijden",
+      "steps": [
+        "Zet onder <strong>Tijden</strong> <strong>Alleen op vaste tijden antwoorden</strong> aan.",
+        "Kies de <strong>Dagen</strong>, de tijden <strong>Van</strong> en <strong>Tot</strong>, en de <strong>Tijdzone</strong>."
+      ],
+      "after": [
+        "Buiten die tijden antwoorden de agents van het lid niet en wordt er niets in rekening gebracht. Als het lid schrijft, antwoordt de agent één keer wanneer hij terug is. Tijden die eindigen voordat ze beginnen, lopen door na middernacht."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents die ze mogen gebruiken",
+      "text": [
+        "Voor een lid onder toezicht toont <strong>Agents die ze mogen gebruiken</strong> de agents van het team. Vink aan met welke ze mogen praten. Is er niets aangevinkt, dan mogen ze alle agents gebruiken. Hun eigen persoonlijke assistent is altijd beschikbaar.",
+        "Een agent die niet is aangevinkt, wordt hun niet aangeboden en antwoordt hen niet, ook niet in een groepsgesprek."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Meldingen over een lid onder toezicht",
+      "text": [
+        "Na elk antwoord aan een lid onder toezicht beoordeelt Nessie of het gesprek een wending heeft genomen die de beheerders van het team zouden moeten kennen. Zo ja, dan krijgt elke beheerder een item in de bel: <strong>Iets om te weten</strong> over het lid, met één regel waarom. Het item opent het gesprek. Het lid zelf krijgt nooit een melding."
+      ],
+      "steps": [
+        "Open je accountmenu → <strong>Jouw instellingen</strong> → <strong>Meldingen</strong>.",
+        "Kies onder <strong>Leden onder toezicht</strong> welke soorten meldingen je wilt."
+      ],
+      "items": [
+        "<strong>Veiligheid</strong> — iemand is misschien in gevaar, wordt gekwetst of slecht behandeld, of wordt om iets gevraagd wat niemand van hen zou mogen vragen. Altijd aan.",
+        "<strong>Verdriet</strong> — ze zijn diep ongelukkig of bang, en het gaat niet over.",
+        "<strong>Jouw richtlijnen</strong> — iets waarvan de richtlijnen die je schreef zeggen dat het naar jou moet.",
+        "<strong>Een regel omzeilen</strong> — ze blijven proberen een regel te omzeilen, ook nadat hun is gezegd dat die blijft gelden."
+      ],
+      "after": [
+        "Tot je kiest, krijg je Veiligheid, Verdriet en Jouw richtlijnen. De link <strong>Kies welke meldingen je krijgt.</strong> naast de gesprekken van een lid opent dezelfde instellingen. Gedempte meldingen en stille uren maken je apparaten stil, nooit het item in je bel."
+      ]
+    },
+    "safeguarding": {
+      "title": "Als een lid onder toezicht zegt dat een beheerder hen misschien kwaad doet",
+      "text": [
+        "Soms is degene van wie een lid onder toezicht zegt dat die hen kwaad doet, een van de beheerders van het team. De beheerders inlichten kan het lid dan in gevaar brengen. Als Nessie oordeelt dat een beheerder de bron van de schade kan zijn:"
+      ],
+      "items": [
+        "Niemand in het team krijgt een melding of hoort er iets over.",
+        "Het gesprek wordt achtergehouden voor de beheerders van het team: het is er niet meer als ze de gesprekken van het lid lezen.",
+        "Het gesprek gaat naar een medewerker kinderbescherming bij Nessie, van buiten je organisatie."
+      ],
+      "after": [
+        "Het gesprek van het lid zelf verandert niet. Geen beheerder kan dit uitzetten.",
+        "Nessie is geen hulpdienst. Is iemand nu in gevaar, bel dan het lokale noodnummer."
+      ]
+    },
     "words": {
       "title": "Wat de woorden betekenen",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Iedereen in de organisatie</strong> — elke persoon in elk team. Alleen eigenaren en beheerders.",
         "<strong>Inactieve tonen</strong> — toont de gedeactiveerde mensen in plaats van de actieve.",
         "<strong>Gedeactiveerd</strong> — de persoon kan geen team in de organisatie gebruiken tot die weer is geactiveerd.",
-        "<strong>Eigenaar</strong>, <strong>Admin</strong>, <strong>Lid</strong>, <strong>Kijker</strong> — de rol van een persoon, in het team of in de organisatie."
+        "<strong>Eigenaar</strong>, <strong>Admin</strong>, <strong>Lid</strong>, <strong>Kijker</strong> — de rol van een persoon, in het team of in de organisatie.",
+        "<strong>Onder toezicht</strong> — de beheerders van het team kunnen de gesprekken van dit lid met agents lezen, en het lid weet dat.",
+        "<strong>Niet gecontroleerd</strong> — Nessie kon de laatste antwoorden van een gesprek niet controleren op iets wat een beheerder zou moeten weten."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Teams zijn gescheiden. Mensen toont één team tegelijk, en alleen eigenaren en beheerders zien de hele organisatie.",
         "Iemand uit een team verwijderen haalt die niet uit de organisatie.",
-        "De eigenaar van de organisatie kan niet worden gedeactiveerd."
+        "De eigenaar van de organisatie kan niet worden gedeactiveerd.",
+        "Toezicht hoort bij één team. Een lid dat in jouw team onder toezicht staat, staat dat niet in de andere teams van de organisatie.",
+        "Wordt een lid onder toezicht eigenaar of beheerder, dan kan niemand hun gesprekken meer lezen."
       ]
     }
   }

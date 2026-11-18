@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
+  NessieRecruitAccess,
   NessieRecruitHired,
   NessieRecruitSetup,
   NessieRecruitsResponse,
@@ -28,8 +29,11 @@ export const useHireNessieRecruit = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (key: string) =>
-      apiClient.post<NessieRecruitHired>(`/api/recruits/${encodeURIComponent(key)}/hire`, {}),
+    // `access` is what the person saw listed and confirmed; the server grants
+    // each one they may grant, as them, and leaves the rest on the setup list.
+    mutationFn: (input: { key: string; access?: readonly NessieRecruitAccess[] }) =>
+      apiClient.post<NessieRecruitHired>(`/api/recruits/${encodeURIComponent(input.key)}/hire`,
+        input.access?.length ? { access: input.access } : {}),
     onSuccess: async () => {
       // The shelf's "In this team" and the agents list both changed.
       await Promise.all([
@@ -47,5 +51,23 @@ export const useNessieRecruitSetup = (agentId: string | undefined) => {
     enabled: Boolean(agentId),
     queryKey: recruitKeys.setup(agentId),
     queryFn: () => apiClient.get(`/api/recruits/agents/${encodeURIComponent(agentId ?? '')}/setup`),
+  })
+}
+
+/** Give one access the recruit's job needs, or take it away; answers the agent's new setup list. */
+export const useSetNessieRecruitAccess = (agentId: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { access: NessieRecruitAccess; enabled: boolean }) =>
+      apiClient.put<NessieRecruitSetup>(
+        `/api/recruits/agents/${encodeURIComponent(agentId)}/access/${encodeURIComponent(input.access)}`,
+        { enabled: input.enabled },
+      ),
+    onSuccess: async (setup) => {
+      queryClient.setQueryData(recruitKeys.setup(agentId), setup)
+      // The agent's Access tab reads the same policy.
+      await queryClient.invalidateQueries({ queryKey: agentKeys.all })
+    },
   })
 }

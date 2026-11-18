@@ -26,8 +26,14 @@ export const BUDGETS = {
   // budget. Customer-run records, the alerts they raise and the schemas behind them add 11 kB raw / 2.8 kB
   // gzip to what every screen loads (the shared schemas, the alert row and the approval card), so the
   // initial budget moves by about one per cent. The entry budget is unchanged.
-  entry: { raw: 4_200_000, gzip: 1_280_000 },
-  initial: { raw: 4_860_000, gzip: 1_480_000 },
+  // 2026-11-18: main's entry measured 4,191,169 raw in a like-for-like build, 9 kB under its budget. The family
+  // interface adds 16.7 kB raw to it, measured file by file: its sections' routes and navigation surfaces (the
+  // router and the surface registry are static), the lazy-page table for its screens, two alert kinds with
+  // their bell rows, and schemas the index holds because a lazy page uses them (member rules, supervision
+  // outcomes: 3.4 kB that subpath exports would take out). The hosted image measured entry 4,210,241 raw /
+  // 1,279,490 gzip and initial 4,876,973 raw / 1,486,180 gzip, so every budget moves by about 1.2 per cent.
+  entry: { raw: 4_260_000, gzip: 1_296_000 },
+  initial: { raw: 4_935_000, gzip: 1_504_000 },
 }
 
 const assetPaths = (html, pattern) => [...html.matchAll(pattern)].map((match) => match[1])

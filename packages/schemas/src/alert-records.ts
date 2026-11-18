@@ -1,10 +1,12 @@
 import { z } from 'zod'
 
+import { ConnectionHealthAlertMetadataSchema } from './connection-health.js'
 import { CommsEndpointProviderSchema } from './customer-comms.js'
 import { COMMS_CUSTOMER_ATTENTION_REASONS } from './customer-comms-meta.js'
 import { FolderSyncHealthReasonSchema } from '@nessie/executor-protocol/executor-folder-sync'
 import { ExecutorSessionAlertSummarySchema } from './executor-session-alerts.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { SafeguardingCaseAlertSummarySchema, SupervisorConcernAlertSummarySchema } from './supervision-outcomes.js'
 
 /**
  * Persistent recipient-private attention. Every kind is revalidated against
@@ -102,6 +104,21 @@ export const UserAlertKindSchema = z.enum([
   // or a running session finished a turn, failed or closed. The bell shows a
   // wait only while the session still waits, and opens the session's page.
   'executor_session',
+  // A supervised member's conversation was judged to be one a supervisor
+  // should know about (`supervisor-concern:<concernId>`), for each of the
+  // team's admins who takes that kind. Opens the conversation in the
+  // supervisors' reader. No realtime frame carries it.
+  'supervisor_concern',
+  // A safeguarding case is waiting (`safeguarding-case:<caseId>`), for each
+  // safeguarding reviewer outside the case's organisation, in the reviewer's
+  // own bell. Names nothing but the case. No realtime frame carries it.
+  'safeguarding_case',
+  // A person's own mail or calendar connection stopped working
+  // (`connection-health:<source>:<connection>:<revision>`), for that person
+  // alone, once per change of its health. It names the remedy (reconnect, or
+  // allow the calendar) and stops surfacing once the connection works again.
+  // No realtime frame carries it, only the owner's next bell read.
+  'connection_health',
 ])
 export type UserAlertKind = z.infer<typeof UserAlertKindSchema>
 
@@ -261,6 +278,14 @@ export const UserAlertRecordSchema = z.object({
   // Present only on an `executor_session` row; optional so the previous
   // build's rows still parse.
   executorSession: ExecutorSessionAlertSummarySchema.nullable().optional(),
+  // Present only on a `supervisor_concern` row; optional so the previous
+  // build's rows still parse.
+  supervisorConcern: SupervisorConcernAlertSummarySchema.nullable().optional(),
+  // Present only on a `safeguarding_case` row; optional for the same reason.
+  safeguardingCase: SafeguardingCaseAlertSummarySchema.nullable().optional(),
+  // Present only on a `connection_health` row: which of the person's own
+  // accounts stopped working and why. Optional so the previous build's rows still parse.
+  connectionHealth: ConnectionHealthAlertMetadataSchema.nullable().optional(),
   metadata: TeamInvitationAlertMetadataSchema.nullable(),
   actorUserId: z.string().uuid().nullable(),
   actorAgentId: z.string().uuid().nullable(),

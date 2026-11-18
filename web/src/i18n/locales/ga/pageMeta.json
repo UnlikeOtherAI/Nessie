@@ -241,6 +241,11 @@
       "navLabel": "Daoine",
       "title": "Daoine i do fhoireann",
       "summary": "Féach cé atá i do fhoireann, tabhair cuireadh do dhuine nua agus bainistigh gach duine san eagraíocht."
+    },
+    "yourSettings": {
+      "navLabel": "Do shocruithe",
+      "title": "Do shocruithe",
+      "summary": "Roghnaigh an chuma atá ort agus cad a fheiceann d’fhoireann de d’fhéilire, agus tabhair aire do do chuntais nasctha agus d’eochracha rochtana."
     }
   }
 }

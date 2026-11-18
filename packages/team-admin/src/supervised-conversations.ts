@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { SupervisedConversation, SupervisedMemory } from '@nessie/schemas'
 
-import { buildSupervisedConversationChannelWhere, buildSupervisedConversationThreadWhere } from './agent-record.js'
+import {
+  buildSupervisedConversationChannelWhere, buildSupervisedConversationThreadWhere, supervisorsMayReadThreadWhere,
+} from './agent-record.js'
 
 /**
  * What the supervisors' read returns (docs/standards/member-supervision.md).
@@ -18,7 +20,7 @@ import { buildSupervisedConversationChannelWhere, buildSupervisedConversationThr
  */
 
 type SupervisedScope = { organizationId: string; teamId: string; memberUserId: string }
-type SupervisionDb = Pick<PrismaClient, 'channel' | 'thread' | 'message' | 'thought' | 'agent'>
+type SupervisionDb = Pick<PrismaClient, 'channel' | 'thread' | 'message' | 'thought' | 'agent' | 'supervisionCheckFailure'>
 
 /** Bounds of the two lists: a person's recent conversations and memories, not an archive browser. */
 export const SUPERVISED_CONVERSATION_LIMIT = 100
@@ -79,6 +81,12 @@ export const listSupervisedConversations = async (
     _max: { createdAt: true },
   })
   const lastAt = new Map(latest.map((row) => [row.threadId, row._max.createdAt]))
+  // A reply whose check failed, with no later check caught up: the reader says so.
+  const unchecked = new Set((await db.supervisionCheckFailure.findMany({
+    where: { threadId: { in: threads.map((thread) => thread.id) }, resolvedAt: null },
+    select: { threadId: true },
+    distinct: ['threadId'],
+  })).map((row) => row.threadId))
   const readable = threads.flatMap((thread) => {
     const room = roomById.get(thread.channelId)
     const last = lastAt.get(thread.id)
@@ -93,6 +101,7 @@ export const listSupervisedConversations = async (
       agents: room.agents,
       readableFrom: room.readableFrom.toISOString(),
       lastMessageAt: last.toISOString(),
+      unchecked: unchecked.has(thread.id),
     }]
   }).sort((left, right) => right.lastMessageAt.localeCompare(left.lastMessageAt))
   return {
@@ -133,12 +142,28 @@ export const listSupervisedMemories = async (
   const rooms = await listSupervisedRooms(db, scope)
   if (rooms.length === 0) return { items: [], truncated: false }
   const roomIds = rooms.map((room) => room.id)
+  // A conversation a safeguarding case withholds keeps its memories out too:
+  // those learned in it, and — since nothing says where they came from — any
+  // of its room's memories that name no conversation.
+  const withheld = await db.thread.findMany({
+    where: { channelId: { in: roomIds }, NOT: supervisorsMayReadThreadWhere },
+    select: { id: true, channelId: true },
+  })
+  const withheldIn = (roomId: string) => withheld
+    .filter((thread) => thread.channelId === roomId).map((thread) => thread.id)
   const rows = await db.thought.findMany({
     where: {
       organizationId: scope.organizationId,
       teamId: scope.teamId,
       deletedAt: null,
-      OR: rooms.map((room) => ({ channelId: room.id, createdAt: { gte: room.readableFrom } })),
+      OR: rooms.map((room) => {
+        const held = withheldIn(room.id)
+        return {
+          channelId: room.id,
+          createdAt: { gte: room.readableFrom },
+          ...(held.length > 0 ? { threadId: { not: null, notIn: held } } : {}),
+        }
+      }),
       disclosureSources: { every: { sourceChannelId: { in: roomIds } } },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -163,6 +188,7 @@ export const listSupervisedMemories = async (
         agent: agentId ? agents.get(agentId) ?? null : null,
         channelId: row.channelId!,
         createdAt: row.createdAt.toISOString(),
+        source: 'nessie' as const,
       }
     }),
     truncated: rows.length > SUPERVISED_MEMORY_LIMIT,

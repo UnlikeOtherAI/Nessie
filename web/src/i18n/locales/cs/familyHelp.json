@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "title": "Nápověda — Nessie Family",
+    "description": "Jak Nessie Family funguje: založení rodiny, kdo co vidí, pomocníci, trezor a jak chráníme děti."
+  },
+  "title": "Nápověda",
+  "lede": "Jak Nessie Family funguje, od prvního přihlášení až po bezpečí dětí.",
+  "contents": "Na této stránce",
+  "sections": {
+    "starting": {
+      "title": "Začínáme",
+      "text": [
+        "Rodinu založíte tady na webu. Klikněte na <strong>Vytvořit rodinu</strong>, napište pár slov o své rodině a přihlaste se. Pak projdete <strong>První kroky</strong>, které zaberou pár minut:"
+      ],
+      "steps": [
+        "<strong>Váš e-mail a kalendář.</strong> Připojte Google, Microsoft nebo jinou e-mailovou adresu, aby pomocníci našli ten e-mail ze školy a zapsali vám věci do kalendáře. Potom si vyberte, co rodina z vašeho kalendáře uvidí.",
+        "<strong>Vyberte první pomocníky.</strong> Přidejte ty, které chcete.",
+        "<strong>Přidejte svou rodinu.</strong> Pozvěte druhého rodiče, další dospělé a děti."
+      ],
+      "after": [
+        "Každý krok může počkat: klikněte na <strong>Udělám to později</strong>. Co odložíte, na vás počká v části <strong>Já</strong>, pod <strong>Nastavením rodiny</strong>. Pozvaní projdou jen svou část: dospělý si připojí vlastní e-mail a kalendář, dítě jen uvidí přivítání.",
+        "Když se budete chtít vrátit, klikněte nahoře na tomto webu na <strong>Přihlásit se</strong>."
+      ]
+    },
+    "who": {
+      "title": "Kdo patří do rodiny",
+      "items": [
+        "<strong>Rodiče</strong> rodinu spravují. Zvou lidi, vybírají pomocníky, nastavují domácí pravidla a čtou chaty dětí s pomocníky. Kdo rodinu založí, je její první rodič.",
+        "<strong>Další dospělí</strong>, třeba babička, děda, teta nebo strýc, si píšou v chatu, sdílejí seznamy a vidí kalendář. Z chatů dětí s pomocníky nevidí nic.",
+        "<strong>Děti</strong> si píšou s rodinou a s pomocníky, které jim vybrali rodiče."
+      ],
+      "after": [
+        "Každý dostane pozvánku e-mailem. Rodič otevře <strong>Rodiče</strong> → <strong>Lidé a pozvánky</strong> a klikne na <strong>Pozvat dospělého</strong>, kde zvolí <strong>Rodič</strong> nebo <strong>Další dospělý</strong>, nebo na <strong>Přidat dítě</strong>. Dítě je dítětem od chvíle, kdy se připojí.",
+        "Váš tarif zahrnuje dva dospělé a všechny vaše děti. Každý další dospělý přidá od svého připojení placené místo a pozvánka vám to řekne dřív, než ji odešlete."
+      ]
+    },
+    "parents": {
+      "title": "Co vidí rodiče",
+      "text": [
+        "V části <strong>Rodiče</strong> má každé dítě svou kartu. Otevřete ji a pod <strong>Chaty</strong> si přečtete každý chat, který dítě vedlo s pomocníkem, slovo od slova. Jen čtete: nic, co uděláte, se v chatu neobjeví. Počítá se i rodinný chat, ve kterém je pomocník i dítě. <strong>Co si pomocníci zapamatovali</strong> ukazuje, co se pomocníci v těchto chatech dozvěděli.",
+        "Děti o tom vědí. Každý chat dítěte s pomocníkem nahoře ukazuje, kdo ho může číst, třeba „Tento chat mohou číst máma a táta“.",
+        "Zprávy mezi lidmi rodiče číst nemohou, například chat dítěte s bratrem nebo s druhým rodičem.",
+        "Rodiče pro každé dítě také nastavují:"
+      ],
+      "items": [
+        "<strong>Domácí pravidla</strong> — čeho se pomocníci u tohoto dítěte drží, vašimi vlastními slovy, třeba „Dávej nápovědy, ne odpovědi.“ Pravidlo může platit pro jednoho pomocníka nebo pro všechny a <strong>Pro všechny děti</strong> obsahuje pravidla pro všechny vaše děti. Dítě vidí, že domácí pravidla existují, ale ne, co v nich stojí.",
+        "<strong>Pomocníci a čas</strong> — se kterými pomocníky smí dítě chatovat a v jaký čas mu pomocníci odpovídají. Vlastní Nessie je tu vždycky. Mimo nastavený čas pomocník jednou napíše, kdy bude zpátky.",
+        "<strong>Dítě a upozornění</strong> — věk dítěte, podle kterého pomocníci volí, jak mluví, a která upozornění dostáváte."
+      ],
+      "after": [
+        "Další dospělí nic z toho nevidí a chaty dětí s pomocníky číst nemohou."
+      ]
+    },
+    "helpers": {
+      "title": "Pomocníci",
+      "text": [
+        "Pomocníci jsou přátelští AI pomocníci a každý z nich se vyzná v jedné věci. Každý má svou vlastní Nessie, pomocníka na všechno. Doučovatelé pomáhají s matematikou, jazyky, přírodními vědami, dějepisem a opakováním. Basil plánuje jídla a nákupy, Tick hlídá kalendář a Clip papírování."
+      ],
+      "steps": [
+        "Otevřete <strong>Pomocníci</strong> → <strong>Přidat pomocníka</strong>.",
+        "U pomocníka, kterého chcete, klikněte na <strong>Přidat</strong>.",
+        "Než se přidá, uvidíte, co bude smět dělat, třeba <strong>Starat se o rodinné seznamy</strong> nebo <strong>Používat za vás webové stránky v prohlížeči</strong>. Přidání potvrďte."
+      ],
+      "after": [
+        "Pomocníka může přidat kterýkoli dospělý. Některé věci ale smí povolit jen rodič, a když pomocníka přidá dospělý, který rodičem není, přidá se bez nich. Na kartě každého pomocníka je vidět, co smí dělat, třeba <strong>Co smí pomocník Basil dělat</strong>, a rodič tam může každou věc zapnout nebo vypnout.",
+        "Každý pomocník, kterého přidáte, má používání webu zpočátku vypnuté. Rodič ho může později zapnout na kartě pomocníka.",
+        "Přejmenovat nebo odebrat pomocníka mohou jen rodiče. Děti pomocníky přidávat nemohou."
+      ]
+    },
+    "chat": {
+      "title": "Chat",
+      "text": [
+        "V části <strong>Chat</strong> je <strong>Rodinný chat</strong>, kde si píše celá rodina, a vaše další chaty s lidmi i pomocníky. Klikněte na <strong>Nový chat</strong>, vyberte, kdo v něm bude, a pokud chcete, <strong>Přidat pomocníka</strong>."
+      ]
+    },
+    "lists": {
+      "title": "Seznamy",
+      "text": [
+        "<strong>Seznamy</strong> začínají seznamy <strong>Nákup</strong> a <strong>Úkoly</strong>. Přidejte položku, odškrtněte ji, až bude hotová, a přes <strong>Nový seznam</strong> si založte další. U nákupu pošle <strong>Přidat z fotky</strong> obrázek, třeba lednice, Basilovi, nebo vaší Nessie, pokud Basila nemáte, a pomocník přidá, co je potřeba."
+      ]
+    },
+    "calendar": {
+      "title": "Kalendář",
+      "text": [
+        "<strong>Kalendář</strong> ukazuje týden celé rodiny. Co rodina z vašeho kalendáře uvidí, je na vás, a nikdo jiný to za vás nezmění:"
+      ],
+      "items": [
+        "<strong>Všechno</strong> — co máte v plánu, kdy a kde. Co jste označili jako soukromé, uvidí jen jako obsazený čas.",
+        "<strong>Jen obsazené časy</strong> — kdy máte obsazeno, ale ne co to je.",
+        "<strong>Nic</strong> — z vašeho kalendáře nic. Svůj týden dál vidíte vy."
+      ],
+      "after": [
+        "Přes <strong>Přidat</strong> zapíšete něco do rodinného kalendáře. Uloží se na seznam Úkoly i s datem."
+      ]
+    },
+    "notes": {
+      "title": "Poznámky",
+      "text": [
+        "V <strong>Poznámkách</strong> najdete <strong>Rodinné poznámky</strong>, které může číst a měnit celá rodina, třeba název Wi-Fi nebo kdy se vyváží popelnice, a <strong>Moje poznámky</strong>, které vidíte jen vy."
+      ]
+    },
+    "safe": {
+      "title": "Trezor",
+      "text": [
+        "<strong>Trezor</strong> uchovává přihlášení a důležité papíry, třeba přihlášení k internetu nebo sken pasu. Rodiče ho otevřou vždycky. V části <strong>Kdo ho otevře</strong> rodič pustí další dospělé a může je zase vypnout. Děti trezor neotevřou nikdy.",
+        "Heslo uvidíte, když kliknete na <strong>Ukázat</strong>. Nejdřív se musíte znovu přihlásit a po 30 sekundách se heslo zase skryje."
+      ]
+    },
+    "safety": {
+      "title": "Jak chráníme děti",
+      "text": [
+        "Po každé odpovědi pomocníka dítěti Nessie zkontroluje, jestli se chat nestočil k něčemu, o čem by rodiče měli vědět. Pokud ano, rodiče dostanou upozornění, které chat otevře. Jaká upozornění chtějí, si rodiče vyberou v části <strong>Rodiče</strong> → dítě → <strong>Dítě a upozornění</strong>: <strong>Bezpečí</strong>, <strong>Trápení</strong>, <strong>Vaše domácí pravidla</strong> a <strong>Obcházení pravidla</strong>. Bezpečí je zapnuté vždy.",
+        "Někdy dítě řekne, že mu možná ubližuje jeden z rodičů. Pak se to rodiče nedozví. Nikdo v rodině nedostane upozornění, chat zmizí z části Rodiče a dostane ho k posouzení pracovník Nessie pro ochranu dětí. Žádný rodič to nemůže vypnout.",
+        "Nessie není tísňová služba. Pokud je dítě v nebezpečí, volejte místní tísňovou linku."
+      ]
+    },
+    "me": {
+      "title": "Já",
+      "text": [
+        "V části <strong>Já</strong> si vyberete obrázek, svou barvu v rodinném kalendáři, jak vás oslovují pomocníci a jazyk. Váš obrázek vidí celá rodina. Najdete tu i svůj e-mail a kalendář."
+      ]
+    },
+    "plans": {
+      "title": "Tarify",
+      "text": [
+        "Každý tarif platí pro celou rodinu. Tarify a jejich ceny najdete v části <price>Cena</price>. Tarif změní nebo kredit dobije rodič v části <strong>Rodiče</strong> → <strong>Tarif a platby</strong>."
+      ]
+    }
+  }
+}

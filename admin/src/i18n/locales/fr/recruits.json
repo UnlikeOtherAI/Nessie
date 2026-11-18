@@ -32,7 +32,7 @@
   },
   "setup": {
     "title": "Pour commencer",
-    "description": "Ce dont cet agent a encore besoin pour faire son travail. Chaque étape ouvre l’endroit où elle se règle.",
+    "description": "Ce dont cet agent a encore besoin pour faire son travail. Une étape avec un interrupteur se règle ici ; toute autre ouvre l’endroit où elle se règle.",
     "projectChannel": {
       "todo": "Ajoutez-le à la conversation d’un projet pour que l’équipe puisse lui confier du travail",
       "done": "Travaille dans la conversation d’un projet",
@@ -72,5 +72,41 @@
   "doorway": {
     "hireSalesDirector": "Ou embauchez le directeur commercial proposé par Nessie",
     "hiredOnChannel": "Le Directeur commercial est embauché. Donnez-lui un rôle sur ce canal."
+  },
+  "access": {
+    "heading": "En le recrutant, vous lui permettez aussi de :",
+    "adminLater": "(accordé par un propriétaire ou un administrateur de l’équipe)",
+    "whoCanGive": "Il arrive sans ce que vous ne pouvez pas accorder. Un propriétaire ou un administrateur de l’équipe pourra l’accorder plus tard sur sa page.",
+    "failed": "Impossible de modifier ce réglage. Réessayez.",
+    "lists": {
+      "offer": "Lire et modifier les tickets des tableaux du projet où il travaille",
+      "todo": "Lui permettre de lire et modifier les tickets des tableaux de son projet",
+      "done": "Lit et modifie les tickets des tableaux de son projet",
+      "ask": "Demandez à son propriétaire ou à un propriétaire ou administrateur de l’équipe de lui permettre de lire et modifier les tickets des tableaux de son projet"
+    },
+    "calendarRead": {
+      "offer": "Lire les agendas, dans la mesure où chacun partage le sien avec l’équipe",
+      "todo": "Lui permettre de lire les agendas comme chacun les partage",
+      "done": "Lit les agendas comme chacun les partage",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de lire les agendas"
+    },
+    "calendarWrite": {
+      "offer": "Modifier des événements d’agenda pour la personne qui le demande",
+      "todo": "Lui permettre de modifier des événements d’agenda pour la personne qui le demande",
+      "done": "Modifie des événements d’agenda pour la personne qui le demande",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de modifier des événements d’agenda"
+    },
+    "browser": {
+      "offer": "Utiliser un navigateur",
+      "todo": "Lui permettre d’utiliser un navigateur",
+      "done": "Utilise un navigateur",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre d’utiliser un navigateur"
+    },
+    "emailRead": {
+      "offer": "Lire les e-mails de la personne qui le demande",
+      "todo": "Lui permettre de lire les e-mails de la personne qui le demande",
+      "done": "Lit les e-mails de la personne qui le demande",
+      "ask": "Demandez à un propriétaire ou administrateur de l’équipe de lui permettre de lire les e-mails"
+    }
   }
 }

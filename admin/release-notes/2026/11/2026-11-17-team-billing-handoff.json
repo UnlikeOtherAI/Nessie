@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Open your team’s billing page from shared sign-in",
+  "changes": ["If your team’s access is paused, you can still open its address from Nessie sign-in and reach billing."]
+}

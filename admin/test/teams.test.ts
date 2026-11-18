@@ -174,3 +174,19 @@ test('a local session carries the organisation-wide flag on its membership row',
   assert.equal(wide?.organizationWide, true)
   assert.equal(wide?.projectId, WIDE_PROJECT_ID)
 })
+
+test('a local session lists a team once when it names it under several of its projects', () => {
+  // A family's team owns its Default and Parents projects; a parent belongs to both.
+  const family = { teamId: 'family-team', teamName: 'The Carters' }
+  const me = { ...uoaMe, auth: { ...uoaMe.auth, providerType: 'local-bootstrap' }, uoaTeams: [], memberships: [{
+    organizationId: 'local-org', organizationName: 'Local organization', role: 'owner',
+    projects: [
+      { projectId: 'default-project', projectName: 'Default Project', teams: [family] },
+      { projectId: 'parents-project', projectName: 'Parents', teams: [family] },
+      { projectId: 'work-project', projectName: 'Work', teams: [{ teamId: 'work-team', teamName: 'Work' }] },
+    ],
+  }] }
+  const teams = teamsFromMe(me as MeResponse)
+  assert.deepEqual(teams.map((team) => [team.teamId, team.projectId, team.label]),
+    [['family-team', 'default-project', 'The Carters'], ['work-team', 'work-project', 'Work']])
+})

@@ -141,6 +141,19 @@
       "computerOnly": "{{reason}}: eine Programmiersitzung auf {{computer}}",
       "unnamed": "{{reason}}: eine Programmiersitzung",
       "unknown": "Eine Programmiersitzung braucht Ihre Aufmerksamkeit"
+    },
+    "supervisorConcern": "Etwas, das Sie über {{name}} wissen sollten: {{reason}}",
+    "supervisorConcernUnknown": "Etwas, das Sie über ein Gespräch von {{name}} wissen sollten",
+    "safeguardingCase": "Ein Schutzfall wartet auf Prüfung",
+    "connectionHealth": {
+      "unknown": "Eines Ihrer E-Mail- oder Kalenderkonten funktioniert nicht mehr. Öffnen Sie es, um es neu zu verbinden.",
+      "sign_in_again": "Ihr {{provider}}-Konto {{account}} funktioniert nicht mehr. Melden Sie sich erneut an, um es wieder zu verbinden.",
+      "calendar_not_allowed": "{{provider}} erlaubt Nessie nicht mehr, den Kalender von {{account}} zu lesen. Erlauben Sie den Kalender erneut.",
+      "mailbox": "Ihr Postfach {{account}} meldet sich nicht mehr an. Verbinden Sie es erneut mit dem aktuellen Passwort.",
+      "provider": {
+        "google": "Google",
+        "microsoft": "Microsoft"
+      }
     }
   }
 }

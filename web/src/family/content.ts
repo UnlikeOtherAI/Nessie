@@ -6,6 +6,9 @@ import type { HelperKey } from './helper'
 /** The sign-up page on this site. */
 export const startPath = '/start'
 
+/** How the family app works, for a parent who has never seen it. */
+export const helpPath = '/help'
+
 /**
  * The family app, on this site's own host: the website is the root of
  * family.nessie.works and the app is this folder of it. Never translated.

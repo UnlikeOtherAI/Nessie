@@ -35,6 +35,11 @@ export const userAlertTeamWhere = (
     space: { is: knowledgeSpaceInTeamWhere(teamId) },
   } } },
   { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
+  // A person's own Google or Microsoft account is the team's it was connected
+  // in; a mailbox they connected by password is theirs in the organisation.
+  { kind: 'connection_health', commsConnection: { is: { teamId } } },
+  { kind: 'connection_health', mailboxConnection: { is: { organizationId: reader.organizationId, teamId: null,
+    ownerUserId: reader.userId } } },
   // The team the computer's sync was allowed in (`ExecutorFolderSync.teamId`, a local Team id).
   { kind: 'executor_folder_sync', executor: { is: { folderSync: { is: { teamId } } } } },
   // The local team the computer was visible to its owner in when the alert was
@@ -43,6 +48,10 @@ export const userAlertTeamWhere = (
   { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
   { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' },
     user: { id: reader.userId, superAdmin: true } },
+  // The concern's own team: an admin of another team of the organisation never sees it.
+  { kind: 'supervisor_concern', supervisorConcern: { is: { teamId } } },
+  // A case is no team's content; the reviewer reads it in whichever team they are in.
+  { kind: 'safeguarding_case', user: { id: reader.userId, superAdmin: true, safeguardingReviewer: true } },
   { kind: 'billing_attention', billingTeamId: null,
     metadata: { path: ['financial_scope'], equals: 'organisation' } },
   // A member's nonfinancial request is addressed to organisation billing managers.

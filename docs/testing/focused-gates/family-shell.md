@@ -28,7 +28,7 @@ node scripts/lint-admin-layers.mjs
 
 The headless browser journey runs locally, never in CI, against a real local
 API and admin on this worktree's ports (recipe and timings in
-[the build contract's As built](../../plans/2026-11-17-family-teams/build.md#wave-1-the-family-shell)):
+[the build contract's As built](../../plans/2026-11-17-family-teams/as-built.md#wave-1-the-family-shell)):
 
 ```sh
 export DATABASE_URL=postgresql://…   # a migrated local database

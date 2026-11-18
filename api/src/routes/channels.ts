@@ -9,6 +9,7 @@ import {
   UpdateChannelBodySchema,
 } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { refuseAgentsNotAllowedForMember } from '../lib/member-agent-allowance.js'
 import {
   findOrCreatePrivateConversationChannel,
   findOrCreateDmChannel,
@@ -428,6 +429,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       sendApiError(reply, 400, 'CHANNEL_TEAM_CONTEXT_REQUIRED', TEAM_CONTEXT_REQUIRED)
       return reply
     }
+    if (await refuseAgentsNotAllowedForMember(prisma, reply, actorContext, agentIds)) return reply
 
     // Addressing an agent that already has a home DM with this person — the
     // Personal Assistant, a global agent such as the Agent Designer, or their

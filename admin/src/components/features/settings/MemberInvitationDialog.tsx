@@ -3,12 +3,15 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../../../i18n/i18n'
 import { useSearchParams } from 'react-router-dom'
 
+import { SUPERVISION_AGE_BANDS, type SupervisionAgeBand } from '@nessie/schemas'
+
+import { Checkbox } from '../../primitives/Checkbox'
 import { TabBar } from '../../primitives/TabBar'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
-import { Input } from '../../shared/FormControls'
+import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
 import { useFormSubmit } from '../../../facades/forms/form-errors'
@@ -19,6 +22,7 @@ import {
   type MemberRosterScope,
 } from '../../../facades/users/member-roster'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { activeTeam } from '../../../lib/teams'
 import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
@@ -52,6 +56,10 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState<string | undefined>()
   const [name, setName] = useState('')
+  // A team admin may invite somebody to join supervised; the mark lands as they join.
+  const [supervised, setSupervised] = useState(false)
+  const [ageBand, setAgeBand] = useState<SupervisionAgeBand | ''>('')
+  const canSupervise = useIsOrganizationAdmin() && scope === 'team'
   const [targetError, setTargetError] = useState<string | null>(null)
   const [candidateQuery, setCandidateQuery] = useState('')
   const [debouncedCandidateQuery, setDebouncedCandidateQuery] = useState('')
@@ -83,6 +91,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
     setEmail('')
     setEmailError(undefined)
     setName('')
+    setSupervised(false)
+    setAgeBand('')
     resetInviteForm()
     resetAddCandidateForm()
     setCandidateQuery('')
@@ -110,6 +120,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
       email: address,
       ...(name.trim() ? { name: name.trim() } : {}),
       ...(scope === 'organization' ? { teamIds: [invitationTeam!.id] } : {}),
+      ...(canSupervise && supervised ? { supervision: { ageBand: ageBand || null } } : {}),
     })
     if (!result) return
     if (!result.failedTeamIds?.length) {
@@ -260,6 +271,26 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
             </div>
+            {canSupervise ? (
+              <div className="space-y-2" data-testid="invite-supervised">
+                <Checkbox checked={supervised} description={t('members.invite.supervisedHint')}
+                  label={t('members.invite.supervised')} onChange={setSupervised} target="row" />
+                {supervised ? (
+                  <div className="space-y-1">
+                    <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-age">
+                      {t('supervision.ageBand')}
+                    </label>
+                    <Select id="invite-age" onChange={(event) => setAgeBand(event.target.value as SupervisionAgeBand | '')}
+                      value={ageBand}>
+                      <option value="">{t('supervision.ageBandNone')}</option>
+                      {SUPERVISION_AGE_BANDS.map((band) => (
+                        <option key={band} value={band}>{t(`supervision.ageBands.${band}`)}</option>
+                      ))}
+                    </Select>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             {inviteForm.formError && isSeatBillingError(invite.error)
               ? <MemberSeatNotice error={invite.error} onClose={onClose} />
               : <FormError>{targetError ?? inviteForm.formError}</FormError>}

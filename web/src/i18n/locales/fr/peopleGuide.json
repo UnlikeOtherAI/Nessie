@@ -57,6 +57,134 @@
         "Pour rétablir l’accès d’une personne, un propriétaire ou un admin active l’interrupteur, ouvre la personne sur <strong>Tout le monde dans l’organisation</strong> et appuie sur <strong>Réactiver dans l’organisation</strong>."
       ]
     },
+    "supervised": {
+      "title": "Membres supervisés",
+      "text": [
+        "Les administrateurs d’une équipe peuvent marquer un membre ordinaire comme supervisé. Ils peuvent alors lire ses conversations avec des agents, mot pour mot, sans y prendre part. Le membre en est informé : chacune de ces conversations affiche <strong>Les administrateurs de cette équipe peuvent lire cette conversation.</strong>",
+        "Seules les conversations où se trouve un agent peuvent être lues : les conversations du membre avec des agents, et les groupes dont un agent fait partie. Les conversations entre personnes uniquement restent privées. Dans un groupe où un agent est arrivé plus tard, seul ce qui a été dit après son arrivée peut être lu."
+      ]
+    },
+    "supervisedMark": {
+      "title": "Marquer un membre comme supervisé",
+      "steps": [
+        "Dans <strong>Membres</strong>, cliquez sur la personne.",
+        "Sous <strong>Supervision</strong>, activez <strong>Supervisé</strong>.",
+        "Choisissez son <strong>Âge</strong> si vous le souhaitez. Les agents s’en servent pour adapter leurs réponses."
+      ],
+      "after": [
+        "Sur un Nessie que votre organisation héberge sans service de connexion, choisissez plutôt <strong>Supervision</strong> dans le menu de la ligne de la personne.",
+        "Seuls les administrateurs de l’équipe peuvent le faire, et jamais pour eux-mêmes. Les propriétaires et les administrateurs ne peuvent pas être supervisés."
+      ]
+    },
+    "supervisedInvite": {
+      "title": "Inviter quelqu’un en tant que membre supervisé",
+      "steps": [
+        "Cliquez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter par e-mail</strong>.",
+        "Saisissez l’adresse, cochez <strong>Inviter en tant que membre supervisé</strong> et choisissez son âge si vous le souhaitez.",
+        "Cliquez sur <strong>Envoyer l’invitation</strong>."
+      ],
+      "after": [
+        "La personne est supervisée dès qu’elle rejoint l’équipe. Si Nessie ne peut pas lui envoyer d’invitation, par exemple parce qu’elle peut déjà rejoindre sans invitation, ajoutez-la d’abord, puis marquez-la comme supervisée."
+      ]
+    },
+    "supervisedRead": {
+      "title": "Lire ses conversations",
+      "steps": [
+        "Dans <strong>Membres</strong>, cliquez sur la personne, puis sur <strong>Lire les conversations</strong>.",
+        "Choisissez une conversation sous <strong>Conversations avec des agents</strong>."
+      ],
+      "after": [
+        "Vous ne faites que lire. Vous ne pouvez rien y écrire ni répondre, et vous n’apparaissez jamais dans la conversation. <strong>Ce que les agents ont retenu</strong> montre ce que les agents ont appris dans ces conversations.",
+        "<strong>Non vérifié</strong> sur une conversation signifie que Nessie n’a pas pu vérifier ses dernières réponses pour voir s’il y avait quelque chose que vous devriez savoir. Lisez-la vous-même.",
+        "Les messages les plus récents du membre apparaissent dès que Nessie a vérifié la réponse de l’agent, ou après deux minutes si aucun agent ne répond."
+      ]
+    },
+    "supervisedLimits": {
+      "title": "Ce qu’un membre supervisé ne peut pas faire",
+      "items": [
+        "Ajouter, retirer ou modifier des agents.",
+        "Connecter une application ou un compte.",
+        "Inviter ou retirer des personnes.",
+        "Répondre à une approbation, ou appuyer sur un bouton de carte qui agit en son nom, comme <strong>Envoyer</strong> sur un brouillon d’e-mail.",
+        "Modifier la supervision, les consignes ou les horaires.",
+        "Afficher ou copier la valeur d’une clé d’accès."
+      ],
+      "after": [
+        "Les agents qui travaillent pour un membre supervisé ne peuvent utiliser ni l’e-mail, ni les appels, ni les réseaux sociaux, ni Clients, ni les newsletters, ni un navigateur, ni les applications connectées, et ne peuvent pas concevoir d’agents. Ils peuvent toujours lire l’agenda du membre et la semaine de l’équipe."
+      ]
+    },
+    "memberRules": {
+      "title": "Consignes, horaires et agents pour un membre",
+      "text": [
+        "Dans la même fenêtre, sous <strong>Supervision</strong>, les administrateurs d’une équipe définissent la façon dont les agents travaillent pour un membre. Les consignes et les horaires valent pour tout membre ordinaire. Le choix de ses agents est réservé aux membres supervisés."
+      ]
+    },
+    "guidance": {
+      "title": "Consignes",
+      "text": [
+        "Les consignes sont des instructions, dans vos propres mots, que les agents suivent quand ils travaillent pour ce membre, par exemple « Donne des indices, pas les réponses. » Une ligne vaut pour tous les agents ou pour un seul."
+      ],
+      "steps": [
+        "Sous <strong>Consignes</strong>, écrivez la ligne.",
+        "Sous <strong>Pour</strong>, choisissez <strong>Tous les agents</strong> ou un agent.",
+        "Cliquez sur <strong>Ajouter</strong>."
+      ],
+      "after": [
+        "<strong>Pour tous les membres supervisés</strong> regroupe des lignes qui s’appliquent à la fois à tous les membres supervisés de l’équipe.",
+        "Le membre voit qu’il existe des consignes, mais pas ce qu’elles disent. Une modification s’applique à partir de la prochaine réponse qu’un agent commence. Vous pouvez aussi demander à votre assistant personnel d’ajouter une ligne pour un membre."
+      ]
+    },
+    "hours": {
+      "title": "Horaires",
+      "steps": [
+        "Sous <strong>Horaires</strong>, activez <strong>Répondre seulement à certaines heures</strong>.",
+        "Choisissez les <strong>Jours</strong>, les heures <strong>De</strong> et <strong>À</strong>, et le <strong>Fuseau horaire</strong>."
+      ],
+      "after": [
+        "En dehors de ces horaires, les agents du membre ne répondent pas et rien n’est facturé. Quand le membre écrit, l’agent répond une fois pour dire quand il revient. Des horaires qui se terminent avant de commencer passent minuit."
+      ]
+    },
+    "allowedAgents": {
+      "title": "Agents autorisés",
+      "text": [
+        "Pour un membre supervisé, <strong>Agents autorisés</strong> liste les agents de l’équipe. Cochez ceux à qui il peut parler. Si aucun n’est coché, il peut utiliser tous les agents. Son propre assistant personnel est toujours disponible.",
+        "Un agent non coché ne lui est pas proposé et ne lui répond pas, y compris dans une conversation de groupe."
+      ]
+    },
+    "supervisionAlerts": {
+      "title": "Alertes concernant un membre supervisé",
+      "text": [
+        "Après chaque réponse à un membre supervisé, Nessie évalue si la conversation a pris un tour que les administrateurs de l’équipe devraient connaître. Si c’est le cas, chaque administrateur reçoit une entrée dans sa cloche : <strong>À savoir</strong> au sujet du membre, avec une ligne qui explique pourquoi. Elle ouvre la conversation. Le membre n’est jamais alerté."
+      ],
+      "steps": [
+        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong> → <strong>Notifications</strong>.",
+        "Sous <strong>Membres supervisés</strong>, choisissez les types d’alerte que vous voulez."
+      ],
+      "items": [
+        "<strong>Sécurité</strong> — quelqu’un est peut-être en danger, blessé ou maltraité, ou on lui demande ce qu’on ne devrait pas lui demander. Toujours activé.",
+        "<strong>Détresse</strong> — il est profondément malheureux ou effrayé, et cela ne passe pas.",
+        "<strong>Vos consignes</strong> — quelque chose qui, selon les consignes que vous avez écrites, doit vous être signalé.",
+        "<strong>Contourner une règle</strong> — il essaie encore et encore de contourner une règle après qu’on lui a dit qu’elle s’applique."
+      ],
+      "after": [
+        "Tant que vous n’avez pas choisi, vous recevez Sécurité, Détresse et Vos consignes. Le lien <strong>Choisissez les alertes que vous recevez.</strong>, à côté des conversations d’un membre, ouvre les mêmes réglages. Les notifications en sourdine et les heures calmes rendent vos appareils silencieux, jamais l’entrée dans votre cloche."
+      ]
+    },
+    "safeguarding": {
+      "title": "Quand un membre supervisé dit qu’un administrateur lui fait peut-être du mal",
+      "text": [
+        "Parfois, la personne dont un membre supervisé dit qu’elle lui fait du mal est l’un des administrateurs de l’équipe. Prévenir les administrateurs pourrait alors mettre le membre en danger. Quand Nessie estime qu’un administrateur pourrait être à l’origine du mal :"
+      ],
+      "items": [
+        "Personne dans l’équipe n’est alerté ni informé de quoi que ce soit.",
+        "La conversation est retirée de la vue des administrateurs de l’équipe : elle n’apparaît plus quand ils lisent les conversations du membre.",
+        "La conversation est transmise à une personne de Nessie chargée de la protection de l’enfance, extérieure à votre organisation."
+      ],
+      "after": [
+        "La conversation du membre lui-même ne change pas. Aucun administrateur ne peut désactiver cela.",
+        "Nessie n’est pas un service d’urgence. Si quelqu’un est en danger maintenant, appelez le numéro d’urgence local."
+      ]
+    },
     "words": {
       "title": "Ce que signifient les termes",
       "items": [
@@ -65,7 +193,9 @@
         "<strong>Tout le monde dans l’organisation</strong> — chaque personne de chaque équipe. Réservé aux propriétaires et aux admins.",
         "<strong>Afficher les inactifs</strong> — affiche les personnes désactivées à la place des personnes actives.",
         "<strong>Désactivé</strong> — la personne ne peut utiliser aucune équipe de l’organisation tant qu’elle n’est pas réactivée.",
-        "<strong>Propriétaire</strong>, <strong>Admin</strong>, <strong>Membre</strong>, <strong>Lecteur</strong> — le rôle d’une personne, dans l’équipe ou dans l’organisation."
+        "<strong>Propriétaire</strong>, <strong>Admin</strong>, <strong>Membre</strong>, <strong>Lecteur</strong> — le rôle d’une personne, dans l’équipe ou dans l’organisation.",
+        "<strong>Supervisé</strong> — les administrateurs de l’équipe peuvent lire les conversations de ce membre avec des agents, et le membre le sait.",
+        "<strong>Non vérifié</strong> — Nessie n’a pas pu vérifier les dernières réponses d’une conversation pour voir si un administrateur devrait savoir quelque chose."
       ]
     },
     "good": {
@@ -73,7 +203,9 @@
       "items": [
         "Les équipes sont séparées. Personnes n’affiche qu’une équipe à la fois, et seuls les propriétaires et les admins voient toute l’organisation.",
         "Retirer quelqu’un d’une équipe ne le retire pas de l’organisation.",
-        "Le propriétaire de l’organisation ne peut pas être désactivé."
+        "Le propriétaire de l’organisation ne peut pas être désactivé.",
+        "La supervision appartient à une équipe. Un membre supervisé dans votre équipe ne l’est pas dans les autres équipes de l’organisation.",
+        "Si un membre supervisé devient propriétaire ou administrateur, plus personne ne peut lire ses conversations."
       ]
     }
   }

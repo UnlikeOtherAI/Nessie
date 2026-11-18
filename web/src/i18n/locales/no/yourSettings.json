@@ -1,0 +1,115 @@
+{
+  "intro": "Innstillingene dine inneholder det som bare er ditt: hvordan du vises, hva teamet ser av kalenderen din, kontoene du har koblet til og nøklene du har lagret. Ingen andre kan endre dem for deg.",
+  "sections": {
+    "where": {
+      "title": "Hvor du finner det",
+      "text": [
+        "Åpne kontomenyen → <strong>Dine innstillinger</strong>."
+      ],
+      "items": [
+        "<strong>Profil</strong> — hvordan du vises.",
+        "<strong>Tilkoblede kontoer</strong> → <strong>E-post</strong> — e-post- og kalenderkontoene dine, og hva teamet ser av kalenderen din.",
+        "<strong>Varsler</strong> — hva som når varselklokken og enhetene dine.",
+        "<strong>Sikkerhet</strong> → <strong>Tilgangsnøkler</strong> — nøkler og innlogginger lagret for integrasjoner."
+      ]
+    },
+    "appear": {
+      "title": "Hvordan du vises",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hvordan du vises</strong> velger du to ting for denne organisasjonen:"
+      ],
+      "items": [
+        "<strong>Fargen din</strong> — står for deg overalt der teamet ditt vises side om side, for eksempel i teamets kalender. Den lagres når du trykker.",
+        "<strong>Hva agenter kaller deg</strong> — et navn eller en tiltaleform, for eksempel Tom eller fru Carter, på én linje med opptil 60 tegn. Trykk på <strong>Lagre</strong>. Alle agenter som jobber for deg, bruker det."
+      ]
+    },
+    "calendar": {
+      "title": "Hva teamet ser av kalenderen din",
+      "text": [
+        "Under <strong>Tilkoblede kontoer</strong> → <strong>E-post</strong> bestemmer <strong>Hva teamet ser av kalenderen din</strong> hvor mye av den tilkoblede kalenderen din kollegene kan se. Valget lagres når du trykker, og gjelder alle team i organisasjonen."
+      ],
+      "items": [
+        "<strong>Alt</strong> — tittel, tid og sted for hver hendelse. Hendelser du har merket som private, vises bare som opptatt.",
+        "<strong>Bare opptatt</strong> — når du er opptatt, og ingenting om hva det er. Alle starter her.",
+        "<strong>Ingenting</strong> — ingenting av kalenderen din."
+      ],
+      "after": [
+        "Du ser alltid hele din egen kalender. Ingen andre kan utvide dette for deg, heller ikke en eier eller administrator."
+      ]
+    },
+    "microsoft": {
+      "title": "Koble til en Microsoft-kalender",
+      "text": [
+        "Kalenderen din kan være fra Google eller Microsoft. En Google-kalender kobles til under <strong>Kalender og Meet</strong>. For Microsoft:"
+      ],
+      "steps": [
+        "Trykk på <strong>Koble til postkasse</strong> under <strong>E-post</strong>, velg <strong>Microsoft</strong> og logg inn. Kontoen kobles til for e-post.",
+        "Trykk på <strong>Tillat kalender</strong> ved kontoen under <strong>Hva teamet ser av kalenderen din</strong>, og godkjenn hos Microsoft.",
+        "Skal agenter også kunne endre oppføringer, trykker du på <strong>Tillat endringer</strong>."
+      ]
+    },
+    "agents": {
+      "title": "Hva en agent med kalendertilgang leser",
+      "text": [
+        "En agent som kan lese kalendere, leser din egen kalender og teamets uke. Den ser aldri mer enn personen den jobber for, ville sett."
+      ],
+      "items": [
+        "Den ser kollegenes kalendere bare slik hver av dem har valgt under <strong>Hva teamet ser av kalenderen din</strong>.",
+        "Når den svarer i en delt samtale, når det den leste i en kalender, bare personer som selv kunne sett det.",
+        "Den endrer oppføringer bare i kalenderen til den som ber om det, og bare hvis den kan endre kalenderoppføringer.",
+        "Den personlige assistenten din kan lese kalendere. For alle andre agenter slår en eier eller administrator i organisasjonen det på."
+      ]
+    },
+    "health": {
+      "title": "Når en tilkoblet konto slutter å virke",
+      "text": [
+        "Når Google- eller Microsoft-kontoen din, eller en postkasse du koblet til med passord, slutter å virke, får du én oppføring i varselklokken. Ingen andre får vite det. Oppføringen sier hva du skal gjøre:"
+      ],
+      "items": [
+        "<strong>Logg inn igjen</strong> — leverandøren avviste den lagrede innloggingen, eller postkassen avviste passordet. Koble til kontoen på nytt; for en postkasse med det nåværende passordet.",
+        "<strong>Tillat kalenderen igjen</strong> — kontoen logger fortsatt inn, men leverandøren lar ikke lenger Nessie lese kalenderen. Trykk på <strong>Tillat kalender</strong> ved siden av."
+      ],
+      "after": [
+        "Oppføringen åpner <strong>Tilkoblede kontoer</strong> → <strong>E-post</strong>, der du ordner det. Den forsvinner når kontoen virker igjen. En treg eller kortvarig utilgjengelig leverandør er ikke en feil og sender ingenting."
+      ]
+    },
+    "keys": {
+      "title": "Tilgangsnøkler",
+      "text": [
+        "<strong>Sikkerhet</strong> → <strong>Tilgangsnøkler</strong> viser nøkler og innlogginger lagret for integrasjoner: dine egne og organisasjonens, teamet du jobber i og prosjektene dets. Verdiene blir i hvelvet."
+      ]
+    },
+    "showKey": {
+      "title": "Vis eller kopier en nøkkel",
+      "text": [
+        "Du kan vise eller kopiere verdien til en nøkkel du kan endre: dine egne nøkler, alle nøkler på siden hvis du er eier eller administrator i organisasjonen, og et prosjekts nøkler hvis prosjektet er beskyttet (bare medlemmene kan åpne det) og du er et av medlemmene."
+      ],
+      "steps": [
+        "Trykk på <strong>Vis</strong> eller <strong>Kopier</strong> på nøkkelens rad.",
+        "Når <strong>Logg inn igjen</strong> åpnes, viser du at det er deg. Med en Nessie-konto skriver du inn koden Nessie sender deg på e-post og, hvis du bruker en, koden fra autentiseringsappen. På en Nessie som organisasjonen din drifter uten innloggingstjeneste, skriver du inn passordet ditt.",
+        "Verdien vises. Den skjules igjen etter 30 sekunder, eller så snart du forlater vinduet."
+      ],
+      "after": [
+        "Når du har logget inn igjen, kan du vise verdier i den nettleseren i fem minutter uten å bli spurt. Kopier tømmer ikke utklippstavlen etterpå. Du kan vise 30 verdier på ti minutter. Hver Vis og Kopier registreres i revisjonsloggen. Et medlem under tilsyn kan ikke se verdier."
+      ]
+    },
+    "editKey": {
+      "title": "Rediger en nøkkel",
+      "steps": [
+        "Trykk på <strong>Rediger</strong> på en nøkkel du kan endre.",
+        "Endre navnet, <strong>Beskrivelse</strong>, <strong>Brukernavn</strong>, <strong>Nettadresse</strong> eller <strong>Notat</strong>. For å bytte verdien skriver du den i <strong>Ny verdi</strong>; står feltet tomt, forblir verdien som den er.",
+        "Trykk på <strong>Lagre endringer</strong>."
+      ],
+      "after": [
+        "Integrasjoner slår opp en nøkkel etter navnet. Å gi en nøkkel nytt navn endrer det navnet, så oppdater alt som bruker det gamle."
+      ]
+    },
+    "good": {
+      "title": "Greit å vite",
+      "items": [
+        "Fargen din, hva agenter kaller deg og hva teamet ser av kalenderen din, gjelder i én organisasjon. I en annen organisasjon velger du på nytt.",
+        "En Google- eller Microsoft-konto hører til teamet du koblet den til i."
+      ]
+    }
+  }
+}

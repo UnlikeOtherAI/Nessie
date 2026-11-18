@@ -1389,6 +1389,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  secretRevealVerifications SecretRevealVerification[]
   t3CredentialFamilies ExecutorT3CredentialFamily[]
   retainedImportGrants ExecutorT3ImportGrant[]
   retainedImportIssuers ExecutorT3ImportIssuer[]
@@ -1416,6 +1417,10 @@ model User {
   // manage platform-global resources such as the push credentials that drive
   // the central push gateway. Defaults to false; granted out-of-band.
   superAdmin                            Boolean                                @default(false) @map("super_admin")
+  // Platform safeguarding reviewer (docs/standards/safeguarding-review.md):
+  // reads and decides safeguarding cases in Super users > Safeguarding. Needs
+  // `superAdmin` as well; granted out-of-band with `safeguarding:reviewer`.
+  safeguardingReviewer                  Boolean                                @default(false) @map("safeguarding_reviewer")
   // Access-token generation. Minted into the session JWT as `tv` and compared on
   // every request, so bumping it revokes every outstanding access token at once.
   // Revoking the refresh family alone is not enough: an access token stays valid
@@ -1874,6 +1879,7 @@ model Organization {
   productIntegrationRuns                ProductIntegrationRun[]
   productWebhookSecrets                 ProductWebhookSecret[]
   secrets                               Secret[]
+  secretRevealVerifications             SecretRevealVerification[]
   agentAppConnectionRequests            AgentAppConnectionRequest[]
   agentHandoffRequests                  AgentHandoffRequest[]
   automaticMembershipDomains            AutomaticMembershipDomain[]
@@ -3331,6 +3337,13 @@ model Thread {
   cloudBrowserSessions        CloudBrowserSession[]
   browserCookieImports        BrowserCookieImport[]
 
+  /// A supervised member's conversation: what its runs were judged to need
+  /// (docs/standards/safeguarding-review.md). A case that withholds the
+  /// thread keeps it out of every supervisors' read.
+  supervisorConcerns          SupervisorConcern[]
+  safeguardingCases           SafeguardingCase[]
+  supervisionCheckFailures    SupervisionCheckFailure[]
+
   @@index([channelId, createdAt])
   /// Partial index `threads_agent_updated_idx` on (agent_id, updated_at DESC)
   /// WHERE agent_id IS NOT NULL is created in the migration and deliberately
@@ -3461,6 +3474,21 @@ enum UserAlertKind {
   /// per transition). Written before any bell arm reads it: an older replica's
   /// visibility predicate has no arm for it, so it never surfaces there.
   executor_session
+  /// A run for a supervised member ended with "a supervisor should know": one
+  /// row per team admin who takes that kind, per outcome, opening the
+  /// conversation in the supervisors' reader. Written and read in the same
+  /// deploy: no realtime frame carries it, and an older replica's visibility
+  /// predicate has no arm for it.
+  supervisor_concern
+  /// A safeguarding case is waiting, for each safeguarding reviewer outside the
+  /// case's organisation, filed in the reviewer's own bell and never in the
+  /// member's organisation. Written and read in the same deploy, no realtime frame.
+  safeguarding_case
+  /// A person's own mail or calendar connection stopped working, for that
+  /// person alone, once per change of its health (`healthRevision`), naming
+  /// the remedy. Written and read in the same deploy: no realtime frame
+  /// carries it, and an older replica's visibility predicate has no arm for it.
+  connection_health
 }
 
 // Persistent per-user alert records. v1 writes one `mention` row per directly
@@ -3508,6 +3536,14 @@ model UserAlert {
   executorId                String?                  @map("executor_id") @db.Uuid
   /// The coding session an `executor_session` row is about, on `executorId`'s computer.
   executorSessionId         String?                  @map("executor_session_id") @db.Uuid
+  /// The outcome a `supervisor_concern` row reports; deleting it deletes the row.
+  supervisorConcernId       String?                  @map("supervisor_concern_id") @db.Uuid
+  /// The case a `safeguarding_case` row says is waiting; deleting it deletes the row.
+  safeguardingCaseId        String?                  @map("safeguarding_case_id") @db.Uuid
+  /// The person's own account a `connection_health` row is about, one of the
+  /// two; deleting the connection deletes the row.
+  commsConnectionId         String?                  @map("comms_connection_id") @db.Uuid
+  mailboxConnectionId       String?                  @map("mailbox_connection_id") @db.Uuid
   // A source-event generation key. New attention rows must carry one; legacy
   // mention rows predate this field and remain NULL.
   eventKey                  String?                  @map("event_key")
@@ -3552,6 +3588,10 @@ model UserAlert {
   executorHostSession       ExecutorHostSession?     @relation("ExecutorSessionAlert", fields: [executorId, executorSessionId], references: [executorId, sessionId], onDelete: Cascade, map: "user_alerts_executor_session_fkey")
   actorUser                 User?                    @relation("UserAlertActor", fields: [actorUserId], references: [id], onDelete: SetNull)
   actorAgent                Agent?                   @relation(fields: [actorAgentId], references: [id], onDelete: SetNull)
+  supervisorConcern         SupervisorConcern?       @relation(fields: [supervisorConcernId], references: [id], onDelete: Cascade)
+  safeguardingCase          SafeguardingCase?        @relation(fields: [safeguardingCaseId], references: [id], onDelete: Cascade)
+  commsConnection           CommsConnection?         @relation("ConnectionHealthAlert", fields: [commsConnectionId], references: [id], onDelete: Cascade)
+  mailboxConnection         MailboxConnection?       @relation("ConnectionHealthAlert", fields: [mailboxConnectionId], references: [id], onDelete: Cascade)
 
   @@unique([userId, eventKey])
   @@index([userId, readAt, createdAt])
@@ -3572,7 +3612,138 @@ model UserAlert {
   @@index([smsApplicationId])
   @@index([executorId])
   @@index([executorId, executorSessionId], map: "user_alerts_executor_session_idx")
+  @@index([supervisorConcernId])
+  @@index([safeguardingCaseId])
+  @@index([commsConnectionId])
+  @@index([mailboxConnectionId])
   @@map("user_alerts")
+}
+
+/// What a supervisor should know about a supervised member's conversation:
+/// one row per run whose judgement was "tell a supervisor"
+/// (docs/standards/safeguarding-review.md). The reason line is the one the
+/// admins' alerts carry. Never written for a conversation a safeguarding case
+/// withholds; the delivery job checks the same again under the thread's lock.
+model SupervisorConcern {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  teamId         String                @map("team_id") @db.Uuid
+  threadId       String                @map("thread_id") @db.Uuid
+  channelId      String                @map("channel_id") @db.Uuid
+  memberUserId   String                @map("member_user_id") @db.Uuid
+  runId          String                @unique @map("run_id") @db.Uuid
+  kind           SupervisorConcernKind
+  reason         String
+  /// Set when the delivery job wrote the admins' rows, or found it must not.
+  deliveredAt    DateTime?             @map("delivered_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  thread         Thread                @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  alerts         UserAlert[]
+
+  @@index([threadId, createdAt])
+  @@map("supervisor_concerns")
+}
+
+/// The closed set a "tell a supervisor" judgement chooses from. Admins pick
+/// which they are alerted for; `safety` is always on.
+enum SupervisorConcernKind {
+  safety
+  distress
+  guidance
+  rule_workaround
+}
+
+/// "A supervisor may be the source of harm": a case for the platform's
+/// safeguarding reviewers (docs/standards/safeguarding-review.md). Opened in
+/// the transaction that recorded the judgement; at most one open case per
+/// conversation (partial unique index `safeguarding_cases_open_thread_key`,
+/// created in the migration). While `withheld` is true no supervisors' read
+/// reaches the conversation. Nothing here is readable by the member's team.
+model SafeguardingCase {
+  id              String                  @id @default(uuid()) @db.Uuid
+  organizationId  String                  @map("organization_id") @db.Uuid
+  teamId          String                  @map("team_id") @db.Uuid
+  threadId        String                  @map("thread_id") @db.Uuid
+  channelId       String                  @map("channel_id") @db.Uuid
+  memberUserId    String                  @map("member_user_id") @db.Uuid
+  /// The member's recorded age band when the case opened; null when none.
+  ageBand         String?                 @map("age_band")
+  /// One line for the reviewer, written by the judgement.
+  reason          String
+  openedByRunId   String                  @map("opened_by_run_id") @db.Uuid
+  withheld        Boolean                 @default(true)
+  decision        SafeguardingDecision?
+  decisionNote    String?                 @map("decision_note")
+  decidedAt       DateTime?               @map("decided_at")
+  decidedByUserId String?                 @map("decided_by_user_id") @db.Uuid
+  releasedAt      DateTime?               @map("released_at")
+  openedAt        DateTime                @default(now()) @map("opened_at")
+  thread          Thread                  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  events          SafeguardingCaseEvent[]
+  alerts          UserAlert[]
+
+  @@index([threadId, withheld])
+  @@index([decidedAt, openedAt])
+  @@map("safeguarding_cases")
+}
+
+enum SafeguardingDecision {
+  /// Tell the supervisor who is not accused.
+  tell_unaccused_supervisor
+  /// Referred to children's services or the police.
+  referred_to_authorities
+  /// Closed with no action.
+  closed_no_action
+}
+
+/// Who did what to a case, and when: the case's own audit. Never written to the
+/// organisation's audit log, which the member's admins can read.
+model SafeguardingCaseEvent {
+  id          String                      @id @default(uuid()) @db.Uuid
+  caseId      String                      @map("case_id") @db.Uuid
+  action      SafeguardingCaseEventAction
+  /// The reviewer; null for the platform (opening, judging again).
+  actorUserId String?                     @map("actor_user_id") @db.Uuid
+  /// A later judgement's reason line, or the decision's note.
+  note        String?
+  runId       String?                     @map("run_id") @db.Uuid
+  createdAt   DateTime                    @default(now()) @map("created_at")
+  case        SafeguardingCase            @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, createdAt])
+  @@map("safeguarding_case_events")
+}
+
+enum SafeguardingCaseEventAction {
+  opened
+  /// A later run in the same conversation was judged the same while the case was open.
+  raised_again
+  /// A later run judged "a supervisor should know" while the conversation was withheld.
+  concern_withheld
+  viewed
+  read_conversation
+  decided
+}
+
+/// A run for a supervised member whose judgement could not be made: no review
+/// carried it, its answer did not parse, or the run failed. Never read as
+/// "nothing": the next run's review is told the conversation has unchecked
+/// turns and judges them, and `resolvedAt` is set when a judgement succeeds.
+model SupervisionCheckFailure {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  threadId       String    @map("thread_id") @db.Uuid
+  runId          String    @unique @map("run_id") @db.Uuid
+  /// `not_reviewed`, `unparseable` or `run_failed`; fixed codes, never model text.
+  reason         String
+  resolvedAt     DateTime? @map("resolved_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  thread         Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, resolvedAt])
+  @@index([createdAt])
+  @@map("supervision_check_failures")
 }
 
 /// Orders overlapping verified credits reads before they reconcile one
@@ -5034,6 +5205,9 @@ model Run {
   /// admission and reused by its retries, resumes and continuations; null on every other lane.
   organisationModelPin Json? @map("organisation_model_pin")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
+  /// What the run was told about the person it works for (`RunMemberInstructionsSnapshotSchema`): supervised,
+  /// age band and the applicable admin guidance, pinned at first admission and reused by retries and resumes.
+  memberInstructionsSnapshot Json? @map("member_instructions_snapshot")
   toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
@@ -10682,6 +10856,11 @@ model Secret {
   name           String
   description    String?
   provider       String?
+  /// Login details a person keeps beside the value (docs/secret-management-spec.md →
+  /// "Login details"). Plain metadata, listed with the secret, never sent to the vault.
+  userName       String?         @map("user_name")
+  webAddress     String?         @map("web_address")
+  note           String?
   scopeType      SecretScopeType @map("scope_type")
   scopeId        String          @map("scope_id") @db.Uuid
   /// Bound personal authority reference. The UUID scope and vault namespace stay unchanged.
@@ -10708,6 +10887,36 @@ model Secret {
   @@index([organizationId, ownerUoaSubject])
   @@index([organizationId, status])
   @@map("secrets")
+}
+
+/// A person's proof of presence for showing secrets (docs/secret-management-spec.md →
+/// "Showing a secret"). One row per proof, bound to the exact session, person,
+/// organisation and team that gave it; it allows showing values until
+/// `expiresAt`, five minutes after `verifiedAt`. A sign-in-service code waits as
+/// `pending` with the nonce its action digest names until the code is checked.
+/// Never holds a password, a code or a value.
+model SecretRevealVerification {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  sessionId      String    @map("session_id")
+  /// `password` or `sso_code`.
+  method         String
+  /// `pending` (a code was sent) or `verified`.
+  status         String
+  challengeNonce String?   @map("challenge_nonce")
+  uoaChallengeId String?   @map("uoa_challenge_id")
+  verifiedAt     DateTime? @map("verified_at")
+  expiresAt      DateTime  @map("expires_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, userId])
+  @@index([userId, expiresAt])
+  @@map("secret_reveal_verifications")
 }
 
 /// Explicit permissions supplement a secret's home scope. An agent can receive
@@ -11218,6 +11427,12 @@ model CommsConnection {
   externalTenantId       String                @map("external_tenant_id")
   externalUserId         String                @map("external_user_id")
   status                 CommsConnectionStatus @default(active)
+  /// Why the person's own account stopped working, named by its remedy
+  /// (`sign_in_again`, `calendar_not_allowed`); null while it works. Each
+  /// change bumps `healthRevision`, which keys the owner's one alert
+  /// (docs/standards/capability-health-alerts.md).
+  healthReason           String?               @map("health_reason")
+  healthRevision         Int                   @default(0) @map("health_revision")
   /// What the provider ACTUALLY granted, read from the token response — never
   /// what was requested. Google's consent screen lets a person un-tick
   /// individual scopes, so this is the only truthful account of the grant and
@@ -11247,6 +11462,7 @@ model CommsConnection {
   updatedAt              DateTime              @updatedAt @map("updated_at")
 
   credential            CommsConnectionCredential?
+  healthAlerts          UserAlert[]           @relation("ConnectionHealthAlert")
   draftActions          GmailDraftAction[]
   sendGrants            SendAuthorizationGrant[]
   resources             CommsResource[]
@@ -13491,6 +13707,9 @@ model MailboxConnection {
   /// Why the status is what it is, in words a person can act on. A provider
   /// rejection names the remedy; it is never a silent retry-forever.
   statusReason    String?                  @map("status_reason")
+  /// Bumped on each change of a personal mailbox's health; keys its owner's
+  /// one alert (docs/standards/capability-health-alerts.md).
+  healthRevision  Int                      @default(0) @map("health_revision")
   lastVerifiedAt  DateTime?                @map("last_verified_at")
   /// Transport metadata only; ordinary connected mail is never copied here.
   pollIntervalMinutes Int?                @map("poll_interval_minutes")
@@ -13513,6 +13732,7 @@ model MailboxConnection {
   /// caller proof and current selected-team target, never a local membership row.
   ownerUser       User?                          @relation("MailboxConnectionOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   credential      MailboxConnectionCredential?
+  healthAlerts    UserAlert[]                    @relation("ConnectionHealthAlert")
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
   commsEndpoint   CommsEndpoint?

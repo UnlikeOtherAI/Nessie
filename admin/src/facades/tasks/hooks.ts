@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
+  PersonColour,
   TaskDetailRecord,
   TaskPriority,
   TaskRecord as SharedTaskRecord,
@@ -27,6 +28,8 @@ export type PresentedTask = TaskDetailRecord
 export type AssignableUser = {
   id: string
   displayName: string | null
+  /** The colour the person chose (`person.colour`); absent or null for none. */
+  colour?: PersonColour | null
 }
 
 export const useTasks = (projectId?: string) => {

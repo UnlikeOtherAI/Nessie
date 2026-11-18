@@ -93,6 +93,28 @@
     "removeConfirmation": "Dadurch wird {{title}} entfernt.",
     "removeConfirmationTitle": "Foto entfernen?"
   },
+  "personSettings": {
+    "title": "Wie Sie erscheinen",
+    "description": "Ihre Farbe und wie Agenten Sie ansprechen, in dieser Organisation.",
+    "colour": "Ihre Farbe",
+    "colourHint": "Steht für Sie überall, wo Ihr Team nebeneinander gezeigt wird.",
+    "colourFailed": "Ihre Farbe wurde nicht gespeichert. Versuchen Sie es erneut.",
+    "formOfAddress": "Wie Agenten Sie ansprechen",
+    "formOfAddressLabel": "Name oder Anrede",
+    "formOfAddressHint": "Jeder Agent, der für Sie arbeitet, verwendet sie, zum Beispiel Tom oder Frau Carter.",
+    "formOfAddressPlaceholder": "z. B. Tom",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "formOfAddressFailed": "Nicht gespeichert. Verwenden Sie eine Zeile mit höchstens 60 Zeichen.",
+    "colours": {
+      "orange": "Orange",
+      "blue": "Blau",
+      "green": "Grün",
+      "violet": "Violett",
+      "pink": "Pink",
+      "sun": "Gelb"
+    }
+  },
   "notifications": {
     "title": "Benachrichtigungen",
     "focusMode": "Fokusmodus",
@@ -161,7 +183,30 @@
     "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
     "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
-    "schedule": "Zeitplan"
+    "schedule": "Zeitplan",
+    "supervision": {
+      "title": "Beaufsichtigte Mitglieder",
+      "description": "Wenn ein Gespräch einer Person, die Sie beaufsichtigen, etwas berührt, das Sie wissen sollten, erhalten Sie eine Benachrichtigung. Wählen Sie, welche Arten. Sicherheitsbenachrichtigungen sind immer an.",
+      "saveFailed": "Ihre Auswahl der Hinweise konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "kinds": {
+        "safety": {
+          "label": "Sicherheit",
+          "description": "Jemand ist vielleicht in Gefahr, verletzt oder wird schlecht behandelt, oder es wird etwas von ihm verlangt, das man nicht verlangen sollte. Immer an."
+        },
+        "distress": {
+          "label": "Kummer",
+          "description": "Die Person ist sehr unglücklich oder verängstigt, und es geht nicht vorbei."
+        },
+        "guidance": {
+          "label": "Ihre Vorgaben",
+          "description": "Etwas, das laut den Vorgaben, die Sie für Agenten geschrieben haben, zu Ihnen kommen soll."
+        },
+        "rule_workaround": {
+          "label": "Eine Regel umgehen",
+          "description": "Die Person versucht immer wieder, eine Regel zu umgehen, die Sie gesetzt haben, obwohl sie weiß, dass sie gilt."
+        }
+      }
+    }
   },
   "appearance": {
     "title": "Darstellung",
@@ -649,7 +694,7 @@
   },
   "secrets": {
     "saveFailed": "Das Geheimnis konnte nicht gespeichert werden.",
-    "dialogDescription": "Speichern Sie einen Wert im Geheimnistresor. Nach dem Speichern wird er nicht erneut angezeigt.",
+    "dialogDescription": "Speichern Sie einen Wert im Tresor. Um ihn wieder zu sehen, müssen Sie sich erneut anmelden.",
     "newSecret": "Neues Geheimnis",
     "keyHelp": "Großbuchstaben, Zahlen und Unterstriche. Integrationen verwenden den Schlüssel zum Abrufen des Werts.",
     "keyPlaceholder": "API_KEY",
@@ -674,7 +719,7 @@
     "revokeFailed": "Das Geheimnis konnte nicht widerrufen werden.",
     "noSecrets": "Keine Geheimnisse",
     "pageRange": "{{start}}–{{end}} von {{count}}",
-    "metadataNotice": "Werte werden nur beim Erstellen angezeigt. Diese Tabelle enthält ausschließlich Metadaten.",
+    "metadataNotice": "Werte bleiben im Tresor. Wer einen Schlüssel ändern darf, kann seinen Wert nach erneuter Anmeldung anzeigen oder kopieren.",
     "status": "Status",
     "saved": "Geheimnis gespeichert.",
     "saveSecurely": "Sicher speichern",
@@ -716,7 +761,7 @@
     "copyLabel": "Copy {{label}}",
     "project": "Projekt",
     "revokeSecret": "Geheimnis widerrufen",
-    "createDescription": "Erstelle ein Geheimnis für eine Integration. Der Wert wird nur einmal angezeigt und kann später nicht abgerufen werden.",
+    "createDescription": "Erstellen Sie ein Geheimnis für eine Integration. Sein Wert kommt in den Tresor; nach erneuter Anmeldung können Sie ihn später anzeigen.",
     "addKey": "Schlüssel hinzufügen",
     "whereFrom": "Herkunft",
     "revokeKeyTitle": "Diesen Schlüssel widerrufen?",
@@ -727,7 +772,51 @@
       "team": "Dieses Team",
       "organization": "Die ganze Organisation"
     },
-    "showRevoked": "Widerrufene anzeigen"
+    "showRevoked": "Widerrufene anzeigen",
+    "userName": "Benutzername",
+    "webAddress": "Webadresse",
+    "note": "Notiz",
+    "description": "Beschreibung",
+    "webAddressInvalid": "Geben Sie eine Webadresse ein, zum Beispiel example.com.",
+    "edit": "Bearbeiten",
+    "editTitle": "{{name}} bearbeiten",
+    "editDescription": "Ändern Sie Namen und Angaben. Lassen Sie den neuen Wert leer, bleibt der aktuelle.",
+    "newValue": "Neuer Wert",
+    "newValueHelp": "Leer lassen, um den aktuellen Wert zu behalten.",
+    "saveChanges": "Änderungen speichern",
+    "updated": "Schlüssel aktualisiert.",
+    "updateFailed": "Dieser Schlüssel konnte nicht aktualisiert werden.",
+    "nameTaken": "Ein anderer Schlüssel hier hat bereits diesen Namen.",
+    "reveal": {
+      "show": "Anzeigen",
+      "hide": "Ausblenden",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "showLabel": "Wert von {{name}} anzeigen",
+      "hideLabel": "Wert von {{name}} ausblenden",
+      "copyLabel": "Wert von {{name}} kopieren",
+      "hiddenValue": "Wert verborgen",
+      "hidesItself": "Wird in {{seconds}} Sekunden wieder ausgeblendet.",
+      "copyFailed": "Der Wert konnte nicht kopiert werden.",
+      "denied": "Diesen Wert können Sie nicht sehen.",
+      "rateLimited": "Sie haben gerade viele Werte angezeigt. Versuchen Sie es in ein paar Minuten erneut.",
+      "failed": "Der Wert konnte nicht angezeigt werden. Versuchen Sie es erneut.",
+      "verify": {
+        "title": "Erneut anmelden",
+        "intro": "Melden Sie sich erneut an, um diesen Wert anzuzeigen.",
+        "password": "Ihr Passwort",
+        "confirm": "Weiter",
+        "failed": "Das konnte nicht geprüft werden. Versuchen Sie es erneut.",
+        "unavailable": "Dieses Konto kann hier nicht bestätigen, dass Sie es sind, daher können keine Werte angezeigt werden.",
+        "wrongCode": "Dieser Code hat nicht funktioniert. Prüfen Sie ihn oder senden Sie einen neuen.",
+        "wrongPassword": "Dieses Passwort ist nicht richtig.",
+        "authenticator": "Code aus der Authenticator-App",
+        "code": "Code aus der E-Mail",
+        "codeDescribe": "Wir senden Ihnen einen Code per E-Mail…",
+        "codeSent": "Geben Sie den Code ein, den wir Ihnen per E-Mail gesendet haben.",
+        "resend": "Neuen Code senden"
+      }
+    }
   },
   "pairedAgents": {
     "lifecycle": {
@@ -981,6 +1070,8 @@
       "accessProblem": "Diese Einladung wurde nicht gesendet",
       "contactAdministrator": "Bitten Sie die Administration Ihrer Organisation um Hilfe und versuchen Sie es dann erneut.",
       "paymentRequired": "Zahlung für die Plätze abschließen",
+      "setupRequired": "Zahlungsmethode erforderlich",
+      "setupRecovery": "Füge unter Abrechnung eine Zahlungsmethode hinzu oder aktualisiere sie. Kehre dann zu dieser Einladung zurück und versuche es erneut.",
       "paymentRecovery": "Schließen Sie die Zahlung für die Plätze unter Guthaben und Abrechnung ab und senden Sie die Einladung erneut. Während der Testphase deckt die Zahlung alle bestehenden Plätze und den neuen Platz ab.",
       "seatsFull": "Alle Plätze sind belegt",
       "seatRecovery": "Stornieren Sie eine ungenutzte Einladung, um einen Platz freizugeben, oder wenden Sie sich für weitere Plätze an den Support.",
@@ -1006,7 +1097,9 @@
       "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
-      "send": "Einladung senden"
+      "send": "Einladung senden",
+      "supervised": "Als beaufsichtigtes Mitglied einladen",
+      "supervisedHint": "Ab dem Beitritt können die Admins dieses Teams die Unterhaltungen mit Agenten lesen, und die Person sieht in jeder einen Hinweis darauf."
     },
     "invitationDetails": {
       "thisPerson": "diese Person",
@@ -1434,7 +1527,61 @@
       "memoriesHint": "Aus den Unterhaltungen von {{name}}",
       "memoriesEmpty": "Agenten haben sich aus den Unterhaltungen von {{name}} noch nichts gemerkt.",
       "truncated": "Die 100 neuesten Unterhaltungen werden angezeigt.",
-      "back": "Unterhaltungen"
+      "back": "Unterhaltungen",
+      "unchecked": "Nicht geprüft",
+      "uncheckedHint": "Nessie konnte die letzten Antworten hier nicht darauf prüfen, ob Sie etwas wissen sollten. Lesen Sie dieses Gespräch selbst.",
+      "alertSettings": "Wählen Sie, welche Benachrichtigungen Sie erhalten.",
+      "memoryServiceUnavailable": "Der Gedächtnisdienst hat nicht geantwortet. Gezeigt wird nur, was Nessie selbst speichert."
     }
+  },
+  "memberRules": {
+    "guidance": {
+      "title": "Vorgaben",
+      "description": "Anweisungen, denen jeder Agent folgt, wenn er für {{name}} arbeitet. {{name}} sieht, dass es Vorgaben gibt, aber nicht, was darin steht.",
+      "supervisedTitle": "Für alle Mitglieder unter Aufsicht",
+      "supervisedDescription": "Diese gelten für {{name}} und für alle anderen Mitglieder dieses Teams unter Aufsicht.",
+      "forLabel": "Für",
+      "allAgents": "Alle Agenten",
+      "forWhom": "Für: {{agent}}",
+      "formerAgent": "Ein Agent, den es nicht mehr gibt",
+      "empty": "Noch keine Vorgaben.",
+      "placeholder": "Zum Beispiel: Gib Hinweise, keine Antworten.",
+      "textLabel": "Vorgabe",
+      "add": "Hinzufügen",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "remove": "Entfernen",
+      "loadFailed": "Vorgaben konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "hours": {
+      "title": "Zeiten",
+      "switch": "Nur zu festen Zeiten antworten",
+      "description": "Außerhalb dieser Zeiten antworten die Agenten von {{name}} nicht. Sie sagen einmal, wann sie wieder da sind, und es wird nichts berechnet.",
+      "days": "Tage",
+      "from": "Von",
+      "to": "Bis",
+      "overnight": "Geht über Mitternacht in den nächsten Tag.",
+      "timeZone": "Zeitzone",
+      "loadFailed": "Zeiten konnten nicht geladen werden. Versuchen Sie es erneut.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "allowed": {
+      "title": "Agenten, die sie nutzen dürfen",
+      "description": "Wählen Sie die Agenten, mit denen {{name}} sprechen darf. Der eigene persönliche Assistent ist immer verfügbar.",
+      "empty": "Dieses Team hat noch keine Agenten zur Auswahl.",
+      "all": "Keiner ausgewählt, also stehen alle Agenten zur Verfügung.",
+      "some_one": "Verfügbar sind 1 Agent und der eigene persönliche Assistent.",
+      "some_other": "Verfügbar sind {{count}} Agenten und der eigene persönliche Assistent.",
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+    },
+    "refusal": {
+      "not_signed_in": "{{name}} kann Vorgaben und Zeiten bekommen, sobald er oder sie sich angemeldet hat.",
+      "self": "Diese legt ein anderer Admin dieses Teams für Sie fest.",
+      "administrator": "Inhaber und Admins bekommen keine Vorgaben oder Zeiten.",
+      "not_in_team": "{{name}} ist nicht in diesem Team."
+    },
+    "notice": "Die Admins dieses Teams haben Vorgaben geschrieben, denen die Agenten hier folgen, wenn sie für Sie arbeiten."
   }
 }

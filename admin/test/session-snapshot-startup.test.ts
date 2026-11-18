@@ -36,7 +36,7 @@ const me = (overrides: Partial<MeResponse['user']> = {}): MeResponse => ({
   user: {
     displayName: 'Ada', email: 'ada@example.com',
     id: '44444444-4444-4444-8444-444444444444' as MeResponse['user']['id'],
-    roleIds: [], superAdmin: false, ...overrides,
+    roleIds: [], superAdmin: false, safeguardingReviewer: false, ...overrides,
   },
 })
 
@@ -87,6 +87,22 @@ test('a fresh renewable bearer with its own snapshot starts authenticated on tha
     assert.deepEqual(startup.me, me())
     // Deciding wrote nothing, so React may run the initializer twice.
     assert.deepEqual(readStartupSession(), startup)
+  })
+})
+
+test('a snapshot stored before the safeguarding reviewer flag existed still starts the session', async () => {
+  await withBrowser(() => {
+    const token = bearer(3_600)
+    signIn(token)
+    // A snapshot written by an admin release whose `/me` had no `safeguardingReviewer`.
+    const olderUser: Partial<MeResponse['user']> = { ...me().user }
+    delete olderUser.safeguardingReviewer
+    rememberSessionSnapshot({ accountSlot: SLOT, apiOrigin: ORIGIN, token }, { ...me(), user: olderUser } as MeResponse)
+
+    const startup = readStartupSession()
+    assert.equal(startup.sessionState, 'authenticated')
+    assert.equal(startup.me?.user.safeguardingReviewer, false)
+    assert.deepEqual(startup.me, me())
   })
 })
 
