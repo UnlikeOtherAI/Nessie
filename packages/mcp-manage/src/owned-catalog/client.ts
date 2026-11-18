@@ -6,7 +6,7 @@ import {
   OwnedCatalogSchema,
   type OwnedCatalogEntry,
   type OwnedCatalogManifest,
-} from '@nessie/schemas'
+} from '@nessie/schemas/owned-catalog-wire'
 import { z } from 'zod'
 
 import { catalogMaterialDigest, catalogSha256 } from './material.js'

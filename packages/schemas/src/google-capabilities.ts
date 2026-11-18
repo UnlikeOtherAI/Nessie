@@ -221,14 +221,12 @@ export const GOOGLE_CAPABILITIES: readonly GoogleCapability[] = [
   },
 ]
 
-const BY_ID = new Map<GoogleCapabilityId, GoogleCapability>(
-  GOOGLE_CAPABILITIES.map((capability) => [capability.id, capability]),
-)
-
+// Looked up when asked, never at module load: the admin entry loads this module
+// through the schemas index, and a table built at load keeps the whole catalog there.
 export const getGoogleCapability = (
   id: GoogleCapabilityId,
 ): GoogleCapability => {
-  const capability = BY_ID.get(id)
+  const capability = GOOGLE_CAPABILITIES.find((entry) => entry.id === id)
   if (!capability) {
     // Unreachable while the enum and the table agree; a loud throw beats a
     // silent undefined that would widen or narrow a scope request.
@@ -335,7 +333,8 @@ export const usableCapabilities = (input: {
 export const GoogleCapabilityListSchema = z
   .array(GoogleCapabilityIdSchema)
   .min(1)
-  .max(GOOGLE_CAPABILITIES.length)
+  // The enum names every catalog entry once; counting it keeps the catalog itself out of module load.
+  .max(GoogleCapabilityIdSchema.options.length)
 
 /**
  * What the in-chat `google_scope_request` card asks of the person: `connect`

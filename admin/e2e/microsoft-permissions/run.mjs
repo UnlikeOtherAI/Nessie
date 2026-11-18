@@ -83,14 +83,14 @@ try {
     await photograph(page, 'microsoft-365-page', size)
 
     if (mode === 'after' && size === 'desktop') {
-      const { MICROSOFT_CAPABILITIES, SELF_GRANTABLE_MICROSOFT_CAPABILITIES } = schemas
+      const { MICROSOFT_CAPABILITIES, selfGrantableMicrosoftCapabilities } = schemas
       assert.equal(await page.getByRole('switch').count(), MICROSOFT_CAPABILITIES.length)
       // Only the administrator-only permission starts off, and it is marked.
       assert.equal(await page.getByText('Needs administrator approval', { exact: true }).count(), 1)
       assert.equal(await page.getByRole('switch', { name: 'Read channel messages' }).isChecked(), false)
       await page.getByRole('button', { name: 'Grant all you can grant yourself' }).click()
       await page.waitForURL('**/microsoft-consent-fixture')
-      assert.deepEqual((await request(page)).capabilities, [...SELF_GRANTABLE_MICROSOFT_CAPABILITIES])
+      assert.deepEqual((await request(page)).capabilities, selfGrantableMicrosoftCapabilities())
       await page.goto(`${ADMIN_URL}/admin/apps/integrations/microsoft-365`)
       await page.getByRole('button', { name: 'Grant all you can grant yourself' }).waitFor()
       for (const box of await page.getByRole('switch').all()) await box.uncheck()

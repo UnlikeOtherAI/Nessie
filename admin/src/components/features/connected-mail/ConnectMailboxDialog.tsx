@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { GoogleConnect } from '../google/GoogleConnect'
 import { MailboxConnectionForm } from '../mailbox-connections/MailboxConnectionForm'
 import { MailProviderMark } from '../mailbox/MailProviderMark'
 import { Icon } from '../../primitives/icons'
@@ -9,6 +8,10 @@ import { Dialog } from '../../shared/Dialog'
 import { Row, RowList } from '../../shared/RowList'
 
 type Step = 'choose' | 'gmail' | 'icloud' | 'other'
+
+// Google's sign-in and permission picker load only when someone chooses Gmail.
+const GoogleConnect = lazy(() => import('../google/GoogleConnect')
+  .then(module => ({ default: module.GoogleConnect })))
 
 /**
  * Connecting a mailbox from Mail: Gmail through Google's sign-in, any other
@@ -47,7 +50,7 @@ export const ConnectMailboxDialog = ({ onClose, open }: { onClose: () => void; o
               <Icon name="arrowLeft" size="sm" />
               {t('setup.back')}
             </button>
-            <GoogleConnect />
+            <Suspense fallback={null}><GoogleConnect /></Suspense>
           </div>
         ) : (
           <RowList label={t('connect.question')}>

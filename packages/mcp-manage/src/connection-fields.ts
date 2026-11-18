@@ -1,14 +1,13 @@
 import {
   CONNECTION_CREDENTIAL_MEMBER,
   fillAddressTemplate,
-  McpRemoteAddressConfigSchema,
   ODOO_CONNECTION_FIELDS,
   parseConnectionFieldValues,
   type ConnectionField,
   type ConnectionFieldIssue,
   type ConnectionFieldValues,
-  type McpRemoteAddressConfig,
 } from '@nessie/schemas'
+import { McpRemoteAddressConfigSchema, type McpRemoteAddressConfig } from '@nessie/schemas/remote-address'
 
 import { firstPartySourceOf, type FirstPartySource } from './first-party-providers.js'
 import { assertMcpUrlSafe, type McpUrlSafetyOptions } from './mcp-security.js'

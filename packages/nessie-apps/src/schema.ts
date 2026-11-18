@@ -1,11 +1,6 @@
 import { ApiAppDefinitionSchema } from '@nessie/api-apps'
-import {
-  AppCategorySchema,
-  GoogleCapabilityIdSchema,
-  IntegrationSlugSchema,
-  OwnedCatalogEntrySchema,
-  OwnedCatalogRemoteSchema,
-} from '@nessie/schemas'
+import { AppCategorySchema, GoogleCapabilityIdSchema, IntegrationSlugSchema } from '@nessie/schemas'
+import { OwnedCatalogEntrySchema, OwnedCatalogRemoteSchema } from '@nessie/schemas/owned-catalog-wire'
 import { z } from 'zod'
 
 /**

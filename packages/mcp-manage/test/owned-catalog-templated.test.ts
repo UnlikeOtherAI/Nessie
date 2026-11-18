@@ -4,7 +4,11 @@ import test from 'node:test'
 
 import { mapOwnedCatalogFields, selectCatalogRemote } from '../src/owned-catalog/mapping.js'
 import { catalogMaterialDigest } from '../src/owned-catalog/material.js'
-import { OwnedCatalogEntrySchema, OwnedCatalogRemoteSchema, OwnedCatalogSchema } from '@nessie/schemas'
+import {
+  OwnedCatalogEntrySchema,
+  OwnedCatalogRemoteSchema,
+  OwnedCatalogSchema,
+} from '@nessie/schemas/owned-catalog-wire'
 import { connectionFieldSetOfTransport, presentAppSummary } from '../src/index.js'
 import { catalogFixture } from './owned-catalog-fixture.js'
 

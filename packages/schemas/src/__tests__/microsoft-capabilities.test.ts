@@ -9,8 +9,9 @@ import {
   DEFAULT_MICROSOFT_CAPABILITIES,
   MICROSOFT_CAPABILITIES,
   MICROSOFT_IDENTITY_SCOPES,
+  MicrosoftCapabilityIdSchema,
   MicrosoftCapabilityListSchema,
-  SELF_GRANTABLE_MICROSOFT_CAPABILITIES,
+  selfGrantableMicrosoftCapabilities,
   getMicrosoftCapability,
   microsoftCapabilityIsGranted,
   microsoftScopesForCapabilities,
@@ -22,6 +23,8 @@ describe('microsoft capability catalog', () => {
   it('gives every capability a scope and unique ids', () => {
     const ids = MICROSOFT_CAPABILITIES.map((capability) => capability.id)
     assert.equal(new Set(ids).size, ids.length)
+    // The list schema's bound counts the enum, so the enum and the catalog name the same ids.
+    assert.deepEqual([...ids].sort(), [...MicrosoftCapabilityIdSchema.options].sort())
     for (const capability of MICROSOFT_CAPABILITIES) {
       assert.ok(capability.scopes.length > 0, `${capability.id} has no scope`)
       assert.ok(capability.explains.length > 0)
@@ -54,7 +57,7 @@ describe('microsoft capability catalog', () => {
     const adminOnly = MICROSOFT_CAPABILITIES.filter((capability) => capability.adminConsent).map(({ id }) => id)
     assert.deepEqual(adminOnly, ['teams.channels.read'])
     assert.deepEqual(getMicrosoftCapability('teams.channels.read').scopes, ['ChannelMessage.Read.All'])
-    for (const id of adminOnly) assert.equal(SELF_GRANTABLE_MICROSOFT_CAPABILITIES.includes(id), false)
+    for (const id of adminOnly) assert.equal(selfGrantableMicrosoftCapabilities().includes(id), false)
   })
 
   it('always asks for the identity scopes, so a calendar-only connection proves its account', () => {

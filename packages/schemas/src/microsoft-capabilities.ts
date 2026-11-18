@@ -211,12 +211,10 @@ export const MICROSOFT_CAPABILITIES: readonly MicrosoftCapability[] = [
   },
 ]
 
-const BY_ID = new Map<MicrosoftCapabilityId, MicrosoftCapability>(
-  MICROSOFT_CAPABILITIES.map((capability) => [capability.id, capability]),
-)
-
+// Looked up when asked, never at module load: the admin entry loads this module
+// through the schemas index, and a table built at load keeps the whole catalog there.
 export const getMicrosoftCapability = (id: MicrosoftCapabilityId): MicrosoftCapability => {
-  const capability = BY_ID.get(id)
+  const capability = MICROSOFT_CAPABILITIES.find((entry) => entry.id === id)
   if (!capability) {
     // Unreachable while the enum and the table agree; a loud throw beats a
     // silent undefined that would widen or narrow a scope request.
@@ -229,7 +227,7 @@ export const getMicrosoftCapability = (id: MicrosoftCapabilityId): MicrosoftCapa
 export const DEFAULT_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] = ['mail.read']
 
 /** What a first connection's picker selects: everything a person may grant themselves. */
-export const SELF_GRANTABLE_MICROSOFT_CAPABILITIES: readonly MicrosoftCapabilityId[] =
+export const selfGrantableMicrosoftCapabilities = (): MicrosoftCapabilityId[] =>
   MICROSOFT_CAPABILITIES.filter((capability) => !capability.adminConsent).map((capability) => capability.id)
 
 /** Every scope for a capability set, de-duplicated, plus identity scopes. */
@@ -305,4 +303,5 @@ export const usableMicrosoftCapabilities = (
 export const MicrosoftCapabilityListSchema = z
   .array(MicrosoftCapabilityIdSchema)
   .min(1)
-  .max(MICROSOFT_CAPABILITIES.length)
+  // The enum names every catalog entry once; counting it keeps the catalog itself out of module load.
+  .max(MicrosoftCapabilityIdSchema.options.length)

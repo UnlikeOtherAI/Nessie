@@ -1,6 +1,6 @@
 import {
   MICROSOFT_CAPABILITIES,
-  SELF_GRANTABLE_MICROSOFT_CAPABILITIES,
+  selfGrantableMicrosoftCapabilities,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
@@ -14,6 +14,8 @@ import { MicrosoftCapabilityIcon } from './MicrosoftCapabilityIcon'
  * and starts unselected, so the obvious path does not end on Microsoft's
  * "Need admin approval" screen.
  */
+const SELF_GRANTABLE = selfGrantableMicrosoftCapabilities()
+
 export const MicrosoftConnect = () => {
   const { t } = useTranslation('settingsConnections')
   return (
@@ -34,8 +36,8 @@ export const MicrosoftConnect = () => {
         label: t(`microsoftCapability.${id}.label`),
       }))}
       footnote={<p className="text-sm text-[color:var(--tx2)]">{t('microsoftPage.adminApprovalNote')}</p>}
-      grantAll={{ ids: SELF_GRANTABLE_MICROSOFT_CAPABILITIES, label: t('microsoftPage.grantAll') }}
-      initiallySelected={SELF_GRANTABLE_MICROSOFT_CAPABILITIES}
+      grantAll={{ ids: SELF_GRANTABLE, label: t('microsoftPage.grantAll') }}
+      initiallySelected={SELF_GRANTABLE}
       provider="microsoft"
       providerName="Microsoft"
       startFailedLabel={t('integrations.connectFailed', { service: 'Microsoft' })}

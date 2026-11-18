@@ -7,6 +7,7 @@ import {
   GOOGLE_REGISTRATION_DEFAULT_CAPABILITIES,
   GOOGLE_CAPABILITIES,
   GOOGLE_IDENTITY_SCOPES,
+  GoogleCapabilityIdSchema,
   GoogleCapabilityListSchema,
   capabilityIsGranted,
   getGoogleCapability,
@@ -22,6 +23,8 @@ describe('google capability catalog', () => {
   it('gives every capability at least one scope and unique ids', () => {
     const ids = GOOGLE_CAPABILITIES.map((capability) => capability.id)
     assert.equal(new Set(ids).size, ids.length)
+    // The list schema's bound counts the enum, so the enum and the catalog name the same ids.
+    assert.deepEqual([...ids].sort(), [...GoogleCapabilityIdSchema.options].sort())
     for (const capability of GOOGLE_CAPABILITIES) {
       assert.ok(capability.scopes.length > 0, `${capability.id} has no scope`)
       assert.ok(capability.explains.length > 0)

@@ -12,6 +12,14 @@
       "types": "./src/custom-theme.ts",
       "default": "./dist/custom-theme.js"
     },
+    "./owned-catalog-wire": {
+      "types": "./src/owned-catalog-wire.ts",
+      "default": "./dist/owned-catalog-wire.js"
+    },
+    "./remote-address": {
+      "types": "./src/remote-address.ts",
+      "default": "./dist/remote-address.js"
+    },
     "./team-interface": {
       "types": "./src/team-interface.ts",
       "default": "./dist/team-interface.js"

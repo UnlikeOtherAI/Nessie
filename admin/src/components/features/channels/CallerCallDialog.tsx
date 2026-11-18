@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { integrationPath } from '@nessie/schemas'
 import type { CallRecord } from '../../../lib/api-client'
 import { openExternalUrl, usesExternalUrlShell } from '../../../lib/open-external-url'
 import {
@@ -8,7 +9,6 @@ import {
   presentStartCallFailure,
 } from '../../../facades/calls/call-presentation'
 import { Dialog } from '../../shared/Dialog'
-import { MICROSOFT_365_PAGE } from './ScopeRequestCard'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CallerCallDialogProps = {
@@ -253,7 +253,7 @@ export const StartCallFailureDialog = ({
           </ExternalMeetingAnchor>
         ) : failure.connection ? (
           <Link className="admin-button admin-button-primary justify-self-start"
-            to={failure.connection === 'microsoft' ? MICROSOFT_365_PAGE : '/settings/accounts'}>
+            to={failure.connection === 'microsoft' ? integrationPath('microsoft-365') : '/settings/accounts'}>
             {connectLabel}
           </Link>
         ) : null}

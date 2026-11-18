@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import {
   GoogleCapabilityIdSchema,
   GoogleScopeRequestRemedySchema,
+  integrationPath,
   MicrosoftCapabilityIdSchema,
   type GoogleCapabilityId,
   type GoogleScopeRequestRemedy,
@@ -30,7 +31,7 @@ import { MicrosoftCapabilityIcon } from '../microsoft/MicrosoftCapabilityIcon'
 const GOOGLE_IDS = new Set<string>(GoogleCapabilityIdSchema.options)
 const MICROSOFT_IDS = new Set<string>(MicrosoftCapabilityIdSchema.options)
 
-export const MICROSOFT_365_PAGE = '/admin/apps/integrations/microsoft-365'
+const MICROSOFT_365_PAGE = integrationPath('microsoft-365')
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
