@@ -72,6 +72,10 @@ test('everything that ships with Nessie is a valid package under the key its hir
   const sales = findBuiltInAgentPackage('sales-director')
   assert.equal(sales?.agents[0]?.toolCategories, undefined, 'the work recruit keeps the ordinary tools')
   assert.ok((sales?.setupSteps ?? []).includes('clients_role'))
+  // Every family recruit lets the family's members start their own chat with it; no work definition does.
+  for (const pkg of builtIns) {
+    assert.equal(pkg.membersMayStartChat === true, pkg.interface === 'family' && pkg.placement === 'store', pkg.key)
+  }
   assert.equal(findBuiltInAgentPackage('no-such-template'), null)
 })
 
@@ -96,6 +100,8 @@ test('a team is a tree or a diamond below its lead, and every refusal says what 
   assert.match(broken((pkg) => { delete pkg.agents[0]!.skill }), /page skills without the skill/u)
   assert.match(broken((pkg) => { pkg.placement = 'sub_agent' }), /needs a purpose/u)
   assert.match(broken((pkg) => { pkg.purpose = 'When.' }), /belongs to a ready-made sub-agent/u)
+  assert.match(broken((pkg) => { pkg.placement = 'sub_agent'; pkg.purpose = 'When.'; pkg.membersMayStartChat = true }),
+    /Members starting their own chat belongs to an agent hired from the store/u)
   // The schema is the same judgement: an invalid team never parses.
   const looped = structuredClone(salesTeam())
   looped.team.push({ from: 'checker', purpose: 'Back.', to: 'lead' })

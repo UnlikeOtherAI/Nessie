@@ -157,6 +157,8 @@ dbTest('a family helper is hired with its texts, its one portrait undrawn even i
       const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
       assert.deepEqual([agent.name, agent.recruitKey, agent.teamId, agent.visibility],
         ['Basil', 'basil', seed.teamB.id, 'team'])
+      // Its package declares it, so every member of the family may start their own chat with it.
+      assert.equal(agent.membersMayStartChat, true)
       const core = await readCanonicalAgentCore(prisma, deps.files, {
         agentId: agent.id, organizationId: seed.organization.id,
       })
@@ -194,5 +196,6 @@ dbTest('the Sales Director still lists its setup rows and writes no tool policy'
       ['project_channel', 'clients_role', 'research', 'client_records_connected', 'client_records'])
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
     assert.equal(agent.toolPolicy, null)
+    assert.equal(agent.membersMayStartChat, false, 'a work recruit does not declare members may start a chat')
   })
 })

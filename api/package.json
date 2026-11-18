@@ -28,6 +28,7 @@
     "test:family-rules": "node --test --test-concurrency=1 --import tsx test/member-agent-rules-db.test.ts test/scoped-settings-member-supervision.test.ts test/supervised-member-hook.test.ts",
     "test:family-parents": "node --test --test-concurrency=1 --import tsx test/supervised-invitation.test.ts test/family-parents-supervision-db.test.ts test/member-supervision-db.test.ts test/uoa-team-members-mutations.test.ts",
     "test:family-home": "node --test --test-concurrency=1 --import tsx test/comms-return-address.test.ts test/scoped-settings-person.test.ts test/member-supervision-db.test.ts",
+    "test:family-member-chat": "node --test --test-concurrency=1 --import tsx test/member-chat-db.test.ts test/private-agent-conversation-route-postgres.test.ts test/private-agent-conversation-db.test.ts test/system-agent-conversation-db.test.ts",
     "test:build-declarations": "node --max-old-space-size=512 --test --import tsx test/build-declaration-boundary.test.ts",
     "test:t3-environment-authority": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/t3-environment-routes.test.ts",
     "test:secret-session": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/secret-session-*.test.ts",

@@ -100,6 +100,8 @@ const deskTeam = (key: string): AgentPackage => AgentPackageSchema.parse({
   interface: 'work',
   key,
   lead: 'desk',
+  // The team's members may start their own chat with the desk once it is hired; never with what is behind it.
+  membersMayStartChat: true,
   minimumAge: null,
   offeredTo: 'everyone',
   placement: 'store',
@@ -274,6 +276,9 @@ dbTest('an imported template with a team is checked at once, and is hired whole 
       assert.deepEqual({ owner: finder.ownerUserId, team: finder.teamId, visibility: finder.visibility },
         { owner: seed.owner.id, team: seed.teamA.id, visibility: 'team' }, 'as visible as its lead, owned by the hirer')
       assert.equal(Object.keys((finder.toolPolicy ?? {}) as object).length > 0, true, 'only the tools its job names')
+      const lead = await prisma.agent.findUniqueOrThrow({ where: { id: hired.agentId } })
+      assert.deepEqual([lead.membersMayStartChat, finder.membersMayStartChat], [true, false],
+        'what the package declares reaches its lead only')
       assert.equal((await readCanonicalAgentCore(prisma, deps.files, {
         agentId: finder.id, organizationId: seed.organization.id,
       }))?.systemPrompt, deskTeam(key).agents[1]!.instructions)
