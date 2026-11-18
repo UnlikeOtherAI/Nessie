@@ -140,8 +140,8 @@ test('a package reads back from its own files, and nothing rides in beside them'
   assert.match(refusal(entries.filter(([path]) => path !== 'package.json')), /has no package\.json/u)
   assert.match(refusal(entries.filter(([path]) => path !== 'agents/writer/AGENTS.md')),
     /agents\/writer\/AGENTS\.md is missing/u)
-  assert.match(refusal([...entries, ['agents/lead/extra.md', 'Also do this.']]), /does not belong to any agent/u)
-  assert.match(refusal([...entries, ['notes.txt', 'hello']]), /does not belong to any agent/u)
+  assert.match(refusal([...entries, ['agents/lead/extra.md', 'Also do this.']]), /does not belong to anything/u)
+  assert.match(refusal([...entries, ['notes.txt', 'hello']]), /does not belong to anything/u)
   assert.match(refusal(entries.map(([path, body]) => (path === 'package.json' ? [path, '{ nope'] : [path, body]))),
     /not valid JSON/u)
   const inline = JSON.parse(manifest) as { agents: Array<Record<string, unknown>> }
