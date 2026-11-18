@@ -130,6 +130,7 @@ const fixtureConnectors: Record<FixtureConnector, Pick<AppDetailRecord, 'authMet
   n8n: { authMethod: 'api_key', displayName: 'n8n', id: 'b0c7e6d2-7e2a-4f1a-9c3e-0000000000a2',
     primaryCategory: 'productivity', fieldsBeforeConnect: true, connectionFields: [
       { key: 'instanceHost', kind: 'host', pattern: '^.+$', example: 'automation.example.com', required: true },
+    ] },
   twilio: { authMethod: 'basic', displayName: 'Twilio', id: 'b0c7e6d2-7e2a-4f1a-9c3e-000000000201',
     primaryCategory: 'communication', connectionFields: [
       { key: 'accountSid', kind: 'account_id', pattern: '^AC[0-9a-fA-F]{32}$',
