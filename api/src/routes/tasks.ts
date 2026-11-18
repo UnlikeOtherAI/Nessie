@@ -4,7 +4,8 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { type AuthorizedActionContext, ProjectIdSchema, type TaskStatus, TaskStatusSchema } from '@nessie/schemas'
 import { attributionFromActorContext } from '@nessie/runtime'
 import {
-  type ProjectTaskRecord, publishTaskUpdated, repaintProjectBoards, taskTeamScope, TicketSearchCursorError,
+  type ProjectTaskRecord, publishTaskUpdated, readPersonColours, repaintProjectBoards, taskTeamScope,
+  TicketSearchCursorError,
 } from '@nessie/team-admin'
 import {
   ArchiveDoneTasksBodySchema,
@@ -163,7 +164,11 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       (await listSelectedTeamPeople(prisma,{organizationId:actorContext.tenant.organizationId,
         teamId:selectedTeamIdOf(actorContext.tenant),identity:actorContext.actionContext.uoaIdentity},
       deps.uoaIdentityDirectory)).map(person=>({id:person.id,displayName:person.displayName})))
-    return createApiResponse(AssignableUserSchema.array().parse(users))
+    const colours = await readPersonColours(prisma, {
+      organizationId: actorContext.tenant.organizationId, userIds: users.map((user) => user.id),
+    })
+    return createApiResponse(AssignableUserSchema.array().parse(
+      users.map((user) => ({ ...user, colour: colours.get(user.id) ?? null }))))
   })
 
   // Search is deliberately its own human doorway over the same bounded,
