@@ -46,8 +46,9 @@ runDatabaseTest('a run past its evidence allowance retires old originals and kee
         old.push(await retainContextEvidence({ prisma, runId: run.id, payload: original(label, slice),
           sourceReceipts: [receipt(`source-${label}`)] }))
       }
-      const hourAgo = new Date(Date.now() - 60 * 60_000)
-      await prisma.runContextEvidence.updateMany({ where: { id: { in: old } }, data: { createdAt: hourAgo } })
+      // An hour old, a minute apart, in the order they arrived.
+      for (const [index, id] of old.entries()) await prisma.runContextEvidence.update({ where: { id },
+        data: { createdAt: new Date(Date.now() - (60 - index) * 60_000) } })
       // The working view still references the very oldest one; it must not be retired.
       const block = admitContextBlock({ id: 'live-group', scope, trust: 'user', retention: 'editable',
         kind: 'exchange', messages: [{ role: 'user', content: 'still in view' }],
