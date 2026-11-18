@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Għal xiex jservi",
+    "text": [
+      "Qabbad il-kont tiegħek ta’ Microsoft 365, u l-aġenti li titkellem magħhom jistgħu jaħdmu f’ismek ma’ Outlook, Teams, OneDrive, SharePoint u Excel: jaqraw il-kalendarju tiegħek u jsibu ħin liberu, jaqraw il-chats u l-kanali tiegħek, isibu u jaqraw fajls, u jaqraw workbooks. Meta aġent irid joħloq avveniment, jibgħat messaġġ jew ibiddel workbook, Nessie l-ewwel jistaqsik."
+    ]
+  },
+  "where": {
+    "title": "Fejn issibu",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: idħol u agħżel x’jistgħu jagħmlu l-aġenti. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint u Microsoft Excel f’<strong>Apps</strong> jiftħu l-istess paġna.",
+      "Il-paġna tal-kont tiegħek, mil-lista f’dik il-paġna jew minn <strong>L-impostazzjonijiet tiegħek</strong> → <strong>Kontijiet konnessi</strong>: il-<strong>Permessi</strong> tagħha.",
+      "F’konversazzjoni: meta aġent ikollu bżonn permess li ma tajtx, jippubblika karta b’buttuna għall-paġna ta’ Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Qabel ma tibda",
+    "items": [
+      "Id-dħul b’Microsoft irid ikun issettjat fuq Nessie tiegħek. Jekk il-paġna tgħid li Microsoft mhux issettjat, staqsi lil amministratur.",
+      "Teams, SharePoint u Excel jeħtieġu kont tax-xogħol jew tal-iskola. Kont personali ta’ Microsoft jista’ juża Outlook u OneDrive.",
+      "Biex jinqraw il-messaġġi tal-kanali ta’ Teams, l-amministratur ta’ Microsoft 365 irid japprova lil Nessie għall-organizzazzjoni tiegħek. Xi organizzazzjonijiet jitolbu dik l-approvazzjoni għal kull permess."
+    ]
+  },
+  "connect": {
+    "title": "Qabbad il-kont tiegħek",
+    "steps": [
+      "Iftaħ <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Ixgħel il-permessi li trid. Dawk immarkati <strong>Teħtieġ approvazzjoni tal-amministratur</strong> jibdew mitfija.",
+      "Agħżel <strong>Agħti l-permessi magħżula</strong> jew <strong>Agħti dak kollu li tista’ tagħti int</strong>.",
+      "Idħol f’Microsoft u aċċetta. Terġa’ lura f’Nessie, u l-kont tiegħek jidher taħt <strong>Kontijiet</strong>."
+    ],
+    "after": [
+      "Biex iżżid permess aktar tard, iftaħ il-kont u agħżel <strong>Agħti</strong> ħdejh. <strong>Imblokka</strong> jitfih f’Nessie."
+    ]
+  },
+  "products": {
+    "title": "X’jistgħu jagħmlu l-aġenti f’kull app",
+    "items": [
+      "<strong>Outlook Calendar</strong>: jelenkaw u jaqraw l-avvenimenti tiegħek, jaraw meta tkun okkupat, joħolqu, ibiddlu u jikkanċellaw avvenimenti, u jwieġbu għal stediniet.",
+      "<strong>Microsoft Teams</strong>: jelenkaw il-chats, it-timijiet u l-kanali tiegħek, jaqraw l-aħħar messaġġi tagħhom u jibagħtu messaġġ f’chat jew f’kanal. L-assistent personali tiegħek jista’ wkoll joħloq link għal laqgħa ta’ Teams jew jibda sejħa biha.",
+      "<strong>OneDrive</strong>: ifittxu fl-OneDrive tiegħek, jelenkaw il-folders tiegħu u jaqraw dokument, PDF, spreadsheet jew fajl tat-test.",
+      "<strong>SharePoint</strong>: isibu s-siti li tista’ tiftaħ, jelenkaw il-libreriji tad-dokumenti tagħhom u jaqraw il-fajls tagħhom.",
+      "<strong>Microsoft Excel</strong>: jaqraw ċelloli f’workbook, iżidu ringieli u jbiddlu ċelloli."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie jistaqsi qabel ma jinbidel xi ħaġa",
+    "text": [
+      "Il-ħolqien ta’ avveniment f’Outlook, l-għoti ta’ messaġġ f’Teams, il-pubblikazzjoni f’kanal, iż-żieda ta’ ringieli u l-bidla ta’ ċelloli jistennew l-approvazzjoni tiegħek. Il-karta turi x’se jintbagħat jew jinkiteb, u l-approvazzjoni tagħmel eżattament dak. Jekk tirrifjuta, jew it-talba tiskadi, xejn ma jintbagħat jew jinbidel."
+    ]
+  },
+  "words": {
+    "title": "Xi jfissru l-kliem",
+    "terms": [
+      {
+        "term": "Mogħti",
+        "meaning": "Microsoft jippermettih, u l-aġenti jistgħu jużawh."
+      },
+      {
+        "term": "Imblokkat hawn",
+        "meaning": "Microsoft jippermettih, imma int tfejtu f’Nessie. Biex tneħħih ukoll minn Microsoft, iskonnettja l-kont u neħħi lil Nessie mill-kont tiegħek ta’ Microsoft."
+      },
+      {
+        "term": "Teħtieġ approvazzjoni tal-amministratur",
+        "meaning": "L-amministratur ta’ Microsoft 365 irid japprova lil Nessie qabel ma tkun tista’ tagħtih."
+      },
+      {
+        "term": "Mhux mogħti minn Microsoft",
+        "meaning": "Nessie talbu u Microsoft ma tahx. Agħżel Erġa’ itlob, jew staqsi lill-amministratur tiegħek."
+      }
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "Il-kont tiegħek jintuża biss fil-konversazzjonijiet tiegħek, meta titlob, jew fuq skeda li ssettjajt int. Dak li jaqra aġent minnu jidher biss lilek.",
+      "Il-fajls jinqraw, ma jiġux ikkupjati f’Nessie, u fajl ta’ aktar minn 20 MB ma jinqarax.",
+      "L-aġenti jbiddlu biss workbooks fl-OneDrive tiegħek. Il-workbooks f’SharePoint jistgħu jinqraw, imma mhux jinbidlu.",
+      "Nessie jaqra l-posta tiegħek ta’ Outlook, imma qatt ma jibgħatha, iċċaqlaqha jew iħassarha."
+    ]
+  }
+}

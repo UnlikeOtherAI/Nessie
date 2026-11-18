@@ -18,8 +18,10 @@ export const applyOwnedCatalog = async (
   snapshot: OwnedCatalogSnapshot,
   safeEntryIds: ReadonlySet<string>,
 ): Promise<ProjectionCounts> => {
+  // Nessie's own manifest rows are never the feed's to adopt or update (`nessie-apps/sync.ts`): a feed
+  // entry for the same service gets a row of its own, which listing hides beside Nessie's.
   const rows = await tx.mcpCatalogEntry.findMany({
-    where: { organizationId: null, visibility: 'public' },
+    where: { organizationId: null, visibility: 'public', nessieAppKind: null },
     include: { _count: { select: { instances: true } } },
   })
   const byOwnedId = new Map(rows.flatMap((row) => row.ownedCatalogId ? [[row.ownedCatalogId, row] as const] : []))

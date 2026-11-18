@@ -379,6 +379,9 @@ importers:
       '@nessie/mcp-manage':
         specifier: workspace:*
         version: link:../packages/mcp-manage
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../packages/nessie-apps
       '@nessie/memory':
         specifier: workspace:*
         version: link:../packages/memory
@@ -926,6 +929,19 @@ importers:
         specifier: 0.4.4
         version: 0.4.4(@dr.pogodin/react-native-fs@2.37.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4))(@kesha-antonov/react-native-background-downloader@4.8.0(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4)))(react-native@0.83.10(@babel/core@7.29.0)(@types/react@19.2.17)(react@19.2.4))(react@19.2.4)
 
+  packages/api-apps:
+    dependencies:
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
+
   packages/agent-mail:
     dependencies:
       '@aws-sdk/client-s3':
@@ -1358,6 +1374,9 @@ importers:
 
   packages/mcp-manage:
     dependencies:
+      '@nessie/api-apps':
+        specifier: workspace:*
+        version: link:../api-apps
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
@@ -1367,6 +1386,9 @@ importers:
       '@nessie/mcp-client':
         specifier: workspace:*
         version: link:../mcp-client
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../nessie-apps
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1423,6 +1445,22 @@ importers:
       zod:
         specifier: ^3.25.76
         version: 3.25.76
+
+  packages/nessie-apps:
+    dependencies:
+      '@nessie/api-apps':
+        specifier: workspace:*
+        version: link:../api-apps
+      '@nessie/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.39
 
   packages/model-subscriptions:
     dependencies:
@@ -1952,6 +1990,9 @@ importers:
       '@nessie/mock-llm':
         specifier: workspace:*
         version: link:../packages/mock-llm
+      '@nessie/nessie-apps':
+        specifier: workspace:*
+        version: link:../packages/nessie-apps
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet

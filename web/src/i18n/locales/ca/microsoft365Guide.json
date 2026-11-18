@@ -1,0 +1,82 @@
+{
+  "purpose": {
+    "title": "Per a què serveix",
+    "text": [
+      "Connecta el teu compte de Microsoft 365 i els agents amb qui parles poden treballar en nom teu amb Outlook, Teams, OneDrive, SharePoint i Excel: llegir el teu calendari i trobar temps lliure, llegir els teus xats i canals, trobar i llegir fitxers i llegir llibres d’Excel. Quan un agent vol crear un esdeveniment, enviar un missatge o canviar un llibre, Nessie t’ho pregunta abans."
+    ]
+  },
+  "where": {
+    "title": "On trobar-ho",
+    "items": [
+      "<strong>Apps</strong> → <strong>Microsoft 365</strong>: inicia la sessió i tria què poden fer els agents. Outlook Calendar, Microsoft Teams, OneDrive, SharePoint i Microsoft Excel a <strong>Apps</strong> obren la mateixa pàgina.",
+      "La pàgina del teu compte, des de la llista d’aquella pàgina o des de <strong>La teva configuració</strong> → <strong>Comptes connectats</strong>: els seus <strong>Permisos</strong>.",
+      "En una conversa: quan un agent necessita un permís que no has concedit, publica una targeta amb un botó cap a la pàgina de Microsoft 365."
+    ]
+  },
+  "before": {
+    "title": "Abans de començar",
+    "items": [
+      "L’inici de sessió amb Microsoft ha d’estar configurat al teu Nessie. Si la pàgina diu que Microsoft no està configurat, pregunta-ho a un administrador.",
+      "Teams, SharePoint i Excel necessiten un compte professional o educatiu. Un compte personal de Microsoft pot fer servir Outlook i OneDrive.",
+      "Per llegir missatges dels canals de Teams, l’administrador de Microsoft 365 ha d’aprovar Nessie per a la teva organització. Algunes organitzacions demanen aquesta aprovació per a cada permís."
+    ]
+  },
+  "connect": {
+    "title": "Connecta el teu compte",
+    "steps": [
+      "Obre <strong>Apps</strong> → <strong>Microsoft 365</strong>.",
+      "Activa els permisos que vulguis. Els marcats amb <strong>Cal l’aprovació de l’administrador</strong> comencen desactivats.",
+      "Tria <strong>Concedeix els permisos seleccionats</strong> o <strong>Concedeix tot el que pots concedir tu</strong>.",
+      "Inicia la sessió a Microsoft i accepta. Tornes a Nessie i el teu compte apareix a <strong>Comptes</strong>."
+    ],
+    "after": [
+      "Per afegir un permís més endavant, obre el compte i tria <strong>Concedeix</strong> al costat. <strong>Bloqueja</strong> el desactiva a Nessie."
+    ]
+  },
+  "products": {
+    "title": "Què poden fer els agents a cada aplicació",
+    "items": [
+      "<strong>Outlook Calendar</strong>: llistar i llegir els teus esdeveniments, veure quan estàs ocupat, crear, canviar i cancel·lar esdeveniments, i respondre invitacions.",
+      "<strong>Microsoft Teams</strong>: llistar els teus xats, equips i canals, llegir-ne els missatges recents i enviar un missatge en un xat o en un canal. El teu assistent personal també pot crear un enllaç de reunió de Teams o iniciar-hi una trucada.",
+      "<strong>OneDrive</strong>: cercar al teu OneDrive, llistar-ne les carpetes i llegir un document, un PDF, un full de càlcul o un fitxer de text.",
+      "<strong>SharePoint</strong>: trobar els llocs que pots obrir, llistar-ne les biblioteques de documents i llegir-ne els fitxers.",
+      "<strong>Microsoft Excel</strong>: llegir cel·les d’un llibre, afegir files i canviar cel·les."
+    ]
+  },
+  "approvals": {
+    "title": "Nessie pregunta abans de canviar res",
+    "text": [
+      "Crear un esdeveniment d’Outlook, enviar un missatge de Teams, publicar en un canal, afegir files i canviar cel·les esperen la teva aprovació. La targeta mostra què s’enviarà o s’escriurà, i aprovar executa exactament això. Si ho rebutges o la sol·licitud caduca, no s’envia ni es canvia res."
+    ]
+  },
+  "words": {
+    "title": "Què volen dir els termes",
+    "terms": [
+      {
+        "term": "Concedit",
+        "meaning": "Microsoft ho permet i els agents ho poden fer servir."
+      },
+      {
+        "term": "Bloquejat aquí",
+        "meaning": "Microsoft ho permet, però ho has desactivat a Nessie. Per treure-ho també a Microsoft, desconnecta el compte i treu Nessie del teu compte de Microsoft."
+      },
+      {
+        "term": "Cal l’aprovació de l’administrador",
+        "meaning": "L’administrador de Microsoft 365 ha d’aprovar Nessie abans que ho puguis concedir."
+      },
+      {
+        "term": "No concedit per Microsoft",
+        "meaning": "Nessie ho va demanar i Microsoft no ho va concedir. Tria Torna a demanar-ho o pregunta-ho a l’administrador."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bo de saber",
+    "items": [
+      "El teu compte només es fa servir a les teves converses, quan ho demanes, o amb una programació que hagis configurat tu. El que un agent en llegeix només ho veus tu.",
+      "Els fitxers es llegeixen, no es copien a Nessie, i un fitxer de més de 20 MB no es llegeix.",
+      "Els agents només canvien llibres del teu OneDrive. Els llibres de SharePoint es poden llegir, però no canviar.",
+      "Nessie llegeix el teu correu d’Outlook, però mai no l’envia, el mou ni l’esborra."
+    ]
+  }
+}

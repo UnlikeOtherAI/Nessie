@@ -1,4 +1,4 @@
-import { capabilityIsGranted } from '@nessie/schemas'
+import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import type {
   CommunicationsConnector,
   ConnectResult,

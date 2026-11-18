@@ -68,6 +68,7 @@ import {
   runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
+import { dispatchMicrosoftTool } from './microsoft-tool-dispatch.js'
 import { dispatchClientsTool } from './clients-tool-dispatch.js'
 import { dispatchSocialTool } from './social-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
@@ -96,6 +97,8 @@ import { REMINDER_TOOL_RUNNERS } from './pa-tools/check-back-in.js'
 import { INTERNAL_EVENT_TOOL_RUNNERS } from './pa-tools/event-result-tool.js'
 import { CLIENTS_SERVICE_TOOL_RUNNERS } from './pa-tools/clients-service-result.js'
 import { NEWSLETTER_TOOL_RUNNERS } from './pa-tools/newsletter-tools.js'
+import { GOOGLE_FILE_TOOL_RUNNERS } from './pa-tools/google-file-tool-runners.js'
+import { SLACK_TOOL_RUNNERS } from './pa-tools/slack-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { dispatchSandboxedBuiltinTool } from './sandboxed-tool-dispatch.js'
 
@@ -169,6 +172,8 @@ const executeBuiltinToolUncorrected = async (
   if (spreadsheetResult) return spreadsheetResult
   const mailResult = await dispatchMailTool(toolName, args, context, inputSummary)
   if (mailResult) return mailResult
+  const microsoftResult = dispatchMicrosoftTool(toolName, args, context, inputSummary)
+  if (microsoftResult) return microsoftResult
   const clientsResult = dispatchClientsTool(toolName, args, context, inputSummary)
   if (clientsResult) return clientsResult
   const socialResult = dispatchSocialTool(toolName, args, context, inputSummary)
@@ -177,11 +182,12 @@ const executeBuiltinToolUncorrected = async (
   if (sandboxedResult) return sandboxedResult
   // Ticket activity, team structure (the project and team a channel lives
   // inside, the read that turns their NAMES into ids, and what a project is
-  // made of), `check_back_in`, `event_result_submit`, the newsletter tools and
-  // `clients_service_result`: dispatched by table.
+  // made of), `check_back_in`, `event_result_submit`, the newsletter tools,
+  // `clients_service_result`, the Slack reads and the Google Drive, Docs,
+  // Sheets and Slides tools: dispatched by table.
   const tableTool = [
     TICKET_ACTIVITY_TOOL_RUNNERS, PROJECT_STRUCTURE_TOOL_RUNNERS, REMINDER_TOOL_RUNNERS, INTERNAL_EVENT_TOOL_RUNNERS,
-    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS,
+    NEWSLETTER_TOOL_RUNNERS, CLIENTS_SERVICE_TOOL_RUNNERS, SLACK_TOOL_RUNNERS, GOOGLE_FILE_TOOL_RUNNERS,
   ].find((table) => Object.hasOwn(table, toolName))?.[toolName]
   if (tableTool) return wrapTool(inputSummary, () => tableTool(context, args))
   const fileResult = dispatchFileTool(toolName, args, context, inputSummary)

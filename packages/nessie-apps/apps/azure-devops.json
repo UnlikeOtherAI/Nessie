@@ -1,0 +1,43 @@
+{
+  "catalogId": "519f8208-f21d-40fc-9e14-29f4387055b3",
+  "slug": "azure-devops",
+  "kind": "connector",
+  "name": "nessie-azure-devops",
+  "metadata": {
+    "name": "azure-devops",
+    "displayName": "Azure DevOps",
+    "description": "Read and update Azure DevOps work items, repositories, pull requests, pipelines, wikis and test plans.",
+    "vendor": "Microsoft",
+    "websiteUrl": "https://azure.microsoft.com/products/devops",
+    "repositoryUrl": null,
+    "documentationUrl": "https://learn.microsoft.com/en-us/azure/devops/mcp-server/remote-mcp-server",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.dev.azure.com/",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with a Microsoft Entra work account. This needs an Entra app registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with a Microsoft Entra work account. This needs an Entra app registered by the Nessie operator.",
+    "aliases": [
+      "azure devops",
+      "ado",
+      "work items",
+      "pipelines"
+    ]
+  }
+}

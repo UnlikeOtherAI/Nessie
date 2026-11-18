@@ -13,6 +13,18 @@ export * from './apps/index.js'
 export * from './registry/index.js'
 export * from './auth-apply.js'
 export * from './first-party-providers.js'
+export {
+  admitConnectionFields,
+  connectionFieldSetOf,
+  connectionFieldSetOfTransport,
+  ConnectionFieldsError,
+  openSealedConnection,
+  sealConnectionCredential,
+  type ConnectionFieldSet,
+} from './connection-fields.js'
+export * from './remote-address.js'
+export * from './own-oauth-client.js'
+export * from './client-credentials.js'
 export * from './first-party-tenant.js'
 export * from './instance-secret.js'
 export * from './mcp-catalog.js'
@@ -71,4 +83,7 @@ export * from './apps/app-recovery-offer.js'
 export * from './owned-catalog/client.js'
 export * from './owned-catalog/material.js'
 export * from './owned-catalog/sync.js'
+export * from './nessie-apps/sync.js'
+export * from './nessie-apps/listing.js'
+export { nessieAppRowHash, nessieAppRowMaterial, type NessieAppSyncContext } from './nessie-apps/row-material.js'
 export * from './mcp-registry-descriptor.js'

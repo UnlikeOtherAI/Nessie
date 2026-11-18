@@ -1,0 +1,50 @@
+{
+  "catalogId": "6afcd74c-f213-4b0e-a055-04695f53bff2",
+  "slug": "docusign",
+  "kind": "connector",
+  "name": "nessie-docusign",
+  "metadata": {
+    "name": "docusign",
+    "displayName": "Docusign",
+    "description": "Work with Docusign agreements and envelopes from an agent session.",
+    "vendor": "Docusign",
+    "websiteUrl": "https://www.docusign.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.docusign.com/platform/mcp-server/custom-connectors",
+    "categories": [
+      "files_documents"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.docusign.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Docusign account. This needs a Docusign integration key registered by the Nessie operator.",
+        "scopes": [
+          "signature",
+          "adm_store_unified_repo_read",
+          "aow_manage",
+          "cors",
+          "spring_read",
+          "spring_write"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Docusign account. This needs a Docusign integration key registered by the Nessie operator.",
+    "aliases": [
+      "docusign",
+      "e-signature",
+      "envelopes",
+      "contracts"
+    ]
+  }
+}

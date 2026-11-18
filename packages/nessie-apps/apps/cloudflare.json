@@ -1,0 +1,42 @@
+{
+  "catalogId": "51a0415e-e13d-45d4-adb5-f3e85623b050",
+  "slug": "cloudflare",
+  "kind": "connector",
+  "name": "nessie-cloudflare",
+  "metadata": {
+    "name": "cloudflare",
+    "displayName": "Cloudflare",
+    "description": "Search and call the whole Cloudflare API and search Cloudflare documentation.",
+    "vendor": "Cloudflare",
+    "websiteUrl": "https://www.cloudflare.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+    "categories": [
+      "infrastructure"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://mcp.cloudflare.com/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Cloudflare account and choose the permissions.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Cloudflare account and choose the permissions.",
+    "aliases": [
+      "cloudflare",
+      "dns",
+      "workers"
+    ]
+  }
+}

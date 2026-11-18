@@ -1,0 +1,42 @@
+{
+  "catalogId": "07f703f8-f310-4b0c-8fe4-7a43f03a7b45",
+  "slug": "canva",
+  "kind": "connector",
+  "name": "nessie-canva",
+  "metadata": {
+    "name": "canva",
+    "displayName": "Canva",
+    "description": "Search, create, edit, resize and export Canva designs, assets, folders and brand templates.",
+    "vendor": "Canva",
+    "websiteUrl": "https://www.canva.com",
+    "repositoryUrl": null,
+    "documentationUrl": "https://www.canva.dev/docs/apps/quickstart/",
+    "categories": [
+      "marketing"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://api.canva.com/connect/v1/mcp",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in with your Canva account. This needs a Canva app with MCP enabled, registered by the Nessie operator.",
+        "scopes": []
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Sign in with your Canva account. This needs a Canva app with MCP enabled, registered by the Nessie operator.",
+    "aliases": [
+      "canva",
+      "design",
+      "graphics"
+    ]
+  }
+}

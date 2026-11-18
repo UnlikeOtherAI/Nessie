@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { firstPartyProviderOf, type AppConnectOutcome } from '@nessie/mcp-manage'
+import { connectionFieldSetOfTransport, type AppConnectOutcome } from '@nessie/mcp-manage'
 
 type ExternalFormWriter = Pick<PrismaClient, 'mcpCatalogEntry' | 'agentAppConnectionRequest'>
 
@@ -20,10 +20,10 @@ export const recordExternalAppConnectOutcome = async (
 }
 
 /**
- * Odoo's secure form needs a destination as well as a key, so its chat card
- * opens Apps. A successful probe there hands the same personal connection
- * back to the ordinary completion sweep, which rechecks authority and policy
- * before resuming the waiting run.
+ * An app with connection fields (Odoo's server, a Freshdesk subdomain) may be
+ * connected from Apps while its chat card waits. A successful probe there
+ * hands the same personal connection back to the ordinary completion sweep,
+ * which rechecks authority and policy before resuming the waiting run.
  */
 export const recordExternalAppConnectionVerification = async (
   prisma: ExternalFormWriter,
@@ -37,9 +37,9 @@ export const recordExternalAppConnectionVerification = async (
     id: instance.catalogEntryId,
     OR: [{ organizationId: null }, { organizationId: actor.tenant.organizationId }],
   }, select: { defaultTransportConfig: true } })
-  // Match the dispatcher's server-authored provider, never a label or an
-  // instance override. Generic catalogue writes cannot author first_party.
-  if (firstPartyProviderOf(catalog?.defaultTransportConfig) !== 'odoo') return
+  // Match the server-authored row (a first-party source or a signed templated
+  // remote), never a label or an instance override.
+  if (!connectionFieldSetOfTransport(catalog?.defaultTransportConfig).fields.length) return
   await prisma.agentAppConnectionRequest.updateMany({
     where: {
       organizationId: actor.tenant.organizationId, requestedByUserId: actor.actor.actorId,

@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import {
   appTrustBadge,
+  appTrustOrigin,
   appTrustState,
+  builtInAppText,
   showsTrustBadgeOnCard,
   type AppTrustState,
 } from '../src/components/features/apps/app-trust.js'
@@ -39,13 +41,34 @@ test('the four words, each with the sentence that says what it means', () => {
 })
 
 test('every state is distinguishable and every tone is a shared Pill tone', () => {
-  const badges = STATES.map(appTrustBadge)
+  const badges = STATES.map((state) => appTrustBadge(state))
   assert.equal(new Set(badges.map((badge) => badge.label)).size, STATES.length)
   assert.equal(new Set(badges.map((badge) => badge.iconId)).size, STATES.length)
   for (const badge of badges) {
     assert.ok(badge.description.endsWith('.'), badge.state)
     assert.ok(PILL_TONES.includes(badge.tone), `${badge.state}: ${badge.tone}`)
   }
+})
+
+test('a built-in connector says it is built into Nessie, never that Nessie made the service', () => {
+  assert.equal(appTrustOrigin({ distribution: 'builtin' }), 'builtIn')
+  for (const distribution of ['remote', 'package'] as const) {
+    assert.equal(appTrustOrigin({ distribution }), 'catalogue', distribution)
+  }
+  const builtIn = appTrustBadge('made', 'builtIn')
+  assert.deepEqual(builtIn, {
+    state: 'made',
+    iconId: 'shield',
+    label: 'Built into Nessie',
+    description: 'Nessie connects this with its own connector, so no third-party app is involved.',
+    tone: 'accent',
+  })
+  // The card's cube badge reads the same words as the chip.
+  assert.deepEqual(builtInAppText(), { label: builtIn.label, description: builtIn.description })
+  // A catalogue app Nessie made still says so; other states keep their own words.
+  assert.equal(appTrustBadge('made', 'catalogue').label, 'Made by Nessie')
+  assert.equal(appTrustBadge('blocked', 'builtIn').label, 'Blocked')
+  assert.equal(appTrustBadge('reviewed', 'builtIn').label, 'Reviewed by Nessie')
 })
 
 test('blocked wins, then a current review, then Nessie authorship', () => {
@@ -65,6 +88,25 @@ test('what Nessie has not checked is one word, whoever published it', () => {
   assert.equal(appTrustState(facts({ classification: 'public_unverified' })), 'notReviewed')
   // A curator's classification replaces the legacy level it was written over.
   assert.equal(appTrustState(facts({ trustLevel: 'nessie', classification: 'public_unverified' })), 'notReviewed')
+})
+
+test('Nessie\'s manifest decides its rows: a vendor connector it reviewed, everything else made by Nessie', () => {
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', trustLevel: 'verified' })), 'reviewed')
+  for (const nessieApp of ['api', 'builtin', 'first_party', 'product'] as const) {
+    assert.equal(appTrustState(facts({ nessieApp, trustLevel: 'nessie' })), 'made', nessieApp)
+  }
+  // A curator's classification does not override the manifest, and blocked still wins.
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', classification: 'public_unverified' })), 'reviewed')
+  assert.equal(appTrustState(facts({ nessieApp: 'connector', trustLevel: 'blocked' })), 'blocked')
+  // The review checked the vendor's listing and sign-in, not a live account, and the chip says so.
+  assert.equal(appTrustOrigin({ distribution: 'remote', nessieApp: 'connector' }), 'nessieConnector')
+  assert.equal(appTrustOrigin({ distribution: 'builtin', nessieApp: 'builtin' }), 'builtIn')
+  assert.equal(appTrustOrigin({ distribution: 'remote', nessieApp: 'api' }), 'catalogue')
+  const listed = appTrustBadge('reviewed', 'nessieConnector')
+  assert.equal(listed.label, 'Reviewed by Nessie')
+  assert.equal(listed.description,
+    'Nessie checked that the vendor publishes this connector and how you sign in. Nessie hasn’t tried it with a real account.')
+  assert.equal(appTrustBadge('reviewed', 'catalogue').description, 'Nessie checked this version of the app.')
 })
 
 test('a Nessie catalogue app is judged by its own approval and authorship flags', () => {

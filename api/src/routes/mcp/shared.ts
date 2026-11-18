@@ -9,6 +9,7 @@ import type { AppConfig } from '../../lib/server-context.js'
 import type { RealtimeHub } from '../types.js'
 import type { RateLimiter } from '../../services/rate-limit.js'
 import {
+  ConnectionFieldsError,
   McpCatalogError,
   MCP_CATALOG_ERROR_CODES,
   McpCredentialError,
@@ -118,6 +119,11 @@ export const JsonRecordSchema = z.record(z.string(), z.unknown())
  * re-throw to surface as a 500 via the Fastify error handler).
  */
 export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
+  // Which connection details are wrong and why, never the values themselves.
+  if (error instanceof ConnectionFieldsError) {
+    sendApiError(reply, 400, 'CONNECTION_FIELDS_INVALID', error.message, undefined, { connectionFields: error.issues })
+    return true
+  }
   if (error instanceof AgentToolPolicyError) {
     const status =
       error.code === AGENT_TOOL_POLICY_ERROR_CODES.AGENT_NOT_FOUND
@@ -157,6 +163,7 @@ export const sendMcpError = (reply: FastifyReply, error: unknown): boolean => {
           ? 403
           : error.code === MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE
               || error.code === MCP_INSTANCE_ERROR_CODES.MANAGED_BY_INTEGRATION
+              || error.code === MCP_INSTANCE_ERROR_CODES.BUILTIN_APP
           ? 409
           : error.code === MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED
           ? 424

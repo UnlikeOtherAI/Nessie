@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Agents can post to Slack as you, after you approve",
+  "changes": [
+    "The agents you talk to can post a Slack message or reply in a thread as you. Each post waits for you to approve its exact text in the conversation, and nothing is posted until you do.",
+    "Posting is available once your Nessie operator switches it on. Until then, the Slack page and its card under Verified say posting is not available yet, and an agent asked to post says so and posts nothing.",
+    "Once posting is on, Slack accounts connected before then need to be connected again to allow it.",
+    "The nessie.works docs now say what agents can post, and that posting has to be switched on first."
+  ]
+}
