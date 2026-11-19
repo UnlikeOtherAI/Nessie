@@ -361,8 +361,10 @@ Claims:
   proof) or the sign-in has ended (`TEAM_SWITCH_REAUTH_REQUIRED`). The session's
   own UOA team answers `409 TEAM_SESSION_OWN_TEAM` and is reached by the ordinary
   rotation above, which asks UOA nothing. A UOA outage (`TEAM_SWITCH_UNAVAILABLE`)
-  or a concurrent renewal (`TEAM_SWITCH_CONFLICT`) is retried once after 1.5 s and
-  otherwise reported as the sign-in service not answering, never as a sign-in.
+  or a concurrent renewal (`TEAM_SWITCH_CONFLICT`) is retried once after 1.5 s; if
+  it still fails, the switcher falls back to the ordinary rotation above, so this
+  path is never worse than switching was before it. A rotation that UOA cannot
+  answer is reported as the sign-in service not answering, never as a sign-in.
 
   Supported legacy no-proof explicit grants retain their source-bound durable
   intent, exact target comparison, current product service-access confirmation
