@@ -8,7 +8,7 @@ import { Icon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { tableRefusalMessage, useRestoreColumn, useTableHistory, useWriteTableRows } from '../api'
 import { restoreRequests } from '../grid/row-selection'
-import { tableRowPath } from '../paths'
+import { useTablesPaths } from '../paths'
 import { actorName } from '../present'
 import type { TableQueryState } from '../useTableQueryState'
 import { HistoryEntryRow } from './HistoryEntryRow'
@@ -35,6 +35,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
   const locale = i18n.resolvedLanguage ?? i18n.language
   const yesNo = useMemo(() => ({ yes: grid('grid.yes'), no: grid('grid.no') }), [grid])
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
   const { pushToast } = useToasts()
   const history = useTableHistory(detail.table.id, open)
   const entries = useMemo(() => history.data?.pages.flatMap((page) => page.entries) ?? [], [history.data])
@@ -91,7 +92,7 @@ export const TableHistoryDrawer = ({ detail, onClose, open, state }: TableHistor
               const sentence = historySentence(entry, { ...names, actor: actorName(entry.actor), locale, yesNo,
                 blank: t('history.blank'), aRow: t('history.aRow'), aColumn: t('history.aColumn') })
               return (
-                <HistoryEntryRow key={entry.seq} onOpenRow={(rowId) => void openRoute(tableRowPath(detail.table.id,
+                <HistoryEntryRow key={entry.seq} onOpenRow={(rowId) => void openRoute(paths.row(detail.table.id,
                   rowId))} onRestore={() => void restore(entry.seq, sentence)} onShowRows={() => showRows(sentence)}
                 restoring={restoring === entry.seq} rowOpens={Boolean(sentence.rowId
                   && names.rowName(sentence.rowId))} sentence={sentence} when={historyWhen(entry.at, locale)} />

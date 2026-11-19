@@ -2,7 +2,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { useTable, useTableImport } from '../api'
-import { tablePagePath } from '../paths'
+import { useTablesPaths } from '../paths'
 import { formatCount } from '../present'
 import { tableRefusalMessage } from '../refusals'
 import { importFailureSentence } from './import-failure'
@@ -19,6 +19,7 @@ const strong = <strong className="font-semibold text-[color:var(--tx)]" />
 export const ImportProgressStep = ({ importId, maxRows }: { importId: string; maxRows: number }) => {
   const { t } = useTranslation('tablesTransfer')
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
   const progress = useTableImport(importId)
   const imported = progress.data
   const table = useTable(imported?.tableId)
@@ -31,7 +32,7 @@ export const ImportProgressStep = ({ importId, maxRows }: { importId: string; ma
   const openTable = inserted > 0 || imported.state === 'done' ? (
     <div>
       <button className="admin-button admin-button-primary" type="button"
-        onClick={() => void openRoute(tablePagePath(imported.tableId))}>
+        onClick={() => void openRoute(paths.table(imported.tableId))}>
         {t('import.done.open')}
       </button>
     </div>

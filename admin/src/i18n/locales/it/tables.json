@@ -20,6 +20,10 @@
       "export": "Esportarla in Excel ogni volta che ti serve."
     }
   },
+  "projectEmpty": {
+    "body": "Questo progetto non ha ancora tabelle.",
+    "create": "Crea la prima tabella"
+  },
   "preparing": {
     "title": "Stiamo preparando le Tabelle per il tuo team…",
     "body": "Ci vogliono pochi secondi, una volta sola."

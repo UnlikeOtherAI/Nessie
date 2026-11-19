@@ -70,6 +70,8 @@ import '../../src/providers/notifications.css'
  *   upload=1               with page=import: a file is already uploaded (step 2)
  *   history=full           History lists one change of each kind, with Restore
  *   page=card              the table card in a conversation; card=table|view|project|deleted|hidden
+ *   project=events|public  the screen is opened from that project's Docs (`/projects/:id/docs/tables…`):
+ *                          its list holds only its tables, and new tables start as its own
  *   tables=off             Tables are switched off for the deployment (features.tables)
  *   admin=1                the reader is an organisation owner or admin
  *   open=<label>           press the control with this accessible name once the
@@ -112,9 +114,13 @@ Object.assign(window, { tablesFixture: fixture })
 
 const tableId = params.get('tableId') === 'plain' ? TABLE_ID.plain : TABLE_ID.venues
 const page = params.get('page') ?? 'list'
-const entry = page === 'table' ? `/tables/${tableId}` : page === 'deleted' ? '/tables/deleted'
-  : page === 'import' ? '/tables/import' : page === 'row' ? `/tables/${tableId}/rows/r-1`
-    : page === 'card' ? '/card' : '/tables'
+const projectScope = params.get('project')
+const PROJECT_IDS: Record<string, string> = { events: PROJECT.events, public: PROJECT.public }
+const base = projectScope && PROJECT_IDS[projectScope] ? `/projects/${PROJECT_IDS[projectScope]}/docs/tables`
+  : '/knowledge-base/tables'
+const entry = page === 'table' ? `${base}/${tableId}` : page === 'deleted' ? '/knowledge-base/tables/deleted'
+  : page === 'import' ? `${base}/import` : page === 'row' ? `${base}/${tableId}/rows/r-1`
+    : page === 'card' ? '/card' : base
 const importSearch = new URLSearchParams({
   ...(params.get('into') === '1' ? { into: TABLE_ID.venues } : {}),
   ...(params.get('upload') === '1' ? { upload: '7f000000-0000-4000-8000-000000000001' } : {}),
@@ -174,11 +180,15 @@ const Screen = () => {
     <main className="flex h-dvh min-h-0 min-w-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]"
       data-fixture-path={pathname} data-fixture-search={search}>
       <Routes>
-        <Route element={<TablesPage />} path="/tables" />
-        <Route element={<TablesDeletedPage />} path="/tables/deleted" />
-        <Route element={<TablesImportPage />} path="/tables/import" />
-        <Route element={<TablePage />} path="/tables/:tableId" />
-        <Route element={<TableRowPage />} path="/tables/:tableId/rows/:rowId" />
+        <Route element={<TablesPage />} path="/knowledge-base/tables" />
+        <Route element={<TablesDeletedPage />} path="/knowledge-base/tables/deleted" />
+        <Route element={<TablesImportPage />} path="/knowledge-base/tables/import" />
+        <Route element={<TablePage />} path="/knowledge-base/tables/:tableId" />
+        <Route element={<TableRowPage />} path="/knowledge-base/tables/:tableId/rows/:rowId" />
+        <Route element={<TablesPage />} path="/projects/:projectId/docs/tables" />
+        <Route element={<TablesImportPage />} path="/projects/:projectId/docs/tables/import" />
+        <Route element={<TablePage />} path="/projects/:projectId/docs/tables/:tableId" />
+        <Route element={<TableRowPage />} path="/projects/:projectId/docs/tables/:tableId/rows/:rowId" />
         <Route element={<div className="max-w-xl p-4"><TableCard metadata={{ tableRef: cardRef }} /></div>}
           path="/card" />
         <Route element={<p className="p-6 text-sm">A page outside Tables.</p>} path="*" />

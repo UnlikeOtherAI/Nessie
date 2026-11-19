@@ -5,7 +5,7 @@ import type { TableRow } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../../navigation/useOpenRoute'
 import { Icon } from '../../../../primitives/icons'
 import type { TableGridSlotProps } from '../../page/slot-props'
-import { tableRowPath } from '../../paths'
+import { useTablesPaths } from '../../paths'
 import { formatCell } from '../cell-format'
 import { liveColumns, type GridColumn } from '../column-types'
 import { LOAD_AHEAD_ROWS, SKELETON_ROWS } from '../grid-geometry'
@@ -48,6 +48,7 @@ export const TableRowList = ({
 }: TableRowListProps) => {
   const { t } = useTranslation('tablesGrid')
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
   const writes = useRowWrites(detail)
   const columns = useMemo(() => {
     const hidden = new Set(state.parts.hidden)
@@ -68,7 +69,7 @@ export const TableRowList = ({
     if (rows.length > 0 && lastIndex >= rows.length - LOAD_AHEAD_ROWS) loadMore()
   }, [lastIndex, loadMore, rows.length])
 
-  const open = (rowId: string) => void openRoute(tableRowPath(detail.table.id, rowId))
+  const open = (rowId: string) => void openRoute(paths.row(detail.table.id, rowId))
   const addRow = async () => {
     const row = await writes.addRow()
     if (row) open(row.id)

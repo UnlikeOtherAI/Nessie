@@ -187,7 +187,7 @@ const phoneJourneys = async (browser) => {
   const page = await context.newPage()
   await page.goto(`${FIXTURE}?page=table`)
   await page.getByRole('button', { name: /The Copper Kettle/ }).first().click()
-  await page.locator(`main[data-fixture-path="/tables/${VENUES}/rows/r-1"]`).waitFor()
+  await page.locator(`main[data-fixture-path="/knowledge-base/tables/${VENUES}/rows/r-1"]`).waitFor()
   const town = page.getByTestId('row-field-town').locator('input')
   await town.fill('Brackenford')
   await town.blur()
@@ -247,12 +247,12 @@ const listJourneys = async (page) => {
   }
   // The first table opens on its own page with the three starter columns asked for.
   await create('list=first&create=ok')
-  await page.locator('main[data-fixture-path="/tables/7b000000-0000-4000-8000-000000000007"]').waitFor()
+  await page.locator('main[data-fixture-path="/knowledge-base/tables/7b000000-0000-4000-8000-000000000007"]').waitFor()
   await see(page, 'Harbour stalls')
   // While the database is being made the list waits in words and tries again by itself.
   await create('list=first&create=preparing')
   await see(page, 'Getting Tables ready for your team…')
-  await page.locator('main[data-fixture-path="/tables/7b000000-0000-4000-8000-000000000007"]').waitFor({ timeout: 30_000 })
+  await page.locator('main[data-fixture-path="/knowledge-base/tables/7b000000-0000-4000-8000-000000000007"]').waitFor({ timeout: 30_000 })
   assert.equal(await page.evaluate(() => window.tablesFixture.creates()), 3)
   // A database that cannot be reached is the failure screen, never a server sentence.
   await create('list=first&create=unavailable')

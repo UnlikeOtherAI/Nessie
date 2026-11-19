@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableListItem } from '@nessie/schemas'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { DataTable } from '../../../shared/DataTable'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { tableRefusalMessage, useEmptyTablesBin, useRestoreTable, useTablesBin } from '../api'
+import { TABLES_PATH } from '../paths'
 import { actorName, formatDay, restorableUntil } from '../present'
-import { TablesMark } from './TablesHome'
+import { TablesMark } from '../TablesIcon'
 
 /**
  * Recently deleted: every deleted table, who deleted it and when, until when
@@ -18,6 +20,7 @@ import { TablesMark } from './TablesHome'
  */
 export const TablesBinScreen = () => {
   const { t } = useTranslation('tables')
+  const openRoute = useOpenRoute()
   const bin = useTablesBin()
   const restore = useRestoreTable()
   const empty = useEmptyTablesBin()
@@ -28,7 +31,7 @@ export const TablesBinScreen = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader leading={<TablesMark />} title={t('bin.title')} />
+      <ScreenHeader leading={<TablesMark />} onBack={() => void openRoute(TABLES_PATH)} title={t('bin.title')} />
       <PageBody>
         {bin.isError ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(bin.error)}</p> : (
           <DataTable

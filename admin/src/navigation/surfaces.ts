@@ -29,7 +29,7 @@ import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
 import { createDevSurfaces } from './dev-surfaces'
-import { createTablesSurfaces } from './tables-surfaces'
+import { createProjectTablesSurfaces, createTablesSurfaces } from './tables-surfaces'
 import { FAMILY_SURFACES } from './family-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
 import {
@@ -49,7 +49,6 @@ export const CHANNELS_ROOT = '/channels'
 const PROJECTS_ROOT = '/projects'
 const DEV_ROOT = '/dev'
 const KNOWLEDGE_ROOT = '/knowledge-base'
-const TABLES_ROOT = '/tables'
 const ADMIN_ROOT = '/admin'
 const COMMS_ROOT = '/comms'
 // Your settings keeps the Admin section id but has a root of its own
@@ -367,6 +366,8 @@ export const SURFACES: Surface[] = [
     section: 'projects',
     type: 'tabHost',
   },
+  // A project's tables, pushed over its Docs: the list, its import, a table and a row.
+  ...createProjectTablesSurfaces(PROJECTS_ROOT),
   {
     // One dashboard, full screen. Reached from the project's Dashboards list
     // and from the live tiles on its Overview, so Back returns to whichever
@@ -422,8 +423,8 @@ export const SURFACES: Surface[] = [
 
   ...createKnowledgeSurfaces(KNOWLEDGE_ROOT, KNOWLEDGE_INTENT, KNOWLEDGE_VIEW_INTENT),
 
-  // ── Tables ───────────────────────────────────────────────────────────────
-  ...createTablesSurfaces(TABLES_ROOT),
+  // ── Tables, a page of Docs ───────────────────────────────────────────────
+  ...createTablesSurfaces(KNOWLEDGE_ROOT),
 
   // ── Admin ────────────────────────────────────────────────────────────────
   ...createAdminSurfaces(ADMIN_ROOT),

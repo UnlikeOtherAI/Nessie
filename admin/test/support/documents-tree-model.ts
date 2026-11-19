@@ -86,6 +86,7 @@ export const build = (overrides: Partial<DocumentsTreeInput> = {}, calls: Calls 
     rowsIn: (parentPageId) => PAGES.filter((held) => held.parentPageId === parentPageId),
     selectedSpaceId: 'mine',
     t: i18n.getFixedT('en-GB', 'knowledgeFinder'),
+    tables: false,
     token: null,
     ...overrides,
   })
