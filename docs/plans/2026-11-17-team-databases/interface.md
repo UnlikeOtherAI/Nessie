@@ -45,9 +45,11 @@ holds rather than a separate destination).
 - **Doorways.**
   1. In Docs: the **Tables** row, and **New** → **Table** in the toolbar's
      New menu and in a folder's right-click menu. A table is not kept in the
-     folder; the dialog starts on the project of the folder it was opened
-     from (or of the project's Docs), else on the whole team, and the table
-     opens once it is made.
+     folder. The dialog starts on a project when it was opened from that
+     project's Docs, its Documents folder or a folder opened to that one
+     project (`metadata.projectDocuments` or `visibility: 'project'`; every
+     space carries a project id, so the id alone says nothing), else on the
+     whole team, and the table opens once it is made.
   2. In a conversation: the table card an agent's work posts, with **Open
      table**.
   3. In Documents: a spreadsheet's and a CSV or Excel file's More menu has
