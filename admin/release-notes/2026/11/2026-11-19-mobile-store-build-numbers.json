@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Assign build numbers for mobile store review",
+  "changes": ["Internal release preparation assigns iOS build 26 and Android version code 7. This does not change the app’s features."]
+}
