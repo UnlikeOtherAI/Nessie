@@ -44,7 +44,8 @@ const SCREENS = [
     'permission'] },
   // A project's Docs › Tables: only that project's tables, its name under the title, and Back to its Docs.
   { name: 'list-project', query: 'list=returning&project=events', words: ['Applicants', 'Riverside events'],
-    absent: ['Venues', 'Suppliers', 'Stock'], wideWords: ['New table'],
+    // The help rail's example names Venues, so the team's other tables are told apart by their own words.
+    absent: ['One venue we might sell to', 'Suppliers', 'Stock'], wideWords: ['New table'],
     wideSelectors: ['button[aria-label="Back to Docs"]'] },
   { name: 'list-project-empty', query: 'list=first&project=public', words: ['This project has no tables yet.',
     'Create your first table', 'Import a spreadsheet or CSV'], absent: ["Keep your team's lists in tables"] },
