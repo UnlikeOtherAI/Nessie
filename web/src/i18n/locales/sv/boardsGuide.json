@@ -114,7 +114,7 @@
     "items": [
       "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",
       "<strong>Bilagor</strong>: <strong>Ladda upp fil</strong>, eller släpp filer på listan. Att ta bort en fil markerar den som borttagen, med ditt namn och en valfri anledning; den kan fortfarande laddas ner.",
-      "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt kalkylblad</strong> som hör till ärendet.",
+      "<strong>Dokument</strong>: länka ett dokument eller en mapp från projektets Dokument, ladda upp en fil, eller starta en <strong>Ny anteckning</strong> eller ett <strong>Nytt spreadsheet</strong> som hör till ärendet.",
       "<strong>Etiketter</strong>: välj befintliga, eller skriv ett nytt namn och skapa det. <strong>Hantera etiketter…</strong> öppnar tavlans inställningar för etiketter."
     ]
   },

@@ -114,7 +114,7 @@
     "items": [
       "<strong>Comentarii</strong>: scrieți în caseta de jos și alegeți <strong>Publică</strong>. <strong>Atașează</strong> adaugă un fișier, fie ca document, fie ca atașament. Comentariile proprii pot fi editate sau șterse din meniul lor.",
       "<strong>Atașamente</strong>: <strong>Încărcați fișierul</strong>, sau trageți fișierele pe listă. Eliminarea unui fișier îl marchează ca eliminat, cu numele dvs. și un motiv opțional; el poate fi descărcat în continuare.",
-      "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori o <strong>Foaie de calcul nouă</strong> care aparține tichetului.",
+      "<strong>Documente</strong>: legați un document sau un dosar din Documente-ul proiectului, încărcați un fișier sau începeți o <strong>Notă nouă</strong> ori un <strong>Spreadsheet nou</strong> care aparține tichetului.",
       "<strong>Etichete</strong>: alegeți etichete existente sau scrieți un nume nou și creați-l. <strong>Gestionați etichetele…</strong> deschide setările de etichete ale panoului."
     ]
   },

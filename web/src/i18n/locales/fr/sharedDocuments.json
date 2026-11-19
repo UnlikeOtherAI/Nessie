@@ -1,12 +1,12 @@
 {
-  "intro": "La plupart des équipes conservent leurs connaissances à la fois à quatre endroits : un disque partagé, un wiki que personne ne met à jour, des tableurs qui circulent par e-mail, et la boîte de réception de la personne qui a rédigé la dernière version. Les agents ne peuvent pas aider sur des documents qu’ils ne trouvent pas. Dans Nessie, les plans, notes, tableurs et fichiers sur lesquels travaille votre équipe se trouvent au même endroit, et vos agents y travaillent à vos côtés — avec les mêmes accès que chacun.",
+  "intro": "La plupart des équipes conservent leurs connaissances à la fois à quatre endroits : un disque partagé, un wiki que personne ne met à jour, des spreadsheets qui circulent par e-mail, et la boîte de réception de la personne qui a rédigé la dernière version. Les agents ne peuvent pas aider sur des documents qu’ils ne trouvent pas. Dans Nessie, les plans, notes, spreadsheets et fichiers sur lesquels travaille votre équipe se trouvent au même endroit, et vos agents y travaillent à vos côtés — avec les mêmes accès que chacun.",
   "figures": {
     "tree": {
       "alt": "Nessie Documents avec une arborescence de dossiers à gauche et le document Plan de lancement ouvert à droite.",
       "caption": "Le lancement de printemps d’une chaîne de cafés : plan, recettes, devis des fournisseurs, coûts de la carte et photos dans un seul dossier."
     },
     "spreadsheet": {
-      "alt": "Un tableur dans Nessie avec un filtre appliqué et une bannière pour une version enregistrée avant qu’un agent ne supprime des lignes.",
+      "alt": "Un spreadsheet dans Nessie avec un filtre appliqué et une bannière pour une version enregistrée avant qu’un agent ne supprime des lignes.",
       "caption": "Un agent a supprimé trois lignes. Nessie a d’abord enregistré une version, et l’indique."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Un seul endroit pour ce que votre équipe consigne par écrit",
       "text": [
-        "Chaque personne dispose de <strong>Mes Documents</strong>. Chaque projet a son propre dossier, dans le projet et dans Documents. Les espaces regroupent ce qu’un groupe partage, comme les règles de toute l’entreprise. Téléversez tout — PDF, fichiers Office, photos, archives — ou rédigez dans Nessie : documents, tableurs que plusieurs personnes modifient en même temps, et maquettes filaires cliquables. Parcourez le tout en colonnes, en arborescence ou en liste, sur votre ordinateur ou votre téléphone."
+        "Chaque personne dispose de <strong>Mes Documents</strong>. Chaque projet a son propre dossier, dans le projet et dans Documents. Les espaces regroupent ce qu’un groupe partage, comme les règles de toute l’entreprise. Téléversez tout — PDF, fichiers Office, photos, archives — ou rédigez dans Nessie : documents, spreadsheets que plusieurs personnes modifient en même temps, et maquettes filaires cliquables. Parcourez le tout en colonnes, en arborescence ou en liste, sur votre ordinateur ou votre téléphone."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Demandez, et il trouve le document.</strong> Un agent recherche les documents qu’il est autorisé à lire et répond à partir de ceux-ci.",
         "<strong>Regardez-le écrire.</strong> Lorsqu’un agent rédige un rapport, vous voyez le texte apparaître au fur et à mesure. Arrêtez-le à tout moment : rien n’est enregistré.",
         "<strong>Un assistant à côté de chaque document.</strong> Appuyez sur <strong>Assistant</strong> sur n’importe quel document ouvert et demandez une modification ; l’agent modifie la page que vous regardez.",
-        "<strong>Des tableurs en direct.</strong> Un agent complète ou met en ordre un tableur pendant que vous regardez les cellules changer, et chacun voit qui y travaille."
+        "<strong>Des spreadsheets en direct.</strong> Un agent complète ou met en ordre un spreadsheet pendant que vous regardez les cellules changer, et chacun voit qui y travaille."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Les brouillons d’agents vous attendent.</strong> Ce qu’un agent rédige est marqué comme à relire. Vous voyez les modifications, demandez-en d’autres dans un commentaire, ou publiez.",
-        "<strong>Chaque modification est une version.</strong> Revenez à n’importe quelle version antérieure, qu’elle ait été faite par une personne ou par un agent. Les tableurs enregistrent d’eux-mêmes une version avant toute opération destructive.",
+        "<strong>Chaque modification est une version.</strong> Revenez à n’importe quelle version antérieure, qu’elle ait été faite par une personne ou par un agent. Les spreadsheets enregistrent d’eux-mêmes une version avant toute opération destructive.",
         "<strong>La suppression demande une double confirmation</strong> lorsqu’elle retirerait un dossier rempli de travail pour tout le monde."
       ]
     },
@@ -63,7 +63,7 @@
         "Faites un clic droit sur la synthèse, choisissez <strong>Partage…</strong> et partagez-la avec un collègue."
       ],
       "after": [
-        "Chaque étape est expliquée dans les guides : <documents>Documents</documents>, <spreadsheets>Tableurs</spreadsheets> et <folderSync>Synchroniser les documents avec votre ordinateur</folderSync>."
+        "Chaque étape est expliquée dans les guides : <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> et <folderSync>Synchroniser les documents avec votre ordinateur</folderSync>."
       ]
     }
   },

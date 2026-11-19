@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumenti",
-        "summary": "Pišite, delite i sinhronizujte dokumente i tabele sa ljudima i agentima."
+        "summary": "Pišite, delite i sinhronizujte dokumente i spreadsheete sa ljudima i agentima."
       },
       "clients": {
         "label": "Klijenti i prodaja",
@@ -178,9 +178,9 @@
       "summary": "Organizujte, pišite, delite i pregledajte dokumente i datoteke na kojima ljudi i agenti rade zajedno."
     },
     "spreadsheets": {
-      "navLabel": "Tabele",
-      "title": "Tabele",
-      "summary": "Pravite, uvozite, uređujte i izvozite tabele na kojima ljudi i agenti rade istovremeno."
+      "navLabel": "Spreadsheeti",
+      "title": "Spreadsheeti",
+      "summary": "Pravite, uvozite, uređujte i izvozite spreadsheete na kojima ljudi i agenti rade istovremeno."
     },
     "tablesGuide": {
       "navLabel": "Tabele",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Deljeni dokumenti",
       "title": "Deljeni dokumenti na kojima vaši agenti mogu da rade",
-      "summary": "Jedno mesto za dokumente, tabele i datoteke vašeg tima, na kojem agenti čitaju i pišu zajedno sa vama prema istim pravilima pristupa."
+      "summary": "Jedno mesto za dokumente, spreadsheete i datoteke vašeg tima, na kojem agenti čitaju i pišu zajedno sa vama prema istim pravilima pristupa."
     },
     "development": {
       "navLabel": "Razvoj softvera",

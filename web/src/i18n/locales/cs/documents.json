@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenty jsou místo, kde váš tým uchovává to, co zapisuje: plány, poznámky, tabulky, wireframy a každý nahraný soubor. Lidé i agenti pracují ve stejných dokumentech se stejnými pravidly přístupu a každá změna se uchová jako verze, ke které se můžete vrátit.",
+  "intro": "Dokumenty jsou místo, kde váš tým uchovává to, co zapisuje: plány, poznámky, spreadsheety, wireframy a každý nahraný soubor. Lidé i agenti pracují ve stejných dokumentech se stejnými pravidly přístupu a každá změna se uchová jako verze, ke které se můžete vrátit.",
   "sections": {
     "find": {
       "title": "Kde to najdete",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Vytvořte dokument, sešit, tabulku nebo wireframe",
+      "title": "Vytvořte dokument, spreadsheet, tabulku nebo wireframe",
       "steps": [
         "Otevřete složku, kam to má patřit.",
-        "Stiskněte <strong>Nové</strong> a zvolte <strong>Složku</strong>, <strong>Dokument</strong>, <strong>Sešit</strong>, <strong>Tabulku</strong>, <strong>Wireframe</strong> nebo <strong>Nahrát…</strong>.",
-        "Napište název. Nový dokument se otevře v editoru; tabulka nebo wireframe se otevře připravená k použití."
+        "Stiskněte <strong>Nové</strong> a zvolte <strong>Složku</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabulku</strong>, <strong>Wireframe</strong> nebo <strong>Nahrát…</strong>.",
+        "Napište název. Nový dokument se otevře v editoru; spreadsheet nebo wireframe se otevře připravený k použití."
       ],
       "after": [
         "Kliknutí pravým tlačítkem na prázdnou část složky nabídne stejné možnosti. Prázdná složka také ukazuje tlačítka pro ty, které do ní patří.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Náhledy.</strong> PDF, obrázky, video, zvuk a textové soubory se otevírají v Dokumentech. Ostatní soubory Office, knihy a dlouhé soubory se otevírají jako čitelný textový náhled s možností vyhledávání; původní rozvržení zobrazíte stažením souboru.",
         "<strong>Dokumenty Word.</strong> Nahrajte soubor .docx a jeho text a základní struktura se importují do upravitelného dokumentu Nessie. Formátování se může lišit. Původní soubor zůstane ke stažení i po úpravě dokumentu.",
-        "<strong>Soubory tabulek.</strong> Nahraný soubor .xlsx, .csv nebo .tsv se stane tabulkou, kterou tu můžete upravovat. Viz <spreadsheets>Tabulky</spreadsheets>.",
+        "<strong>Soubory spreadsheetů.</strong> Nahraný soubor .xlsx, .csv nebo .tsv se stane spreadsheetem, který tu můžete upravovat. Viz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové soubory.</strong> Soubory Markdown, HTML a prostý text lze upravit přímo na místě tlačítky <strong>Upravit Markdown</strong>, <strong>Upravit HTML</strong> nebo <strong>Upravit textový soubor</strong>.",
         "<strong>Nová verze souboru.</strong> Z nabídky souboru zvolte <strong>Nahrát novou verzi…</strong>. Starší verze zůstanou v jeho historii.",
         "<strong>Archivy.</strong> Soubor .zip nebo jiný archiv ukáže svůj obsah tlačítkem <strong>Zobrazit obsah archivu</strong>. <strong>Rozbalit</strong> je umístí do nové složky vedle něj."
@@ -182,7 +182,7 @@
         "Stiskněte <strong>Stáhnout ZIP</strong>, <strong>Přesunout do…</strong> nebo <strong>Smazat</strong>."
       ],
       "after": [
-        "ZIP obsahuje až 500 položek a 60 MiB. Složky přijdou se vším, co v nich smíte vidět. Dokumenty přijdou jako Markdown nebo HTML, tabulky jako .xlsx, wireframy jako .wf.zip a soubory tak, jak byly nahrány. Pokud se jedna položka nepřesune nebo nesmaže, ostatní zůstanou hotové a zbytek můžete zkusit znovu."
+        "ZIP obsahuje až 500 položek a 60 MiB. Složky přijdou se vším, co v nich smíte vidět. Dokumenty přijdou jako Markdown nebo HTML, spreadsheety jako .xlsx, wireframy jako .wf.zip a soubory tak, jak byly nahrány. Pokud se jedna položka nepřesune nebo nesmaže, ostatní zůstanou hotové a zbytek můžete zkusit znovu."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Zjistěte, kdo je v dokumentu",
       "text": [
-        "Když mají stejný dokument nebo tabulku otevřené jiní — lidé, nebo agenti — jejich obrázky se objeví nahoře a jejich místo v textu je označené. Najetím na obrázek uvidíte, kde jsou."
+        "Když mají stejný dokument nebo spreadsheet otevřené jiní — lidé, nebo agenti — jejich obrázky se objeví nahoře a jejich místo v textu je označené. Najetím na obrázek uvidíte, kde jsou."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Napište agentovi <strong>Pokyny</strong> a uložte."
       ],
       "after": [
-        "Dokument pak ukazuje <strong>Odesláno</strong> agentovi ke kontrole a <strong>Zkontroloval</strong> ji, jakmile se na to podívá; <strong>Otevřít vlákno kontroly</strong> v jeho nabídce otevře konverzaci. Pozastavit nebo změnit to můžete v <strong>Admin</strong> → <strong>Automatizace</strong>. Agent se nikdy neprobudí kvůli vlastním úpravám a tabulky ho neprobudí."
+        "Dokument pak ukazuje <strong>Odesláno</strong> agentovi ke kontrole a <strong>Zkontroloval</strong> ji, jakmile se na to podívá; <strong>Otevřít vlákno kontroly</strong> v jeho nabídce otevře konverzaci. Pozastavit nebo změnit to můžete v <strong>Admin</strong> → <strong>Automatizace</strong>. Agent se nikdy neprobudí kvůli vlastním úpravám a spreadsheety ho neprobudí."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Vytvořit prostor: název, kdo ho může vidět a kteří agenti v něm mohou pracovat."
     },
     "newMenu": {
-      "alt": "Nabídka Nové: Složka, Dokument, Tabulka, Wireframe a Nahrát.",
-      "caption": "Nové přidá složku, dokument, tabulku nebo wireframe, nebo nahraje soubory."
+      "alt": "Nabídka Nové: Složka, Dokument, Spreadsheet, Wireframe a Nahrát.",
+      "caption": "Nové přidá složku, dokument, spreadsheet nebo wireframe, nebo nahraje soubory."
     },
     "archive": {
       "alt": "Obsah archivu vypsaný v dialogu s tlačítkem Rozbalit.",

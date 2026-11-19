@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Slett en agent",
-    "text": "Åpne <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan slette dine egne agenter; eiere og administratorer i organisasjonen kan også slette delte agenter. Bruk slettknappen på raden, eller åpne agenten → <strong>Avansert</strong> → <strong>Slett denne agenten</strong>. Bekreftelsen tilbyr <strong>Last ned ZIP</strong>, slik at du kan ta vare på dokumentene først. ZIP-filen inneholder opplastede filer, dokumenttekst, regneark og mapper, opptil 500 elementer og 60 MiB filinnhold. En mislykket nedlasting lar agenten og dokumentene være på plass. Velg <strong>Slett agent</strong> for å fjerne agenten og dokumentmappene, slette utløserne og avbryte pågående kjøringer. Tidligere meldinger og referanser blir stående under <strong>Avviklet agent</strong>."
+    "text": "Åpne <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan slette dine egne agenter; eiere og administratorer i organisasjonen kan også slette delte agenter. Bruk slettknappen på raden, eller åpne agenten → <strong>Avansert</strong> → <strong>Slett denne agenten</strong>. Bekreftelsen tilbyr <strong>Last ned ZIP</strong>, slik at du kan ta vare på dokumentene først. ZIP-filen inneholder opplastede filer, dokumenttekst, spreadsheets og mapper, opptil 500 elementer og 60 MiB filinnhold. En mislykket nedlasting lar agenten og dokumentene være på plass. Velg <strong>Slett agent</strong> for å fjerne agenten og dokumentmappene, slette utløserne og avbryte pågående kjøringer. Tidligere meldinger og referanser blir stående under <strong>Avviklet agent</strong>."
   },
   "words": {
     "title": "Hva ordene betyr",

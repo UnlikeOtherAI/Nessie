@@ -5,14 +5,14 @@
       "title": "Mistä sen löytää",
       "items": [
         "Avaa <strong>Docs</strong> ja valitse sen ensimmäisestä sarakkeesta <strong>Tietotaulut</strong>. Projektin omat tietotaulut ovat siinä projektissa: avaa sen <strong>Docs</strong> ja valitse yläreunasta <strong>Tietotaulut</strong>.",
-        "Docsissa avatulla taulukolla, CSV- tai Excel-tiedostolla on toimintojen joukossa <strong>Tee tästä tietotaulu</strong>. Se avaa tuonnin valitulla tiedostolla.",
+        "Docsissa avatulla spreadsheetillä, CSV- tai Excel-tiedostolla on toimintojen joukossa <strong>Tee tästä tietotaulu</strong>. Se avaa tuonnin valitulla tiedostolla.",
         "Kun agentti luo tai muuttaa tietotaulun keskustelussa, se julkaisee kortin, jossa on <strong>Avaa tietotaulu</strong>."
       ]
     },
     "choose": {
-      "title": "Tietotaulu vai taulukko",
+      "title": "Tietotaulu vai spreadsheet",
       "text": [
-        "Käytä tietotaulua luettelolle, jota suodatat, lasket tai päivität rivi riviltä, ja kaikelle, minkä agentti pitää ajan tasalla ajojen välillä. Käytä <spreadsheets>taulukkoa</spreadsheets> kaavoihin, muotoiluun ja vapaaseen asetteluun. Taulukko voidaan muuttaa tietotauluksi, ja tietotaulu voidaan viedä Exceliin."
+        "Käytä tietotaulua luettelolle, jota suodatat, lasket tai päivität rivi riviltä, ja kaikelle, minkä agentti pitää ajan tasalla ajojen välillä. Käytä <spreadsheets>spreadsheetiä</spreadsheets> kaavoihin, muotoiluun ja vapaaseen asetteluun. Spreadsheet voidaan muuttaa tietotauluksi, ja tietotaulu voidaan viedä Exceliin."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Taulukon tai CSV-tiedoston tuonti",
+      "title": "Spreadsheetin tai CSV-tiedoston tuonti",
       "steps": [
         "Avaa Docsissa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
@@ -127,7 +127,7 @@
         "Tietotaulu voi sisältää enintään 250 000 riviä ja 300 saraketta, ja tiimi enintään 200 tietotaulua. Nessiesi ylläpitäjä voi muuttaa näitä rajoja.",
         "Kaavoja ei ole, eikä rivien välillä ole linkkejä eri tietotaulujen välillä. Ainoa hakutoiminto tietotaulujen välillä on suodatin <strong>on toisen tietotaulun sarakkeessa</strong>.",
         "”Tällä viikolla”, ”viime kuussa” ja ”viimeisen 30 päivän aikana” lasketaan UTC-ajassa.",
-        "Docsista tuotua taulukkoa luetaan viimeksi tallennetussa versiossa.",
+        "Docsista tuotua spreadsheetiä luetaan viimeksi tallennetussa versiossa.",
         "Tietotaulu toimii puhelimella luettelona: hae, avaa rivi muokataksesi sen kenttiä, tai valitse <strong>Näytä taulukkona</strong> koko ruudukkoa varten.",
         "Jos Nessien ylläpitäjä kytkee Tietotaulut pois, Tietotaulut-osio katoaa, samoin agenttien ja yhdistettyjen tekoälyohjelmien tietotaulutyökalut."
       ]

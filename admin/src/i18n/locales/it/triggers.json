@@ -819,7 +819,7 @@
     "labels": "Etichette",
     "anyLabel": "Qualsiasi etichetta",
     "labelsHelp": "Solo le pagine con almeno una di queste etichette.",
-    "spreadsheetHint": "Un foglio di calcolo non lo attiva mai: le modifiche alle celle vengono salvate in tempo reale.",
+    "spreadsheetHint": "Uno spreadsheet non lo attiva mai: le modifiche alle celle vengono salvate in tempo reale.",
     "wakeTitle": "Attiva l’agente quando",
     "kinds": {
       "document": {
@@ -888,7 +888,7 @@
       "removedPage": "una pagina rimossa",
       "unreadableSpace": "Uno spazio che non puoi aprire",
       "labelFilter": "Solo pagine con etichette {{labels}}",
-      "watchSummary": "{{kinds}}; mai i fogli di calcolo",
+      "watchSummary": "{{kinds}}; mai gli spreadsheet",
       "wakesAgent": "Attiva l’agente",
       "wakeSummary": "{{window}} dal primo {{action}}, una volta per ogni modifica in quell’intervallo",
       "agentEdits": "Modifiche degli agenti",

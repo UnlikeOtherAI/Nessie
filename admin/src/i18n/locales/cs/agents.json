@@ -783,8 +783,8 @@
         "description": "Čtení a úpravy souborů a příloh zpráv."
       },
       "spreadsheets": {
-        "label": "Tabulky",
-        "description": "Čtení a úpravy buněk, vzorců, listů, řazení a filtrů."
+        "label": "Spreadsheety",
+        "description": "Čtení a úpravy spreadsheetů: buněk, vzorců, listů, řazení a filtrů."
       },
       "tables": {
         "label": "Datové tabulky",

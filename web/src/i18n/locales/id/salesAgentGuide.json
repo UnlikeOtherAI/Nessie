@@ -22,7 +22,7 @@
       },
       {
         "term": "Sumber di Dokumen",
-        "meaning": "Folder yang berisi daftar perusahaan Anda, dibagikan kepada agen di bawah <strong>Agen dengan akses</strong>, beserta alat <strong>Basis pengetahuan</strong> dan <strong>Lembar kerja</strong> untuk membacanya."
+        "meaning": "Folder yang berisi daftar perusahaan Anda, dibagikan kepada agen di bawah <strong>Agen dengan akses</strong>, beserta alat <strong>Basis pengetahuan</strong> dan <strong>Spreadsheet</strong> untuk membacanya."
       },
       {
         "term": "Alat riset",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
-      "Daftar perusahaan Anda di Dokumen: spreadsheet dengan satu baris per perusahaan dan, sebaiknya, ID tetap untuk setiap baris. Lihat <spreadsheets>Lembar kerja</spreadsheets>.",
+      "Daftar perusahaan Anda di Dokumen: spreadsheet dengan satu baris per perusahaan dan, sebaiknya, ID tetap untuk setiap baris. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
       "Dokumen singkat yang menyebutkan apa yang Anda jual dan apa yang boleh Anda klaim: produk, fungsinya, dan apa yang tidak boleh dijanjikan. Pesan agen tidak boleh menyebutkan apa pun yang tidak ada di dalamnya.",
       "CRM tim. Lihat <crm>Kontak dan CRM</crm>.",
       "Saluran email atau nomor telepon di Klien yang akan digunakan untuk mengirim pesan. Lihat <channels>Saluran pelanggan</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Buka <strong>Dokumen</strong> dan folder yang berisi daftar serta dokumen penawaran Anda.",
       "Buka <strong>Berbagi & pengaturan</strong>. Di bawah <strong>Agen dengan akses</strong>, pilih agen dan tunggu sampai <strong>Menyimpan…</strong> hilang.",
-      "Di tab <strong>Akses</strong> agen, periksa bahwa alat <strong>Basis pengetahuan</strong> dan <strong>Lembar kerja</strong> aktif. Tanpa keduanya, agen tidak dapat membuka folder yang diberikan kepadanya."
+      "Di tab <strong>Akses</strong> agen, periksa bahwa alat <strong>Basis pengetahuan</strong> dan <strong>Spreadsheet</strong> aktif. Tanpa keduanya, agen tidak dapat membuka folder yang diberikan kepadanya."
     ],
     "after": [
       "Bagikan satu folder yang dibutuhkan pekerjaan, bukan seluruh ruang. Agen hanya melihat apa yang Anda bagikan dengannya."

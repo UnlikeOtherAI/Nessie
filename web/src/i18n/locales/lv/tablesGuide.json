@@ -5,14 +5,14 @@
       "title": "Kur to atrast",
       "items": [
         "Atveriet <strong>Dokumenti</strong> un pirmajā kolonnā izvēlieties <strong>Tabulas</strong>. Projekta tabulas atrodas pašā projektā: atveriet tā <strong>Dokumenti</strong> un augšā izvēlieties <strong>Tabulas</strong>.",
-        "Dokumentos atvērtai izklājlapai, CSV vai Excel failam darbībās ir <strong>Izveidot tabulu no šī</strong>. Tā atver importu ar izvēlēto failu.",
+        "Dokumentos atvērtam spreadsheet, CSV vai Excel failam darbībās ir <strong>Izveidot tabulu no šī</strong>. Tā atver importu ar izvēlēto failu.",
         "Kad aģents sarunā izveido vai maina tabulu, tas publicē kartīti ar <strong>Atvērt tabulu</strong>."
       ]
     },
     "choose": {
-      "title": "Tabula vai izklājlapa",
+      "title": "Tabula vai spreadsheet",
       "text": [
-        "Tabulu izmantojiet sarakstam, ko filtrējat, skaitāt vai atjaunināt rindu pa rindai, un jebkam, ko aģents uztur aktuālu starp palaišanām. <spreadsheets>Izklājlapu</spreadsheets> izmantojiet formulām, formatējumam un brīvam izkārtojumam. Izklājlapu var pārvērst tabulā, bet tabulu – eksportēt uz Excel."
+        "Tabulu izmantojiet sarakstam, ko filtrējat, skaitāt vai atjaunināt rindu pa rindai, un jebkam, ko aģents uztur aktuālu starp palaišanām. <spreadsheets>spreadsheet</spreadsheets> izmantojiet formulām, formatējumam un brīvam izkārtojumam. spreadsheet var pārvērst tabulā, bet tabulu – eksportēt uz Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importējiet izklājlapu vai CSV",
+      "title": "Importējiet spreadsheet vai CSV",
       "steps": [
         "Atveriet <strong>Tabulas</strong> sadaļā Dokumenti un nospiediet <strong>Importēt</strong>, vai izmantojiet <strong>Izveidot tabulu no šī</strong> failam sadaļā Dokumenti.",
         "Zem <strong>Kur ir saraksts?</strong> izvēlieties <strong>Augšupielādēt failu</strong> CSV vai Excel failam vai <strong>Izvēlēties no Dokumentiem</strong>. Excel failam ar vairākām lapām zem <strong>Kura lapa?</strong> izvēlieties vienu.",
@@ -127,7 +127,7 @@
         "Tabulā var būt līdz 250 000 rindām un 300 kolonnām, bet komandā – līdz 200 tabulām. Persona, kas pārvalda jūsu Nessie, var mainīt šos ierobežojumus.",
         "Formulu nav, un nav saišu starp dažādu tabulu rindām. Vienīgā meklēšana starp tabulām ir filtrs <strong>ir cita tabulas kolonnā</strong>.",
         "„Šonedēļ“, „pagājušajā mēnesī“ un „pēdējo 30 dienu laikā“ tiek aprēķināti UTC laikā.",
-        "Izklājlapa, importēta no Dokumentiem, tiek nolasīta pēc pēdējās saglabātās versijas.",
+        "Spreadsheet, importēts no Dokumentiem, tiek nolasīts pēc pēdējās saglabātās versijas.",
         "Tālrunī tabula darbojas kā saraksts: meklējiet, atveriet rindu, lai rediģētu tās laukus, vai izvēlieties <strong>Rādīt kā tabulu</strong> pilnam režģim.",
         "Ja jūsu Nessie uzturētājs izslēdz Tabulas, pazūd sadaļa Tabulas, kā arī tabulu rīki aģentiem un pievienotajām MI programmām."
       ]

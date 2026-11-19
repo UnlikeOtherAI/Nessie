@@ -35,10 +35,10 @@
         "<strong>Mappar</strong> visas som mappar, en för varje utrymme och projekt du kan läsa, med dina egna dokument under Mina dokument.",
         "<strong>Uppladdade filer</strong> behåller sitt ursprungliga format, och synkroniseras åt båda håll när du kan redigera dem.",
         "<strong>Dokument</strong> blir Markdown-filer (.md) och synkroniseras åt båda håll. Ett dokument med formatering som en Markdown-fil inte kan innehålla är skrivskyddat på datorn.",
-        "<strong>Kalkylblad</strong> blir .xlsx-filer av den senast sparade versionen, och är skrivskyddade på datorn. Redigera dem i Nessie."
+        "<strong>Spreadsheets</strong> blir .xlsx-filer av den senast sparade versionen, och är skrivskyddade på datorn. Redigera dem i Nessie."
       ],
       "after": [
-        "Kopieras inte: agenters egna dokument, dokument som delats med dig ett i taget, arkiverade dokument, länkar och genvägar, och filer över 5 GB. Ett helt nytt kalkylblad visas när dess första version har sparats."
+        "Kopieras inte: agenters egna dokument, dokument som delats med dig ett i taget, arkiverade dokument, länkar och genvägar, och filer över 5 GB. Ett helt nytt spreadsheet visas när dess första version har sparats."
       ]
     },
     "decide": {

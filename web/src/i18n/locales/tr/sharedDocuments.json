@@ -1,12 +1,12 @@
 {
-  "intro": "Çoğu ekip bilgisini aynı anda dört yerde tutar: paylaşılan bir sürücü, kimsenin güncellemediği bir wiki, e-postayla dolaştırılan elektronik tablolar ve son sürümü yazan kişinin gelen kutusu. Ajanlar, bulamadıkları belgelerde yardımcı olamaz. Nessie’de ekibinizin üzerinde çalıştığı planlar, notlar, elektronik tablolar ve dosyalar tek bir yerde durur; ajanlarınız da herkesle aynı erişimle, sizin yanınızda onların içinde çalışır.",
+  "intro": "Çoğu ekip bilgisini aynı anda dört yerde tutar: paylaşılan bir sürücü, kimsenin güncellemediği bir wiki, e-postayla dolaştırılan spreadsheet’ler ve son sürümü yazan kişinin gelen kutusu. Ajanlar, bulamadıkları belgelerde yardımcı olamaz. Nessie’de ekibinizin üzerinde çalıştığı planlar, notlar, spreadsheet’ler ve dosyalar tek bir yerde durur; ajanlarınız da herkesle aynı erişimle, sizin yanınızda onların içinde çalışır.",
   "figures": {
     "tree": {
       "alt": "Solda klasör ağacı ve sağda açık Launch plan belgesiyle Nessie Belgeler.",
       "caption": "Bir kafe zincirinin bahar lansmanı: plan, tarifler, tedarikçi teklifleri, menü maliyetleri ve fotoğraflar tek bir klasörde."
     },
     "spreadsheet": {
-      "alt": "Bir filtre uygulanmış Nessie elektronik tablosu ve bir ajan satır silmeden önce kaydedilmiş bir sürüm için bir bildirim.",
+      "alt": "Bir filtre uygulanmış Nessie spreadsheet’i ve bir ajan satır silmeden önce kaydedilmiş bir sürüm için bir bildirim.",
       "caption": "Bir ajan üç satır sildi. Nessie önce bir sürüm kaydetti ve bunu söylüyor."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Ekibinizin yazılı olarak tuttuğu her şey için tek bir yer",
       "text": [
-        "Her kişinin <strong>Belgelerim</strong>’i vardır. Her projenin, hem projenin içinde hem de Belgeler’de kendi klasörü vardır. Alanlar, bir grubun paylaştığı şeyleri tutar; örneğin tüm şirketin politikaları. Her şeyi yükleyin — PDF’ler, Ofis dosyaları, fotoğraflar, arşivler — ya da Nessie’de yazın: belgeler, birkaç kişinin aynı anda düzenlediği elektronik tablolar ve tıklanabilir wireframe’ler. Hepsine sütunlar, ağaç ya da liste halinde, bilgisayarınızda ya da telefonunuzda göz atın."
+        "Her kişinin <strong>Belgelerim</strong>’i vardır. Her projenin, hem projenin içinde hem de Belgeler’de kendi klasörü vardır. Alanlar, bir grubun paylaştığı şeyleri tutar; örneğin tüm şirketin politikaları. Her şeyi yükleyin — PDF’ler, Ofis dosyaları, fotoğraflar, arşivler — ya da Nessie’de yazın: belgeler, birkaç kişinin aynı anda düzenlediği spreadsheet’ler ve tıklanabilir wireframe’ler. Hepsine sütunlar, ağaç ya da liste halinde, bilgisayarınızda ya da telefonunuzda göz atın."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Sorun, belgeyi bulsun.</strong> Bir ajan, okumasına izin verilen belgelerde arama yapar ve onlardan yanıtlar.",
         "<strong>Yazışını izleyin.</strong> Bir ajan bir rapor yazdığında, metnin yazdıkça geldiğini görürsünüz. İstediğiniz an durdurun; hiçbir şey kaydedilmez.",
         "<strong>Her belgenin yanında bir asistan.</strong> Açık herhangi bir belgede <strong>Asistan</strong>’a basın ve bir değişiklik isteyin; ajan baktığınız sayfayı düzenler.",
-        "<strong>Canlı elektronik tablolar.</strong> Bir ajan, siz hücrelerin değiştiğini izlerken bir elektronik tabloyu doldurur ya da düzenler ve herkes kimin orada olduğunu görür."
+        "<strong>Canlı spreadsheet’ler.</strong> Bir ajan, siz hücrelerin değiştiğini izlerken bir spreadsheet’i doldurur ya da düzenler ve herkes kimin orada olduğunu görür."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Ajan taslakları sizi bekler.</strong> Bir ajanın taslak hazırladığı her şey incelenmek üzere işaretlenir. Değişiklikleri görürsünüz, bir yorumla başka değişiklikler isteyebilir ya da yayınlayabilirsiniz.",
-        "<strong>Her değişiklik bir sürümdür.</strong> Bir kişi ya da bir ajan tarafından yapılmış herhangi bir önceki sürüme dönün. Elektronik tablolar, yıkıcı bir şeyden önce kendiliğinden bir sürüm kaydeder.",
+        "<strong>Her değişiklik bir sürümdür.</strong> Bir kişi ya da bir ajan tarafından yapılmış herhangi bir önceki sürüme dönün. Spreadsheet’ler, yıkıcı bir şeyden önce kendiliğinden bir sürüm kaydeder.",
         "<strong>Silmek iki kez sorar</strong> — herkes için bir sürü işi içeren bir klasörü kaldıracaksa."
       ]
     },
@@ -63,7 +63,7 @@
         "Özete sağ tıklayın, <strong>Paylaşım…</strong>’ı seçin ve bir meslektaşınızla paylaşın."
       ],
       "after": [
-        "Her adım rehberlerde açıklanmıştır: <documents>Belgeler</documents>, <spreadsheets>Elektronik tablolar</spreadsheets> ve <folderSync>Belgeleri bilgisayarınıza eşitleyin</folderSync>."
+        "Her adım rehberlerde açıklanmıştır: <documents>Belgeler</documents>, <spreadsheets>Spreadsheet’ler</spreadsheets> ve <folderSync>Belgeleri bilgisayarınıza eşitleyin</folderSync>."
       ]
     }
   },

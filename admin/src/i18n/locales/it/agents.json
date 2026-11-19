@@ -781,8 +781,8 @@
         "description": "Leggere e modificare file e allegati dei messaggi."
       },
       "spreadsheets": {
-        "label": "Fogli di calcolo",
-        "description": "Modificare celle, formule, fogli, ordinamenti e filtri."
+        "label": "Spreadsheets",
+        "description": "Modificare gli spreadsheet: celle, formule, fogli, ordinamenti e filtri."
       },
       "tables": {
         "label": "Tabelle di dati",

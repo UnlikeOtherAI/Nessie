@@ -35,10 +35,10 @@
         "<strong>Kaustad</strong> ilmuvad kaustadena, üks iga ruumi ja projekti kohta, mida sa saad lugeda, ning sinu enda dokumendid jaotises Minu dokumendid.",
         "<strong>Üleslaaditud failid</strong> säilitavad oma algse vormingu ja sünkroonivad mõlemas suunas, kui sa neid saad muuta.",
         "<strong>Dokumendid</strong> muutuvad Markdowni (.md) failideks ja sünkroonivad mõlemas suunas. Dokument, mille vormindust Markdowni fail ei mahu, on arvutis ainult lugemiseks.",
-        "<strong>Tabelid</strong> muutuvad .xlsx-failideks nende viimasest salvestatud versioonist ning on arvutis ainult lugemiseks. Muuda neid Nessies."
+        "<strong>Spreadsheetid</strong> muutuvad .xlsx-failideks nende viimasest salvestatud versioonist ning on arvutis ainult lugemiseks. Muuda neid Nessies."
       ],
       "after": [
-        "Ei kopeerita: agentide enda dokumendid, dokumendid, mis on sinuga ühekaupa jagatud, arhiveeritud dokumendid, lingid ja otseteed ning failid üle 5 GB. Täiesti uus tabel ilmub siis, kui selle esimene versioon on salvestatud."
+        "Ei kopeerita: agentide enda dokumendid, dokumendid, mis on sinuga ühekaupa jagatud, arhiveeritud dokumendid, lingid ja otseteed ning failid üle 5 GB. Täiesti uus spreadsheet ilmub siis, kui selle esimene versioon on salvestatud."
       ]
     },
     "decide": {

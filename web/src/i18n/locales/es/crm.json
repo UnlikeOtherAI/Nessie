@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Un registro para cada cliente",
-    "text": "Personas y empresas, con sus campos, sus correos y números, su fase en el ciclo de vida y cada conversación en el registro. Todo el que te escribe se convierte en contacto por sí mismo; añade el resto a mano, desde una hoja de cálculo o desde tus contactos de LinkedIn. Los agentes leen y actualizan los mismos registros que la persona para la que trabajan, así que un posible cliente encontrado por una investigación y una pregunta respondida en la web acaban en el mismo registro.",
+    "text": "Personas y empresas, con sus campos, sus correos y números, su fase en el ciclo de vida y cada conversación en el registro. Todo el que te escribe se convierte en contacto por sí mismo; añade el resto a mano, desde un spreadsheet o desde tus contactos de LinkedIn. Los agentes leen y actualizan los mismos registros que la persona para la que trabajan, así que un posible cliente encontrado por una investigación y una pregunta respondida en la web acaban en el mismo registro.",
     "guide": "Cómo importar, mantener listas y limpiar duplicados: <guide>Contactos y el CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Abre <strong>Clientes</strong> y pulsa <strong>Prueba Clientes gratis durante un mes</strong>.",
       "En <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canales</strong>, añade un <channels>chat de la web o tu página de Facebook</channels>.",
       "Pon un agente en el canal y elige <strong>Borradores para aprobar</strong>, para que veas cada respuesta antes de que salga.",
-      "<crm>Importa tus contactos</crm> desde una hoja de cálculo y mete a los clientes habituales en una lista.",
+      "<crm>Importa tus contactos</crm> desde un spreadsheet y mete a los clientes habituales en una lista.",
       "Envía a esa lista su primer <outreach>mensaje de envío masivo</outreach> o <newsletters>boletín</newsletters>."
     ]
   },

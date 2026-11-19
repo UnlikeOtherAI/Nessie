@@ -1,19 +1,19 @@
 {
-  "intro": "A Nessie táblázatai a Dokumentumokban élnek, mindennek mellett, amit a csapata ír. Több ember és ügynök is dolgozhat egyszerre ugyanabban a táblázatban, minden módosítás élőben látszik, a verziókat pedig Ön helyett elmenti a rendszer, így egy hiba soha nem végleges.",
+  "intro": "A Nessie spreadsheetjei a Dokumentumokban élnek, mindennek mellett, amit a csapata ír. Több ember és ügynök is dolgozhat egyszerre ugyanabban a spreadsheetben, minden módosítás élőben látszik, a verziókat pedig Ön helyett elmenti a rendszer, így egy hiba soha nem végleges.",
   "sections": {
     "find": {
       "title": "Hol találja",
       "items": [
-        "Nyissa meg a bal oldali sávban a <strong>Dokumentumok</strong> részt, lépjen egy mappába, és nyisson meg egy táblázatot. A táblázatok rácsikont viselnek.",
+        "Nyissa meg a bal oldali sávban a <strong>Dokumentumok</strong> részt, lépjen egy mappába, és nyisson meg egy spreadsheetet. A spreadsheetek rácsikont viselnek.",
         "Egy projektben nyissa meg a <strong>Dokumentumok</strong> részt a projekt menüjéből.",
-        "Egy megnyitott táblázat alján lévő sáv tartalmazza a műveleteit: rendezés, szűrés, keresés, <strong>Verzió mentése</strong>, <strong>Előzmények</strong>, <strong>Exportálás</strong> és <strong>Teljes képernyő</strong>."
+        "Egy megnyitott spreadsheet alján lévő sáv tartalmazza a műveleteit: rendezés, szűrés, keresés, <strong>Verzió mentése</strong>, <strong>Előzmények</strong>, <strong>Exportálás</strong> és <strong>Teljes képernyő</strong>."
       ]
     },
     "create": {
-      "title": "Táblázat létrehozása",
+      "title": "Spreadsheet létrehozása",
       "steps": [
         "Nyissa meg azt a mappát, ahová kerülnie kell.",
-        "Nyomja meg az <strong>Új</strong> → <strong>Táblázat</strong> gombot.",
+        "Nyomja meg az <strong>Új</strong> → <strong>Spreadsheet</strong> gombot.",
         "Írjon <strong>Címet</strong>, és nyomja meg a <strong>Létrehozás</strong> gombot. Megnyílik az üres rács."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Excel- vagy CSV-fájl importálása",
       "steps": [
         "Nyissa meg a mappát, és válassza az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, vagy húzza a fájlt a mappába.",
-        "Válasszon egy .xlsx, .csv vagy .tsv fájlt. Itt szerkeszthető táblázattá válik.",
+        "Válasszon egy .xlsx, .csv vagy .tsv fájlt. Itt szerkeszthető spreadsheetté válik.",
         "Az import végén olvassa el a megjegyzést: <strong>Importálva, semmi nem veszett el.</strong>, vagy egy listát arról, amit ez a verzió nem tud átvinni."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Munka a rácsban",
       "items": [
-        "<strong>Képletek és formázás.</strong> A képletek, a számformátumok, a betűtípusok, a színek, a szegélyek, a rögzített sorok és oszlopok, valamint több munkalap egy táblázatban mind működnek. A <strong>Formátum</strong> megjeleníti vagy elrejti a formázó eszköztárat.",
+        "<strong>Képletek és formázás.</strong> A képletek, a számformátumok, a betűtípusok, a színek, a szegélyek, a rögzített sorok és oszlopok, valamint több munkalap egy spreadsheetben mind működnek. A <strong>Formátum</strong> megjeleníti vagy elrejti a formázó eszköztárat.",
         "<strong>Rendezés.</strong> Jelöljön ki egy tartományt, és nyomja meg a <strong>Rendezés…</strong> gombot. Rendezzen egy vagy több oszlop szerint, és jelölje be az <strong>Az adatoknak van fejléc-sora</strong> lehetőséget, hogy a címsorok felül maradjanak.",
         "<strong>Szűrés.</strong> A <strong>Szűrés</strong> minden oszlophoz szűrőt ad. Szűrhet a bejelölt értékek, vagy egy feltétel szerint, például <strong>Nagyobb mint</strong> vagy <strong>Szöveg tartalmazza</strong>. A rács feletti sáv felsorolja a használt szűrőket; az <strong>Összes törlése</strong> eltávolítja őket.",
         "<strong>Keresés &amp; csere.</strong> Kereshet ebben a munkalapon, az összes munkalapon vagy egy tartományban, a kis- és nagybetű egyezésének, a teljes cellák egyezésének, a képletekben való keresésnek vagy a reguláris kifejezések használatának beállításaival.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Közös munka benne",
       "text": [
-        "Mindenki, akinek megnyitva van a táblázat, látja egymás módosításait, ahogy történnek, és felül látja, ki van benne. Ha megszakad a kapcsolata, tovább gépelhet: a szerkesztései várnak, és amint újra online lesz, elküldődnek."
+        "Mindenki, akinek megnyitva van a spreadsheet, látja egymás módosításait, ahogy történnek, és felül látja, ki van benne. Ha megszakad a kapcsolata, tovább gépelhet: a szerkesztései várnak, és amint újra online lesz, elküldődnek."
       ]
     },
     "versions": {
       "title": "Verziók és visszalépés",
       "text": [
-        "A táblázatnak nincs piszkozata és nincs Közzététel gombja: amit beír, azonnal mentődik. A verziók a biztonsági hálója."
+        "A spreadsheetnek nincs piszkozata és nincs Közzététel gombja: amit beír, azonnal mentődik. A verziók a biztonsági hálója."
       ],
       "items": [
         "A <strong>Verzió mentése</strong> egy elnevezett verziót ment, amelyhez visszatérhet.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Ügynökök táblázatokban",
+      "title": "Ügynökök spreadsheetekben",
       "text": [
-        "Kérjen egy ügynöktől egy beszélgetésben, hogy töltsön ki, rendezzen vagy ellenőrizzen egy táblázatot. Ugyanabban az élő táblázatban dolgozik, amelyet Ön megnyitott, így látja, ahogy a cellák változnak. Az ügynök szerkesztéseit nem tartják jóváhagyásra: az automatikus verziók teszik lehetővé a visszavonásukat, a szalag pedig megmondja, melyik ügynök mit csinált."
+        "Kérjen egy ügynöktől egy beszélgetésben, hogy töltsön ki, rendezzen vagy ellenőrizzen egy spreadsheetet. Ugyanabban az élő spreadsheetben dolgozik, amelyet Ön megnyitott, így látja, ahogy a cellák változnak. Az ügynök szerkesztéseit nem tartják jóváhagyásra: az automatikus verziók teszik lehetővé a visszavonásukat, a szalag pedig megmondja, melyik ügynök mit csinált."
       ]
     },
     "good": {
       "title": "Jó tudni",
       "items": [
         "Az importált fájlból származó egyesített cellák megmaradnak a fájlban, de nem egyesítettként jelennek meg. Az adatellenőrzés, a cellamegjegyzések, a diagramok, a képek és a kimutatástáblák még nem támogatottak.",
-        "Egy táblázat ugyanúgy követi annak a mappának a hozzáférését, amelyben van, mint bármely más dokumentum. Lásd: <documents>Ki mit láthat</documents>.",
-        "Egy táblázat módosítása nem ébreszt fel egy olyan ügynököt, amely a mappa változásait figyeli."
+        "Egy spreadsheet ugyanúgy követi annak a mappának a hozzáférését, amelyben van, mint bármely más dokumentum. Lásd: <documents>Ki mit láthat</documents>.",
+        "Egy spreadsheet módosítása nem ébreszt fel egy olyan ügynököt, amely a mappa változásait figyeli."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Egy táblázat szűrővel a Tulajdonos oszlopon, egy automatikus verzió szalagjával, a formázó eszköztárral és a műveleti sávval.",
+      "alt": "Egy spreadsheet szűrővel a Tulajdonos oszlopon, egy automatikus verzió szalagjával, a formázó eszköztárral és a műveleti sávval.",
       "caption": "Használatban lévő szűrő, és a szalag egy olyan verzióhoz, amelyet a Nessie mentett, mielőtt egy ügynök sorokat törölt."
     },
     "phone": {
-      "alt": "Ugyanez a táblázat telefonon.",
-      "caption": "A táblázatok telefonon is működnek."
+      "alt": "Ugyanez a spreadsheet telefonon.",
+      "caption": "A spreadsheetek telefonon is működnek."
     }
   }
 }

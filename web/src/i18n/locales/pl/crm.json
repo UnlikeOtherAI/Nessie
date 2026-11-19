@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Jeden rekord dla każdego klienta",
-    "text": "Osoby i firmy, z ich polami, adresami e-mail i numerami, etapem w cyklu życia i każdą rozmową przypisaną do rekordu. Każdy, kto do ciebie napisze, staje się kontaktem sam z siebie; resztę dodaj ręcznie, z arkusza albo z kontaktów LinkedIn. Agenci odczytują i aktualizują te same rekordy co osoba, dla której pracują, więc lead znaleziony w badaniu i pytanie zadane na stronie trafiają do tego samego rekordu.",
+    "text": "Osoby i firmy, z ich polami, adresami e-mail i numerami, etapem w cyklu życia i każdą rozmową przypisaną do rekordu. Każdy, kto do ciebie napisze, staje się kontaktem sam z siebie; resztę dodaj ręcznie, ze spreadsheetu albo z kontaktów LinkedIn. Agenci odczytują i aktualizują te same rekordy co osoba, dla której pracują, więc lead znaleziony w badaniu i pytanie zadane na stronie trafiają do tego samego rekordu.",
     "guide": "Jak importować, prowadzić listy i porządkować duplikaty: <guide>Kontakty i CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Otwórz <strong>Clients</strong> i naciśnij <strong>Wypróbuj Clients za darmo przez miesiąc</strong>.",
       "W <strong>Administracja</strong> › <strong>Clients</strong> › <strong>Kanały</strong> dodaj <channels>czat na stronie albo swoją stronę na Facebooku</channels>.",
       "Przydziel agenta do kanału i wybierz <strong>Szkice do zatwierdzenia</strong>, abyś widział każdą odpowiedź, zanim wyjdzie.",
-      "<crm>Zaimportuj swoje kontakty</crm> z arkusza i umieść stałych klientów na liście.",
+      "<crm>Zaimportuj swoje kontakty</crm> ze spreadsheetu i umieść stałych klientów na liście.",
       "Wyślij tej liście pierwszą <outreach>wiadomość zbiorczą</outreach> albo <newsletters>newsletter</newsletters>."
     ]
   },

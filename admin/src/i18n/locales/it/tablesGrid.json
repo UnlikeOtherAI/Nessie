@@ -150,7 +150,7 @@
     "openGroup": "Mostra le righe di questo gruppo"
   },
   "states": {
-    "noRows": "<strong>Ancora nessuna riga.</strong> Aggiungi la prima, o importa un foglio di calcolo.",
+    "noRows": "<strong>Ancora nessuna riga.</strong> Aggiungi la prima, o importa uno spreadsheet.",
     "addRow": "Aggiungi riga",
     "importRows": "Importa righe",
     "noMatch": "<strong>Nessuna riga corrisponde a questo filtro.</strong>",

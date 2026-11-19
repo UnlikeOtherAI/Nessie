@@ -5,14 +5,14 @@
       "title": "Nerede bulunur",
       "items": [
         "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin.",
-        "Belgeler’de açık bir elektronik tablo, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
+        "Belgeler’de açık bir spreadsheet, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
         "Bir ajan bir konuşmada tablo oluşturur ya da değiştirirse <strong>Tabloyu aç</strong> düğmeli bir kart paylaşır."
       ]
     },
     "choose": {
-      "title": "Tablo mu, elektronik tablo mu",
+      "title": "Tablo mu, spreadsheet mi",
       "text": [
-        "Satır satır filtrelediğiniz, saydığınız ya da güncellediğiniz bir liste için ve bir ajanın çalıştırmalar arasında güncel tuttuğu her şey için tablo kullanın. Formüller, biçimlendirme ve serbest düzen için bir <spreadsheets>elektronik tablo</spreadsheets> kullanın. Bir elektronik tablo tabloya dönüştürülebilir, bir tablo da Excel’e aktarılabilir."
+        "Satır satır filtrelediğiniz, saydığınız ya da güncellediğiniz bir liste için ve bir ajanın çalıştırmalar arasında güncel tuttuğu her şey için tablo kullanın. Formüller, biçimlendirme ve serbest düzen için bir <spreadsheets>spreadsheet</spreadsheets> kullanın. Bir spreadsheet tabloya dönüştürülebilir, bir tablo da Excel’e aktarılabilir."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Elektronik tablo ya da CSV içe aktarın",
+      "title": "Spreadsheet ya da CSV içe aktarın",
       "steps": [
         "Belgeler’de <strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
@@ -127,7 +127,7 @@
         "Bir tablo en fazla 250.000 satır ve 300 sütun, bir ekip de en fazla 200 tablo tutabilir. Nessie’nizi çalıştıran kişi bu sınırları değiştirebilir.",
         "Formül yoktur ve farklı tabloların satırları arasında bağlantı yoktur. Tablolar arasındaki tek arama, <strong>başka bir tablonun sütununda var</strong> filtresidir.",
         "“Bu hafta”, “geçen ay” ve “son 30 günde” UTC’ye göre hesaplanır.",
-        "Belgeler’den içe aktarılan bir elektronik tablo, en son kaydedilmiş sürümüne göre okunur.",
+        "Belgeler’den içe aktarılan bir spreadsheet, en son kaydedilmiş sürümüne göre okunur.",
         "Bir tablo telefonlarda liste olarak çalışır: arama yapın, alanlarını düzenlemek için bir satır açın ya da tam ızgara için <strong>Tablo olarak göster</strong>’i seçin.",
         "Nessie'nizi yöneten kişi Tabloları kapatırsa Tablolar bölümü kaybolur, ajanların ve bağlı yapay zekâ programlarının tablo araçları da kaybolur."
       ]

@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentit on paikka, jonne tiimisi kirjaa asiansa: suunnitelmat, muistiinpanot, taulukot, wireframet ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeussäännöillä, ja jokainen muutos tallentuu versiona, johon voit palata.",
+  "intro": "Dokumentit on paikka, jonne tiimisi kirjaa asiansa: suunnitelmat, muistiinpanot, spreadsheetit, wireframet ja jokainen lataamasi tiedosto. Ihmiset ja agentit työskentelevät samoissa dokumenteissa samoilla käyttöoikeussäännöillä, ja jokainen muutos tallentuu versiona, johon voit palata.",
   "sections": {
     "find": {
       "title": "Mistä sen löytää",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Luo dokumentti, taulukko, tietotaulu tai wireframe",
+      "title": "Luo dokumentti, spreadsheet, tietotaulu tai wireframe",
       "steps": [
         "Avaa kansio, johon sen pitää tulla.",
-        "Paina <strong>Uusi</strong> ja valitse <strong>Kansio</strong>, <strong>Dokumentti</strong>, <strong>Taulukko</strong>, <strong>Tietotaulu</strong>, <strong>Wireframe</strong> tai <strong>Lataa…</strong>.",
-        "Kirjoita nimi. Uusi dokumentti avautuu editoriin; taulukko tai wireframe avautuu valmiina käytettäväksi."
+        "Paina <strong>Uusi</strong> ja valitse <strong>Kansio</strong>, <strong>Dokumentti</strong>, <strong>Spreadsheet</strong>, <strong>Tietotaulu</strong>, <strong>Wireframe</strong> tai <strong>Lataa…</strong>.",
+        "Kirjoita nimi. Uusi dokumentti avautuu editoriin; spreadsheet tai wireframe avautuu valmiina käytettäväksi."
       ],
       "after": [
         "Napsauttamalla hiiren oikealla kansion tyhjää kohtaa saat samat vaihtoehdot. Tyhjä kansio näyttää myös painikkeet niille, jotka sinne kuuluvat.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Esikatselut.</strong> PDF-tiedostot, kuvat, videot, ääni ja tekstitiedostot avautuvat Dokumenteissa. Muut Office-tiedostot, kirjat ja pitkät tiedostot avautuvat haettavana tekstiesikatseluna; lataa tiedosto nähdäksesi alkuperäisen asettelun.",
         "<strong>Word-asiakirjat.</strong> Lataa .docx-tiedosto, niin sen teksti ja perusrakenne tuodaan muokattavaan Nessie-asiakirjaan. Muotoilu voi poiketa alkuperäisestä. Alkuperäinen tiedosto on ladattavissa myös asiakirjan muokkaamisen jälkeen.",
-        "<strong>Taulukkotiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu taulukoksi, jota voit muokata täällä. Katso <spreadsheets>Taulukot</spreadsheets>.",
+        "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja pelkkä teksti -tiedostoja voi muokata paikan päällä painikkeilla <strong>Muokkaa Markdownia</strong>, <strong>Muokkaa HTML:ää</strong> tai <strong>Muokkaa tekstitiedostoa</strong>.",
         "<strong>Tiedoston uusi versio.</strong> Valitse tiedoston valikosta <strong>Lataa uusi versio…</strong>. Vanhemmat versiot säilyvät sen historiassa.",
         "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>Näytä arkiston sisältö</strong>. <strong>Pura arkisto</strong> asettaa sisällön uuteen kansioon sen viereen."
@@ -182,7 +182,7 @@
         "Paina <strong>Lataa ZIP</strong>, <strong>Siirrä…</strong> tai <strong>Poista</strong>."
       ],
       "after": [
-        "ZIP sisältää enintään 500 kohdetta ja 60 MiB. Kansiot tulevat mukaan kaikkine sisältöineen, jonka näet. Dokumentit tulevat Markdown- tai HTML-muodossa, taulukot .xlsx-muodossa, wireframet .wf.zip-muodossa ja tiedostot sellaisina kuin ne ladattiin. Jos yksi kohde ei siirry tai poistu, muut pysyvät tehtyinä ja voit yrittää loput uudelleen."
+        "ZIP sisältää enintään 500 kohdetta ja 60 MiB. Kansiot tulevat mukaan kaikkine sisältöineen, jonka näet. Dokumentit tulevat Markdown- tai HTML-muodossa, spreadsheetit .xlsx-muodossa, wireframet .wf.zip-muodossa ja tiedostot sellaisina kuin ne ladattiin. Jos yksi kohde ei siirry tai poistu, muut pysyvät tehtyinä ja voit yrittää loput uudelleen."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Näe, kuka on dokumentissa",
       "text": [
-        "Kun muut — ihmiset tai agentit — ovat avanneet saman dokumentin tai taulukon, heidän kuvansa ilmestyvät yläreunaan, ja heidän paikkansa tekstissä on merkitty. Vie hiiri kuvan päälle nähdäksesi, missä he ovat."
+        "Kun muut — ihmiset tai agentit — ovat avanneet saman dokumentin tai spreadsheetin, heidän kuvansa ilmestyvät yläreunaan, ja heidän paikkansa tekstissä on merkitty. Vie hiiri kuvan päälle nähdäksesi, missä he ovat."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Kirjoita agentin <strong>Ohjeet</strong> ja tallenna."
       ],
       "after": [
-        "Dokumentissa näkyy sitten <strong>Lähetetty</strong> agentille tarkistettavaksi, ja <strong>Tarkistanut</strong>, kun se on katsonut; valikon <strong>Avaa tarkistuksen ketju</strong> avaa keskustelun. Keskeytät tai muutat sen kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Agentti ei koskaan herää omiin muokkauksiinsa, eikä taulukot herätä sitä."
+        "Dokumentissa näkyy sitten <strong>Lähetetty</strong> agentille tarkistettavaksi, ja <strong>Tarkistanut</strong>, kun se on katsonut; valikon <strong>Avaa tarkistuksen ketju</strong> avaa keskustelun. Keskeytät tai muutat sen kohdassa <strong>Ylläpito</strong> → <strong>Automaatiot</strong>. Agentti ei koskaan herää omiin muokkauksiinsa, eikä spreadsheetit herätä sitä."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Luo tila: nimi, kuka sen näkee ja mitkä agentit voivat työskennellä siinä."
     },
     "newMenu": {
-      "alt": "Uusi-valikko: Kansio, Dokumentti, Taulukko, Wireframe ja Lataa.",
-      "caption": "Uusi lisää kansion, dokumentin, taulukon tai wireframen, tai lataa tiedostoja."
+      "alt": "Uusi-valikko: Kansio, Dokumentti, Spreadsheet, Wireframe ja Lataa.",
+      "caption": "Uusi lisää kansion, dokumentin, spreadsheetin tai wireframen, tai lataa tiedostoja."
     },
     "archive": {
       "alt": "Arkiston sisältö luetteloituna ikkunassa, ja painike Pura arkisto.",

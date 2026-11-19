@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Én post for hver kunde",
-    "text": "Personer og virksomheder med deres felter, deres mails og numre, deres livscyklustrin og hver samtale på posten. Alle, der skriver til dig, bliver automatisk en kontakt; tilføj resten selv, fra et regneark eller fra dine LinkedIn-forbindelser. Agenter læser og opdaterer de samme poster som den person, de arbejder for, så en lead fundet ved research og et spørgsmål besvaret på hjemmesiden havner på samme post.",
+    "text": "Personer og virksomheder med deres felter, deres mails og numre, deres livscyklustrin og hver samtale på posten. Alle, der skriver til dig, bliver automatisk en kontakt; tilføj resten selv, fra et spreadsheet eller fra dine LinkedIn-forbindelser. Agenter læser og opdaterer de samme poster som den person, de arbejder for, så en lead fundet ved research og et spørgsmål besvaret på hjemmesiden havner på samme post.",
     "guide": "Sådan importerer du, vedligeholder lister og rydder op i dubletter: <guide>Kontakter og CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Åbn <strong>Clients</strong>, og tryk på <strong>Prøv Clients gratis i en måned</strong>.",
       "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> tilføjer du en <channels>chat på hjemmesiden eller din Facebook-side</channels>.",
       "Sæt en agent på kanalen, og vælg <strong>Udkast til godkendelse</strong>, så du ser hvert svar, før det sendes.",
-      "<crm>Importér dine kontakter</crm> fra et regneark, og læg de faste kunder på en liste.",
+      "<crm>Importér dine kontakter</crm> fra et spreadsheet, og læg de faste kunder på en liste.",
       "Send listen dens første <outreach>outreach-besked</outreach> eller <newsletters>nyhedsbrev</newsletters>."
     ]
   },

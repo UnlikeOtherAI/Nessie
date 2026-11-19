@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Progetti, bacheche e ticket, con i loro commenti, file, etichette, tipi e liste di controllo",
         "boardsWrite": "Creare, modificare e spostare ticket, e tutto ciò che vi sta sopra",
-        "documentsRead": "Spazi di conoscenza, documenti e fogli di calcolo",
+        "documentsRead": "Spazi di conoscenza, documenti e spreadsheet",
         "documentsWrite": "Redigerli e modificarli, e chiedere di pubblicarne uno",
         "clientsRead": "La casella dei clienti, i contatti, gli elenchi di contatti, le newsletter e i moduli di contatto",
         "clientsWrite": "Note, prendere in carico, assegnare e chiudere conversazioni, elenchi di contatti e preparazione di newsletter",

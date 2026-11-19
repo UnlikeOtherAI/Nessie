@@ -5,14 +5,14 @@
       "title": "Slik finner du det",
       "items": [
         "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst.",
-        "I Dokumenter har et åpnet regneark, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
+        "I Dokumenter har et åpnet spreadsheet, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
         "Når en agent lager eller endrer en tabell i en samtale, legger den inn et kort med <strong>Åpne tabell</strong>."
       ]
     },
     "choose": {
-      "title": "En tabell eller et regneark",
+      "title": "En tabell eller et spreadsheet",
       "text": [
-        "Bruk en tabell for en liste du filtrerer, teller eller oppdaterer rad for rad, og for alt en agent holder oppdatert mellom kjøringene. Bruk et <spreadsheets>regneark</spreadsheets> for formler, formatering og fri layout. Et regneark kan gjøres om til en tabell, og en tabell kan eksporteres til Excel."
+        "Bruk en tabell for en liste du filtrerer, teller eller oppdaterer rad for rad, og for alt en agent holder oppdatert mellom kjøringene. Bruk et <spreadsheets>spreadsheet</spreadsheets> for formler, formatering og fri layout. Et spreadsheet kan gjøres om til en tabell, og en tabell kan eksporteres til Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importer et regneark eller en CSV-fil",
+      "title": "Importer et spreadsheet eller en CSV-fil",
       "steps": [
         "Åpne <strong>Tabeller</strong> i Dokumenter og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
         "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
@@ -127,7 +127,7 @@
         "En tabell kan ha opptil 250 000 rader og 300 kolonner, og et team opptil 200 tabeller. Personen som driver din Nessie, kan endre disse grensene.",
         "Det finnes ingen formler og ingen lenker mellom rader i ulike tabeller. Det eneste oppslaget på tvers av tabeller er filteret <strong>finnes i en kolonne i en annen tabell</strong>.",
         "«Denne uken», «forrige måned» og «de siste 30 dagene» beregnes i UTC.",
-        "Et regneark importert fra Dokumenter leses ut fra sist lagrede versjon.",
+        "Et spreadsheet importert fra Dokumenter leses ut fra sist lagrede versjon.",
         "En tabell fungerer på telefoner som en liste: søk, åpne en rad for å redigere feltene, eller velg <strong>Vis som tabell</strong> for hele rutenettet.",
         "Hvis den som driver Nessie hos dere slår av Tabeller, forsvinner Tabeller-delen, og det gjør også tabellverktøyene for agenter og tilkoblede KI-programmer."
       ]

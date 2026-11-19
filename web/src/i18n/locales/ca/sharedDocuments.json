@@ -1,12 +1,12 @@
 {
-  "intro": "La majoria d'equips guarden el seu coneixement en quatre llocs alhora: una unitat compartida, una wiki que ningú no actualitza, fulls de càlcul que circulen per correu i la safata d'entrada de qui va escriure l'última versió. Els agents no poden ajudar amb documents que no troben. A Nessie, els plans, les notes, els fulls de càlcul i els fitxers amb què treballa el teu equip viuen en un sol lloc, i els teus agents hi treballen al teu costat, amb el mateix accés que la resta.",
+  "intro": "La majoria d'equips guarden el seu coneixement en quatre llocs alhora: una unitat compartida, una wiki que ningú no actualitza, spreadsheets que circulen per correu i la safata d'entrada de qui va escriure l'última versió. Els agents no poden ajudar amb documents que no troben. A Nessie, els plans, les notes, els spreadsheets i els fitxers amb què treballa el teu equip viuen en un sol lloc, i els teus agents hi treballen al teu costat, amb el mateix accés que la resta.",
   "figures": {
     "tree": {
       "alt": "Documents de Nessie amb un arbre de carpetes a l'esquerra i el document Pla de llançament obert a la dreta.",
       "caption": "El llançament de primavera d'una cadena de cafeteries: pla, receptes, pressupostos de proveïdors, costos del menú i fotos en una sola carpeta."
     },
     "spreadsheet": {
-      "alt": "Un full de càlcul a Nessie amb un filtre aplicat i un avís per a una versió desada abans que un agent eliminés files.",
+      "alt": "Un spreadsheet a Nessie amb un filtre aplicat i un avís per a una versió desada abans que un agent eliminés files.",
       "caption": "Un agent ha eliminat tres files. Nessie ha desat primer una versió, i ho indica."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Un sol lloc per al que escriu el teu equip",
       "text": [
-        "Cada persona té <strong>Els meus documents</strong>. Cada projecte té la seva pròpia carpeta, dins del projecte i a Documents. Els espais contenen el que comparteix un grup, com les polítiques de tota l'empresa. Puja el que vulguis —PDF, fitxers d'Office, fotos, arxius— o escriu a Nessie: documents, fulls de càlcul que diverses persones editen alhora, i maquetes clicables. Explora-ho tot en columnes, en un arbre o en una llista, des de l'ordinador o des del telèfon."
+        "Cada persona té <strong>Els meus documents</strong>. Cada projecte té la seva pròpia carpeta, dins del projecte i a Documents. Els espais contenen el que comparteix un grup, com les polítiques de tota l'empresa. Puja el que vulguis —PDF, fitxers d'Office, fotos, arxius— o escriu a Nessie: documents, spreadsheets que diverses persones editen alhora, i maquetes clicables. Explora-ho tot en columnes, en un arbre o en una llista, des de l'ordinador o des del telèfon."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Demana-ho i trobarà el document.</strong> Un agent cerca els documents que té permès llegir i respon a partir d'ells.",
         "<strong>Mira com escriu.</strong> Quan un agent escriu un informe, veus com arriba el text mentre l'escriu. Atura'l en qualsevol moment i no es desa res.",
         "<strong>Un assistent al costat de cada document.</strong> Prem <strong>Assistent</strong> a qualsevol document obert i demana un canvi; l'agent edita la pàgina que estàs mirant.",
-        "<strong>Fulls de càlcul en directe.</strong> Un agent omple o ordena un full de càlcul mentre tu veus com canvien les cel·les, i tothom veu qui hi és."
+        "<strong>Spreadsheets en directe.</strong> Un agent omple o ordena un spreadsheet mentre tu veus com canvien les cel·les, i tothom veu qui hi és."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Els esborranys dels agents t'esperen.</strong> Allò que redacta un agent es marca per revisar. Veus els canvis, demanes més en un comentari, o publiques.",
-        "<strong>Cada canvi és una versió.</strong> Torna a qualsevol versió anterior, feta per una persona o per un agent. Els fulls de càlcul es desen ells mateixos com a una versió abans de qualsevol acció destructiva.",
+        "<strong>Cada canvi és una versió.</strong> Torna a qualsevol versió anterior, feta per una persona o per un agent. Els spreadsheets es desen ells mateixos com a una versió abans de qualsevol acció destructiva.",
         "<strong>Suprimir pregunta dues vegades</strong> quan eliminaria per a tothom una carpeta plena de feina."
       ]
     },
@@ -63,7 +63,7 @@
         "Fes clic dret al resum, tria <strong>Compartició…</strong> i comparteix-lo amb un company."
       ],
       "after": [
-        "Cada pas s'explica a les guies: <documents>Documents</documents>, <spreadsheets>Fulls de càlcul</spreadsheets> i <folderSync>Sincronitza els documents amb el teu ordinador</folderSync>."
+        "Cada pas s'explica a les guies: <documents>Documents</documents>, <spreadsheets>Spreadsheets</spreadsheets> i <folderSync>Sincronitza els documents amb el teu ordinador</folderSync>."
       ]
     }
   },

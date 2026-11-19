@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Kustuta agent",
-    "text": "Ava <strong>Admin</strong> → <strong>Agendid</strong> agendi meeskonnas. Võid kustutada oma agente; organisatsiooni omanikud ja administraatorid saavad kustutada ka jagatud agente. Kasuta rea kustutusnuppu või ava agent → <strong>Täpsemalt</strong> → <strong>Kustuta see agent</strong>. Kinnitusdialoog pakub <strong>Laadi ZIP alla</strong>, et saaksid enne tema dokumendid alles hoida. ZIP sisaldab üleslaaditud faile, dokumentide teksti, tabeleid ja kaustu, kuni 500 üksust ja 60 MiB failisisu. Ebaõnnestunud allalaadimine jätab agendi ja tema dokumendid alles. Vali <strong>Kustuta agent</strong>, et eemaldada agent ja tema dokumendikaustad, kustutada tema päästikud ja tühistada praegused käitused. Varasemad sõnumid ja viited jäävad jaotise <strong>Kustutatud agent</strong> alla."
+    "text": "Ava <strong>Admin</strong> → <strong>Agendid</strong> agendi meeskonnas. Võid kustutada oma agente; organisatsiooni omanikud ja administraatorid saavad kustutada ka jagatud agente. Kasuta rea kustutusnuppu või ava agent → <strong>Täpsemalt</strong> → <strong>Kustuta see agent</strong>. Kinnitusdialoog pakub <strong>Laadi ZIP alla</strong>, et saaksid enne tema dokumendid alles hoida. ZIP sisaldab üleslaaditud faile, dokumentide teksti, spreadsheeteid ja kaustu, kuni 500 üksust ja 60 MiB failisisu. Ebaõnnestunud allalaadimine jätab agendi ja tema dokumendid alles. Vali <strong>Kustuta agent</strong>, et eemaldada agent ja tema dokumendikaustad, kustutada tema päästikud ja tühistada praegused käitused. Varasemad sõnumid ja viited jäävad jaotise <strong>Kustutatud agent</strong> alla."
   },
   "words": {
     "title": "Mida sõnad tähendavad",

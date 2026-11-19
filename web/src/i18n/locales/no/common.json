@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Delte dokumenter",
-          "summary": "Dokumenter, regneark og filer som folk og agenter jobber i sammen."
+          "summary": "Dokumenter, spreadsheets og filer som folk og agenter jobber i sammen."
         },
         "development": {
           "label": "Programvareutvikling",

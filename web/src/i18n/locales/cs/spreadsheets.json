@@ -1,19 +1,19 @@
 {
-  "intro": "Tabulky v Nessie žijí v Dokumentech vedle všeho ostatního, co váš tým píše. Více lidí a agentů může najednou pracovat ve stejné tabulce, každá změna je živá a verze se ukládají za vás, takže chyba nikdy není konečná.",
+  "intro": "Spreadsheety v Nessie žijí v Dokumentech vedle všeho ostatního, co váš tým píše. Více lidí a agentů může najednou pracovat ve stejném spreadsheetu, každá změna je živá a verze se ukládají za vás, takže chyba nikdy není konečná.",
   "sections": {
     "find": {
       "title": "Kde ji najdete",
       "items": [
-        "Otevřete <strong>Dokumenty</strong> v levém panelu, přejděte do složky a otevřete tabulku. Tabulky mají ikonu mřížky.",
+        "Otevřete <strong>Dokumenty</strong> v levém panelu, přejděte do složky a otevřete spreadsheet. Spreadsheety mají ikonu mřížky.",
         "V projektu otevřete <strong>Dokumenty</strong> v nabídce projektu.",
-        "Lišta dole v otevřené tabulce obsahuje její akce: řazení, filtr, hledání, <strong>Uložit verzi</strong>, <strong>Historie</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
+        "Lišta dole v otevřeném spreadsheetu obsahuje jeho akce: řazení, filtr, hledání, <strong>Uložit verzi</strong>, <strong>Historie</strong>, <strong>Export</strong> a <strong>Celá obrazovka</strong>."
       ]
     },
     "create": {
-      "title": "Vytvořte tabulku",
+      "title": "Vytvořte spreadsheet",
       "steps": [
         "Otevřete složku, kam má patřit.",
-        "Stiskněte <strong>Nové</strong> → <strong>Tabulka</strong>.",
+        "Stiskněte <strong>Nové</strong> → <strong>Spreadsheet</strong>.",
         "Napište <strong>Název</strong> a stiskněte <strong>Vytvořit</strong>. Otevře se prázdná mřížka."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Přineste soubor Excel nebo CSV",
       "steps": [
         "Otevřete složku a zvolte <strong>Nové</strong> → <strong>Nahrát…</strong>, nebo přetáhněte soubor do složky.",
-        "Zvolte soubor .xlsx, .csv nebo .tsv. Stane se tabulkou, kterou tu můžete upravovat.",
+        "Zvolte soubor .xlsx, .csv nebo .tsv. Stane se spreadsheetem, který tu můžete upravovat.",
         "Až import skončí, přečtěte si poznámku: <strong>Importováno bez ztráty dat.</strong>, nebo seznam všeho, co tato verze nedokáže přenést."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Práce v mřížce",
       "items": [
-        "<strong>Vzorce a formátování.</strong> Vzorce, číselné formáty, písma, barvy, ohraničení, zmrazené řádky a sloupce i více listů v jedné tabulce fungují. <strong>Formát</strong> zobrazí nebo skryje lištu formátování.",
+        "<strong>Vzorce a formátování.</strong> Vzorce, číselné formáty, písma, barvy, ohraničení, zmrazené řádky a sloupce i více listů v jednom spreadsheetu fungují. <strong>Formát</strong> zobrazí nebo skryje lištu formátování.",
         "<strong>Řazení.</strong> Vyberte oblast a stiskněte <strong>Řadit…</strong>. Řaďte podle jednoho nebo více sloupců a zaškrtněte <strong>Data mají řádek záhlaví</strong>, aby nadpisy zůstaly nahoře.",
         "<strong>Filtr.</strong> <strong>Filtr</strong> přidá filtr ke každému sloupci. Filtrujte podle hodnot, které zaškrtnete, nebo podle podmínky, například <strong>Větší než</strong> nebo <strong>Text obsahuje</strong>. Pruh nad mřížkou vypisuje použité filtry; <strong>Zrušit vše</strong> je odstraní.",
         "<strong>Najít &amp; nahradit.</strong> Hledejte v tomto listu, ve všech listech nebo v oblasti, s volbami pro shodu velikosti písmen, celých buněk, hledání uvnitř vzorců nebo použití regulárních výrazů.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Práce na tom společně",
       "text": [
-        "Každý, kdo má tabulku otevřenou, vidí vaše změny v okamžiku, kdy se dějí, a nahoře vidí, kdo v ní je. Když se vaše připojení přeruší, můžete psát dál: vaše úpravy čekají a odešlou se, až budete zase online."
+        "Každý, kdo má spreadsheet otevřený, vidí vaše změny v okamžiku, kdy se dějí, a nahoře vidí, kdo v něm je. Když se vaše připojení přeruší, můžete psát dál: vaše úpravy čekají a odešlou se, až budete zase online."
       ]
     },
     "versions": {
       "title": "Verze a návrat zpět",
       "text": [
-        "Tabulka nemá koncept ani Zveřejnit: co napíšete, se uloží hned. Verze jsou vaše záchranná síť."
+        "Spreadsheet nemá koncept ani Zveřejnit: co napíšete, se uloží hned. Verze jsou vaše záchranná síť."
       ],
       "items": [
         "<strong>Uložit verzi</strong> uloží pojmenovanou verzi, ke které se můžete vrátit.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agenti v tabulkách",
+      "title": "Agenti ve spreadsheetech",
       "text": [
-        "Požádejte agenta v konverzaci, aby vyplnil, uklidil nebo zkontroloval tabulku. Pracuje ve stejné živé tabulce, kterou máte otevřenou, takže sledujete, jak se buňky mění. Úpravy agenta se nedrží ke schválení: právě automatické verze vám umožňují je vrátit, a upozornění říká, který agent co udělal."
+        "Požádejte agenta v konverzaci, aby vyplnil, uklidil nebo zkontroloval spreadsheet. Pracuje ve stejném živém spreadsheetu, který máte otevřený, takže sledujete, jak se buňky mění. Úpravy agenta se nedrží ke schválení: právě automatické verze vám umožňují je vrátit, a upozornění říká, který agent co udělal."
       ]
     },
     "good": {
       "title": "Dobré vědět",
       "items": [
         "Sloučené buňky z importovaného souboru zůstávají v souboru, ale nezobrazují se jako sloučené. Ověřování dat, komentáře buněk, grafy, obrázky a kontingenční tabulky zatím nejsou podporovány.",
-        "Tabulka se řídí přístupem složky, ve které je, stejně jako kterýkoli jiný dokument. Viz <documents>Kdo co vidí</documents>.",
-        "Změna tabulky neprobudí agenta, který složku hlídá kvůli změnám."
+        "Spreadsheet se řídí přístupem složky, ve které je, stejně jako kterýkoli jiný dokument. Viz <documents>Kdo co vidí</documents>.",
+        "Změna spreadsheetu neprobudí agenta, který složku hlídá kvůli změnám."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Tabulka s filtrem na sloupci Vlastník, upozorněním na automatickou verzi, lištou formátování a lištou akcí.",
+      "alt": "Spreadsheet s filtrem na sloupci Vlastník, upozorněním na automatickou verzi, lištou formátování a lištou akcí.",
       "caption": "Filtr v provozu a upozornění na verzi, kterou Nessie uložila předtím, než agent smazal řádky."
     },
     "phone": {
-      "alt": "Stejná tabulka v telefonu.",
-      "caption": "Tabulky fungují i v telefonech."
+      "alt": "Stejný spreadsheet v telefonu.",
+      "caption": "Spreadsheety fungují i v telefonech."
     }
   }
 }

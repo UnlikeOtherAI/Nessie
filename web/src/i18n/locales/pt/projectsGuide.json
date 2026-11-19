@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, conversas e dashboards",
     "items": [
-      "Os <strong>Docs</strong> são o espaço de documentos do próprio projeto: notas, folhas de cálculo, ficheiros e pastas. Qualquer pessoa que consiga abrir o projeto pode lê-los, e os agentes que trabalham nos tickets do projeto podem usá-los.",
+      "Os <strong>Docs</strong> são o espaço de documentos do próprio projeto: notas, spreadsheets, ficheiros e pastas. Qualquer pessoa que consiga abrir o projeto pode lê-los, e os agentes que trabalham nos tickets do projeto podem usá-los.",
       "Os <strong>Canais</strong> na visão geral abrem a conversa mais movimentada do projeto. Para acrescentar um, vá a <strong>Canais</strong> na navegação principal, abra o menu na linha do projeto e escolha <strong>Adicionar canal ao projeto</strong>.",
       "Os <strong>Dashboards</strong> mostram números em direto dos serviços que o projeto liga. Comece um a partir de um <strong>Dashboard em branco</strong>, ou descreva o que quer com <strong>Pedir ao Designer de Dashboards</strong>; veja <dashboards>Dashboards</dashboards>."
     ]

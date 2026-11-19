@@ -1,19 +1,19 @@
 {
-  "intro": "„Nessie“ skaičiuoklės gyvena Dokumentuose, greta visko, ką jūsų komanda rašo. Keli žmonės ir agentai gali dirbti toje pačioje skaičiuoklėje vienu metu, kiekvienas pakeitimas vyksta gyvai, o versijos išsaugomos už jus, todėl klaida niekada nėra galutinė.",
+  "intro": "„Nessie“ spreadsheets gyvena Dokumentuose, greta visko, ką jūsų komanda rašo. Keli žmonės ir agentai gali dirbti toje pačioje spreadsheet vienu metu, kiekvienas pakeitimas vyksta gyvai, o versijos išsaugomos už jus, todėl klaida niekada nėra galutinė.",
   "sections": {
     "find": {
       "title": "Kur tai rasti",
       "items": [
-        "Atidarykite <strong>Docs</strong> kairiajame šone, eikite į aplanką ir atidarykite skaičiuoklę. Skaičiuoklės turi tinklelio piktogramą.",
+        "Atidarykite <strong>Docs</strong> kairiajame šone, eikite į aplanką ir atidarykite spreadsheet. Spreadsheets turi tinklelio piktogramą.",
         "Projekte atidarykite <strong>Docs</strong> projekto meniu.",
-        "Juosta atidarytos skaičiuoklės apačioje turi jos veiksmus: rikiuoti, filtruoti, ieškoti, <strong>Išsaugoti versiją</strong>, <strong>Istorija</strong>, <strong>Eksportuoti</strong> ir <strong>Visas ekranas</strong>."
+        "Juosta atidarytos spreadsheet apačioje turi jos veiksmus: rikiuoti, filtruoti, ieškoti, <strong>Išsaugoti versiją</strong>, <strong>Istorija</strong>, <strong>Eksportuoti</strong> ir <strong>Visas ekranas</strong>."
       ]
     },
     "create": {
-      "title": "Sukurkite skaičiuoklę",
+      "title": "Sukurkite spreadsheet",
       "steps": [
         "Atidarykite aplanką, kuriame ji turi būti.",
-        "Paspauskite <strong>Naujas</strong> → <strong>Skaičiuoklė</strong>.",
+        "Paspauskite <strong>Naujas</strong> → <strong>Spreadsheet</strong>.",
         "Įveskite <strong>Pavadinimą</strong> ir paspauskite <strong>Kurti</strong>. Atsidaro tuščias tinklelis."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Įkelkite „Excel“ ar CSV failą",
       "steps": [
         "Atidarykite aplanką ir pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong>, arba nutempkite failą į aplanką.",
-        "Pasirinkite .xlsx, .csv ar .tsv failą. Jis tampa skaičiuokle, kurią galite redaguoti čia.",
+        "Pasirinkite .xlsx, .csv ar .tsv failą. Jis tampa spreadsheet, kurį galite redaguoti čia.",
         "Perskaitykite pastabą, kai importas baigiasi: <strong>Importuota nieko neprarandant.</strong>, arba sąrašą to, ko ši versija negali perkelti."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Dirbkite tinklelyje",
       "items": [
-        "<strong>Formulės ir formatavimas.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, rėmeliai, užšaldytos eilutės ir stulpeliai bei keli lapai vienoje skaičiuoklėje. <strong>Formatas</strong> rodo ar slepia formatavimo įrankių juostą.",
+        "<strong>Formulės ir formatavimas.</strong> Veikia formulės, skaičių formatai, šriftai, spalvos, rėmeliai, užšaldytos eilutės ir stulpeliai bei keli lapai vienoje spreadsheet. <strong>Formatas</strong> rodo ar slepia formatavimo įrankių juostą.",
         "<strong>Rikiavimas.</strong> Pažymėkite intervalą ir paspauskite <strong>Rikiuoti…</strong>. Rikiuokite pagal vieną ar kelis stulpelius ir pažymėkite <strong>Duomenys turi antraštės eilutę</strong>, kad antraštės liktų viršuje.",
         "<strong>Filtras.</strong> <strong>Filtras</strong> prideda filtrą kiekvienam stulpeliui. Filtruokite pagal pažymėtas reikšmes arba pagal sąlygą, pavyzdžiui <strong>Didesnis nei</strong> ar <strong>Tekstas apima</strong>. Juosta virš tinklelio išvardija naudojamus filtrus; <strong>Išvalyti viską</strong> juos pašalina.",
         "<strong>Ieškoti ir pakeisti.</strong> Ieškokite šiame lape, visuose lapuose ar intervale, su parinktimis atitikti didžiąsias ir mažąsias raides, atitikti visas langelių reikšmes, ieškoti formulių viduje ar naudoti reguliariuosius reiškinius.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Dirbkite kartu",
       "text": [
-        "Visi, kurie turi atvirą skaičiuoklę, mato vieni kitų pakeitimus, kai jie vyksta, ir viršuje mato, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti: jūsų pakeitimai laukia ir siunčiami, kai vėl prisijungiate prie interneto."
+        "Visi, kurie turi atvirą spreadsheet, mato vieni kitų pakeitimus, kai jie vyksta, ir viršuje mato, kas joje yra. Jei ryšys nutrūksta, galite toliau rašyti: jūsų pakeitimai laukia ir siunčiami, kai vėl prisijungiate prie interneto."
       ]
     },
     "versions": {
       "title": "Versijos ir grįžimas atgal",
       "text": [
-        "Skaičiuoklė neturi juodraščio ir Skelbti nėra: tai, ką įrašote, išsaugoma iš karto. Versijos yra jūsų saugos tinklas."
+        "Spreadsheet neturi juodraščio ir Skelbti nėra: tai, ką įrašote, išsaugoma iš karto. Versijos yra jūsų saugos tinklas."
       ],
       "items": [
         "<strong>Išsaugoti versiją</strong> išsaugo pavadintą versiją, prie kurios galite grįžti.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agentai skaičiuoklėse",
+      "title": "Agentai spreadsheets",
       "text": [
-        "Pokalbyje paprašykite agento užpildyti, sutvarkyti ar patikrinti skaičiuoklę. Jis dirba toje pačioje gyvoje skaičiuoklėje, kurią turite atvirą, todėl matote, kaip keičiasi langeliai. Agento redagavimai nelaukia patvirtinimo: automatinės versijos leidžia juos atšaukti, o juosta praneša, kuris agentas ką padarė."
+        "Pokalbyje paprašykite agento užpildyti, sutvarkyti ar patikrinti spreadsheet. Jis dirba toje pačioje gyvoje spreadsheet, kurią turite atvirą, todėl matote, kaip keičiasi langeliai. Agento redagavimai nelaukia patvirtinimo: automatinės versijos leidžia juos atšaukti, o juosta praneša, kuris agentas ką padarė."
       ]
     },
     "good": {
       "title": "Verta žinoti",
       "items": [
         "Importuoto failo sujungtos langeliai išlieka faile, bet nerodomi kaip sujungti. Duomenų tikrinimas, langelių komentarai, diagramos, paveikslėliai ir suvestinės lentelės kol kas nepalaikomi.",
-        "Skaičiuoklė seka aplanko, kuriame ji yra, prieigą, kaip ir bet kuris kitas dokumentas. Žr. <documents>Kas ką gali matyti</documents>.",
-        "Pakeitimas skaičiuoklėje nepažadina agento, kuris stebi aplanką dėl pakeitimų."
+        "Spreadsheet seka aplanko, kuriame ji yra, prieigą, kaip ir bet kuris kitas dokumentas. Žr. <documents>Kas ką gali matyti</documents>.",
+        "Pakeitimas spreadsheet nepažadina agento, kuris stebi aplanką dėl pakeitimų."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Skaičiuoklė su filtru Savininko stulpelyje, automatinės versijos juosta, formatavimo įrankių juosta ir veiksmų juosta.",
+      "alt": "Spreadsheet su filtru Savininko stulpelyje, automatinės versijos juosta, formatavimo įrankių juosta ir veiksmų juosta.",
       "caption": "Naudojamas filtras ir juosta versijai, kurią „Nessie“ išsaugojo prieš tai, kai agentas ištrynė eilutes."
     },
     "phone": {
-      "alt": "Ta pati skaičiuoklė telefone.",
-      "caption": "Skaičiuokles galima naudoti ir telefonuose."
+      "alt": "Ta pati spreadsheet telefone.",
+      "caption": "Spreadsheets galima naudoti ir telefonuose."
     }
   }
 }

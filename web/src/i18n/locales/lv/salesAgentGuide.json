@@ -22,7 +22,7 @@
       },
       {
         "term": "Avots Dokumentos",
-        "meaning": "Mape, kurā ir jūsu uzņēmumu saraksts, koplietota ar aģentu sadaļā <strong>Aģenti ar piekļuvi</strong>, kā arī tā <strong>Zināšanu bāze</strong> un <strong>Izklājlapas</strong> rīki, lai to lasītu."
+        "meaning": "Mape, kurā ir jūsu uzņēmumu saraksts, koplietota ar aģentu sadaļā <strong>Aģenti ar piekļuvi</strong>, kā arī tā <strong>Zināšanu bāze</strong> un <strong>Spreadsheets</strong> rīki, lai to lasītu."
       },
       {
         "term": "Izpētes rīki",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Jūsu uzņēmumu saraksts Dokumentos: izklājlapa ar vienu rindu katram uzņēmumam un, ideālā gadījumā, stabilu ID katrai rindai. Skatiet <spreadsheets>Izklājlapas</spreadsheets>.",
+      "Jūsu uzņēmumu saraksts Dokumentos: spreadsheet ar vienu rindu katram uzņēmumam un, ideālā gadījumā, stabilu ID katrai rindai. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
       "Īss dokuments, kas saka, ko jūs pārdodat un ko drīkst apgalvot: produkti, ko tie dara, un ko nedrīkst solīt. Aģenta ziņām nevajadzētu saturēt neko, kā tajā nav.",
       "Komandas CRM. Skatiet <crm>Kontakti un CRM</crm>.",
       "E-pasta kanāls vai tālruņa numurs Klientos, no kura ziņas aizies. Skatiet <channels>Klientu kanāli</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Atveriet <strong>Dokumenti</strong> un mapi, kurā ir saraksts un jūsu piedāvājuma dokuments.",
       "Atveriet <strong>Kopīgošana & iestatījumi</strong>. Sadaļā <strong>Aģenti ar piekļuvi</strong> izvēlieties aģentu un pagaidiet, līdz pazūd <strong>Saglabā…</strong>.",
-      "Aģenta cilnē <strong>Piekļuve</strong> pārbaudiet, vai rīki <strong>Zināšanu bāze</strong> un <strong>Izklājlapas</strong> ir ieslēgti. Bez tiem aģents nevar atvērt mapi, kas tam dota."
+      "Aģenta cilnē <strong>Piekļuve</strong> pārbaudiet, vai rīki <strong>Zināšanu bāze</strong> un <strong>Spreadsheets</strong> ir ieslēgti. Bez tiem aģents nevar atvērt mapi, kas tam dota."
     ],
     "after": [
       "Kopīgojiet tikai vienu mapi, ko darbs vajag, nevis visu telpu. Aģents redz tikai to, ko tam kopīgojat."
@@ -199,7 +199,7 @@
       "<strong>Kontakti pieder vietai, kur tie atrasti.</strong> Vietas publiskā pastkaste vai rezervācijas numurs pieder vietai, nevis tās īpašniekam: paturiet to pie uzņēmuma, nevis cilvēka ierakstā. Nekādas minētas adreses.",
       "<strong>Rakstiet tam, kas lasa adresi.</strong> Ja neviens nezina, kas lasa vietas pastkasti, adresējiet vietu, nevis nosauktu personu.",
       "<strong>Datumi nozīmē to, ko saka.</strong> Datums, kad uzņēmums reģistrēts, nav datums, kad tā īpašnieks pārņēma šo vietu.",
-      "<strong>Darbojas tagad, pārbaudīts tagad.</strong> Izklājlapas statuss ir vecas ziņas; pašreizējā ēdienkarte vai darba laiks ir pierādījums.",
+      "<strong>Darbojas tagad, pārbaudīts tagad.</strong> Spreadsheet statuss ir vecas ziņas; pašreizējā ēdienkarte vai darba laiks ir pierādījums.",
       "<strong>Katram faktam ir avots:</strong> adrese, datums, kad tā tika lasīta, un cik pārliecināts ir aģents. Arī tas, ko neizdevās atrast, ir pierakstīts.",
       "<strong>Noraidītie uzņēmumi tiek paturēti.</strong> Slēgts, dublēts vai ārpus darbības jomas — izpēte un iemesls paliek CRM.",
       "<strong>Ieraksti tiek meklēti pirms izveides</strong> pēc nosaukuma, adreses un uzņēmuma reģistrācijas numura.",

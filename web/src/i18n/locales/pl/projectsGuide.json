@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenty, rozmowy i pulpity",
     "items": [
-      "<strong>Dokumenty</strong> to własna przestrzeń dokumentów projektu: notatki, arkusze, pliki i foldery. Każdy, kto może otworzyć projekt, może je czytać, a agenci pracujący nad zgłoszeniami projektu mogą z nich korzystać.",
+      "<strong>Dokumenty</strong> to własna przestrzeń dokumentów projektu: notatki, spreadsheety, pliki i foldery. Każdy, kto może otworzyć projekt, może je czytać, a agenci pracujący nad zgłoszeniami projektu mogą z nich korzystać.",
       "<strong>Kanały</strong> na przeglądzie otwierają najbardziej ruchliwą rozmowę projektu. Aby dodać kanał, przejdź do <strong>Kanałów</strong> w głównej nawigacji, otwórz menu w wierszu projektu i wybierz <strong>Dodaj kanał do projektu</strong>.",
       "<strong>Pulpity</strong> pokazują żywe liczby z usług, które łączy projekt. Zacznij od <strong>Pustego pulpitu</strong> albo opisz, czego chcesz, przez <strong>Zapytaj Projektanta pulpitów</strong>; zobacz <dashboards>Pulpity</dashboards>."
     ]

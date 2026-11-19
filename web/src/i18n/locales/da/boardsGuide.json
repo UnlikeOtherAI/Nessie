@@ -114,7 +114,7 @@
     "items": [
       "<strong>Kommentarer</strong>: skriv i feltet nederst, og vælg <strong>Send</strong>. <strong>Vedhæft</strong> tilføjer en fil, enten som et dokument eller som en vedhæftning. Dine egne kommentarer kan redigeres eller slettes fra deres menu.",
       "<strong>Vedhæftninger</strong>: <strong>Upload fil</strong>, eller slip filer på listen. Fjerner du en fil, markeres den som fjernet med dit navn og en valgfri begrundelse; den kan stadig downloades.",
-      "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt regneark</strong>, der hører til ticketet.",
+      "<strong>Dokumenter</strong>: link et dokument eller en mappe fra projektets Docs, upload en fil, eller start en <strong>Ny note</strong> eller et <strong>Nyt spreadsheet</strong>, der hører til ticketet.",
       "<strong>Etiketter</strong>: vælg eksisterende, eller skriv et nyt navn og opret det. <strong>Administrér etiketter…</strong> åbner tavlens etiketindstillinger."
     ]
   },

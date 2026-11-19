@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentet është vendi ku ekipi juaj mban atë që shkruan: plane, shënime, fletë llogaritëse, wireframe-e dhe çdo skedar që ngarkoni. Njerëzit dhe agjentët punojnë në të njëjtët dokumente, me të njëjtat rregulla qasjeje, dhe çdo ndryshim ruhet si version ku mund të ktheheni.",
+  "intro": "Dokumentet është vendi ku ekipi juaj mban atë që shkruan: plane, shënime, spreadsheet-e, wireframe-e dhe çdo skedar që ngarkoni. Njerëzit dhe agjentët punojnë në të njëjtët dokumente, me të njëjtat rregulla qasjeje, dhe çdo ndryshim ruhet si version ku mund të ktheheni.",
   "sections": {
     "find": {
       "title": "Ku ta gjeni",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Krijoni një dokument, fletë llogaritëse, tabelë ose wireframe",
+      "title": "Krijoni një dokument, spreadsheet, tabelë ose wireframe",
       "steps": [
         "Hapni dosjen ku duhet të shkojë.",
-        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Fletë llogaritëse</strong>, <strong>Tabelë</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
-        "Shkruani një titull. Një dokument i ri hapet në redaktues; një fletë llogaritëse ose wireframe hapet gati për përdorim."
+        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelë</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
+        "Shkruani një titull. Një dokument i ri hapet në redaktues; një spreadsheet ose wireframe hapet gati për përdorim."
       ],
       "after": [
         "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Parapamje.</strong> PDF-të, imazhet, videot, audion dhe skedarët tekst hapen te Dokumentet. Skedarët e tjerë të Office, librat dhe skedarët e gjatë hapen si pamje paraprake teksti ku mund të kërkoni; shkarkoni skedarin për paraqitjen origjinale.",
         "<strong>Dokumente Word.</strong> Ngarkoni një skedar .docx për të importuar tekstin dhe strukturën bazë të tij në një dokument Nessie të redaktueshëm. Formatimi mund të ndryshojë. Skedari origjinal mbetet i disponueshëm për shkarkim edhe pasi ta redaktoni dokumentin.",
-        "<strong>Skedarët e fletëve llogaritëse.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një fletë llogaritëse që mund ta redaktoni këtu. Shihni <spreadsheets>Fletët llogaritëse</spreadsheets>.",
+        "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
         "<strong>Një version i ri i një skedari.</strong> Zgjidhni <strong>Ngarko version të ri…</strong> nga menuja e skedarit. Versionet e vjetra mbeten në historikun e tij.",
         "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>Shiko përmbajtjen e arkivit</strong>. <strong>Hiq nga arkivi</strong> i vendos në një dosje të re pranë tij."
@@ -182,7 +182,7 @@
         "Shtypni <strong>Shkarko ZIP</strong>, <strong>Zhvendos te…</strong> ose <strong>Fshi</strong>."
       ],
       "after": [
-        "Një ZIP mban deri në 500 elemente dhe 60 MiB. Dosjet vijnë me gjithçka brenda që mund ta shihni. Dokumentet vijnë si Markdown ose HTML, fletët llogaritëse si .xlsx, wireframe-et si .wf.zip, dhe skedarët ashtu si u ngarkuan. Nëse një element dështon të zhvendoset ose fshihet, të tjerët mbeten të kryera dhe mund t’i riprovoni pjesën e mbetur."
+        "Një ZIP mban deri në 500 elemente dhe 60 MiB. Dosjet vijnë me gjithçka brenda që mund ta shihni. Dokumentet vijnë si Markdown ose HTML, spreadsheet-et si .xlsx, wireframe-et si .wf.zip, dhe skedarët ashtu si u ngarkuan. Nëse një element dështon të zhvendoset ose fshihet, të tjerët mbeten të kryera dhe mund t’i riprovoni pjesën e mbetur."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Shikoni kush është në një dokument",
       "text": [
-        "Kur të tjerët — persona ose agjentë — kanë të njëjtin dokument ose fletë llogaritëse të hapur, fotografitë e tyre shfaqen në krye, dhe vendi i tyre në tekst shënohet. Kaloni mbi një fotografi për të parë ku ndodhen."
+        "Kur të tjerët — persona ose agjentë — kanë të njëjtin dokument ose spreadsheet të hapur, fotografitë e tyre shfaqen në krye, dhe vendi i tyre në tekst shënohet. Kaloni mbi një fotografi për të parë ku ndodhen."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Shkruani <strong>Udhëzimet</strong> e agjentit dhe ruajeni."
       ],
       "after": [
-        "Dokumenti tregon atëherë <strong>Dërguar te</strong> agjenti për shqyrtim, dhe <strong>Shqyrtuar nga</strong> pasi e ka parë; <strong>Hap fijen e shqyrtimit</strong> në menunë e tij e hap bisedën. E pezulloni ose e ndryshoni te <strong>Admin</strong> → <strong>Automatizimet</strong>. Agjenti nuk zgjohet kurrë nga redaktimet e veta, dhe fletët llogaritëse nuk e zgjojnë."
+        "Dokumenti tregon atëherë <strong>Dërguar te</strong> agjenti për shqyrtim, dhe <strong>Shqyrtuar nga</strong> pasi e ka parë; <strong>Hap fijen e shqyrtimit</strong> në menunë e tij e hap bisedën. E pezulloni ose e ndryshoni te <strong>Admin</strong> → <strong>Automatizimet</strong>. Agjenti nuk zgjohet kurrë nga redaktimet e veta, dhe spreadsheet-et nuk e zgjojnë."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Krijo një hapësirë: një emër, kush mund ta shohë dhe cilët agjentë mund të punojnë në të."
     },
     "newMenu": {
-      "alt": "Menuja Të re: Dosje, Dokument, Fletë llogaritëse, Wireframe dhe Ngarko.",
-      "caption": "Të re shton një dosje, dokument, fletë llogaritëse ose wireframe, ose ngarkon skedarë."
+      "alt": "Menuja Të re: Dosje, Dokument, Spreadsheet, Wireframe dhe Ngarko.",
+      "caption": "Të re shton një dosje, dokument, spreadsheet ose wireframe, ose ngarkon skedarë."
     },
     "archive": {
       "alt": "Përmbajtja e një arkivi e listuar në një dialog, me një buton Hiq nga arkivi.",

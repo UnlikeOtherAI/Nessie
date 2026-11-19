@@ -94,7 +94,7 @@
       "drop": "Legen Sie hier eine CSV- oder Excel-Datei ab, oder wählen Sie eine aus",
       "uploading": "Wird hochgeladen…",
       "documents": "Aus Dokumenten wählen",
-      "document": "Tabellendokument, CSV- oder Excel-Datei",
+      "document": "Spreadsheet-Dokument, CSV- oder Excel-Datei",
       "reading": "Die Datei wird gelesen…",
       "space": "Bereich in Dokumenten"
     },

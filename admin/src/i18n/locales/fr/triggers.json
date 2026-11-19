@@ -819,7 +819,7 @@
     "labels": "Libellés",
     "anyLabel": "N’importe quel libellé",
     "labelsHelp": "Uniquement les pages portant au moins un de ces libellés.",
-    "spreadsheetHint": "Un tableur ne le déclenche jamais : ses cellules sont enregistrées en continu.",
+    "spreadsheetHint": "Un spreadsheet ne le déclenche jamais : ses cellules sont enregistrées en continu.",
     "wakeTitle": "Réveiller l’agent lors de",
     "kinds": {
       "document": {
@@ -888,7 +888,7 @@
       "removedPage": "une page supprimée",
       "unreadableSpace": "Un espace impossible à ouvrir",
       "labelFilter": "Uniquement les pages portant les libellés {{labels}}",
-      "watchSummary": "{{kinds}} ; jamais les tableurs",
+      "watchSummary": "{{kinds}} ; jamais les spreadsheets",
       "wakesAgent": "Réveille l’agent",
       "wakeSummary": "{{window}} après le premier {{action}}, une fois pour chaque modification pendant cette période",
       "agentEdits": "Modifications des agents",

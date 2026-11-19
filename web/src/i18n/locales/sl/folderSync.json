@@ -35,10 +35,10 @@
         "<strong>Mape</strong> se prikažejo kot mape, ena za vsak prostor in projekt, ki ga lahko preberete, vaši lastni dokumenti pa pod Moji dokumenti.",
         "<strong>Naložene datoteke</strong> ohranijo svojo izvirno obliko in se sinhronizirajo v obe smeri, kadar jih lahko urejate.",
         "<strong>Dokumenti</strong> postanejo datoteke Markdown (.md) in se sinhronizirajo v obe smeri. Dokument z oblikovanjem, ki ga datoteka Markdown ne more hraniti, je na računalniku samo za branje.",
-        "<strong>Preglednice</strong> postanejo datoteke .xlsx z zadnjo shranjeno različico in so na računalniku samo za branje. Urejajte jih v Nessie."
+        "<strong>Spreadsheeti</strong> postanejo datoteke .xlsx z zadnjo shranjeno različico in so na računalniku samo za branje. Urejajte jih v Nessie."
       ],
       "after": [
-        "Ne kopira se: lastni dokumenti agentov, dokumenti, deljeni z vami posamično, arhivirani dokumenti, povezave in bližnjice ter datoteke, večje od 5 GB. Nova preglednica se prikaže, ko se shrani njena prva različica."
+        "Ne kopira se: lastni dokumenti agentov, dokumenti, deljeni z vami posamično, arhivirani dokumenti, povezave in bližnjice ter datoteke, večje od 5 GB. Nov spreadsheet se prikaže, ko se shrani njegova prva različica."
       ]
     },
     "decide": {

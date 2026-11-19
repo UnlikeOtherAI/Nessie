@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenter er der, hvor dit team gemmer det, I skriver ned: planer, noter, regneark, wireframes og hver fil, du uploader. Personer og agenter arbejder i de samme dokumenter med de samme adgangsregler, og hver ændring gemmes som en version, du kan gå tilbage til.",
+  "intro": "Dokumenter er der, hvor dit team gemmer det, I skriver ned: planer, noter, spreadsheets, wireframes og hver fil, du uploader. Personer og agenter arbejder i de samme dokumenter med de samme adgangsregler, og hver ændring gemmes som en version, du kan gå tilbage til.",
   "sections": {
     "find": {
       "title": "Sådan finder du det",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Opret et dokument, regneark, en tabel eller wireframe",
+      "title": "Opret et dokument, spreadsheet, en tabel eller wireframe",
       "steps": [
         "Åbn mappen, hvor det skal ligge.",
-        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Regneark</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
-        "Skriv en titel. Et nyt dokument åbner i editoren; et regneark eller wireframe åbner klar til brug."
+        "Tryk på <strong>Ny</strong>, og vælg <strong>Mappe</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong> eller <strong>Upload…</strong>.",
+        "Skriv en titel. Et nyt dokument åbner i editoren; et spreadsheet eller wireframe åbner klar til brug."
       ],
       "after": [
         "Højreklik på en tom del af en mappe giver de samme valg. En tom mappe viser også knapper til dem, der hører til i den.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Forhåndsvisninger.</strong> PDF-filer, billeder, video, lyd og tekstfiler åbnes i Dokumenter. Andre Office-filer, bøger og lange filer åbnes som en læsbar tekstforhåndsvisning, du kan søge i; download filen for dens oprindelige layout.",
         "<strong>Word-dokumenter.</strong> Upload en .docx-fil for at importere dens tekst og grundlæggende struktur til et redigerbart Nessie-dokument. Formateringen kan variere. Den oprindelige fil kan stadig downloades, også efter du har redigeret dokumentet.",
-        "<strong>Regnearksfiler.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et regneark, du kan redigere her. Se <spreadsheets>Regneark</spreadsheets>.",
+        "<strong>Spreadsheet-filer.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et spreadsheet, du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Markdown-, HTML- og almindelige tekstfiler kan redigeres på stedet med <strong>Redigér Markdown</strong>, <strong>Redigér HTML</strong> eller <strong>Redigér tekstfil</strong>.",
         "<strong>En ny version af en fil.</strong> Vælg <strong>Upload ny version…</strong> fra filens menu. De ældre versioner bliver i dens historik.",
         "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>Vis arkivets indhold</strong>. <strong>Pak ud</strong> lægger dem i en ny mappe ved siden af."
@@ -182,7 +182,7 @@
         "Tryk på <strong>Download ZIP</strong>, <strong>Flyt til…</strong> eller <strong>Slet</strong>."
       ],
       "after": [
-        "En ZIP rummer op til 500 elementer og 60 MiB. Mapper kommer med alt i dem, du kan se. Dokumenter kommer som Markdown eller HTML, regneark som .xlsx, wireframes som .wf.zip og filer, som de blev uploadet. Hvis ét element ikke kan flyttes eller slettes, forbliver de andre udført, og du kan prøve de resterende igen."
+        "En ZIP rummer op til 500 elementer og 60 MiB. Mapper kommer med alt i dem, du kan se. Dokumenter kommer som Markdown eller HTML, spreadsheets som .xlsx, wireframes som .wf.zip og filer, som de blev uploadet. Hvis ét element ikke kan flyttes eller slettes, forbliver de andre udført, og du kan prøve de resterende igen."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Se hvem der er i et dokument",
       "text": [
-        "Når andre — personer eller agenter — har det samme dokument eller regneark åbent, vises deres billeder øverst, og deres plads i teksten er markeret. Hold musen over et billede for at se, hvor de er."
+        "Når andre — personer eller agenter — har det samme dokument eller spreadsheet åbent, vises deres billeder øverst, og deres plads i teksten er markeret. Hold musen over et billede for at se, hvor de er."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Skriv agentens <strong>Instruktioner</strong>, og gem."
       ],
       "after": [
-        "Dokumentet viser derefter <strong>Sendt til</strong> agenten til gennemgang og <strong>Gennemgået af</strong> den, når den har kigget; <strong>Åbn gennemgangstråd</strong> i dens menu åbner samtalen. Du sætter den på pause eller ændrer den under <strong>Admin</strong> → <strong>Automatiseringer</strong>. Agenten vækkes aldrig af sine egne redigeringer, og regneark vækker den ikke."
+        "Dokumentet viser derefter <strong>Sendt til</strong> agenten til gennemgang og <strong>Gennemgået af</strong> den, når den har kigget; <strong>Åbn gennemgangstråd</strong> i dens menu åbner samtalen. Du sætter den på pause eller ændrer den under <strong>Admin</strong> → <strong>Automatiseringer</strong>. Agenten vækkes aldrig af sine egne redigeringer, og spreadsheets vækker den ikke."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Opret et område: et navn, hvem der kan se det, og hvilke agenter der kan arbejde i det."
     },
     "newMenu": {
-      "alt": "Menuen Ny: Mappe, Dokument, Regneark, Wireframe og Upload.",
-      "caption": "Ny tilføjer en mappe, et dokument, et regneark eller et wireframe, eller uploader filer."
+      "alt": "Menuen Ny: Mappe, Dokument, Spreadsheet, Wireframe og Upload.",
+      "caption": "Ny tilføjer en mappe, et dokument, et spreadsheet eller et wireframe, eller uploader filer."
     },
     "archive": {
       "alt": "Et arkivs indhold vist i en dialog med en knap Pak ud.",

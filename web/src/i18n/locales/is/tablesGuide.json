@@ -5,14 +5,14 @@
       "title": "Hvar er þetta",
       "items": [
         "Opnaðu <strong>Skjöl</strong> og veldu <strong>Gagnatöflur</strong> í fyrsta dálki. Gagnatöflur verkefnis eru í verkefninu sjálfu: opnaðu <strong>Skjöl</strong> þess og veldu <strong>Gagnatöflur</strong> efst.",
-        "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins töflureiknis, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
+        "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins spreadsheet, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
         "Þegar umboðsmaður býr til eða breytir töflu í samtali birtir hann spjald með <strong>Opna töflu</strong>."
       ]
     },
     "choose": {
-      "title": "Gagnatafla eða töflureiknir",
+      "title": "Gagnatafla eða spreadsheet",
       "text": [
-        "Notaðu gagnatöflu fyrir lista sem þú síar, telur eða uppfærir línu fyrir línu, og fyrir allt sem umboðsmaður heldur uppfærðu á milli keyrslna. Notaðu <spreadsheets>töflureikni</spreadsheets> fyrir formúlur, sniðmót og frjálst útlit. Hægt er að breyta töflureikni í gagnatöflu og flytja gagnatöflu út í Excel."
+        "Notaðu gagnatöflu fyrir lista sem þú síar, telur eða uppfærir línu fyrir línu, og fyrir allt sem umboðsmaður heldur uppfærðu á milli keyrslna. Notaðu <spreadsheets>spreadsheet</spreadsheets> fyrir formúlur, sniðmót og frjálst útlit. Hægt er að breyta spreadsheet í gagnatöflu og flytja gagnatöflu út í Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Flytja inn töflureikni eða CSV",
+      "title": "Flytja inn spreadsheet eða CSV",
       "steps": [
         "Opnaðu <strong>Gagnatöflur</strong> í Skjölum og ýttu á <strong>Flytja inn</strong>, eða notaðu <strong>Búa til töflu úr þessu</strong> á skrá í Skjölum.",
         "Undir <strong>Hvar er listinn?</strong> velurðu <strong>Hlaða upp skrá</strong> fyrir CSV- eða Excel-skrá, eða <strong>Velja úr Skjölum</strong>. Fyrir Excel-skrá með nokkrum blöðum velurðu eitt undir <strong>Hvaða blað?</strong>.",
@@ -127,7 +127,7 @@
         "Tafla getur haldið allt að 250.000 röðum og 300 dálkum, og teymi allt að 200 töflum. Sá sem rekur Nessie hjá þér getur breytt þessum mörkum.",
         "Engar formúlur eru til staðar og engin tengsl eru á milli raða úr ólíkum töflum. Eina uppflettingin milli taflna er síðan <strong>er í dálki annarrar töflu</strong>.",
         "„Í þessari viku“, „síðasta mánuði“ og „síðustu 30 daga“ eru reiknuð í UTC.",
-        "Töflureiknir sem fluttur er inn úr Skjölum er lesinn eins og hann var síðast vistaður.",
+        "Spreadsheet sem fluttur er inn úr Skjölum er lesinn eins og það var síðast vistað.",
         "Gagnatafla virkar í símum sem listi: leitaðu, opnaðu röð til að breyta reitum hennar, eða veldu <strong>Sýna sem töflu</strong> fyrir allt reitanetið.",
         "Ef sá sem rekur Nessie hjá ykkur slekkur á Gagnatöflum hverfur Gagnatöfluhlutinn, og sömuleiðis töfluverkfæri umboðsmanna og tengdra gervigreindarforrita."
       ]

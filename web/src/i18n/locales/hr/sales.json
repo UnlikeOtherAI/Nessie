@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Postavite svog prvog agenta za istraživanje",
-    "text": "Počnite s nečim što već imate: tablicom tvrtki u Dokumentima. Agent za istraživanje čita je, provjerava svaku tvrtku na webu, zadržava što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontakta. Poruke čekaju osobu u odlaznoj pošti.",
+    "text": "Počnite s nečim što već imate: spreadsheetom tvrtki u Dokumentima. Agent za istraživanje čita je, provjerava svaku tvrtku na webu, zadržava što je pronašao u CRM-u i piše prvu poruku svakoj koja vrijedi kontakta. Poruke čekaju osobu u odlaznoj pošti.",
     "steps": [
       "Stvorite zajedničkog agenta i recite mu posao: istraži, zabilježi, pripremi, nikad ne šalji.",
       "Podijelite mapu sa svojim popisom i svojom ponudom s agentom i pustite ga da pretražuje web.",

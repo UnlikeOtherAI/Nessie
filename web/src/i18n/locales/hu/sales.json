@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Az első kutatóügynök beállítása",
-    "text": "Kezdje valamivel, ami már megvan: egy táblázattal a cégekről a Dokumentumokban. Egy kutatóügynök beolvassa, minden cégről ellenőrzi az internetet, a talált adatokat a CRM-ben tartja, és minden érdemes cégnek írja az első üzenetet. Az üzenetek egy személyre várnak a Kimenő üzenetekben.",
+    "text": "Kezdje valamivel, ami már megvan: egy spreadsheettel a cégekről a Dokumentumokban. Egy kutatóügynök beolvassa, minden cégről ellenőrzi az internetet, a talált adatokat a CRM-ben tartja, és minden érdemes cégnek írja az első üzenetet. Az üzenetek egy személyre várnak a Kimenő üzenetekben.",
     "steps": [
       "Hozzon létre egy megosztott ügynököt, és mondja el neki a feladatot: kutasson, rögzítsen, készítsen elő, soha ne küldjön.",
       "Ossza meg a mappát a listájával és az ajánlatával az ügynökkel, és engedje, hogy keressen a weben.",

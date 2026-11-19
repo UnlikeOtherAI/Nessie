@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projekter, tavler og tickets, med deres kommentarer, filer, etiketter, typer og tjeklister",
         "boardsWrite": "Oprettelse, redigering og flytning af tickets og alt, der hører til dem",
-        "documentsRead": "Vidensområder, dokumenter og regneark",
+        "documentsRead": "Vidensområder, dokumenter og spreadsheets",
         "documentsWrite": "Udarbejdelse og redigering af dem og anmodning om at publicere et",
         "clientsRead": "Kundeindbakken, kontakter, kontaktlister, nyhedsbreve og kontaktformularer",
         "clientsWrite": "Noter, tage, tildele og lukke samtaler, kontaktlister og forberedelse af nyhedsbreve",

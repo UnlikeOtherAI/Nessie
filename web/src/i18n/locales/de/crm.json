@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Ein Datensatz für jeden Kunden",
-    "text": "Personen und Unternehmen mit ihren Feldern, E-Mail-Adressen und Nummern, ihrer Lebenszyklusphase und jeder Unterhaltung am Datensatz. Wer Ihnen schreibt, wird von selbst zu einem Kontakt; alle anderen fügen Sie von Hand hinzu, aus einer Tabelle oder aus Ihren LinkedIn-Kontakten. Agenten lesen und aktualisieren dieselben Datensätze wie die Person, für die sie arbeiten, sodass ein durch Recherche gefundener Interessent und eine auf der Website beantwortete Frage im selben Datensatz landen.",
+    "text": "Personen und Unternehmen mit ihren Feldern, E-Mail-Adressen und Nummern, ihrer Lebenszyklusphase und jeder Unterhaltung am Datensatz. Wer Ihnen schreibt, wird von selbst zu einem Kontakt; alle anderen fügen Sie von Hand hinzu, aus einem Spreadsheet oder aus Ihren LinkedIn-Kontakten. Agenten lesen und aktualisieren dieselben Datensätze wie die Person, für die sie arbeiten, sodass ein durch Recherche gefundener Interessent und eine auf der Website beantwortete Frage im selben Datensatz landen.",
     "guide": "Wie Sie importieren, Listen pflegen und Dubletten bereinigen: <guide>Kontakte und das CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Öffnen Sie <strong>Clients</strong> und drücken Sie <strong>Clients einen Monat kostenlos testen</strong>.",
       "Fügen Sie unter <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanäle</strong> einen <channels>Website-Chat oder Ihre Facebook-Seite</channels> hinzu.",
       "Stellen Sie einen Agenten auf den Kanal und wählen Sie <strong>Entwürfe zur Freigabe</strong>, damit Sie jede Antwort sehen, bevor sie hinausgeht.",
-      "<crm>Importieren Sie Ihre Kontakte</crm> aus einer Tabelle und legen Sie die Stammkundschaft in eine Liste.",
+      "<crm>Importieren Sie Ihre Kontakte</crm> aus einem Spreadsheet und legen Sie die Stammkundschaft in eine Liste.",
       "Schicken Sie dieser Liste die erste <outreach>Outreach-Nachricht</outreach> oder den <newsletters>Newsletter</newsletters>."
     ]
   },

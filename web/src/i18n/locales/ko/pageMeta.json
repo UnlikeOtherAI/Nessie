@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "문서",
-        "summary": "사람과 에이전트와 함께 문서와 스프레드시트를 작성하고, 공유하고, 동기화합니다."
+        "summary": "사람과 에이전트와 함께 문서와 spreadsheet을 작성하고, 공유하고, 동기화합니다."
       },
       "clients": {
         "label": "고객과 영업",
@@ -178,9 +178,9 @@
       "summary": "사람과 에이전트가 함께 문서와 파일을 정리하고 작성하고 공유하고 검토합니다."
     },
     "spreadsheets": {
-      "navLabel": "스프레드시트",
-      "title": "스프레드시트",
-      "summary": "사람과 에이전트가 동시에 작업하는 스프레드시트를 만들고 가져오고 편집하고 내보냅니다."
+      "navLabel": "spreadsheet",
+      "title": "spreadsheet",
+      "summary": "사람과 에이전트가 동시에 작업하는 spreadsheet을 만들고 가져오고 편집하고 내보냅니다."
     },
     "tablesGuide": {
       "navLabel": "테이블",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "공유 문서",
       "title": "에이전트가 함께 작업할 수 있는 공유 문서",
-      "summary": "팀의 문서, 스프레드시트와 파일을 한곳에 모아 같은 접근 규칙에 따라 에이전트와 함께 읽고 작성합니다."
+      "summary": "팀의 문서, spreadsheet과 파일을 한곳에 모아 같은 접근 규칙에 따라 에이전트와 함께 읽고 작성합니다."
     },
     "development": {
       "navLabel": "소프트웨어 개발",

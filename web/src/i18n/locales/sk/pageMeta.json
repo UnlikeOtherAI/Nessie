@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumenty",
-        "summary": "Pište, zdieľajte a synchronizujte dokumenty a tabuľky s ľuďmi a agentmi."
+        "summary": "Pište, zdieľajte a synchronizujte dokumenty a spreadsheety s ľuďmi a agentmi."
       },
       "clients": {
         "label": "Klienti a predaj",
@@ -178,9 +178,9 @@
       "summary": "Organizujte, píšte, zdieľajte a kontrolujte dokumenty aj súbory spoločne s ľuďmi a agentmi."
     },
     "spreadsheets": {
-      "navLabel": "Tabuľky",
-      "title": "Tabuľky",
-      "summary": "Vytvárajte, importujte, upravujte a exportujte tabuľky, na ktorých ľudia a agenti pracujú súčasne."
+      "navLabel": "Spreadsheety",
+      "title": "Spreadsheety",
+      "summary": "Vytvárajte, importujte, upravujte a exportujte spreadsheety, na ktorých ľudia a agenti pracujú súčasne."
     },
     "folderSync": {
       "navLabel": "Synchronizácia dokumentov s počítačom",
@@ -190,7 +190,7 @@
     "sharedDocuments": {
       "navLabel": "Zdieľané dokumenty",
       "title": "Zdieľané dokumenty na spoluprácu s agentmi",
-      "summary": "Jedno miesto pre tímové dokumenty, tabuľky a súbory, kde agenti čítajú aj píšu popri vás podľa rovnakých pravidiel prístupu."
+      "summary": "Jedno miesto pre tímové dokumenty, spreadsheety a súbory, kde agenti čítajú aj píšu popri vás podľa rovnakých pravidiel prístupu."
     },
     "development": {
       "navLabel": "Vývoj softvéru",

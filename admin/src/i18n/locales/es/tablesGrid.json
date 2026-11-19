@@ -150,7 +150,7 @@
     "openGroup": "Mostrar las filas de este grupo"
   },
   "states": {
-    "noRows": "<strong>Aún no hay filas.</strong> Añade la primera o importa una hoja de cálculo.",
+    "noRows": "<strong>Aún no hay filas.</strong> Añade la primera o importa un spreadsheet.",
     "addRow": "Añadir fila",
     "importRows": "Importar filas",
     "noMatch": "<strong>Ninguna fila coincide con este filtro.</strong>",

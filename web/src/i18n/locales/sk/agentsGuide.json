@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Odstráňte agenta",
-    "text": "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> v tíme agenta. Môžete odstrániť svojich vlastných agentov; vlastníci a správcovia organizácie môžu odstrániť aj zdieľaných agentov. Použite tlačidlo odstránenia v riadku alebo otvorte agenta → <strong>Rozšírené</strong> → <strong>Odstrániť tohto agenta</strong>. Potvrdenie ponúka <strong>Stiahnuť ZIP</strong>, aby ste si najprv mohli uschovať jeho dokumenty. ZIP obsahuje nahrané súbory, text dokumentov, tabuľky a priečinky, až 500 položiek a 60 MiB obsahu súborov. Neúspešné stiahnutie ponechá agenta a jeho dokumenty na mieste. Vyberte <strong>Odstrániť agenta</strong>, aby sa agent a jeho priečinky dokumentov odstránili, jeho spúšťače sa vymazali a aktuálne behy sa zrušili. Minulé správy a odkazy zostanú pod <strong>Odstráneným agentom</strong>."
+    "text": "Otvorte <strong>Admin</strong> → <strong>Agenti</strong> v tíme agenta. Môžete odstrániť svojich vlastných agentov; vlastníci a správcovia organizácie môžu odstrániť aj zdieľaných agentov. Použite tlačidlo odstránenia v riadku alebo otvorte agenta → <strong>Rozšírené</strong> → <strong>Odstrániť tohto agenta</strong>. Potvrdenie ponúka <strong>Stiahnuť ZIP</strong>, aby ste si najprv mohli uschovať jeho dokumenty. ZIP obsahuje nahrané súbory, text dokumentov, spreadsheety a priečinky, až 500 položiek a 60 MiB obsahu súborov. Neúspešné stiahnutie ponechá agenta a jeho dokumenty na mieste. Vyberte <strong>Odstrániť agenta</strong>, aby sa agent a jeho priečinky dokumentov odstránili, jeho spúšťače sa vymazali a aktuálne behy sa zrušili. Minulé správy a odkazy zostanú pod <strong>Odstráneným agentom</strong>."
   },
   "words": {
     "title": "Čo znamenajú slová",

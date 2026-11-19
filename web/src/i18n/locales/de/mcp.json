@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
         "boardsWrite": "Tickets anlegen, bearbeiten und verschieben sowie alles auf ihnen",
-        "documentsRead": "Wissensbereiche, Dokumente und Tabellen",
+        "documentsRead": "Wissensbereiche, Dokumente und Spreadsheets",
         "documentsWrite": "Sie entwerfen und bearbeiten sowie um die Veröffentlichung eines Dokuments bitten",
         "clientsRead": "Das Kundenpostfach, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
         "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Unterhaltungen, Kontaktlisten und das Vorbereiten von Newslettern",

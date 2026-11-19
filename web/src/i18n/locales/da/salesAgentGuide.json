@@ -22,7 +22,7 @@
       },
       {
         "term": "Kilden i Docs",
-        "meaning": "Mappen med din liste over virksomheder, delt med agenten under <strong>Agenter med adgang</strong>, plus dens værktøjer <strong>Vidensbase</strong> og <strong>Regneark</strong> til at læse den."
+        "meaning": "Mappen med din liste over virksomheder, delt med agenten under <strong>Agenter med adgang</strong>, plus dens værktøjer <strong>Vidensbase</strong> og <strong>Spreadsheets</strong> til at læse den."
       },
       {
         "term": "Researchværktøjer",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Din liste over virksomheder i Docs: et regneark med én række pr. virksomhed og helst et stabilt ID for hver række. Se <spreadsheets>Regneark</spreadsheets>.",
+      "Din liste over virksomheder i Docs: et spreadsheet med én række pr. virksomhed og helst et stabilt ID for hver række. Se <spreadsheets>Spreadsheets</spreadsheets>.",
       "Et kort dokument, der siger, hvad du sælger, og hvad du må påstå: produkter, hvad de gør, og hvad du ikke må love. Agentens beskeder bør ikke sige noget, der ikke står i det.",
       "Teamets CRM. Se <crm>Kontakter og CRM</crm>.",
       "En mailkanal eller et telefonnummer i Clients, som beskederne skal gå ud fra. Se <channels>Kundekanaler</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Åbn <strong>Docs</strong> og mappen med listen og dit tilbudsdokument.",
       "Åbn <strong>Deling & indstillinger</strong>. Under <strong>Agenter med adgang</strong> vælger du agenten og venter, til <strong>Gemmer…</strong> forsvinder.",
-      "Tjek på agentens fane <strong>Adgang</strong>, at værktøjerne <strong>Vidensbase</strong> og <strong>Regneark</strong> er slået til. Uden dem kan agenten ikke åbne den mappe, den fik."
+      "Tjek på agentens fane <strong>Adgang</strong>, at værktøjerne <strong>Vidensbase</strong> og <strong>Spreadsheets</strong> er slået til. Uden dem kan agenten ikke åbne den mappe, den fik."
     ],
     "after": [
       "Del den ene mappe, jobbet har brug for, ikke et helt område. Agenten ser kun det, du deler med den."
@@ -199,7 +199,7 @@
       "<strong>Kontakter hører til, hvor de blev fundet.</strong> Et stedets offentlige indbakke eller bookingnummer tilhører stedet, ikke dets ejer: behold det hos virksomheden, ikke på en persons post. Ingen gættede adresser.",
       "<strong>Skriv til den, der læser adressen.</strong> Hvis ingen ved, hvem der læser stedets indbakke, så adressér stedet, ikke en navngiven person.",
       "<strong>Datoer betyder, hvad de siger.</strong> Datoen en virksomhed blev registreret, er ikke datoen, dens ejer overtog dette sted.",
-      "<strong>Aktiv nu, tjekket nu.</strong> Et regnearks status er gammel nyhed; en aktuel menu eller åbningstider er bevis.",
+      "<strong>Aktiv nu, tjekket nu.</strong> Et spreadsheets status er gammel nyhed; en aktuel menu eller åbningstider er bevis.",
       "<strong>Hvert faktum har en kilde:</strong> adressen, datoen den blev læst, og hvor sikker agenten er. Det, den ikke kunne finde, skrives også ned.",
       "<strong>Afviste virksomheder gemmes.</strong> Lukket, dublet eller uden for omfanget: researchen og årsagen bliver i CRM.",
       "<strong>Poster søges, før de oprettes,</strong> på navn, adresse og CVR-nummer.",

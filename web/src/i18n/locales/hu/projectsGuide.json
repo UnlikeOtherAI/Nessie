@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumentumok, beszélgetések és irányítópultok",
     "items": [
-      "A <strong>Dokumentumok</strong> a projekt saját dokumentumtere: jegyzetek, táblázatok, fájlok és mappák. Bárki, aki megnyitja a projektet, olvashatja őket, és a projekt jegyein dolgozó ügynökök is használhatják.",
+      "A <strong>Dokumentumok</strong> a projekt saját dokumentumtere: jegyzetek, spreadsheetek, fájlok és mappák. Bárki, aki megnyitja a projektet, olvashatja őket, és a projekt jegyein dolgozó ügynökök is használhatják.",
       "Az áttekintésen a <strong>Csatornák</strong> a projekt legforgalmasabb beszélgetését nyitja meg. Új hozzáadásához a fő navigáció <strong>Csatornák</strong> részében nyissa meg a projekt sorának menüjét, és válassza a <strong>Csatorna hozzáadása a projekthez</strong> lehetőséget.",
       "Az <strong>Irányítópultok</strong> a projekt csatlakoztatott szolgáltatásaiból származó élő számokat mutatja. Egy <strong>Üres irányítópult</strong>-ból indíthat egyet, vagy leírhatja, mit szeretne a <strong>Kérdezze az Irányítópult-tervezőt</strong> gombbal; lásd: <dashboards>Irányítópultok</dashboards>."
     ]

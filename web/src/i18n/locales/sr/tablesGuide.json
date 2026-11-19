@@ -5,14 +5,14 @@
       "title": "Gde je pronaći",
       "items": [
         "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele</strong> u njihovoj prvoj koloni. Tabele projekta nalaze se u samom projektu: otvorite njegove <strong>Dokumenti</strong> i na vrhu izaberite <strong>Tabele</strong>.",
-        "U Dokumentima, otvorena tabelarna datoteka, CSV ili Excel fajl ima <strong>Napravi tabelu od ovoga</strong> među radnjama. Otvara uvoz sa izabranom datotekom.",
+        "U Dokumentima, otvoren spreadsheet, CSV ili Excel fajl ima <strong>Napravi tabelu od ovoga</strong> među radnjama. Otvara uvoz sa izabranom datotekom.",
         "Kada agent napravi ili izmeni tabelu u razgovoru, objavljuje karticu sa dugmetom <strong>Otvori tabelu</strong>."
       ]
     },
     "choose": {
-      "title": "Tabela ili tabelarna datoteka",
+      "title": "Tabela ili spreadsheet",
       "text": [
-        "Koristite tabelu za listu koju filtrirate, brojite ili ažurirate red po red, i za sve što agent drži ažurnim između pokretanja. Koristite <spreadsheets>tabelarnu datoteku</spreadsheets> za formule, oblikovanje i slobodan raspored. Tabelarna datoteka može da se pretvori u tabelu, a tabela može da se izveze u Excel."
+        "Koristite tabelu za listu koju filtrirate, brojite ili ažurirate red po red, i za sve što agent drži ažurnim između pokretanja. Koristite <spreadsheets>spreadsheet</spreadsheets> za formule, oblikovanje i slobodan raspored. Spreadsheet može da se pretvori u tabelu, a tabela može da se izveze u Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Uvezite tabelarnu datoteku ili CSV",
+      "title": "Uvezite spreadsheet ili CSV",
       "steps": [
         "Otvorite <strong>Tabele</strong> u Dokumentima i pritisnite <strong>Uvezi</strong>, ili upotrebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gde je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku sa više listova izaberite jedan pod <strong>Koji list?</strong>.",
@@ -127,7 +127,7 @@
         "Tabela drži do 250.000 redova i 300 kolona, a tim do 200 tabela. Osoba koja upravlja vašim Nessie-jem može da promeni ova ograničenja.",
         "Nema formula i nema veza između redova različitih tabela. Jedino traženje preko tabela je filter <strong>je u koloni druge tabele</strong>.",
         "„Ove nedelje“, „prošlog meseca“ i „u poslednjih 30 dana“ računaju se u UTC.",
-        "Tabelarna datoteka uvezena iz Dokumenata čita se po poslednjoj sačuvanoj verziji.",
+        "Spreadsheet uvezen iz Dokumenata čita se po poslednjoj sačuvanoj verziji.",
         "Tabela radi na telefonima kao lista: pretraga, otvaranje reda za izmenu polja, ili izaberite <strong>Prikaži kao tabelu</strong> za punu mrežu.",
         "Ako osoba koja vodi vaš Nessie isključi Tabele, nestaje odeljak Tabele, a sa njim i alati za tabele za agente i povezane AI programe."
       ]

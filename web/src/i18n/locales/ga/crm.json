@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Taifead amháin ag gach custaiméir",
-    "text": "Daoine agus gnólachtaí, lena réimsí, a ríomhphoist agus a n-uimhreacha, a gcéim saoil agus gach comhrá ar an taifead. Cruthaíonn gach duine a scríobhann chugat teagmhálaí dá chuid féin; cuir an chuid eile leis de láimh, ó scarbhileog nó ó do naisc LinkedIn. Léann gníomhairí agus nuashonraíonn siad na taifid chéanna is a dhéanann an duine ar a bhfuil siad ag obair, ionas go dtagann ceannaire a fuarthas trí thaighde agus ceist a freagraíodh ar an suíomh ar an taifead céanna.",
+    "text": "Daoine agus gnólachtaí, lena réimsí, a ríomhphoist agus a n-uimhreacha, a gcéim saoil agus gach comhrá ar an taifead. Cruthaíonn gach duine a scríobhann chugat teagmhálaí dá chuid féin; cuir an chuid eile leis de láimh, ó spreadsheet nó ó do naisc LinkedIn. Léann gníomhairí agus nuashonraíonn siad na taifid chéanna is a dhéanann an duine ar a bhfuil siad ag obair, ionas go dtagann ceannaire a fuarthas trí thaighde agus ceist a freagraíodh ar an suíomh ar an taifead céanna.",
     "guide": "Conas iompórtáil, liostaí a choinneáil agus dúbailtí a ghlanadh: <guide>Teagmhálaithe agus an CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Oscail <strong>Clients</strong> agus brúigh <strong>Bain triail as Clients saor in aisce ar feadh míosa</strong>.",
       "Faoi <strong>Admin</strong> › <strong>Clients</strong> › <strong>Cainéil</strong>, cuir <channels>comhrá suímh ghréasáin nó do Leathanach Facebook</channels> leis.",
       "Cuir gníomhaire ar an gcainéal agus roghnaigh <strong>Dréacht le ceadú</strong>, ionas go bhfeiceann tú gach freagra sula dtéann sé.",
-      "<crm>Iompórtáil do theagmhálaithe</crm> ó scarbhileog, agus cuir na rialtóirí i liosta.",
+      "<crm>Iompórtáil do theagmhálaithe</crm> ó spreadsheet, agus cuir na rialtóirí i liosta.",
       "Seol an liosta sin an chéad <outreach>teachtaireacht chur chun cinn</outreach> nó <newsletters>nuachlitir</newsletters> acu."
     ]
   },

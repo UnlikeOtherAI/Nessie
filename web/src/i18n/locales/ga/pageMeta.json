@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Doiciméid",
-        "summary": "Scríobh, roinn agus sioncronaigh doiciméid agus scarbhileoga le daoine agus gníomhairí."
+        "summary": "Scríobh, roinn agus sioncronaigh doiciméid agus spreadsheets le daoine agus gníomhairí."
       },
       "clients": {
         "label": "Custaiméirí agus díolachán",
@@ -178,9 +178,9 @@
       "summary": "Eagraigh, scríobh, roinn agus athbhreithnigh doiciméid agus comhaid agus daoine agus gníomhairí ag obair orthu le chéile."
     },
     "spreadsheets": {
-      "navLabel": "Scarbhileoga",
-      "title": "Scarbhileoga",
-      "summary": "Cruthaigh, iompórtáil, cuir in eagar agus easpórtáil scarbhileoga ar féidir le daoine agus gníomhairí oibriú iontu san am céanna."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Cruthaigh, iompórtáil, cuir in eagar agus easpórtáil spreadsheets ar féidir le daoine agus gníomhairí oibriú iontu san am céanna."
     },
     "tablesGuide": {
       "navLabel": "Tablaí",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Doiciméid roinnte",
       "title": "Doiciméid roinnte ar féidir le gníomhairí oibriú orthu",
-      "summary": "Áit amháin do dhoiciméid, scarbhileoga agus comhaid d’fhoirne. Léann gníomhairí iad agus scríobhann siad iontu in éineacht leat, faoi na rialacha rochtana céanna."
+      "summary": "Áit amháin do dhoiciméid, spreadsheets agus comhaid d’fhoirne. Léann gníomhairí iad agus scríobhann siad iontu in éineacht leat, faoi na rialacha rochtana céanna."
     },
     "development": {
       "navLabel": "Forbairt bogearraí",

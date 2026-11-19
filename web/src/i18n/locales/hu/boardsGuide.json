@@ -114,7 +114,7 @@
     "items": [
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",
       "<strong>Mellékletek</strong>: a <strong>Fájl feltöltése</strong>, vagy húzzon fájlokat a listára. Egy fájl eltávolítása megjelöli azt eltávolítottként, az Ön nevével és egy opcionális indokkal; továbbra is letölthető.",
-      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új táblázatot</strong> indíthat, amely a jegyhez tartozik.",
+      "<strong>Dokumentumok</strong>: a projekt Dokumentumai közül csatolhat dokumentumot vagy mappát, feltölthet fájlt, vagy új <strong>Új jegyzetet</strong> vagy <strong>Új spreadsheetet</strong> indíthat, amely a jegyhez tartozik.",
       "<strong>Címkék</strong>: válasszon meglévőket, vagy írjon be egy új nevet, és hozzon létre egyet. A <strong>Címkék kezelése…</strong> megnyitja a tábla címkebeállításait."
     ]
   },

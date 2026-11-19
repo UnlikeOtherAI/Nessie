@@ -1,12 +1,12 @@
 {
-  "intro": "A maioria das equipas guarda o seu conhecimento em quatro sítios ao mesmo tempo: uma drive partilhada, uma wiki que ninguém atualiza, folhas de cálculo que circulam por email e a caixa de entrada de quem escreveu a última versão. Os agentes não conseguem ajudar com documentos que não conseguem encontrar. No Nessie, os planos, as notas, as folhas de cálculo e os ficheiros com que a sua equipa trabalha vivem num só lugar, e os seus agentes trabalham neles ao seu lado — com o mesmo acesso que todos os outros.",
+  "intro": "A maioria das equipas guarda o seu conhecimento em quatro sítios ao mesmo tempo: uma drive partilhada, uma wiki que ninguém atualiza, spreadsheets que circulam por email e a caixa de entrada de quem escreveu a última versão. Os agentes não conseguem ajudar com documentos que não conseguem encontrar. No Nessie, os planos, as notas, os spreadsheets e os ficheiros com que a sua equipa trabalha vivem num só lugar, e os seus agentes trabalham neles ao seu lado — com o mesmo acesso que todos os outros.",
   "figures": {
     "tree": {
       "alt": "Os Documentos do Nessie com uma árvore de pastas à esquerda e o documento Plano de lançamento aberto à direita.",
       "caption": "O lançamento de primavera de uma cadeia de cafés: plano, receitas, orçamentos de fornecedores, custos do menu e fotografias numa só pasta."
     },
     "spreadsheet": {
-      "alt": "Uma folha de cálculo no Nessie com um filtro aplicado e uma faixa para uma versão guardada antes de um agente eliminar linhas.",
+      "alt": "Um spreadsheet no Nessie com um filtro aplicado e uma faixa para uma versão guardada antes de um agente eliminar linhas.",
       "caption": "Um agente eliminou três linhas. O Nessie guardou primeiro uma versão, e indica-o."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Um lugar para o que a sua equipa escreve",
       "text": [
-        "Cada pessoa tem <strong>Os meus documentos</strong>. Cada projeto tem a sua própria pasta, dentro do projeto e nos Documentos. Os espaços guardam o que um grupo partilha, como as políticas da empresa inteira. Carregue o que quiser — PDF, ficheiros do Office, fotografias, arquivos — ou escreva no Nessie: documentos, folhas de cálculo que várias pessoas editam ao mesmo tempo, e wireframes clicáveis. Navegue por tudo em colunas, árvore ou lista, no seu computador ou no telemóvel."
+        "Cada pessoa tem <strong>Os meus documentos</strong>. Cada projeto tem a sua própria pasta, dentro do projeto e nos Documentos. Os espaços guardam o que um grupo partilha, como as políticas da empresa inteira. Carregue o que quiser — PDF, ficheiros do Office, fotografias, arquivos — ou escreva no Nessie: documentos, spreadsheets que várias pessoas editam ao mesmo tempo, e wireframes clicáveis. Navegue por tudo em colunas, árvore ou lista, no seu computador ou no telemóvel."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Pergunte, e ele encontra o documento.</strong> Um agente pesquisa os documentos que tem permissão para ler e responde a partir deles.",
         "<strong>Veja-o escrever.</strong> Quando um agente escreve um relatório, vê o texto a chegar à medida que ele escreve. Pare-o em qualquer momento e nada é guardado.",
         "<strong>Um assistente ao lado de cada documento.</strong> Carregue em <strong>Assistente</strong> em qualquer documento aberto e peça uma alteração; o agente edita a página que está a ver.",
-        "<strong>Folhas de cálculo em direto.</strong> Um agente preenche ou arruma uma folha de cálculo enquanto vê as células mudar, e todos veem quem está nela."
+        "<strong>Spreadsheets em direto.</strong> Um agente preenche ou arruma um spreadsheet enquanto vê as células mudar, e todos veem quem está nele."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Os rascunhos dos agentes esperam por si.</strong> O que um agente redige fica marcado para revisão. Vê as alterações, pede outras num comentário, ou publica.",
-        "<strong>Cada alteração é uma versão.</strong> Volte a qualquer versão anterior, feita por uma pessoa ou por um agente. As folhas de cálculo guardam uma por si próprias antes de qualquer ação destrutiva.",
+        "<strong>Cada alteração é uma versão.</strong> Volte a qualquer versão anterior, feita por uma pessoa ou por um agente. Os spreadsheets guardam uma por si próprios antes de qualquer ação destrutiva.",
         "<strong>Eliminar pede confirmação duas vezes</strong> quando removeria para todos uma pasta cheia de trabalho."
       ]
     },
@@ -63,7 +63,7 @@
         "Clique com o botão direito no resumo, escolha <strong>Partilhar…</strong> e partilhe-o com um colega."
       ],
       "after": [
-        "Cada passo está explicado nos guias: <documents>Documentos</documents>, <spreadsheets>Folhas de cálculo</spreadsheets> e <folderSync>Sincronizar documentos com o seu computador</folderSync>."
+        "Cada passo está explicado nos guias: <documents>Documentos</documents>, <spreadsheets>Spreadsheets</spreadsheets> e <folderSync>Sincronizar documentos com o seu computador</folderSync>."
       ]
     }
   },

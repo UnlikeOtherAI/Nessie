@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumente ist der Ort, an dem Ihr Team festhält, was es niederschreibt: Pläne, Notizen, Tabellen, Wireframes und jede Datei, die Sie hochladen. Personen und Agenten arbeiten in denselben Dokumenten mit denselben Zugriffsregeln, und jede Änderung wird als Version aufbewahrt, zu der Sie zurückkehren können.",
+  "intro": "Dokumente ist der Ort, an dem Ihr Team festhält, was es niederschreibt: Pläne, Notizen, Spreadsheets, Wireframes und jede Datei, die Sie hochladen. Personen und Agenten arbeiten in denselben Dokumenten mit denselben Zugriffsregeln, und jede Änderung wird als Version aufbewahrt, zu der Sie zurückkehren können.",
   "sections": {
     "find": {
       "title": "Wo Sie es finden",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Ein Dokument, eine Kalkulationstabelle, eine Tabelle oder einen Wireframe anlegen",
+      "title": "Ein Dokument, ein Spreadsheet, eine Tabelle oder einen Wireframe anlegen",
       "steps": [
         "Öffnen Sie den Ordner, in dem es liegen soll.",
-        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Kalkulationstabelle</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
-        "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; eine Tabelle oder ein Wireframe öffnet sich einsatzbereit."
+        "Drücken Sie <strong>Neu</strong> und wählen Sie <strong>Ordner</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabelle</strong>, <strong>Wireframe</strong> oder <strong>Hochladen…</strong>.",
+        "Geben Sie einen Titel ein. Ein neues Dokument öffnet sich im Editor; ein Spreadsheet oder ein Wireframe öffnet sich einsatzbereit."
       ],
       "after": [
         "Ein Rechtsklick auf einen leeren Bereich eines Ordners bietet dieselben Möglichkeiten. Ein leerer Ordner zeigt außerdem Schaltflächen für die Typen, die hineingehören.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Vorschauen.</strong> PDFs, Bilder, Videos, Audiodateien und Textdateien öffnen sich in Dokumente. Andere Office-Dateien, Bücher und weitere lange Dateien öffnen sich als durchsuchbare Textvorschau; laden Sie die Datei für ihr ursprüngliches Layout herunter.",
         "<strong>Word-Dokumente.</strong> Laden Sie eine .docx-Datei hoch, um ihren Text und ihre Grundstruktur in ein bearbeitbares Nessie-Dokument zu übernehmen. Die Formatierung kann abweichen. Die Originaldatei bleibt auch nach dem Bearbeiten des Dokuments zum Herunterladen verfügbar.",
-        "<strong>Tabellendateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einer Tabelle, die Sie bearbeiten können. Siehe <spreadsheets>Tabellen</spreadsheets>.",
+        "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
         "<strong>Eine neue Version einer Datei.</strong> Wählen Sie im Menü der Datei <strong>Neue Version hochladen…</strong>. Die älteren Versionen bleiben in ihrem Verlauf erhalten.",
         "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben."
@@ -182,7 +182,7 @@
         "Drücken Sie <strong>ZIP herunterladen</strong>, <strong>Verschieben nach…</strong> oder <strong>Löschen</strong>."
       ],
       "after": [
-        "Ein ZIP enthält bis zu 500 Einträge und 60 MiB. Ordner kommen mit allem, was Sie darin sehen dürfen. Dokumente kommen als Markdown oder HTML, Tabellen als .xlsx, Wireframes als .wf.zip und Dateien so, wie sie hochgeladen wurden. Lässt sich ein Eintrag nicht verschieben oder löschen, bleiben die anderen erledigt, und Sie können den Rest erneut versuchen."
+        "Ein ZIP enthält bis zu 500 Einträge und 60 MiB. Ordner kommen mit allem, was Sie darin sehen dürfen. Dokumente kommen als Markdown oder HTML, Spreadsheets als .xlsx, Wireframes als .wf.zip und Dateien so, wie sie hochgeladen wurden. Lässt sich ein Eintrag nicht verschieben oder löschen, bleiben die anderen erledigt, und Sie können den Rest erneut versuchen."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Sehen, wer in einem Dokument ist",
       "text": [
-        "Wenn andere – Personen oder Agenten – dasselbe Dokument oder dieselbe Tabelle geöffnet haben, erscheinen ihre Bilder oben, und ihre Stelle im Text ist markiert. Fahren Sie mit der Maus über ein Bild, um zu sehen, wo sie sind."
+        "Wenn andere – Personen oder Agenten – dasselbe Dokument oder dasselbe Spreadsheet geöffnet haben, erscheinen ihre Bilder oben, und ihre Stelle im Text ist markiert. Fahren Sie mit der Maus über ein Bild, um zu sehen, wo sie sind."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Schreiben Sie die <strong>Anweisungen</strong> des Agenten und speichern Sie."
       ],
       "after": [
-        "Das Dokument zeigt dann <strong>Gesendet an</strong> den Agenten zur Prüfung und <strong>Geprüft von</strong> ihn, sobald er es angesehen hat; <strong>Prüfungsfaden öffnen</strong> im Menü öffnet die Unterhaltung. Sie pausieren oder ändern es unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Der Agent wacht nie wegen seiner eigenen Bearbeitungen auf, und Tabellen wecken ihn nicht."
+        "Das Dokument zeigt dann <strong>Gesendet an</strong> den Agenten zur Prüfung und <strong>Geprüft von</strong> ihn, sobald er es angesehen hat; <strong>Prüfungsfaden öffnen</strong> im Menü öffnet die Unterhaltung. Sie pausieren oder ändern es unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Der Agent wacht nie wegen seiner eigenen Bearbeitungen auf, und Spreadsheets wecken ihn nicht."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Bereich erstellen: ein Name, wer ihn sehen kann und welche Agenten darin arbeiten können."
     },
     "newMenu": {
-      "alt": "Das Menü Neu: Ordner, Dokument, Tabelle, Wireframe und Hochladen.",
-      "caption": "Neu legt einen Ordner, ein Dokument, eine Tabelle oder einen Wireframe an oder lädt Dateien hoch."
+      "alt": "Das Menü Neu: Ordner, Dokument, Spreadsheet, Wireframe und Hochladen.",
+      "caption": "Neu legt einen Ordner, ein Dokument, ein Spreadsheet oder einen Wireframe an oder lädt Dateien hoch."
     },
     "archive": {
       "alt": "Der Inhalt eines Archivs in einem Dialog, mit einer Schaltfläche Entpacken.",

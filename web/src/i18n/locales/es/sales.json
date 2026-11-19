@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configura tu primer agente de investigación",
-    "text": "Empieza con algo que ya tienes: una hoja de cálculo de empresas en Documentos. Un agente de investigación la lee, comprueba cada empresa en la web, guarda lo que encuentra en el CRM y escribe un primer mensaje a cada una que merezca contacto. Los mensajes esperan a una persona en la Bandeja de salida.",
+    "text": "Empieza con algo que ya tienes: un spreadsheet de empresas en Documentos. Un agente de investigación lo lee, comprueba cada empresa en la web, guarda lo que encuentra en el CRM y escribe un primer mensaje a cada una que merezca contacto. Los mensajes esperan a una persona en la Bandeja de salida.",
     "steps": [
       "Crea un agente compartido y explícale el trabajo: investigar, registrar, preparar, nunca enviar.",
       "Comparte con el agente la carpeta con tu lista y tu oferta, y deja que busque en la web.",

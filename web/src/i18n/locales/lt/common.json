@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Bendri dokumentai",
-          "summary": "Dokumentai, skaičiuoklės ir failai, su kuriais žmonės ir agentai dirba kartu."
+          "summary": "Dokumentai, spreadsheets ir failai, su kuriais žmonės ir agentai dirba kartu."
         },
         "development": {
           "label": "Programinės įrangos kūrimas",

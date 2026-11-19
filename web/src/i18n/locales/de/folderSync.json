@@ -35,10 +35,10 @@
         "<strong>Ordner</strong> erscheinen als Ordner, einer für jeden Bereich und jedes Projekt, das Sie lesen können, mit Ihren eigenen Dokumenten unter Meine Dokumente.",
         "<strong>Hochgeladene Dateien</strong> behalten ihr ursprüngliches Format und werden in beide Richtungen synchronisiert, wenn Sie sie bearbeiten dürfen.",
         "<strong>Dokumente</strong> werden zu Markdown-Dateien (.md) und werden in beide Richtungen synchronisiert. Ein Dokument mit Formatierungen, die eine Markdown-Datei nicht enthalten kann, ist auf dem Computer schreibgeschützt.",
-        "<strong>Tabellen</strong> werden zu .xlsx-Dateien ihrer zuletzt gespeicherten Version und sind auf dem Computer schreibgeschützt. Bearbeiten Sie sie in Nessie."
+        "<strong>Spreadsheets</strong> werden zu .xlsx-Dateien ihrer zuletzt gespeicherten Version und sind auf dem Computer schreibgeschützt. Bearbeiten Sie sie in Nessie."
       ],
       "after": [
-        "Nicht kopiert werden: die eigenen Dokumente der Agenten, einzeln mit Ihnen geteilte Dokumente, archivierte Dokumente, Links und Verknüpfungen sowie Dateien über 5 GB. Eine brandneue Tabelle erscheint, sobald ihre erste Version gespeichert ist."
+        "Nicht kopiert werden: die eigenen Dokumente der Agenten, einzeln mit Ihnen geteilte Dokumente, archivierte Dokumente, Links und Verknüpfungen sowie Dateien über 5 GB. Ein brandneues Spreadsheet erscheint, sobald seine erste Version gespeichert ist."
       ]
     },
     "decide": {

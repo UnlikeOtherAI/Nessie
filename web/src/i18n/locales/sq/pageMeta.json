@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumentet",
-        "summary": "Shkruani, ndani dhe sinkronizoni dokumente dhe fletë llogaritëse me njerëzit dhe agjentët."
+        "summary": "Shkruani, ndani dhe sinkronizoni dokumente dhe spreadsheet-e me njerëzit dhe agjentët."
       },
       "clients": {
         "label": "Klientët dhe shitjet",
@@ -178,9 +178,9 @@
       "summary": "Organizoni, shkruani, ndani dhe shqyrtoni dokumente dhe skedarë, ku njerëzit dhe agjentët punojnë së bashku."
     },
     "spreadsheets": {
-      "navLabel": "Fletët llogaritëse",
-      "title": "Fletët llogaritëse",
-      "summary": "Krijoni, importoni, redaktoni dhe eksportoni fletë llogaritëse ku njerëzit dhe agjentët punojnë njëkohësisht."
+      "navLabel": "Spreadsheet-et",
+      "title": "Spreadsheet-et",
+      "summary": "Krijoni, importoni, redaktoni dhe eksportoni spreadsheet-e ku njerëzit dhe agjentët punojnë njëkohësisht."
     },
     "tablesGuide": {
       "navLabel": "Tabelat",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Dokumentet e përbashkëta",
       "title": "Dokumente të përbashkëta ku mund të punojnë agjentët tuaj",
-      "summary": "Një vend për dokumentet, fletët llogaritëse dhe skedarët e ekipit, ku agjentët lexojnë dhe shkruajnë pranë jush sipas të njëjtave rregulla qasjeje."
+      "summary": "Një vend për dokumentet, spreadsheet-et dhe skedarët e ekipit, ku agjentët lexojnë dhe shkruajnë pranë jush sipas të njëjtave rregulla qasjeje."
     },
     "development": {
       "navLabel": "Zhvillimi i softuerit",

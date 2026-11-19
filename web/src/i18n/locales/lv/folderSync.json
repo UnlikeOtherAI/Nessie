@@ -35,10 +35,10 @@
         "<strong>Mapes</strong> parādās kā mapes, pa vienai katrai telpai un projektam, ko varat lasīt, ar jūsu pašiem dokumentiem zem Mani dokumenti.",
         "<strong>Augšupielādētie faili</strong> saglabā savu oriģinālo formātu un sinhronizējas abos virzienos, kad tos varat rediģēt.",
         "<strong>Dokumenti</strong> kļūst par Markdown (.md) failiem un sinhronizējas abos virzienos. Dokuments ar formatējumu, ko Markdown fails nevar saturēt, datorā ir tikai lasāms.",
-        "<strong>Izklājlapas</strong> kļūst par .xlsx failiem no pēdējās saglabātās versijas un datorā ir tikai lasāmas. Rediģējiet tās Nessie."
+        "<strong>Spreadsheets</strong> kļūst par .xlsx failiem no pēdējās saglabātās versijas un datorā ir tikai lasāmas. Rediģējiet tās Nessie."
       ],
       "after": [
-        "Netiek kopēts: aģentu paši dokumenti, dokumenti, kas kopīgoti ar jums pa vienam, arhivēti dokumenti, saites un īsceļi, un faili, kas lielāki par 5 GB. Jauna izklājlapa parādās, kad tiek saglabāta tās pirmā versija."
+        "Netiek kopēts: aģentu paši dokumenti, dokumenti, kas kopīgoti ar jums pa vienam, arhivēti dokumenti, saites un īsceļi, un faili, kas lielāki par 5 GB. Jauns spreadsheet parādās, kad tiek saglabāta tā pirmā versija."
       ]
     },
     "decide": {

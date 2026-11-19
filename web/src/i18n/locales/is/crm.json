@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Ein skrá fyrir hvern viðskiptavin",
-    "text": "Fólk og fyrirtæki, með reitum sínum, netföngum og símanúmerum, stigi í viðskiptaferlinu og hverju samtali á skránni. Allir sem skrifa þér verða tengiliðir af sjálfu sér; bættu hinum við handvirkt, úr töflureikni eða úr LinkedIn-tengiliðunum þínum. Umboðsmenn lesa og uppfæra sömu skrár og manneskjan sem þeir vinna fyrir, þannig að ábending sem fannst með rannsókn og spurning sem svarað var á vefsíðunni lenda á sömu skránni.",
+    "text": "Fólk og fyrirtæki, með reitum sínum, netföngum og símanúmerum, stigi í viðskiptaferlinu og hverju samtali á skránni. Allir sem skrifa þér verða tengiliðir af sjálfu sér; bættu hinum við handvirkt, úr spreadsheet eða úr LinkedIn-tengiliðunum þínum. Umboðsmenn lesa og uppfæra sömu skrár og manneskjan sem þeir vinna fyrir, þannig að ábending sem fannst með rannsókn og spurning sem svarað var á vefsíðunni lenda á sömu skránni.",
     "guide": "Hvernig á að flytja inn, halda utan um lista og taka til tvíteknar færslur: <guide>Tengiliðir og CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Opnaðu <strong>Viðskiptavini</strong> og ýttu á <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>.",
       "Undir <strong>Stjórnun</strong> › <strong>Viðskiptavinir</strong> › <strong>Rásir</strong> bætirðu við <channels>spjalli á vefsíðu eða Facebook-síðunni þinni</channels>.",
       "Settu umboðsmann á rásina og veldu <strong>Drög til samþykkis</strong>, svo þú sjáir hvert svar áður en það fer.",
-      "<crm>Fluttu inn tengiliðina þína</crm> úr töflureikni, og settu fastakúnnana á lista.",
+      "<crm>Fluttu inn tengiliðina þína</crm> úr spreadsheet, og settu fastakúnnana á lista.",
       "Sendu þeim lista fyrstu <outreach>útsendingu</outreach> eða <newsletters>fréttabréfið</newsletters>."
     ]
   },

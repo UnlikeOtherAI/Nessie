@@ -5,14 +5,14 @@
       "title": "On trobar-la",
       "items": [
         "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt.",
-        "A Docs, un full de càlcul, un fitxer CSV o un fitxer Excel obert té <strong>Fes una taula amb això</strong> entre les seves accions. Obre la importació amb aquest fitxer seleccionat.",
+        "A Docs, un spreadsheet, un fitxer CSV o un fitxer Excel obert té <strong>Fes una taula amb això</strong> entre les seves accions. Obre la importació amb aquest fitxer seleccionat.",
         "Quan un agent crea o canvia una taula en una conversa, publica una targeta amb <strong>Obre la taula</strong>."
       ]
     },
     "choose": {
-      "title": "Una taula o un full de càlcul",
+      "title": "Una taula o un spreadsheet",
       "text": [
-        "Fes servir una taula per a una llista que filtres, comptis o actualitzis fila per fila, i per a tot el que un agent manté al dia entre execucions. Fes servir un <spreadsheets>full de càlcul</spreadsheets> per a fórmules, format i disseny lliure. Un full de càlcul es pot convertir en taula, i una taula es pot exportar a Excel."
+        "Fes servir una taula per a una llista que filtres, comptis o actualitzis fila per fila, i per a tot el que un agent manté al dia entre execucions. Fes servir un <spreadsheets>spreadsheet</spreadsheets> per a fórmules, format i disseny lliure. Un spreadsheet es pot convertir en taula, i una taula es pot exportar a Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importa un full de càlcul o un CSV",
+      "title": "Importa un spreadsheet o un CSV",
       "steps": [
         "Obre <strong>Taules</strong> a Docs i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
@@ -127,7 +127,7 @@
         "Una taula admet fins a 250.000 files i 300 columnes, i un equip fins a 200 taules. La persona que gestiona el teu Nessie pot canviar aquests límits.",
         "No hi ha fórmules ni enllaços entre files de taules diferents. L'única cerca entre taules és el filtre <strong>està a una columna d'una altra taula</strong>.",
         "«Aquesta setmana», «el mes passat» i «en els últims 30 dies» es calculen en UTC.",
-        "Un full de càlcul importat des de Docs es llegeix a l'última versió desada.",
+        "Un spreadsheet importat des de Docs es llegeix a l'última versió desada.",
         "Una taula funciona al telèfon com una llista: cerca, obre una fila per editar-ne els camps, o tria <strong>Mostra com a taula</strong> per a la graella completa.",
         "Si qui gestiona el teu Nessie desactiva les Taules, desapareix la secció Taules, i també les eines de taules dels agents i dels programes d'IA connectats."
       ]

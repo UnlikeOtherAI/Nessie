@@ -5,14 +5,14 @@
       "title": "Kde ji najdete",
       "items": [
         "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>.",
-        "V Dok. má otevřená tabulka, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
+        "V Dok. má otevřený spreadsheet, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
         "Když agent v konverzaci vytvoří nebo změní tabulku, pošle kartu s tlačítkem <strong>Otevřít tabulku</strong>."
       ]
     },
     "choose": {
-      "title": "Tabulka, nebo tabulkový soubor",
+      "title": "Tabulka, nebo spreadsheet",
       "text": [
-        "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku, a pro cokoli, co agent udržuje aktuální mezi jednotlivými běhy. Pro vzorce, formátování a volné rozvržení použijte <spreadsheets>tabulkový soubor</spreadsheets>. Tabulkový soubor lze převést na tabulku a tabulku exportovat do Excelu."
+        "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku, a pro cokoli, co agent udržuje aktuální mezi jednotlivými běhy. Pro vzorce, formátování a volné rozvržení použijte <spreadsheets>spreadsheet</spreadsheets>. Spreadsheet lze převést na tabulku a tabulku exportovat do Excelu."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importujte tabulkový soubor nebo CSV",
+      "title": "Importujte spreadsheet nebo CSV",
       "steps": [
         "Otevřete <strong>Tabulky</strong> v Dokumentech a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dokumentech.",
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
@@ -127,7 +127,7 @@
         "Tabulka pojme až 250 000 řádků a 300 sloupců, tým až 200 tabulek. Osoba, která spravuje vaše Nessie, může tyto limity změnit.",
         "Vzorce nejsou a mezi řádky různých tabulek nejsou žádné odkazy. Jediné vyhledávání napříč tabulkami je filtr <strong>je ve sloupci jiné tabulky</strong>.",
         "„Tento týden“, „minulý měsíc“ a „za posledních 30 dní“ se počítají v UTC.",
-        "Tabulkový soubor importovaný z Dok. se čte v poslední uložené verzi.",
+        "Spreadsheet importovaný z Dok. se čte v poslední uložené verzi.",
         "Na telefonu tabulka funguje jako seznam: vyhledejte, otevřete řádek a upravte jeho pole, nebo zvolte <strong>Zobrazit jako tabulku</strong> pro celou mřížku.",
         "Když správce vašeho Nessie Tabulky vypne, zmizí sekce Tabulky i nástroje pro tabulky, které mají agenti a připojené AI programy."
       ]

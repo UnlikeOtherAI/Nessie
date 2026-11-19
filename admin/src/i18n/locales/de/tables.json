@@ -11,7 +11,7 @@
   "firstTime": {
     "title": "Die Listen Ihres Teams in Tabellen führen",
     "body": "Eine Tabelle ist eine Liste mit einer Spalte für jede Angabe: Kunden, Lokale, Bestand, Bewerber. Sie und Ihre Agenten können sie filtern, zählen und aktuell halten, ganz gleich, wie lang sie wird.",
-    "import": "Eine Tabellenkalkulation oder CSV importieren",
+    "import": "Ein Spreadsheet oder CSV importieren",
     "empty": "Mit einer leeren Tabelle beginnen",
     "canDoTitle": "Was Sie damit tun können",
     "canDo": {
@@ -57,8 +57,8 @@
       "body": "Eine Liste mit einer Spalte für jede Angabe, die Sie und Ihre Agenten filtern, zählen und aktuell halten."
     },
     "spreadsheets": {
-      "title": "Tabellen und Tabellenkalkulationen",
-      "body": "Nutzen Sie eine Tabelle für eine Liste, die Sie filtern, zählen oder Zeile für Zeile aktualisieren. Nutzen Sie eine Tabellenkalkulation für Formeln und Layout. Eine Tabellenkalkulation lässt sich in eine Tabelle umwandeln und eine Tabelle nach Excel exportieren."
+      "title": "Tabellen und Spreadsheets",
+      "body": "Nutzen Sie eine Tabelle für eine Liste, die Sie filtern, zählen oder Zeile für Zeile aktualisieren. Nutzen Sie ein Spreadsheet für Formeln und Layout. Ein Spreadsheet lässt sich in eine Tabelle umwandeln und eine Tabelle nach Excel exportieren."
     },
     "who": {
       "title": "Wer eine Tabelle nutzen kann",

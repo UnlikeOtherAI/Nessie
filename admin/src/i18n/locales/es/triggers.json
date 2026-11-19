@@ -819,7 +819,7 @@
     "labels": "Etiquetas",
     "anyLabel": "Cualquier etiqueta",
     "labelsHelp": "Solo páginas que tengan al menos una de estas etiquetas.",
-    "spreadsheetHint": "Una hoja de cálculo nunca lo activa: sus cambios se guardan en celdas en tiempo real.",
+    "spreadsheetHint": "Un spreadsheet nunca lo activa: sus cambios se guardan en celdas en tiempo real.",
     "wakeTitle": "Activar al agente cuando haya",
     "kinds": {
       "document": {
@@ -888,7 +888,7 @@
       "removedPage": "una página eliminada",
       "unreadableSpace": "Un espacio que no puedes abrir",
       "labelFilter": "Solo páginas con las etiquetas {{labels}}",
-      "watchSummary": "{{kinds}}; nunca hojas de cálculo",
+      "watchSummary": "{{kinds}}; nunca spreadsheets",
       "wakesAgent": "Activa al agente",
       "wakeSummary": "{{window}} tras el primer {{action}}, una vez por cada cambio durante ese periodo",
       "agentEdits": "Cambios de agentes",

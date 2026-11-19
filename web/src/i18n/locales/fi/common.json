@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Jaetut dokumentit",
-          "summary": "Dokumentit, taulukot ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
+          "summary": "Dokumentit, spreadsheetit ja tiedostot, joissa ihmiset ja agentit työskentelevät yhdessä."
         },
         "development": {
           "label": "Ohjelmistokehitys",

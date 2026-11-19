@@ -35,10 +35,10 @@
         "Léirítear <strong>fillteáin</strong> mar fhillteáin, ceann do gach spás agus tionscadal is féidir leat a léamh, agus do chuid doiciméad féin faoi Mo Dhoiciméid.",
         "Coinníonn <strong>comhaid uaslódáilte</strong> a mbunformáid, agus sioncrónaíonn siad an dá bhealach nuair is féidir leat iad a chur in eagar.",
         "Is comhaid Markdown (.md) iad <strong>doiciméid</strong> agus sioncrónaíonn siad an dá bhealach. Is inléite amháin ar an ríomhaire doiciméad a bhfuil formáidiú ann nach féidir le comhad Markdown a shealbhú.",
-        "Is comhaid .xlsx de leagan is déanaí sábháilte <strong>scarbhileoga</strong>, agus is inléite amháin ar an ríomhaire iad. Cuir in eagar in Nessie iad."
+        "Is comhaid .xlsx de leagan is déanaí sábháilte <strong>spreadsheets</strong>, agus is inléite amháin ar an ríomhaire iad. Cuir in eagar in Nessie iad."
       ],
       "after": [
-        "Ní chóipeáiltear: doiciméid féin gníomhairí, doiciméid a roinntear leat ceann ar cheann, doiciméid chartlainne, naisc agus aicearraí, agus comhaid thar 5 GB. Léirítear scarbhileog nua go díreach nuair a shábháiltear a chéad leagan."
+        "Ní chóipeáiltear: doiciméid féin gníomhairí, doiciméid a roinntear leat ceann ar cheann, doiciméid chartlainne, naisc agus aicearraí, agus comhaid thar 5 GB. Léirítear spreadsheet nua go díreach nuair a shábháiltear a chéad leagan."
       ]
     },
     "decide": {

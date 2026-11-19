@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Documents compartits",
-          "summary": "Documents, fulls de càlcul i fitxers on treballen junts les persones i els agents."
+          "summary": "Documents, spreadsheets i fitxers on treballen junts les persones i els agents."
         },
         "development": {
           "label": "Desenvolupament de programari",

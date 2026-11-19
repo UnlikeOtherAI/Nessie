@@ -22,7 +22,7 @@
       },
       {
         "term": "Izvor u Dokumentima",
-        "meaning": "Fascikla koja sadrži vaš spisak firmi, podeljena sa agentom pod <strong>Agenti sa pristupom</strong>, plus alati <strong>Baza znanja</strong> i <strong>Tabele</strong> za njeno čitanje."
+        "meaning": "Fascikla koja sadrži vaš spisak firmi, podeljena sa agentom pod <strong>Agenti sa pristupom</strong>, plus alati <strong>Baza znanja</strong> i <strong>Spreadsheeti</strong> za njeno čitanje."
       },
       {
         "term": "Alati za istraživanje",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Pre nego što počnete",
     "items": [
-      "Vaš spisak firmi u Dokumentima: tabela sa jednim redom po firmi i, po mogućnosti, stabilnim ID-jem za svaki red. Pogledajte <spreadsheets>Tabele</spreadsheets>.",
+      "Vaš spisak firmi u Dokumentima: spreadsheet sa jednim redom po firmi i, po mogućnosti, stabilnim ID-jem za svaki red. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
       "Kratak dokument koji kaže šta prodajete i šta smete da tvrdite: proizvode, šta rade i šta ne obećavati. Poruke agenta ne bi smele da kažu ništa što nije u njemu.",
       "CRM vašeg tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Imejl kanal ili broj telefona u Klijentima sa kojeg će poruke izlaziti. Pogledajte <channels>Kanali za kupce</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Otvorite <strong>Docs</strong> i fasciklu koja sadrži spisak i vaš dokument o ponudi.",
       "Otvorite <strong>Deljenje i podešavanja</strong>. Pod <strong>Agenti sa pristupom</strong>, izaberite agenta i sačekajte da nestane <strong>Čuvanje…</strong>.",
-      "Na kartici <strong>Pristup</strong> agenta, proverite da su alati <strong>Baza znanja</strong> i <strong>Tabele</strong> uključeni. Bez njih agent ne može da otvori fasciklu koja mu je data."
+      "Na kartici <strong>Pristup</strong> agenta, proverite da su alati <strong>Baza znanja</strong> i <strong>Spreadsheeti</strong> uključeni. Bez njih agent ne može da otvori fasciklu koja mu je data."
     ],
     "after": [
       "Podelite jednu fasciklu koju posao zahteva, a ne ceo prostor. Agent vidi samo ono što mu podelite."
@@ -199,7 +199,7 @@
       "<strong>Kontakti pripadaju mestu gde su pronađeni.</strong> Javni sanduče ili broj za rezervacije kafane pripada kafani, a ne njenom vlasniku: držite ga uz firmu, a ne na zapisu osobe. Bez pogođenih adresa.",
       "<strong>Pišite onome ko čita adresu.</strong> Ako niko ne zna ko čita sanduče kafane, obratite se kafani, a ne imenovanoj osobi.",
       "<strong>Datumi znače ono što kažu.</strong> Datum kada je firma registrovana nije datum kada je njen vlasnik preuzeo ovu kafanu.",
-      "<strong>Radi sada, proveren sada.</strong> Status u tabeli je stara vest; aktuelni jelovnik ili radno vreme su dokaz.",
+      "<strong>Radi sada, proveren sada.</strong> Status u spreadsheetu je stara vest; aktuelni jelovnik ili radno vreme su dokaz.",
       "<strong>Svaka činjenica ima izvor:</strong> adresu, datum kada je čitana i koliko je agent siguran. Ono što nije moglo da se nađe takođe je zapisano.",
       "<strong>Odbijene firme se čuvaju.</strong> Zatvorena, duplirana ili van obima, istraživanje i razlog ostaju u CRM-u.",
       "<strong>Zapisi se pretražuju pre nego što se naprave,</strong> po nazivu, adresi i matičnom broju firme.",

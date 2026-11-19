@@ -1,12 +1,12 @@
 {
-  "intro": "Majoritatea echipelor își păstrează cunoștințele în patru locuri deodată: un drive partajat, un wiki pe care nu-l actualizează nimeni, foi de calcul trimise pe e-mail și căsuța de intrare a celui care a scris ultima versiune. Agenții nu pot ajuta cu documente pe care nu le găsesc. În Nessie, planurile, notele, foile de calcul și fișierele cu care lucrează echipa dvs. trăiesc într-un singur loc, iar agenții dvs. lucrează în ele alături de dumneavoastră — cu același acces ca toți ceilalți.",
+  "intro": "Majoritatea echipelor își păstrează cunoștințele în patru locuri deodată: un drive partajat, un wiki pe care nu-l actualizează nimeni, spreadsheet-uri trimise pe e-mail și căsuța de intrare a celui care a scris ultima versiune. Agenții nu pot ajuta cu documente pe care nu le găsesc. În Nessie, planurile, notele, spreadsheet-urile și fișierele cu care lucrează echipa dvs. trăiesc într-un singur loc, iar agenții dvs. lucrează în ele alături de dumneavoastră — cu același acces ca toți ceilalți.",
   "figures": {
     "tree": {
       "alt": "Documente din Nessie, cu un arbore de dosare în stânga și documentul Launch plan deschis în dreapta.",
       "caption": "Lansarea de primăvară a unui lanț de cafenele: planul, rețetele, ofertele furnizorilor, costurile meniului și fotografiile, într-un singur dosar."
     },
     "spreadsheet": {
-      "alt": "O foaie de calcul în Nessie, cu un filtru aplicat și un banner pentru o versiune salvată înainte ca un agent să șteargă rânduri.",
+      "alt": "Un spreadsheet în Nessie, cu un filtru aplicat și un banner pentru o versiune salvată înainte ca un agent să șteargă rânduri.",
       "caption": "Un agent a șters trei rânduri. Nessie a salvat întâi o versiune și spune acest lucru."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Un singur loc pentru ce scrie echipa dvs.",
       "text": [
-        "Fiecare persoană are <strong>Documentele mele</strong>. Fiecare proiect are propriul dosar, în proiect și în Documente. Spațiile păstrează ce împărtășește un grup, precum politicile întregii companii. Încărcați orice — PDF-uri, fișiere Office, fotografii, arhive — sau scrieți în Nessie: documente, foi de calcul pe care mai mulți oameni le editează deodată și wireframe-uri pe care se poate face clic. Răsfoiți totul în coloane, arbore sau listă, pe computer sau pe telefon."
+        "Fiecare persoană are <strong>Documentele mele</strong>. Fiecare proiect are propriul dosar, în proiect și în Documente. Spațiile păstrează ce împărtășește un grup, precum politicile întregii companii. Încărcați orice — PDF-uri, fișiere Office, fotografii, arhive — sau scrieți în Nessie: documente, spreadsheet-uri pe care mai mulți oameni le editează deodată și wireframe-uri pe care se poate face clic. Răsfoiți totul în coloane, arbore sau listă, pe computer sau pe telefon."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Întrebați și găsește documentul.</strong> Un agent caută în documentele pe care are voie să le citească și răspunde pe baza lor.",
         "<strong>Urmăriți-l cum scrie.</strong> Când un agent scrie un raport, vedeți textul sosind pe măsură ce îl scrie. Îl opriți în orice moment și nu se salvează nimic.",
         "<strong>Un asistent lângă fiecare document.</strong> Apăsați <strong>Asistent</strong> pe orice document deschis și cereți o modificare; agentul editează pagina pe care o priviți.",
-        "<strong>Foi de calcul în timp real.</strong> Un agent completează sau pune în ordine o foaie de calcul cât timp urmăriți celulele schimbându-se, iar toată lumea vede cine se află în ea."
+        "<strong>Spreadsheet-uri în timp real.</strong> Un agent completează sau pune în ordine un spreadsheet cât timp urmăriți celulele schimbându-se, iar toată lumea vede cine se află în el."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Ciornele agenților așteaptă după dumneavoastră.</strong> Ce redactează un agent este marcat pentru verificare. Vedeți modificările, cereți altele într-un comentariu sau publicați.",
-        "<strong>Fiecare modificare este o versiune.</strong> Reveniți la orice versiune anterioară, făcută de o persoană sau de un agent. Foile de calcul se salvează singure, înainte de orice operațiune distructivă.",
+        "<strong>Fiecare modificare este o versiune.</strong> Reveniți la orice versiune anterioară, făcută de o persoană sau de un agent. Spreadsheet-urile se salvează singure, înainte de orice operațiune distructivă.",
         "<strong>Ștergerea cere confirmare de două ori</strong> atunci când ar șterge pentru toată lumea un dosar plin de muncă."
       ]
     },
@@ -63,7 +63,7 @@
         "Faceți clic dreapta pe rezumat, alegeți <strong>Partajare…</strong> și partajați-l cu un coleg."
       ],
       "after": [
-        "Fiecare pas este explicat în ghiduri: <documents>Documente</documents>, <spreadsheets>Foi de calcul</spreadsheets> și <folderSync>Sincronizarea documentelor cu computerul</folderSync>."
+        "Fiecare pas este explicat în ghiduri: <documents>Documente</documents>, <spreadsheets>Spreadsheet-uri</spreadsheets> și <folderSync>Sincronizarea documentelor cu computerul</folderSync>."
       ]
     }
   },

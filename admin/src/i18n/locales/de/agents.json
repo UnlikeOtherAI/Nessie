@@ -781,8 +781,8 @@
         "description": "Dateien und Nachrichtenanhänge lesen und bearbeiten."
       },
       "spreadsheets": {
-        "label": "Tabellen",
-        "description": "Zellen, Formeln, Tabellenblätter, Sortierungen und Filter bearbeiten."
+        "label": "Spreadsheets",
+        "description": "Spreadsheets lesen und bearbeiten: Zellen, Formeln, Tabellenblätter, Sortierungen und Filter."
       },
       "tables": {
         "label": "Datentabellen",

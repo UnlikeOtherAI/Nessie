@@ -22,7 +22,7 @@
       },
       {
         "term": "Die Quelle in Docs",
-        "meaning": "Der Ordner mit Ihrer Liste von Unternehmen, mit dem Agenten geteilt unter <strong>Agenten mit Zugriff</strong>, zusammen mit seinen Werkzeugen <strong>Wissensbasis</strong> und <strong>Tabellen</strong>, um sie zu lesen."
+        "meaning": "Der Ordner mit Ihrer Liste von Unternehmen, mit dem Agenten geteilt unter <strong>Agenten mit Zugriff</strong>, zusammen mit seinen Werkzeugen <strong>Wissensbasis</strong> und <strong>Spreadsheets</strong>, um sie zu lesen."
       },
       {
         "term": "Recherche-Werkzeuge",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Ihre Liste von Unternehmen in Docs: eine Tabelle mit einer Zeile pro Unternehmen und idealerweise einer festen ID für jede Zeile. Siehe <spreadsheets>Tabellen</spreadsheets>.",
+      "Ihre Liste von Unternehmen in Docs: ein Spreadsheet mit einer Zeile pro Unternehmen und idealerweise einer festen ID für jede Zeile. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
       "Ein kurzes Dokument, das sagt, was Sie verkaufen und was Sie behaupten dürfen: Produkte, was sie leisten und was Sie nicht versprechen. Die Nachrichten des Agenten dürfen nichts sagen, was darin nicht steht.",
       "Das CRM des Teams. Siehe <crm>Kontakte und das CRM</crm>.",
       "Ein E-Mail-Kanal oder eine Telefonnummer in Clients, von der die Nachrichten ausgehen. Siehe <channels>Kundenkanäle</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Öffnen Sie <strong>Docs</strong> und den Ordner mit der Liste und Ihrem Angebotsdokument.",
       "Öffnen Sie <strong>Teilen & Einstellungen</strong>. Wählen Sie unter <strong>Agenten mit Zugriff</strong> den Agenten aus und warten Sie, bis <strong>Wird gespeichert…</strong> verschwindet.",
-      "Prüfen Sie auf dem Tab <strong>Zugriff</strong> des Agenten, ob die Werkzeuge <strong>Wissensbasis</strong> und <strong>Tabellen</strong> eingeschaltet sind. Ohne sie kann der Agent den Ordner nicht öffnen, den er bekommen hat."
+      "Prüfen Sie auf dem Tab <strong>Zugriff</strong> des Agenten, ob die Werkzeuge <strong>Wissensbasis</strong> und <strong>Spreadsheets</strong> eingeschaltet sind. Ohne sie kann der Agent den Ordner nicht öffnen, den er bekommen hat."
     ],
     "after": [
       "Teilen Sie nur den einen Ordner, den die Aufgabe braucht, nicht einen ganzen Bereich. Der Agent sieht nur, was Sie mit ihm teilen."
@@ -199,7 +199,7 @@
       "<strong>Kontakte gehören dorthin, wo sie gefunden wurden.</strong> Das öffentliche Postfach oder die Buchungsnummer eines Lokals gehört dem Lokal, nicht seinem Eigentümer: Halten Sie es beim Unternehmen fest, nicht im Datensatz einer Person. Keine geratenen Adressen.",
       "<strong>Schreiben Sie an denjenigen, der die Adresse liest.</strong> Weiß niemand, wer das Postfach des Lokals liest, schreiben Sie an das Lokal, nicht an eine namentlich genannte Person.",
       "<strong>Daten bedeuten, was sie sagen.</strong> Das Datum, an dem ein Unternehmen eingetragen wurde, ist nicht das Datum, an dem sein Eigentümer dieses Lokal übernommen hat.",
-      "<strong>Heute aktiv, heute geprüft.</strong> Der Status in einer Tabelle ist alte Nachricht; eine aktuelle Speisekarte oder aktuelle Öffnungszeiten sind dagegen Belege.",
+      "<strong>Heute aktiv, heute geprüft.</strong> Der Status in einem Spreadsheet ist alte Nachricht; eine aktuelle Speisekarte oder aktuelle Öffnungszeiten sind dagegen Belege.",
       "<strong>Jede Angabe hat eine Quelle:</strong> die Adresse, das Datum des Lesens und wie sicher der Agent ist. Was er nicht finden konnte, wird ebenfalls festgehalten.",
       "<strong>Abgelehnte Unternehmen werden behalten.</strong> Geschlossen, doppelt oder außerhalb des Rahmens: Recherche und Grund bleiben im CRM.",
       "<strong>Datensätze werden vor dem Anlegen gesucht,</strong> nach Name, Adresse und Handelsregisternummer.",

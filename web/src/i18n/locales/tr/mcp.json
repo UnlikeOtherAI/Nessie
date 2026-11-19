@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projeler, panolar ve görevler; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
         "boardsWrite": "Görev oluşturma, düzenleme ve taşıma ve üzerlerindeki her şey",
-        "documentsRead": "Bilgi alanları, belgeler ve elektronik tablolar",
+        "documentsRead": "Bilgi alanları, belgeler ve spreadsheet’ler",
         "documentsWrite": "Bunları taslak olarak yazmak ve düzenlemek ve birini yayınlamayı istemek",
         "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
         "clientsWrite": "Notlar, konuşmaları devralma, atama ve kapatma, kişi listeleri ve bültenleri hazırlama",

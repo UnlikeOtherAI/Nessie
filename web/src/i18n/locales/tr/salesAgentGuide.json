@@ -22,7 +22,7 @@
       },
       {
         "term": "Belgelerdeki kaynak",
-        "meaning": "Şirket listenizi tutan klasör; <strong>Erişimi olan ajanlar</strong> altında ajanla paylaşılmış ve onu okumak için <strong>Bilgi tabanı</strong> ile <strong>Elektronik tablolar</strong> araçları."
+        "meaning": "Şirket listenizi tutan klasör; <strong>Erişimi olan ajanlar</strong> altında ajanla paylaşılmış ve onu okumak için <strong>Bilgi tabanı</strong> ile <strong>Spreadsheet’ler</strong> araçları."
       },
       {
         "term": "Araştırma araçları",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Belgeler’de şirket listeniz: her şirket için bir satır ve ideal olarak her satır için sabit bir kimlik içeren bir elektronik tablo. Bkz. <spreadsheets>Elektronik tablolar</spreadsheets>.",
+      "Belgeler’de şirket listeniz: her şirket için bir satır ve ideal olarak her satır için sabit bir kimlik içeren bir spreadsheet. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
       "Ne sattığınızı ve neyi iddia edebileceğinizi söyleyen kısa bir belge: ürünler, ne yaptıkları ve neyi vaat etmemeniz gerektiği. Ajanın iletileri, onda olmayan hiçbir şeyi söylememelidir.",
       "Ekibin CRM’i. Bkz. <crm>Kişiler ve CRM</crm>.",
       "İletilerin çıkacağı, Clients’ta bir e-posta kanalı ya da telefon numarası. Bkz. <channels>Müşteri kanalları</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "<strong>Belgeler</strong>’i ve listenizi ve teklif belgenizi tutan klasörü açın.",
       "<strong>Paylaşım & ayarlar</strong>’ı açın. <strong>Erişimi olan ajanlar</strong> altında ajanı seçin ve <strong>Kaydediliyor…</strong> yazısı kayboluncaya kadar bekleyin.",
-      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Bilgi tabanı</strong> ve <strong>Elektronik tablolar</strong> araçlarının açık olduğunu kontrol edin. Bunlar olmadan ajan kendisine verilen klasörü açamaz."
+      "Ajanın <strong>Erişim</strong> sekmesinde <strong>Bilgi tabanı</strong> ve <strong>Spreadsheet’ler</strong> araçlarının açık olduğunu kontrol edin. Bunlar olmadan ajan kendisine verilen klasörü açamaz."
     ],
     "after": [
       "İşin ihtiyaç duyduğu tek klasörü paylaşın, bütün bir alanı değil. Ajan yalnızca onunla paylaştığınız şeyi görür."
@@ -199,7 +199,7 @@
       "<strong>İletişim bilgileri bulundukları yere aittir.</strong> Bir mekânın herkese açık gelen kutusu ya da rezervasyon numarası, mekânın numarasıdır, sahibinin değil: onu bir kişinin kaydında değil, işletmeyle birlikte tutun. Tahmin edilmiş adresler yok.",
       "<strong>Adresi okuyan kişiye yazın.</strong> Mekânın gelen kutusunu kimin okuduğunu kimse bilmiyorsa, adlandırılmış bir kişiye değil mekâna hitap edin.",
       "<strong>Tarihler söyledikleri anlama gelir.</strong> Bir şirketin kayıt tarihi, sahibinin bu mekânı devraldığı tarih değildir.",
-      "<strong>Şimdi faaliyetteyse, şimdi kontrol edilmiştir.</strong> Bir elektronik tablodaki durum eski haberdir; güncel bir menü ya da çalışma saatleri kanıttır.",
+      "<strong>Şimdi faaliyetteyse, şimdi kontrol edilmiştir.</strong> Bir spreadsheet’teki durum eski haberdir; güncel bir menü ya da çalışma saatleri kanıttır.",
       "<strong>Her gerçeğin bir kaynağı vardır:</strong> adres, okunduğu tarih ve ajanın ne kadar emin olduğu. Bulamadığı şey de yazılıdır.",
       "<strong>Reddedilen şirketler tutulur.</strong> Kapalı, yinelenen ya da kapsam dışı olsun, araştırma ve neden CRM’de kalır.",
       "<strong>Kayıtlar oluşturulmadan önce aranır,</strong> ad, adres ve şirket numarasıyla.",

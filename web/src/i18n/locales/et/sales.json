@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Seadista oma esimene uurimisagent",
-    "text": "Alusta millestki, mis sul juba on: tabelist ettevõtetega Dokumentides. Uurimisagent loeb seda, kontrollib iga ettevõtet veebis, hoiab leitu CRM-is ja kirjutab esimese sõnumi igale, kellega on mõtet ühendust võtta. Sõnumid ootavad inimest väljuvas kastis.",
+    "text": "Alusta millestki, mis sul juba on: spreadsheetist ettevõtetega Dokumentides. Uurimisagent loeb seda, kontrollib iga ettevõtet veebis, hoiab leitu CRM-is ja kirjutab esimese sõnumi igale, kellega on mõtet ühendust võtta. Sõnumid ootavad inimest väljuvas kastis.",
     "steps": [
       "Loo jagatud agent ja ütle talle töö: uuri, salvesta, valmista ette, mitte kunagi saada.",
       "Jaga kaust oma nimekirjaga ja oma pakkumine agendiga ning lase tal veebist otsida.",

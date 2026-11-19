@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti ir vieta, kur jūsu komanda glabā to, ko uzraksta: plānus, piezīmes, izklājlapas, maketus un katru augšupielādēto failu. Personas un aģenti strādā vienos un tajos pašos dokumentos ar tiem pašiem piekļuves noteikumiem, un katra izmaiņa tiek saglabāta kā versija, uz kuru var atgriezties.",
+  "intro": "Dokumenti ir vieta, kur jūsu komanda glabā to, ko uzraksta: plānus, piezīmes, spreadsheets, maketus un katru augšupielādēto failu. Personas un aģenti strādā vienos un tajos pašos dokumentos ar tiem pašiem piekļuves noteikumiem, un katra izmaiņa tiek saglabāta kā versija, uz kuru var atgriezties.",
   "sections": {
     "find": {
       "title": "Kur to atrast",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Izveidojiet dokumentu, izklājlapu, tabulu vai maketu",
+      "title": "Izveidojiet dokumentu, spreadsheet, tabulu vai maketu",
       "steps": [
         "Atveriet mapi, kurā tam jāatrodas.",
-        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Izklājlapa</strong>, <strong>Tabula</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
-        "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; izklājlapa vai makets atveras gatavs lietošanai."
+        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Spreadsheet</strong>, <strong>Tabula</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
+        "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; spreadsheet vai makets atveras gatavs lietošanai."
       ],
       "after": [
         "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas tām izvēlēm, kas tajā ietilpst.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Priekšskatījumi.</strong> PDF faili, attēli, video, audio un teksta faili tiek atvērti sadaļā Dokumenti. Citi Office faili, grāmatas un gari faili tiek atvērti kā meklējams teksta priekšskatījums; lai redzētu sākotnējo izkārtojumu, lejupielādējiet failu.",
         "<strong>Word dokumenti.</strong> Augšupielādējiet .docx failu, lai tā tekstu un pamatstruktūru importētu rediģējamā Nessie dokumentā. Formatējums var atšķirties. Sākotnējais fails būs pieejams lejupielādei arī pēc dokumenta rediģēšanas.",
-        "<strong>Izklājlapu faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par izklājlapu, ko var rediģēt šeit. Skatiet <spreadsheets>Izklājlapas</spreadsheets>.",
+        "<strong>Spreadsheet faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par spreadsheet, ko var rediģēt šeit. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Teksta faili.</strong> Markdown, HTML un vienkārša teksta failus var rediģēt vietā ar <strong>Rediģēt Markdown</strong>, <strong>Rediģēt HTML</strong> vai <strong>Rediģēt teksta failu</strong>.",
         "<strong>Jauna faila versija.</strong> Izvēlieties <strong>Augšupielādēt jaunu versiju…</strong> no faila izvēlnes. Vecākās versijas paliek tā vēsturē.",
         "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>Skatīt arhīva saturu</strong>. <strong>Izpakot</strong> ievieto tos jaunā mapē blakus."
@@ -182,7 +182,7 @@
         "Nospiediet <strong>Lejupielādēt ZIP</strong>, <strong>Pārvietot uz…</strong> vai <strong>Dzēst</strong>."
       ],
       "after": [
-        "ZIP satur līdz 500 vienumiem un 60 MiB. Mapes nāk ar visu, ko redzat, kas tajās ir. Dokumenti nāk kā Markdown vai HTML, izklājlapas kā .xlsx, maketi kā .wf.zip un faili tādi, kādi tie tika augšupielādēti. Ja viens vienums neizdodas pārvietot vai dzēst, pārējie paliek paveikti, un jūs varat mēģināt atlikušos vēlreiz."
+        "ZIP satur līdz 500 vienumiem un 60 MiB. Mapes nāk ar visu, ko redzat, kas tajās ir. Dokumenti nāk kā Markdown vai HTML, spreadsheets kā .xlsx, maketi kā .wf.zip un faili tādi, kādi tie tika augšupielādēti. Ja viens vienums neizdodas pārvietot vai dzēst, pārējie paliek paveikti, un jūs varat mēģināt atlikušos vēlreiz."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Redziet, kas ir dokumentā",
       "text": [
-        "Kad citi — personas vai aģenti — ir atvēruši to pašu dokumentu vai izklājlapu, viņu attēli parādās augšā, un viņu vieta tekstā ir atzīmēta. Uzvelciet kursoru virs attēla, lai redzētu, kur viņi atrodas."
+        "Kad citi — personas vai aģenti — ir atvēruši to pašu dokumentu vai spreadsheet, viņu attēli parādās augšā, un viņu vieta tekstā ir atzīmēta. Uzvelciet kursoru virs attēla, lai redzētu, kur viņi atrodas."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Uzrakstiet aģenta <strong>Norādījumus</strong> un saglabājiet."
       ],
       "after": [
-        "Dokuments tad rāda <strong>Nosūtīts</strong> aģentam pārskatīšanai un <strong>Pārskatījis</strong> pēc tam, kad tas ir apskatījis; <strong>Atvērt pārskatīšanas pavedienu</strong> tās izvēlnē atver sarunu. Jūs to pauzējat vai maināt sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Aģents nekad nemostas pats uz savām rediģēšanām, un izklājlapas to nepamodina."
+        "Dokuments tad rāda <strong>Nosūtīts</strong> aģentam pārskatīšanai un <strong>Pārskatījis</strong> pēc tam, kad tas ir apskatījis; <strong>Atvērt pārskatīšanas pavedienu</strong> tās izvēlnē atver sarunu. Jūs to pauzējat vai maināt sadaļā <strong>Admin</strong> → <strong>Automatizācija</strong>. Aģents nekad nemostas pats uz savām rediģēšanām, un spreadsheets to nepamodina."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Izveidot telpu: nosaukums, kas to var redzēt un kuri aģenti tajā var strādāt."
     },
     "newMenu": {
-      "alt": "Izvēlne Jauns: Mape, Dokuments, Izklājlapa, Makets un Augšupielādēt.",
-      "caption": "Jauns pievieno mapi, dokumentu, izklājlapu vai maketu, vai augšupielādē failus."
+      "alt": "Izvēlne Jauns: Mape, Dokuments, Spreadsheet, Makets un Augšupielādēt.",
+      "caption": "Jauns pievieno mapi, dokumentu, spreadsheet vai maketu, vai augšupielādē failus."
     },
     "archive": {
       "alt": "Arhīva saturs uzskaitīts dialoglodziņā ar pogu Izpakot.",

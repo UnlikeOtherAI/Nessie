@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Socraigh do chéad ghníomhaire taighde",
-    "text": "Tosaigh le rud atá agat cheana: scarbhileog de chuideachtaí i Docs. Léann gníomhaire taighde í, seiceálann sé gach cuideachta ar an ngréasán, coinníonn sé an méid a fuair sé sa CRM agus scríobhann sé céad teachtaireacht do gach ceann is fiú teagmháil a dhéanamh leis. Fanann na teachtaireachtaí le duine sa Bhosca Amach.",
+    "text": "Tosaigh le rud atá agat cheana: spreadsheet de chuideachtaí i Docs. Léann gníomhaire taighde í, seiceálann sé gach cuideachta ar an ngréasán, coinníonn sé an méid a fuair sé sa CRM agus scríobhann sé céad teachtaireacht do gach ceann is fiú teagmháil a dhéanamh leis. Fanann na teachtaireachtaí le duine sa Bhosca Amach.",
     "steps": [
       "Cruthaigh gníomhaire comhroinnte agus abair leis an jab: taighde, taifead, ullmhú, ná seol riamh.",
       "Roinn an fillteán le do liosta agus do thairiscint leis an ngníomhaire, agus lig dó cuardach a dhéanamh ar an ngréasán.",

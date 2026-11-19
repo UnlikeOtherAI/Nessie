@@ -1,19 +1,19 @@
 {
-  "intro": "Nessien taulukot asuvat Dokumenteissa kaiken muun tiimisi kirjoittaman rinnalla. Useat ihmiset ja agentit voivat työskennellä samassa taulukossa yhtä aikaa, jokainen muutos on reaaliaikainen, ja versiot otetaan puolestasi, joten virhe ei ole koskaan lopullinen.",
+  "intro": "Nessien spreadsheetit asuvat Dokumenteissa kaiken muun tiimisi kirjoittaman rinnalla. Useat ihmiset ja agentit voivat työskennellä samassa spreadsheetissä yhtä aikaa, jokainen muutos on reaaliaikainen, ja versiot otetaan puolestasi, joten virhe ei ole koskaan lopullinen.",
   "sections": {
     "find": {
       "title": "Mistä sen löytää",
       "items": [
-        "Avaa <strong>Docs</strong> vasemmasta reunasta, mene kansioon ja avaa taulukko. Taulukoissa on ruudukkokuvake.",
+        "Avaa <strong>Docs</strong> vasemmasta reunasta, mene kansioon ja avaa spreadsheet. Spreadsheeteissä on ruudukkokuvake.",
         "Projektissa avaa <strong>Docs</strong> projektivalikosta.",
-        "Avoimen taulukon alalaidan palkki sisältää sen toiminnot: lajittelu, suodatus, haku, <strong>Tallenna versio</strong>, <strong>Historia</strong>, <strong>Vienti</strong> ja <strong>Koko näyttö</strong>."
+        "Avoimen spreadsheetin alalaidan palkki sisältää sen toiminnot: lajittelu, suodatus, haku, <strong>Tallenna versio</strong>, <strong>Historia</strong>, <strong>Vienti</strong> ja <strong>Koko näyttö</strong>."
       ]
     },
     "create": {
-      "title": "Luo taulukko",
+      "title": "Luo spreadsheet",
       "steps": [
         "Avaa kansio, johon sen pitää tulla.",
-        "Paina <strong>Uusi</strong> → <strong>Taulukko</strong>.",
+        "Paina <strong>Uusi</strong> → <strong>Spreadsheet</strong>.",
         "Kirjoita <strong>Otsikko</strong> ja paina <strong>Luo</strong>. Tyhjä ruudukko avautuu."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Tuo Excel- tai CSV-tiedosto",
       "steps": [
         "Avaa kansio ja valitse <strong>Uusi</strong> → <strong>Lataa…</strong>, tai vedä tiedosto kansioon.",
-        "Valitse .xlsx-, .csv- tai .tsv-tiedosto. Siitä tulee taulukko, jota voit muokata täällä.",
+        "Valitse .xlsx-, .csv- tai .tsv-tiedosto. Siitä tulee spreadsheet, jota voit muokata täällä.",
         "Lue tuonnin päätyttyä ilmoitus: <strong>Tuotu, eikä mitään jäänyt pois.</strong>, tai luettelo kaikesta, mitä tämä versio ei pysty kantamaan."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Työskentele ruudukossa",
       "items": [
-        "<strong>Kaavat ja muotoilu.</strong> Kaavat, lukumuodot, fontit, värit, reunat, lukitut rivit ja sarakkeet sekä useat taulukkovälilehdet samassa taulukossa toimivat kaikki. <strong>Muotoilu</strong> näyttää tai piilottaa muotoilupalkin.",
+        "<strong>Kaavat ja muotoilu.</strong> Kaavat, lukumuodot, fontit, värit, reunat, lukitut rivit ja sarakkeet sekä useat taulukkovälilehdet samassa spreadsheetissä toimivat kaikki. <strong>Muotoilu</strong> näyttää tai piilottaa muotoilupalkin.",
         "<strong>Lajittelu.</strong> Valitse alue ja paina <strong>Lajittele…</strong>. Lajittele yhden tai useamman sarakkeen mukaan ja rastita <strong>Tiedoissa on otsikkorivi</strong> pitääksesi otsikot ylhäällä.",
         "<strong>Suodatus.</strong> <strong>Suodata</strong> lisää suodattimen jokaiseen sarakkeeseen. Suodata valitsemiesi arvojen tai ehdon mukaan, kuten <strong>Suurempi kuin</strong> tai <strong>Teksti sisältää</strong>. Ruudukon yläpuolinen palkki listaa käytössä olevat suodattimet; <strong>Tyhjennä kaikki</strong> poistaa ne.",
         "<strong>Etsi ja korvaa.</strong> Hae tästä taulukosta, kaikista taulukoista tai alueelta, valinnoilla kirjainkoolla, kokonaisilla soluilla, kaavojen sisältä tai säännöllisillä lausekkeilla.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Työskentele yhdessä",
       "text": [
-        "Kaikki, joilla taulukko on auki, näkevät toistensa muutokset niiden tapahtuessa ja näkevät ylhäällä, kuka siinä on. Jos yhteytesi katkeaa, voit jatkaa kirjoittamista: muokkauksesi odottavat ja lähetetään, kun olet taas verkossa."
+        "Kaikki, joilla spreadsheet on auki, näkevät toistensa muutokset niiden tapahtuessa ja näkevät ylhäällä, kuka siinä on. Jos yhteytesi katkeaa, voit jatkaa kirjoittamista: muokkauksesi odottavat ja lähetetään, kun olet taas verkossa."
       ]
     },
     "versions": {
       "title": "Versiot ja paluu takaisin",
       "text": [
-        "Taulukossa ei ole luonnosta eikä Julkaise-painiketta: kirjoittamasi tallentuu heti. Versiot ovat turvaverkkosi."
+        "Spreadsheetissä ei ole luonnosta eikä Julkaise-painiketta: kirjoittamasi tallentuu heti. Versiot ovat turvaverkkosi."
       ],
       "items": [
         "<strong>Tallenna versio</strong> tallentaa nimetyn version, johon voit palata.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agentit taulukoissa",
+      "title": "Agentit spreadsheeteissä",
       "text": [
-        "Pyydä agenttia keskustelussa täyttämään, siistimään tai tarkistamaan taulukko. Se työskentelee samassa elävässä taulukossa, jonka sinä olet avannut, joten näet solujen muuttuvan. Agentin muokkauksia ei pidetä hyväksyttävinä: automaattiset versiot ovat se, minkä avulla voit perua ne, ja ilmoitus kertoo, mikä agentti teki mitäkin."
+        "Pyydä agenttia keskustelussa täyttämään, siistimään tai tarkistamaan spreadsheet. Se työskentelee samassa elävässä spreadsheetissä, jonka sinä olet avannut, joten näet solujen muuttuvan. Agentin muokkauksia ei pidetä hyväksyttävinä: automaattiset versiot ovat se, minkä avulla voit perua ne, ja ilmoitus kertoo, mikä agentti teki mitäkin."
       ]
     },
     "good": {
       "title": "Hyvä tietää",
       "items": [
         "Tuodun tiedoston yhdistetyt solut säilyvät tiedostossa, mutta niitä ei näytetä yhdistettyinä. Tietojen validointi, solukommentit, kaaviot, kuvat ja pivot-taulukot eivät ole vielä tuettuja.",
-        "Taulukko noudattaa kansion käyttöoikeuksia, siinä missä mikä tahansa muu dokumentti. Katso <documents>Kuka näkee mitä</documents>.",
-        "Taulukon muutos ei herätä agenttia, joka seuraa kansiota muutosten varalta."
+        "Spreadsheet noudattaa kansion käyttöoikeuksia, siinä missä mikä tahansa muu dokumentti. Katso <documents>Kuka näkee mitä</documents>.",
+        "Spreadsheetin muutos ei herätä agenttia, joka seuraa kansiota muutosten varalta."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Taulukko, jossa on suodatin Omistaja-sarakkeella, automaattisen version ilmoitus, muotoilupalkki ja toimintopalkki.",
+      "alt": "Spreadsheet, jossa on suodatin Omistaja-sarakkeella, automaattisen version ilmoitus, muotoilupalkki ja toimintopalkki.",
       "caption": "Käytössä oleva suodatin ja ilmoitus versiosta, jonka Nessie otti ennen kuin agentti poisti rivejä."
     },
     "phone": {
-      "alt": "Sama taulukko puhelimella.",
-      "caption": "Taulukot toimivat myös puhelimilla."
+      "alt": "Sama spreadsheet puhelimella.",
+      "caption": "Spreadsheetit toimivat myös puhelimilla."
     }
   }
 }

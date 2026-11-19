@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentarji</strong>: pišite v polje na dnu in izberite <strong>Objavi</strong>. <strong>Priloži</strong> doda datoteko, bodisi kot dokument bodisi kot priponko. Svoje komentarje lahko uredite ali izbrišete iz njihovega menija.",
       "<strong>Priponke</strong>: <strong>Naloži datoteko</strong> ali spustite datoteke na seznam. Odstranjena datoteka se označi kot odstranjena z vašim imenom in neobveznim razlogom; še vedno jo je mogoče prenesti.",
-      "<strong>Dokumenti</strong>: povežite dokument ali mapo iz projektnih Dokumentov, naložite datoteko ali začnite <strong>Nova beležka</strong> ali <strong>Nova preglednica</strong>, ki pripada nalogi.",
+      "<strong>Dokumenti</strong>: povežite dokument ali mapo iz projektnih Dokumentov, naložite datoteko ali začnite <strong>Nova beležka</strong> ali <strong>Nov spreadsheet</strong>, ki pripada nalogi.",
       "<strong>Oznake</strong>: izberite obstoječe ali vnesite novo ime in jo ustvarite. <strong>Upravljaj oznake…</strong> odpre nastavitve oznak table."
     ]
   },

@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Kopīgie dokumenti",
-          "summary": "Dokumenti, izklājlapas un faili, ko cilvēki un aģenti kopīgi apstrādā."
+          "summary": "Dokumenti, spreadsheets un faili, ko cilvēki un aģenti kopīgi apstrādā."
         },
         "development": {
           "label": "Programmatūras izstrāde",

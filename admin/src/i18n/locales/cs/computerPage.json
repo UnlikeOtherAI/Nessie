@@ -345,7 +345,7 @@
       "moved_to_other_space": "Na počítači {{name}} se soubory nedají přesouvat mezi prostory, proto se vrátil zpět. Do jiného prostoru ho přesuňte v Nessie.",
       "type_changed": "Soubor a složka měly stejný název. Ten na počítači {{name}} byl přejmenován.",
       "read_only_document_formatting": "Dokument má formátování, které soubor neudrží, proto je na počítači {{name}} jen pro čtení. Vaše úprava je uložena vedle.",
-      "read_only_spreadsheet": "Tabulky jsou na počítači {{name}} jen pro čtení; upravujte je v Nessie. Vaše úprava je uložena vedle.",
+      "read_only_spreadsheet": "Spreadsheety jsou na počítači {{name}} jen pro čtení; upravujte je v Nessie. Vaše úprava je uložena vedle.",
       "read_only_published": "Tento dokument můžete číst, ale ne měnit. Vaše úprava je uložena vedle.",
       "read_only_no_write_access": "Tento dokument nemůžete měnit. Vaše úprava je uložena vedle.",
       "access_removed": "K tomuto prostoru už v Nessie nemáte přístup, proto se jeho složka na počítači {{name}} přesunula do smazaných souborů.",

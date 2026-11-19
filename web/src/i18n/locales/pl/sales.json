@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Skonfiguruj pierwszego agenta badawczego",
-    "text": "Zacznij od czegoś, co już masz: arkusza firm w Dokumentach. Agent badawczy czyta go, sprawdza każdą firmę w sieci, zachowuje to, co znalazł, w CRM i pisze pierwszą wiadomość do każdej wartej kontaktu. Wiadomości czekają na osobę w Skrzynce wychodzącej.",
+    "text": "Zacznij od czegoś, co już masz: spreadsheetu firm w Dokumentach. Agent badawczy czyta go, sprawdza każdą firmę w sieci, zachowuje to, co znalazł, w CRM i pisze pierwszą wiadomość do każdej wartej kontaktu. Wiadomości czekają na osobę w Skrzynce wychodzącej.",
     "steps": [
       "Utwórz wspólnego agenta i powiedz mu zadanie: badać, zapisywać, przygotowywać, nigdy nie wysyłać.",
       "Udostępnij agentowi folder ze swoją listą i swoją ofertą oraz pozwól mu przeszukiwać sieć.",
