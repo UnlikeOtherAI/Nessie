@@ -50,7 +50,8 @@ test('OpenAI through Ledger streams agent turns, tools included, over Responses'
     requestHeaders: { 'X-Nessie-Context': 'signed-context' },
     requestId: 'ledger-openai-1',
     tools: [{ toolName: 'get_weather', description: 'Current weather',
-      inputSchema: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }],
+      inputSchema: { type: 'object', properties: { city: { type: 'string' }, units: { type: 'string' } },
+        required: ['city'] } }],
   })
   const seen: ProviderStreamEvent[] = []
   let next = await stream.next()
@@ -67,8 +68,11 @@ test('OpenAI through Ledger streams agent turns, tools included, over Responses'
   assert.equal(call?.body.store, false)
   assert.equal(call?.body.stream, true)
   assert.deepEqual(call?.body.reasoning, { effort: 'medium', summary: 'auto' })
+  // Without `strict: false` OpenAI makes `units` required too, and the model
+  // fills it with a placeholder the tool takes as a real argument.
   assert.deepEqual(call?.body.tools, [{ type: 'function', name: 'get_weather', description: 'Current weather',
-    parameters: { type: 'object', properties: { city: { type: 'string' } }, required: ['city'] } }])
+    parameters: { type: 'object', properties: { city: { type: 'string' }, units: { type: 'string' } },
+      required: ['city'] }, strict: false }])
   assert.equal(call?.body.messages, undefined)
   assert.ok(seen.some((event) => event.type === 'reasoning_text.delta'))
   assert.deepEqual(next.value.toolCalls.map((toolCall) => [toolCall.toolName, toolCall.arguments]),
