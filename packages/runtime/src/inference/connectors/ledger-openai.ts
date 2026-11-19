@@ -59,6 +59,7 @@ export const createLedgerOpenAiConnector = (config: ModelProviderConfig): Provid
     baseUrl: config.baseUrl ?? '',
     defaultModel: DEFAULT_OPENAI_MODEL,
     displayName: 'OpenAI',
+    nonStrictTools: true,
     provider: 'openai',
     reasoningSummary: true,
   })

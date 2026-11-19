@@ -84,6 +84,10 @@ GPT models refuse function tools on chat/completions; the Ledger key therefore
 needs `responses` (and the models) in its OpenAI grant for any OpenAI model to
 appear in the agent model picker — see
 [model availability](../standards/inference-model-availability.md#the-list-is-ledgers-not-nessies).
+Every function tool goes to OpenAI with `strict: false`. The Responses API
+treats a tool without it as strict and makes every optional parameter
+required, so the model fills unused ones with placeholders that tools such
+as `kb_page_read` take as real requests. Grok keeps its own default.
 Ledger renamed that service from `qwen` to `alibaba`; migration
 `20260922080000_rename_qwen_provider_to_alibaba` moves the agents, provider
 rows and budget degrade targets that still named the old id. Ledger likewise

@@ -44,6 +44,16 @@ export const createResponsesConnector = (
     defaultModel: string
     displayName: string
     reasoningSummary: boolean
+    /**
+     * OpenAI's Responses API treats a function tool without `strict` as strict,
+     * which rewrites every optional parameter as required. The model then fills
+     * unused ones with "", 0 or false, and a tool that reads a present argument
+     * as a request refuses the call: every `kb_page_read` of a Markdown file
+     * failed that way. Nessie's schemas say what is optional, so OpenAI is told
+     * to keep them as written, as the personal ChatGPT backend already is
+     * (`executor/src/chatgpt-request.ts`).
+     */
+    nonStrictTools: boolean
   },
 ): ProviderConnector => {
   if (profile.provider === 'codex-subscription') rejectServerCodex()
@@ -74,6 +84,7 @@ export const createResponsesConnector = (
       vision: true,
     })
     const tools = mapToolsToResponses(request.tools)
+      ?.map((tool) => (profile.nonStrictTools ? { ...tool, strict: false } : tool))
     return {
       input,
       ...(instructions ? { instructions } : {}),
