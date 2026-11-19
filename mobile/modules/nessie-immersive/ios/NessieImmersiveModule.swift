@@ -17,7 +17,7 @@ public class NessieImmersiveModule: Module {
         Events("onDuoWindowChange")
 
         OnStartObserving {
-            Task { @MainActor [weak self] in
+            Task { @MainActor in
                 Self.onDuoWindowChange = { [weak self] in self?.sendEvent("onDuoWindowChange", [:]) }
                 Self.onDuoWindowChange?()
             }

@@ -1,4 +1,4 @@
-import NessieImmersive
+internal import NessieImmersive
 import NessieKelpieHost
 
 // A single React root owns the main document and UOA session across scene reconnections.
@@ -14,7 +14,9 @@ final class NessieSceneDelegate: UIResponder, UIWindowSceneDelegate {
     return isInnerDisplay ? .allButUpsideDown : .portrait
   }
 
-  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+  func scene(
+    _ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions
+  ) {
     guard session.role == .windowApplication, let scene = scene as? UIWindowScene,
           let delegate = UIApplication.shared.delegate as? AppDelegate else { return }
     let window: UIWindow
