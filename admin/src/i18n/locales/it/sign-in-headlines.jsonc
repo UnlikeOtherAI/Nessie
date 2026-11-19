@@ -11,7 +11,7 @@
   "Tra una riunione e l’altra possono succedere cose belle.", // 07
   "La lista delle cose da fare si è messa un po’ troppo comoda.", // 08: Uses mettersi comoda to personify the lingering task list; follows the revised English source.
   "Progressi. Senza riunioni di aggiornamento.", // 09
-  "Prima fallo. Poi aggiorna il foglio di calcolo.", // 10
+  "Prima fallo. Poi aggiorna lo spreadsheet.", // 10
   "Un nuovo inizio. Senza riunione di avvio.", // 11
   "La tua idea è pronta. La sala riunioni è facoltativa.", // 12
   "Togliamolo dalla categoria « ne parliamo più avanti ».", // 13
@@ -42,7 +42,7 @@
   "La tua idea merita più di una reazione con il pollice in su.", // 38
   "Facciamo di « quasi finito » una condizione temporanea.", // 39
   "Si va avanti. Anche senza « fare il punto ».", // 40: Fare il punto is the natural office counterpart to touching base. Preserve the local phrase.
-  "Da qualche parte, un foglio di calcolo sta per diventare più semplice.", // 41
+  "Da qualche parte, uno spreadsheet sta per diventare più semplice.", // 41
   "Fatto bene. Senza fare troppo rumore.", // 42: Uses low-fuss Italian wording rather than literal ceremonial fanfares.
   "Cominciamo prima che qualcuno proponga un tavolo di lavoro.", // 43: Uses the Italian bureaucratic expression tavolo di lavoro for a working group; the table is figurative. Keep this local joke rather than translating workshop back in.
   "Prendiamo una decisione che sopravviva alla prossima riunione.", // 44
