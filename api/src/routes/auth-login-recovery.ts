@@ -4,7 +4,11 @@ import {
   type SessionTokenClaims,
 } from '../auth/session.js'
 import { sendApiError } from '../lib/api.js'
+import { readRefreshCookie } from '../lib/refresh-cookie.js'
 import { hasActiveUserSession } from '../services/refresh-session-management.js'
+import { exchangeUoaTeamSession, UoaTeamSessionError } from '../services/uoa-team-session.js'
+import { identityMatchesTarget } from '../services/uoa-team-switch-intent.js'
+import type { UoaSessionExchange } from '../services/uoa-session.js'
 import type { RouteDeps } from './types.js'
 
 // Team-switch recovery refusal helpers. Each preserves the exact response
@@ -84,4 +88,28 @@ export const verifyRecoveryBearer = async (
     return null
   }
   return verification.claims
+}
+
+/**
+ * A team switch with no browser (`teamSession: true`): the exact target's
+ * session is issued by UOA from the sign-in the current session holds, read
+ * through this request's own refresh cookie. The answer is shaped like a code
+ * exchange, so the caller finishes it exactly as a team re-sign-in. The current
+ * session is not touched. Returning to the session's own UOA team is a rotation
+ * the ordinary switch already makes without UOA, so it is refused here.
+ */
+export const exchangeRecoveryTeamSession = async (
+  request: Parameters<typeof readRefreshCookie>[0],
+  deps: Pick<RouteDeps, 'encryptionKeyRing' | 'prisma'>,
+  claims: SessionTokenClaims,
+  target: { organizationId: string; teamId: string },
+): Promise<{ identity: UoaSessionExchange['identity']; uoaSession: UoaSessionExchange }> => {
+  if (!claims.uoaIdentity || identityMatchesTarget(claims.uoaIdentity, target)) {
+    throw new UoaTeamSessionError('TEAM_SESSION_OWN_TEAM')
+  }
+  const rawRefreshToken = readRefreshCookie(request)
+  if (!rawRefreshToken) throw new UoaTeamSessionError('TEAM_SWITCH_REAUTH_REQUIRED')
+  const uoaSession = await exchangeUoaTeamSession(deps.prisma, { rawRefreshToken, userId: claims.sub,
+    sessionId: claims.sid, target, encryption: deps.encryptionKeyRing })
+  return { identity: uoaSession.identity, uoaSession }
 }

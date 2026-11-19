@@ -345,6 +345,25 @@ Claims:
   successful switch lands on `/channels`; cancellation, refusal or target mismatch
   returns to the originating screen with the source session intact.
 
+  **Switching with no browser.** The team switcher first asks for the target
+  through `POST /api/auth/session` with `teamSession: true`, `providerId: 'uoa'`,
+  `expectedTeam` and the current bearer, and no code. The server reads this
+  request's own refresh cookie under its family lock, decrypts that session's
+  UOA refresh token and calls UOA's team-session grant
+  (`services/uoa-team-session.ts`); nothing in the current session is rotated
+  or written. UOA issues a separate family for the target with a proof derived
+  from the original sign-in (never a later deadline), and the route finishes it
+  exactly like a code-based team re-sign-in: the same subject, epoch, exact-team
+  and account-link fences, billing confirmation, team context, a new session and
+  family in the same cookie slot, and the previous family left live. The browser
+  opens only when UOA answers `INTERACTION_REQUIRED` (the original sign-in cannot
+  open that team: another organisation's required SSO, stronger 2FA, a recovery
+  proof) or the sign-in has ended (`TEAM_SWITCH_REAUTH_REQUIRED`). The session's
+  own UOA team answers `409 TEAM_SESSION_OWN_TEAM` and is reached by the ordinary
+  rotation above, which asks UOA nothing. A UOA outage (`TEAM_SWITCH_UNAVAILABLE`)
+  or a concurrent renewal (`TEAM_SWITCH_CONFLICT`) is retried once after 1.5 s and
+  otherwise reported as the sign-in service not answering, never as a sign-in.
+
   Supported legacy no-proof explicit grants retain their source-bound durable
   intent, exact target comparison, current product service-access confirmation
   and idempotent target materialization/system-agent bootstrap. They never issue

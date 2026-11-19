@@ -100,6 +100,10 @@ export const LoginRequestSchema = z.object({
   // ask for the address and a proof afterwards. `browserHandoff` wins when
   // both are sent; a team with no address leaves the field out.
   activeTeamHandoff: z.literal(true).optional(),
+  // A team switch with no browser: with `expectedTeam`, providerId=uoa and a
+  // current Bearer session, and no code, UOA issues the target's session from
+  // the sign-in this session already holds (`exchangeRecoveryTeamSession`).
+  teamSession: z.literal(true).optional(),
   password: z.string().min(1).optional(),
   providerId: NonEmptyStringSchema.optional(),
   redirectUri: z.string().url().optional(),
