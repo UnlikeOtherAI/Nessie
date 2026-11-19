@@ -105,12 +105,12 @@ const admitUoaSelectedTeam = async (
 
 /**
  * A read (GET/HEAD without an Upgrade), or a route that only records the
- * caller's own presence (`reusableHumanAdmission`), may rely on a held UOA
+ * caller's own presence (`presenceOnly`), may rely on a held UOA
  * decision. Every other request asks UOA afresh.
  */
 const reusableRequest = (request: FastifyRequest): boolean =>
   !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD'
-    || request.routeOptions.config?.reusableHumanAdmission === true)
+    || request.routeOptions.config?.presenceOnly === true)
 
 /**
  * Admits one human API request. The dependency boundary keeps token parsing,

@@ -223,7 +223,7 @@ in that order, as before (`api/test/request-admission-round-trips.test.ts`).
 A GET or HEAD without an Upgrade header may then rely on a decision this
 instance already holds, until UOA's `recheck_by` (at most thirty minutes from
 the read). So may a write that only records the caller's own presence: a route
-marked `reusableHumanAdmission` (`/api/presence/heartbeat`,
+marked `presenceOnly` (`/api/presence/heartbeat`,
 `/api/push-surfaces/heartbeat`) is admitted like a read and is never given an
 answer to render from. A person whom UOA revoked or demoted can keep **reading** for that
 long. It ends sooner on every replica when a revocation event revokes the
