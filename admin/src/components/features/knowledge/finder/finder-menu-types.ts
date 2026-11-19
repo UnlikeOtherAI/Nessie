@@ -83,6 +83,8 @@ export type UseFinderMenusOptions = {
   onCreateSpreadsheet?: (parentPageId: string | null) => void
   /** Opens "Import spreadsheet…" for a folder; absent under the same rule. */
   onImportSpreadsheet?: (parentPageId: string | null) => void
+  /** Opens "New table", which lands in Tables rather than the folder; absent where Tables are off. */
+  onCreateTable?: () => void
   /** Builds a spreadsheet page from an uploaded `.xlsx`/`.csv`/`.tsv` file node. */
   onConvertToSpreadsheet?: (page: KnowledgePageRecord) => void
   /**

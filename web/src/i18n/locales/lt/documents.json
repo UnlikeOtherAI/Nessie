@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Naujausi, Bendrinami su manimi, Mano dokumentai, Agentai ir erdvės",
+      "title": "Naujausi, Bendrinami su manimi, Mano dokumentai, Lentelės, Agentai ir erdvės",
       "items": [
         "<strong>Naujausi</strong> — tai, ką jūs ir jūsų komanda neseniai redagavote, naujausi pirmi.",
         "<strong>Bendrinami su manimi</strong> — dokumentai, kuriais su jumis tiesiogiai pasidalino kiti. Šalia esantis skaičius juos suskaičiuoja.",
         "<strong>Mano dokumentai</strong> — jūsų pačių dokumentai. Juos mato tik jūs ir tie, su kuriais jais bendrinate.",
+        "<strong>Lentelės</strong> — jūsų komandos sąrašai su stulpeliu kiekvienam faktui, laikomi atskirai nuo aplankų. Žr. <tables>lentelės</tables>.",
         "<strong>Projektai</strong> — po vieną aplanką kiekvienam projektui, kuriame esate. Jį mato visi projekto nariai. Organizacijos savininkai ir administratoriai taip pat gali skaityti pasirinktos komandos projektų aplankus neprisijungę prie projekto.",
         "<strong>Agentai</strong> — dokumentai, kuriuos saugo kiekvienas agentas. Juos gali skaityti asmenys, galintys matyti agentą.",
         "<strong>Erdvės</strong> — bendri aplankai žmonių grupei, pavyzdžiui vienas visai įmonei."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Sukurkite dokumentą, skaičiuoklę ar maketą",
+      "title": "Sukurkite dokumentą, skaičiuoklę, lentelę ar maketą",
       "steps": [
         "Atidarykite aplanką, kuriame jis turi būti.",
-        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Skaičiuoklė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
+        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Skaičiuoklė</strong>, <strong>Lentelė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
         "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; skaičiuoklė ar maketas atsidaro paruošti naudoti."
       ],
       "after": [
-        "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus kiekvienam iš jų."
+        "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus tiems, kurie į jį tinka.",
+        "Lentelė nelaikoma aplanke: ji atidaroma skiltyje <strong>Lentelės</strong>, o lentelė, sukurta projekto aplanke, priklauso tam projektui."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Projekto Docs",
       "text": [
-        "Kiekvienas projektas turi savo dokumentų aplanką, rodomą projekte skiltyje <strong>Docs</strong> ir Dokumentuose skiltyje <strong>Projektai</strong>. Tai tas pats aplankas abiejose vietose. Visi projekto nariai gali skaityti ir rašyti jame, taip pat ir agentai, dirbantys projekte."
+        "Kiekvienas projektas turi savo dokumentų aplanką, rodomą projekte skiltyje <strong>Docs</strong> ir Dokumentuose skiltyje <strong>Projektai</strong>. Tai tas pats aplankas abiejose vietose. Visi projekto nariai gali skaityti ir rašyti jame, taip pat ir agentai, dirbantys projekte. Aplanko viršuje esanti <strong>Lentelės</strong> rodo projektui priklausančias lenteles."
       ]
     },
     "agents": {

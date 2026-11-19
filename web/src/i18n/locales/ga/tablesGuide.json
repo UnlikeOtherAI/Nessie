@@ -4,7 +4,7 @@
     "find": {
       "title": "Cá bhfaighear í",
       "items": [
-        "Oscail <strong>Tablaí</strong> sa rail ar thaobh na láimhe clé, idir Docs agus Riarachán. Ar ghuthán tá sé faoi <strong>Tuilleadh</strong>.",
+        "Oscail <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> sa chéad cholún. Tá tablaí tionscadail laistigh den tionscadal féin: oscail a <strong>Docs</strong> agus roghnaigh <strong>Tablaí</strong> ag barr an leathanaigh.",
         "I Docs, tá <strong>Déan tábla as seo</strong> sa ngníomhartha ag comhad scarbhileoige, CSV nó Excel atá oscailte. Osclaíonn sé an iompórtáil leis an gcomhad sin roghnaithe.",
         "Nuair a dhéanann nó a athraíonn gníomhaire tábla i gcomhrá, postálann sé cárta le <strong>Oscail an tábla</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Déan tábla",
       "steps": [
-        "Oscail <strong>Tablaí</strong> agus brúigh <strong>Tábla nua</strong>. An chéad uair, brúigh <strong>Tosaigh tábla folamh</strong>.",
+        "I <strong>Docs</strong>, roghnaigh <strong>Nua</strong> → <strong>Tábla</strong>, nó oscail <strong>Tablaí</strong> agus brúigh <strong>Tábla nua</strong>. Nuair nach bhfuil aon cheann ann fós, is é an cnaipe <strong>Tosaigh tábla folamh</strong>, nó <strong>Cruthaigh do chéad tábla</strong> i dtionscadal.",
         "Clóscríobh <strong>Ainm</strong>, agus faoi <strong>Cad é líne amháin?</strong> abair cad é gach líne, mar shampla “Ionad amháin a bhféadfaimis díol leis”. Léann gníomhairí é seo ar dtús.",
-        "Faoi <strong>Cé atá in ann é a fheiceáil agus a athrú?</strong>, coinnigh <strong>An fhoireann ar fad</strong> nó roghnaigh <strong>Tionscadal amháin</strong>.",
+        "Faoi <strong>Cé atá in ann é a fheiceáil agus a athrú?</strong>, coinnigh <strong>An fhoireann ar fad</strong> nó roghnaigh <strong>Tionscadal amháin</strong>. Baineann tábla a thosaítear i Docs tionscadail leis an tionscadal sin, mura n-athraíonn tú anseo é.",
         "Brúigh <strong>Cruthaigh tábla</strong>. Osclaítear an tábla le trí cholún, ar féidir leat iad a athainmniú nó a bhaint: Ainm, Nótaí agus Déanta."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Iompórtáil scarbhileog nó CSV",
       "steps": [
-        "Oscail <strong>Tablaí</strong> agus brúigh <strong>Iompórtáil</strong>, nó úsáid <strong>Déan tábla as seo</strong> ar chomhad i Docs.",
+        "Oscail <strong>Tablaí</strong> i Docs agus brúigh <strong>Iompórtáil</strong>, nó úsáid <strong>Déan tábla as seo</strong> ar chomhad i Docs.",
         "Faoi <strong>Cá bhfuil an liosta?</strong>, roghnaigh <strong>Uaslódáil comhad</strong> le haghaidh comhaid CSV nó Excel, nó <strong>Roghnaigh ó Cháipéisí</strong>. Le haghaidh comhad Excel a bhfuil roinnt bileog ann, roghnaigh ceann faoi <strong>Cén bileog?</strong>.",
         "Faoi <strong>Seiceáil na colúin</strong>, féach ar gach colún: an ndéanfar é a chur san áireamh, a ainm agus a chineál, le trí luach samplach. Molann Nessie cineál ó na luachanna agus insíonn sé cén fáth, mar shampla “Is dáta é gach luach, mar sin is féidir é a sórtáil de réir dáta.” Athraigh rud ar bith atá mícheart. Cabhraíonn <strong>Cuir gach ceann san áireamh</strong>, <strong>Ná cuir aon cheann san áireamh</strong> agus <strong>Aimsigh colún</strong> le comhaid leathana. Mura bhfuil ró ceannteideal sa chomhad, múch <strong>Is iad na ceannteidil an chéad ró</strong>. Iompórtálfar an chéad ró mar ró ansin, agus ainmneofar na colúin Colún 1, Colún 2 agus mar sin de go dtí go n-athainmníonn tú iad.",
         "Tabhair an <strong>Ainm an tábla</strong>, roghnaigh cé atá in ann é a fheiceáil agus a athrú, agus brúigh <strong>Iompórtáil</strong>.",

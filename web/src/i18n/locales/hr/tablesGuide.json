@@ -4,7 +4,7 @@
     "find": {
       "title": "Gdje je pronaći",
       "items": [
-        "Otvorite <strong>Tablice podataka</strong> u lijevoj traci, između Dokumenata i Admina. Na telefonu je pod <strong>Više</strong>.",
+        "Otvorite <strong>Dokumenti</strong> i u prvom stupcu izaberite <strong>Tablice podataka</strong>. Tablice pojedinog projekta nalaze se u tom projektu: otvorite njegove <strong>Dokumenti</strong> i pri vrhu izaberite <strong>Tablice podataka</strong>.",
         "U Dokumentima otvorena tablica, CSV ili Excel datoteka ima <strong>Napravi tablicu od ovoga</strong> među svojim radnjama. Otvara uvoz s tom datotekom već odabranom.",
         "Kada agent u razgovoru napravi ili promijeni tablicu, objavljuje karticu s <strong>Otvori tablicu</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Napravite tablicu",
       "steps": [
-        "Otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Nova tablica</strong>. Prvi put pritisnite <strong>Započni praznu tablicu</strong>.",
+        "U <strong>Dokumentima</strong> izaberite <strong>Novo</strong> → <strong>Tablica podataka</strong>, ili otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Nova tablica</strong>. Kada ih još nema, gumb je <strong>Započni praznu tablicu</strong>, a u projektu <strong>Stvori prvu tablicu</strong>.",
         "Upišite <strong>Naziv</strong> i pod <strong>Što je jedan redak?</strong> navedite što je svaki redak, na primjer „Jedan prostor kojem bismo mogli prodati”. Agenti to prvo čitaju.",
-        "Pod <strong>Tko je može vidjeti i mijenjati</strong> ostavite <strong>Cijeli tim</strong> ili odaberite <strong>Samo jedan projekt</strong>.",
+        "Pod <strong>Tko je može vidjeti i mijenjati</strong> ostavite <strong>Cijeli tim</strong> ili odaberite <strong>Samo jedan projekt</strong>. Tablica započeta u Dokumentima projekta pripada tom projektu, osim ako je ovdje ne promijenite.",
         "Pritisnite <strong>Stvori tablicu</strong>. Tablica se otvara s tri stupca koje možete preimenovati ili ukloniti: Naziv, Bilješke i Gotovo."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Uvezite tablični kalkulator ili CSV",
       "steps": [
-        "Otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tablicu od ovoga</strong> na datoteci u Dokumentima.",
+        "U Dokumentima otvorite <strong>Tablice podataka</strong> i pritisnite <strong>Uvezi</strong>, ili upotrijebite <strong>Napravi tablicu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gdje je popis?</strong> odaberite <strong>Učitaj datoteku</strong> za CSV ili Excel datoteku, ili <strong>Odaberi iz Dokumenata</strong>. Za Excel datoteku s više listova odaberite jedan pod <strong>Koji list?</strong>.",
         "Pod <strong>Provjerite stupce</strong> pregledajte svaki stupac: hoće li se uključiti, njegov naziv i vrsta, s tri primjerne vrijednosti. Nessie predlaže vrstu iz vrijednosti i kaže zašto, na primjer „Svaka vrijednost je datum, pa se može sortirati po datumu.” Promijenite sve što nije ispravno. <strong>Uključi sve</strong>, <strong>Ne uključuj ništa</strong> i <strong>Pronađi stupac</strong> pomažu kod širokih datoteka. Ako datoteka nema redak sa zaglavljima, isključite <strong>Prvi redak sadrži zaglavlja</strong>. Prvi redak tada se uvozi kao redak, a stupci se zovu Stupac 1, Stupac 2 i tako dalje dok ih ne preimenujete.",
         "Upišite <strong>Naziv tablice</strong>, odaberite tko je može vidjeti i mijenjati, i pritisnite <strong>Uvezi</strong>.",

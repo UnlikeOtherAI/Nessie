@@ -24,6 +24,8 @@ export type TablesFixtureSwitches = {
   bin: 'some' | 'empty'
   /** The Venues table holds as many rows as a table may. */
   full: boolean
+  /** Every answer waits this long, as a distant server does; 0 answers at once. */
+  latency: number
   grid: GridFixtureSwitches
   query: QueryFixtureSwitches
   transfer: TransferFixtureSwitches
@@ -215,6 +217,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     const url = new URL(raw, window.location.origin)
     if (!url.pathname.startsWith('/api/')) return original(input, init)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
+    if (switches.latency > 0) await new Promise((resolve) => window.setTimeout(resolve, switches.latency))
     return answer(init?.method ?? 'GET', url.pathname, body)
   }) as typeof window.fetch
   return {

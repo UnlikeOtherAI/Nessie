@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Najnovšie, Zdieľané so mnou, Moje dokumenty, Agenti a priestory",
+      "title": "Najnovšie, Zdieľané so mnou, Moje dokumenty, Tabuľky, Agenti a priestory",
       "items": [
         "<strong>Najnovšie</strong> — čo ste vy a váš tím upravovali naposledy, najnovšie ako prvé.",
         "<strong>Zdieľané so mnou</strong> — dokumenty, ktoré vám ľudia zdieľali priamo. Číslo vedľa nich ich počíta.",
         "<strong>Moje dokumenty</strong> — vaše vlastné dokumenty. Vidíte ich iba vy a ľudia, s ktorými ich zdieľate.",
+        "<strong>Tabuľky</strong> — zoznamy vášho tímu so stĺpcom pre každý údaj, uložené oddelene od priečinkov. Pozrite si <tables>tabuľky</tables>.",
         "<strong>Projekty</strong> — jeden priečinok pre každý projekt, v ktorom ste. Vidí ho každý v projekte. Vlastníci a správcovia organizácie môžu čítať aj priečinky projektov vo vybranom tíme bez toho, aby sa k projektu pripojili.",
         "<strong>Agenti</strong> — dokumenty, ktoré každý agent uchováva. Ľudia, ktorí môžu agenta vidieť, ich môžu čítať.",
         "<strong>Priestory</strong> — zdieľané priečinky pre skupinu ľudí, napríklad jeden pre celú firmu."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Vytvorte dokument, tabuľku alebo wireframe",
+      "title": "Vytvorte dokument, tabuľkový hárok, tabuľku alebo wireframe",
       "steps": [
         "Otvorte priečinok, kam má patriť.",
-        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
+        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Tabuľkový hárok</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
         "Napíšte názov. Nový dokument sa otvorí v editore; tabuľka alebo wireframe sa otvorí pripravená na použitie."
       ],
       "after": [
-        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre každú z nich."
+        "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria.",
+        "Tabuľka sa neukladá do priečinka: otvorí sa v časti <strong>Tabuľky</strong> a tá, ktorá vznikne v priečinku projektu, patrí tomuto projektu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumenty projektu",
       "text": [
-        "Každý projekt má vlastný priečinok dokumentov, zobrazený v projekte pod <strong>Dokumenty</strong> a v Dokumentoch pod <strong>Projekty</strong>. Je to ten istý priečinok na oboch miestach. Každý v projekte v ňom môže čítať a zapisovať, rovnako ako agenti pracujúci v projekte."
+        "Každý projekt má vlastný priečinok dokumentov, zobrazený v projekte pod <strong>Dokumenty</strong> a v Dokumentoch pod <strong>Projekty</strong>. Je to ten istý priečinok na oboch miestach. Každý v projekte v ňom môže čítať a zapisovať, rovnako ako agenti pracujúci v projekte. Navrchu <strong>Tabuľky</strong> zobrazujú tabuľky, ktoré patria projektu."
       ]
     },
     "agents": {

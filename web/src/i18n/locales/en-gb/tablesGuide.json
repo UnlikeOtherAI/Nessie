@@ -4,7 +4,7 @@
     "find": {
       "title": "Where to find it",
       "items": [
-        "Open <strong>Tables</strong> in the left-hand rail, between Docs and Admin. On a phone it is under <strong>More</strong>.",
+        "Open <strong>Docs</strong> and choose <strong>Tables</strong> in its first column. A project’s own tables are in that project: open its <strong>Docs</strong> and choose <strong>Tables</strong> at the top.",
         "In Docs, an open spreadsheet, CSV or Excel file has <strong>Make a table from this</strong> in its actions. It opens the import with that file chosen.",
         "When an agent makes or changes a table in a conversation, it posts a card with <strong>Open table</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Make a table",
       "steps": [
-        "Open <strong>Tables</strong> and press <strong>New table</strong>. The first time, press <strong>Start an empty table</strong>.",
+        "In <strong>Docs</strong>, choose <strong>New</strong> → <strong>Table</strong>, or open <strong>Tables</strong> and press <strong>New table</strong>. When there are none yet, the button is <strong>Start an empty table</strong>, or <strong>Create your first table</strong> in a project.",
         "Type a <strong>Name</strong>, and under <strong>What is one row?</strong> say what each row is, for example “One venue we might sell to”. Agents read this first.",
-        "Under <strong>Who can see and change it</strong>, keep <strong>Whole team</strong> or choose <strong>Only one project</strong>.",
+        "Under <strong>Who can see and change it</strong>, keep <strong>Whole team</strong> or choose <strong>Only one project</strong>. A table started in a project’s Docs belongs to that project unless you change it here.",
         "Press <strong>Create table</strong>. The table opens with three columns you can rename or remove: Name, Notes and Done."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Import a spreadsheet or CSV",
       "steps": [
-        "Open <strong>Tables</strong> and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
+        "Open <strong>Tables</strong> in Docs and press <strong>Import</strong>, or use <strong>Make a table from this</strong> on a file in Docs.",
         "Under <strong>Where is the list?</strong>, choose <strong>Upload a file</strong> for a CSV or Excel file, or <strong>Choose from Documents</strong>. For an Excel file with several sheets, pick one under <strong>Which sheet?</strong>.",
         "Under <strong>Check the columns</strong>, look at each column: whether to include it, its name and its type, with three sample values. Nessie suggests a type from the values and says why, for example “Every value is a date, so it can be sorted by date.” Change anything that is wrong. <strong>Include all</strong>, <strong>Include none</strong> and <strong>Find a column</strong> help with wide files. If the file has no heading row, switch off <strong>The first row is the headings</strong>. Its first row is then imported as a row, and the columns are named Column 1, Column 2 and so on until you rename them.",
         "Give the <strong>Table name</strong>, choose who can see and change it, and press <strong>Import</strong>.",

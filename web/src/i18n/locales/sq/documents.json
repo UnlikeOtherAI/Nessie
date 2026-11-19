@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Të fundit, Të ndara me mua, Dokumentet e mia, Agjentët dhe hapësirat",
+      "title": "Të fundit, Të ndara me mua, Dokumentet e mia, Tabelat, Agjentët dhe hapësirat",
       "items": [
         "<strong>Të fundit</strong> — çfarë redaktuat më së fundmi ju dhe ekipi juaj, më i riu i pari.",
         "<strong>Të ndara me mua</strong> — dokumentet që të tjerët ua ndanë direkt me ju. Numri pranë tij i numëron.",
         "<strong>Dokumentet e mia</strong> — dokumentet tuaja. Vetëm ju i shihni, dhe kushdo me të cilin i ndani.",
+        "<strong>Tabelat</strong> — listat e ekipit tuaj me një kolonë për çdo fakt, të ndara nga dosjet. Shih <tables>tabelat</tables>.",
         "<strong>Projektet</strong> — një dosje për çdo projekt ku jeni. E sheh gjithë projekti. Pronarët dhe administratorët e organizatës mund të lexojnë edhe dosjet e projekteve në ekipin e zgjedhur pa iu bashkuar projektit.",
         "<strong>Agjentët</strong> — dokumentet që mban çdo agjent. Personat që mund ta shohin agjentin mund t’i lexojnë ato.",
         "<strong>Hapësirat</strong> — dosje të përbashkëta për një grup personash, si një për gjithë kompaninë."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Krijoni një dokument, fletë llogaritëse ose wireframe",
+      "title": "Krijoni një dokument, fletë llogaritëse, tabelë ose wireframe",
       "steps": [
         "Hapni dosjen ku duhet të shkojë.",
-        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Fletë llogaritëse</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
+        "Shtypni <strong>Të re</strong> dhe zgjidhni <strong>Dosje</strong>, <strong>Dokument</strong>, <strong>Fletë llogaritëse</strong>, <strong>Tabelë</strong>, <strong>Wireframe</strong> ose <strong>Ngarko…</strong>.",
         "Shkruani një titull. Një dokument i ri hapet në redaktues; një fletë llogaritëse ose wireframe hapet gati për përdorim."
       ],
       "after": [
-        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për secilën prej tyre."
+        "Klikimi me butonin e djathtë në një pjesë bosh të një dosjeje ofron të njëjtat zgjedhje. Një dosje bosh shfaq edhe butona për ato që mund të krijohen në të.",
+        "Një tabelë nuk ruhet në dosje: hapet te <strong>Tabelat</strong>, dhe ajo e krijuar në dosjen e një projekti i përket atij projekti."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumentet e një projekti",
       "text": [
-        "Çdo projekt ka dosjen e vet të dokumenteve, e shfaqur te projekti nën <strong>Dokumentet</strong> dhe te Dokumentet nën <strong>Projektet</strong>. Është e njëjta dosje në të dy vendet. Gjithë projekti mund të lexojë dhe shkruajë në të, dhe po kështu agjentët që punojnë në projekt."
+        "Çdo projekt ka dosjen e vet të dokumenteve, e shfaqur te projekti nën <strong>Dokumentet</strong> dhe te Dokumentet nën <strong>Projektet</strong>. Është e njëjta dosje në të dy vendet. Gjithë projekti mund të lexojë dhe shkruajë në të, dhe po kështu agjentët që punojnë në projekt. <strong>Tabelat</strong>, në krye të saj, listojnë tabelat që i përkasin projektit."
       ]
     },
     "agents": {

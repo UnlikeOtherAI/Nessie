@@ -4,7 +4,7 @@
     "find": {
       "title": "Sådan finder du den",
       "items": [
-        "Åbn <strong>Tabeller</strong> i venstre side, mellem Docs og Admin. På en telefon ligger den under <strong>Mere</strong>.",
+        "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst.",
         "I Docs har et åbent regneark, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
         "Når en agent laver eller ændrer en tabel i en samtale, poster den et kort med <strong>Åbn tabel</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Lav en tabel",
       "steps": [
-        "Åbn <strong>Tabeller</strong> og tryk på <strong>Ny tabel</strong>. Første gang trykker du på <strong>Start med en tom tabel</strong>.",
+        "I <strong>Docs</strong> vælger du <strong>Ny</strong> → <strong>Tabel</strong>, eller du åbner <strong>Tabeller</strong> og trykker på <strong>Ny tabel</strong>. Når der endnu ingen er, hedder knappen <strong>Start med en tom tabel</strong>, eller <strong>Opret din første tabel</strong> i et projekt.",
         "Skriv et <strong>Navn</strong>, og skriv under <strong>Hvad er én række?</strong> hvad hver række er, for eksempel «Ét sted, vi måske sælger til». Agenter læser dette først.",
-        "Under <strong>Hvem kan se og ændre den?</strong> beholder du <strong>Hele teamet</strong> eller vælger <strong>Kun ét projekt</strong>.",
+        "Under <strong>Hvem kan se og ændre den?</strong> beholder du <strong>Hele teamet</strong> eller vælger <strong>Kun ét projekt</strong>. En tabel, der startes i et projekts Docs, hører til projektet, medmindre du ændrer det her.",
         "Tryk på <strong>Opret tabel</strong>. Tabellen åbner med tre kolonner, du kan omdøbe eller fjerne: Navn, Noter og Færdig."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importér et regneark eller en CSV-fil",
       "steps": [
-        "Åbn <strong>Tabeller</strong> og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
+        "Åbn <strong>Tabeller</strong> i Docs og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
         "Under <strong>Tjek kolonnerne</strong> ser du på hver kolonne: om den skal med, dens navn og type, med tre eksempelværdier. Nessie foreslår en type ud fra værdierne og forklarer hvorfor, for eksempel «Alle værdier er datoer, så den kan sorteres efter dato». Ret det, der er forkert. <strong>Medtag alle</strong>, <strong>Medtag ingen</strong> og <strong>Find en kolonne</strong> hjælper ved brede filer. Hvis filen ikke har en overskriftsrække, så slå <strong>Første række er overskrifterne</strong> fra. Den første række importeres så som en række, og kolonnerne hedder Kolonne 1, Kolonne 2 og så videre, indtil du omdøber dem.",
         "Skriv et <strong>Tabelnavn</strong>, vælg hvem der kan se og ændre den, og tryk på <strong>Importér</strong>.",

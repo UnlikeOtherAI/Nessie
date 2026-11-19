@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Posljednje, Podijeljeno sa mnom, Moji dokumenti, Agenti i prostori",
+      "title": "Posljednje, Podijeljeno sa mnom, Moji dokumenti, Tabele podataka, Agenti i prostori",
       "items": [
         "<strong>Posljednje</strong> — ono što ste vi i vaš tim najnovije uređivali, najnovije prvo.",
         "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi direktno podijelili. Broj pored toga ih broji.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svako s kim ih podijelite.",
+        "<strong>Tabele podataka</strong> — spiskovi vašeg tima sa kolonom za svaku činjenicu, odvojeni od fascikli. Pogledajte <tables>tabele</tables>.",
         "<strong>Projekti</strong> — po jedna fascikla za svaki projekat u kojem ste. Svi u projektu je vide. Vlasnici i administratori organizacije mogu čitati i fascikle projekata u odabranom timu bez pridruživanja projektu.",
         "<strong>Agenti</strong> — dokumenti koje čuva svaki agent. Osobe koje mogu vidjeti agenta mogu ih čitati.",
         "<strong>Prostori</strong> — zajedničke fascikle za grupu osoba, na primjer jedna za cijelu kompaniju."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Kreirajte dokument, tabelu ili wireframe",
+      "title": "Kreirajte dokument, tabelu, tabelu podataka ili wireframe",
       "steps": [
         "Otvorite fasciklu u koju treba da ide.",
-        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
+        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Tabela</strong>, <strong>Tabela podataka</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
         "Ukucajte naslov. Novi dokument se otvara u uređivaču; tabela ili wireframe se otvara spreman za upotrebu."
       ],
       "after": [
-        "Desni klik na prazan dio fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za svaki od njih."
+        "Desni klik na prazan dio fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
+        "Tabela se ne čuva u fascikli: otvara se u <strong>Tabele podataka</strong>, a ona napravljena u fascikli projekta pripada tom projektu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Dokumenti projekta",
       "text": [
-        "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu."
+        "Svaki projekat ima sopstvenu fasciklu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. To je ista fascikla na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu. <strong>Tabele podataka</strong>, na vrhu, navode tabele koje pripadaju projektu."
       ]
     },
     "agents": {

@@ -4,7 +4,7 @@
     "find": {
       "title": "On trobar-la",
       "items": [
-        "Obre <strong>Taules</strong> a la barra de l'esquerra, entre Docs i Admin. En un telèfon és a <strong>Més</strong>.",
+        "Obre <strong>Docs</strong> i tria <strong>Taules</strong> a la primera columna. Les taules d'un projecte són dins d'aquest projecte: obre els seus <strong>Docs</strong> i tria <strong>Taules</strong> a dalt.",
         "A Docs, un full de càlcul, un fitxer CSV o un fitxer Excel obert té <strong>Fes una taula amb això</strong> entre les seves accions. Obre la importació amb aquest fitxer seleccionat.",
         "Quan un agent crea o canvia una taula en una conversa, publica una targeta amb <strong>Obre la taula</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Crea una taula",
       "steps": [
-        "Obre <strong>Taules</strong> i prem <strong>Nova taula</strong>. La primera vegada, prem <strong>Comença amb una taula buida</strong>.",
+        "A <strong>Docs</strong>, tria <strong>Nou</strong> → <strong>Taula</strong>, o obre <strong>Taules</strong> i prem <strong>Nova taula</strong>. Quan encara no n'hi ha cap, el botó és <strong>Comença amb una taula buida</strong>, o <strong>Crea la primera taula</strong> en un projecte.",
         "Escriu un <strong>Nom</strong> i, a sota de <strong>Què és una fila?</strong>, digues què representa cada fila, per exemple «Un local al qual podríem vendre». Els agents ho llegeixen primer.",
-        "A <strong>Qui la pot veure i canviar</strong>, deixa <strong>Tot l'equip</strong> o tria <strong>Només un projecte</strong>.",
+        "A <strong>Qui la pot veure i canviar</strong>, deixa <strong>Tot l'equip</strong> o tria <strong>Només un projecte</strong>. Una taula començada als Docs d'un projecte pertany a aquell projecte, tret que la canviïs aquí.",
         "Prem <strong>Crea la taula</strong>. La taula s'obre amb tres columnes que pots reanomenar o treure: Nom, Notes i Fet."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importa un full de càlcul o un CSV",
       "steps": [
-        "Obre <strong>Taules</strong> i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
+        "Obre <strong>Taules</strong> a Docs i prem <strong>Importa</strong>, o fes servir <strong>Fes una taula amb això</strong> en un fitxer de Docs.",
         "A <strong>On és la llista?</strong>, tria <strong>Puja un fitxer</strong> per a un CSV o un Excel, o <strong>Tria de Documents</strong>. Per a un fitxer Excel amb diversos fulls, tria'n un a <strong>Quin full?</strong>.",
         "A <strong>Revisa les columnes</strong>, mira cada columna: si s'inclou, el nom i el tipus, amb tres valors d'exemple. Nessie suggereix un tipus segons els valors i n'explica el motiu, per exemple «Tots els valors són dates, així que es poden ordenar per data». Canvia tot el que sigui incorrecte. <strong>Inclou-les totes</strong>, <strong>No n'incloguis cap</strong> i <strong>Troba una columna</strong> ajuden amb fitxers amplis. Si el fitxer no té fila d'encapçalaments, desactiva <strong>La primera fila conté els encapçalaments</strong>. Aleshores la primera fila s'importa com una fila més, i les columnes es diuen Columna 1, Columna 2 i així successivament fins que les canviïs de nom.",
         "Escriu el <strong>Nom de la taula</strong>, tria qui la pot veure i canviar, i prem <strong>Importa</strong>.",

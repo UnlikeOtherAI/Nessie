@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Legutóbbi, Velem megosztva, Saját dokumentumok, Ügynökök és terek",
+      "title": "Legutóbbi, Velem megosztva, Saját dokumentumok, Adattáblák, Ügynökök és terek",
       "items": [
         "<strong>Legutóbbi</strong> — amit Ön és csapata legutoljára szerkesztett, a legújabb elöl.",
         "<strong>Velem megosztva</strong> — dokumentumok, amelyeket mások közvetlenül Önnel osztottak meg. Mellette a szám ezeket számolja.",
         "<strong>Saját dokumentumok</strong> — az Ön saját dokumentumai. Csak Ön látja őket, és azok, akikkel megosztja.",
+        "<strong>Adattáblák</strong> — csapata listái, minden tényhez egy oszloppal, a mappáktól elkülönítve. Lásd: <tables>adattáblák</tables>.",
         "<strong>Projektek</strong> — minden projektnek egy mappa, amelyben Ön van. A projekt minden tagja látja. A szervezet tulajdonosai és rendszergazdái a kiválasztott csapat projektmappáit a projekthez való csatlakozás nélkül is olvashatják.",
         "<strong>Ügynökök</strong> — az egyes ügynökök által tartott dokumentumok. Akik láthatják az ügynököt, olvashatják őket.",
         "<strong>Terek</strong> — megosztott mappák egy csoport számára, például egy az egész cég számára."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Dokumentum, táblázat vagy wireframe létrehozása",
+      "title": "Dokumentum, táblázat, tábla vagy wireframe létrehozása",
       "steps": [
         "Nyissa meg azt a mappát, ahová kerülnie kell.",
-        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Táblázat</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
+        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Táblázat</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
         "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a táblázat vagy wireframe használatra készen nyílik meg."
       ],
       "after": [
-        "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában mindegyikhez gombok is megjelennek."
+        "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában az oda tartozó lehetőségekhez gombok is megjelennek.",
+        "A tábla nem a mappában marad: az <strong>Adattáblák</strong> részben nyílik meg, a projekt mappájában létrehozott pedig annak a projektnek a része."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Egy projekt Dokumentumai",
       "text": [
-        "Minden projektnek saját dokumentummappája van, amely a projektben a <strong>Dokumentumok</strong> alatt, a Dokumentumokban pedig a <strong>Projektek</strong> alatt látszik. Mindkét helyen ugyanaz a mappa. A projekt minden tagja olvashat és írhat bele, és a projektben dolgozó ügynökök is."
+        "Minden projektnek saját dokumentummappája van, amely a projektben a <strong>Dokumentumok</strong> alatt, a Dokumentumokban pedig a <strong>Projektek</strong> alatt látszik. Mindkét helyen ugyanaz a mappa. A projekt minden tagja olvashat és írhat bele, és a projektben dolgozó ügynökök is. Az <strong>Adattáblák</strong> a mappa tetején felsorolja a projekthez tartozó táblákat."
       ]
     },
     "agents": {

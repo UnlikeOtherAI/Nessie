@@ -42,6 +42,13 @@ const SCREENS = [
     absent: ['Tell whoever runs this Nessie'] },
   { name: 'list-failed-admin', query: 'list=failed&failureCode=1&admin=1', words: ['Tell whoever runs this Nessie',
     'permission'] },
+  // A project's Docs › Tables: only that project's tables, its name under the title, and Back to its Docs.
+  { name: 'list-project', query: 'list=returning&project=events', words: ['Applicants', 'Riverside events'],
+    absent: ['Venues', 'Suppliers', 'Stock'], wideWords: ['Back to Docs', 'New table'] },
+  { name: 'list-project-empty', query: 'list=first&project=public', words: ['This project has no tables yet.',
+    'Create your first table', 'Import a spreadsheet or CSV'], absent: ["Keep your team's lists in tables"] },
+  { name: 'new-table-project', query: 'list=first&project=public&open=Create your first table',
+    words: ['Who can see and change it', 'Create table'], chosen: [['Project', 'Public sector']] },
   { name: 'list-help', query: 'list=returning', words: ['What a table is', 'Tables and spreadsheets', 'Who can use a table',
     'Working with an agent', 'Where it is kept',
     'Whatever an agent deletes is kept for 30 days and can be restored, as when a person deletes it.'],
@@ -144,11 +151,40 @@ const gridJourneys = async (page) => {
   await editCell(page, 0, 0, 'The Copper Pot')
   await see(page, 'Someone changed this row a moment ago. It now shows the latest.')
   await page.getByRole('button', { name: 'Use mine' }).waitFor()
-  // Add row puts the cursor in the new row's first cell.
+  // A slow server: a saved value and a ticked box are on screen before it answers, the editor has closed, and
+  // the second save of the row names the version the first one answered with, so it is not refused.
+  await page.goto(`${FIXTURE}?page=table&latency=1500`)
+  await cell(page, 2, 0).waitFor({ timeout: 60_000 })
+  const sent = await page.evaluate((id) => window.tablesFixture.writes(id).length, VENUES)
+  await editCell(page, 2, 1, 'Lowmoor Quay')
+  await cell(page, 2, 1).getByText('Lowmoor Quay').waitFor({ timeout: 1_000 })
+  await page.getByTestId('cell-editor').waitFor({ state: 'detached', timeout: 1_000 })
+  await cell(page, 2, 5).click()
+  await page.keyboard.press('Space')
+  await cell(page, 2, 5).locator('[data-testid="yes-no-box"][title="Yes"]').waitFor({ timeout: 1_000 })
+  await page.waitForFunction(([id, count]) => window.tablesFixture.writes(id).length >= count, [VENUES, sent + 2],
+    { timeout: 15_000 })
+  const [town, ticked] = await page.evaluate((id) => window.tablesFixture.writes(id).slice(-2), VENUES)
+  assert.deepEqual(town.rows[0].values, { town: 'Lowmoor Quay' })
+  assert.deepEqual(ticked.rows[0], { id: town.rows[0].id, values: { researched: true },
+    ifVersion: town.rows[0].ifVersion + 1 })
+  assert.equal(await page.getByText('changed this row a moment ago', { exact: false }).count(), 0)
+  // A Yes/No box sits in the middle of its cell, across and down.
+  const offset = await cell(page, 2, 5).evaluate((element) => {
+    const box = element.querySelector('[data-testid="yes-no-box"]').getBoundingClientRect()
+    const frame = element.getBoundingClientRect()
+    return [Math.abs(box.left + box.right - frame.left - frame.right) / 2,
+      Math.abs(box.top + box.bottom - frame.top - frame.bottom) / 2]
+  })
+  assert.ok(offset.every((distance) => distance <= 1.5), `the box is off centre by ${offset.join(' × ')} px`)
+  // Add row puts the cursor in the new row's first cell, and its Yes/No cell, never set, still shows its box.
   await page.goto(`${FIXTURE}?page=table`)
   await page.getByRole('button', { name: 'Add row' }).first().click()
   await page.getByTestId('cell-editor').waitFor()
   assert.equal((await lastWrite(page)).mode, 'insert')
+  const added = await page.getByTestId('cell-editor').evaluate((editor) =>
+    editor.closest('[role="row"]')?.querySelector('[role="gridcell"]')?.getAttribute('data-row'))
+  await cell(page, Number(added), 5).locator('[data-testid="yes-no-box"]').waitFor({ timeout: 5_000 })
   // The footer's total is the server's, over the rows showing.
   await page.goto(`${FIXTURE}?page=table`)
   await page.getByTestId('footer-capacity').click()

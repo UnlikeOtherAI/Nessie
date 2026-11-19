@@ -4,7 +4,7 @@
     "find": {
       "title": "Di mana menemukannya",
       "items": [
-        "Buka <strong>Tabel</strong> di bilah kiri, di antara Dokumen dan Admin. Di ponsel, menu ini ada di bawah <strong>Lainnya</strong>.",
+        "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas.",
         "Di Dokumen, berkas lembar kerja, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
         "Saat agen membuat atau mengubah tabel dalam percakapan, agen memposting kartu dengan <strong>Buka tabel</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Buat tabel",
       "steps": [
-        "Buka <strong>Tabel</strong> lalu tekan <strong>Tabel baru</strong>. Pertama kali, tekan <strong>Mulai tabel kosong</strong>.",
+        "Di <strong>Dokumen</strong>, pilih <strong>Baru</strong> → <strong>Tabel</strong>, atau buka <strong>Tabel</strong> lalu tekan <strong>Tabel baru</strong>. Jika belum ada, tombolnya adalah <strong>Mulai tabel kosong</strong>, atau <strong>Buat tabel pertama</strong> di proyek.",
         "Ketik <strong>Nama</strong>, lalu di bawah <strong>Apa satu baris itu?</strong> jelaskan isi setiap baris, misalnya “Satu outlet yang mungkin kami jual”. Agen membaca ini terlebih dahulu.",
-        "Di bawah <strong>Siapa yang dapat melihat dan mengubahnya</strong>, biarkan <strong>Seluruh tim</strong> atau pilih <strong>Hanya satu proyek</strong>.",
+        "Di bawah <strong>Siapa yang dapat melihat dan mengubahnya</strong>, biarkan <strong>Seluruh tim</strong> atau pilih <strong>Hanya satu proyek</strong>. Tabel yang dimulai di Dokumen proyek menjadi milik proyek itu, kecuali Anda mengubahnya di sini.",
         "Tekan <strong>Buat tabel</strong>. Tabel terbuka dengan tiga kolom yang dapat Anda ganti namanya atau hapus: Nama, Catatan, dan Selesai."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Impor lembar kerja atau CSV",
       "steps": [
-        "Buka <strong>Tabel</strong> dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
+        "Buka <strong>Tabel</strong> di Dokumen dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
         "Di bawah <strong>Periksa kolom</strong>, lihat setiap kolom: apakah akan disertakan, namanya, dan jenisnya, dengan tiga nilai contoh. Nessie menyarankan jenis dari nilai-nilai tersebut dan menjelaskan alasannya, misalnya “Setiap nilai berupa tanggal, sehingga dapat diurutkan menurut tanggal.” Ubah apa pun yang salah. <strong>Sertakan semua</strong>, <strong>Jangan sertakan</strong>, dan <strong>Cari kolom</strong> membantu untuk berkas yang lebar. Jika file tidak memiliki baris judul, matikan <strong>Baris pertama adalah judul</strong>. Baris pertama lalu diimpor sebagai baris, dan kolom diberi nama Kolom 1, Kolom 2, dan seterusnya sampai Anda mengganti namanya.",
         "Isi <strong>Nama tabel</strong>, pilih siapa yang dapat melihat dan mengubahnya, lalu tekan <strong>Impor</strong>.",

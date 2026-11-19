@@ -4,7 +4,7 @@
     "find": {
       "title": "Gde je pronaći",
       "items": [
-        "Otvorite <strong>Tabele</strong> na levoj traci, između Dokumenti i Admin-a. Na telefonu se nalaze pod <strong>Više</strong>.",
+        "Otvorite <strong>Dokumenti</strong> i izaberite <strong>Tabele</strong> u njihovoj prvoj koloni. Tabele projekta nalaze se u samom projektu: otvorite njegove <strong>Dokumenti</strong> i na vrhu izaberite <strong>Tabele</strong>.",
         "U Dokumentima, otvorena tabelarna datoteka, CSV ili Excel fajl ima <strong>Napravi tabelu od ovoga</strong> među radnjama. Otvara uvoz sa izabranom datotekom.",
         "Kada agent napravi ili izmeni tabelu u razgovoru, objavljuje karticu sa dugmetom <strong>Otvori tabelu</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Napravite tabelu",
       "steps": [
-        "Otvorite <strong>Tabele</strong> i pritisnite <strong>Nova tabela</strong>. Prvi put pritisnite <strong>Počni praznu tabelu</strong>.",
+        "U <strong>Dokumentima</strong> izaberite <strong>Novo</strong> → <strong>Tabela</strong>, ili otvorite <strong>Tabele</strong> i pritisnite <strong>Nova tabela</strong>. Kada još nema nijedne, dugme glasi <strong>Počni praznu tabelu</strong>, a u projektu <strong>Napravi prvu tabelu</strong>.",
         "Ukucajte <strong>Naziv</strong>, a pod <strong>Šta je jedan red?</strong> napišite šta je svaki red, na primer „Jedno mesto kome bismo mogli da prodamo“. Agenti ovo čitaju prvo.",
-        "Pod <strong>Ko može da vidi i menja</strong>, ostavite <strong>Ceo tim</strong> ili izaberite <strong>Samo jedan projekat</strong>.",
+        "Pod <strong>Ko može da vidi i menja</strong>, ostavite <strong>Ceo tim</strong> ili izaberite <strong>Samo jedan projekat</strong>. Tabela započeta u Dokumentima projekta pripada tom projektu, osim ako to ovde ne promenite.",
         "Pritisnite <strong>Napravi tabelu</strong>. Tabela se otvara sa tri kolone koje možete preimenovati ili ukloniti: Naziv, Beleške i Gotovo."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Uvezite tabelarnu datoteku ili CSV",
       "steps": [
-        "Otvorite <strong>Tabele</strong> i pritisnite <strong>Uvezi</strong>, ili upotrebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
+        "Otvorite <strong>Tabele</strong> u Dokumentima i pritisnite <strong>Uvezi</strong>, ili upotrebite <strong>Napravi tabelu od ovoga</strong> na datoteci u Dokumentima.",
         "Pod <strong>Gde je spisak?</strong> izaberite <strong>Otpremi datoteku</strong> za CSV ili Excel, ili <strong>Izaberi iz Dokumenata</strong>. Za Excel datoteku sa više listova izaberite jedan pod <strong>Koji list?</strong>.",
         "Pod <strong>Proverite kolone</strong> pogledajte svaku kolonu: da li se uključuje, njen naziv i tip, sa tri primera vrednosti. Nessie predlaže tip na osnovu vrednosti i kaže zašto, na primer „Sve vrednosti su datumi, pa može da se sortira po datumu“. Promenite sve što nije tačno. <strong>Uključi sve</strong>, <strong>Ne uključi nijednu</strong> i <strong>Nađi kolonu</strong> pomažu kod širokih datoteka. Ako datoteka nema red sa zaglavljima, isključite <strong>Prvi red sadrži zaglavlja</strong>. Prvi red se tada uvozi kao red, a kolone se zovu Kolona 1, Kolona 2 i tako dalje dok ih ne preimenujete.",
         "Unesite <strong>Naziv tabele</strong>, izaberite ko može da je vidi i menja, i pritisnite <strong>Uvezi</strong>.",

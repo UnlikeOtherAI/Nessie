@@ -4,7 +4,7 @@
     "find": {
       "title": "Kur tai rasti",
       "items": [
-        "Atidarykite <strong>Lentelės</strong> kairiajame šone, tarp Docs ir Admin. Telefone ji yra skiltyje <strong>Daugiau</strong>.",
+        "Atidarykite <strong>Docs</strong> ir pirmame stulpelyje pasirinkite <strong>Lentelės</strong>. Projekto lentelės yra tame projekte: atidarykite jo <strong>Docs</strong> ir viršuje pasirinkite <strong>Lentelės</strong>.",
         "Docs atidarytoje skaičiuoklėje, CSV ar Excel faile yra veiksmas <strong>Sukurti lentelę iš šio failo</strong>. Jis atveria importavimą su pasirinktu failu.",
         "Kai agentas pokalbyje sukuria ar pakeičia lentelę, jis paskelbia kortelę su <strong>Atidaryti lentelę</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Sukurkite lentelę",
       "steps": [
-        "Atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Nauja lentelė</strong>. Pirmą kartą paspauskite <strong>Pradėti tuščią lentelę</strong>.",
+        "Skiltyje <strong>Docs</strong> pasirinkite <strong>Naujas</strong> → <strong>Lentelė</strong> arba atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Nauja lentelė</strong>. Kai lentelių dar nėra, mygtukas yra <strong>Pradėti tuščią lentelę</strong>, o projekte – <strong>Sukurti pirmą lentelę</strong>.",
         "Įveskite <strong>Pavadinimą</strong> ir po <strong>Kas yra viena eilutė?</strong> nurodykite, kas yra kiekviena eilutė, pavyzdžiui „Viena vieta, kuriai galime parduoti“. Agentai pirmiausia skaito tai.",
-        "Skiltyje <strong>Kas gali matyti ir keisti</strong> palikite <strong>Visa komanda</strong> arba pasirinkite <strong>Tik vienas projektas</strong>.",
+        "Skiltyje <strong>Kas gali matyti ir keisti</strong> palikite <strong>Visa komanda</strong> arba pasirinkite <strong>Tik vienas projektas</strong>. Lentelė, pradėta projekto Docs, priklauso tam projektui, nebent čia ją pakeisite.",
         "Paspauskite <strong>Sukurti lentelę</strong>. Lentelė atsidaro su trimis stulpeliais, kuriuos galite pervadinti ar pašalinti: Pavadinimas, Pastabos ir Atlikta."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importuokite skaičiuoklę ar CSV",
       "steps": [
-        "Atidarykite <strong>Lentelės</strong> ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
+        "Atidarykite <strong>Lentelės</strong> Docs skiltyje ir paspauskite <strong>Importuoti</strong>, arba naudokite <strong>Sukurti lentelę iš šio failo</strong> faile Docs.",
         "Skiltyje <strong>Kur sąrašas?</strong> pasirinkite <strong>Įkelti failą</strong> CSV ar Excel failui arba <strong>Pasirinkti iš Dokumentų</strong>. Excel faile su keliais lapais pasirinkite vieną skiltyje <strong>Kuris lapas?</strong>.",
         "Skiltyje <strong>Patikrinkite stulpelius</strong> peržiūrėkite kiekvieną stulpelį: ar įtraukti, jo pavadinimą, tipą ir tris pavyzdines reikšmes. Nessie pagal reikšmes pasiūlo tipą ir paaiškina, kodėl, pavyzdžiui: „Visos reikšmės yra datos, todėl pagal ją galima rikiuoti.“ Pataisykite tai, kas neteisinga. Plačiems failams padeda <strong>Įtraukti visus</strong>, <strong>Neįtraukti nieko</strong> ir <strong>Rasti stulpelį</strong>. Jei faile nėra antraščių eilutės, išjunkite <strong>Pirmoje eilutėje yra antraštės</strong>. Tada pirmoji eilutė importuojama kaip eilutė, o stulpeliai vadinami Stulpelis 1, Stulpelis 2 ir taip toliau, kol juos pervadinsite.",
         "Įveskite <strong>Lentelės pavadinimą</strong>, pasirinkite, kas ją gali matyti ir keisti, ir paspauskite <strong>Importuoti</strong>.",

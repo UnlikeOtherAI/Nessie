@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Senaste, Delat med mig, Mina dokument, Agenter och utrymmen",
+      "title": "Senaste, Delat med mig, Mina dokument, Tabeller, Agenter och utrymmen",
       "items": [
         "<strong>Senaste</strong> — vad du och ditt team redigerade senast, nyast först.",
         "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem.",
         "<strong>Mina dokument</strong> — dina egna dokument. Bara du ser dem, och de du delar dem med.",
+        "<strong>Tabeller</strong> — teamets listor med en kolumn för varje uppgift, sparade separat från mapparna. Se <tables>tabeller</tables>.",
         "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den. Organisationens ägare och administratörer kan också läsa projektmappar i det valda teamet utan att gå med i projektet.",
         "<strong>Agenter</strong> — dokumenten varje agent sparar. Personer som kan se agenten kan läsa dem.",
         "<strong>Utrymmen</strong> — delade mappar för en grupp personer, till exempel en för hela företaget."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Skapa ett dokument, kalkylblad eller wireframe",
+      "title": "Skapa ett dokument, kalkylblad, tabell eller wireframe",
       "steps": [
         "Öppna mappen där det ska ligga.",
-        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Kalkylblad</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
+        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Kalkylblad</strong>, <strong>Tabell</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
         "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett kalkylblad eller en wireframe öppnas redo att användas."
       ],
       "after": [
-        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för var och en av dem."
+        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den.",
+        "En tabell sparas inte i mappen: den öppnas i <strong>Tabeller</strong>, och en tabell som skapas i ett projekts mapp hör till det projektet."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Ett projekts Dokument",
       "text": [
-        "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Dokument</strong> och i Dokument under <strong>Projekt</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och så kan agenterna som arbetar i projektet."
+        "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Dokument</strong> och i Dokument under <strong>Projekt</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och så kan agenterna som arbetar i projektet. Överst i den visar <strong>Tabeller</strong> de tabeller som hör till projektet."
       ]
     },
     "agents": {

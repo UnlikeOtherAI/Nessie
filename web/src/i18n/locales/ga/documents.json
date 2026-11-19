@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Gníomhairí agus spásanna",
+      "title": "Is déanaí, Roinnte liom, Mo Dhoiciméid, Tablaí, Gníomhairí agus spásanna",
       "items": [
         "<strong>Is déanaí</strong> — an rud a chuir tú féin agus d’fhoireann in eagar is déanaí, is nuaí ar dtús.",
         "<strong>Roinnte liom</strong> — doiciméid a roinn daoine eile leat go díreach. Comhaireann an uimhir in aice leis iad.",
         "<strong>Mo Dhoiciméid</strong> — do dhoiciméid féin. Ní fheiceann ach tú iad, agus duine ar bith a roinneann tú leo.",
+        "<strong>Tablaí</strong> — liostaí d’fhoirne le colún do gach fíric, scartha ó na fillteáin. Féach <tables>tablaí</tables>.",
         "<strong>Tionscadail</strong> — fillteán amháin do gach tionscadal a bhfuil tú ann. Feiceann gach duine sa tionscadal é. Is féidir le húinéirí agus riarthóirí na heagraíochta fillteáin tionscadail san fhoireann roghnaithe a léamh freisin gan dul isteach sa tionscadal.",
         "<strong>Gníomhairí</strong> — na doiciméid a choinníonn gach gníomhaire. Is féidir le daoine a fheiceann an gníomhaire iad a léamh.",
         "<strong>Spásanna</strong> — fillteáin roinnte do ghrúpa daoine, mar shampla ceann don chuideachta ar fad."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Cruthaigh doiciméad, scarbhileog nó wireframe",
+      "title": "Cruthaigh doiciméad, scarbhileog, tábla nó wireframe",
       "steps": [
         "Oscail an fillteán ar cheart dó dul ann.",
-        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Scarbhileog</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
+        "Brúigh <strong>Nua</strong> agus roghnaigh <strong>Fillteán</strong>, <strong>Doiciméad</strong>, <strong>Scarbhileog</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> nó <strong>Uaslódáil…</strong>.",
         "Clóscríobh teideal. Osclaíonn doiciméad nua san eagarthóir; osclaíonn scarbhileog nó wireframe réidh le húsáid."
       ],
       "after": [
-        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do gach ceann acu freisin."
+        "Tairgeann cliceáil dheas ar chuid folamh de fhillteán na roghanna céanna. Taispeánann fillteán folamh cnaipí do na cinn a théann isteach ann freisin.",
+        "Ní choinnítear tábla sa fhillteán: osclaítear i <strong>Tablaí</strong> é, agus baineann tábla a dhéantar i bhfillteán tionscadail leis an tionscadal sin."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Docs tionscadail",
       "text": [
-        "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin."
+        "Tá fillteán doiciméad dá chuid féin ag gach tionscadal, léirithe sa tionscadal faoi <strong>Docs</strong> agus sna Doiciméid faoi <strong>Tionscadail</strong>. Is an fillteán céanna é sna dá áit. Is féidir le gach duine sa tionscadal léamh agus scríobh ann, agus mar sin is féidir leis na gníomhairí a oibríonn sa tionscadal iad a léamh freisin. Léiríonn <strong>Tablaí</strong>, ag barr an fhillteáin, na tablaí a bhaineann leis an tionscadal."
       ]
     },
     "agents": {

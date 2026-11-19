@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Cele mai recente, Partajate cu mine, Documentele mele, Agenți și spații",
+      "title": "Cele mai recente, Partajate cu mine, Documentele mele, Tabele, Agenți și spații",
       "items": [
         "<strong>Cele mai recente</strong> — ce ați editat dumneavoastră și echipa cel mai recent, cele mai noi primele.",
         "<strong>Partajate cu mine</strong> — documente pe care alți oameni vi le-au partajat direct. Numărul de lângă el le numără.",
         "<strong>Documentele mele</strong> — documentele dumneavoastră. Le vedeți doar dumneavoastră și cei cu care le partajați.",
+        "<strong>Tabele</strong> — listele echipei tale, cu o coloană pentru fiecare informație, păstrate separat de dosare. Vezi <tables>tabele</tables>.",
         "<strong>Proiecte</strong> — câte un dosar pentru fiecare proiect în care sunteți. Îl vede toată lumea din proiect. Proprietarii și administratorii organizației pot citi și dosarele proiectelor din echipa selectată fără a se alătura proiectului.",
         "<strong>Agenți</strong> — documentele pe care le păstrează fiecare agent. Persoanele care pot vedea agentul le pot citi.",
         "<strong>Spații</strong> — dosare partajate pentru un grup de persoane, de exemplu unul pentru întreaga companie."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Creați un document, o foaie de calcul sau un wireframe",
+      "title": "Creați un document, o foaie de calcul, o tabelă sau un wireframe",
       "steps": [
         "Deschideți dosarul în care trebuie să ajungă.",
-        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Foaie de calcul</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
+        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Foaie de calcul</strong>, <strong>Tabelă</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
         "Scrieți un titlu. Un document nou se deschide în editor; o foaie de calcul sau un wireframe se deschide gata de folosit."
       ],
       "after": [
-        "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru fiecare dintre ele."
+        "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru cele care se pot crea în el.",
+        "Un tabel nu este păstrat în dosar: se deschide în <strong>Tabele</strong>, iar unul creat în dosarul unui proiect aparține acelui proiect."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Documente ale unui proiect",
       "text": [
-        "Fiecare proiect are propriul dosar de documente, arătat în proiect sub <strong>Documente</strong> și în Documente sub <strong>Proiecte</strong>. Este același dosar în ambele locuri. Toată lumea din proiect poate citi și scrie în el, la fel și agenții care lucrează în proiect."
+        "Fiecare proiect are propriul dosar de documente, arătat în proiect sub <strong>Documente</strong> și în Documente sub <strong>Proiecte</strong>. Este același dosar în ambele locuri. Toată lumea din proiect poate citi și scrie în el, la fel și agenții care lucrează în proiect. <strong>Tabele</strong>, din partea de sus, listează tabelele care aparțin proiectului."
       ]
     },
     "agents": {

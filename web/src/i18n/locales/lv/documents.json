@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Jaunākie, Kopīgots ar mani, Mani dokumenti, Aģenti un telpas",
+      "title": "Jaunākie, Kopīgots ar mani, Mani dokumenti, Tabulas, Aģenti un telpas",
       "items": [
         "<strong>Jaunākie</strong> — ko jūs un jūsu komanda pēdējo reizi rediģējāt, jaunākais vispirms.",
         "<strong>Kopīgots ar mani</strong> — dokumenti, ko citi tieši kopīgojuši ar jums. Blakus esošais skaitlis tos saskaita.",
         "<strong>Mani dokumenti</strong> — jūsu paši dokumenti. Tos redz tikai jūs un ikviens, ar ko tos kopīgojat.",
+        "<strong>Tabulas</strong> — jūsu komandas saraksti ar kolonnu katram faktam, glabāti atsevišķi no mapēm. Skatiet <tables>tabulas</tables>.",
         "<strong>Projekti</strong> — viena mape katram projektam, kurā esat. Ikviens projektā to redz. Organizācijas īpašnieki un administratori var lasīt arī atlasītās komandas projektu mapes, nepievienojoties projektam.",
         "<strong>Aģenti</strong> — dokumenti, ko glabā katrs aģents. Cilvēki, kas var redzēt aģentu, var tos lasīt.",
         "<strong>Telpas</strong> — kopīgas mapes cilvēku grupai, piemēram, viena visam uzņēmumam."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Izveidojiet dokumentu, izklājlapu vai maketu",
+      "title": "Izveidojiet dokumentu, izklājlapu, tabulu vai maketu",
       "steps": [
         "Atveriet mapi, kurā tam jāatrodas.",
-        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Izklājlapa</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
+        "Nospiediet <strong>Jauns</strong> un izvēlieties <strong>Mape</strong>, <strong>Dokuments</strong>, <strong>Izklājlapa</strong>, <strong>Tabula</strong>, <strong>Makets</strong> vai <strong>Augšupielādēt…</strong>.",
         "Ierakstiet nosaukumu. Jauns dokuments atveras redaktorā; izklājlapa vai makets atveras gatavs lietošanai."
       ],
       "after": [
-        "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas katrai no tām."
+        "Ar peles labo pogu noklikšķinot uz tukšas mapes vietas, piedāvā tās pašas izvēles. Tukša mape arī rāda pogas tām izvēlēm, kas tajā ietilpst.",
+        "Tabula netiek glabāta mapē: tā atveras sadaļā <strong>Tabulas</strong>, un tabula, kas izveidota projekta mapē, pieder šim projektam."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Projekta Dokumenti",
       "text": [
-        "Katram projektam ir sava dokumentu mape, kas projektā redzama zem <strong>Dokumenti</strong>, un Dokumentos zem <strong>Projekti</strong>. Abās vietās tā ir viena un tā pati mape. Ikviens projektā var lasīt un rakstīt tajā, un tāpat var aģenti, kas strādā projektā."
+        "Katram projektam ir sava dokumentu mape, kas projektā redzama zem <strong>Dokumenti</strong>, un Dokumentos zem <strong>Projekti</strong>. Abās vietās tā ir viena un tā pati mape. Ikviens projektā var lasīt un rakstīt tajā, un tāpat var aģenti, kas strādā projektā. Mapes augšdaļā esošās <strong>Tabulas</strong> rāda tabulas, kas pieder projektam."
       ]
     },
     "agents": {

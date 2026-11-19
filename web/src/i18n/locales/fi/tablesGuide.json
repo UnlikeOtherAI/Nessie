@@ -4,7 +4,7 @@
     "find": {
       "title": "Mistä sen löytää",
       "items": [
-        "Avaa <strong>Tietotaulut</strong> vasemman reunan palkista, Docsin ja Adminin välistä. Puhelimella se on kohdassa <strong>Lisää</strong>.",
+        "Avaa <strong>Docs</strong> ja valitse sen ensimmäisestä sarakkeesta <strong>Tietotaulut</strong>. Projektin omat tietotaulut ovat siinä projektissa: avaa sen <strong>Docs</strong> ja valitse yläreunasta <strong>Tietotaulut</strong>.",
         "Docsissa avatulla taulukolla, CSV- tai Excel-tiedostolla on toimintojen joukossa <strong>Tee tästä tietotaulu</strong>. Se avaa tuonnin valitulla tiedostolla.",
         "Kun agentti luo tai muuttaa tietotaulun keskustelussa, se julkaisee kortin, jossa on <strong>Avaa tietotaulu</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Luo tietotaulu",
       "steps": [
-        "Avaa <strong>Tietotaulut</strong> ja paina <strong>Uusi tietotaulu</strong>. Ensimmäisellä kerralla paina <strong>Aloita tyhjä tietotaulu</strong>.",
+        "Kohdassa <strong>Docs</strong> valitse <strong>Uusi</strong> → <strong>Tietotaulu</strong>, tai avaa <strong>Tietotaulut</strong> ja paina <strong>Uusi tietotaulu</strong>. Kun niitä ei ole vielä yhtään, painike on <strong>Aloita tyhjä tietotaulu</strong>, tai projektissa <strong>Luo ensimmäinen tietotaulu</strong>.",
         "Kirjoita <strong>Nimi</strong>, ja kohdassa <strong>Mikä on yksi rivi?</strong> kerro, mitä kukin rivi tarkoittaa, esimerkiksi ”Yksi paikka, jolle voisimme myydä”. Agentit lukevat tämän ensin.",
-        "Kohdassa <strong>Kuka voi nähdä ja muuttaa sitä</strong> jätä <strong>Koko tiimi</strong> tai valitse <strong>Vain yksi projekti</strong>.",
+        "Kohdassa <strong>Kuka voi nähdä ja muuttaa sitä</strong> jätä <strong>Koko tiimi</strong> tai valitse <strong>Vain yksi projekti</strong>. Projektin Docsissa aloitettu tietotaulu kuuluu siihen projektiin, ellet muuta sitä täällä.",
         "Paina <strong>Luo tietotaulu</strong>. Taulu aukeaa kolmella sarakkeella, joita voit nimetä uudelleen tai poistaa: Nimi, Muistiinpanot ja Valmis."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Taulukon tai CSV-tiedoston tuonti",
       "steps": [
-        "Avaa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
+        "Avaa Docsissa <strong>Tietotaulut</strong> ja paina <strong>Tuo</strong>, tai käytä Docsin tiedostossa <strong>Tee tästä tietotaulu</strong> -toimintoa.",
         "Kohdassa <strong>Missä lista on?</strong> valitse CSV- tai Excel-tiedostolle <strong>Lataa tiedosto</strong>, tai <strong>Valitse Dokumenteista</strong>. Excel-tiedostolle, jossa on useita välilehtiä, valitse yksi kohdassa <strong>Mikä välilehti?</strong>.",
         "Kohdassa <strong>Tarkista sarakkeet</strong> katso jokainen sarake: sisällytetäänkö se, sen nimi ja tyyppi, kolmen esimerkkiarvon kanssa. Nessie ehdottaa arvojen perusteella tyypin ja kertoo miksi, esimerkiksi ”Kaikki arvot ovat päivämääriä, joten niitä voi lajitella päivämäärän mukaan”. Muuta väärin oleva. <strong>Sisällytä kaikki</strong>, <strong>Älä sisällytä mitään</strong> ja <strong>Etsi sarake</strong> auttavat leveissä tiedostoissa. Jos tiedostossa ei ole otsikkoriviä, kytke pois <strong>Ensimmäinen rivi on otsikot</strong>. Ensimmäinen rivi tuodaan silloin rivinä, ja sarakkeiden nimet ovat Sarake 1, Sarake 2 ja niin edelleen, kunnes nimeät ne uudelleen.",
         "Anna <strong>Tietotaulun nimi</strong>, valitse kuka sen voi nähdä ja muuttaa, ja paina <strong>Tuo</strong>.",

@@ -4,7 +4,7 @@
     "find": {
       "title": "Slik finner du det",
       "items": [
-        "Åpne <strong>Tabeller</strong> i den venstre menyen, mellom Dokumenter og Admin. På telefon ligger den under <strong>Mer</strong>.",
+        "Åpne <strong>Dokumenter</strong> og velg <strong>Tabeller</strong> i den første kolonnen. Et prosjekts egne tabeller finner du i prosjektet: åpne <strong>Dokumenter</strong> der og velg <strong>Tabeller</strong> øverst.",
         "I Dokumenter har et åpnet regneark, CSV- eller Excel-fil <strong>Lag en tabell av dette</strong> blant handlingene. Det åpner importen med den filen valgt.",
         "Når en agent lager eller endrer en tabell i en samtale, legger den inn et kort med <strong>Åpne tabell</strong>."
       ]
@@ -18,9 +18,9 @@
     "create": {
       "title": "Lag en tabell",
       "steps": [
-        "Åpne <strong>Tabeller</strong> og trykk på <strong>Ny tabell</strong>. Første gang trykker du på <strong>Start en tom tabell</strong>.",
+        "I <strong>Dokumenter</strong> velger du <strong>Ny</strong> → <strong>Tabell</strong>, eller åpner <strong>Tabeller</strong> og trykker på <strong>Ny tabell</strong>. Når det ikke finnes noen ennå, heter knappen <strong>Start en tom tabell</strong>, eller <strong>Opprett din første tabell</strong> i et prosjekt.",
         "Skriv et <strong>Navn</strong>, og under <strong>Hva er én rad?</strong> skriver du hva hver rad er, for eksempel «Ett sted vi kan selge til». Agenter leser dette først.",
-        "Under <strong>Hvem kan se og endre den</strong> beholder du <strong>Hele teamet</strong> eller velger <strong>Bare ett prosjekt</strong>.",
+        "Under <strong>Hvem kan se og endre den</strong> beholder du <strong>Hele teamet</strong> eller velger <strong>Bare ett prosjekt</strong>. En tabell som startes i et prosjekts Dokumenter hører til det prosjektet, med mindre du endrer det her.",
         "Trykk på <strong>Opprett tabell</strong>. Tabellen åpnes med tre kolonner du kan gi nytt navn eller fjerne: Navn, Notater og Ferdig."
       ],
       "after": [
@@ -30,7 +30,7 @@
     "import": {
       "title": "Importer et regneark eller en CSV-fil",
       "steps": [
-        "Åpne <strong>Tabeller</strong> og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
+        "Åpne <strong>Tabeller</strong> i Dokumenter og trykk på <strong>Importer</strong>, eller bruk <strong>Lag en tabell av dette</strong> på en fil i Dokumenter.",
         "Under <strong>Hvor er listen?</strong> velger du <strong>Last opp en fil</strong> for en CSV- eller Excel-fil, eller <strong>Velg fra Dokumenter</strong>. For en Excel-fil med flere ark velger du ett under <strong>Hvilket ark?</strong>.",
         "Under <strong>Sjekk kolonnene</strong> ser du på hver kolonne: om den skal tas med, navnet og typen, med tre eksempelverdier. Nessie foreslår en type ut fra verdiene og forklarer hvorfor, for eksempel «Alle verdiene er datoer, så den kan sorteres etter dato». Endre det som er feil. <strong>Ta med alle</strong>, <strong>Ta med ingen</strong> og <strong>Finn en kolonne</strong> hjelper med brede filer. Hvis filen ikke har en overskriftsrad, slår du av <strong>Første rad er overskriftene</strong>. Den første raden importeres da som en rad, og kolonnene heter Kolonne 1, Kolonne 2 og så videre til du gir dem nytt navn.",
         "Oppgi <strong>Tabellnavnet</strong>, velg hvem som kan se og endre den, og trykk på <strong>Importer</strong>.",

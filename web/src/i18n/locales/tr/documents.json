@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Son, Benimle paylaşılan, Belgelerim, Ajanlar ve alanlar",
+      "title": "Son, Benimle paylaşılan, Belgelerim, Tablolar, Ajanlar ve alanlar",
       "items": [
         "<strong>Son</strong> — sizin ve ekibinizin en son düzenlediği şeyler, en yeniden eskiye.",
         "<strong>Benimle paylaşılan</strong> — başkalarının doğrudan sizinle paylaştığı belgeler. Yanındaki sayı bunları sayar.",
         "<strong>Belgelerim</strong> — kendi belgeleriniz. Yalnızca siz ve onları paylaştığınız kişiler görür.",
+        "<strong>Tablolar</strong> — ekibinizin her bilgi için bir sütunu olan listeleri; klasörlerden ayrı tutulur. Bkz. <tables>tablolar</tables>.",
         "<strong>Projeler</strong> — üyesi olduğunuz her proje için bir klasör. Projedeki herkes bunu görür. Kuruluş sahipleri ve yöneticileri, projeye katılmadan da seçili ekipteki proje klasörlerini okuyabilir.",
         "<strong>Ajanlar</strong> — her ajanın tuttuğu belgeler. Ajanı görebilen kişiler bunları okuyabilir.",
         "<strong>Alanlar</strong> — bir grup insan için paylaşılan klasörler, örneğin tüm şirket için bir tane."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Bir belge, elektronik tablo ya da wireframe oluşturun",
+      "title": "Bir belge, elektronik tablo, tablo ya da wireframe oluşturun",
       "steps": [
         "Belgenin gideceği klasörü açın.",
-        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Elektronik tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
+        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Elektronik tablo</strong>, <strong>Tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
         "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir elektronik tablo ya da wireframe ise kullanıma hazır olarak açılır."
       ],
       "after": [
-        "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, her biri için de düğmeler gösterir."
+        "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, oraya ait olanlar için de düğmeler gösterir.",
+        "Tablo klasörde tutulmaz: <strong>Tablolar</strong>’da açılır ve bir projenin klasöründe oluşturulan tablo o projeye aittir."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Bir projenin Belgeleri",
       "text": [
-        "Her projenin kendi belge klasörü vardır; projede <strong>Belgeler</strong> altında ve Belgeler’de <strong>Projeler</strong> altında gösterilir. İki yerde de aynı klasördür. Projedeki herkes içine okuyup yazabilir; projede çalışan ajanlar da öyle."
+        "Her projenin kendi belge klasörü vardır; projede <strong>Belgeler</strong> altında ve Belgeler’de <strong>Projeler</strong> altında gösterilir. İki yerde de aynı klasördür. Projedeki herkes içine okuyup yazabilir; projede çalışan ajanlar da öyle. <strong>Tablolar</strong>, klasörün en üstünde, projeye ait tabloları listeler."
       ]
     },
     "agents": {

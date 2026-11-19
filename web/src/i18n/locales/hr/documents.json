@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Nedavno, Podijeljeno sa mnom, Moji dokumenti, Agenti i prostori",
+      "title": "Nedavno, Podijeljeno sa mnom, Moji dokumenti, Tablice podataka, Agenti i prostori",
       "items": [
         "<strong>Nedavno</strong> — što ste vi i vaš tim nedavno uređivali, od najnovijeg.",
         "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi izravno podijelili. Broj uz njega ih broji.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svatko s kime ih podijelite.",
+        "<strong>Tablice podataka</strong> — popisi vašeg tima sa stupcem za svaku činjenicu, odvojeni od mapa. Pogledajte <tables>tablice podataka</tables>.",
         "<strong>Projekti</strong> — jedna mapa za svaki projekt u kojem ste. Svatko u projektu je vidi. Vlasnici i administratori organizacije mogu čitati i mape projekata u odabranom timu bez pridruživanja projektu.",
         "<strong>Agenti</strong> — dokumenti koje svaki agent čuva. Ljudi koji mogu vidjeti agenta mogu ih čitati.",
         "<strong>Prostori</strong> — zajedničke mape za skupinu ljudi, primjerice za cijelu tvrtku."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Stvorite dokument, tablicu ili wireframe",
+      "title": "Stvorite dokument, tablični kalkulator, tablicu podataka ili wireframe",
       "steps": [
         "Otvorite mapu u koju treba ići.",
-        "Pritisnite <strong>Novo</strong> i odaberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Tablica</strong>, <strong>Wireframe</strong> ili <strong>Učitaj…</strong>.",
+        "Pritisnite <strong>Novo</strong> i odaberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Tablični kalkulator</strong>, <strong>Tablica podataka</strong>, <strong>Wireframe</strong> ili <strong>Učitaj…</strong>.",
         "Upišite naslov. Novi dokument se otvara u uređivaču; tablica ili wireframe otvara se spreman za upotrebu."
       ],
       "after": [
-        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za svaki od njih."
+        "Desni klik na prazan dio mape nudi iste izbore. Prazna mapa također prikazuje gumbe za one koji u nju spadaju.",
+        "Tablica se ne čuva u mapi: otvara se u <strong>Tablice podataka</strong>, a tablica napravljena u mapi projekta pripada tom projektu."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Docs projekta",
       "text": [
-        "Svaki projekt ima vlastitu mapu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. Riječ je o istoj mapi na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu."
+        "Svaki projekt ima vlastitu mapu dokumenata, prikazanu u projektu pod <strong>Dokumenti</strong> i u Dokumentima pod <strong>Projekti</strong>. Riječ je o istoj mapi na oba mjesta. Svi u projektu mogu čitati i pisati u njoj, kao i agenti koji rade u projektu. <strong>Tablice podataka</strong> pri vrhu popisuju tablice koje pripadaju projektu."
       ]
     },
     "agents": {
