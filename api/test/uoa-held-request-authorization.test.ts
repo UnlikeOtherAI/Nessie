@@ -80,7 +80,7 @@ test('organisation reads and heartbeats reuse the held answer; other writes ask 
     (await admit(request, reply)) ? { admitted: true } : reply
   app.get('/read', { config: { sessionAuthority: 'organization' } }, probe)
   app.post('/write', { config: { sessionAuthority: 'organization' } }, probe)
-  app.post('/heartbeat', { config: { sessionAuthority: 'organization', reusableHumanAdmission: true } }, probe)
+  app.post('/heartbeat', { config: { sessionAuthority: 'organization', presenceOnly: true } }, probe)
   const token = (await issueSessionToken({ sub: id, org: id, proj: id, team: id, roles: ['owner'], tv: 0,
     providerId: 'uoa', providerType: 'uoa', uoaIdentity: identity }, secret, 60)).token
   const send = async (method: 'GET' | 'POST', url: string) => (await app.inject({ method, url,
