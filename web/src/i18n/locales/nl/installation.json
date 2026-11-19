@@ -92,6 +92,7 @@
     "accounting": "De eigen kostenregistratie van Nessie, met het tokenoverzicht per organisatie en de budgetcontrole, werkt hetzelfde ongeacht het gekozen eindpunt en ongeacht of ondertekende toeschrijving per aanroep is geconfigureerd."
   },
   "signIn": {
+    "mobileLaunch": "Wanneer je Nessie op een telefoon of tablet opent, zie je tijdens het opstarten een illustratie met linten.",
     "heading": "Aanmelden",
     "intro": "Nessie authenticeert gebruikers via UnlikeOtherAI, dat ook de organisatie- en teamstructuur beheert. De aanmeldpagina van de admin toont één knop: ‘Login / Register’. Als Nessie bij het openen op uw telefoon vraagt om in te loggen, gebruik dan uw bestaande account.",
     "flow": "De integratie gebruikt een config-JWT-proces in plaats van standaard OIDC. De API biedt een ondertekend RS256-configuratiedocument aan op <code>GET /api/auth/sso/config</code> en de bijbehorende JWKS op <code>GET /.well-known/jwks.json</code>, beide op de API-host. De eenmalige inrichting verloopt als volgt: genereer een RSA-2048-sleutelpaar en stel <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> en <code>UOA_CONTACT_EMAIL</code> in; klik eenmaal op de knop om een integratieverzoek aan te maken; laat dit goedkeuren, waarna een eenmalige link met het clientgeheim naar het contactadres wordt gestuurd; stel <code>UOA_CLIENT_SECRET</code> in en herstart de API. De <code>kid</code> moet per domein uniek zijn.",

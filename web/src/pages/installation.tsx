@@ -217,6 +217,7 @@ $COMPOSE up -d`}</Sample>
       <p>{copy.inference.accounting}</p>
 
       <h2 id="signing-in">{copy.signIn.heading}</h2>
+      <p>{copy.signIn.mobileLaunch}</p>
       <p>{copy.signIn.intro}</p>
       <p><Rich text={copy.signIn.flow} /></p>
       <p>{copy.signIn.iphoneDuo}</p>

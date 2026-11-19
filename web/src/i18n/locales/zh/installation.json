@@ -92,6 +92,7 @@
     "accounting": "Nessie 自身的支出核算——每个组织的令牌账本和预算闸门——不受你指向哪个端点的影响，无论是否配置了按调用签名的归因，其运行方式都完全相同。"
   },
   "signIn": {
+    "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用启动期间会显示彩带插画。",
     "heading": "登录",
     "intro": "Nessie 通过 UnlikeOtherAI 对人员进行身份验证，UnlikeOtherAI 同时也管理组织和团队结构。管理后台登录页面只显示一个“登录 / 注册”按钮。 如果在手机上打开 Nessie 时系统提示你登录，请使用现有账户。",
     "flow": "该集成采用配置 JWT 流程，而非标准 OIDC：API 在 <code>GET /api/auth/sso/config</code> 提供已签名的 RS256 配置文档，并在 <code>GET /.well-known/jwks.json</code> 提供对应的 JWKS，两者都位于 API 主机上。设置它是一次性的操作流程：生成一个 RSA-2048 密钥对，并设置 <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>、<code>UOA_CONFIG_JWT_KID</code>、<code>UOA_DOMAIN</code>、<code>UOA_CONFIG_URL</code>、<code>UOA_JWKS_URL</code>、<code>UOA_REDIRECT_URL</code> 和 <code>UOA_CONTACT_EMAIL</code>；点击一次按钮，以发起集成请求；等待该请求获批，届时会向联系地址发送一个携带客户端密钥的一次性链接；然后设置 <code>UOA_CLIENT_SECRET</code> 并重新启动 API。每个域名下的 <code>kid</code> 必须唯一。",

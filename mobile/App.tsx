@@ -453,6 +453,7 @@ const Shell = (): React.JSX.Element => {
     <NativeShellFrame navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
+      initialLoadPending={bootRecovery.initialLoadPending}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>

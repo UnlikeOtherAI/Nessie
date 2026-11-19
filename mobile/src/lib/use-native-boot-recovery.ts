@@ -12,6 +12,7 @@ const MAX_BOOT_RETRIES = 4
 
 export type NativeBootRecovery = {
   loadState: NativeLoadState
+  initialLoadPending: boolean
   noteLoadFailure: () => void
   noteDocumentPreparing: () => void
   // Reload after a blank/failed load, capped so a persistently broken page
@@ -44,6 +45,7 @@ export const useNativeBootRecovery = (
   const [reloadNonce, setReloadNonce] = useState(0)
   const [reloadPath, setReloadPath] = useState<string | null>(null)
   const [loadState, dispatchLoad] = useReducer(reduceNativeLoadState, 'loading')
+  const [initialLoadPending, setInitialLoadPending] = useState(true)
   const loadFailed = useRef(false)
   const adminBooted = useRef(false)
   const bootRetries = useRef(0)
@@ -65,6 +67,7 @@ export const useNativeBootRecovery = (
     if (adminBooted.current || loadFailed.current) return
     if (bootRetries.current >= MAX_BOOT_RETRIES) {
       loadFailed.current = true
+      setInitialLoadPending(false)
       dispatchLoad('fail')
       return
     }
@@ -78,6 +81,7 @@ export const useNativeBootRecovery = (
     loadFailed.current = true
     adminBooted.current = false
     clearBootTimer()
+    setInitialLoadPending(false)
     dispatchLoad('fail')
   }, [clearBootTimer])
 
@@ -92,6 +96,7 @@ export const useNativeBootRecovery = (
   const markBooted = useCallback((): void => {
     if (loadFailed.current) return
     adminBooted.current = true
+    setInitialLoadPending(false)
     dispatchLoad('boot')
     bootRetries.current = 0
     clearBootTimer()
@@ -145,6 +150,7 @@ export const useNativeBootRecovery = (
 
   return {
     loadState,
+    initialLoadPending,
     noteLoadFailure,
     noteDocumentPreparing,
     recoverBlankWebView,

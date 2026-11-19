@@ -2,6 +2,11 @@
 
 Chapter of [Running the Native Apps](overview.md).
 
+The Nessie mobile app shows the ribbon artwork on cold launch. The system launch
+screen uses the same paper background until the artwork paints. The artwork
+clears when the hosted interface reports ready or the connection recovery screen
+takes over.
+
 Current iOS and Android tablet builds use the shared in-app sidebar and retain
 the native toolbar, with no native tab strip or floating dock. Phones retain their existing tabs.
 Android uses the physical display short edge (600 dp) to identify a tablet,
