@@ -92,7 +92,9 @@ export const GridRow = memo(({
               if (event.button === 0) events.pointerDown({ row: index, col }, event.shiftKey)
             }}
             role="gridcell" style={{ width: widths[col], ...(col === 0 ? stickyStyle(GUTTER_WIDTH, 'body') : {}) }}>
-            <div className="min-w-0 flex-1 overflow-hidden">
+            {/* A Yes/No box sits in the middle of its cell, across and down. */}
+            <div className={type === 'boolean' ? 'flex min-w-0 flex-1 items-center justify-center self-stretch'
+              : 'min-w-0 flex-1 overflow-hidden'}>
               <GridCellView column={column} locale={locale} value={row.values[column.key]} yesNo={yesNo} />
             </div>
             {isEditing && editing ? (

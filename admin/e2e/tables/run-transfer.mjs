@@ -109,7 +109,7 @@ const importJourney = async (page, output, width) => {
   assert.deepEqual(mapping[0].column, { name: 'Name', kind: 'text', options: { format: 'plain' } })
   assert.equal(mapping[3].column.kind, 'text')
   await page.getByRole('button', { name: 'Open table' }).click()
-  await page.locator(`main[data-fixture-path="/tables/${CREATED}"]`).waitFor()
+  await page.locator(`main[data-fixture-path="/knowledge-base/tables/${CREATED}"]`).waitFor()
 }
 
 /** A file without a heading row: the switch reads it again, the first row counts, the columns are named by place. */
@@ -212,7 +212,7 @@ const historyJourney = async (page, output, width) => {
   await look(page, 'Filter · 1')
   await page.goto(`${fixture}?page=table&history=full&open=More&then=History`)
   await page.getByRole('button', { name: 'The Copper Kettle', exact: true }).click()
-  await page.locator(`main[data-fixture-path="/tables/${VENUES}/rows/r-1"]`).waitFor()
+  await page.locator(`main[data-fixture-path="/knowledge-base/tables/${VENUES}/rows/r-1"]`).waitFor()
 }
 
 /** Switched off, the section's routes are not found and the card shows nothing. */

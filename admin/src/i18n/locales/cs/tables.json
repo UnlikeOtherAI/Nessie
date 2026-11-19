@@ -20,6 +20,10 @@
       "export": "Kdykoli ji vyexportovat do Excelu."
     }
   },
+  "projectEmpty": {
+    "body": "Tento projekt zatím nemá žádné tabulky.",
+    "create": "Vytvořit první tabulku"
+  },
   "preparing": {
     "title": "Připravujeme Tabulky pro váš tým…",
     "body": "Trvá to pár sekund, jen poprvé."

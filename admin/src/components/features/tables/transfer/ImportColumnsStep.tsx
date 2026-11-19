@@ -6,6 +6,7 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { useStartTableImport } from '../api'
 import { audienceProjectId, TableAudienceField, type TableAudience } from '../dialogs/TableAudienceField'
+import { useTablesPaths } from '../paths'
 import { formatCount } from '../present'
 import { ImportColumnEditor } from './ImportColumnEditor'
 import { importFailureMessage } from './import-failure'
@@ -39,7 +40,10 @@ export const ImportColumnsStep = ({ maxRows, onHeadings, onStarted, proposal, so
   const [drafts, setDrafts] = useState<ImportColumnDraft[]>(() => draftsFromProposal(proposal, placeName))
   const [find, setFind] = useState('')
   const [name, setName] = useState(() => tableNameFromFile(proposal.source.name))
-  const [audience, setAudience] = useState<TableAudience>({ kind: 'team' })
+  // An import started from a project's Tables makes that project's table unless the person widens it.
+  const { projectId } = useTablesPaths()
+  const [audience, setAudience] = useState<TableAudience>(
+    projectId ? { kind: 'project', projectId } : { kind: 'team' })
   const [tried, setTried] = useState(false)
   const included = drafts.filter((draft) => draft.include).length
   const problems = draftProblems(drafts)

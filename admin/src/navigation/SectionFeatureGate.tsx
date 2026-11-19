@@ -19,8 +19,6 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   // Classify the same address before any of its pages can mount.
   let routePath = pathname
   try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
-  // A section the deployment switched off is not redirected: its own pages
-  // answer the shared not-found page (pages/TablesPage.tsx), inside the shell.
   return answer(matchSurface(routePath.toLowerCase())?.surface.section) !== 'redirect'
     ? <>{children}</> : <RedirectRoute to={landingFor({ pathname, search })} />
 }

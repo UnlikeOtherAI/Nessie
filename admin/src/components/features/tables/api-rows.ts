@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 import {
   TABLE_FIXED_LIMITS, TableHistoryResponseSchema, TableQueryDraftResponseSchema, TableQueryResultSchema,
   TableRecordsResultSchema, TableViewSchema, TableWriteRowsResultSchema,
@@ -60,23 +60,30 @@ export const useTableQueryDraft = (tableId: string) => {
   })
 }
 
+/** Read again what a row write changes: the table's rows, detail, history and the list. */
+export const refreshAfterRowWrites = (client: QueryClient, tableId: string) => Promise.all([
+  client.invalidateQueries({ queryKey: tableKeys.rows(tableId) }),
+  client.invalidateQueries({ queryKey: tableKeys.detail(tableId) }),
+  client.invalidateQueries({ queryKey: tableKeys.history(tableId) }),
+  client.invalidateQueries({ queryKey: tableKeys.list }),
+])
+
 /**
  * Every row write, in any mode. Each row answers accepted or refused with its
- * reason (`outcomes`), and the table's rows, detail, list and history are read
- * again.
+ * reason (`outcomes`). By default the table's rows, detail, list and history
+ * are read again before the write settles; the grid's cell writes pass
+ * `refresh: false` and read once after the last of a run of them
+ * (`useRowWrites`). Every write carries `tableKeys.write`, which a live change
+ * waits behind.
  */
-export const useWriteTableRows = (tableId: string) => {
+export const useWriteTableRows = (tableId: string, { refresh = true }: { refresh?: boolean } = {}) => {
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
+    mutationKey: tableKeys.write(tableId),
     mutationFn: (request: TableWriteRowsRequest) =>
       api.post(`${tablePath(tableId)}/rows`, request, undefined, TableWriteRowsResultSchema),
-    onSuccess: () => Promise.all([
-      client.invalidateQueries({ queryKey: tableKeys.rows(tableId) }),
-      client.invalidateQueries({ queryKey: tableKeys.detail(tableId) }),
-      client.invalidateQueries({ queryKey: tableKeys.history(tableId) }),
-      client.invalidateQueries({ queryKey: tableKeys.list }),
-    ]),
+    onSuccess: refresh ? () => refreshAfterRowWrites(client, tableId) : undefined,
   })
 }
 

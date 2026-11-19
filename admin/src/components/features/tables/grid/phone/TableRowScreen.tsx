@@ -8,8 +8,8 @@ import { ScreenHeader } from '../../../../shared/ScreenHeader'
 import {
   tableRefusalMessage, useTable, useTableQuery, useWriteTableRows,
 } from '../../api'
-import { TablesMark } from '../../list/TablesHome'
-import { tablePagePath } from '../../paths'
+import { TablesMark } from '../../TablesIcon'
+import { useTablesPaths } from '../../paths'
 import { formatCount } from '../../present'
 import { liveColumns } from '../column-types'
 import { useRowWrites } from '../useRowWrites'
@@ -25,6 +25,7 @@ const rowQuery = (tableKey: string, rowId: string): TableRecordsQuery => ({
 const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string }) => {
   const { i18n, t } = useTranslation('tablesGrid')
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
   const { pushToast } = useToasts()
   const locale = i18n.resolvedLanguage ?? i18n.language
   const yesNo = { yes: t('grid.yes'), no: t('grid.no') }
@@ -43,7 +44,7 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
         pushToast({ title: t('bulk.deleted', { count: 1, formatted: formatCount(1) }), body: '',
           actionLabel: t('bulk.undo'), onOpen: () => remove.mutate({ table: detail.table.key, mode: 'restore',
             ids: [row.id] }, { onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }) }) })
-        void openRoute(tablePagePath(detail.table.id))
+        void openRoute(paths.table(detail.table.id))
       },
       onError: (error) => pushToast({ title: tableRefusalMessage(error), body: '' }),
     })
@@ -55,7 +56,8 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
         actions={detail.access.canEdit && row ? [{ icon: 'ellipsis', id: 'more', kind: 'menu', label: t('phone.more'),
           priority: 60,
           items: [{ icon: 'trash', id: 'delete-row', label: t('phone.deleteRow'), onSelect: deleteRow }] }] : []}
-        leading={<TablesMark />} subtitle={detail.table.name} title={title} />
+        leading={<TablesMark />} onBack={() => void openRoute(paths.table(detail.table.id))}
+        subtitle={detail.table.name} title={title} />
       <div className="min-h-0 flex-1 overflow-auto px-[var(--page-gutter)] py-4">
         {read.isPending ? <Skeleton variant="detail" /> : null}
         {read.isError ? (
@@ -76,7 +78,7 @@ const RowBody = ({ detail, rowId }: { detail: TableDetailResponse; rowId: string
 }
 
 /**
- * `/tables/:tableId/rows/:rowId`: the phone's page for one row. A table that
+ * `…/tables/:tableId/rows/:rowId`: the phone's page for one row. A table that
  * is gone or not the reader's is the route's not-found page, decided there.
  */
 export const TableRowScreen = ({ rowId, tableId }: { rowId: string; tableId: string }) => {

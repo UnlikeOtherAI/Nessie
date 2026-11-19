@@ -53,6 +53,7 @@
       "backBoards": "Zurück zu Boards",
       "backBoard": "Zurück zum Board",
       "backDashboards": "Zurück zu Dashboards",
+      "backDocs": "Zurück zu Dokumenten",
       "backDev": "Zurück zu Dev",
       "backAgent": "Zurück zum Agenten",
       "taskSets": "Aufgabensammlungen",
@@ -91,8 +92,7 @@
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback",
-    "finance": "Finanzen",
-    "tables": "Tabellen"
+    "finance": "Finanzen"
   },
   "focus": {
     "turnOff": "Fokusmodus ausschalten",

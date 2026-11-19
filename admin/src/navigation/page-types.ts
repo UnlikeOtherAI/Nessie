@@ -10,7 +10,7 @@ import type { FamilySurfaceSection } from './family-sections'
 // every screen inside it is deeper. A family team's sections are its own
 // (`family-sections.ts`); the work sections are never shown there.
 export type SurfaceSection =
-  | 'admin' | 'channels' | 'comms' | 'finance' | 'dev' | 'knowledge' | 'projects' | 'search' | 'tables'
+  | 'admin' | 'channels' | 'comms' | 'finance' | 'dev' | 'knowledge' | 'projects' | 'search'
   | FamilySurfaceSection
 
 // The closed set of page types. Overlays are not routes, so they are not
