@@ -326,6 +326,9 @@ export const createRealtimeHub = async (input: {
      */
     publishSessionRevocation: (sessionId: string): Promise<void> =>
       transport.publishSessionRevocation(sessionId),
+    /** Tell every process to drop the UOA decisions it holds for one UOA organisation, or all for `null`. */
+    publishUoaChange: (organizationId: string | null): Promise<void> =>
+      transport.publishUoaChange(organizationId),
     publishSse: async (
       threadId: string,
       event: SseEvent['event'],

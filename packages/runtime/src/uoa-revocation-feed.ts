@@ -53,12 +53,16 @@ const reconcileBatch = async (prisma: PrismaClient, settings: UoaDelegatedIdenti
 }
 
 /** Bounded pull fallback. The worker's shared sweep lock serializes replicas. */
+/** Resolves true when this pull recorded new events, so other processes can be told to drop held decisions. */
 export const pullUoaRevocations = async (
   prisma: PrismaClient, settings: UoaDelegatedIdentitySettings, deps: FeedDeps = {},
-): Promise<void> => {
+): Promise<boolean> => {
   const state = await prisma.uoaRevocationFeedState.upsert({ where: { clientDomain: settings.sourceDomain },
     create: { clientDomain: settings.sourceDomain }, update: {} })
-  if (state.reconciliationStarted) return reconcileBatch(prisma, settings, deps)
+  if (state.reconciliationStarted) {
+    await reconcileBatch(prisma, settings, deps)
+    return false
+  }
   try {
     const page = UoaRevocationFeedSchema.parse(await (deps.request ?? requestUoaOrganization)(settings, '/domain/revocations', {
       method: 'GET', includeConfigUrl: false,
@@ -70,11 +74,12 @@ export const pullUoaRevocations = async (
         data: { cursor: page.next_cursor, lastSuccessAt: new Date() } })
     })
     if (page.events.length) invalidateUoaLiveCaches()
+    return page.events.length > 0
   } catch (error) {
     if (error instanceof UoaOrgRequestRejectedError && error.statusCode === 409
       && error.upstreamCode === 'REVOCATION_CURSOR_EXPIRED') {
       await beginReconciliation(prisma, settings, deps)
-      return
+      return false
     }
     throw error
   }

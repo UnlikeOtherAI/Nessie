@@ -30,6 +30,7 @@ type DirectoryPublisher = {
   publishWs(scopes: WsScope[], message: {
     event: string; data: unknown; ts: string; idempotencyKey: string
   }): Promise<unknown>
+  publishUoaChange(organizationId: string | null): Promise<void>
 }
 
 /** Exact reference event; each reader independently resolves the current UOA record. */
@@ -38,6 +39,8 @@ export const acceptUoaDirectoryEvent = async (
 ): Promise<void> => {
   if (input.event.domain !== input.domain) throw new Error('UOA_DIRECTORY_DOMAIN_MISMATCH')
   invalidateUoaLiveCaches(input.event.organizationId)
+  // Other processes hold decisions for up to thirty minutes; tell them too.
+  await input.realtime.publishUoaChange(input.event.organizationId).catch(() => undefined)
   const teams = await input.prisma.team.findMany({ where: {
     externalOrgId: input.event.organizationId, externalTeamId: input.event.teamId,
     project: { organization: { externalOrgId: input.event.organizationId } },
