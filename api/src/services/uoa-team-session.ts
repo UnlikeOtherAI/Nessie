@@ -87,6 +87,9 @@ const failureFor = (status: number, code: string | undefined): UoaTeamSessionFai
   if (status === 403 && code === 'INTERACTION_REQUIRED') return 'INTERACTION_REQUIRED'
   if (status === 403 && code === 'TEAM_NOT_AVAILABLE') return 'TEAM_NOT_AVAILABLE'
   if (status === 401 && code === 'INVALID_REFRESH_TOKEN') return 'TEAM_SWITCH_REAUTH_REQUIRED'
+  // A UOA that does not take this request (an older UOA without the grant) leaves the browser
+  // sign-in as the way in, exactly as before the grant existed.
+  if (status === 400) return 'INTERACTION_REQUIRED'
   // Anything else proves nothing about the person's sign-in: never send them to the browser for it.
   return 'TEAM_SWITCH_UNAVAILABLE'
 }
