@@ -29,6 +29,7 @@ import {
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
+import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
 import { NativeScreenBar } from './NativeScreenBar'
@@ -45,6 +46,7 @@ type Props = PropsWithChildren<{
   dismissCreationMenuVersion: number
   display: NativeShellDisplay
   index: number
+  initialLoadPending: boolean
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
   nativeCopy: NativeCopy
@@ -58,7 +60,7 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, lastKnownScreen,
+  blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
 }: Props): React.JSX.Element => {
@@ -272,6 +274,7 @@ export const NativeShellFrame = ({
           sheetText={creationSheet.text}
         />
       ) : null}
+      <NativeLaunchArtwork pending={initialLoadPending} />
     </View>
     </NativeCopyProvider>
   )
