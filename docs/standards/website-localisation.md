@@ -205,5 +205,8 @@ prose) from the British English catalog, then reviewed. A translator keeps
 every tag and placeholder, translates for meaning and a native reader rather
 than word for word, uses the formal or informal address that language's
 business websites use, and leaves product names (Nessie, Slack, WhatsApp, MCP)
-alone. Local conventions — quotation marks, number and currency formats,
+alone. **Spreadsheet** is one of those names: a Docs spreadsheet is "spreadsheet"
+in every language, in Latin letters, inflected only as the language inflects a
+loanword. A **table** (Docs › Tables) takes the language's own word (tabulka,
+Tabelle, tabla), so the two never share a word. Local conventions — quotation marks, number and currency formats,
 date order — follow the target language.

@@ -6,7 +6,8 @@
     "A project's Docs has its own Tables, listing only that project's tables. With none yet, it offers Create your first table, and a table made there belongs to the project.",
     "A table opened from a project's Tables stays in the project, and every Tables screen has a Back button to its list on a wide screen too.",
     "Typing in a table's grid, pressing Enter or ticking a Yes/No box shows the change at once and saves it behind; the rows are read again once after the saves finish, not after each one.",
-    "A Yes/No cell always shows its box, centred in the cell, empty when the cell is No or has never been set."
+    "A Yes/No cell always shows its box, centred in the cell, empty when the cell is No or has never been set.",
+    "In every language, a spreadsheet is now called Spreadsheet, as a product name, and a table uses that language's own word, so New → Spreadsheet and New → Table never read the same."
   ],
   "pullRequest": 1813
 }
