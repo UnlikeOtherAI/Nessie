@@ -4,5 +4,6 @@
   "changes": [
     "Agents running on OpenAI models through Ledger no longer get stuck reading documents. OpenAI was treating every optional tool setting as required, so agents filled unused ones with blank values and the document reader refused each call until the run stopped.",
     "Nessie now tells OpenAI to keep each tool's settings as written, the same way the personal ChatGPT connection already did. Grok requests are unchanged."
-  ]
+  ],
+  "pullRequest": 1817
 }
