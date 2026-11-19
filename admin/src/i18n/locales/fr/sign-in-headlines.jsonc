@@ -11,7 +11,7 @@
   "De bonnes choses peuvent se passer entre deux réunions.", // 07
   "La liste des tâches commence à prendre ses aises.", // 08: Uses prendre ses aises for the revised comfortable-list joke, rather than a literal comfort description.
   "Des avancées. Sans réunion d’avancement.", // 09
-  "D’abord, on le fait. Ensuite, on remplit le tableau.", // 10: Uses conversational on and the familiar reporting-table contrast rather than an awkward make-it-happen imperative.
+  "D’abord, on le fait. Ensuite, on remplit le spreadsheet.", // 10: Uses conversational on and the familiar reporting-table contrast rather than an awkward make-it-happen imperative.
   "Un nouveau départ. Sans réunion de lancement.", // 11
   "Ton idée est prête. La salle de réunion est facultative.", // 12
   "Sortons ça de la catégorie « à discuter plus tard ».", // 13
@@ -42,7 +42,7 @@
   "Ton idée mérite mieux qu’une réaction avec un pouce levé.", // 38
   "Faisons de « presque fini » un état temporaire.", // 39
   "Du travail qui avance. Même sans « se faire un petit point ».", // 40: Se faire un petit point is a familiar French workplace phrase for checking in. Do not translate touching base literally.
-  "Quelque part, un tableau va bientôt devenir plus simple.", // 41
+  "Quelque part, un spreadsheet va bientôt devenir plus simple.", // 41
   "Du bon travail. Sans roulement de tambour.", // 42: Uses the natural drum-roll image for low-fuss praise; literal fanfare sounds more ceremonial.
   "Commençons avant qu’on nous propose un groupe de travail.", // 43: A groupe de travail supplies a familiar French bureaucratic-office joke in place of the English workshop. Keep this local substitution.
   "Prenons une décision qui survive à la prochaine réunion.", // 44
