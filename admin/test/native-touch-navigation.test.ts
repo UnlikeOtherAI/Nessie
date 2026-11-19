@@ -182,7 +182,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   assert.match(creation, /onCreateAgent\(\)/)
   // Both phone platforms keep one band; the descriptor owns its controls.
   assert.match(nativeDisplay, /supportsLargeDisplayRotation\(/)
-  assert.match(nativeDisplay, /displayCanRotate && isLandscape\(/)
+  assert.match(nativeDisplay, /Platform\.OS === 'ios' && !IS_IPAD && isLargeLandscapeWindow\(/)
+  assert.match(nativeDisplay, /isLargeLandscapeWindow\(\{\s+height: windowHeight,\s+width: windowWidth,/)
   assert.match(nativeDisplay, /large-phone-landscape/)
   assert.match(
     nativeFrame,

@@ -25,6 +25,7 @@ type Props = {
   backgroundColor: string
   bottomInset: number
   formFactor: NativeShellInfo['formFactor']
+  sideTabs: boolean
   initialPushPathResolved: boolean
   nativeAppForeground: RefObject<boolean>
   onCacheFailure: () => void
@@ -51,6 +52,7 @@ export const MobileAdminWebView = ({
   backgroundColor,
   bottomInset,
   formFactor,
+  sideTabs,
   initialPushPathResolved,
   nativeAppForeground,
   onCacheFailure,
@@ -78,6 +80,7 @@ export const MobileAdminWebView = ({
     bottomInset,
     clientId: pushSurfaceClientId,
     formFactor,
+    sideTabs,
     pendingPushPath,
     platform,
     voiceCall: isNativeVoiceCallAvailable(),

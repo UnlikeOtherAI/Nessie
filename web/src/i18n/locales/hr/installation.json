@@ -92,9 +92,11 @@
     "accounting": "Nessiino vlastito praćenje potrošnje — evidencija tokena po organizaciji i ograničenje proračuna — ne ovisi o odabranoj krajnjoj točki i radi jednako bez obzira na to je li konfigurirano potpisano pripisivanje pojedinačnih poziva."
   },
   "signIn": {
+    "mobileLaunch": "Kada otvorite Nessie na telefonu ili tabletu, tijekom pokretanja aplikacije prikazuje se ilustracija s vrpcama.",
     "heading": "Prijava",
     "intro": "Nessie autentificira osobe putem usluge UnlikeOtherAI, koja upravlja i strukturom organizacija i timova. Na stranici za prijavu u administratorsko sučelje nalazi se samo gumb „Prijava / registracija”. Ako Nessie zatraži prijavu kada otvorite aplikaciju na telefonu, upotrijebite svoj postojeći račun.",
     "flow": "Integracija koristi tijek s konfiguracijskim JWT-om, a ne standardni OIDC: API poslužuje potpisani konfiguracijski dokument RS256 na adresi <code>GET /api/auth/sso/config</code> i odgovarajući JWKS na adresi <code>GET /.well-known/jwks.json</code>, oboje na hostu API-ja. Jednokratno postavljanje odvija se ovim redom — izradite par ključeva RSA-2048 i postavite <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> i <code>UOA_CONTACT_EMAIL</code>; jednom kliknite gumb da biste poslali zahtjev za integraciju; pričekajte odobrenje i jednokratnu poveznicu s klijentskom tajnom na adresu za kontakt; postavite <code>UOA_CLIENT_SECRET</code> i ponovno pokrenite API. Vrijednost <code>kid</code> mora biti jedinstvena za svaku domenu.",
+    "iphoneDuo": "Na uređaju iPhone Duo otvorite i okrenite telefon kako biste koristili Nessie u portretnom ili pejzažnom prikazu. Vanjski zaslon ostaje u portretnom prikazu. Na oba zaslona sve su dostupne sekcije u bočnoj traci.",
     "switchHeading": "Promjena tima",
     "switchSteps": "Odaberite ikonu tima u Nessieju, a zatim tim s popisa.",
     "switchRecovery": "Ako se pojavi pogreška povezivanja, pričekajte i pokušajte ponovno otvoriti tim. Ponovno se prijavite samo kada Nessie to zatraži. Ako tim nije dostupan, zamolite administratora organizacije da provjeri vaš pristup."

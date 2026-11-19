@@ -140,6 +140,9 @@ test('updates the iPhone WebView clearance when its safe-area inset changes', ()
 
   new Function('document', nativePhoneTabBarClearanceScript(34, true))(document)
   assert.equal(values.get('--nessie-native-phone-tabbar-clearance'), '0px')
+
+  new Function('document', nativePhoneTabBarClearanceScript(34, false, true))(document)
+  assert.equal(values.get('--nessie-native-phone-tabbar-clearance'), '34px')
 })
 
 test('retains a new push target until the React bridge acknowledges it', () => {

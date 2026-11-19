@@ -14,6 +14,7 @@ export type NativeShellInfo = {
   formFactor: 'ipad' | 'tablet' | 'large-phone-landscape' | 'phone'
   platform: string
   pendingPushPath: string | null
+  sideTabs?: boolean
   /**
    * Whether this build can place a CallKit call. The admin asks before it
    * offers the call button a native path, because an older installed build has
@@ -53,7 +54,7 @@ export const createNativePushSurfaceClientId = (): string => {
 export const nativeShellInfoScript = (info: NativeShellInfo): string => `
 window.__nessieLocalDictation = true;
 window.__nessieNativeDictationControls = true;
-window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, bottomInset: ${
+window.__nessieNativeShell = { appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet')}, navigation: ${JSON.stringify(info.formFactor === 'ipad' || info.formFactor === 'tablet' ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: ${
   JSON.stringify(info.voiceCall)
@@ -74,9 +75,11 @@ true;
 // While the keyboard is up the WebView frame ends at its top edge, above the
 // tab bar and the home indicator, so there is nothing left to clear — keeping
 // the clearance would open a tab-bar-sized gap between composer and keyboard.
-export const nativePhoneTabBarClearanceScript = (bottomInset: number, keyboardOpen = false): string => {
+export const nativePhoneTabBarClearanceScript = (
+  bottomInset: number, keyboardOpen = false, sideTabs = false,
+): string => {
   const safeBottomInset = Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0
-  const clearance = keyboardOpen ? 0 : IPHONE_TAB_BAR_HEIGHT + safeBottomInset
+  const clearance = keyboardOpen ? 0 : (sideTabs ? 0 : IPHONE_TAB_BAR_HEIGHT) + safeBottomInset
   return `
 try {
   document.documentElement.style.setProperty(

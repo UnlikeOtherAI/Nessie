@@ -92,9 +92,11 @@
     "accounting": "Die eigene Kostenabrechnung von Nessie – das Token-Konto je Organisation und die Budgetgrenze – hängt nicht vom gewählten Endpunkt ab. Sie funktioniert mit und ohne signierte Zuordnung einzelner Aufrufe gleich."
   },
   "signIn": {
+    "mobileLaunch": "Wenn du Nessie auf einem Smartphone oder Tablet öffnest, erscheint beim Start eine Illustration mit Bändern.",
     "heading": "Anmelden",
     "intro": "Nessie authentifiziert Personen über UnlikeOtherAI. Dort werden auch die Organisations- und Teamstruktur verwaltet. Die Anmeldeseite der Admin-Oberfläche zeigt eine einzelne Schaltfläche „Anmelden / Registrieren“. Wenn Nessie beim Öffnen auf dem Smartphone zur Anmeldung auffordert, verwenden Sie Ihr bestehendes Konto.",
     "flow": "Die Integration verwendet einen Config-JWT-Ablauf statt des standardmäßigen OIDC: Die API stellt ein signiertes RS256-Konfigurationsdokument unter <code>GET /api/auth/sso/config</code> und den zugehörigen JWKS unter <code>GET /.well-known/jwks.json</code> bereit. Beide liegen auf dem API-Host. Die einmalige Einrichtung läuft so ab: Erzeugen Sie ein RSA-2048-Schlüsselpaar und setzen Sie <code>UOA_CONFIG_JWT_PRIVATE_KEY_B64</code>, <code>UOA_CONFIG_JWT_KID</code>, <code>UOA_DOMAIN</code>, <code>UOA_CONFIG_URL</code>, <code>UOA_JWKS_URL</code>, <code>UOA_REDIRECT_URL</code> und <code>UOA_CONTACT_EMAIL</code>. Klicken Sie einmal auf die Schaltfläche, um eine Integrationsanfrage zu stellen. Nach deren Genehmigung wird ein einmaliger Link mit dem Client-Secret an die Kontaktadresse gesendet. Setzen Sie anschließend <code>UOA_CLIENT_SECRET</code> und starten Sie die API neu. <code>kid</code> muss je Domain eindeutig sein.",
+    "iphoneDuo": "Öffne und drehe dein iPhone Duo, um Nessie im Hoch- oder Querformat zu nutzen. Das Außendisplay bleibt im Hochformat. Alle verfügbaren Bereiche erscheinen auf beiden Displays in der Seitenleiste.",
     "switchHeading": "Zwischen Teams wechseln",
     "switchSteps": "Wählen Sie in Nessie das Teamsymbol und dann ein Team aus der Liste.",
     "switchRecovery": "Bei einem Verbindungsfehler warten Sie kurz und versuchen Sie erneut, das Team zu öffnen. Melden Sie sich nur dann erneut an, wenn Nessie Sie dazu auffordert. Ist das Team nicht verfügbar, bitten Sie die Administration Ihrer Organisation, Ihren Zugriff zu prüfen."

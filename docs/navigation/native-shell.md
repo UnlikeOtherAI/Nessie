@@ -88,7 +88,12 @@ installed builds without the navigation capability keep their existing layout.
 
 The iPad keeps its floating native chrome without the former destination tab
 strip. Android tablets retain their native screen-bar band and its shell
-descriptor at every width. Phone renderers remain unchanged.
+descriptor at every width. iPhone Duo uses a native side rail on both
+displays. It shows every destination published by the selected team and
+uses the same tab callbacks and selection state as the phone bar. The
+native frame keeps the WebView and its controls clear of the rail, camera
+and status indicators. The side rail only leaves room for the real
+bottom safe area, and the app keeps its WebView through a posture change.
 
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic

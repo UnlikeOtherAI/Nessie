@@ -1,29 +1,40 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AppState, Dimensions, Platform, useWindowDimensions } from 'react-native'
 import * as ScreenOrientation from 'expo-screen-orientation'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { setNativeFullScreen } from '../../modules/nessie-immersive'
+import { getDuoLayout, observeDuoWindow, setNativeFullScreen } from '../../modules/nessie-immersive'
+import { APP_VARIANT } from '../app-variant'
 import { useIosKeyboardOverlap } from './ios-keyboard-overlap'
 import { useAndroidKeyboardOpen } from './android-keyboard'
 import type { NativeShellInfo } from './native-shell'
-import { isLandscape, supportsLargeDisplayRotation } from './phone-orientation'
+import { isLandscape, isLargeLandscapeWindow, supportsLargeDisplayRotation } from './phone-orientation'
 
 const IS_IPAD = Platform.OS === 'ios' && Platform.isPad
 const IS_ANDROID = Platform.OS === 'android'
+const USE_EXPO_ORIENTATION = IS_ANDROID
+  || (Platform.OS === 'ios' && !IS_IPAD && Number.parseInt(Platform.Version, 10) < 27)
 
 /** Native display changes never remount the persistent WebView. */
 export const useNativeShellDisplay = () => {
   const insets = useSafeAreaInsets()
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()
-  // The physical screen changes when a foldable opens or closes. Window size
-  // alone would mistake a split-screen tablet for a phone.
+  const [duoLayout, setDuoLayout] = useState(getDuoLayout)
+  useEffect(() => {
+    const sync = () => setDuoLayout(getDuoLayout())
+    sync()
+    return observeDuoWindow(sync)
+  }, [windowWidth, windowHeight, insets.left, insets.right, insets.top, insets.bottom])
+  // Android tablet classification uses the physical display so split-screen
+  // tablets retain their sidebar.
   const screenDimensions = Dimensions.get('screen')
   const displayCanRotate = supportsLargeDisplayRotation({
     height: screenDimensions.height,
     isPad: IS_IPAD,
     width: screenDimensions.width,
   })
-  const largePhoneLandscape = Platform.OS === 'ios' && !IS_IPAD && displayCanRotate && isLandscape({
+  // On iPhone Duo, React Native's screen can still describe the outer display.
+  // Use the window's actual space to choose the split chrome.
+  const largePhoneLandscape = Platform.OS === 'ios' && !IS_IPAD && isLargeLandscapeWindow({
     height: windowHeight,
     width: windowWidth,
   })
@@ -40,8 +51,9 @@ export const useNativeShellDisplay = () => {
     width: windowWidth,
   })
   useEffect(() => {
-    if (IS_IPAD) return
-    // Reapply the native lock when a foldable switches between cover and inner display.
+    if (!USE_EXPO_ORIENTATION) return
+    // iOS 27+ uses the UIKit scene delegate. Android reapplies the lock when
+    // a foldable switches between its cover and inner displays.
     const orientation = displayCanRotate
       ? ScreenOrientation.unlockAsync()
       : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP)
@@ -69,6 +81,7 @@ export const useNativeShellDisplay = () => {
 
   return {
     androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+    duoLayout: APP_VARIANT.id === 'nessie' ? duoLayout : null,
     largePhoneLandscape, nativeFormFactor, screenDimensions, tablet, windowHeight, windowWidth,
   }
 }

@@ -27,8 +27,10 @@ import {
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
+import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { NativeCreationMenu } from './NativeCreationMenu'
+import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
 import { NativeScreenBar } from './NativeScreenBar'
@@ -45,6 +47,7 @@ type Props = PropsWithChildren<{
   dismissCreationMenuVersion: number
   display: NativeShellDisplay
   index: number
+  initialLoadPending: boolean
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
   nativeCopy: NativeCopy
@@ -58,12 +61,13 @@ type Props = PropsWithChildren<{
 
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
-  blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, lastKnownScreen,
+  blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs,
 }: Props): React.JSX.Element => {
-  const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+  const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, tablet, windowWidth } = display
+  const tabsOnSide = duoLayout !== null
   // Focus mode is monochrome, and the native header and tab bar are chrome the
   // page no longer draws, so they take that palette here rather than reading
   // it back out of the document -- travelling to it on the page's own 300ms
@@ -88,12 +92,17 @@ export const NativeShellFrame = ({
   const creationSheet = nativeCreationSheetPalette(focusedPresentation)
   useEffect(() => {
     if (IS_IPAD || Platform.OS !== 'ios') return
-    runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen))
-  }, [insets.bottom, keyboardOpen, runScript])
+    runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
+  }, [insets.bottom, keyboardOpen, runScript, tabsOnSide])
 
   // Hide the tab bar until we know the user is past the login/bootstrap gate.
   const pastAuthGate = !connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath)
   const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
+  const showDuoRail = showBar && tabsOnSide
+  const contentLeft = duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
+  const contentRight = duoLayout ? Math.max(
+    duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
+  ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
   const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -158,6 +167,8 @@ export const NativeShellFrame = ({
   // WebKit has nothing to pan and the page keeps its header and history.
   const webviewLayerStyle = {
     ...styles.webviewLayer,
+    left: contentLeft,
+    right: contentRight,
     top: webviewInsets.top,
     bottom: Math.max(webviewInsets.bottom, keyboardOverlap),
   }
@@ -207,7 +218,7 @@ export const NativeShellFrame = ({
         />
       ) : null}
 
-      {showBar && !IS_IPAD && !IS_ANDROID ? (
+      {showBar && !IS_IPAD && !IS_ANDROID && !tabsOnSide ? (
         <IphoneNativeTabBar
           tabs={navigationTabs}
           activeTintColor={accent}
@@ -219,12 +230,24 @@ export const NativeShellFrame = ({
         />
       ) : null}
 
+      {showDuoRail && duoLayout ? (
+        <DuoNativeTabRail
+          bottom={Math.max(insets.bottom, keyboardOverlap) + DUO_TAB_RAIL_GAP}
+          navigationState={navigationState}
+          onIndexChange={onIndexChange}
+          tabs={navigationTabs}
+          theme={tabletChromeTheme}
+          top={Math.max(insets.top, duoLayout.railTop) + DUO_TAB_RAIL_GAP}
+        />
+      ) : null}
+
       {showNativeScreenBar ? (
         <NativeScreenBar accentColor={accent} account={nativeAccount} barState={screenBarState}
           dark={isDark(phoneHeaderSurface)} headerSurface={phoneHeaderSurface} headerText={phoneHeaderText}
           landscape={largePhoneLandscape} onAction={nativeActions.runScreenBarAction}
           onMenu={nativeActions.openScreenBarMenu}
           onBack={nativeActions.runScreenBarBack} onTransitionEnd={onScreenBarTransitionEnd}
+          insetLeft={contentLeft} insetRight={contentRight}
           safeTop={insets.top} split={tablet || splitBar} teamAvatarUrl={nativeTeamAvatarUrl}
           teamName={ipadTeamName} showTeamName={nativeTeamNameVisible(currentPath)} />
       ) : null}
@@ -232,9 +255,10 @@ export const NativeShellFrame = ({
       {showNativePhoneCreationActions ? (
         <NativeCreationMenu accentColor={strongAccent} blurTarget={blurTargetRef}
           dark={isDark(creationSheet.surface)} dismissVersion={dismissCreationMenuVersion}
-          lane={{ bottom: insets.bottom + getNativePhoneBottomChromeClearance(
+          lane={{ bottom: insets.bottom + (tabsOnSide ? DUO_TAB_RAIL_GAP : getNativePhoneBottomChromeClearance(
             IS_ANDROID ? 'android' : 'ios', androidLandscape,
-          ), left: 16, right: 16 }} offersTicket={focusedPresentation.creationOffersTicket}
+          )), left: contentLeft + 16, right: contentRight + 16 }}
+          offersTicket={focusedPresentation.creationOffersTicket}
           onAccentColor={phoneOnAccent} onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
@@ -260,8 +284,8 @@ export const NativeShellFrame = ({
             bottom: insets.bottom + (IS_ANDROID ? getNativePhoneBottomChromeClearance(
               'android', androidLandscape,
             ) : 0),
-            left: nativeCreationColumn.left + NATIVE_SPLIT_CREATION_LANE_INSET,
-            right: windowWidth - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
+            left: contentLeft + nativeCreationColumn.left + NATIVE_SPLIT_CREATION_LANE_INSET,
+            right: windowWidth - contentLeft - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
           }}
           offersTicket={focusedPresentation.creationOffersTicket}
           onAccentColor={phoneOnAccent}
@@ -272,6 +296,7 @@ export const NativeShellFrame = ({
           sheetText={creationSheet.text}
         />
       ) : null}
+      <NativeLaunchArtwork pending={initialLoadPending} />
     </View>
     </NativeCopyProvider>
   )
