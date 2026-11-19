@@ -46,11 +46,12 @@ export const useTeamSessionRecovery = ({
   tokenRef,
 }: UseTeamSessionRecoveryInput) => {
   const recoveryExchange = useCallback(async (
-    input: ExternalLoginInput,
+    // A browser code, or `teamSession`: UOA issues the target from this session's own sign-in.
+    input: ExternalLoginInput | { teamSession: true; activeTeamHandoff?: true },
     expectedTeam: ExpectedTeamTarget,
     sourceUserId: string,
   ): Promise<SessionPayload> => {
-    if (input.providerId !== 'uoa') {
+    if (!('teamSession' in input) && input.providerId !== 'uoa') {
       throw new Error(i18n.t('teamRecovery.uoaOnly', { ns: 'auth' }))
     }
     // The bearer AND the source session are captured lexically inside the
@@ -87,17 +88,20 @@ export const useTeamSessionRecovery = ({
           throw new Error(i18n.t('teamRecovery.unverifiedRenewal', { ns: 'auth' }))
         }
         capturedSource = source
-        const recoveryInput: RecoverTeamSessionInput = {
-          code: input.code,
-          codeVerifier: input.codeVerifier,
-          expectedTeam,
-          providerId: 'uoa',
-          redirectUri: input.redirectUri,
-          ...(input.organizationId ? { organizationId: input.organizationId } : {}),
-          ...(input.theme === undefined ? {} : { theme: input.theme }),
-          ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
-          ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}),
-        }
+        const recoveryInput: RecoverTeamSessionInput = 'teamSession' in input
+          ? { expectedTeam, providerId: 'uoa', teamSession: true,
+              ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}) }
+          : {
+              code: input.code,
+              codeVerifier: input.codeVerifier,
+              expectedTeam,
+              providerId: 'uoa',
+              redirectUri: input.redirectUri,
+              ...(input.organizationId ? { organizationId: input.organizationId } : {}),
+              ...(input.theme === undefined ? {} : { theme: input.theme }),
+              ...(input.browserHandoff ? { browserHandoff: input.browserHandoff } : {}),
+              ...(input.activeTeamHandoff ? { activeTeamHandoff: input.activeTeamHandoff } : {}),
+            }
         return authApi.recoverTeamSession(currentToken, recoveryInput)
       },
       (payload) => {

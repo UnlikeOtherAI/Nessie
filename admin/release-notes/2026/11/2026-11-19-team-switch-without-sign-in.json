@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Switch between your teams without signing in again",
+  "changes": [
+    "Choosing another of your teams opens it straight away from the sign-in you already have, including teams in other organisations. The sign-in page opens only when your sign-in has ended or that organisation requires its own company sign-in.",
+    "If the sign-in service is briefly busy, the switch tries once more and then says the service did not answer, instead of reporting that the switch failed.",
+    "Nessie now asks the sign-in service about your membership far less often: an answer is reused for up to thirty minutes, and any change to your access still applies at once."
+  ]
+}
