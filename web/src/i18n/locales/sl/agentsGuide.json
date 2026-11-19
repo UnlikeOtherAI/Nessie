@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Izbrišite agenta",
-    "text": "Odprite <strong>Admin</strong> → <strong>Agenti</strong> v ekipi agenta. Izbrišete lahko svoje agente; lastniki in skrbniki organizacije lahko izbrišejo tudi skupne agente. Uporabite gumb za brisanje v vrstici ali odprite agenta → <strong>Napredno</strong> → <strong>Izbriši tega agenta</strong>. Potrditev ponudi <strong>Prenesi ZIP</strong>, da lahko prej shranite njegove dokumente. ZIP vključuje naložene datoteke, besedilo dokumentov, preglednice in mape, do 500 elementov in 60 MiB vsebine datotek. Če prenos ne uspe, agent in njegovi dokumenti ostanejo na mestu. Izberite <strong>Izbriši agenta</strong>, da odstranite agenta in njegove mape z dokumenti, izbrišete njegove sprožilce in prekličete trenutne zagone. Pretekla sporočila in sklicevanja ostanejo pod <strong>Izbrisan agent</strong>."
+    "text": "Odprite <strong>Admin</strong> → <strong>Agenti</strong> v ekipi agenta. Izbrišete lahko svoje agente; lastniki in skrbniki organizacije lahko izbrišejo tudi skupne agente. Uporabite gumb za brisanje v vrstici ali odprite agenta → <strong>Napredno</strong> → <strong>Izbriši tega agenta</strong>. Potrditev ponudi <strong>Prenesi ZIP</strong>, da lahko prej shranite njegove dokumente. ZIP vključuje naložene datoteke, besedilo dokumentov, spreadsheete in mape, do 500 elementov in 60 MiB vsebine datotek. Če prenos ne uspe, agent in njegovi dokumenti ostanejo na mestu. Izberite <strong>Izbriši agenta</strong>, da odstranite agenta in njegove mape z dokumenti, izbrišete njegove sprožilce in prekličete trenutne zagone. Pretekla sporočila in sklicevanja ostanejo pod <strong>Izbrisan agent</strong>."
   },
   "words": {
     "title": "Kaj pomenijo besede",

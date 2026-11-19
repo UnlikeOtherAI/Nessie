@@ -1,19 +1,19 @@
 {
-  "intro": "Regneark i Nessie ligger i Dokumenter, ved siden av alt annet teamet ditt skriver. Flere personer og agenter kan jobbe i samme regneark samtidig, hver endring er live, og versjoner tas for deg, slik at en feil aldri er endelig.",
+  "intro": "Spreadsheets i Nessie ligger i Dokumenter, ved siden av alt annet teamet ditt skriver. Flere personer og agenter kan jobbe i samme spreadsheet samtidig, hver endring er live, og versjoner tas for deg, slik at en feil aldri er endelig.",
   "sections": {
     "find": {
       "title": "Slik finner du det",
       "items": [
-        "Åpne <strong>Dokumenter</strong> i den venstre menyen, gå til en mappe og åpne et regneark. Regneark har et rutenettikon.",
+        "Åpne <strong>Dokumenter</strong> i den venstre menyen, gå til en mappe og åpne et spreadsheet. Spreadsheets har et rutenettikon.",
         "I et prosjekt åpner du <strong>Dokumenter</strong> i prosjektmenyen.",
-        "Linjen nederst i et åpent regneark inneholder handlingene: sorter, filtrer, søk, <strong>Lagre versjon</strong>, <strong>Historikk</strong>, <strong>Eksporter</strong> og <strong>Fullskjerm</strong>."
+        "Linjen nederst i et åpent spreadsheet inneholder handlingene: sorter, filtrer, søk, <strong>Lagre versjon</strong>, <strong>Historikk</strong>, <strong>Eksporter</strong> og <strong>Fullskjerm</strong>."
       ]
     },
     "create": {
-      "title": "Opprett et regneark",
+      "title": "Opprett et spreadsheet",
       "steps": [
         "Åpne mappen det skal inn i.",
-        "Trykk på <strong>Ny</strong> → <strong>Regneark</strong>.",
+        "Trykk på <strong>Ny</strong> → <strong>Spreadsheet</strong>.",
         "Skriv en <strong>Tittel</strong> og trykk på <strong>Opprett</strong>. Det tomme rutenettet åpnes."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Hent inn en Excel- eller CSV-fil",
       "steps": [
         "Åpne mappen og velg <strong>Ny</strong> → <strong>Last opp…</strong>, eller dra filen over på mappen.",
-        "Velg en .xlsx-, .csv- eller .tsv-fil. Den blir et regneark du kan redigere her.",
+        "Velg en .xlsx-, .csv- eller .tsv-fil. Den blir et spreadsheet du kan redigere her.",
         "Les merknaden når importen er ferdig: <strong>Importert uten at noe ble utelatt.</strong>, eller en liste over alt denne versjonen ikke kan ta med."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Arbeid i rutenettet",
       "items": [
-        "<strong>Formler og formatering.</strong> Formler, tallformater, skrifter, farger, kanter, frosne rader og kolonner, og flere ark i samme regneark fungerer alle. <strong>Format</strong> viser eller skjuler formateringsverktøylinjen.",
+        "<strong>Formler og formatering.</strong> Formler, tallformater, skrifter, farger, kanter, frosne rader og kolonner, og flere ark i samme spreadsheet fungerer alle. <strong>Format</strong> viser eller skjuler formateringsverktøylinjen.",
         "<strong>Sorter.</strong> Velg et område og trykk på <strong>Sorter…</strong>. Sorter etter en eller flere kolonner, og hak av for <strong>Data har overskriftsrad</strong> for å beholde overskriftene øverst.",
         "<strong>Filter.</strong> <strong>Filter</strong> legger til et filter på hver kolonne. Filtrer etter verdiene du hakker av, eller etter en betingelse som <strong>Større enn</strong> eller <strong>Tekst inneholder</strong>. Stripen over rutenettet lister filtrene som er i bruk; <strong>Fjern alle</strong> fjerner dem.",
         "<strong>Finn &amp; erstatt.</strong> Søk i dette arket, alle ark eller et område, med valg for å skille store og små bokstaver, samsvare hele celler, søke i formler eller bruke regulære uttrykk.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Arbeid sammen i det",
       "text": [
-        "Alle med regnearket åpent ser hverandres endringer etter hvert som de skjer, og ser hvem som er i det øverst. Hvis tilkoblingen din faller ut, kan du fortsette å skrive: endringene dine venter og sendes når du er på nett igjen."
+        "Alle med spreadsheetet åpent ser hverandres endringer etter hvert som de skjer, og ser hvem som er i det øverst. Hvis tilkoblingen din faller ut, kan du fortsette å skrive: endringene dine venter og sendes når du er på nett igjen."
       ]
     },
     "versions": {
       "title": "Versjoner og å gå tilbake",
       "text": [
-        "Et regneark har ingen utkast og ingen Publiser: det du skriver, lagres med en gang. Versjoner er sikkerhetsnettet ditt."
+        "Et spreadsheet har ingen utkast og ingen Publiser: det du skriver, lagres med en gang. Versjoner er sikkerhetsnettet ditt."
       ],
       "items": [
         "<strong>Lagre versjon</strong> lagrer en navngitt versjon du kan gå tilbake til.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agenter i regneark",
+      "title": "Agenter i spreadsheets",
       "text": [
-        "Be en agent i en samtale om å fylle ut, rydde i eller kontrollere et regneark. Den jobber i samme levende regneark som du har åpent, så du ser cellene endre seg. En agents redigeringer holdes ikke tilbake for godkjenning: de automatiske versjonene er det som lar deg angre dem, og banneren forteller deg hvilken agent som gjorde hva."
+        "Be en agent i en samtale om å fylle ut, rydde i eller kontrollere et spreadsheet. Den jobber i samme levende spreadsheet som du har åpent, så du ser cellene endre seg. En agents redigeringer holdes ikke tilbake for godkjenning: de automatiske versjonene er det som lar deg angre dem, og banneren forteller deg hvilken agent som gjorde hva."
       ]
     },
     "good": {
       "title": "Greit å vite",
       "items": [
         "Sammenslåtte celler fra en importert fil beholdes i filen, men vises ikke som sammenslått. Datavalidering, cellekommentarer, diagrammer, bilder og pivottabeller støttes ikke ennå.",
-        "Et regneark følger tilgangen til mappen det ligger i, som ethvert annet dokument. Se <documents>Hvem som kan se hva</documents>.",
-        "En endring i et regneark vekker ikke en agent som følger mappen for endringer."
+        "Et spreadsheet følger tilgangen til mappen det ligger i, som ethvert annet dokument. Se <documents>Hvem som kan se hva</documents>.",
+        "En endring i et spreadsheet vekker ikke en agent som følger mappen for endringer."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Et regneark med et filter på Eier-kolonnen, en automatisk versjonsbanner, formateringsverktøylinjen og handlingslinjen.",
+      "alt": "Et spreadsheet med et filter på Eier-kolonnen, en automatisk versjonsbanner, formateringsverktøylinjen og handlingslinjen.",
       "caption": "Et filter i bruk, og banneren for en versjon Nessie tok før en agent slettet rader."
     },
     "phone": {
-      "alt": "Det samme regnearket på en telefon.",
-      "caption": "Regneark fungerer også på telefoner."
+      "alt": "Det samme spreadsheetet på en telefon.",
+      "caption": "Spreadsheets fungerer også på telefoner."
     }
   }
 }

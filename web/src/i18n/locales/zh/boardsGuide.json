@@ -114,7 +114,7 @@
     "items": [
       "<strong>评论</strong>：在底部的输入框中书写，然后选择<strong>发布</strong>。<strong>附加</strong>可添加文件，既可以作为文档，也可以作为附件。你自己的评论可以通过其菜单进行编辑或删除。",
       "<strong>附件</strong>：<strong>上传文件</strong>，或将文件拖到列表上。移除文件会将其标记为已移除，并附上你的姓名和一个可选的原因；该文件仍可下载。",
-      "<strong>文档</strong>：从项目的“文档”中链接一份文档或文件夹，上传文件，或开始一份属于该工单的<strong>新建笔记</strong>或<strong>新建电子表格</strong>。",
+      "<strong>文档</strong>：从项目的“文档”中链接一份文档或文件夹，上传文件，或开始一份属于该工单的<strong>新建笔记</strong>或<strong>新建 spreadsheet</strong>。",
       "<strong>标签</strong>：选择现有标签，或输入新名称并创建。<strong>管理标签…</strong>会打开该看板的标签设置。"
     ]
   },

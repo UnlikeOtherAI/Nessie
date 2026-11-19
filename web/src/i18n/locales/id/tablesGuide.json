@@ -5,14 +5,14 @@
       "title": "Di mana menemukannya",
       "items": [
         "Buka <strong>Dokumen</strong> dan pilih <strong>Tabel</strong> di kolom pertamanya. Tabel milik proyek ada di dalam proyek itu: buka <strong>Dokumen</strong>-nya dan pilih <strong>Tabel</strong> di bagian atas.",
-        "Di Dokumen, berkas lembar kerja, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
+        "Di Dokumen, berkas spreadsheet, CSV, atau Excel yang terbuka memiliki <strong>Buat tabel dari ini</strong> di tindakannya. Tindakan ini membuka impor dengan berkas tersebut sudah dipilih.",
         "Saat agen membuat atau mengubah tabel dalam percakapan, agen memposting kartu dengan <strong>Buka tabel</strong>."
       ]
     },
     "choose": {
-      "title": "Tabel atau lembar kerja",
+      "title": "Tabel atau spreadsheet",
       "text": [
-        "Gunakan tabel untuk daftar yang Anda filter, hitung, atau perbarui baris demi baris, dan untuk apa pun yang diperbarui agen di antara setiap eksekusi. Gunakan <spreadsheets>lembar kerja</spreadsheets> untuk rumus, pemformatan, dan tata letak bebas. Lembar kerja dapat diubah menjadi tabel, dan tabel dapat diekspor ke Excel."
+        "Gunakan tabel untuk daftar yang Anda filter, hitung, atau perbarui baris demi baris, dan untuk apa pun yang diperbarui agen di antara setiap eksekusi. Gunakan <spreadsheets>spreadsheet</spreadsheets> untuk rumus, pemformatan, dan tata letak bebas. Spreadsheet dapat diubah menjadi tabel, dan tabel dapat diekspor ke Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Impor lembar kerja atau CSV",
+      "title": "Impor spreadsheet atau CSV",
       "steps": [
         "Buka <strong>Tabel</strong> di Dokumen dan tekan <strong>Impor</strong>, atau gunakan <strong>Buat tabel dari ini</strong> pada berkas di Dokumen.",
         "Di bawah <strong>Di mana daftarnya?</strong>, pilih <strong>Unggah berkas</strong> untuk berkas CSV atau Excel, atau <strong>Pilih dari Dokumen</strong>. Untuk berkas Excel dengan beberapa lembar, pilih satu di bawah <strong>Lembar mana?</strong>.",
@@ -127,7 +127,7 @@
         "Sebuah tabel dapat memuat hingga 250.000 baris dan 300 kolom, dan sebuah tim hingga 200 tabel. Orang yang menjalankan Nessie Anda dapat mengubah batas-batas ini.",
         "Tidak ada rumus dan tidak ada tautan antarbaris dari tabel yang berbeda. Satu-satunya pencarian lintas tabel adalah filter <strong>ada di kolom tabel lain</strong>.",
         "“Minggu ini”, “bulan lalu”, dan “dalam 30 hari terakhir” dihitung dalam UTC.",
-        "Lembar kerja yang diimpor dari Dokumen dibaca pada versi tersimpan terakhirnya.",
+        "Spreadsheet yang diimpor dari Dokumen dibaca pada versi tersimpan terakhirnya.",
         "Tabel berfungsi di ponsel sebagai daftar: cari, buka baris untuk mengedit kolomnya, atau pilih <strong>Tampilkan sebagai tabel</strong> untuk kisi lengkap.",
         "Jika orang yang mengelola Nessie Anda mematikan Tabel, bagian Tabel menghilang, begitu juga alat tabel untuk agen dan program AI yang terhubung."
       ]

@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong>: 일정 목록 보기와 읽기, 바쁜 시간 확인, 일정 만들기·변경·취소, 초대에 응답하기.",
       "<strong>Microsoft Teams</strong>: 채팅, 팀, 채널 목록 보기, 최근 메시지 읽기, 채팅이나 채널에 메시지 보내기. 개인 비서는 Teams 회의 링크를 만들거나 그 링크로 통화를 시작할 수도 있습니다.",
-      "<strong>OneDrive</strong>: OneDrive 검색, 폴더 목록 보기, 문서·PDF·스프레드시트·텍스트 파일 읽기.",
+      "<strong>OneDrive</strong>: OneDrive 검색, 폴더 목록 보기, 문서·PDF·spreadsheet·텍스트 파일 읽기.",
       "<strong>SharePoint</strong>: 열 수 있는 사이트 찾기, 문서 라이브러리 목록 보기, 파일 읽기.",
       "<strong>Microsoft Excel</strong>: 통합 문서의 셀 읽기, 행 추가, 셀 변경."
     ]

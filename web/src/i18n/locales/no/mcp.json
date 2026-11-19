@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Prosjekter, tavler og saker, med deres kommentarer, filer, etiketter, typer og sjekklister",
         "boardsWrite": "Opprette, redigere og flytte saker, og alt på dem",
-        "documentsRead": "Kunnskapsområder, dokumenter og regneark",
+        "documentsRead": "Kunnskapsområder, dokumenter og spreadsheets",
         "documentsWrite": "Utarbeide og redigere dem, og be om å publisere ett",
         "clientsRead": "Kundeinnboksen, kontakter, kontaktlister, nyhetsbrev og kontaktskjemaer",
         "clientsWrite": "Notater, å ta, tildele og lukke samtaler, kontaktlister og forberede nyhetsbrev",

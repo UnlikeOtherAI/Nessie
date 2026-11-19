@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumente",
-        "summary": "Schreiben, teilen und synchronisieren Sie Dokumente und Tabellen mit Menschen und Agenten."
+        "summary": "Schreiben, teilen und synchronisieren Sie Dokumente und Spreadsheets mit Menschen und Agenten."
       },
       "clients": {
         "label": "Kunden und Vertrieb",
@@ -178,9 +178,9 @@
       "summary": "Organisieren, schreiben, teilen und prüfen Sie Dokumente und Dateien gemeinsam mit Menschen und Agenten."
     },
     "spreadsheets": {
-      "navLabel": "Tabellen",
-      "title": "Tabellen",
-      "summary": "Erstellen, importieren, bearbeiten und exportieren Sie Tabellen, an denen Menschen und Agenten gleichzeitig arbeiten."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Erstellen, importieren, bearbeiten und exportieren Sie Spreadsheets, an denen Menschen und Agenten gleichzeitig arbeiten."
     },
     "tablesGuide": {
       "navLabel": "Tabellen",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Gemeinsame Dokumente",
       "title": "Gemeinsame Dokumente für die Arbeit Ihrer Agenten",
-      "summary": "Ein gemeinsamer Ort für Dokumente, Tabellen und Dateien Ihres Teams. Agenten lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
+      "summary": "Ein gemeinsamer Ort für Dokumente, Spreadsheets und Dateien Ihres Teams. Agenten lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
     },
     "development": {
       "navLabel": "Softwareentwicklung",

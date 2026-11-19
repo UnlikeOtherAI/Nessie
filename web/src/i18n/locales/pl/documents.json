@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenty to miejsce, w którym twój zespół trzyma to, co spisuje: plany, notatki, arkusze, makiety i każdy wgrany plik. Osoby i agenci pracują w tych samych dokumentach, z tymi samymi zasadami dostępu, a każda zmiana zachowuje się jako wersja, do której możesz wrócić.",
+  "intro": "Dokumenty to miejsce, w którym twój zespół trzyma to, co spisuje: plany, notatki, spreadsheety, makiety i każdy wgrany plik. Osoby i agenci pracują w tych samych dokumentach, z tymi samymi zasadami dostępu, a każda zmiana zachowuje się jako wersja, do której możesz wrócić.",
   "sections": {
     "find": {
       "title": "Gdzie to znaleźć",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Utwórz dokument, arkusz, tabelę lub makietę",
+      "title": "Utwórz dokument, spreadsheet, tabelę lub makietę",
       "steps": [
         "Otwórz folder, w którym ma się znaleźć.",
-        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Arkusz</strong>, <strong>Tabela</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
-        "Wpisz tytuł. Nowy dokument otwiera się w edytorze; arkusz lub makieta otwiera się gotowa do użycia."
+        "Naciśnij <strong>Nowy</strong> i wybierz <strong>Folder</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Makieta</strong> albo <strong>Wgraj…</strong>.",
+        "Wpisz tytuł. Nowy dokument otwiera się w edytorze; spreadsheet lub makieta otwiera się gotowa do użycia."
       ],
       "after": [
         "Kliknięcie prawym przyciskiem w pustym miejscu folderu oferuje te same wybory. Pusty folder pokazuje też przyciski dla tych, które do niego pasują.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Podgląd.</strong> Pliki PDF, obrazy, wideo, dźwięk i pliki tekstowe otwierają się w Dokumentach. Inne pliki Office, książki i długie pliki otwierają się jako przeszukiwalny podgląd tekstu; pobierz plik, aby zobaczyć jego oryginalny układ.",
         "<strong>Dokumenty Word.</strong> Prześlij plik .docx, aby zaimportować jego tekst i podstawową strukturę do edytowalnego dokumentu Nessie. Formatowanie może się różnić. Oryginalny plik będzie dostępny do pobrania także po edycji dokumentu.",
-        "<strong>Pliki arkuszy.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się arkuszem, który możesz tutaj edytować. Zobacz <spreadsheets>Arkusze</spreadsheets>.",
+        "<strong>Pliki spreadsheetów.</strong> Wgrany plik .xlsx, .csv lub .tsv staje się spreadsheetem, który możesz tutaj edytować. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Pliki tekstowe.</strong> Pliki Markdown, HTML i zwykły tekst można edytować na miejscu przez <strong>Edytuj Markdown</strong>, <strong>Edytuj HTML</strong> albo <strong>Edytuj plik tekstowy</strong>.",
         "<strong>Nowa wersja pliku.</strong> Wybierz <strong>Wgraj nową wersję…</strong> z menu pliku. Starsze wersje pozostają w jego historii.",
         "<strong>Archiwa.</strong> Plik .zip lub inne archiwum pokazuje swoją zawartość po wybraniu <strong>Pokaż zawartość archiwum</strong>. <strong>Rozpakuj</strong> umieszcza jej zawartość w nowym folderze obok."
@@ -182,7 +182,7 @@
         "Naciśnij <strong>Pobierz ZIP</strong>, <strong>Przenieś do…</strong> albo <strong>Usuń</strong>."
       ],
       "after": [
-        "ZIP może zawierać do 500 pozycji i 60 MiB. Foldery przychodzą wraz z całą zawartością, którą widzisz. Dokumenty trafiają jako Markdown lub HTML, arkusze jako .xlsx, makiety jako .wf.zip, a pliki w postaci, w jakiej zostały wgrane. Jeśli jedna pozycja nie przeniesie się albo nie usunie, pozostałe są gotowe, a resztę możesz ponowić."
+        "ZIP może zawierać do 500 pozycji i 60 MiB. Foldery przychodzą wraz z całą zawartością, którą widzisz. Dokumenty trafiają jako Markdown lub HTML, spreadsheety jako .xlsx, makiety jako .wf.zip, a pliki w postaci, w jakiej zostały wgrane. Jeśli jedna pozycja nie przeniesie się albo nie usunie, pozostałe są gotowe, a resztę możesz ponowić."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Zobacz, kto jest w dokumencie",
       "text": [
-        "Gdy inni — ludzie lub agenci — mają otwarty ten sam dokument albo arkusz, ich zdjęcia pojawiają się na górze, a ich miejsce w tekście jest zaznaczone. Najedź na zdjęcie, by zobaczyć, gdzie są."
+        "Gdy inni — ludzie lub agenci — mają otwarty ten sam dokument albo spreadsheet, ich zdjęcia pojawiają się na górze, a ich miejsce w tekście jest zaznaczone. Najedź na zdjęcie, by zobaczyć, gdzie są."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Napisz <strong>Instrukcje</strong> agenta i zapisz."
       ],
       "after": [
-        "Dokument pokazuje wtedy <strong>Wysłano do</strong> agenta do przeglądu, a <strong>Przejrzane przez</strong> — gdy już go obejrzał; <strong>Otwórz wątek przeglądu</strong> w jego menu otwiera rozmowę. Wstrzymujesz lub zmieniasz to w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Agent nigdy nie budzi się przez własne edycje, a arkusze go nie uruchamiają."
+        "Dokument pokazuje wtedy <strong>Wysłano do</strong> agenta do przeglądu, a <strong>Przejrzane przez</strong> — gdy już go obejrzał; <strong>Otwórz wątek przeglądu</strong> w jego menu otwiera rozmowę. Wstrzymujesz lub zmieniasz to w <strong>Administracja</strong> → <strong>Automatyzacje</strong>. Agent nigdy nie budzi się przez własne edycje, a spreadsheety go nie uruchamiają."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Utwórz przestrzeń: nazwa, kto ją widzi i którzy agenci mogą w niej pracować."
     },
     "newMenu": {
-      "alt": "Menu Nowy: Folder, Dokument, Arkusz, Makieta i Wgraj.",
-      "caption": "Nowy dodaje folder, dokument, arkusz lub makietę albo wgrywa pliki."
+      "alt": "Menu Nowy: Folder, Dokument, Spreadsheet, Makieta i Wgraj.",
+      "caption": "Nowy dodaje folder, dokument, spreadsheet lub makietę albo wgrywa pliki."
     },
     "archive": {
       "alt": "Zawartość archiwum wymieniona w oknie, z przyciskiem Rozpakuj.",

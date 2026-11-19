@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenty, konverzácie a dashboardy",
     "items": [
-      "<strong>Dokumenty</strong> sú vlastný dokumentový priestor projektu: poznámky, tabuľky, súbory a priečinky. Každý, kto môže projekt otvoriť, ich môže čítať a agenti pracujúci na tiketoch projektu ich môžu používať.",
+      "<strong>Dokumenty</strong> sú vlastný dokumentový priestor projektu: poznámky, spreadsheety, súbory a priečinky. Každý, kto môže projekt otvoriť, ich môže čítať a agenti pracujúci na tiketoch projektu ich môžu používať.",
       "<strong>Kanály</strong> na prehľade otvoria najrušnejšiu konverzáciu projektu. Ak chcete pridať ďalší, prejdite na <strong>Kanály</strong> v hlavnej navigácii, otvorte ponuku v riadku projektu a vyberte <strong>Pridať kanál do projektu</strong>.",
       "<strong>Dashboardy</strong> zobrazujú živé čísla zo služieb, ktoré projekt pripája. Začnite jedným z <strong>Prázdneho dashboardu</strong>, alebo opíšte, čo chcete, cez <strong>Opýtať sa Dizajnéra dashboardov</strong>; pozri <dashboards>Dashboardy</dashboards>."
     ]

@@ -1,5 +1,5 @@
 {
-  "intro": "Documentos es donde tu equipo guarda lo que escribe: planes, notas, hojas de cálculo, wireframes y cada archivo que subas. Las personas y los agentes trabajan en los mismos documentos, con las mismas reglas de acceso, y cada cambio se guarda como una versión a la que puedes volver.",
+  "intro": "Documentos es donde tu equipo guarda lo que escribe: planes, notas, spreadsheets, wireframes y cada archivo que subas. Las personas y los agentes trabajan en los mismos documentos, con las mismas reglas de acceso, y cada cambio se guarda como una versión a la que puedes volver.",
   "sections": {
     "find": {
       "title": "Dónde encontrarlo",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Crea un documento, una hoja de cálculo, una tabla o un wireframe",
+      "title": "Crea un documento, un spreadsheet, una tabla o un wireframe",
       "steps": [
         "Abre la carpeta donde debe ir.",
-        "Pulsa <strong>Nuevo</strong> y elige <strong>Carpeta</strong>, <strong>Documento</strong>, <strong>Hoja de cálculo</strong>, <strong>Tabla</strong>, <strong>Wireframe</strong> o <strong>Subir…</strong>.",
-        "Escribe un título. Un documento nuevo se abre en el editor; una hoja de cálculo o un wireframe se abren listos para usar."
+        "Pulsa <strong>Nuevo</strong> y elige <strong>Carpeta</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabla</strong>, <strong>Wireframe</strong> o <strong>Subir…</strong>.",
+        "Escribe un título. Un documento nuevo se abre en el editor; un spreadsheet o un wireframe se abren listos para usar."
       ],
       "after": [
         "Hacer clic derecho en una parte vacía de una carpeta ofrece las mismas opciones. Una carpeta vacía también muestra botones para las que van en ella.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Vistas previas.</strong> Los PDF, las imágenes, el vídeo, el audio y los archivos de texto se abren en Documentos. Otros archivos de Office, libros y archivos largos se abren como una vista previa de texto legible y con búsqueda; descarga el archivo para conservar su diseño original.",
         "<strong>Documentos de Word.</strong> Sube un archivo .docx para importar su texto y estructura básica a un documento de Nessie editable. El formato puede variar. El archivo original seguirá disponible para descargar, incluso después de editar el documento.",
-        "<strong>Hojas de cálculo.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en una hoja de cálculo que puedes editar aquí. Consulta <spreadsheets>Hojas de cálculo</spreadsheets>.",
+        "<strong>Spreadsheets.</strong> Un archivo .xlsx, .csv o .tsv subido se convierte en un spreadsheet que puedes editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Archivos de texto.</strong> Los archivos Markdown, HTML y de texto plano pueden editarse en su sitio con <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> o <strong>Editar archivo de texto</strong>.",
         "<strong>Una nueva versión de un archivo.</strong> Elige <strong>Subir nueva versión…</strong> desde el menú del archivo. Las versiones anteriores permanecen en su historial.",
         "<strong>Archivos comprimidos.</strong> Un .zip u otro archivo comprimido muestra su contenido con <strong>Ver contenido del archivo</strong>. <strong>Descomprimir</strong> lo coloca en una carpeta nueva a su lado."
@@ -182,7 +182,7 @@
         "Pulsa <strong>Descargar ZIP</strong>, <strong>Mover a…</strong> o <strong>Eliminar</strong>."
       ],
       "after": [
-        "Un ZIP admite hasta 500 elementos y 60 MiB. Las carpetas se incluyen con todo lo que contienen y que puedes ver. Los documentos llegan como Markdown o HTML, las hojas de cálculo como .xlsx, los wireframes como .wf.zip y los archivos tal como se subieron. Si un elemento falla al moverse o eliminarse, los demás quedan hechos y puedes reintentar el resto."
+        "Un ZIP admite hasta 500 elementos y 60 MiB. Las carpetas se incluyen con todo lo que contienen y que puedes ver. Los documentos llegan como Markdown o HTML, los spreadsheets como .xlsx, los wireframes como .wf.zip y los archivos tal como se subieron. Si un elemento falla al moverse o eliminarse, los demás quedan hechos y puedes reintentar el resto."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Mira quién está en un documento",
       "text": [
-        "Cuando otros —personas o agentes— tienen abierto el mismo documento o la misma hoja de cálculo, sus imágenes aparecen en la parte superior, y su posición en el texto queda marcada. Pasa el cursor sobre una imagen para ver dónde están."
+        "Cuando otros —personas o agentes— tienen abierto el mismo documento o el mismo spreadsheet, sus imágenes aparecen en la parte superior, y su posición en el texto queda marcada. Pasa el cursor sobre una imagen para ver dónde están."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Escribe las <strong>Instrucciones</strong> del agente y guarda."
       ],
       "after": [
-        "El documento muestra entonces <strong>Enviado a</strong> el agente para revisión, y <strong>Revisado por</strong> él una vez que lo ha mirado; <strong>Abrir hilo de revisión</strong> en su menú abre la conversación. Puedes pausarlo o cambiarlo en <strong>Admin</strong> → <strong>Automatizaciones</strong>. El agente nunca se despierta por sus propias ediciones, y las hojas de cálculo no lo despiertan."
+        "El documento muestra entonces <strong>Enviado a</strong> el agente para revisión, y <strong>Revisado por</strong> él una vez que lo ha mirado; <strong>Abrir hilo de revisión</strong> en su menú abre la conversación. Puedes pausarlo o cambiarlo en <strong>Admin</strong> → <strong>Automatizaciones</strong>. El agente nunca se despierta por sus propias ediciones, y los spreadsheets no lo despiertan."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Crear un espacio: un nombre, quién puede verlo y qué agentes pueden trabajar en él."
     },
     "newMenu": {
-      "alt": "El menú Nuevo: Carpeta, Documento, Hoja de cálculo, Wireframe y Subir.",
-      "caption": "Nuevo añade una carpeta, un documento, una hoja de cálculo o un wireframe, o sube archivos."
+      "alt": "El menú Nuevo: Carpeta, Documento, Spreadsheet, Wireframe y Subir.",
+      "caption": "Nuevo añade una carpeta, un documento, un spreadsheet o un wireframe, o sube archivos."
     },
     "archive": {
       "alt": "El contenido de un archivo comprimido listado en un diálogo, con un botón Descomprimir.",

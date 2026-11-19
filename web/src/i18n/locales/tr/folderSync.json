@@ -35,10 +35,10 @@
         "<strong>Klasörler</strong>, okuyabildiğiniz her alan ve proje için bir tane olmak üzere klasörler olarak görünür; kendi belgeleriniz Belgelerim altındadır.",
         "<strong>Yüklenen dosyalar</strong> özgün biçimlerini korur ve düzenleyebildiğinizde iki yönlü eşitlenir.",
         "<strong>Belgeler</strong> Markdown (.md) dosyalarına dönüşür ve iki yönlü eşitlenir. Bir Markdown dosyasının tutamayacağı biçimlendirmesi olan bir belge, bilgisayarda salt okunurdur.",
-        "<strong>Elektronik tablolar</strong>, en son kaydedilen sürümlerinin .xlsx dosyaları olur ve bilgisayarda salt okunurdur. Bunları Nessie’de düzenleyin."
+        "<strong>Spreadsheet’ler</strong>, en son kaydedilen sürümlerinin .xlsx dosyaları olur ve bilgisayarda salt okunurdur. Bunları Nessie’de düzenleyin."
       ],
       "after": [
-        "Kopyalanmaz: ajanların kendi belgeleri, tek tek sizinle paylaşılan belgeler, arşivlenmiş belgeler, bağlantılar ve kısayollar ile 5 GB’tan büyük dosyalar. Yepyeni bir elektronik tablo, ilk sürümü kaydedildiğinde görünür."
+        "Kopyalanmaz: ajanların kendi belgeleri, tek tek sizinle paylaşılan belgeler, arşivlenmiş belgeler, bağlantılar ve kısayollar ile 5 GB’tan büyük dosyalar. Yepyeni bir spreadsheet, ilk sürümü kaydedildiğinde görünür."
       ]
     },
     "decide": {

@@ -338,7 +338,7 @@
       "moved_to_other_space": "Auf {{name}} lassen sich Dateien nicht zwischen Bereichen verschieben, daher wurde es zurückgelegt. Verschieben Sie es in Nessie in den anderen Bereich.",
       "type_changed": "Eine Datei und ein Ordner hatten denselben Namen. Der Eintrag auf {{name}} wurde umbenannt.",
       "read_only_document_formatting": "Dieses Dokument hat Formatierung, die eine Datei nicht halten kann, daher ist es auf {{name}} schreibgeschützt. Ihre Änderung liegt daneben.",
-      "read_only_spreadsheet": "Tabellen sind auf {{name}} schreibgeschützt; bearbeiten Sie sie in Nessie. Ihre Änderung liegt daneben.",
+      "read_only_spreadsheet": "Spreadsheets sind auf {{name}} schreibgeschützt; bearbeiten Sie sie in Nessie. Ihre Änderung liegt daneben.",
       "read_only_published": "Sie können dieses Dokument lesen, aber nicht ändern. Ihre Änderung liegt daneben.",
       "read_only_no_write_access": "Sie können dieses Dokument nicht ändern. Ihre Änderung liegt daneben.",
       "access_removed": "Sie haben in Nessie keinen Zugriff mehr auf diesen Bereich, daher liegt sein Ordner auf {{name}} jetzt unter Gelöschte Dateien.",

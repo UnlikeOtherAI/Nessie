@@ -5,14 +5,14 @@
       "title": "Kust seda leida",
       "items": [
         "Ava <strong>Dokumendid</strong> ja vali esimeses veerus <strong>Andmetabelid</strong>. Projekti enda andmetabelid on selles projektis: ava selle <strong>Dokumendid</strong> ja vali üleval <strong>Andmetabelid</strong>.",
-        "Dokumentides on avatud arvutustabelil või CSV- või Exceli failil toimingute hulgas <strong>Tee sellest andmetabel</strong>. See avab impordi koos valitud failiga.",
+        "Dokumentides on avatud spreadsheetil või CSV- või Exceli failil toimingute hulgas <strong>Tee sellest andmetabel</strong>. See avab impordi koos valitud failiga.",
         "Kui agent teeb vestluses andmetabeli või muudab seda, postitab ta kaardi nupuga <strong>Ava andmetabel</strong>."
       ]
     },
     "choose": {
-      "title": "Andmetabel või arvutustabel",
+      "title": "Andmetabel või spreadsheet",
       "text": [
-        "Kasuta andmetabelit loendi jaoks, mida filtreerid, loendad või uuendad rida-realt, ning kõige jaoks, mida agent hoiab ajakohasena käivituste vahel. Kasuta <spreadsheets>arvutustabelit</spreadsheets> valemite, vormingu ja vaba paigutuse jaoks. Arvutustabeli saab muuta andmetabeliks ja andmetabeli eksportida Excelisse."
+        "Kasuta andmetabelit loendi jaoks, mida filtreerid, loendad või uuendad rida-realt, ning kõige jaoks, mida agent hoiab ajakohasena käivituste vahel. Kasuta <spreadsheets>spreadsheeti</spreadsheets> valemite, vormingu ja vaba paigutuse jaoks. Spreadsheeti saab muuta andmetabeliks ja andmetabeli eksportida Excelisse."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Arvutustabeli või CSV importimine",
+      "title": "Spreadsheeti või CSV importimine",
       "steps": [
         "Ava Dokumentides <strong>Andmetabelid</strong> ja vajuta <strong>Impordi</strong>, või kasuta Dokumentides failil nuppu <strong>Tee sellest andmetabel</strong>.",
         "Jaotises <strong>Kus on loend?</strong> vali CSV- või Exceli faili jaoks <strong>Laadi fail üles</strong> või <strong>Vali dokumentidest</strong>. Mitme lehega Exceli faili puhul vali üks jaotises <strong>Milline leht?</strong>.",
@@ -127,7 +127,7 @@
         "Andmetabel mahutab kuni 250 000 rida ja 300 veergu ning meeskond kuni 200 andmetabelit. Inimene, kes sinu Nessiet haldab, võib neid piiranguid muuta.",
         "Valemeid ei ole ega ole linke erinevate andmetabelite ridade vahel. Ainus andmetabelitevaheline otsing on filter <strong>on teise andmetabeli veerus</strong>.",
         "„See nädal“, „eelmine kuu“ ja „viimase 30 päeva jooksul“ arvutatakse UTC järgi.",
-        "Dokumentidest imporditud arvutustabelit loetakse viimase salvestatud versiooni järgi.",
+        "Dokumentidest imporditud spreadsheeti loetakse viimase salvestatud versiooni järgi.",
         "Andmetabel töötab telefonidel loendina: otsi, ava rida, et muuta selle välju, või vali <strong>Näita tabelina</strong> täieliku ruudustiku jaoks.",
         "Kui teie Nessie haldaja lülitab Andmetabelid välja, kaob jaotis Andmetabelid ning koos sellega agentide ja ühendatud tehisintellektiprogrammide tabelitööriistad."
       ]

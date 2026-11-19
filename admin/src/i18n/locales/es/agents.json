@@ -781,8 +781,8 @@
         "description": "Leer y editar archivos y adjuntos de mensajes."
       },
       "spreadsheets": {
-        "label": "Hojas de cálculo",
-        "description": "Editar celdas, fórmulas, hojas, ordenaciones y filtros."
+        "label": "Spreadsheets",
+        "description": "Editar spreadsheets: celdas, fórmulas, hojas, ordenaciones y filtros."
       },
       "tables": {
         "label": "Tablas de datos",

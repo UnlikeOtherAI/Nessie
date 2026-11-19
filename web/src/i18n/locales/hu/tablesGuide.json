@@ -5,14 +5,14 @@
       "title": "Hol találja",
       "items": [
         "Nyissa meg a <strong>Dokumentumok</strong> részt, és válassza az első oszlopában az <strong>Adattáblák</strong> lehetőséget. Egy projekt saját adattáblái abban a projektben vannak: nyissa meg annak a <strong>Dokumentumok</strong> részét, és a tetején válassza az <strong>Adattáblák</strong> lehetőséget.",
-        "A Dokumentumokban egy megnyitott táblázat, CSV- vagy Excel-fájl műveletei között ott van a <strong>Tábla készítése ebből</strong>. Ez az importálást megnyitja, a fájllal már kiválasztva.",
+        "A Dokumentumokban egy megnyitott spreadsheet, CSV- vagy Excel-fájl műveletei között ott van a <strong>Tábla készítése ebből</strong>. Ez az importálást megnyitja, a fájllal már kiválasztva.",
         "Amikor egy ügynök beszélgetésben tábla létrehoz vagy módosít, <strong>Tábla megnyitása</strong> gombbal ellátott kártyát küld."
       ]
     },
     "choose": {
-      "title": "Tábla vagy táblázat",
+      "title": "Tábla vagy spreadsheet",
       "text": [
-        "Használjon táblát olyan listához, amelyet sorról sorra szűr, számol vagy frissít, és mindenhez, amit egy ügynök futások között naprakészen tart. Képletekhez, formázáshoz és szabad elrendezéshez használjon <spreadsheets>táblázatot</spreadsheets>. A táblázat átalakítható táblává, a tábla pedig Excelbe exportálható."
+        "Használjon táblát olyan listához, amelyet sorról sorra szűr, számol vagy frissít, és mindenhez, amit egy ügynök futások között naprakészen tart. Képletekhez, formázáshoz és szabad elrendezéshez használjon <spreadsheets>spreadsheetet</spreadsheets>. A spreadsheet átalakítható táblává, a tábla pedig Excelbe exportálható."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Táblázat vagy CSV importálása",
+      "title": "Spreadsheet vagy CSV importálása",
       "steps": [
         "Nyissa meg az <strong>Adattáblák</strong> részt a Dokumentumokban, és nyomja meg az <strong>Importálás</strong> gombot, vagy használja a <strong>Tábla készítése ebből</strong> lehetőséget egy fájlon a Dokumentumokban.",
         "A <strong>Hol van a lista?</strong> alatt válassza a <strong>Fájl feltöltése</strong> lehetőséget CSV- vagy Excel-fájlhoz, vagy a <strong>Választás a Dokumentumokból</strong> lehetőséget. Több munkalapos Excel-fájlnál a <strong>Melyik munkalap?</strong> alatt válasszon egyet.",
@@ -127,7 +127,7 @@
         "Egy tábla legfeljebb 250 000 sort és 300 oszlopot tartalmazhat, egy csapat pedig legfeljebb 200 táblát. Az, aki a Nessie-t üzemelteti, módosíthatja ezeket a korlátokat.",
         "Nincsenek képletek, és nincs kapcsolat különböző táblák sorai között. Az egyetlen táblák közötti keresés a <strong>szerepel egy másik tábla oszlopában</strong> szűrő.",
         "A „ezen a héten”, „előző hónap” és „az elmúlt 30 napban” kifejezéseket UTC szerint számoljuk.",
-        "A Dokumentumokból importált táblázatot annak utolsó mentett verziójából olvassuk.",
+        "A Dokumentumokból importált spreadsheetet annak utolsó mentett verziójából olvassuk.",
         "Telefonon a tábla listaként működik: kereshet benne, megnyithat egy sort a mezőinek szerkesztéséhez, vagy a teljes rácshoz válassza a <strong>Megjelenítés táblázatként</strong> lehetőséget.",
         "Ha a Nessie üzemeltetője kikapcsolja az Adattáblákat, eltűnik az Adattáblák szakasz, és vele együtt az ügynökök és a csatlakoztatott MI-programok táblaeszközei is."
       ]

@@ -1,19 +1,19 @@
 {
-  "intro": "As folhas de cálculo do Nessie vivem nos Documentos, ao lado de tudo o resto que a sua equipa escreve. Várias pessoas e agentes podem trabalhar na mesma folha de cálculo ao mesmo tempo, cada alteração é em direto, e as versões são guardadas por si, para que um erro nunca seja definitivo.",
+  "intro": "Os spreadsheets do Nessie vivem nos Documentos, ao lado de tudo o resto que a sua equipa escreve. Várias pessoas e agentes podem trabalhar no mesmo spreadsheet ao mesmo tempo, cada alteração é em direto, e as versões são guardadas por si, para que um erro nunca seja definitivo.",
   "sections": {
     "find": {
       "title": "Onde a encontrar",
       "items": [
-        "Abra os <strong>Docs</strong> na barra da esquerda, vá a uma pasta e abra uma folha de cálculo. As folhas de cálculo têm um ícone de grelha.",
+        "Abra os <strong>Docs</strong> na barra da esquerda, vá a uma pasta e abra um spreadsheet. Os spreadsheets têm um ícone de grelha.",
         "Num projeto, abra <strong>Docs</strong> no menu do projeto.",
-        "A barra na parte inferior de uma folha de cálculo aberta tem as suas ações: ordenar, filtrar, procurar, <strong>Guardar versão</strong>, <strong>Histórico</strong>, <strong>Exportar</strong> e <strong>Ecrã inteiro</strong>."
+        "A barra na parte inferior de um spreadsheet aberto tem as suas ações: ordenar, filtrar, procurar, <strong>Guardar versão</strong>, <strong>Histórico</strong>, <strong>Exportar</strong> e <strong>Ecrã inteiro</strong>."
       ]
     },
     "create": {
-      "title": "Criar uma folha de cálculo",
+      "title": "Criar um spreadsheet",
       "steps": [
         "Abra a pasta onde deve ficar.",
-        "Carregue em <strong>Novo</strong> → <strong>Folha de cálculo</strong>.",
+        "Carregue em <strong>Novo</strong> → <strong>Spreadsheet</strong>.",
         "Escreva um <strong>Título</strong> e carregue em <strong>Criar</strong>. Abre-se a grelha vazia."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Trazer um ficheiro do Excel ou CSV",
       "steps": [
         "Abra a pasta e escolha <strong>Novo</strong> → <strong>Carregar…</strong>, ou arraste o ficheiro para a pasta.",
-        "Escolha um ficheiro .xlsx, .csv ou .tsv. Passa a ser uma folha de cálculo que pode editar aqui.",
+        "Escolha um ficheiro .xlsx, .csv ou .tsv. Passa a ser um spreadsheet que pode editar aqui.",
         "Leia a nota quando a importação terminar: <strong>Importado sem perder nada.</strong>, ou uma lista do que esta versão não consegue transportar."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Trabalhe na grelha",
       "items": [
-        "<strong>Fórmulas e formatação.</strong> Fórmulas, formatos de número, tipos de letra, cores, bordas, linhas e colunas fixas, e várias folhas numa mesma folha de cálculo funcionam todas. <strong>Formato</strong> mostra ou oculta a barra de formatação.",
+        "<strong>Fórmulas e formatação.</strong> Fórmulas, formatos de número, tipos de letra, cores, bordas, linhas e colunas fixas, e várias folhas num mesmo spreadsheet funcionam todas. <strong>Formato</strong> mostra ou oculta a barra de formatação.",
         "<strong>Ordenar.</strong> Selecione um intervalo e carregue em <strong>Ordenar…</strong>. Ordene por uma ou mais colunas, e marque <strong>Os dados têm linha de cabeçalho</strong> para manter os títulos no topo.",
         "<strong>Filtrar.</strong> <strong>Filtrar</strong> acrescenta um filtro a cada coluna. Filtre pelos valores que marcar, ou por uma condição como <strong>Maior do que</strong> ou <strong>Texto contém</strong>. A faixa por cima da grelha lista os filtros em uso; <strong>Limpar tudo</strong> remove-os.",
         "<strong>Procurar &amp; substituir.</strong> Pesquise nesta folha, em todas as folhas ou num intervalo, com opções para distinguir maiúsculas, corresponder células inteiras, pesquisar dentro de fórmulas ou usar expressões regulares.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Trabalhem juntos",
       "text": [
-        "Todos os que têm a folha de cálculo aberta veem as alterações uns dos outros à medida que acontecem, e veem quem está nela no topo. Se a sua ligação cair, pode continuar a escrever: as suas edições ficam à espera e são enviadas quando voltar a estar online."
+        "Todos os que têm o spreadsheet aberto veem as alterações uns dos outros à medida que acontecem, e veem quem está nele no topo. Se a sua ligação cair, pode continuar a escrever: as suas edições ficam à espera e são enviadas quando voltar a estar online."
       ]
     },
     "versions": {
       "title": "Versões e como voltar atrás",
       "text": [
-        "Uma folha de cálculo não tem rascunho nem Publicar: o que escreve é guardado de imediato. As versões são a sua rede de segurança."
+        "Um spreadsheet não tem rascunho nem Publicar: o que escreve é guardado de imediato. As versões são a sua rede de segurança."
       ],
       "items": [
         "<strong>Guardar versão</strong> guarda uma versão com nome à qual pode voltar.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agentes nas folhas de cálculo",
+      "title": "Agentes nos spreadsheets",
       "text": [
-        "Peça a um agente, numa conversa, que preencha, arrume ou verifique uma folha de cálculo. Ele trabalha na mesma folha de cálculo em direto que tem aberta, por isso vê as células mudarem. As edições de um agente não ficam retidas à espera de aprovação: são as versões automáticas que lhe permitem desfazê-las, e a faixa indica-lhe qual o agente que fez o quê."
+        "Peça a um agente, numa conversa, que preencha, arrume ou verifique um spreadsheet. Ele trabalha no mesmo spreadsheet em direto que tem aberto, por isso vê as células mudarem. As edições de um agente não ficam retidas à espera de aprovação: são as versões automáticas que lhe permitem desfazê-las, e a faixa indica-lhe qual o agente que fez o quê."
       ]
     },
     "good": {
       "title": "Bom saber",
       "items": [
         "As células combinadas de um ficheiro importado são mantidas no ficheiro, mas não são mostradas como combinadas. A validação de dados, os comentários de células, os gráficos, as imagens e as tabelas dinâmicas ainda não são suportados.",
-        "Uma folha de cálculo segue o acesso da pasta em que está, como qualquer outro documento. Veja <documents>Quem pode ver o quê</documents>.",
-        "Uma alteração a uma folha de cálculo não acorda um agente que vigia a pasta para alterações."
+        "Um spreadsheet segue o acesso da pasta em que está, como qualquer outro documento. Veja <documents>Quem pode ver o quê</documents>.",
+        "Uma alteração a um spreadsheet não acorda um agente que vigia a pasta para alterações."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Uma folha de cálculo com um filtro na coluna Proprietário, uma faixa de versão automática, a barra de formatação e a barra de ações.",
+      "alt": "Um spreadsheet com um filtro na coluna Proprietário, uma faixa de versão automática, a barra de formatação e a barra de ações.",
       "caption": "Um filtro em uso, e a faixa da versão que o Nessie guardou antes de um agente eliminar linhas."
     },
     "phone": {
-      "alt": "A mesma folha de cálculo num telemóvel.",
-      "caption": "As folhas de cálculo também funcionam em telemóveis."
+      "alt": "O mesmo spreadsheet num telemóvel.",
+      "caption": "Os spreadsheets também funcionam em telemóveis."
     }
   }
 }

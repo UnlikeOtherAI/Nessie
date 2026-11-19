@@ -1,12 +1,12 @@
 {
-  "intro": "Większość zespołów trzyma wiedzę jednocześnie w czterech miejscach: we wspólnym dysku, w wiki, którego nikt nie aktualizuje, w arkuszach przesyłanych mailem i w skrzynce tego, kto napisał ostatnią wersję. Agenci nie mogą pomóc z dokumentami, których nie potrafią znaleźć. W Nessie plany, notatki, arkusze i pliki, z którymi pracuje twój zespół, leżą w jednym miejscu, a twoi agenci pracują w nich obok ciebie — z takim samym dostępem jak wszyscy.",
+  "intro": "Większość zespołów trzyma wiedzę jednocześnie w czterech miejscach: we wspólnym dysku, w wiki, którego nikt nie aktualizuje, w spreadsheetach przesyłanych mailem i w skrzynce tego, kto napisał ostatnią wersję. Agenci nie mogą pomóc z dokumentami, których nie potrafią znaleźć. W Nessie plany, notatki, spreadsheety i pliki, z którymi pracuje twój zespół, leżą w jednym miejscu, a twoi agenci pracują w nich obok ciebie — z takim samym dostępem jak wszyscy.",
   "figures": {
     "tree": {
       "alt": "Dokumenty Nessie z drzewem folderów po lewej i otwartym dokumentem Plan startu po prawej.",
       "caption": "Wiosenny start sieci kawiarni: plan, przepisy, wyceny dostawców, koszty menu i zdjęcia w jednym folderze."
     },
     "spreadsheet": {
-      "alt": "Arkusz w Nessie z zastosowanym filtrem i banerem wersji zapisanej przed usunięciem wierszy przez agenta.",
+      "alt": "Spreadsheet w Nessie z zastosowanym filtrem i banerem wersji zapisanej przed usunięciem wierszy przez agenta.",
       "caption": "Agent usunął trzy wiersze. Nessie najpierw zapisał wersję i o tym informuje."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Jedno miejsce na to, co zespół zapisuje",
       "text": [
-        "Każda osoba ma <strong>Moje dokumenty</strong>. Każdy projekt ma własny folder, wewnątrz projektu i w Dokumentach. Przestrzenie zawierają to, co udostępnia grupa, na przykład politykę całej firmy. Wgraj cokolwiek — pliki PDF, pliki biurowe, zdjęcia, archiwa — albo pisz w Nessie: dokumenty, arkusze, które kilka osób edytuje naraz, i klikalne makiety. Przeglądaj wszystko w kolumnach, drzewie albo na liście, na komputerze lub telefonie."
+        "Każda osoba ma <strong>Moje dokumenty</strong>. Każdy projekt ma własny folder, wewnątrz projektu i w Dokumentach. Przestrzenie zawierają to, co udostępnia grupa, na przykład politykę całej firmy. Wgraj cokolwiek — pliki PDF, pliki biurowe, zdjęcia, archiwa — albo pisz w Nessie: dokumenty, spreadsheety, które kilka osób edytuje naraz, i klikalne makiety. Przeglądaj wszystko w kolumnach, drzewie albo na liście, na komputerze lub telefonie."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Zapytaj, a znajdzie dokument.</strong> Agent przeszukuje dokumenty, które wolno mu czytać, i odpowiada na ich podstawie.",
         "<strong>Obserwuj, jak pisze.</strong> Gdy agent pisze raport, widzisz, jak tekst się pojawia. Zatrzymaj go w dowolnym momencie, a nic nie zostanie zapisane.",
         "<strong>Asystent obok każdego dokumentu.</strong> Naciśnij <strong>Asystent</strong> przy dowolnym otwartym dokumencie i poproś o zmianę; agent edytuje stronę, na którą patrzysz.",
-        "<strong>Żywe arkusze.</strong> Agent wypełnia lub porządkuje arkusz, a ty widzisz, jak zmieniają się komórki, i wszyscy widzą, kto w nim jest."
+        "<strong>Żywe spreadsheety.</strong> Agent wypełnia lub porządkuje spreadsheet, a ty widzisz, jak zmieniają się komórki, i wszyscy widzą, kto w nim jest."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Szkice agentów czekają na ciebie.</strong> To, co agent przygotuje jako szkic, jest oznaczone do przeglądu. Widzisz zmiany, prosisz o inne w komentarzu albo publikujesz.",
-        "<strong>Każda zmiana to wersja.</strong> Wróć do dowolnej wcześniejszej wersji, zrobionej przez osobę lub agenta. Arkusze same zapisują jedną wersję przed czymkolwiek destrukcyjnym.",
+        "<strong>Każda zmiana to wersja.</strong> Wróć do dowolnej wcześniejszej wersji, zrobionej przez osobę lub agenta. Spreadsheety same zapisują jedną wersję przed czymkolwiek destrukcyjnym.",
         "<strong>Usuwanie pyta dwa razy</strong>, gdy usunęłoby dla wszystkich folder pełen pracy."
       ]
     },
@@ -63,7 +63,7 @@
         "Kliknij podsumowanie prawym przyciskiem, wybierz <strong>Udostępnianie…</strong> i udostępnij je koledze."
       ],
       "after": [
-        "Każdy krok jest wyjaśniony w przewodnikach: <documents>Dokumenty</documents>, <spreadsheets>Arkusze</spreadsheets> i <folderSync>Synchronizacja dokumentów z komputerem</folderSync>."
+        "Każdy krok jest wyjaśniony w przewodnikach: <documents>Dokumenty</documents>, <spreadsheets>Spreadsheety</spreadsheets> i <folderSync>Synchronizacja dokumentów z komputerem</folderSync>."
       ]
     }
   },

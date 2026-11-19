@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "O singură fișă pentru fiecare client",
-    "text": "Persoane și firme, cu câmpurile lor, adresele de e-mail și numerele de telefon, etapa din ciclul de viață și fiecare conversație de pe fișă. Oricine vă scrie devine singur un contact; adăugați restul manual, dintr-o foaie de calcul sau din conexiunile dvs. de pe LinkedIn. Agenții citesc și actualizează aceleași fișe ca persoana pentru care lucrează, astfel încât un potențial client găsit prin cercetare și o întrebare primită pe site ajung pe aceeași fișă.",
+    "text": "Persoane și firme, cu câmpurile lor, adresele de e-mail și numerele de telefon, etapa din ciclul de viață și fiecare conversație de pe fișă. Oricine vă scrie devine singur un contact; adăugați restul manual, dintr-un spreadsheet sau din conexiunile dvs. de pe LinkedIn. Agenții citesc și actualizează aceleași fișe ca persoana pentru care lucrează, astfel încât un potențial client găsit prin cercetare și o întrebare primită pe site ajung pe aceeași fișă.",
     "guide": "Cum importați, țineți liste și curățați duplicatele: <guide>Contacte și CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Deschideți <strong>Clienți</strong> și apăsați <strong>Încercați Clienți gratuit o lună</strong>.",
       "Sub <strong>Admin</strong> › <strong>Clienți</strong> › <strong>Canale</strong>, adăugați un <channels>chat pe site sau pagina dvs. de Facebook</channels>.",
       "Puneți un agent pe canal și alegeți <strong>Ciorne pentru aprobare</strong>, ca să vedeți fiecare răspuns înainte să plece.",
-      "<crm>Importați-vă contactele</crm> dintr-o foaie de calcul și puneți clienții obișnuiți pe o listă.",
+      "<crm>Importați-vă contactele</crm> dintr-un spreadsheet, și puneți clienții obișnuiți pe o listă.",
       "Trimiteți acelei liste primul <outreach>mesaj de outreach</outreach> sau primul <newsletters>buletin informativ</newsletters>."
     ]
   },

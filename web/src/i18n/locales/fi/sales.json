@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Aseta ensimmäinen tutkimusagenttisi",
-    "text": "Aloita jostakin, mitä sinulla jo on: taulukosta yrityksistä Dokumenteissa. Tutkimusagentti lukee sen, tarkistaa jokaisen yrityksen verkosta, säilyttää löydetyt tiedot CRM:ssä ja kirjoittaa ensimmäisen viestin jokaiselle, joka kannattaa tavoitella. Viestit odottavat henkilöä Lähtevissä.",
+    "text": "Aloita jostakin, mitä sinulla jo on: spreadsheetistä yrityksistä Dokumenteissa. Tutkimusagentti lukee sen, tarkistaa jokaisen yrityksen verkosta, säilyttää löydetyt tiedot CRM:ssä ja kirjoittaa ensimmäisen viestin jokaiselle, joka kannattaa tavoitella. Viestit odottavat henkilöä Lähtevissä.",
     "steps": [
       "Luo jaettu agentti ja kerro sille tehtävä: tutki, kirjaa, valmistele, älä koskaan lähetä.",
       "Jaa kansio listasi kanssa ja tarjouksesi agentin kanssa, ja anna sen hakea verkosta.",

@@ -35,10 +35,10 @@
         "Las <strong>carpetas</strong> aparecen como carpetas, una por cada espacio y proyecto que puedes leer, con tus propios documentos en Mis documentos.",
         "Los <strong>archivos subidos</strong> conservan su formato original y se sincronizan en ambos sentidos cuando puedes editarlos.",
         "Los <strong>documentos</strong> se convierten en archivos Markdown (.md) y se sincronizan en ambos sentidos. Un documento con un formato que un archivo Markdown no puede contener es de solo lectura en el ordenador.",
-        "Las <strong>hojas de cálculo</strong> se convierten en archivos .xlsx de su última versión guardada, y son de solo lectura en el ordenador. Edítalas en Nessie."
+        "Los <strong>spreadsheets</strong> se convierten en archivos .xlsx de su última versión guardada, y son de solo lectura en el ordenador. Edítalas en Nessie."
       ],
       "after": [
-        "No se copian: los documentos propios de los agentes, los documentos que te compartieron uno a uno, los documentos archivados, los enlaces y accesos directos, y los archivos de más de 5 GB. Una hoja de cálculo recién creada aparece cuando se guarda su primera versión."
+        "No se copian: los documentos propios de los agentes, los documentos que te compartieron uno a uno, los documentos archivados, los enlaces y accesos directos, y los archivos de más de 5 GB. Un spreadsheet recién creado aparece cuando se guarda su primera versión."
       ]
     },
     "decide": {

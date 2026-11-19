@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, comhráite agus dashboards",
     "items": [
-      "Is é <strong>Docs</strong> spás doiciméad an tionscadail féin: nótaí, scarbhileoga, comhaid agus fillteáin. Is féidir le duine ar bith a fhéadann an tionscadal a oscailt iad a léamh, agus is féidir le gníomhairí a oibríonn ar thicéid an tionscadail iad a úsáid.",
+      "Is é <strong>Docs</strong> spás doiciméad an tionscadail féin: nótaí, spreadsheets, comhaid agus fillteáin. Is féidir le duine ar bith a fhéadann an tionscadal a oscailt iad a léamh, agus is féidir le gníomhairí a oibríonn ar thicéid an tionscadail iad a úsáid.",
       "Osclaíonn <strong>Cainéil</strong> ar an bhforbhreathnú an comhrá is gnóthaí sa tionscadal. Chun ceann a chur leis, téigh go <strong>Cainéil</strong> sa phríomhnascleanúint, oscail an roghchlár ar líne an tionscadail agus roghnaigh <strong>Cuir cainéal leis an tionscadal</strong>.",
       "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Dashboard bán</strong>, nó déan cur síos ar an méid ba mhaith leat le <strong>Iarr ar Dhearthóir Dashboard</strong>; féach <dashboards>Dashboards</dashboards>."
     ]

@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Un registre per a cada client",
-    "text": "Persones i empreses, amb els seus camps, els seus correus i números, la seva etapa del cicle de vida i cada conversa del registre. Qualsevol persona que t'escriu esdevé contacte per si mateixa; afegeix la resta a mà, des d'un full de càlcul o des de les teves connexions de LinkedIn. Els agents llegeixen i actualitzen els mateixos registres que la persona per a qui treballen, de manera que un client potencial trobat per una recerca i una pregunta contestada a la web van a parar al mateix registre.",
+    "text": "Persones i empreses, amb els seus camps, els seus correus i números, la seva etapa del cicle de vida i cada conversa del registre. Qualsevol persona que t'escriu esdevé contacte per si mateixa; afegeix la resta a mà, des d'un spreadsheet o des de les teves connexions de LinkedIn. Els agents llegeixen i actualitzen els mateixos registres que la persona per a qui treballen, de manera que un client potencial trobat per una recerca i una pregunta contestada a la web van a parar al mateix registre.",
     "guide": "Com importar, mantenir llistes i netejar duplicats: <guide>Contactes i el CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Obre <strong>Clients</strong> i prem <strong>Prova Clients gratis durant un mes</strong>.",
       "A <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canals</strong>, afegeix un <channels>xat web o la teva pàgina de Facebook</channels>.",
       "Posa un agent al canal i tria <strong>Esborranys per aprovar</strong>, de manera que vegis cada resposta abans que s'enviï.",
-      "<crm>Importa els teus contactes</crm> des d'un full de càlcul, i posa els habituals en una llista.",
+      "<crm>Importa els teus contactes</crm> des d'un spreadsheet, i posa els habituals en una llista.",
       "Envia a aquella llista el seu primer <outreach>missatge de contacte</outreach> o el seu <newsletters>butlletí</newsletters>."
     ]
   },

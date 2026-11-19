@@ -77,7 +77,7 @@
   "docs": {
     "title": "Documentos, conversaciones y paneles",
     "items": [
-      "<strong>Documentos</strong> es el espacio de documentos propio del proyecto: notas, hojas de cálculo, archivos y carpetas. Cualquiera que pueda abrir el proyecto puede leerlos, y los agentes que trabajan en los tickets del proyecto pueden usarlos.",
+      "<strong>Documentos</strong> es el espacio de documentos propio del proyecto: notas, spreadsheets, archivos y carpetas. Cualquiera que pueda abrir el proyecto puede leerlos, y los agentes que trabajan en los tickets del proyecto pueden usarlos.",
       "<strong>Canales</strong> en la vista general abre la conversación más activa del proyecto. Para añadir una, ve a <strong>Canales</strong> en la navegación principal, abre el menú de la fila del proyecto y elige <strong>Añadir canal al proyecto</strong>.",
       "<strong>Paneles</strong> muestra cifras en directo de los servicios que conecta el proyecto. Empieza uno desde un <strong>Panel en blanco</strong>, o describe lo que quieres con <strong>Pedir al Diseñador de paneles</strong>; consulta <dashboards>Paneles</dashboards>."
     ]

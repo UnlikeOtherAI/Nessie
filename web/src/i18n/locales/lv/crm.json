@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Viens ieraksts katram klientam",
-    "text": "Personas un uzņēmumi ar saviem laukiem, e-pasta adresēm un numuriem, dzīves cikla posmu un katru sarunu pie ieraksta. Ikviens, kas jums raksta, pats kļūst par kontaktu; pārējos pievienojiet ar roku, no izklājlapas vai no saviem LinkedIn kontaktiem. Aģenti lasa un atjaunina tos pašus ierakstus, ko persona, kurai tie strādā, tāpēc potenciāls klients, ko atklāj izpēte, un jautājums, kas atbildēts tīmekļa vietnē, nonāk vienā ierakstā.",
+    "text": "Personas un uzņēmumi ar saviem laukiem, e-pasta adresēm un numuriem, dzīves cikla posmu un katru sarunu pie ieraksta. Ikviens, kas jums raksta, pats kļūst par kontaktu; pārējos pievienojiet ar roku, no spreadsheet vai no saviem LinkedIn kontaktiem. Aģenti lasa un atjaunina tos pašus ierakstus, ko persona, kurai tie strādā, tāpēc potenciāls klients, ko atklāj izpēte, un jautājums, kas atbildēts tīmekļa vietnē, nonāk vienā ierakstā.",
     "guide": "Kā importēt, uzturēt sarakstus un tīrīt dublikātus: <guide>Kontakti un CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Atveriet <strong>Klienti</strong> un nospiediet <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>.",
       "Zem <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> pievienojiet <channels>tīmekļa vietnes tērzēšanu vai savu Facebook lapu</channels>.",
       "Pievienojiet kanālam aģentu un izvēlieties <strong>Melnraksti apstiprināšanai</strong>, lai redzētu katru atbildi, pirms tā aiziet.",
-      "<crm>Importējiet savus kontaktus</crm> no izklājlapas un ievietojiet pastāvīgos klientus sarakstā.",
+      "<crm>Importējiet savus kontaktus</crm> no spreadsheet un ievietojiet pastāvīgos klientus sarakstā.",
       "Nosūtiet šim sarakstam pirmo <outreach>sazināšanās ziņu</outreach> vai <newsletters>jaunumu vēstuli</newsletters>."
     ]
   },

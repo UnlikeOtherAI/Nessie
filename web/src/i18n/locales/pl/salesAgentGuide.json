@@ -22,7 +22,7 @@
       },
       {
         "term": "Źródło w Dokumentach",
-        "meaning": "Folder z twoją listą firm, udostępniony agentowi w sekcji <strong>Agenci z dostępem</strong>, wraz z narzędziami <strong>Baza wiedzy</strong> i <strong>Arkusze</strong>, które pozwalają go odczytać."
+        "meaning": "Folder z twoją listą firm, udostępniony agentowi w sekcji <strong>Agenci z dostępem</strong>, wraz z narzędziami <strong>Baza wiedzy</strong> i <strong>Spreadsheety</strong>, które pozwalają go odczytać."
       },
       {
         "term": "Narzędzia badawcze",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Twoja lista firm w Dokumentach: arkusz z jednym wierszem na firmę i, najlepiej, stałym identyfikatorem każdego wiersza. Zobacz <spreadsheets>Arkusze</spreadsheets>.",
+      "Twoja lista firm w Dokumentach: spreadsheet z jednym wierszem na firmę i, najlepiej, stałym identyfikatorem każdego wiersza. Zobacz <spreadsheets>Spreadsheety</spreadsheets>.",
       "Krótki dokument, który mówi, co sprzedajesz i co wolno ci obiecywać: produkty, co robią i czego nie obiecywać. Wiadomości agenta nie mogą zawierać niczego, czego w nim nie ma.",
       "CRM zespołu. Zobacz <crm>Kontakty i CRM</crm>.",
       "Kanał e-mail albo numer telefonu w Clients, z którego wychodziłyby wiadomości. Zobacz <channels>Kanały z klientami</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Otwórz <strong>Dokumenty</strong> i folder z listą oraz dokumentem z twoją ofertą.",
       "Otwórz <strong>Udostępnianie i ustawienia</strong>. W sekcji <strong>Agenci z dostępem</strong> wybierz agenta i poczekaj, aż zniknie <strong>Zapisywanie…</strong>.",
-      "Na karcie <strong>Dostęp</strong> agenta sprawdź, czy narzędzia <strong>Baza wiedzy</strong> i <strong>Arkusze</strong> są włączone. Bez nich agent nie może otworzyć folderu, który mu przekazano."
+      "Na karcie <strong>Dostęp</strong> agenta sprawdź, czy narzędzia <strong>Baza wiedzy</strong> i <strong>Spreadsheety</strong> są włączone. Bez nich agent nie może otworzyć folderu, który mu przekazano."
     ],
     "after": [
       "Udostępnij jeden folder, którego potrzebuje zadanie, a nie całą przestrzeń. Agent widzi tylko to, co mu udostępnisz."
@@ -199,7 +199,7 @@
       "<strong>Kontakty należą do miejsca, w którym je znaleziono.</strong> Publiczna skrzynka lokalu albo numer rezerwacji to własność lokalu, a nie jego właściciela: zachowaj je przy firmie, a nie w rekordzie osoby. Bez zgadywanych adresów.",
       "<strong>Pisz do tego, kto czyta adres.</strong> Jeśli nikt nie wie, kto czyta skrzynkę lokalu, zaadresuj lokal, a nie nazwaną osobę.",
       "<strong>Daty znaczą to, co mówią.</strong> Data rejestracji firmy nie jest datą, w której jej właściciel przejął ten lokal.",
-      "<strong>Działa teraz, sprawdzone teraz.</strong> Status w arkuszu to stara wiadomość; aktualne menu czy godziny otwarcia to dowody.",
+      "<strong>Działa teraz, sprawdzone teraz.</strong> Status, który podaje spreadsheet, to stara wiadomość; aktualne menu czy godziny otwarcia to dowody.",
       "<strong>Każdy fakt ma źródło:</strong> adres, datę odczytu i to, jak pewny jest agent. Zapisuje się też to, czego nie udało się znaleźć.",
       "<strong>Odrzucone firmy są zachowywane.</strong> Zamknięta, zduplikowana albo poza zakresem: badanie i powód zostają w CRM.",
       "<strong>Rekordy są wyszukiwane, zanim zostaną utworzone,</strong> po nazwie, adresie i numerze firmy.",

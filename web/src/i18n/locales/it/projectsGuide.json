@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, conversazioni e dashboard",
     "items": [
-      "<strong>Docs</strong> è lo spazio documentale proprio del progetto: note, fogli di calcolo, file e cartelle. Chiunque possa aprire il progetto può leggerli, e gli agenti che lavorano sui ticket del progetto possono usarli.",
+      "<strong>Docs</strong> è lo spazio documentale proprio del progetto: note, spreadsheet, file e cartelle. Chiunque possa aprire il progetto può leggerli, e gli agenti che lavorano sui ticket del progetto possono usarli.",
       "<strong>Canali</strong> nella panoramica apre la conversazione più attiva del progetto. Per aggiungerne una, vai su <strong>Canali</strong> nella navigazione principale, apri il menu sulla riga del progetto e scegli <strong>Aggiungi canale al progetto</strong>.",
       "<strong>Dashboard</strong> mostra numeri in tempo reale dai servizi che il progetto collega. Avviane una da una <strong>Dashboard vuota</strong>, oppure descrivi ciò che vuoi con <strong>Chiedi a Dashboard Designer</strong>; vedi <dashboards>Dashboard</dashboards>."
     ]

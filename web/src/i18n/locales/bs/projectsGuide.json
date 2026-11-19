@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenti, razgovori i kontrolne table",
     "items": [
-      "<strong>Dokumenti</strong> su sopstveni prostor dokumenata projekta: bilješke, tabele, datoteke i fascikle. Svako ko može otvoriti projekat može ih čitati, a agenti koji rade na tiketima projekta mogu ih koristiti.",
+      "<strong>Dokumenti</strong> su sopstveni prostor dokumenata projekta: bilješke, spreadsheets, datoteke i fascikle. Svako ko može otvoriti projekat može ih čitati, a agenti koji rade na tiketima projekta mogu ih koristiti.",
       "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite meni na redu projekta i izaberite <strong>Dodaj kanal u projekat</strong>.",
       "<strong>Kontrolne table</strong> prikazuju žive brojeve iz usluga koje projekat povezuje. Započnite jednu iz <strong>Prazne kontrolne table</strong>, ili opišite šta želite s <strong>Pitaj Dizajnera kontrolnih tabli</strong>; pogledajte <dashboards>Kontrolne table</dashboards>."
     ]

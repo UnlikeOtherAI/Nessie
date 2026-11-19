@@ -1,5 +1,5 @@
 {
-  "intro": "Belgeler, ekibinizin yazılı olarak tuttuğu her şeyin yeridir: planlar, notlar, elektronik tablolar, wireframe’ler ve yüklediğiniz her dosya. İnsanlar ve ajanlar aynı belgelerde, aynı erişim kurallarıyla çalışır ve her değişiklik, dönebileceğiniz bir sürüm olarak saklanır.",
+  "intro": "Belgeler, ekibinizin yazılı olarak tuttuğu her şeyin yeridir: planlar, notlar, spreadsheet’ler, wireframe’ler ve yüklediğiniz her dosya. İnsanlar ve ajanlar aynı belgelerde, aynı erişim kurallarıyla çalışır ve her değişiklik, dönebileceğiniz bir sürüm olarak saklanır.",
   "sections": {
     "find": {
       "title": "Nerede bulunur",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Bir belge, elektronik tablo, tablo ya da wireframe oluşturun",
+      "title": "Bir belge, spreadsheet, tablo ya da wireframe oluşturun",
       "steps": [
         "Belgenin gideceği klasörü açın.",
-        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Elektronik tablo</strong>, <strong>Tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
-        "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir elektronik tablo ya da wireframe ise kullanıma hazır olarak açılır."
+        "<strong>Yeni</strong>’ye basın ve <strong>Klasör</strong>, <strong>Belge</strong>, <strong>Spreadsheet</strong>, <strong>Tablo</strong>, <strong>Wireframe</strong> ya da <strong>Yükle…</strong>’yi seçin.",
+        "Bir başlık yazın. Yeni bir belge düzenleyicide açılır; bir spreadsheet ya da wireframe ise kullanıma hazır olarak açılır."
       ],
       "after": [
         "Bir klasörün boş bir kısmına sağ tıklamak aynı seçenekleri sunar. Boş bir klasör, oraya ait olanlar için de düğmeler gösterir.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Önizlemeler.</strong> PDF’ler, görseller, video, ses ve metin dosyaları Belgeler’de açılır. Diğer Office dosyaları, kitaplar ve uzun dosyalar aranabilir metin önizlemesi olarak açılır; özgün düzeni için dosyayı indirin.",
         "<strong>Word belgeleri.</strong> Metnini ve temel yapısını düzenlenebilir bir Nessie belgesine aktarmak için .docx dosyası yükleyin. Biçimlendirme farklı olabilir. Belgeyi düzenledikten sonra da özgün dosyayı indirebilirsiniz.",
-        "<strong>Elektronik tablo dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir elektronik tablo olur. Bkz. <spreadsheets>Elektronik tablolar</spreadsheets>.",
+        "<strong>Spreadsheet dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir spreadsheet olur. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
         "<strong>Bir dosyanın yeni sürümü.</strong> Dosyanın menüsünden <strong>Yeni sürüm yükle…</strong>’yi seçin. Eski sürümler geçmişinde kalır.",
         "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>Arşiv içeriğini görüntüle</strong> ile gösterir. <strong>Arşivden çıkar</strong>, içeriği yanında yeni bir klasöre koyar."
@@ -182,7 +182,7 @@
         "<strong>ZIP indir</strong>, <strong>Taşı…</strong> ya da <strong>Sil</strong>’e basın."
       ],
       "after": [
-        "Bir ZIP en fazla 500 öğe ve 60 MiB tutar. Klasörler, görebildiğiniz içindeki her şeyle birlikte gelir. Belgeler Markdown ya da HTML, elektronik tablolar .xlsx, wireframe’ler .wf.zip ve dosyalar yüklendikleri haliyle gelir. Bir öğe taşınamaz ya da silinemezse, diğerleri tamamlanmış kalır ve kalanları yeniden deneyebilirsiniz."
+        "Bir ZIP en fazla 500 öğe ve 60 MiB tutar. Klasörler, görebildiğiniz içindeki her şeyle birlikte gelir. Belgeler Markdown ya da HTML, spreadsheet’ler .xlsx, wireframe’ler .wf.zip ve dosyalar yüklendikleri haliyle gelir. Bir öğe taşınamaz ya da silinemezse, diğerleri tamamlanmış kalır ve kalanları yeniden deneyebilirsiniz."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Bir belgede kimin olduğunu görün",
       "text": [
-        "Başkaları — insanlar ya da ajanlar — aynı belgeyi ya da elektronik tabloyu açtığında, resimleri üstte görünür ve metindeki yerleri işaretlenir. Nerede olduklarını görmek için bir resmin üzerine gelin."
+        "Başkaları — insanlar ya da ajanlar — aynı belgeyi ya da spreadsheet’i açtığında, resimleri üstte görünür ve metindeki yerleri işaretlenir. Nerede olduklarını görmek için bir resmin üzerine gelin."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Ajanın <strong>Talimatları</strong>nı yazın ve kaydedin."
       ],
       "after": [
-        "Belge daha sonra incelemesi için ajana <strong>Gönderildi</strong> ve bir kez baktıktan sonra <strong>İnceleyen</strong> olarak gösterir; menüsündeki <strong>İnceleme konuşmasını aç</strong>, sohbeti açar. Bunu <strong>Yönetici</strong> → <strong>Otomasyonlar</strong>’da duraklatır ya da değiştirirsiniz. Ajan kendi düzenlemeleriyle asla uyanmaz ve elektronik tablolar onu uyandırmaz."
+        "Belge daha sonra incelemesi için ajana <strong>Gönderildi</strong> ve bir kez baktıktan sonra <strong>İnceleyen</strong> olarak gösterir; menüsündeki <strong>İnceleme konuşmasını aç</strong>, sohbeti açar. Bunu <strong>Yönetici</strong> → <strong>Otomasyonlar</strong>’da duraklatır ya da değiştirirsiniz. Ajan kendi düzenlemeleriyle asla uyanmaz ve spreadsheet’ler onu uyandırmaz."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Alan oluşturun: bir ad, kimin görebileceği ve hangi ajanların içinde çalışabileceği."
     },
     "newMenu": {
-      "alt": "Yeni menüsü: Klasör, Belge, Elektronik tablo, Wireframe ve Yükle.",
-      "caption": "Yeni, bir klasör, belge, elektronik tablo ya da wireframe ekler ya da dosya yükler."
+      "alt": "Yeni menüsü: Klasör, Belge, Spreadsheet, Wireframe ve Yükle.",
+      "caption": "Yeni, bir klasör, belge, spreadsheet ya da wireframe ekler ya da dosya yükler."
     },
     "archive": {
       "alt": "Bir iletişim kutusunda listelenen bir arşivin içeriği ve bir Arşivden çıkar düğmesi.",

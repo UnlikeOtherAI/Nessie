@@ -22,7 +22,7 @@
       },
       {
         "term": "Allikas Dokumentides",
-        "meaning": "Kaust, mis hoiab sinu ettevõtete nimekirja, jagatud agendiga jaotises <strong>Agendid, kellel on ligipääs</strong>, plus tema tööriistad <strong>Teadmistebaas</strong> ja <strong>Tabelid</strong> selle lugemiseks."
+        "meaning": "Kaust, mis hoiab sinu ettevõtete nimekirja, jagatud agendiga jaotises <strong>Agendid, kellel on ligipääs</strong>, plus tema tööriistad <strong>Teadmistebaas</strong> ja <strong>Spreadsheets</strong> selle lugemiseks."
       },
       {
         "term": "Uurimistööriistad",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Sinu ettevõtete nimekiri Dokumentides: tabel, kus on üks rida ettevõtte kohta ja soovitavalt iga rea jaoks püsiv ID. Vaata <spreadsheets>Tabelid</spreadsheets>.",
+      "Sinu ettevõtete nimekiri Dokumentides: spreadsheet, kus on üks rida ettevõtte kohta ja soovitavalt iga rea jaoks püsiv ID. Vaata <spreadsheets>Spreadsheets</spreadsheets>.",
       "Lühike dokument, mis ütleb, mida sa müüd ja mida tohib väita: tooted, mida nad teevad, ja mida mitte lubada. Agendi sõnumid ei tohiks öelda midagi, mida selles ei ole.",
       "Meeskonna CRM. Vaata <crm>Kontaktid ja CRM</crm>.",
       "E-posti kanal või telefoninumber Klientides, millelt sõnumid lahkuvad. Vaata <channels>Kliendikanaleid</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Ava <strong>Dokumendid</strong> ja kaust, kus on nimekiri ja sinu pakkumise dokument.",
       "Ava <strong>Jagamine ja seaded</strong>. Jaotises <strong>Ligipääsuga agendid</strong> vali agent ja oota, kuni <strong>Salvestan…</strong> kaob.",
-      "Agendi vahekaardil <strong>Ligipääs</strong> kontrolli, et tööriistad <strong>Teadmistebaas</strong> ja <strong>Tabelid</strong> on sisse lülitatud. Ilma nendeta ei saa agent avada kausta, mis talle anti."
+      "Agendi vahekaardil <strong>Ligipääs</strong> kontrolli, et tööriistad <strong>Teadmistebaas</strong> ja <strong>Spreadsheets</strong> on sisse lülitatud. Ilma nendeta ei saa agent avada kausta, mis talle anti."
     ],
     "after": [
       "Jaga ainult üht kausta, mida töö vajab, mitte kogu ruumi. Agent näeb ainult seda, mida sa talle jagad."
@@ -199,7 +199,7 @@
       "<strong>Kontaktid kuuluvad sinna, kust need leiti.</strong> Koha avalik postkast või broneerimisnumber on koha oma, mitte selle omaniku oma: hoia seda ettevõttega, mitte inimese kirjel. Arvatud aadresse ei kasutata.",
       "<strong>Kirjuta sellele, kes aadressi loeb.</strong> Kui keegi ei tea, kes koha postkasti loeb, adresseeri koht, mitte nimetatud inimest.",
       "<strong>Kuupäevad tähendavad seda, mida ütlevad.</strong> Kuupäev, millal ettevõte registreeriti, ei ole kuupäev, millal selle omanik selle koha üle võttis.",
-      "<strong>Praegu tegutsemine, praegu kontrollitud.</strong> Tabeli olek on vana uudis; praegune menüü või lahtiolekuajad on tõend.",
+      "<strong>Praegu tegutsemine, praegu kontrollitud.</strong> Spreadsheeti olek on vana uudis; praegune menüü või lahtiolekuajad on tõend.",
       "<strong>Igal faktil on allikas:</strong> aadress, lugemise kuupäev ja see, kui kindel agent on. Kirja pannakse ka see, mida ta ei leidnud.",
       "<strong>Tagasi lükatud ettevõtted jäetakse alles.</strong> Suletud, topeltkirje või väljaspool ulatust, uurimine ja põhjus jäävad CRM-i.",
       "<strong>Kirjeid otsitakse enne loomist</strong> nime, aadressi ja registrikoodi järgi.",

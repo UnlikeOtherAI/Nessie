@@ -1,12 +1,12 @@
 {
-  "intro": "De flesta team har sin kunskap på fyra ställen samtidigt: en delad enhet, en wiki som ingen uppdaterar, kalkylblad som skickas runt via e-post, och inkorgen hos den som skrev den senaste versionen. Agenter kan inte hjälpa till med dokument de inte hittar. I Nessie finns planerna, anteckningarna, kalkylbladen och filerna som ditt team arbetar utifrån på ett och samma ställe, och dina agenter arbetar i dem bredvid dig — med samma åtkomst som alla andra.",
+  "intro": "De flesta team har sin kunskap på fyra ställen samtidigt: en delad enhet, en wiki som ingen uppdaterar, spreadsheets som skickas runt via e-post, och inkorgen hos den som skrev den senaste versionen. Agenter kan inte hjälpa till med dokument de inte hittar. I Nessie finns planerna, anteckningarna, spreadsheetsen och filerna som ditt team arbetar utifrån på ett och samma ställe, och dina agenter arbetar i dem bredvid dig — med samma åtkomst som alla andra.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokument med ett mappträd till vänster och dokumentet Lanseringsplan öppet till höger.",
       "caption": "En kafékedjas vårlansering: plan, recept, leverantörsofferter, menykostnader och bilder i en mapp."
     },
     "spreadsheet": {
-      "alt": "Ett kalkylblad i Nessie med ett filter tillämpat och en banderoll för en version sparad innan en agent tog bort rader.",
+      "alt": "Ett spreadsheet i Nessie med ett filter tillämpat och en banderoll för en version sparad innan en agent tog bort rader.",
       "caption": "En agent tog bort tre rader. Nessie sparade en version först, och säger det."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "En plats för det ditt team skriver ner",
       "text": [
-        "Varje person har <strong>Mina dokument</strong>. Varje projekt har sin egen mapp, inuti projektet och i Dokument. Utrymmen innehåller det en grupp delar, till exempel hela företagets policyer. Ladda upp vad som helst — PDF-filer, kontorsfiler, foton, arkiv — eller skriv i Nessie: dokument, kalkylblad som flera personer redigerar samtidigt, och klickbara wireframes. Bläddra i allt i kolumner, ett träd eller en lista, på din dator eller i din telefon."
+        "Varje person har <strong>Mina dokument</strong>. Varje projekt har sin egen mapp, inuti projektet och i Dokument. Utrymmen innehåller det en grupp delar, till exempel hela företagets policyer. Ladda upp vad som helst — PDF-filer, kontorsfiler, foton, arkiv — eller skriv i Nessie: dokument, spreadsheets som flera personer redigerar samtidigt, och klickbara wireframes. Bläddra i allt i kolumner, ett träd eller en lista, på din dator eller i din telefon."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Fråga, så hittar den dokumentet.</strong> En agent söker bland de dokument den får läsa och svarar utifrån dem.",
         "<strong>Se den skriva.</strong> När en agent skriver en rapport ser du texten komma när den skrivs. Stoppa den när som helst och inget sparas.",
         "<strong>En assistent bredvid varje dokument.</strong> Tryck på <strong>Assistent</strong> på vilket öppet dokument som helst och be om en ändring; agenten redigerar sidan du tittar på.",
-        "<strong>Levande kalkylblad.</strong> En agent fyller i eller städar ett kalkylblad medan du ser cellerna ändras, och alla ser vem som är i det."
+        "<strong>Levande spreadsheets.</strong> En agent fyller i eller städar ett spreadsheet medan du ser cellerna ändras, och alla ser vem som är i det."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Agentutkast väntar på dig.</strong> Det en agent skriver utkast till markeras för granskning. Du ser ändringarna, begär andra i en kommentar, eller publicerar.",
-        "<strong>Varje ändring är en version.</strong> Gå tillbaka till vilken tidigare version som helst, gjord av en person eller en agent. Kalkylblad sparar en version av sig själva innan något destruktivt sker.",
+        "<strong>Varje ändring är en version.</strong> Gå tillbaka till vilken tidigare version som helst, gjord av en person eller en agent. Spreadsheets sparar en version av sig själva innan något destruktivt sker.",
         "<strong>Borttagning frågar två gånger</strong> när den skulle ta bort en mapp full med arbete för alla."
       ]
     },
@@ -63,7 +63,7 @@
         "Högerklicka på sammanfattningen, välj <strong>Delning…</strong> och dela den med en kollega."
       ],
       "after": [
-        "Varje steg förklaras i guiderna: <documents>Dokument</documents>, <spreadsheets>Kalkylblad</spreadsheets> och <folderSync>Synkronisera dokument till din dator</folderSync>."
+        "Varje steg förklaras i guiderna: <documents>Dokument</documents>, <spreadsheets>Spreadsheets</spreadsheets> och <folderSync>Synkronisera dokument till din dator</folderSync>."
       ]
     }
   },

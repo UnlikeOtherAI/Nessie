@@ -11,7 +11,7 @@
   "firstTime": {
     "title": "Guarda las listas de tu equipo en tablas",
     "body": "Una tabla es una lista con una columna para cada dato: clientes, locales, existencias, candidatos. Tú y tus agentes podéis filtrarla, contarla y mantenerla al día, por larga que sea.",
-    "import": "Importar una hoja de cálculo o un CSV",
+    "import": "Importar un spreadsheet o un CSV",
     "empty": "Empezar una tabla vacía",
     "canDoTitle": "Qué puedes hacer con una",
     "canDo": {
@@ -58,8 +58,8 @@
       "body": "Una lista con una columna para cada dato, que tú y tus agentes filtráis, contáis y mantenéis al día."
     },
     "spreadsheets": {
-      "title": "Tablas y hojas de cálculo",
-      "body": "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila. Usa una hoja de cálculo para fórmulas y diseño. Una hoja de cálculo se puede convertir en tabla, y una tabla se puede exportar a Excel."
+      "title": "Tablas y spreadsheets",
+      "body": "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila. Usa un spreadsheet para fórmulas y diseño. Un spreadsheet se puede convertir en tabla, y una tabla se puede exportar a Excel."
     },
     "who": {
       "title": "Quién puede usar una tabla",

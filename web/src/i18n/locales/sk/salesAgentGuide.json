@@ -22,7 +22,7 @@
       },
       {
         "term": "Zdroj v Dokumentoch",
-        "meaning": "Priečinok, ktorý obsahuje váš zoznam firiem, zdieľaný s agentom pod <strong>Agenti s prístupom</strong>, plus jeho nástroje <strong>Znalostná báza</strong> a <strong>Tabuľky</strong> na jeho čítanie."
+        "meaning": "Priečinok, ktorý obsahuje váš zoznam firiem, zdieľaný s agentom pod <strong>Agenti s prístupom</strong>, plus jeho nástroje <strong>Znalostná báza</strong> a <strong>Spreadsheety</strong> na jeho čítanie."
       },
       {
         "term": "Výskumné nástroje",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Predtým, než začnete",
     "items": [
-      "Váš zoznam firiem v Dokumentoch: tabuľka s jedným riadkom na firmu a ideálne so stabilným ID pre každý riadok. Pozri <spreadsheets>Tabuľky</spreadsheets>.",
+      "Váš zoznam firiem v Dokumentoch: spreadsheet s jedným riadkom na firmu a ideálne so stabilným ID pre každý riadok. Pozri <spreadsheets>Spreadsheety</spreadsheets>.",
       "Krátky dokument, ktorý hovorí, čo predávate a čo smiete tvrdiť: produkty, čo robia a čo nesľubovať. Správy agenta nesmú hovoriť nič, čo v ňom nie je.",
       "CRM vášho tímu. Pozri <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál alebo telefónne číslo v Clients, z ktorého budú správy odchádzať. Pozri <channels>Zákaznícke kanály</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Otvorte <strong>Dokumenty</strong> a priečinok, ktorý obsahuje zoznam a váš dokument s ponukou.",
       "Otvorte <strong>Zdieľanie & nastavenia</strong>. Pod <strong>Agenti s prístupom</strong> vyberte agenta a počkajte, kým zmizne <strong>Ukladá sa…</strong>.",
-      "Na karte <strong>Prístup</strong> agenta skontrolujte, že nástroje <strong>Znalostná báza</strong> a <strong>Tabuľky</strong> sú zapnuté. Bez nich agent nemôže otvoriť priečinok, ktorý dostal."
+      "Na karte <strong>Prístup</strong> agenta skontrolujte, že nástroje <strong>Znalostná báza</strong> a <strong>Spreadsheety</strong> sú zapnuté. Bez nich agent nemôže otvoriť priečinok, ktorý dostal."
     ],
     "after": [
       "Zdieľajte iba jeden priečinok, ktorý úloha potrebuje, nie celý priestor. Agent vidí iba to, čo mu zdieľate."
@@ -199,7 +199,7 @@
       "<strong>Kontakty patria tam, kde sa našli.</strong> Verejná schránka alebo rezervačné číslo miesta patrí miestu, nie jeho majiteľovi: uchovajte ho pri firme, nie na zázname osoby. Žiadne odhadnuté adresy.",
       "<strong>Pište tomu, kto adresu číta.</strong> Ak nikto nevie, kto číta schránku miesta, oslovte miesto, nie pomenovanú osobu.",
       "<strong>Dátumy znamenajú to, čo hovoria.</strong> Dátum registrácie firmy nie je dátum, keď jej majiteľ prevzal toto miesto.",
-      "<strong>Prevádzkuje sa teraz, overené teraz.</strong> Stav v tabuľke je stará správa; aktuálne menu alebo otváracie hodiny sú dôkaz.",
+      "<strong>Prevádzkuje sa teraz, overené teraz.</strong> Stav v spreadsheete je stará správa; aktuálne menu alebo otváracie hodiny sú dôkaz.",
       "<strong>Každý fakt má zdroj:</strong> adresu, dátum čítania a to, ako si je agent istý. Zapisuje sa aj to, čo nemohol nájsť.",
       "<strong>Odmietnuté firmy sa uchovajú.</strong> Zatvorená, duplicitná alebo mimo rozsahu; výskum a dôvod zostávajú v CRM.",
       "<strong>Záznamy sa hľadajú skôr, než sa vytvoria,</strong> podľa názvu, adresy a IČO.",

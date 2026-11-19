@@ -35,10 +35,10 @@
         "<strong>Aplankai</strong> rodomi kaip aplankai, po vieną kiekvienai erdvei ir projektui, kurį galite skaityti, o jūsų pačių dokumentai — skiltyje Mano dokumentai.",
         "<strong>Įkelti failai</strong> išlaiko savo originalų formatą ir sinchronizuojami abiem kryptimis, kai galite juos redaguoti.",
         "<strong>Dokumentai</strong> tampa Markdown (.md) failais ir sinchronizuojami abiem kryptimis. Dokumentas su formatavimu, kurio Markdown failas negali išlaikyti, kompiuteryje yra tik skaitomas.",
-        "<strong>Skaičiuoklės</strong> tampa .xlsx failais, sudarytais iš paskutinės išsaugotos versijos, ir kompiuteryje yra tik skaitomos. Redaguokite jas „Nessie“."
+        "<strong>Spreadsheets</strong> tampa .xlsx failais, sudarytais iš paskutinės išsaugotos versijos, ir kompiuteryje yra tik skaitomos. Redaguokite jas „Nessie“."
       ],
       "after": [
-        "Nekopijuojama: agentų paties dokumentai, dokumentai, bendrinami su jumis pavieniui, archyvuoti dokumentai, nuorodos ir spartieji klavišai bei failai, didesni nei 5 GB. Nauja skaičiuoklė atsiranda, kai išsaugoma jos pirmoji versija."
+        "Nekopijuojama: agentų paties dokumentai, dokumentai, bendrinami su jumis pavieniui, archyvuoti dokumentai, nuorodos ir spartieji klavišai bei failai, didesni nei 5 GB. Nauja spreadsheet atsiranda, kai išsaugoma jos pirmoji versija."
       ]
     },
     "decide": {

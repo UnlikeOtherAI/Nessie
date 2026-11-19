@@ -1,12 +1,12 @@
 {
-  "intro": "Većina timova čuva znanje na četiri mjesta istovremeno: zajedničkom disku, wikiju koji niko ne ažurira, tabelama koje se prosljeđuju e-poštom i sandučetu osobe koja je napisala posljednju verziju. Agenti ne mogu pomoći s dokumentima koje ne mogu pronaći. U Nessie sistemu planovi, bilješke, tabele i datoteke koje koristi vaš tim nalaze se na jednom mjestu, a vaši agenti rade s njima uz vas — s istim pristupom kao i ostali članovi tima.",
+  "intro": "Većina timova čuva znanje na četiri mjesta istovremeno: zajedničkom disku, wikiju koji niko ne ažurira, spreadsheets koje se prosljeđuju e-poštom i sandučetu osobe koja je napisala posljednju verziju. Agenti ne mogu pomoći s dokumentima koje ne mogu pronaći. U Nessie sistemu planovi, bilješke, spreadsheets i datoteke koje koristi vaš tim nalaze se na jednom mjestu, a vaši agenti rade s njima uz vas — s istim pristupom kao i ostali članovi tima.",
   "figures": {
     "tree": {
       "alt": "Nessie Documents s prikazom fascikli lijevo i otvorenim dokumentom Plan lansiranja desno.",
       "caption": "Proljetno lansiranje lanca kafića: plan, recepti, ponude dobavljača, troškovi menija i fotografije u jednoj fascikli."
     },
     "spreadsheet": {
-      "alt": "Tabela u Nessie sistemu s primijenjenim filterom i trakom koja pokazuje verziju sačuvanu prije nego što je agent izbrisao redove.",
+      "alt": "Spreadsheet u Nessie sistemu s primijenjenim filterom i trakom koja pokazuje verziju sačuvanu prije nego što je agent izbrisao redove.",
       "caption": "Agent je izbrisao tri reda. Nessie je prvo sačuvao verziju i obavještava vas o tome."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Jedno mjesto za sve što vaš tim zapisuje",
       "text": [
-        "Svaka osoba ima <strong>Moji dokumenti</strong>. Svaki projekat ima vlastitu fasciklu, koja se nalazi unutar projekta i u odjeljku Dokumenti. Prostori sadrže ono što dijeli grupa, na primjer pravila cijele kompanije. Otpremite bilo šta — PDF-ove, Office datoteke, fotografije i arhive — ili pišite u Nessie sistemu: dokumente, tabele koje više osoba uređuje istovremeno i interaktivne žičane modele. Pregledajte sadržaj u kolonama, stablu ili listi, na računaru ili telefonu."
+        "Svaka osoba ima <strong>Moji dokumenti</strong>. Svaki projekat ima vlastitu fasciklu, koja se nalazi unutar projekta i u odjeljku Dokumenti. Prostori sadrže ono što dijeli grupa, na primjer pravila cijele kompanije. Otpremite bilo šta — PDF-ove, Office datoteke, fotografije i arhive — ili pišite u Nessie sistemu: dokumente, spreadsheets koje više osoba uređuje istovremeno i interaktivne žičane modele. Pregledajte sadržaj u kolonama, stablu ili listi, na računaru ili telefonu."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Pitajte i pronaći će dokument.</strong> Agent pretražuje dokumente koje smije čitati i odgovara na osnovu njihovog sadržaja.",
         "<strong>Pratite kako piše.</strong> Dok agent piše izvještaj, vidite kako se tekst pojavljuje. Zaustavite ga u bilo kojem trenutku i ništa se neće sačuvati.",
         "<strong>Pomoćnik uz svaki dokument.</strong> Pritisnite <strong>Pomoćnik</strong> na otvorenom dokumentu i zatražite izmjenu; agent uređuje stranicu koju gledate.",
-        "<strong>Tabele uživo.</strong> Agent popunjava ili uređuje tabelu dok pratite promjene u ćelijama, a svi vide ko je u njoj."
+        "<strong>Spreadsheets uživo.</strong> Agent popunjava ili uređuje spreadsheet dok pratite promjene u ćelijama, a svi vide ko je u njemu."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Skice agenata čekaju na vas.</strong> Skica koju agent pripremi označena je za pregled. Pregledajte izmjene, zatražite mišljenje drugih u komentaru ili je objavite.",
-        "<strong>Svaka izmjena stvara novu verziju.</strong> Vratite se na bilo koju raniju verziju koju je napravila osoba ili agent. Tabele automatski čuvaju verziju prije svake radnje koja može obrisati podatke.",
+        "<strong>Svaka izmjena stvara novu verziju.</strong> Vratite se na bilo koju raniju verziju koju je napravila osoba ili agent. Spreadsheets automatski čuvaju verziju prije svake radnje koja može obrisati podatke.",
         "<strong>Brisanje traži potvrdu dva puta</strong> kada bi uklonilo fasciklu s poslom važnim za cijeli tim."
       ]
     },
@@ -63,7 +63,7 @@
         "Kliknite desnim tasterom na sažetak, odaberite <strong>Dijeljenje…</strong> i podijelite ga s kolegom."
       ],
       "after": [
-        "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Tabele</spreadsheets> i <folderSync>Sinhronizacija dokumenata s računarom</folderSync>."
+        "Svaki korak objašnjen je u vodičima: <documents>Dokumenti</documents>, <spreadsheets>Spreadsheets</spreadsheets> i <folderSync>Sinhronizacija dokumenata s računarom</folderSync>."
       ]
     }
   },

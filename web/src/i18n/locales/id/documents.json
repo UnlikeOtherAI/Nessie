@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumen adalah tempat tim Anda menyimpan apa yang mereka tuliskan: rencana, catatan, lembar kerja, wireframe, dan setiap berkas yang Anda unggah. Orang dan agen bekerja pada dokumen yang sama, dengan aturan akses yang sama, dan setiap perubahan disimpan sebagai versi yang dapat Anda kembali.",
+  "intro": "Dokumen adalah tempat tim Anda menyimpan apa yang mereka tuliskan: rencana, catatan, spreadsheet, wireframe, dan setiap berkas yang Anda unggah. Orang dan agen bekerja pada dokumen yang sama, dengan aturan akses yang sama, dan setiap perubahan disimpan sebagai versi yang dapat Anda kembali.",
   "sections": {
     "find": {
       "title": "Di mana menemukannya",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Buat dokumen, lembar kerja, tabel, atau wireframe",
+      "title": "Buat dokumen, spreadsheet, tabel, atau wireframe",
       "steps": [
         "Buka folder tempat dokumen itu seharusnya berada.",
-        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Lembar kerja</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
-        "Ketik judul. Dokumen baru terbuka di editor; lembar kerja atau wireframe terbuka dan siap digunakan."
+        "Tekan <strong>Baru</strong> dan pilih <strong>Folder</strong>, <strong>Dokumen</strong>, <strong>Spreadsheet</strong>, <strong>Tabel</strong>, <strong>Wireframe</strong>, atau <strong>Unggah…</strong>.",
+        "Ketik judul. Dokumen baru terbuka di editor; spreadsheet atau wireframe terbuka dan siap digunakan."
       ],
       "after": [
         "Mengklik kanan bagian folder yang kosong menawarkan pilihan yang sama. Folder kosong juga menampilkan tombol untuk pilihan yang masuk ke dalamnya.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Pratinjau.</strong> PDF, gambar, video, audio, dan berkas teks dibuka di Dokumen. Berkas Office lainnya, buku, dan berkas panjang dibuka sebagai pratinjau teks yang dapat dicari; unduh berkas untuk melihat tata letak aslinya.",
         "<strong>Dokumen Word.</strong> Unggah berkas .docx untuk mengimpor teks dan struktur dasarnya ke dokumen Nessie yang dapat diedit. Formatnya mungkin berbeda. Berkas asli tetap tersedia untuk diunduh, bahkan setelah dokumen diedit.",
-        "<strong>Berkas lembar kerja.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi lembar kerja yang dapat Anda edit di sini. Lihat <spreadsheets>Lembar kerja</spreadsheets>.",
+        "<strong>Berkas spreadsheet.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi spreadsheet yang dapat Anda edit di sini. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Berkas teks.</strong> Berkas Markdown, HTML, dan teks biasa dapat diedit langsung dengan <strong>Sunting Markdown</strong>, <strong>Sunting HTML</strong>, atau <strong>Sunting berkas teks</strong>.",
         "<strong>Versi baru dari sebuah berkas.</strong> Pilih <strong>Unggah versi baru…</strong> dari menu berkas. Versi lama tetap berada di riwayatnya.",
         "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>Lihat isi arsip</strong>. <strong>Ekstrak arsip</strong> memasukkannya ke folder baru di sampingnya."
@@ -182,7 +182,7 @@
         "Tekan <strong>Unduh ZIP</strong>, <strong>Pindahkan ke…</strong>, atau <strong>Hapus</strong>."
       ],
       "after": [
-        "Satu ZIP memuat hingga 500 item dan 60 MiB. Folder disertakan beserta semua isi yang dapat Anda lihat. Dokumen berupa Markdown atau HTML, lembar kerja berupa .xlsx, wireframe berupa .wf.zip, dan berkas seperti saat diunggah. Jika satu item gagal dipindahkan atau dihapus, yang lain tetap selesai dan Anda dapat mencoba ulang sisanya."
+        "Satu ZIP memuat hingga 500 item dan 60 MiB. Folder disertakan beserta semua isi yang dapat Anda lihat. Dokumen berupa Markdown atau HTML, spreadsheet berupa .xlsx, wireframe berupa .wf.zip, dan berkas seperti saat diunggah. Jika satu item gagal dipindahkan atau dihapus, yang lain tetap selesai dan Anda dapat mencoba ulang sisanya."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Lihat siapa yang ada dalam dokumen",
       "text": [
-        "Ketika orang lain — orang atau agen — membuka dokumen atau lembar kerja yang sama, gambar mereka muncul di bagian atas, dan posisi mereka dalam teks ditandai. Arahkan kursor ke gambar untuk melihat di mana mereka berada."
+        "Ketika orang lain — orang atau agen — membuka dokumen atau spreadsheet yang sama, gambar mereka muncul di bagian atas, dan posisi mereka dalam teks ditandai. Arahkan kursor ke gambar untuk melihat di mana mereka berada."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Tulis <strong>Instruksi</strong> agen dan simpan."
       ],
       "after": [
-        "Dokumen kemudian menampilkan <strong>Dikirim ke</strong> agen untuk ditinjau, dan <strong>Ditinjau oleh</strong>-nya setelah ia memeriksanya; <strong>Buka utas tinjauan</strong> di menunya membuka percakapan. Anda menjedanya atau mengubahnya di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Agen tidak pernah terbangun oleh suntingannya sendiri, dan lembar kerja tidak membangunkannya."
+        "Dokumen kemudian menampilkan <strong>Dikirim ke</strong> agen untuk ditinjau, dan <strong>Ditinjau oleh</strong>-nya setelah ia memeriksanya; <strong>Buka utas tinjauan</strong> di menunya membuka percakapan. Anda menjedanya atau mengubahnya di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Agen tidak pernah terbangun oleh suntingannya sendiri, dan spreadsheet tidak membangunkannya."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Buat ruang: sebuah nama, siapa yang dapat melihatnya, dan agen mana yang dapat bekerja di dalamnya."
     },
     "newMenu": {
-      "alt": "Menu Baru: Folder, Dokumen, Lembar kerja, Wireframe, dan Unggah.",
-      "caption": "Baru menambahkan folder, dokumen, lembar kerja, atau wireframe, atau mengunggah berkas."
+      "alt": "Menu Baru: Folder, Dokumen, Spreadsheet, Wireframe, dan Unggah.",
+      "caption": "Baru menambahkan folder, dokumen, spreadsheet, atau wireframe, atau mengunggah berkas."
     },
     "archive": {
       "alt": "Isi sebuah arsip didaftar dalam dialog, dengan tombol Ekstrak arsip.",

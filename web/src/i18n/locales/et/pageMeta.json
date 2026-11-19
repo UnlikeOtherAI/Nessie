@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumendid",
-        "summary": "Kirjuta, jaga ja sünkrooni dokumente ja tabeleid inimeste ja agentidega."
+        "summary": "Kirjuta, jaga ja sünkrooni dokumente ja spreadsheeteid inimeste ja agentidega."
       },
       "clients": {
         "label": "Kliendid ja müük",
@@ -178,9 +178,9 @@
       "summary": "Korraldage, kirjutage, jagage ja vaadake üle dokumente ja faile, milles inimesed ja agendid koos töötavad."
     },
     "spreadsheets": {
-      "navLabel": "Arvutustabelid",
-      "title": "Arvutustabelid",
-      "summary": "Looge, importige, muutke ja eksportige arvutustabeleid, milles inimesed ja agendid töötavad samal ajal."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Looge, importige, muutke ja eksportige spreadsheeteid, milles inimesed ja agendid töötavad samal ajal."
     },
     "tablesGuide": {
       "navLabel": "Andmetabelid",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Jagatud dokumendid",
       "title": "Jagatud dokumendid, millega teie agendid saavad töötada",
-      "summary": "Üks koht meeskonna dokumentidele, arvutustabelitele ja failidele, kus agendid loevad ja kirjutavad teie kõrval samade juurdepääsureeglite järgi."
+      "summary": "Üks koht meeskonna dokumentidele, spreadsheetidele ja failidele, kus agendid loevad ja kirjutavad teie kõrval samade juurdepääsureeglite järgi."
     },
     "development": {
       "navLabel": "Tarkvaraarendus",

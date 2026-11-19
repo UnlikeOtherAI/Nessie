@@ -5,14 +5,14 @@
       "title": "Kde ju nájdete",
       "items": [
         "Otvorte <strong>Dokumenty</strong> a v ich prvom stĺpci vyberte <strong>Tabuľky</strong>. Tabuľky projektu sú v samotnom projekte: otvorte jeho <strong>Dokumenty</strong> a navrchu vyberte <strong>Tabuľky</strong>.",
-        "V Dokumentoch má otvorená tabuľka, súbor CSV alebo Excel medzi akciami <strong>Vytvoriť z toho tabuľku</strong>. Otvorí sa import s vybraným súborom.",
+        "V Dokumentoch má otvorený spreadsheet, súbor CSV alebo Excel medzi akciami <strong>Vytvoriť z toho tabuľku</strong>. Otvorí sa import s vybraným súborom.",
         "Keď agent v konverzácii vytvorí alebo zmení tabuľku, zverejní kartu s tlačidlom <strong>Otvoriť tabuľku</strong>."
       ]
     },
     "choose": {
-      "title": "Tabuľka, alebo tabuľkový súbor",
+      "title": "Tabuľka, alebo spreadsheet",
       "text": [
-        "Tabuľku použite pre zoznam, ktorý filtrujete, počítate alebo upravujete riadok po riadku, a pre všetko, čo agent udržiava aktuálne medzi jednotlivými behmi. Pre vzorce, formátovanie a voľné rozloženie použite <spreadsheets>tabuľkový súbor</spreadsheets>. Tabuľkový súbor sa dá premeniť na tabuľku a tabuľka sa dá exportovať do Excelu."
+        "Tabuľku použite pre zoznam, ktorý filtrujete, počítate alebo upravujete riadok po riadku, a pre všetko, čo agent udržiava aktuálne medzi jednotlivými behmi. Pre vzorce, formátovanie a voľné rozloženie použite <spreadsheets>spreadsheet</spreadsheets>. Spreadsheet sa dá premeniť na tabuľku a tabuľka sa dá exportovať do Excelu."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importujte tabuľkový súbor alebo CSV",
+      "title": "Importujte spreadsheet alebo CSV",
       "steps": [
         "Otvorte <strong>Tabuľky</strong> v Dokumentoch a stlačte <strong>Importovať</strong>, alebo použite <strong>Vytvoriť z toho tabuľku</strong> pri súbore v Dokumentoch.",
         "Pod <strong>Kde je zoznam?</strong> zvoľte <strong>Nahrať súbor</strong> pri CSV alebo Exceli, alebo <strong>Vybrať z Dokumentov</strong>. Pri Exceli s viacerými hárkami vyberte jeden pod <strong>Ktorý hárok?</strong>.",
@@ -127,7 +127,7 @@
         "Tabuľka obsahuje až 250 000 riadkov a 300 stĺpcov, tím až 200 tabuliek. Osoba, ktorá spravuje váš Nessie, môže tieto limity zmeniť.",
         "Nie sú tu vzorce ani prepojenia medzi riadkami rôznych tabuliek. Jediným vyhľadávaním naprieč tabuľkami je filter <strong>je v stĺpci inej tabuľky</strong>.",
         "„Tento týždeň“, „minulý mesiac“ a „za posledných 30 dní“ sa počítajú v UTC.",
-        "Tabuľkový súbor importovaný z Dokumentov sa číta v poslednej uloženej verzii.",
+        "Spreadsheet importovaný z Dokumentov sa číta v poslednej uloženej verzii.",
         "Na telefóne tabuľka funguje ako zoznam: hľadajte, otvorte riadok a upravte jeho polia, alebo zvoľte <strong>Zobraziť ako tabuľku</strong> pre celú mriežku.",
         "Ak správca vášho Nessie Tabuľky vypne, zmizne sekcia Tabuľky aj nástroje na tabuľky pre agentov a pripojené programy AI."
       ]

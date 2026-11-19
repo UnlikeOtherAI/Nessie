@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Nastavte svého prvního výzkumného agenta",
-    "text": "Začněte s něčím, co už máte: s tabulkou firem v Dokumentech. Výzkumný agent ji přečte, zkontroluje každou firmu na webu, uchová, co našel, v CRM a každé firmě, která stojí za kontakt, napíše první zprávu. Zprávy čekají na člověka ve frontě K odeslání.",
+    "text": "Začněte s něčím, co už máte: se spreadsheetem firem v Dokumentech. Výzkumný agent ho přečte, zkontroluje každou firmu na webu, uchová, co našel, v CRM a každé firmě, která stojí za kontakt, napíše první zprávu. Zprávy čekají na člověka ve frontě K odeslání.",
     "steps": [
       "Vytvořte sdíleného agenta a řekněte mu úkol: zkoumat, zaznamenávat, připravovat, nikdy neodesílat.",
       "Sdílejte složku se seznamem a svou nabídku s agentem a nechte ho prohledávat web.",

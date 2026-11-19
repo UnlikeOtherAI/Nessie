@@ -35,10 +35,10 @@
         "<strong>Dosarele</strong> apar ca foldere, câte unul pentru fiecare spațiu și proiect pe care le puteți citi, iar documentele dumneavoastră se află sub Documentele mele.",
         "<strong>Fișierele încărcate</strong> își păstrează formatul original și se sincronizează în ambele sensuri, atunci când le puteți edita.",
         "<strong>Documentele</strong> devin fișiere Markdown (.md) și se sincronizează în ambele sensuri. Un document cu o formatare pe care un fișier Markdown nu o poate păstra este doar pentru citire pe computer.",
-        "<strong>Foile de calcul</strong> devin fișiere .xlsx cu ultima versiune salvată și sunt doar pentru citire pe computer. Editați-le în Nessie."
+        "<strong>Spreadsheet-urile</strong> devin fișiere .xlsx cu ultima versiune salvată și sunt doar pentru citire pe computer. Editați-le în Nessie."
       ],
       "after": [
-        "Nu se copiază: documentele proprii ale agenților, documentele partajate cu dumneavoastră unul câte unul, documentele arhivate, linkurile și scurtăturile și fișierele mai mari de 5 GB. O foaie de calcul nou-creată apare după ce i se salvează prima versiune."
+        "Nu se copiază: documentele proprii ale agenților, documentele partajate cu dumneavoastră unul câte unul, documentele arhivate, linkurile și scurtăturile și fișierele mai mari de 5 GB. Un spreadsheet nou-creat apare după ce i se salvează prima versiune."
       ]
     },
     "decide": {

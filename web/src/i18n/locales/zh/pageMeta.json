@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "文档",
-        "summary": "与人员和智能体一起撰写、共享和同步文档与电子表格。"
+        "summary": "与人员和智能体一起撰写、共享和同步文档与 spreadsheet。"
       },
       "clients": {
         "label": "客户与销售",
@@ -178,9 +178,9 @@
       "summary": "组织、编写、共享和审阅文档与文件，让人员和智能体共同协作。"
     },
     "spreadsheets": {
-      "navLabel": "电子表格",
-      "title": "电子表格",
-      "summary": "创建、导入、编辑和导出电子表格，让人员和智能体同时协作。"
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "创建、导入、编辑和导出 spreadsheet，让人员和智能体同时协作。"
     },
     "tablesGuide": {
       "navLabel": "表格",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "共享文档",
       "title": "智能体可以协作的共享文档",
-      "summary": "在一处保存团队的文档、电子表格和文件，智能体与您按照相同的访问规则共同读写。"
+      "summary": "在一处保存团队的文档、spreadsheet 和文件，智能体与您按照相同的访问规则共同读写。"
     },
     "development": {
       "navLabel": "软件开发",

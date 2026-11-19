@@ -5,14 +5,14 @@
       "title": "Gdzie to znaleźć",
       "items": [
         "Otwórz <strong>Dokumenty</strong> i wybierz <strong>Tabele</strong> w pierwszej kolumnie. Tabele projektu są w tym projekcie: otwórz w nim <strong>Dokumenty</strong> i wybierz u góry <strong>Tabele</strong>.",
-        "W Dokumentach otwarty arkusz, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
+        "W Dokumentach otwarty spreadsheet, plik CSV lub Excel ma w swoich działaniach <strong>Zrób z tego tabelę</strong>. Otwiera on import z wybranym plikiem.",
         "Gdy agent utworzy lub zmieni tabelę w rozmowie, opublikuje kartę z przyciskiem <strong>Otwórz tabelę</strong>."
       ]
     },
     "choose": {
-      "title": "Tabela czy arkusz",
+      "title": "Tabela czy spreadsheet",
       "text": [
-        "Użyj tabeli do listy, którą filtrujesz, liczysz lub aktualizujesz wiersz po wierszu, oraz do wszystkiego, co agent utrzymuje na bieżąco między uruchomieniami. Do formuł, formatowania i swobodnego układu użyj <spreadsheets>arkusza</spreadsheets>. Arkusz można zamienić w tabelę, a tabelę wyeksportować do Excela."
+        "Użyj tabeli do listy, którą filtrujesz, liczysz lub aktualizujesz wiersz po wierszu, oraz do wszystkiego, co agent utrzymuje na bieżąco między uruchomieniami. Do formuł, formatowania i swobodnego układu użyj <spreadsheets>spreadsheetu</spreadsheets>. Spreadsheet można zamienić w tabelę, a tabelę wyeksportować do Excela."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Zaimportuj arkusz lub CSV",
+      "title": "Zaimportuj spreadsheet lub CSV",
       "steps": [
         "Otwórz <strong>Tabele</strong> w Dokumentach i naciśnij <strong>Importuj</strong>, albo użyj <strong>Zrób z tego tabelę</strong> przy pliku w Dokumentach.",
         "Pod <strong>Gdzie jest lista?</strong> wybierz <strong>Wgraj plik</strong> dla CSV lub Excela albo <strong>Wybierz z Dokumentów</strong>. Dla pliku Excel z kilkoma arkuszami wybierz jeden pod <strong>Który arkusz?</strong>.",
@@ -127,7 +127,7 @@
         "Tabela może mieć do 250 000 wierszy i 300 kolumn, a zespół do 200 tabel. Osoba, która zarządza twoim Nessie, może zmienić te limity.",
         "Nie ma formuł ani powiązań między wierszami różnych tabel. Jedynym wyszukiwaniem między tabelami jest filtr <strong>znajduje się w kolumnie innej tabeli</strong>.",
         "„Ten tydzień”, „ostatni miesiąc” i „w ciągu ostatnich 30 dni” są liczone w UTC.",
-        "Arkusz zaimportowany z Dokumentów jest odczytywany w ostatniej zapisanej wersji.",
+        "Spreadsheet zaimportowany z Dokumentów jest odczytywany w ostatniej zapisanej wersji.",
         "Na telefonie tabela działa jak lista: wyszukaj, otwórz wiersz, by edytować jego pola, albo wybierz <strong>Pokaż jako tabelę</strong>, aby zobaczyć pełną siatkę.",
         "Jeśli osoba zarządzająca Twoim Nessie wyłączy Tabele, znika sekcja Tabele, a wraz z nią narzędzia tabel dla agentów i podłączonych programów AI."
       ]

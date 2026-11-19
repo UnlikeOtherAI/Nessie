@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumentai",
-        "summary": "Rašykite, bendrinkite ir sinchronizuokite dokumentus bei skaičiuokles su žmonėmis ir agentais."
+        "summary": "Rašykite, bendrinkite ir sinchronizuokite dokumentus bei spreadsheets su žmonėmis ir agentais."
       },
       "clients": {
         "label": "Klientai ir pardavimai",
@@ -178,9 +178,9 @@
       "summary": "Tvarkykite, kurkite, bendrinkite ir peržiūrėkite dokumentus bei failus kartu su žmonėmis ir agentais."
     },
     "spreadsheets": {
-      "navLabel": "Skaičiuoklės",
-      "title": "Skaičiuoklės",
-      "summary": "Kurkite, importuokite, redaguokite ir eksportuokite skaičiuokles, kuriose žmonės ir agentai gali dirbti vienu metu."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Kurkite, importuokite, redaguokite ir eksportuokite spreadsheets, kuriose žmonės ir agentai gali dirbti vienu metu."
     },
     "tablesGuide": {
       "navLabel": "Lentelės",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Bendrinami dokumentai",
       "title": "Bendrinami dokumentai agentų darbui",
-      "summary": "Viena vieta komandos dokumentams, skaičiuoklėms ir failams, kur agentai skaito ir rašo kartu su jumis pagal tas pačias prieigos taisykles."
+      "summary": "Viena vieta komandos dokumentams, spreadsheets ir failams, kur agentai skaito ir rašo kartu su jumis pagal tas pačias prieigos taisykles."
     },
     "development": {
       "navLabel": "Programinės įrangos kūrimas",

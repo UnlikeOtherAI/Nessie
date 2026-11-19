@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Geteilte Dokumente",
-          "summary": "Dokumente, Tabellen und Dateien, in denen Menschen und Agenten gemeinsam arbeiten."
+          "summary": "Dokumente, Spreadsheets und Dateien, in denen Menschen und Agenten gemeinsam arbeiten."
         },
         "development": {
           "label": "Softwareentwicklung",

@@ -22,7 +22,7 @@
       },
       {
         "term": "Šaltinis Docs",
-        "meaning": "Aplankas, kuriame yra jūsų įmonių sąrašas, bendrinamas su agentu skiltyje <strong>Agentai su prieiga</strong>, ir jo <strong>Žinių bazė</strong> bei <strong>Skaičiuoklės</strong> įrankiai jam skaityti."
+        "meaning": "Aplankas, kuriame yra jūsų įmonių sąrašas, bendrinamas su agentu skiltyje <strong>Agentai su prieiga</strong>, ir jo <strong>Žinių bazė</strong> bei <strong>Spreadsheets</strong> įrankiai jam skaityti."
       },
       {
         "term": "Tyrimo įrankiai",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Jūsų įmonių sąrašas Docs: skaičiuoklė su viena eilute kiekvienai įmonei ir, idealiai, stabiliu ID kiekvienai eilutei. Žr. <spreadsheets>Skaičiuoklės</spreadsheets>.",
+      "Jūsų įmonių sąrašas Docs: spreadsheet su viena eilute kiekvienai įmonei ir, idealiai, stabiliu ID kiekvienai eilutei. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
       "Trumpas dokumentas, kuriame nurodoma, ką parduodate ir ką galite tvirtinti: produktai, ką jie daro ir ko neturite žadėti. Agento žinutės neturi sakyti nieko, ko jame nėra.",
       "Komandos CRM. Žr. <crm>Kontaktai ir CRM</crm>.",
       "El. pašto kanalas ar telefono numeris „Klientuose“, iš kurio išeis žinutės. Žr. <channels>Klientų kanalai</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Atidarykite <strong>Docs</strong> ir aplanką, kuriame yra sąrašas ir jūsų pasiūlymo dokumentas.",
       "Atidarykite <strong>Bendrinimas ir nustatymai</strong>. Skiltyje <strong>Agentai su prieiga</strong> pasirinkite agentą ir palaukite, kol dings <strong>Saugoma…</strong>.",
-      "Agento skirtuke <strong>Prieiga</strong> patikrinkite, ar įjungti <strong>Žinių bazė</strong> ir <strong>Skaičiuoklės</strong> įrankiai. Be jų agentas negali atverti aplanko, kuris jam suteiktas."
+      "Agento skirtuke <strong>Prieiga</strong> patikrinkite, ar įjungti <strong>Žinių bazė</strong> ir <strong>Spreadsheets</strong> įrankiai. Be jų agentas negali atverti aplanko, kuris jam suteiktas."
     ],
     "after": [
       "Bendrinkite tik vieną aplanką, kurio darbui reikia, o ne visą erdvę. Agentas mato tik tai, ką su juo bendrinate."
@@ -199,7 +199,7 @@
       "<strong>Kontaktai priklauso ten, kur buvo rasti.</strong> Vietos vieša pašto dėžutė ar rezervacijų numeris priklauso vietai, o ne jos savininkui: laikykite jį su įmone, o ne asmens įraše. Jokių spėjamų adresų.",
       "<strong>Rašykite tam, kas skaito adresą.</strong> Jei niekas nežino, kas skaito vietos pašto dėžutę, adresuokite vietą, o ne įvardytą asmenį.",
       "<strong>Datos reiškia tai, ką sako.</strong> Data, kada įmonė buvo įregistruota, nėra data, kada jos savininkas perėmė šią vietą.",
-      "<strong>Veikia dabar, patikrinta dabar.</strong> Skaičiuoklės statusas yra senas; dabartinis meniu ar darbo laikas yra įrodymas.",
+      "<strong>Veikia dabar, patikrinta dabar.</strong> Spreadsheet statusas yra senas; dabartinis meniu ar darbo laikas yra įrodymas.",
       "<strong>Kiekvienas faktas turi šaltinį:</strong> adresą, datą, kada jis skaitytas, ir kiek agentas tikras. Taip pat užrašoma, ko jis nerado.",
       "<strong>Atmestos įmonės saugomos.</strong> Uždarytos, dublikatai ar nepriklausančios sričiai — tyrimas ir priežastis lieka CRM.",
       "<strong>Įrašai ieškomi prieš kuriant</strong> pagal pavadinimą, adresą ir įmonės kodą.",

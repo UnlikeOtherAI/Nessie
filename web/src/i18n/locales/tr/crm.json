@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Her müşteri için tek bir kayıt",
-    "text": "Alanları, e-posta adresleri ve telefon numaralarıyla kişiler ve işletmeler, yaşam döngüsü aşamaları ve kayıttaki her konuşma. Size yazan herkes kendiliğinden bir kişi olur; diğerlerini elle ekleyin: bir elektronik tablodan ya da LinkedIn bağlantılarınızdan. Ajanlar, çalıştıkları kişiyle aynı kayıtları okur ve günceller; böylece bir araştırmayla bulunan bir aday ve web sitesinde yanıtlanan bir soru aynı kayda düşer.",
+    "text": "Alanları, e-posta adresleri ve telefon numaralarıyla kişiler ve işletmeler, yaşam döngüsü aşamaları ve kayıttaki her konuşma. Size yazan herkes kendiliğinden bir kişi olur; diğerlerini elle ekleyin: bir spreadsheet’ten ya da LinkedIn bağlantılarınızdan. Ajanlar, çalıştıkları kişiyle aynı kayıtları okur ve günceller; böylece bir araştırmayla bulunan bir aday ve web sitesinde yanıtlanan bir soru aynı kayda düşer.",
     "guide": "İçe aktarma, listeleri tutma ve yinelenenleri temizleme: <guide>Kişiler ve CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "<strong>Clients</strong>’ı açın ve <strong>Clients’ı bir ay ücretsiz deneyin</strong>’e basın.",
       "<strong>Yönetici</strong> › <strong>Clients</strong> › <strong>Kanallar</strong> altında bir <channels>web sitesi sohbeti ya da Facebook Sayfanız</channels> ekleyin.",
       "Kanala bir ajan koyun ve <strong>Onay için taslaklar</strong>’ı seçin; böylece her yanıtı gönderilmeden önce görürsünüz.",
-      "Kişilerinizi bir elektronik tablodan <crm>içe aktarın</crm> ve düzenli müşterileri bir listeye koyun.",
+      "Kişilerinizi bir spreadsheet’ten <crm>içe aktarın</crm> ve düzenli müşterileri bir listeye koyun.",
       "Bu listeye ilk <outreach>toplu iletişim iletisini</outreach> ya da <newsletters>bültenini</newsletters> gönderin."
     ]
   },

@@ -819,7 +819,7 @@
     "labels": "Labels",
     "anyLabel": "Beliebiges Label",
     "labelsHelp": "Nur Seiten mit mindestens einem dieser Labels.",
-    "spreadsheetHint": "Ein Tabellenblatt löst nichts aus: Änderungen werden laufend zellenweise gespeichert.",
+    "spreadsheetHint": "Ein Spreadsheet löst nichts aus: Änderungen werden laufend zellenweise gespeichert.",
     "wakeTitle": "Agenten auslösen bei",
     "kinds": {
       "document": {
@@ -888,7 +888,7 @@
       "removedPage": "eine entfernte Seite",
       "unreadableSpace": "Ein nicht aufrufbarer Bereich",
       "labelFilter": "Nur Seiten mit Labels {{labels}}",
-      "watchSummary": "{{kinds}}; keine Tabellenblätter",
+      "watchSummary": "{{kinds}}; kein Spreadsheet",
       "wakesAgent": "Löst den Agenten aus",
       "wakeSummary": "{{window}} nach der ersten {{action}}, einmal für jede Änderung in diesem Zeitraum",
       "agentEdits": "Agentenänderungen",

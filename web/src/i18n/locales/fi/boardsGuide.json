@@ -114,7 +114,7 @@
     "items": [
       "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",
       "<strong>Liitteet</strong>: <strong>Lataa tiedosto</strong>, tai pudota tiedostoja listalle. Tiedoston poistaminen merkitsee sen poistetuksi omalla nimelläsi ja valinnaisella syyllä; sen voi silti ladata.",
-      "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi taulukko</strong>, joka kuuluu tikettiin.",
+      "<strong>Dokumentit</strong>: linkitä dokumentti tai kansio projektin Dokumentit-osiosta, lataa tiedosto tai aloita <strong>Uusi muistiinpano</strong> tai <strong>Uusi spreadsheet</strong>, joka kuuluu tikettiin.",
       "<strong>Tunnisteet</strong>: valitse olemassa olevia tai kirjoita uusi nimi ja luo se. <strong>Hallinnoi tunnisteita…</strong> avaa taulun tunnisteasetukset."
     ]
   },

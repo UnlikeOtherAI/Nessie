@@ -22,7 +22,7 @@
       },
       {
         "term": "Burimi në Dokumente",
-        "meaning": "Dosja që mban listën tuaj të kompanive, e ndarë me agjentin te <strong>Agjentët me qasje</strong>, plus mjetet <strong>Baza e njohurive</strong> dhe <strong>Fletët llogaritëse</strong> për ta lexuar atë."
+        "meaning": "Dosja që mban listën tuaj të kompanive, e ndarë me agjentin te <strong>Agjentët me qasje</strong>, plus mjetet <strong>Baza e njohurive</strong> dhe <strong>Spreadsheet-et</strong> për ta lexuar atë."
       },
       {
         "term": "Mjetet e kërkimit",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "Lista juaj e kompanive në Dokumente: një fletë llogaritëse me një rresht për kompani dhe, sa më mirë, një ID të qëndrueshme për çdo rresht. Shihni <spreadsheets>Fletët llogaritëse</spreadsheets>.",
+      "Lista juaj e kompanive në Dokumente: një spreadsheet me një rresht për kompani dhe, sa më mirë, një ID të qëndrueshme për çdo rresht. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
       "Një dokument i shkurtër që thotë çfarë shisni dhe çfarë mund të pretendoni: produktet, çfarë bëjnë, dhe çfarë të mos premtoni. Mesazhet e agjentit nuk duhet të thonë asgjë që nuk është në të.",
       "CRM i ekipit. Shihni <crm>Kontaktet dhe CRM-ja</crm>.",
       "Një kanal emaili ose një numër telefoni në Klientët nga do të dalin mesazhet. Shihni <channels>Kanalet e klientëve</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Hapni <strong>Dokumentet</strong> dhe dosjen që mban listën dhe dokumentin tuaj të ofertës.",
       "Hapni <strong>Ndarja & cilësimet</strong>. Nën <strong>Agjentët me qasje</strong>, zgjidhni agjentin dhe prisni derisa të zhduket <strong>Duke ruajtur…</strong>.",
-      "Te skeda <strong>Qasja</strong> e agjentit, kontrolloni që mjetet <strong>Baza e njohurive</strong> dhe <strong>Fletët llogaritëse</strong> janë të ndezura. Pa to agjenti nuk mund ta hapë dosjen që i është dhënë."
+      "Te skeda <strong>Qasja</strong> e agjentit, kontrolloni që mjetet <strong>Baza e njohurive</strong> dhe <strong>Spreadsheet-et</strong> janë të ndezura. Pa to agjenti nuk mund ta hapë dosjen që i është dhënë."
     ],
     "after": [
       "Ndajeni vetëm dosjen që i duhet punës, jo një hapësirë të tërë. Agjenti sheh vetëm atë që ndani me të."
@@ -199,7 +199,7 @@
       "<strong>Kontaktet i takojnë vendit ku u gjetën.</strong> Kutia publike e një vendi ose numri i rezervimeve është i vendit, jo i pronarit të tij: mbajeni me biznesin, jo në regjistrin e një personi. Pa adresa të supozuara.",
       "<strong>Shkruaj atij që e lexon adresën.</strong> Nëse askush nuk di kush e lexon kutinë e vendit, drejtoju vendit, jo një personi të emërtuar.",
       "<strong>Datat thonë atë që thonë.</strong> Data kur u regjistrua një kompani nuk është data kur pronari i saj e mori këtë vend.",
-      "<strong>Duke punuar tani, kontrolluar tani.</strong> Statusi në një fletë llogaritëse është lajm i vjetër; një menu aktuale ose orar hapjeje janë prova.",
+      "<strong>Duke punuar tani, kontrolluar tani.</strong> Statusi në një spreadsheet është lajm i vjetër; një menu aktuale ose orar hapjeje janë prova.",
       "<strong>Çdo fakt ka burim:</strong> adresën, datën kur u lexua, dhe sa i sigurt është agjenti. Edhe ajo që nuk mundi të gjente shkruhet.",
       "<strong>Kompanitë e refuzuara mbahen.</strong> Të mbyllura, të dyfishta ose jashtë fushëveprimit, kërkimi dhe arsyeja mbeten në CRM.",
       "<strong>Regjistrat kërkohen para se të krijohen,</strong> me emër, adresë dhe numër kompanie.",

@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",
       "<strong>Lampiran</strong>: <strong>Unggah berkas</strong>, atau seret berkas ke daftar. Menghapus berkas menandainya sebagai dihapus, dengan nama Anda dan alasan opsional; berkas itu tetap dapat diunduh.",
-      "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Lembar kerja baru</strong> yang menjadi milik tiket.",
+      "<strong>Dokumen</strong>: tautkan dokumen atau folder dari Dokumen proyek, unggah berkas, atau mulai <strong>Catatan baru</strong> atau <strong>Spreadsheet baru</strong> yang menjadi milik tiket.",
       "<strong>Label</strong>: pilih label yang sudah ada, atau ketik nama baru lalu buatlah. <strong>Kelola label…</strong> membuka pengaturan label papan."
     ]
   },

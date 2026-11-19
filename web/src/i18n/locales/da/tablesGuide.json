@@ -5,14 +5,14 @@
       "title": "Sådan finder du den",
       "items": [
         "Åbn <strong>Docs</strong> og vælg <strong>Tabeller</strong> i den første kolonne. Et projekts egne tabeller ligger i projektet: åbn dets <strong>Docs</strong> og vælg <strong>Tabeller</strong> øverst.",
-        "I Docs har et åbent regneark, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
+        "I Docs har et åbent spreadsheet, en CSV-fil eller en Excel-fil <strong>Lav en tabel af dette</strong> blandt sine handlinger. Den åbner importen med filen valgt.",
         "Når en agent laver eller ændrer en tabel i en samtale, poster den et kort med <strong>Åbn tabel</strong>."
       ]
     },
     "choose": {
-      "title": "En tabel eller et regneark",
+      "title": "En tabel eller et spreadsheet",
       "text": [
-        "Brug en tabel til en liste, du filtrerer, tæller eller opdaterer række for række, og til alt det, en agent holder opdateret mellem kørsler. Brug et <spreadsheets>regneark</spreadsheets> til formler, formatering og fri layout. Et regneark kan omdannes til en tabel, og en tabel kan eksporteres til Excel."
+        "Brug en tabel til en liste, du filtrerer, tæller eller opdaterer række for række, og til alt det, en agent holder opdateret mellem kørsler. Brug et <spreadsheets>spreadsheet</spreadsheets> til formler, formatering og fri layout. Et spreadsheet kan omdannes til en tabel, og en tabel kan eksporteres til Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importér et regneark eller en CSV-fil",
+      "title": "Importér et spreadsheet eller en CSV-fil",
       "steps": [
         "Åbn <strong>Tabeller</strong> i Docs og tryk på <strong>Importér</strong>, eller brug <strong>Lav en tabel af dette</strong> på en fil i Docs.",
         "Under <strong>Hvor er listen?</strong> vælger du <strong>Upload en fil</strong> til en CSV-fil eller Excel-fil, eller <strong>Vælg fra Dokumenter</strong>. Til en Excel-fil med flere ark vælger du ét under <strong>Hvilket ark?</strong>.",
@@ -127,7 +127,7 @@
         "En tabel kan rumme op til 250.000 rækker og 300 kolonner, og et team op til 200 tabeller. Den person, der driver din Nessie, kan ændre disse grænser.",
         "Der er ingen formler og ingen forbindelser mellem rækker i forskellige tabeller. Det eneste opslag på tværs af tabeller er filteret <strong>er i en anden tabels kolonne</strong>.",
         "«Denne uge», «sidste måned» og «de seneste 30 dage» beregnes i UTC.",
-        "Et regneark importeret fra Docs læses i sin sidst gemte version.",
+        "Et spreadsheet importeret fra Docs læses i sin sidst gemte version.",
         "En tabel fungerer på telefoner som en liste: søg, åbn en række for at redigere dens felter, eller vælg <strong>Vis som tabel</strong> for det fulde gitter.",
         "Hvis den, der driver jeres Nessie, slår Tabeller fra, forsvinder afsnittet Tabeller, og det samme gør tabelværktøjerne for agenter og tilsluttede AI-programmer."
       ]

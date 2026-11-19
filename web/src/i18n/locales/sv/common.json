@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Delade dokument",
-          "summary": "Dokument, kalkylblad och filer som personer och agenter arbetar i tillsammans."
+          "summary": "Dokument, spreadsheets och filer som personer och agenter arbetar i tillsammans."
         },
         "development": {
           "label": "Mjukvaruutveckling",

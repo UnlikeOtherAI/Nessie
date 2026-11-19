@@ -5,14 +5,14 @@
       "title": "Wo Sie sie finden",
       "items": [
         "Öffnen Sie <strong>Docs</strong> und wählen Sie in dessen erster Spalte <strong>Tabellen</strong>. Die Tabellen eines Projekts finden Sie in diesem Projekt: Öffnen Sie dessen <strong>Docs</strong> und wählen Sie oben <strong>Tabellen</strong>.",
-        "In Docs hat eine geöffnete Tabellenkalkulation, CSV- oder Excel-Datei unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
+        "In Docs haben geöffnete Spreadsheets, CSV- oder Excel-Dateien unter ihren Aktionen <strong>Daraus eine Tabelle machen</strong>. Damit öffnet sich der Import mit dieser Datei.",
         "Wenn ein Agent in einer Unterhaltung eine Tabelle anlegt oder ändert, schreibt er eine Karte mit <strong>Tabelle öffnen</strong>."
       ]
     },
     "choose": {
-      "title": "Eine Tabelle oder eine Tabellenkalkulation",
+      "title": "Eine Tabelle oder ein Spreadsheet",
       "text": [
-        "Nehmen Sie eine Tabelle für eine Liste, die Sie Zeile für Zeile filtern, zählen oder aktualisieren, und für alles, was ein Agent zwischen den Läufen aktuell hält. Für Formeln, Formatierung und freies Layout nehmen Sie eine <spreadsheets>Tabellenkalkulation</spreadsheets>. Eine Tabellenkalkulation lässt sich in eine Tabelle umwandeln, und eine Tabelle lässt sich nach Excel exportieren."
+        "Nehmen Sie eine Tabelle für eine Liste, die Sie Zeile für Zeile filtern, zählen oder aktualisieren, und für alles, was ein Agent zwischen den Läufen aktuell hält. Für Formeln, Formatierung und freies Layout nehmen Sie ein <spreadsheets>Spreadsheet</spreadsheets>. Ein Spreadsheet lässt sich in eine Tabelle umwandeln, und eine Tabelle lässt sich nach Excel exportieren."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Eine Tabellenkalkulation oder CSV importieren",
+      "title": "Ein Spreadsheet oder CSV importieren",
       "steps": [
         "Öffnen Sie <strong>Tabellen</strong> in Docs und drücken Sie <strong>Importieren</strong>, oder verwenden Sie bei einer Datei in Docs <strong>Daraus eine Tabelle machen</strong>.",
         "Wählen Sie unter <strong>Wo ist die Liste?</strong> bei einer CSV- oder Excel-Datei <strong>Eine Datei hochladen</strong> oder <strong>Aus Dokumenten wählen</strong>. Bei einer Excel-Datei mit mehreren Blättern wählen Sie unter <strong>Welches Blatt?</strong> eines aus.",
@@ -127,7 +127,7 @@
         "Eine Tabelle hat bis zu 250.000 Zeilen und 300 Spalten, ein Team bis zu 200 Tabellen. Die Person, die Ihr Nessie betreibt, kann diese Grenzen ändern.",
         "Es gibt keine Formeln und keine Verknüpfungen zwischen Zeilen verschiedener Tabellen. Die einzige Suche über Tabellen hinweg ist der Filter <strong>steht in einer Spalte einer anderen Tabelle</strong>.",
         "„Diese Woche“, „letzter Monat“ und „in den letzten 30 Tagen“ werden in UTC berechnet.",
-        "Eine aus Docs importierte Tabellenkalkulation wird in ihrer zuletzt gespeicherten Version gelesen.",
+        "Ein aus Docs importiertes Spreadsheet wird in seiner zuletzt gespeicherten Version gelesen.",
         "Auf Telefonen funktioniert eine Tabelle als Liste: suchen, eine Zeile öffnen, um ihre Felder zu bearbeiten, oder <strong>Als Tabelle anzeigen</strong> für das volle Raster wählen.",
         "Schaltet die Person, die Ihr Nessie betreibt, Tabellen aus, verschwindet der Bereich Tabellen, ebenso die Tabellenwerkzeuge für Agenten und für verbundene KI-Programme."
       ]

@@ -1,19 +1,19 @@
 {
-  "intro": "Nessie’deki elektronik tablolar, ekibinizin yazdığı her şeyin yanında Belgeler’de durur. Birkaç kişi ve ajan aynı elektronik tabloda aynı anda çalışabilir, her değişiklik canlıdır ve bir hata asla kalıcı olmasın diye sizin için sürümler alınır.",
+  "intro": "Nessie’deki spreadsheet’ler, ekibinizin yazdığı her şeyin yanında Belgeler’de durur. Birkaç kişi ve ajan aynı spreadsheet’te aynı anda çalışabilir, her değişiklik canlıdır ve bir hata asla kalıcı olmasın diye sizin için sürümler alınır.",
   "sections": {
     "find": {
       "title": "Nerede bulunur",
       "items": [
-        "Sol kenar çubuğunda <strong>Belgeler</strong>’i açın, bir klasöre gidin ve bir elektronik tabloyu açın. Elektronik tabloların bir ızgara simgesi vardır.",
+        "Sol kenar çubuğunda <strong>Belgeler</strong>’i açın, bir klasöre gidin ve bir spreadsheet’i açın. Spreadsheet’lerin bir ızgara simgesi vardır.",
         "Bir projede, proje menüsünde <strong>Belgeler</strong>’i açın.",
-        "Açık bir elektronik tablonun altındaki çubuk, eylemlerini tutar: sırala, filtrele, bul, <strong>Sürüm kaydet</strong>, <strong>Geçmiş</strong>, <strong>Dışa aktar</strong> ve <strong>Tam ekran</strong>."
+        "Açık bir spreadsheet’in altındaki çubuk, eylemlerini tutar: sırala, filtrele, bul, <strong>Sürüm kaydet</strong>, <strong>Geçmiş</strong>, <strong>Dışa aktar</strong> ve <strong>Tam ekran</strong>."
       ]
     },
     "create": {
-      "title": "Bir elektronik tablo oluşturun",
+      "title": "Bir spreadsheet oluşturun",
       "steps": [
         "Elektronik tablonun gideceği klasörü açın.",
-        "<strong>Yeni</strong> → <strong>Elektronik tablo</strong>’ya basın.",
+        "<strong>Yeni</strong> → <strong>Spreadsheet</strong>’e basın.",
         "Bir <strong>Başlık</strong> yazın ve <strong>Oluştur</strong>’a basın. Boş ızgara açılır."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Bir Excel ya da CSV dosyası getirin",
       "steps": [
         "Klasörü açın ve <strong>Yeni</strong> → <strong>Yükle…</strong>’yi seçin ya da dosyayı klasöre sürükleyin.",
-        "Bir .xlsx, .csv ya da .tsv dosyası seçin. Burada düzenleyebileceğiniz bir elektronik tablo olur.",
+        "Bir .xlsx, .csv ya da .tsv dosyası seçin. Burada düzenleyebileceğiniz bir spreadsheet olur.",
         "İçe aktarma bittiğinde notu okuyun: <strong>Hiçbir şey düşmeden içe aktarıldı.</strong> ya da bu sürümün taşıyamadığı şeylerin bir listesi."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Izgarada çalışın",
       "items": [
-        "<strong>Formüller ve biçimlendirme.</strong> Formüller, sayı biçimleri, yazı tipleri, renkler, kenarlıklar, dondurulmuş satırlar ve sütunlar ile bir elektronik tablodaki birden fazla sayfa hepsi çalışır. <strong>Biçim</strong>, biçimlendirme araç çubuğunu gösterir ya da gizler.",
+        "<strong>Formüller ve biçimlendirme.</strong> Formüller, sayı biçimleri, yazı tipleri, renkler, kenarlıklar, dondurulmuş satırlar ve sütunlar ile bir spreadsheet’teki birden fazla sayfa hepsi çalışır. <strong>Biçim</strong>, biçimlendirme araç çubuğunu gösterir ya da gizler.",
         "<strong>Sıralama.</strong> Bir aralık seçin ve <strong>Sırala…</strong>’ya basın. Bir ya da daha fazla sütuna göre sıralayın ve başlıkları üstte tutmak için <strong>Verilerin başlık satırı var</strong>’ı işaretleyin.",
         "<strong>Filtre.</strong> <strong>Filtre</strong>, her sütuna bir filtre ekler. İşaretlediğiniz değerlere göre ya da <strong>Büyüktür</strong> ya da <strong>Metin içerir</strong> gibi bir koşula göre filtreleyin. ızgaranın üstündeki şerit, kullanımda olan filtreleri listeler; <strong>Tümünü temizle</strong> bunları kaldırır.",
         "<strong>Bul &amp; değiştir.</strong> Bu sayfada, tüm sayfalarda ya da bir aralıkta arayın; büyük/küçük harfi eşleştirme, tam hücreleri eşleştirme, formüllerin içinde arama ya da düzenli ifadeler kullanma seçenekleriyle.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Birlikte çalışın",
       "text": [
-        "Elektronik tablo açık olan herkes, birbirinin değişikliklerini olduğu anda görür ve en üstte kimin orada olduğunu görür. Bağlantınız kesilirse yazmaya devam edebilirsiniz: düzenlemeleriniz bekler ve çevrimiçi olduğunuzda gönderilir."
+        "Spreadsheet açık olan herkes, birbirinin değişikliklerini olduğu anda görür ve en üstte kimin orada olduğunu görür. Bağlantınız kesilirse yazmaya devam edebilirsiniz: düzenlemeleriniz bekler ve çevrimiçi olduğunuzda gönderilir."
       ]
     },
     "versions": {
       "title": "Sürümler ve geri dönmek",
       "text": [
-        "Bir elektronik tablonun taslağı ve Yayınla düğmesi yoktur: yazdığınız şey hemen kaydedilir. Sürümler güvenlik ağınızdır."
+        "Bir spreadsheet’in taslağı ve Yayınla düğmesi yoktur: yazdığınız şey hemen kaydedilir. Sürümler güvenlik ağınızdır."
       ],
       "items": [
         "<strong>Sürüm kaydet</strong>, dönebileceğiniz adlandırılmış bir sürüm kaydeder.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Elektronik tablolarda ajanlar",
+      "title": "Spreadsheet’lerde ajanlar",
       "text": [
-        "Bir sohbette bir ajandan bir elektronik tabloyu doldurmasını, düzenlemesini ya da kontrol etmesini isteyin. Açık olan aynı canlı elektronik tabloda çalışır; böylece hücrelerin değiştiğini izlersiniz. Bir ajanın düzenlemeleri onay için tutulmaz: sizin geri alabilmenizi sağlayan otomatik sürümlerdir ve bildirim, hangi ajanın neyi yaptığını söyler."
+        "Bir sohbette bir ajandan bir spreadsheet’i doldurmasını, düzenlemesini ya da kontrol etmesini isteyin. Açık olan aynı canlı spreadsheet’te çalışır; böylece hücrelerin değiştiğini izlersiniz. Bir ajanın düzenlemeleri onay için tutulmaz: sizin geri alabilmenizi sağlayan otomatik sürümlerdir ve bildirim, hangi ajanın neyi yaptığını söyler."
       ]
     },
     "good": {
       "title": "Bilmeniz iyi olur",
       "items": [
         "İçe aktarılan bir dosyadaki birleştirilmiş hücreler dosyada tutulur ama birleştirilmiş olarak gösterilmez. Veri doğrulama, hücre yorumları, grafikler, resimler ve pivot tablolar henüz desteklenmiyor.",
-        "Bir elektronik tablo, diğer her belge gibi içinde bulunduğu klasörün erişimini izler. Bkz. <documents>Kimin neyi görebildiği</documents>.",
-        "Bir elektronik tablodaki değişiklik, klasörü değişiklikler için izleyen bir ajanı uyandırmaz."
+        "Bir spreadsheet, diğer her belge gibi içinde bulunduğu klasörün erişimini izler. Bkz. <documents>Kimin neyi görebildiği</documents>.",
+        "Bir spreadsheet’teki değişiklik, klasörü değişiklikler için izleyen bir ajanı uyandırmaz."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Sahip sütununda bir filtre, otomatik sürüm bildirimi, biçimlendirme araç çubuğu ve eylem çubuğu olan bir elektronik tablo.",
+      "alt": "Sahip sütununda bir filtre, otomatik sürüm bildirimi, biçimlendirme araç çubuğu ve eylem çubuğu olan bir spreadsheet.",
       "caption": "Kullanımda bir filtre ve bir ajan satır silmeden önce Nessie’nin aldığı bir sürümün bildirimi."
     },
     "phone": {
-      "alt": "Telefonda aynı elektronik tablo.",
-      "caption": "Elektronik tablolar telefonlarda da çalışır."
+      "alt": "Telefonda aynı spreadsheet.",
+      "caption": "Spreadsheet’ler telefonlarda da çalışır."
     }
   }
 }

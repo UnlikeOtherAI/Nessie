@@ -1,5 +1,5 @@
 {
-  "intro": "Documente este locul în care echipa dvs. păstrează ce scrie: planuri, note, foi de calcul, machete wireframe și fiecare fișier pe care îl încărcați. Persoanele și agenții lucrează în aceleași documente, cu aceleași reguli de acces, iar fiecare modificare se păstrează ca versiune la care vă puteți întoarce.",
+  "intro": "Documente este locul în care echipa dvs. păstrează ce scrie: planuri, note, spreadsheet-uri, machete wireframe și fiecare fișier pe care îl încărcați. Persoanele și agenții lucrează în aceleași documente, cu aceleași reguli de acces, iar fiecare modificare se păstrează ca versiune la care vă puteți întoarce.",
   "sections": {
     "find": {
       "title": "Unde îl găsiți",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Creați un document, o foaie de calcul, o tabelă sau un wireframe",
+      "title": "Creați un document, un spreadsheet, o tabelă sau un wireframe",
       "steps": [
         "Deschideți dosarul în care trebuie să ajungă.",
-        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Foaie de calcul</strong>, <strong>Tabelă</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
-        "Scrieți un titlu. Un document nou se deschide în editor; o foaie de calcul sau un wireframe se deschide gata de folosit."
+        "Apăsați <strong>Nou</strong> și alegeți <strong>Dosar</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Tabelă</strong>, <strong>Wireframe</strong> sau <strong>Încărcați…</strong>.",
+        "Scrieți un titlu. Un document nou se deschide în editor; un spreadsheet sau un wireframe se deschide gata de folosit."
       ],
       "after": [
         "Un clic dreapta pe o porțiune goală a unui dosar oferă aceleași alegeri. Un dosar gol afișează și butoane pentru cele care se pot crea în el.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Previzualizări.</strong> PDF-urile, imaginile, videoclipurile, fișierele audio și cele text se deschid în Documente. Alte fișiere Office, cărțile și fișierele lungi se deschid ca previzualizare text în care puteți căuta; descărcați fișierul pentru aspectul original.",
         "<strong>Documente Word.</strong> Încărcați un fișier .docx pentru a-i importa textul și structura de bază într-un document Nessie editabil. Formatarea poate fi diferită. Fișierul original rămâne disponibil pentru descărcare chiar și după editarea documentului.",
-        "<strong>Foi de calcul.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine o foaie de calcul pe care o puteți edita aici. Vedeți <spreadsheets>Foi de calcul</spreadsheets>.",
+        "<strong>Spreadsheet-uri.</strong> Un fișier .xlsx, .csv sau .tsv încărcat devine un spreadsheet pe care îl puteți edita aici. Vedeți <spreadsheets>Spreadsheet-uri</spreadsheets>.",
         "<strong>Fișiere text.</strong> Fișierele Markdown, HTML și text simplu pot fi editate pe loc cu <strong>Editați Markdown</strong>, <strong>Editați HTML</strong> sau <strong>Editați fișierul text</strong>.",
         "<strong>O versiune nouă a unui fișier.</strong> Alegeți <strong>Încărcați o versiune nouă…</strong> din meniul fișierului. Versiunile mai vechi rămân în istoricul lui.",
         "<strong>Arhive.</strong> O arhivă .zip sau alta arată conținutul ei cu <strong>Vizualizează conținutul arhivei</strong>. <strong>Dezarhivează</strong> le pune într-un dosar nou, alături."
@@ -182,7 +182,7 @@
         "Apăsați <strong>Descărcați ZIP</strong>, <strong>Mutați la…</strong> sau <strong>Șterge</strong>."
       ],
       "after": [
-        "Un ZIP conține până la 500 de elemente și 60 MiB. Dosarele vin cu tot ce conțin și pe care îl puteți vedea. Documentele sosesc ca Markdown sau HTML, foile de calcul ca .xlsx, wireframe-urile ca .wf.zip, iar fișierele așa cum au fost încărcate. Dacă un element nu se poate muta sau șterge, celelalte rămân făcute, iar restul îl puteți reîncerca."
+        "Un ZIP conține până la 500 de elemente și 60 MiB. Dosarele vin cu tot ce conțin și pe care îl puteți vedea. Documentele sosesc ca Markdown sau HTML, spreadsheet-urile ca .xlsx, wireframe-urile ca .wf.zip, iar fișierele așa cum au fost încărcate. Dacă un element nu se poate muta sau șterge, celelalte rămân făcute, iar restul îl puteți reîncerca."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Vedeți cine se află într-un document",
       "text": [
-        "Când alții — persoane sau agenți — au deschis același document sau aceeași foaie de calcul, imaginile lor apar în partea de sus, iar locul lor în text este marcat. Treceți cursorul peste o imagine ca să vedeți unde se află."
+        "Când alții — persoane sau agenți — au deschis același document sau același spreadsheet, imaginile lor apar în partea de sus, iar locul lor în text este marcat. Treceți cursorul peste o imagine ca să vedeți unde se află."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Scrieți <strong>Instrucțiuni</strong> agentului și salvați."
       ],
       "after": [
-        "Documentul arată apoi <strong>Trimis către</strong> agentul pentru verificare și <strong>Revizuit de</strong> după ce s-a uitat; <strong>Deschide firul de revizuire</strong> din meniul lui deschide conversația. O puneți pe pauză sau o modificați în <strong>Admin</strong> → <strong>Automatizări</strong>. Agentul nu se trezește niciodată din propriile sale modificări, iar foile de calcul nu îl trezesc."
+        "Documentul arată apoi <strong>Trimis către</strong> agentul pentru verificare și <strong>Revizuit de</strong> după ce s-a uitat; <strong>Deschide firul de revizuire</strong> din meniul lui deschide conversația. O puneți pe pauză sau o modificați în <strong>Admin</strong> → <strong>Automatizări</strong>. Agentul nu se trezește niciodată din propriile sale modificări, iar spreadsheet-urile nu îl trezesc."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Creați un spațiu: un nume, cine îl poate vedea și ce agenți pot lucra în el."
     },
     "newMenu": {
-      "alt": "Meniul Nou: Dosar, Document, Foaie de calcul, Wireframe și Încarcă.",
-      "caption": "Nou adaugă un dosar, un document, o foaie de calcul sau un wireframe, ori încarcă fișiere."
+      "alt": "Meniul Nou: Dosar, Document, Spreadsheet, Wireframe și Încarcă.",
+      "caption": "Nou adaugă un dosar, un document, un spreadsheet sau un wireframe, ori încarcă fișiere."
     },
     "archive": {
       "alt": "Conținutul unei arhive, listat într-un dialog, cu un buton Dezarhivează.",

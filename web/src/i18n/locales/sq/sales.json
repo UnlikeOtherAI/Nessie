@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Konfiguroni agjentin tuaj të parë të kërkimit",
-    "text": "Nisni me diçka që keni tashmë: një fletë llogaritëse me kompani te Dokumentet. Një agjent kërkimi e lexon, kontrollon secilën kompani në internet, mban në CRM atë që gjeti dhe harton një mesazh të parë për secilën që vlen të kontaktohet. Mesazhet presin një person në Kutinë e daljes.",
+    "text": "Nisni me diçka që keni tashmë: një spreadsheet me kompani te Dokumentet. Një agjent kërkimi e lexon, kontrollon secilën kompani në internet, mban në CRM atë që gjeti dhe harton një mesazh të parë për secilën që vlen të kontaktohet. Mesazhet presin një person në Kutinë e daljes.",
     "steps": [
       "Krijoni një agjent të përbashkët dhe thuajani punën: kërkoni, regjistroni, përgatitni, kurrë mos dërgoni.",
       "Ndajeni dosjen me listën tuaj dhe ofertën tuaj me agjentin, dhe lejojeni të kërkojë në internet.",

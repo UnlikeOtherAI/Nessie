@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumenty",
-        "summary": "Pisz, udostępniaj i synchronizuj dokumenty oraz arkusze z ludźmi i agentami."
+        "summary": "Pisz, udostępniaj i synchronizuj dokumenty oraz spreadsheety z ludźmi i agentami."
       },
       "clients": {
         "label": "Klienci i sprzedaż",
@@ -178,9 +178,9 @@
       "summary": "Porządkuj, twórz, udostępniaj i przeglądaj dokumenty oraz pliki razem z ludźmi i agentami."
     },
     "spreadsheets": {
-      "navLabel": "Arkusze kalkulacyjne",
-      "title": "Arkusze kalkulacyjne",
-      "summary": "Twórz, importuj, edytuj i eksportuj arkusze kalkulacyjne, nad którymi ludzie i agenci mogą pracować jednocześnie."
+      "navLabel": "Spreadsheety",
+      "title": "Spreadsheety",
+      "summary": "Twórz, importuj, edytuj i eksportuj spreadsheety, nad którymi ludzie i agenci mogą pracować jednocześnie."
     },
     "tablesGuide": {
       "navLabel": "Tabele",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Udostępnione dokumenty",
       "title": "Udostępnione dokumenty do wspólnej pracy z agentami",
-      "summary": "Jedno miejsce na dokumenty, arkusze i pliki zespołu. Agenci mogą je czytać i edytować według tych samych zasad dostępu co Ty."
+      "summary": "Jedno miejsce na dokumenty, spreadsheety i pliki zespołu. Agenci mogą je czytać i edytować według tych samych zasad dostępu co Ty."
     },
     "development": {
       "navLabel": "Tworzenie oprogramowania",

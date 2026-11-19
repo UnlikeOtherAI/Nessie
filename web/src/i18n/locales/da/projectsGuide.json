@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, samtaler og dashboards",
     "items": [
-      "<strong>Docs</strong> er projektets eget dokumentrum: noter, regneark, filer og mapper. Alle, der kan åbne projektet, kan læse dem, og agenter, der arbejder på projektets tickets, kan bruge dem.",
+      "<strong>Docs</strong> er projektets eget dokumentrum: noter, spreadsheets, filer og mapper. Alle, der kan åbne projektet, kan læse dem, og agenter, der arbejder på projektets tickets, kan bruge dem.",
       "<strong>Kanaler</strong> på oversigten åbner projektets mest travle samtale. For at tilføje en, gå til <strong>Kanaler</strong> i hovednavigationen, åbn menuen på projektets række, og vælg <strong>Tilføj kanal til projekt</strong>.",
       "<strong>Dashboards</strong> viser live-tal fra de tjenester, projektet forbinder. Start et fra et <strong>Tomt dashboard</strong>, eller beskriv, hvad du vil have, med <strong>Spørg Dashboarddesigneren</strong>; se <dashboards>Dashboards</dashboards>."
     ]

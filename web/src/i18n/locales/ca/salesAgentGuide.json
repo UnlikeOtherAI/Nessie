@@ -22,7 +22,7 @@
       },
       {
         "term": "La font a Docs",
-        "meaning": "La carpeta que conté la teva llista d'empreses, compartida amb l'agent a <strong>Agents amb accés</strong>, més les eines <strong>Base de coneixement</strong> i <strong>Fulls de càlcul</strong> per llegir-la."
+        "meaning": "La carpeta que conté la teva llista d'empreses, compartida amb l'agent a <strong>Agents amb accés</strong>, més les eines <strong>Base de coneixement</strong> i <strong>Spreadsheets</strong> per llegir-la."
       },
       {
         "term": "Eines de recerca",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Abans de començar",
     "items": [
-      "La teva llista d'empreses a Docs: un full de càlcul amb una fila per empresa i, idealment, un identificador estable per a cada fila. Consulta <spreadsheets>Fulls de càlcul</spreadsheets>.",
+      "La teva llista d'empreses a Docs: un spreadsheet amb una fila per empresa i, idealment, un identificador estable per a cada fila. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
       "Un document breu que digui què vens i què pots afirmar: productes, què fan i què no has de prometre. Els missatges de l'agent no haurien de dir res que no hi sigui.",
       "El CRM de l'equip. Consulta <crm>Contactes i el CRM</crm>.",
       "Un canal de correu o un número de telèfon a Clients des del qual sortiran els missatges. Consulta <channels>Canals de clients</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Obre <strong>Docs</strong> i la carpeta que conté la llista i el document de la teva oferta.",
       "Obre <strong>Compartició &amp; configuració</strong>. Sota <strong>Agents amb accés</strong>, selecciona l'agent i espera fins que desaparegui <strong>S'està desant…</strong>.",
-      "A la pestanya <strong>Accés</strong> de l'agent, comprova que les eines <strong>Base de coneixement</strong> i <strong>Fulls de càlcul</strong> estan activades. Sense elles, l'agent no pot obrir la carpeta que li has donat."
+      "A la pestanya <strong>Accés</strong> de l'agent, comprova que les eines <strong>Base de coneixement</strong> i <strong>Spreadsheets</strong> estan activades. Sense elles, l'agent no pot obrir la carpeta que li has donat."
     ],
     "after": [
       "Comparteix només la carpeta que necessita la feina, no un espai sencer. L'agent només veu el que comparteixes amb ell."
@@ -199,7 +199,7 @@
       "<strong>Els contactes pertanyen on es van trobar.</strong> La bústia pública o el número de reserves d'un local són del local, no del seu propietari: guarda'ls amb l'empresa, no al registre d'una persona. Sense adreces endevinades.",
       "<strong>Escriu a qui llegeix l'adreça.</strong> Si ningú no sap qui llegeix la bústia del local, adreça't al local, no a una persona amb nom.",
       "<strong>Les dates volen dir el que diuen.</strong> La data en què es va registrar una empresa no és la data en què el seu propietari es va fer càrrec d'aquest local.",
-      "<strong>Activitat actual, comprovada ara.</strong> L'estat d'un full de càlcul és una notícia antiga; una carta o un horari actuals són proves.",
+      "<strong>Activitat actual, comprovada ara.</strong> L'estat d'un spreadsheet és una notícia antiga; una carta o un horari actuals són proves.",
       "<strong>Cada dada té una font:</strong> l'adreça, la data en què es va llegir i el grau de seguretat de l'agent. També s'anota el que no ha pogut trobar.",
       "<strong>Les empreses rebutjades es conserven.</strong> Tancada, duplicada o fora d'abast, la recerca i el motiu es queden al CRM.",
       "<strong>Els registres es busquen abans de crear-los,</strong> pel nom, l'adreça i el número d'empresa.",

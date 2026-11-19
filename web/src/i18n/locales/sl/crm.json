@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "En zapis za vsako stranko",
-    "text": "Osebe in podjetja z njihovimi polji, e-poštnimi naslovi in številkami, stopnjo v življenjskem ciklu ter vsakim pogovorom na zapisu. Vsak, ki vam piše, se sam postane stik; ostale dodajte ročno, iz preglednice ali iz svojih povezav na LinkedInu. Agenti berejo in posodabljajo iste zapise kot oseba, za katero delajo, zato se potencialna stranka, najdena z raziskavo, in vprašanje, odgovorjeno na spletnem mestu, znajdeta na istem zapisu.",
+    "text": "Osebe in podjetja z njihovimi polji, e-poštnimi naslovi in številkami, stopnjo v življenjskem ciklu ter vsakim pogovorom na zapisu. Vsak, ki vam piše, se sam postane stik; ostale dodajte ročno, iz spreadsheeta ali iz svojih povezav na LinkedInu. Agenti berejo in posodabljajo iste zapise kot oseba, za katero delajo, zato se potencialna stranka, najdena z raziskavo, in vprašanje, odgovorjeno na spletnem mestu, znajdeta na istem zapisu.",
     "guide": "Kako uvažati, voditi sezname in čistiti podvojene zapise: <guide>Stiki in CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Odprite <strong>Clients</strong> in pritisnite <strong>Preizkusite Clients za mesec dni brezplačno</strong>.",
       "Pod <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanali</strong> dodajte <channels>klepet na spletnem mestu ali svojo stran na Facebooku</channels>.",
       "Na kanal postavite agenta in izberite <strong>Osnutki za odobritev</strong>, da vidite vsak odgovor, preden odide.",
-      "<crm>Uvozite svoje stike</crm> iz preglednice in redne stranke dajte na seznam.",
+      "<crm>Uvozite svoje stike</crm> iz spreadsheeta in redne stranke dajte na seznam.",
       "Temu seznamu pošljite prvo <outreach>sporočilo za obveščanje</outreach> ali <newsletters>e-novico</newsletters>."
     ]
   },

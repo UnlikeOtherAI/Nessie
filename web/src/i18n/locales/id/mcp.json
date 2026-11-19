@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, jenis, dan daftar periksanya",
         "boardsWrite": "Membuat, mengedit, dan memindahkan tiket, serta semua yang ada di dalamnya",
-        "documentsRead": "Ruang pengetahuan, dokumen, dan lembar kerja",
+        "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet",
         "documentsWrite": "Menyusun dan mengeditnya, dan meminta untuk menerbitkan satu dokumen",
         "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, buletin, dan formulir kontak",
         "clientsWrite": "Catatan, mengambil, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan buletin",

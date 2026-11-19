@@ -77,7 +77,7 @@
   "docs": {
     "title": "Docs, converses i quadres de comandament",
     "items": [
-      "<strong>Docs</strong> és l'espai de documents propi del projecte: notes, fulls de càlcul, fitxers i carpetes. Qualsevol persona que pugui obrir el projecte els pot llegir, i els agents que treballen en els tiquets del projecte els poden fer servir.",
+      "<strong>Docs</strong> és l'espai de documents propi del projecte: notes, spreadsheets, fitxers i carpetes. Qualsevol persona que pugui obrir el projecte els pot llegir, i els agents que treballen en els tiquets del projecte els poden fer servir.",
       "<strong>Canals</strong> a la visió general obre la conversa més activa del projecte. Per afegir-ne un, ves a <strong>Canals</strong> a la navegació principal, obre el menú de la fila del projecte i tria <strong>Afegeix un canal al projecte</strong>.",
       "<strong>Quadres de comandament</strong> mostra xifres en directe dels serveis que connecta el projecte. Comença'n un amb un <strong>Quadre en blanc</strong>, o descriu el que vols amb <strong>Demana al Dissenyador de quadres de comandament</strong>; consulta <dashboards>Quadres de comandament</dashboards>."
     ]

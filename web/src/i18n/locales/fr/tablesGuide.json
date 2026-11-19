@@ -5,14 +5,14 @@
       "title": "Où le trouver",
       "items": [
         "Ouvrez <strong>Docs</strong> et choisissez <strong>Tableaux</strong> dans sa première colonne. Les tableaux d’un projet se trouvent dans ce projet : ouvrez ses <strong>Docs</strong> et choisissez <strong>Tableaux</strong> en haut.",
-        "Dans Docs, un tableur, un fichier CSV ou Excel ouvert propose <strong>En faire un tableau</strong> dans ses actions. Cela ouvre l’importation avec ce fichier sélectionné.",
+        "Dans Docs, un spreadsheet, un fichier CSV ou Excel ouvert propose <strong>En faire un tableau</strong> dans ses actions. Cela ouvre l’importation avec ce fichier sélectionné.",
         "Lorsqu’un agent crée ou modifie un tableau dans une conversation, il publie une carte avec <strong>Ouvrir le tableau</strong>."
       ]
     },
     "choose": {
-      "title": "Un tableau ou un tableur",
+      "title": "Un tableau ou un spreadsheet",
       "text": [
-        "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne, et pour tout ce qu’un agent tient à jour entre deux exécutions. Utilisez un <spreadsheets>tableur</spreadsheets> pour les formules, la mise en forme et une mise en page libre. Un tableur peut être transformé en tableau, et un tableau exporté vers Excel."
+        "Utilisez un tableau pour une liste que vous filtrez, comptez ou mettez à jour ligne par ligne, et pour tout ce qu’un agent tient à jour entre deux exécutions. Utilisez un <spreadsheets>spreadsheet</spreadsheets> pour les formules, la mise en forme et une mise en page libre. Un spreadsheet peut être transformé en tableau, et un tableau exporté vers Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importer un tableur ou un CSV",
+      "title": "Importer un spreadsheet ou un CSV",
       "steps": [
         "Ouvrez <strong>Tableaux</strong> dans Docs et appuyez sur <strong>Importer</strong>, ou utilisez <strong>En faire un tableau</strong> sur un fichier de Docs.",
         "Sous <strong>Où est la liste ?</strong>, choisissez <strong>Téléverser un fichier</strong> pour un CSV ou un Excel, ou <strong>Choisir dans Documents</strong>. Pour un Excel à plusieurs feuilles, choisissez-en une sous <strong>Quelle feuille ?</strong>.",
@@ -127,7 +127,7 @@
         "Un tableau contient jusqu’à 250 000 lignes et 300 colonnes, et une équipe jusqu’à 200 tableaux. La personne qui gère votre Nessie peut modifier ces limites.",
         "Il n’y a ni formules ni liens entre les lignes de tableaux différents. La seule recherche entre tableaux est le filtre <strong>figure dans une colonne d’une autre table</strong>.",
         "« Cette semaine », « le mois dernier » et « au cours des 30 derniers jours » sont calculés en UTC.",
-        "Un tableur importé depuis Docs est lu dans sa dernière version enregistrée.",
+        "Un spreadsheet importé depuis Docs est lu dans sa dernière version enregistrée.",
         "Sur téléphone, un tableau fonctionne comme une liste : rechercher, ouvrir une ligne pour modifier ses champs, ou choisir <strong>Afficher en tableau</strong> pour la grille complète.",
         "Si la personne qui gère votre Nessie désactive les Tableaux, la section Tableaux disparaît, ainsi que les outils de tableaux des agents et des programmes d'IA connectés."
       ]

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "İlk araştırma ajanınızı kurun",
-    "text": "Zaten sahip olduğunuz bir şeyle başlayın: Belgeler’deki şirketlerin bir elektronik tablosu. Bir araştırma ajanı bunu okur, her şirketi web’de kontrol eder, bulduklarını CRM’de tutar ve ulaşmaya değer her biri için bir ilk mesaj yazar. Mesajlar Outbox’ta bir kişiyi bekler.",
+    "text": "Zaten sahip olduğunuz bir şeyle başlayın: Belgeler’deki şirketlerin bir spreadsheet’i. Bir araştırma ajanı bunu okur, her şirketi web’de kontrol eder, bulduklarını CRM’de tutar ve ulaşmaya değer her biri için bir ilk mesaj yazar. Mesajlar Outbox’ta bir kişiyi bekler.",
     "steps": [
       "Paylaşılan bir ajan oluşturun ve ona işi söyleyin: araştır, kaydet, hazırla, asla gönderme.",
       "Klasörü listenizle ve teklifinizle birlikte ajanla paylaşın ve ona web’de arama yapmasına izin verin.",

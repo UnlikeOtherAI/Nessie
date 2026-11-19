@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",
       "<strong>Přílohy</strong>: <strong>Nahrát soubor</strong>, nebo přetáhněte soubory do seznamu. Odebrání souboru ho označí jako odstraněný s vaším jménem a volitelným důvodem; lze ho stále stáhnout.",
-      "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Novou tabulku</strong>, která patří k úkolu.",
+      "<strong>Dokumenty</strong>: propojte dokument nebo složku z Dokumentů projektu, nahrajte soubor, nebo založte <strong>Novou poznámku</strong> či <strong>Nový spreadsheet</strong>, který patří k úkolu.",
       "<strong>Štítky</strong>: vyberte existující, nebo napište nový název a vytvořte ho. <strong>Spravovat štítky…</strong> otevře nastavení štítků nástěnky."
     ]
   },

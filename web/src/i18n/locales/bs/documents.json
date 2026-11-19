@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti su mjesto gdje vaš tim čuva ono što zapisuje: planove, bilješke, tabele, wireframe-ove i svaku datoteku koju otpremite. Osobe i agenti rade u istim dokumentima, s istim pravilima pristupa, i svaka izmjena se čuva kao verzija na koju se možete vratiti.",
+  "intro": "Dokumenti su mjesto gdje vaš tim čuva ono što zapisuje: planove, bilješke, spreadsheets, wireframe-ove i svaku datoteku koju otpremite. Osobe i agenti rade u istim dokumentima, s istim pravilima pristupa, i svaka izmjena se čuva kao verzija na koju se možete vratiti.",
   "sections": {
     "find": {
       "title": "Gdje ga pronaći",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Kreirajte dokument, tabelu, tabelu podataka ili wireframe",
+      "title": "Kreirajte dokument, tabelu, spreadsheet ili wireframe",
       "steps": [
         "Otvorite fasciklu u koju treba da ide.",
-        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Tabela</strong>, <strong>Tabela podataka</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
-        "Ukucajte naslov. Novi dokument se otvara u uređivaču; tabela ili wireframe se otvara spreman za upotrebu."
+        "Pritisnite <strong>Novo</strong> i izaberite <strong>Fascikla</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ili <strong>Otpremi…</strong>.",
+        "Ukucajte naslov. Novi dokument se otvara u uređivaču; spreadsheet ili wireframe se otvara spreman za upotrebu."
       ],
       "after": [
         "Desni klik na prazan dio fascikle nudi iste izbore. Prazna fascikla takođe prikazuje dugmad za one koji u nju spadaju.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Pregledi.</strong> PDF-ovi, slike, video, zvuk i tekstualne datoteke otvaraju se u Dokumentima. Ostale Office datoteke, knjige i duge datoteke otvaraju se kao čitljiv tekstualni pregled koji možete pretraživati; preuzmite datoteku za njen izvorni raspored.",
         "<strong>Word dokumenti.</strong> Otpremite .docx datoteku da biste njen tekst i osnovnu strukturu uvezli u Nessie dokument koji možete uređivati. Formatiranje se može razlikovati. Izvorna datoteka ostaje dostupna za preuzimanje i nakon uređivanja dokumenta.",
-        "<strong>Tabelarne datoteke.</strong> Otpremljena .xlsx, .csv ili .tsv datoteka postaje tabela koju ovdje možete uređivati. Pogledajte <spreadsheets>Tabele</spreadsheets>.",
+        "<strong>Spreadsheet datoteke.</strong> Otpremljena .xlsx, .csv ili .tsv datoteka postaje spreadsheet koji ovdje možete uređivati. Pogledajte <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstualne datoteke.</strong> Markdown, HTML i obične tekstualne datoteke mogu se uređivati na licu mjesta s <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ili <strong>Uredi tekstualnu datoteku</strong>.",
         "<strong>Nova verzija datoteke.</strong> Izaberite <strong>Otpremi novu verziju…</strong> iz menija datoteke. Starije verzije ostaju u njenoj historiji.",
         "<strong>Arhive.</strong> Datoteka .zip ili druga arhiva prikazuje svoj sadržaj s <strong>Prikaži sadržaj arhive</strong>. <strong>Raspakuj</strong> ih stavlja u novu fasciklu pored nje."
@@ -182,7 +182,7 @@
         "Pritisnite <strong>Preuzmi ZIP</strong>, <strong>Premjesti u…</strong> ili <strong>Obriši</strong>."
       ],
       "after": [
-        "ZIP sadrži do 500 stavki i 60 MiB. Fascikle dolaze sa svim što u njima možete vidjeti. Dokumenti dolaze kao Markdown ili HTML, tabele kao .xlsx, wireframe-ovi kao .wf.zip, a datoteke onakve kakve su bile otpremljene. Ako jedna stavka ne uspije da se premjesti ili obriše, ostale ostaju završene i možete ponoviti ostatak."
+        "ZIP sadrži do 500 stavki i 60 MiB. Fascikle dolaze sa svim što u njima možete vidjeti. Dokumenti dolaze kao Markdown ili HTML, spreadsheets kao .xlsx, wireframe-ovi kao .wf.zip, a datoteke onakve kakve su bile otpremljene. Ako jedna stavka ne uspije da se premjesti ili obriše, ostale ostaju završene i možete ponoviti ostatak."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Vidite ko je u dokumentu",
       "text": [
-        "Kad drugi — osobe ili agenti — imaju otvoren isti dokument ili tabelu, njihove slike se pojavljuju pri vrhu, a njihovo mjesto u tekstu je označeno. Pređite preko slike da vidite gdje su."
+        "Kad drugi — osobe ili agenti — imaju otvoren isti dokument ili spreadsheet, njihove slike se pojavljuju pri vrhu, a njihovo mjesto u tekstu je označeno. Pređite preko slike da vidite gdje su."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Napišite <strong>Uputstva</strong> agenta i sačuvajte."
       ],
       "after": [
-        "Dokument tada prikazuje <strong>Poslano</strong> agentu na pregled, i <strong>Pregledao</strong> ga je kad ga pogleda; <strong>Otvori nit pregleda</strong> u njegovom meniju otvara razgovor. Pauzirate ga ili mijenjate u <strong>Admin</strong> → <strong>Automatizacije</strong>. Agent se nikad ne budi na sopstvene izmjene, a tabele ga ne bude."
+        "Dokument tada prikazuje <strong>Poslano</strong> agentu na pregled, i <strong>Pregledao</strong> ga je kad ga pogleda; <strong>Otvori nit pregleda</strong> u njegovom meniju otvara razgovor. Pauzirate ga ili mijenjate u <strong>Admin</strong> → <strong>Automatizacije</strong>. Agent se nikad ne budi na sopstvene izmjene, a spreadsheets ga ne bude."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Kreiranje prostora: naziv, ko ga može vidjeti i koji agenti mogu u njemu raditi."
     },
     "newMenu": {
-      "alt": "Meni Novo: Fascikla, Dokument, Tabela, Wireframe i Otpremi.",
-      "caption": "Novo dodaje fasciklu, dokument, tabelu ili wireframe, ili otprema datoteke."
+      "alt": "Meni Novo: Fascikla, Dokument, Spreadsheet, Tabela, Wireframe i Otpremi.",
+      "caption": "Novo dodaje fasciklu, dokument, spreadsheet ili wireframe, ili otprema datoteke."
     },
     "archive": {
       "alt": "Sadržaj arhive naveden u dijalogu, s dugmetom Raspakuj.",

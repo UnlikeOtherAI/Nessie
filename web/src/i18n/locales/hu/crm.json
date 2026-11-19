@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Egy nyilvántartás minden ügyfélről",
-    "text": "Személyek és vállalkozások a mezőikkel, e-mail-címeikkel és telefonszámaikkal, életciklus-szakaszukkal, és a nyilvántartásukon szereplő minden beszélgetéssel. Mindenki, aki Önnek ír, automatikusan kapcsolattá válik; a többit kézzel adja hozzá, táblázatból vagy a LinkedIn-kapcsolataiból. Az ügynökök ugyanazokat a nyilvántartásokat olvassák és frissítik, mint az a személy, akinek dolgoznak, így a kutatással talált érdeklődő és a weboldalon megválaszolt kérdés ugyanarra a nyilvántartásra kerül.",
+    "text": "Személyek és vállalkozások a mezőikkel, e-mail-címeikkel és telefonszámaikkal, életciklus-szakaszukkal, és a nyilvántartásukon szereplő minden beszélgetéssel. Mindenki, aki Önnek ír, automatikusan kapcsolattá válik; a többit kézzel adja hozzá, spreadsheetből vagy a LinkedIn-kapcsolataiból. Az ügynökök ugyanazokat a nyilvántartásokat olvassák és frissítik, mint az a személy, akinek dolgoznak, így a kutatással talált érdeklődő és a weboldalon megválaszolt kérdés ugyanarra a nyilvántartásra kerül.",
     "guide": "Importálás, listák vezetése és a duplikátumok rendezése: <guide>Kapcsolatok és a CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Nyissa meg a <strong>Clients</strong>-et, és nyomja meg a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot.",
       "Az <strong>Admin</strong> › <strong>Clients</strong> › <strong>Csatornák</strong> alatt adjon hozzá egy <channels>weboldali csevegést vagy a Facebook-oldalát</channels>.",
       "Helyezzen egy ügynököt a csatornára, és válassza a <strong>Jóváhagyásra váró piszkozatok</strong> lehetőséget, hogy minden választ lássa, mielőtt elmegy.",
-      "<crm>Importálja a kapcsolatait</crm> egy táblázatból, és tegye a törzsvásárlóit egy listába.",
+      "<crm>Importálja a kapcsolatait</crm> egy spreadsheetből, és tegye a törzsvásárlóit egy listába.",
       "Küldje el annak a listának az első <outreach>megkeresési üzenetét</outreach> vagy a <newsletters>hírlevelét</newsletters>."
     ]
   },

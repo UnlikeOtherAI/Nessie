@@ -77,7 +77,7 @@
   "docs": {
     "title": "Documente, conversații și tablouri de bord",
     "items": [
-      "<strong>Documente</strong> este spațiul de documente propriu al proiectului: note, foi de calcul, fișiere și dosare. Oricine poate deschide proiectul le poate citi, iar agenții care lucrează la tichetele proiectului pot să le folosească.",
+      "<strong>Documente</strong> este spațiul de documente propriu al proiectului: note, spreadsheet-uri, fișiere și dosare. Oricine poate deschide proiectul le poate citi, iar agenții care lucrează la tichetele proiectului pot să le folosească.",
       "<strong>Canale</strong> din prezentarea generală deschide cea mai aglomerată conversație a proiectului. Ca să adăugați una, mergeți la <strong>Canale</strong> din navigarea principală, deschideți meniul rândului proiectului și alegeți <strong>Add channel to project</strong>.",
       "<strong>Tablouri de bord</strong> arată cifre live din serviciile conectate de proiect. Porniți unul dintr-un <strong>Tablou de bord gol</strong>, sau descrieți ce doriți cu <strong>Întrebați Dashboard Designer</strong>; vedeți <dashboards>Tablouri de bord</dashboards>."
     ]

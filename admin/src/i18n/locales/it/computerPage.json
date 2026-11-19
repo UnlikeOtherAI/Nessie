@@ -338,7 +338,7 @@
       "moved_to_other_space": "Su {{name}} i file non si possono spostare tra spazi, quindi è stato rimesso al suo posto. Spostalo nell’altro spazio in Nessie.",
       "type_changed": "Un file e una cartella avevano lo stesso nome. Quello su {{name}} è stato rinominato.",
       "read_only_document_formatting": "Questo documento ha una formattazione che un file non può contenere, quindi su {{name}} è di sola lettura. La tua modifica è tenuta accanto.",
-      "read_only_spreadsheet": "I fogli di calcolo su {{name}} sono di sola lettura; modificali in Nessie. La tua modifica è tenuta accanto.",
+      "read_only_spreadsheet": "Gli spreadsheet su {{name}} sono di sola lettura; modificali in Nessie. La tua modifica è tenuta accanto.",
       "read_only_published": "Puoi leggere questo documento ma non modificarlo. La tua modifica è tenuta accanto.",
       "read_only_no_write_access": "Non puoi modificare questo documento. La tua modifica è tenuta accanto.",
       "access_removed": "Non hai più accesso a questo spazio in Nessie, quindi la sua cartella è stata spostata in File eliminati su {{name}}.",

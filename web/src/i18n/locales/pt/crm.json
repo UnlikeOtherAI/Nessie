@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Um registo para cada cliente",
-    "text": "Pessoas e empresas, com os seus campos, os seus emails e números, a fase do ciclo de vida e cada conversa no registo. Quem lhe escreve passa a ser um contacto por si só; acrescente os restantes manualmente, a partir de uma folha de cálculo ou das suas ligações do LinkedIn. Os agentes leem e atualizam os mesmos registos que a pessoa para quem trabalham, por isso um potencial cliente encontrado numa pesquisa e uma pergunta respondida no site vão parar ao mesmo registo.",
+    "text": "Pessoas e empresas, com os seus campos, os seus emails e números, a fase do ciclo de vida e cada conversa no registo. Quem lhe escreve passa a ser um contacto por si só; acrescente os restantes manualmente, a partir de um spreadsheet ou das suas ligações do LinkedIn. Os agentes leem e atualizam os mesmos registos que a pessoa para quem trabalham, por isso um potencial cliente encontrado numa pesquisa e uma pergunta respondida no site vão parar ao mesmo registo.",
     "guide": "Como importar, manter listas e limpar duplicados: <guide>Contactos e o CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Abra <strong>Clientes</strong> e carregue em <strong>Experimentar os Clientes grátis durante um mês</strong>.",
       "Em <strong>Admin</strong> › <strong>Clientes</strong> › <strong>Canais</strong>, acrescente um <channels>chat do site ou a sua Página de Facebook</channels>.",
       "Coloque um agente no canal e escolha <strong>Rascunhos para aprovação</strong>, para ver cada resposta antes de ser enviada.",
-      "<crm>Importe os seus contactos</crm> a partir de uma folha de cálculo, e coloque os clientes habituais numa lista.",
+      "<crm>Importe os seus contactos</crm> a partir de um spreadsheet, e coloque os clientes habituais numa lista.",
       "Envie a essa lista a sua primeira <outreach>mensagem de prospeção</outreach> ou <newsletters>newsletter</newsletters>."
     ]
   },

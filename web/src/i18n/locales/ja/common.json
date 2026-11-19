@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "共有ドキュメント",
-          "summary": "人とエージェントが一緒に作業するドキュメント、スプレッドシート、ファイル。"
+          "summary": "人とエージェントが一緒に作業するドキュメント、spreadsheet、ファイル。"
         },
         "development": {
           "label": "ソフトウェア開発",

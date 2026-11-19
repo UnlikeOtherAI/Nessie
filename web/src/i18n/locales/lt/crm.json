@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Vienas įrašas kiekvienam klientui",
-    "text": "Asmenys ir įmonės su savo laukais, el. pašto adresais ir numeriais, gyvavimo etapu ir kiekvienu pokalbiu įraše. Kiekvienas, kuris jums parašo, pats tampa kontaktu; kitus pridėkite rankiniu būdu iš skaičiuoklės ar iš savo LinkedIn ryšių. Agentai skaito ir atnaujina tuos pačius įrašus, kaip ir žmogus, kuriam dirba, todėl tyrimo rasta galimybė ir svetainėje atsakytas klausimas patenka į tą patį įrašą.",
+    "text": "Asmenys ir įmonės su savo laukais, el. pašto adresais ir numeriais, gyvavimo etapu ir kiekvienu pokalbiu įraše. Kiekvienas, kuris jums parašo, pats tampa kontaktu; kitus pridėkite rankiniu būdu iš spreadsheet ar iš savo LinkedIn ryšių. Agentai skaito ir atnaujina tuos pačius įrašus, kaip ir žmogus, kuriam dirba, todėl tyrimo rasta galimybė ir svetainėje atsakytas klausimas patenka į tą patį įrašą.",
     "guide": "Kaip importuoti, tvarkyti sąrašus ir valyti dublikatus: <guide>Kontaktai ir CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Atidarykite <strong>Klientus</strong> ir paspauskite <strong>Išbandyti Klientus nemokamai mėnesį</strong>.",
       "Skiltyje <strong>Administravimas</strong> › <strong>Klientai</strong> › <strong>Kanalai</strong> pridėkite <channels>svetainės pokalbį ar savo Facebook puslapį</channels>.",
       "Kanalui priskirkite agentą ir pasirinkite <strong>Juodraščiai patvirtinimui</strong>, kad matytumėte kiekvieną atsakymą prieš jam išeinant.",
-      "<crm>Importuokite savo kontaktus</crm> iš skaičiuoklės ir pastoviuosius klientus sudėkite į sąrašą.",
+      "<crm>Importuokite savo kontaktus</crm> iš spreadsheet ir pastoviuosius klientus sudėkite į sąrašą.",
       "Išsiųskite tam sąrašui pirmą <outreach>siuntimo žinutę</outreach> ar <newsletters>naujienlaiškį</newsletters>."
     ]
   },

@@ -5,14 +5,14 @@
       "title": "Unde o găsiți",
       "items": [
         "Deschideți <strong>Documente</strong> și alegeți <strong>Tabele</strong> din prima coloană. Tabelele unui proiect sunt în acel proiect: deschideți <strong>Documente</strong> din proiect și alegeți <strong>Tabele</strong> din partea de sus.",
-        "În Documente, o foaie de calcul, un fișier CSV sau Excel deschis are <strong>Creați un tabel din acesta</strong> printre acțiuni. Deschide importul cu fișierul acela ales.",
+        "În Documente, un spreadsheet, un fișier CSV sau Excel deschis are <strong>Creați un tabel din acesta</strong> printre acțiuni. Deschide importul cu fișierul acela ales.",
         "Când un agent creează sau modifică o tabelă într-o conversație, postează un card cu <strong>Deschide tabela</strong>."
       ]
     },
     "choose": {
-      "title": "O tabelă sau o foaie de calcul",
+      "title": "O tabelă sau un spreadsheet",
       "text": [
-        "Folosiți o tabelă pentru o listă pe care o filtrați, o numărați sau o actualizați rând cu rând și pentru orice ține la zi un agent între rulări. Folosiți o <spreadsheets>foaie de calcul</spreadsheets> pentru formule, formatare și aspect liber. O foaie de calcul poate fi transformată într-o tabelă, iar o tabelă poate fi exportată în Excel."
+        "Folosiți o tabelă pentru o listă pe care o filtrați, o numărați sau o actualizați rând cu rând și pentru orice ține la zi un agent între rulări. Folosiți un <spreadsheets>spreadsheet</spreadsheets> pentru formule, formatare și aspect liber. Un spreadsheet poate fi transformat într-o tabelă, iar o tabelă poate fi exportată în Excel."
       ]
     },
     "create": {
@@ -28,7 +28,7 @@
       ]
     },
     "import": {
-      "title": "Importați o foaie de calcul sau un CSV",
+      "title": "Importați un spreadsheet sau un CSV",
       "steps": [
         "Deschideți <strong>Tabele</strong> din Documente și apăsați <strong>Importă</strong>, sau folosiți <strong>Creați un tabel din acesta</strong> pentru un fișier din Documente.",
         "Sub <strong>Unde este lista?</strong>, alegeți <strong>Încărcați un fișier</strong> pentru un fișier CSV sau Excel, ori <strong>Alegeți din Documente</strong>. Pentru un fișier Excel cu mai multe foi, alegeți una sub <strong>Ce foaie?</strong>.",
@@ -127,7 +127,7 @@
         "O tabelă poate avea până la 250.000 de rânduri și 300 de coloane, iar o echipă până la 200 de tabele. Persoana care administrează Nessie-ul dumneavoastră poate schimba aceste limite.",
         "Nu există formule și nu există legături între rândurile unor tabele diferite. Singura căutare între tabele este filtrul <strong>este într-o coloană dintr-o altă tabelă</strong>.",
         "„Săptămâna aceasta”, „luna trecută” și „în ultimele 30 de zile” se calculează în UTC.",
-        "O foaie de calcul importată din Documente este citită la ultima versiune salvată.",
+        "Un spreadsheet importat din Documente este citit la ultima versiune salvată.",
         "Pe telefon, o tabelă funcționează ca o listă: căutați, deschideți un rând ca să editați câmpurile lui, sau alegeți <strong>Arată ca tabelă</strong> pentru grila completă.",
         "Dacă persoana care administrează Nessie dezactivează Tabelele, secțiunea Tabele dispare, la fel și instrumentele pentru tabele ale agenților și ale programelor AI conectate."
       ]

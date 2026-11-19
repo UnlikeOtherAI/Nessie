@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenty sú miesto, kam váš tím ukladá to, čo zapisuje: plány, poznámky, tabuľky, wireframy a každý súbor, ktorý nahráte. Ľudia a agenti pracujú v tých istých dokumentoch s tými istými pravidlami prístupu a každá zmena sa uchová ako verzia, ku ktorej sa môžete vrátiť.",
+  "intro": "Dokumenty sú miesto, kam váš tím ukladá to, čo zapisuje: plány, poznámky, spreadsheety, wireframy a každý súbor, ktorý nahráte. Ľudia a agenti pracujú v tých istých dokumentoch s tými istými pravidlami prístupu a každá zmena sa uchová ako verzia, ku ktorej sa môžete vrátiť.",
   "sections": {
     "find": {
       "title": "Kde to nájdete",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Vytvorte dokument, tabuľkový hárok, tabuľku alebo wireframe",
+      "title": "Vytvorte dokument, spreadsheet, tabuľku alebo wireframe",
       "steps": [
         "Otvorte priečinok, kam má patriť.",
-        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Tabuľkový hárok</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
-        "Napíšte názov. Nový dokument sa otvorí v editore; tabuľka alebo wireframe sa otvorí pripravená na použitie."
+        "Stlačte <strong>Nové</strong> a vyberte <strong>Priečinok</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabuľku</strong>, <strong>Wireframe</strong> alebo <strong>Nahrať…</strong>.",
+        "Napíšte názov. Nový dokument sa otvorí v editore; spreadsheet alebo wireframe sa otvorí pripravený na použitie."
       ],
       "after": [
         "Kliknutie pravým tlačidlom na prázdnu časť priečinka ponúka rovnaké možnosti. Prázdny priečinok zobrazuje tlačidlá pre tie, ktoré do neho patria.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Ukážky.</strong> PDF súbory, obrázky, video, zvuk a textové súbory sa otvárajú v Dokumentoch. Ostatné súbory Office, knihy a dlhé súbory sa otvárajú ako čitateľný textový náhľad s vyhľadávaním; pôvodné rozloženie zobrazíte stiahnutím súboru.",
         "<strong>Dokumenty Word.</strong> Nahrajte súbor .docx a jeho text a základná štruktúra sa importujú do upraviteľného dokumentu Nessie. Formátovanie sa môže líšiť. Pôvodný súbor zostane dostupný na stiahnutie aj po úprave dokumentu.",
-        "<strong>Tabuľkové súbory.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane tabuľkou, ktorú tu môžete upravovať. Pozri <spreadsheets>Tabuľky</spreadsheets>.",
+        "<strong>Súbory spreadsheetov.</strong> Nahraný súbor .xlsx, .csv alebo .tsv sa stane spreadsheetom, ktorý tu môžete upravovať. Pozri <spreadsheets>Spreadsheety</spreadsheets>.",
         "<strong>Textové súbory.</strong> Súbory Markdown, HTML a čistý text sa dajú upravovať priamo cez <strong>Upraviť Markdown</strong>, <strong>Upraviť HTML</strong> alebo <strong>Upraviť textový súbor</strong>.",
         "<strong>Nová verzia súboru.</strong> Vyberte <strong>Nahrať novú verziu…</strong> z ponuky súboru. Staršie verzie zostanú v jeho histórii.",
         "<strong>Archívy.</strong> Súbor .zip alebo iný archív zobrazí svoj obsah pomocou <strong>Zobraziť obsah archívu</strong>. <strong>Rozbaliť</strong> ho vloží do nového priečinka vedľa."
@@ -182,7 +182,7 @@
         "Stlačte <strong>Stiahnuť ZIP</strong>, <strong>Presunúť do…</strong> alebo <strong>Odstrániť</strong>."
       ],
       "after": [
-        "ZIP obsahuje až 500 položiek a 60 MiB. Priečinky prichádzajú so všetkým, čo v nich vidíte. Dokumenty prichádzajú ako Markdown alebo HTML, tabuľky ako .xlsx, wireframy ako .wf.zip a súbory tak, ako boli nahrané. Ak jedna položka nie je presunutá alebo odstránená, ostatné zostanú hotové a ostatné môžete skúsiť znova."
+        "ZIP obsahuje až 500 položiek a 60 MiB. Priečinky prichádzajú so všetkým, čo v nich vidíte. Dokumenty prichádzajú ako Markdown alebo HTML, spreadsheety ako .xlsx, wireframy ako .wf.zip a súbory tak, ako boli nahrané. Ak jedna položka nie je presunutá alebo odstránená, ostatné zostanú hotové a ostatné môžete skúsiť znova."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Pozrite, kto je v dokumente",
       "text": [
-        "Keď ostatní — ľudia alebo agenti — majú ten istý dokument alebo tabuľku otvorené, ich fotky sa objavia hore a ich miesto v texte je označené. Ukážte na fotku, aby ste videli, kde sú."
+        "Keď ostatní — ľudia alebo agenti — majú ten istý dokument alebo spreadsheet otvorené, ich fotky sa objavia hore a ich miesto v texte je označené. Ukážte na fotku, aby ste videli, kde sú."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Napíšte agentovi <strong>Pokyny</strong> a uložte."
       ],
       "after": [
-        "Dokument potom zobrazuje <strong>Odoslané</strong> agentovi na kontrolu a <strong>Skontroloval</strong> ho, keď sa naň pozrel; <strong>Otvoriť vlákno kontroly</strong> v jeho ponuke otvorí konverzáciu. Pozastavíte alebo zmeníte to v <strong>Admin</strong> → <strong>Automatizácie</strong>. Agent sa nikdy neprebúdza na vlastné úpravy a tabuľky ho neprebúdzajú."
+        "Dokument potom zobrazuje <strong>Odoslané</strong> agentovi na kontrolu a <strong>Skontroloval</strong> ho, keď sa naň pozrel; <strong>Otvoriť vlákno kontroly</strong> v jeho ponuke otvorí konverzáciu. Pozastavíte alebo zmeníte to v <strong>Admin</strong> → <strong>Automatizácie</strong>. Agent sa nikdy neprebúdza na vlastné úpravy a spreadsheety ho neprebúdzajú."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Vytvoriť priestor: názov, kto ho môže vidieť a ktorí agenti v ňom môžu pracovať."
     },
     "newMenu": {
-      "alt": "Ponuka Nové: Priečinok, Dokument, Tabuľka, Wireframe a Nahrať.",
-      "caption": "Nové pridá priečinok, dokument, tabuľku alebo wireframe, alebo nahrá súbory."
+      "alt": "Ponuka Nové: Priečinok, Dokument, Spreadsheet, Wireframe a Nahrať.",
+      "caption": "Nové pridá priečinok, dokument, spreadsheet alebo wireframe, alebo nahrá súbory."
     },
     "archive": {
       "alt": "Obsah archívu vypísaný v dialógu s tlačidlom Rozbaliť.",

@@ -1,5 +1,5 @@
 {
-  "intro": "A Dokumentumok az a hely, ahol a csapata azt tartja, amit leír: terveket, jegyzeteket, táblázatokat, wireframe-eket és minden feltöltött fájlt. Az emberek és az ügynökök ugyanabban a dokumentumokban dolgoznak, ugyanazokkal a hozzáférési szabályokkal, és minden módosítás verzióként marad meg, amelyhez visszatérhet.",
+  "intro": "A Dokumentumok az a hely, ahol a csapata azt tartja, amit leír: terveket, jegyzeteket, spreadsheeteket, wireframe-eket és minden feltöltött fájlt. Az emberek és az ügynökök ugyanabban a dokumentumokban dolgoznak, ugyanazokkal a hozzáférési szabályokkal, és minden módosítás verzióként marad meg, amelyhez visszatérhet.",
   "sections": {
     "find": {
       "title": "Hol találja",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Dokumentum, táblázat, tábla vagy wireframe létrehozása",
+      "title": "Dokumentum, spreadsheet, tábla vagy wireframe létrehozása",
       "steps": [
         "Nyissa meg azt a mappát, ahová kerülnie kell.",
-        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Táblázat</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
-        "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a táblázat vagy wireframe használatra készen nyílik meg."
+        "Nyomja meg az <strong>Új</strong> gombot, és válassza a <strong>Mappa</strong>, <strong>Dokumentum</strong>, <strong>Spreadsheet</strong>, <strong>Tábla</strong>, <strong>Wireframe</strong> vagy a <strong>Feltöltés…</strong> lehetőséget.",
+        "Írjon címet. Az új dokumentum a szerkesztőben nyílik meg; a spreadsheet vagy wireframe használatra készen nyílik meg."
       ],
       "after": [
         "Egy mappa üres részére jobb kattintva ugyanezek a lehetőségek jelennek meg. Egy üres mappában az oda tartozó lehetőségekhez gombok is megjelennek.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Előnézetek.</strong> A PDF-ek, képek, videók, hangfájlok és szövegfájlok a Dokumentumokban nyílnak meg. A többi Office-fájl, könyv és hosszú fájl kereshető szöveges előnézetként nyílik meg; az eredeti elrendezéshez töltse le a fájlt.",
         "<strong>Word-dokumentumok.</strong> Töltsön fel egy .docx-fájlt, hogy annak szövege és alapvető szerkezete szerkeszthető Nessie-dokumentumba kerüljön. A formázás eltérhet. Az eredeti fájl a dokumentum szerkesztése után is letölthető marad.",
-        "<strong>Táblázatfájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető táblázattá válik. Lásd: <spreadsheets>Táblázatok</spreadsheets>.",
+        "<strong>Spreadsheet-fájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető spreadsheetté válik. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
         "<strong>Új verzió egy fájlból.</strong> Válassza az <strong>Új verzió feltöltése…</strong> lehetőséget a fájl menüjéből. A régebbi verziók megmaradnak az előzményei között.",
         "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>Archívum tartalmának megtekintése</strong> gombbal mutatja a tartalmát. A <strong>Kicsomagolás</strong> egy új mappába teszi mellé."
@@ -182,7 +182,7 @@
         "Nyomja meg a <strong>ZIP letöltése</strong>, az <strong>Áthelyezés…</strong> vagy a <strong>Törlés</strong> gombot."
       ],
       "after": [
-        "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. A mappák azzal együtt jönnek, ami bennük van és amit láthat. A dokumentumok Markdown vagy HTML formában, a táblázatok .xlsx-ként, a wireframe-ek .wf.zip-ként, a fájlok pedig eredeti feltöltött formájukban érkeznek. Ha egy elem áthelyezése vagy törlése nem sikerül, a többi elkészült marad, és a többit újrapróbálhatja."
+        "Egy ZIP legfeljebb 500 elemet és 60 MiB-ot tartalmazhat. A mappák azzal együtt jönnek, ami bennük van és amit láthat. A dokumentumok Markdown vagy HTML formában, a spreadsheetek .xlsx-ként, a wireframe-ek .wf.zip-ként, a fájlok pedig eredeti feltöltött formájukban érkeznek. Ha egy elem áthelyezése vagy törlése nem sikerül, a többi elkészült marad, és a többit újrapróbálhatja."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Lássa, ki van egy dokumentumban",
       "text": [
-        "Amikor mások — emberek vagy ügynökök — ugyanazt a dokumentumot vagy táblázatot nyitják meg, képük megjelenik a tetején, a szövegben pedig jelölve van, hol tartanak. Vigye a kurzort egy képre, hogy lássa, hol vannak."
+        "Amikor mások — emberek vagy ügynökök — ugyanazt a dokumentumot vagy spreadsheetet nyitják meg, képük megjelenik a tetején, a szövegben pedig jelölve van, hol tartanak. Vigye a kurzort egy képre, hogy lássa, hol vannak."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Írja meg az ügynök <strong>Utasításait</strong>, és mentse."
       ],
       "after": [
-        "A dokumentum ezután mutatja, hogy az <strong>Elküldve</strong> az ügynöknek átnézésre, és az <strong>Átnézte</strong> az ügynök, miután megnézte; a menüjében lévő <strong>Átnézési szál megnyitása</strong> megnyitja a beszélgetést. Szüneteltetni vagy módosítani az <strong>Admin</strong> → <strong>Automatizálás</strong> alatt tudja. Az ügynök soha nem ébred fel a saját szerkesztéseitől, a táblázatok pedig nem ébresztik fel."
+        "A dokumentum ezután mutatja, hogy az <strong>Elküldve</strong> az ügynöknek átnézésre, és az <strong>Átnézte</strong> az ügynök, miután megnézte; a menüjében lévő <strong>Átnézési szál megnyitása</strong> megnyitja a beszélgetést. Szüneteltetni vagy módosítani az <strong>Admin</strong> → <strong>Automatizálás</strong> alatt tudja. Az ügynök soha nem ébred fel a saját szerkesztéseitől, a spreadsheetek pedig nem ébresztik fel."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Tér létrehozása: egy név, hogy ki láthatja, és mely ügynökök dolgozhatnak benne."
     },
     "newMenu": {
-      "alt": "Az Új menü: Mappa, Dokumentum, Táblázat, Wireframe és Feltöltés.",
-      "caption": "Az Új mappát, dokumentumot, táblázatot vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
+      "alt": "Az Új menü: Mappa, Dokumentum, Spreadsheet, Wireframe és Feltöltés.",
+      "caption": "Az Új mappát, dokumentumot, spreadsheetet vagy wireframe-et ad hozzá, vagy fájlokat tölt fel."
     },
     "archive": {
       "alt": "Egy archívum tartalma egy párbeszédablakban, a Kicsomagolás gombbal.",

@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumendid on koht, kuhu sinu meeskond hoiab kirja, mida kirjutatakse: plaanid, märkmed, tabelid, vaateraamid ja iga fail, mille üles laadid. Inimesed ja agendid töötavad samades dokumentides samade ligipääsureeglitega ning iga muudatus salvestatakse versioonina, millele saad tagasi pöörduda.",
+  "intro": "Dokumendid on koht, kuhu sinu meeskond hoiab kirja, mida kirjutatakse: plaanid, märkmed, spreadsheetid, vaateraamid ja iga fail, mille üles laadid. Inimesed ja agendid töötavad samades dokumentides samade ligipääsureeglitega ning iga muudatus salvestatakse versioonina, millele saad tagasi pöörduda.",
   "sections": {
     "find": {
       "title": "Kust seda leida",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Loo dokument, tabel, andmetabel või vaateraam",
+      "title": "Loo dokument, spreadsheet, andmetabel või vaateraam",
       "steps": [
         "Ava kaust, kuhu see peaks minema.",
-        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Tabel</strong>, <strong>Andmetabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
-        "Kirjuta pealkiri. Uus dokument avaneb redaktoris; tabel või vaateraam avaneb kasutamiseks valmis."
+        "Vajuta <strong>Uus</strong> ja vali <strong>Kaust</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Andmetabel</strong>, <strong>Vaateraam</strong> või <strong>Laadi üles…</strong>.",
+        "Kirjuta pealkiri. Uus dokument avaneb redaktoris; spreadsheet või vaateraam avaneb kasutamiseks valmis."
       ],
       "after": [
         "Kausta tühja osa paremklõps pakub samu valikuid. Tühi kaust näitab ka nende nuppe, mis sinna sobivad.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Eelvaated.</strong> PDF-id, pildid, videod, helifailid ja tekstifailid avanevad dokumentides. Muud Office’i failid, raamatud ja pikad failid avanevad otsitava tekstieelvaatena; algse paigutuse nägemiseks laadige fail alla.",
         "<strong>Wordi dokumendid.</strong> Laadige üles .docx-fail, et importida selle tekst ja põhistruktuur redigeeritavasse Nessie dokumenti. Vorming võib erineda. Algne fail jääb allalaadimiseks kättesaadavaks ka pärast dokumendi muutmist.",
-        "<strong>Tabelifailid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub tabeliks, mida saad siin muuta. Vaata <spreadsheets>Tabelid</spreadsheets>.",
+        "<strong>Spreadsheeti failid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub spreadsheetiks, mida saad siin muuta. Vaata <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstifailid.</strong> Markdowni, HTML-i ja lihttekstifaile saab muuta kohapeal nuppudega <strong>Muuda Markdowni</strong>, <strong>Muuda HTML-i</strong> või <strong>Muuda tekstifaili</strong>.",
         "<strong>Faili uus versioon.</strong> Vali faili menüüst <strong>Laadi üles uus versioon…</strong>. Vanemad versioonid jäävad ajalukku.",
         "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>Vaata arhiivi sisu</strong>. <strong>Paki lahti</strong> paneb need uude kausta selle kõrvale."
@@ -182,7 +182,7 @@
         "Vajuta <strong>Laadi ZIP alla</strong>, <strong>Teisalda…</strong> või <strong>Kustuta</strong>."
       ],
       "after": [
-        "ZIP mahutab kuni 500 kirjet ja 60 MiB. Kaustad tulevad kaasa kogu sisuga, mida näed. Dokumendid tulevad Markdownina või HTML-ina, tabelid .xlsx-na, vaateraamid .wf.zip-na ja failid nii, nagu need üles laeti. Kui üks kirje ei teisalda või kustu, jäävad teised tehtuks ja ülejäänud saab uuesti proovida."
+        "ZIP mahutab kuni 500 kirjet ja 60 MiB. Kaustad tulevad kaasa kogu sisuga, mida näed. Dokumendid tulevad Markdownina või HTML-ina, spreadsheetid .xlsx-na, vaateraamid .wf.zip-na ja failid nii, nagu need üles laeti. Kui üks kirje ei teisalda või kustu, jäävad teised tehtuks ja ülejäänud saab uuesti proovida."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Vaata, kes on dokumendis",
       "text": [
-        "Kui teised — inimesed või agendid — on sama dokumendi või tabeli avanud, ilmuvad nende pildid üles ja nende koht tekstis on märgitud. Pildi peal hoides näed, kus nad on."
+        "Kui teised — inimesed või agendid — on sama dokumendi või spreadsheeti avanud, ilmuvad nende pildid üles ja nende koht tekstis on märgitud. Pildi peal hoides näed, kus nad on."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Kirjuta agendi <strong>Juhised</strong> ja salvesta."
       ],
       "after": [
-        "Dokument näitab siis <strong>Saadetud</strong> agendile ülevaatuseks ja <strong>Vaadanud üle</strong> agendi poolt, kui ta on seda vaadanud; selle menüüs <strong>Ava ülevaatuslõim</strong> avab vestluse. Peatad või muudad seda jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Agent ei ärka kunagi oma enda muudatuste peale ja tabelid teda ei äratagi."
+        "Dokument näitab siis <strong>Saadetud</strong> agendile ülevaatuseks ja <strong>Vaadanud üle</strong> agendi poolt, kui ta on seda vaadanud; selle menüüs <strong>Ava ülevaatuslõim</strong> avab vestluse. Peatad või muudad seda jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Agent ei ärka kunagi oma enda muudatuste peale ja spreadsheetid teda ei äratagi."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Loo ruum: nimi, kes seda näeb ja millised agendid selles töötada saavad."
     },
     "newMenu": {
-      "alt": "Menüü Uus: Kaust, Dokument, Tabel, Vaateraam ja Laadi üles.",
-      "caption": "Uus lisab kausta, dokumendi, tabeli või vaateraami või laadib failid üles."
+      "alt": "Menüü Uus: Kaust, Dokument, Spreadsheet, Vaateraam ja Laadi üles.",
+      "caption": "Uus lisab kausta, dokumendi, spreadsheeti või vaateraami või laadib failid üles."
     },
     "archive": {
       "alt": "Arhiivi sisu dialoogis loetletuna, nupuga Paki lahti.",

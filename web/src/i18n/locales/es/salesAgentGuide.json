@@ -22,7 +22,7 @@
       },
       {
         "term": "La fuente en Documentos",
-        "meaning": "La carpeta que contiene tu lista de empresas, compartida con el agente en <strong>Agentes con acceso</strong>, más sus herramientas <strong>Base de conocimiento</strong> y <strong>Hojas de cálculo</strong> para leerla."
+        "meaning": "La carpeta que contiene tu lista de empresas, compartida con el agente en <strong>Agentes con acceso</strong>, más sus herramientas <strong>Base de conocimiento</strong> y <strong>Spreadsheets</strong> para leerla."
       },
       {
         "term": "Herramientas de investigación",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Antes de empezar",
     "items": [
-      "Tu lista de empresas en Documentos: una hoja de cálculo con una fila por empresa y, idealmente, un ID estable para cada fila. Consulta <spreadsheets>Hojas de cálculo</spreadsheets>.",
+      "Tu lista de empresas en Documentos: un spreadsheet con una fila por empresa y, idealmente, un ID estable para cada fila. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
       "Un documento breve que indique lo que vendes y lo que puedes afirmar: productos, lo que hacen y lo que no debes prometer. Los mensajes del agente no deben decir nada que no esté en él.",
       "El CRM del equipo. Consulta <crm>Contactos y el CRM</crm>.",
       "Un canal de correo o un número de teléfono en Clientes desde el que saldrán los mensajes. Consulta <channels>Canales de clientes</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Abre <strong>Documentos</strong> y la carpeta que contiene la lista y tu documento de oferta.",
       "Abre <strong>Compartir y ajustes</strong>. Bajo <strong>Agentes con acceso</strong>, selecciona el agente y espera hasta que desaparezca <strong>Guardando…</strong>.",
-      "En la pestaña <strong>Acceso</strong> del agente, comprueba que las herramientas <strong>Base de conocimiento</strong> y <strong>Hojas de cálculo</strong> están activadas. Sin ellas, el agente no puede abrir la carpeta que se le dio."
+      "En la pestaña <strong>Acceso</strong> del agente, comprueba que las herramientas <strong>Base de conocimiento</strong> y <strong>Spreadsheets</strong> están activadas. Sin ellas, el agente no puede abrir la carpeta que se le dio."
     ],
     "after": [
       "Comparte solo la carpeta que necesita el trabajo, no un espacio entero. El agente solo ve lo que compartes con él."
@@ -199,7 +199,7 @@
       "<strong>Los contactos pertenecen a donde se encontraron.</strong> La bandeja pública o el número de reservas de un local son del local, no de su propietario: guárdalos con la empresa, no en el registro de una persona. Sin direcciones adivinadas.",
       "<strong>Escribe a quien lee la dirección.</strong> Si nadie sabe quién lee la bandeja del local, dirígete al local, no a una persona concreta.",
       "<strong>Las fechas significan lo que dicen.</strong> La fecha en que se registró una empresa no es la fecha en que su propietario se hizo cargo de este local.",
-      "<strong>Activo ahora, comprobado ahora.</strong> El estado de una hoja de cálculo es información antigua; una carta o un horario actuales son pruebas.",
+      "<strong>Activo ahora, comprobado ahora.</strong> El estado de un spreadsheet es información antigua; una carta o un horario actuales son pruebas.",
       "<strong>Cada dato tiene una fuente:</strong> la dirección, la fecha en que se leyó y lo seguro que está el agente. Lo que no pudo encontrar también queda anotado.",
       "<strong>Las empresas rechazadas se conservan.</strong> Cerrada, duplicada o fuera del alcance: la investigación y el motivo se quedan en el CRM.",
       "<strong>Los registros se buscan antes de crearlos,</strong> por nombre, dirección y número de empresa.",

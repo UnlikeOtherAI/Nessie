@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumentai — tai vieta, kur jūsų komanda laiko tai, ką užrašo: planus, pastabas, skaičiuokles, maketus ir kiekvieną įkeltą failą. Žmonės ir agentai dirba tuose pačiuose dokumentuose, pagal tas pačias prieigos taisykles, ir kiekvienas pakeitimas išsaugomas kaip versija, prie kurios galite grįžti.",
+  "intro": "Dokumentai — tai vieta, kur jūsų komanda laiko tai, ką užrašo: planus, pastabas, spreadsheets, maketus ir kiekvieną įkeltą failą. Žmonės ir agentai dirba tuose pačiuose dokumentuose, pagal tas pačias prieigos taisykles, ir kiekvienas pakeitimas išsaugomas kaip versija, prie kurios galite grįžti.",
   "sections": {
     "find": {
       "title": "Kur tai rasti",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Sukurkite dokumentą, skaičiuoklę, lentelę ar maketą",
+      "title": "Sukurkite dokumentą, spreadsheet, lentelę ar maketą",
       "steps": [
         "Atidarykite aplanką, kuriame jis turi būti.",
-        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Skaičiuoklė</strong>, <strong>Lentelė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
-        "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; skaičiuoklė ar maketas atsidaro paruošti naudoti."
+        "Paspauskite <strong>Naujas</strong> ir pasirinkite <strong>Aplankas</strong>, <strong>Dokumentas</strong>, <strong>Spreadsheet</strong>, <strong>Lentelė</strong>, <strong>Maketas</strong> arba <strong>Įkelti…</strong>.",
+        "Įveskite pavadinimą. Naujas dokumentas atsidaro redaktoriuje; spreadsheet ar maketas atsidaro paruošti naudoti."
       ],
       "after": [
         "Dešiniu pelės mygtuku spustelėjus tuščią aplanko dalį, siūlomi tie patys pasirinkimai. Tuščias aplankas taip pat rodo mygtukus tiems, kurie į jį tinka.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Peržiūros.</strong> PDF failai, vaizdai, vaizdo įrašai, garsas ir tekstiniai failai atidaromi Dokumentuose. Kiti Office failai, knygos ir ilgi failai atidaromi kaip ieškoma tekstinė peržiūra; norėdami matyti pradinį išdėstymą, atsisiųskite failą.",
         "<strong>Word dokumentai.</strong> Įkelkite .docx failą, kad jo tekstas ir pagrindinė struktūra būtų importuoti į redaguojamą Nessie dokumentą. Formatavimas gali skirtis. Originalų failą galėsite atsisiųsti net ir redagavę dokumentą.",
-        "<strong>Skaičiuoklių failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa skaičiuoklė, kurią galite redaguoti čia. Žr. <spreadsheets>Skaičiuoklės</spreadsheets>.",
+        "<strong>Spreadsheet failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa spreadsheet, kurį galite redaguoti čia. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
         "<strong>Nauja failo versija.</strong> Pasirinkite <strong>Įkelti naują versiją…</strong> iš failo meniu. Senesnės versijos lieka jo istorijoje.",
         "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>Peržiūrėti archyvo turinį</strong>. <strong>Išarchyvuoti</strong> įdeda juos į naują aplanką šalia jo."
@@ -182,7 +182,7 @@
         "Paspauskite <strong>Atsisiųsti ZIP</strong>, <strong>Perkelti į…</strong> ar <strong>Ištrinti</strong>."
       ],
       "after": [
-        "ZIP talpina iki 500 elementų ir 60 MiB. Aplankai ateina su visu, ką matote jų viduje. Dokumentai ateina kaip Markdown ar HTML, skaičiuoklės — kaip .xlsx, maketai — kaip .wf.zip, o failai — kaip buvo įkelti. Jei vienas elementas nepavyksta perkelti ar ištrinti, kiti lieka atlikti ir galite bandyti likusius iš naujo."
+        "ZIP talpina iki 500 elementų ir 60 MiB. Aplankai ateina su visu, ką matote jų viduje. Dokumentai ateina kaip Markdown ar HTML, spreadsheets — kaip .xlsx, maketai — kaip .wf.zip, o failai — kaip buvo įkelti. Jei vienas elementas nepavyksta perkelti ar ištrinti, kiti lieka atlikti ir galite bandyti likusius iš naujo."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Žiūrėkite, kas yra dokumente",
       "text": [
-        "Kai kiti — žmonės ar agentai — turi atvirą tą patį dokumentą ar skaičiuoklę, jų nuotraukos atsiranda viršuje, o jų vieta tekste pažymima. Užveskite pelę ant nuotraukos, kad pamatytumėte, kur jie yra."
+        "Kai kiti — žmonės ar agentai — turi atvirą tą patį dokumentą ar spreadsheet, jų nuotraukos atsiranda viršuje, o jų vieta tekste pažymima. Užveskite pelę ant nuotraukos, kad pamatytumėte, kur jie yra."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Parašykite agento <strong>Instrukcijas</strong> ir išsaugokite."
       ],
       "after": [
-        "Dokumentas tuomet rodo <strong>Išsiųsta</strong> agentui peržiūrai ir <strong>Peržiūrėjo</strong>, kai jis į jį pažvelgia; <strong>Atverti peržiūros giją</strong> jo meniu atveria pokalbį. Jį pristabdote ar keičiate <strong>Administravimas</strong> → <strong>Automatizavimas</strong>. Agentas niekada nepabunda dėl savo paties redagavimų, o skaičiuoklės jo nepažadina."
+        "Dokumentas tuomet rodo <strong>Išsiųsta</strong> agentui peržiūrai ir <strong>Peržiūrėjo</strong>, kai jis į jį pažvelgia; <strong>Atverti peržiūros giją</strong> jo meniu atveria pokalbį. Jį pristabdote ar keičiate <strong>Administravimas</strong> → <strong>Automatizavimas</strong>. Agentas niekada nepabunda dėl savo paties redagavimų, o spreadsheets jo nepažadina."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Erdvės kūrimas: pavadinimas, kas ją mato ir kurie agentai gali joje dirbti."
     },
     "newMenu": {
-      "alt": "Meniu Naujas: Aplankas, Dokumentas, Skaičiuoklė, Maketas ir Įkelti.",
-      "caption": "Naujas prideda aplanką, dokumentą, skaičiuoklę ar maketą arba įkelia failus."
+      "alt": "Meniu Naujas: Aplankas, Dokumentas, Spreadsheet, Maketas ir Įkelti.",
+      "caption": "Naujas prideda aplanką, dokumentą, spreadsheet ar maketą arba įkelia failus."
     },
     "archive": {
       "alt": "Archyvo turinys, išvardytas dialoge, su mygtuku Išarchyvuoti.",

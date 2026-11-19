@@ -35,10 +35,10 @@
         "<strong>Folder</strong> muncul sebagai folder, satu untuk setiap ruang dan proyek yang dapat Anda baca, dengan dokumen Anda sendiri di bawah Dokumen Saya.",
         "<strong>Berkas yang diunggah</strong> mempertahankan format aslinya, dan tersinkronisasi di kedua arah saat Anda dapat mengeditnya.",
         "<strong>Dokumen</strong> menjadi berkas Markdown (.md) dan tersinkronisasi di kedua arah. Dokumen dengan pemformatan yang tidak dapat disimpan berkas Markdown bersifat hanya-baca di komputer.",
-        "<strong>Lembar kerja</strong> menjadi berkas .xlsx dari versi tersimpan terbarunya, dan bersifat hanya-baca di komputer. Sunting di Nessie."
+        "<strong>Spreadsheet</strong> menjadi berkas .xlsx dari versi tersimpan terbarunya, dan bersifat hanya-baca di komputer. Sunting di Nessie."
       ],
       "after": [
-        "Tidak disalin: dokumen milik agen, dokumen yang dibagikan kepada Anda satu per satu, dokumen yang diarsipkan, tautan dan pintasan, serta berkas di atas 5 GB. Lembar kerja baru muncul setelah versi pertamanya disimpan."
+        "Tidak disalin: dokumen milik agen, dokumen yang dibagikan kepada Anda satu per satu, dokumen yang diarsipkan, tautan dan pintasan, serta berkas di atas 5 GB. Spreadsheet baru muncul setelah versi pertamanya disimpan."
       ]
     },
     "decide": {

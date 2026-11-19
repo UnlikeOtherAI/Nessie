@@ -1,5 +1,5 @@
 {
-  "intro": "Dokumenti so mesto, kjer vaša ekipa hrani, kar zapiše: načrte, zapiske, preglednice, ogrodja in vsako datoteko, ki jo naložite. Osebe in agenti delajo v istih dokumentih, z istimi pravili dostopa, vsaka sprememba pa se hrani kot različica, na katero se lahko vrnete.",
+  "intro": "Dokumenti so mesto, kjer vaša ekipa hrani, kar zapiše: načrte, zapiske, spreadsheete, ogrodja in vsako datoteko, ki jo naložite. Osebe in agenti delajo v istih dokumentih, z istimi pravili dostopa, vsaka sprememba pa se hrani kot različica, na katero se lahko vrnete.",
   "sections": {
     "find": {
       "title": "Kje ga najdete",
@@ -62,11 +62,11 @@
       ]
     },
     "create": {
-      "title": "Ustvarite dokument, preglednico, tabelo ali ogrodje",
+      "title": "Ustvarite dokument, spreadsheet, tabelo ali ogrodje",
       "steps": [
         "Odprite mapo, v katero naj gre.",
-        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Preglednica</strong>, <strong>Tabela</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
-        "Vnesite naslov. Nov dokument se odpre v urejevalniku; preglednica ali ogrodje se odpreta, pripravljena za uporabo."
+        "Pritisnite <strong>Novo</strong> in izberite <strong>Mapa</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Ogrodje</strong> ali <strong>Naloži…</strong>.",
+        "Vnesite naslov. Nov dokument se odpre v urejevalniku; spreadsheet ali ogrodje se odpre, pripravljen za uporabo."
       ],
       "after": [
         "Z desnim klikom na prazen del mape dobite iste možnosti. Prazna mapa prikaže tudi gumbe za tiste, ki spadajo vanjo.",
@@ -97,7 +97,7 @@
       "items": [
         "<strong>Predogledi.</strong> PDF-ji, slike, videoposnetki, zvok in besedilne datoteke se odprejo v Dokumentih. Druge datoteke Office, knjige in dolge datoteke se odprejo kot berljiv besedilni predogled z iskanjem; za izvirno postavitev prenesite datoteko.",
         "<strong>Dokumenti Word.</strong> Naložite datoteko .docx, da uvozite njeno besedilo in osnovno strukturo v dokument Nessie, ki ga lahko urejate. Oblikovanje se lahko razlikuje. Izvirna datoteka ostane na voljo za prenos tudi po urejanju dokumenta.",
-        "<strong>Datoteke preglednic.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane preglednica, ki jo tu lahko urejate. Glejte <spreadsheets>Preglednice</spreadsheets>.",
+        "<strong>Datoteke spreadsheetov.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane spreadsheet, ki ga tu lahko urejate. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Besedilne datoteke.</strong> Datoteke Markdown, HTML in navadnega besedila je mogoče urejati na mestu z <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ali <strong>Uredi besedilno datoteko</strong>.",
         "<strong>Nova različica datoteke.</strong> Izberite <strong>Naloži novo različico…</strong> v meniju datoteke. Starejše različice ostanejo v njeni zgodovini.",
         "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>Poglej vsebino arhiva</strong>. <strong>Razarhiviraj</strong> jo da v novo mapo ob njem."
@@ -182,7 +182,7 @@
         "Pritisnite <strong>Prenesi ZIP</strong>, <strong>Premakni v…</strong> ali <strong>Izbriši</strong>."
       ],
       "after": [
-        "ZIP vsebuje do 500 elementov in 60 MiB. Mape pridejo z vsem, kar v njih smete videti. Dokumenti prispejo kot Markdown ali HTML, preglednice kot .xlsx, ogrodja kot .wf.zip in datoteke takšne, kot so bile naložene. Če en element ne uspe premakniti ali izbrisati, ostali ostanejo opravljeni in preostale lahko poskusite znova."
+        "ZIP vsebuje do 500 elementov in 60 MiB. Mape pridejo z vsem, kar v njih smete videti. Dokumenti prispejo kot Markdown ali HTML, spreadsheeti kot .xlsx, ogrodja kot .wf.zip in datoteke takšne, kot so bile naložene. Če en element ne uspe premakniti ali izbrisati, ostali ostanejo opravljeni in preostale lahko poskusite znova."
       ]
     },
     "phone": {
@@ -218,7 +218,7 @@
     "agentsLive": {
       "title": "Poglejte, kdo je v dokumentu",
       "text": [
-        "Ko imajo drugi – osebe ali agenti – isti dokument ali preglednico odprto, se njihove slike prikažejo na vrhu, njihovo mesto v besedilu pa je označeno. Če se z miško premaknete nad sliko, vidite, kje so."
+        "Ko imajo drugi – osebe ali agenti – isti dokument ali spreadsheet odprt, se njihove slike prikažejo na vrhu, njihovo mesto v besedilu pa je označeno. Če se z miško premaknete nad sliko, vidite, kje so."
       ]
     },
     "triggers": {
@@ -234,7 +234,7 @@
         "Napišite agentova <strong>Navodila</strong> in shranite."
       ],
       "after": [
-        "Dokument nato prikaže <strong>Poslano</strong> agentu v pregled in <strong>Pregledal</strong>, ko ga pogleda; <strong>Odpri nit pregleda</strong> v njegovem meniju odpre pogovor. Začasno ustavite ali spremenite v <strong>Admin</strong> → <strong>Avtomatizacije</strong>. Agent se nikoli ne prebudi zaradi lastnih urejanj, preglednice ga pa ne prebudijo."
+        "Dokument nato prikaže <strong>Poslano</strong> agentu v pregled in <strong>Pregledal</strong>, ko ga pogleda; <strong>Odpri nit pregleda</strong> v njegovem meniju odpre pogovor. Začasno ustavite ali spremenite v <strong>Admin</strong> → <strong>Avtomatizacije</strong>. Agent se nikoli ne prebudi zaradi lastnih urejanj, spreadsheeti ga pa ne prebudijo."
       ]
     },
     "sync": {
@@ -298,8 +298,8 @@
       "caption": "Ustvari prostor: ime, kdo ga lahko vidi in kateri agenti lahko delajo v njem."
     },
     "newMenu": {
-      "alt": "Meni Novo: Mapa, Dokument, Preglednica, Ogrodje in Naloži.",
-      "caption": "Novo doda mapo, dokument, preglednico ali ogrodje ali naloži datoteke."
+      "alt": "Meni Novo: Mapa, Dokument, Spreadsheet, Ogrodje in Naloži.",
+      "caption": "Novo doda mapo, dokument, spreadsheet ali ogrodje ali naloži datoteke."
     },
     "archive": {
       "alt": "Vsebina arhiva, navedena v pogovornem oknu, z gumbom Razarhiviraj.",

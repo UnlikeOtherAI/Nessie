@@ -35,10 +35,10 @@
         "Les <strong>carpetes</strong> apareixen com a carpetes, una per a cada espai i projecte que pots llegir, amb els teus propis documents sota Els meus documents.",
         "Els <strong>fitxers pujats</strong> conserven el seu format original, i se sincronitzen en les dues direccions quan els pots editar.",
         "Els <strong>documents</strong> es converteixen en fitxers Markdown (.md) i se sincronitzen en les dues direccions. Un document amb un format que un fitxer Markdown no pot contenir és de només lectura a l'ordinador.",
-        "Els <strong>fulls de càlcul</strong> es converteixen en fitxers .xlsx de la seva darrera versió desada, i són de només lectura a l'ordinador. Edita'ls a Nessie."
+        "Els <strong>spreadsheets</strong> es converteixen en fitxers .xlsx de la seva darrera versió desada, i són de només lectura a l'ordinador. Edita'ls a Nessie."
       ],
       "after": [
-        "No es copien: els documents propis dels agents, els documents que se't comparteixen un a un, els documents arxivats, els enllaços i les dreceres, i els fitxers de més de 5 GB. Un full de càlcul acabat de crear apareix quan es desa la seva primera versió."
+        "No es copien: els documents propis dels agents, els documents que se't comparteixen un a un, els documents arxivats, els enllaços i les dreceres, i els fitxers de més de 5 GB. Un spreadsheet acabat de crear apareix quan es desa la seva primera versió."
       ]
     },
     "decide": {

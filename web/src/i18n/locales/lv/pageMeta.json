@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokumenti",
-        "summary": "Rakstiet, koplietojiet un sinhronizējiet dokumentus un izklājlapas ar cilvēkiem un aģentiem."
+        "summary": "Rakstiet, koplietojiet un sinhronizējiet dokumentus un spreadsheets ar cilvēkiem un aģentiem."
       },
       "clients": {
         "label": "Klienti un pārdošana",
@@ -178,9 +178,9 @@
       "summary": "Organizējiet, rakstiet, kopīgojiet un pārskatiet dokumentus un failus kopā ar cilvēkiem un aģentiem."
     },
     "spreadsheets": {
-      "navLabel": "Izklājlapas",
-      "title": "Izklājlapas",
-      "summary": "Izveidojiet, importējiet, rediģējiet un eksportējiet izklājlapas, kurās cilvēki un aģenti strādā vienlaikus."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Izveidojiet, importējiet, rediģējiet un eksportējiet spreadsheets, kurās cilvēki un aģenti strādā vienlaikus."
     },
     "tablesGuide": {
       "navLabel": "Tabulas",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Koplietojamie dokumenti",
       "title": "Koplietojami dokumenti aģentu darbam",
-      "summary": "Viena vieta komandas dokumentiem, izklājlapām un failiem, kur aģenti lasa un raksta līdzās jums saskaņā ar tiem pašiem piekļuves noteikumiem."
+      "summary": "Viena vieta komandas dokumentiem, spreadsheets un failiem, kur aģenti lasa un raksta līdzās jums saskaņā ar tiem pašiem piekļuves noteikumiem."
     },
     "development": {
       "navLabel": "Programmatūras izstrāde",

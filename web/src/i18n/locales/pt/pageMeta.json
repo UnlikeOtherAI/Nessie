@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Documentos",
-        "summary": "Escreva, partilhe e sincronize documentos e folhas de cálculo com pessoas e agentes."
+        "summary": "Escreva, partilhe e sincronize documentos e spreadsheets com pessoas e agentes."
       },
       "clients": {
         "label": "Clientes e vendas",
@@ -178,9 +178,9 @@
       "summary": "Organize, escreva, partilhe e reveja documentos e ficheiros com pessoas e agentes a trabalhar em conjunto."
     },
     "spreadsheets": {
-      "navLabel": "Folhas de cálculo",
-      "title": "Folhas de cálculo",
-      "summary": "Crie, importe, edite e exporte folhas de cálculo em que pessoas e agentes trabalham ao mesmo tempo."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Crie, importe, edite e exporte spreadsheets que pessoas e agentes trabalham ao mesmo tempo."
     },
     "tablesGuide": {
       "navLabel": "Tabelas",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Documentos partilhados",
       "title": "Documentos partilhados onde os agentes podem trabalhar",
-      "summary": "Um espaço para documentos, folhas de cálculo e ficheiros da equipa, onde os agentes leem e escrevem consigo segundo as mesmas regras de acesso."
+      "summary": "Um espaço para documentos, spreadsheets e ficheiros da equipa, onde os agentes leem e escrevem consigo segundo as mesmas regras de acesso."
     },
     "development": {
       "navLabel": "Desenvolvimento de software",
