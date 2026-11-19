@@ -512,7 +512,8 @@ libraries and portable CPU inference during Pods compilation with an empty
 credential environment, and bundles browser resources and third-party licenses.
 This source path needs no Git metadata or checked-in framework binaries.
 
-EAS iOS profiles pin macos-tahoe-26.6-xcode-27.0 for UIKit scene accessories;
+EAS iOS profiles pin macos-tahoe-26.6-xcode-27.2 for UIKit scene accessories and
+the iPhone Duo hinge API, which requires the iOS 27.1 SDK or later.
 mobile/scripts/prepare-kelpie-ios.mjs installs missing CMake/Ninja/SwiftLint before Prebuild,
 lints the shared provider, Expo module and scene template, and verifies the SDK floor. Expo documents this image in its
 [build infrastructure](https://docs.expo.dev/build-reference/infrastructure/).

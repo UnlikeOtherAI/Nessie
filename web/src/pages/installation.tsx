@@ -219,6 +219,7 @@ $COMPOSE up -d`}</Sample>
       <h2 id="signing-in">{copy.signIn.heading}</h2>
       <p>{copy.signIn.intro}</p>
       <p><Rich text={copy.signIn.flow} /></p>
+      <p>{copy.signIn.iphoneDuo}</p>
       <h3 id="switching-teams">{copy.signIn.switchHeading}</h3>
       <p>{copy.signIn.switchSteps}</p>
       <p>{copy.signIn.switchRecovery}</p>

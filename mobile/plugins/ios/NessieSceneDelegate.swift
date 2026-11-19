@@ -4,6 +4,14 @@ import NessieKelpieHost
 @MainActor
 final class NessieSceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
+  private var hingeInteraction: UIInteraction?
+  private var isInnerDisplay = false
+
+  @available(iOS 27.0, *)
+  func supportedInterfaceOrientations(for windowScene: UIWindowScene) -> UIInterfaceOrientationMask {
+    if windowScene.traitCollection.userInterfaceIdiom == .pad { return .all }
+    return isInnerDisplay ? .allButUpsideDown : .portrait
+  }
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
     guard session.role == .windowApplication, let scene = scene as? UIWindowScene,
@@ -32,15 +40,35 @@ final class NessieSceneDelegate: UIResponder, UIWindowSceneDelegate {
       delegate.nessieLaunchOptions = nil
     }
     self.window = window
+    if #available(iOS 27.1, *), scene.traitCollection.userInterfaceIdiom == .phone {
+      observeHinge(in: window)
+    }
     window.makeKeyAndVisible()
     NessieKelpieIOSHost.shared.connectMain(window)
   }
 
   func sceneDidDisconnect(_ scene: UIScene) {
     guard let window else { return }
+    if let hingeInteraction { window.removeInteraction(hingeInteraction) }
+    hingeInteraction = nil
+    isInnerDisplay = false
     NessieKelpieIOSHost.shared.disconnectMain(window)
     window.isHidden = true
     self.window = nil
+  }
+
+  @available(iOS 27.1, *)
+  private func observeHinge(in window: UIWindow) {
+    // Only a phone scene with an open hinge can use the inner-display mask.
+    let interaction = UIHingeInteraction { [weak self, weak window] _, update in
+      guard let self, let window else { return }
+      let isInnerDisplay = update.hinge?.status == .partiallyOpen || update.hinge?.status == .fullyOpen
+      guard self.isInnerDisplay != isInnerDisplay else { return }
+      self.isInnerDisplay = isInnerDisplay
+      window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+    }
+    hingeInteraction = interaction
+    window.addInteraction(interaction)
   }
 
   func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
