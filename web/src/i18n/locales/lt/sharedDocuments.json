@@ -1,12 +1,12 @@
 {
-  "intro": "Daugumoje komandų žinios laikomos keturiose vietose iš karto: bendrame diske, vikyje, kurį niekas neatnaujina, skaičiuoklėse, kurios siunčiamos el. paštu, ir kieno nors pašto dėžutėje, kur yra paskutinė versija. Agentai negali padėti su dokumentais, kurių jie nerastų. „Nessie“ planai, pastabos, skaičiuoklės ir failai, su kuriais dirba jūsų komanda, gyvena vienoje vietoje, o jūsų agentai dirba juose greta jūsų — su tokia pačia prieiga kaip visi kiti.",
+  "intro": "Daugumoje komandų žinios laikomos keturiose vietose iš karto: bendrame diske, vikyje, kurį niekas neatnaujina, spreadsheets, kurios siunčiamos el. paštu, ir kieno nors pašto dėžutėje, kur yra paskutinė versija. Agentai negali padėti su dokumentais, kurių jie nerastų. „Nessie“ planai, pastabos, spreadsheets ir failai, su kuriais dirba jūsų komanda, gyvena vienoje vietoje, o jūsų agentai dirba juose greta jūsų — su tokia pačia prieiga kaip visi kiti.",
   "figures": {
     "tree": {
       "alt": "„Nessie“ Dokumentai su aplankų medžiu kairėje ir atidarytu Paleidimo plano dokumentu dešinėje.",
       "caption": "Kavinių tinklo pavasario paleidimas: planas, receptai, tiekėjų pasiūlymai, meniu kainos ir nuotraukos viename aplanke."
     },
     "spreadsheet": {
-      "alt": "Skaičiuoklė „Nessie“ su pritaikytu filtru ir juosta apie versiją, išsaugotą prieš tai, kai agentas ištrynė eilutes.",
+      "alt": "Spreadsheet „Nessie“ su pritaikytu filtru ir juosta apie versiją, išsaugotą prieš tai, kai agentas ištrynė eilutes.",
       "caption": "Agentas ištrynė tris eilutes. „Nessie“ pirma išsaugojo versiją ir apie tai praneša."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Viena vieta tam, ką jūsų komanda užrašo",
       "text": [
-        "Kiekvienas asmuo turi <strong>Mano dokumentus</strong>. Kiekvienas projektas turi savo aplanką — projekte ir Dokumentuose. Erdvės laiko tai, ką grupė bendrina, pavyzdžiui visos įmonės politikas. Įkelkite bet ką — PDF, biuro failus, nuotraukas, archyvus — arba rašykite „Nessie“: dokumentus, skaičiuokles, kurias kelios sistemos žmonės redaguoja vienu metu, ir klikinamus maketus. Naršykite viską stulpeliais, medžiu ar sąrašu, kompiuteryje ar telefone."
+        "Kiekvienas asmuo turi <strong>Mano dokumentus</strong>. Kiekvienas projektas turi savo aplanką — projekte ir Dokumentuose. Erdvės laiko tai, ką grupė bendrina, pavyzdžiui visos įmonės politikas. Įkelkite bet ką — PDF, biuro failus, nuotraukas, archyvus — arba rašykite „Nessie“: dokumentus, spreadsheets, kurias kelios sistemos žmonės redaguoja vienu metu, ir klikinamus maketus. Naršykite viską stulpeliais, medžiu ar sąrašu, kompiuteryje ar telefone."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Paklauskite, ir jis suras dokumentą.</strong> Agentas ieško dokumentų, kuriuos leidžiama skaityti, ir atsako remdamasis jais.",
         "<strong>Stebėkite, kaip jis rašo.</strong> Kai agentas rašo ataskaitą, matote, kaip tekstas atsiranda. Sustabdykite jį bet kuriuo metu, ir nieko neišsaugoma.",
         "<strong>Asistentas šalia kiekvieno dokumento.</strong> Paspauskite <strong>Asistentas</strong> bet kuriame atidarytame dokumente ir paprašykite pakeitimo; agentas redaguoja puslapį, kurį žiūrite.",
-        "<strong>Gyvos skaičiuoklės.</strong> Agentas užpildo ar sutvarko skaičiuoklę, o jūs matote, kaip keičiasi langeliai, ir visi mato, kas joje yra."
+        "<strong>Gyvos spreadsheets.</strong> Agentas užpildo ar sutvarko spreadsheet, o jūs matote, kaip keičiasi langeliai, ir visi mato, kas joje yra."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Agento juodraščiai laukia jūsų.</strong> Ką agentas parengia, pažymima peržiūrai. Matote pakeitimus, prašote kitų komentare arba paskelbiate.",
-        "<strong>Kiekvienas pakeitimas yra versija.</strong> Grįžkite į bet kurią ankstesnę versiją, ją padarė žmogus ar agentas. Skaičiuoklės prieš bet ką griaunamą išsaugo vieną versiją pačios.",
+        "<strong>Kiekvienas pakeitimas yra versija.</strong> Grįžkite į bet kurią ankstesnę versiją, ją padarė žmogus ar agentas. Spreadsheets prieš bet ką griaunamą išsaugo vieną versiją pačios.",
         "<strong>Ištrynimas klausia du kartus</strong>, kai tai pašalintų aplanką su darbu visiems."
       ]
     },
@@ -63,7 +63,7 @@
         "Dešiniu pelės mygtuku spustelėkite santrauką, pasirinkite <strong>Bendrinimas…</strong> ir pasidalykite ja su kolega."
       ],
       "after": [
-        "Kiekvienas žingsnis paaiškintas vadovuose: <documents>Dokumentai</documents>, <spreadsheets>Skaičiuoklės</spreadsheets> ir <folderSync>Sinchronizuoti dokumentus su kompiuteriu</folderSync>."
+        "Kiekvienas žingsnis paaiškintas vadovuose: <documents>Dokumentai</documents>, <spreadsheets>Spreadsheets</spreadsheets> ir <folderSync>Sinchronizuoti dokumentus su kompiuteriu</folderSync>."
       ]
     }
   },

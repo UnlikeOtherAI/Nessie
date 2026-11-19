@@ -1,19 +1,19 @@
 {
-  "intro": "Els fulls de càlcul de Nessie viuen a Documents, al costat de tot el que escriu el teu equip. Diverses persones i agents poden treballar alhora en el mateix full de càlcul, cada canvi és en directe, i les versions es prenen per a tu, de manera que un error mai no és definitiu.",
+  "intro": "Els spreadsheets de Nessie viuen a Documents, al costat de tot el que escriu el teu equip. Diverses persones i agents poden treballar alhora al mateix spreadsheet, cada canvi és en directe, i les versions es prenen per a tu, de manera que un error mai no és definitiu.",
   "sections": {
     "find": {
       "title": "On trobar-ho",
       "items": [
-        "Obre <strong>Docs</strong> a la barra de l'esquerra, ves a una carpeta i obre un full de càlcul. Els fulls de càlcul tenen una icona de quadrícula.",
+        "Obre <strong>Docs</strong> a la barra de l'esquerra, ves a una carpeta i obre un spreadsheet. Els spreadsheets tenen una icona de quadrícula.",
         "En un projecte, obre <strong>Docs</strong> al menú del projecte.",
-        "La barra de sota d'un full de càlcul obert conté les seves accions: ordenar, filtrar, cercar, <strong>Desa una versió</strong>, <strong>Historial</strong>, <strong>Exporta</strong> i <strong>Pantalla completa</strong>."
+        "La barra de sota d'un spreadsheet obert conté les seves accions: ordenar, filtrar, cercar, <strong>Desa una versió</strong>, <strong>Historial</strong>, <strong>Exporta</strong> i <strong>Pantalla completa</strong>."
       ]
     },
     "create": {
-      "title": "Crea un full de càlcul",
+      "title": "Crea un spreadsheet",
       "steps": [
         "Obre la carpeta on ha d'anar.",
-        "Prem <strong>Nou</strong> → <strong>Full de càlcul</strong>.",
+        "Prem <strong>Nou</strong> → <strong>Spreadsheet</strong>.",
         "Escriu un <strong>Títol</strong> i prem <strong>Crea</strong>. S'obre la quadrícula buida."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Porta un fitxer d'Excel o CSV",
       "steps": [
         "Obre la carpeta i tria <strong>Nou</strong> → <strong>Puja…</strong>, o arrossega el fitxer a la carpeta.",
-        "Tria un fitxer .xlsx, .csv o .tsv. Es converteix en un full de càlcul que pots editar aquí.",
+        "Tria un fitxer .xlsx, .csv o .tsv. Es converteix en un spreadsheet que pots editar aquí.",
         "Llegeix la nota quan acabi la importació: <strong>Importat sense perdre res.</strong>, o una llista del que aquesta versió no pot conservar."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Treballa a la quadrícula",
       "items": [
-        "<strong>Fórmules i format.</strong> Les fórmules, els formats de nombre, les tipografies, els colors, les vores, les files i columnes fixades, i diversos fulls en un mateix full de càlcul funcionen tots. <strong>Format</strong> mostra o amaga la barra d'eines de format.",
+        "<strong>Fórmules i format.</strong> Les fórmules, els formats de nombre, les tipografies, els colors, les vores, les files i columnes fixades, i diversos fulls en un mateix spreadsheet funcionen tots. <strong>Format</strong> mostra o amaga la barra d'eines de format.",
         "<strong>Ordena.</strong> Selecciona un interval i prem <strong>Ordena…</strong>. Ordena per una o més columnes, i marca <strong>Les dades tenen fila de capçalera</strong> per mantenir els títols a dalt.",
         "<strong>Filtra.</strong> <strong>Filtra</strong> afegeix un filtre a cada columna. Filtra pels valors que marquis, o per una condició com <strong>Més gran que</strong> o <strong>El text conté</strong>. La franja sobre la quadrícula enumera els filtres en ús; <strong>Esborra-ho tot</strong> els treu.",
         "<strong>Cerca i substitueix.</strong> Cerca en aquest full, en tots els fulls o en un interval, amb opcions per coincidir la majúscula, coincidir cel·les senceres, buscar dins de les fórmules o usar expressions regulars.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Treballeu-hi junts",
       "text": [
-        "Tothom amb el full de càlcul obert veu els canvis dels altres a mesura que passen, i veu qui hi és a la part superior. Si la teva connexió es perd, pots seguir escrivint: les teves edicions s'esperen i s'envien quan tornes a estar en línia."
+        "Tothom amb el spreadsheet obert veu els canvis dels altres a mesura que passen, i veu qui hi és a la part superior. Si la teva connexió es perd, pots seguir escrivint: les teves edicions s'esperen i s'envien quan tornes a estar en línia."
       ]
     },
     "versions": {
       "title": "Versions i tornar enrere",
       "text": [
-        "Un full de càlcul no té esborrany ni Publica: el que escrius es desa de seguida. Les versions són la teva xarxa de seguretat."
+        "Un spreadsheet no té esborrany ni Publica: el que escrius es desa de seguida. Les versions són la teva xarxa de seguretat."
       ],
       "items": [
         "<strong>Desa una versió</strong> desa una versió amb nom a la qual pots tornar.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agents als fulls de càlcul",
+      "title": "Agents als spreadsheets",
       "text": [
-        "Demana a un agent en una conversa que ompli, ordeni o comprovi un full de càlcul. Treballa en el mateix full de càlcul en directe que tens obert, de manera que veus com canvien les cel·les. Les edicions d'un agent no es retenen per a aprovació: les versions automàtiques són el que et permet desfer-les, i l'avís t'indica quin agent ha fet què."
+        "Demana a un agent en una conversa que ompli, ordeni o comprovi un spreadsheet. Treballa al mateix spreadsheet en directe que tens obert, de manera que veus com canvien les cel·les. Les edicions d'un agent no es retenen per a aprovació: les versions automàtiques són el que et permet desfer-les, i l'avís t'indica quin agent ha fet què."
       ]
     },
     "good": {
       "title": "Per saber-ho",
       "items": [
         "Les cel·les combinades d'un fitxer importat es mantenen al fitxer però no es mostren com a combinades. La validació de dades, els comentaris de cel·les, els gràfics, les imatges i les taules dinàmiques encara no són compatibles.",
-        "Un full de càlcul segueix l'accés de la carpeta on és, com qualsevol altre document. Consulta <documents>Qui pot veure què</documents>.",
-        "Un canvi en un full de càlcul no desperta un agent que vigila la carpeta per als canvis."
+        "Un spreadsheet segueix l'accés de la carpeta on és, com qualsevol altre document. Consulta <documents>Qui pot veure què</documents>.",
+        "Un canvi en un spreadsheet no desperta un agent que vigila la carpeta per als canvis."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Un full de càlcul amb un filtre a la columna Propietari, un avís de versió automàtica, la barra d'eines de format i la barra d'accions.",
+      "alt": "Un spreadsheet amb un filtre a la columna Propietari, un avís de versió automàtica, la barra d'eines de format i la barra d'accions.",
       "caption": "Un filtre en ús, i l'avís per a una versió que Nessie ha pres abans que un agent eliminés files."
     },
     "phone": {
-      "alt": "El mateix full de càlcul en un telèfon.",
-      "caption": "Els fulls de càlcul també funcionen als telèfons."
+      "alt": "El mateix spreadsheet en un telèfon.",
+      "caption": "Els spreadsheets també funcionen als telèfons."
     }
   }
 }

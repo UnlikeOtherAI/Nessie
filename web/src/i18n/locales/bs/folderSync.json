@@ -35,10 +35,10 @@
         "<strong>Fascikle</strong> se pojavljuju kao fascikle, po jedna za svaki prostor i projekat koji možete čitati, s vašim vlastitim dokumentima pod Moji dokumenti.",
         "<strong>Otpremljene datoteke</strong> zadržavaju svoj originalni format, i sinhronizuju se u oba smjera kad ih možete uređivati.",
         "<strong>Dokumenti</strong> postaju Markdown (.md) datoteke i sinhronizuju se u oba smjera. Dokument s formatiranjem koje Markdown datoteka ne može sadržati je samo za čitanje na računaru.",
-        "<strong>Tabele</strong> postaju .xlsx datoteke njihove posljednje sačuvane verzije i samo su za čitanje na računaru. Uređujte ih u Nessieju."
+        "<strong>Spreadsheets</strong> postaju .xlsx datoteke njihove posljednje sačuvane verzije i samo su za čitanje na računaru. Uređujte ih u Nessieju."
       ],
       "after": [
-        "Ne kopira se: vlastiti dokumenti agenata, dokumenti podijeljeni s vama jedan po jedan, arhivirani dokumenti, linkovi i prečice, i datoteke veće od 5 GB. Nova tabela se pojavljuje tek kad se sačuva njena prva verzija."
+        "Ne kopira se: vlastiti dokumenti agenata, dokumenti podijeljeni s vama jedan po jedan, arhivirani dokumenti, linkovi i prečice, i datoteke veće od 5 GB. Novi spreadsheet se pojavljuje tek kad se sačuva njegova prva verzija."
       ]
     },
     "decide": {

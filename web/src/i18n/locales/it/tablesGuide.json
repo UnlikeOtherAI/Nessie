@@ -4,23 +4,23 @@
     "find": {
       "title": "Dove trovarla",
       "items": [
-        "Apri <strong>Tabelle</strong> nella barra laterale sinistra, tra Docs e Admin. Sul telefono si trova sotto <strong>Altro</strong>.",
-        "In Docs, un foglio di calcolo, un file CSV o Excel aperto ha <strong>Creane una tabella</strong> tra le sue azioni. Apre l’importazione con quel file già scelto.",
+        "Apri <strong>Docs</strong> e scegli <strong>Tabelle</strong> nella prima colonna. Le tabelle di un progetto si trovano nel progetto: apri i suoi <strong>Docs</strong> e scegli <strong>Tabelle</strong> in alto.",
+        "In Docs, uno spreadsheet, un file CSV o Excel aperto ha <strong>Creane una tabella</strong> tra le sue azioni. Apre l’importazione con quel file già scelto.",
         "Quando un agente crea o modifica una tabella in una conversazione, pubblica una scheda con <strong>Apri la tabella</strong>."
       ]
     },
     "choose": {
-      "title": "Una tabella o un foglio di calcolo",
+      "title": "Una tabella o uno spreadsheet",
       "text": [
-        "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga, e per tutto ciò che un agente tiene aggiornato tra un’esecuzione e l’altra. Usa un <spreadsheets>foglio di calcolo</spreadsheets> per formule, formattazione e impaginazione libera. Un foglio di calcolo può diventare una tabella, e una tabella può essere esportata in Excel."
+        "Usa una tabella per un elenco che filtri, conti o aggiorni riga per riga, e per tutto ciò che un agente tiene aggiornato tra un’esecuzione e l’altra. Usa uno <spreadsheets>spreadsheet</spreadsheets> per formule, formattazione e impaginazione libera. Uno spreadsheet può diventare una tabella, e una tabella può essere esportata in Excel."
       ]
     },
     "create": {
       "title": "Crea una tabella",
       "steps": [
-        "Apri <strong>Tabelle</strong> e premi <strong>Nuova tabella</strong>. La prima volta premi <strong>Inizia una tabella vuota</strong>.",
+        "In <strong>Docs</strong>, scegli <strong>Nuovo</strong> → <strong>Tabella</strong>, oppure apri <strong>Tabelle</strong> e premi <strong>Nuova tabella</strong>. Quando non ce ne sono ancora, il pulsante è <strong>Inizia una tabella vuota</strong>, oppure <strong>Crea la prima tabella</strong> in un progetto.",
         "Scrivi un <strong>Nome</strong> e, sotto <strong>Che cos’è una riga?</strong>, di’ cosa rappresenta ogni riga, per esempio “Un locale a cui potremmo vendere”. Gli agenti lo leggono per primo.",
-        "Sotto <strong>Chi può vederla e modificarla</strong>, lascia <strong>Tutto il team</strong> oppure scegli <strong>Un solo progetto</strong>.",
+        "Sotto <strong>Chi può vederla e modificarla</strong>, lascia <strong>Tutto il team</strong> oppure scegli <strong>Un solo progetto</strong>. Una tabella creata nei Docs di un progetto appartiene a quel progetto, a meno che tu non la cambi qui.",
         "Premi <strong>Crea tabella</strong>. La tabella si apre con tre colonne che puoi rinominare o rimuovere: Nome, Note e Fatto."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importa un foglio di calcolo o un CSV",
+      "title": "Importa uno spreadsheet o un CSV",
       "steps": [
-        "Apri <strong>Tabelle</strong> e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
+        "Apri <strong>Tabelle</strong> in Docs e premi <strong>Importa</strong>, oppure usa <strong>Creane una tabella</strong> su un file in Docs.",
         "Sotto <strong>Dov’è l’elenco?</strong>, scegli <strong>Carica un file</strong> per un CSV o un Excel, oppure <strong>Scegli da Documenti</strong>. Per un Excel con più fogli, sceglierne uno sotto <strong>Quale foglio?</strong>.",
         "Sotto <strong>Controlla le colonne</strong>, guarda ogni colonna: se includerla, il suo nome e il suo tipo, con tre valori di esempio. Nessie propone un tipo in base ai valori e ne spiega il motivo, per esempio “Tutti i valori sono date, quindi si può ordinare per data.” Correggi ciò che non va. <strong>Includi tutte</strong>, <strong>Non includere nessuna</strong> e <strong>Trova una colonna</strong> aiutano con i file larghi. Se il file non ha una riga di intestazione, disattiva <strong>La prima riga contiene le intestazioni</strong>. La prima riga viene allora importata come riga e le colonne si chiamano Colonna 1, Colonna 2 e così via finché non le rinomini.",
         "Indica il <strong>Nome della tabella</strong>, scegli chi può vederla e modificarla, e premi <strong>Importa</strong>.",
@@ -127,7 +127,7 @@
         "Una tabella contiene fino a 250.000 righe e 300 colonne, e un team fino a 200 tabelle. La persona che gestisce il tuo Nessie può modificare questi limiti.",
         "Non ci sono formule né collegamenti tra righe di tabelle diverse. L’unica ricerca tra tabelle è il filtro <strong>è in una colonna di un’altra tabella</strong>.",
         "“Questa settimana”, “il mese scorso” e “negli ultimi 30 giorni” si calcolano in UTC.",
-        "Un foglio di calcolo importato da Docs viene letto nell’ultima versione salvata.",
+        "Uno spreadsheet importato da Docs viene letto nell’ultima versione salvata.",
         "Su telefono una tabella funziona come elenco: cerca, apri una riga per modificarne i campi, o scegli <strong>Mostra come tabella</strong> per la griglia intera.",
         "Se chi gestisce il tuo Nessie disattiva le Tabelle, scompare la sezione Tabelle e con essa gli strumenti per le tabelle degli agenti e dei programmi di IA collegati."
       ]

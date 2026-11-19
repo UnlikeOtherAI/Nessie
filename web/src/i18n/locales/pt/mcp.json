@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projetos, quadros e tickets, com os seus comentários, ficheiros, etiquetas, tipos e listas de verificação",
         "boardsWrite": "Criar, editar e mover tickets, e tudo o que está neles",
-        "documentsRead": "Espaços de conhecimento, documentos e folhas de cálculo",
+        "documentsRead": "Espaços de conhecimento, documentos e spreadsheets",
         "documentsWrite": "Redigi-los e editá-los, e pedir a publicação de um",
         "clientsRead": "A caixa de entrada de clientes, contactos, listas de contactos, newsletters e formulários de contacto",
         "clientsWrite": "Notas, tomar, atribuir e fechar conversas, listas de contactos e preparar newsletters",

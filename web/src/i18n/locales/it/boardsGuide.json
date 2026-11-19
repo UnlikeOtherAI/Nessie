@@ -114,7 +114,7 @@
     "items": [
       "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",
       "<strong>Allegati</strong>: <strong>Carica file</strong>, oppure trascina i file nell’elenco. Rimuovere un file lo contrassegna come rimosso, con il tuo nome e un motivo facoltativo; può comunque essere scaricato.",
-      "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo foglio di calcolo</strong> che appartiene al ticket.",
+      "<strong>Documenti</strong>: collega un documento o una cartella dai Docs del progetto, carica un file, oppure avvia una <strong>Nuova nota</strong> o un <strong>Nuovo spreadsheet</strong> che appartiene al ticket.",
       "<strong>Etichette</strong>: scegline di esistenti, oppure digita un nuovo nome e crealo. <strong>Gestisci etichette…</strong> apre le impostazioni delle etichette della bacheca."
     ]
   },

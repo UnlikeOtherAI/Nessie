@@ -1,12 +1,12 @@
 {
-  "intro": "Useimmat tiimit pitävät tietonsa neljässä paikassa yhtä aikaa: jaetulla asemalla, wikissä, jota kukaan ei päivitä, taulukoissa, joita kierrätetään sähköpostitse, ja sen henkilön postilaatikossa, joka kirjoitti viimeisimmän version. Agentit eivät voi auttaa dokumenteissa, joita ne eivät löydä. Nessiessä suunnitelmat, muistiinpanot, taulukot ja tiedostot, joiden varassa tiimisi työskentelee, ovat yhdessä paikassa, ja agenttisi työskentelevät niissä rinnallasi — samoilla käyttöoikeuksilla kuin kaikki muut.",
+  "intro": "Useimmat tiimit pitävät tietonsa neljässä paikassa yhtä aikaa: jaetulla asemalla, wikissä, jota kukaan ei päivitä, spreadsheeteissä, joita kierrätetään sähköpostitse, ja sen henkilön postilaatikossa, joka kirjoitti viimeisimmän version. Agentit eivät voi auttaa dokumenteissa, joita ne eivät löydä. Nessiessä suunnitelmat, muistiinpanot, spreadsheetit ja tiedostot, joiden varassa tiimisi työskentelee, ovat yhdessä paikassa, ja agenttisi työskentelevät niissä rinnallasi — samoilla käyttöoikeuksilla kuin kaikki muut.",
   "figures": {
     "tree": {
       "alt": "Nessie-dokumentit, joissa kansiopuu vasemmalla ja Launch plan -dokumentti auki oikealla.",
       "caption": "Kahvilaketjun kevätlanseeraus: suunnitelma, reseptit, toimittajatarjoukset, menun kustannukset ja kuvat yhdessä kansiossa."
     },
     "spreadsheet": {
-      "alt": "Taulukko Nessiessä, jossa on suodatin ja ilmoitus versiosta, joka tallennettiin ennen kuin agentti poisti rivejä.",
+      "alt": "Spreadsheet Nessiessä, jossa on suodatin ja ilmoitus versiosta, joka tallennettiin ennen kuin agentti poisti rivejä.",
       "caption": "Agentti poisti kolme riviä. Nessie tallensi ensin version ja kertoo siitä."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Yksi paikka sille, minne tiimisi kirjaa asiansa",
       "text": [
-        "Jokaisella henkilöllä on <strong>Omat dokumentit</strong>. Jokaisella projektilla on oma kansionsa, sekä projektin sisällä että Dokumenteissa. Tilat sisältävät sen, minkä ryhmä jakaa, kuten koko yrityksen käytännöt. Lataa mitä tahansa — PDF-tiedostoja, Office-tiedostoja, kuvia, arkistoja — tai kirjoita Nessiessä: dokumentteja, taulukoita, joita useat ihmiset muokkaavat samaan aikaan, ja klikattavia wireframe-malleja. Selaa kaikkea sarakkeina, puuna tai listana tietokoneella tai puhelimella."
+        "Jokaisella henkilöllä on <strong>Omat dokumentit</strong>. Jokaisella projektilla on oma kansionsa, sekä projektin sisällä että Dokumenteissa. Tilat sisältävät sen, minkä ryhmä jakaa, kuten koko yrityksen käytännöt. Lataa mitä tahansa — PDF-tiedostoja, Office-tiedostoja, kuvia, arkistoja — tai kirjoita Nessiessä: dokumentteja, spreadsheetejä, joita useat ihmiset muokkaavat samaan aikaan, ja klikattavia wireframe-malleja. Selaa kaikkea sarakkeina, puuna tai listana tietokoneella tai puhelimella."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Kysy, ja se löytää dokumentin.</strong> Agentti etsii dokumentteja, jotka sen saa lukea, ja vastaa niiden perusteella.",
         "<strong>Seuraa, kun se kirjoittaa.</strong> Kun agentti kirjoittaa raporttia, näet tekstin ilmestyvän sen kirjoittaessa. Pysäytä se milloin tahansa, eikä mitään tallenneta.",
         "<strong>Avustaja jokaisen dokumentin vieressä.</strong> Paina <strong>Avustaja</strong> missä tahansa avoimessa dokumentissa ja pyydä muutosta; agentti muokkaa sivua, jota katselet.",
-        "<strong>Eläviä taulukoita.</strong> Agentti täyttää tai siistii taulukon, kun seuraat solujen muuttuvan, ja kaikki näkevät, kuka siinä on."
+        "<strong>Eläviä spreadsheetejä.</strong> Agentti täyttää tai siistii spreadsheetin, kun seuraat solujen muuttuvan, ja kaikki näkevät, kuka siinä on."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Agentin luonnokset odottavat sinua.</strong> Agentin luonnostelema sisältö merkitään tarkistettavaksi. Näet muutokset, pyydät muita kommentilla tai julkaiset.",
-        "<strong>Jokainen muutos on versio.</strong> Palaa mihin tahansa aiempaan versioon, ihmisen tai agentin tekemään. Taulukot tallentavat yhden version itsestään ennen mitään tuhoavaa.",
+        "<strong>Jokainen muutos on versio.</strong> Palaa mihin tahansa aiempaan versioon, ihmisen tai agentin tekemään. Spreadsheetit tallentavat yhden version itsestään ennen mitään tuhoavaa.",
         "<strong>Poistaminen kysyy kahdesti</strong>, kun se poistaisi kaikille kansion täynnä työtä."
       ]
     },
@@ -63,7 +63,7 @@
         "Napsauta yhteenvetoa hiiren oikealla, valitse <strong>Jakaminen…</strong> ja jaa se kollegalle."
       ],
       "after": [
-        "Jokainen vaihe on selitetty oppaissa: <documents>Dokumentit</documents>, <spreadsheets>Taulukot</spreadsheets> ja <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."
+        "Jokainen vaihe on selitetty oppaissa: <documents>Dokumentit</documents>, <spreadsheets>Spreadsheets</spreadsheets> ja <folderSync>Synkronoi dokumentit tietokoneellesi</folderSync>."
       ]
     }
   },

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Richten Sie Ihren ersten Recherche-Agent ein",
-    "text": "Beginnen Sie mit etwas, das Sie bereits haben: einer Tabelle mit Unternehmen in Docs. Ein Recherche-Agent liest sie, prüft jedes Unternehmen im Web, hält seine Erkenntnisse im CRM fest und formuliert eine erste Nachricht für alle passenden Kontakte. Die Nachrichten warten im Postausgang auf die Freigabe durch eine Person.",
+    "text": "Beginnen Sie mit etwas, das Sie bereits haben: einem Spreadsheet mit Unternehmen in Docs. Ein Recherche-Agent liest es, prüft jedes Unternehmen im Web, hält seine Erkenntnisse im CRM fest und formuliert eine erste Nachricht für alle passenden Kontakte. Die Nachrichten warten im Postausgang auf die Freigabe durch eine Person.",
     "steps": [
       "Erstellen Sie einen gemeinsamen Agent und beschreiben Sie seine Aufgabe: recherchieren, dokumentieren und vorbereiten, aber niemals senden.",
       "Teilen Sie den Ordner mit Ihrer Liste und Ihrem Angebot mit dem Agenten und erlauben Sie ihm, im Web zu suchen.",

@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Asiakirjat",
-        "summary": "Kirjoita, jaa ja synkronoi asiakirjoja ja taulukoita ihmisten ja agenttien kanssa."
+        "summary": "Kirjoita, jaa ja synkronoi asiakirjoja ja spreadsheetejä ihmisten ja agenttien kanssa."
       },
       "clients": {
         "label": "Asiakkaat ja myynti",
@@ -178,9 +178,9 @@
       "summary": "Järjestä, kirjoita, jaa ja tarkista dokumentteja ja tiedostoja yhdessä ihmisten ja agenttien kanssa."
     },
     "spreadsheets": {
-      "navLabel": "Taulukot",
-      "title": "Taulukot",
-      "summary": "Luo, tuo, muokkaa ja vie taulukoita, joita ihmiset ja agentit voivat työstää samanaikaisesti."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Luo, tuo, muokkaa ja vie spreadsheetejä, joita ihmiset ja agentit voivat työstää samanaikaisesti."
     },
     "tablesGuide": {
       "navLabel": "Tietotaulut",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Jaetut dokumentit",
       "title": "Jaetut dokumentit, joita agentit voivat työstää",
-      "summary": "Tiimisi dokumentit, taulukot ja tiedostot ovat yhdessä paikassa. Agentit lukevat ja muokkaavat niitä kanssasi samojen käyttöoikeussääntöjen mukaisesti."
+      "summary": "Tiimisi dokumentit, spreadsheetit ja tiedostot ovat yhdessä paikassa. Agentit lukevat ja muokkaavat niitä kanssasi samojen käyttöoikeussääntöjen mukaisesti."
     },
     "development": {
       "navLabel": "Ohjelmistokehitys",

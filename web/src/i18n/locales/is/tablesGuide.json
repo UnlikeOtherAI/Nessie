@@ -4,23 +4,23 @@
     "find": {
       "title": "Hvar er þetta",
       "items": [
-        "Opnaðu <strong>Gagnatöflur</strong> í hliðarstikunni til vinstri, milli Skjöl og Stjórnun. Í síma er þetta undir <strong>Meira</strong>.",
-        "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins töflureiknis, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
+        "Opnaðu <strong>Skjöl</strong> og veldu <strong>Gagnatöflur</strong> í fyrsta dálki. Gagnatöflur verkefnis eru í verkefninu sjálfu: opnaðu <strong>Skjöl</strong> þess og veldu <strong>Gagnatöflur</strong> efst.",
+        "Í Skjölum er <strong>Búa til töflu úr þessu</strong> í aðgerðum opins spreadsheet, CSV- eða Excel-skráar. Það opnar innflutninginn með skránni þegar valinni.",
         "Þegar umboðsmaður býr til eða breytir töflu í samtali birtir hann spjald með <strong>Opna töflu</strong>."
       ]
     },
     "choose": {
-      "title": "Gagnatafla eða töflureiknir",
+      "title": "Gagnatafla eða spreadsheet",
       "text": [
-        "Notaðu gagnatöflu fyrir lista sem þú síar, telur eða uppfærir línu fyrir línu, og fyrir allt sem umboðsmaður heldur uppfærðu á milli keyrslna. Notaðu <spreadsheets>töflureikni</spreadsheets> fyrir formúlur, sniðmót og frjálst útlit. Hægt er að breyta töflureikni í gagnatöflu og flytja gagnatöflu út í Excel."
+        "Notaðu gagnatöflu fyrir lista sem þú síar, telur eða uppfærir línu fyrir línu, og fyrir allt sem umboðsmaður heldur uppfærðu á milli keyrslna. Notaðu <spreadsheets>spreadsheet</spreadsheets> fyrir formúlur, sniðmót og frjálst útlit. Hægt er að breyta spreadsheet í gagnatöflu og flytja gagnatöflu út í Excel."
       ]
     },
     "create": {
       "title": "Búa til gagnatöflu",
       "steps": [
-        "Opnaðu <strong>Gagnatöflur</strong> og ýttu á <strong>Ný tafla</strong>. Í fyrsta skipti ýtirðu á <strong>Byrja á auðri töflu</strong>.",
+        "Í <strong>Skjölum</strong> velurðu <strong>Nýtt</strong> → <strong>Tafla</strong>, eða opnar <strong>Gagnatöflur</strong> og ýtir á <strong>Ný tafla</strong>. Þegar engar eru komnar er hnappurinn <strong>Byrja á auðri töflu</strong>, eða <strong>Búa til fyrstu töfluna</strong> í verkefni.",
         "Skrifaðu <strong>Heiti</strong> og undir <strong>Hvað er ein röð?</strong> segirðu hvað hver röð er, til dæmis „Einn staður sem við gætum selt til“. Umboðsmenn lesa þetta fyrst.",
-        "Undir <strong>Hver getur séð og breytt henni</strong> velurðu <strong>Allt teymið</strong> eða <strong>Aðeins eitt verkefni</strong>.",
+        "Undir <strong>Hver getur séð og breytt henni</strong> velurðu <strong>Allt teymið</strong> eða <strong>Aðeins eitt verkefni</strong>. Tafla sem er búin til í Skjölum verkefnis tilheyrir því verkefni, nema þú breytir því hér.",
         "Ýttu á <strong>Búa til töflu</strong>. Taflan opnast með þremur dálkum sem þú getur endurnefnt eða fjarlægt: Heiti, Athugasemdir og Lokið."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Flytja inn töflureikni eða CSV",
+      "title": "Flytja inn spreadsheet eða CSV",
       "steps": [
-        "Opnaðu <strong>Gagnatöflur</strong> og ýttu á <strong>Flytja inn</strong>, eða notaðu <strong>Búa til töflu úr þessu</strong> á skrá í Skjölum.",
+        "Opnaðu <strong>Gagnatöflur</strong> í Skjölum og ýttu á <strong>Flytja inn</strong>, eða notaðu <strong>Búa til töflu úr þessu</strong> á skrá í Skjölum.",
         "Undir <strong>Hvar er listinn?</strong> velurðu <strong>Hlaða upp skrá</strong> fyrir CSV- eða Excel-skrá, eða <strong>Velja úr Skjölum</strong>. Fyrir Excel-skrá með nokkrum blöðum velurðu eitt undir <strong>Hvaða blað?</strong>.",
         "Undir <strong>Yfirfara dálkana</strong> skoðarðu hvern dálk: hvort hann skuli fylgja með, heiti hans og gerð, ásamt þremur sýnishornsgildum. Nessie stingur upp á gerð út frá gildunum og segir hvers vegna, til dæmis „Hvert gildi er dagsetning, þannig að hægt er að raða eftir dagsetningu.“ Breyttu öllu sem er rangt. <strong>Hafa alla með</strong>, <strong>Hafa engan með</strong> og <strong>Finna dálk</strong> hjálpa með breiðar skrár. Ef skráin er ekki með fyrirsagnalínu skaltu slökkva á <strong>Fyrsta línan er fyrirsagnirnar</strong>. Fyrsta línan er þá flutt inn sem lína og dálkarnir heita Dálkur 1, Dálkur 2 og svo framvegis þar til þú endurnefnir þá.",
         "Settu inn <strong>Heiti töflu</strong>, veldu hver getur séð og breytt henni, og ýttu á <strong>Flytja inn</strong>.",
@@ -127,7 +127,7 @@
         "Tafla getur haldið allt að 250.000 röðum og 300 dálkum, og teymi allt að 200 töflum. Sá sem rekur Nessie hjá þér getur breytt þessum mörkum.",
         "Engar formúlur eru til staðar og engin tengsl eru á milli raða úr ólíkum töflum. Eina uppflettingin milli taflna er síðan <strong>er í dálki annarrar töflu</strong>.",
         "„Í þessari viku“, „síðasta mánuði“ og „síðustu 30 daga“ eru reiknuð í UTC.",
-        "Töflureiknir sem fluttur er inn úr Skjölum er lesinn eins og hann var síðast vistaður.",
+        "Spreadsheet sem fluttur er inn úr Skjölum er lesinn eins og það var síðast vistað.",
         "Gagnatafla virkar í símum sem listi: leitaðu, opnaðu röð til að breyta reitum hennar, eða veldu <strong>Sýna sem töflu</strong> fyrir allt reitanetið.",
         "Ef sá sem rekur Nessie hjá ykkur slekkur á Gagnatöflum hverfur Gagnatöfluhlutinn, og sömuleiðis töfluverkfæri umboðsmanna og tengdra gervigreindarforrita."
       ]

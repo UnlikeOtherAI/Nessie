@@ -35,10 +35,10 @@
         "<strong>Les dossiers</strong> apparaissent comme des dossiers, un pour chaque espace et chaque projet que vous pouvez lire, avec vos propres documents sous Mes Documents.",
         "<strong>Les fichiers téléversés</strong> conservent leur format d’origine, et se synchronisent dans les deux sens lorsque vous pouvez les modifier.",
         "<strong>Les documents</strong> deviennent des fichiers Markdown (.md) et se synchronisent dans les deux sens. Un document dont la mise en forme ne peut pas tenir dans un fichier Markdown est en lecture seule sur l’ordinateur.",
-        "<strong>Les tableurs</strong> deviennent des fichiers .xlsx de leur dernière version enregistrée, et sont en lecture seule sur l’ordinateur. Modifiez-les dans Nessie."
+        "<strong>Les spreadsheets</strong> deviennent des fichiers .xlsx de leur dernière version enregistrée, et sont en lecture seule sur l’ordinateur. Modifiez-les dans Nessie."
       ],
       "after": [
-        "Ne sont pas copiés : les documents propres aux agents, les documents qui vous sont partagés un par un, les documents archivés, les liens et raccourcis, et les fichiers de plus de 5 Go. Un tableur tout neuf apparaît une fois sa première version enregistrée."
+        "Ne sont pas copiés : les documents propres aux agents, les documents qui vous sont partagés un par un, les documents archivés, les liens et raccourcis, et les fichiers de plus de 5 Go. Un spreadsheet tout neuf apparaît une fois sa première version enregistrée."
       ]
     },
     "decide": {

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configurer votre premier agent de recherche",
-    "text": "Commencez avec ce que vous avez déjà : un tableur des entreprises dans Docs. Un agent de recherche le lit, vérifie chaque entreprise sur le web, conserve ce qu’il a trouvé dans le CRM et rédige un premier message pour chacune qui mérite d’être contactée. Les messages attendent une personne dans la Boîte d’envoi.",
+    "text": "Commencez avec ce que vous avez déjà : un spreadsheet des entreprises dans Docs. Un agent de recherche le lit, vérifie chaque entreprise sur le web, conserve ce qu’il a trouvé dans le CRM et rédige un premier message pour chacune qui mérite d’être contactée. Les messages attendent une personne dans la Boîte d’envoi.",
     "steps": [
       "Créez un agent partagé et indiquez-lui sa mission : rechercher, enregistrer, préparer, n’envoyer jamais.",
       "Partagez le dossier contenant votre liste et votre offre avec l’agent, et laissez-le effectuer des recherches sur le web.",

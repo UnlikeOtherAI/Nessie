@@ -1,19 +1,19 @@
 {
-  "intro": "Tabele u Nessieju žive u Dokumentima, uz sve ostalo što vaš tim piše. Nekoliko osoba i agenata može istovremeno raditi u istoj tabeli, svaka izmjena je uživo, a verzije se prave za vas pa greška nikad nije konačna.",
+  "intro": "Spreadsheets u Nessieju žive u Dokumentima, uz sve ostalo što vaš tim piše. Nekoliko osoba i agenata može istovremeno raditi u istom spreadsheetu, svaka izmjena je uživo, a verzije se prave za vas pa greška nikad nije konačna.",
   "sections": {
     "find": {
       "title": "Gdje ga pronaći",
       "items": [
-        "Otvorite <strong>Dokumenti</strong> u lijevoj traci, idite u fasciklu i otvorite tabelu. Tabele imaju ikonu mreže.",
+        "Otvorite <strong>Dokumenti</strong> u lijevoj traci, idite u fasciklu i otvorite spreadsheet. Spreadsheets imaju ikonu mreže.",
         "U projektu, otvorite <strong>Dokumenti</strong> u meniju projekta.",
-        "Traka pri dnu otvorene tabele sadrži njene radnje: sortiraj, filtriraj, pronađi, <strong>Sačuvaj verziju</strong>, <strong>Historija</strong>, <strong>Izvezi</strong> i <strong>Preko cijelog ekrana</strong>."
+        "Traka pri dnu otvorenog spreadsheeta sadrži njegove radnje: sortiraj, filtriraj, pronađi, <strong>Sačuvaj verziju</strong>, <strong>Historija</strong>, <strong>Izvezi</strong> i <strong>Preko cijelog ekrana</strong>."
       ]
     },
     "create": {
-      "title": "Kreirajte tabelu",
+      "title": "Kreirajte spreadsheet",
       "steps": [
         "Otvorite fasciklu u koju treba da ide.",
-        "Pritisnite <strong>Novo</strong> → <strong>Tabela</strong>.",
+        "Pritisnite <strong>Novo</strong> → <strong>Spreadsheet</strong>.",
         "Ukucajte <strong>Naslov</strong> i pritisnite <strong>Kreiraj</strong>. Otvara se prazna mreža."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Uvezite Excel ili CSV datoteku",
       "steps": [
         "Otvorite fasciklu i izaberite <strong>Novo</strong> → <strong>Otpremi…</strong>, ili prevucite datoteku na fasciklu.",
-        "Izaberite datoteku .xlsx, .csv ili .tsv. Postaje tabela koju ovdje možete uređivati.",
+        "Izaberite datoteku .xlsx, .csv ili .tsv. Postaje spreadsheet koji ovdje možete uređivati.",
         "Pročitajte napomenu kad se uvoz završi: <strong>Uvezeno bez gubitaka.</strong>, ili spisak onoga što ova verzija ne može prenijeti."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Radite u mreži",
       "items": [
-        "<strong>Formule i formatiranje.</strong> Formule, formati brojeva, fontovi, boje, ivice, zamrznuti redovi i kolone, i nekoliko listova u jednoj tabeli, sve radi. <strong>Format</strong> prikazuje ili skriva traku za formatiranje.",
+        "<strong>Formule i formatiranje.</strong> Formule, formati brojeva, fontovi, boje, ivice, zamrznuti redovi i kolone, i nekoliko listova u jednom spreadsheetu, sve radi. <strong>Format</strong> prikazuje ili skriva traku za formatiranje.",
         "<strong>Sortiranje.</strong> Izaberite opseg i pritisnite <strong>Sortiraj…</strong>. Sortirajte po jednoj ili više kolona, i označite <strong>Podaci imaju red zaglavlja</strong> da zaglavlja ostanu na vrhu.",
         "<strong>Filter.</strong> <strong>Filter</strong> dodaje filter svakoj koloni. Filtrirajte po vrijednostima koje označite, ili po uslovu kao što su <strong>Veće od</strong> ili <strong>Tekst sadrži</strong>. Traka iznad mreže navodi filtere u upotrebi; <strong>Obriši sve</strong> ih uklanja.",
         "<strong>Pronađi &amp; zamijeni.</strong> Pretražite ovaj list, sve listove ili opseg, uz opcije da poklapate veličinu slova, cijele ćelije, pretražujete unutar formula ili koristite regularne izraze.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Radite zajedno",
       "text": [
-        "Svako ko ima otvorenu tabelu vidi tuđe izmjene dok se dešavaju, i vidi ko je u njoj na vrhu. Ako vam veza pukne, možete nastaviti da kucate: vaše izmjene čekaju i šalju se čim se vratite na mrežu."
+        "Svako ko ima otvoren spreadsheet vidi tuđe izmjene dok se dešavaju, i vidi ko je u njemu na vrhu. Ako vam veza pukne, možete nastaviti da kucate: vaše izmjene čekaju i šalju se čim se vratite na mrežu."
       ]
     },
     "versions": {
       "title": "Verzije i vraćanje",
       "text": [
-        "Tabela nema nacrt i nema Objavi: ono što ukucate sačuva se odmah. Verzije su vaša sigurnosna mreža."
+        "Spreadsheet nema nacrt i nema Objavi: ono što ukucate sačuva se odmah. Verzije su vaša sigurnosna mreža."
       ],
       "items": [
         "<strong>Sačuvaj verziju</strong> čuva imenovanu verziju na koju se možete vratiti.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agenti u tabelama",
+      "title": "Agenti u spreadsheetima",
       "text": [
-        "Zamolite agenta u razgovoru da popuni, sredi ili provjeri tabelu. Radi u istoj živoj tabeli koju imate otvorenu, pa gledate kako se ćelije mijenjaju. Izmjene agenta se ne zadržavaju na odobrenje: automatske verzije su ono što vam omogućava da ih poništite, a traka vam kaže koji je agent šta uradio."
+        "Zamolite agenta u razgovoru da popuni, sredi ili provjeri spreadsheet. Radi u istom živom spreadsheetu koji imate otvoren, pa gledate kako se ćelije mijenjaju. Izmjene agenta se ne zadržavaju na odobrenje: automatske verzije su ono što vam omogućava da ih poništite, a traka vam kaže koji je agent šta uradio."
       ]
     },
     "good": {
       "title": "Dobro je znati",
       "items": [
         "Spojene ćelije iz uvezene datoteke čuvaju se u datoteci, ali se ne prikazuju kao spojene. Validacija podataka, komentari ćelija, grafikoni, slike i pivot tabele još nisu podržani.",
-        "Tabela slijedi pristup fascikle u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Ko šta može vidjeti</documents>.",
-        "Izmjena tabele ne budi agenta koji prati fasciklu zbog promjena."
+        "Spreadsheet slijedi pristup fascikle u kojoj se nalazi, kao i svaki drugi dokument. Pogledajte <documents>Ko šta može vidjeti</documents>.",
+        "Izmjena spreadsheeta ne budi agenta koji prati fasciklu zbog promjena."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Tabela s filterom na koloni Vlasnik, trakom automatske verzije, trakom za formatiranje i trakom radnji.",
+      "alt": "Spreadsheet s filterom na koloni Vlasnik, trakom automatske verzije, trakom za formatiranje i trakom radnji.",
       "caption": "Filter u upotrebi, i traka za verziju koju je Nessie napravio prije nego što je agent obrisao redove."
     },
     "phone": {
-      "alt": "Ista tabela na telefonu.",
-      "caption": "Tabele rade i na telefonima."
+      "alt": "Isti spreadsheet na telefonu.",
+      "caption": "Spreadsheets rade i na telefonima."
     }
   }
 }

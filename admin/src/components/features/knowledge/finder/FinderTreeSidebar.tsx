@@ -9,6 +9,7 @@ import { buildDocumentsTreeModel } from './buildDocumentsTreeModel'
 import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 type FinderTreeSidebarProps = {
   activePageId?: string
@@ -50,6 +51,7 @@ export const FinderTreeSidebar = ({
 }: FinderTreeSidebarProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const { token } = useAuthSession()
+  const tables = useTablesEnabled()
   const expansion = useDocumentsTreeExpansion({
     createFolderColumnKey: shown.createFolderColumnKey,
     pagePath,
@@ -77,6 +79,7 @@ export const FinderTreeSidebar = ({
         rootState: stateOf(rootQuery),
         selectedSpaceId,
         t,
+        tables,
         token,
       })}
     />

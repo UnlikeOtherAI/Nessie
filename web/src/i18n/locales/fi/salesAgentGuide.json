@@ -22,7 +22,7 @@
       },
       {
         "term": "Lähde Docsissa",
-        "meaning": "Kansio, joka sisältää yrityslistasi, jaettuna agentille kohdassa <strong>Käyttöoikeuden omaavat agentit</strong>, sekä sen <strong>Tietopankki</strong>- ja <strong>Taulukot</strong>-työkalut sen lukemiseen."
+        "meaning": "Kansio, joka sisältää yrityslistasi, jaettuna agentille kohdassa <strong>Käyttöoikeuden omaavat agentit</strong>, sekä sen <strong>Tietopankki</strong>- ja <strong>Spreadsheets</strong>-työkalut sen lukemiseen."
       },
       {
         "term": "Tutkimustyökalut",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Listasi yrityksistä Docsissa: taulukko, jossa on yksi rivi yritystä kohden ja mieluiten vakaa tunniste jokaiselle riville. Katso <spreadsheets>Taulukot</spreadsheets>.",
+      "Listasi yrityksistä Docsissa: spreadsheet, jossa on yksi rivi yritystä kohden ja mieluiten vakaa tunniste jokaiselle riville. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
       "Lyhyt dokumentti, joka kertoo, mitä myyt ja mitä saat väittää: tuotteet, mitä ne tekevät ja mitä ei pidä luvata. Agentin viestien ei pidä sanoa mitään, mitä siinä ei ole.",
       "Tiimin CRM. Katso <crm>Kontaktit ja CRM</crm>.",
       "Sähköpostikanava tai puhelinnumero Clientsissa, josta viestit lähtisivät. Katso <channels>Asiakaskanavat</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Avaa <strong>Docs</strong> ja kansio, jossa lista ja tarjousdokumenttisi ovat.",
       "Avaa <strong>Jakaminen ja asetukset</strong>. Kohdassa <strong>Käyttöoikeuden omaavat agentit</strong> valitse agentti ja odota, kunnes <strong>Tallennetaan…</strong> katoaa.",
-      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä tarkista, että <strong>Tietopankki</strong>- ja <strong>Taulukot</strong>-työkalut ovat päällä. Ilman niitä agentti ei pysty avaamaan kansiota, joka sille annettiin."
+      "Agentin <strong>Käyttöoikeudet</strong>-välilehdellä tarkista, että <strong>Tietopankki</strong>- ja <strong>Spreadsheets</strong>-työkalut ovat päällä. Ilman niitä agentti ei pysty avaamaan kansiota, joka sille annettiin."
     ],
     "after": [
       "Jaa vain yksi kansio, jonka työ tarvitsee, älä koko tilaa. Agentti näkee vain sen, minkä jaat sille."
@@ -199,7 +199,7 @@
       "<strong>Yhteystiedot kuuluvat sinne, mistä ne löytyivät.</strong> Paikan julkinen postilaatikko tai varausnumero on paikan, ei sen omistajan: säilytä se yrityksen yhteydessä, älä henkilön tietueessa. Ei arvattuja osoitteita.",
       "<strong>Kirjoita sille, joka lukee osoitteen.</strong> Jos kukaan ei tiedä, kuka lukee paikan postilaatikkoa, osoita viesti paikalle, älä nimetylle henkilölle.",
       "<strong>Päivämäärät tarkoittavat sitä, mitä sanovat.</strong> Päivä, jolloin yritys rekisteröitiin, ei ole päivä, jolloin sen omistaja otti tämän paikan haltuunsa.",
-      "<strong>Toimii nyt, tarkistettu nyt.</strong> Taulukon tila on vanhaa tietoa; ajantasainen menu tai aukioloajat ovat todisteita.",
+      "<strong>Toimii nyt, tarkistettu nyt.</strong> Spreadsheetin tila on vanhaa tietoa; ajantasainen menu tai aukioloajat ovat todisteita.",
       "<strong>Jokaisella faktalla on lähde:</strong> osoite, lukemispäivä ja se, kuinka varma agentti on. Myös se, mitä se ei löytänyt, kirjataan ylös.",
       "<strong>Hylätyt yritykset säilytetään.</strong> Suljettu, kaksoiskappale tai rajauksen ulkopuolella, tutkimus ja syy pysyvät CRM:ssä.",
       "<strong>Tietueita haetaan ennen kuin ne luodaan,</strong> nimen, osoitteen ja yritystunnuksen perusteella.",

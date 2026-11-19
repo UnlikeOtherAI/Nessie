@@ -53,6 +53,7 @@
       "backBoards": "Zpět na nástěnky",
       "backBoard": "Zpět na nástěnku",
       "backDashboards": "Zpět na přehledy",
+      "backDocs": "Zpět na dokumenty",
       "backDev": "Zpět na Vývoj",
       "backAgent": "Zpět k agentovi",
       "taskSets": "Sady úloh",
@@ -91,8 +92,7 @@
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba",
-    "finance": "Finance",
-    "tables": "Tabulky"
+    "finance": "Finance"
   },
   "focus": {
     "turnOff": "Vypnout režim soustředění",

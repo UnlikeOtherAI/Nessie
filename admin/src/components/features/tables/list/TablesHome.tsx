@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { TableCreateRequest, TableListItem } from '@nessie/schemas'
 import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
-import { TablesIcon } from '../../../../navigation/nav-items'
+import { useProjects } from '../../../../facades/projects/hooks'
 import { usePrewarm } from '../../../../navigation/prewarm'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
@@ -16,30 +16,32 @@ import {
 } from '../api'
 import { NewTableDialog } from '../dialogs/NewTableDialog'
 import { showsBarActions } from '../page-state'
-import { TABLES_DELETED_PATH, TABLES_IMPORT_PATH, tablePagePath } from '../paths'
+import { TABLES_DELETED_PATH, useTablesPaths } from '../paths'
+import { TablesMark } from '../TablesIcon'
 import { TablesFirstTime } from './TablesFirstTime'
 import { TablesHelpRail } from './TablesHelpRail'
+import { TablesProjectEmpty } from './TablesProjectEmpty'
 import { TablesCreateFailed, TablesGettingReady } from './TablesStates'
 import { TablesTable } from './TablesTable'
 
 /** Above this many tables the list gets a field that finds one by name. */
 const SEARCH_FROM = 8
 
-export const TablesMark = () => (
-  <span className="flex h-8 w-8 shrink-0 items-center justify-center text-[color:var(--tx2)]">
-    <TablesIcon className="h-5 w-5" />
-  </span>
-)
-
 /**
- * Tables, the list: the team's tables, or — when it has none — what a table
- * is and how to start one. The first table also makes the team's database,
- * which this page waits for in words, and says plainly when it could not.
+ * Tables, the list, in Docs: the team's tables, or — when it has none — what
+ * a table is and how to start one. Opened from a project's Docs it lists that
+ * project's tables only, and a new table starts as the project's. The first
+ * table also makes the team's database, which this page waits for in words,
+ * and says plainly when it could not.
  * docs/plans/2026-11-17-team-databases/interface.md → "1. Tables (the list)"
  */
 export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) => {
   const { t } = useTranslation('tables')
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
+  const { projectId } = paths
+  const projects = useProjects(Boolean(projectId))
+  const projectName = projectId ? projects.data?.find((project) => project.id === projectId)?.name : undefined
   const prewarm = usePrewarm()
   const help = useHelpRail('tables-home', initialHelpOpen)
   const list = useTablesList()
@@ -51,17 +53,19 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const [pageSize, setPageSize] = usePageSizePreference('tables')
   const [requestedPage, setRequestedPage] = useState(0)
 
-  const tables = list.data?.tables ?? []
+  const listed = list.data?.tables ?? []
+  // A project's list is the explicit filter its Docs asks for; the team's shows every table the reader may use.
+  const tables = projectId ? listed.filter((table) => table.project?.id === projectId) : listed
   const gettingReady = list.data?.database === 'creating'
     || (create.isPending && isTablesGettingReady(create.failureReason))
   const createFailed = isTablesUnavailable(create.error)
-    || (!create.isPending && list.data?.database === 'failed' && tables.length === 0)
+    || (!create.isPending && list.data?.database === 'failed' && listed.length === 0)
   const hasDeleted = (bin.data?.deletedTables.length ?? 0) > 0
 
   const startCreate = (request: TableCreateRequest) => {
     setLastRequest(request)
     create.mutate(request, {
-      onSuccess: (detail) => { setDialogOpen(false); void openRoute(tablePagePath(detail.table.id)) },
+      onSuccess: (detail) => { setDialogOpen(false); void openRoute(paths.table(detail.table.id)) },
     })
   }
   const retry = () => { if (lastRequest) startCreate(lastRequest); else setDialogOpen(true) }
@@ -73,7 +77,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
   const pageCount = Math.max(1, Math.ceil(shown.length / pageSize))
   const page = Math.min(requestedPage, pageCount - 1)
   const pageRows = shown.slice(page * pageSize, (page + 1) * pageSize)
-  const open = (table: TableListItem) => void openRoute(tablePagePath(table.id))
+  const open = (table: TableListItem) => void openRoute(paths.table(table.id))
 
   const body = gettingReady ? <TablesGettingReady />
     : createFailed ? (
@@ -81,10 +85,13 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
         onRetry={retry} retrying={create.isPending} />
     ) : list.isPending ? <TablesTable loading onOpen={open} onPrewarm={() => undefined} tables={[]} />
       : list.isError ? <p className="text-sm text-[color:var(--tx2)]" role="alert">{tableRefusalMessage(list.error)}</p>
-        : tables.length === 0 ? (
-          <TablesFirstTime hasDeleted={hasDeleted} onImport={() => void openRoute(TABLES_IMPORT_PATH)}
-            onNewTable={() => setDialogOpen(true)} pending={create.isPending} />
+        : tables.length === 0 ? (projectId ? (
+          <TablesProjectEmpty onImport={() => void openRoute(paths.import)} onNewTable={() => setDialogOpen(true)}
+            pending={create.isPending} />
         ) : (
+          <TablesFirstTime hasDeleted={hasDeleted} onImport={() => void openRoute(paths.import)}
+            onNewTable={() => setDialogOpen(true)} pending={create.isPending} />
+        )) : (
           <>
             {tables.length > SEARCH_FROM ? (
               <div className="max-w-sm">
@@ -94,7 +101,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
               </div>
             ) : null}
             {shown.length === 0 ? <p className="text-sm text-[color:var(--tx2)]">{t('list.noMatch')}</p> : (
-              <TablesTable onOpen={open} onPrewarm={(table) => prewarm(tablePagePath(table.id))} tables={pageRows} />
+              <TablesTable onOpen={open} onPrewarm={(table) => prewarm(paths.table(table.id))} tables={pageRows} />
             )}
             {hasDeleted ? (
               <Link className="justify-self-start text-sm font-medium text-[color:var(--accent)]" to={TABLES_DELETED_PATH}>
@@ -109,12 +116,15 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
       rail={<TablesHelpRail onClose={() => help.setOpen(false)} />} wide={help.wide}>
       <ScreenHeader
         actions={showsBarActions(tables.length) ? [
-          { href: TABLES_IMPORT_PATH, icon: 'upload', id: 'tables-import', kind: 'link', label: t('actions.import'),
+          { href: paths.import, icon: 'upload', id: 'tables-import', kind: 'link', label: t('actions.import'),
             priority: 50 },
           { icon: 'plus', id: 'tables-new', label: t('actions.newTable'), onSelect: () => setDialogOpen(true),
             primary: true, priority: 100 },
         ] : []}
         leading={<TablesMark />}
+        // On a wide layout the way back to Docs, which the rail no longer offers a row for.
+        onBack={() => void openRoute(projectId ? `/projects/${encodeURIComponent(projectId)}/docs` : '/knowledge-base')}
+        subtitle={projectName}
         title={t('title')}
       />
       <PageBody>{body}</PageBody>
@@ -127,7 +137,7 @@ export const TablesHome = ({ initialHelpOpen }: { initialHelpOpen?: boolean }) =
             page={page} pageCount={pageCount} pageSize={pageSize} />
         </PageFooter>
       ) : null}
-      <NewTableDialog error={dialogError} onClose={() => { setDialogOpen(false); create.reset() }}
+      <NewTableDialog error={dialogError} initialProjectId={projectId} key={projectId ?? 'team'} onClose={() => { setDialogOpen(false); create.reset() }}
         onCreate={startCreate} open={dialogOpen && !gettingReady && !createFailed} pending={create.isPending} />
     </HelpRailLayout>
   )

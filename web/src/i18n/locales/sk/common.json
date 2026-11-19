@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Zdieľané dokumenty",
-          "summary": "Dokumenty, tabuľky a súbory, na ktorých spolupracujú ľudia a agenti."
+          "summary": "Dokumenty, spreadsheety a súbory, na ktorých spolupracujú ľudia a agenti."
         },
         "development": {
           "label": "Vývoj softvéru",

@@ -22,7 +22,7 @@
       },
       {
         "term": "Is-sors f’Dokumenti",
-        "meaning": "Il-folder li fih il-lista tal-kumpaniji tiegħek, maqsum mal-aġent taħt <strong>Aġenti b’aċċess</strong>, flimkien mal-għodod <strong>Bażi tal-għarfien</strong> u <strong>Fuljetti</strong> biex jaqrah."
+        "meaning": "Il-folder li fih il-lista tal-kumpaniji tiegħek, maqsum mal-aġent taħt <strong>Aġenti b’aċċess</strong>, flimkien mal-għodod <strong>Bażi tal-għarfien</strong> u <strong>Spreadsheets</strong> biex jaqrah."
       },
       {
         "term": "Għodod tar-riċerka",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Il-lista tal-kumpaniji tiegħek f’Dokumenti: spreadsheet b’ringiela waħda għal kull kumpanija u, idealment, ID stabbli għal kull ringiela. Ara <spreadsheets>Fuljetti</spreadsheets>.",
+      "Il-lista tal-kumpaniji tiegħek f’Dokumenti: spreadsheet b’ringiela waħda għal kull kumpanija u, idealment, ID stabbli għal kull ringiela. Ara <spreadsheets>Spreadsheets</spreadsheets>.",
       "Dokument qasir li jgħid x’tbigħ u x’tista’ tgħid: prodotti, x’jagħmlu, u x’m’għandekx twiegħed. It-test tal-aġent m’għandux jgħid xi ħaġa li mhijiex fih.",
       "Is-CRM tat-tim. Ara <crm>Kuntatti u s-CRM</crm>.",
       "Kanal tal-email jew numru tat-telefon f’Clients li minnu jitilqu l-messaġġi. Ara <channels>Kanali tal-klijenti</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Iftaħ <strong>Dokumenti</strong> u l-folder li fih il-lista tiegħek u d-dokument tal-offerta tiegħek.",
       "Iftaħ <strong>Kondiviżjoni u impostazzjonijiet</strong>. Taħt <strong>Aġenti b’aċċess</strong>, agħżel l-aġent u stenna sakemm <strong>Qed jiġi ssejvjat…</strong> jisparixxi.",
-      "Fit-tab <strong>Aċċess</strong> tal-aġent, iċċekkja li l-għodod <strong>Bażi tal-għarfien</strong> u <strong>Fuljetti</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
+      "Fit-tab <strong>Aċċess</strong> tal-aġent, iċċekkja li l-għodod <strong>Bażi tal-għarfien</strong> u <strong>Spreadsheets</strong> huma mixgħula. Mingħajrhom l-aġent ma jistax jiftaħ il-folder li ngħata."
     ],
     "after": [
       "Aqsam il-folder wieħed li jeħtieġ ix-xogħol, mhux spazju sħiħ. L-aġent jara biss dak li taqsam miegħu."

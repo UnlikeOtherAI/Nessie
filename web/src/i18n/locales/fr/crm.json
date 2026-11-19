@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Une fiche pour chaque client",
-    "text": "Les personnes et les entreprises, avec leurs champs, leurs e-mails et numéros, leur étape dans le cycle de vie et chaque conversation rattachée à la fiche. Toute personne qui vous écrit devient d’elle-même un contact ; ajoutez les autres à la main, depuis un tableur ou depuis vos relations LinkedIn. Les agents lisent et mettent à jour les mêmes fiches que la personne pour laquelle ils travaillent : un prospect trouvé par une recherche et une question posée sur le site aboutissent donc sur la même fiche.",
+    "text": "Les personnes et les entreprises, avec leurs champs, leurs e-mails et numéros, leur étape dans le cycle de vie et chaque conversation rattachée à la fiche. Toute personne qui vous écrit devient d’elle-même un contact ; ajoutez les autres à la main, depuis un spreadsheet ou depuis vos relations LinkedIn. Les agents lisent et mettent à jour les mêmes fiches que la personne pour laquelle ils travaillent : un prospect trouvé par une recherche et une question posée sur le site aboutissent donc sur la même fiche.",
     "guide": "Comment importer, tenir des listes et supprimer les doublons : <guide>Contacts et CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Essayer Clients gratuitement pendant un mois</strong>.",
       "Sous <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong>, ajoutez un <channels>chat de site web ou votre page Facebook</channels>.",
       "Affectez un agent au canal et choisissez <strong>Brouillons à approuver</strong>, afin de voir chaque réponse avant son envoi.",
-      "<crm>Importez vos contacts</crm> depuis un tableur, et placez les habitués dans une liste.",
+      "<crm>Importez vos contacts</crm> depuis un spreadsheet, et placez les habitués dans une liste.",
       "Envoyez à cette liste son premier <outreach>message de prospection</outreach> ou sa <newsletters>newsletter</newsletters>."
     ]
   },

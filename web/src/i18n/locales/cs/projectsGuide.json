@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumenty, konverzace a dashboardy",
     "items": [
-      "<strong>Dokumenty</strong> jsou vlastní prostor projektu pro dokumenty: poznámky, tabulky, soubory a složky. Kdokoli, kdo může projekt otevřít, je může číst a agenti pracující na úkolech projektu je mohou používat.",
+      "<strong>Dokumenty</strong> jsou vlastní prostor projektu pro dokumenty: poznámky, spreadsheety, soubory a složky. Kdokoli, kdo může projekt otevřít, je může číst a agenti pracující na úkolech projektu je mohou používat.",
       "<strong>Kanály</strong> v přehledu otevřou nejrušnější konverzaci projektu. Chcete-li přidat další, přejděte na <strong>Kanály</strong> v hlavní navigaci, otevřete nabídku na řádku projektu a zvolte <strong>Přidat kanál do projektu</strong>.",
       "<strong>Dashboardy</strong> ukazují živá čísla ze služeb, které projekt připojuje. Spusťte jeden z <strong>Prázdného dashboardu</strong>, nebo popište, co chcete, přes <strong>Zeptat se Dashboard Designeru</strong>; viz <dashboards>Dashboardy</dashboards>."
     ]

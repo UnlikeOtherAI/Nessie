@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Skjöl",
-        "summary": "Skrifaðu, deildu og samstilltu skjöl og töflureikna með fólki og umboðsmönnum."
+        "summary": "Skrifaðu, deildu og samstilltu skjöl og spreadsheet með fólki og umboðsmönnum."
       },
       "clients": {
         "label": "Viðskiptavinir og sala",
@@ -178,9 +178,9 @@
       "summary": "Skipuleggðu, skrifaðu, deildu og yfirfarðu skjöl og skrár þar sem fólk og umboðsmenn vinna saman."
     },
     "spreadsheets": {
-      "navLabel": "Töflureiknar",
-      "title": "Töflureiknar",
-      "summary": "Búðu til, flyttu inn, breyttu og fluttu út töflureikna sem fólk og umboðsmenn vinna í samtímis."
+      "navLabel": "Spreadsheet",
+      "title": "Spreadsheet",
+      "summary": "Búðu til, flyttu inn, breyttu og fluttu út spreadsheet sem fólk og umboðsmenn vinna í samtímis."
     },
     "folderSync": {
       "navLabel": "Samstilltu skjöl við tölvuna þína",
@@ -190,7 +190,7 @@
     "sharedDocuments": {
       "navLabel": "Sameiginleg skjöl",
       "title": "Sameiginleg skjöl sem umboðsmenn þínir geta unnið með",
-      "summary": "Einn staður fyrir skjöl, töflureikna og skrár teymisins þar sem umboðsmenn lesa og skrifa með þér samkvæmt sömu aðgangsreglum."
+      "summary": "Einn staður fyrir skjöl, spreadsheet og skrár teymisins þar sem umboðsmenn lesa og skrifa með þér samkvæmt sömu aðgangsreglum."
     },
     "development": {
       "navLabel": "Hugbúnaðarþróun",

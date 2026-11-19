@@ -22,7 +22,7 @@
       },
       {
         "term": "La source dans Docs",
-        "meaning": "Le dossier qui contient votre liste d’entreprises, partagé avec l’agent sous <strong>Agents ayant accès</strong>, ainsi que les outils <strong>Base de connaissances</strong> et <strong>Tableurs</strong> pour le lire."
+        "meaning": "Le dossier qui contient votre liste d’entreprises, partagé avec l’agent sous <strong>Agents ayant accès</strong>, ainsi que les outils <strong>Base de connaissances</strong> et <strong>Spreadsheets</strong> pour le lire."
       },
       {
         "term": "Outils de recherche",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "Votre liste d’entreprises dans Docs : un tableur avec une ligne par entreprise et, idéalement, un identifiant stable pour chaque ligne. Voir <spreadsheets>Tableurs</spreadsheets>.",
+      "Votre liste d’entreprises dans Docs : un spreadsheet avec une ligne par entreprise et, idéalement, un identifiant stable pour chaque ligne. Voir <spreadsheets>Spreadsheets</spreadsheets>.",
       "Un court document qui indique ce que vous vendez et ce que vous pouvez affirmer : les produits, ce qu’ils font, et ce qu’il ne faut pas promettre. Les messages de l’agent ne doivent rien dire qui n’y figure pas.",
       "Le CRM de l’équipe. Voir <crm>Contacts et CRM</crm>.",
       "Un canal d’e-mail ou un numéro de téléphone dans Clients d’où partiront les messages. Voir <channels>Canaux clients</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Ouvrez <strong>Docs</strong> et le dossier qui contient la liste et votre document d’offre.",
       "Ouvrez <strong>Partage &amp; réglages</strong>. Sous <strong>Agents ayant accès</strong>, sélectionnez l’agent et attendez que <strong>Enregistrement…</strong> disparaisse.",
-      "Dans l’onglet <strong>Accès</strong> de l’agent, vérifiez que les outils <strong>Base de connaissances</strong> et <strong>Tableurs</strong> sont activés. Sans eux, l’agent ne peut pas ouvrir le dossier qui lui a été donné."
+      "Dans l’onglet <strong>Accès</strong> de l’agent, vérifiez que les outils <strong>Base de connaissances</strong> et <strong>Spreadsheets</strong> sont activés. Sans eux, l’agent ne peut pas ouvrir le dossier qui lui a été donné."
     ],
     "after": [
       "Partagez le seul dossier dont le travail a besoin, et non un espace entier. L’agent ne voit que ce que vous partagez avec lui."
@@ -199,7 +199,7 @@
       "<strong>Les contacts appartiennent à l’endroit où ils ont été trouvés.</strong> La boîte de réception publique ou le numéro de réservation d’un établissement sont ceux de l’établissement, et non de son propriétaire : conservez-les avec l’entreprise, et non sur la fiche d’une personne. Aucune adresse devinée.",
       "<strong>Écrivez à la personne qui lit l’adresse.</strong> Si personne ne sait qui lit la boîte de l’établissement, adressez-vous à l’établissement, et non à une personne nommée.",
       "<strong>Les dates signifient ce qu’elles disent.</strong> La date d’immatriculation d’une entreprise n’est pas la date à laquelle son propriétaire a repris cet établissement.",
-      "<strong>En activité maintenant, vérifié maintenant.</strong> Le statut d’un tableur est une information ancienne ; une carte ou des horaires d’ouverture actuels sont des preuves.",
+      "<strong>En activité maintenant, vérifié maintenant.</strong> Le statut d’un spreadsheet est une information ancienne ; une carte ou des horaires d’ouverture actuels sont des preuves.",
       "<strong>Chaque fait a une source :</strong> l’adresse, la date de consultation et le degré de certitude de l’agent. Ce qu’il n’a pas pu trouver est également consigné.",
       "<strong>Les entreprises rejetées sont conservées.</strong> Fermée, en double ou hors périmètre : la recherche et la raison restent dans le CRM.",
       "<strong>Les fiches sont recherchées avant d’être créées,</strong> par nom, adresse et numéro d’entreprise.",

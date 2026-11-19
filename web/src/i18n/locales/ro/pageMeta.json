@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Documente",
-        "summary": "Scrieți, partajați și sincronizați documente și foi de calcul cu persoane și agenți."
+        "summary": "Scrieți, partajați și sincronizați documente și spreadsheet-uri cu persoane și agenți."
       },
       "clients": {
         "label": "Clienți și vânzări",
@@ -178,9 +178,9 @@
       "summary": "Organizează, scrie, partajează și revizuiește documente și fișiere, la care oamenii și agenții lucrează împreună."
     },
     "spreadsheets": {
-      "navLabel": "Foi de calcul",
-      "title": "Foi de calcul",
-      "summary": "Creează, importă, editează și exportă foi de calcul la care oamenii și agenții lucrează simultan."
+      "navLabel": "Spreadsheet-uri",
+      "title": "Spreadsheet-uri",
+      "summary": "Creează, importă, editează și exportă spreadsheet-uri la care oamenii și agenții lucrează simultan."
     },
     "tablesGuide": {
       "navLabel": "Tabele",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Documente partajate",
       "title": "Documente partajate la care pot lucra agenții tăi",
-      "summary": "Un singur loc pentru documentele, foile de calcul și fișierele echipei, unde agenții citesc și scriu alături de tine, după aceleași reguli de acces."
+      "summary": "Un singur loc pentru documentele, spreadsheet-urile și fișierele echipei, unde agenții citesc și scriu alături de tine, după aceleași reguli de acces."
     },
     "development": {
       "navLabel": "Dezvoltare software",

@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Una scheda per ogni cliente",
-    "text": "Persone e aziende, con i loro campi, le loro email e i loro numeri, la fase del ciclo di vita e ogni conversazione collegata alla scheda. Chiunque ti scriva diventa un contatto da solo; aggiungi gli altri a mano, da un foglio di calcolo o dalle tue connessioni LinkedIn. Gli agenti leggono e aggiornano le stesse schede della persona per cui lavorano, così un contatto trovato dalla ricerca e una domanda ricevuta sul sito finiscono sulla stessa scheda.",
+    "text": "Persone e aziende, con i loro campi, le loro email e i loro numeri, la fase del ciclo di vita e ogni conversazione collegata alla scheda. Chiunque ti scriva diventa un contatto da solo; aggiungi gli altri a mano, da uno spreadsheet o dalle tue connessioni LinkedIn. Gli agenti leggono e aggiornano le stesse schede della persona per cui lavorano, così un contatto trovato dalla ricerca e una domanda ricevuta sul sito finiscono sulla stessa scheda.",
     "guide": "Come importare, tenere gli elenchi e pulire i duplicati: <guide>Contatti e CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Apri <strong>Clienti</strong> e premi <strong>Prova Clienti gratis per un mese</strong>.",
       "In <strong>Admin</strong> › <strong>Clienti</strong> › <strong>Canali</strong>, aggiungi una <channels>chat del sito o la tua pagina Facebook</channels>.",
       "Metti un agente sul canale e scegli <strong>Bozze da approvare</strong>, così vedi ogni risposta prima che parta.",
-      "<crm>Importa i tuoi contatti</crm> da un foglio di calcolo, e metti i clienti abituali in un elenco.",
+      "<crm>Importa i tuoi contatti</crm> da uno spreadsheet, e metti i clienti abituali in un elenco.",
       "Invia a quell’elenco il primo <outreach>messaggio di outreach</outreach> oppure la <newsletters>newsletter</newsletters>."
     ]
   },

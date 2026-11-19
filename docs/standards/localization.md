@@ -54,6 +54,17 @@ Supported language codes are `en-GB` (source and default), `en-US`, `cs`,
 `de`, `fr`, `it`, and `es`. The account menu lists each with a regional emoji
 flag and its native language name.
 
+## Product names in translations
+
+A Docs spreadsheet is "Spreadsheet" in every language: the English word, kept
+as a product name and inflected only as the language inflects a loanword
+("Nový spreadsheet", "das Spreadsheet", "lo spreadsheet"). A table in Docs ›
+Tables uses the language's own word (Tabulka, Tabelle, Tabla, Tableau,
+Tabella). Before 19 November 2026 several languages called a spreadsheet by
+their word for table, which made "New → Table" and "New → Spreadsheet" read
+the same. The website follows the same rule
+([website localisation](website-localisation.md#writing-and-translating)).
+
 ## Server-generated push copy
 
 The worker localizes built-in push titles and body templates per recipient for

@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Paylaşılan belgeler",
-          "summary": "İnsanların ve ajanların birlikte çalıştığı belgeler, elektronik tablolar ve dosyalar."
+          "summary": "İnsanların ve ajanların birlikte çalıştığı belgeler, spreadsheet’ler ve dosyalar."
         },
         "development": {
           "label": "Yazılım geliştirme",

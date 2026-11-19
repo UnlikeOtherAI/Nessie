@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Üks kirje iga kliendi kohta",
-    "text": "Inimesed ja ettevõtted koos oma väljade, e-posti aadresside ja numbritega, elutsükli etapi ning iga vestlusega kirjel. Iga, kes sulle kirjutab, saab kontaktiks iseenesest; lisa ülejäänud käsitsi, tabelist või oma LinkedIni ühendustest. Agendid loevad ja uuendavad samu kirjeid nagu inimene, kelle nimel nad töötavad, nii et uuringus leitud huviline ja veebilehel vastatud küsimus jõuavad samale kirjele.",
+    "text": "Inimesed ja ettevõtted koos oma väljade, e-posti aadresside ja numbritega, elutsükli etapi ning iga vestlusega kirjel. Iga, kes sulle kirjutab, saab kontaktiks iseenesest; lisa ülejäänud käsitsi, spreadsheetist või oma LinkedIni ühendustest. Agendid loevad ja uuendavad samu kirjeid nagu inimene, kelle nimel nad töötavad, nii et uuringus leitud huviline ja veebilehel vastatud küsimus jõuavad samale kirjele.",
     "guide": "Kuidas importida, hoida loendeid ja koristada topeltkirjeid: <guide>Kontaktid ja CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Ava <strong>Kliendid</strong> ja vajuta <strong>Proovi Kliente tasuta kuu aega</strong>.",
       "Jaotises <strong>Admin</strong> › <strong>Kliendid</strong> › <strong>Kanalid</strong> lisa <channels>veebivestlus või oma Facebooki leht</channels>.",
       "Pane agent kanalile ja vali <strong>Mustandid kinnitamiseks</strong>, et näeksid iga vastust enne, kui see läheb.",
-      "<crm>Impordi oma kontaktid</crm> tabelist ja pane püsiklient loendisse.",
+      "<crm>Impordi oma kontaktid</crm> spreadsheetist ja pane püsiklient loendisse.",
       "Saada sellele loendile esimene <outreach>väljuv sõnum</outreach> või <newsletters>uudiskiri</newsletters>."
     ]
   },

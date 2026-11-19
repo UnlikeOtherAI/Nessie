@@ -11,7 +11,7 @@
   "Auch zwischen Meetings kann Gutes entstehen.", // 07
   "Die To-do-Liste hat es sich hier etwas zu gemütlich gemacht.", // 08: Uses the native sich gemütlich machen idiom for the revised English comfortable-list joke.
   "Fortschritt. Ganz ohne Statusmeeting.", // 09
-  "Mach es möglich. Aktualisiere die Tabelle danach.", // 10
+  "Mach es möglich. Aktualisiere das Spreadsheet danach.", // 10
   "Ein neuer Anfang. Ohne Kick-off-Meeting.", // 11
   "Deine Idee ist bereit. Der Besprechungsraum ist optional.", // 12
   "Holen wir das aus der Kategorie „Besprechen wir später“.", // 13
@@ -42,7 +42,7 @@
   "Deine Idee verdient mehr als eine Daumen-hoch-Reaktion.", // 38
   "Machen wir „Fast fertig“ zu einem vorübergehenden Zustand.", // 39
   "Es geht voran. Ganz ohne „kurz abstimmen“.", // 40: Uses the German office phrase kurz abstimmen for touching base; do not translate the English metaphor literally.
-  "Irgendwo wird gleich eine Tabelle einfacher.", // 41
+  "Irgendwo wird gleich ein Spreadsheet einfacher.", // 41
   "Gute Arbeit. Da kann man nicht meckern.", // 42: Deliberately uses dry German understatement: cannot complain is the compliment. Do not replace it with a literal fanfare translation or read it as criticism.
   "Fang an, bevor jemand einen Workshop vorschlägt.", // 43
   "Treffen wir eine Entscheidung, die das nächste Meeting überlebt.", // 44

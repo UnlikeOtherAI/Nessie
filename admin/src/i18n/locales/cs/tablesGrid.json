@@ -219,7 +219,7 @@
     "openGroup": "Zobrazit řádky této skupiny"
   },
   "states": {
-    "noRows": "<strong>Zatím žádné řádky.</strong> Přidejte první, nebo importujte tabulku.",
+    "noRows": "<strong>Zatím žádné řádky.</strong> Přidejte první, nebo importujte spreadsheet.",
     "addRow": "Přidat řádek",
     "importRows": "Importovat řádky",
     "noMatch": "<strong>Tomuto filtru neodpovídá žádný řádek.</strong>",

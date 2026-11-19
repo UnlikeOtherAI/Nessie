@@ -1,12 +1,12 @@
 {
-  "intro": "Shumica e ekipeve e mbajnë njohuritë e tyre në katër vende njëherësh: një disk i përbashkët, një wiki që askush nuk e përditëson, fletë llogaritëse që kalojnë me email, dhe kutia postare e atij që shkroi versionin e fundit. Agjentët nuk mund të ndihmojnë me dokumente që nuk i gjejnë. Në Nessie, planet, shënimet, fletët llogaritëse dhe skedarët nga të cilët punon ekipi juaj jetojnë në një vend, dhe agjentët tuaj punojnë në to pranë jush — me të njëjtën qasje si gjithkush tjetër.",
+  "intro": "Shumica e ekipeve e mbajnë njohuritë e tyre në katër vende njëherësh: një disk i përbashkët, një wiki që askush nuk e përditëson, spreadsheet-e që kalojnë me email, dhe kutia postare e atij që shkroi versionin e fundit. Agjentët nuk mund të ndihmojnë me dokumente që nuk i gjejnë. Në Nessie, planet, shënimet, spreadsheet-et dhe skedarët nga të cilët punon ekipi juaj jetojnë në një vend, dhe agjentët tuaj punojnë në to pranë jush — me të njëjtën qasje si gjithkush tjetër.",
   "figures": {
     "tree": {
       "alt": "Dokumentet e Nessie me një pemë dosjesh në të majtë dhe dokumentin Plani i lansimit të hapur në të djathtë.",
       "caption": "Lansimi i pranverës i një zinxhiri kafeje: plani, recetat, ofertat e furnitorëve, kostot e menusë dhe foto në një dosje."
     },
     "spreadsheet": {
-      "alt": "Një fletë llogaritëse në Nessie me një filtër të aplikuar dhe një banderolë për një version të ruajtur përpara se një agjent të fshinte rreshta.",
+      "alt": "Një spreadsheet në Nessie me një filtër të aplikuar dhe një banderolë për një version të ruajtur përpara se një agjent të fshinte rreshta.",
       "caption": "Një agjent fshiu tre rreshta. Nessie ruajti fillimisht një version, dhe e thotë këtë."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Një vend për atë që shkruan ekipi juaj",
       "text": [
-        "Çdo person ka <strong>Dokumentet e mia</strong>. Çdo projekt ka dosjen e vet, brenda projektit dhe te Dokumentet. Hapësirat mbajnë atë që ndan një grup, si politikat e gjithë kompanisë. Ngarkoni çfarëdo — PDF, skedarë Office, foto, arkiva — ose shkruani në Nessie: dokumente, fletë llogaritëse që disa persona i redaktojnë njëherësh, dhe wireframe-e të klikueshme. Shfletojini të gjitha në kolona, pemë ose listë, në kompjuterin ose telefonin tuaj."
+        "Çdo person ka <strong>Dokumentet e mia</strong>. Çdo projekt ka dosjen e vet, brenda projektit dhe te Dokumentet. Hapësirat mbajnë atë që ndan një grup, si politikat e gjithë kompanisë. Ngarkoni çfarëdo — PDF, skedarë Office, foto, arkiva — ose shkruani në Nessie: dokumente, spreadsheet-e që disa persona i redaktojnë njëherësh, dhe wireframe-e të klikueshme. Shfletojini të gjitha në kolona, pemë ose listë, në kompjuterin ose telefonin tuaj."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Pyesni, dhe e gjen dokumentin.</strong> Një agjent kërkon në dokumentet që lejohet të lexojë dhe përgjigjet nga ato.",
         "<strong>Shikojeni duke shkruar.</strong> Kur një agjent shkruan një raport, e shihni tekstin duke mbërritur ndërsa shkruan. Ndaloni në çdo pikë dhe asgjë nuk ruhet.",
         "<strong>Një asistent pranë çdo dokumenti.</strong> Shtypni <strong>Asistenti</strong> te çdo dokument i hapur dhe kërkoni një ndryshim; agjenti redakton faqen që shikoni.",
-        "<strong>Fletë llogaritëse të gjalla.</strong> Një agjent plotëson ose rregullon një fletë llogaritëse ndërsa ju shikoni qelizat të ndryshojnë, dhe të gjithë shohin kush është aty."
+        "<strong>Spreadsheet-e të gjalla.</strong> Një agjent plotëson ose rregullon një spreadsheet ndërsa ju shikoni qelizat të ndryshojnë, dhe të gjithë shohin kush është aty."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Draftet e agjentëve presin ju.</strong> Atë që harton një agjent e shënojmë për shqyrtim. Shihni ndryshimet, kërkoni të tjera me një koment, ose publikoni.",
-        "<strong>Çdo ndryshim është një version.</strong> Kthehuni te çdo version më i hershëm, qoftë nga një person ose nga një agjent. Fletët llogaritëse ruajnë vetë një version para çdo veprimi shkatërrues.",
+        "<strong>Çdo ndryshim është një version.</strong> Kthehuni te çdo version më i hershëm, qoftë nga një person ose nga një agjent. Spreadsheet-et ruajnë vetë një version para çdo veprimi shkatërrues.",
         "<strong>Fshirja pyet dy herë</strong> kur do të hiqte një dosje plot punë për të gjithë."
       ]
     },
@@ -63,7 +63,7 @@
         "Klikoni me butonin e djathtë mbi përmbledhjen, zgjidhni <strong>Ndarja…</strong> dhe ndajeni me një koleg."
       ],
       "after": [
-        "Çdo hap shpjegohet te udhëzuesit: <documents>Dokumentet</documents>, <spreadsheets>Fletët llogaritëse</spreadsheets> dhe <folderSync>Sinkronizo dokumentet me kompjuterin tuaj</folderSync>."
+        "Çdo hap shpjegohet te udhëzuesit: <documents>Dokumentet</documents>, <spreadsheets>Spreadsheet-et</spreadsheets> dhe <folderSync>Sinkronizo dokumentet me kompjuterin tuaj</folderSync>."
       ]
     }
   },

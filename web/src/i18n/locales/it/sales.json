@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configura il tuo primo agente di ricerca",
-    "text": "Parti da qualcosa che hai già: un foglio di calcolo di aziende nei Docs. Un agente di ricerca lo legge, verifica ogni azienda sul web, conserva ciò che ha trovato nel CRM e scrive un primo messaggio per ciascuna che vale la pena contattare. I messaggi attendono una persona nell’Outbox.",
+    "text": "Parti da qualcosa che hai già: uno spreadsheet di aziende nei Docs. Un agente di ricerca lo legge, verifica ogni azienda sul web, conserva ciò che ha trovato nel CRM e scrive un primo messaggio per ciascuna che vale la pena contattare. I messaggi attendono una persona nell’Outbox.",
     "steps": [
       "Crea un agente condiviso e spiegagli il compito: ricerca, registra, prepara, non inviare mai.",
       "Condividi con l’agente la cartella con la tua lista e la tua offerta, e lascialo cercare sul web.",

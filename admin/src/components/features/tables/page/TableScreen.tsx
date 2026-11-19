@@ -11,9 +11,9 @@ import { tableRefusalMessage, useDeleteTable, useRestoreTable, useUpdateTable } 
 import { DeleteTableDialog } from '../dialogs/DeleteTableDialog'
 import { TableSettingsDialog } from '../dialogs/TableSettingsDialog'
 import { TableGridSlot } from '../grid/TableGridSlot'
-import { TablesMark } from '../list/TablesHome'
+import { TablesMark } from '../TablesIcon'
 import { isTableFull } from '../page-state'
-import { TABLES_PATH, tableImportIntoPath } from '../paths'
+import { useTablesPaths } from '../paths'
 import { TableOverlaysSlot } from '../query/TableOverlaysSlot'
 import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
 import { useTableQueryState } from '../useTableQueryState'
@@ -31,6 +31,8 @@ import { ALL_ROWS_TAB, TableViewsStrip } from './TableViewsStrip'
 export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   const { t } = useTranslation('tables')
   const openRoute = useOpenRoute()
+  const paths = useTablesPaths()
+  const backToList = () => void openRoute(paths.list)
   const { pushToast } = useToasts()
   const phone = useNavigationLayout() === 'single'
   const { table, columns, views } = detail
@@ -52,7 +54,7 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   if (table.deletedAt) {
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader leading={<TablesMark />} title={table.name} />
+        <ScreenHeader leading={<TablesMark />} onBack={backToList} title={table.name} />
         <TableDeletedState error={restore.error ? tableRefusalMessage(restore.error) : null}
           onRestore={() => restore.mutate(table.id)} restoring={restore.isPending} table={table} />
       </div>
@@ -69,7 +71,7 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     void navigator.clipboard?.writeText(window.location.href).then(() => pushToast({ body: '', title: t('page.linkCopied') }))
   }
   const menu: PageHeaderMenuItem[] = [
-    { disabled: full, href: tableImportIntoPath(table.id), icon: 'upload', id: 'import-rows',
+    { disabled: full, href: paths.importInto(table.id), icon: 'upload', id: 'import-rows',
       label: t('page.importRows') },
     { icon: 'download', id: 'export', label: t('page.export'), onSelect: () => openExport(null) },
     { icon: 'history', id: 'history', label: t('page.history'), onSelect: () => setOverlay('history') },
@@ -92,6 +94,8 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
           { icon: 'ellipsis', id: 'more', items: menu, kind: 'menu', label: t('page.more'), priority: 60 },
         ]}
         leading={<TablesMark />}
+        // Back to the list the table was opened from: Docs › Tables, or a project's Tables.
+        onBack={backToList}
         rename={{ label: t('page.rename'), maxLength: 200, onRename: (name) => rename.mutate({ name }, {
           onError: (error) => pushToast({ body: '', title: tableRefusalMessage(error) }),
         }) }}
@@ -116,7 +120,7 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
           state={state} />
         <div className="flex min-h-0 flex-1 flex-col">
           <TableGridSlot addRowRequest={addRowRequest} detail={detail} onImportRows={() =>
-            void openRoute(tableImportIntoPath(table.id))} onExportRows={openExport}
+            void openRoute(paths.importInto(table.id))} onExportRows={openExport}
           onOpenHistory={() => setOverlay('history')} showAsTable={showAsTable} state={state} />
         </div>
       </div>
@@ -127,7 +131,7 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
       <DeleteTableDialog error={remove.error ? tableRefusalMessage(remove.error) : null}
         onCancel={() => { setDeleting(false); remove.reset() }}
         onConfirm={() => remove.mutate(undefined, {
-          onSuccess: () => { setDeleting(false); void openRoute(TABLES_PATH) },
+          onSuccess: () => { setDeleting(false); void openRoute(paths.list) },
         })}
         open={deleting} pending={remove.isPending} table={table} />
     </div>

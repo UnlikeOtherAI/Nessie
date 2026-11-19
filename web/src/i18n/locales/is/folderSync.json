@@ -35,10 +35,10 @@
         "<strong>Möppur</strong> birtast sem möppur, ein fyrir hvert svæði og verkefni sem þú getur lesið, með þínum eigin skjölum undir Skjölin mín.",
         "<strong>Innhlaðnar skrár</strong> halda upprunalegu sniði sínu og samstillast í báðar áttir þegar þú getur breytt þeim.",
         "<strong>Skjöl</strong> verða Markdown (.md) skrár og samstillast í báðar áttir. Skjal með sniði sem Markdown-skrá getur ekki geymt er aðeins lesanlegt á tölvunni.",
-        "<strong>Töflureiknar</strong> verða .xlsx-skrár af nýjustu vistuðu útgáfu sinni, og eru aðeins lesanlegir á tölvunni. Breyttu þeim í Nessie."
+        "<strong>Spreadsheet</strong> verða .xlsx-skrár af nýjustu vistuðu útgáfu sinni, og eru aðeins lesanlegir á tölvunni. Breyttu þeim í Nessie."
       ],
       "after": [
-        "Ekki afritað: eigin skjöl umboðsmanna, skjöl sem deilt er með þér eitt og eitt, geymd skjöl, tenglar og flýtileiðir, og skrár stærri en 5 GB. Nýr töflureiknir birtist þegar fyrsta útgáfa hans er vistuð."
+        "Ekki afritað: eigin skjöl umboðsmanna, skjöl sem deilt er með þér eitt og eitt, geymd skjöl, tenglar og flýtileiðir, og skrár stærri en 5 GB. Nýtt spreadsheet birtist þegar fyrsta útgáfa þess er vistuð."
       ]
     },
     "decide": {

@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Documents",
-        "summary": "Escriu, comparteix i sincronitza documents i fulls de càlcul amb persones i agents."
+        "summary": "Escriu, comparteix i sincronitza documents i spreadsheets amb persones i agents."
       },
       "clients": {
         "label": "Clients i vendes",
@@ -178,9 +178,9 @@
       "summary": "Organitza, redacta, comparteix i revisa documents i fitxers amb persones i agents que hi treballen plegats."
     },
     "spreadsheets": {
-      "navLabel": "Fulls de càlcul",
-      "title": "Fulls de càlcul",
-      "summary": "Crea, importa, edita i exporta fulls de càlcul en què persones i agents treballen alhora."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Crea, importa, edita i exporta spreadsheets en què persones i agents treballen alhora."
     },
     "tablesGuide": {
       "navLabel": "Taules",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Documents compartits",
       "title": "Documents compartits on poden treballar els teus agents",
-      "summary": "Un lloc per als documents, fulls de càlcul i fitxers de l’equip, on els agents poden llegir i escriure amb tu i amb les mateixes regles d’accés."
+      "summary": "Un lloc per als documents, spreadsheets i fitxers de l’equip, on els agents poden llegir i escriure amb tu i amb les mateixes regles d’accés."
     },
     "development": {
       "navLabel": "Desenvolupament de programari",

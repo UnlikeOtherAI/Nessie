@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Dokument",
-        "summary": "Skriv, dela och synkronisera dokument och kalkylblad med personer och agenter."
+        "summary": "Skriv, dela och synkronisera dokument och spreadsheets med personer och agenter."
       },
       "clients": {
         "label": "Kunder och försäljning",
@@ -178,9 +178,9 @@
       "summary": "Organisera, skriv, dela och granska dokument och filer tillsammans med människor och agenter."
     },
     "spreadsheets": {
-      "navLabel": "Kalkylblad",
-      "title": "Kalkylblad",
-      "summary": "Skapa, importera, redigera och exportera kalkylblad som människor och agenter kan arbeta i samtidigt."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Skapa, importera, redigera och exportera spreadsheets som människor och agenter kan arbeta i samtidigt."
     },
     "folderSync": {
       "navLabel": "Synkronisera dokument till datorn",
@@ -190,7 +190,7 @@
     "sharedDocuments": {
       "navLabel": "Delade dokument",
       "title": "Delade dokument som dina agenter kan arbeta med",
-      "summary": "En plats för teamets dokument, kalkylblad och filer där agenter läser och skriver tillsammans med dig enligt samma åtkomstregler."
+      "summary": "En plats för teamets dokument, spreadsheets och filer där agenter läser och skriver tillsammans med dig enligt samma åtkomstregler."
     },
     "development": {
       "navLabel": "Programvaruutveckling",

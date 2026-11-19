@@ -22,7 +22,7 @@
       },
       {
         "term": "An foinse sna Doiciméid",
-        "meaning": "An fillteán a shealbhaíonn do liosta cuideachtaí, roinnte leis an ngníomhaire faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, agus a uirlisí <strong>Bunús eolais</strong> agus <strong>Scarbhileoga</strong> chun é a léamh."
+        "meaning": "An fillteán a shealbhaíonn do liosta cuideachtaí, roinnte leis an ngníomhaire faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, agus a uirlisí <strong>Bunús eolais</strong> agus <strong>Spreadsheets</strong> chun é a léamh."
       },
       {
         "term": "Uirlisí taighde",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Sula dtosaíonn tú",
     "items": [
-      "Do liosta cuideachtaí sna Doiciméid: scarbhileog le líne amháin do gach cuideachta agus, go hidéalach, ID seasta do gach líne. Féach <spreadsheets>Scarbhileoga</spreadsheets>.",
+      "Do liosta cuideachtaí sna Doiciméid: spreadsheet le líne amháin do gach cuideachta agus, go hidéalach, ID seasta do gach líne. Féach <spreadsheets>Spreadsheets</spreadsheets>.",
       "Cáipéis ghearr a deir cad a dhíolann tú agus cad is féidir leat a mhaíomh: táirgí, cad a dhéanann siad, agus cad nach ngealltar. Níor cheart d’aon teachtaireacht ón ngníomhaire rud a deir nach bhfuil ann.",
       "CRM na foirne. Féach <crm>Teagmhálaithe agus an CRM</crm>.",
       "Cainéal ríomhphoist nó uimhir ghutháin i Clients as a bhfágfaidh na teachtaireachtaí. Féach <channels>Cainéil custaiméirí</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Oscail <strong>Docs</strong> agus an fillteán a bhfuil an liosta agus do dhoiciméad tairisceana ann.",
       "Oscail <strong>Roinnt & socruithe</strong>. Faoi <strong>Gníomhairí a bhfuil rochtain acu</strong>, roghnaigh an gníomhaire agus fan go n-imíonn <strong>Ag sábháil…</strong>.",
-      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, seiceáil go bhfuil uirlisí <strong>Bunús eolais</strong> agus <strong>Scarbhileoga</strong> ar siúl. Gan iad ní féidir leis an bhfillteán a tugadh dó a oscailt."
+      "Ar chluaisín <strong>Rochtain</strong> an ghníomhaire, seiceáil go bhfuil uirlisí <strong>Bunús eolais</strong> agus <strong>Spreadsheets</strong> ar siúl. Gan iad ní féidir leis an bhfillteán a tugadh dó a oscailt."
     ],
     "after": [
       "Roinn an t-aon fhillteán amháin a theastaíonn don jab, ní spás iomlán. Ní fheiceann an gníomhaire ach an méid a roinneann tú leis."
@@ -199,7 +199,7 @@
       "<strong>Baineann teagmhálaithe leis an áit ar aimsíodh iad.</strong> Is leis an áit féin a bhosca isteach poiblí nó a uimhir chódaithe, ní leis an úinéir: coinnigh leis an ngnó é, ní ar thaifead duine. Gan seoltaí buailte amach.",
       "<strong>Scríobh chuig an duine a léann an seoladh.</strong> Mura bhfuil a fhios ag duine ar bith cé a léann bosca isteach na háite, seol chuig an áit, ní chuig duine ainmnithe.",
       "<strong>Ciallaíonn dátaí an rud a deir siad.</strong> Ní hé dáta clárúcháin cuideachta an dáta a ghlac a húinéir seilbh ar an tábhairne seo.",
-      "<strong>Ag trádáil anois, seiceáilte anois.</strong> Is seanscéal é stádas scarbhileoige; is fianaise iad clár reatha nó uaireanta oscailte.",
+      "<strong>Ag trádáil anois, seiceáilte anois.</strong> Is seanscéal é stádas spreadsheet; is fianaise iad clár reatha nó uaireanta oscailte.",
       "<strong>Tá foinse ag gach fíric:</strong> an seoladh, an dáta a léadh é, agus cé chomh cinnte is atá an gníomhaire. Scríobhtar síos freisin an méid nár aimsíodh.",
       "<strong>Coinnítear cuideachtaí diúltaithe.</strong> Dúnta, dúbailte nó as raon feidhme, fanann an taighde agus an chúis sa CRM.",
       "<strong>Cuardaítear taifid sula gcruthaítear iad,</strong> de réir ainm, seolta agus uimhir chuideachta.",

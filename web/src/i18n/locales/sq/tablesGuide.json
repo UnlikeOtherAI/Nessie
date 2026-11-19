@@ -4,23 +4,23 @@
     "find": {
       "title": "Ku ta gjeni",
       "items": [
-        "Hapni <strong>Tabelat</strong> te shiriti i majtë, mes Dokumenteve dhe Admin. Në telefon gjendet nën <strong>Më shumë</strong>.",
-        "Te Dokumentet, një fletë llogaritëse, CSV ose Excel e hapur ka <strong>Bëje tabelë nga kjo</strong> te veprimet e saj. Ajo hap importin me atë skedar të zgjedhur.",
+        "Hapni <strong>Dokumentet</strong> dhe zgjidh <strong>Tabelat</strong> në kolonën e parë. Tabelat e një projekti janë brenda vetë projektit: hap <strong>Dokumentet</strong> e tij dhe zgjidh <strong>Tabelat</strong> lart.",
+        "Te Dokumentet, një spreadsheet, CSV ose Excel i hapur ka <strong>Bëje tabelë nga kjo</strong> te veprimet e saj. Ajo hap importin me atë skedar të zgjedhur.",
         "Kur një agjent krijon ose ndryshon një tabelë në një bisedë, ai publikon një kartelë me <strong>Hap tabelën</strong>."
       ]
     },
     "choose": {
-      "title": "Tabelë ose fletë llogaritëse",
+      "title": "Tabelë ose spreadsheet",
       "text": [
-        "Përdorni tabelë për një listë që filtrohet, numërohet ose përditësohet rresht pas rreshti, dhe për çdo gjë që një agjent e mban të përditësuar mes ekzekutimeve. Përdorni <spreadsheets>fletë llogaritëse</spreadsheets> për formula, formatim dhe paraqitje të lirë. Një fletë llogaritëse mund të kthehet në tabelë, dhe një tabelë mund të eksportohet në Excel."
+        "Përdorni tabelë për një listë që filtrohet, numërohet ose përditësohet rresht pas rreshti, dhe për çdo gjë që një agjent e mban të përditësuar mes ekzekutimeve. Përdorni <spreadsheets>spreadsheet</spreadsheets> për formula, formatim dhe paraqitje të lirë. Një spreadsheet mund të kthehet në tabelë, dhe një tabelë mund të eksportohet në Excel."
       ]
     },
     "create": {
       "title": "Krijoni një tabelë",
       "steps": [
-        "Hapni <strong>Tabelat</strong> dhe shtypni <strong>Tabelë e re</strong>. Hera e parë, shtypni <strong>Fillo një tabelë bosh</strong>.",
+        "Te <strong>Dokumentet</strong>, zgjidh <strong>Të re</strong> → <strong>Tabelë</strong>, ose hap <strong>Tabelat</strong> dhe shtyp <strong>Tabelë e re</strong>. Kur ende nuk ka asnjë, butoni është <strong>Fillo një tabelë bosh</strong>, ose <strong>Krijo tabelën e parë</strong> në një projekt.",
         "Shkruani një <strong>Emër</strong>, dhe te <strong>Çfarë është një rresht?</strong> thoni çfarë përfaqëson çdo rresht, për shembull “Një vend ku mund t’i shesim diçka”. Agjentët e lexojnë këtë të parët.",
-        "Te <strong>Kush e sheh dhe e ndryshon</strong>, lëreni <strong>Gjithë ekipi</strong> ose zgjidhni <strong>Vetëm një projekt</strong>.",
+        "Te <strong>Kush e sheh dhe e ndryshon</strong>, lëreni <strong>Gjithë ekipi</strong> ose zgjidhni <strong>Vetëm një projekt</strong>. Një tabelë e nisur te Dokumentet e një projekti i përket atij projekti, nëse nuk e ndryshoni këtu.",
         "Shtypni <strong>Krijo tabelën</strong>. Tabela hapet me tre kolona që mund t’i riemëroni ose hiqni: Emri, Shënimet dhe Gati."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importoni një fletë llogaritëse ose CSV",
+      "title": "Importoni një spreadsheet ose CSV",
       "steps": [
-        "Hapni <strong>Tabelat</strong> dhe shtypni <strong>Importo</strong>, ose përdorni <strong>Bëje tabelë nga kjo</strong> te një skedar në Dokumente.",
+        "Hapni <strong>Tabelat</strong> te Dokumentet dhe shtypni <strong>Importo</strong>, ose përdorni <strong>Bëje tabelë nga kjo</strong> te një skedar në Dokumente.",
         "Te <strong>Ku është lista?</strong>, zgjidhni <strong>Ngarko një skedar</strong> për një CSV ose Excel, ose <strong>Zgjidh nga Dokumentet</strong>. Për një skedar Excel me disa fletë, zgjidhni një te <strong>Cili fletë?</strong>.",
         "Te <strong>Kontrolloni kolonat</strong>, shikoni çdo kolonë: nëse përfshihet, emrin dhe llojin e saj, me tre vlera shembull. Nessie sugjeron një lloj nga vlerat dhe thotë pse, për shembull “Çdo vlerë është datë, prandaj mund të renditet sipas datës”. Ndryshoni çdo gjë që nuk është e saktë. <strong>Përfshi të gjitha</strong>, <strong>Mos përfshi asnjërën</strong> dhe <strong>Gjej një kolonë</strong> ndihmojnë me skedarët e gjerë. Nëse skedari nuk ka rresht titujsh, çaktivizoni <strong>Rreshti i parë përmban titujt</strong>. Rreshti i parë importohet atëherë si rresht, dhe kolonat quhen Kolona 1, Kolona 2 e kështu me radhë derisa t'i riemërtoni.",
         "Jepni <strong>Emrin e tabelës</strong>, zgjidhni kush mund ta shohë dhe ta ndryshojë, dhe shtypni <strong>Importo</strong>.",
@@ -127,7 +127,7 @@
         "Një tabelë mban deri në 250 000 rreshta dhe 300 kolona, dhe një ekip deri në 200 tabela. Personi që menaxhon Nessie-n tuaj mund t’i ndryshojë këto kufij.",
         "Nuk ka formula dhe nuk ka lidhje mes rreshtave të tabelave të ndryshme. I vetmi kërkim mes tabelash është filtri <strong>është në kolonën e një tabele tjetër</strong>.",
         "“Këtë javë”, “muajin e kaluar” dhe “në 30 ditët e fundit” llogariten në UTC.",
-        "Një fletë llogaritëse e importuar nga Dokumentet lexohet në versionin e fundit të ruajtur.",
+        "Një spreadsheet i importuar nga Dokumentet lexohet në versionin e fundit të ruajtur.",
         "Një tabelë funksionon në telefona si listë: kërkim, hapje e një rreshti për të redaktuar fushat e tij, ose zgjidhni <strong>Shfaq si tabelë</strong> për rrjetën e plotë.",
         "Nëse personi që drejton Nessie-n tuaj çaktivizon Tabelat, zhduket seksioni Tabela, bashkë me mjetet e tabelave për agjentët dhe programet e IA-së të lidhura."
       ]

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configure o seu primeiro agente de pesquisa",
-    "text": "Comece com algo que já tem: uma folha de cálculo de empresas nos Docs. Um agente de pesquisa lê-a, verifica cada empresa na web, guarda o que encontrou no CRM e escreve uma primeira mensagem a cada uma que valha a pena contactar. As mensagens aguardam uma pessoa na Caixa de saída.",
+    "text": "Comece com algo que já tem: um spreadsheet de empresas nos Docs. Um agente de pesquisa lê-o, verifica cada empresa na web, guarda o que encontrou no CRM e escreve uma primeira mensagem a cada uma que valha a pena contactar. As mensagens aguardam uma pessoa na Caixa de saída.",
     "steps": [
       "Crie um agente partilhado e diga-lhe o trabalho: pesquisar, registar, preparar, nunca enviar.",
       "Partilhe com o agente a pasta com a sua lista e a sua proposta, e deixe-o pesquisar na web.",

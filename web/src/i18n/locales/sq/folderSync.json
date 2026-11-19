@@ -35,10 +35,10 @@
         "<strong>Dosjet</strong> shfaqen si dosje, një për çdo hapësirë dhe projekt që mund ta lexoni, me dokumentet tuaja nën Dokumentet e mia.",
         "<strong>Skedarët e ngarkuar</strong> mbajnë formatin e tyre origjinal, dhe sinkronizohen në të dy drejtimet kur mund t’i redaktoni.",
         "<strong>Dokumentet</strong> bëhen skedarë Markdown (.md) dhe sinkronizohen në të dy drejtimet. Një dokument me formatim që një skedar Markdown nuk mund ta mbajë është vetëm për lexim në kompjuter.",
-        "<strong>Fletët llogaritëse</strong> bëhen skedarë .xlsx të versionit më të fundit të ruajtur, dhe janë vetëm për lexim në kompjuter. Redaktojini në Nessie."
+        "<strong>Spreadsheet-et</strong> bëhen skedarë .xlsx të versionit më të fundit të ruajtur, dhe janë vetëm për lexim në kompjuter. Redaktojini në Nessie."
       ],
       "after": [
-        "Nuk kopjohen: dokumentet vetjake të agjentëve, dokumentet e ndara me ju një nga një, dokumentet e arkivuara, lidhjet dhe shkurtoret, dhe skedarët mbi 5 GB. Një fletë llogaritëse krejt e re shfaqet pasi të ruhet versioni i parë."
+        "Nuk kopjohen: dokumentet vetjake të agjentëve, dokumentet e ndara me ju një nga një, dokumentet e arkivuara, lidhjet dhe shkurtoret, dhe skedarët mbi 5 GB. Një spreadsheet krejt i ri shfaqet pasi të ruhet versioni i parë."
       ]
     },
     "decide": {

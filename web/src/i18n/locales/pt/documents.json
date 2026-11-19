@@ -1,5 +1,5 @@
 {
-  "intro": "Os Documentos é onde a sua equipa guarda o que escreve: planos, notas, folhas de cálculo, wireframes e todos os ficheiros que carrega. Pessoas e agentes trabalham nos mesmos documentos, com as mesmas regras de acesso, e cada alteração fica guardada como uma versão para a qual pode voltar.",
+  "intro": "Os Documentos é onde a sua equipa guarda o que escreve: planos, notas, spreadsheets, wireframes e todos os ficheiros que carrega. Pessoas e agentes trabalham nos mesmos documentos, com as mesmas regras de acesso, e cada alteração fica guardada como uma versão para a qual pode voltar.",
   "sections": {
     "find": {
       "title": "Onde o encontrar",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recentes, Partilhados comigo, Os meus documentos, Agentes e espaços",
+      "title": "Recentes, Partilhados comigo, Os meus documentos, Tabelas, Agentes e espaços",
       "items": [
         "<strong>Recentes</strong> — o que você e a sua equipa editaram mais recentemente, do mais novo para o mais antigo.",
         "<strong>Partilhados comigo</strong> — documentos que outras pessoas partilharam diretamente consigo. O número ao lado conta-os.",
         "<strong>Os meus documentos</strong> — os seus próprios documentos. Só você os vê, e quem você indicar.",
+        "<strong>Tabelas</strong> — as listas da sua equipa, com uma coluna para cada dado, guardadas separadamente das pastas. Veja <tables>tabelas</tables>.",
         "<strong>Projetos</strong> — uma pasta para cada projeto em que está. Todos no projeto a veem. Os proprietários e administradores da organização também podem ler as pastas dos projetos da equipa selecionada sem aderir ao projeto.",
         "<strong>Agentes</strong> — os documentos que cada agente guarda. Quem pode ver o agente pode lê-los.",
         "<strong>Espaços</strong> — pastas partilhadas de um grupo de pessoas, como uma para a empresa inteira."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Criar um documento, folha de cálculo ou wireframe",
+      "title": "Criar um documento, spreadsheet, tabela ou wireframe",
       "steps": [
         "Abra a pasta onde deve ficar.",
-        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Folha de cálculo</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
-        "Escreva um título. Um novo documento abre-se no editor; uma folha de cálculo ou um wireframe abre-se pronto a usar."
+        "Carregue em <strong>Novo</strong> e escolha <strong>Pasta</strong>, <strong>Documento</strong>, <strong>Spreadsheet</strong>, <strong>Tabela</strong>, <strong>Wireframe</strong> ou <strong>Carregar…</strong>.",
+        "Escreva um título. Um novo documento abre-se no editor; um spreadsheet ou um wireframe abre-se pronto a usar."
       ],
       "after": [
-        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para cada uma delas."
+        "Clicar com o botão direito numa parte vazia de uma pasta oferece as mesmas opções. Uma pasta vazia mostra também botões para as que cabem nela.",
+        "Uma tabela não fica guardada na pasta: abre-se em <strong>Tabelas</strong>, e uma tabela criada na pasta de um projeto pertence a esse projeto."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Pré-visualizações.</strong> PDFs, imagens, vídeo, áudio e ficheiros de texto abrem-se nos Documentos. Os restantes ficheiros do Office, livros e ficheiros longos abrem-se como uma pré-visualização de texto pesquisável; transfira o ficheiro para ver a disposição original.",
         "<strong>Documentos Word.</strong> Carregue um ficheiro .docx para importar o respetivo texto e estrutura básica para um documento Nessie editável. A formatação pode ser diferente. O ficheiro original continua disponível para transferência, mesmo depois de editar o documento.",
-        "<strong>Folhas de cálculo.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se uma folha de cálculo que pode editar aqui. Veja <spreadsheets>Folhas de cálculo</spreadsheets>.",
+        "<strong>Spreadsheets.</strong> Um ficheiro .xlsx, .csv ou .tsv carregado torna-se um spreadsheet que pode editar aqui. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Ficheiros de texto.</strong> Ficheiros Markdown, HTML e de texto simples podem ser editados no próprio local com <strong>Editar Markdown</strong>, <strong>Editar HTML</strong> ou <strong>Editar ficheiro de texto</strong>.",
         "<strong>Uma nova versão de um ficheiro.</strong> Escolha <strong>Carregar nova versão…</strong> no menu do ficheiro. As versões anteriores mantêm-se no seu histórico.",
         "<strong>Arquivos.</strong> Um .zip ou outro arquivo mostra o seu conteúdo com <strong>Ver conteúdo do arquivo</strong>. <strong>Desarquivar</strong> coloca-o numa nova pasta ao lado."
@@ -180,7 +182,7 @@
         "Carregue em <strong>Transferir ZIP</strong>, <strong>Mover para…</strong> ou <strong>Eliminar</strong>."
       ],
       "after": [
-        "Um ZIP contém até 500 itens e 60 MiB. As pastas trazem tudo o que nelas pode ver. Os documentos chegam como Markdown ou HTML, as folhas de cálculo como .xlsx, os wireframes como .wf.zip e os ficheiros tal como foram carregados. Se um item falhar ao mover ou ao eliminar, os outros ficam concluídos e pode repetir o resto."
+        "Um ZIP contém até 500 itens e 60 MiB. As pastas trazem tudo o que nelas pode ver. Os documentos chegam como Markdown ou HTML, os spreadsheets como .xlsx, os wireframes como .wf.zip e os ficheiros tal como foram carregados. Se um item falhar ao mover ou ao eliminar, os outros ficam concluídos e pode repetir o resto."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Os Docs de um projeto",
       "text": [
-        "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto."
+        "Cada projeto tem a sua própria pasta de documentos, apresentada no projeto em <strong>Docs</strong> e nos Documentos em <strong>Projetos</strong>. É a mesma pasta nos dois sítios. Todos no projeto podem ler e escrever nela, e também os agentes que trabalham no projeto. Em cima, as <strong>Tabelas</strong> listam as tabelas que pertencem ao projeto."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Veja quem está num documento",
       "text": [
-        "Quando outros — pessoas ou agentes — têm o mesmo documento ou a mesma folha de cálculo abertos, as suas imagens aparecem no topo, e o seu lugar no texto fica assinalado. Passe o cursor sobre uma imagem para ver onde estão."
+        "Quando outros — pessoas ou agentes — têm o mesmo documento ou o mesmo spreadsheet abertos, as suas imagens aparecem no topo, e o seu lugar no texto fica assinalado. Passe o cursor sobre uma imagem para ver onde estão."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Escreva as <strong>Instruções</strong> do agente e guarde."
       ],
       "after": [
-        "O documento passa então a mostrar <strong>Enviado para</strong> o agente para revisão, e <strong>Revisto por</strong> quando ele o tiver visto; <strong>Abrir conversa de revisão</strong>, no seu menu, abre a conversa. Pode pausá-lo ou alterá-lo em <strong>Admin</strong> → <strong>Automatizações</strong>. O agente nunca acorda por causa das suas próprias edições, e as folhas de cálculo também não o acordam."
+        "O documento passa então a mostrar <strong>Enviado para</strong> o agente para revisão, e <strong>Revisto por</strong> quando ele o tiver visto; <strong>Abrir conversa de revisão</strong>, no seu menu, abre a conversa. Pode pausá-lo ou alterá-lo em <strong>Admin</strong> → <strong>Automatizações</strong>. O agente nunca acorda por causa das suas próprias edições, e os spreadsheets também não o acordam."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Criar um espaço: um nome, quem o pode ver e que agentes podem trabalhar nele."
     },
     "newMenu": {
-      "alt": "O menu Novo: Pasta, Documento, Folha de cálculo, Wireframe e Carregar.",
-      "caption": "Novo acrescenta uma pasta, documento, folha de cálculo ou wireframe, ou carrega ficheiros."
+      "alt": "O menu Novo: Pasta, Documento, Spreadsheet, Wireframe e Carregar.",
+      "caption": "Novo acrescenta uma pasta, documento, spreadsheet ou wireframe, ou carrega ficheiros."
     },
     "archive": {
       "alt": "O conteúdo de um arquivo listado numa janela, com um botão Desarquivar.",

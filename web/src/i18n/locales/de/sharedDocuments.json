@@ -1,12 +1,12 @@
 {
-  "intro": "Die meisten Teams halten ihr Wissen gleichzeitig an vier Orten: ein gemeinsames Laufwerk, ein Wiki, das niemand aktualisiert, Tabellen, die per E-Mail herumgehen, und der Posteingang desjenigen, der die letzte Fassung geschrieben hat. Agenten können bei Dokumenten nicht helfen, die sie nicht finden. In Nessie liegen die Pläne, Notizen, Tabellen und Dateien, mit denen Ihr Team arbeitet, an einem Ort, und Ihre Agenten arbeiten darin neben Ihnen – mit denselben Zugriffsrechten wie alle anderen.",
+  "intro": "Die meisten Teams halten ihr Wissen gleichzeitig an vier Orten: ein gemeinsames Laufwerk, ein Wiki, das niemand aktualisiert, Spreadsheets, die per E-Mail herumgehen, und der Posteingang desjenigen, der die letzte Fassung geschrieben hat. Agenten können bei Dokumenten nicht helfen, die sie nicht finden. In Nessie liegen die Pläne, Notizen, Spreadsheets und Dateien, mit denen Ihr Team arbeitet, an einem Ort, und Ihre Agenten arbeiten darin neben Ihnen – mit denselben Zugriffsrechten wie alle anderen.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokumente mit einem Ordnerbaum links und dem geöffneten Dokument Startplan rechts.",
       "caption": "Die Frühjahrseinführung einer Café-Kette: Plan, Rezepte, Lieferantenangebote, Menükosten und Fotos in einem Ordner."
     },
     "spreadsheet": {
-      "alt": "Eine Tabelle in Nessie mit angewendetem Filter und einem Hinweis auf eine Version, die gespeichert wurde, bevor ein Agent Zeilen löschte.",
+      "alt": "Ein Spreadsheet in Nessie mit angewendetem Filter und einem Hinweis auf eine Version, die gespeichert wurde, bevor ein Agent Zeilen löschte.",
       "caption": "Ein Agent hat drei Zeilen gelöscht. Nessie hat vorher eine Version gespeichert und sagt das."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Ein Ort für alles, was Ihr Team festhält",
       "text": [
-        "Jede Person hat <strong>Meine Dokumente</strong>. Jedes Projekt hat einen eigenen Ordner, im Projekt und unter Dokumente. Bereiche enthalten, was eine Gruppe teilt, etwa die Richtlinien des ganzen Unternehmens. Laden Sie alles hoch – PDFs, Office-Dateien, Fotos, Archive – oder schreiben Sie direkt in Nessie: Dokumente, Tabellen, die mehrere Personen gleichzeitig bearbeiten, und anklickbare Wireframes. Durchsuchen Sie alles in Spalten, als Baum oder als Liste, auf Ihrem Computer oder Telefon."
+        "Jede Person hat <strong>Meine Dokumente</strong>. Jedes Projekt hat einen eigenen Ordner, im Projekt und unter Dokumente. Bereiche enthalten, was eine Gruppe teilt, etwa die Richtlinien des ganzen Unternehmens. Laden Sie alles hoch – PDFs, Office-Dateien, Fotos, Archive – oder schreiben Sie direkt in Nessie: Dokumente, Spreadsheets, die mehrere Personen gleichzeitig bearbeiten, und anklickbare Wireframes. Durchsuchen Sie alles in Spalten, als Baum oder als Liste, auf Ihrem Computer oder Telefon."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Fragen Sie, und er findet das Dokument.</strong> Ein Agent durchsucht die Dokumente, die er lesen darf, und antwortet anhand von ihnen.",
         "<strong>Sehen Sie zu, wie er schreibt.</strong> Schreibt ein Agent einen Bericht, sehen Sie den Text erscheinen, während er schreibt. Sie können ihn jederzeit stoppen, dann wird nichts gespeichert.",
         "<strong>Ein Assistent neben jedem Dokument.</strong> Drücken Sie bei einem geöffneten Dokument <strong>Assistent</strong> und bitten Sie um eine Änderung; der Agent bearbeitet die Seite, die Sie gerade ansehen.",
-        "<strong>Lebendige Tabellen.</strong> Ein Agent füllt eine Tabelle aus oder räumt sie auf, während Sie zusehen, wie sich die Zellen ändern, und alle sehen, wer gerade darin ist."
+        "<strong>Lebendige Spreadsheets.</strong> Ein Agent füllt ein Spreadsheet aus oder räumt es auf, während Sie zusehen, wie sich die Zellen ändern, und alle sehen, wer gerade darin ist."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Entwürfe von Agenten warten auf Sie.</strong> Was ein Agent entwirft, ist zur Prüfung markiert. Sie sehen die Änderungen, fordern weitere in einem Kommentar an oder veröffentlichen.",
-        "<strong>Jede Änderung ist eine Version.</strong> Kehren Sie zu jeder früheren Version zurück, ob von einer Person oder einem Agenten vorgenommen. Tabellen speichern vor jeder zerstörerischen Aktion selbst eine Version.",
+        "<strong>Jede Änderung ist eine Version.</strong> Kehren Sie zu jeder früheren Version zurück, ob von einer Person oder einem Agenten vorgenommen. Spreadsheets speichern vor jeder zerstörerischen Aktion selbst eine Version.",
         "<strong>Löschen fragt zweimal nach,</strong> wenn dabei ein Ordner voller Arbeit für alle entfernt würde."
       ]
     },
@@ -63,7 +63,7 @@
         "Klicken Sie mit der rechten Maustaste auf die Zusammenfassung, wählen Sie <strong>Teilen…</strong> und teilen Sie sie mit einer Kollegin oder einem Kollegen."
       ],
       "after": [
-        "Jeder Schritt ist in den Anleitungen erklärt: <documents>Dokumente</documents>, <spreadsheets>Tabellen</spreadsheets> und <folderSync>Dokumente mit Ihrem Computer synchronisieren</folderSync>."
+        "Jeder Schritt ist in den Anleitungen erklärt: <documents>Dokumente</documents>, <spreadsheets>Spreadsheets</spreadsheets> und <folderSync>Dokumente mit Ihrem Computer synchronisieren</folderSync>."
       ]
     }
   },

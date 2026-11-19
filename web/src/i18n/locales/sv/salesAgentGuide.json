@@ -22,7 +22,7 @@
       },
       {
         "term": "Källan i Dokument",
-        "meaning": "Mappen som innehåller din företagslista, delad med agenten under <strong>Agenter med åtkomst</strong>, plus dess verktyg <strong>Kunskapsbas</strong> och <strong>Kalkylblad</strong> för att läsa den."
+        "meaning": "Mappen som innehåller din företagslista, delad med agenten under <strong>Agenter med åtkomst</strong>, plus dess verktyg <strong>Kunskapsbas</strong> och <strong>Spreadsheets</strong> för att läsa den."
       },
       {
         "term": "Researchverktyg",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Innan du börjar",
     "items": [
-      "Din företagslista i Dokument: ett kalkylblad med en rad per företag och, helst, ett stabilt ID för varje rad. Se <spreadsheets>Kalkylblad</spreadsheets>.",
+      "Din företagslista i Dokument: ett spreadsheet med en rad per företag och, helst, ett stabilt ID för varje rad. Se <spreadsheets>Spreadsheets</spreadsheets>.",
       "Ett kort dokument som säger vad du säljer och vad du får påstå: produkter, vad de gör, och vad du inte ska lova. Agentens meddelanden får inte säga något som inte finns i det.",
       "Teamets CRM. Se <crm>Kontakter och CRM</crm>.",
       "En e-postkanal eller ett telefonnummer i Clients som meddelandena ska skickas från. Se <channels>Kundkanaler</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Öppna <strong>Dokument</strong> och mappen som innehåller listan och ditt erbjudandedokument.",
       "Öppna <strong>Delning & inställningar</strong>. Under <strong>Agenter med åtkomst</strong> väljer du agenten och väntar tills <strong>Sparar…</strong> försvinner.",
-      "På agentens flik <strong>Åtkomst</strong>, kontrollera att verktygen <strong>Kunskapsbas</strong> och <strong>Kalkylblad</strong> är på. Utan dem kan agenten inte öppna mappen den fick."
+      "På agentens flik <strong>Åtkomst</strong>, kontrollera att verktygen <strong>Kunskapsbas</strong> och <strong>Spreadsheets</strong> är på. Utan dem kan agenten inte öppna mappen den fick."
     ],
     "after": [
       "Dela den enda mapp jobbet behöver, inte ett helt utrymme. Agenten ser bara det du delar med den."
@@ -199,7 +199,7 @@
       "<strong>Kontakter hör hemma där de hittades.</strong> En lokals offentliga inkorg eller bokningsnummer tillhör lokalen, inte dess ägare: behåll det hos företaget, inte på en persons post. Inga gissade adresser.",
       "<strong>Skriv till den som läser adressen.</strong> Om ingen vet vem som läser lokalens inkorg, adressera lokalen, inte en namngiven person.",
       "<strong>Datum betyder vad de säger.</strong> Datumet ett företag registrerades är inte datumet dess ägare tog över lokalen.",
-      "<strong>Aktiv nu, kontrollerad nu.</strong> En status i ett kalkylblad är gammal nyhet; en aktuell meny eller aktuella öppettider är underlag.",
+      "<strong>Aktiv nu, kontrollerad nu.</strong> En status i ett spreadsheet är gammal nyhet; en aktuell meny eller aktuella öppettider är underlag.",
       "<strong>Varje fakta har en källa:</strong> adressen, datumet den lästes, och hur säker agenten är. Det den inte kunde hitta skrivs också ner.",
       "<strong>Förkastade företag behålls.</strong> Stängt, dubblett eller utanför omfånget: researchen och skälet ligger kvar i CRM:et.",
       "<strong>Poster söks innan de skapas,</strong> på namn, adress och organisationsnummer.",

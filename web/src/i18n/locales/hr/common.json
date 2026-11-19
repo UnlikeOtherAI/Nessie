@@ -48,7 +48,7 @@
         },
         "sharedDocuments": {
           "label": "Zajednički dokumenti",
-          "summary": "Dokumenti, proračunske tablice i datoteke na kojima ljudi i agenti rade zajedno."
+          "summary": "Dokumenti, spreadsheeti i datoteke na kojima ljudi i agenti rade zajedno."
         },
         "development": {
           "label": "Razvoj softvera",

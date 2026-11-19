@@ -1,12 +1,12 @@
 {
-  "intro": "De fleste teams gemmer deres viden et sted, men flere steder på én gang: et delt drev, en wiki ingen opdaterer, regneark sendt rundt i mails og indbakken hos den, der skrev den sidste version. Agenter kan ikke hjælpe med dokumenter, de ikke kan finde. I Nessie ligger planerne, noterne, regnearkene og filerne, dit team arbejder ud fra, ét sted, og dine agenter arbejder i dem ved din side — med samme adgang som alle andre.",
+  "intro": "De fleste teams gemmer deres viden et sted, men flere steder på én gang: et delt drev, en wiki ingen opdaterer, spreadsheets sendt rundt i mails og indbakken hos den, der skrev den sidste version. Agenter kan ikke hjælpe med dokumenter, de ikke kan finde. I Nessie ligger planerne, noterne, spreadsheetsene og filerne, dit team arbejder ud fra, ét sted, og dine agenter arbejder i dem ved din side — med samme adgang som alle andre.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokumenter med et mappetræ til venstre og dokumentet Launch plan åbent til højre.",
       "caption": "En cafékædes forårslancering: plan, opskrifter, leverandørtilbud, menuomkostninger og billeder i én mappe."
     },
     "spreadsheet": {
-      "alt": "Et regneark i Nessie med et filter anvendt og en banner for en version gemt, før en agent slettede rækker.",
+      "alt": "Et spreadsheet i Nessie med et filter anvendt og en banner for en version gemt, før en agent slettede rækker.",
       "caption": "En agent slettede tre rækker. Nessie gemte først en version og siger det."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Ét sted for det, dit team skriver ned",
       "text": [
-        "Alle har <strong>Mine dokumenter</strong>. Hvert projekt har sin egen mappe, inde i projektet og i Dokumenter. Områder rummer det, en gruppe deler, fx hele virksomhedens politikker. Upload alt — PDF-filer, Office-filer, fotos, arkiver — eller skriv i Nessie: dokumenter, regneark, som flere redigerer samtidig, og klikbare wireframes. Gennemse det hele i kolonner, et træ eller en liste, på din computer eller din telefon."
+        "Alle har <strong>Mine dokumenter</strong>. Hvert projekt har sin egen mappe, inde i projektet og i Dokumenter. Områder rummer det, en gruppe deler, fx hele virksomhedens politikker. Upload alt — PDF-filer, Office-filer, fotos, arkiver — eller skriv i Nessie: dokumenter, spreadsheets, som flere redigerer samtidig, og klikbare wireframes. Gennemse det hele i kolonner, et træ eller en liste, på din computer eller din telefon."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Spørg, og den finder dokumentet.</strong> En agent søger i de dokumenter, den må læse, og svarer ud fra dem.",
         "<strong>Se den skrive.</strong> Når en agent skriver en rapport, ser du teksten komme, mens den skriver. Stop den på et hvilket som helst tidspunkt, og intet gemmes.",
         "<strong>En assistent ved siden af hvert dokument.</strong> Tryk på <strong>Assistent</strong> på et hvilket som helst åbent dokument, og bed om en ændring; agenten redigerer den side, du kigger på.",
-        "<strong>Levende regneark.</strong> En agent udfylder eller rydder op i et regneark, mens du ser cellerne ændre sig, og alle ser, hvem der er i det."
+        "<strong>Levende spreadsheets.</strong> En agent udfylder eller rydder op i et spreadsheet, mens du ser cellerne ændre sig, og alle ser, hvem der er i det."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Agentudkast venter på dig.</strong> Det, en agent udarbejder, er markeret til gennemgang. Du ser ændringerne, beder om andre i en kommentar, eller publicerer.",
-        "<strong>Hver ændring er en version.</strong> Gå tilbage til enhver tidligere version, lavet af en person eller en agent. Regneark gemmer selv en version, før noget ødelæggende.",
+        "<strong>Hver ændring er en version.</strong> Gå tilbage til enhver tidligere version, lavet af en person eller en agent. Spreadsheets gemmer selv en version, før noget ødelæggende.",
         "<strong>Sletning spørger to gange</strong>, når den ville fjerne en mappe fuld af arbejde for alle."
       ]
     },
@@ -63,7 +63,7 @@
         "Højreklik på resuméet, vælg <strong>Deling…</strong>, og del det med en kollega."
       ],
       "after": [
-        "Hvert trin forklares i guiderne: <documents>Dokumenter</documents>, <spreadsheets>Regneark</spreadsheets> og <folderSync>Synkronisér dokumenter til din computer</folderSync>."
+        "Hvert trin forklares i guiderne: <documents>Dokumenter</documents>, <spreadsheets>Spreadsheets</spreadsheets> og <folderSync>Synkronisér dokumenter til din computer</folderSync>."
       ]
     }
   },

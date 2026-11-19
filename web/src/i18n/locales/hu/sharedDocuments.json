@@ -1,12 +1,12 @@
 {
-  "intro": "A legtöbb csapat tudását egyszerre négy helyen tartja: egy megosztott meghajtón, egy wikin, amelyet senki sem frissít, e-mailben körbeküldött táblázatokban, és annak a postafiókjában, aki az utolsó változatot írta. Az ügynökök nem segíthetnek olyan dokumentumokkal, amelyeket nem találnak meg. A Nessie-ben a tervek, jegyzetek, táblázatok és fájlok, amelyekre a csapata dolgozik, egy helyen vannak, és az ügynökei Ön mellett dolgoznak bennük — ugyanazzal a hozzáféréssel, mint mindenki más.",
+  "intro": "A legtöbb csapat tudását egyszerre négy helyen tartja: egy megosztott meghajtón, egy wikin, amelyet senki sem frissít, e-mailben körbeküldött spreadsheetekben, és annak a postafiókjában, aki az utolsó változatot írta. Az ügynökök nem segíthetnek olyan dokumentumokkal, amelyeket nem találnak meg. A Nessie-ben a tervek, jegyzetek, spreadsheetek és fájlok, amelyekre a csapata dolgozik, egy helyen vannak, és az ügynökei Ön mellett dolgoznak bennük — ugyanazzal a hozzáféréssel, mint mindenki más.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokumentumok mappafával a bal oldalon, és az Indítási terv dokumentum megnyitva a jobb oldalon.",
       "caption": "Egy kávézólánc tavaszi indítása: terv, receptek, beszállítói árajánlatok, menüköltségek és fotók egy mappában."
     },
     "spreadsheet": {
-      "alt": "Egy táblázat a Nessie-ben, alkalmazott szűrővel és egy szalaggal egy olyan változatról, amelyet mielőtt egy ügynök sorokat törölt, mentettek.",
+      "alt": "Egy spreadsheet a Nessie-ben, alkalmazott szűrővel és egy szalaggal egy olyan változatról, amelyet mielőtt egy ügynök sorokat törölt, mentettek.",
       "caption": "Egy ügynök három sort törölt. A Nessie előbb mentett egy változatot, és ezt megmondja."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Egy hely mindenre, amit a csapata leír",
       "text": [
-        "Minden személynek van <strong>Saját dokumentumai</strong>. Minden projektnek saját mappája van, a projekten belül és a Dokumentumokban is. A terek azt tartják, amit egy csoport megoszt, például a cég egész szabályzatait. Feltölthet bármit — PDF-eket, irodai fájlokat, fényképeket, archívumokat —, vagy írhat a Nessie-ben: dokumentumokat, táblázatokat, amelyeket többen egyszerre szerkeszthetnek, és kattintható wireframe-eket. Mindezt oszlopokban, fában vagy listában böngészheti, a számítógépén vagy a telefonján."
+        "Minden személynek van <strong>Saját dokumentumai</strong>. Minden projektnek saját mappája van, a projekten belül és a Dokumentumokban is. A terek azt tartják, amit egy csoport megoszt, például a cég egész szabályzatait. Feltölthet bármit — PDF-eket, irodai fájlokat, fényképeket, archívumokat —, vagy írhat a Nessie-ben: dokumentumokat, spreadsheeteket, amelyeket többen egyszerre szerkeszthetnek, és kattintható wireframe-eket. Mindezt oszlopokban, fában vagy listában böngészheti, a számítógépén vagy a telefonján."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Kérdezzen, és megtalálja a dokumentumot.</strong> Egy ügynök keresi azokat a dokumentumokat, amelyeket olvashat, és azok alapján válaszol.",
         "<strong>Nézze, ahogy ír.</strong> Amikor egy ügynök jelentést ír, látja, ahogy a szöveg megérkezik. Bármikor leállíthatja, és semmi sem mentődik.",
         "<strong>Asszisztens minden dokumentum mellett.</strong> Nyomja meg az <strong>Asszisztens</strong> gombot bármely megnyitott dokumentumon, és kérjen változtatást; az ügynök a lapot szerkeszti, amelyet Ön néz.",
-        "<strong>Élő táblázatok.</strong> Egy ügynök kitölt vagy rendez egy táblázatot, miközben Ön nézi, ahogy a cellák változnak, és mindenki látja, ki van benne."
+        "<strong>Élő spreadsheetek.</strong> Egy ügynök kitölt vagy rendez egy spreadsheetet, miközben Ön nézi, ahogy a cellák változnak, és mindenki látja, ki van benne."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Az ügynöki piszkozatok Önre várnak.</strong> Ami egy ügynök piszkozatában van, átnézésre van jelölve. Látja a módosításokat, egy megjegyzésben másikat kérhet, vagy közzéteheti.",
-        "<strong>Minden módosítás verzió.</strong> Bármely korábbi verzióhoz visszatérhet, akár egy személy, akár egy ügynök készítette. A táblázatok magukból mentenek egy verziót, mielőtt bármi pusztító történne.",
+        "<strong>Minden módosítás verzió.</strong> Bármely korábbi verzióhoz visszatérhet, akár egy személy, akár egy ügynök készítette. A spreadsheetek magukból mentenek egy verziót, mielőtt bármi pusztító történne.",
         "<strong>A törlés kétszer kérdez</strong>, ha egy egész munkát tartalmazó mappát törölne mindenki számára."
       ]
     },
@@ -63,7 +63,7 @@
         "Kattintson jobb gombbal az összefoglalóra, válassza a <strong>Megosztás…</strong> lehetőséget, és ossza meg egy munkatársával."
       ],
       "after": [
-        "Minden lépést elmagyaráznak az útmutatók: <documents>Dokumentumok</documents>, <spreadsheets>Táblázatok</spreadsheets> és <folderSync>Dokumentumok szinkronizálása a számítógépére</folderSync>."
+        "Minden lépést elmagyaráznak az útmutatók: <documents>Dokumentumok</documents>, <spreadsheets>Spreadsheetek</spreadsheets> és <folderSync>Dokumentumok szinkronizálása a számítógépére</folderSync>."
       ]
     }
   },

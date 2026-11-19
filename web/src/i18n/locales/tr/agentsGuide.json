@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Bir ajanı silin",
-    "text": "Ajanın ekibinde <strong>Yönetici</strong> → <strong>Ajanlar</strong>’ı açın. Kendi ajanlarınızı silebilirsiniz; kuruluş sahipleri ve yöneticiler paylaşılan ajanları da silebilir. Satırdaki sil düğmesini kullanın ya da ajanı açın → <strong>Gelişmiş</strong> → <strong>Bu ajanı sil</strong>. Onay penceresi, önce belgelerini saklayabilmeniz için <strong>ZIP indir</strong> seçeneğini sunar. ZIP; yüklenen dosyaları, belge metinlerini, elektronik tabloları ve klasörleri içerir; en fazla 500 öğe ve 60 MiB dosya içeriği. İndirme başarısız olursa ajan ve belgeleri yerinde kalır. Ajanı ve belge klasörlerini kaldırmak, tetikleyicilerini silmek ve geçerli çalıştırmaları iptal etmek için <strong>Ajanı sil</strong>’i seçin. Eski iletiler ve başvurular <strong>Emekli edilmiş ajan</strong> altında kalır."
+    "text": "Ajanın ekibinde <strong>Yönetici</strong> → <strong>Ajanlar</strong>’ı açın. Kendi ajanlarınızı silebilirsiniz; kuruluş sahipleri ve yöneticiler paylaşılan ajanları da silebilir. Satırdaki sil düğmesini kullanın ya da ajanı açın → <strong>Gelişmiş</strong> → <strong>Bu ajanı sil</strong>. Onay penceresi, önce belgelerini saklayabilmeniz için <strong>ZIP indir</strong> seçeneğini sunar. ZIP; yüklenen dosyaları, belge metinlerini, spreadsheet’leri ve klasörleri içerir; en fazla 500 öğe ve 60 MiB dosya içeriği. İndirme başarısız olursa ajan ve belgeleri yerinde kalır. Ajanı ve belge klasörlerini kaldırmak, tetikleyicilerini silmek ve geçerli çalıştırmaları iptal etmek için <strong>Ajanı sil</strong>’i seçin. Eski iletiler ve başvurular <strong>Emekli edilmiş ajan</strong> altında kalır."
   },
   "words": {
     "title": "Sözcüklerin anlamı",

@@ -12,7 +12,7 @@
       },
       "documents": {
         "label": "Documents",
-        "summary": "Rédigez, partagez et synchronisez documents et tableurs avec les personnes et les agents."
+        "summary": "Rédigez, partagez et synchronisez documents et spreadsheets avec les personnes et les agents."
       },
       "clients": {
         "label": "Clients et ventes",
@@ -178,9 +178,9 @@
       "summary": "Organisez, rédigez, partagez et relisez des documents et des fichiers avec vos collaborateurs et agents."
     },
     "spreadsheets": {
-      "navLabel": "Feuilles de calcul",
-      "title": "Feuilles de calcul",
-      "summary": "Créez, importez, modifiez et exportez des feuilles de calcul que personnes et agents peuvent utiliser simultanément."
+      "navLabel": "Spreadsheets",
+      "title": "Spreadsheets",
+      "summary": "Créez, importez, modifiez et exportez des spreadsheets que personnes et agents peuvent utiliser simultanément."
     },
     "tablesGuide": {
       "navLabel": "Tableaux",
@@ -195,7 +195,7 @@
     "sharedDocuments": {
       "navLabel": "Documents partagés",
       "title": "Des documents partagés dans lesquels vos agents peuvent travailler",
-      "summary": "Un espace commun pour les documents, feuilles de calcul et fichiers de l’équipe, où les agents lisent et écrivent selon les mêmes règles d’accès que vous."
+      "summary": "Un espace commun pour les documents, spreadsheets et fichiers de l’équipe, où les agents lisent et écrivent selon les mêmes règles d’accès que vous."
     },
     "development": {
       "navLabel": "Développement logiciel",

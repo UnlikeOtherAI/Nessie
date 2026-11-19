@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumentit, keskustelut ja kojelaudat",
     "items": [
-      "<strong>Dokumentit</strong> on projektin oma dokumenttitila: muistiinpanot, taulukot, tiedostot ja kansiot. Kuka tahansa, joka voi avata projektin, voi lukea niitä, ja projektin tikettejä työstävät agentit voivat käyttää niitä.",
+      "<strong>Dokumentit</strong> on projektin oma dokumenttitila: muistiinpanot, spreadsheetit, tiedostot ja kansiot. Kuka tahansa, joka voi avata projektin, voi lukea niitä, ja projektin tikettejä työstävät agentit voivat käyttää niitä.",
       "<strong>Kanavat</strong> yleiskatsauksessa avaa projektin vilkkaimman keskustelun. Lisätäksesi kanavan mene päänavigoinnin <strong>Kanavat</strong>-kohtaan, avaa projektin rivin valikko ja valitse <strong>Lisää kanava projektiin</strong>.",
       "<strong>Kojelaudat</strong> näyttää elävät luvut projektiin yhdistetyistä palveluista. Aloita <strong>Tyhjästä kojelaudasta</strong> tai kuvaile haluamasi <strong>Kysy Dashboard Designerilta</strong>; katso <dashboards>Kojelaudat</dashboards>."
     ]

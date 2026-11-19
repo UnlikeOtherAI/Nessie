@@ -1,12 +1,12 @@
 {
-  "intro": "Enamik meeskondi hoiab oma teadmisi korraga neljas kohas: jagatud draivis, vikis, mida keegi ei uuenda, tabelites, mida saadetakse e-kirjaga ringi, ja selle inimese postkastis, kes kirjutas viimase versiooni. Agendid ei saa aidata dokumentidega, mida nad ei leia. Nessies elavad plaanid, märkmed, tabelid ja failid, millega sinu meeskond töötab, ühes kohas, ja sinu agendid töötavad neis kõrvuti sinuga — samade ligipääsudega nagu kõik teised.",
+  "intro": "Enamik meeskondi hoiab oma teadmisi korraga neljas kohas: jagatud draivis, vikis, mida keegi ei uuenda, spreadsheetides, mida saadetakse e-kirjaga ringi, ja selle inimese postkastis, kes kirjutas viimase versiooni. Agendid ei saa aidata dokumentidega, mida nad ei leia. Nessies elavad plaanid, märkmed, spreadsheetid ja failid, millega sinu meeskond töötab, ühes kohas, ja sinu agendid töötavad neis kõrvuti sinuga — samade ligipääsudega nagu kõik teised.",
   "figures": {
     "tree": {
       "alt": "Nessie Dokumendid, kus vasakul on kaustapuu ja paremal avatud dokument Launch plan.",
       "caption": "Kohvikuketi kevadine avamine: plaan, retseptid, tarnijate pakkumised, menüü kulud ja fotod ühes kaustas."
     },
     "spreadsheet": {
-      "alt": "Tabel Nessies, kus on rakendatud filter ja riba versioonist, mis salvestati enne, kui agent kustutas read.",
+      "alt": "Spreadsheet Nessies, kus on rakendatud filter ja riba versioonist, mis salvestati enne, kui agent kustutas read.",
       "caption": "Agent kustutas kolm rida. Nessie salvestas enne versiooni ja ütleb seda."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Üks koht sellele, mida sinu meeskond kirja paneb",
       "text": [
-        "Igal inimesel on <strong>Minu dokumendid</strong>. Igal projektil on oma kaust, projekti sees ja dokumentides. Ruumid hoiavad seda, mida grupp jagab, näiteks kogu ettevõtte poliitikad. Lae üles mis tahes — PDF-id, kontoritöö failid, fotod, arhiivid — või kirjuta Nessies: dokumente, tabeleid, mida mitu inimest korraga muudavad, ja klõpsatavaid vaateraame. Sirvi kõike veergudes, puuna või loendina, oma arvutis või telefonis."
+        "Igal inimesel on <strong>Minu dokumendid</strong>. Igal projektil on oma kaust, projekti sees ja dokumentides. Ruumid hoiavad seda, mida grupp jagab, näiteks kogu ettevõtte poliitikad. Lae üles mis tahes — PDF-id, kontoritöö failid, fotod, arhiivid — või kirjuta Nessies: dokumente, spreadsheeteid, mida mitu inimest korraga muudavad, ja klõpsatavaid vaateraame. Sirvi kõike veergudes, puuna või loendina, oma arvutis või telefonis."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Küsi, ja ta leiab dokumendi.</strong> Agent otsib dokumentidest, mida ta tohib lugeda, ja vastab nende põhjal.",
         "<strong>Vaata, kuidas ta kirjutab.</strong> Kui agent kirjutab aruannet, näed teksti saabumas, kui ta kirjutab. Peata ta igal hetkel ja midagi ei salvestata.",
         "<strong>Assistent iga dokumendi kõrval.</strong> Vajuta avatud dokumendil <strong>Assistent</strong> ja palu muudatust; agent muudab lehte, mida sa vaatad.",
-        "<strong>Elavad tabelid.</strong> Agent täidab või korrastab tabelit, samal ajal kui sina näed lahtrite muutumist, ja kõik näevad, kes seal on."
+        "<strong>Elavad spreadsheetid.</strong> Agent täidab või korrastab spreadsheeti, samal ajal kui sina näed lahtrite muutumist, ja kõik näevad, kes seal on."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Agendi mustandid ootavad sind.</strong> Agendi koostatud mustand on märgitud ülevaatamiseks. Näed muudatusi, palud teisi kommentaaris või avaldad.",
-        "<strong>Iga muudatus on versioon.</strong> Naase mis tahes varasema versiooni juurde, inimese või agendi tehtud. Tabelid salvestavad ise ühe enne, kui midagi hävitavat tehakse.",
+        "<strong>Iga muudatus on versioon.</strong> Naase mis tahes varasema versiooni juurde, inimese või agendi tehtud. Spreadsheetid salvestavad ise ühe enne, kui midagi hävitavat tehakse.",
         "<strong>Kustutamine küsib kaks korda</strong>, kui see eemaldaks kõigi jaoks kausta täis tööd."
       ]
     },
@@ -63,7 +63,7 @@
         "Tee kokkuvõttele paremklõps, vali <strong>Jagamine…</strong> ja jaga see kolleegiga."
       ],
       "after": [
-        "Iga samm on selgitatud juhendites: <documents>Dokumendid</documents>, <spreadsheets>Tabelid</spreadsheets> ja <folderSync>Dokumentide sünkroonimine arvutisse</folderSync>."
+        "Iga samm on selgitatud juhendites: <documents>Dokumendid</documents>, <spreadsheets>Spreadsheets</spreadsheets> ja <folderSync>Dokumentide sünkroonimine arvutisse</folderSync>."
       ]
     }
   },

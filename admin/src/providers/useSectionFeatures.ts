@@ -26,7 +26,6 @@ export const useSectionFeatures = () => {
   // Only a family reads the family words, so a work session never loads them.
   const { t } = useTranslation(family ? 'family-shell' : 'shell', { useSuspense: false })
   const isSuperAdmin = me?.user.superAdmin === true
-  const tables = me?.features?.tables === true
   const keepsSafe = useSafeKeeper(family && me?.context.supervised !== true
     && !(me?.user.roleIds.some(isAdminRole) ?? false))
   const { parent, supervised } = familyViewer(me)
@@ -53,7 +52,7 @@ export const useSectionFeatures = () => {
         items: familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[],
       }
     }
-    const admission = { isSuperAdmin, features: { tables } }
+    const admission = { isSuperAdmin }
     // A family's section opened in a work team is sent home, like a preview this person may not see.
     const answer = (section: string | null | undefined): SectionAnswer =>
       isFamilySurfaceSection(section) ? 'redirect' : sectionAnswer(section, admission)
@@ -74,5 +73,5 @@ export const useSectionFeatures = () => {
         isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
       } : item),
     }
-  }, [family, isSuperAdmin, keepsSafe, order, parent, projects, supervised, t, tables])
+  }, [family, isSuperAdmin, keepsSafe, order, parent, projects, supervised, t])
 }

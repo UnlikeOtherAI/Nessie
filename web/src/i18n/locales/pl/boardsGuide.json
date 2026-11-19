@@ -114,7 +114,7 @@
     "items": [
       "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",
       "<strong>Załączniki</strong>: <strong>Wgraj plik</strong> albo upuść pliki na listę. Usunięcie pliku oznacza go jako usunięty, z twoim imieniem i opcjonalnym powodem; nadal można go pobrać.",
-      "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy arkusz</strong>, które należą do zgłoszenia.",
+      "<strong>Dokumenty</strong>: powiąż dokument lub folder z Dokumentów projektu, wgraj plik albo rozpocznij <strong>Nową notatkę</strong> lub <strong>Nowy spreadsheet</strong>, które należą do zgłoszenia.",
       "<strong>Etykiety</strong>: wybierz istniejące albo wpisz nową nazwę i ją utwórz. <strong>Zarządzaj etykietami…</strong> otwiera ustawienia etykiet tablicy."
     ]
   },

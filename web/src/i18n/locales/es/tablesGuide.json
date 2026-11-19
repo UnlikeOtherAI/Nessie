@@ -4,23 +4,23 @@
     "find": {
       "title": "Dónde encontrarla",
       "items": [
-        "Abre <strong>Tablas</strong> en la barra de la izquierda, entre Docs y Admin. En el teléfono está en <strong>Más</strong>.",
-        "En Docs, una hoja de cálculo, un archivo CSV o uno de Excel abierto tiene <strong>Convertir en una tabla</strong> entre sus acciones. Abre la importación con ese archivo elegido.",
+        "Abre <strong>Documentos</strong> y elige <strong>Tablas</strong> en su primera columna. Las tablas de un proyecto están en ese proyecto: abre sus <strong>Documentos</strong> y elige <strong>Tablas</strong> arriba.",
+        "En Docs, un spreadsheet, un archivo CSV o uno de Excel abierto tiene <strong>Convertir en una tabla</strong> entre sus acciones. Abre la importación con ese archivo elegido.",
         "Cuando un agente crea o cambia una tabla en una conversación, publica una tarjeta con <strong>Abrir la tabla</strong>."
       ]
     },
     "choose": {
-      "title": "Una tabla o una hoja de cálculo",
+      "title": "Una tabla o un spreadsheet",
       "text": [
-        "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila, y para cualquier cosa que un agente mantenga al día entre ejecuciones. Usa una <spreadsheets>hoja de cálculo</spreadsheets> para fórmulas, formato y maquetación libre. Una hoja de cálculo se puede convertir en tabla, y una tabla se puede exportar a Excel."
+        "Usa una tabla para una lista que filtras, cuentas o actualizas fila a fila, y para cualquier cosa que un agente mantenga al día entre ejecuciones. Usa un <spreadsheets>spreadsheet</spreadsheets> para fórmulas, formato y maquetación libre. Un spreadsheet se puede convertir en tabla, y una tabla se puede exportar a Excel."
       ]
     },
     "create": {
       "title": "Crea una tabla",
       "steps": [
-        "Abre <strong>Tablas</strong> y pulsa <strong>Nueva tabla</strong>. La primera vez, pulsa <strong>Empezar una tabla vacía</strong>.",
+        "En <strong>Documentos</strong>, elige <strong>Nuevo</strong> → <strong>Tabla</strong>, o abre <strong>Tablas</strong> y pulsa <strong>Nueva tabla</strong>. Cuando todavía no hay ninguna, el botón es <strong>Empezar una tabla vacía</strong>, o <strong>Crear la primera tabla</strong> en un proyecto.",
         "Escribe un <strong>Nombre</strong> y, en <strong>¿Qué es una fila?</strong>, di qué es cada fila, por ejemplo «Un local al que podríamos vender». Los agentes lo leen primero.",
-        "En <strong>Quién puede verla y cambiarla</strong>, deja <strong>Todo el equipo</strong> o elige <strong>Solo un proyecto</strong>.",
+        "En <strong>Quién puede verla y cambiarla</strong>, deja <strong>Todo el equipo</strong> o elige <strong>Solo un proyecto</strong>. Una tabla creada en los Documentos de un proyecto pertenece a ese proyecto, salvo que la cambies aquí.",
         "Pulsa <strong>Crear tabla</strong>. La tabla se abre con tres columnas que puedes renombrar o quitar: Nombre, Notas y Hecho."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importa una hoja de cálculo o un CSV",
+      "title": "Importa un spreadsheet o un CSV",
       "steps": [
-        "Abre <strong>Tablas</strong> y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Docs.",
+        "Abre <strong>Tablas</strong> en Documentos y pulsa <strong>Importar</strong>, o usa <strong>Convertir en una tabla</strong> en un archivo de Documentos.",
         "En <strong>¿Dónde está la lista?</strong>, elige <strong>Subir un archivo</strong> para un CSV o Excel, o <strong>Elegir de Documentos</strong>. Si es un Excel con varias hojas, elige una en <strong>¿Qué hoja?</strong>.",
         "En <strong>Revisa las columnas</strong>, mira cada columna: si incluirla, su nombre y su tipo, con tres valores de ejemplo. Nessie sugiere un tipo según los valores y explica por qué, por ejemplo «Todos los valores son fechas, así que se puede ordenar por fecha». Cambia lo que esté mal. <strong>Incluir todas</strong>, <strong>No incluir ninguna</strong> y <strong>Buscar una columna</strong> ayudan con los archivos anchos. Si el archivo no tiene fila de encabezados, desactiva <strong>La primera fila contiene los encabezados</strong>. La primera fila se importa entonces como una fila más, y las columnas se llaman Columna 1, Columna 2, etc., hasta que les cambies el nombre.",
         "Indica el <strong>Nombre de la tabla</strong>, elige quién puede verla y cambiarla, y pulsa <strong>Importar</strong>.",
@@ -127,7 +127,7 @@
         "Una tabla admite hasta 250.000 filas y 300 columnas, y un equipo hasta 200 tablas. La persona que gestiona tu Nessie puede cambiar estos límites.",
         "No hay fórmulas ni vínculos entre filas de tablas distintas. La única búsqueda entre tablas es el filtro <strong>está en una columna de otra tabla</strong>.",
         "«Esta semana», «el mes pasado» y «en los últimos 30 días» se calculan en UTC.",
-        "Una hoja de cálculo importada desde Docs se lee en su última versión guardada.",
+        "Un spreadsheet importado desde Docs se lee en su última versión guardada.",
         "En los teléfonos, una tabla funciona como lista: busca, abre una fila para editar sus campos, o elige <strong>Mostrar como tabla</strong> para ver la cuadrícula completa.",
         "Si quien administra tu Nessie desactiva Tablas, desaparece la sección Tablas y también las herramientas de tablas de los agentes y de los programas de IA conectados."
       ]

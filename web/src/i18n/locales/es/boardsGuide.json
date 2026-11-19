@@ -114,7 +114,7 @@
     "items": [
       "<strong>Comentarios</strong>: escribe en el cuadro de la parte inferior y elige <strong>Publicar</strong>. <strong>Adjuntar</strong> añade un archivo, como documento o como adjunto. Tus propios comentarios se pueden editar o eliminar desde su menú.",
       "<strong>Adjuntos</strong>: <strong>Subir archivo</strong>, o arrastra archivos a la lista. Quitar un archivo lo marca como eliminado, con tu nombre y un motivo opcional; sigue siendo descargable.",
-      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o una <strong>Nueva hoja de cálculo</strong> que pertenezca al ticket.",
+      "<strong>Documentos</strong>: enlaza un documento o una carpeta de los Documentos del proyecto, sube un archivo, o inicia una <strong>Nueva nota</strong> o un <strong>Nuevo spreadsheet</strong> que pertenezca al ticket.",
       "<strong>Etiquetas</strong>: elige las existentes, o escribe un nombre nuevo y créalo. <strong>Gestionar etiquetas…</strong> abre los ajustes de etiquetas del tablero."
     ]
   },

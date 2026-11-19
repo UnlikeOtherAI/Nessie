@@ -22,6 +22,7 @@ import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { documentsTreeIcon, found, namedWith, pressedWith, type Kind } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
+import { TablesIcon } from '../../tables/TablesIcon'
 import { pageExpansionId } from './useDocumentsTreeExpansion'
 
 type ReadState = 'loading' | 'failed' | 'ready'
@@ -75,6 +76,8 @@ export type DocumentsTreeInput = {
   /** A private scoped tree reads its selected space, never the org root. */
   scopedSpaceId?: string
   t: TFunction<'knowledgeFinder'>
+  /** The Tables row, absent where the deployment has Tables off. */
+  tables: boolean
   token: string | null
 }
 
@@ -343,6 +346,8 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
             t('myDocuments'),
             { icon: 'home' },
           ),
+          ...(input.tables ? [{ ...virtual({ id: 'virtual:tables', kind: 'tables' }, t('tables'), 'rows'),
+            leading: <TablesIcon className="h-4 w-4" /> }] : []),
         ],
         status: 'ready',
       },

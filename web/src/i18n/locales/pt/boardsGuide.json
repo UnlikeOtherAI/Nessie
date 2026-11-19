@@ -114,7 +114,7 @@
     "items": [
       "<strong>Comentários</strong>: escreva na caixa em baixo e escolha <strong>Publicar</strong>. <strong>Anexar</strong> acrescenta um ficheiro, como documento ou como anexo. Os seus próprios comentários podem ser editados ou eliminados a partir do menu.",
       "<strong>Anexos</strong>: <strong>Carregar ficheiro</strong>, ou arraste ficheiros para a lista. Remover um ficheiro marca-o como removido, com o seu nome e um motivo opcional; continua a poder ser transferido.",
-      "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou uma <strong>Nova folha de cálculo</strong> que pertença ao ticket.",
+      "<strong>Documentos</strong>: ligue um documento ou uma pasta dos Documentos do projeto, carregue um ficheiro, ou inicie uma <strong>Nova nota</strong> ou um <strong>Novo spreadsheet</strong> que pertença ao ticket.",
       "<strong>Etiquetas</strong>: escolha as existentes, ou escreva um novo nome e crie-o. <strong>Gerir etiquetas…</strong> abre as definições de etiquetas do quadro."
     ]
   },

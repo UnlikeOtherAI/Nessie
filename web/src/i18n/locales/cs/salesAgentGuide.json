@@ -22,7 +22,7 @@
       },
       {
         "term": "Zdroj v Dokumentech",
-        "meaning": "Složka, která drží váš seznam firem, sdílená s agentem pod <strong>Agenti s přístupem</strong>, plus jeho nástroje <strong>Znalostní báze</strong> a <strong>Tabulky</strong> pro její čtení."
+        "meaning": "Složka, která drží váš seznam firem, sdílená s agentem pod <strong>Agenti s přístupem</strong>, plus jeho nástroje <strong>Znalostní báze</strong> a <strong>Spreadsheety</strong> pro její čtení."
       },
       {
         "term": "Výzkumné nástroje",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Než začnete",
     "items": [
-      "Váš seznam firem v Dokumentech: tabulka s jedním řádkem na firmu a ideálně se stálým ID pro každý řádek. Viz <spreadsheets>Tabulky</spreadsheets>.",
+      "Váš seznam firem v Dokumentech: spreadsheet s jedním řádkem na firmu a ideálně se stálým ID pro každý řádek. Viz <spreadsheets>Spreadsheety</spreadsheets>.",
       "Krátký dokument, který říká, co prodáváte a co smíte tvrdit: produkty, co dělají a co neslibovat. Zprávy agenta nesmí říkat nic, co v něm není.",
       "CRM vašeho týmu. Viz <crm>Kontakty a CRM</crm>.",
       "E-mailový kanál nebo telefonní číslo v Klientech, ze kterých zprávy odejdou. Viz <channels>Zákaznické kanály</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Otevřete <strong>Dokumenty</strong> a složku, která drží seznam a váš dokument s nabídkou.",
       "Otevřete <strong>Sdílení &amp; nastavení</strong>. Pod <strong>Agenti s přístupem</strong> vyberte agenta a počkejte, až zmizí <strong>Ukládání…</strong>.",
-      "Na záložce <strong>Přístup</strong> agenta zkontrolujte, že jsou zapnuté nástroje <strong>Znalostní báze</strong> a <strong>Tabulky</strong>. Bez nich agent složku, kterou dostal, neotevře."
+      "Na záložce <strong>Přístup</strong> agenta zkontrolujte, že jsou zapnuté nástroje <strong>Znalostní báze</strong> a <strong>Spreadsheety</strong>. Bez nich agent složku, kterou dostal, neotevře."
     ],
     "after": [
       "Sdílejte jen jednu složku, kterou úkol potřebuje, ne celý prostor. Agent vidí jen to, co s ním sdílíte."
@@ -199,7 +199,7 @@
       "<strong>Kontakty patří tam, kde byly nalezeny.</strong> Veřejná schránka nebo rezervační číslo podniku patří podniku, ne jeho majiteli: uchovejte ho u firmy, ne u záznamu osoby. Žádné odhadované adresy.",
       "<strong>Pište tomu, kdo adresu čte.</strong> Pokud nikdo neví, kdo čte schránku podniku, oslovte podnik, ne pojmenovanou osobu.",
       "<strong>Data znamenají to, co říkají.</strong> Datum registrace firmy není datum, kdy její majitel převzal tento podnik.",
-      "<strong>Provozuje se teď, zkontrolováno teď.</strong> Stav v tabulce je stará informace; aktuální jídelní lístek nebo otevírací doba jsou důkaz.",
+      "<strong>Provozuje se teď, zkontrolováno teď.</strong> Stav ve spreadsheetu je stará informace; aktuální jídelní lístek nebo otevírací doba jsou důkaz.",
       "<strong>Každý údaj má zdroj:</strong> adresu, datum čtení a to, jak si je agent jistý. Zapisuje se i to, co nenašel.",
       "<strong>Odmítnuté firmy se uchovávají.</strong> Uzavřené, duplicitní nebo mimo rozsah — výzkum a důvod zůstanou v CRM.",
       "<strong>Záznamy se hledají dřív, než se vytvoří,</strong> podle názvu, adresy a IČO.",

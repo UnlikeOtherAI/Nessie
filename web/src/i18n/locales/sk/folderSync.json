@@ -35,10 +35,10 @@
         "<strong>Priečinky</strong> sa zobrazia ako priečinky, jeden pre každý priestor a projekt, ktoré môžete čítať, s vašimi vlastnými dokumentmi pod Moje dokumenty.",
         "<strong>Nahrané súbory</strong> si zachovávajú svoj pôvodný formát a synchronizujú sa oboma smermi, keď ich môžete upravovať.",
         "<strong>Dokumenty</strong> sa stanú súbormi Markdown (.md) a synchronizujú sa oboma smermi. Dokument s formátovaním, ktoré súbor Markdown nedokáže uchovať, je na počítači iba na čítanie.",
-        "<strong>Tabuľky</strong> sa stanú súbormi .xlsx ich poslednej uloženej verzie a sú na počítači iba na čítanie. Upravujte ich v Nessie."
+        "<strong>Spreadsheety</strong> sa stanú súbormi .xlsx ich poslednej uloženej verzie a sú na počítači iba na čítanie. Upravujte ich v Nessie."
       ],
       "after": [
-        "Nekopíruje sa: vlastné dokumenty agentov, dokumenty, ktoré ste dostali zdieľané jednotlivo, archivované dokumenty, odkazy a skratky a súbory väčšie ako 5 GB. Úplne nová tabuľka sa objaví, keď sa uloží jej prvá verzia."
+        "Nekopíruje sa: vlastné dokumenty agentov, dokumenty, ktoré ste dostali zdieľané jednotlivo, archivované dokumenty, odkazy a skratky a súbory väčšie ako 5 GB. Úplne nový spreadsheet sa objaví, keď sa uloží jeho prvá verzia."
       ]
     },
     "decide": {

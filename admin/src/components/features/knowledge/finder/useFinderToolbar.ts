@@ -25,6 +25,7 @@ export type FinderToolbarInput = {
   onCreateRootFolder?: () => void
   onCreateWireframe?: (parentPageId: string | null) => void
   onCreateSpreadsheet?: (parentPageId: string | null) => void
+  onCreateTable?: () => void
   onOpenSettings: () => void
   onSelectSort: (sort: FinderSort) => void
   onSelectView: (view: FinderView) => void
@@ -57,6 +58,7 @@ export const useFinderToolbar = (input: FinderToolbarInput) => {
     onCreateFolder: input.isRootColumn ? input.onCreateRootFolder : () => {
       setCreatingFolderIn(input.activeKey)
     },
+    onCreateTable: input.onCreateTable,
     onOpenSettings: input.onOpenSettings,
     onSelectSort: input.onSelectSort,
     onSelectView: input.onSelectView,

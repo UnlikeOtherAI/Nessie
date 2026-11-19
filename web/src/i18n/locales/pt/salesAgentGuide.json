@@ -22,7 +22,7 @@
       },
       {
         "term": "A fonte nos Docs",
-        "meaning": "A pasta que contém a sua lista de empresas, partilhada com o agente em <strong>Agentes com acesso</strong>, mais as ferramentas <strong>Base de conhecimento</strong> e <strong>Folhas de cálculo</strong> para a ler."
+        "meaning": "A pasta que contém a sua lista de empresas, partilhada com o agente em <strong>Agentes com acesso</strong>, mais as ferramentas <strong>Base de conhecimento</strong> e <strong>Spreadsheets</strong> para a ler."
       },
       {
         "term": "Ferramentas de pesquisa",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Antes de começar",
     "items": [
-      "A sua lista de empresas nos Docs: uma folha de cálculo com uma linha por empresa e, idealmente, um ID estável para cada linha. Veja <spreadsheets>Folhas de cálculo</spreadsheets>.",
+      "A sua lista de empresas nos Docs: um spreadsheet com uma linha por empresa e, idealmente, um ID estável para cada linha. Veja <spreadsheets>Spreadsheets</spreadsheets>.",
       "Um documento curto que diga o que vende e o que pode afirmar: produtos, o que fazem, e o que não deve prometer. As mensagens do agente não devem dizer nada que não esteja nele.",
       "O CRM da equipa. Veja <crm>Contactos e o CRM</crm>.",
       "Um canal de email ou um número de telefone nos Clientes, de onde as mensagens sairão. Veja <channels>Canais dos clientes</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Abra os <strong>Docs</strong> e a pasta que contém a lista e o documento da sua proposta.",
       "Abra <strong>Partilha & definições</strong>. Em <strong>Agentes com acesso</strong>, selecione o agente e aguarde até <strong>A guardar…</strong> desaparecer.",
-      "No separador <strong>Acesso</strong> do agente, verifique se as ferramentas <strong>Base de conhecimento</strong> e <strong>Folhas de cálculo</strong> estão ativas. Sem elas, o agente não consegue abrir a pasta que lhe foi dada."
+      "No separador <strong>Acesso</strong> do agente, verifique se as ferramentas <strong>Base de conhecimento</strong> e <strong>Spreadsheets</strong> estão ativas. Sem elas, o agente não consegue abrir a pasta que lhe foi dada."
     ],
     "after": [
       "Partilhe apenas a pasta que o trabalho precisa, e não um espaço inteiro. O agente só vê o que lhe partilhar."
@@ -199,7 +199,7 @@
       "<strong>Os contactos pertencem ao sítio onde foram encontrados.</strong> A caixa de correio pública ou o número de reservas de um estabelecimento são do estabelecimento, e não do seu proprietário: mantenha-os com a empresa, e não no registo de uma pessoa. Nada de endereços adivinhados.",
       "<strong>Escreva a quem lê o endereço.</strong> Se ninguém sabe quem lê a caixa de correio do estabelecimento, escreva ao estabelecimento, e não a uma pessoa nomeada.",
       "<strong>As datas significam o que dizem.</strong> A data em que uma empresa foi registada não é a data em que o seu proprietário assumiu este estabelecimento.",
-      "<strong>Em funcionamento agora, verificado agora.</strong> O estado numa folha de cálculo é notícia antiga; uma ementa ou um horário de abertura atuais são provas.",
+      "<strong>Em funcionamento agora, verificado agora.</strong> O estado num spreadsheet é notícia antiga; uma ementa ou um horário de abertura atuais são provas.",
       "<strong>Cada facto tem uma fonte:</strong> o endereço, a data em que foi lido, e o grau de certeza do agente. O que não conseguiu encontrar também fica escrito.",
       "<strong>As empresas rejeitadas são guardadas.</strong> Encerradas, duplicadas ou fora do âmbito, a pesquisa e a razão ficam no CRM.",
       "<strong>Os registos são pesquisados antes de serem criados,</strong> pelo nome, morada e número de registo da empresa.",

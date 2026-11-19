@@ -77,7 +77,7 @@
   "docs": {
     "title": "Dokumendid, vestlused ja armatuurlauad",
     "items": [
-      "<strong>Dokumendid</strong> on projekti enda dokumendiruum: märkmed, tabelid, failid ja kaustad. Kõik, kes saavad projekti avada, saavad neid lugeda ja projekti piletitel töötavad agendid saavad neid kasutada.",
+      "<strong>Dokumendid</strong> on projekti enda dokumendiruum: märkmed, spreadsheetid, failid ja kaustad. Kõik, kes saavad projekti avada, saavad neid lugeda ja projekti piletitel töötavad agendid saavad neid kasutada.",
       "<strong>Kanalid</strong> ülevaates avab projekti kõige aktiivsema vestluse. Selle lisamiseks mine põhinavigatsioonis jaotisse <strong>Kanalid</strong>, ava projekti rea menüü ja vali <strong>Lisa kanal projekti</strong>.",
       "<strong>Armatuurlauad</strong> näitab elavaid numbreid projekti ühendatud teenustest. Alusta tühjast <strong>Tühjast armatuurlaual</strong> või kirjelda, mida tahad, nupuga <strong>Küsi armatuurlaua kujundajalt</strong>; vaata <dashboards>Armatuurlauad</dashboards>."
     ]

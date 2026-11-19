@@ -38,7 +38,7 @@
     "items": [
       "<strong>Outlook Calendar</strong>：予定の一覧表示と閲覧、予定ありの時間の確認、予定の作成・変更・キャンセル、招待への返信。",
       "<strong>Microsoft Teams</strong>：チャット、チーム、チャネルの一覧表示、最近のメッセージの閲覧、チャットやチャネルへのメッセージ送信。パーソナル アシスタントは Teams 会議のリンクを作成したり、それで通話を始めたりもできます。",
-      "<strong>OneDrive</strong>：OneDrive の検索、フォルダーの一覧表示、ドキュメント、PDF、スプレッドシート、テキスト ファイルの閲覧。",
+      "<strong>OneDrive</strong>：OneDrive の検索、フォルダーの一覧表示、ドキュメント、PDF、spreadsheet、テキスト ファイルの閲覧。",
       "<strong>SharePoint</strong>：開けるサイトの検索、そのドキュメント ライブラリの一覧表示、ファイルの閲覧。",
       "<strong>Microsoft Excel</strong>：ブックのセルの閲覧、行の追加、セルの変更。"
     ]

@@ -35,10 +35,10 @@
         "A <strong>Mappák</strong> mappaként jelennek meg, minden olyan térhez és projekthez egyet, amelyet olvashat, a saját dokumentumai pedig a Saját dokumentumok alatt.",
         "A <strong>Feltöltött fájlok</strong> megőrzik eredeti formátumukat, és mindkét irányban szinkronizálódnak, ha szerkeszthetők.",
         "A <strong>Dokumentumok</strong> Markdown (.md) fájlokká válnak, és mindkét irányban szinkronizálódnak. Az a dokumentum, amelynek formázását Markdown-fájl nem tudja tárolni, a számítógépen csak olvasható.",
-        "A <strong>Táblázatok</strong> a legutóbb mentett verziójukkal .xlsx-fájlokká válnak, és a számítógépen csak olvashatók. Szerkessze őket a Nessie-ben."
+        "A <strong>Spreadsheetek</strong> a legutóbb mentett verziójukkal .xlsx-fájlokká válnak, és a számítógépen csak olvashatók. Szerkessze őket a Nessie-ben."
       ],
       "after": [
-        "Nem másolódik: az ügynökök saját dokumentumai, az Önnel egyenként megosztott dokumentumok, az archivált dokumentumok, a hivatkozások és parancsikonok, valamint az 5 GB-nál nagyobb fájlok. Egy újonnan létrehozott táblázat akkor jelenik meg, amikor az első verzióját elmentették."
+        "Nem másolódik: az ügynökök saját dokumentumai, az Önnel egyenként megosztott dokumentumok, az archivált dokumentumok, a hivatkozások és parancsikonok, valamint az 5 GB-nál nagyobb fájlok. Egy újonnan létrehozott spreadsheet akkor jelenik meg, amikor az első verzióját elmentették."
       ]
     },
     "decide": {

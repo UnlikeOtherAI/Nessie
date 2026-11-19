@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
         "boardsWrite": "Tworzenia, edycji i przenoszenia zgłoszeń oraz wszystkiego, co na nich jest",
-        "documentsRead": "Przestrzeni wiedzy, dokumentów i arkuszy",
+        "documentsRead": "Przestrzeni wiedzy, dokumentów i spreadsheetów",
         "documentsWrite": "Pisania i edycji dokumentów oraz proszenia o opublikowanie jednego z nich",
         "clientsRead": "Skrzynki klienta, kontaktów, list kontaktów, newsletterów i formularzy kontaktowych",
         "clientsWrite": "Notatek, przejmowania, przydzielania i zamykania rozmów, list kontaktów oraz przygotowywania newsletterów",

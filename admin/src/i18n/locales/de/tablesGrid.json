@@ -133,7 +133,7 @@
     "openGroup": "Zeilen dieser Gruppe anzeigen"
   },
   "states": {
-    "noRows": "<strong>Noch keine Zeilen.</strong> Fügen Sie die erste hinzu oder importieren Sie eine Tabelle.",
+    "noRows": "<strong>Noch keine Zeilen.</strong> Fügen Sie die erste hinzu oder importieren Sie ein Spreadsheet.",
     "addRow": "Zeile hinzufügen",
     "importRows": "Zeilen importieren",
     "noMatch": "<strong>Keine Zeile passt zu diesem Filter.</strong>",

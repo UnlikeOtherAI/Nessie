@@ -35,10 +35,10 @@
         "<strong>Foldery</strong> pojawiają się jako foldery, po jednym dla każdej przestrzeni i projektu, które możesz czytać, a twoje własne dokumenty znajdują się w Moich dokumentach.",
         "<strong>Wgrane pliki</strong> zachowują oryginalny format i synchronizują się w obie strony, gdy możesz je edytować.",
         "<strong>Dokumenty</strong> stają się plikami Markdown (.md) i synchronizują się w obie strony. Dokument z formatowaniem, którego plik Markdown nie może zawierać, jest tylko do odczytu na komputerze.",
-        "<strong>Arkusze</strong> stają się plikami .xlsx ze swojej ostatniej zapisanej wersji i są tylko do odczytu na komputerze. Edytuj je w Nessie."
+        "<strong>Spreadsheety</strong> stają się plikami .xlsx ze swojej ostatniej zapisanej wersji i są tylko do odczytu na komputerze. Edytuj je w Nessie."
       ],
       "after": [
-        "Nie są kopiowane: własne dokumenty agentów, dokumenty udostępnione tobie pojedynczo, zarchiwizowane dokumenty, linki i skróty oraz pliki większe niż 5 GB. Nowo utworzony arkusz pojawi się po zapisaniu jego pierwszej wersji."
+        "Nie są kopiowane: własne dokumenty agentów, dokumenty udostępnione tobie pojedynczo, zarchiwizowane dokumenty, linki i skróty oraz pliki większe niż 5 GB. Nowo utworzony spreadsheet pojawi się po zapisaniu jego pierwszej wersji."
       ]
     },
     "decide": {

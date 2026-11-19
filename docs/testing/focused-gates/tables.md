@@ -50,7 +50,8 @@ pnpm exec turbo run test --filter=@nessie/admin
 headless over mock data (`admin/e2e/tables/fixture.tsx` and its `mock-*.ts`
 files). It draws every state of every Tables screen at 1280 and 390 px and
 fails when a screen's key words are missing or the page logs an error: the
-list's four states and its help rail, New table, Table settings, Recently
+list's four states and its help rail, a project's Tables (only its tables,
+and its empty state with Create your first table), New table, Table settings, Recently
 deleted, the table page, the grid, the Filter, Sort, Columns and Summarise
 popovers, Ask a question and live changes. It then clicks through the
 journeys a person makes: the bar, Save as a view, a full table and Ask a

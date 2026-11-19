@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
         "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik, mis nende peal on",
-        "documentsRead": "Teadmiste ruumid, dokumendid ja tabelid",
+        "documentsRead": "Teadmiste ruumid, dokumendid ja spreadsheetid",
         "documentsWrite": "Nende koostamine ja muutmine ning avaldamise palumine",
         "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
         "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",

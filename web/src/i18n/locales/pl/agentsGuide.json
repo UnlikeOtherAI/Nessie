@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Usuń agenta",
-    "text": "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> w zespole agenta. Możesz usuwać własnych agentów; właściciele i administratorzy organizacji mogą też usuwać agentów współdzielonych. Użyj przycisku usuwania w wierszu albo otwórz agenta → <strong>Zaawansowane</strong> → <strong>Usuń tego agenta</strong>. Potwierdzenie oferuje <strong>Pobierz ZIP</strong>, abyś najpierw mógł zachować jego dokumenty. ZIP zawiera przesłane pliki, tekst dokumentów, arkusze i foldery, do 500 elementów i 60 MiB zawartości plików. Nieudane pobranie zostawia agenta i jego dokumenty na miejscu. Wybierz <strong>Usuń agenta</strong>, aby usunąć agenta i jego foldery dokumentów, usunąć jego wyzwalacze i anulować bieżące uruchomienia. Dawne wiadomości i odwołania pozostają pod <strong>Wycofany agent</strong>."
+    "text": "Otwórz <strong>Administracja</strong> → <strong>Agenci</strong> w zespole agenta. Możesz usuwać własnych agentów; właściciele i administratorzy organizacji mogą też usuwać agentów współdzielonych. Użyj przycisku usuwania w wierszu albo otwórz agenta → <strong>Zaawansowane</strong> → <strong>Usuń tego agenta</strong>. Potwierdzenie oferuje <strong>Pobierz ZIP</strong>, abyś najpierw mógł zachować jego dokumenty. ZIP zawiera przesłane pliki, tekst dokumentów, spreadsheety i foldery, do 500 elementów i 60 MiB zawartości plików. Nieudane pobranie zostawia agenta i jego dokumenty na miejscu. Wybierz <strong>Usuń agenta</strong>, aby usunąć agenta i jego foldery dokumentów, usunąć jego wyzwalacze i anulować bieżące uruchomienia. Dawne wiadomości i odwołania pozostają pod <strong>Wycofany agent</strong>."
   },
   "words": {
     "title": "Znaczenie słów",

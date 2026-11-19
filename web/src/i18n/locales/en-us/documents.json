@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Latest, Shared with me, My Documents, Agents and spaces",
+      "title": "Latest, Shared with me, My Documents, Tables, Agents and spaces",
       "items": [
         "<strong>Latest</strong> — what you and your team edited most recently, newest first.",
         "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them.",
         "<strong>My Documents</strong> — your own documents. Only you see them, and anyone you share them with.",
+        "<strong>Tables</strong> — your team’s lists with a column for each fact, kept apart from the folders. See <tables>tables</tables>.",
         "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it. Organization owners and admins can also read project folders in the selected team without joining the project.",
         "<strong>Agents</strong> — the documents each agent keeps. People who can see the agent can read them.",
         "<strong>Spaces</strong> — shared folders for a group of people, such as one for the whole company."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Create a document, spreadsheet or wireframe",
+      "title": "Create a document, spreadsheet, table or wireframe",
       "steps": [
         "Open the folder where it should go.",
-        "Press <strong>New</strong> and choose <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Wireframe</strong> or <strong>Upload…</strong>.",
+        "Press <strong>New</strong> and choose <strong>Folder</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Table</strong>, <strong>Wireframe</strong> or <strong>Upload…</strong>.",
         "Type a title. A new document opens in the editor; a spreadsheet or wireframe opens ready to use."
       ],
       "after": [
-        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for each of them."
+        "Right-clicking an empty part of a folder offers the same choices. An empty folder also shows buttons for the ones that go in it.",
+        "A table is not kept in the folder: it opens in <strong>Tables</strong>, and one made in a project’s folder belongs to that project."
       ]
     },
     "write": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "A project’s Docs",
       "text": [
-        "Every project has its own folder of documents, shown in the project under <strong>Docs</strong> and in Documents under <strong>Projects</strong>. It is the same folder in both places. Everyone in the project can read and write in it, and so can the agents working in the project."
+        "Every project has its own folder of documents, shown in the project under <strong>Docs</strong> and in Documents under <strong>Projects</strong>. It is the same folder in both places. Everyone in the project can read and write in it, and so can the agents working in the project. <strong>Tables</strong>, at the top of it, lists the tables that belong to the project."
       ]
     },
     "agents": {

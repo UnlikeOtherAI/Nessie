@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "Yksi tietue jokaista asiakasta kohden",
-    "text": "Ihmiset ja yritykset kenttineen, sähköposteineen ja numeroineen, elinkaarivaiheineen ja jokaisine keskusteluineen tietueella. Jokaisesta, joka kirjoittaa sinulle, tulee kontakti itsestään; lisää muut käsin, taulukosta tai LinkedIn-yhteyksistäsi. Agentit lukevat ja päivittävät samoja tietueita kuin henkilö, jota ne palvelevat, joten tutkimuksessa löydetty liidi ja verkkosivuilla vastattu kysymys päätyvät samalle tietueelle.",
+    "text": "Ihmiset ja yritykset kenttineen, sähköposteineen ja numeroineen, elinkaarivaiheineen ja jokaisine keskusteluineen tietueella. Jokaisesta, joka kirjoittaa sinulle, tulee kontakti itsestään; lisää muut käsin, spreadsheetistä tai LinkedIn-yhteyksistäsi. Agentit lukevat ja päivittävät samoja tietueita kuin henkilö, jota ne palvelevat, joten tutkimuksessa löydetty liidi ja verkkosivuilla vastattu kysymys päätyvät samalle tietueelle.",
     "guide": "Tuonti, listojen ylläpito ja kaksoiskappaleiden siivous: <guide>Kontaktit ja CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Avaa <strong>Clients</strong> ja paina <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>.",
       "Lisää kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> <channels>verkkosivun chat tai Facebook-sivusi</channels>.",
       "Aseta agentti kanavalle ja valitse <strong>Luonnokset hyväksyttäväksi</strong>, jolloin näet jokaisen vastauksen ennen lähettämistä.",
-      "<crm>Tuo kontaktisi</crm> taulukosta ja laita vakioasiakkaat listaan.",
+      "<crm>Tuo kontaktisi</crm> spreadsheetistä ja laita vakioasiakkaat listaan.",
       "Lähetä tälle listalle ensimmäinen <outreach>tavoitteluviesti</outreach> tai <newsletters>uutiskirje</newsletters>."
     ]
   },

@@ -53,6 +53,7 @@
       "backBoards": "Torna alle board",
       "backBoard": "Torna alla board",
       "backDashboards": "Torna alle dashboard",
+      "backDocs": "Torna a Documenti",
       "backDev": "Torna a Dev",
       "backAgent": "Torna all’agente",
       "taskSets": "Set di attività",
@@ -91,8 +92,7 @@
     },
     "projectsRail": "Progetti",
     "helpAndFeedback": "Aiuto e feedback",
-    "finance": "Finanze",
-    "tables": "Tabelle"
+    "finance": "Finanze"
   },
   "focus": {
     "turnOff": "Disattiva la modalità concentrazione",

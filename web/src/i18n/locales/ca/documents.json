@@ -1,5 +1,5 @@
 {
-  "intro": "Documents és on el teu equip guarda el que escriu: plans, notes, fulls de càlcul, maquetes i cada fitxer que puja. Les persones i els agents treballen als mateixos documents, amb les mateixes regles d'accés, i cada canvi es guarda com una versió a la qual pots tornar.",
+  "intro": "Documents és on el teu equip guarda el que escriu: plans, notes, spreadsheets, maquetes i cada fitxer que puja. Les persones i els agents treballen als mateixos documents, amb les mateixes regles d'accés, i cada canvi es guarda com una versió a la qual pots tornar.",
   "sections": {
     "find": {
       "title": "On trobar-ho",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Recents, Compartits amb mi, Els meus documents, Agents i espais",
+      "title": "Recents, Compartits amb mi, Els meus documents, Taules, Agents i espais",
       "items": [
         "<strong>Recents</strong> — el que tu i el teu equip heu editat més recentment, el més nou primer.",
         "<strong>Compartits amb mi</strong> — documents que altres persones han compartit directament amb tu. El número al costat els compta.",
         "<strong>Els meus documents</strong> — els teus propis documents. Només els veus tu, i qui tu vulguis que els vegi.",
+        "<strong>Taules</strong> — les llistes del vostre equip amb una columna per a cada dada, separades de les carpetes. Vegeu les <tables>taules</tables>.",
         "<strong>Projectes</strong> — una carpeta per a cada projecte del qual formes part. La veu tothom del projecte. Els propietaris i administradors de l’organització també poden llegir les carpetes dels projectes de l’equip seleccionat sense unir-se al projecte.",
         "<strong>Agents</strong> — els documents que guarda cada agent. Les persones que poden veure l'agent els poden llegir.",
         "<strong>Espais</strong> — carpetes compartides per a un grup de persones, com una per a tota l'empresa."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Crea un document, un full de càlcul o una maqueta",
+      "title": "Crea un document, un spreadsheet, una taula o una maqueta",
       "steps": [
         "Obre la carpeta on ha d'anar.",
-        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Full de càlcul</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
-        "Escriu un títol. Un document nou s'obre a l'editor; un full de càlcul o una maqueta s'obre a punt per fer-los servir."
+        "Prem <strong>Nou</strong> i tria <strong>Carpeta</strong>, <strong>Document</strong>, <strong>Spreadsheet</strong>, <strong>Taula</strong>, <strong>Maqueta</strong> o <strong>Puja…</strong>.",
+        "Escriu un títol. Un document nou s'obre a l'editor; un spreadsheet o una maqueta s'obre a punt per fer-los servir."
       ],
       "after": [
-        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a cadascuna d'elles."
+        "En fer clic dret en una part buida d'una carpeta s'ofereixen les mateixes opcions. Una carpeta buida també mostra botons per a les que hi van.",
+        "Una taula no es guarda a la carpeta: s'obre a <strong>Taules</strong>, i la que es fa a la carpeta d'un projecte pertany a aquest projecte."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Previsualitzacions.</strong> Els PDF, les imatges, els vídeos, l’àudio i els fitxers de text s’obren a Documents. La resta de fitxers d’Office, els llibres i els fitxers llargs s’obren com una previsualització de text cercable; baixa el fitxer per veure’n el disseny original.",
         "<strong>Documents de Word.</strong> Puja un fitxer .docx per importar-ne el text i l’estructura bàsica a un document de Nessie editable. El format pot variar. El fitxer original continuarà disponible per baixar-lo, fins i tot després d’editar el document.",
-        "<strong>Fitxers de full de càlcul.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un full de càlcul que pots editar aquí. Consulta <spreadsheets>Fulls de càlcul</spreadsheets>.",
+        "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
         "<strong>Una nova versió d'un fitxer.</strong> Tria <strong>Puja una versió nova…</strong> des del menú del fitxer. Les versions anteriors es mantenen al seu historial.",
         "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>Mostra el contingut de l'arxiu</strong>. <strong>Desarxiva</strong> els posa en una carpeta nova al costat."
@@ -180,7 +182,7 @@
         "Prem <strong>Descarrega el ZIP</strong>, <strong>Mou a…</strong> o <strong>Suprimeix</strong>."
       ],
       "after": [
-        "Un ZIP conté fins a 500 elements i 60 MiB. Les carpetes arriben amb tot el que hi ha dins que puguis veure. Els documents arriben com a Markdown o HTML, els fulls de càlcul com a .xlsx, les maquetes com a .wf.zip i els fitxers tal com es van pujar. Si un element falla en moure's o suprimir-se, els altres es mantenen fets i pots tornar a intentar la resta."
+        "Un ZIP conté fins a 500 elements i 60 MiB. Les carpetes arriben amb tot el que hi ha dins que puguis veure. Els documents arriben com a Markdown o HTML, els spreadsheets com a .xlsx, les maquetes com a .wf.zip i els fitxers tal com es van pujar. Si un element falla en moure's o suprimir-se, els altres es mantenen fets i pots tornar a intentar la resta."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Els Docs d'un projecte",
       "text": [
-        "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte."
+        "Cada projecte té la seva pròpia carpeta de documents, mostrada al projecte sota <strong>Docs</strong> i a Documents sota <strong>Projectes</strong>. És la mateixa carpeta en tots dos llocs. Tothom del projecte hi pot llegir i escriure, i també ho poden fer els agents que treballen al projecte. <strong>Taules</strong>, a dalt, enumera les taules que pertanyen al projecte."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Mira qui és en un document",
       "text": [
-        "Quan altres —persones o agents— tenen obert el mateix document o full de càlcul, les seves imatges apareixen a la part superior, i la seva posició al text queda marcada. Passa el cursor per sobre d'una imatge per veure on són."
+        "Quan altres —persones o agents— tenen obert el mateix document o spreadsheet, les seves imatges apareixen a la part superior, i la seva posició al text queda marcada. Passa el cursor per sobre d'una imatge per veure on són."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Escriu les <strong>Instruccions</strong> de l'agent i desa."
       ],
       "after": [
-        "Aleshores el document mostra <strong>Enviat a</strong> l'agent per revisar-lo, i <strong>Revisat per</strong> quan ja l'ha mirat; <strong>Obre el fil de revisió</strong> al seu menú obre la conversa. Pots pausar-lo o canviar-lo a <strong>Admin</strong> → <strong>Automatitzacions</strong>. L'agent mai no es desperta amb les seves pròpies edicions, i els fulls de càlcul no el despertan."
+        "Aleshores el document mostra <strong>Enviat a</strong> l'agent per revisar-lo, i <strong>Revisat per</strong> quan ja l'ha mirat; <strong>Obre el fil de revisió</strong> al seu menú obre la conversa. Pots pausar-lo o canviar-lo a <strong>Admin</strong> → <strong>Automatitzacions</strong>. L'agent mai no es desperta amb les seves pròpies edicions, i els spreadsheets no el despertan."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Crea un espai: un nom, qui el pot veure i quins agents hi poden treballar."
     },
     "newMenu": {
-      "alt": "El menú Nou: Carpeta, Document, Full de càlcul, Maqueta i Puja.",
-      "caption": "Nou afegeix una carpeta, un document, un full de càlcul o una maqueta, o puja fitxers."
+      "alt": "El menú Nou: Carpeta, Document, Spreadsheet, Maqueta i Puja.",
+      "caption": "Nou afegeix una carpeta, un document, un spreadsheet o una maqueta, o puja fitxers."
     },
     "archive": {
       "alt": "El contingut d'un arxiu enumerat en un diàleg, amb un botó Desarxiva.",

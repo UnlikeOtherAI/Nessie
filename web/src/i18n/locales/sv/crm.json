@@ -15,7 +15,7 @@
   },
   "crm": {
     "title": "En post för varje kund",
-    "text": "Personer och företag, med deras fält, e-postadresser och nummer, deras livscykelsteg och varje konversation på posten. Alla som skriver till dig blir en kontakt av sig själva; lägg till resten för hand, från ett kalkylblad eller från dina LinkedIn-kontakter. Agenter läser och uppdaterar samma poster som personen de arbetar för, så att ett lead som hittats genom research och en fråga som besvarats på webbplatsen hamnar på samma post.",
+    "text": "Personer och företag, med deras fält, e-postadresser och nummer, deras livscykelsteg och varje konversation på posten. Alla som skriver till dig blir en kontakt av sig själva; lägg till resten för hand, från ett spreadsheet eller från dina LinkedIn-kontakter. Agenter läser och uppdaterar samma poster som personen de arbetar för, så att ett lead som hittats genom research och en fråga som besvarats på webbplatsen hamnar på samma post.",
     "guide": "Så importerar du, håller listor och städar bort dubbletter: <guide>Kontakter och CRM</guide>."
   },
   "phone": {
@@ -58,7 +58,7 @@
       "Öppna <strong>Clients</strong> och tryck på <strong>Prova Clients gratis i en månad</strong>.",
       "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lägger du till en <channels>webbplatschatt eller din Facebook-sida</channels>.",
       "Sätt en agent på kanalen och välj <strong>Utkast för godkännande</strong>, så att du ser varje svar innan det går iväg.",
-      "<crm>Importera dina kontakter</crm> från ett kalkylblad, och lägg de stamkunderna i en lista.",
+      "<crm>Importera dina kontakter</crm> från ett spreadsheet, och lägg de stamkunderna i en lista.",
       "Skicka den listan sitt första <outreach>utskicksmeddelande</outreach> eller <newsletters>nyhetsbrev</newsletters>."
     ]
   },

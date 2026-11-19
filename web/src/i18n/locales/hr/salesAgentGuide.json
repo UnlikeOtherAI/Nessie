@@ -22,7 +22,7 @@
       },
       {
         "term": "Izvor u Dokumentima",
-        "meaning": "Mapa koja sadrži vaš popis tvrtki, podijeljena s agentom pod <strong>Agenti s pristupom</strong>, plus njegovi alati <strong>Baza znanja</strong> i <strong>Tablice</strong> za čitanje."
+        "meaning": "Mapa koja sadrži vaš popis tvrtki, podijeljena s agentom pod <strong>Agenti s pristupom</strong>, plus njegovi alati <strong>Baza znanja</strong> i <strong>Spreadsheeti</strong> za čitanje."
       },
       {
         "term": "Alati za istraživanje",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "Vaš popis tvrtki u Docs: tablica s jednim retkom po tvrtki i, po mogućnosti, stabilnim identifikatorom za svaki redak. Pogledajte <spreadsheets>Tablice</spreadsheets>.",
+      "Vaš popis tvrtki u Docs: spreadsheet s jednim retkom po tvrtki i, po mogućnosti, stabilnim identifikatorom za svaki redak. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
       "Kratak dokument koji kaže što prodajete i što smijete tvrditi: proizvode, što rade i čega ne obećavati. Poruke agenta ne smiju sadržavati ništa što nije u njemu.",
       "CRM vašeg tima. Pogledajte <crm>Kontakti i CRM</crm>.",
       "Kanal e-pošte ili telefonski broj u Clientsu s kojeg će poruke odlaziti. Pogledajte <channels>Kanale s kupcima</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Otvorite <strong>Dokumenti</strong> i mapu koja sadrži popis i vaš dokument o ponudi.",
       "Otvorite <strong>Dijeljenje &amp; postavke</strong>. Pod <strong>Agenti s pristupom</strong> odaberite agenta i pričekajte da nestane <strong>Spremanje…</strong>.",
-      "Na kartici <strong>Pristup</strong> agenta provjerite jesu li alati <strong>Baza znanja</strong> i <strong>Tablice</strong> uključeni. Bez njih agent ne može otvoriti mapu koja mu je dana."
+      "Na kartici <strong>Pristup</strong> agenta provjerite jesu li alati <strong>Baza znanja</strong> i <strong>Spreadsheeti</strong> uključeni. Bez njih agent ne može otvoriti mapu koja mu je dana."
     ],
     "after": [
       "Podijelite jednu mapu koju posao treba, a ne cijeli prostor. Agent vidi samo ono što mu podijelite."
@@ -199,7 +199,7 @@
       "<strong>Kontakti pripadaju mjestu na kojem su pronađeni.</strong> Javni sandučić ili broj za rezervacije lokala pripada lokalu, a ne njegovom vlasniku: zadržite ga uz tvrtku, a ne na zapisu osobe. Bez pogođenih adresa.",
       "<strong>Pišite onome tko čita adresu.</strong> Ako nitko ne zna tko čita sandučić lokala, obratite se lokalu, a ne imenovanoj osobi.",
       "<strong>Datumi znače ono što kažu.</strong> Datum registracije tvrtke nije datum kad je njezin vlasnik preuzeo ovaj lokal.",
-      "<strong>Radi sada, provjereno sada.</strong> Status u tablici je stara vijest; trenutačni jelovnik ili radno vrijeme su dokaz.",
+      "<strong>Radi sada, provjereno sada.</strong> Status u spreadsheetu je stara vijest; trenutačni jelovnik ili radno vrijeme su dokaz.",
       "<strong>Svaka činjenica ima izvor:</strong> adresu, datum čitanja i koliko je agent siguran. Zapisuje se i ono što nije mogao pronaći.",
       "<strong>Odbijene tvrtke se čuvaju.</strong> Zatvorene, duplicirane ili izvan opsega, istraživanje i razlog ostaju u CRM-u.",
       "<strong>Zapisi se pretražuju prije nego se stvore,</strong> prema imenu, adresi i matičnom broju tvrtke.",

@@ -7,6 +7,10 @@ import { buildProjectDocumentsChildren } from './buildDocumentsTreeModel'
 import type { FinderMenus } from './finder-menu-types'
 import { usePublishProjectDocumentsMenu } from './project-documents-menu'
 import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
+import type { SidebarMenuChildren } from '../../../shared/sidebar-menu'
+import { TablesIcon } from '../../tables/TablesIcon'
+import { projectTablesPath } from '../../tables/paths'
+import { useTablesEnabled } from '../../tables/useTablesEnabled'
 
 type ProjectDocumentsMenuPublisherProps = {
   activePageId?: string
@@ -50,29 +54,36 @@ export const ProjectDocumentsMenuPublisher = ({
   })
   const selectedPageId = activePageId ?? pagePath.at(-1)
   const spaces = knowledge.spaces
+  const tables = useTablesEnabled()
+  const documents = buildProjectDocumentsChildren({
+    ...shown,
+    desktop: isDesktopApp(),
+    expandedPageIds: expansion.expandedPageIds,
+    onCloseSpace: expansion.closeSpace,
+    onRetryPages: () => void pagesQuery.refetch(),
+    onRetrySpaces: () => void knowledge.refetchSpaces(),
+    onSelectSpace: (spaceId) => {
+      expansion.reopenSpace()
+      knowledge.selectSpace(spaceId)
+    },
+    onTogglePage: expansion.togglePage,
+    openSpaceId: expansion.openSpaceId,
+    pagesState: stateOf(pagesQuery),
+    retryLabel: t('retry'),
+    selectedPageId,
+    selectedSpaceId,
+    spaces,
+    spacesState: knowledge.spacesLoadFailed ? 'failed' : knowledge.spacesLoaded ? 'ready' : 'loading',
+    t,
+  })
+  // The project's Tables lead its Docs, as they lead the first column in Columns view.
+  const children: SidebarMenuChildren = tables && documents.status === 'ready'
+    ? { ...documents, items: [{ id: 'tables', kind: 'row', label: t('tables'),
+      leading: <TablesIcon className="h-4 w-4" />, to: projectTablesPath(projectId) }, ...documents.items] }
+    : documents
 
   usePublishProjectDocumentsMenu(projectId, {
-    children: buildProjectDocumentsChildren({
-      ...shown,
-      desktop: isDesktopApp(),
-      expandedPageIds: expansion.expandedPageIds,
-      onCloseSpace: expansion.closeSpace,
-      onRetryPages: () => void pagesQuery.refetch(),
-      onRetrySpaces: () => void knowledge.refetchSpaces(),
-      onSelectSpace: (spaceId) => {
-        expansion.reopenSpace()
-        knowledge.selectSpace(spaceId)
-      },
-      onTogglePage: expansion.togglePage,
-      openSpaceId: expansion.openSpaceId,
-      pagesState: stateOf(pagesQuery),
-      retryLabel: t('retry'),
-      selectedPageId,
-      selectedSpaceId,
-      spaces,
-      spacesState: knowledge.spacesLoadFailed ? 'failed' : knowledge.spacesLoaded ? 'ready' : 'loading',
-      t,
-    }),
+    children,
     // With several spaces one of them is always the row on screen.
     holdsSelection: Boolean(selectedPageId) || spaces.length > 1,
     isPageExpanded: (pageId) => expansion.expandedPageIds.has(pageId),

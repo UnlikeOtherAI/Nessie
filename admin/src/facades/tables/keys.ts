@@ -20,5 +20,7 @@ export const tableKeys = {
   typePreview: (tableId: string, columnId: string, to: unknown) =>
     ['tables', 'rows', tableId, 'type-preview', columnId, to] as const,
   history: (tableId: string) => ['tables', 'history', tableId] as const,
+  /** Every row write to one table, as a mutation key: what a live change waits behind. */
+  write: (tableId: string) => ['tables', 'write', tableId] as const,
   import: (importId: string) => ['tables', 'imports', importId] as const,
 }

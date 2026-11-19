@@ -1,12 +1,12 @@
 {
-  "intro": "Coinníonn an chuid is mó de na foirne a n-eolas i gceithre áit ag an am céanna: tiomáint roinnte, vicí nach nuashonraíonn duine ar bith, scarbhileoga a scaiptear trí ríomhphost, agus bosca isteach an duine a scríobh an leagan deireanach. Ní féidir le gníomhairí cabhrú le doiciméid nach féidir leo a aimsiú. In Nessie, tá na pleananna, na nótaí, na scarbhileoga agus na comhaid a oibríonn d’fhoireann uathu i n-áit amháin, agus oibríonn do ghníomhairí iontu in éineacht leat — leis an rochtain chéanna is atá ag gach duine eile.",
+  "intro": "Coinníonn an chuid is mó de na foirne a n-eolas i gceithre áit ag an am céanna: tiomáint roinnte, vicí nach nuashonraíonn duine ar bith, spreadsheets a scaiptear trí ríomhphost, agus bosca isteach an duine a scríobh an leagan deireanach. Ní féidir le gníomhairí cabhrú le doiciméid nach féidir leo a aimsiú. In Nessie, tá na pleananna, na nótaí, na spreadsheets agus na comhaid a oibríonn d’fhoireann uathu i n-áit amháin, agus oibríonn do ghníomhairí iontu in éineacht leat — leis an rochtain chéanna is atá ag gach duine eile.",
   "figures": {
     "tree": {
       "alt": "Doiciméid Nessie le crann fillteán ar thaobh na láimhe clé agus doiciméad Plean seolta oscailte ar thaobh na láimhe deise.",
       "caption": "Seoladh earraigh slabhra caifitéireachta: plean, oidis, luachanna soláthraithe, costais biachláir agus grianghraif i bhfillteán amháin."
     },
     "spreadsheet": {
-      "alt": "Scarbhileog i Nessie le scagaire curtha i bhfeidhm agus meabhrán do leagan a sábháladh sular scrios gníomhaire sraitheanna.",
+      "alt": "Spreadsheet i Nessie le scagaire curtha i bhfeidhm agus meabhrán do leagan a sábháladh sular scrios gníomhaire sraitheanna.",
       "caption": "Scrios gníomhaire trí shraith. Shábháil Nessie leagan roimhe sin, agus deir sé sin."
     },
     "share": {
@@ -18,7 +18,7 @@
     "one": {
       "title": "Áit amháin do rud a scríobhann d’fhoireann síos",
       "text": [
-        "Tá <strong>Mo Dhoiciméid</strong> ag gach duine. Tá fillteán dá chuid féin ag gach tionscadal, laistigh den tionscadal agus sna Doiciméid. Coinníonn spásanna an méid a roinneann grúpa, mar shampla beartais na cuideachta ar fad. Uaslódáil rud ar bith — PDFanna, comhaid Oifige, grianghraif, cartlanna — nó scríobh i Nessie: doiciméid, scarbhileoga a gcuireann roinnt daoine in eagar ag an am céanna, agus wireframes inchliceáilte. Brabhsáil an méid go léir i gcolúin, i gcrann nó i liosta, ar do ríomhaire nó ar do ghuthán."
+        "Tá <strong>Mo Dhoiciméid</strong> ag gach duine. Tá fillteán dá chuid féin ag gach tionscadal, laistigh den tionscadal agus sna Doiciméid. Coinníonn spásanna an méid a roinneann grúpa, mar shampla beartais na cuideachta ar fad. Uaslódáil rud ar bith — PDFanna, comhaid Oifige, grianghraif, cartlanna — nó scríobh i Nessie: doiciméid, spreadsheets a gcuireann roinnt daoine in eagar ag an am céanna, agus wireframes inchliceáilte. Brabhsáil an méid go léir i gcolúin, i gcrann nó i liosta, ar do ríomhaire nó ar do ghuthán."
       ]
     },
     "agents": {
@@ -27,7 +27,7 @@
         "<strong>Iarr, agus aimsíonn sé an doiciméad.</strong> Cuardaíonn gníomhaire na doiciméid a bhfuil cead aige iad a léamh agus freagraíonn sé astu.",
         "<strong>Féach air ag scríobh.</strong> Nuair a scríobhann gníomhaire tuarascáil, feiceann tú an téacs ag teacht de réir mar a scríobhann sé. Cuir stad air am ar bith agus ní shábháiltear rud ar bith.",
         "<strong>Cúntóir in aice le gach doiciméad.</strong> Brúigh <strong>Cúntóir</strong> ar aon doiciméad oscailte agus iarr athrú; cuireann an gníomhaire an leathanach a bhfuil tú ag féachaint air in eagar.",
-        "<strong>Scarbhileoga beo.</strong> Líonann gníomhaire scarbhileog nó glanann sé suas í agus tú ag faire ar na cealla ag athrú, agus feiceann gach duine cé atá inti."
+        "<strong>Spreadsheets beo.</strong> Líonann gníomhaire spreadsheet nó glanann sé suas é agus tú ag faire ar na cealla ag athrú, agus feiceann gach duine cé atá ann."
       ]
     },
     "control": {
@@ -37,7 +37,7 @@
       ],
       "items": [
         "<strong>Fanann dréachtaí gníomhaire leatsa.</strong> Marcáiltear an méid a dhréachtaíonn gníomhaire le haghaidh athbhreithnithe. Feiceann tú na hathruithe, iarrann tú cinn eile i dtuairim, nó foilsíonn tú.",
-        "<strong>Is leagan gach athrú.</strong> Fill ar aon leagan níos luaithe, is duine nó gníomhaire a rinne é. Sábhálann scarbhileoga leagan leo féin sula ndéantar rud ar bith millteach.",
+        "<strong>Is leagan gach athrú.</strong> Fill ar aon leagan níos luaithe, is duine nó gníomhaire a rinne é. Sábhálann spreadsheets leagan leo féin sula ndéantar rud ar bith millteach.",
         "<strong>Iarrann scriosadh faoi dhó</strong> nuair a bheadh fillteán lán oibre á bhaint ar fud an ghrúpa."
       ]
     },
@@ -63,7 +63,7 @@
         "Cliceáil go deas ar an achoimre, roghnaigh <strong>Roinnt…</strong> agus roinn le comhghleacaí é."
       ],
       "after": [
-        "Míneofar gach céim sna treoracha: <documents>Doiciméid</documents>, <spreadsheets>Scarbhileoga</spreadsheets> agus <folderSync>Sioncrónaigh doiciméid le do ríomhaire</folderSync>."
+        "Míneofar gach céim sna treoracha: <documents>Doiciméid</documents>, <spreadsheets>Spreadsheets</spreadsheets> agus <folderSync>Sioncrónaigh doiciméid le do ríomhaire</folderSync>."
       ]
     }
   },

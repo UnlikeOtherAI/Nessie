@@ -819,7 +819,7 @@
     "labels": "Štítky",
     "anyLabel": "Libovolný štítek",
     "labelsHelp": "Pouze stránky s alespoň jedním z těchto štítků.",
-    "spreadsheetHint": "Tabulka agenta neprobudí: její změny se ukládají průběžně po buňkách.",
+    "spreadsheetHint": "Spreadsheet agenta neprobudí: jeho změny se ukládají průběžně po buňkách.",
     "wakeTitle": "Probudit agenta při",
     "kinds": {
       "document": {
@@ -888,7 +888,7 @@
       "removedPage": "odebraná stránka",
       "unreadableSpace": "Prostor, který nelze otevřít",
       "labelFilter": "Pouze stránky se štítky {{labels}}",
-      "watchSummary": "{{kinds}}; nikdy tabulky",
+      "watchSummary": "{{kinds}}; nikdy spreadsheet",
       "wakesAgent": "Probouzí agenta",
       "wakeSummary": "{{window}} po prvním {{action}}, jednou za každou změnu v tomto okně",
       "agentEdits": "Změny agentů",

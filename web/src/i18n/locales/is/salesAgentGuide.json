@@ -22,7 +22,7 @@
       },
       {
         "term": "Uppsprettan í Skjölum",
-        "meaning": "Mappan sem geymir listann þinn yfir fyrirtæki, deild með umboðsmanninum undir <strong>Umboðsmenn með aðgang</strong>, ásamt verkfærunum <strong>Þekkingargrunnur</strong> og <strong>Töflureiknar</strong> til að lesa hana."
+        "meaning": "Mappan sem geymir listann þinn yfir fyrirtæki, deild með umboðsmanninum undir <strong>Umboðsmenn með aðgang</strong>, ásamt verkfærunum <strong>Þekkingargrunnur</strong> og <strong>Spreadsheet</strong> til að lesa hana."
       },
       {
         "term": "Rannsóknarverkfæri",
@@ -57,7 +57,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Listinn þinn yfir fyrirtæki í Skjölum: töflureiknir með einni línu fyrir hvert fyrirtæki og, helst, stöðugu auðkenni fyrir hverja línu. Sjá <spreadsheets>Töflureikna</spreadsheets>.",
+      "Listinn þinn yfir fyrirtæki í Skjölum: spreadsheet með einni línu fyrir hvert fyrirtæki og, helst, stöðugu auðkenni fyrir hverja línu. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
       "Stutt skjal sem segir hvað þú selur og hvað þú mátt fullyrða: vörur, hvað þær gera, og hvað ekki skal lofa. Skilaboð umboðsmannsins mega ekki segja neitt sem er ekki í því.",
       "CRM-kerfi teymisins. Sjá <crm>Tengiliðir og CRM</crm>.",
       "Tölvupóstrás eða símanúmer í Viðskiptavinum sem skilaboðin fara frá. Sjá <channels>Rásir viðskiptavina</channels>.",
@@ -95,7 +95,7 @@
     "steps": [
       "Opnaðu <strong>Skjöl</strong> og möppuna sem geymir listann og tilboðsskjalið þitt.",
       "Opnaðu <strong>Deiling og stillingar</strong>. Undir <strong>Umboðsmenn með aðgang</strong> velurðu umboðsmanninn og bíður þar til <strong>Vista…</strong> hverfur.",
-      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum athugarðu að verkfærin <strong>Þekkingargrunnur</strong> og <strong>Töflureiknar</strong> séu kveikt. Án þeirra getur umboðsmaðurinn ekki opnað möppuna sem hann fékk."
+      "Á flipanum <strong>Aðgangur</strong> hjá umboðsmanninum athugarðu að verkfærin <strong>Þekkingargrunnur</strong> og <strong>Spreadsheet</strong> séu kveikt. Án þeirra getur umboðsmaðurinn ekki opnað möppuna sem hann fékk."
     ],
     "after": [
       "Deildu þeirri einu möppu sem verkið þarfnast, ekki heilu svæði. Umboðsmaðurinn sér aðeins það sem þú deilir með honum."
@@ -199,7 +199,7 @@
       "<strong>Tengiliðir tilheyra þar sem þeir fundust.</strong> Opið pósthólf eða bókunarnúmer staðarins tilheyrir staðnum, ekki eiganda hans: geymdu það hjá fyrirtækinu, ekki á skrá einstaklings. Engin ágiskuð vistföng.",
       "<strong>Skrifaðu til þess sem les vistfangið.</strong> Ef enginn veit hver les pósthólf staðarins skaltu ávarpa staðinn, ekki nafngreinda manneskju.",
       "<strong>Dagsetningar merkja það sem þær segja.</strong> Dagsetningin sem fyrirtæki var skráð er ekki sú dagsetning sem eigandinn tók við þessum stað.",
-      "<strong>Starfandi núna, athugað núna.</strong> Staða í töflureikni er gamlar fréttir; núverandi matseðill eða opnunartími eru gögn.",
+      "<strong>Starfandi núna, athugað núna.</strong> Staða í spreadsheet er gamlar fréttir; núverandi matseðill eða opnunartími eru gögn.",
       "<strong>Sérhver staðreynd hefur heimild:</strong> vistfangið, dagsetningin sem hún var lesin, og hversu viss umboðsmaðurinn er. Það sem hann fann ekki er skrifað niður líka.",
       "<strong>Hafnuð fyrirtæki eru geymd.</strong> Lokuð, tvítekin eða utan verksviðs; rannsóknin og ástæðan haldast í CRM-kerfinu.",
       "<strong>Skrár eru leitaðar áður en þær eru búnar til,</strong> eftir nafni, heimilisfangi og kennitölu.",

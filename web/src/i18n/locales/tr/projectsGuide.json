@@ -77,7 +77,7 @@
   "docs": {
     "title": "Belgeler, sohbetler ve gösterge panelleri",
     "items": [
-      "<strong>Belgeler</strong>, projenin kendi belge alanıdır: notlar, elektronik tablolar, dosyalar ve klasörler. Projeyi açabilen herkes bunları okuyabilir ve projenin görevlerinde çalışan ajanlar bunları kullanabilir.",
+      "<strong>Belgeler</strong>, projenin kendi belge alanıdır: notlar, spreadsheet’ler, dosyalar ve klasörler. Projeyi açabilen herkes bunları okuyabilir ve projenin görevlerinde çalışan ajanlar bunları kullanabilir.",
       "Genel bakıştaki <strong>Kanallar</strong>, projenin en yoğun sohbetini açar. Bir tane eklemek için ana gezinmedeki <strong>Kanallar</strong>’a gidin, projenin satırındaki menüyü açın ve <strong>Projeye kanal ekle</strong>’yi seçin.",
       "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>."
     ]

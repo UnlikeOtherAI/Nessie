@@ -1,5 +1,5 @@
 {
-  "intro": "Dokument är där ditt team sparar det det skriver ner: planer, anteckningar, kalkylblad, wireframes och varje fil du laddar upp. Personer och agenter arbetar i samma dokument, med samma åtkomstregler, och varje ändring sparas som en version du kan gå tillbaka till.",
+  "intro": "Dokument är där ditt team sparar det det skriver ner: planer, anteckningar, spreadsheets, wireframes och varje fil du laddar upp. Personer och agenter arbetar i samma dokument, med samma åtkomstregler, och varje ändring sparas som en version du kan gå tillbaka till.",
   "sections": {
     "find": {
       "title": "Så hittar du det",
@@ -31,11 +31,12 @@
       ]
     },
     "places": {
-      "title": "Senaste, Delat med mig, Mina dokument, Agenter och utrymmen",
+      "title": "Senaste, Delat med mig, Mina dokument, Tabeller, Agenter och utrymmen",
       "items": [
         "<strong>Senaste</strong> — vad du och ditt team redigerade senast, nyast först.",
         "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem.",
         "<strong>Mina dokument</strong> — dina egna dokument. Bara du ser dem, och de du delar dem med.",
+        "<strong>Tabeller</strong> — teamets listor med en kolumn för varje uppgift, sparade separat från mapparna. Se <tables>tabeller</tables>.",
         "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den. Organisationens ägare och administratörer kan också läsa projektmappar i det valda teamet utan att gå med i projektet.",
         "<strong>Agenter</strong> — dokumenten varje agent sparar. Personer som kan se agenten kan läsa dem.",
         "<strong>Utrymmen</strong> — delade mappar för en grupp personer, till exempel en för hela företaget."
@@ -61,14 +62,15 @@
       ]
     },
     "create": {
-      "title": "Skapa ett dokument, kalkylblad eller wireframe",
+      "title": "Skapa ett dokument, spreadsheet, tabell eller wireframe",
       "steps": [
         "Öppna mappen där det ska ligga.",
-        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Kalkylblad</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
-        "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett kalkylblad eller en wireframe öppnas redo att användas."
+        "Tryck på <strong>Ny</strong> och välj <strong>Mapp</strong>, <strong>Dokument</strong>, <strong>Spreadsheet</strong>, <strong>Tabell</strong>, <strong>Wireframe</strong> eller <strong>Ladda upp…</strong>.",
+        "Skriv en titel. Ett nytt dokument öppnas i redigeraren; ett spreadsheet eller en wireframe öppnas redo att användas."
       ],
       "after": [
-        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för var och en av dem."
+        "Ett högerklick på en tom del av en mapp visar samma val. En tom mapp visar också knappar för de val som hör hemma i den.",
+        "En tabell sparas inte i mappen: den öppnas i <strong>Tabeller</strong>, och en tabell som skapas i ett projekts mapp hör till det projektet."
       ]
     },
     "write": {
@@ -95,7 +97,7 @@
       "items": [
         "<strong>Förhandsvisningar.</strong> PDF-filer, bilder, video, ljud och textfiler öppnas i Dokument. Andra Office-filer, böcker och långa filer öppnas som en sökbar textförhandsvisning; ladda ned filen för dess ursprungliga layout.",
         "<strong>Word-dokument.</strong> Ladda upp en .docx-fil för att importera texten och grundstrukturen till ett redigerbart Nessie-dokument. Formateringen kan skilja sig. Originalfilen finns kvar att ladda ned även efter att du har redigerat dokumentet.",
-        "<strong>Kalkylbladsfiler.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett kalkylblad du kan redigera här. Se <spreadsheets>Kalkylblad</spreadsheets>.",
+        "<strong>Spreadsheet-filer.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett spreadsheet du kan redigera här. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textfiler.</strong> Markdown-, HTML- och vanliga textfiler kan redigeras på plats med <strong>Redigera Markdown</strong>, <strong>Redigera HTML</strong> eller <strong>Redigera textfil</strong>.",
         "<strong>En ny version av en fil.</strong> Välj <strong>Ladda upp ny version…</strong> från filens meny. De äldre versionerna finns kvar i dess historik.",
         "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>Visa arkivets innehåll</strong>. <strong>Packa upp</strong> lägger innehållet i en ny mapp bredvid."
@@ -180,7 +182,7 @@
         "Tryck på <strong>Ladda ner ZIP</strong>, <strong>Flytta till…</strong> eller <strong>Ta bort</strong>."
       ],
       "after": [
-        "En ZIP-fil innehåller upp till 500 objekt och 60 MiB. Mappar kommer med allt i dem som du kan se. Dokument kommer som Markdown eller HTML, kalkylblad som .xlsx, wireframes som .wf.zip och filer så som de laddades upp. Om ett objekt inte kan flyttas eller tas bort förblir de andra klara, och du kan försöka igen med resten."
+        "En ZIP-fil innehåller upp till 500 objekt och 60 MiB. Mappar kommer med allt i dem som du kan se. Dokument kommer som Markdown eller HTML, spreadsheets som .xlsx, wireframes som .wf.zip och filer så som de laddades upp. Om ett objekt inte kan flyttas eller tas bort förblir de andra klara, och du kan försöka igen med resten."
       ]
     },
     "phone": {
@@ -192,7 +194,7 @@
     "project": {
       "title": "Ett projekts Dokument",
       "text": [
-        "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Dokument</strong> och i Dokument under <strong>Projekt</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och så kan agenterna som arbetar i projektet."
+        "Varje projekt har sin egen mapp med dokument, som visas i projektet under <strong>Dokument</strong> och i Dokument under <strong>Projekt</strong>. Det är samma mapp på båda ställena. Alla i projektet kan läsa och skriva i den, och så kan agenterna som arbetar i projektet. Överst i den visar <strong>Tabeller</strong> de tabeller som hör till projektet."
       ]
     },
     "agents": {
@@ -216,7 +218,7 @@
     "agentsLive": {
       "title": "Se vem som är i ett dokument",
       "text": [
-        "När andra — personer eller agenter — har samma dokument eller kalkylblad öppet, visas deras bilder överst, och deras plats i texten är markerad. Håll musen över en bild för att se var de är."
+        "När andra — personer eller agenter — har samma dokument eller spreadsheet öppet, visas deras bilder överst, och deras plats i texten är markerad. Håll musen över en bild för att se var de är."
       ]
     },
     "triggers": {
@@ -232,7 +234,7 @@
         "Skriv agentens <strong>Instruktioner</strong> och spara."
       ],
       "after": [
-        "Dokumentet visar sedan <strong>Skickat till</strong> agenten för granskning, och <strong>Granskat av</strong> när den har tittat; <strong>Öppna granskningstråden</strong> i dess meny öppnar konversationen. Du pausar eller ändrar den under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Agenten väcks aldrig av sina egna redigeringar, och kalkylblad väcker den inte."
+        "Dokumentet visar sedan <strong>Skickat till</strong> agenten för granskning, och <strong>Granskat av</strong> när den har tittat; <strong>Öppna granskningstråden</strong> i dess meny öppnar konversationen. Du pausar eller ändrar den under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Agenten väcks aldrig av sina egna redigeringar, och spreadsheets väcker den inte."
       ]
     },
     "sync": {
@@ -296,8 +298,8 @@
       "caption": "Skapa ett utrymme: ett namn, vem som kan se det och vilka agenter som kan arbeta i det."
     },
     "newMenu": {
-      "alt": "Menyn Ny: Mapp, Dokument, Kalkylblad, Wireframe och Ladda upp.",
-      "caption": "Ny lägger till en mapp, ett dokument, ett kalkylblad eller en wireframe, eller laddar upp filer."
+      "alt": "Menyn Ny: Mapp, Dokument, Spreadsheet, Wireframe och Ladda upp.",
+      "caption": "Ny lägger till en mapp, ett dokument, ett spreadsheet eller en wireframe, eller laddar upp filer."
     },
     "archive": {
       "alt": "Ett arkivs innehåll listat i en dialog, med en knapp Packa upp.",

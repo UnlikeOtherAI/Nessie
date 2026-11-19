@@ -1,19 +1,19 @@
 {
-  "intro": "I fogli di calcolo in Nessie vivono nei Documenti, accanto a tutto ciò che il tuo team scrive. Più persone e agenti possono lavorare nello stesso foglio di calcolo contemporaneamente, ogni modifica è in tempo reale, e le versioni vengono salvate per te, così un errore non è mai definitivo.",
+  "intro": "Gli spreadsheet in Nessie vivono nei Documenti, accanto a tutto ciò che il tuo team scrive. Più persone e agenti possono lavorare nello stesso spreadsheet contemporaneamente, ogni modifica è in tempo reale, e le versioni vengono salvate per te, così un errore non è mai definitivo.",
   "sections": {
     "find": {
       "title": "Dove trovarlo",
       "items": [
-        "Apri <strong>Docs</strong> nella barra laterale sinistra, vai in una cartella e apri un foglio di calcolo. I fogli di calcolo hanno un’icona a griglia.",
+        "Apri <strong>Docs</strong> nella barra laterale sinistra, vai in una cartella e apri uno spreadsheet. Gli spreadsheet hanno un’icona a griglia.",
         "In un progetto, apri <strong>Docs</strong> nel menu del progetto.",
-        "La barra in fondo a un foglio di calcolo aperto contiene le sue azioni: ordina, filtra, trova, <strong>Salva versione</strong>, <strong>Cronologia</strong>, <strong>Esporta</strong> e <strong>Schermo intero</strong>."
+        "La barra in fondo a uno spreadsheet aperto contiene le sue azioni: ordina, filtra, trova, <strong>Salva versione</strong>, <strong>Cronologia</strong>, <strong>Esporta</strong> e <strong>Schermo intero</strong>."
       ]
     },
     "create": {
-      "title": "Creare un foglio di calcolo",
+      "title": "Creare uno spreadsheet",
       "steps": [
         "Apri la cartella in cui deve andare.",
-        "Premi <strong>Nuovo</strong> → <strong>Foglio di calcolo</strong>.",
+        "Premi <strong>Nuovo</strong> → <strong>Spreadsheet</strong>.",
         "Digita un <strong>Titolo</strong> e premi <strong>Crea</strong>. Si apre la griglia vuota."
       ]
     },
@@ -21,7 +21,7 @@
       "title": "Importare un file Excel o CSV",
       "steps": [
         "Apri la cartella e scegli <strong>Nuovo</strong> → <strong>Carica…</strong>, oppure trascina il file nella cartella.",
-        "Scegli un file .xlsx, .csv o .tsv. Diventa un foglio di calcolo che puoi modificare qui.",
+        "Scegli un file .xlsx, .csv o .tsv. Diventa uno spreadsheet che puoi modificare qui.",
         "Leggi la nota quando l’importazione termina: <strong>Importato senza perdere nulla.</strong>, oppure un elenco di ciò che questa versione non può gestire."
       ],
       "after": [
@@ -31,7 +31,7 @@
     "edit": {
       "title": "Lavorare nella griglia",
       "items": [
-        "<strong>Formule e formattazione.</strong> Formule, formati dei numeri, caratteri, colori, bordi, righe e colonne bloccate, e più fogli in un unico foglio di calcolo funzionano tutti. <strong>Formato</strong> mostra o nasconde la barra della formattazione.",
+        "<strong>Formule e formattazione.</strong> Formule, formati dei numeri, caratteri, colori, bordi, righe e colonne bloccate, e più fogli in un unico spreadsheet funzionano tutti. <strong>Formato</strong> mostra o nasconde la barra della formattazione.",
         "<strong>Ordina.</strong> Seleziona un intervallo e premi <strong>Ordina…</strong>. Ordina per una o più colonne, e seleziona <strong>I dati hanno una riga di intestazione</strong> per mantenere i titoli in cima.",
         "<strong>Filtra.</strong> <strong>Filtra</strong> aggiunge un filtro a ogni colonna. Filtra per i valori che selezioni, oppure per una condizione come <strong>Maggiore di</strong> o <strong>Il testo contiene</strong>. La barra sopra la griglia elenca i filtri in uso; <strong>Rimuovi tutti</strong> li toglie.",
         "<strong>Trova e sostituisci.</strong> Cerca in questo foglio, in tutti i fogli o in un intervallo, con opzioni per distinguere maiuscole e minuscole, corrispondere a celle intere, cercare dentro le formule o usare le espressioni regolari.",
@@ -41,13 +41,13 @@
     "together": {
       "title": "Lavorare insieme",
       "text": [
-        "Chiunque abbia il foglio di calcolo aperto vede le modifiche degli altri mentre avvengono, e vede in alto chi è dentro. Se la tua connessione cade, puoi continuare a digitare: le tue modifiche attendono e vengono inviate quando torni online."
+        "Chiunque abbia lo spreadsheet aperto vede le modifiche degli altri mentre avvengono, e vede in alto chi è dentro. Se la tua connessione cade, puoi continuare a digitare: le tue modifiche attendono e vengono inviate quando torni online."
       ]
     },
     "versions": {
       "title": "Versioni e come tornare indietro",
       "text": [
-        "Un foglio di calcolo non ha bozza né Pubblica: ciò che digiti viene salvato subito. Le versioni sono la tua rete di sicurezza."
+        "Uno spreadsheet non ha bozza né Pubblica: ciò che digiti viene salvato subito. Le versioni sono la tua rete di sicurezza."
       ],
       "items": [
         "<strong>Salva versione</strong> salva una versione con nome a cui puoi tornare.",
@@ -67,28 +67,28 @@
       ]
     },
     "agents": {
-      "title": "Agenti nei fogli di calcolo",
+      "title": "Agenti negli spreadsheet",
       "text": [
-        "Chiedi a un agente in una conversazione di compilare, sistemare o verificare un foglio di calcolo. Lavora nello stesso foglio in tempo reale che hai aperto, così vedi cambiare le celle. Le modifiche di un agente non attendono un’approvazione: sono le versioni automatiche a permetterti di annullarle, e il banner ti dice quale agente ha fatto cosa."
+        "Chiedi a un agente in una conversazione di compilare, sistemare o verificare uno spreadsheet. Lavora nello stesso spreadsheet in tempo reale che hai aperto, così vedi cambiare le celle. Le modifiche di un agente non attendono un’approvazione: sono le versioni automatiche a permetterti di annullarle, e il banner ti dice quale agente ha fatto cosa."
       ]
     },
     "good": {
       "title": "Da sapere",
       "items": [
         "Le celle unite di un file importato vengono conservate nel file ma non mostrate come unite. La convalida dei dati, i commenti alle celle, i grafici, le immagini e le tabelle pivot non sono ancora supportati.",
-        "Un foglio di calcolo segue l’accesso della cartella in cui si trova, come qualsiasi altro documento. Vedi <documents>Chi può vedere cosa</documents>.",
-        "Una modifica a un foglio di calcolo non sveglia un agente che tiene d’occhio la cartella per le modifiche."
+        "Uno spreadsheet segue l’accesso della cartella in cui si trova, come qualsiasi altro documento. Vedi <documents>Chi può vedere cosa</documents>.",
+        "Una modifica a uno spreadsheet non sveglia un agente che tiene d’occhio la cartella per le modifiche."
       ]
     }
   },
   "figures": {
     "grid": {
-      "alt": "Un foglio di calcolo con un filtro sulla colonna Proprietario, un banner di versione automatica, la barra della formattazione e la barra delle azioni.",
+      "alt": "Uno spreadsheet con un filtro sulla colonna Proprietario, un banner di versione automatica, la barra della formattazione e la barra delle azioni.",
       "caption": "Un filtro in uso, e il banner per una versione che Nessie ha preso prima che un agente eliminasse delle righe."
     },
     "phone": {
-      "alt": "Lo stesso foglio di calcolo su un telefono.",
-      "caption": "I fogli di calcolo funzionano anche sui telefoni."
+      "alt": "Lo stesso spreadsheet su un telefono.",
+      "caption": "Gli spreadsheet funzionano anche sui telefoni."
     }
   }
 }

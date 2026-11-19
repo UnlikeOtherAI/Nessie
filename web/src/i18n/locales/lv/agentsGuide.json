@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Dzēst aģentu",
-    "text": "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> aģenta komandā. Jūs varat dzēst savus aģentus; organizācijas īpašnieki un administratori var dzēst arī koplietotus aģentus. Izmantojiet rindas dzēšanas pogu vai atveriet aģentu → <strong>Papildu</strong> → <strong>Dzēst šo aģentu</strong>. Apstiprinājumā ir <strong>Lejupielādēt ZIP</strong>, lai vispirms saglabātu tā dokumentus. ZIP ietver augšupielādētos failus, dokumentu tekstu, izklājlapas un mapes — līdz 500 vienībām un 60 MiB failu satura. Ja lejupielāde neizdodas, aģents un tā dokumenti paliek vietā. Izvēlieties <strong>Dzēst aģentu</strong>, lai noņemtu aģentu un tā dokumentu mapes, dzēstu tā trigerus un atceltu pašreizējās izpildes. Vecās ziņas un atsauces paliek zem <strong>Izdzēstais aģents</strong>."
+    "text": "Atveriet <strong>Admin</strong> → <strong>Aģenti</strong> aģenta komandā. Jūs varat dzēst savus aģentus; organizācijas īpašnieki un administratori var dzēst arī koplietotus aģentus. Izmantojiet rindas dzēšanas pogu vai atveriet aģentu → <strong>Papildu</strong> → <strong>Dzēst šo aģentu</strong>. Apstiprinājumā ir <strong>Lejupielādēt ZIP</strong>, lai vispirms saglabātu tā dokumentus. ZIP ietver augšupielādētos failus, dokumentu tekstu, spreadsheets un mapes — līdz 500 vienībām un 60 MiB failu satura. Ja lejupielāde neizdodas, aģents un tā dokumenti paliek vietā. Izvēlieties <strong>Dzēst aģentu</strong>, lai noņemtu aģentu un tā dokumentu mapes, dzēstu tā trigerus un atceltu pašreizējās izpildes. Vecās ziņas un atsauces paliek zem <strong>Izdzēstais aģents</strong>."
   },
   "words": {
     "title": "Ko nozīmē vārdi",

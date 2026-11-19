@@ -45,6 +45,8 @@ type FolderColumnsInput = {
   uploads: ReturnType<typeof useFinderUploads>
   selection: FolderProps['selection']
   siblingSpaces: FolderProps['siblingSpaces']
+  /** A project's Docs: its Tables, at the top of the first column. */
+  onOpenTables?: () => void
   spreadsheets: ReturnType<typeof useFinderSpreadsheets>
   wireframes: ReturnType<typeof useFinderWireframes>
 }
@@ -53,7 +55,7 @@ type FolderColumnsInput = {
 export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, orgScope, actions,
   agentOpenAction, statusBar, backToAgents, backToRoot, resizeFor, spaceCanWrite, activeKey,
   creatingFolderIn, openNewFolderIn, closeNewFolder, dispatch, drag, openPageIn, pagesQuery,
-  submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes,
+  submitFolder, menus, uploads, selection, siblingSpaces, spreadsheets, wireframes, onOpenTables,
 }: FolderColumnsInput) => {
   const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
   return levels.map((level, index) => (
@@ -121,6 +123,7 @@ export const buildFinderFolderColumns = ({ knowledge, levels, rowsIn, single, or
             uploads={uploads.queue}
             selection={selection}
             siblingSpaces={index === 0 ? siblingSpaces : []}
+            onOpenTables={index === 0 ? onOpenTables : undefined}
             onOpenSiblingSpace={(spaceId) => knowledge.selectSpace(spaceId)}
             spaceId={selectedSpaceId ?? ''}
           />

@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Settu upp fyrsta rannsóknarumboðsmanninn",
-    "text": "Byrjaðu á einhverju sem þú átt nú þegar: töflureikni með fyrirtækjum í Docs. Rannsóknarumboðsmaður les hann, skoðar hvert fyrirtæki á vefnum, vistar það sem hann finnur í CRM-kerfinu og semur fyrstu skilaboð til þeirra sem vert er að hafa samband við. Skilaboðin bíða eftir manneskju í Úthólfinu.",
+    "text": "Byrjaðu á einhverju sem þú átt nú þegar: spreadsheet með fyrirtækjum í Docs. Rannsóknarumboðsmaður les hann, skoðar hvert fyrirtæki á vefnum, vistar það sem hann finnur í CRM-kerfinu og semur fyrstu skilaboð til þeirra sem vert er að hafa samband við. Skilaboðin bíða eftir manneskju í Úthólfinu.",
     "steps": [
       "Búðu til sameiginlegan umboðsmann og lýstu verkefninu: rannsaka, skrá og undirbúa, en aldrei senda.",
       "Deildu möppunni með listanum og tilboðinu þínu með umboðsmanninum og leyfðu honum að leita á vefnum.",

@@ -4,23 +4,23 @@
     "find": {
       "title": "Nerede bulunur",
       "items": [
-        "Sol kenar çubuğunda, Belgeler ile Yönetim arasındaki <strong>Tablolar</strong>’ı açın. Telefonda <strong>Daha fazla</strong>’nın altındadır.",
-        "Belgeler’de açık bir elektronik tablo, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
+        "<strong>Belgeler</strong>’i açın ve ilk sütunda <strong>Tablolar</strong>’ı seçin. Bir projenin kendi tabloları o projenin içindedir: projenin <strong>Belgeler</strong>’ini açın ve en üstte <strong>Tablolar</strong>’ı seçin.",
+        "Belgeler’de açık bir spreadsheet, CSV ya da Excel dosyasının eylemlerinde <strong>Bundan tablo oluştur</strong> bulunur. Bu dosya seçili olarak içe aktarma ekranını açar.",
         "Bir ajan bir konuşmada tablo oluşturur ya da değiştirirse <strong>Tabloyu aç</strong> düğmeli bir kart paylaşır."
       ]
     },
     "choose": {
-      "title": "Tablo mu, elektronik tablo mu",
+      "title": "Tablo mu, spreadsheet mi",
       "text": [
-        "Satır satır filtrelediğiniz, saydığınız ya da güncellediğiniz bir liste için ve bir ajanın çalıştırmalar arasında güncel tuttuğu her şey için tablo kullanın. Formüller, biçimlendirme ve serbest düzen için bir <spreadsheets>elektronik tablo</spreadsheets> kullanın. Bir elektronik tablo tabloya dönüştürülebilir, bir tablo da Excel’e aktarılabilir."
+        "Satır satır filtrelediğiniz, saydığınız ya da güncellediğiniz bir liste için ve bir ajanın çalıştırmalar arasında güncel tuttuğu her şey için tablo kullanın. Formüller, biçimlendirme ve serbest düzen için bir <spreadsheets>spreadsheet</spreadsheets> kullanın. Bir spreadsheet tabloya dönüştürülebilir, bir tablo da Excel’e aktarılabilir."
       ]
     },
     "create": {
       "title": "Tablo oluşturun",
       "steps": [
-        "<strong>Tablolar</strong>’ı açın ve <strong>Yeni tablo</strong>’ya basın. İlk kez <strong>Boş bir tablo başlat</strong>’a basın.",
+        "<strong>Belgeler</strong>’de <strong>Yeni</strong> → <strong>Tablo</strong>’yu seçin ya da <strong>Tablolar</strong>’ı açıp <strong>Yeni tablo</strong>’ya basın. Henüz hiç tablo yoksa düğme <strong>Boş bir tablo başlat</strong> olur; bir projedeyse <strong>İlk tablonuzu oluşturun</strong>.",
         "Bir <strong>Ad</strong> yazın ve <strong>Bir satır nedir?</strong> alanına her satırın ne olduğunu yazın, örneğin “Satış yapabileceğimiz bir mekân”. Ajanlar bunu ilk olarak okur.",
-        "<strong>Kimler görebilir ve değiştirebilir</strong> altında <strong>Tüm ekip</strong>’i bırakın ya da <strong>Yalnızca bir proje</strong>’yi seçin.",
+        "<strong>Kimler görebilir ve değiştirebilir</strong> altında <strong>Tüm ekip</strong>’i bırakın ya da <strong>Yalnızca bir proje</strong>’yi seçin. Bir projenin Belgeler’inde başlatılan tablo, burada değiştirmediğiniz sürece o projeye aittir.",
         "<strong>Tablo oluştur</strong>’a basın. Tablo, adlarını değiştirebileceğiniz ya da kaldırabileceğiniz üç sütunla açılır: Ad, Notlar ve Bitti."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Elektronik tablo ya da CSV içe aktarın",
+      "title": "Spreadsheet ya da CSV içe aktarın",
       "steps": [
-        "<strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
+        "Belgeler’de <strong>Tablolar</strong>’ı açın ve <strong>İçe aktar</strong>’a basın ya da Belgeler’deki bir dosyada <strong>Bundan tablo oluştur</strong>’u kullanın.",
         "<strong>Liste nerede?</strong> altında, bir CSV ya da Excel dosyası için <strong>Dosya yükle</strong>’yi ya da <strong>Belgeler’den seç</strong>’i seçin. Birden çok sayfası olan bir Excel dosyasında <strong>Hangi sayfa?</strong> altından birini seçin.",
         "<strong>Sütunları kontrol edin</strong> altında her sütuna bakın: dahil edilip edilmeyeceğine, adına ve türüne, üç örnek değerle. Nessie değerlerden bir tür önerir ve nedenini söyler, örneğin “Her değer bir tarih, bu yüzden tarihe göre sıralanabilir.” Yanlış olan her şeyi değiştirin. Geniş dosyalarda <strong>Tümünü dahil et</strong>, <strong>Hiçbirini dahil etme</strong> ve <strong>Sütun bul</strong> işinizi kolaylaştırır. Dosyada başlık satırı yoksa <strong>İlk satır başlıklardır</strong> seçeneğini kapatın. İlk satır o zaman bir satır olarak içe aktarılır ve sütunlar siz yeniden adlandırana kadar Sütun 1, Sütun 2 diye adlandırılır.",
         "<strong>Tablo adı</strong>nı yazın, kimlerin görebileceğini ve değiştirebileceğini seçin ve <strong>İçe aktar</strong>’a basın.",
@@ -127,7 +127,7 @@
         "Bir tablo en fazla 250.000 satır ve 300 sütun, bir ekip de en fazla 200 tablo tutabilir. Nessie’nizi çalıştıran kişi bu sınırları değiştirebilir.",
         "Formül yoktur ve farklı tabloların satırları arasında bağlantı yoktur. Tablolar arasındaki tek arama, <strong>başka bir tablonun sütununda var</strong> filtresidir.",
         "“Bu hafta”, “geçen ay” ve “son 30 günde” UTC’ye göre hesaplanır.",
-        "Belgeler’den içe aktarılan bir elektronik tablo, en son kaydedilmiş sürümüne göre okunur.",
+        "Belgeler’den içe aktarılan bir spreadsheet, en son kaydedilmiş sürümüne göre okunur.",
         "Bir tablo telefonlarda liste olarak çalışır: arama yapın, alanlarını düzenlemek için bir satır açın ya da tam ızgara için <strong>Tablo olarak göster</strong>’i seçin.",
         "Nessie'nizi yöneten kişi Tabloları kapatırsa Tablolar bölümü kaybolur, ajanların ve bağlı yapay zekâ programlarının tablo araçları da kaybolur."
       ]

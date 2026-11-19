@@ -34,7 +34,7 @@
   },
   "setup": {
     "title": "Configura el teu primer agent de recerca",
-    "text": "Comença amb una cosa que ja tens: un full de càlcul d'empreses a Docs. Un agent de recerca el llegeix, comprova cada empresa a la web, desa el que ha trobat al CRM i escriu un primer missatge a cadascuna que valgui la pena contactar. Els missatges esperen una persona a la Safata de sortida.",
+    "text": "Comença amb una cosa que ja tens: un spreadsheet d'empreses a Docs. Un agent de recerca el llegeix, comprova cada empresa a la web, desa el que ha trobat al CRM i escriu un primer missatge a cadascuna que valgui la pena contactar. Els missatges esperen una persona a la Safata de sortida.",
     "steps": [
       "Crea un agent compartit i explica-li la feina: recerca, registra, prepara, mai no enviïs.",
       "Comparteix amb l'agent la carpeta amb la teva llista i la teva oferta, i deixa que cerqui a la web.",

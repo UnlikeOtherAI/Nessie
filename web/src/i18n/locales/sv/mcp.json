@@ -101,7 +101,7 @@
       "rows": {
         "boardsRead": "Projekt, tavlor och ärenden, med deras kommentarer, filer, etiketter, typer och checklistor",
         "boardsWrite": "Att skapa, redigera och flytta ärenden, och allt på dem",
-        "documentsRead": "Kunskapsutrymmen, dokument och kalkylblad",
+        "documentsRead": "Kunskapsutrymmen, dokument och spreadsheets",
         "documentsWrite": "Att skriva utkast till och redigera dem, och att be om att publicera ett",
         "clientsRead": "Kundinkorgen, kontakter, kontaktlistor, nyhetsbrev och kontaktformulär",
         "clientsWrite": "Anteckningar, att ta, tilldela och avsluta konversationer, kontaktlistor och att förbereda nyhetsbrev",

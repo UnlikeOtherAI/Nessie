@@ -35,10 +35,10 @@
         "As <strong>pastas</strong> aparecem como pastas, uma para cada espaço e projeto que pode ler, com os seus próprios documentos em Os meus documentos.",
         "Os <strong>ficheiros carregados</strong> mantêm o seu formato original, e sincronizam nos dois sentidos quando os pode editar.",
         "Os <strong>documentos</strong> passam a ficheiros Markdown (.md) e sincronizam nos dois sentidos. Um documento com formatação que um ficheiro Markdown não consegue guardar fica só de leitura no computador.",
-        "As <strong>folhas de cálculo</strong> passam a ficheiros .xlsx da sua última versão guardada, e ficam só de leitura no computador. Edite-as no Nessie."
+        "Os <strong>spreadsheets</strong> passam a ficheiros .xlsx da sua última versão guardada, e ficam só de leitura no computador. Edite-os no Nessie."
       ],
       "after": [
-        "Não são copiados: os documentos próprios dos agentes, os documentos partilhados consigo um a um, os documentos arquivados, as ligações e os atalhos, e os ficheiros com mais de 5 GB. Uma folha de cálculo nova aparece quando a sua primeira versão for guardada."
+        "Não são copiados: os documentos próprios dos agentes, os documentos partilhados consigo um a um, os documentos arquivados, as ligações e os atalhos, e os ficheiros com mais de 5 GB. Um spreadsheet novo aparece quando a sua primeira versão for guardada."
       ]
     },
     "decide": {

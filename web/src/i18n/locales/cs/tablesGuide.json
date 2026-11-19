@@ -4,23 +4,23 @@
     "find": {
       "title": "Kde ji najdete",
       "items": [
-        "V levém panelu otevřete <strong>Tabulky</strong>, mezi položkami Dok. a Správa. Na telefonu je v nabídce <strong>Další</strong>.",
-        "V Dok. má otevřená tabulka, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
+        "Otevřete <strong>Dokumenty</strong> a v jejich prvním sloupci vyberte <strong>Tabulky</strong>. Tabulky konkrétního projektu jsou v něm: otevřete jeho <strong>Dokumenty</strong> a nahoře vyberte <strong>Tabulky</strong>.",
+        "V Dok. má otevřený spreadsheet, soubor CSV nebo Excel mezi akcemi <strong>Udělat z toho tabulku</strong>. Otevře se import s vybraným souborem.",
         "Když agent v konverzaci vytvoří nebo změní tabulku, pošle kartu s tlačítkem <strong>Otevřít tabulku</strong>."
       ]
     },
     "choose": {
-      "title": "Tabulka, nebo tabulkový soubor",
+      "title": "Tabulka, nebo spreadsheet",
       "text": [
-        "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku, a pro cokoli, co agent udržuje aktuální mezi jednotlivými běhy. Pro vzorce, formátování a volné rozvržení použijte <spreadsheets>tabulkový soubor</spreadsheets>. Tabulkový soubor lze převést na tabulku a tabulku exportovat do Excelu."
+        "Tabulku použijte pro seznam, který filtrujete, počítáte nebo upravujete řádek po řádku, a pro cokoli, co agent udržuje aktuální mezi jednotlivými běhy. Pro vzorce, formátování a volné rozvržení použijte <spreadsheets>spreadsheet</spreadsheets>. Spreadsheet lze převést na tabulku a tabulku exportovat do Excelu."
       ]
     },
     "create": {
       "title": "Vytvořte tabulku",
       "steps": [
-        "Otevřete <strong>Tabulky</strong> a stiskněte <strong>Nová tabulka</strong>. Poprvé stiskněte <strong>Začít prázdnou tabulkou</strong>.",
+        "V <strong>Dokumentech</strong> zvolte <strong>Nové</strong> → <strong>Tabulku</strong>, nebo otevřete <strong>Tabulky</strong> a stiskněte <strong>Nová tabulka</strong>. Pokud zatím žádné nejsou, tlačítko zní <strong>Začít prázdnou tabulkou</strong>, nebo v projektu <strong>Vytvořit první tabulku</strong>.",
         "Napište <strong>Název</strong> a pod <strong>Co je jeden řádek?</strong> popište, co je jeden řádek, například „Jedna provozovna, které bychom mohli prodávat“. Agenti to čtou jako první.",
-        "Pod <strong>Kdo ji může vidět a měnit</strong> ponechte <strong>Celý tým</strong>, nebo zvolte <strong>Jen jeden projekt</strong>.",
+        "Pod <strong>Kdo ji může vidět a měnit</strong> ponechte <strong>Celý tým</strong>, nebo zvolte <strong>Jen jeden projekt</strong>. Tabulka založená v Dokumentech projektu patří k tomuto projektu, pokud ji zde nezměníte.",
         "Stiskněte <strong>Vytvořit tabulku</strong>. Tabulka se otevře se třemi sloupci, které můžete přejmenovat nebo odstranit: Název, Poznámky a Hotovo."
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "Importujte tabulkový soubor nebo CSV",
+      "title": "Importujte spreadsheet nebo CSV",
       "steps": [
-        "Otevřete <strong>Tabulky</strong> a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dok.",
+        "Otevřete <strong>Tabulky</strong> v Dokumentech a stiskněte <strong>Importovat</strong>, nebo použijte <strong>Udělat z toho tabulku</strong> u souboru v Dokumentech.",
         "Pod <strong>Kde je seznam?</strong> zvolte <strong>Nahrát soubor</strong> u souboru CSV nebo Excel, nebo <strong>Vybrat z Dokumentů</strong>. U souboru Excel s více listy vyberte jeden pod <strong>Který list?</strong>.",
         "Pod <strong>Zkontrolujte sloupce</strong> projděte každý sloupec: zda ho zahrnout, jeho název a typ, se třemi ukázkovými hodnotami. Nessie navrhne typ podle hodnot a řekne proč, například „Všechny hodnoty jsou data, takže lze řadit podle data.“ Co je špatně, změňte. U širokých souborů pomohou <strong>Zahrnout vše</strong>, <strong>Nezahrnout nic</strong> a <strong>Najít sloupec</strong>. Pokud soubor nemá řádek s názvy sloupců, vypněte <strong>První řádek obsahuje názvy sloupců</strong>. První řádek se pak naimportuje jako řádek a sloupce se jmenují Sloupec 1, Sloupec 2 a tak dále, dokud je nepřejmenujete.",
         "Zadejte <strong>Název tabulky</strong>, zvolte, kdo ji může vidět a měnit, a stiskněte <strong>Importovat</strong>.",
@@ -127,7 +127,7 @@
         "Tabulka pojme až 250 000 řádků a 300 sloupců, tým až 200 tabulek. Osoba, která spravuje vaše Nessie, může tyto limity změnit.",
         "Vzorce nejsou a mezi řádky různých tabulek nejsou žádné odkazy. Jediné vyhledávání napříč tabulkami je filtr <strong>je ve sloupci jiné tabulky</strong>.",
         "„Tento týden“, „minulý měsíc“ a „za posledních 30 dní“ se počítají v UTC.",
-        "Tabulkový soubor importovaný z Dok. se čte v poslední uložené verzi.",
+        "Spreadsheet importovaný z Dok. se čte v poslední uložené verzi.",
         "Na telefonu tabulka funguje jako seznam: vyhledejte, otevřete řádek a upravte jeho pole, nebo zvolte <strong>Zobrazit jako tabulku</strong> pro celou mřížku.",
         "Když správce vašeho Nessie Tabulky vypne, zmizí sekce Tabulky i nástroje pro tabulky, které mají agenti a připojené AI programy."
       ]

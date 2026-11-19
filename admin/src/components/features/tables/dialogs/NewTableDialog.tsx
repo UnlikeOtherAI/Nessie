@@ -9,6 +9,12 @@ import { audienceProjectId, TableAudienceField, type TableAudience } from './Tab
 type NewTableDialogProps = {
   /** A refusal the dialog can act on, as a sentence; null when there is none. */
   error: string | null
+  /**
+   * The project the place it was opened from belongs to — a project's Tables,
+   * or a project's folder in Docs — chosen under Who can see and change it;
+   * null starts on the whole team. Remount (`key`) when it changes.
+   */
+  initialProjectId?: string | null
   onClose: () => void
   onCreate: (request: TableCreateRequest) => void
   open: boolean
@@ -26,20 +32,24 @@ export const starterColumns = (name: string, notes: string, done: string): Table
  * New table: a name, what one row is (what an agent reads first), and who
  * can see and change it. docs/plans/2026-11-17-team-databases/interface.md → "New table"
  */
-export const NewTableDialog = ({ error, onClose, onCreate, open, pending }: NewTableDialogProps) => {
+export const NewTableDialog = ({
+  error, initialProjectId = null, onClose, onCreate, open, pending,
+}: NewTableDialogProps) => {
   const { t } = useTranslation('tables')
   const { t: common } = useTranslation('common')
   const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
-  const [audience, setAudience] = useState<TableAudience>({ kind: 'team' })
+  const initialAudience: TableAudience = initialProjectId ? { kind: 'project', projectId: initialProjectId }
+    : { kind: 'team' }
+  const [audience, setAudience] = useState<TableAudience>(initialAudience)
   const [nameError, setNameError] = useState<string | undefined>()
   const [projectError, setProjectError] = useState<string | undefined>()
 
   const close = () => {
     setName('')
     setDescription('')
-    setAudience({ kind: 'team' })
+    setAudience(initialAudience)
     setNameError(undefined)
     setProjectError(undefined)
     onClose()

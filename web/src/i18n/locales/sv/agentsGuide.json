@@ -344,7 +344,7 @@
   },
   "delete": {
     "title": "Ta bort en agent",
-    "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Avancerat</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, kalkylblad och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
+    "text": "Öppna <strong>Admin</strong> → <strong>Agenter</strong> i agentens team. Du kan ta bort dina egna agenter; ägare och administratörer i organisationen kan också ta bort delade agenter. Använd radens raderingsknapp, eller öppna agenten → <strong>Avancerat</strong> → <strong>Ta bort den här agenten</strong>. Bekräftelsen erbjuder <strong>Ladda ner ZIP</strong> så att du kan spara dess dokument först. ZIP-filen innehåller uppladdade filer, dokumenttext, spreadsheets och mappar, upp till 500 objekt och 60 MiB filinnehåll. Om nedladdningen misslyckas finns agenten och dess dokument kvar. Välj <strong>Ta bort agent</strong> för att ta bort agenten och dess dokumentmappar, radera dess utlösare och avbryta pågående körningar. Tidigare meddelanden och referenser finns kvar under <strong>Borttagen agent</strong>."
   },
   "words": {
     "title": "Vad orden betyder",

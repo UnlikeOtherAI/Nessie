@@ -4,23 +4,23 @@
     "find": {
       "title": "在哪里找到它",
       "items": [
-        "在左侧导航栏中打开<strong>表格</strong>，位于文档与管理之间。在手机上，它位于<strong>更多</strong>之下。",
-        "在文档中，打开的电子表格、CSV 或 Excel 文件的操作里有<strong>从此创建表格</strong>。它会打开导入页面并选中该文件。",
+        "打开<strong>文档</strong>，在第一列中选择<strong>表格</strong>。项目自己的表格位于该项目中：打开其<strong>文档</strong>，并在顶部选择<strong>表格</strong>。",
+        "在文档中，打开的 spreadsheet、CSV 或 Excel 文件的操作里有<strong>从此创建表格</strong>。它会打开导入页面并选中该文件。",
         "智能体在对话中创建或修改表格时，会发布一张带有<strong>打开表格</strong>的卡片。"
       ]
     },
     "choose": {
-      "title": "表格还是电子表格",
+      "title": "表格还是 spreadsheet",
       "text": [
-        "对于需要逐行筛选、计数或更新的列表，以及智能体在多次运行之间需要保持更新的内容，请使用表格。需要公式、格式和自由排版时，请使用<spreadsheets>电子表格</spreadsheets>。电子表格可以转换为表格，表格也可以导出为 Excel。"
+        "对于需要逐行筛选、计数或更新的列表，以及智能体在多次运行之间需要保持更新的内容，请使用表格。需要公式、格式和自由排版时，请使用<spreadsheets>spreadsheet</spreadsheets>。Spreadsheet 可以转换为表格，表格也可以导出为 Excel。"
       ]
     },
     "create": {
       "title": "创建表格",
       "steps": [
-        "打开<strong>表格</strong>，点击<strong>新建表格</strong>。第一次使用时，点击<strong>从空白表格开始</strong>。",
+        "在<strong>文档</strong>中选择<strong>新建</strong> → <strong>表格</strong>，或打开<strong>表格</strong>并点击<strong>新建表格</strong>。还没有任何表格时，按钮为<strong>从空白表格开始</strong>；在项目中则为<strong>创建第一个表格</strong>。",
         "输入<strong>名称</strong>，并在<strong>一行是什么？</strong>处说明每一行代表什么，例如“我们可以销售产品的一个场地”。智能体会先读取这一项。",
-        "在<strong>谁可以查看和修改</strong>处，保留<strong>整个团队</strong>，或选择<strong>仅一个项目</strong>。",
+        "在<strong>谁可以查看和修改</strong>处，保留<strong>整个团队</strong>，或选择<strong>仅一个项目</strong>。在项目的文档中创建的表格属于该项目，除非你在此处更改。",
         "点击<strong>创建表格</strong>。表格会打开，并带有三列，你可以重命名或删除：名称、备注和完成。"
       ],
       "after": [
@@ -28,9 +28,9 @@
       ]
     },
     "import": {
-      "title": "导入电子表格或 CSV",
+      "title": "导入 spreadsheet 或 CSV",
       "steps": [
-        "打开<strong>表格</strong>并点击<strong>导入</strong>，或在文档中的某个文件上使用<strong>从此创建表格</strong>。",
+        "在文档中打开<strong>表格</strong>并点击<strong>导入</strong>，或在文档中的某个文件上使用<strong>从此创建表格</strong>。",
         "在<strong>列表在哪里？</strong>下，CSV 或 Excel 文件请选择<strong>上传文件</strong>，或选择<strong>从文档中选择</strong>。对于包含多个工作表的 Excel 文件，请在<strong>哪个工作表？</strong>下选择一个。",
         "在<strong>检查列</strong>下，查看每一列：是否包含、名称、类型，以及三个示例值。Nessie 会根据数值建议类型并说明原因，例如“所有值都是日期，因此可以按日期排序”。如有错误请加以更改。对于列数较多的文件，<strong>全部包含</strong>、<strong>全部不包含</strong>和<strong>查找列</strong>会有所帮助。 如果文件没有标题行，请关闭<strong>第一行是标题</strong>。这样第一行也会作为数据导入，列名为“列 1”“列 2”等，直到你重新命名。",
         "填写<strong>表格名称</strong>，选择谁可以查看和修改，然后点击<strong>导入</strong>。",
@@ -127,7 +127,7 @@
         "一个表格最多可容纳 25 万行和 300 列，一个团队最多可拥有 200 个表格。运行你的 Nessie 的人可以更改这些限制。",
         "没有公式，不同表格的行之间也没有关联。跨表格的唯一查找方式是筛选条件<strong>在另一个表格的列中</strong>。",
         "“本周”“上个月”和“过去 30 天”均按 UTC 计算。",
-        "从文档导入的电子表格会按其最后保存的版本读取。",
+        "从文档导入的 spreadsheet 会按其最后保存的版本读取。",
         "表格在手机上以列表形式工作：搜索、打开一行以编辑其字段，或选择<strong>以表格显示</strong>查看完整网格。",
         "如果负责运行你们 Nessie 的人关闭了表格功能，表格板块会消失，智能体和已连接 AI 程序的表格工具也会一起消失。"
       ]
