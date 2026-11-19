@@ -7,5 +7,6 @@
     "A table opened from a project's Tables stays in the project, and every Tables screen has a Back button to its list on a wide screen too.",
     "Typing in a table's grid, pressing Enter or ticking a Yes/No box shows the change at once and saves it behind; the rows are read again once after the saves finish, not after each one.",
     "A Yes/No cell always shows its box, centred in the cell, empty when the cell is No or has never been set."
-  ]
+  ],
+  "pullRequest": 1813
 }
