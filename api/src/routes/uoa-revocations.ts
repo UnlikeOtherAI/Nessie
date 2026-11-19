@@ -7,7 +7,9 @@ import { sendApiError } from '../lib/api.js'
 
 /** Machine-only signed intake. UOA setup and enablement stay in UOA. */
 export const registerUoaRevocationRoutes = (
-  app: FastifyInstance, deps: { prisma: PrismaClient }, env: NodeJS.ProcessEnv = process.env,
+  app: FastifyInstance,
+  deps: { prisma: PrismaClient; realtimeHub?: { publishUoaChange(organizationId: string | null): Promise<void> } },
+  env: NodeJS.ProcessEnv = process.env,
 ): void => {
   const audience = env.UOA_DOMAIN?.trim()
   const keys = parseUoaRevocationKeys(env.UOA_REVOCATION_KEYS)
@@ -27,6 +29,8 @@ export const registerUoaRevocationRoutes = (
       }
       throw error
     }
+    // The receipt is the record; this only stops other processes reusing a held decision.
+    await deps.realtimeHub?.publishUoaChange(verified.event.org_id ?? null).catch(() => undefined)
     return reply.code(202).send({ ok: true, version: 1, event_id: verified.event.id })
   })
 }

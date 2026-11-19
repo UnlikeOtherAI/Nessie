@@ -17,6 +17,12 @@ declare module 'fastify' {
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team' | 'billing'
     /**
+     * A write that only records the caller's own presence (a heartbeat) may be
+     * admitted on a held UOA decision, as a read is (`request-admission.ts`).
+     * Never set it on a route that changes anything another person can see.
+     */
+    reusableHumanAdmission?: boolean
+    /**
      * This route also accepts the voice-scoped device credential.
      *
      * Nessie has no generic route-scoping machinery, so the scope *is* this

@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
-import { assuranceReportedByOrgMe, validateUoaAssurance } from './uoa-assurance-validation.js'
+import { assuranceReportedByOrgMe, UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from './uoa-assurance-validation.js'
 import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
@@ -162,7 +162,7 @@ export const createUoaHumanAdmission = (
         return { status: 'denied', interactionRequired: true }
       }
       const recheckBy = new Date(Math.min(assurance.recheckBy.getTime(),
-        assurance.expiresAt.getTime(), startedAt + 60_000))
+        assurance.expiresAt.getTime(), startedAt + UOA_DECISION_MAX_AGE_MS))
       if (recheckBy.getTime() <= clock()) return { status: 'unavailable' }
       // The remote read can race a locally consumed revocation; custody wins.
       try {
